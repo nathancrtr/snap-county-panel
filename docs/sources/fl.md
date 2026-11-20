@@ -137,8 +137,10 @@ list, plus `fl:state` and `fl:99`. Measures: households, persons (Clients),
 benefits_usd (Issuance, cents rounded half up), applications (RFAs Received),
 persons_adults, persons_children, persons_fa_only (`Food Assistance "Only"
 Clients`; definition not documented, always at or below Clients). Adults plus
-children differ from Clients by a few persons in 290 of 2,948 county-months,
-so no component check is made. The `Miscellaneous` block (statewide approvals,
+children exceed Clients by 1 to 25 persons in 290 of the 2,948 county-months
+(67 counties, January 2023 to August 2026), between 2 and 24 counties in each
+month, so the State row differs in all 43 months that have a children figure. No
+component check is made. The `Miscellaneous` block (statewide approvals,
 population) is empty in the window. Lookup prints "St Johns" and "St Lucie"
 without the period; `crosswalk/fl.py` aliases them.
 
