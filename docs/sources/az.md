@@ -217,7 +217,11 @@ dips in August and September 2023 (ratio 1.17, 1.05) and May and June 2024
 
 **Open questions.** Why DES and FNA diverge from late 2025, and whether
 the DES count includes a population FNA's does not (the footnote's Summer
-EBT families are one candidate, a state-funded group another). What FNA's
+EBT families are one candidate, a state-funded group another). The dollars
+favor the first: from September 2025 to July 2026 DES persons rise from 1.4%
+to 15.9% above FNA's while DES benefits stay 0.6 to 1.7% above, so the people
+DES counts and FNA does not carry almost no SNAP dollars, as families counted
+for Summer EBT would, since the bulletin leaves their dollars out of issuance. What FNA's
 March 2026 households figure is. The statewide SNAP Summary page (§4) is not
 parsed; it would give a second internal check and, from 2026, the
 timeliness block.
