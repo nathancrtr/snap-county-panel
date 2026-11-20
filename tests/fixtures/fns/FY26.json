@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/fns_state_monthly/2026-10-02/snap-zip-fy69tocurrent-9.zip",
+  "member": "FY26.xlsx",
+  "zip_sha256": "ce676f4628993881f3f4dd26d923c060fbb8473c12a1c47a23748ea81e1ce857",
+  "member_sha256": "81ddf5b7f9d36b5a7f343891d90e1730af3a55cbe15ecda3d94614093e41fddd",
+  "fetch_date": "2026-10-02"
+}

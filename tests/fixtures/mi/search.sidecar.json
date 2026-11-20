@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/mi/2026-10-13/search.json",
+  "url": "https://www.michigan.gov/mdhhs/sxa/search/results/?s={F2CA37AF-1ADC-44D0-B55E-1A8243310212}&itemid={69AC9A07-0C39-4689-A6D7-A612480B552B}&v={D8BDC133-B860-4833-A113-B369AE72ACA0}&p=500&o=Created%20Date%20sort,Descending",
+  "raw_sha256": "7ff3eb469de887398acab11db4fc945455c6cc82edadc8b48597b37cbe10bc92",
+  "fetch_date": "2026-10-13"
+}

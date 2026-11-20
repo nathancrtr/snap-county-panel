@@ -1,0 +1,82 @@
+#!/bin/bash
+# Deploy the page to Cloudflare as a Worker with static assets (no script),
+# from a checkout's own build.
+#
+#   scripts/deploy-site.sh [--production] [--repo <checkout>] [--dry-run]
+#
+# The page is site/ (HTML, CSS, ES modules) reading data/site/ at
+# ../data/site/, so the upload is the two directories at those paths under
+# public/, with a redirect from / to /site/, and deploy/wrangler.jsonc beside
+# it. Where the Worker answers (workers.dev, a custom domain) is set in that
+# config, not here.
+#
+# Without --production the build is uploaded as a new version under the
+# preview alias, https://preview-snap-county-panel.<account>.workers.dev,
+# which Cloudflare Access restricts to Nathan; it is not deployed, and every
+# response carries `X-Robots-Tag: noindex`. --production deploys it as the
+# live page, without the noindex header.
+#
+# Checked before anything is uploaded:
+#   - site/ has no change against HEAD, and HEAD is on origin;
+#   - data/site/built-from.json names HEAD, so the data is what the code at
+#     HEAD builds (scripts/refresh-site-data.sh writes it);
+#   - --production only: HEAD is origin/main.
+# --dry-run assembles the upload directory, prints its path and size, and
+# stops. Needs `npx wrangler login` once on the Mac.
+
+set -euo pipefail
+
+# The main checkout: the parent of the git directory every worktree of this clone shares.
+REPO="${REPO:-$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")}"
+PRODUCTION=0
+DRY=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --production) PRODUCTION=1 ;;
+    --repo) REPO="$2"; shift ;;
+    --dry-run) DRY=1 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+die() { echo "deploy-site: $*" >&2; exit 1; }
+
+head="$(git -C "$REPO" rev-parse HEAD)"
+git -C "$REPO" diff --quiet HEAD -- site || die "site/ has changes against HEAD in $REPO"
+git -C "$REPO" fetch -q origin
+git -C "$REPO" branch -r --contains "$head" | grep -q . || die "HEAD $head is not on origin"
+if [ "$PRODUCTION" = 1 ]; then
+  [ "$head" = "$(git -C "$REPO" rev-parse origin/main)" ] || die "--production needs HEAD at origin/main"
+fi
+config="$(cd "$(dirname "$0")/.." && pwd)/deploy/wrangler.jsonc"
+[ -f "$config" ] || die "no $config"
+built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$REPO/data/site/built-from.json")" \
+  || die "no data/site/built-from.json in $REPO"
+[ "$built" = "$head" ] || die "data/site is built from $built, not HEAD $head"
+
+out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
+pub="$out/public"
+mkdir -p "$pub/data"
+cp -R "$REPO/site" "$pub/site"
+cp -R "$REPO/data/site" "$pub/data/site"
+printf '/ /site/ 302\n' > "$pub/_redirects"
+if [ "$PRODUCTION" = 0 ]; then
+  printf '/*\n  X-Robots-Tag: noindex\n' > "$pub/_headers"
+fi
+cp "$config" "$out/wrangler.jsonc"
+files="$(find "$pub" -type f | wc -l | tr -d ' ')"
+echo "deploy-site: $pub, $files files, $(du -sh "$pub" | cut -f1), built from ${head:0:7}"
+[ "$files" -le 20000 ] || die "$files files, over the 20,000 a Worker's assets may hold"
+big="$(find "$pub" -type f -size +25M)"
+[ -z "$big" ] || die "files over 25 MiB: $big"
+[ "$DRY" = 1 ] && exit 0
+
+# Run from the upload directory, so wrangler reads only the config copied there.
+cd "$out"
+if [ "$PRODUCTION" = 1 ]; then
+  npx --yes wrangler deploy --config "$out/wrangler.jsonc" --message "site from ${head:0:7}"
+else
+  npx --yes wrangler versions upload --config "$out/wrangler.jsonc" --preview-alias preview \
+    --message "preview of ${head:0:7}"
+fi

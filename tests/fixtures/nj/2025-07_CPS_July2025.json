@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nj/2026-10-07/2025-07_CPS_July2025.pdf",
+  "url": "https://nj.gov/humanservices/dfd/news/reports/pdf/cps/2025/CPS_July2025.pdf",
+  "raw_sha256": "2b9e0f8632bbf1cd80dcd01362dc80fc57afc5f0d7796f2274e6ce313b680da7",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "the July 2025 baseline; NJ TOTAL persons is printed without a comma"
+}

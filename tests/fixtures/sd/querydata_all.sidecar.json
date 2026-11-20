@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/sd/2026-10-15/querydata_all.json",
+  "url": "https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/querydata?synchronous=true#benefit_period=all",
+  "raw_sha256": "37f48cceff1ffaebfed7ec8dceedbc88939d17efbebb228a52e87b2d53fe194a",
+  "fetch_date": "2026-10-15",
+  "why_this_file": "the statewide query of the same pull: every month the dashboard lists, and the state row for each"
+}

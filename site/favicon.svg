@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The page's mark: a falling line over a baseline, the national path in outline.
+       Dark ground and light stroke so it reads on light and dark browser tabs alike. -->
+  <rect width="32" height="32" rx="6" fill="#173f74"/>
+  <path d="M6 24h20" stroke="#8fb4e8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M6 9l6 2 5 6 4 1 5 3" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-10-03/2026-05_CaseloadSummaryReportMay2026.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/v1781706966/jfs.ohio.gov/pams/CaseloadSummaryReportMay2026.pdf",
+  "raw_sha256": "04c99765bf508f0d8a23ab3173eaa3d01272e9ec856ca3d86319304c6cead8d7",
+  "fetch_date": "2026-10-03",
+  "why_this_month": "latest issue; the SNAP table misprints Def/Paudling"
+}

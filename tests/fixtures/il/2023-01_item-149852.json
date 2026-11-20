@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/il/2026-10-07/2023-01_item-149852.html",
+  "url": "https://www.dhs.state.il.us/page.aspx?item=149852",
+  "raw_sha256": "a32348bdaa61878dea5a79ad8c000c7823c8bb7c43d44451cd6ee1c01e61aed8",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "first month in scope; old short office names ('Kane - Elgin'), '-' in summary name cells, no SPECIALTY OFFICES row"
+}

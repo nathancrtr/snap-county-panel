@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/la/2026-10-04/fy2026_FS_Apps.pdf",
+  "url": "https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Apps.pdf",
+  "raw_sha256": "0c7c29a7b2ba9c39721b4174ee1f39a037fcdc792e45691fcd198cc75d995a2a",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "SFY 2026 applications; January 2026 certifications for Other print 34 + 1 = 36"
+}

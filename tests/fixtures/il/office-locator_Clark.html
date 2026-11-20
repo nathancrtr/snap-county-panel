@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+		<title>IDHS: Office Locator</title>
+		<meta name="description" content="The Illinios Department of Human Services helps Illinoisans and their families become healthy and self-sufficient.">
+		<meta property="og:title" content="IDHS: Office Locator">
+		<meta property="og:type" content="website">
+		<meta property="og:url" content="https://www.dhs.state.il.us/page.aspx?module=12&officetype=5&county=Clark">
+        <!-- Google Tag Manager -->
+		<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJLG8CH');</script>
+		<!-- End Google Tag Manager -->
+		<style type="text/css">@import "Custom_DHS/Config_WebSite/Page.css";</style>
+		<style type="text/css">@import "Custom_DHS/Config_WebSite/Site.css";</style>
+		<style type="text/css">@import "Custom_DHS/Config_WebSite/SiteScreen.css";</style>
+		<style type="text/css">@import "Custom_DHS/Config_WebSite/dccSite.css?a=abc";</style>
+		<style type="text/css">@import "Custom_DHS/OfficeLocator/OfficeLocator.css";</style>
+		
+				<script type="text/javascript" src="Core/Common/Constants.js"></script>
+				<script type="text/javascript" src="Core/Common/Utility.js"></script>
+				<script type="text/javascript" src="Core/Common/SortableTable.js"></script>
+				<script type="text/javascript" src="Custom_DHS/Config_WebSite/Site.js"></script>
+		<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?sensor=false"></script>
+		<script type="text/javascript" src="Custom_DHS/OfficeLocator/SearchOffice.js"></script>
+		
+		<script type="text/javascript">
+					window.onload = function() {
+						OneNet.Core.loadPage();
+						loadSearchOffice();
+			}
+		</script>
+	</head>
+	<body class="site-2 section-27893 item-27893 module-12 type-0">
+	
+	<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJLG8CH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+		<div id="Header" role="banner">
+			<div id="Header1">
+<div id="SkipNavDiv">
+	<a href="#Content">Skip to Main Content</a>
+</div><!-- <div id="AlertDiv"> --><!-- <span>Anyone, 6 months or older, is eligible to receive the COVID-19 vaccine. Find your nearest vaccination location at <a href="https://www.vaccines.gov/">vaccines.gov</a>.</span> --><!-- span>View up to date information on Illinois' <span class="nowrap">(COVID-19)</span> vaccine plan and vaccination eligibility from the <a href="https://coronavirus.illinois.gov/s/vaccination-plan-overview"><span class="nowrap">State of Illinois</span> Coronavirus Response Site</a></span --><!-- p>View up to date information on how Illinois is handling the Coronavirus Disease <span class="nowrap">(COVID-19)</span> from the <a href="https://coronavirus.illinois.gov/"><span class="nowrap">State of Illinois</span> Coronavirus Response Site</a></p --><!-- p>View up-to-date information for IDHS staff and providers on the <a href="page.aspx?item=123118">IDHS Coronavirus Page</a></p --><!-- </div> --><div id="WeglotDiv"></div><script type="text/javascript" src="https://cdn.weglot.us/weglot.min.js"></script><script>
+						Weglot.initialize({
+							api_key: 'wg_e472f7a29cf6c9028b1cf3d9a2885de85',   
+							switchers: [{ button_style: { full_name: true, with_name: true,	is_dropdown: true, with_flags: false, flag_type: "circle" },
+							location: {	target: "#WeglotDiv", sibling: null }}]
+						});
+					</script></div>
+			<div id="Header2"><div id="LogoDiv"><span class="brand"><a href="?item=27893"><img src="Custom_DHS/Config_WebSite/Images/IDHS.png" alt="IDHS" /></a><br /><strong>Illinois Department <span class="nowrap">of Human Services</span></strong><br /><small>JB Pritzker, Governor · <span class="nowrap">Dulce M. Quintero, Secretary</span></small></span></div></div>
+			<div id="Header3">
+<div id="QuickSearchDiv">
+	<form id="QuickSearchForm" action="page.aspx?module=1&amp;item=27893" method="post">
+		<input type="text" class="textbox" id="QuickSearchTextBox" name="QuickSearch" aria-label="Search" placeholder="Search" value="" />
+		<button type="submit" class="button" id="QuickSearchButton" name="SearchOneNet"><img src="Custom_DHS/Config_WebSite/Images/searchIcon.png" alt="Search" /></button>
+	</form>
+</div><div id="MenuDiv" role="navigation" aria-label="Site"><ul><li><a href="?item=27894" class="section-27894">Customers</a></li><li><a href="?item=27896" class="section-27896">Providers</a></li><li><a href="?item=27897" class="section-27897">About</a></li><li><a href="?item=30247" class="item-30247">News</a></li><li><a href="?item=29757" class="item-29757">Contact</a></li></ul></div></div>
+		</div>
+		<div id="Main" role="main" class="hasMain-1-2">
+			<a id="Content" tabindex="-1"></a>
+			<div id="Main1">
+<div id="HeadingDiv" class="">
+	<h1>Office Locator</h1>
+</div></div>
+			<div id="Main2">
+				<form method="post" action="./page.aspx?module=12&amp;officetype=5&amp;county=Clark" id="MainForm" class="containsRequiredFields">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUJNjkyODczMjY0ZGSMTxUEUYHoxjsPZekKx1w0R5ODeQ==" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="3989C74E" />
+					
+<div class="OfficeLocator" id="SearchOffice">
+	
+	
+		<div class="alert highlight" style="padding: 0.75em 1em;">
+			
+				
+				<p>For Cash, SNAP &amp; Medical Assistance, please visit <a href="https://abe.illinois.gov/">ABE.Illinois.gov</a>, call <a href="tel:+18008436154">1-800-843-6154</a>.</p>
+			
+		</div>
+		
+		<p>Search for a IDHS Office or Service Provider by selecting your county, and, for Cook County, your ZIP Code:</p>
+		<div id="SearchForm">
+			<div id="OfficeTypeField" class="dropdownlist field">
+				<label for="SearchOffice_OfficeTypeDropDownList" id="SearchOffice_OfficeTypeLabel" class="aligned">Select an Office Type:</label> <select name="SearchOffice$OfficeTypeDropDownList" id="SearchOffice_OfficeTypeDropDownList">
+	<option value="">All</option>
+	<option value="1">Administrative Office</option>
+	<option value="18">Better Birth Outcomes-Navigation</option>
+	<option value="12">Better Birth Outcomes-Comprehensive</option>
+	<option value="26">Chicago Family Connects</option>
+	<option value="2">Child Care Resource &amp; Referral</option>
+	<option value="16">Comprehensive Community-Based Youth Services</option>
+	<option value="3">Developmental Disability Services</option>
+	<option value="17">Domestic Violence Victim Services</option>
+	<option value="4">Early Intervention</option>
+	<option selected="selected" value="5">Family Community Resource Center</option>
+	<option value="13">Family Planning</option>
+	<option value="24">Free Legal Services</option>
+	<option value="25">High Risk Family Case Management</option>
+	<option value="6">Mental Health</option>
+	<option value="15">Partner Abuse Intervention Services</option>
+	<option value="19">Rape Crisis Center</option>
+	<option value="20">Recovery Residence - Recovery Home</option>
+	<option value="21">Recovery Residence - Oxford House</option>
+	<option value="7">Rehabilitation Services</option>
+	<option value="8">Residential School</option>
+	<option value="30">SNAP Connect-Outreach</option>
+	<option value="27">SNAP Restaurant Meals Program</option>
+	<option value="10">State Psychiatric Hospital</option>
+	<option value="11">Women, Infants and Children (WIC)</option>
+
+</select>
+			</div>
+			<div id="CountyField" class="dropdownlist field">
+				<label for="SearchOffice_CountyDropDownList" id="SearchOffice_CountyLabel" class="aligned">Select your County:</label> <select name="SearchOffice$CountyDropDownList" id="SearchOffice_CountyDropDownList">
+	<option value="">All</option>
+	<option value="Adams">Adams</option>
+	<option value="Alexander">Alexander</option>
+	<option value="Bond">Bond</option>
+	<option value="Boone">Boone</option>
+	<option value="Brown">Brown</option>
+	<option value="Bureau">Bureau</option>
+	<option value="Calhoun">Calhoun</option>
+	<option value="Carroll">Carroll</option>
+	<option value="Cass">Cass</option>
+	<option value="Champaign">Champaign</option>
+	<option value="Christian">Christian</option>
+	<option selected="selected" value="Clark">Clark</option>
+	<option value="Clay">Clay</option>
+	<option value="Clinton">Clinton</option>
+	<option value="Coles">Coles</option>
+	<option value="Cook">Cook</option>
+	<option value="Crawford">Crawford</option>
+	<option value="Cumberland">Cumberland</option>
+	<option value="DeKalb">DeKalb</option>
+	<option value="DeWitt">DeWitt</option>
+	<option value="Douglas">Douglas</option>
+	<option value="DuPage">DuPage</option>
+	<option value="Edgar">Edgar</option>
+	<option value="Edwards">Edwards</option>
+	<option value="Effingham">Effingham</option>
+	<option value="Fayette">Fayette</option>
+	<option value="Ford">Ford</option>
+	<option value="Franklin">Franklin</option>
+	<option value="Fulton">Fulton</option>
+	<option value="Gallatin">Gallatin</option>
+	<option value="Greene">Greene</option>
+	<option value="Grundy">Grundy</option>
+	<option value="Hamilton">Hamilton</option>
+	<option value="Hancock">Hancock</option>
+	<option value="Hardin">Hardin</option>
+	<option value="Henderson">Henderson</option>
+	<option value="Henry">Henry</option>
+	<option value="Iroquois">Iroquois</option>
+	<option value="Jackson">Jackson</option>
+	<option value="Jasper">Jasper</option>
+	<option value="Jefferson">Jefferson</option>
+	<option value="Jersey">Jersey</option>
+	<option value="Jo Daviess">Jo Daviess</option>
+	<option value="Johnson">Johnson</option>
+	<option value="Kane">Kane</option>
+	<option value="Kankakee">Kankakee</option>
+	<option value="Kendall">Kendall</option>
+	<option value="Knox">Knox</option>
+	<option value="LaSalle">LaSalle</option>
+	<option value="Lake">Lake</option>
+	<option value="Lawrence">Lawrence</option>
+	<option value="Lee">Lee</option>
+	<option value="Livingston">Livingston</option>
+	<option value="Logan">Logan</option>
+	<option value="Macon">Macon</option>
+	<option value="Macoupin">Macoupin</option>
+	<option value="Madison">Madison</option>
+	<option value="Marion">Marion</option>
+	<option value="Marshall">Marshall</option>
+	<option value="Mason">Mason</option>
+	<option value="Massac">Massac</option>
+	<option value="McDonough">McDonough</option>
+	<option value="McHenry">McHenry</option>
+	<option value="McLean">McLean</option>
+	<option value="Menard">Menard</option>
+	<option value="Mercer">Mercer</option>
+	<option value="Monroe">Monroe</option>
+	<option value="Montgomery">Montgomery</option>
+	<option value="Morgan">Morgan</option>
+	<option value="Moultrie">Moultrie</option>
+	<option value="Ogle">Ogle</option>
+	<option value="Peoria">Peoria</option>
+	<option value="Perry">Perry</option>
+	<option value="Piatt">Piatt</option>
+	<option value="Pike">Pike</option>
+	<option value="Pope">Pope</option>
+	<option value="Pulaski">Pulaski</option>
+	<option value="Putnam">Putnam</option>
+	<option value="Randolph">Randolph</option>
+	<option value="Richland">Richland</option>
+	<option value="Rock Island">Rock Island</option>
+	<option value="St Clair">St Clair</option>
+	<option value="Saline">Saline</option>
+	<option value="Sangamon">Sangamon</option>
+	<option value="Schuyler">Schuyler</option>
+	<option value="Scott">Scott</option>
+	<option value="Shelby">Shelby</option>
+	<option value="Stark">Stark</option>
+	<option value="Stephenson">Stephenson</option>
+	<option value="Tazewell">Tazewell</option>
+	<option value="Union">Union</option>
+	<option value="Vermilion">Vermilion</option>
+	<option value="Wabash">Wabash</option>
+	<option value="Warren">Warren</option>
+	<option value="Washington">Washington</option>
+	<option value="Wayne">Wayne</option>
+	<option value="White">White</option>
+	<option value="Whiteside">Whiteside</option>
+	<option value="Will">Will</option>
+	<option value="Williamson">Williamson</option>
+	<option value="Winnebago">Winnebago</option>
+	<option value="Woodford">Woodford</option>
+
+</select>
+				<span id="ZipCodeField" class="textbox field disabled nowrap">
+					and <label for="SearchOffice_ZipCodeTextBox" id="SearchOffice_ZipCodeLabel">ZIP:</label> <input name="SearchOffice$ZipCodeTextBox" type="text" maxlength="5" size="5" id="SearchOffice_ZipCodeTextBox" class="zipcode textbox" inputmode="numeric" pattern="[0-9]*" />
+				</span>
+			</div>
+			<div id="FindOfficesField" class="button field">
+				<input type="submit" name="SearchOffice$FindOfficesButton" value="Find Offices" id="SearchOffice_FindOfficesButton" class="submit button" />
+			</div>
+		</div>
+		<!-- div id="LinkStack">
+			<p>
+				<a id="HelpLink" href="?item=26897">Help</a>  |
+				<a id="FAQ" href="?item=26897#a_toc12">FAQ</a> |
+				<a id="Contact" href="http://www.dhs.state.il.us/page.aspx?item=29757">Contact DHS</a>
+			</p>
+		</div -->
+		
+			
+			<style>
+				/* Leaflet + popup styles */
+				#OfficeMap { margin-top: 0.5em; border: 1px solid #ccc; border-radius: 4px; background: #eef; }
+				.office-popup strong { display: block; margin-bottom: 2px; }
+				.office-popup .office-type { color: #555; font-style: italic; font-size: 0.9em; }
+				.office-popup .directions-link { display: inline-block; margin-top: 4px; }
+				#OfficeMapMessage { margin-top: 4px; color: #555; font-size: 0.9em; }
+				#OfficeMapLegend { margin-top: 8px; padding: 8px 12px; background: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; font-size: 0.85em; }
+			</style>
+			<div id="SearchResults">
+				<h2>IDHS Offices and Service Providers for Clark County </h2>
+				<div id="MapColumn">
+					<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+					<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+					<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+					<div id="OfficeMap" style="height: 450px; width: 100%; display: none;"></div>
+					<div id="OfficeMapMessage"></div>
+				</div><!-- MapColumn -->
+				
+					<ol id="OfficeList">
+					
+						<li>
+							<h3>IDHS Family Community Resource Center in Mid-Illinois</h3>
+							<span class="OfficeType">Family Community Resource Center</span>
+							<p class="OfficeAddress">
+								1550 Douglas St<br /> Charleston, IL 61920
+							</p>
+							<p class="OfficePhones">
+								Phone: <a href='tel:+12173452188'>(217) 345-2188</a>
+								<br />TTY: (866) 846-0527
+								<br />Fax: (217) 345-2190
+								
+								
+							</p>
+							
+							<p class="OfficeNote">You may also visit <a href="https://abe.illinois.gov/">ABE.Illinois.gov</a> or call the IDHS Help is Here toll-free line at 1-800-843-6154.</p>
+							<!-- input type="hidden" class="OfficeID" value="133" title="IDHS Family Community Resource Center in Mid-Illinois" / -->
+							<p class="OfficeMapLinks">
+								<span class="ShowMapLinkSpan"><a href="#OfficeMap" onclick="return showOfficeOnMap(133);" title="Show on map">Show on Map</a> | </span>
+								Directions:
+								<a href="http://maps.google.com/maps?daddr=1550 Douglas St,  Charleston, IL 61920" aria-label="Driving directions to this office: IDHS Family Community Resource Center in Mid-Illinois (Google Maps)">To this Office</a>
+								| <a href="http://maps.google.com/maps?saddr=1550 Douglas St,  Charleston, IL 61920" aria-label="Driving directions from this office: IDHS Family Community Resource Center in Mid-Illinois (Google Maps)">From this Office</a>
+							</p>
+
+							
+						</li>
+					
+						<li>
+							<h3>IDHS Long Term Care Resource Center - Medical Field Operations Downstate</h3>
+							<span class="OfficeType">Family Community Resource Center</span>
+							<p class="OfficeAddress">
+								707 E Wood Street<br /> Decatur, IL 62523
+							</p>
+							<p class="OfficePhones">
+								Phone: <a href='tel:+12173626515'>(217) 362-6515</a>
+								<br />TTY: (866) 324-5553
+								<br />Fax: (217) 362-6659
+								<br />Toll Free: <a href='tel:+18008436154'>(800) 843-6154</a>
+								<br />Website: <a href='https://abe.illinois.gov' target='_blank'>abe.illinois.gov</a>
+							</p>
+							
+							
+							<!-- input type="hidden" class="OfficeID" value="8271" title="IDHS Long Term Care Resource Center - Medical Field Operations Downstate" / -->
+							<p class="OfficeMapLinks">
+								<span class="ShowMapLinkSpan"><a href="#OfficeMap" onclick="return showOfficeOnMap(8271);" title="Show on map">Show on Map</a> | </span>
+								Directions:
+								<a href="http://maps.google.com/maps?daddr=707 E Wood Street,  Decatur, IL 62523" aria-label="Driving directions to this office: IDHS Long Term Care Resource Center - Medical Field Operations Downstate (Google Maps)">To this Office</a>
+								| <a href="http://maps.google.com/maps?saddr=707 E Wood Street,  Decatur, IL 62523" aria-label="Driving directions from this office: IDHS Long Term Care Resource Center - Medical Field Operations Downstate (Google Maps)">From this Office</a>
+							</p>
+
+							
+						</li>
+					
+					</ol>
+					
+			</div><!-- SearchResults -->
+			
+           <div>
+				<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+				<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+				<script type="text/javascript">
+				// Wait for DOM + RegisterStartupScript to finish injecting officeLocations
+				document.addEventListener('DOMContentLoaded', function () {
+					// officeLocations is registered by the code-behind via RegisterStartupScript
+				if (typeof officeLocations === 'undefined' || !officeLocations || officeLocations.length === 0) return;
+
+				var mapDiv = document.getElementById('OfficeMap');
+				if (!mapDiv) return;
+				mapDiv.style.display = 'block';
+
+				var map = L.map('OfficeMap').setView([40.0, -89.0], 7);
+
+				L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+					maxZoom: 19,
+					attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+				}).addTo(map);
+
+				var markerCluster = L.markerClusterGroup({
+					spiderfyDistanceMultiplier: 1.8,
+					maxClusterRadius: 50
+				});
+
+				// Color-coded SVG icons by office/service type
+				// Colors grouped by category for readability
+				var officeTypeColors = {
+					// Government offices / admin - dark blue
+					'Administrative Office':                '#1a3a5c',
+					'Family Community Resource Center':     '#1a5276',
+					// Child & family services - teal/green
+					'Child Care Resource & Referral':       '#0e8c6e',
+					'Early Intervention':                   '#16a085',
+					'Chicago Family Connects':              '#1abc9c',
+					'High Risk Family Case Management':     '#0b7b5e',
+					// Health & wellness - purple
+					'Mental Health':                        '#6c3483',
+					'Women, Infants and Children (WIC)':    '#8e44ad',
+					'Family Planning':                      '#a569bd',
+					'Better Birth Outcomes-Comprehensive':  '#7d3c98',
+					'Better Birth Outcomes-Navigation':     '#9b59b6',
+					// Safety & crisis - red/orange
+					'Domestic Violence Victim Services':    '#c0392b',
+					'Rape Crisis Center':                   '#e74c3c',
+					'Partner Abuse Intervention Services':  '#d35400',
+					'Comprehensive Community-Based Youth Services': '#e67e22',
+					// Recovery & disability - amber/brown
+					'Recovery Residence - Recovery Home':   '#b7950b',
+					'Recovery Residence - Oxford House':    '#d4ac0d',
+					'Developmental Disability Services':    '#b8860b',
+					'Rehabilitation Services':              '#ca8a04',
+					// Education - dark green
+					'Residential School':                   '#1e6b1e',
+					'State Psychiatric Hospital':           '#2e7d32',
+					// Legal & food assistance - steel blue
+					'Free Legal Services':                  '#2471a3',
+					'SNAP Restaurant Meals Program':        '#2980b9',
+					// Welcoming Center - olive
+					'Welcoming Center':                     '#6b7b3a'
+				};
+
+				var defaultColor = '#566573'; // gray fallback
+
+				// Escape a string for safe use inside an HTML attribute value
+				function escapeAttr(s) {
+					if (s == null) return '';
+					return String(s)
+						.replace(/&/g, '&amp;')
+						.replace(/"/g, '&quot;')
+						.replace(/'/g, '&#39;')
+						.replace(/</g, '&lt;')
+						.replace(/>/g, '&gt;');
+				}
+
+				// Build a divIcon with an embedded accessible name.
+				// Leaflet's marker "alt" option is not applied to divIcon markers (it only
+				// populates the alt attribute on <img>-based icons), so the accessible name
+				// must live inside the SVG itself via role="img" + aria-label + <title>.
+				// Icons are no longer cached because each marker needs its own unique label.
+				function createOfficeIcon(office) {
+					var color = officeTypeColors[office.officeType] || defaultColor;
+					var label = office.name + ' \u2014 ' + office.officeType + ', ' + office.city + ', ' + office.state;
+					var safeLabel = escapeAttr(label);
+
+					// WCAG 1.4.11: dark stroke (#1a1a1a) at 1.2 width gives the pin a high-contrast
+					// outline against any OSM tile color, independent of fill color.
+					var svg = '<svg viewBox="0 0 24 24" width="26" height="26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + safeLabel + '">'
+						+ '<title>' + safeLabel + '</title>'
+						+ '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" '
+						+ 'fill="' + color + '" stroke="#1a1a1a" stroke-width="1.2"/>'
+						+ '</svg>';
+
+					return L.divIcon({
+						html: svg,
+						iconSize: [26, 34],
+						iconAnchor: [13, 34],
+						popupAnchor: [0, -30],
+						className: ''
+					});
+				}
+
+				function formatPhone(phone) {
+					if (!phone) return '';
+					var digits = phone.replace(/\D/g, '');
+					if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.substring(1);
+					if (digits.length === 10) {
+						return '(' + digits.substring(0,3) + ') ' + digits.substring(3,6) + '-' + digits.substring(6);
+					}
+					return phone;
+				}
+
+				function buildPopup(o) {
+					var addr = o.address1 + '<br/>' + o.city + ', ' + o.state + ' ' + o.zip;
+					var phone = formatPhone(o.phone);
+					var directionsAddr = encodeURIComponent(o.address1 + ', ' + o.city + ', ' + o.state + ' ' + o.zip);
+
+					var html = '<div class="office-popup">';
+					html += '<strong>' + o.name + '</strong>';
+					html += '<span class="office-type">' + o.officeType + '</span>';
+					html += '<p style="margin:4px 0;">' + addr + '</p>';
+					if (phone) html += '<p style="margin:2px 0;">Phone: <a href="tel:' + phone + '">' + phone + '</a></p>';
+					html += '<a class="directions-link" href="https://maps.google.com/maps?daddr=' + directionsAddr + '" target="_blank" rel="noopener">Get Directions</a>';
+					html += '</div>';
+					return html;
+				}
+
+				// Build a legend showing only the office types present in this result set
+				var typesInResults = {};
+				officeLocations.forEach(function (o) {
+					if (o.lat != null && o.lng != null) {
+						typesInResults[o.officeType] = officeTypeColors[o.officeType] || defaultColor;
+					}
+				});
+
+				var typeKeys = Object.keys(typesInResults).sort();
+				if (typeKeys.length > 1) {
+					var legendHtml = '<div id="OfficeMapLegend" style="margin-top:8px; padding:8px 12px; background:#f8f8f8; border:1px solid #ddd; border-radius:4px; font-size:0.85em;">';
+					legendHtml += '<strong style="display:block; margin-bottom:4px;">Map Legend</strong>';
+					typeKeys.forEach(function (t) {
+						// WCAG 1.4.11: dark stroke (#333) at 1.5 width gives the swatch a high-contrast
+						// outline against the #f8f8f8 legend background, independent of fill color.
+						legendHtml += '<span style="display:inline-block; margin-right:14px; margin-bottom:2px; white-space:nowrap;">'
+							+ '<svg width="12" height="12" style="vertical-align:middle; margin-right:3px;"><circle cx="6" cy="6" r="5" fill="' + typesInResults[t] + '" stroke="#333" stroke-width="1.5"/></svg>'
+							+ t + '</span>';
+					});
+					legendHtml += '</div>';
+					mapDiv.insertAdjacentHTML('afterend', legendHtml);
+				}
+
+				var markersById = {};
+				officeLocations.forEach(function (o) {
+					if (o.lat == null || o.lng == null) return;
+
+					var marker = L.marker([o.lat, o.lng], {
+						icon: createOfficeIcon(o),
+						title: o.name + ' \u2014 ' + o.officeType,
+						alt: o.name + ' \u2014 ' + o.officeType + ', ' + o.city + ', ' + o.state,
+						keyboard: true
+					});
+					marker.bindPopup(buildPopup(o), { maxWidth: 280 });
+					markerCluster.addLayer(marker);
+					markersById[o.id] = marker;
+				});
+
+				// Expose a function the per-office "Show on Map" links can call
+				window.showOfficeOnMap = function (officeID) {
+					var marker = markersById[officeID];
+					if (!marker) return false;
+
+					var mapEl = document.getElementById('OfficeMap');
+					if (mapEl && mapEl.scrollIntoView) {
+						// IE11 does not support scrollIntoView options (behavior: 'smooth'),
+						// so we call it without arguments for cross-browser compatibility.
+						mapEl.scrollIntoView();
+					}
+
+					markerCluster.zoomToShowLayer(marker, function () {
+						marker.openPopup();
+					});
+					return false;
+				};
+
+				map.addLayer(markerCluster);
+
+				if (markerCluster.getLayers().length > 0) {
+					map.fitBounds(markerCluster.getBounds(), { padding: [40, 40] });
+					document.getElementById('OfficeMapMessage').textContent =
+						'Showing ' + markerCluster.getLayers().length + ' office location(s) on map.';
+				} else {
+					mapDiv.style.display = 'none';
+					document.getElementById('OfficeMapMessage').textContent =
+						'No offices with map coordinates found for this search.';
+				}
+			});
+			</script></div>
+		</div>
+		<div id="OfficeTypes">
+			<h2>Office Types</h2>
+			<ul class="fancyBullets">
+				<li><strong>Administrative Office</strong> - management of DHS services, programs and facilities </li>
+				<li><strong>Better Birth Outcomes-Comprehensive</strong> - provides pregnant and parenting clients with 1:1 nursing assessments and assistance to connect and engage with medical, social, and other supports</li>
+				<li><strong>Better Birth Outcomes-Navigation</strong> -  connects pregnant and parenting clients medical, social, and other benefits and supports available in Chicago.</li>
+				<li><strong>Chicago Family Connects</strong> -  provides evidence-based nurse home visiting and coordinated referral program for City of Chicago birthing families with newborns</li>
+				<li><strong>Child Care Resource &amp; Referral</strong> - information for parents looking for quality child care; and for child care providers </li>
+				<li><strong>Comprehensive Community-Based Youth Services</strong> - provides crisis assistance to youth, 11 to 17 years of age, who have run away from home or have been kicked out of their homes.</li>
+                <li><strong>Developmental Disability Services</strong> - provide information, assessment &amp; referral regarding developmental disabilities.</li>
+                <li><strong>Domestic Violence Victim Services</strong> - provide free and confidential services to help domestic violence victims attain safety and self sufficiency, and to promote violence prevention through education and outreach.</li>
+                <li><strong>Early Intervention</strong> - assessment of children age 0-3 for developmental delays </li>
+				<li><strong>Family Community Resource Center (Family &amp; Community Services)</strong> - "one-stop" centers for cash &amp; medical assistance, food stamps, and job services </li>
+				<li><strong>Family Planning</strong> - provides medical, social and educational services related to the avoidance, achievement, timing and spacing of pregnancy.</li>
+				<li><strong>Free Legal Services</strong> - Outside services which provide information and free civil legal guidance, and possible representation, for low-income, elderly, and other vulnerable individuals.</li>
+				<li><strong>High Risk Family Case Management</strong> - Provides nursing assessment, intervention, and service coordination to high risk pregnant & postpartum individuals and/or their high risk infants throughout pregnancy and the first one year after birth.</li>
+				<li><strong>Mental Health</strong> - information, assessment &amp; referral regarding mental health and mental illness </li>
+				<li><strong>Partner Abuse Intervention Services</strong> - DHS protocol-approved programs for perpetrators of intimate partner violence.</li>
+				<li><strong>Rape Crisis Centers</strong> - provide free and confidential crisis intervention services, counseling and advocacy for victims of sexual assault and their significant others.</li>
+                <li><strong>Recovery Residence</strong> - provides services for prevention, intervention, treatment and recovery support for individuals and families with or at risk for Substance Use Disorder </li>
+                <li><strong>Rehabilitation Services</strong> - assistance for people with disabilities looking for jobs or living independently </li>
+				<li><strong>Residential School</strong> - residential education and outreach programs for children with disabilities </li>
+				<li><strong>SNAP Connect-Outreach</strong> - checks SNAP eligibility and helps with applications, case support, and referrals to other resources.</li>
+				<li><strong>SNAP Restaurant Meals Program</strong> - allows Supplemental Nutrition Assistance Program (SNAP) customers who are elderly (60 years and older) and/or disabled and their spouses and homeless households to use their SNAP benefits to purchase prepared meals at participating restaurants using their Link card.</li>
+				
+				<li><strong>State Psychiatric Hospital</strong> - for children, adolescents and adults who need publicly-funded inpatient treatment </li>
+				
+				
+				<li><strong>Women, Infants and Children (WIC)</strong> - provides nutritious foods, education, counseling and support for pregnant women, new mothers, infants and children up to age 5. </li>
+				
+			</ul>
+		</div><!-- OfficeTypes -->
+	
+</div><!-- SearchOffice -->
+
+				
+
+<script type="text/javascript">
+//<![CDATA[
+var officeLocations = [{"id":133,"name":"IDHS Family Community Resource Center in Mid-Illinois","address1":"1550 Douglas St","city":"Charleston","state":"IL","zip":"61920","phone":"2173452188","officeType":"Family Community Resource Center","lat":39.483099,"lng":-88.196378},{"id":8271,"name":"IDHS Long Term Care Resource Center - Medical Field Operations Downstate","address1":"707 E Wood Street","city":"Decatur","state":"IL","zip":"62523","phone":"2173626515","officeType":"Family Community Resource Center","lat":39.839992,"lng":-88.947105}];//]]>
+</script>
+</form>
+			</div>
+			
+		</div>
+		<div id="Footer" role="contentinfo">
+			<div id="Footer1"><div id="FooterDiv"><p class="brand"><img src="Custom_DHS/Config_WebSite/Images/IDHS-white.png" alt="IDHS" /><br /><strong>Illinois Department <span class="nowrap">of Human Services</span></strong><br /><small>JB Pritzker, Governor · <span class="nowrap">Dulce M. Quintero, Secretary</span></small></p><p class="locator"><strong><a href="?item=26210">IDHS Office Locator</a></strong></p><p class="helpline"><strong>IDHS Help Line</strong><br />
+							1-800-843-6154<br />
+							1-866-324-5553 TTY
+						</p><ul class="socialmedia inline"><li><a href="https://www.facebook.com/www.dhs.state.il.us"><img src="Custom_DHS/Config_Website/Images/Facebook.png" alt="Facebook" /></a></li><li><a href="https://www.linkedin.com/company/illinois-department-of-human-service-bureau-of-recruitment-and-selection/"><img src="Custom_DHS/Config_Website/Images/Linkedin.png" alt="LinkedIn" /></a></li><li><a href="https://www.instagram.com/ilhumanservices/"><img src="Custom_DHS/Config_Website/Images/Instagram.png" alt="Instagram" /></a></li><li><a href="https://bsky.app/profile/ilhumanservices.bsky.social"><img src="Custom_DHS/Config_Website/Images/bluesky.png" alt="BlueSky" /></a></li><li><a href="https://www.youtube.com/channel/UCEbwKS7ZQ5WWvkPSeiQr8HA"><img src="Custom_DHS/Config_Website/Images/Youtube.png" alt="YouTube" /></a></li></ul><ul class="footerlinks inline"><li><a href="https://www2.illinois.gov">State of Illinois</a></li><li><a href="?item=32765" aria-label="Website Accessibility">Accessibility</a></li><li><a href="?item=31379" aria-label="Website Privacy">Privacy</a></li><li><a href="?item=32675">Report Abuse/Neglect</a></li><li><a href="?item=29757">Contact</a></li></ul><p class="copyright"><small>© 2023 Illinois Department of Human Services</small></p></div></div>
+			<div id="Footer2"><div id="LoginLinkDiv"><a class="nowrap" href="https://outlook.office.com/">Outlook Login</a></div></div>
+			
+		</div>
+	</body>
+</html>

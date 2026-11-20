@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mi/2026-10-13/2026-08_2026_08_GreenBook.pdf",
+  "url": "https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/Green-Book/2026_08_GreenBook.pdf?rev=3fd6342e46534c89a841a92f77e4df92",
+  "raw_sha256": "30c99bede7b1162d84ad6637f8fbb592f5bcd9831076899184fb17f6310f96a8",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "the latest month archived (posted 2026-09-10), the far end of the series; the source note quotes its statewide totals"
+}

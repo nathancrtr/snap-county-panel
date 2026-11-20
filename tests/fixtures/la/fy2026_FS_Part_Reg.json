@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/la/2026-10-04/fy2026_FS_Part_Reg.pdf",
+  "url": "https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Part_Reg.pdf",
+  "raw_sha256": "4606b645308fe189760054d1c93da69138dfdc9a4b6ae10d9e58cbca7c0ca452",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "SFY 2026 participation: July 2025 baseline; stray-space splits on Shreveport Region Totals (July 2025 page 24 prints 46,541 as '4 6,541'); February 2026 prints a region's benefits without $ or cents"
+}

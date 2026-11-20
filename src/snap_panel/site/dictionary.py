@@ -1,0 +1,315 @@
+"""The page's data dictionary: a one-sentence gloss for every panel column,
+measure and flag, and the channel each flag is drawn on
+(docs/site/design.md, *Encodings*). `site data` writes the entries the panel
+uses to `dictionary.json` and refuses a flag or measure with no entry here,
+so a new parser flag cannot reach the page unglossed.
+
+Glosses follow AGENTS.md's conventions and the parsers' docstrings, in their
+words where they have them. Every measure gloss was read against its source
+and ruled on in October 2026 (docs/site/dictionary-review-2026-10-28.md).
+Channels:
+
+    coverage  the cell or month is incomplete or outside the comparable
+              series: hatched on a map, hollow on a strip, a gap in a line
+    event     something happened that month: a dotted segment on a path
+    pair      describes the state's series against FNA's, not a point:
+              text in the headline block
+    series    describes every row of a series: a standing note on the page
+    band      the November 2025 lapse, drawn as a band
+    revision  FNA will revise the figure
+    note      a fact about one row's value that changes no mark: words in
+              the table only
+"""
+
+from __future__ import annotations
+
+CHANNELS = ("coverage", "event", "pair", "series", "band", "revision", "note")
+
+COLUMNS: dict[str, str] = {
+    "state_fips": "Two-digit FIPS code of the state.",
+    "county_fips": "Five-digit FIPS code of the county the unit is, null for a unit that is not one county.",
+    "source_unit_id": "The unit's id, `<source_id>:<code>`, as the source reports it; FNA's state rows are `fns:<state_fips>`.",
+    "month": "The month the count is for, YYYY-MM, as the source labels it.",
+    "measure": "What the value counts; see the measures below.",
+    "value": "The count, in whole persons, households, applications or dollars; null where the source has none, never zero.",
+    "source_id": "The source the row was read from, a key of the sources registry.",
+    "vintage": "The date the raw file was fetched, which names its directory under data/raw/<source_id>/.",
+    "raw_sha256": "SHA-256 of the archived raw file the value was read from.",
+    "flags": "Words about the row; see the flags below.",
+}
+
+# The fields of the state and unit files that are not panel columns, the ones a reader of the
+# JSON would otherwise have to guess; `site data` writes them to dictionary.json as `fields`.
+FIELDS: dict[str, str] = {
+    "paths": "A unit file's paths, one per page measure the unit has, keyed by measure: each month's value and its cumulative percent change from the unit's segment base.",
+    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment.",
+    "state_change_pct": "The state's own cumulative percent change in the same measure and month, from the same kind of base.",
+    "national_change_pct": "The nation's cumulative percent change in FNA's persons from July 2025; null for any measure but persons.",
+    "usable": "Whether the month is drawn: the state's month is complete and in the current series, and the unit's own row is present and not partial, out of series, not reported or suppressed.",
+    "flags": "In a unit file, the flags on the unit's own row; the state-against-FNS (`pair`) flags are not here, being the state's. In a mechanism panel, the flags every row carries; in its row, that row's other flags.",
+    "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
+    "county_name": "The name of the unit's county as Census prints it (\"Kane County\"); null where the unit is not one county.",
+    "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit that is one county or none.",
+    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the map shades by these and the strip and tables keep the units apart.",
+    "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
+    "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
+    "deviation_pts": "The change less the state's change, in percentage points.",
+    "small": "True when persons at the base are under 500, the analysis design's dispersion threshold.",
+    # The mechanism panels (docs/site/design.md, *Mechanism panels (v1.1)*; site/mechanism.py).
+    "mechanism": "A state file's mechanism panels, in the order the page draws them; empty for a state with none (only Louisiana, California and North Carolina have them).",
+    "rows": "A mechanism panel's periods, oldest first, from its axis start to the page's axis end wherever the source has the period.",
+    "period": "A mechanism row's month (YYYY-MM) or, for a weekly panel, the first day of its week (YYYY-MM-DD).",
+    "period_end": "The last day of a weekly row's week, where the page plots it; null for a monthly row.",
+    "month_meaning": "What a mechanism panel's month is: `effective`, the month closures took effect (one after the report month); `report`, the month the source reports; `cohort`, the month the households' reports fell due.",
+    "drawn": "Whether a mechanism row is drawn: false for a partial month, a source defect, a month outside the comparable series, or one with no value to draw, whose values are then all null.",
+    "missing_units": "The units that did not report in a partial month of a mechanism panel, so the Statewide figure lacks them.",
+    "segment": "Which part of a series a month is in: `series`, `before_series_break` (never drawn) or `after_series_break` (drawn as a series of its own); the page joins nothing across a break.",
+    "breaks": "The periods at which a mechanism panel's drawn series start a new series (`series_break`).",
+    "axis_start": "The month a mechanism panel's chart starts: that of its first drawn row; earlier rows are in the table, not on the chart.",
+    "notes": "A mechanism panel's notes, written by a person in docs/site/state-notes.yaml, printed under the panel.",
+    "incomplete": "True on the latest four drawn cohorts of a renewal-cohort panel, whose outcomes are counted up to four months on and will move when the file is released again.",
+    "procedural_share_pct": "Procedural closures as a percent of all closures, 100 * closures_procedural_total / closures_total.",
+    "certification_rate_pct": "Applications certified as a percent of those certified or rejected, 100 * certified / (certified + rejected).",
+    "approval_rate_pct": "Applications approved as a percent of those approved or denied, 100 * applications_approved / (applications_approved + denials).",
+    "procedural_denial_share_pct": "Denials for procedural reasons as a percent of all denials, 100 * denials_procedural / denials.",
+    "net_flow": "Cases added less cases discontinued in the month, cases_added - closures.",
+    "renewals_due": "Households whose SAR 7 or RRR fell due in the cohort month, the two summed.",
+    "renewals_not_submitted": "Households due that submitted neither timely, untimely nor late: due less the six submitted outcomes, SAR 7 and RRR together.",
+    "renewals_ineligible": "Households that submitted and were found ineligible, timely, untimely or late, SAR 7 and RRR together.",
+    "not_submitted_share_pct": "Households due that did not submit, as a percent of households due, SAR 7 and RRR together.",
+    "ineligible_share_pct": "Households found ineligible as a percent of those that submitted, SAR 7 and RRR together.",
+    "sar7_not_submitted_share_pct": "Households whose SAR 7 (semi-annual report) fell due and did not submit it, as a percent of those due.",
+    "rrr_not_submitted_share_pct": "Households whose RRR (recertification) fell due and did not submit it, as a percent of those due.",
+    "apps_timely_30d_pct": "California's published percent of applications decided within 30 days, statewide, from the CalFresh dashboard (not a panel value).",
+    "apps_timely_expedited_pct": "California's published percent of expedited applications decided within seven days, statewide, from the CalFresh dashboard (not a panel value).",
+    "apps_timely_all": "North Carolina's applications processed on time in the week, statewide (from its weekly timeliness report, not a panel value).",
+    "apps_untimely_all": "North Carolina's applications not processed on time in the week, statewide (from its weekly timeliness report, not a panel value).",
+    "timely_share_pct": "North Carolina's applications processed on time as a percent of all processed in the week, 100 * timely / (timely + untimely); equal to the share the state publishes.",
+    "timely_expedited_share_pct": "North Carolina's expedited applications processed on time as a percent of expedited applications processed in the week.",
+    "timely_not_expedited_share_pct": "North Carolina's other (not expedited) applications processed on time as a percent of those processed in the week.",
+}
+
+FLAGS: dict[str, tuple[str, str]] = {
+    # coverage
+    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA."),
+    "not_reported": ("coverage", "The source printed no figure for this cell; the value is null, not zero."),
+    "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
+    "before_series_break": ("coverage", "The month falls before a change in the count's definition that precedes the July 2025 baseline, so it is not comparable with the baseline."),
+    "after_series_break": ("coverage", "The month falls after a change in the count's definition that follows the July 2025 baseline, so it is a new series not comparable with the baseline."),
+    # event
+    "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
+    "unexplained_spike": ("event", "A one-month jump in every measure that the source does not explain (Wisconsin, August 2026)."),
+    "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
+    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far below the month before), so the value is null or kept with this mark."),
+    "series_break": ("event", "The first month of a new series: the count's definition changed this month."),
+    "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
+    "redets_extended_storm": ("event", "Louisiana's footnote for the month: \"August REDETS & SRs were extended one month due to Tropical Storm Arthur\"."),
+    # pair
+    "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
+    "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),
+    "fns_missing": ("pair", "The state has reported the month and FNA has not yet."),
+    "fns_benefits_diverge": ("pair", "Benefit dollars fall outside 0.95 to 1.60 of FNA's figure, the guard for a dropped or doubled county; FNA's cost is net of returns and the states publish gross issuance, so about 1.00 to 1.02 is normal."),
+    # series
+    "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
+    "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
+    "issuance_month": ("series", "The month is the month benefits were issued, which may be one month before the month they are for."),
+    "pdf_series": ("series", "The value is from the state's earlier PDF reports, not the dashboard the rest of the series comes from."),
+    "derived": ("series", "The source does not print this figure; it is computed from two it does (adults are persons less children)."),
+    "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in."),
+    "from_prior_month_column": ("series", "Read from a later report's prior-month column; the archive holds no report for the month itself."),
+    "from_year_ago_column": ("series", "Read from a later report's year-ago column; the archive holds neither the month's own report nor one whose prior month it is."),
+    "cohort_month": ("series", "The month is the cohort month when the households' reports or renewals fell due; outcomes are counted up to four months later, so recent months are incomplete."),
+    "closure_effective_month": ("series", "The month is the first month the closed cases received nothing, one month after the report that counts them."),
+    # band
+    "shutdown_nov2025": ("band", "November 2025, the month of the federal funding lapse."),
+    # revision
+    "fns_preliminary": ("revision", "FNA calls this month's figure preliminary and will revise it."),
+    "fns_initial": ("revision", "FNA calls this month's figure initial, its first release, and will revise it."),
+    # note
+    "cents_rounded": ("note", "The source printed dollars and cents; the value is rounded half up to whole dollars."),
+    "reportmonth_mismatch": ("note", "The row's report-month column names the month before its sheet; the sheet's month is kept, and the state's summary totals agree with it."),
+}
+
+MEASURES: dict[str, str] = {
+    # the page's series
+    "persons": "People receiving SNAP in the month (the source's recipients, participants, clients or eligible individuals).",
+    "households": "Households, or cases, receiving SNAP in the month.",
+    "persons_adults": "Recipients the source counts as adults: 18 and over where it says so (Louisiana, South Dakota, and Oregon's persons less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's is persons less children.",
+    "persons_children": "Recipients the source counts as children: under 18 where it says so (Louisiana, Oregon, South Dakota), under 22 and living with a parent in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's probably excludes disabled children (docs/sources/mo.md).",
+    "benefits_usd": "Benefits issued for the month, in whole dollars; the states publish gross issuance and FNA a net cost, so the two differ by about 1 percent.",
+    # components and subsets
+    "persons_age_0_4": "Recipients aged 0 to 4.",
+    "persons_age_lt5": "Recipients under 5.",
+    "persons_age_5_17": "Recipients aged 5 to 17.",
+    "persons_age_18_59": "Recipients aged 18 to 59 (Missouri: those not counted as disabled).",
+    "persons_age_60_64": "Recipients aged 60 to 64.",
+    "persons_age_60plus": "Recipients aged 60 and over (Missouri: those not counted as disabled; New Jersey: a subset that can overlap the disabled).",
+    "persons_age_65p": "Recipients aged 65 and over.",
+    "persons_disabled": "Recipients the source counts as disabled: in Missouri one of four exclusive categories beside children, 18 to 59 and 60 and over; in New Jersey and Oregon a subset that can overlap the age groups.",
+    "persons_students": "Recipients the source counts as students (Oregon: students of higher education), a subset that can overlap the others.",
+    "persons_homeless": "Recipients the source counts as homeless (Oregon: unhoused individuals), a subset that can overlap the others.",
+    "persons_fa_only": "Florida's \"Food Assistance Only\" clients, a subset the state does not define.",
+    "persons_pa": "Recipients in households that also receive public (cash) assistance.",
+    "persons_non_pa": "Recipients in households that do not receive public (cash) assistance.",
+    "households_pa": "Households that also receive public (cash) assistance.",
+    "households_non_pa": "Households that do not receive public (cash) assistance.",
+    "persons_ta": "Recipients in households that also receive Temporary Assistance.",
+    "persons_non_ta": "Recipients in households that do not receive Temporary Assistance.",
+    "households_ta": "Households that also receive Temporary Assistance.",
+    "households_non_ta": "Households that do not receive Temporary Assistance.",
+    "benefits_usd_ta": "Benefits issued to households that also receive Temporary Assistance, in whole dollars.",
+    "benefits_usd_non_ta": "Benefits issued to households that do not receive Temporary Assistance, in whole dollars.",
+    "households_tanf": "Households also on Work First New Jersey (WFNJ), the state's TANF cash assistance.",
+    "households_snap": "Louisiana households on regular SNAP, outside the Combined Application Project.",
+    "households_lacap": "Louisiana households in the Louisiana Combined Application Project (LaCAP), a simplified SNAP for one-person households aged 60 or over who receive SSI.",
+    "persons_federal": "California recipients in federally funded CalFresh, the part comparable with FNA.",
+    "persons_state_only": "California recipients in the state-funded California Food Assistance Program (CFAP), which FNA does not count.",
+    "benefits_usd_federal": "California's federally funded issuance, in whole dollars.",
+    "benefits_usd_state": "California's state-funded (CFAP) issuance, in whole dollars.",
+    "persons_fytd_avg": "South Carolina's fiscal-year-to-date average monthly persons, as the state prints it (wrong in some issues).",
+    "households_fytd_avg": "South Carolina's fiscal-year-to-date average monthly households, as the state prints it (wrong in some issues).",
+    "benefits_usd_fytd": "South Carolina's fiscal-year-to-date benefits total, as the state prints it.",
+    # applications
+    "applications": "Applications received in the month (California, Louisiana; Florida counts requests for assistance); Colorado counts applications processed, by the month entered and lagged a month; Indiana does not define its count.",
+    "applications_received": "Applications received in the month.",
+    "applications_processed": "Applications decided in the month.",
+    "applications_approved": "Applications approved in the month.",
+    "applications_rejected": "Applications rejected (denied) in the month.",
+    "applications_expedited": "Applications handled under expedited service in the month (California: of those disposed of; Missouri: a heading the report does not define).",
+    "applications_online": "Applications received online in the month.",
+    "applications_disposed": "Applications decided in the month: approved, denied or withdrawn.",
+    "applications_approved_over_30d": "Applications approved after more than 30 days for a reason the county caused.",
+    "applications_withdrawn": "Applications withdrawn in the month.",
+    "applications_expedited_entitled": "Expedited applications found entitled to expedited service.",
+    "applications_expedited_not_entitled": "Expedited applications found not entitled to expedited service.",
+    "applications_expedited_issued_1_3d": "Applications found entitled to expedited service whose benefits were issued in 1 to 3 days.",
+    "applications_expedited_issued_4_7d": "Applications found entitled to expedited service whose benefits were issued in 4 to 7 days.",
+    "applications_expedited_issued_over_7d": "Applications found entitled to expedited service whose benefits were issued after more than 7 days.",
+    "applications_snap": "Louisiana regular SNAP applications received in the month.",
+    "applications_lacap": "Louisiana LaCAP applications received in the month.",
+    "applications_certified": "Louisiana applications certified in the month, decisions made in the month rather than outcomes of its applications.",
+    "applications_certified_snap": "Louisiana regular SNAP applications certified in the month.",
+    "applications_certified_lacap": "Louisiana LaCAP applications certified in the month.",
+    "applications_rejected_snap": "Louisiana regular SNAP applications rejected in the month.",
+    "applications_rejected_lacap": "Louisiana LaCAP applications rejected in the month.",
+    "denials": "Applications denied in the month.",
+    "denials_ineligible": "Applications denied with the household determined ineligible (the source's category).",
+    "denials_procedural": "Applications denied for procedural reasons.",
+    "denials_over_30d": "Applications denied after more than 30 days for a reason the county caused.",
+    # California's caseload movement (CF 296)
+    "cases_brought_forward": "Cases open at the start of the month.",
+    "cases_added": "Cases added during the month, the caseload's entries.",
+    "cases_added_approved": "Cases added by an application approved in the month.",
+    "cases_added_approved_overdue_federal": "Overdue applications approved in the month, federally funded.",
+    "cases_added_approved_overdue_1_30d": "Federally funded overdue applications approved 1 to 30 days late.",
+    "cases_added_approved_overdue_31_60d": "Federally funded overdue applications approved 31 to 60 days late.",
+    "cases_added_approved_overdue_61_90d": "Federally funded overdue applications approved 61 to 90 days late.",
+    "cases_added_approved_overdue_91d_plus": "Federally funded overdue applications approved 91 or more days late.",
+    "cases_added_reinstated": "Cases whose eligibility was reinstated with benefits pro-rated.",
+    "cases_added_other": "Cases added by other approvals.",
+    "cases_open": "Cases open during the month, those brought forward plus those added.",
+    "cases_open_federal": "Open cases funded wholly by the federal program.",
+    "cases_open_federal_state": "Open cases with both federal and state-funded members.",
+    "cases_open_state": "Open cases funded wholly by the state (CFAP).",
+    "persons_federal_cases": "Federally funded persons in the federal and combined open cases.",
+    "closures": "Cases discontinued during the month, the caseload's exits.",
+    "closures_es_incomplete_application": "Expedited cases discontinued for failure to complete the application process for ongoing benefits (the source's category).",
+    "cases_end_of_month": "Cases open at the end of the month, carried into the next.",
+    "recertifications": "Recertifications decided in the month.",
+    "recertifications_continued": "Recertifications that found the household still eligible.",
+    "recertifications_continued_overdue_federal": "Overdue recertifications approved in the month, federally funded.",
+    "recertifications_continued_overdue_1_30d": "Federally funded overdue recertifications approved 1 to 30 days late.",
+    "recertifications_continued_overdue_31_60d": "Federally funded overdue recertifications approved 31 to 60 days late.",
+    "recertifications_continued_overdue_61_90d": "Federally funded overdue recertifications approved 61 to 90 days late.",
+    "recertifications_continued_overdue_91d_plus": "Federally funded overdue recertifications approved 91 or more days late.",
+    "recertifications_ineligible": "Recertifications that found the household ineligible.",
+    "recertifications_overdue": "Recertifications overdue for a reason the county caused.",
+    # California's days to approve (CF 18)
+    "adp_expedited_approved_1_3d": "Initial expedited applications approved within 1 to 3 days.",
+    "adp_expedited_approved_4_7d": "Initial expedited applications approved within 4 to 7 days.",
+    "adp_expedited_approved_over_7d": "Initial expedited applications approved after more than 7 days.",
+    "adp_nonexpedited_approved_1_7d": "Initial non-expedited applications approved within 1 to 7 days.",
+    "adp_nonexpedited_approved_8_15d": "Initial non-expedited applications approved within 8 to 15 days.",
+    "adp_nonexpedited_approved_16_22d": "Initial non-expedited applications approved within 16 to 22 days.",
+    "adp_nonexpedited_approved_23_30d": "Initial non-expedited applications approved within 23 to 30 days.",
+    "adp_nonexpedited_approved_over_30d": "Initial non-expedited applications approved after more than 30 days.",
+    "churn_applications_disposed": "Applications decided in the cohort month.",
+    "churn_applications_recent_participant": "Applications decided in the cohort month from households that took part in the prior four full months.",
+    # North Carolina's ABAWD counts
+    "abawd_active": "North Carolina's ACTIVE COUNT of able-bodied adults without dependents by county, which the source does not define (issue #2).",
+    "abawd_closed": "North Carolina's CLOSED COUNT of able-bodied adults without dependents by county, which the source does not define (issue #2).",
+    # Louisiana's closures by reason, on the state row only
+    "closures_total": "Louisiana cases closed, every reason.",
+    "closures_earned_income_total": "Louisiana cases closed for earned income.",
+    "closures_unearned_income_total": "Louisiana cases closed for unearned income.",
+    "closures_other_eligibility_total": "Louisiana cases closed for other eligibility reasons.",
+    "closures_procedural_total": "Louisiana cases closed for procedural reasons.",
+    "closures_sanction_total": "Louisiana cases closed for sanctions.",
+    "closures_other_reasons_total": "Louisiana cases closed for other reasons.",
+    "closures_failed_net_income_test": "Louisiana cases closed: failed the net income test.",
+    "closures_failed_gross_income_test": "Louisiana cases closed: failed the gross income test.",
+    "closures_not_receiving_ssi": "Louisiana cases closed: the individual is not receiving SSI.",
+    "closures_failed_resource_test": "Louisiana cases closed: failed the resource test.",
+    "closures_failed_resource_transfer": "Louisiana cases closed under the reason \"Failed due to Resource Transfer\".",
+    "closures_voluntary_withdrawal": "Louisiana cases closed: voluntary withdrawal.",
+    "closures_failed_residency": "Louisiana cases closed: failed the residency requirement.",
+    "closures_out_of_home": "Louisiana cases closed: the individual is out of the home.",
+    "closures_incarcerated": "Louisiana cases closed: the applicant is incarcerated.",
+    "closures_no_eligible_children": "Louisiana cases closed: no eligible children.",
+    "closures_case_name_deceased": "Louisiana cases closed: the case name is deceased.",
+    "closures_failed_citizenship": "Louisiana cases closed: failed the citizenship requirement.",
+    "closures_not_purchase_prepare_together": "Louisiana cases closed: the individual does not purchase and prepare meals with the household.",
+    "closures_ipv_disqualified": "Louisiana cases closed: disqualified for an intentional program violation.",
+    "closures_program_requirement": "Louisiana cases closed: the individual does not meet a program requirement.",
+    "closures_other_eligibility_other": "Louisiana cases closed: other eligibility reasons not listed.",
+    "closures_age_requirement": "Louisiana cases closed: the individual does not meet the age requirement.",
+    "closures_benefits_in_another_case": "Louisiana cases closed: the individual receives benefits in another case.",
+    "closures_abawd_work_requirement": "Louisiana cases closed: an able-bodied adult without dependents did not meet the 20-hours-a-week work requirement.",
+    "closures_lacap_not_one_person": "Louisiana cases closed: not a one-person household, so ineligible for LaCAP.",
+    "closures_failed_to_provide_information": "Louisiana cases closed: required information not provided in time.",
+    "closures_failed_redetermination": "Louisiana cases closed: the redetermination was not completed.",
+    "closures_failed_interview": "Louisiana cases closed: the interview was not completed.",
+    "closures_failed_simplified_report": "Louisiana cases closed: the simplified report (SR), due at the midpoint of the certification period, was not completed.",
+    "closures_et_sanction": "Louisiana cases closed: Employment and Training sanction.",
+    "closures_qc_noncooperation": "Louisiana cases closed: did not cooperate with Quality Control.",
+    "closures_work_registration": "Louisiana cases closed: did not register for work with the Louisiana Workforce Commission (HiRE).",
+    "closures_sievs_noncompliance": "Louisiana cases closed: did not comply with the Statewide Income and Eligibility Verification System (SIEVS).",
+    "closures_application_withdrawal": "Louisiana cases closed: application withdrawn.",
+    "closures_client_request": "Louisiana cases closed at the client's request.",
+}
+
+# California's CF 18 counts come in two cohorts, one measure each: the stem's
+# gloss followed by the cohort's.
+PAIRED_MEASURES: dict[str, str] = {
+    "renewals_due": "Households whose report or renewal was due in the cohort month",
+    "renewals_timely_eligible": "Timely submissions in the cohort month, found eligible",
+    "renewals_timely_ineligible": "Timely submissions in the cohort month, found ineligible",
+    "renewals_untimely_eligible": "Untimely submissions in the cohort month, found eligible with no loss of benefits",
+    "renewals_untimely_ineligible": "Untimely submissions in the cohort month, found ineligible",
+    "renewals_late_eligible": "Late submissions in the month after the cohort month, found eligible with or without a loss of benefits",
+    "renewals_late_eligible_no_loss": "Late submissions in the month after the cohort month, found eligible with no loss of benefits",
+    "renewals_late_eligible_loss": "Late submissions in the month after the cohort month, found eligible with a loss of benefits (prorated applications included)",
+    "renewals_late_ineligible": "Late submissions in the month after the cohort month, found ineligible",
+    **{f"renewals_not_renewed_reapplied_m{n}_{o}": f"Households that did not renew and applied again {w} month after the cohort month, found {f}"
+       for n, w in ((1, "the first"), (2, "the second"), (3, "the third"), (4, "the fourth"))
+       for o, f in (("eligible", "eligible"), ("ineligible", "ineligible (withdrawals included)"))},
+    "churn_applications_recent_renewal": "Applications decided in the cohort month from households with a report or renewal due in the prior four full months",
+    "churn_denials_after_restoration": "Applications denied in the cohort month from households whose case was restored the month before",
+    **{f"churn_{d}_closed_m{n}": f"Applications {w} in the cohort month from households whose case closed {a} month{'s' if n > 1 else ''} before"
+       for d, w in (("denials", "denied"), ("approvals", "approved")) for n, a in ((1, "one"), (2, "two"), (3, "three"), (4, "four"))},
+}
+PAIR_SUFFIXES: dict[str, str] = {
+    "_sar7": "SAR 7 (semi-annual report) households",
+    "_rrr": "RRR (redetermination, recertification or reapplication: the annual renewal) households",
+}
+
+
+def measure_gloss(measure: str) -> str | None:
+    """The measure's gloss, or None when it has none."""
+    if measure in MEASURES:
+        return MEASURES[measure]
+    for suffix, cohort in PAIR_SUFFIXES.items():
+        stem = measure.removesuffix(suffix)
+        if stem != measure and stem in PAIRED_MEASURES:
+            return f"{PAIRED_MEASURES[stem]}; {cohort}."
+    return None

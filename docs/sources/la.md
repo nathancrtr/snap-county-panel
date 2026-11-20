@@ -1,0 +1,312 @@
+# Louisiana (la) — source verification
+
+Checked 2026-10-02 (UTC). Agency: Louisiana Department of Health (LDH) since October 1,
+2025; before that the Department of Children and Family Services (DCFS). Publication:
+"Program Statistics" PDFs by state fiscal year (July to June), by parish and region.
+
+## In brief
+
+Louisiana reports by parish (its counties): 64 parishes and one unit with no parish,
+`la:other_virtual`, the reports' Other and Virtual rows. The panel holds July 2024 to
+September 2026 in the build of 2026-11-19, with closures effective August 2024 to October
+2026. Persons and households are within 2% of FNA in every month except November 2025
+(persons 0.952, households 0.970; the federal funding lapse) and March 2026 (0.957 on
+both), which carry `fns_gap`. July 2025: 805,633 persons against FNA 800,046 (1.007) and
+396,857 households against 393,849 (1.008). Benefits are within about 1% of FNA except
+September and October 2024 (0.918, `fns_benefits_diverge`, and 0.952), the months after
+Hurricane Francine. August and September 2026 are `fns_missing`.
+
+`series_break` falls on October 2025, the first month under the Louisiana Department of
+Health, and the panel puts `after_series_break` on every later row (decided 2026-10-12).
+The ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 in
+October). Closures are statewide only and dated by the month they took effect
+(`closure_effective_month`). Closures effective December 2025 and February 2026 print the
+same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
+September 2026 carry `redets_extended_storm`. Benefits printed with cents are rounded half
+up and flagged `cents_rounded`. Section 10 says what the page's two Louisiana panels draw.
+
+## 1. Index and file URLs
+
+- Index pages (one per SFY): `https://ldh.la.gov/page/program-statistics-2025-2026`
+  (SFY 2026, July 2025 to June 2026), `https://ldh.la.gov/page/program-statistics-2026-2027`
+  (SFY 2027, July 2026 on), and `…-2024-2025`, `…-2023-2024`, `…-2022-2023`,
+  `…-2021-2022` (200); `…-2019-2020` and earlier return 404. The older URL
+  `https://www.ldh.la.gov/supplemental-nutrition-assistance-program/program-statistics-2025-2026`
+  returns 404; the `/page/` path is the live one. The LDH resources listing
+  `https://ldh.la.gov/resources?cat=178&d=0&y=0&s=0&q=` also lists the same PDFs.
+- File pattern: `https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats<YY>-<YY+1>/SNAP/fy<YYYY+1>_FS_<Report>.pdf`
+  where the report keys are `SFY_Totals`, `Rec_Pov`, `Cases`, `Redets`, `Cases_Rec`,
+  `Part_Reg`, `Ben_FY`, `Closures`, `Apps`, `Age`, `Apps_Reg`, `HH_Earned_Income`,
+  `Apps_Mon`. Case differs between years (`fy2025_fs_Part_Reg.pdf` lower-case `fs` in
+  SFY 2025, `fy2026_FS_Part_Reg.pdf` upper-case in SFY 2026; SFY 2026 `Age` is
+  `fy2026_FS_Age.pdf`); take hrefs from the index page.
+- July 2025 and the latest SFY 2026 month (June 2026):
+  `https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Part_Reg.pdf`
+  (Last-Modified Mon, 13 Jul 2026, 911,307 bytes; 24 pages, June 2026 first, July 2025
+  last). Latest month overall (August 2026):
+  `https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats26-27/SNAP/fy2027_FS_Part_Reg.pdf`
+  (Last-Modified Wed, 09 Sep 2026, 4 pages: August 2026, July 2026).
+
+## 2. Format
+
+PDF only; text layer clean (pdfplumber returns one parish per line). Each SFY file is
+cumulative and re-published as months are added (the SFY 2027 file already has two
+months). No Excel or CSV.
+
+## 3. Geography
+
+64 parishes grouped into nine regions (Region 1 - Orleans … Region 9 - Monroe), each
+with a "<Region> Region Totals" row, then `Other`, `Virtual 1`, `Virtual 2`, `Virtual 3`,
+their subtotal and `STATE TOTALS`. The subtotal prints as `Other/Virtual Totals` or
+`Others Totals`, varying by month within one file. "Other" holds a few hundred cases with
+no parish.
+
+## 4. Measures
+
+- `Part_Reg` "REGIONAL SNAP PARTICIPATION REPORT <MONTH YYYY>", header verbatim:
+  `PARISH SNAP LACAP TOTAL HH RECIPIENTS BENEFITS BENEFITS REINSTATED` with a line above
+  reading `BENEFITS` / `REINSTATED MINUS` (the last three columns are Benefits, Benefits
+  Reinstated, and Benefits minus Reinstated). Units: SNAP cases, LaCAP cases (Louisiana
+  Combined Application Project: a simplified SNAP for one-person households aged 60 or
+  over who receive SSI, per DCFS's LaCAP 2 brochure and policy K-1310, checked 2026-10-28), total households, recipients
+  (persons), dollars. Two pages per month, newest month first.
+- `Cases` "SNAP CASES BY PARISH & REGION / STATE FISCAL YEAR 2025-2026": one wide table,
+  header `July 2025 Aug 2025 … June 2026 CASE CHANGE PERCENT CHANGE CASE CHANGE PERCENT
+  CHANGE` (month-over-month and year-over-year; the text layer garbles one header word as
+  "CIANIE"). Households (total cases) only.
+- `Age` "SNAP RECIPIENTS BY CHILDREN AND ADULTS <Month YYYY>": `PARISH CHILDREN (UNDER
+  AGE 18) ADULTS TOTAL RECIPIENTS`, two pages per month.
+- `Apps` "SNAP APPLICATIONS PROCESSED <MONTH YYYY>": `Applications Received
+  Certifications Rejections % %` over `PARISH SNAP LaCAP Total SNAP LaCAP Total SNAP
+  LaCAP Total Certified Rejected`, by parish, two pages per month (24 pages for SFY 2026).
+- `Closures` "SNAP - Cases Closed by Reason / June Report - Closures Effective July
+  2026": state-level only, reason × count × percent (e.g. "Procedural Reasons Total
+  18,466 64.11%", "Failure to complete redet 5,594 19.42%", "Failed to complete interview
+  958 3.33%"). Not by parish.
+- `Apps_Mon`: state-level applications received by month with LaCAP split.
+  `Redets`, `Rec_Pov`, `HH_Earned_Income`, `Ben_FY`, `SFY_Totals`, `Cases_Rec`: state or
+  annual summaries (not inspected in full).
+
+## 5. Months available
+
+- On LDH: index pages exist from SFY 2022 (July 2021; contents of the 2022-2024 pages
+  not inspected) through August 2026 (checked 2026-10-02). July 2025 is in
+  the SFY 2026 file (STATE TOTALS July 2025: 396,857 cases; 805,633 recipients in the Age
+  report). Latest: August 2026 (SFY 2027 file). June 2026: 320,603 cases, 635,406
+  recipients, $118,390,311.60 benefits.
+- Lag: the SFY 2026 file was last modified 2026-07-13 (June data); the SFY 2027 file on
+  2026-09-09 (August data). About one to six weeks.
+
+## 6. Hazards
+
+- Program move: SNAP moved from DCFS to LDH on October 1, 2025 (LDH news "snap to ldh";
+  DCFS "transition2025"). LDH now hosts the pre-move SFY files too, under the same path
+  scheme, and the SFY 2026 tables run July 2025 to June 2026 without a visible break
+  (October 2025 387,703 cases → November 361,823 → December 371,568; the November dip
+  is the federal shutdown month, not the transfer). Record the break date anyway; the
+  reporting system may have changed.
+- Fetch: `ldh.la.gov` returns 403 to the project user agent (118-byte body) and 200 to a
+  browser user agent for the index pages. Directory listing is 403. On 2026-10-04 the
+  PDFs were served to the project agent; `archive()` falls back to the browser agent
+  when refused and logs which agent was used.
+- SFY files are cumulative and overwritten; vintages must be kept. The SFY 2027 index
+  page exists before the year is over, so discovery must handle a partial file.
+- The `Cases` wide table has blank-looking spacer rows that extract as "0 0" and region
+  header rows with trailing "0 0"; and in `Part_Reg` a value split by a space
+  ("Shreveport Region Totals 45,770 771 4 6,541 94,381 …" in July 2025, where 46,541
+  broke into "4 6,541"). Parse by token count per line and raise on surprises.
+- Parish names include spaces and periods ("St. John the Baptist" prints as "St. John";
+  "East Baton Rouge"; "LaSalle" prints "Lasalle"). Match on a fixed 64-name list.
+- `Other` and `Virtual` rows have no parish; include in state total checks only.
+- Filename case varies by year; use index hrefs.
+
+## 7. Retrieval and structure check
+
+Downloaded nine SFY 2026 PDFs and three SFY 2027 PDFs with curl using a browser user
+agent (HTTP 200, application/pdf); the project agent got 403 on every one.
+`fy2026_FS_Part_Reg.pdf`: 24 pages, two per month from June 2026 back to July 2025. Each
+page starts `REGIONAL SNAP PARTICIPATION REPORT` / `JUNE 2026` / `BENEFITS` / `REINSTATED
+MINUS` / `PARISH SNAP LACAP TOTAL HH RECIPIENTS BENEFITS BENEFITS REINSTATED`, then
+`Region 1 - Orleans` followed by parish lines such as `Jefferson 24,033 367 24,400 46,349
+$8,872,309.00 $0.00 $8,872,309.00`, a `Orleans Region Totals …` line, and so on through
+Region 9 on the second page, ending `Other 159 2 161 302 $607.00 $0.00 $607.00`, three
+`Virtual n 0 0 0 0 $0.00 $0.00 $0.00` lines, `Others Totals …` and `STATE TOTALS 315,608
+4,995 320,603 635,406 $118,390,311.60 $0.00 $118,390,311.60`. `fy2026_FS_Age.pdf` has
+the same page structure with three numeric columns (`Jefferson 20,503 25,846 46,349`).
+`fy2026_FS_Cases.pdf` is two pages with 12 month columns plus four change columns per
+parish.
+
+## 8. Pipeline findings (2026-10-04)
+
+From building `fetch/la.py` and `parse/la.py` against the SFY 2026 and SFY 2027 files
+fetched 2026-10-04 (4,784,657 bytes: two index pages, eight PDFs).
+
+- Link text is not unique on the index page: the FITAP section repeats "Applications
+  Processed" and "Cases Closed By Reason". Links are taken only from the SNAP section (the
+  `<h2>` anchored `id="SNAP"` to the next `<h2>`).
+- Last-Modified: SFY 2026 files 2026-07-13, SFY 2027 files 2026-09-09. The SFY 2027 files
+  hold July and August 2026; its Closures file holds the reports effective August and
+  September 2026.
+- Split numbers: every case in these files is on the `Shreveport Region Totals` row of
+  Part_Reg (July, September, October, November, December 2025, May and June 2026, July
+  2026). The cause is a space glyph drawn over the number's first digit, so the two words
+  touch (gap −0.06 pt). The parser joins touching words and flags the cell
+  `split_number_joined`. Region totals are checked, not emitted, so no emitted row carries
+  the flag yet. Age and Apps have no splits.
+- February 2026 Part_Reg prints the Shreveport region's BENEFITS as `19,064,931`, with no
+  `$` and no cents. The parser reads that as whole dollars; the row and region checks
+  confirm it.
+- Benefits carry cents in 33 parish-months and 8 statewide months across both files (for
+  example Caddo July 2025, `$8,944,944.80`). Emitted as whole dollars, rounded half-up, flagged
+  `cents_rounded`. Benefits Reinstated is $0.00 in every row and month.
+- Checks: every region total equals its parishes, every subtotal its Other and Virtual
+  rows, STATE TOTALS the regions plus the subtotal, and the Age report's total recipients
+  equal Part_Reg recipients for every parish and month, in all 14 months. The one
+  disagreement is January 2026 Apps certifications: Other prints `34 1 36` and STATE
+  TOTALS `11,605 462 12,068`. The printed total is kept and flagged `component_mismatch`.
+- Virtual 1-3 are zero in every report and month; Other and Virtual go to one non-county
+  unit, `la:other_virtual`.
+- Closures pages are headed "<Month> Report - Closures Effective <MONTH YYYY>". The
+  parser dates them by the effective month (flag `closure_effective_month`), so SFY 2026
+  covers August 2025 to July 2026 and closures effective July 2025 are in the SFY 2025
+  file, which is not fetched. Six category totals (earned income, unearned income, other
+  eligibility, procedural, sanction, other reasons) each equal their reasons, and State
+  Total equals the categories. "Application Withdrawal" falls under the sanction total.
+  The May 2026 report prints "Failure to comply with SIEVS" with no figures (null,
+  `not_reported`); no other month prints that reason. The August 2026 report carries the
+  footnote "*August REDETS & SRs were extended one month due to Tropical Storm Arthur*"
+  (flag `redets_extended_storm`); its procedural closures fall to 4,996 from 18,657.
+- The SFY 2026 closures file prints the November Report (effective December 2025,
+  page 8) twice: the January Report (effective February 2026, page 6) has the same
+  State Total (27,643), category totals and reasons, except "Individual does not meet
+  Program Requirement" (2 on page 8, 2,336 on page 6) and "Other" (2,397 and 63), which
+  trade 2,334 cases inside Other Eligibility's 3,589. The pages run newest first. Which
+  month the figures belong to is unknown, so since 2026-10-23 the parser
+  nulls every closure count of both months and flags them `source_defect`
+  (`repeated_closure_months`: two months of one report with the same State Total and
+  category totals). A later vintage of the PDF may correct one.
+- Reconciliation against FNA (persons, households, benefits; tolerance 2%): July 2025 to
+  June 2026 are within 2% except November 2025 (persons 0.952, households 0.970: the
+  shutdown month) and March 2026 (persons 0.957, households 0.957). In March, Louisiana
+  falls from 686,237 to 643,292 persons while FNA goes from 681,120 to 672,465; in April
+  the two agree again (637,574 against 632,015). Benefits are within 1% in every month
+  (February 2026 0.990). Months FNA has not yet published carry `fns_missing` (August and
+  September 2026 in the build of 2026-11-19).
+
+## 9. The year before the window (2026-10-24)
+
+`fetch la` starts at SFY 2025 since 2026-10-24 (`FIRST_SFY`), so every vintage `parse la`
+reads holds July 2024 onward: participation, ages and applications from July 2024, closures
+effective August 2024 onward, so closures effective July 2025 are now in the panel. The
+SFY 2025 index page and its four PDFs (`fy2025_fs_*.pdf`; 4,122,823 bytes together) were archived
+2026-10-24 under the same LDH URL pattern; the SFY 2027 files were re-issued with months to
+October 2026 the same day. The 2021-2024 index pages are still unopened.
+
+- Two SFY 2025 printing quirks, each now handled with a test. January 2025's Part_Reg page 12
+  prints the Shreveport region's BENEFITS as "17,739,340" beside "$17,739,340.49": a bare
+  cell cannot show cents, so it takes them from reinstated plus the net when within a dollar
+  (anything further still raises). July 2024's Apps page 23 prints Pointe Coupee's
+  percentages as "- -" beside 83 certified and 92 rejected: the percentages are checked when
+  printed and dropped either way, so a dash passes.
+- No SFY 2025 closures page repeats another; the only `source_defect` months remain December
+  2025 and February 2026.
+- Reconciliation, July 2024 to June 2025: persons and households within 2 percent of FNA in
+  every month. Benefits are 0.918 of FNA in September 2024 (`fns_benefits_diverge`) and 0.952
+  in October 2024, the months after Hurricane Francine (September 2024); FNA's
+  figure probably holds disaster replacements, unconfirmed.
+- Closures effective November and December 2024 are 9,535 and 5,502 against 23,000 to
+  31,000 in the months around them, with no footnote on either page; cause unexamined
+  (Francine's redetermination extensions are a candidate). January 2025 is 40,012, of which
+  10,409 are "Individual does not meet Program Requirement", that row's largest month; the
+  row runs 883 to 10,409 through July 2025 and 2 to 301 after (the August 2025 recoding,
+  section 10).
+
+## 10. Closures by reason and applications: what the page draws (2026-10-15)
+
+The Louisiana page draws two statewide panels (`site/mechanism.py`; `docs/site/design.md`,
+*Mechanism panels (v1.1)*): cases closed by reason, from `Closures`, and applications
+certified and rejected, from `Apps`. This section holds what a reader of those panels
+needs beyond sections 4, 8 and 9.
+
+**Closures (`Closures`).** State only, one page per report month, dated in the panel by
+the month the closures took effect. By effective month the three files run August 2024 to
+October 2026 (checked 2026-10-15). Header verbatim: `SNAP - Cases Closed by Reason` /
+`<Month> Report - Closures Effective <MONTH YYYY>` / `PERCENTAGE` / `REASON TOTAL OF TOTAL`.
+The rows, verbatim from the October 2026 page, under their six category totals:
+
+- `Earned Income Total`: `Failed Net Income Test`.
+- `Unearned Income Total`: `Failed Gross Income Test`, `Individual is Not receiving SSI`.
+- `Other Eligibility Total`: `Failed Resource Test`, `Failed due to Resource Transfer`,
+  `Failure due to Voluntary Withdrawal`, `Failed Residency Requirement`, `Individual is
+  Out of Home`, `Failed due to Incarcerated Applicant`, `No Eligible Children`, `Case Name
+  Deceased`, `Failed Citizenship Requirement`, `Individual does not Purchase and Prepare
+  Meals Together`, `Disqualified due to an IPV`, `Individual does not meet Program
+  Requirement`, `Other`, `Individual does not meet Age Requirement`, `Individual is
+  Receiving Benefits in Another Case`, `ABAWD Individual Failed to Meet Requirements to
+  Work 20 Hrs/Week`, `Not a One Person Household Ineligible for LaCAP`.
+- `Procedural Reasons Total`: `Failed to Provide required information within specific
+  timeframe`, `Failure to complete redet`, `Failed to complete interview`, `Failure to
+  complete SR`.
+- `Sanction Reasons Total`: `Failure due to E&T Sanction`, `Failure due to non
+  cooperation with Quality Control`, `Fail to register for Work - HiRE`, `Application
+  Withdrawal`.
+- `Other Reasons Total`: `Client Request`.
+
+The panel stacks the six categories, prints procedural closures as a share of the State
+Total, and tabulates the four procedural reasons and the ABAWD row. There is no parish
+breakdown of closures.
+
+- **The ABAWD row is zero in every month.** `ABAWD Individual Failed to Meet Requirements
+  to Work 20 Hrs/Week` reads `0 0.00%` on every page from closures effective August 2024
+  to October 2026 (27 pages checked 2026-10-15). `Failure due to E&T Sanction` is 0 in
+  every month as well, and `Fail to register for Work - HiRE` runs 0 to 5. Nothing in the
+  files shows whether closures for the time limit are coded under this row, under
+  `Individual does not meet Program Requirement`, or under `Other`. A zero here is
+  therefore not evidence that no case closed for the time limit.
+- **Two reasons trade places in August 2025.** `Individual does not meet Program
+  Requirement` runs 883 to 10,409 a month through closures effective July 2025, then 2 to
+  301 from August 2025 on (except the February 2026 page, a `source_defect` month). `Other`,
+  under Other Eligibility, runs 30 to 82 through July 2025, then 810 to 9,537 (9,537 in
+  March 2026, 7,557 in July 2026). This looks like a reclassification between the two rows.
+  Neither the file nor the index page explains it. Both rows sit inside `Other Eligibility
+  Total`, so the category the panel draws is not moved by it; a rise in `Other` alone is
+  not new closures.
+- **Low months.** Closures effective November and December 2024 (9,535 and 5,502) are far
+  below the months around them, and the files give no reason (section 9).
+
+**Applications (`Apps`).** Monthly, by parish; the panel uses the STATE TOTALS row. Outcomes
+are certified and rejected only. Withdrawn applications have no column, and no denial
+reasons are published; `Application Withdrawal` appears only as a closure reason, under
+`Sanction Reasons Total`. The panel's certification rate is certified over certified plus
+rejected, which is the percentage the report prints. LaCAP applications fall to 12 in May
+2026 and 0 in June 2026 (`Apps_Mon`, the statewide monthly summary), so the LaCAP columns
+are not a stable series; the panel draws the totals.
+
+**Published and not read.** `Redets` ("Redeterminations Processed") gives cases
+re-certified and cases closed at redetermination, by parish and month, from July 2024. Its
+"Closures" column is not defined and does not reconcile to the closure-reason table, which
+counts by effective month. `Apps_Mon` and `Apps_Reg` are statewide and year-to-date
+summaries of `Apps`; on the SFY 2026 index page the `Apps_Reg` link serves a
+redeterminations report instead, so a file's page title should be checked against its
+link text before it is parsed. LDH publishes no timeliness measure, no churn series and
+no counts of ABAWDs, exemptions or work registrants.
+
+## Parser brief
+
+1. Discover SFY index pages `https://ldh.la.gov/page/program-statistics-<Y>-<Y+1>` for
+   Y ≥ 2021; collect the SNAP hrefs by link text (Participation Report by Parish and
+   Region; SNAP Recipients by Age; Applications Processed; Cases Closed by Reason).
+2. Fetch with a browser user agent; archive every vintage (files are cumulative).
+3. `Part_Reg`: split pages in pairs; month from line 2 (`JUNE 2026`); parish lines →
+   tokens: name (may contain spaces), then 4 integers and 3 dollar amounts; households =
+   TOTAL HH, persons = RECIPIENTS, benefits_usd = BENEFITS, plus snap_cases and
+   lacap_cases.
+4. `Age`: same pairing; children, adults, persons. `Apps`: applications,
+   certifications, rejections (SNAP, LaCAP, total) per parish.
+5. Validate: region totals equal their parish sums; `STATE TOTALS` equals regions +
+   `Others Totals`; the Age `TOTAL RECIPIENTS` equals `Part_Reg` RECIPIENTS per parish.
+6. Fixed 64-parish list with FIPS; `Other`/`Virtual` rows go to a non-county unit.
+7. Flag October 2025, the first month under LDH, `series_break`. The panel builder puts
+   `after_series_break` on every row from that month, because the break falls after the
+   July 2025 baseline (`panel.SERIES_BREAKS`), and `shutdown_nov2025` on November 2025.
+   Reconcile persons against FNA Louisiana.

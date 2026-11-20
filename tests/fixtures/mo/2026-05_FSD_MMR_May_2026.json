@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mo/2026-10-13/2026-05_FSD_MMR_May_2026.pdf",
+  "url": "https://dssmo.govqa.us/WEBAPP/_rs/DownloadFile.aspx?sSessionID=&aid=25208&fid=220225",
+  "raw_sha256": "2e1ee7b003e37537bb35b8b26a0d6d318761bddaabc55813fded1eebddf5e8d4",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "the latest month, and the only route since March 2026: the Records Request Center, whose file name carries no MMYY"
+}

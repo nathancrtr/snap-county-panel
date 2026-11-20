@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-benefits-cy26.xlsx",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-benefits-cy26.xlsx",
+  "raw_sha256": "ebf7e107f74ba3aee48c70c2e8ea51dfcc45c1596ddb7750306e97e005a9fb85",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "August 2026 benefits; October to December unpublished"
+}

@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/az/2026-10-13/dbme-statistical_bulletin-07-2025.pdf",
+  "url": "https://des.az.gov/sites/default/files/dl/dbme-statistical_bulletin-07-2025.pdf",
+  "raw_sha256": "e84b95b3521770098f590540b6d936f66f7be03e1a96e4a7f714084fcc4113ec",
+  "fetch_date": "2026-10-13",
+  "imported": "downloaded by hand from the DES Documents Center on 2026-10-13; status 0, agent import",
+  "why_this_file": "July 2025, the baseline month; nine pages, county detail on page 6 after a rolling 10 year chart; 2023 to 2025 file-name shape"
+}

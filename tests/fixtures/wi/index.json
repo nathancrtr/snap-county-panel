@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/index.html",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/rsdata.htm",
+  "raw_sha256": "a13522d2a094ccc5cd928f087c25349ba0244063b9203c07a8e3e119d11fdc29",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "DHS reports page with every yearly workbook link"
+}

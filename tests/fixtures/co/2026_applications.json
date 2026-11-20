@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/co/2026-10-04/2026_applications.xlsx",
+  "url": "https://docs.google.com/spreadsheets/d/1jOeXmJM1dvEjqESJYufLgfCCBOf5cp_a/export?format=xlsx",
+  "raw_sha256": "5fddf0a5a117d7a6796b3b6977e0c0d9241e41780a4f8a3d5a1a2f97f17afa3e",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "one month behind the caseload: 0826 is empty"
+}

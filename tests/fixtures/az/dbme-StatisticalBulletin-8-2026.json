@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/az/2026-10-13/dbme-StatisticalBulletin-8-2026.pdf",
+  "url": "https://des.az.gov/sites/default/files/dl/dbme-StatisticalBulletin-8-2026.pdf",
+  "raw_sha256": "33b6425c3622ad6d32398369955c15ef52cbfc99fd88af5e0c042d946d8f9f83",
+  "fetch_date": "2026-10-13",
+  "imported": "downloaded by hand from the DES Documents Center on 2026-10-13; status 0, agent import",
+  "why_this_file": "August 2026, the latest; eight pages, county detail on page 5 after a rolling 5 year chart; camel-case file-name shape from June 2026"
+}

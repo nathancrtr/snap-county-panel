@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/in/2025-01-11/20250111005701_MMR-Shelby-en-us.pdf",
+  "url": "http://web.archive.org/web/20250111005701id_/https://www.in.gov/fssa/dfr/files/MMR-Shelby-en-us.pdf",
+  "raw_sha256": "9e1d281f950c4f2eb4aa6ecd672e7c471e9809ef508e4aef09ec874e2a43837d",
+  "fetch_date": "2025-01-11",
+  "why_this_file": "November 2024 report (Wayback capture); its November 2024 column overlaps the December 2024 report's prior-month column"
+}

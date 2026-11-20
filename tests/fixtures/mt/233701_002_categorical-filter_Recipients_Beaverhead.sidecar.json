@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mt/2026-10-24/233701_002_categorical-filter_Recipients_Beaverhead.json",
+  "url": "https://tableau-ext.mt.gov/vizql/t/HHS/w/PublicAssistance/v/PublicAssistance/commands/tabdoc/categorical-filter#step=002&type=Recipients&unit=Beaverhead",
+  "raw_sha256": "e2f500caa419deb189f56d99c925346308ca94d70a655321c0817e747a2955cc",
+  "fetch_date": "2026-10-24",
+  "why_this_file": "the first county filter; it resends dictionary segment 0 and adds segment 1, so it reads on its own"
+}

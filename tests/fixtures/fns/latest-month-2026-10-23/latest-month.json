@@ -1,0 +1,20 @@
+{
+  "from_archive_dir": "data/raw/fns_state_latest_month/2026-10-23",
+  "fetch_date": "2026-10-23",
+  "files": {
+    "snap-benefits-10.xlsx": "4c3d2e4dc341a47f5f66d7faa7fcd6161a50e0d1d90f9a0b059d08c18103c3bc",
+    "snap-households-10.xlsx": "d4071b77064a1010ab0ec7c4cfddd2548722f35c119648bf4e5f325a28706b30",
+    "snap-persons-10.xlsx": "72e39e3567cf006fa05caf05cbe44d743871502b7e133958d77ce743b2f8f913"
+  },
+  "read_by_eye": {
+    "header_row_3": [
+      "State / Territory",
+      "July 2025",
+      "June 2026 Preliminary",
+      "July 2026 Initial",
+      "Percent Change July 2026 vs June 2026",
+      "Percent Change July 2026 vs July 2025"
+    ],
+    "footnote": "June and July 2026 data are preliminary and are subject to significant revision."
+  }
+}

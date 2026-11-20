@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/pa/2026-10-13/kd9x-cq7y.csv",
+  "url": "https://data.pa.gov/api/views/kd9x-cq7y/rows.csv?accessType=DOWNLOAD",
+  "raw_sha256": "e8b81ccae81bbbcf5b8a6e62792dff584d81d55dc1fe518239f05029d71dc2a3",
+  "fetch_date": "2026-10-13",
+  "rows_kept": 476,
+  "filter": "rows whose Date is 12/2022, 12/2023, 01/2024, 02/2024, 06/2025, 07/2025 or 08/2025, in the export's own (unordered) order; header and all columns unchanged",
+  "why_this_file": "The only file the source publishes. July 2025 is the baseline; June and August 2025 give the month-before guard a normal pair; December 2023 to February 2024 hold the January 2024 dollars defect and its neighbours; December 2022 is before the window and must be dropped."
+}

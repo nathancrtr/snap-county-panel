@@ -1,0 +1,17 @@
+#!/bin/bash
+# After a merge or `git pull` in the main checkout with main checked out,
+# refresh the page's data in the background (scripts/refresh-site-data.sh).
+# Hooks are shared by every worktree of the repo, so it does nothing anywhere
+# else. It runs a copy of the script, since a later pull can rewrite the file
+# while bash is still reading it. Installed by scripts/git-hooks/install.sh.
+
+[ "$(git rev-parse --path-format=absolute --git-dir)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ] || exit 0
+[ "$(git symbolic-ref --quiet --short HEAD)" = main ] || exit 0
+root="$(git rev-parse --show-toplevel)"
+[ -f "$root/scripts/refresh-site-data.sh" ] || exit 0
+
+copy="$(mktemp -t snap-site-refresh)"
+cp "$root/scripts/refresh-site-data.sh" "$copy"
+REPO="$root" nohup bash -c 'bash "$0"; rm -f "$0"' "$copy" >/dev/null 2>&1 </dev/null &
+if [ -d "$HOME/Library/Logs" ]; then logs="$HOME/Library/Logs/snap-county-panel"; else logs="${XDG_STATE_HOME:-$HOME/.local/state}/snap-county-panel"; fi
+echo "snap-county-panel: refreshing the page's data in the background; log in ${LOG_DIR:-$logs}/site-refresh-$(date +%Y-%m-%d).log"

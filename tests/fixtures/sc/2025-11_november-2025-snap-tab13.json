@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/sc/2026-10-03/2025-11_november-2025-snap-tab13.pdf",
+  "url": "https://dss.sc.gov/media/hqcd34w5/november-2025-snap-tab13.pdf",
+  "raw_sha256": "e8fa05cdc358ca8c72164b91074adfec7be4c1d349af5c88d8c2107e7ca71e7b",
+  "fetch_date": "2026-10-03",
+  "why_this_month": "the only 2025-26 issue with a second page (unit names, no figures), so it exercises the stray-page check as well as the table"
+}

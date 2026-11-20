@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/co/2026-10-04/2026_caseload.xlsx",
+  "url": "https://docs.google.com/spreadsheets/d/1bwbtD7bGhLipnoZaGNNZCcAbwQVvuRSA/export?format=xlsx",
+  "raw_sha256": "210dacda04ba78b981142febd21d27a884b62315677f4f517a954564adae26da",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "latest year: September to December 2026 sheets are empty; sheet 0226 prints the header in upper case with line breaks"
+}

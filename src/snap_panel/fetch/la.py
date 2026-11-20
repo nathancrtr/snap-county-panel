@@ -1,0 +1,123 @@
+"""Louisiana: LDH "Program Statistics" PDFs, one index page per state fiscal year.
+
+Each SFY (July to June) has a page `/page/program-statistics-<Y>-<Y+1>` whose
+SNAP section links a dozen PDFs. Four are archived, chosen by link text:
+
+    Participation Report by Parish and Region   ..._Part_Reg.pdf
+    SNAP Recipients by Age                      ..._Age.pdf
+    Applications Processed                      ..._Apps.pdf
+    Cases Closed by Reason                      ..._Closures.pdf
+
+The FITAP section further down the same page reuses link texts such as
+"Applications Processed", so links are taken only from the SNAP section: from
+the heading anchored `id="SNAP"` to the next <h2>. File-name case differs
+between years (`fy2025_fs_` against `fy2026_FS_`), which is why hrefs come from
+the page and are never built.
+
+The SFY files are cumulative and overwritten in place as months are added, so
+every fetch is a vintage; archive() stores a new copy only when the bytes
+change. Pages start at SFY 2025-26, which holds the July 2025 baseline, and
+continue a year at a time until a page answers 404, or through the year after
+the current SFY at most; the current year's page exists before the year is
+over and holds a partial file.
+
+ldh.la.gov answers the project agent with 403 and serves browsers; archive()
+retries with the browser agent and logs which one succeeded.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from html import unescape
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import httpx
+
+from snap_panel.fetch.archive import FetchRecord, archive, filename_from_url
+from snap_panel.paths import RAW_DIR
+
+SOURCE_ID = "la"
+INDEX_URL = "https://ldh.la.gov/page/program-statistics-{y}-{y1}"
+FIRST_SFY = 2025  # SFY 2024-25, July 2024 to June 2025; named by the year it ends, as LDH names files. From 2025 (decided 2026-10-24) so the year before the window is in every vintage `parse la` reads
+
+# link text in the SNAP section -> report key used by the parser
+REPORTS = {
+    "Participation Report by Parish and Region": "part_reg",
+    "SNAP Recipients by Age": "age",
+    "Applications Processed": "apps",
+    "Cases Closed by Reason": "closures",
+}
+
+_SNAP_SECTION = re.compile(r'<h2[^>]*>\s*<a id="SNAP"></a>(.*?)(?=<h2)', re.S)
+_LINK = re.compile(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
+
+
+def index_url(sfy: int) -> str:
+    return INDEX_URL.format(y=sfy - 1, y1=sfy)
+
+
+def index_filename(sfy: int) -> str:
+    return f"program-statistics-{sfy - 1}-{sfy}.html"
+
+
+def discover_reports(page_html: str, base_url: str) -> dict[str, str]:
+    """Map report key -> absolute PDF URL from the page's SNAP section."""
+    sections = _SNAP_SECTION.findall(page_html)
+    if len(sections) != 1:
+        raise RuntimeError(f"{base_url}: expected one SNAP section, found {len(sections)}; the page layout changed")
+    found: dict[str, str] = {}
+    for href, inner in _LINK.findall(sections[0]):
+        text = " ".join(unescape(re.sub(r"<[^>]+>", "", inner)).split())
+        key = REPORTS.get(text)
+        if key is None:
+            continue
+        url = urljoin(base_url, unescape(href))
+        if urlparse(url).hostname != "ldh.la.gov" or not url.lower().endswith(".pdf"):
+            raise RuntimeError(f"{base_url}: {text!r} links {url}, not a PDF on ldh.la.gov")
+        if key in found:
+            raise RuntimeError(f"{base_url}: {text!r} is linked twice in the SNAP section")
+        found[key] = url
+    missing = [t for t, k in REPORTS.items() if k not in found]
+    if missing:
+        raise RuntimeError(f"{base_url}: SNAP section has no link {missing}")
+    return found
+
+
+def _is_pdf(data: bytes) -> None:
+    if not data.startswith(b"%PDF-"):
+        raise RuntimeError(f"expected a PDF, got {data[:40]!r}")
+
+
+def fetch_la(
+    *,
+    raw_dir: Path = RAW_DIR,
+    fetch_date: dt.date | None = None,
+    first_sfy: int = FIRST_SFY,
+    client: httpx.Client | None = None,
+) -> list[FetchRecord]:
+    """Archive every SFY index page from first_sfy until one answers 404, and its four SNAP PDFs."""
+    fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
+    last_sfy = fetch_date.year + (1 if fetch_date.month >= 7 else 0) + 1
+    own = client is None
+    client = client or httpx.Client(follow_redirects=True, timeout=120.0)
+    repo_root = raw_dir.parents[1]
+    records: list[FetchRecord] = []
+    try:
+        for sfy in range(first_sfy, last_sfy + 1):
+            url = index_url(sfy)
+            try:
+                page = archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=index_filename(sfy), client=client)
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code == 404 and sfy > first_sfy:
+                    break
+                raise
+            records.append(page)
+            reports = discover_reports((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), url)
+            for pdf_url in reports.values():
+                records.append(archive(SOURCE_ID, pdf_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename_from_url(pdf_url), client=client, check=_is_pdf))
+        return records
+    finally:
+        if own:
+            client.close()

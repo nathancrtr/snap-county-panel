@@ -1,0 +1,137 @@
+# Vermont (vt) — source verification
+
+Checked 2026-10-15 UTC (server `Date: Thu, 15 Oct 2026 06:04:28 GMT`).
+
+Vermont's SNAP is called 3SquaresVT, run by the Economic Services Division (ESD) of the Department for Children and Families (DCF).
+
+## 1. Index and file discovery
+
+- Landing page: https://dcf.vermont.gov/esd/data, which redirects (200) to https://dcf.vermont.gov/esd/resources/data ("Benefits Data"). Under 3SquaresVT it links four PDFs on the state's public SharePoint, all in `https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/`:
+  - "Monthly Report by County": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf
+  - "Monthly Report by District Office": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-District.pdf
+  - "Monthly Participation Report": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-Participation-Report.pdf (statewide)
+  - "Participation and Benefits": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SVT-Participation-Benefits.pdf (statewide, by state fiscal year)
+  - It also links "Vermont cities/towns", https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/Towns-County-District.pdf (`Last-Modified: Thu, 16 Jun 2022`), a lookup table from town to county to district office.
+- **Each file name is fixed and the file is overwritten every month.** The live site shows only the latest month. Headers for `3SqVT-County.pdf` on 2026-10-15: `Last-Modified: Mon, 05 Oct 2026 11:43:05 GMT`, `ETag: "{96CCB1CB-DE61-4720-A52C-4B07AD65B2CB},51"`. The `,51` is the SharePoint version number.
+- **Past months are in the SharePoint version history, which anonymous users can read.**
+  - The REST call `https://outside.vermont.gov/dept/DCF/_api/web/GetFileByServerRelativeUrl('/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf')/Versions` returned 200 (`application/atom+xml`, 11,074 bytes) to the project agent. It lists 10 prior versions, 41.0 to 50.0. Each entry has `d:ID`, `d:VersionLabel`, `d:Created` and `d:Url`.
+  - Each `d:Url` has the form `_vti_history/<ID>/Shared Documents/ESD/Reports/3SqVT-County.pdf`, where ID = 512 × major version (41.0 → 20992 … 50.0 → 25600). Each URL fetched with 200 as `application/pdf`, for example https://outside.vermont.gov/dept/DCF/_vti_history/25600/Shared%20Documents/ESD/Reports/3SqVT-County.pdf (July 2026).
+  - The same call for `3SqVT-District.pdf` also returns versions 41.0 to 50.0, created at the same times.
+  - This route is not linked from DCF's pages. It is a standard SharePoint feature that the server serves without authentication. Whoever runs the archive step should decide whether to use it; it is the only source for most of the post-baseline months (§5).
+- The version history only keeps the **last 10 major versions**: 41.0, created 2025-10-02, is the oldest. July 2025 (version 40, by sequence) has already been dropped and was recovered from the Wayback Machine instead (§5).
+
+## 2. Format
+
+PDF only, one page. Each file is a Word document saved with "Microsoft: Print To PDF". PDF metadata `Title` is `Microsoft Word - <YYYY-MM>.docx`, for example `Microsoft Word - 2026-08.docx`; the author is "Doyle, Lucinda". pdfplumber extracts clean text with one line per unit. Counts have no thousands separators and dollars have `$` and commas. There is no Excel, CSV or dashboard for the county series. The statewide Participation Report is made from an `.xlsx` (metadata `3SVT Participation Report.xlsx`), but only the PDF is published.
+
+## 3. Geography
+
+- **County report**: 14 rows, `ADDISON COUNTY` … `WINDSOR COUNTY`, one for each of Vermont's 14 counties, in alphabetical order. They map one to one onto Census counties. They are followed by `UNKNOWN COUNTY`, which has no FIPS code (94 households and 167 recipients in August 2026), and `State Total`. In all 17 county files read (§5), the 15 rows above the total sum exactly to `State Total` for every column.
+- **District report**: 12 DCF district offices: ST. ALBANS, BURLINGTON, HARTFORD, ST. JOHNSBURY, BRATTLEBORO, BARRE, NEWPORT, RUTLAND, SPRINGFIELD, BENNINGTON, MORRISVILLE, MIDDLEBURY. These are followed by `UNKNOWN DISTRICT` and `State Total`. Districts cut across county lines; `Towns-County-District.pdf` shows, for example, Orange County towns split between Hartford (Bradford) and Barre (Braintree, Brookfield), and Essex County towns assigned to Newport (Averill, Bloomfield, Brighton). Use the county report; the district report is useful only as a cross-check of the state total.
+
+## 4. Measures
+
+County report header, verbatim as extracted: "3SquaresVT" / "Households, Recipients and Benefits" / "By Vermont County for August 2026" / "Children Monthly Allotments" / "Households Recipients Under 18 Allotments Percentage". The columns are:
+
+- `Households` (households)
+- `Recipients` (persons)
+- `Children Under 18` (persons under 18)
+- `Monthly Allotments` (benefit dollars, whole USD)
+- `Allotments Percentage` (the county's share of the state allotment)
+
+District report columns: "Households Recipients Benefits" (no children column).
+
+Footer on both: "These figures are not fully reconciled with accounting totals." / "Prepared by the Economic Services Division" / "Vermont Dept for Children and Families - 9/16/2026". The district report spells out "Vermont Department for Children and Families".
+
+**Cash-Out.** The statewide Participation Report ("3SquaresVT and Cash-Out Participation and Issuance", "Month Prepared: September 2026") splits households, recipients and dollars into `EBT` and `CO` (Cash-Out). For August 2026 it gives TOTAL recipients 58,411 (40,367 EBT + 18,044 CO). That equals the county report's State Total Recipients of 58,411, so the county figures include Cash-Out participants. The household totals differ slightly: 36,419 in the Participation Report against 36,424 in the county report.
+
+## 5. Months
+
+All months below were read from the title line "By Vermont County for <Month> <YYYY>". Each title agrees with the `Microsoft Word - YYYY-MM.docx` metadata.
+
+| month | where found | State Total households / recipients / allotments |
+|---|---|---|
+| 2023-04 | Wayback 20230612050934 | 41513 / 70766 / $13,206,222 |
+| 2024-09 | Wayback 20241102135413 | 38869 / 64886 / $12,448,994 |
+| 2024-12 | Wayback 20250207135654 | 39292 / 65525 / $12,756,957 |
+| 2025-01 | Wayback 20250321081715 | 39482 / 65808 / $12,717,485 |
+| 2025-04 | Wayback 20250529090431 | 39354 / 64938 / $12,531,916 |
+| **2025-07** | Wayback 20250902005414 | 38759 / 63852 / $12,379,870 |
+| 2025-08 | version 41.0 (ID 20992, created 2025-10-02) | 38715 / 63744 / $12,406,743 |
+| 2025-09 | version 42.0 (21504, 2025-10-30); also Wayback 20251031190501, same size (192,689 bytes) | 38616 / 63480 / $12,328,167 |
+| 2025-12 | version 43.0 (22016, 2026-01-20) | 37783 / 61409 / $12,093,382 |
+| 2026-01 | version 44.0 (22528, 2026-03-10) | 37779 / 61272 / $12,056,533 |
+| 2026-02 | version 45.0 (23040, 2026-04-13) | 37782 / 61039 / $11,941,052 |
+| 2026-03 | version 46.0 (23552, 2026-05-06) | 36768 / 59305 / $11,541,914 |
+| 2026-04 | version 47.0 (24064, 2026-06-05) | 36572 / 58866 / $11,507,578 |
+| 2026-05 | version 48.0 (24576, 2026-06-30) | 36485 / 58742 / $11,458,886 |
+| 2026-06 | version 49.0 (25088, 2026-08-04) | 36448 / 58520 / $11,436,563 |
+| 2026-07 | version 50.0 (25600, 2026-09-03) | 36469 / 58465 / $11,423,397 |
+| 2026-08 | live file (version 51, `Last-Modified` 2026-10-05; footer date 9/16/2026) | 36424 / 58411 / $11,425,432 |
+
+- Earliest seen: April 2023 (Wayback). Latest: August 2026 (live).
+- **July 2025 is present**, but only in the Wayback Machine. Wayback has the full one-page county table for it.
+- **2026**: January through August are present, all except August from the version history.
+- **Gaps in Jan 2023 to Aug 2026**:
+  - Not found anywhere: 2023-01 to 2023-03, 2023-05 to 2024-08, 2024-10, 2024-11, 2025-02, 2025-03, 2025-05, 2025-06, 2025-10 and 2025-11.
+  - The **district** report fills two of these at district level only: June 2023 (Wayback 20230805181149) and February 2025 (Wayback 20250325215522).
+- **October and November 2025.** The version history has no version between 42.0 (September 2025, created 2025-10-30) and 43.0 (December 2025, created 2026-01-20), and Wayback has no capture between 20251031 and 20260717. The two months appear never to have been posted as their own versions. The cause is unconfirmed. The FNA state file shows odd Vermont benefit figures for those months ($8,090,953 and $16,823,029).
+- Wayback CDX (`http://web.archive.org/cdx/search/cdx?url=outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf&output=json`) holds 7 captures with status 200, from 20230612 to 20251031. It also holds one 301 at 20260717011125, which Wayback replays as a 302 to the 20251031 capture. The district file has 8 captures with status 200 (20230612 to 20251031).
+
+## 6. Hazards
+
+- **Overwritten in place.** One fixed URL per report. A month not archived before the next upload survives only in the version history, and only for 10 more months.
+- **Version-history retention of 10 major versions.** Version 41.0 (August 2025) should be dropped when the September 2026 report is uploaded. The post-baseline months (August 2025 to July 2026) should therefore be archived now, from `_vti_history`. There may be minor or unpublished versions that the `/Versions` feed does not show; this was not checked.
+- **Undocumented route.** `_api/.../Versions` and `_vti_history/` are not linked from DCF and could be locked down without notice. The person running the archive step should decide whether to rely on them.
+- **Fetching.** No blocking. Every `outside.vermont.gov` and `dcf.vermont.gov` request returned 200 to the project agent; a browser agent also returned 200 on the county PDF. `web.archive.org` refused plain HTTP on port 80 for a few minutes ("Failed to connect … port 80"); the same requests over https succeeded.
+- **Lag.** The August 2026 report is dated 9/16/2026 in its footer but was uploaded 2026-10-05. Versions are uploaded 4 to 8 weeks after the benefit month.
+- **"Not fully reconciled with accounting totals."** Compared with the FNA state file (`FY25.xlsx` / `FY26.xlsx` from `data/raw/fns_state_monthly/2026-10-02/snap-zip-fy69tocurrent-9.zip`, read without copying it):
+  - **Recipients** equal FNA persons exactly in every month compared: July 2025 63,852; December 2024 65,525; December 2025 61,409; January 2026 61,272; June 2026 58,520.
+  - **Households** run 4 to 9 above FNA: July 2025 38,759 against 38,755; March 2026 36,768 against 36,760.
+  - **Allotments** differ from FNA in both directions, by up to about 2%: July 2025 $12,379,870 against $12,312,247; March 2026 $11,541,914 against $11,335,980; February 2026 $11,941,052 against $11,941,516.
+- **Cash-Out is included** (§4). FNA persons equal the county total, so FNA counts Cash-Out too.
+- No small-cell suppression; every cell is filled in every file seen. `UNKNOWN COUNTY` is a non-geographic remainder (68 to 113 households in the files read).
+- The statewide Participation Report's text layer splits numbers ("JUL 1 9,556 … 4 0,434"), as New Jersey's does. This does not affect the county file.
+
+## 7. Download check
+
+`3SqVT-County.pdf` (live, August 2026, 240,526 bytes) via curl with the project agent; 1 page. Full text:
+
+```
+3SquaresVT
+Households, Recipients and Benefits
+By Vermont County for August 2026
+Children Monthly Allotments
+Households Recipients Under 18 Allotments Percentage
+ADDISON COUNTY 1471 2305 632 $446,450 4%
+BENNINGTON COUNTY 2744 4553 1343 $881,595 8%
+...
+CHITTENDEN COUNTY 6788 10847 3329 $2,212,868 19%
+...
+WINDSOR COUNTY 3082 4891 1348 $947,476 8%
+UNKNOWN COUNTY 94 167 58 $31,116 0%
+State Total 36424 58411 16762 $11,425,432 100%
+These figures are not fully reconciled with accounting totals.
+Prepared by the Economic Services Division
+Vermont Dept for Children and Families - 9/16/2026
+```
+
+The July 2025 Wayback capture (https://web.archive.org/web/20250902005414id_/https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf, 192,636 bytes) has the same layout. Two of its lines: "ADDISON COUNTY 1554 2505 695 $472,455 4%" and "State Total 38759 63852 18689 $12,379,870 100%". Also downloaded: the 10 `_vti_history` versions (192,650 to 239,965 bytes), the district PDF (237,620 bytes) and the 8 district captures in Wayback. All went to `/tmp`; nothing was archived.
+
+## Parser brief
+
+1. Discover:
+   - Fetch the live `3SqVT-County.pdf`.
+   - Fetch the `/Versions` feed and every `_vti_history/<ID>/…/3SqVT-County.pdf` it lists.
+   - For months before August 2025, fetch the Wayback `id_` captures listed by CDX.
+   - Deduplicate by content hash; September 2025 exists both as version 42.0 and in Wayback.
+2. Month: parse `By Vermont County for <Month> <YYYY>` from line 3. Assert it agrees with the PDF metadata `Title` `Microsoft Word - <YYYY-MM>.docx`. Never use upload or capture dates as the month.
+3. Rows: regex `^([A-Z ]+ COUNTY|State Total) (\d+) (\d+) (\d+) \$([\d,]+) (\d+)%$`. Expect exactly 14 named counties plus `UNKNOWN COUNTY` plus `State Total`. Strip ` COUNTY` and map names to FIPS 50001 … 50027 (odd codes; the 14 Vermont rows of `data/raw/census_county_codes/*/national_county2020.txt`, Addison 001 to Windsor 027).
+4. `UNKNOWN COUNTY` is a non-geographic remainder unit with `county_fips` null. `State Total` is the state row. Assert that the 15 rows sum to it on all four count columns.
+5. Measures:
+   - `households`
+   - `persons`
+   - `persons_children` (Children Under 18)
+   - `benefits_usd` (Monthly Allotments)
+   Drop the percentage column.
+6. Months to expect: 2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-08, 2025-09, 2025-12, and 2026-01 to 2026-08, a total of 17. Flag the gaps listed in §5. Do not interpolate.

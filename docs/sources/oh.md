@@ -1,0 +1,114 @@
+# Ohio (oh) — source verification
+
+Written 2026-11-14 from the project's code for Ohio (under
+`src/snap_panel/`: the fetcher `fetch/oh.py`, the parser `parse/oh.py` and
+the crosswalk `crosswalk/oh.py`), the inventory row, the archived files and
+the panel. Using the data does not require reading the code.
+
+## 1. Index and file URLs
+
+- The Department of Job and Family Services (ODJFS) publishes the Public
+  Assistance Monthly Statistics (PAMS):
+  https://jfs.ohio.gov/public-assistance/public-assistance-monthly-statistics-pams
+- The page shows a table of the monthly reports, but the page itself holds
+  no links: the table's rows come from a separate CSV file on
+  `dam.assets.ohio.gov`, one row per month from 2018 (date, month name,
+  report address). The CSV's name changes whenever the state edits the table
+  (`PAMS_6.18.26_7.csv` when first fetched, 2026-10-02). The project's fetch
+  command for Ohio reads the CSV's current address from the page and archives
+  the CSV too, because it is the only list pairing each month with its
+  report.
+- The report addresses follow no one pattern: the folder alternates between
+  `jfs.ohio.gov/pams` and `jfs.ohio.gov/PRC`, and later addresses carry a
+  version number in the path.
+- The site answers a script with "not found" (HTTP 404) where it serves a
+  browser. The fetcher tries again identifying itself as a browser, and the
+  fetch log records which way succeeded.
+- Each PDF is stored as `<YYYY-MM>_<original name>`, the month taken from
+  the CSV; the parser checks it against the month printed in the PDF. The
+  archive holds every report from January 2025.
+
+## 2. Format
+
+The Caseload Summary Report, one PDF a month, seven pages: a title page,
+key terms, a statewide summary of Ohio Works First (OWF, the state's cash
+assistance) and SNAP with total issuance, the OWF county table, and the
+SNAP county table over two pages. Every page after the first ends with the
+month as a footer. The numbers are centered under their headings, so the
+parser places each value by its center.
+
+## 3. Geography
+
+The report has 85 places for Ohio's 88 counties: 83 single counties and two
+combined units.
+"South Central" is the joint agency for Hocking, Ross and Vinton counties.
+"Def/Paulding" is Defiance and Paulding, which have separate offices but are
+reported together; the table misprints it "Def/Paudling" in some months.
+The combined units have no county FIPS code; `crosswalk/oh.py` lists their
+counties. Two more rows are not places. "No Caseworker Assigned" holds cases with no
+county caseworker, counted in the statewide total; it is unit
+`oh:no_caseworker_assigned`, which makes the panel's 86 units for Ohio.
+"Statewide" is kept as `oh:state` with the flag `state_total`, to check the
+86 against, and is never added to them. (A unit's id is the
+`source_unit_id` column: the state's code, a colon, and a name.)
+
+## 4. Measures
+
+The SNAP table is by "Issuance County", the county that issued the benefit.
+
+| Column | Panel measure |
+| --- | --- |
+| Households | `households` |
+| Active Members | `persons` |
+| Adults (in Ohio's key terms, over age 22) | `persons_adults` |
+| Children (under 22 and living with a parent) | `persons_children` |
+
+Counties have no dollar figure. The statewide row gets the SNAP total
+issuance from the summary page as its `benefits_usd`.
+
+July 2025, statewide: 711,828 households, 1,389,247 persons (806,903 adults
+and 582,344 children), $263,361,260 issued.
+
+The panel's `month` for Ohio is the month printed on the report, which is
+the month the benefits were issued. Every Ohio row carries `issuance_month`
+to say so. Benefits issued in one month may pay for the next: the October
+2025 report says November's benefits are normally issued in October. If
+that holds every month, each Ohio month is one month earlier than the
+benefit month other states and FNA count, and a study comparing Ohio with
+them could shift it by one. The comparison with FNA fits either reading
+about equally well, so the panel keeps the months as printed.
+
+## 5. Months
+
+January 2025 to August 2026 in the build of 2026-11-14.
+
+## 6. Hazards
+
+- **October 2025.** The federal funding lapse (the government shutdown of
+  October 1 to November 12, 2025) delayed issuance, and the report says so. Because it counts issuances made in the month, its counts
+  are about a tenth of a normal month, and November 2025's are high. Every
+  row of the October report carries `issuance_delayed`. Any other note on the
+  summary page stops the parser.
+- **July 2026.** The SNAP table's Statewide row repeats May 2026's (667,154
+  households, 1,281,674 persons). The county rows are July's. That Statewide
+  row is empty (null) and flagged `source_defect`.
+- **August 2026.** Every footer says "July 2026" under an August title. The
+  values are August's and are not flagged.
+- **February 2026.** Most of No Caseworker Assigned (2,864 persons) is
+  missing from the Statewide row, so that row carries `component_mismatch`.
+  In every other month the units sum to Statewide.
+- Some unit names wrap onto a second line of the table. The parser joins
+  the two lines, and stops with an error if the joined name is not a known
+  unit. Otherwise a row printed with no figures could be read as the end of
+  its neighbor's name and vanish.
+
+## Against FNA
+
+Persons and households run 3 to 6 percent below FNA's figures in every
+normal month (July 2025: persons 0.961, households 0.964), so every month
+carries `fns_gap`. October 2025 is about a tenth of FNA's figure and
+November 2025 is 4 percent above. Statewide issuance is within about 2
+percent of FNA's dollars apart from October to December 2025, around the
+delayed issuance. FNA's figure is Ohio's own report to FNA (the FNS-388),
+which counts participants in the month; this report counts "Active Members"
+at issuance. Why Ohio's two counts differ is unconfirmed.

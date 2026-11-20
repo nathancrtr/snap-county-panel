@@ -1,0 +1,49 @@
+#!/bin/bash
+# Refuse a push to this repository of anything from the private histories it was started from.
+#
+# This repository began as one commit, exported from a private repository that holds work not
+# yet published; two earlier histories stand behind that one, and one of them held a
+# record-level North Carolina workbook. A clone that also has one of those histories (the
+# maintainer's) could push a branch of it here by mistake, which would publish it. The markers
+# below are those histories' root commits. A clone that never had them, which is every clone
+# made from this repository, passes straight through.
+#
+# Git passes the remote's name and URL as arguments and one line per ref on
+# stdin: <local ref> <local sha> <remote ref> <remote sha>. Installed by
+# scripts/git-hooks/install.sh. SNAP_PUSH_GUARD_MARKERS, SNAP_PUSH_GUARD_BLOB
+# and SNAP_PUSH_GUARD_URL override the defaults for the tests.
+
+# No pipefail: grep -q stops reading at the first match, and rev-list's
+# SIGPIPE would then turn a found blob into a failed test.
+set -u
+
+url="${2:-}"
+guarded="${SNAP_PUSH_GUARD_URL:-nathancrtr/snap-county-panel}"
+case "$url" in
+  *[:/]"$guarded" | *[:/]"$guarded".git | *[:/]"$guarded"/) ;;
+  *) exit 0 ;;
+esac
+
+markers="${SNAP_PUSH_GUARD_MARKERS:-71b6e06f50b0a92f1805be26bdfa2c2eb9da066f b19ad6d1de70626fa67c8e6fc379123606275778 8c345dda4335776a768d017863fd511a7ff8104c 274c7b28af1c804fd94017dbb9307143d2eeab80}"
+blob="${SNAP_PUSH_GUARD_BLOB:-fa44e7ff95929375bfb19b69ae4b2116c4062e49}"
+zero="0000000000000000000000000000000000000000"
+refused=0
+
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue  # a deletion sends no commits
+  for marker in $markers; do
+    # A marker this clone never had cannot be in what it pushes.
+    git cat-file -e "$marker^{commit}" 2>/dev/null || continue
+    if git merge-base --is-ancestor "$marker" "$local_sha"; then
+      echo "pre-push: $local_ref descends from ${marker:0:7}, a commit from a private history; cherry-pick its own commits onto origin/main" >&2
+      refused=1
+      continue 2
+    fi
+  done
+  if git rev-list --objects "$local_sha" --not --remotes="$1" | grep -q "^$blob"; then
+    echo "pre-push: $local_ref would send blob ${blob:0:8}, which was purged from this repository's history" >&2
+    refused=1
+  fi
+done
+
+exit "$refused"

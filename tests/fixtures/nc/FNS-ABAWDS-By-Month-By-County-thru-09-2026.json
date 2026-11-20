@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nc/2026-10-07/FNS-ABAWDS-By-Month-By-County-thru-09-2026.xlsx",
+  "url": "https://www.ncdhhs.gov/fns-abawds-month-county-thru-09-2026/download?attachment",
+  "raw_sha256": "0e15ac799d26c854317c41f0a16bb6c28bb24b523e31b114fb8908080f5b55a6",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "the ABAWD workbook, January 2021 to September 2026; stray cells right of the counts in the Richmond (202307 to 202404) and Vance (202502, 202503) rows"
+}

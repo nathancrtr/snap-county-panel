@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-10-03/2025-10_CaseloadSummaryReportOctober2025.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/v1772652506/jfs.ohio.gov/PRC/CaseloadSummaryReportOctober2025.pdf",
+  "raw_sha256": "984d1eb58fb4cf554d39202839f1ec0d2df49f6adcadba94e2479aef622e8590",
+  "fetch_date": "2026-10-03",
+  "why_this_month": "the only issue with a note on the summary page (shutdown-delayed issuance)"
+}

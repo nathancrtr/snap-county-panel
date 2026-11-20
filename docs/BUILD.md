@@ -1,0 +1,237 @@
+# Building the panel and the page
+
+How to rebuild everything in this repository from the archive
+and keep the sources current. The README says what the
+data is; this is the maintainer's document. Commands run from the repo root.
+
+## Setup
+
+Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync          # creates .venv from the lockfile
+uv run pytest    # the parser tests read committed fixtures; no network
+```
+
+The tests of the page's report form run `site/report.js` under Node and are
+skipped without it.
+
+The archive, every file the parsers read, is its own repository,
+[snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive),
+mounted at `data/raw/` as a git submodule and about half a gigabyte. The
+code and docs need nothing from it, the suite skips the few tests that
+read it, and a rebuild needs it. Clone with it,
+or add it to a clone you already have:
+
+```bash
+git clone --recurse-submodules https://github.com/nathancrtr/snap-county-panel
+git submodule update --init      # in an existing clone; data/raw is empty until then
+```
+
+A commit on `main` names the archive commit it was built against; `git
+submodule update` after a pull moves `data/raw/` to it.
+
+## Build the panel and view the page
+
+Nothing under `data/interim/`, `data/panel/` or `data/site/` is
+committed. Everything the page needs is rebuilt from the
+archive, without the network:
+
+```bash
+# 1. FNA's state totals, then each state's archived files -> data/interim/
+uv run snap-panel parse fns
+for st in az ca co fl il in la mi mn mo ms mt nc nj ny oh or pa sc sd tn tx va wi; do
+  uv run snap-panel parse $st     # the 24 panel states; tests/test_build_doc.py checks this list
+done
+uv run snap-panel parse popest     # Census county population, for each unit's share
+uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)
+
+# 2. Reconcile every parsed state against FNA -> data/panel/
+uv run snap-panel build
+
+# 3. The page's data -> data/site/
+uv run snap-panel site geo         # one TopoJSON of the units per state
+uv run snap-panel site data        # the JSON the page reads
+
+# 4. Serve from the repo root
+python3 -m http.server 8765
+```
+
+Then open <http://localhost:8765/site/>. Serve from the repo root, not from
+`site/`: the page reads `../data/site/`, where `site data` also puts the
+downloads (`panel.parquet`, `fetch_log.jsonl`). It loads D3 and Observable
+Plot from jsDelivr, so the browser needs a connection.
+
+Routes: `#/` is the country, `#/state/<st>` a state (`#/state/az`) and
+`#/unit/<st>/<id>` a unit (`#/unit/il/053`). Adding `?chart=<id>` to a
+route scrolls to that chart.
+
+After a new month is parsed, rerun `build` and both `site` commands.
+`site data --state az` rebuilds one state's files.
+
+To keep the main checkout's page current without the steps above, install
+the post-merge hook once:
+
+```bash
+scripts/git-hooks/install.sh
+```
+
+After each `git pull` on `main`, it runs `scripts/refresh-site-data.sh` in
+the background. The script builds steps 1 to 3 in its own worktree
+beside the checkout (`<checkout>-site-build`), the state parsers six at a time,
+about two minutes in all. It then swaps `data/panel/` and `data/site/` into
+the checkout, so `python3 -m http.server` serves the new build without a
+half-written moment. `data/site/built-from.json` names the commit it was
+built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`,
+`pyproject.toml` or `uv.lock`, it does nothing. A failed build leaves the
+previous one in place and, on macOS, posts a notification. The log is
+`~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS and under
+`~/.local/state/snap-county-panel/` elsewhere. Run the script
+by hand for the first build, or with `FORCE=1` to rebuild regardless.
+
+## Keeping sources current
+
+Each source has a `fetch` command, which archives what the state has
+published, and a `parse` command, which reads the archive into
+`data/interim/<st>.parquet`:
+
+```bash
+uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
+uv run snap-panel fetch fns            # FNA's data page and its state files
+uv run snap-panel fetch tx && uv run snap-panel parse tx
+uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its options
+```
+
+Two sites refuse scripted downloads. For Arizona's bulletins and
+Minnesota's landing page, download the files in a browser into
+`data/import/az/` or `data/import/mn/` and run `snap-panel import az` (or
+`mn`), which moves them into the archive.
+
+A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
+Indiana, Texas, Kentucky, Idaho and Virginia, the sources whose files disappear,
+and opens a `scheduled-fetch/<date>` PR when one of them publishes something
+new; a failure opens or comments on a "Scheduled fetch failing" issue.
+
+## Validation
+
+- **Reconciliation.** `build` compares every state-month with FNA and flags
+  a gap over 2 percent on persons or households (`fns_gap`). It flags and
+  never drops. Each `docs/sources/<st>.md` says how that state compares.
+- **The double read** (`docs/validation/double-read.md`). A language model
+  reads each PDF page the parsers use without seeing their output, and the
+  two readings are compared cell by cell. `snap-panel validate double-read
+  plan` is free; `submit` bills the API and refuses without `--confirm`.
+
+## Releases
+
+A release is a dated snapshot a reader can cite and come back to: the
+Parquet, the dictionary, the fetch log and the page's data as they were on
+one day, attached to a GitHub release under a tag. The page always serves
+the current build; a release does not move.
+
+```bash
+# 1. in a small PR: CITATION.cff's version to today, YYYY.MM.DD, and
+#    date-released to today, and CHANGELOG.md's Unreleased heading renamed
+#    to that version; merge it and let the post-merge hook rebuild
+# 2. from the main checkout, clean, on main, built from HEAD
+scripts/release.sh            # tag v<version>, assets, generated notes
+scripts/release.sh --draft    # the same as a draft, to look at first
+```
+
+The script checks each of those conditions and stops at the first one that
+fails, and refuses a version with no section in `CHANGELOG.md`; the notes
+open with that section. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
+`fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
+the build: FNA's data date, the panel's hash, the commit and each state's
+latest month. Cut one when a month closes for most states or when a
+correction changes published numbers, not on the weekly fetch.
+
+### Zenodo (planned 2026-11-03, not set up)
+
+Zenodo gives each version a DOI and one *concept DOI* that always resolves
+to the latest version. It needs the repository public.
+
+- **The code: Zenodo's GitHub integration.** Once it is turned on for this
+  repository, each published GitHub release becomes a Software record
+  automatically. It archives the release's source zip only, not the files
+  attached to the release: the integration (`invenio-github`) downloads the
+  release's `zipball_url` and nothing else (`invenio_github/api.py`, read
+  2026-11-03). Without a `.zenodo.json` it takes its metadata from
+  `CITATION.cff`; with one, it ignores `CITATION.cff` entirely
+  ([help.zenodo.org, Zenodo JSON file](https://help.zenodo.org/docs/github/describe-software/zenodo-json)).
+- **The data: a Dataset record, uploaded by us.** Because the integration
+  leaves the attachments out, each release's files (`panel.parquet`,
+  `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
+  `SHA256SUMS`, about 110 MB) go up as a new version of one Dataset record,
+  by hand or through Zenodo's REST API, with the release's version and date,
+  CC BY 4.0, and a related identifier pointing to the GitHub release. A
+  record holds up to 50 GB and 100 files
+  ([support.zenodo.org, size limits](https://support.zenodo.org/help/en-gb/1-upload-deposit/80-what-are-the-size-limitations-of-zenodo)).
+  Zenodo advises interlinking records that belong together through each
+  record's *Related identifiers*
+  ([one record or two](https://support.zenodo.org/help/en-gb/1-upload-deposit/68-should-i-upload-data-and-software-in-one-or-two-records)).
+- **Citation.** `CITATION.cff` describes the dataset, so its `doi` is the
+  Dataset record's concept DOI, and the page's cite line picks it up at the
+  next build. The README gives both DOIs.
+
+On the first release day, after the repositories are public: turn on the
+integration for this repository; reserve the Dataset record's DOI; cut the
+release with `scripts/release.sh`; upload its files as the Dataset record's
+first version; add the DOIs to `CITATION.cff` and the README in a PR.
+
+Open before then: whether the code record gets a `.zenodo.json` (a title of
+its own and a link to the data, at the cost of `CITATION.cff` being ignored
+there); whether the data upload is scripted (it needs a Zenodo API token in
+`.env`) or done by hand each release; and whether the archive of source
+files (about 940 MB) is deposited too, once or with each release.
+
+## Deploying the page
+
+The page is served by Cloudflare as a Worker with static assets and no
+script (`snap-county-panel` on Nathan's account), uploaded from the Mac:
+
+```bash
+npx wrangler login                 # once
+scripts/deploy-site.sh --dry-run   # assemble the upload and check it
+scripts/deploy-site.sh             # the preview: a new version under the alias `preview`, noindex
+scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no noindex
+```
+
+The script uploads the checkout's `site/` and `data/site/` at the paths the
+page reads them from, with a redirect from `/` to `/site/`, and refuses
+unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
+main checkout's build current). The preview is at
+`preview-snap-county-panel.<account>.workers.dev`, and Cloudflare Access
+(set in the dashboard) restricts every preview hostname of the Worker to
+Nathan; a request without his login is redirected to the Access sign-in.
+Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
+`workers_dev` is off while the repository is private, and the custom domain
+goes in its `routes` when the page goes public. Cloudflare serves requests for static assets without
+billing them, and a Worker's assets may hold 20,000 files of up to 25 MiB
+each on the Free plan (Cloudflare, Workers limits and static-assets
+billing, read 2026-11-07); the script checks both.
+
+## Where things are
+
+```text
+src/snap_panel/
+  commands/<st>.py    each source's fetch and parse commands
+  fetch/              the archiver (archive.py) and one fetcher per source
+  parse/              one parser per source
+  crosswalk/          units that are not counties, and their member counties
+  panel.py            reconciliation against FNA
+  site/               the page's data (geo.py, data.py)
+  validate/           the double read and the comparison with Pukelis's file
+site/                 the page: HTML, CSS and ES modules, no build step
+docs/
+  snap_county_data_inventory.csv   the sources registry
+  methods.md          how the panel is built and checked, state by state
+  sources/            one note per state
+  site/               the page's design and its review
+  validation/         the double read and the Pukelis comparison
+data/raw/             the archive, a submodule (nathancrtr/snap-county-panel-archive)
+tests/                the suite; each parser's test reads tests/fixtures/<source>/
+```
+
+`AGENTS.md` holds the conventions and settled decisions. `docs/methods.md`
+and each state's note hold the reconciliation facts.

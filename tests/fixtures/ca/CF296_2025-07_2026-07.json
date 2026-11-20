@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF 296 July 2025 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF%20296%20July%202025%20and%20Ongoing.xlsx",
+  "raw_sha256": "23a57796e9936f8852c396eee6d098ef02c6daf0fbd8f7019bf525497c72972c",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "225ed60cb69bdf68a99904fade35f81efdda12131716994c458ebb7f534bfa3e",
+  "trimmed": "sheet Release Summary rows 1-4 (title, header) plus the rows for 2025-07 and 2026-07; sheet Data_External rows 1-6 (parts, items, columns, header) plus the rows dated 2025-07-01 and 2026-07-01 (118 rows); cell values copied with openpyxl (data_only), styles dropped"
+}

@@ -1,0 +1,370 @@
+# How the panel is built
+
+SNAP is the federal food benefit that the states run. The federal agency, the
+Food and Nutrition Administration (FNA, formerly the Food and Nutrition
+Service), publishes each state's monthly total. It publishes nothing below
+the state. Some states publish their own counts by county, or by the office
+or district they report through, in PDFs, workbooks and dashboards. This
+panel collects those counts for 24 states, month by month, most of them
+from January 2023.
+
+## Sources
+
+Every number comes from a file a state published. The code fetches each
+file, or a person downloads it in a browser where a site refuses code
+(Arizona and Minnesota), and stores it unchanged in a public archive with
+its URL, the date it was fetched and its SHA-256, a fingerprint of the
+file's exact bytes. A file is never overwritten; a later copy is stored
+beside it. Every row of the panel names the file it came from, so any value
+can be traced to the page it was read from.
+
+## Reading the files
+
+Each source has its own parser. A parser refuses rather than guesses: a
+table whose layout has moved, a label it does not know or a count that is
+not a whole number stops it with an error. Each parser is tested against
+values a person read from an archived file (the fixture tests). As a second
+check, the double read, a language model (an AI system that reads text)
+read every PDF page the parsers use without seeing their output, in runs on
+2026-10-15 and 2026-11-03. Where both read a cell, the two
+agreed in every one of 88,923 cells; the few hundred cells only one side
+read are listed, each opened, in `docs/validation/double-read.md`.
+
+## Units
+
+A unit is a county where the state reports by county. Otherwise it is the
+state's own unit: an office in Illinois, a district in New York City, a
+joint agency serving several counties in Minnesota and Ohio, a tribal
+agency in Minnesota and Wisconsin. Some
+units have no county at all, such as Michigan's cases not assigned to a
+county, Louisiana's virtual office or Texas's call centers. The crosswalk lists the counties each unit
+covers. The panel does not split a unit's count across its counties; that is
+a choice for an analysis to make.
+
+A state's own statewide row, where it prints one, is kept as a unit of its
+own, flagged `state_total`, so the sum of the other units can be checked
+against it. It is never added into a sum.
+
+## What a row holds
+
+The panel is long: one row per unit, month and measure. A row carries the
+state and county FIPS codes (the Census Bureau's numeric codes for states
+and counties; empty for a unit that is not one county), the state's own unit
+id, the month, the measure and its value, the source, the date of the
+archived copy it was read from (its vintage), that copy's SHA-256, and a
+list of flags.
+
+Every state has persons, every state but Pennsylvania has households, and
+every state but Illinois, New Jersey and North Carolina has benefit dollars
+(Ohio's only statewide). Some states also print adults and children,
+applications, denials, closures and renewals.
+
+A flag is a label on a row that says something a reader needs to know about
+its value. Most say why a value is missing or unusual: `suppressed` (the
+source withheld it, usually because it is small), `not_reported` (the
+source printed nothing for that unit and month) and `source_defect` (the
+source printed a figure that is wrong). Some say how the state counts:
+`month_end_count` (people eligible at the end of the month) and
+`includes_state_funded` (people on a food program the state pays for
+itself). Four come from the comparison with FNA, below, and two from FNA's
+own labels. The dictionary (`dictionary.json`, attached to each release)
+defines every column, measure and flag in a sentence each.
+
+## Checking each state against FNA
+
+Each state's monthly sum of persons and of households is compared with
+FNA's figure for the state. A month that differs by more than 2 percent is
+flagged `fns_gap` and kept. The panel does not correct it. Some states
+differ in every month because they count differently: one counts the people
+a payment was issued to, another those eligible at the end of the month,
+another includes food benefits the state pays for itself. The project's
+website, the page, prints the two series side by side with the ratio
+between them.
+
+A month whose sum would be meaningless is not compared. If some of the
+state's units are missing, the month's rows carry `partial_month` and
+`fns_partial`. If FNA has no figure for the month, because FNA's series
+starts in October 2019 or because it publishes a month or two after the
+states, the month's rows carry `fns_missing`.
+
+Benefit dollars are compared too, but only as a check for a dropped or
+doubled county. Every state publishes what it issued, and FNA's figure is
+net of benefits returned, removed from cards after long disuse (expunged)
+or replaced, so a state's
+dollars normally run 0 to 2 percent above FNA's (`docs/notes/ny-benefits-gap.md`
+traces this in New York). Dollars outside 0.95 to 1.60 of FNA's figure are
+flagged `fns_benefits_diverge`. The range is wide above because FNA's own
+figure sometimes dips for a month, which raises the ratio with nothing
+wrong in the state's file. The dollars never set `fns_gap`.
+
+The check is not independent everywhere. FNA's monthly figure is the
+state's own report to it (the FNS-388), and in some states the published
+county table is the same extract: the county sum equals FNA's figure to
+the person. New York matches in every month since January 2023, Missouri
+in 39 of 41, Colorado in 28 of 31, South Carolina in 16 of 19 (all 19
+within 0.1 percent), Mississippi within 0.1 percent in every month,
+Indiana within 0.1 percent in 11 of its 15 complete months, and Illinois
+in 9 of the 13 months since July 2025, after running 2 to 4 percent above
+before. Montana's own statewide row equals FNA's figure in 42 of the 43
+months since January 2023 while its counties sum 0.1 to 0.4 percent below it. In those states the
+comparison confirms that the two files hold one count; it cannot catch a
+county the state misread, and the double read and the fixture tests are
+the checks that can.
+
+FNA revises its latest months. It labels a month's first figure initial
+and a later one preliminary until it publishes the revised figure, and the
+panel carries those labels (`fns_initial`, `fns_preliminary`).
+
+## Gaps and changes
+
+A cell the source does not give is empty, with a flag saying why. It is
+never filled in as zero. A month in which some units are missing is marked
+as partial, and the missing units get empty rows flagged `not_reported`, so
+every unit has a row in every month.
+
+Where a state changed what it counts, the first month of the new count is
+flagged `series_break`. The months on either side are kept. Three states'
+participation counts have a break: Illinois in July 2025, Texas in September
+2025 and Louisiana in October 2025. California's caseload-movement and
+recertification measures break in July 2025, when the state changed its
+reporting form; its application counts run through.
+
+The panel also marks which side of a break each month is on, measured from
+July 2025: `before_series_break` on the months before a break that falls at
+or before July 2025 (Illinois before July 2025), and `after_series_break`
+on the months from a break that falls after it (Texas from September 2025,
+Louisiana from October 2025). These two flags serve a comparison with July
+2025, the month the One Big Beautiful Bill Act (Public Law 119-21) was
+signed. It tightened SNAP's work requirement for adults without dependent
+children and narrowed the rules that let states waive it, and the page
+shows each state's change since that month. A study with another
+baseline month should select on `series_break` and ignore them.
+
+## State by state
+
+The table and notes below are from the panel as built on November 14,
+2026, when FNA's latest month was July 2026. Each release has later months
+than the last. Each state's note in `docs/sources/`
+has the full record: where the files are, what the counts mean, and every
+quirk the parser handles.
+
+| State | Units | Months | Persons against FNA, July 2025 | Compared months off by over 2% |
+| --- | --- | --- | --- | --- |
+| Arizona | 15 counties | 2023-01 to 2026-09 | 1.030 | 41 of 43 |
+| California | 58 counties | 2024-05 to 2026-07 | 1.011 | 1 of 27 |
+| Colorado | 64 counties | 2024-01 to 2026-09 | 1.000 | 1 of 31 |
+| Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 43 |
+| Illinois | 55 offices | 2023-01 to 2026-09 | 1.000 | 21 of 43 |
+| Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 15 |
+| Louisiana | 65 units | 2024-07 to 2026-09 | 1.007 | 2 of 25 |
+| Michigan | 84 units | 2023-01 to 2026-09 | 0.919 | 43 of 43 |
+| Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
+| Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 20 |
+| Missouri | 116 units | 2023-01 to 2026-05 | 1.000 | 0 of 41 |
+| Montana | 56 counties | 2017-07 to 2026-09 | 0.998 | 3 of 82 |
+| New Jersey | 21 counties | 2023-01 to 2026-07 | 0.971 | 10 of 43 |
+| New York | 58 districts | 2002-01 to 2026-07 | 1.000 | 0 of 82 |
+| North Carolina | 100 counties | 2023-01 to 2026-09 | 1.003 | 1 of 43 |
+| Ohio | 86 units | 2025-01 to 2026-08 | 0.961 | 19 of 19 |
+| Oregon | 36 counties | 2025-08 to 2026-09 | none | 12 of 12 |
+| Pennsylvania | 67 counties | 2023-01 to 2026-09 | 1.009 | 9 of 43 |
+| South Carolina | 46 counties | 2025-01 to 2026-09 | 1.000 | 0 of 19 |
+| South Dakota | 66 counties | 2021-07 to 2026-09 | 1.001 | 0 of 61 |
+| Tennessee | 95 counties | 2023-01 to 2026-09 | 1.000 | 10 of 43 |
+| Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 35 of 43 |
+| Virginia | 132 counties and cities | 2023-01 to 2026-07 | 1.057 | 40 of 43 |
+| Wisconsin | 80 units | 2023-01 to 2026-09 | 0.997 | 0 of 43 |
+
+"Units" counts every unit with a row, including units with no county:
+Florida's 68 are its 67 counties and an undocumented code that appears only
+in its applications table, and Ohio's 86 are 83 counties, two joint units
+and a row of cases with no caseworker. "Persons against FNA" is the sum of
+the state's units divided by FNA's figure for the state, so 1.030 means the
+state's count is 3 percent above FNA's. The last column counts the months
+compared on persons, which leaves out partial months and months FNA has not
+published; Indiana's other 18 months are partial. Oregon's series starts in
+August 2025, after the baseline, so it has no July 2025 ratio.
+
+Several notes mention the federal funding lapse, the government shutdown of
+October 1 to November 12, 2025, which delayed November's benefits in many
+states. Every November 2025 row carries `shutdown_nov2025`.
+
+**Arizona** publishes a monthly statistical bulletin that its site will not
+serve to code, so each one is downloaded by hand. It runs above FNA in every
+month, by a steady 2 to 3 percent on persons and households to August 2025,
+then by more: 12 percent above on persons by June 2026 and 16 percent by
+July. Both series bottom in April 2026 and rise to July, the state's faster
+than FNA's. From July 2025 to June 2026 the state's count falls 48.1 percent
+and FNA's 52.3 percent, so which series a study uses matters most here. The
+cause is unconfirmed.
+
+**California** publishes participation in its CF 256 report, and
+applications, denials, closures and renewals in its CF 296 and CF 18
+reports. Its persons include people on the
+state-only food program (CFAP), about 60,000 in July 2025, so they run about
+1 percent above FNA, which counts federal participants only. The parser also
+gives the federal persons and dollars separately, but those cells are
+withheld for some small counties.
+
+**Colorado** matches FNA to within 0.1 percent apart from November 2025, the
+month of the federal funding lapse, when the county sum is 7 percent below on
+persons and 12 percent below on households, and December 2025, 3 percent below
+on households.
+
+**Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
+after Hurricanes Helene and Milton, fall below FNA and carry
+`disaster_period`.
+
+**Illinois** reports by office. Twenty-one offices serve one county, 32
+serve several, and Cook County is one row. Its series breaks in July 2025,
+when a row for the state's specialty offices first appears. From then on it matches FNA; before
+it, it differs by up to 4 percent and the months carry
+`before_series_break`.
+
+**Indiana** publishes a monthly management report for each county at one
+address, overwritten each month, so the panel's months come from this
+project's regular fetches and from copies in the
+Internet Archive's Wayback Machine. Its county rows start in November 2023;
+the months of 2023 before that hold only the statewide row.
+Many county values come from a later report's prior-month or year-ago
+column, flagged `from_prior_month_column` or `from_year_ago_column`, and
+every overlapping copy agrees. The 15 complete
+months match FNA to within 0.5 percent; the other 18 are partial.
+
+**Louisiana** reports by parish (Louisiana's counties), with one
+virtual office that has no parish. Its series breaks in October
+2025, when the program moved to the state's Department of Health. It matches
+FNA to within 2 percent except November 2025 (the funding lapse) and March
+2026.
+
+**Michigan** publishes a monthly statistical book, the Green Book, and runs
+below FNA in every month: persons 0.919 to 0.974 and households 0.925 to
+0.989 of FNA's figure. Its table counts people "eligible to receive benefits
+for the report month". The widest months are on FNA's side: FNA's Michigan
+persons jump 2 to 4 percent each July and fall back, while the state's
+series is smooth, so July 2025 is the widest month of all. Its 84 units are
+83 counties and a row of cases not assigned to a county.
+
+**Minnesota** counts state-funded food assistance, which FNA does not, so
+every row carries `includes_state_funded`. Even so the series sits below
+FNA: persons 0.964 to 0.984 and households 0.970 to 0.988 of FNA's figure
+from January 2023 to March 2026, while dollars match within 0.5 percent in
+most months. The cause is unconfirmed. Two joint county agencies and three
+tribal units have no single county.
+
+**Mississippi** matches FNA to within 0.1 percent in every month.
+
+**Missouri** matches FNA exactly in 39 of 41 months. In the other two, May
+and June 2024, FNA has the state's two figures in each other's places. The
+116 units are 114 counties, the city of St. Louis and a row of cases with no
+county.
+
+**Montana** publishes an interactive dashboard and no files, so each fetch
+archives the whole exchange of data between the dashboard and a browser. Its statewide row equals FNA's figure in
+76 of the 82 months FNA publishes, on persons. The exceptions are
+one-month drops on FNA's side in August, September and December 2020 (the
+state 26 percent above in August) and March 2021, and two months within
+0.15 percent, September 2022 and March 2026. Its 56 counties sum 0.06 to 0.44 percent below
+its own statewide row in every month, so each statewide row carries
+`component_mismatch`. The dashboard shows any count below 5 as 5, so a
+printed 5 is read as withheld and flagged `suppressed`; none so far.
+
+**New Jersey** runs 2 to 8 percent above FNA in early 2023 and 0 to 3
+percent below from mid-2024. The cause is unconfirmed.
+
+**New York** publishes its caseload on the state's open-data portal by
+social services district: the 57 counties outside New York City, and the
+city as one district. Persons and households equal FNA's figures in every
+month FNA publishes. Dollars run about 1 percent above FNA's and by more
+than 2 percent in 25 months, almost all from 2021 to early 2024.
+`docs/notes/ny-benefits-gap.md` shows the difference is on FNA's side.
+
+**North Carolina** matches FNA to within about 1 percent apart from October
+2024.
+
+**Ohio** counts "Active Members" in the month benefits were issued, and runs
+3 to 6 percent below FNA in every month, so every month carries `fns_gap`.
+Statewide dollars are within about 2 percent of FNA's apart from October to
+December 2025. October 2025 is a tenth of
+a normal month, because the funding lapse delayed that month's issuance, and
+its rows carry `issuance_delayed`; November 2025 is above FNA. Two of its
+reports are wrong in print. July 2026's SNAP table repeats May 2026's
+statewide row, so that row is empty and flagged `source_defect`. August
+2026's footers say "July 2026" under an August title, and its values are
+August's. Counties have no dollar figure.
+
+**Oregon** publishes a dashboard from August 2025. Its persons run 5 to 7
+percent below FNA while households and dollars match. The cause is
+unconfirmed; Oregon counts "everyone included on a SNAP case during the
+month, counted once".
+
+**Pennsylvania** publishes persons and dollars on the state's open-data
+portal, and no households. Persons run 0.3 to 2.2 percent above FNA; the
+nine months to January 2024 carry `fns_gap`, and every month since is
+within 1.9 percent. The column counts persons "deemed eligible". January
+2024's dollars in the open data are less than half the state's own workbook
+and FNA's figure, so they are empty and flagged `source_defect`.
+
+**South Carolina** matches FNA to the person from April 2025 and within
+0.03 percent before. Its county sum equals its own statewide row in every
+month. Each report also prints fiscal-year-to-date averages, which are
+wrong in some months; they are carried as printed and never compared.
+
+**South Dakota** publishes a dashboard that recomputes its whole series on
+every refresh, and the panel reads it. It runs 0.1 to 0.4 percent above FNA
+in every month but one. The state's earlier PDF reports equal FNA's figure
+in nearly every month; the dashboard's later recount is slightly higher
+statewide and differs by county in both directions. The PDFs' adults and
+children are carried for their months, flagged `pdf_series`.
+
+**Tennessee** diverges from FNA in episodes, by up to 10 percent in
+persons: June and July 2023, November 2024 to February 2025, and October and
+November 2025. The state's own series is smooth through each.
+
+**Texas** counts cases (the panel's households) and people eligible at the
+end of the month, flagged
+`month_end_count`, and runs 0.5 to 5 percent above FNA on persons and
+households, 2 to 4 percent in most months. The series breaks in September
+2025, the first month from the state's dashboard; the earlier months come
+from workbooks in the Wayback Machine. The ratio to FNA runs straight
+through the break (1.023 in August 2025, 1.028 in September), which
+suggests the two sources hold the same count. The months from September
+2025 carry `after_series_break` because the source changed; whether the
+count changed is open. The call centers and the
+state office have no county.
+
+**Virginia** runs 5 to 10 percent above FNA's revised figures on persons
+and households. FNA's preliminary and initial figures for June and July 2026
+equal the state's to within 0.2 percent, so FNA's later revisions appear to
+be what bring Virginia down. The
+cause is unconfirmed. Its units are its counties and independent cities,
+which are county-level areas of their own; Salem city is inside Roanoke
+County's row.
+
+**Wisconsin** matches FNA to within 2 percent in every month. August 2026
+is a one-month jump in every measure that the state does not explain, and
+its rows carry `unexplained_spike`. Its eight tribal units other than
+Menominee, whose reservation is a county of its own, have no county.
+
+## Against earlier work
+
+The closest earlier work is Kelsey Pukelis's county-month file
+(`pukelis2025` in `docs/literature.md`), which covers 31 states, mostly to
+mid-2024. Its overlap with this panel is an independent reading of many of
+the same state publications. In 14 of the 18 states the two share, every
+shared count of persons and households is identical. In the other four the
+differences are explained: the panel reads South Dakota's dashboard, which
+recounts the series, and her file the state's PDFs; her California denials
+include withdrawn applications. In Illinois and Minnesota the likely cause
+is a difference in how a few offices or a tribal agency map to counties
+(`docs/validation/pukelis-comparison.md`). This panel differs from hers in
+three ways: it checks every state against FNA, it ties every value to an
+archived file, and it covers the months since July 2025.
+
+## Limits
+
+The counts are each state's own, and their definitions differ, so a level
+in one state is not comparable with a level in another. Changes within a
+state are. The 24 states hold about three quarters of the nation's
+participants in July 2025, but they are the states that publish, not a
+random or representative sample. The months nearest the present will change as FNA revises them.

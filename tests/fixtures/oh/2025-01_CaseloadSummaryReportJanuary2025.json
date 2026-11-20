@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-10-03/2025-01_CaseloadSummaryReportJanuary2025.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/PRC/CaseloadSummaryReportJanuary2025.pdf",
+  "raw_sha256": "0fccc1525cf16b14dd2d8b77d7f558d2092de44c118447a661e2852a68cfce64",
+  "fetch_date": "2026-10-03",
+  "why_this_month": "summary labels sit a line below their figures, and No Caseworker Assigned wraps onto two lines"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-assistance-cy25.xlsx",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-assistance-cy25.xlsx",
+  "raw_sha256": "d9938832c9fb722b3c7f1c17d36a61536eda8792375fa9a335e05ccdd117a85c",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "July 2025 assistance groups; 14 columns"
+}

@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/nc/2026-10-04/fns-application-timeliness-weekly-reports.html",
+  "url": "https://www.ncdhhs.gov/divisions/social-services/reports-and-statistics/fns-caseload-statistics-reports/fns-application-timeliness-weekly-reports",
+  "raw_sha256": "b5a949fff6e6ff229815a5796b6f13258814a0e201f319eac9d9331a6a2c9f8d",
+  "fetch_date": "2026-10-04"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tx/2023-07-27/20230727153422_snap-cases-eligible-ind-by-county-nov-2022.xls",
+  "url": "http://web.archive.org/web/20230727153422id_/https://www.hhs.texas.gov/sites/default/files/documents/snap-cases-eligible-ind-by-county-nov-2022.xls",
+  "raw_sha256": "c094b03b1300eb78a27ed1767bb8365ecdd9cf9ac1f7d5c0f2281b454e6124b8",
+  "fetch_date": "2023-07-27",
+  "why_this_file": "the November 2022 capture whose title says November 2023 (TITLE_TYPOS); header on row 2; 'State Total' without marker"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-recipients-cy26.xlsx",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-recipients-cy26.xlsx",
+  "raw_sha256": "b28c3b91b8e8c1fbd7f0d1080322a736ba006bdfa57149a7d3a6f51ee5de909d",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "August 2026 jump (652,645 to 674,442); October to December unpublished"
+}

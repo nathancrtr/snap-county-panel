@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/fl/2026-10-07/57226.xlsx",
+  "url": "https://www.myflfamilies.com/documents/57226.xlsx",
+  "raw_sha256": "6777709db920e96da960455a40d39f74e5bca8cedbea6a043c68c8cf92ed4774",
+  "fetch_date": "2026-10-07",
+  "fixture_sha256": "43435fc278600f44c452edbe113660818a35d0f068d11d8e7454b2cd4fadfee1",
+  "trimmed": "sheets Lookup (all cells) and Data only; Data keeps every row, column A, and the month columns from 2022-12 (raw column MW) to the end (raw ZK), so raw column OB (2025-07) is fixture AG, OO (2026-08) is AT, NP (2024-07) is U; cached values copied with openpyxl (data_only), so the formula rows hold their cached values and no formulas; styles dropped",
+  "why_this_file": "the one rolling workbook: July 2025 baseline, August 2026 latest month, RFAs code 99 row, #REF! in the Food Assistance Children State row for July 2024. Parses to the same rows as the raw file."
+}

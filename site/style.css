@@ -1,0 +1,360 @@
+/* Tokens (docs/site/design.md, *Encodings*): the two series keep their hues in
+   both themes; the sequential scale fills the level 0 tiles and the diverging one
+   carries deviation from the state, and neither stands in for the other. */
+
+/* IBM Plex Sans (SIL Open Font License, fonts/OFL.txt), self-hosted: the
+   variable latin file from @fontsource-variable/ibm-plex-sans 5.3.0, Plex 3.201, the
+   same version Google Fonts serves, one file for every weight the page uses. The face
+   is declared for 400 to 600 only, the weights the page was reviewed at, so a heading's
+   default bold (700) renders at 600 as it did from Google. Characters outside its range
+   fall to the system stack in --font. Plex's figures are tabular by default, so
+   tabular-nums changes nothing in this face and still governs the fallback. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations"),
+       url("fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff;
+  --fg: #1b1c1e;
+  --muted: #5d5f63;
+  --rule: #d4d5d8;
+  --rule-soft: #e6e7ea;
+  --surface: #eceef1;
+  --link: #1d5fb4;
+  --blue: #2a78d6;
+  --blue-alt: #173f74;
+  --orange: #eb6834;
+  --gray: #8a8984;
+  --band: #ececea;
+  --seq-lo: #f1eff7;
+  --seq-hi: #3f1d7a;
+  --div-neg: #b0287a;
+  --div-mid: #f0f0f0;
+  --div-pos: #2f7d32;
+  --hatch: #5d5f63;
+  --tile-edge: rgb(0 0 0 / 0.10);
+  /* Louisiana's closures stack (design, *Mechanism panels (v1.1)*): procedural in the
+     series blue, the other five categories in neutral steps that alternate dark and
+     light so neighbors part, checked with the dataviz validator (2026-10-23). */
+  --stack-1: #5f5e5a;
+  --stack-2: #b3b2ad;
+  --stack-3: #7d7c77;
+  --stack-4: #d0cfca;
+  --stack-5: #96958f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #131416;
+    --fg: #e7e8ea;
+    --muted: #a2a5ab;
+    --rule: #3a3c40;
+    --rule-soft: #2a2c30;
+    --surface: #2a2c30;
+    --link: #8cbcf5;
+    --blue-alt: #9cc6f7;
+    --band: #2b2c2f;
+    --seq-lo: #2a2733;
+    --seq-hi: #cdb6ff;
+    --div-neg: #e866ad;
+    --div-mid: #34363a;
+    --div-pos: #7fcf76;
+    --hatch: #b5b8be;
+    --tile-edge: rgb(255 255 255 / 0.12);
+    --stack-1: #c4c3be;
+    --stack-2: #6d6c68;
+    --stack-3: #a5a49f;
+    --stack-4: #55544f;
+    --stack-5: #8a8984;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131416;
+  --fg: #e7e8ea;
+  --muted: #a2a5ab;
+  --rule: #3a3c40;
+  --rule-soft: #2a2c30;
+  --surface: #2a2c30;
+  --link: #8cbcf5;
+  --blue-alt: #9cc6f7;
+  --band: #2b2c2f;
+  --seq-lo: #2a2733;
+  --seq-hi: #cdb6ff;
+  --div-neg: #e866ad;
+  --div-mid: #34363a;
+  --div-pos: #7fcf76;
+  --hatch: #b5b8be;
+  --tile-edge: rgb(255 255 255 / 0.12);
+  --stack-1: #c4c3be;
+  --stack-2: #6d6c68;
+  --stack-3: #a5a49f;
+  --stack-4: #55544f;
+  --stack-5: #8a8984;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  font-feature-settings: "kern";
+}
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.012em; margin: 0.35em 0 0.3em; }
+h2 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.008em; margin: 0; }
+h3 { font-size: 1rem; margin: 0.8em 0 0.3em; }
+p { margin: 0.6em 0; }
+.muted { color: var(--muted); }
+button, select, input, textarea { font: inherit; color: inherit; }
+code { font-size: 0.92em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Keyboard reach: the skip link is out of sight until it takes focus, and
+   the strip's or map's current mark is ringed in the text color. */
+.skip { position: absolute; left: -10000px; }
+.skip:focus { position: static; display: inline-block; margin: 6px 0 2px; font-size: 0.88rem; }
+#chart-table:focus { outline: none; }
+.kbd-current { stroke: var(--fg); stroke-width: 2.5px; }
+
+/* The frame: one measure for text (46em), the full column for charts and tables. */
+header.site, main, .site-footer { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+header.site { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.site-name { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.005em; }
+.site-name:hover { text-decoration: underline; }
+.theme { font-size: 0.82rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+/* The header search: between the name and the theme, and on a row of its own
+   at phone width; its matches drop below it over the page. */
+header.site { flex-wrap: wrap; }
+.search { position: relative; flex: 1 1 260px; max-width: 360px; margin-left: auto; }
+.search input { width: 100%; box-sizing: border-box; font-size: 0.88rem; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--fg); }
+.search input::placeholder { color: var(--muted); }
+.search ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 3px); margin: 0; padding: 3px 0; list-style: none; max-height: 60vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); font-size: 0.88rem; }
+.search li { display: flex; flex-direction: column; padding: 4px 9px; cursor: pointer; line-height: 1.3; }
+.search li[aria-selected="true"] { background: var(--rule-soft); }
+.search li.no-page { cursor: default; }
+.search li.no-page .opt-name { color: var(--muted); }
+.search li.none { color: var(--muted); cursor: default; font-size: 0.82rem; }
+.search .opt-detail { color: var(--muted); font-size: 0.82rem; }
+@media (max-width: 640px) {
+  .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
+}
+.theme select { background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 1px 4px; color: var(--fg); }
+.crumbs { margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--link); }
+.crumbs + h1 { margin-top: 0.15em; }
+/* The mechanism panels: a group under one heading, each panel's table folded away. */
+.mechanism > h2 { margin-top: 8px; }
+.mechanism > p { margin: 4px 0 0; max-width: 46em; }
+.mechanism .chart-section h3 { font-size: 1rem; margin: 0; }
+.panel-table summary { cursor: pointer; color: var(--link); font-size: 0.88rem; margin-top: 6px; }
+.panel-table th { white-space: normal; min-width: 6em; }
+tr.not-drawn td { color: var(--muted); }
+.source-line { margin: -0.1em 0 0.4em; max-width: 46em; color: var(--muted); }
+.intro p, .notes p, .standing p, .pick-note, .coverage { max-width: 46em; }
+.intro { margin-bottom: 36px; }
+.sub { margin-top: -0.2em; }
+
+/* Chart sections: the chart, then its key, then its notes, each a short step
+   down; a section is 44px from the next so the groups read before the parts. */
+.chart-section { margin: 44px 0; }
+.chart-section:first-of-type { margin-top: 28px; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.chart-tools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.82rem; }
+.chart-tools .quiet { display: inline-flex; gap: 10px; align-items: center; color: var(--muted); }
+.chart-tools .quiet a, .chart-tools .quiet button { color: var(--muted); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.chart-tools .quiet a:hover, .chart-tools .quiet button:hover { color: var(--link); text-decoration: underline; }
+.chart-tools .quiet > * + *::before { content: "·"; margin-right: 10px; color: var(--rule); }
+.linklike { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; }
+.chart svg { display: block; max-width: 100%; height: auto; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+.key svg { max-width: 100%; height: auto; }
+.notes { font-size: 0.92rem; }
+.notes p { margin: 0.7em 0; }
+.note { color: var(--muted); font-style: italic; }
+
+.toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.toggle button { border: 0; background: none; padding: 2px 10px; cursor: pointer; color: var(--fg); }
+.toggle button + button { border-left: 1px solid var(--rule); }
+.toggle button.on { background: var(--fg); color: var(--bg); }
+.toggle button:focus-visible { outline-offset: -2px; }
+.check { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+
+/* The headline block (design, Level 1, item 1): the page's one number, both ways.
+   Each figure sits under a rule in its series' hue, so the block repeats the
+   chart's encoding instead of decorating itself. */
+.headline { margin: 20px 0 8px; max-width: 46em; }
+.headline h3 { margin: 0 0 10px; font-size: 1rem; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, max-content)); gap: 12px 32px; margin: 0; }
+.figure { margin: 0; padding-top: 7px; border-top: 2px solid var(--rule); min-width: 0; }
+.figure-state { border-top-color: var(--blue); }
+.figure-fns { border-top-color: var(--orange); }
+.figure-ratio { border-top-color: var(--fg); }
+.figure dt { font-size: 0.82rem; color: var(--muted); line-height: 1.3; }
+.figure dd { margin: 2px 0 0; font-size: 1.6rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.figure-ratio dd { font-weight: 500; }
+.headline .sentence { margin: 12px 0 0; }
+.pair-flags { list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
+.pair-flags li { margin: 2px 0; }
+.standing { margin-top: 14px; color: var(--muted); }
+.flag-list { list-style: none; padding: 0; margin: 0.4em 0; }
+.flag-list li { margin: 3px 0; }
+.flag-list .flag { margin-right: 4px; }
+
+/* The known-issues page: the general entries, then a section per state in the text
+   measure, each the words its own page prints beside its numbers. */
+.ki-group { margin: 36px 0; }
+.ki-group > h2 { padding-bottom: 6px; border-bottom: 1px solid var(--fg); }
+.ki-entry { max-width: 46em; margin: 22px 0; }
+.ki-entry h3 { margin: 0 0 0.3em; font-size: 1.05rem; }
+.ki-state + .ki-state { border-top: 1px solid var(--rule-soft); padding-top: 20px; }
+.ki-measure { margin: 0.8em 0 0; font-size: 0.88rem; font-weight: 600; }
+.ki-pair .pair-flags { margin-top: 2px; }
+.ki-checked { font-size: 0.82rem; }
+
+/* Design, Level 1: the strip is one row of marks and takes the full width;
+   the map follows beneath it. On a wide screen the map's key and the list of
+   what it leaves out sit in the column the map's shape leaves empty. */
+.pair { display: block; }
+.pair .chart-section { min-width: 0; }
+@media (min-width: 960px) {
+  .pair #chart-map { display: grid; grid-template-columns: minmax(0, 58%) minmax(0, 1fr); column-gap: 32px; grid-template-areas: "head head" "chart key" "chart notes" "chart ."; align-items: start; }
+  .pair #chart-map .chart-head { grid-area: head; }
+  .pair #chart-map .chart { grid-area: chart; }
+  .pair #chart-map .key { grid-area: key; margin-top: 0; flex-direction: column; gap: 6px; }
+  .pair #chart-map .notes { grid-area: notes; }
+  .pair #chart-map .notes h3 { margin-top: 1.2em; }
+}
+.offmap ul { padding-left: 1.1em; margin: 4px 0; }
+
+/* Flags as words: a chip in a table or a legend, never a color. */
+.flag { font-size: 0.8em; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; white-space: nowrap; cursor: help; color: var(--fg); background: var(--bg); }
+.nullcell { color: var(--muted); font-size: 0.85em; white-space: normal; }
+.nullcell .flag { border: 0; padding: 0; background: none; color: var(--muted); font-size: inherit; }
+
+/* Tables: tabular figures, numbers right, hairlines, a sticky header that says
+   which columns sort and which one is sorted. */
+.table-wrap { overflow: auto; max-height: 70vh; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.table-wrap table { width: max-content; min-width: 100%; }
+td { white-space: nowrap; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; }
+th { position: sticky; top: 0; background: var(--bg); text-align: left; z-index: 1; box-shadow: inset 0 -1px 0 var(--rule); font-weight: 600; font-size: 0.82rem; color: var(--muted); padding-top: 7px; padding-bottom: 6px; }
+th.num, td.num { text-align: right; }
+td.text { white-space: normal; min-width: 10em; }
+th .sort { background: none; border: 0; padding: 0; font-weight: inherit; color: inherit; cursor: pointer; text-align: inherit; }
+th .sort::after { content: " ↕"; color: var(--rule); font-size: 0.9em; }
+th .sort:hover::after { color: var(--muted); }
+th[aria-sort="ascending"] .sort, th[aria-sort="descending"] .sort { color: var(--fg); }
+th[aria-sort="ascending"] .sort::after { content: " ▲"; font-size: 0.7em; color: var(--fg); }
+th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; color: var(--fg); }
+tr.group-start td { border-top: 1px solid var(--rule); }
+td.month { font-weight: 500; vertical-align: top; }
+.table-note { font-size: 0.88rem; color: var(--muted); margin: 0 0 8px; max-width: 46em; }
+
+.legend dl, .facts dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0.6em 0; }
+.legend dd, .facts dd { margin: 0; }
+.legend dd { max-width: 52em; }
+.facts dd { font-variant-numeric: tabular-nums; }
+.facts { margin: 44px 0; }
+.downloads ul { padding-left: 1.1em; margin: 0.4em 0; }
+.downloads li { margin: 3px 0; }
+
+/* End matter: the download block and the flag legend are reference, not reading;
+   they share one rule and a smaller size so the charts above stay the page. */
+.endmatter { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--fg); font-size: 0.92rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; }
+.endmatter > section { margin: 0; }
+.endmatter h2 { font-size: 1rem; margin-bottom: 0.3em; }
+.endmatter .legend dl { gap: 6px 16px; }
+@media (min-width: 900px) {
+  .endmatter.two { grid-template-columns: 19em minmax(0, 1fr); }
+}
+
+/* Level 0: the tile grid, and the ranked list that replaces it on a phone. The
+   sparkline sits on the tile's own fill; a hairline edge keeps the lightest
+   tile visible without pushing the near-zero fill towards ink. */
+.layout-grid .ranked { display: none; }
+.layout-list .tiles { display: none; }
+.tiles { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 0.92; padding: 5px 6px 4px; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--tile-edge); text-decoration: none; text-align: left; cursor: pointer; min-width: 0; font-variant-numeric: tabular-nums; font-family: inherit; }
+a.tile:hover, .tile:hover { box-shadow: inset 0 0 0 1px var(--tile-edge), inset 0 0 0 2px currentColor; }
+.tile:focus-visible, .rank-row:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.tile-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; line-height: 1; }
+.tile-head strong { font-weight: 600; }
+.tile.no-page .tile-head strong { font-weight: 400; }
+.tile-value { font-size: 0.78rem; line-height: 1.1; }
+.tile-spark { display: block; margin: 0 -2px; }
+.tile-spark svg { display: block; width: 100%; height: auto; }
+.tile-marks { display: inline-flex; gap: 3px; align-items: center; }
+.mark-status { width: 7px; height: 7px; border: 1.5px solid; border-radius: 50%; display: inline-block; }
+.mark-panel { width: 7px; height: 7px; background: currentColor; display: inline-block; }
+.ranked { list-style: none; padding: 0; margin: 0; max-width: 34em; }
+.rank-row { display: grid; grid-template-columns: 14px minmax(6em, 1fr) 120px 4.5em 26px; gap: 10px; align-items: center; width: 100%; padding: 3px 4px; background: none; border: 0; border-bottom: 1px solid var(--rule-soft); color: var(--fg); text-decoration: none; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; font-family: inherit; font-size: 0.95rem; }
+.rank-row:hover .rank-name { text-decoration: underline; }
+.rank-row.no-page .rank-name { color: var(--muted); }
+.rank-swatch { width: 14px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--tile-edge); }
+.rank-value { text-align: right; }
+.rank-spark svg { display: block; }
+.pick-note { font-size: 0.92rem; margin: 0.7em 0; }
+.pick-note:empty { margin: 0; min-height: 0; }
+
+.tip { position: fixed; z-index: 10; max-width: 320px; padding: 6px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.82rem; line-height: 1.35; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); font-variant-numeric: tabular-nums; }
+.tip hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 0; }
+
+/* The report form (design, *Reporting a number*): one column in the text measure, the
+   controls as the header's search draws its box, the button as a toggle drawn on. */
+.headline .report { margin: 12px 0 0; font-size: 0.88rem; }
+.report-form { max-width: 46em; }
+.report-form .field { margin: 0 0 18px; }
+.report-form label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+.report-form select, .report-form textarea { display: block; width: 100%; max-width: 100%; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--fg); }
+.report-form select { max-width: 30em; }
+.report-form select:disabled { color: var(--muted); }
+.report-form textarea { resize: vertical; line-height: 1.45; }
+.report-form .hint { font-size: 0.82rem; margin: 4px 0 0; }
+.report-form .hint:empty { display: none; }
+.report-send { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 22px; }
+.report-send button { padding: 5px 14px; border: 1px solid var(--fg); border-radius: 3px; background: var(--fg); color: var(--bg); cursor: pointer; }
+.report-send p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.report-send .address { color: var(--fg); user-select: all; overflow-wrap: anywhere; }
+.report-status { font-size: 0.92rem; }
+.report-status:empty { margin: 0; }
+
+.site-footer { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 12px; padding-bottom: 48px; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+.site-footer p { margin: 0.4em 0; }
+.site-footer summary { cursor: pointer; }
+.vintages { padding-left: 1.1em; margin: 0.4em 0; }
+.vintages li { margin: 2px 0; }
+
+/* Phone width (design, *Type and layout*): a 16px gutter, the ranked list in place of the grid. */
+@media (max-width: 700px) {
+  header.site, main, .site-footer { padding-left: 16px; padding-right: 16px; }
+  h1 { font-size: 1.45rem; }
+  .chart-section { margin: 36px 0; }
+  .chart-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .chart-tools { width: 100%; justify-content: space-between; }
+  .layout .tiles { display: none; }
+  .layout .ranked { display: block; max-width: none; }
+  .layout-toggle { display: none !important; }
+  .rank-row { grid-template-columns: 12px minmax(5em, 1fr) 84px 4.2em 22px; gap: 6px; font-size: 0.92rem; }
+  .rank-spark svg { width: 84px; }
+  .legend dl, .facts dl { grid-template-columns: 1fr; gap: 0; }
+  .legend dd, .facts dd { margin-bottom: 8px; }
+  .figures { gap: 12px 20px; }
+  .figure dd { font-size: 1.4rem; }
+  .endmatter { margin-top: 40px; }
+}

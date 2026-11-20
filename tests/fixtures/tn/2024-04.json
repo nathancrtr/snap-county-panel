@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tn/2026-10-07/2024-04.xlsx",
+  "url": "https://www.tn.gov/content/dam/tn/human-services/documents/2024-04%20SNAP%20Participation%20Report%20April%202024.xlsx",
+  "raw_sha256": "0d3b1d9dc05c7a56a856c9a6e496cb4cb00f878ba99d5726f01f997dae1386ef",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "first month label misspelled \"Febuary 2024\""
+}

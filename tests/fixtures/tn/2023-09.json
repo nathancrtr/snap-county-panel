@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tn/2026-10-07/2023-09.xlsx",
+  "url": "https://www.tn.gov/content/dam/tn/human-services/documents/SNAP%20Participation%20Report%202023%20September.xlsx",
+  "raw_sha256": "5440a314f80f90aa64b11bba8832356c91956b9eec4aff4cd81c8f7a8a087a54",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "September 2023 as first printed (persons 753,214, 7.8% above the later figure)"
+}

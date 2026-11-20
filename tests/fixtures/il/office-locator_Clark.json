@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/il/2026-10-07/office-locator_Clark.html",
+  "url": "https://www.dhs.state.il.us/page.aspx?module=12&officetype=5&county=Clark",
+  "raw_sha256": "4e60e6e4e967f17b79bd05a2025966efc673ebc850d79b04178a4d15f477f9ee",
+  "fetch_date": "2026-10-07"
+}

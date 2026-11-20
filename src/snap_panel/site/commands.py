@@ -1,0 +1,230 @@
+"""`snap-panel site`: the public page's data. `geo [--state st ...]` writes one
+TopoJSON of the state's units and its sidecar per panel state under
+data/site/geo/, from the panel, the interim tables' unit names, the crosswalk
+members and the archived Census boundary file (`fetch census-cb`).
+`site/geo.py` holds the rules.
+
+`data [--state st ...]` writes the JSON the page reads under data/site/:
+national.json, dictionary.json, states/<st>.json, units/<st>/<unit>.json,
+search.json, known-issues.json and manifest.json (the last three on a full build only), from the panel, its reconciliation tables, the interim tables'
+unit names, the Census population, the crosswalk members,
+docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism tables
+(`ca_mechanism`, `nc_mechanism`, for the timeliness panels). `site/data.py` and
+`site/mechanism.py` hold the rules."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import polars as pl
+
+from snap_panel.paths import INTERIM_DIR, PANEL_DIR, RAW_DIR, REPO_ROOT
+
+SITE_DIR = REPO_ROOT / "data" / "site"
+GEO_DIR = SITE_DIR / "geo"
+NOTES_PATH = REPO_ROOT / "docs" / "site" / "state-notes.yaml"
+KNOWN_ISSUES_PATH = REPO_ROOT / "docs" / "site" / "known-issues.yaml"
+
+
+def cmd_geo(args: argparse.Namespace) -> int:
+    from snap_panel.cli import state_sources
+    from snap_panel.commands._util import latest_file
+    from snap_panel.crosswalk.members import unit_members
+    from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID
+    from snap_panel.site.geo import GeoError, build_state_geo, load_counties, panel_units
+
+    panel_path = PANEL_DIR / "panel.parquet"
+    if not panel_path.exists():
+        print(f"no {panel_path.relative_to(REPO_ROOT)}; run `snap-panel build`", file=sys.stderr)
+        return 1
+    rec = latest_file(CB_COUNTY_SOURCE_ID, None, suffix=".zip")
+    if rec is None:
+        print("no archived county boundary file; run `snap-panel fetch census-cb`", file=sys.stderr)
+        return 1
+    panel = pl.read_parquet(panel_path, columns=["source_id", "source_unit_id", "county_fips"])
+    fips_of = state_sources()
+    present = sorted(set(panel["source_id"].unique()) & fips_of.keys())
+    states = args.state or present
+    missing = sorted(set(states) - set(present))
+    if missing:
+        print(f"not in the panel: {missing}", file=sys.stderr)
+        return 1
+
+    counties = load_counties((REPO_ROOT / rec.path).read_bytes())
+    members = unit_members()
+    boundary = {"source_id": rec.source_id, "path": rec.path, "sha256": rec.sha256}
+    for st in states:
+        interim_path = INTERIM_DIR / f"{st}.parquet"
+        interim = pl.read_parquet(interim_path) if interim_path.exists() else None
+        try:
+            geo = build_state_geo(st, fips_of[st], counties_geom=counties, units=panel_units(panel, st, interim),
+                                  members=members, out_dir=GEO_DIR, boundary=boundary)
+        except GeoError as e:
+            print(f"[{st}] {e}", file=sys.stderr)
+            return 1
+        shared = f" {geo.shared_counties}" if geo.shared_counties else ""
+        combined = sum(1 for f in geo.features if f["properties"]["combined"])
+        print(f"[{st}] {len(geo.features)} features, {geo.dissolved} dissolved, {combined} combined, {len(geo.shared_counties)} shared counties{shared}, "
+              f"{len(geo.off_map)} off the map, {len(geo.uncovered_counties)} counties uncovered -> {(GEO_DIR / f'{st}.topojson').relative_to(REPO_ROOT)}")
+    return 0
+
+
+def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
+    """Read everything `site/data.py` needs. panel_dir holds panel.parquet and the
+    reconciliation tables; a test points it at a copy."""
+    import yaml
+
+    from snap_panel.clock import waiver_ends
+    from snap_panel.periods import HEADLINE_END
+    from snap_panel.cli import state_sources
+    from snap_panel.crosswalk.counties import load_counties
+    from snap_panel.panel import BASELINE_MONTH
+    from snap_panel.crosswalk.members import unit_members
+    from snap_panel.fetch.archive import read_log
+    from snap_panel.site.data import Inputs, built_from_block
+    from snap_panel.site.geo import feature_properties, panel_units
+
+    panel_path = panel_dir / "panel.parquet"
+    panel = pl.read_parquet(panel_path)
+    fips_of = state_sources()
+    present = sorted(set(panel["source_id"].unique()) & fips_of.keys())
+    names: dict[str, str | None] = {}
+    for st in present:
+        interim_path = interim_dir / f"{st}.parquet"
+        interim = pl.read_parquet(interim_path, columns=["source_unit_id", "source_unit_name", "month"]) if interim_path.exists() else None
+        names.update({u.unit_id: u.name for u in panel_units(panel, st, interim)})
+    archive_paths: dict[str, list[str]] = {}
+    for rec in read_log(RAW_DIR / "fetch_log.jsonl"):
+        if rec.path and rec.path not in archive_paths.setdefault(rec.sha256, []):
+            archive_paths[rec.sha256].append(rec.path)
+    notes = yaml.safe_load(NOTES_PATH.read_text())
+    combined = {}
+    for st in present:
+        topo = GEO_DIR / f"{st}.topojson"
+        if topo.exists():
+            combined[st] = [p for p in feature_properties(topo.read_text(), st) if p["combined"]]
+    fns_as_of = pl.read_parquet(interim_dir / "fns_state_monthly.parquet", columns=["data_as_of"])["data_as_of"].max()
+    return Inputs(
+        panel=panel,
+        reconciliation={st: pl.read_parquet(panel_dir / f"reconciliation_{st}.parquet") for st in present},
+        state_fips={st: fips_of[st] for st in present},
+        unit_names=names,
+        popest=pl.read_parquet(interim_dir / "census_popest_county.parquet"),
+        members=unit_members(),
+        county_names={c.county_fips: c.name for c in load_counties()},
+        combined=combined,
+        notes=notes,
+        archive_paths=archive_paths,
+        # The timeliness panels' tables (site/mechanism.py), where `parse ca` and `parse nc` wrote them.
+        mechanism_tables={name: pl.read_parquet(interim_dir / f"{name}.parquet")
+                          for name in ("ca_mechanism", "nc_mechanism") if (interim_dir / f"{name}.parquet").exists()},
+        waiver_ends=waiver_ends(pl.read_parquet(interim_dir / "abawd_waivers.parquet"), BASELINE_MONTH, HEADLINE_END),
+        known_issues=(yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}).get("general"),
+        built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
+    )
+
+
+def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
+    """Copy the panel and the fetch log beside the page's JSON, so a deploy of `site/` and
+    `data/site/` alone serves every download the page offers (decided 2026-10-29). Returns
+    {name: {"bytes", "sha256"}} for the manifest; the panel's hash is the one in every
+    file's `built_from` block, since both are read from the same file."""
+    out = {}
+    for src in (panel_path, log_path):
+        data = src.read_bytes()
+        (site_dir / src.name).write_bytes(data)
+        out[src.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    return out
+
+
+def cmd_data(args: argparse.Namespace) -> int:
+    import yaml
+
+    from snap_panel.site.data import SiteDataError, build_site, check_geo, citation_block, dumps, missing_archive_paths
+    from snap_panel.site.geo import feature_properties
+
+    if not (PANEL_DIR / "panel.parquet").exists():
+        print(f"no {(PANEL_DIR / 'panel.parquet').relative_to(REPO_ROOT)}; run `snap-panel build`", file=sys.stderr)
+        return 1
+    inp = load_inputs()
+    present = sorted(inp.state_fips)
+    states = sorted(args.state or present)
+    missing = sorted(set(states) - set(present))
+    if missing:
+        print(f"not in the panel: {missing}", file=sys.stderr)
+        return 1
+    if args.state:
+        # The manifest, the footer's hash and the copied panel.parquet are the full build's; a
+        # state rebuilt from a changed panel would print one hash in its charts and another in the
+        # footer, with a download that is not the build. Checked before the build, so a refused
+        # run does no work.
+        manifest_path = SITE_DIR / "manifest.json"
+        if manifest_path.exists():
+            built = json.loads(manifest_path.read_text(encoding="utf-8")).get("built_from", {}).get("panel_sha256")
+            if built and built != inp.built_from["panel_sha256"]:
+                print(f"the panel ({inp.built_from['panel_sha256'][:12]}) is not the one manifest.json was built from "
+                      f"({built[:12]}); run a full `site data`", file=sys.stderr)
+                return 1
+    try:
+        files = build_site(inp, states)
+        for st in states:
+            topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
+            check_geo(st, files[f"states/{st}.json"],
+                      feature_properties(topo.read_text(), st) if topo.exists() else None,
+                      json.loads(sidecar.read_text()) if sidecar.exists() else None)
+    except SiteDataError as e:
+        print(e, file=sys.stderr)
+        return 1
+
+    # A full build replaces states/ and units/ whole, so the manifest is the directory;
+    # --state replaces only its states' files and leaves the manifest, search.json and
+    # known-issues.json alone.
+    if args.state:
+        for st in states:
+            shutil.rmtree(SITE_DIR / "units" / st, ignore_errors=True)
+    else:
+        for d in ("states", "units"):
+            shutil.rmtree(SITE_DIR / d, ignore_errors=True)
+    for rel, doc in files.items():
+        path = SITE_DIR / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(dumps(doc), encoding="utf-8")
+    unit_docs = {rel: doc for rel, doc in files.items() if rel.startswith("units/")}
+    no_path = missing_archive_paths(unit_docs)
+    rows = sum(len(d["months"]) for d in unit_docs.values())
+    if not args.state:
+        downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", SITE_DIR)
+        cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
+                    "unit_rows": rows, "unit_rows_without_archive_path": no_path,
+                    "citation": citation_block(cff, inp.built_from)}
+        (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
+
+    def fmt(v, spec):
+        return "-" if v is None else format(v, spec)
+
+    print(f"{'state':5} {'units':>5} {'off map':>7} {'baseline':>8} {'latest':>7} {'state %':>8} {'FNA %':>8} {'ratio':>7}")
+    for st in states:
+        doc = files[f"states/{st}.json"]
+        h = doc["headline"]
+        print(f"{st:5} {len(doc['units']):>5} {len(doc['off_map']):>7} {h['baseline_month']:>8} {fmt(h['latest_month'], ''):>7} "
+              f"{fmt(h['state_change_pct'], '.1f'):>8} {fmt(h['fns_change_pct'], '.1f'):>8} {fmt(h['ratio_at_latest'], '.4f'):>7}")
+    print(f"{len(files)} files, {rows} unit-month rows, {no_path} without an archive path -> {SITE_DIR.relative_to(REPO_ROOT) if SITE_DIR.is_relative_to(REPO_ROOT) else SITE_DIR}/"
+          + ("" if not args.state else " (manifest not rewritten for --state)"))
+    return 0
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("site", help="the public page's data -> data/site/").add_subparsers(dest="what", required=True)
+    g = p.add_parser("geo", help="one TopoJSON of the units per panel state -> data/site/geo/<st>.topojson and <st>.json")
+    g.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
+    g.set_defaults(func=cmd_geo)
+    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
+                                  "and the downloads beside them, panel.parquet and fetch_log.jsonl (full build only)")
+    d.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
+    d.set_defaults(func=cmd_data)

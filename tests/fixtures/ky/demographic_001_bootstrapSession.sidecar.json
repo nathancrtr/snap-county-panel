@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ky/2026-10-24/demographic_001_bootstrapSession.txt.gz",
+  "url": "https://dashboard.chfs.ky.gov/vizql/w/SNAPDemographicSummary_Dashboard_17441188149910/v/SNAPDemographicsDashboard/bootstrapSession/sessions/B43CAC5DBADB4A6DA5DA05AD9ED1DDC7-1:1",
+  "raw_sha256": "23e8429085b18a75a04a69a6d715b88d2473ad1d28e8970b00579bbb7c6d4797",
+  "fetch_date": "2026-10-24",
+  "why_this_file": "the smaller of the two bootstraps (150 KB gzipped, as archived); it lists both parameters, the County one the capture steps through and the month one, and its dictionary holds the statewide persons trend the fingerprint test edits"
+}

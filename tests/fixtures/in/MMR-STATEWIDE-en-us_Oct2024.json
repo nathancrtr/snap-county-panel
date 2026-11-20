@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/in/2026-10-03/MMR-STATEWIDE-en-us_Oct2024.pdf",
+  "url": "https://www.in.gov/fssa/dfr/files/statewide-mmr/MMR-STATEWIDE-en-us_Oct2024.pdf",
+  "raw_sha256": "44278cfb4e403046e10733bd496f441c32950c18972487be3fd629fa8fedb9a2",
+  "fetch_date": "2026-10-03",
+  "why_this_file": "statewide October 2024 report, the source of in:state rows; October 2024 is also the November 2024 county report's prior month"
+}

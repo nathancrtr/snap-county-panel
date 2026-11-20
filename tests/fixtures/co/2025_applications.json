@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/co/2026-10-04/2025_applications.xlsx",
+  "url": "https://docs.google.com/spreadsheets/d/1CJbEc9Ly-nh-WGOn1H6lwvv3vUan5_8c/export?format=xlsx",
+  "raw_sha256": "509de86510ef879b985b22d82102405f050e92f5b45bb3199fabdbf1b533ab07",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "July 2025 baseline with 19 suppressed counties; Hinsdale prints 0 in December 2025"
+}

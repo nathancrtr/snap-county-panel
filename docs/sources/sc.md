@@ -1,0 +1,75 @@
+# South Carolina (sc) — source verification
+
+Written 2026-11-14 from the project's code for this state (under
+`src/snap_panel/`: the fetcher `fetch/sc.py`, the parser `parse/sc.py`),
+the inventory row, the archived files and the panel. Using the data does
+not require reading the code.
+
+## 1. Index and file URLs
+
+- The Department of Social Services (DSS) SNAP data page:
+  https://dss.sc.gov/about/data-and-resources/family-assistance-data/supplemental-nutrition-assistance-program-snap/
+- It links one PDF per month, newest first, each with the link text
+  `MM/YYYY`. The files sit under per-file media ids (`/media/<id>/<name>.pdf`)
+  and their names follow no pattern (`febtab13.pdf`,
+  `july-2026-snap-tab13.pdf`, and `maytab13-june-2024.pdf` for May 2024).
+  The links' title attributes are wrong in places (December 2025 is titled
+  12/2026).
+- So `fetch sc` archives the page, finds each PDF by its link text, and
+  stores it as `<YYYY-MM>_<original name>`, where `YYYY-MM` is the link
+  text's month. The parser checks that month against the one printed in the
+  PDF. Fetched from January 2025.
+
+## 2. Format
+
+PDF, one page, one table, known inside DSS as "Tab 13". A "State Total" row
+comes first, then the 46 counties in alphabetical order. The numbers are
+right-aligned under centered headings, so the parser places each value in
+its column by its right edge.
+
+## 3. Geography
+
+46 counties, each its own unit, and the State Total row, kept as unit
+`sc:state` with the flag `state_total`. The counties' sum equals the State
+Total row for households, persons and dollars in every month.
+
+## 4. Measures
+
+Six columns. The first three are the month's own; the last three are
+fiscal-year-to-date figures, where South Carolina's fiscal year starts in
+July.
+
+| Column | Panel measure |
+| --- | --- |
+| Households, persons, benefits for the month | `households`, `persons`, `benefits_usd` |
+| Fiscal year to date: average households, average persons, total benefits | `households_fytd_avg`, `persons_fytd_avg`, `benefits_usd_fytd` |
+
+July 2025, statewide: 270,106 households, 564,900 persons, $116,871,627.
+
+The fiscal-year-to-date columns are the state's own arithmetic and are wrong
+in some issues: the averages for August and December 2025 are near double
+the monthly figures, and June 2026's year-to-date benefits repeat May's.
+They are carried as printed and never compared with anything.
+
+## 5. Months
+
+January 2025 to September 2026 in the build of 2026-11-14.
+
+## 6. Hazards
+
+- The footer's "Run Date" is wrong in several issues (January 2026 says
+  1/31/2025, March 2026 says 2/321/2026). The parser takes the month from
+  the title line and checks it against the fiscal-year line
+  ("Fiscal Year (July 2026 to Date)").
+- November 2025 has a stray second page of county names with no figures.
+- An empty cell is null and flagged `suppressed`; a cell that is not a plain
+  whole number (with `$` for dollars) stops the parser. No cell so far is
+  empty.
+
+## Against FNA
+
+Persons and households equal FNA's figures to the person from April 2025,
+and January to March 2025 differ by under 0.03 percent. FNA's figure is the
+state's own report, so the match confirms that the two files hold one count.
+Benefit dollars run 0 to 1.1 percent above FNA's (median 1.003), the
+direction expected of gross issuance against FNA's net figure.

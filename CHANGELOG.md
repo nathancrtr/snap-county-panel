@@ -1,0 +1,52 @@
+# Changelog
+
+What changed in each release of the panel and the page. A release is a dated
+snapshot (`docs/BUILD.md`, "Releases"); its version is the date, `YYYY.MM.DD`,
+the same as in `CITATION.cff`. Each release's notes on GitHub open with its
+section from this file, followed by the figures generated from the build.
+
+A change goes under **Unreleased** in the pull request that makes it, when it
+changes what a reader gets: a state or unit added or dropped, a published
+number corrected, a flag added or redefined, a column or file renamed, or a
+change to the page. The weekly fetch's new months do not need a line. When a
+release is cut, its pull request renames **Unreleased** to the version.
+
+## Unreleased
+
+The first public release.
+
+- The page has a form for reporting a number that looks wrong (`#/report`), reached from every footer, the state page's headline and units table, and the unit page's chart and table. It fills the state, unit, month and measure from the page the reader came from and opens the reader's email app with a message to hi@nthncrtr.com, whose address the form also prints for a reader without one.
+- FNA's North Dakota persons and households for October 2025 are null with `source_defect`: FNA prints them at about a seventh of the months on either side beside a normal benefits figure, so North Dakota's line and the national line have no October 2025 point. The known-issues page says so. The Pukelis comparison is recomputed on the current panel; every row is unchanged.
+- FNA's bi-annual county file (FNS-388A) prints some counties with another county's values, the whole row: Arizona in July 2025 (eleven of fifteen rows; Maricopa's count is on Mohave's row) and January 2021, North Carolina in five months from July 2021 to July 2025, Arkansas, Georgia, Maryland and Ohio in one or two months each. Those 56 rows are null with `source_defect`, found by matching every state's rows in all 22 months against their own level and the state's own county series. The time-limit forecast reads the panel's units for a state whose rows carry the flag; no forecast number changes.
+- California's renewal cohorts: four county rows of the CF 18 that CDSS printed wrong are null with `source_defect` (Merced, May and December 2025, and Contra Costa, June 2026, at 30 to 70 times the county's other months; Alpine, October 2025, a copy of Amador's row), and so are the statewide figures for those four months, which added them in. The state page's renewals panel leaves those cohorts undrawn. `parse ca` refuses any other county month of this kind.
+
+- The double read now covers every PDF page the parsers use (88,923 cells agree, none disagree); a measure the parser derives is left out of the comparison, and the few cells only one side read are listed in the validation note.
+- The panel's `vintage` column is the date naming the archived copy's directory, as the dictionary says, in every source (it was a later refetch's date in 17 of 25). A parse command refuses a fetch that logged fewer files than the one before it. FNA's preliminary and initial months are drawn hollow on the Households view too; the state headline's status is the headline month's own, and the note under the units table gives each later month's own reason. A state month whose figure is whole no longer carries a placeholder row's `not_reported`. From the code review of 2026-11-03.
+- Texas's State Office unit has a row in every month (null, `not_reported`, in the dashboard months, which print no such row), so its grid is complete like every other state's. The reconciliation gate is decided on the counts, so a month exactly 2 percent from FNA is inside the tolerance as the rule says. Three parsers refuse what they used to lose silently: New York a month missing a district, the FNA monthly workbook a block short of a month, Arizona's bulletin a moved or reordered column header. The weekly job keeps a week's archived files when its push fails.
+- The double read now covers South Dakota's PDFs (5,226 cells, all agree); the methods note dates its claim and names the pages read since that wait for the next run.
+- The cite line in every page's footer says "Unreleased, build <hash>" until the first release, and `CITATION.cff` carries no version until then. `docs/BUILD.md`'s state loop includes Virginia and its page section runs `parse abawd`, which `site data` needs.
+- The panel: SNAP participation by county, or by the state's own office or
+  district where it reports that way, and month, from the files 24 states
+  publish. Persons, households and benefit dollars where the state prints
+  them, with each state's series reconciled against FNA's state totals and
+  every disagreement flagged rather than corrected.
+- FNA's state totals for all 51 jurisdictions, as the comparison for every
+  state and the only series for the states without one.
+- The time-limit clock month counts
+  no month before a state's own floor, so California and DC read September
+  2026; a state line drawn after a series break names the month it starts
+  from zero (Louisiana, October 2025) in the chart title and legend; the
+  state headline says when FNA's latest figure is preliminary or initial;
+  the unit page's Vintage column shows the date of the archived copy it
+  links; every footer and the national Data block link the methods note and
+  state the licenses; the units table says where it ends; the source line
+  names every unit the map does not draw.
+- The archive: every source file as it was fetched, with its URL, date and
+  SHA-256 in `fetch_log.jsonl`, in the repository
+  `nathancrtr/snap-county-panel-archive`.
+- The page: a national view, one page per state and one per unit, each with
+  its sources, flags and the panel's hash; a known-issues page that
+  gathers every standing caveat, state by state; a how-to-cite line and a
+  contact address on every page.
+- `docs/validation/pukelis-comparison.md`: the panel against Kelsey Pukelis's
+  county-month file (ICPSR 39331) on the months both cover.

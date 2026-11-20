@@ -1,0 +1,18 @@
+// The page as a Worker with static assets and no script (scripts/deploy-site.sh
+// copies this file beside the assembled ./public and runs `wrangler deploy`).
+// Requests for static assets are not billed (Cloudflare, Workers static assets,
+// "Billing and limitations", read 2026-11-07).
+{
+  "name": "snap-county-panel",
+  "compatibility_date": "2026-11-04",
+  // No public workers.dev address while the repository is private; the
+  // custom domain goes in `routes` when the page goes public. Preview URLs
+  // stay on: `deploy-site.sh` without --production uploads a version under
+  // the alias `preview`, and every *-snap-county-panel preview hostname sits
+  // behind Cloudflare Access (set in the dashboard, checked 2026-11-08).
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./public"
+  }
+}

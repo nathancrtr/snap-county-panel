@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF18FY25-26.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF18FY25-26.xlsx",
+  "raw_sha256": "6754fb4d7fc559ef83542aad6e92fda7a974c4f243237e224f34a77b0508779c",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "5dfec3d3ea853a0247ee03e873652dd5a5351c5c2d880359164b5fe99db5dee9",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2025-07, 2026-01 ('Not reporting: San Joaquin') and 2026-05; sheet Data_Internal rows 1-6 plus the rows dated 2025-07-01, 2026-01-01 (San Joaquin blank, Tehama Cell 41 -1) and 2026-05-01 (Monterey Cell 68 'BLANK') (177 rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

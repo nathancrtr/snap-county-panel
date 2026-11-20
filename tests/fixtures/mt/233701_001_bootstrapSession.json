@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mt/2026-10-24/233701_001_bootstrapSession.txt",
+  "url": "https://tableau-ext.mt.gov/vizql/t/HHS/w/PublicAssistance/v/PublicAssistance/bootstrapSession",
+  "raw_sha256": "2a89f327701dabb4c12324960a7909564355ba3baf803da9729f793eec79d7bf",
+  "fetch_date": "2026-10-24",
+  "why_this_file": "the session's first data: State Totals, Recipients, in two length-prefixed frames, with its own complete dictionary"
+}

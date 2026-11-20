@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tn/2026-10-07/2023-10.xlsx",
+  "url": "https://www.tn.gov/content/dam/tn/human-services/documents/2023%2010%20SNAP%20Participation%20Report%202023%20October.xlsx",
+  "raw_sha256": "8d5529ee250382e1347334afaf358ccdb25bd34543691f9b99964d5828c083df",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "October 2023 report: three issuance cells with cents (Hardin, Lawrence, Sumner), and the revised August and September"
+}

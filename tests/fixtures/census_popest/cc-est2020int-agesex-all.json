@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/census_popest_county/2026-10-03/cc-est2020int-agesex-all.csv",
+  "raw_sha256": "c32ec8c76125c795946066da3b371d9a67c7afe83765cb56bf4557ca49797a88",
+  "fixture_sha256": "6e98ad242d5c99db2d67d2b2113472c6757a5e6bb4653c9b2e7fc5f790517644",
+  "fetch_date": "2026-10-03",
+  "filter": "header plus rows for states 09 (Connecticut), 10 (Delaware), 35 (New Mexico), bytes unchanged"
+}

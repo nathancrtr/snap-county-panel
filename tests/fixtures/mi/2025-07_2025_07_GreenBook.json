@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mi/2026-10-13/2025-07_2025_07_GreenBook.pdf",
+  "url": "https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/Green-Book/2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f",
+  "raw_sha256": "d6e6f7e93af7d4eb38e01ce4d8822d507577760dbf593dc247be48111513abdf",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "the July 2025 baseline month; the source note quotes its Table 24 page 77 verbatim, and Oakland's payment carries real cents ($17,449,547.28), so it exercises rounding"
+}

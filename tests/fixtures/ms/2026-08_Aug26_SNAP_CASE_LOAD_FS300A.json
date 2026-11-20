@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ms/2026-10-07/2026-08_Aug26_SNAP_CASE_LOAD_FS300A.pdf",
+  "url": "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/Aug26_SNAP_CASE_LOAD_FS300A.pdf",
+  "raw_sha256": "ed3f3aa0ed79132cb4f66f7bb0c0125a900d33ef806f8b1f0b331c6f49a3b053",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "the latest month; a differently produced PDF (41 KB against 7 KB, shaded rows, no run date in the file name)"
+}

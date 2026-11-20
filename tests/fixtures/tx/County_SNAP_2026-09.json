@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tx/2026-10-13/County_SNAP.csv",
+  "url": "https://pmas-tableau-iamo.hhs.state.tx.us/t/PMD/views/SNAP_Web_Report/County_SNAP.csv",
+  "raw_sha256": "9ed2668178c5ba1a22cd6f78aeaa5f20936a8b5d4b7fecdab1ab508eff8823cb",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "the dashboard's September 2026 export, fetched 2026-10-13"
+}

@@ -1,0 +1,1015 @@
+# ABAWD time-limit waiver facts, FY2025 Q1 through FY2026 Q3, read by eye from
+# the archived FNA quarterly status PDFs and per-state FNA response letters.
+# This file is the judgment artifact; src/snap_panel/parse/abawd.py expands it
+# deterministically to one row per (state, county, quarter). README.md in this
+# directory explains every call made here.
+#
+# Conventions
+# - raw_dir is prefixed to every source_file.
+# - Quarter status is "in effect on as_of", the first day of the federal fiscal
+#   quarter. FNA's own status PDFs are snapshots "as of" that day (the FY26 Q3
+#   PDF says March 1, 2026; nothing changed between March 1 and April 1).
+# - status_pdf lists the states exactly as each quarterly PDF prints them. The
+#   parser checks the three lists partition the 53 SNAP jurisdictions.
+# - waivers are the approval letters. County names are spelled as in the
+#   Census national_county2020.txt file; the parser refuses unknown names.
+#   `counties` are whole county-equivalents. `all_except` is the complement
+#   within the state. `count` is the number of whole counties the letter
+#   states, asserted after expansion. `balance_counties` are counties waived
+#   except one township (Pennsylvania); they count as covered, confidence
+#   medium. `subcounty` maps a city, town or reservation to its county; that
+#   county is NOT counted as covered but carries the area in its note.
+#   `unmapped_areas` are areas (towns, labor market areas, reservations) left
+#   as written. `not_covered_confidence` is the confidence that a county NOT
+#   in `counties` really had no waiver (low when unmapped towns could add up
+#   to whole counties, medium when only reservations or cities are unmapped).
+# - overrides record where the letters contradict a status PDF, or where the
+#   PDF says partial but no letter can say which areas (resolution: unresolved
+#   => every county partial_not_covered, confidence low).
+
+raw_dir: data/raw/fns_abawd_waivers/2026-10-03
+
+quarters:
+  - {fiscal_year: 2025, quarter: 1, quarter_start: "2024-10", as_of: 2024-10-01, status_pdf: FY25-Q1-ABAWD-Waiver-Status.pdf}
+  - {fiscal_year: 2025, quarter: 2, quarter_start: "2025-01", as_of: 2025-01-01, status_pdf: FY25-Q2-ABAWD-Waiver-Status-Revised.pdf}
+  - {fiscal_year: 2025, quarter: 3, quarter_start: "2025-04", as_of: 2025-04-01, status_pdf: FY25-Q3-ABAWD-Waiver-Status.pdf}
+  - {fiscal_year: 2025, quarter: 4, quarter_start: "2025-07", as_of: 2025-07-01, status_pdf: FY25-Q4-ABAWD-Waiver-Status.pdf}
+  - {fiscal_year: 2026, quarter: 1, quarter_start: "2025-10", as_of: 2025-10-01, status_pdf: FY26-Q1-ABAWD-Waiver-Status.pdf}
+  - {fiscal_year: 2026, quarter: 2, quarter_start: "2026-01", as_of: 2026-01-01, status_pdf: FY26-Q2-ABAWD-Waiver-Status.pdf}
+  - {fiscal_year: 2026, quarter: 3, quarter_start: "2026-04", as_of: 2026-04-01, status_pdf: FY26-Q3-ABAWD-Waiver-Status.pdf,
+     note: "PDF is 'updated to show waivers in effect as of March 1, 2026'; no waiver in the window starts or ends in March 2026, so the April 1 snapshot is the same."}
+  - {fiscal_year: 2026, quarter: 4, quarter_start: "2026-07", as_of: 2026-07-01, status_pdf: FY26-Q4-ABAWD-Waiver-Status.pdf, raw_dir: data/raw/fns_abawd_waivers/2026-10-23,
+     note: "PDF is 'updated to show waivers in effect as of July 1, 2026'. Added 2026-10-23."}
+  - {fiscal_year: 2027, quarter: 1, quarter_start: "2026-10", as_of: 2026-10-01, status_pdf: FY27-Q1-ABAWD-Waiver-Status.pdf, raw_dir: data/raw/fns_abawd_waivers/2026-10-23,
+     note: "PDF is 'updated to show waivers in effect as of October 1, 2026'. Added 2026-10-23."}
+
+# Jurisdictions that appear in the FNA status PDFs (50 states, DC, Guam, USVI).
+# Puerto Rico, American Samoa and the Northern Mariana Islands run NAP block
+# grants, not SNAP, and are emitted as `unknown`.
+status_pdf:
+  2025Q1:
+    statewide: [CA, DE, DC, GU, IL, NV, NM, NY, VI]
+    partial: [AK, AZ, CO, CT, HI, KY, MA, ME, MD, MI, MN, MT, NH, NJ, ND, OR, PA, RI, SD, VA, WA, WI]
+    none: [AL, AR, FL, GA, ID, IN, IA, KS, LA, MS, MO, NE, NC, OH, OK, SC, TN, TX, UT, VT, WV, WY]
+  2025Q2:
+    statewide: [CA, DC, GU, IL, NV, NY, VI]
+    partial: [AK, AZ, CO, CT, DE, HI, KY, MA, ME, MD, MI, MN, MT, NH, NJ, NM, ND, OR, PA, RI, SD, VA, WA, WI]
+    none: [AL, AR, FL, GA, ID, IN, IA, KS, LA, MS, MO, NE, NC, OH, OK, SC, TN, TX, UT, VT, WV, WY]
+  2025Q3:
+    statewide: [CA, DC, GU, IL, NV, VI]
+    partial: [AK, AZ, CO, CT, DE, HI, KY, MA, ME, MD, MI, MN, MT, NH, NJ, NM, NY, ND, OR, PA, RI, SD, VA, WA, WI]
+    none: [AL, AR, FL, GA, ID, IN, IA, KS, LA, MS, MO, NE, NC, OH, OK, SC, TN, TX, UT, VT, WV, WY]
+  2025Q4:
+    statewide: [CA, DC, GU, IL, NV, VI]
+    partial: [AK, AZ, CO, CT, DE, HI, KY, MA, ME, MI, MN, MT, NH, NJ, NM, NY, ND, OR, PA, RI, SD, VA, WA, WI]
+    none: [AL, AR, FL, GA, ID, IN, IA, KS, LA, MD, MS, MO, NE, NC, OH, OK, SC, TN, TX, UT, VT, WV, WY]
+  2026Q1:
+    statewide: [CA, DC, GU, IL, NV, VI]
+    partial: [AK, AZ, CT, KY, MI, MN, MT, NJ, NM, NY, ND, OR, RI, WA, WI]
+    none: [AL, AR, CO, DE, FL, GA, HI, ID, IN, IA, KS, LA, ME, MD, MA, MS, MO, NE, NH, NC, OH, OK, PA, SC, SD, TN, TX, UT, VT, VA, WV, WY]
+  2026Q2:
+    statewide: [CA, GU, IL, NV]
+    partial: [AK, AZ, KY, MI, MN, MT, NJ, NM, NY, ND, OR, RI, WA, WI]
+    none: [AL, AR, CO, CT, DE, DC, FL, GA, HI, ID, IN, IA, KS, LA, ME, MD, MA, MS, MO, NE, NH, NC, OH, OK, PA, SC, SD, TN, TX, UT, VT, VI, VA, WV, WY]
+  2026Q3:
+    statewide: []
+    partial: [AK, AZ, CA, KY, MI, MN, MT, NV, NJ, NM, NY, ND, OR, WI]
+    none: [AL, AR, CO, CT, DE, DC, FL, GA, GU, HI, ID, IL, IN, IA, KS, LA, ME, MD, MA, MS, MO, NE, NH, NC, OH, OK, PA, RI, SC, SD, TN, TX, UT, VT, VI, VA, WA, WV, WY]
+  2026Q4:
+    statewide: []
+    partial: [AK, AZ, CA, KY, MI, MN, NV, NJ, NM, NY, OR, WI]
+    none: [AL, AR, CO, CT, DE, DC, FL, GA, GU, HI, ID, IL, IN, IA, KS, LA, ME, MD, MA, MS, MO, MT, NE, NH, NC, ND, OH, OK, PA, RI, SC, SD, TN, TX, UT, VT, VI, VA, WA, WV, WY]
+  2027Q1:
+    statewide: []
+    partial: [AK, AZ, CA, KY, MI, MN, NV, NJ, NM, NY, OR, WI]
+    none: [AL, AR, CO, CT, DE, DC, FL, GA, GU, HI, ID, IL, IN, IA, KS, LA, ME, MD, MA, MS, MO, MT, NE, NH, NC, ND, OH, OK, PA, RI, SC, SD, TN, TX, UT, VT, VI, VA, WA, WV, WY]
+
+# Policy events that change the meaning of the variable inside the window.
+events:
+  - date: 2025-07-04
+    what: "OBBBA (P.L. 119-21) signed. Section 10102 removes the 'lack of sufficient jobs' waiver criterion; only areas with unemployment over 10 percent (Alaska and Hawaii: 1.5 times the national rate) qualify. FNA's 2025-10-03 memo says the statutory change was 'effective upon enactment'. Section 10102 also widens the ABAWD population (ages 18 to 64, parents of children 14 and older; homeless, veteran and former-foster-youth exceptions removed)."
+    source_file: obbb-abawd-waivers-implementation-memo-2025-10-03.pdf
+  - date: 2025-10-03
+    what: "FNA implementation memorandum: all future requests judged under the amended statute; FNA will terminate waivers approved under the 'lack of sufficient jobs' criterion 30 days after the memo (2025-11-02); such waivers expiring on or before 2025-11-02 need no action; waivers may not exceed 12 months."
+    source_file: obbb-abawd-waivers-implementation-memo-2025-10-03.pdf
+  - date: 2025-10-31
+    what: "U.S. District Court for the District of Rhode Island (Rhode Island State Council of Churches v. Rollins, 1:25-cv-00569) grants a temporary restraining order from the bench; the written order of 2025-11-01 (ECF 19, paragraph 7) enjoins FNA 'from terminating any ... ABAWD waivers before the waivers' expiration dates on the ground that the waivers were approved due to lack of sufficient jobs'. The stipulation of 2025-12-22 (ECF 48) keeps it in force until each waiver expires by its own terms."
+    source_file: "court record, not in data/raw: ECF 19; the oral order is a docket minute entry"
+  - date: 2026-02-26
+    what: "FNA 'Waiver of the Time Limit - Status Update': due to the litigation and the court's order, the 18 terminated waivers remain in effect through their original expiration dates. The memo is saved by hand outside the archive, and its Appendix A lists the 18 with their dates. Primary evidence in the archive: FNA's 2026-03-30 letter to Oregon, which recounts the 2026-02-26 notice."
+    source_file: or-abawd-response-fy2026-b.pdf
+
+# Waivers approved under the pre-OBBBA 'lack of sufficient jobs' criterion that
+# were still running on 2025-11-02, the date FNA set to terminate them. The
+# Rhode Island court enjoined the termination before it took effect, so they
+# stayed in force to their own dates; FNA notified states on 2026-02-26.
+# Matches the 18 in Appendix A of that status update. Rows for quarters whose as_of falls
+# between the two dates (FY26 Q2) carry confidence medium and a note.
+notice_gap: {start: 2025-11-02, end: 2026-02-26}
+
+waivers:
+  # ---- Alaska ---------------------------------------------------------------
+  - id: ak-fy2024
+    state: AK
+    kind: partial
+    start: 2023-11-01
+    end: 2024-10-31
+    source_file: ak-abawd-response-fy2024-b.pdf
+    areas_as_written: "'throughout the State', supported by a combined area of 27 contiguous boroughs and census areas (Table 1)"
+    all_except: [Aleutians East Borough, Chugach Census Area, Sitka City and Borough]
+    count: 27
+    confidence: medium
+    not_covered_confidence: medium
+    note: "Letter text says statewide but the approved table lists 27 of 30 boroughs; the FY25 Q1 status PDF lists Alaska as partial. Treated as the 27 listed."
+  - id: ak-fy2025
+    state: AK
+    kind: partial
+    start: 2024-11-01
+    end: 2025-10-31
+    source_file: ak-abawd-response-fy2025.pdf
+    areas_as_written: "29 boroughs and census areas (combined area) and one reservation area (Eklutna Alaska Native Village Statistical Area)"
+    all_except: [Anchorage Municipality]
+    count: 29
+    subcounty: {"Anchorage Municipality": [Eklutna Alaska Native Village Statistical Area]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: ak-fy2026
+    state: AK
+    kind: partial
+    start: 2025-11-01
+    end: 2026-10-31
+    source_file: ak-abawd-response-fy2026.pdf
+    areas_as_written: "20 boroughs and census areas, each at or above 1.5 times the national unemployment rate (OBBBA non-contiguous-state criterion)"
+    counties: [Bethel Census Area, Bristol Bay Borough, Chugach Census Area, Copper River Census Area, Denali Borough, Dillingham Census Area, Haines Borough, Hoonah-Angoon Census Area, Kenai Peninsula Borough, Kodiak Island Borough, Kusilvak Census Area, Lake and Peninsula Borough, Nome Census Area, Northwest Arctic Borough, Petersburg Borough, Prince of Wales-Hyder Census Area, Skagway Municipality, Southeast Fairbanks Census Area, Yakutat City and Borough, Yukon-Koyukuk Census Area]
+    count: 20
+    confidence: high
+    not_covered_confidence: high
+
+  # ---- Arizona --------------------------------------------------------------
+  - id: az-fy2025
+    state: AZ
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: az-abawd-response-fy2025.pdf
+    areas_as_written: "14 counties (combined area) and 16 reservation areas"
+    all_except: [Maricopa County]
+    count: 14
+    unmapped_areas: [Cocopah Reservation, Fort Apache Reservation, Fort McDowell Yavapai Nation Reservation, Fort Mojave Reservation and Off-Reservation Trust Land, Gila River Indian Reservation, Hopi Reservation and Off-Reservation Trust Land, Hualapai Indian Reservation and Off-Reservation Trust Land, Kaibab Indian Reservation, Maricopa (Ak Chin) Indian Reservation and Off-Reservation Trust Land, Navajo Nation Reservation and Off-Reservation Trust Land, Pascua Pueblo Yaqui Reservation and Off-Reservation Trust Land, Salt River Reservation, San Carlos Reservation, Tohono O'odham Nation Reservation and Off-Reservation Trust Land, Tonto Apache Reservation and Off-Reservation Trust Land, Yavapai-Apache Nation Reservation]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Letter's expiration date reads 'September 31, 2025'; taken as September 30. Several listed reservations lie partly in Maricopa County."
+    old_criterion: true
+  - id: az-fy2026
+    state: AZ
+    kind: partial
+    start: 2026-03-01
+    end: 2027-02-28
+    source_file: az-abawd-response-fy2026.pdf
+    areas_as_written: "one county (Yuma) and six reservation areas"
+    counties: [Yuma County]
+    count: 1
+    unmapped_areas: [Cocopah Reservation, Hualapai Indian Reservation and Off-Reservation Trust Land, Maricopa (Ak Chin) Indian Reservation and Off-Reservation Trust Land, Salt River Reservation, San Carlos Reservation, Pascua Pueblo Yaqui Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Requested 2025-09-26 for October 2025 onward; approved 2026-03-12 with implementation 2026-03-01."
+
+  # ---- California -----------------------------------------------------------
+  - id: ca-fy2023
+    state: CA
+    kind: statewide
+    start: 2022-11-01
+    end: 2024-10-31
+    source_file: ca-abawd-response-fy2023.pdf
+    areas_as_written: "Statewide, 24 months"
+    confidence: high
+    old_criterion: true
+  - id: ca-fy2025
+    state: CA
+    kind: statewide
+    start: 2024-11-01
+    end: 2025-01-31
+    source_file: ca-abawd-response-fy2025.pdf
+    areas_as_written: "Statewide, approved 2024-11-01 to 2025-10-31; replaced from 2025-02-01 by ca-fy2025-c"
+    confidence: high
+    old_criterion: true
+  - id: ca-fy2025-c
+    state: CA
+    kind: statewide
+    start: 2025-02-01
+    end: 2026-01-31
+    source_file: ca-abawd-response-fy2025-c.pdf
+    areas_as_written: "Statewide. The 2025-01-15 letter (ca-abawd-response-fy2025-b.pdf) approved two years to 2027-01-31; the 2025-05-21 rescission and reissue cut it to one year."
+    confidence: high
+    old_criterion: true
+  - id: ca-fy2026
+    state: CA
+    kind: partial
+    start: 2025-11-01
+    end: 2026-10-31
+    source_file: ca-abawd-response-fy2026-b.pdf
+    areas_as_written: "seven individual counties (modification of the 2025-10-23 three-county approval, ca-abawd-response-fy2026-a.pdf)"
+    counties: [Colusa County, Imperial County, Tulare County, Monterey County, Plumas County, Alpine County, Merced County]
+    count: 7
+    confidence: high
+    not_covered_confidence: high
+  - id: ca-fy2027
+    state: CA
+    kind: partial
+    start: 2026-11-01
+    end: 2027-10-31
+    source_file: ca-abawd-response-fy2027.pdf
+    raw_dir: data/raw/fns_abawd_waivers/2026-10-23
+    areas_as_written: "seven individual counties (Colusa, Imperial, Kings, Merced, Monterey, Plumas, Tulare), Table 1, each at or above 10.1 percent"
+    counties: [Colusa County, Imperial County, Kings County, Merced County, Monterey County, Plumas County, Tulare County]
+    count: 7
+    confidence: medium
+    not_covered_confidence: high
+    note: "Approved 2026-08-24. The enclosure's prose says 'three counties having a three-month average unemployment rate over 10 percent' and its Table 1 lists seven, all approved; the table's caption names June 2024 to May 2025 while the prose names January to March 2026. Taken as the seven listed, at confidence medium because the letter contradicts itself (decided 2026-10-23). Starts after the FY2026 waiver ends (2026-10-31), so on 2026-10-01 the earlier waiver governs. Added 2026-10-23."
+
+  # ---- Colorado -------------------------------------------------------------
+  - id: co-fy2025
+    state: CO
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: co-abawd-response-fy2025.pdf
+    areas_as_written: "eighteen counties (combined area)"
+    counties: [Alamosa County, Baca County, Bent County, Conejos County, Costilla County, Crowley County, Custer County, Fremont County, Hinsdale County, Huerfano County, Kiowa County, Las Animas County, Lincoln County, Mineral County, Otero County, Pueblo County, Rio Grande County, Saguache County]
+    count: 18
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Connecticut ----------------------------------------------------------
+  - id: ct-fy2024
+    state: CT
+    kind: partial
+    start: 2023-12-01
+    end: 2024-11-30
+    source_file: ct-abawd-response-fy2024.pdf
+    areas_as_written: "137 towns and cities (combined area); see letter Table 1"
+    counties: []
+    count: 0
+    unmapped_areas: ["137 towns and cities listed in the letter (not mapped to counties)"]
+    confidence: high
+    not_covered_confidence: low
+    note: "Town-level areas were not mapped to Connecticut's eight counties; 137 of 169 towns are listed, so some counties may be wholly covered."
+    old_criterion: true
+  - id: ct-fy2025
+    state: CT
+    kind: partial
+    start: 2024-12-01
+    end: 2025-11-30
+    source_file: ct-abawd-response-fy2025.pdf
+    areas_as_written: "68 towns and cities: Putnam; combined area 1 of 50 towns (New Haven, Hartford, Fairfield, Litchfield areas); combined area 2 of 17 towns (New London, Windham areas)"
+    counties: []
+    count: 0
+    unmapped_areas: ["68 towns and cities listed in the letter (not mapped to counties)"]
+    confidence: high
+    not_covered_confidence: low
+    note: "Town-level areas not mapped to counties; New Haven County in particular may be nearly wholly covered."
+    old_criterion: true
+
+  # ---- Delaware -------------------------------------------------------------
+  - id: de-fy2024
+    state: DE
+    kind: statewide
+    start: 2023-10-01
+    end: 2024-09-30
+    source_file: de-abawd-response-fy2024.pdf
+    areas_as_written: "Statewide"
+    confidence: high
+    old_criterion: true
+  - id: de-fy2025
+    state: DE
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: de-abawd-response-fy2025.pdf
+    areas_as_written: "one city (Wilmington) and two counties (Kent, Sussex)"
+    counties: [Kent County, Sussex County]
+    count: 2
+    subcounty: {"New Castle County": [Wilmington city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: de-fy2026-denied
+    state: DE
+    kind: denied
+    start: 2025-10-06
+    end: 2025-10-06
+    source_file: de-abawd-response-fy2026.pdf
+    areas_as_written: "Request based on unemployment 20 percent above the national average denied 2025-10-06 under OBBBA section 10102; cites the 2025-10-03 implementation memo."
+    confidence: high
+
+  # ---- District of Columbia -------------------------------------------------
+  - id: dc-fy2024
+    state: DC
+    kind: statewide
+    start: 2023-12-01
+    end: 2024-11-30
+    source_file: dc-abawd-response-fy2024.pdf
+    areas_as_written: "Districtwide"
+    confidence: high
+    old_criterion: true
+  - id: dc-fy2025
+    state: DC
+    kind: statewide
+    start: 2024-12-01
+    end: 2024-12-31
+    source_file: dc-abawd-response-fy2025.pdf
+    areas_as_written: "Districtwide, approved 2024-12-01 to 2025-11-30; replaced from 2025-01-01 by dc-fy2025-c"
+    confidence: high
+    old_criterion: true
+  - id: dc-fy2025-c
+    state: DC
+    kind: statewide
+    start: 2025-01-01
+    end: 2025-12-31
+    source_file: dc-abawd-response-fy2025-c.pdf
+    areas_as_written: "Districtwide; the 2025-01-13 two-year approval (dc-abawd-response-fy2025-b.pdf) rescinded and reissued as one year on 2025-05-21"
+    confidence: high
+    old_criterion: true
+
+  # ---- Guam -----------------------------------------------------------------
+  - id: gu-fy2024
+    state: GU
+    kind: statewide
+    start: 2024-03-01
+    end: 2026-02-28
+    source_file: gu-abawd-response-fy2024.pdf
+    areas_as_written: "Territory-wide, two years; reissued 2025-05-21 for the remaining year 2025-03-01 to 2026-02-28 (gu-abawd-response-fy2024-b.pdf)"
+    confidence: high
+    old_criterion: true
+
+  # ---- Hawaii ---------------------------------------------------------------
+  - id: hi-fy2024
+    state: HI
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: hi-abawd-response-fy2024.pdf
+    areas_as_written: "two counties (Maui, Kauai)"
+    counties: [Maui County, Kauai County]
+    count: 2
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Illinois -------------------------------------------------------------
+  - id: il-fy2024
+    state: IL
+    kind: statewide
+    start: 2023-11-01
+    end: 2024-10-31
+    source_file: il-abawd-response-fy2024.pdf
+    areas_as_written: "Statewide"
+    confidence: high
+    old_criterion: true
+  - id: il-fy2025
+    state: IL
+    kind: statewide
+    start: 2024-11-01
+    end: 2025-01-31
+    source_file: il-abawd-response-fy2025.pdf
+    areas_as_written: "Statewide, approved 2024-11-01 to 2025-10-31; replaced from 2025-02-01 by il-fy2025-b"
+    confidence: high
+    old_criterion: true
+  - id: il-fy2025-b
+    state: IL
+    kind: statewide
+    start: 2025-02-01
+    end: 2026-01-31
+    source_file: il-abawd-response-fy2025-b.pdf
+    areas_as_written: "Statewide; 24 months requested, 12 approved"
+    confidence: high
+    old_criterion: true
+
+  # ---- Kentucky -------------------------------------------------------------
+  - id: ky-fy2024
+    state: KY
+    kind: partial
+    start: 2023-12-01
+    end: 2024-11-30
+    source_file: ky-abawd-response-fy2024.pdf
+    areas_as_written: "98 counties (combined area)"
+    counties: [Adair County, Allen County, Ballard County, Barren County, Bath County, Bell County, Bourbon County, Boyd County, Boyle County, Bracken County, Breathitt County, Breckinridge County, Butler County, Caldwell County, Calloway County, Carlisle County, Carter County, Casey County, Christian County, Clark County, Clay County, Clinton County, Crittenden County, Cumberland County, Daviess County, Edmonson County, Elliott County, Estill County, Fleming County, Floyd County, Fulton County, Garrard County, Grant County, Graves County, Grayson County, Green County, Greenup County, Hancock County, Hardin County, Harlan County, Harrison County, Hart County, Henderson County, Hickman County, Hopkins County, Jackson County, Johnson County, Knott County, Knox County, Larue County, Laurel County, Lawrence County, Lee County, Leslie County, Letcher County, Lewis County, Lincoln County, Livingston County, Logan County, Lyon County, Madison County, Magoffin County, Marshall County, Martin County, Mason County, McCracken County, McCreary County, McLean County, Meade County, Menifee County, Mercer County, Metcalfe County, Monroe County, Montgomery County, Morgan County, Muhlenberg County, Nicholas County, Ohio County, Owsley County, Pendleton County, Perry County, Pike County, Powell County, Pulaski County, Robertson County, Rockcastle County, Rowan County, Russell County, Simpson County, Taylor County, Todd County, Trigg County, Union County, Warren County, Wayne County, Webster County, Whitley County, Wolfe County]
+    count: 98
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: ky-fy2025
+    state: KY
+    kind: partial
+    start: 2024-12-01
+    end: 2025-11-30
+    source_file: ky-abawd-response-fy2025.pdf
+    areas_as_written: "117 counties (combined area)"
+    all_except: [Fayette County, Oldham County, Scott County]
+    count: 117
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: ky-fy2026
+    state: KY
+    kind: partial
+    start: 2025-12-01
+    end: 2026-11-30
+    source_file: ky-abawd-response-fy2026.pdf
+    areas_as_written: "five individual counties, each over 10 percent for January to March 2025"
+    counties: [Elliott County, Lewis County, Magoffin County, Martin County, Wolfe County]
+    count: 5
+    confidence: high
+    not_covered_confidence: high
+
+  # ---- Maine ----------------------------------------------------------------
+  - id: me-fy2025
+    state: ME
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: me-abawd-response-fy2025.pdf
+    areas_as_written: "five Labor Market Areas (87 towns) and 126 additional towns, in 11 individual towns and 11 combined areas (letter Tables 1-12)"
+    counties: []
+    count: 0
+    unmapped_areas: ["213 towns, plantations and unorganized territories listed in the letter (not mapped to counties)"]
+    confidence: high
+    not_covered_confidence: low
+    note: "Letter's expiration date reads 'September 30, 2024', a typo for 2025: the FY25 Q1-Q4 status PDFs list Maine as partial and FY26 Q1 as none. Town-level areas not mapped to counties; Washington and Aroostook counties may be largely covered."
+    old_criterion: true
+
+  # ---- Maryland -------------------------------------------------------------
+  - id: md-fy2024
+    state: MD
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: md-abawd-response-fy2024.pdf
+    areas_as_written: "Baltimore City, College Park City, Laurel City, Salisbury City; combined area of Dorchester, Kent, Somerset and Worcester counties"
+    counties: [Baltimore city, Dorchester County, Kent County, Somerset County, Worcester County]
+    count: 5
+    subcounty: {"Prince George's County": [College Park city, Laurel city], "Wicomico County": [Salisbury city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Massachusetts --------------------------------------------------------
+  - id: ma-fy2024
+    state: MA
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: ma-abawd-response-fy2024.pdf
+    areas_as_written: "Dukes and Nantucket counties; combined area of Berkshire, Hampden and Hampshire counties; four individual towns/cities; combined areas of 4, 12, 2, 27 and 44 towns/cities; Athol micropolitan NECTA and Lawrence-Methuen Town-Salem NECTA division"
+    counties: [Dukes County, Nantucket County, Berkshire County, Hampden County, Hampshire County]
+    count: 5
+    unmapped_areas: ["about 95 towns and cities and two NECTAs listed in the letter (not mapped to counties)"]
+    confidence: high
+    not_covered_confidence: low
+    note: "Town-level areas not mapped; the 44-town combined area covers much of Bristol, Plymouth and Barnstable counties."
+    old_criterion: true
+
+  # ---- Michigan -------------------------------------------------------------
+  - id: mi-fy2024
+    state: MI
+    kind: partial
+    start: 2024-03-01
+    end: 2025-02-28
+    source_file: mi-abawd-response-fy2024.pdf
+    areas_as_written: "82 counties (combined area) and Oak Park city"
+    all_except: [Oakland County]
+    count: 82
+    subcounty: {"Oakland County": [Oak Park city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: mi-fy2025
+    state: MI
+    kind: partial
+    start: 2025-03-01
+    end: 2026-02-28
+    source_file: mi-abawd-response-fy2025.pdf
+    areas_as_written: "80 counties (combined area), three cities (Grand Rapids, Oak Park, Pontiac) and 10 reservations"
+    all_except: [Kent County, Livingston County, Oakland County]
+    count: 80
+    subcounty: {"Kent County": [Grand Rapids city], "Oakland County": [Oak Park city, Pontiac city]}
+    unmapped_areas: [Bay Mills Reservation, Grand Traverse Reservation, Hannahville Reservation, Huron Potawatomi Reservation, Isabella Reservation, L'Anse Reservation, Little River Reservation, Little Traverse Bay Reservation, Pokagon Reservation, Sault Ste. Marie Reservation]
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: mi-fy2026
+    state: MI
+    kind: partial
+    start: 2025-11-01
+    end: 2026-10-31
+    source_file: mi-abawd-response-fy2026.pdf
+    areas_as_written: "fifteen individual counties, six cities (Eastpointe, Flint, Jackson, Saginaw, Bay City, Detroit) and eight reservation areas"
+    counties: [Mackinac County, Oscoda County, Presque Isle County, Alcona County, Alger County, Cheboygan County, Ogemaw County, Iosco County, Luce County, Montmorency County, Schoolcraft County, Arenac County, Iron County, Oceana County, Roscommon County]
+    count: 15
+    subcounty: {"Macomb County": [Eastpointe city], "Genesee County": [Flint city], "Jackson County": [Jackson city], "Saginaw County": [Saginaw city], "Bay County": [Bay City], "Wayne County": [Detroit city]}
+    unmapped_areas: [Bay Mills Reservation and Off-Reservation Trust Land, Grand Traverse Reservation and Off-Reservation Trust Land, Hannahville Indian Community and Off-Reservation Trust Land, Huron Potawatomi Reservation and Off-Reservation Trust Land, Little River Reservation and Off-Reservation Trust Land, Little Traverse Bay Reservation and Off-Reservation Trust Land, Pokagon Reservation and Off-Reservation Trust Land, Sault Ste. Marie Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Letter says requested period 2025-11-03 to 2026-11-02; approved implementation 2025-11-01 to 2026-10-31."
+
+  # ---- Minnesota ------------------------------------------------------------
+  - id: mn-fy2024
+    state: MN
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: mn-abawd-response-fy2024.pdf
+    areas_as_written: "15 counties (14-county combined area plus Lake County) and 10 reservation areas"
+    counties: [Aitkin County, Carlton County, Cass County, Clearwater County, Hubbard County, Isanti County, Itasca County, Kanabec County, Koochiching County, Mahnomen County, Mille Lacs County, Morrison County, Pine County, Wadena County, Lake County]
+    count: 15
+    unmapped_areas: [Bois Forte Reservation, Fond du Lac Reservation, Grand Portage Reservation, Leech Lake Reservation, Lower Sioux Indian Community, Mille Lacs Reservation, Prairie Island Indian Community, Red Lake Reservation, Shakopee Mdewakanton Sioux Community, White Earth Reservation]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: mn-fy2025
+    state: MN
+    kind: partial
+    start: 2025-07-01
+    end: 2026-06-30
+    source_file: mn-abawd-response-fy2025.pdf
+    areas_as_written: "17 contiguous counties and 9 reservations"
+    counties: [Aitkin County, Carlton County, Cass County, Clearwater County, Hubbard County, Isanti County, Itasca County, Kanabec County, Koochiching County, Lake of the Woods County, Mahnomen County, Mille Lacs County, Morrison County, Norman County, Pine County, Todd County, Wadena County]
+    count: 17
+    unmapped_areas: [Bois Forte Reservation, Fond du Lac Reservation, Grand Portage Reservation, Leech Lake Reservation, Lower Sioux Community Reservation, Mille Lacs Reservation, Red Lake Reservation, Shakopee Mdewakanton Sioux Community Reservation, White Earth Reservation]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: mn-fy2026
+    state: MN
+    kind: partial
+    start: 2025-12-01
+    end: 2026-11-30
+    source_file: mn-abawd-response-fy2026.pdf
+    areas_as_written: "one county (Clearwater) and four reservation areas"
+    counties: [Clearwater County]
+    count: 1
+    unmapped_areas: [Fond du Lac Reservation and Off-Reservation Trust Land, Grand Portage Reservation and Off-Reservation Trust Land, Mille Lacs Reservation and Off-Reservation Trust Land, Red Lake Reservation]
+    confidence: high
+    not_covered_confidence: medium
+
+  # ---- Montana --------------------------------------------------------------
+  - id: mt-fy2024
+    state: MT
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: mt-abawd-response-fy2024.pdf
+    areas_as_written: "five reservation areas"
+    counties: []
+    count: 0
+    unmapped_areas: [Blackfeet Indian Reservation and Off-Reservation Trust Land, Crow Reservation and Off-Reservation Trust Land, Fort Belknap Reservation and Off-Reservation Trust Land, Northern Cheyenne Indian Reservation and Off-Reservation Trust Land, Rocky Boy's Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: mt-fy2025
+    state: MT
+    kind: partial
+    start: 2025-07-01
+    end: 2026-06-30
+    source_file: mt-abawd-response-fy2025.pdf
+    areas_as_written: "six reservation areas"
+    counties: []
+    count: 0
+    unmapped_areas: [Blackfeet Indian Reservation and Off-Reservation Trust Land, Crow Reservation and Off-Reservation Trust Land, Fort Belknap Reservation and Off-Reservation Trust Land, Fort Peck Indian Reservation and Off-Reservation Trust Land, Northern Cheyenne Indian Reservation and Off-Reservation Trust Land, Rocky Boy's Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+
+  # ---- Nevada ---------------------------------------------------------------
+  - id: nv-fy2024
+    state: NV
+    kind: statewide
+    start: 2024-07-01
+    end: 2025-01-31
+    source_file: nv-abawd-response-fy2024.pdf
+    areas_as_written: "Statewide, approved 2024-07-01 to 2025-06-30; replaced from 2025-02-01 by nv-fy2025"
+    confidence: high
+    old_criterion: true
+  - id: nv-fy2025
+    state: NV
+    kind: statewide
+    start: 2025-02-01
+    end: 2026-01-31
+    source_file: nv-abawd-response-fy2025.pdf
+    areas_as_written: "Statewide; 24 months requested, 12 approved"
+    confidence: high
+    old_criterion: true
+  - id: nv-fy2026
+    state: NV
+    kind: partial
+    start: 2026-02-01
+    end: 2027-01-31
+    source_file: nv-abawd-response-fy2026.pdf
+    areas_as_written: "one county (Mineral) and 12 reservation areas and colonies"
+    counties: [Mineral County]
+    count: 1
+    unmapped_areas: [Battle Mountain Reservation and Off-Reservation Trust Land, Campbell Ranch, Dresslerville Colony, Elko Colony, Fort McDermitt Indian Reservation, Las Vegas Indian Colony, Lovelock Indian Colony, Pyramid Lake Paiute Reservation, Reno-Sparks Indian Colony, Stewart Community, Walker River Reservation, Yerington Colony]
+    confidence: high
+    not_covered_confidence: medium
+
+  # ---- New Hampshire --------------------------------------------------------
+  - id: nh-fy2025
+    state: NH
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: nh-abawd-response-fy2025.pdf
+    areas_as_written: "two towns: Stratford and Hale's Location"
+    counties: []
+    count: 0
+    subcounty: {"Coos County": [Stratford town], "Carroll County": [Hale's Location]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- New Jersey -----------------------------------------------------------
+  - id: nj-fy2024
+    state: NJ
+    kind: partial
+    start: 2024-02-01
+    end: 2025-01-31
+    source_file: nj-abawd-response-fy2024.pdf
+    areas_as_written: "combined area of 17 counties and Trenton City"
+    counties: [Atlantic County, Bergen County, Burlington County, Camden County, Cape May County, Cumberland County, Essex County, Gloucester County, Hudson County, Middlesex County, Monmouth County, Ocean County, Passaic County, Salem County, Sussex County, Union County, Warren County]
+    count: 17
+    subcounty: {"Mercer County": [Trenton city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: nj-fy2025
+    state: NJ
+    kind: partial
+    start: 2025-02-01
+    end: 2026-01-31
+    source_file: nj-abawd-response-fy2025.pdf
+    areas_as_written: "20 counties (combined area)"
+    all_except: [Morris County]
+    count: 20
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: nj-fy2026
+    state: NJ
+    kind: partial
+    start: 2026-02-01
+    end: 2027-01-31
+    source_file: nj-abawd-response-fy2026.pdf
+    areas_as_written: "Cape May county and Camden city"
+    counties: [Cape May County]
+    count: 1
+    subcounty: {"Camden County": [Camden city]}
+    confidence: high
+    not_covered_confidence: high
+
+  # ---- New Mexico -----------------------------------------------------------
+  - id: nm-fy2024
+    state: NM
+    kind: statewide
+    start: 2024-01-01
+    end: 2024-12-31
+    source_file: nm-abawd-response-fy2024.pdf
+    areas_as_written: "Statewide"
+    confidence: high
+    old_criterion: true
+  - id: nm-fy2025
+    state: NM
+    kind: partial
+    start: 2025-01-01
+    end: 2025-12-31
+    source_file: nm-abawd-response-fy2025.pdf
+    areas_as_written: "29 counties (combined area) and 18 reservations (14 named in Table 2)"
+    all_except: [Bernalillo County, Eddy County, Los Alamos County, Santa Fe County]
+    count: 29
+    unmapped_areas: [Pueblo de Cochiti Reservation, Jicarilla Apache Nation Reservation and Off-Reservation, Mescalero Reservation, Nambe Pueblo Reservation and Off-Reservation, Navajo Nation Reservation and Off-Reservation, Picuris Pueblo Reservation, Sandia Pueblo Reservation, San Felipe Pueblo Reservation, Santa Ana Pueblo Reservation, Santo Domingo Pueblo Reservation, Taos Pueblo and Off-Reservation, Tesuque Pueblo and Off-Reservation, Zia Pueblo and Off-Reservation, Zuni Reservation and Off-Reservation]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: nm-fy2026
+    state: NM
+    kind: partial
+    start: 2026-01-01
+    end: 2026-12-31
+    source_file: nm-abawd-response-fy2026.pdf
+    areas_as_written: "one county (Luna) and four reservation areas"
+    counties: [Luna County]
+    count: 1
+    unmapped_areas: [Laguna Pueblo Reservation, San Felipe Reservation, Taos Pueblo and Off-Reservation, Tesuque Pueblo and Off-Reservation]
+    confidence: high
+    not_covered_confidence: medium
+
+  # ---- New York -------------------------------------------------------------
+  - id: ny-fy2024
+    state: NY
+    kind: statewide
+    start: 2024-03-01
+    end: 2025-02-28
+    source_file: ny-abawd-response-fy2024.pdf
+    areas_as_written: "Statewide"
+    confidence: high
+    old_criterion: true
+  - id: ny-fy2025
+    state: NY
+    kind: partial
+    start: 2025-03-01
+    end: 2026-02-28
+    source_file: ny-abawd-response-fy2025.pdf
+    areas_as_written: "61 counties (combined area)"
+    all_except: [Saratoga County]
+    count: 61
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: ny-fy2026
+    state: NY
+    kind: partial
+    start: 2026-03-01
+    end: 2027-02-28
+    source_file: ny-abawd-response-fy2026.pdf
+    areas_as_written: "two reservation areas (Tuscarora Nation Reservation; Poospatuck (state) Reservation); six Bronx community districts denied"
+    counties: []
+    count: 0
+    subcounty: {"Niagara County": [Tuscarora Nation Reservation], "Suffolk County": [Poospatuck (state) Reservation]}
+    confidence: high
+    not_covered_confidence: high
+    note: "FNA validation found the six requested Bronx community districts (PUMAs) below 10 percent and denied them."
+
+  # ---- North Dakota ---------------------------------------------------------
+  - id: nd-fy2024
+    state: ND
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: nd-abawd-response-fy2024.pdf
+    areas_as_written: "three contiguous counties (Bottineau, Pierce, Rolette) and Turtle Mountain Reservation and Off-Reservation Trust Land"
+    counties: [Bottineau County, Pierce County, Rolette County]
+    count: 3
+    unmapped_areas: [Turtle Mountain Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: nd-fy2025
+    state: ND
+    kind: partial
+    start: 2025-07-01
+    end: 2026-06-30
+    source_file: nd-abawd-response-fy2025.pdf
+    areas_as_written: "Rolette County and Turtle Mountain Reservation and Off-Reservation Trust Land approved; Bottineau and Towner counties denied under the 2025-04-17 'Secretary's Authority' memo"
+    counties: [Rolette County]
+    count: 1
+    unmapped_areas: [Turtle Mountain Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Oregon ---------------------------------------------------------------
+  - id: or-fy2024
+    state: OR
+    kind: partial
+    start: 2024-01-01
+    end: 2024-12-31
+    source_file: or-abawd-response-fy2024.pdf
+    areas_as_written: "31 counties (combined area) and 8 reservation areas"
+    all_except: [Benton County, Clackamas County, Multnomah County, Washington County, Yamhill County]
+    count: 31
+    unmapped_areas: [Burns Paiute Indian Colony and Off-Reservation Trust Land, "Coos, Lower Umpqua, and Siuslaw Reservation and Off-Reservation Trust Land", Coquille Reservation, Cow Creek Reservation and Off-Reservation Trust Land, Grand Ronde Community and Off-Reservation Trust Land, Siletz Reservation and Off-Reservation Trust Land, Umatilla Reservation and Off-Reservation Trust Land, Warm Springs Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: or-fy2025
+    state: OR
+    kind: partial
+    start: 2025-01-01
+    end: 2025-12-31
+    source_file: or-abawd-response-fy2025.pdf
+    areas_as_written: "30 counties (combined area) and 7 reservation areas"
+    all_except: [Benton County, Clackamas County, Hood River County, Multnomah County, Washington County, Yamhill County]
+    count: 30
+    unmapped_areas: [Celilo Village, "Coos, Lower Umpqua, and Siuslaw Reservation and Off-Reservation Trust Land", Cow Creek Reservation and Off-Reservation Trust Land, Grand Ronde Community and Off-Reservation Trust Land, Siletz Reservation and Off-Reservation Trust Land, Umatilla Reservation and Off-Reservation Trust Land, Warm Springs Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: or-fy2026
+    state: OR
+    kind: partial
+    start: 2026-01-01
+    end: 2026-12-31
+    source_file: or-abawd-response-fy2026-b.pdf
+    areas_as_written: "five reservation areas; first approved 2025-11-20 for 2025-12-01 to 2026-11-30 (or-abawd-response-fy2026-a.pdf), moved to 2026-01-01 to 2026-12-31 on 2026-03-30 after FNA's 2026-02-26 notice that the terminated FY2025 waiver had stayed in effect through 2025-12-31"
+    counties: []
+    count: 0
+    unmapped_areas: [Burns Paiute Indian Colony and Off-Reservation Trust Land, Coquille Reservation and Off-Reservation Trust Land, Cow Creek Reservation, Klamath Reservation, Siletz Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+
+  # ---- Pennsylvania ---------------------------------------------------------
+  - id: pa-fy2024
+    state: PA
+    kind: partial
+    start: 2024-09-01
+    end: 2025-08-31
+    source_file: pa-abawd-response-fy2024.pdf
+    areas_as_written: "request 1A: 58 counties, two balances of county (Cumberland excluding Hampden Township; Butler excluding Cranberry Township) and four civil subdivisions (Springettsbury Township, York City, York Township, Municipality of Norristown); request 1B: Lancaster city and Lebanon city, cut from two years to one on 2025-05-21 (pa-abawd-response-fy2024-b.pdf)"
+    counties: [Berks County, Bucks County, Dauphin County, Delaware County, Franklin County, Lehigh County, Monroe County, Montour County, Northampton County, Northumberland County, Philadelphia County, Schuylkill County, Allegheny County, Beaver County, Bedford County, Blair County, Bradford County, Cambria County, Cameron County, Carbon County, Clearfield County, Clinton County, Columbia County, Crawford County, Elk County, Erie County, Fayette County, Forest County, Fulton County, Greene County, Huntingdon County, Indiana County, Jefferson County, Juniata County, Lackawanna County, Lawrence County, Luzerne County, Lycoming County, McKean County, Mercer County, Mifflin County, Perry County, Pike County, Potter County, Snyder County, Somerset County, Sullivan County, Susquehanna County, Tioga County, Union County, Venango County, Warren County, Washington County, Wayne County, Westmoreland County, Wyoming County, Armstrong County, Clarion County]
+    count: 58
+    balance_counties: {"Cumberland County": "except Hampden Township", "Butler County": "except Cranberry Township"}
+    subcounty: {"York County": [Springettsbury Township, York City, York Township], "Montgomery County": [Municipality of Norristown], "Lancaster County": [Lancaster city], "Lebanon County": [Lebanon city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Rhode Island ---------------------------------------------------------
+  - id: ri-fy2024
+    state: RI
+    kind: partial
+    start: 2024-06-01
+    end: 2025-02-28
+    source_file: ri-abawd-response-fy2024.pdf
+    areas_as_written: "New Shoreham town; combined area of Central Falls city, Charlestown town, Providence city, Woonsocket city. Approved to 2025-05-31; replaced from 2025-03-01 by ri-fy2025"
+    counties: []
+    count: 0
+    subcounty: {"Washington County": [New Shoreham town, Charlestown town], "Providence County": [Central Falls city, Providence city, Woonsocket city]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: ri-fy2025
+    state: RI
+    kind: partial
+    start: 2025-03-01
+    end: 2026-02-28
+    source_file: ri-abawd-response-fy2025.pdf
+    areas_as_written: "New Shoreham town; combined area of Central Falls, Charlestown, Foster, Johnston, Pawtucket, Providence, West Warwick, Woonsocket"
+    counties: []
+    count: 0
+    subcounty: {"Washington County": [New Shoreham town, Charlestown town], "Providence County": [Central Falls city, Foster town, Johnston town, Pawtucket city, Providence city, Woonsocket city], "Kent County": [West Warwick town]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- South Dakota ---------------------------------------------------------
+  - id: sd-fy2025
+    state: SD
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: sd-abawd-response-fy2025.pdf
+    areas_as_written: "seven counties (Buffalo; Corson, Dewey, Ziebach; Bennett, Oglala Lakota, Todd) and six reservations"
+    counties: [Buffalo County, Corson County, Dewey County, Ziebach County, Bennett County, Oglala Lakota County, Todd County]
+    count: 7
+    unmapped_areas: [Cheyenne River Reservation, Crow Creek Reservation, Flandreau Reservation, Lake Traverse Reservation, Lower Brule Reservation, Pine Ridge Reservation]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Letter spells Bennett County 'Bennet'."
+    old_criterion: true
+
+  # ---- Virgin Islands -------------------------------------------------------
+  - id: vi-fy2025
+    state: VI
+    kind: statewide
+    start: 2025-01-01
+    end: 2025-12-31
+    source_file: vi-abawd-response-fy2025.pdf
+    areas_as_written: "Territory-wide"
+    confidence: high
+    old_criterion: true
+
+  # ---- Virginia -------------------------------------------------------------
+  - id: va-fy2024
+    state: VA
+    kind: partial
+    start: 2024-07-01
+    end: 2025-06-30
+    source_file: va-abawd-response-fy2024.pdf
+    areas_as_written: "Danville, Hopewell and Martinsville cities; combined area of Brunswick, Dinwiddie, Greensville, Surry and Sussex counties with Emporia and Petersburg cities; combined area of Buchanan and Dickenson counties"
+    counties: [Danville city, Hopewell city, Martinsville city, Brunswick County, Dinwiddie County, Emporia city, Greensville County, Petersburg city, Surry County, Sussex County, Buchanan County, Dickenson County]
+    count: 12
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Washington -----------------------------------------------------------
+  - id: wa-fy2024
+    state: WA
+    kind: partial
+    start: 2024-02-01
+    end: 2025-01-31
+    source_file: wa-abawd-response-fy2024.pdf
+    areas_as_written: "38 counties (combined area)"
+    all_except: [King County]
+    count: 38
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+  - id: wa-fy2025
+    state: WA
+    kind: partial
+    start: 2025-02-01
+    end: 2026-01-31
+    source_file: wa-abawd-response-fy2025.pdf
+    areas_as_written: "38 contiguous counties and Muckleshoot Reservation"
+    all_except: [King County]
+    count: 38
+    subcounty: {"King County": [Muckleshoot Reservation]}
+    confidence: high
+    not_covered_confidence: high
+    old_criterion: true
+
+  # ---- Wisconsin ------------------------------------------------------------
+  - id: wi-fy2025
+    state: WI
+    kind: partial
+    start: 2024-10-01
+    end: 2025-09-30
+    source_file: wi-abawd-response-fy2025.pdf
+    areas_as_written: "eight counties (Iron, Menominee; Florence, Forest; Bayfield, Douglas; Adams, Marquette), Racine City and 10 reservation areas; 13 Milwaukee ZIP code tabulation areas denied"
+    counties: [Iron County, Menominee County, Florence County, Forest County, Bayfield County, Douglas County, Adams County, Marquette County]
+    count: 8
+    subcounty: {"Racine County": [Racine city]}
+    unmapped_areas: [Bad River Reservation, Forest County Potawatomi Reservation, Ho-Chunk Nation Reservation, Lac Courte Oreilles Reservation, Lac du Flambeau Reservation, Menominee Reservation, Red Cliff Reservation, St. Croix Reservation, Sokaogon Chippewa Community, Stockbridge Munsee Community]
+    confidence: high
+    not_covered_confidence: medium
+    old_criterion: true
+  - id: wi-fy2026
+    state: WI
+    kind: partial
+    start: 2025-10-01
+    end: 2026-09-30
+    source_file: wi-abawd-response-fy2026.pdf
+    areas_as_written: "three reservation areas (Forest County Potawatomi Community, Ho-Chunk Nation, Red Cliff); four counties (Adams, Burnett, Iron, Menominee) and seven reservations denied under the 10 percent standard"
+    counties: []
+    count: 0
+    unmapped_areas: [Forest County Potawatomi Community and Off-Reservation Trust Land, Ho-Chunk Nation Reservation and Off-Reservation Trust Land, Red Cliff Reservation and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Requested under the old criterion before OBBBA; FNA re-evaluated under the 10 percent standard."
+  - id: wi-fy2027
+    state: WI
+    kind: partial
+    start: 2026-10-01
+    end: 2027-09-30
+    source_file: wi-abawd-response-fy2027.pdf
+    raw_dir: data/raw/fns_abawd_waivers/2026-10-23
+    areas_as_written: "six reservation areas (Forest County Potawatomi Community, Ho-Chunk Nation, Lac du Flambeau, Red Cliff, St. Croix, Sokaogon Chippewa Community), each with a 12-month average unemployment rate over 10 percent, June 2025 to May 2026 (Table 1)"
+    counties: []
+    count: 0
+    unmapped_areas: [Forest County Potawatomi Community and Off-Reservation Trust Land, Ho-Chunk Nation Reservation and Off-Reservation Trust Land, Lac du Flambeau Reservation, Red Cliff Reservation and Off-Reservation Trust Land, St. Croix Reservation and Off-Reservation Trust Land, Sokaogon Chippewa Community and Off-Reservation Trust Land]
+    confidence: high
+    not_covered_confidence: medium
+    note: "Approved 2026-08-24 under the 10 percent standard; the FY2026 waiver (three reservations) expired 2026-09-30 and this one follows it without a gap. No county is wholly waived; Menominee County is not in it. Added 2026-10-23."
+
+overrides:
+  - state: DE
+    fiscal_year: 2025
+    quarter: 1
+    status: partial
+    resolution: letters
+    confidence: medium
+    note: "FY25 Q1 status PDF lists Delaware statewide, but the FY2024 statewide waiver expired 2024-09-30 and the 2024-09-19 letter approves a partial waiver (Kent, Sussex, Wilmington) from 2024-10-01; the FY25 Q2 PDF lists Delaware as partial. Letters taken as authoritative."
+  - state: VI
+    fiscal_year: 2025
+    quarter: 1
+    status: statewide
+    resolution: status_pdf_only
+    confidence: medium
+    note: "Statewide per the FY25 Q1 status PDF; the approval covering October to December 2024 (FY2023 letter of 2022-12-05) was not archived. The next territory-wide waiver runs 2025-01-01 to 2025-12-31."
+  - state: HI
+    fiscal_year: 2025
+    quarter: 4
+    status: partial
+    resolution: unresolved
+    confidence: low
+    note: "FY25 Q4 status PDF lists Hawaii as partial as of 2025-07-01, but the only posted approval (Maui and Kauai, 2024-07-01 to 2025-06-30) had expired and no FY2025 letter is posted. Areas cannot be confirmed; the FY26 Q1 PDF lists Hawaii as none."
+  - state: MA
+    fiscal_year: 2025
+    quarter: 4
+    status: partial
+    resolution: unresolved
+    confidence: low
+    note: "FY25 Q4 status PDF lists Massachusetts as partial as of 2025-07-01, but the only posted approval expired 2025-06-30 and no FY2025 letter is posted. Areas cannot be confirmed; the FY26 Q1 PDF lists Massachusetts as none."
+  - state: VA
+    fiscal_year: 2025
+    quarter: 4
+    status: partial
+    resolution: unresolved
+    confidence: low
+    note: "FY25 Q4 status PDF lists Virginia as partial as of 2025-07-01, but the only posted approval expired 2025-06-30 and no FY2025 letter is posted. Areas cannot be confirmed; the FY26 Q1 PDF lists Virginia as none."
+  - state: AZ
+    fiscal_year: 2026
+    quarter: 1
+    status: partial
+    resolution: unresolved
+    confidence: low
+    note: "FY26 Q1 status PDF lists Arizona as partial as of 2025-10-01, but the FY2025 waiver expired 2025-09-30 and the FY2026 request (submitted 2025-09-26 for 2025-10-01 onward) was not approved until 2026-03-12, implemented 2026-03-01. No approved areas can be named for this quarter."
+  - state: AZ
+    fiscal_year: 2026
+    quarter: 2
+    status: partial
+    resolution: unresolved
+    confidence: low
+    note: "FY26 Q2 status PDF lists Arizona as partial as of 2026-01-01; as for FY26 Q1, no approval letter covers this date."

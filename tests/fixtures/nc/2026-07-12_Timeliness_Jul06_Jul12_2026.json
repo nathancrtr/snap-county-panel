@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nc/2026-10-04/2026-07-12_Timeliness_Jul06_Jul12_2026.pdf",
+  "url": "https://www.ncdhhs.gov/fns-weekly-timeliness-jul06-jul12/download?attachment",
+  "raw_sha256": "4bdbbdf243936db2d5fe733a87108102c4058720ae4ce058ca920f4625fcba6b",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "the week the inventory cites; has the statewide summary page and four counties with a group of no approvals (Gates, Graham, Watauga, Tyrrell)"
+}

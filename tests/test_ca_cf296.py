@@ -1,0 +1,346 @@
+import json
+from pathlib import Path
+
+import openpyxl
+import pytest
+
+from snap_panel.parse.ca_cf296 import BREAK_PARTS, ITEMS, MEASURES, NEW, OLD, compare_with_dashboard, detect_layout, parse_cf296, parse_cf296_sheets, resolve_cells
+from snap_panel.parse.common import ParseError, StateRow, check_unique
+
+FIX = Path(__file__).parent / "fixtures"
+ROLLING = FIX / "ca" / "CF296_2025-07_2026-07.xlsx"
+FY2425 = FIX / "ca" / "CF296FY24-25_2024-09_2025-06.xlsx"
+COUNTIES = FIX / "census" / "national_county2020_ca.txt"
+CELL1 = 7  # 0-based column of Cell 1 (column H) in both layouts
+
+# Fixture rows are the archive's for the first month kept (1-based, as Excel numbers them).
+# Rolling file, Data_External: row 7 Statewide July 2025, row 7 + code for a county, row 66
+# Statewide July 2026. Cell n is column 7 + n: Cell 1 H, 12 S, 18 Y, 100 DC, 109 DL, 132 EI.
+# FY 2024-25, Data_External: row 6 Statewide September 2024, row 6 + code; row 65 Statewide
+# June 2025. Cell n is column 7 + n: 1 H, 10 Q, 93 CV, 102 DE.
+
+
+def _meta(path: Path) -> dict:
+    return json.loads(path.with_suffix(".json").read_text())
+
+
+def _sheets(path: Path) -> tuple[list[list], list[list]]:
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb["Data_External"].iter_rows(values_only=True)], [list(r) for r in wb["Release Summary"].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
+def _parse(data, release):
+    return parse_cf296_sheets(data, release, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def _one(rows, unit, measure, month):
+    hits = [r for r in rows if r.source_unit_id == unit and r.measure == measure and r.month == month]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+@pytest.fixture(scope="module")
+def rolling():
+    m = _meta(ROLLING)
+    return parse_cf296(ROLLING.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+@pytest.fixture(scope="module")
+def fy2425():
+    m = _meta(FY2425)
+    return parse_cf296(FY2425.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+@pytest.fixture
+def rolling_sheets():
+    return _sheets(ROLLING)
+
+
+@pytest.fixture
+def fy2425_sheets():
+    return _sheets(FY2425)
+
+
+def test_fixtures_are_the_archived_bytes_trimmed():
+    for path in (ROLLING, FY2425):
+        m = _meta(path)
+        import hashlib
+
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+        assert m["from_archive"].startswith("data/raw/ca/")
+
+
+# ---- the 2025-07 layout
+
+
+def test_rolling_statewide_july_2025(rolling):
+    # Row 7: H7 177,783; I7 100,938; J7 194,534; M7 110,809; P7 1,694; S7 73,700; V7 21,130;
+    # Y7 52,570; AB7 918; AE7 10,025; AH7 67,913; AK7 59,634; AN7 57,230; AQ7 1,380; AT7 1,024;
+    # AW7 8,279; AZ7 3,107,248; BI7 195,872; BR7 110,809; BS7 4,846; BT7 3,968; BU7 667; BV7 95;
+    # BW7 116; CF7 34,491; CI7 43,387; CL7 3,303,120; CO7 3,256,261; CP7 5,502,496; CU7 28,581;
+    # CZ7 18,278; DC7 196,527; DF7 911; DI7 3,106,593; DL7 146,406; DU7 142,297; DV7 30,444;
+    # DW7 27,888; DX7 1,926; DY7 310; DZ7 320; EI7 4,109; EL7 2,053.
+    expected = {
+        "applications": 177783, "applications_online": 100938, "applications_disposed": 194534,
+        "applications_approved": 110809, "applications_approved_over_30d": 1694,
+        "denials": 73700, "denials_ineligible": 21130, "denials_procedural": 52570, "denials_over_30d": 918,
+        "applications_withdrawn": 10025,
+        "applications_expedited": 67913, "applications_expedited_entitled": 59634,
+        "applications_expedited_issued_1_3d": 57230, "applications_expedited_issued_4_7d": 1380,
+        "applications_expedited_issued_over_7d": 1024, "applications_expedited_not_entitled": 8279,
+        "cases_brought_forward": 3107248, "cases_added": 195872, "cases_added_approved": 110809,
+        "cases_added_approved_overdue_federal": 4846, "cases_added_approved_overdue_1_30d": 3968,
+        "cases_added_approved_overdue_31_60d": 667, "cases_added_approved_overdue_61_90d": 95,
+        "cases_added_approved_overdue_91d_plus": 116,
+        "cases_added_reinstated": 34491, "cases_added_other": 43387,
+        "cases_open": 3303120, "cases_open_federal": 3256261, "persons_federal_cases": 5502496,
+        "cases_open_federal_state": 28581, "cases_open_state": 18278,
+        "closures": 196527, "closures_es_incomplete_application": 911, "cases_end_of_month": 3106593,
+        "recertifications": 146406, "recertifications_continued": 142297,
+        "recertifications_continued_overdue_federal": 30444, "recertifications_continued_overdue_1_30d": 27888,
+        "recertifications_continued_overdue_31_60d": 1926, "recertifications_continued_overdue_61_90d": 310,
+        "recertifications_continued_overdue_91d_plus": 320,
+        "recertifications_ineligible": 4109, "recertifications_overdue": 2053,
+    }
+    assert set(expected) == set(MEASURES)
+    for measure, value in expected.items():
+        r = _one(rolling, "ca:state", measure, "2025-07")
+        assert r.value == value, measure
+        assert r.county_fips is None and r.source_unit_name == "Statewide"
+    # The identities close, so no total is flagged.
+    assert not [r for r in rolling if "component_mismatch" in r.flags]
+
+
+def test_rolling_counties_and_zero_is_a_value(rolling):
+    # Los Angeles (code 19), row 26: H26 47,248; S26 17,451; Y26 11,922; DC26 61,343; DL26 43,753; EI26 951.
+    la = _one(rolling, "ca:19", "applications", "2025-07")
+    assert la.value == 47248 and la.county_fips == "06037" and la.source_unit_name == "Los Angeles"
+    assert _one(rolling, "ca:19", "denials", "2025-07").value == 17451
+    assert _one(rolling, "ca:19", "denials_procedural", "2025-07").value == 11922
+    assert _one(rolling, "ca:19", "closures", "2025-07").value == 61343
+    assert _one(rolling, "ca:19", "recertifications", "2025-07").value == 43753
+    assert _one(rolling, "ca:19", "recertifications_ineligible", "2025-07").value == 951
+    # Alpine (code 02), row 9: H9 3, M9 3, S9 0, AE9 0, DC9 3. A printed 0 is a value.
+    assert _one(rolling, "ca:02", "applications", "2025-07").value == 3
+    assert _one(rolling, "ca:02", "applications_approved", "2025-07").value == 3
+    assert _one(rolling, "ca:02", "denials", "2025-07").value == 0
+    assert _one(rolling, "ca:02", "denials", "2025-07").flags == ()
+    assert _one(rolling, "ca:02", "closures", "2025-07").value == 3
+    # Statewide July 2026, row 66: H66 183,020; S66 67,477; Y66 48,025; DC66 179,112.
+    assert _one(rolling, "ca:state", "applications", "2026-07").value == 183020
+    assert _one(rolling, "ca:state", "denials", "2026-07").value == 67477
+    assert _one(rolling, "ca:state", "denials_procedural", "2026-07").value == 48025
+    assert _one(rolling, "ca:state", "closures", "2026-07").value == 179112
+
+
+def test_rolling_shape_and_flags(rolling):
+    check_unique(rolling)
+    assert {r.month for r in rolling} == {"2025-07", "2026-07"}
+    assert len({r.source_unit_id for r in rolling}) == 59
+    assert len(rolling) == 2 * 59 * len(MEASURES)
+    assert {r.source_id for r in rolling} == {"ca"} and {r.state_fips for r in rolling} == {"06"}
+    assert {r.vintage for r in rolling} == {_meta(ROLLING)["fetch_date"]} and {r.raw_sha256 for r in rolling} == {_meta(ROLLING)["raw_sha256"]}
+    parts = {i.measure: i.part for i in ITEMS}
+    for r in rolling:
+        own = tuple(f for f in r.flags if f != "state_total")
+        if r.month == "2025-07" and parts[r.measure] in BREAK_PARTS:
+            assert own == ("series_break",), r
+        else:
+            assert own == (), r
+        assert ("state_total" in r.flags) == (r.source_unit_id == "ca:state")
+    assert not any("partial_month" in r.flags or "not_reported" in r.flags for r in rolling)
+
+
+# ---- the 2016-07 layout
+
+
+def test_fy2425_statewide_september_2024(fy2425):
+    # Row 6: H6 237,976; I6 157,039; J6 234,547; K6 116,851; N6 4,369; Q6 105,331; T6 34,056; W6 71,275;
+    # Z6 2,652; AC6 12,365; AF6 234,547; AI6 61,980; AL6 57,032; AO6 1,728; AR6 3,220; AU6 172,567;
+    # AX6 2,967,433; BG6 196,662; BP6 116,851; BY6 28,076; CB6 45,523; CE6 3,164,095; CH6 3,117,201;
+    # CI6 5,368,220; CN6 27,557; CS6 19,337; CV6 214,613; CY6 1,458; DB6 2,949,482; DE6 107,121;
+    # DN6 106,193; DW6 928; DZ6 4,986.
+    expected = {
+        "applications": 237976, "applications_online": 157039, "applications_disposed": 234547,
+        "applications_approved": 116851, "applications_approved_over_30d": 4369,
+        "denials": 105331, "denials_ineligible": 34056, "denials_procedural": 71275, "denials_over_30d": 2652,
+        "applications_withdrawn": 12365,
+        "applications_expedited": 234547, "applications_expedited_entitled": 61980,
+        "applications_expedited_issued_1_3d": 57032, "applications_expedited_issued_4_7d": 1728,
+        "applications_expedited_issued_over_7d": 3220, "applications_expedited_not_entitled": 172567,
+        "cases_brought_forward": 2967433, "cases_added": 196662, "cases_added_approved": 116851,
+        "cases_added_reinstated": 28076, "cases_added_other": 45523,
+        "cases_open": 3164095, "cases_open_federal": 3117201, "persons_federal_cases": 5368220,
+        "cases_open_federal_state": 27557, "cases_open_state": 19337,
+        "closures": 214613, "closures_es_incomplete_application": 1458, "cases_end_of_month": 2949482,
+        "recertifications": 107121, "recertifications_continued": 106193,
+        "recertifications_ineligible": 928, "recertifications_overdue": 4986,
+    }
+    assert set(expected) == {i.measure for i in ITEMS if i.old is not None}
+    for measure, value in expected.items():
+        assert _one(fy2425, "ca:state", measure, "2024-09").value == value, measure
+    # The overdue aging items exist only in the 2025-07 form.
+    assert not any(r.measure.endswith(("_overdue_federal", "_1_30d", "_31_60d", "_61_90d", "_91d_plus")) for r in fy2425)
+    assert len(fy2425) == 2 * 59 * 33
+
+
+def test_fy2425_not_reporting_county_and_partial_months(fy2425):
+    # Release Summary says "Not reporting: Alameda" for both months; Alameda's rows (7 and 66) are blank.
+    for month in ("2024-09", "2025-06"):
+        r = _one(fy2425, "ca:01", "applications", month)
+        assert r.value is None and r.flags == ("not_reported", "partial_month")
+        assert all("partial_month" in r.flags for r in fy2425 if r.month == month)
+    # Statewide is the sum of the 57 reporting counties, so it is checked and not flagged.
+    assert _one(fy2425, "ca:state", "applications", "2024-09").flags == ("state_total", "partial_month")
+    assert not [r for r in fy2425 if "component_mismatch" in r.flags]
+    # Statewide June 2025, row 65: H65 180,818; Q65 72,826; CV65 198,687; DE65 110,164.
+    assert _one(fy2425, "ca:state", "applications", "2025-06").value == 180818
+    assert _one(fy2425, "ca:state", "denials", "2025-06").value == 72826
+    assert _one(fy2425, "ca:state", "closures", "2025-06").value == 198687
+    assert _one(fy2425, "ca:state", "recertifications", "2025-06").value == 110164
+    # Los Angeles June 2025, row 84: H84 48,923; Q84 18,129; CV84 61,326; DE84 31,447.
+    assert _one(fy2425, "ca:19", "applications", "2025-06").value == 48923
+    assert _one(fy2425, "ca:19", "denials", "2025-06").value == 18129
+    assert _one(fy2425, "ca:19", "closures", "2025-06").value == 61326
+    assert _one(fy2425, "ca:19", "recertifications", "2025-06").value == 31447
+    # Marin (code 21) September 2024, row 27: AY27 to BA27 hold "#REF!", in Item 4A which is
+    # not carried; H27 678 and CV27 626 are read as usual.
+    assert _one(fy2425, "ca:21", "applications", "2024-09").value == 678
+    assert _one(fy2425, "ca:21", "closures", "2024-09").value == 626
+    assert not any("series_break" in r.flags for r in fy2425)
+
+
+# ---- refusals and null handling, by mutating the fixture rows
+
+
+def test_layouts_resolve_to_the_documented_cells(rolling_sheets, fy2425_sheets):
+    assert detect_layout(rolling_sheets[0]) is NEW and detect_layout(fy2425_sheets[0]) is OLD
+    for sheets, layout, which in ((rolling_sheets, NEW, "new"), (fy2425_sheets, OLD, "old")):
+        cols = resolve_cells(sheets[0], layout)
+        for item in ITEMS:
+            spec = getattr(item, which)
+            if spec is not None:
+                assert cols[item.measure] == CELL1 + spec[1] - 1, item.measure
+
+
+def test_moved_item_label_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[2][CELL1 + 9] = "2.b. Applications denied (revised)"  # the label sits above Cell 10, the item's first cell
+    with pytest.raises(ParseError, match="no column is labeled '2.b. Applications denied'"):
+        _parse(data, release)
+
+
+def test_documented_cell_disagreeing_with_labels_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    # Swap the TOTAL (C) label of Item 7 onto its NACF column: the label now resolves to Cell 99.
+    data[4][CELL1 + 98] = "TOTAL (C)"
+    data[4][CELL1 + 99] = "NACF (B)"
+    with pytest.raises(ParseError, match="documents cell 100"):
+        _parse(data, release)
+
+
+def test_two_total_columns_refuse(rolling_sheets):
+    data, release = rolling_sheets
+    data[4][CELL1 + 98] = "TOTAL (C)"  # Item 7 now has two
+    with pytest.raises(ParseError, match="2 'TOTAL \\(C\\)' columns"):
+        _parse(data, release)
+
+
+def test_header_moved_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data.insert(0, [None] * len(data[5]))
+    with pytest.raises(ParseError, match="neither layout"):
+        _parse(data, release)
+
+
+def test_blank_county_not_in_release_summary_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[7] = data[7][:CELL1] + [None] * (len(data[7]) - CELL1)  # Alameda July 2025, every cell blank
+    with pytest.raises(ParseError, match="every cell blank are \\['01'\\], but Release Summary says not reporting \\[\\]"):
+        _parse(data, release)
+
+
+def test_release_summary_naming_a_reporting_county_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    release[4][2] = "Not reporting: Alameda"  # July 2025, but Alameda's row is filled
+    with pytest.raises(ParseError, match="blank are \\[\\], but Release Summary says not reporting \\['01'\\]"):
+        _parse(data, release)
+
+
+def test_release_summary_unknown_comment_or_county_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    release[4][2] = "Not reporting: Alameda and Eldorado"
+    with pytest.raises(ParseError, match="'Eldorado' is not a California county name"):
+        _parse(data, release)
+    release[4][2] = "Partial"
+    with pytest.raises(ParseError, match="neither 'All reporting' nor"):
+        _parse(data, release)
+
+
+def test_release_summary_months_must_match(rolling_sheets):
+    data, release = rolling_sheets
+    del release[5]  # drop July 2026
+    with pytest.raises(ParseError, match="holds months .* but Release Summary lists"):
+        _parse(data, release)
+
+
+@pytest.mark.parametrize("cell, flag", [("*", "suppressed"), ("", "suppressed"), ("#REF!", "source_error"), ("#VALUE!", "source_error"), ("BLANK", "not_reported"), (-5, "source_defect"), (12.5, "source_defect")])
+def test_null_cells_are_flagged(rolling_sheets, cell, flag):
+    data, release = rolling_sheets
+    data[7][CELL1 + 17] = cell  # Alameda July 2025, Cell 18, procedural denials (Y8)
+    rows = _parse(data, release)
+    r = _one(rows, "ca:01", "denials_procedural", "2025-07")
+    assert r.value is None and r.flags == (flag,)
+    # Alameda's other cells still read (S8 3,084 = V8 811 + Y8 2,273), and the statewide total
+    # cannot be checked for that measure.
+    assert _one(rows, "ca:01", "denials", "2025-07").value == 3084
+    assert _one(rows, "ca:01", "denials_ineligible", "2025-07").value == 811
+    assert _one(rows, "ca:state", "denials_procedural", "2025-07").flags == ("state_total",)
+
+
+def test_text_in_a_count_cell_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[7][CELL1 + 17] = "n.a."
+    with pytest.raises(ParseError, match="Cell 18: not a count"):
+        _parse(data, release)
+
+
+def test_sum_identity_failure_flags_the_total(rolling_sheets):
+    data, release = rolling_sheets
+    data[7][CELL1 + 17] = 1  # Alameda July 2025 procedural denials: 3,084 denied no longer = 811 + 1 (V8 + Y8)
+    rows = _parse(data, release)
+    assert _one(rows, "ca:01", "denials", "2025-07").flags == ("component_mismatch",)
+    assert _one(rows, "ca:01", "denials_ineligible", "2025-07").flags == ()
+    # and the statewide row no longer equals the county sum for that measure
+    assert _one(rows, "ca:state", "denials_procedural", "2025-07").flags == ("state_total", "component_mismatch")
+
+
+def test_open_balance_identity(rolling_sheets):
+    data, release = rolling_sheets
+    data[7][CELL1 + 105] = data[7][CELL1 + 105] + 1  # Alameda July 2025 cases at end of month (DI8)
+    rows = _parse(data, release)
+    assert "component_mismatch" in _one(rows, "ca:01", "cases_open", "2025-07").flags
+
+
+def test_wrong_county_name_or_missing_county_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[7][1] = "Alameda County"
+    with pytest.raises(ParseError, match="code 01 is 'Alameda County'"):
+        _parse(data, release)
+    data[7][1] = "Alameda"
+    del data[7]
+    with pytest.raises(ParseError, match="2025-07: expected the statewide row and 58 counties"):
+        _parse(data, release)
+
+
+def test_compare_with_dashboard():
+    def row(unit, month, measure, value):
+        return StateRow("06", None, unit, "x", month, measure, value, (), "ca", "x", "x")
+
+    cf = [row("ca:state", "2025-07", "applications", 100), row("ca:01", "2025-07", "denials", 5), row("ca:01", "2025-08", "denials", None)]
+    dash = [row("ca:state", "2025-07", "applications", 100), row("ca:01", "2025-07", "denials", 6), row("ca:01", "2025-08", "denials", 7), row("ca:02", "2025-07", "denials", 1)]
+    compared, bad = compare_with_dashboard(cf, dash)
+    assert compared == 2 and bad == ["ca:01 2025-07 denials: CF 296 5, dashboard 6"]

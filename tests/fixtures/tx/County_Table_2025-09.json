@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tx/2026-10-23/County_Table_2025-09.csv",
+  "url": "https://pmas-tableau-iamo.hhs.state.tx.us/t/PMD/views/SNAP_Web_Report/County_SNAP",
+  "raw_sha256": "2e127c093b71d9a806a4da3ef111ec196727f14c16154b317c31db0ef3368d0c",
+  "fetch_date": "2026-10-23",
+  "why_this_file": "September 2025, the first dashboard month (series_break), as the UI crosstab export: UTF-16, tab-separated, wide, state row Total, imported 2026-10-23"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-recipients-cy25.xlsx",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-recipients-cy25.xlsx",
+  "raw_sha256": "09c63cc61e8e7b8589ba683a0e3675200338f311fd41f9bcaa7d7a02af2b6b73",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "July 2025 baseline (State Total 674,250); 16 columns"
+}

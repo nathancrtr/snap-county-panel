@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-10-24/2026-07_Caseload_Summary_Report_July_2026.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/pams/Caseload_Summary_Report_July_2026.pdf",
+  "raw_sha256": "a59179122d287af3aa71ec25d81d749981fc94465383aa7a9cd318596f0227a2",
+  "fetch_date": "2026-10-24",
+  "why_this_month": "the five-line summary header first seen in July 2026, and the SNAP table's Statewide row repeating May 2026's"
+}

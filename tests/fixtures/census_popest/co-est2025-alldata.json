@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/census_popest_county/2026-10-03/co-est2025-alldata.csv",
+  "raw_sha256": "4f5a499d851e2cb48fd7a5405e5a9235453a8a66933657aacd10df0e264f35d5",
+  "fixture_sha256": "5ccf8cd78f71f479be7b893a28d423e734bd202695dbc540f7b751a7a904a088",
+  "fetch_date": "2026-10-03",
+  "filter": "header plus rows for states 09 (Connecticut), 10 (Delaware), 35 (New Mexico), bytes unchanged"
+}

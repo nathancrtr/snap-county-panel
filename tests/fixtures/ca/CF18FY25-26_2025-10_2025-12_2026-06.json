@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF18FY25-26.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF18FY25-26.xlsx",
+  "raw_sha256": "6754fb4d7fc559ef83542aad6e92fda7a974c4f243237e224f34a77b0508779c",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "5ab3d64eaea6f15bcbe1611d7c7aa221dcdff23b463659eba43842cb9f226b55",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2025-10, 2025-12 and 2026-06; sheet Data_Internal rows 1-6 plus the rows dated 2025-10-01 (Alpine a copy of Amador), 2025-12-01 (Merced inflated) and 2026-06-01 (Contra Costa inflated) (183 rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

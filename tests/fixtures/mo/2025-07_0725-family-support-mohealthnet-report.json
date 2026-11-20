@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mo/2026-10-13/2025-07_0725-family-support-mohealthnet-report.pdf",
+  "url": "https://dss.mo.gov/sites/mydss/files/media/pdf/2026/01/0725-family-support-mohealthnet-report.pdf",
+  "raw_sha256": "a383ced3dd9e2437f09fb91fe311e6424efda5223677e1d63af8e40c532574e2",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "the July 2025 baseline month, from the dss.mo.gov media route with the MMYY-first file name"
+}

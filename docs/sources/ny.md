@@ -1,0 +1,79 @@
+# New York (ny) — source verification
+
+Written 2026-11-14 from the project's code for this state (under
+`src/snap_panel/`: the fetcher `fetch/ny.py`, the parser `parse/ny.py`, the crosswalk `crosswalk/ny.py`),
+the inventory row, the archived files and the panel. Using the data does
+not require reading the code.
+
+## 1. Index and file URLs
+
+- The source is the dataset "Supplemental Nutrition Assistance Program
+  (SNAP) Caseloads and Expenditures: Beginning 2002", published by the Office
+  of Temporary and Disability Assistance (OTDA) on the state's open-data
+  portal: https://data.ny.gov/d/dq6j-8u8z.
+- `fetch ny` stores the whole dataset as one CSV
+  (`https://data.ny.gov/api/views/dq6j-8u8z/rows.csv?accessType=DOWNLOAD`)
+  and its metadata (`https://data.ny.gov/api/views/dq6j-8u8z.json`), which
+  carries the date the rows were last updated.
+- OTDA's own caseload pages (otda.ny.gov/resources/caseload/) refused
+  connections on 2026-10-02. The open-data copy is the source of record.
+
+## 2. Format
+
+One CSV, one row per district and month, from January 2002. The columns are
+the year, month name, month number, district code, district name, and nine
+counts: households, persons and benefit dollars, each in total, for cases on
+Temporary Assistance (TA, the state's cash assistance) and for cases not on
+it. District codes are not consistently zero-padded.
+
+## 3. Geography
+
+58 social services districts. The 57 counties outside New York City are each
+a district. New York City, district code 66, is one district covering its
+five counties, and its row has no county FIPS code; `crosswalk/ny.py` lists
+the five. The CSV has no statewide row.
+
+## 4. Measures
+
+| Column | Panel measure |
+| --- | --- |
+| Total SNAP Households, Persons, Benefits | `households`, `persons`, `benefits_usd` |
+| Temporary Assistance SNAP Households, Persons, Benefits | `households_ta`, `persons_ta`, `benefits_usd_ta` |
+| Non-Temporary Assistance SNAP Households, Persons, Benefits | `households_non_ta`, `persons_non_ta`, `benefits_usd_non_ta` |
+
+The parser checks each total against TA plus non-TA and flags a row
+`component_mismatch` where they differ; one row does (New York City's
+households, July 2005). Benefits
+are whole dollars. July 2025, statewide: 1,736,611 households, 2,940,513
+persons, $642,616,075.
+
+## 5. Months
+
+January 2002 to July 2026 in the build of 2026-11-14. FNA's monthly series
+starts in October 2019, so the months before it carry `fns_missing` and are
+not compared.
+
+## 6. Hazards
+
+- The dataset is replaced in place when OTDA adds a month. Each fetch is a
+  vintage; a fetch whose bytes match the last copy is logged and not stored
+  again.
+- A district absent from a month that other months have would make the
+  month partial (`partial_month` on every row, `not_reported` on the absent
+  district). No month so far is partial.
+- The parser refuses a changed header, a repeated district and month, a
+  count that is not a whole number, an empty file, and a county that no
+  district covers.
+
+## Against FNA
+
+Persons and households equal FNA's figures exactly in every month FNA
+publishes (October 2019 to July 2026). That is expected rather than
+reassuring: FNA's figure is the state's own report, so the comparison
+confirms that the two files hold one count.
+
+Benefit dollars run about 1 percent above FNA's (median 1.014), and by more
+than 2 percent in 25 of 82 months, almost all from 2021 to early 2024. No month falls outside the
+0.95 to 1.60 guard. OTDA's figure is gross issuance and FNA's is net of
+returns, expungements and replacements; `docs/notes/ny-benefits-gap.md`
+traces the difference month by month.

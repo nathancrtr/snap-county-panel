@@ -1,0 +1,52 @@
+"""The how-to-cite line in every page's footer, built from CITATION.cff. Expected strings are written by hand."""
+
+import datetime
+
+import yaml
+
+from snap_panel.paths import REPO_ROOT
+from snap_panel.site.data import citation_block
+
+ONE = {
+    "authors": [{"family-names": "Carter", "given-names": "Nathan"}],
+    "title": "SNAP county panel: county-by-month SNAP participation from state-published data",
+    "version": "2026.10.29",
+    "date-released": datetime.date(2026, 10, 29),
+    "repository-code": "https://github.com/nathancrtr/snap-county-panel",
+}
+
+
+def test_without_a_doi_the_line_points_to_the_repository():
+    c = citation_block(ONE)
+    assert c["text"] == ("Carter, Nathan. 2026. SNAP county panel: county-by-month SNAP participation "
+                         "from state-published data. Version 2026.10.29. https://github.com/nathancrtr/snap-county-panel")
+    assert c["url"] == "https://github.com/nathancrtr/snap-county-panel"
+    assert c["doi"] is None
+
+
+def test_a_doi_replaces_the_repository_and_a_second_author_is_given_name_first():
+    cff = dict(ONE, doi="10.5281/zenodo.1234567",
+               authors=ONE["authors"] + [{"family-names": "Doe", "given-names": "Jane"}])
+    c = citation_block(cff)
+    assert c["text"] == ("Carter, Nathan and Jane Doe. 2026. SNAP county panel: county-by-month SNAP participation "
+                         "from state-published data. Version 2026.10.29. https://doi.org/10.5281/zenodo.1234567")
+    assert c["url"] == "https://doi.org/10.5281/zenodo.1234567"
+
+
+def test_without_a_version_the_line_says_unreleased_with_the_build_hash():
+    cff = {k: v for k, v in ONE.items() if k not in ("version", "date-released")}
+    c = citation_block(cff, {"panel_sha256": "a737b19004bec4ba0123456789abcdef"}, today=datetime.date(2026, 11, 3))
+    assert c["text"] == ("Carter, Nathan. 2026. SNAP county panel: county-by-month SNAP participation "
+                         "from state-published data. Unreleased, build a737b19004be. https://github.com/nathancrtr/snap-county-panel")
+    assert c["version"] is None
+    assert citation_block(cff, today=datetime.date(2026, 11, 3))["text"].endswith(
+        "state-published data. Unreleased. https://github.com/nathancrtr/snap-county-panel")
+
+
+def test_the_repository_file_parses():
+    cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    c = citation_block(cff, {"panel_sha256": "0" * 64})
+    assert c["text"].startswith("Carter, Nathan. 20")
+    assert c["url"].startswith("https://")
+    # Before the first release the file has no version; the release PR adds it with the date.
+    assert ("version" in cff) == ("date-released" in cff)

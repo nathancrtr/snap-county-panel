@@ -1,0 +1,243 @@
+# Hawaii (hi) — source verification
+
+Checked 2026-10-15 UTC (evening of 2026-10-14 US).
+
+**Result: monthly SNAP persons, households and benefits by Island/Branch,
+published by the SNAP agency, January 2023 to September 2026 with one gap
+(June 2026).** The Department of Human Services (DHS), Benefit, Employment and
+Support Services Division (BESSD), posts a "SNAP Monthly Participation"
+workbook for each state fiscal year (July to June), re-posted as each month is
+added. The four branches map onto four of Hawaii's five Census counties;
+Kalawao County has no row. Status `confirmed`.
+
+## 1. Index and file discovery
+
+- Landing page: https://humanservices.hawaii.gov/bessd/snap/ (200). Near the
+  foot of the page, under the text "Monthly Participation Rates SFY 2027
+  (Updated Monthly)" and "ARCHIVE – SNAP Monthly Participation Rates", it
+  links one file per state fiscal year, SFY 2027 back to SFY 2009, next to the
+  "Monthly Application Timeliness Rates" files. The DHS-wide reports page
+  https://humanservices.hawaii.gov/reports/ does not link them.
+- Links in the panel window, as on the page on 2026-10-15:
+  - SFY 2027 (July 2026 to June 2027): https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls
+  - SFY 2026 (July 2025 to June 2026): https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx
+  - SFY 2025: https://humanservices.hawaii.gov/wp-content/uploads/2025/07/SFY-2025-SUMMARY.xls
+  - SFY 2024: https://humanservices.hawaii.gov/wp-content/uploads/2025/03/SFY-2024-SUMMARY.pdf
+  - SFY 2023 (July 2022 to June 2023): https://humanservices.hawaii.gov/wp-content/uploads/2023/10/SFY-2023-SUMMARY.pdf
+- Files live on two WordPress sites: the main DHS site (`/wp-content/uploads/YYYY/MM/`)
+  and the BESSD sub-site (`/bessd/files/YYYY/MM/`). Names are irregular
+  (`SFY-2027-SUMMARY-1.xls`, `Partic-SFY-2026-WCAG.xlsx`, `SFY-2024-SUMMARY-apr.pdf`,
+  `SNAP-Participation.SFY-2018-SUMMARY.-as-of-June.pdf`). Scrape the landing
+  page rather than guess.
+- The WordPress REST API is open on both sites and lists every upload with its
+  dates: `https://humanservices.hawaii.gov/wp-json/wp/v2/media?search=SFY&per_page=100`
+  and `https://humanservices.hawaii.gov/bessd/wp-json/wp/v2/media?search=SFY&per_page=100`
+  (both 200, JSON). They show the cumulative workbook re-uploaded under new
+  paths as months are added: SFY 2026 at `wp-content/uploads/2025/09/`,
+  `2025/11/`, `2025/12/`, `2026/03/` (all `SFY-2026-SUMMARY.xls`),
+  `bessd/files/2026/02/SFY-2026-SUMMARY.xls`, and finally
+  `wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx` (dated
+  2026-06-08T16:25:42); SFY 2027 at `bessd/files/2026/08/SFY-2027-SUMMARY.xls`
+  (date 2026-08-11, modified 2026-10-09) and `bessd/files/2026/10/SFY-2027-SUMMARY-1.xls`
+  (2026-10-09). Older SFY 2023 and SFY 2024 snapshots carry the month in the
+  name (`SFY-2023-SUMMARY-jul.pdf` … `SFY-2023-SUMMARY-may.pdf`,
+  `SFY-2024-SUMMARY-aug.pdf`, `SFY-2024-SUMMARY-apr.pdf`).
+- Wayback was not queried: the live site has January 2023 and July 2025.
+
+## 2. Format
+
+Three formats across the window, the same report underneath. Each file's
+source line reads "HAWI REPORT KHQA3C2R (FSP MONTHLY SUMMARY)" (PDF footer).
+
+- **SFY 2023, SFY 2024: PDF**, a print of the workbook with a clean text
+  layer. SFY 2023 is 121 pages (an acronym page, then ten pages per month:
+  "NUMBER OF PERSONS" with households and issuance, then breakdown pages); SFY
+  2024 is 63 pages (state totals, three pages per month, island totals, the
+  388A sheets). Each page heads "SFY 2023 SUMMARY" / "(JAN)".
+- **SFY 2025, SFY 2027: xls** (BIFF, `application/vnd.ms-excel`), 23 sheets:
+  `Acronym Key`, `JUL` … `JUN`, `STATE TOTALS`, `OAHU TOTALS`, `HAWAII
+  TOTALS`, `KAUAI TOTALS`, `MAUI (ISLAND) TOTALS`, `MOLOKAI TOTALS`, `LANAI
+  TOTALS`, `MAUI COUNTY TOTALS`, `JAN 388A`, `JUL 388A`. Month sheets are 145
+  rows by 16 columns; months not yet reported are present and filled with 0.
+- **SFY 2026: xlsx** (an accessibility re-make, "WCAG"), 14 sheets:
+  `Title Page`, `JUL 2025` … `JUN 2026`, `SFY 2026 Summary`. Long descriptive
+  text in column A, spelled-out labels ("Oahu Branch", "SNAP ONLY"); months not
+  reported are blank (None), not 0. The earlier xls vintage of SFY 2026
+  (https://humanservices.hawaii.gov/wp-content/uploads/2026/03/SFY-2026-SUMMARY.xls,
+  839,168 bytes) has the SFY 2025 xls layout and runs July 2025 to February
+  2026.
+
+## 3. Geography
+
+Eight rows per table: three branches, the three islands of Maui County, their
+branch subtotal, and the state.
+
+| xls / PDF label | xlsx label | Census county (https://www2.census.gov/geo/docs/reference/codes2020/cou/st15_hi_cou2020.txt) |
+|---|---|---|
+| `OB` | `Oahu Branch` | Honolulu County, 15003 |
+| `HB` | `Hawaii Branch` | Hawaii County, 15001 |
+| `KB` | `Kauai Branch` | Kauai County, 15007 |
+| `Maui` | `Maui Island` | part of Maui County |
+| `Molokai` | `Molokai Island` | part of Maui County |
+| `Lanai` | `Lanai Island` | part of Maui County |
+| `MB` | `Maui Branch` | Maui County, 15009 |
+| `STATE` | `STATE` | state total |
+
+- The acronym key defines `MB` as "Maui Branch (consists of Maui, Molokai and
+  Lanai)". `MB` is a subtotal: in all 78 table blocks checked (persons,
+  households, issuance; SFY 2025, SFY 2026 xlsx, SFY 2027 to date)
+  Maui + Molokai + Lanai = MB and OB + HB + KB + MB = STATE exactly.
+- **Kalawao County (15005) has no row.** It lies on Molokai; whether any
+  recipients there are counted under Molokai/MB is not stated in the files.
+  The branch-to-county mapping above (Oahu Branch = Honolulu County, and so on)
+  is by island and is not stated in the files either.
+- The 388A sheets aggregate to four rows, `OAHU`, `HAWAII`, `KAUAI`, `MAUI`,
+  plus `TOTAL`.
+- So the panel gets four county units (plus island detail inside Maui County).
+  No unit spans counties.
+
+## 4. Measures
+
+Each month has three tables with the same columns, by Island/Branch and
+assistance category.
+
+- xls (SFY 2025, SFY 2027), titles verbatim `NUMBER OF PERSONS`, `NUMBER OF
+  HOUSEHOLDS`, `COUPON ISSUANCE`; header row `ISL/BR | TANF | TAONF | GA | SSI
+  | ABD | NPA | TOTAL`. The key defines `NPA` as "Non-Public Assistance (SNAP
+  only cases)" and `PEOPLE` as "Number of Individuals".
+- xlsx (SFY 2026), titles verbatim "Number of Participants Receiving SNAP
+  Benefits, by Island/Branch and Category/Programs", "Number of Households
+  Receiving SNAP Benefits, by Island/Branch and Category/Programs", "SNAP
+  Benefits Issued, by Island/Branch and Category/Programs"; header row
+  `Island/Branch | TANF | TAONF | GA | SSI | ABD | SNAP ONLY | TOTAL`.
+- PDF (SFY 2023, 2024): as the xls, with comma-separated numbers.
+- `TOTAL` of the persons table = persons; of the households table =
+  households; issuance = benefits in whole USD. The category columns split
+  each total by the other program the household receives (TANF, TAONF, GA,
+  SSI, ABD) or none (`NPA` / `SNAP ONLY`).
+- Further down each month sheet: average household size and benefit per
+  person and per household by area, overall, for SNAP-only, and per category
+  (`HHs`, `PEOPLE`, `AVE HH SIZE`; xlsx "Number of Participants", "Number of
+  Households", "Average Household Size", "Total Benefits", "Average Benefits
+  per Participant", "Average Benefits per Household").
+- `JUL 388A` / `JAN 388A`: `PEOPLE`, `HOUSEHOLDS`, `ISSUANCE`, each as
+  `SUBTOTAL`, `PA`, `NPA`, plus an unlabelled-in-the-key `AMA` column (one
+  value, 39,081,799 in July of both SFY 2025 and SFY 2027). Not needed.
+
+## 5. Months
+
+- **Window coverage:** January 2023 to May 2026 and July 2026 to September
+  2026. Earliest in the window from the SFY 2023 PDF (July 2022 onward);
+  files back to SFY 2009 are linked but out of scope.
+- **Latest:** September 2026, in `SFY-2027-SUMMARY-1.xls` (uploaded
+  2026-10-09): STATE 157,065 persons, 77,580 households. October 2026 to June
+  2027 sheets are present and all 0.
+- **July 2025: present** (SFY 2026 xlsx, sheet `JUL 2025`): STATE 165,536
+  persons, 84,847 households, $57,751,636 issued; Oahu Branch 98,047 persons,
+  Hawaii Branch 40,884, Kauai Branch 8,516, Maui Branch 18,089. The SFY 2026
+  xls of 2026/03 has the same July 2025 figures.
+- **2026:** January to May present (SFY 2026 xlsx; January 2026 STATE 161,115
+  persons, 80,900 households; May 2026 STATE 157,954 persons). July, August and
+  September 2026 present (SFY 2027).
+- **Gap: June 2026 is not published.** The `JUN 2026` sheet of the SFY 2026
+  xlsx is blank and its summary row for June is 0. No later SFY 2026 file
+  exists: the media API on both sites lists no SFY 2026 upload after
+  2026-06-08, and the SFY 2027 file starts at July 2026. June 2026 is the last
+  month of the panel's headline cut.
+- January 2023 (SFY 2023 PDF, page 62): STATE 154,477 persons, 86,984
+  households, $79,394,179.
+
+## 6. Hazards
+
+- **Fetching:** every request with the project agent returned 200 (pages,
+  REST API, all files); the browser agent was not needed. Pages carry
+  Cloudflare's email-obfuscation links (`/cdn-cgi/l/email-protection`) but no
+  challenge was served.
+- **Overwritten in place.** `bessd/files/2026/08/SFY-2027-SUMMARY.xls` has a
+  media "modified" date of 2026-10-09, and on 2026-10-15 it was byte-identical
+  to `SFY-2027-SUMMARY-1.xls` (836,608 bytes, same SHA-256 prefix
+  `ccc1ddf2bf5eb075`), holding July to September 2026. So the same URL can
+  serve different months over time. Elsewhere the agency uploads a new path
+  each time. Archive every vintage by content hash.
+- **Revisions:** the two SFY 2026 vintages compared (xls 2026/03, xlsx
+  2026/06) agree for July 2025 to January 2026 on state and branch persons and
+  households; the two SFY 2027 vintages are identical. No revision seen, but
+  only these were compared.
+- **Year is not in the xls sheets.** Sheet names are `JUL` … `JUN` and rows 1
+  and 2 are empty; the year comes only from the SFY in the file name or link
+  text (SFY 2027 = July 2026 to June 2027). The xlsx titles carry month and
+  year ("Participation Report for July 2025, by Island/Branch"); the PDFs carry
+  "SFY 2023 SUMMARY" and "(JAN)".
+- **Unreported months:** 0 in the xls, blank in the xlsx. A 0 STATE row means
+  not yet reported, not zero recipients.
+- **Category break in April 2023.** In the SFY 2023 PDF, March 2023 shows GA
+  3 and SSI 91 households; April 2023 shows GA 3,105 and SSI 12,422, with NPA
+  households falling from 85,459 to 65,532 and total households from 86,953 to
+  83,110, while persons barely moved (155,789 to 155,150). The category split,
+  and possibly the household count, changed basis then. Check the households
+  series against FNA across March/April 2023.
+- **No suppression:** small cells are printed (Lanai TAONF 0, Lanai ABD 0).
+  The xlsx averages show `#DIV/0!` where a count is 0.
+- **Count basis** (issuance month, point in time, or month-end) is not stated.
+  FNA reconciliation was not done here.
+- **Format changes** between years (PDF, xls, xlsx with different labels)
+  mean three readers.
+
+## 7. Download check
+
+- `SFY-2027-SUMMARY-1.xls` from https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls,
+  836,608 bytes, via curl with the project agent (200, `application/vnd.ms-excel`).
+  Opened with xlrd: 23 sheets as in §2. Sheet `JUL`, rows as read: row 3
+  `['NUMBER OF PERSONS']`; row 4 `['ISL/BR', 'TANF', 'TAONF', 'GA', 'SSI',
+  'ABD', 'NPA', 'TOTAL']`; row 5 `['OB', 2212.0, 39.0, 1890.0, 7902.0, 351.0,
+  81863.0, 94257.0]`; row 11 `['MB', 351.0, 5.0, 333.0, 1029.0, 20.0,
+  15504.0, 17242.0]`; row 12 `['STATE', 4135.0, 48.0, 3183.0, 12517.0, 494.0,
+  137758.0, 158135.0]`; row 14 `NUMBER OF HOUSEHOLDS`; row 23 `['STATE',
+  1308.0, 10.0, 3145.0, 11853.0, 445.0, 61470.0, 78231.0]`; row 25 `COUPON
+  ISSUANCE`; row 34 `['STATE', 1480859.0, 17200.0, 1524375.0, 4170912.0,
+  237220.0, 43307192.0, 50737758.0]`. Acronym text sits in columns N to P of
+  the same rows.
+- `Partic-SFY-2026-WCAG.xlsx`, 172,756 bytes (200,
+  `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), opened
+  with openpyxl. Sheet `JUL 2025`: B1 "The Supplemental Nutrition Assistance
+  Program (SNAP) Participation Report for July 2025, by Island/Branch"; row 7
+  `['Island/Branch', 'TANF', 'TAONF', 'GA', 'SSI', 'ABD', 'SNAP ONLY',
+  'TOTAL']`; row 8 `['Oahu Branch', 2277, 12, 1984, 8162, 418, 85194, 98047]`;
+  row 15 `['STATE', 4228, 24, 3339, 12735, 582, 144628, 165536]`; row 145 `End
+  of worksheet`.
+- `SFY-2023-SUMMARY.pdf`, 671,915 bytes, 121 pages, pdfplumber. Page 62 text
+  begins "SFY 2023 SUMMARY", "(JAN)", "NUMBER OF PERSONS", "ISL/BR TANF TAONF
+  GA SSI ABD NPA TOTAL", "OB 2,708 0 11 58 2 87,931 90,710", … "STATE 4,688 0
+  18 130 3 149,638 154,477", and ends "SOURCE:", "HAWI REPORT KHQA3C2R (FSP
+  MONTHLY SUMMARY)", "Page 62 of 121".
+- Also downloaded: `SFY-2025-SUMMARY.xls` (842,240 bytes), `SFY-2024-SUMMARY.pdf`
+  (979,333 bytes, 63 pages), the SFY 2026 xls of 2026/03 (839,168 bytes) and
+  the SFY 2027 xls of 2026/08 (836,608 bytes).
+
+## Parser brief
+
+1. Scrape https://humanservices.hawaii.gov/bessd/snap/ for the links under
+   "Monthly Participation Rates" and the archive; take the SFY from the link
+   text ("SFY 2027"). Cross-check with the two media API listings, which also
+   reveal superseded vintages. Keep SFY 2023 to the current SFY.
+2. Three readers:
+   - xls (SFY 2025, 2027, and the 2026/03 SFY 2026 vintage): month sheets
+     `JUL` … `JUN`; month = sheet name, year = SFY − 1 for JUL–DEC, SFY for
+     JAN–JUN. Blocks at rows 3–12 (persons), 14–23 (households), 25–34
+     (issuance), columns A–H. Assert the titles and header row verbatim.
+   - xlsx (SFY 2026 WCAG): sheets `JUL 2025` … `JUN 2026`; assert B1 month
+     matches the sheet; blocks with headers at rows 7, 18 and 29; map the
+     spelled-out labels to the xls codes.
+   - PDF (SFY 2023, 2024): find pages whose second line is "(MON)" and third is
+     "NUMBER OF PERSONS"; parse the 8-row blocks with
+     `^(OB|HB|KB|Maui|Molokai|Lanai|MB|STATE) ([\d,]+ ){6}([\d,]+)` (the SFY
+     2024 pages have acronym text appended after the numbers).
+3. Skip a month whose STATE row is all 0 or blank (not reported). Expect June
+   2026 to be missing; refuse silently filling it.
+4. Emit OB → 15003, HB → 15001, KB → 15007, MB → 15009, STATE → `hi:state`
+   (`state_total`). Keep Maui, Molokai, Lanai as sub-county rows (or drop
+   them); assert they sum to MB and the four branches to STATE. Kalawao (15005)
+   is not reported.
+5. Measures: `persons`, `households`, `benefits_usd` from TOTAL; optionally
+   `persons_snap_only` / `households_snap_only` from NPA. Watch the April 2023
+   category break.

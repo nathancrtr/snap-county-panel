@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ny/2026-10-02/dq6j-8u8z.csv",
+  "raw_sha256": "9915a4fe41a64497a3eaebb992346d3b3a56c29c5770ffde673be5c371585cfe",
+  "fetch_date": "2026-10-02",
+  "rows_kept": 1102,
+  "filter": "Year >= 2025, all columns unchanged"
+}

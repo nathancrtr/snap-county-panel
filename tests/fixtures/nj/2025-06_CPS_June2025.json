@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nj/2026-10-07/2025-06_CPS_June2025.pdf",
+  "url": "https://nj.gov/humanservices/dfd/news/reports/pdf/cps/2025/CPS_June2025.pdf",
+  "raw_sha256": "9b116fef8bd7712f6f47cca7f542ce06bf4458c3d3b1e4a09be9ed17f3cec581",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "text layer carries a hidden date glued to a % Chng and a hidden small \"3\" under NJ TOTAL"
+}

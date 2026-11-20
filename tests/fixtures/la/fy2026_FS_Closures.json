@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/la/2026-10-04/fy2026_FS_Closures.pdf",
+  "url": "https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf",
+  "raw_sha256": "a8fd8869aed83183c15f2c0b83882ec6b1a74342fa0c3b08c3dde1428c773d7b",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "SFY 2026 closures by reason; the May 2026 report prints 'Failure to comply with SIEVS' with no figures"
+}

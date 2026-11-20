@@ -1,0 +1,288 @@
+# Maine (me) — source verification
+
+Checked 2026-10-15 UTC (evening of 2026-10-14 US).
+
+**Result: Maine publishes monthly SNAP counts by county, and by town within
+county.** The source is the Office for Family Independence (OFI, the SNAP
+agency within DHHS) monthly PDF "Geographic Distribution Of Programs and
+Benefits" (Report ID RE-PM001). It gives SNAP cases, individuals and issuance
+for 16 counties plus "County Unknown", a state row, and about 560 towns.
+January 2023 to September 2026 are online with no gaps, including July 2025.
+Status `confirmed`.
+
+## 1. Index and file discovery
+
+- Landing page: https://www.maine.gov/dhhs/ofi/about-us/data-reports
+  ("Data & Reports", 200, 115,995 bytes with the project agent). The section
+  "Geographic Distribution of Programs and Benefits" is a Year / Month /
+  "Overflow A" table with two PDF links per month, the distribution report
+  and its "Overflow A" companion. It covers January 2023 to September 2026.
+  The page says "For reports prior to 2023, visit the Data & Reports Archive
+  page": https://www.maine.gov/dhhs/ofi/about-us/data-reports/archive (200).
+  That page has the same section with monthly links from 2005 to 2022 (out of
+  window; only the link list was read).
+- All files sit in one flat Drupal folder,
+  `https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/<name>`.
+  The names are hand-typed and irregular, with misspellings and suffixes:
+  - `January%20%28PDF%29%201.pdf` (January 2023)
+  - `Geo%20Dist%20June%202023.pdf`, `Aug%20GEO%20Report.pdf`
+  - `JanGEOReport2024.pdf`, `Dec2023GeoReport.pdf`
+  - `Feb%20Geographic%20Report%202024.2.pdf`
+  - `January%202025%20Geographic%20Distristibution%20Report.pdf`
+  - `Feburary%202026%20Geographic%20Distribution%20Report.pdf`
+  - `MayGEORevisedReport2026%20%28002%29.pdf`
+  - `SepGEOReport2026.pdf`
+
+  A file name cannot be guessed. The link text is only the month name
+  ("July (PDF)"); the year comes from the row's Year cell, and the `title`
+  attribute often carries the full month ("July 2025 Geographic Distribution
+  Report"), but not always (September 2023, August 2023 and June 2023 have
+  none). Scrape the index rather than guess.
+- To tell the two links apart: the distribution report is the first link in
+  each row; the overflow file has "Overflow" in its name and title. All 45
+  distribution-report links (January 2023 to September 2026) answered 200 to a
+  HEAD request with the project agent on 2026-10-15.
+- Examples:
+  - Latest: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/SepGEOReport2026.pdf
+    (September 2026; Last-Modified Wed, 07 Oct 2026 18:58:55 GMT).
+  - Baseline: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/July%202025%20Geographic%20Distribution%20Report.pdf
+    (Last-Modified Wed, 06 Aug 2025 18:16:48 GMT).
+- The same page also has a section "Summary Count of 5 Year Olds and Younger
+  Active on TANF and/or SNAP" with monthly xlsx files "by County" and "by
+  County and Town". The by-county files run January 2023 to September 2026,
+  e.g. https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/July%202025%20Summary%20Counts%20By%20County.xlsx .
+  Their names are `SummaryCountsByCounty_26.xlsx` … `_39.xlsx` in 2023 and
+  dated after that. These count **children only** (see §4) and are not the
+  panel source.
+
+## 2. Format
+
+PDF only, landscape (792 × 612 pt), with a clean text layer that pdfplumber
+reads one row per line. There is no Excel or CSV of the geographic report.
+There are two layout eras, plus variants:
+
+- **Era A, "town pages first"** (January 2023 to January 2024, and again
+  December 2024): 31 pages, about 128 KB. Pages 1 to 30 are town tables, one
+  block per county, each ending with "County Totals". Page 31 is the county
+  summary ending "Final Totals"; there is no separate state row. The column
+  header wraps over three lines. The footer "Report run on: <date> Page n of
+  31 Report ID: RE-PM001" is at the bottom of each page.
+- **Era B, "county summary first"** (February 2024 to November 2024, January
+  2025 to September 2026): 20 to 23 pages, about 630 to 740 KB. Page 1 is the
+  county summary, then a `State …` header and a `Maine …` row. Pages 2 on are
+  town tables per county. The header is one line and "Report run on" is near
+  the top.
+- **Column changes within era B:**
+  - Through April 2026 the columns are RCA, TANF and "FS" (food supplement).
+  - From May 2026 the two RCA columns are gone and "FS" became "SNAP" ("SNAP
+    Cases", "SNAP Individuals", "Total SNAP Issuance").
+  - In May and June 2026 issuance prints as "$ 3,221,234.00".
+  - From July 2026 issuance prints with no "$" and no thousands separator
+    ("3184332").
+- **Month label:**
+  - A month line ("July 2026") is under the title in era A, February to April
+    2024, and June 2026 onward.
+  - It is **absent** from May 2024 to May 2026. July 2025, for example, has
+    only "Report run on: Aug 04, 2025".
+- The "Overflow A" companion (RE-PM001A) covers other programs: Cub Care,
+  State Supp, EA, AA, Medical & Buy_In, TT, TCC. It has no SNAP figures and is
+  not needed.
+
+## 3. Geography
+
+- **County summary:** 17 rows, the 16 Maine counties (Androscoggin …
+  York) plus `County Unknown`. These are then totalled as "Final Totals" and,
+  in era B, a `Maine` state row. The 16 counties map one to one onto the 16
+  Census counties. `County Unknown` is small (July 2025: 25 SNAP cases, 32
+  individuals, $6,476.00) and belongs to no county; it must be kept so the
+  rows still sum to the state total.
+- **Town tables:** In July 2025 the town pages had 17 county blocks ("County
+  Name <county>", including County Unknown) and 564 town rows. Towns include
+  unorganized places ("Ar 2 Twp", "E Twp", "Cary Plt"). Some names are
+  villages rather than Census county subdivisions, e.g. "Lisbon Falls" under
+  Androscoggin. Mapping towns to Census MCDs was **not checked**. Towns nest
+  within counties as printed, so no unit spans counties at the county level.
+- **County sums:** For every month from April 2025 to September 2026 (18
+  files checked by script), the 17 county rows sum exactly to "Final Totals"
+  and to the `Maine` row on SNAP cases, individuals and issuance. For example,
+  July 2025 was 101,229 / 173,157 / $29,693,798.00 and September 2026 was
+  88,650 / 148,810 / 27546882. Earlier files were not sum-checked.
+
+## 4. Measures
+
+- **Era B county header verbatim, July 2025:** `County Name RCA Cases Total
+  RCA Benefits PAS Cases TANF Cases Children On TANF Total TANF & Pas
+  Benefits FS Cases FS Individuals Total FS Issuance ASPIRE Participants All
+  Undup Individuals Undup Cases`.
+- **September 2026:** `County Name PAS Cases TANF Cases Children On TANF Total
+  TANF & Pas Benefits SNAP Cases SNAP Individuals Total SNAP Issuance ASPIRE
+  Participants All Undup Individuals Undup Cases`.
+- **Era A, three wrapped lines, January 2023:** `COUNTY NAME RCA Total RCA PAS
+  TANF Children Total TANF & FS FS Total FS ASPIRE All Undup Undup` / `Cases
+  Benefits Cases Cases On Pas Benefits Cases Individuals Issuance
+  Participants Individuals Cases` / `TANF`.
+- **SNAP measures:**
+  - `FS Cases` / `SNAP Cases` = households (cases).
+  - `FS Individuals` / `SNAP Individuals` = persons.
+  - `Total FS Issuance` / `Total SNAP Issuance` = benefit dollars issued.
+- The other columns are TANF/PAS cases and benefits, ASPIRE (TANF
+  employment), and "All Undup Individuals/Cases" across all programs. They are
+  not SNAP measures.
+- **The children xlsx** (sheet `CountyCounts`, title "Summary Count of 5 Year
+  Olds and Younger Active on TANF and/or Food Supplement as of: July 2025",
+  "Run Date: 08/01/2025") has columns `COUNTY`, `TOTAL COUNT`, `TOTAL FS 18&
+  UNDER`, then TANF/FS/BOTH by single year of age 0 to 5. Its second
+  sheet, `code`, holds the SQL behind it. That SQL is a point-in-time count of
+  open cases (`case_status_type_cd = 'O'`, date-bounded) over program codes
+  `'FSFS','FFFS','FTFA'`. This is evidence about OFI's food-supplement
+  program codes generally, not about RE-PM001's logic.
+
+## 5. Months
+
+- **Online:** January 2023 to September 2026, 45 consecutive months, no gaps
+  (index on 2026-10-15). 2021 and 2022, and links back to 2005, are on the
+  archive page.
+- **Latest:** September 2026 (run Oct 02, 2026): Maine 88,650 SNAP cases,
+  148,810 individuals, issuance 27546882.
+- **July 2025: present** (run Aug 04, 2025): 101,229 FS cases, 173,157 FS
+  individuals, $29,693,798.00.
+- **June 2026:** 91,371 / 154,629 / $30,898,358.00.
+- **2026:** January through September present.
+- **Run dates:** usually the 1st to 5th of the following month. The exception
+  is February 2024, whose run date is "Mar 29, 2024".
+- **Upload timing:** the files' Last-Modified dates fall between the 2nd and
+  the 13th of the following month.
+- **Wayback** was not needed for coverage. The CDX query
+  `http://web.archive.org/cdx/search/cdx?url=maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/&matchType=prefix&collapse=urlkey&output=json&filter=original:.*[Gg][Ee][Oo].*`
+  returned 118 distinct URLs. Their captures date from 2020 to 2025 and
+  include 2023 and 2024 geo reports. It holds no 2026 file, and no copy of an
+  earlier version of the February to April 2024 or May 2026 reports under a
+  different name.
+
+## 6. Hazards
+
+- **Fetch:** no blocking. The index, the 45 PDFs and the xlsx all returned
+  200 with the project agent, so a browser agent was not needed (not tried).
+- **The month is not printed in May 2024 to May 2026 files.** Take it from
+  the index (Year cell plus month link text), and cross-check that the run
+  date is in the following month.
+- **Revisions and re-uploads:**
+  - May 2026 is a revised file (link title "May 2026 Geographic Distribution
+    Report Revised.pdf", name `MayGEORevisedReport2026 (002).pdf`, run "Jun
+    09, 2026").
+  - February, March and April 2024 carry a `.2.pdf` suffix and all have
+    Last-Modified Mon, 13 May 2024 (20:35 to 20:38 GMT). February 2024's run
+    date is "Mar 29, 2024", so these appear to be replacements.
+  - The originals are not online, and Wayback has none.
+  - Files could be replaced under a new name or in place; archive by content
+    hash.
+- **Text-layer quirks:**
+  - pdfplumber inserts spaces inside numbers in era B from May 2026: "1
+    7,229" (Androscoggin SNAP individuals, September 2026), "$ 3 0,898,358.00"
+    (June 2026 Final Totals), "8 8,650" (Final Totals cases).
+  - In era A the Final Totals cases cell wraps its last digit to the next
+    line: "106,36" then a lone "7" (December 2024; similarly "104,73" in
+    January 2024).
+  - Era A Final Totals also print "Children On TANF" with decimals
+    ("8,980.00").
+  - Use character x-positions and the header cells, then strip spaces within
+    a cell. Splitting the line on whitespace is wrong.
+  - In the March 2024 state row the last three values read "484,699 0
+    287,748" against the header order "ASPIRE Participants, All Undup
+    Individuals, Undup Cases". That row prints those columns in a different
+    order, so check it per file.
+- **Layout drift:** the eras switch back and forth (December 2024 reverts to
+  era A between two era-B months), and columns were dropped and renamed in May
+  2026. A parser must detect the layout per file.
+- **Definitions differ from FNA** (FNA figures read from the project's
+  archived `data/raw/fns_state_monthly/2026-10-02/snap-zip-fy69tocurrent-9.zip`,
+  FY23 to FY26 sheet NERO, Maine). OFI runs consistently above FNA:
+
+  | month | state/FNA cases | state/FNA individuals |
+  |---|---|---|
+  | January 2023 | 1.031 | 1.040 |
+  | July 2025 | 1.044 | 1.062 |
+  | June 2026 | 1.030 | 1.038 |
+
+  In February 2025 FNA households drop from 101,447 to 96,988 while OFI's
+  cases go from 105,994 to 101,368. The cause is **unconfirmed**. Candidates
+  are a count of cases open at any time in the month against FNA's
+  participating count, or state-funded food supplement cases (the xlsx SQL's
+  several FS program codes hint at this). Neither was verified.
+- **Issuance is not FNA benefits:**
+  - Some months spike well above FNA: June 2025 $34,206,150 against FNA
+    $28,417,134 (1.204); June 2026 1.176; July 2026 $33,609,195.
+  - January and February 2023, at $48.6M and $48.5M, are consistent with
+    emergency allotments: FNA has $47.3M and $47.4M, then $27.6M in March
+    2023.
+  - January 2024's $44.4M is close to FNS's $43.2M. DHHS says "On January 12,
+    2024, the Office for Family Independence automatically issued replacement
+    SNAP Benefits to residents of 14 counties (all except Cumberland and
+    York) as well as 34 additional towns in Cumberland and York Counties", at
+    60% of December issuance
+    (https://www.maine.gov/dhhs/oms/member-resources/dhhs-issued-automatic-snap-replacement-some-recipients-if-you-didnt-get-replacement-you-need-2024-01-17).
+    January 2024 county issuance is therefore inflated, unevenly by county.
+  - Treat issuance as dollars issued in the calendar month, cause of spikes
+    unconfirmed.
+- **Suppression:** none seen. Small towns show 0, 1, 2 and so on.
+
+## 7. Download check
+
+- **July 2025:** `July 2025 Geographic Distribution Report.pdf`, 693,097
+  bytes, 21 pages, downloaded via curl with the project agent (content-type
+  application/pdf). Page 1 lines:
+  - "Geographic Distribution Of Programs and Benefits"
+  - "Report run on: Aug 04, 2025 Report ID: RE-PM001"
+  - The header quoted in §4.
+  - "Androscoggin 0 $0.00 10 878 1,918 $853,416.00 11,119 20,409
+    $3,563,996.00 0 48,953 27,665"
+  - "County Unknown 0 $0.00 0 0 0 $0.00 25 32 $6,476.00 0 368 263"
+  - "Final Totals 0 $0.00 86 5,029 9,516 $4,266,932.00 101,229 173,157
+    $29,693,798.00 0 473,849 284,187"
+  - "Maine 0 $0.00 86 5,029 9,516 $4,266,932.00 101,229 173,157
+    $29,693,798.00 0 473,849 284,187"
+
+  Page 2 starts "County Name Androscoggin", then "Town Name RCA Cases …", then
+  rows such as "Auburn 0 $0.00 3 174 328 $153,310.00 2,447 4,228
+  $746,998.00 0 10,614 6,279", ending with "County Totals 0 $0.00 10 878
+  1,918 $853,416.00 11,119 20,409 $3,563,996.00 0 48,953 27,665".
+- **September 2026:** `SepGEOReport2026.pdf`, 702,709 bytes, 21 pages. Page 1
+  lines:
+  - "September 2026"
+  - "Report run on: Oct 02, 2026 Report ID: RE-PM001"
+  - "Androscoggin 8 739 1,590 $704,217.00 9,552 1 7,229 3184332 0 47,604
+    27,083"
+  - "Maine 93 4,504 8,662 $3,864,742.00 88,650 148,810 27546882 0 465,917
+    281,321"
+- **January 2023:** `January (PDF) 1.pdf`, 127,744 bytes, 31 pages. Page 31
+  lines:
+  - "Androscoggin 0 $0.00 5 557 1,077 $376,482.00 10,636 19,606
+    $5,384,246.00 0 45,713 25,573"
+  - "Final Totals 0 $0.00 71 4,317 7,742.00 $2,774,034.00 99,594 174,069
+    $48,565,643.00 1 463,794 270,366"
+- All 45 monthly PDFs (23 MB) were downloaded to /tmp to check titles, run
+  dates and totals. Nothing was written under `data/`.
+
+## Parser brief
+
+1. **Discover.** Scrape `data-reports` and walk the "Geographic Distribution
+   of Programs and Benefits" table. Take the Year cell and the month link
+   text; use the first PDF link per row, not the "Overflow" one. Label the
+   file `<YYYY-MM>` from the index.
+2. **Find the county summary page.** It is the page containing "Final Totals"
+   whose rows start with the 16 county names: page 1 in era B, the last page
+   in era A.
+3. **Read cells by position.** Group characters by `top`, split cells on x
+   gaps over about 4 pt, and strip spaces inside a cell. Era A headers span
+   three lines; locate columns by the "FS"/"SNAP" header words, not by
+   index. Re-join the era A wrapped digit, a lone digit line directly under
+   Final Totals.
+4. **Parse values.** Keep `FS|SNAP Cases` → `households`, `FS|SNAP
+   Individuals` → `persons`, `Total FS|SNAP Issuance` → `benefits_usd`.
+   Issuance may carry "$", spaces and commas, or be bare digits.
+5. **Assert.** Expect 17 rows: 16 counties plus `County Unknown`, the latter
+   as an unallocated unit. Assert the rows sum to Final Totals, and to the
+   `Maine` row where present. If a month line is printed, assert it equals
+   the index month; otherwise check that the run date is the following month.
+6. **Optional.** Town rows (about 560 per month) for sub-county work. They
+   need a town-to-MCD crosswalk, not built.

@@ -1,0 +1,430 @@
+import datetime as dt
+import json
+from pathlib import Path
+
+import httpx
+import openpyxl
+import pytest
+
+from snap_panel import cli
+from snap_panel.fetch.ca import CF18_INDEX_URL, CF256_INDEX_URL, CF296_INDEX_URL, DASHBOARD_INDEX_URL, discover_cf18, discover_cf256, discover_cf296, discover_dashboard, fetch_ca, is_cf296_rolling, report_of
+from snap_panel.fetch.wayback import RefusedBytes
+from snap_panel.parse.ca import parse_cf256, parse_cf256_sheet, parse_dashboard, parse_dashboard_sheets
+from snap_panel.parse.common import ParseError, check_unique
+
+FIX = Path(__file__).parent / "fixtures"
+CF256 = FIX / "ca" / "CF256_2025-07_2026-07.xlsx"
+DASH = FIX / "ca" / "dashboard_trimmed.xlsx"
+CF256_PAGE = FIX / "ca" / "cf256_index.html"
+DASH_PAGE = FIX / "ca" / "dashboard_index.html"
+CF296_PAGE = FIX / "ca" / "cf296_index.html"
+CF18_PAGE = FIX / "ca" / "cf18_index.html"
+CF296_ROLLING_URL = "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF%20296%20July%202025%20and%20Ongoing.xlsx"
+COUNTIES = FIX / "census" / "national_county2020_ca.txt"
+
+# Fixture rows (1-based, as openpyxl and Excel number them) and columns quoted below.
+# CF 256 Data_Internal: row 7 Statewide July 2025, then counties in code order (row 7 + code),
+# row 66 Statewide July 2026. Cell n sits in column 7 + n: Cell 1 H, 8 O, 15 V, 16 W,
+# 22 AC, 24 AE, 25 AF, 26 AG, 32 AM, 34 AO, 35 AP, 36 AQ, 38 AS, 39 AT, 40 AU.
+CF_CELL1_COL = 7  # 0-based index of Cell 1 (column H)
+
+
+def _meta(path: Path) -> dict:
+    return json.loads(path.with_suffix(".json").read_text())
+
+
+def _sheet(path: Path, name: str) -> list[list]:
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb[name].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
+def _one(rows, unit, measure, month=None):
+    hits = [r for r in rows if r.source_unit_id == unit and r.measure == measure and (month is None or r.month == month)]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+def _mech(rows, unit, measure, start):
+    hits = [r for r in rows if r.source_unit_id == unit and r.measure == measure and r.period_start == start]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+@pytest.fixture(scope="module")
+def cf():
+    m = _meta(CF256)
+    return parse_cf256(CF256.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+@pytest.fixture
+def cf_rows():
+    return _sheet(CF256, "Data_Internal")
+
+
+def _parse_cf(rows):
+    return parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+@pytest.fixture(scope="module")
+def dash():
+    m = _meta(DASH)
+    return parse_dashboard(DASH.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+@pytest.fixture
+def dash_rows():
+    return _sheet(DASH, "Monthly"), _sheet(DASH, "Quarterly")
+
+
+def _parse_dash(monthly, quarterly):
+    return parse_dashboard_sheets(monthly, quarterly, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+# ---- CF 256
+
+
+def test_cf256_known_cells(cf):
+    # Statewide July 2025, row 7: H7 1,079,215 + V7 2,187,062 households;
+    # O7 1,966,476 + W7 3,543,101 persons; AS7 $1,059,228,306.
+    assert _one(cf, "ca:state", "households", "2025-07").value == 3266277
+    assert _one(cf, "ca:state", "persons", "2025-07").value == 5509577
+    assert _one(cf, "ca:state", "benefits_usd", "2025-07").value == 1059228306
+    assert _one(cf, "ca:state", "households_pa", "2025-07").value == 1079215
+    assert _one(cf, "ca:state", "persons_non_pa", "2025-07").value == 3543101
+    # Federal persons AC7 1,917,079 + AE7 28,476 + AM7 3,467,496 + AO7 36,381; state-only
+    # (CFAP) AF7 18,347 + AG7 2,574 + AP7 19,564 + AQ7 19,660; AT7 federal dollars.
+    assert _one(cf, "ca:state", "persons_federal", "2025-07").value == 5449432
+    assert _one(cf, "ca:state", "persons_state_only", "2025-07").value == 60145
+    assert _one(cf, "ca:state", "benefits_usd_federal", "2025-07").value == 1048890890
+    assert _one(cf, "ca:state", "benefits_usd_state", "2025-07").value == 10337416
+    # Los Angeles (code 19) July 2025, row 26: H26 411,555 + V26 574,725; O26 669,080 + W26 891,188; AS26.
+    la = _one(cf, "ca:19", "persons", "2025-07")
+    assert la.value == 1560268 and la.county_fips == "06037" and la.source_unit_name == "Los Angeles"
+    assert _one(cf, "ca:19", "households", "2025-07").value == 986280
+    assert _one(cf, "ca:19", "benefits_usd", "2025-07").value == 310501701
+    # Alpine (code 02), row 9: O9 49 + W9 118 persons.
+    assert _one(cf, "ca:02", "persons", "2025-07").value == 167
+    # Statewide July 2026, row 66: AS66 $988,796,086.
+    assert _one(cf, "ca:state", "benefits_usd", "2026-07").value == 988796086
+
+
+def test_cf256_units_and_months(cf):
+    check_unique(cf)
+    assert {r.month for r in cf} == {"2025-07", "2026-07"}
+    assert len({r.source_unit_id for r in cf}) == 59
+    assert len({r.county_fips for r in cf if r.county_fips}) == 58
+    assert _one(cf, "ca:01", "persons", "2025-07").county_fips == "06001"  # Alameda
+    assert _one(cf, "ca:58", "persons", "2025-07").county_fips == "06115"  # Yuba
+    assert len(cf) == 2 * 59 * 11
+    assert {r.state_fips for r in cf} == {"06"} and {r.source_id for r in cf} == {"ca"}
+
+
+def test_star_is_null_and_flagged(cf):
+    # Siskiyou (code 47) July 2025, row 54: AQ54 (Cell 36, Item 8c) is "*",
+    # so state-only persons is null; its federal persons cells are all printed.
+    r = _one(cf, "ca:47", "persons_state_only", "2025-07")
+    assert r.value is None and r.flags == ("suppressed",)
+    # AC54 3,014 + AE54 0 + AM54 6,106 + AO54 18.
+    assert _one(cf, "ca:47", "persons_federal", "2025-07").value == 9138
+    # A county hole means the statewide row cannot be checked against the sum.
+    assert _one(cf, "ca:state", "persons_state_only", "2025-07").flags == ("state_total",)
+
+
+@pytest.mark.parametrize("blank", ["*", None, "", " "])
+def test_suppressed_addend_nulls_the_sum(cf_rows, blank):
+    cf_rows[7][CF_CELL1_COL + 14] = blank  # Alameda July 2025, Cell 15 (V8), non-PA households
+    rows = _parse_cf(cf_rows)
+    for measure in ("households", "households_non_pa"):
+        r = _one(rows, "ca:01", measure, "2025-07")
+        assert r.value is None and r.flags == ("suppressed",)
+    assert _one(rows, "ca:01", "households_pa", "2025-07").value == 39302  # H8
+    assert _one(rows, "ca:state", "households", "2025-07").flags == ("state_total",)
+
+
+def test_non_integer_cell_rejected(cf_rows):
+    cf_rows[7][CF_CELL1_COL] = 39302.5  # Alameda Cell 1
+    with pytest.raises(ParseError, match="Data_Internal row 8 Cell 1: not a count"):
+        _parse_cf(cf_rows)
+    cf_rows[7][CF_CELL1_COL] = "n/a"
+    with pytest.raises(ParseError, match="not a count"):
+        _parse_cf(cf_rows)
+
+
+def test_item_label_change_rejected(cf_rows):
+    cf_rows[4][CF_CELL1_COL + 7] = "Item 2.\nPersons in Non-Public Assistance Households"  # O5, Cell 8's label
+    with pytest.raises(ParseError, match="row 5, Cell 8: expected label"):
+        _parse_cf(cf_rows)
+
+
+def test_label_whitespace_is_not_a_change(cf_rows):
+    cf_rows[4][CF_CELL1_COL] = "  Item 1.   Public Assistance\nHouseholds "
+    assert _parse_cf(cf_rows)
+
+
+def test_moved_header_rejected(cf_rows):
+    cf_rows[5][CF_CELL1_COL], cf_rows[5][CF_CELL1_COL + 1] = "Cell 2", "Cell 1"
+    with pytest.raises(ParseError, match="header changed"):
+        _parse_cf(cf_rows)
+
+
+def test_title_change_rejected(cf_rows):
+    cf_rows[1][0] = "CalFresh Participation and Benefit Issuance Report (DFA 256)"
+    with pytest.raises(ParseError, match="expected title"):
+        _parse_cf(cf_rows)
+
+
+def test_missing_county_rejected(cf_rows):
+    del cf_rows[8]  # Alpine, July 2025
+    with pytest.raises(ParseError, match=r"2025-07: expected the statewide row and 58 counties once each.*missing \['02'\]"):
+        _parse_cf(cf_rows)
+
+
+def test_repeated_county_rejected(cf_rows):
+    cf_rows.insert(8, list(cf_rows[7]))  # Alameda twice in July 2025
+    with pytest.raises(ParseError, match=r"repeated \['01'\]"):
+        _parse_cf(cf_rows)
+
+
+def test_county_name_must_match_code(cf_rows):
+    cf_rows[7][1] = "Alpine"  # code 01 printed with the wrong name
+    with pytest.raises(ParseError, match="code 01 is 'Alpine'"):
+        _parse_cf(cf_rows)
+
+
+def test_statewide_row_is_state_total(cf):
+    state = [r for r in cf if r.source_unit_id == "ca:state"]
+    assert len(state) == 2 * 11
+    assert all(r.county_fips is None and r.source_unit_name == "Statewide" and r.flags == ("state_total",) for r in state)
+    assert not [r for r in cf if "state_total" in r.flags and r.source_unit_id != "ca:state"]
+
+
+def test_statewide_row_checked_against_county_sum(cf_rows):
+    cf_rows[7][CF_CELL1_COL] += 1  # Alameda Cell 1 (H8), PA households
+    rows = _parse_cf(cf_rows)
+    for measure in ("households", "households_pa"):
+        assert _one(rows, "ca:state", measure, "2025-07").flags == ("state_total", "component_mismatch")
+    assert _one(rows, "ca:state", "persons", "2025-07").flags == ("state_total",)
+    assert _one(rows, "ca:state", "households", "2026-07").flags == ("state_total",)
+
+
+def test_funding_parts_must_add_to_total(cf_rows):
+    cf_rows[7][CF_CELL1_COL + 21] += 1  # Alameda Cell 22 (AC8), federal-only PA persons
+    rows = _parse_cf(cf_rows)
+    assert _one(rows, "ca:01", "persons", "2025-07").flags == ("component_mismatch",)
+    assert _one(rows, "ca:01", "benefits_usd", "2025-07").flags == ()
+
+
+# ---- Dashboard
+# Monthly sheet rows: 2024-07 rows 3-61, 2025-06 rows 62-120, 2025-07 rows 121-179,
+# 2025-11 rows 180-238, 2026-07 rows 239-297, 2026-08 rows 298-356; Statewide first.
+# Columns: AN Applications Received, AJ Applications_Denied, AH Procedural_Denials,
+# AF Timeliness 30 day Percentage, AG Timeliness Expedited Services Percentage Monthly.
+# Quarterly sheet rows: 2020 Q3 rows 3-61, 2020 Q4 rows 62-120.
+
+
+def test_dashboard_counts_are_state_rows(dash):
+    counts, _ = dash
+    check_unique(counts)
+    # AN121 177,783, AJ121 73,700, AH121 52,570: Statewide July 2025.
+    assert _one(counts, "ca:state", "applications", "2025-07").value == 177783
+    assert _one(counts, "ca:state", "denials", "2025-07").value == 73700
+    assert _one(counts, "ca:state", "denials_procedural", "2025-07").value == 52570
+    assert _one(counts, "ca:state", "applications", "2025-07").flags == ("state_total",)
+    # Los Angeles July 2025, row 140: AN 47,248, AJ 17,451, AH 11,922.
+    assert _one(counts, "ca:19", "applications", "2025-07").value == 47248
+    assert _one(counts, "ca:19", "denials", "2025-07").value == 17451
+    assert _one(counts, "ca:19", "denials_procedural", "2025-07").value == 11922
+    # Siskiyou June 2025, row 109: AN 235.
+    assert _one(counts, "ca:47", "applications", "2025-06").value == 235
+    # Alameda July 2024, row 4: AN4 blank.
+    r = _one(counts, "ca:01", "applications", "2024-07")
+    assert r.value is None and r.flags == ("suppressed",)
+    assert {r.measure for r in counts} == {"applications", "denials", "denials_procedural"}
+
+
+def test_unpublished_trailing_month_dropped(dash):
+    counts, mech = dash
+    # 2026-08 (rows 298-356) carries unemployment only.
+    assert {r.month for r in counts} == {"2024-07", "2025-06", "2025-07", "2025-11", "2026-07"}
+    assert max(r.period_end for r in mech if r.period_type == "month") == dt.date(2026, 7, 31)
+
+
+def test_timeliness_is_monthly_percent(dash):
+    _, mech = dash
+    # Alameda July 2025, row 122: AF122 0.9856620747821198.
+    r = _mech(mech, "ca:01", "apps_timely_30d_pct", dt.date(2025, 7, 1))
+    assert r.value == pytest.approx(98.56620747821198)
+    assert (r.period_type, r.period_end, r.unit, r.flags) == ("month", dt.date(2025, 7, 31), "percent", ())
+    # Statewide July 2025, row 121: AG121 0.9596874266358117.
+    s = _mech(mech, "ca:state", "apps_timely_expedited_pct", dt.date(2025, 7, 1))
+    assert s.value == pytest.approx(95.96874266358117) and s.flags == ("state_total",) and s.county_fips is None
+    # Alpine July 2025, row 123: AF123 is the integer 1, i.e. 100%.
+    assert _mech(mech, "ca:02", "apps_timely_30d_pct", dt.date(2025, 7, 1)).value == 100.0
+
+
+def test_excel_error_cells_are_null(dash):
+    _, mech = dash
+    # Alpine November 2025, row 182: AG182 "#DIV/0!".
+    r = _mech(mech, "ca:02", "apps_timely_expedited_pct", dt.date(2025, 11, 1))
+    assert r.value is None and r.flags == ("source_error",) and r.period_end == dt.date(2025, 11, 30)
+    # Siskiyou June 2025, row 109: AF109 "#VALUE!" though applications are printed.
+    r = _mech(mech, "ca:47", "apps_timely_30d_pct", dt.date(2025, 6, 1))
+    assert r.value is None and r.flags == ("source_error",) and r.period_end == dt.date(2025, 6, 30)
+    # Alameda July 2024, row 4: AF4 blank.
+    assert _mech(mech, "ca:01", "apps_timely_30d_pct", dt.date(2024, 7, 1)).flags == ("suppressed",)
+
+
+def test_empty_string_and_na_cells(dash_rows):
+    monthly, quarterly = dash_rows
+    monthly[121][39] = ""  # AN122, Alameda July 2025 applications
+    monthly[121][31] = "n/a"  # AF122
+    counts, mech = _parse_dash(monthly, quarterly)
+    assert _one(counts, "ca:01", "applications", "2025-07").flags == ("suppressed",)
+    assert _mech(mech, "ca:01", "apps_timely_30d_pct", dt.date(2025, 7, 1)).flags == ("not_reported",)
+
+
+def test_churn_is_quarterly(dash):
+    _, mech = dash
+    # Alameda 2020 Q3, Quarterly row 4: H4 0.089, L4 8 days.
+    r = _mech(mech, "ca:01", "churn_30d_pct_reapplications", dt.date(2020, 7, 1))
+    assert r.value == pytest.approx(8.9) and r.unit == "percent"
+    assert (r.period_type, r.period_start, r.period_end) == ("quarter", dt.date(2020, 7, 1), dt.date(2020, 9, 30))
+    d = _mech(mech, "ca:01", "avg_days_to_approve", dt.date(2020, 7, 1))
+    assert d.value == 8.0 and d.unit == "days"
+    # Statewide 2020 Q4, row 62: I62 0.2579, K62 0.1699.
+    s = _mech(mech, "ca:state", "churn_90d_pct_reapplications", dt.date(2020, 10, 1))
+    assert s.value == pytest.approx(25.79) and s.period_end == dt.date(2020, 12, 31) and s.flags == ("state_total",)
+    assert _mech(mech, "ca:state", "churn_90d_pct_recertifications", dt.date(2020, 10, 1)).value == pytest.approx(16.99)
+    quarters = {(r.period_start, r.period_end) for r in mech if r.period_type == "quarter"}
+    assert quarters == {(dt.date(2020, 7, 1), dt.date(2020, 9, 30)), (dt.date(2020, 10, 1), dt.date(2020, 12, 31))}
+
+
+def test_unknown_quarter_rejected(dash_rows):
+    monthly, quarterly = dash_rows
+    quarterly[3][6] = "Q5"
+    with pytest.raises(ParseError, match="Quarterly row 4: not a calendar year and quarter"):
+        _parse_dash(monthly, quarterly)
+
+
+def test_rate_printed_as_percent_rejected(dash_rows):
+    monthly, quarterly = dash_rows
+    monthly[121][31] = 98.57  # AF122 printed as a percentage rather than a fraction
+    with pytest.raises(ParseError, match="Monthly row 122 Timeliness 30 day Percentage: not a fraction"):
+        _parse_dash(monthly, quarterly)
+
+
+def test_dashboard_header_change_rejected(dash_rows):
+    monthly, quarterly = dash_rows
+    monthly[1][33] = "Procedural Denials"  # AH2
+    with pytest.raises(ParseError, match="Procedural_Denials"):
+        _parse_dash(monthly, quarterly)
+    monthly, quarterly = _sheet(DASH, "Monthly"), _sheet(DASH, "Quarterly")
+    quarterly[1][7], quarterly[1][8] = quarterly[1][8], quarterly[1][7]
+    with pytest.raises(ParseError, match="measure columns changed"):
+        _parse_dash(monthly, quarterly)
+
+
+def test_dashboard_missing_county_rejected(dash_rows):
+    monthly, quarterly = dash_rows
+    del monthly[121]  # Alameda July 2025
+    with pytest.raises(ParseError, match=r"Monthly 2025-07: expected the statewide row and 58 counties.*missing \['01'\]"):
+        _parse_dash(monthly, quarterly)
+    monthly, quarterly = _sheet(DASH, "Monthly"), _sheet(DASH, "Quarterly")
+    del quarterly[62]  # Alameda 2020 Q4, row 63
+    with pytest.raises(ParseError, match=r"Quarterly 2020-Q4: expected"):
+        _parse_dash(monthly, quarterly)
+
+
+def test_dashboard_fips_must_match_name(dash_rows):
+    monthly, quarterly = dash_rows
+    monthly[121][1] = "US-06003"  # Alameda printed with Alpine's FIPS
+    with pytest.raises(ParseError, match="code 02 is 'Alameda'"):
+        _parse_dash(monthly, quarterly)
+
+
+def test_empty_month_before_a_filled_one_rejected(dash_rows):
+    monthly, quarterly = dash_rows
+    for row in monthly[120:179]:  # every unit, July 2025
+        for col in (31, 32, 33, 35, 39):  # AF AG AH AJ AN
+            row[col] = None
+    with pytest.raises(ParseError, match=r"no value in any column read for \['2025-07'\]"):
+        _parse_dash(monthly, quarterly)
+
+
+# ---- Fetch and CLI
+
+
+def test_discover_from_archived_pages():
+    assert discover_cf256(CF256_PAGE.read_text(encoding="utf-8")) == _meta(CF256)["url"]
+    assert discover_dashboard(DASH_PAGE.read_text(encoding="utf-8")) == _meta(DASH)["url"]
+    cf296 = discover_cf296(CF296_PAGE.read_text(encoding="utf-8"))
+    assert cf296[0] == CF296_ROLLING_URL  # the page lists the rolling file first, then the fiscal years
+    assert sorted(u.rsplit("/", 1)[1] for u in cf296[1:]) == [f"CF296FY{y}-{y + 1}.xlsx" for y in range(16, 25)]
+    cf18 = discover_cf18(CF18_PAGE.read_text(encoding="utf-8"))
+    assert sorted(u.rsplit("/", 1)[1] for u in cf18) == [f"CF18FY{y}-{y + 1}.xlsx" for y in range(20, 26)]
+
+
+def test_report_of_sorts_the_archive():
+    assert report_of("CF256 May 2024 and Ongoing.xlsx") == "cf256"
+    assert report_of("CF 296 July 2025 and Ongoing.xlsx") == "cf296" and report_of("CF296FY24-25.xlsx") == "cf296"
+    assert report_of("CF18FY25-26.xlsx") == "cf18"
+    assert report_of("Master data PUBLIC ACCESSIBLE.xlsx") == "dashboard"
+    assert is_cf296_rolling("CF 296 July 2025 and Ongoing.xlsx") and not is_cf296_rolling("CF296FY24-25.xlsx")
+    with pytest.raises(ValueError, match="not a California workbook"):
+        report_of("DFA256FY23-24.xlsx")
+
+
+def test_discover_cf296_needs_the_rolling_file():
+    page = CF296_PAGE.read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match="one rolling"):
+        discover_cf296(page.replace("CF 296 July 2025 and Ongoing.xlsx", "CF296FY25-26.xlsx"))
+    with pytest.raises(RuntimeError, match="links no CF18"):
+        discover_cf18(page)
+
+
+def test_discover_refuses_ambiguous_page():
+    page = CF256_PAGE.read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match="one CF256 workbook"):
+        discover_cf256(page.replace("DFA256FY23-24.xlsx", "CF256 FY23-24.xlsx"))
+    with pytest.raises(RuntimeError, match="one CF256 workbook"):
+        discover_cf256(page.replace("CF256 May 2024 and Ongoing.xlsx", "Ongoing.xlsx"))
+
+
+def _client(workbook: bytes) -> httpx.Client:
+    pages = {CF256_INDEX_URL: CF256_PAGE.read_bytes(), DASHBOARD_INDEX_URL: DASH_PAGE.read_bytes(), CF296_INDEX_URL: CF296_PAGE.read_bytes(), CF18_INDEX_URL: CF18_PAGE.read_bytes()}
+
+    def handler(req):
+        url = str(req.url)
+        return httpx.Response(200, content=pages.get(url, workbook + url.encode()))
+
+    return httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+
+
+def test_fetch_archives_pages_and_workbooks(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    recs = fetch_ca(raw_dir=raw, fetch_date=dt.date(2026, 10, 4), client=_client(b"PK\x03\x04 fake"))
+    names = [Path(r.path).name for r in recs]
+    assert names[:4] == ["cf256_index.html", "CF256 May 2024 and Ongoing.xlsx", "dashboard_index.html", "Master data PUBLIC ACCESSIBLE.xlsx"]
+    assert names[4] == "cf296_index.html" and names[5] == "CF 296 July 2025 and Ongoing.xlsx"
+    assert sorted(names[6:15]) == [f"CF296FY{y}-{y + 1}.xlsx" for y in range(16, 25)]
+    assert names[15] == "cf18_index.html" and sorted(names[16:]) == [f"CF18FY{y}-{y + 1}.xlsx" for y in range(20, 26)]
+    assert recs[1].url == _meta(CF256)["url"] and recs[3].url == _meta(DASH)["url"] and recs[5].url == CF296_ROLLING_URL
+    assert len(list((raw / "ca" / "2026-10-04").iterdir())) == 22
+
+
+def test_fetch_refuses_a_page_served_as_workbook(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(RefusedBytes, match="xlsx"):
+        fetch_ca(raw_dir=raw, fetch_date=dt.date(2026, 10, 4), client=_client(b"<html>Access denied</html>"))
+    assert not list((raw / "ca" / "2026-10-04").glob("*.xlsx"))
+
+
+@pytest.mark.parametrize("cmd", ["fetch", "parse"])
+def test_cli_has_ca(cmd):
+    with pytest.raises(SystemExit) as e:
+        cli.main([cmd, "ca", "--help"])
+    assert e.value.code == 0
+    assert cli.state_sources()["ca"] == "06"

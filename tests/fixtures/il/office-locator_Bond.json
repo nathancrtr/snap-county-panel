@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/il/2026-10-07/office-locator_Bond.html",
+  "url": "https://www.dhs.state.il.us/page.aspx?module=12&officetype=5&county=Bond",
+  "raw_sha256": "94b05a3ff3c6236135a5157ef256cdf645270c0dc46ed14ac6df3791802b1090",
+  "fetch_date": "2026-10-07"
+}

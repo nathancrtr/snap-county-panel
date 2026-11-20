@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nj/2026-10-07/2023-09_cps_sept23.pdf",
+  "url": "https://nj.gov/humanservices/dfd/news/reports/pdf/cps/2023/cps_sept23.pdf",
+  "raw_sha256": "cd694bf1a693fef5653eab122e39531c6bfbc6e0afa6b11ad9f2e85ce7c623f8",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "Age 60+ is left-aligned and a % Chng marker is glued to it (\"∆23,125\")"
+}

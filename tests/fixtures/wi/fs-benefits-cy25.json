@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-benefits-cy25.xlsx",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-benefits-cy25.xlsx",
+  "raw_sha256": "8c4769d79cbeff9e5dc867f731444e8d8bf5a5ffe9c2bec811b5bc58032c5f36",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "July 2025 benefits with cents; 15 columns, State Total without a star"
+}

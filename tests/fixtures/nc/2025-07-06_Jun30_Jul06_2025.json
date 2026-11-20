@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nc/2026-10-04/2025-07-06_Jun30_Jul06_2025.pdf",
+  "url": "https://www.ncdhhs.gov/fns-weekly-timeliness-jun30-jul06-2025/download?attachment",
+  "raw_sha256": "2134bb35054860ada0640f97de1ffdac4ce052576b4fdc46e71737b833be8122",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "first week fetched; the 2025 layout, with no statewide summary page"
+}

@@ -1,0 +1,325 @@
+import hashlib
+import json
+from pathlib import Path
+
+import openpyxl
+import pytest
+
+from snap_panel.parse import ca_cf18
+from snap_panel.parse.ca_cf18 import CELLS, COUNT_MEASURES, DAYS_MEASURES, check_spikes, parse_cf18, parse_cf18_sheets
+from snap_panel.parse.common import ParseError, check_unique, mechanism_dataframe
+
+FIX = Path(__file__).parent / "fixtures"
+CF18 = FIX / "ca" / "CF18FY25-26_2025-07_2026-01_2026-05.xlsx"
+COUNTIES = FIX / "census" / "national_county2020_ca.txt"
+CELL1 = 7  # 0-based column of Cell 1 (column H)
+
+# Fixture rows, Data_Internal (1-based): rows 1-6 labels and header; July 2025 rows 7-65
+# (Statewide 7, a county 7 + code: Los Angeles 26); January 2026 rows 66-124 (Statewide 66,
+# San Joaquin (39) 105, Tehama (52) 118); May 2026 rows 125-183 (Monterey (27) 152). The
+# archive's rows are 7, 26, 361, 400, 413 and 624. Cell n is column 7 + n: 1 H, 17 X, 41 AV,
+# 59 BN, 61 BP, 63 BR, 68 BW.
+
+
+def _meta(path: Path) -> dict:
+    return json.loads(path.with_suffix(".json").read_text())
+
+
+def _sheets():
+    wb = openpyxl.load_workbook(CF18, read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb["Data_Internal"].iter_rows(values_only=True)], [list(r) for r in wb["Release Summary"].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
+def _parse(data, release):
+    return parse_cf18_sheets(data, release, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def _one(rows, unit, measure, month):
+    hits = [r for r in rows if r.source_unit_id == unit and r.measure == measure and r.month == month]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+def _mech(rows, unit, measure, month):
+    hits = [r for r in rows if r.source_unit_id == unit and r.measure == measure and r.period_start.strftime("%Y-%m") == month]
+    assert len(hits) == 1, hits
+    return hits[0]
+
+
+@pytest.fixture(scope="module")
+def parsed():
+    m = _meta(CF18)
+    return parse_cf18(CF18.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+@pytest.fixture
+def sheets():
+    return _sheets()
+
+
+def test_fixture_is_the_archived_bytes_trimmed():
+    m = _meta(CF18)
+    assert hashlib.sha256(CF18.read_bytes()).hexdigest() == m["fixture_sha256"]
+    assert m["from_archive"].startswith("data/raw/ca/")
+
+
+def test_statewide_july_2025_every_cell(parsed):
+    counts, mech = parsed
+    # Row 7, H7 to BW7, in cell order:
+    printed = [
+        222338, 184038, 63618, 70159, 4902, 5394, 53339, 26437, 4189, 2788, 32249, 20297, 14424, 10404, 17825, 9893,
+        10.10844827586207, 10.128103448275864, 2535, 1696, 1601, 2702, 437, 529, 4442, 3374, 1084, 626, 2290, 1636,
+        752, 405, 1252, 757, 170, 94, 186165, 54169, 14290, 13638, 10, 7, 349, 452, 1832, 3261, 748, 755, 3805, 3701,
+        1174, 743, 3036, 2447, 967, 621, 2369, 1651, 2.2425862068965516, 4951, 352, 230, 9.445129310344827, 7987,
+        3277, 1229, 519, 299,
+    ]
+    assert len(printed) == len(CELLS) == 68
+    for cell, value in zip(CELLS, printed):
+        if cell.kind == "days":
+            r = _mech(mech, "ca:state", cell.measure, "2025-07")
+            assert r.value == pytest.approx(value) and r.unit == "days" and r.period_type == "month", cell  # openpyxl rewrote the fixture's floats to 15 digits
+            assert r.flags == ("state_total", "cohort_month", "includes_state_funded")
+        else:
+            r = _one(counts, "ca:state", cell.measure, "2025-07")
+            assert r.value == value, cell
+            assert r.flags == ("state_total", "cohort_month", "includes_state_funded")
+    assert _one(counts, "ca:state", "renewals_due_sar7", "2025-07").county_fips is None
+    assert set(COUNT_MEASURES) == {c.measure for c in CELLS if c.kind == "count"} and len(DAYS_MEASURES) == 4
+
+
+def test_los_angeles_july_2025(parsed):
+    counts, mech = parsed
+    # Row 26: H26 62,661; I26 59,979; J26 17,619; K26 16,024; X26 11; Y26 10; AR26 46,799; BN26 2; BR26 7; BW26 13.
+    la = _one(counts, "ca:19", "renewals_due_sar7", "2025-07")
+    assert la.value == 62661 and la.county_fips == "06037" and la.source_unit_name == "Los Angeles"
+    assert la.flags == ("cohort_month", "includes_state_funded")
+    assert _one(counts, "ca:19", "renewals_due_rrr", "2025-07").value == 59979
+    assert _one(counts, "ca:19", "renewals_timely_eligible_sar7", "2025-07").value == 17619
+    assert _one(counts, "ca:19", "renewals_timely_eligible_rrr", "2025-07").value == 16024
+    assert _mech(mech, "ca:19", "renewals_late_days_lost_avg_sar7", "2025-07").value == 11.0
+    assert _mech(mech, "ca:19", "renewals_late_days_lost_avg_rrr", "2025-07").value == 10.0
+    assert _one(counts, "ca:19", "churn_applications_disposed", "2025-07").value == 46799
+    assert _mech(mech, "ca:19", "adp_expedited_days_avg", "2025-07").value == 2.0
+    assert _mech(mech, "ca:19", "adp_nonexpedited_days_avg", "2025-07").value == 7.0
+    assert _one(counts, "ca:19", "adp_nonexpedited_approved_over_30d", "2025-07").value == 13
+
+
+def test_not_reporting_county_and_partial_month(parsed):
+    counts, mech = parsed
+    # Release Summary: January 2026 "Not reporting: San Joaquin"; its row (105) is blank.
+    r = _one(counts, "ca:39", "renewals_due_sar7", "2026-01")
+    assert r.value is None and r.flags == ("not_reported", "cohort_month", "includes_state_funded", "partial_month")
+    m = _mech(mech, "ca:39", "adp_expedited_days_avg", "2026-01")
+    assert m.value is None and m.flags == ("not_reported", "cohort_month", "includes_state_funded", "partial_month")
+    assert all("partial_month" in r.flags for r in counts if r.month == "2026-01")
+    assert not any("partial_month" in r.flags for r in counts if r.month != "2026-01")
+    # Statewide January 2026, row 66: H66 194,764; I66 182,674, the sum of the 57 reporting counties.
+    s = _one(counts, "ca:state", "renewals_due_sar7", "2026-01")
+    assert s.value == 194764 and s.flags == ("state_total", "cohort_month", "includes_state_funded", "partial_month")
+    assert _one(counts, "ca:state", "renewals_due_rrr", "2026-01").value == 182674
+    assert not [r for r in counts if "component_mismatch" in r.flags]
+
+
+def test_source_defects_and_blank_word(parsed):
+    counts, _ = parsed
+    # Tehama (52) January 2026, row 118: AV118 -1, AW118 0.
+    r = _one(counts, "ca:52", "churn_denials_after_restoration_sar7", "2026-01")
+    assert r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded", "partial_month")
+    assert _one(counts, "ca:52", "churn_denials_after_restoration_rrr", "2026-01").value == 0
+    # Monterey (27) May 2026, row 152: BV152 3, BW152 "BLANK".
+    r = _one(counts, "ca:27", "adp_nonexpedited_approved_over_30d", "2026-05")
+    assert r.value is None and r.flags == ("not_reported", "cohort_month", "includes_state_funded")
+    assert _one(counts, "ca:27", "adp_nonexpedited_approved_23_30d", "2026-05").value == 3
+    assert len([r for r in counts if "source_defect" in r.flags]) == 1
+
+
+def test_shape(parsed):
+    counts, mech = parsed
+    check_unique(counts)
+    mechanism_dataframe(mech)
+    assert {r.month for r in counts} == {"2025-07", "2026-01", "2026-05"}
+    assert len(counts) == 3 * 59 * 64 and len(mech) == 3 * 59 * 4
+    assert {r.source_id for r in counts} == {"ca"} and {r.vintage for r in counts} == {_meta(CF18)["fetch_date"]}
+    assert {r.raw_sha256 for r in mech} == {_meta(CF18)["raw_sha256"]}
+
+
+def test_fractional_count_is_a_source_defect(sheets):
+    data, release = sheets
+    data[7][CELL1 + 60] = 446.63  # Alameda July 2025, Cell 61 (the archive prints this on Statewide November 2025)
+    counts, _ = _parse(data, release)
+    r = _one(counts, "ca:01", "adp_expedited_approved_4_7d", "2025-07")
+    assert r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded")
+    assert _one(counts, "ca:state", "adp_expedited_approved_4_7d", "2025-07").flags == ("state_total", "cohort_month", "includes_state_funded")
+
+
+@pytest.mark.parametrize("cell, flag", [("*", "suppressed"), (None, "suppressed"), ("#DIV/0!", "source_error"), ("n/a", "not_reported"), (-2, "source_defect")])
+def test_null_cells_are_flagged(sheets, cell, flag):
+    data, release = sheets
+    data[7][CELL1] = cell  # Alameda July 2025, Cell 1
+    counts, _ = _parse(data, release)
+    r = _one(counts, "ca:01", "renewals_due_sar7", "2025-07")
+    assert r.value is None and r.flags[0] == flag
+
+
+def test_negative_days_or_text_count_refuses(sheets):
+    data, release = sheets
+    data[7][CELL1 + 16] = -3  # Cell 17, average days
+    with pytest.raises(ParseError, match="Cell 17: not a number of days"):
+        _parse(data, release)
+    data[7][CELL1 + 16] = 1
+    data[7][CELL1] = "ten"
+    with pytest.raises(ParseError, match="Cell 1: not a count"):
+        _parse(data, release)
+
+
+def test_changed_label_refuses(sheets):
+    data, release = sheets
+    data[3][CELL1 + 36] = "17. CalFresh applications disposed of during the Data Cohort Month"
+    with pytest.raises(ParseError, match="Cell 37: expected item"):
+        _parse(data, release)
+    data, release = _sheets()
+    data[4][CELL1 + 1] = "SAR 7"
+    with pytest.raises(ParseError, match="Cell 2: expected column 'RRR'"):
+        _parse(data, release)
+
+
+def test_title_or_header_changed_refuses(sheets):
+    data, release = sheets
+    data[1][0] = "CalFresh Churn Monthly Caseload Report (CF 18) v2"
+    with pytest.raises(ParseError, match="A2: expected"):
+        _parse(data, release)
+    data, release = _sheets()
+    data[5].append("Cell 69")
+    with pytest.raises(ParseError, match="header changed"):
+        _parse(data, release)
+
+
+def test_blank_county_must_be_in_release_summary(sheets):
+    data, release = sheets
+    data[7] = data[7][:CELL1] + [None] * (len(data[7]) - CELL1)  # Alameda July 2025
+    with pytest.raises(ParseError, match="2025-07: counties with every cell blank are \\['01'\\]"):
+        _parse(data, release)
+
+
+def test_release_summary_with_two_counties(sheets):
+    data, release = sheets
+    release[5][2] = "Not reporting: Alameda and San Joaquin"  # January 2026
+    data[66] = data[66][:CELL1] + [None] * (len(data[66]) - CELL1)  # Alameda January 2026
+    counts, _ = _parse(data, release)
+    assert _one(counts, "ca:01", "renewals_due_sar7", "2026-01").flags[0] == "not_reported"
+    assert _one(counts, "ca:39", "renewals_due_sar7", "2026-01").flags[0] == "not_reported"
+
+
+# The named source defects, from a second trim of the same archived file: October 2025 rows
+# 7-65 (Statewide 7, Alpine (02) 9, Amador (03) 10), December 2025 rows 66-124 (Statewide 66,
+# Merced (24) 90), June 2026 rows 125-183 (Statewide 125, Contra Costa (07) 132). The archive's
+# rows are 184, 186, 187, 302, 326, 656 and 663.
+DEFECTS = FIX / "ca" / "CF18FY25-26_2025-10_2025-12_2026-06.xlsx"
+
+
+def _defect_sheets():
+    wb = openpyxl.load_workbook(DEFECTS, read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb["Data_Internal"].iter_rows(values_only=True)], [list(r) for r in wb["Release Summary"].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
+@pytest.fixture(scope="module")
+def defects():
+    m = _meta(DEFECTS)
+    return parse_cf18(DEFECTS.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+def test_defect_fixture_is_the_archived_bytes_trimmed():
+    m = _meta(DEFECTS)
+    assert hashlib.sha256(DEFECTS.read_bytes()).hexdigest() == m["fixture_sha256"]
+    assert m["from_archive"] == "data/raw/ca/2026-10-16/CF18FY25-26.xlsx"
+
+
+def test_inflated_rows_null_items_1_to_28(defects):
+    counts, mech = defects
+    flags = ("source_defect", "cohort_month", "includes_state_funded")
+    # Merced December 2025, row 90: H90 140,872; I90 125,722; AR90 122,444; BM90 1,260; X90 10.
+    # Contra Costa June 2026, row 132: H132 148,968; I132 110,057; AR132 127,134; X132 10.
+    for unit, month in (("ca:24", "2025-12"), ("ca:07", "2026-06")):
+        for measure in ("renewals_due_sar7", "renewals_due_rrr", "churn_applications_disposed", "churn_approvals_closed_m4_rrr"):
+            r = _one(counts, unit, measure, month)
+            assert r.value is None and r.flags == flags, (unit, measure)
+        r = _mech(mech, unit, "renewals_late_days_lost_avg_sar7", month)
+        assert r.value is None and r.flags == flags
+        assert len([r for r in counts if r.source_unit_id == unit and r.month == month and "source_defect" in r.flags]) == 56
+    # Items 29 to 38 are the county's: Merced BS90 122, BW90 11, BR90 9; Contra Costa BS132 300.
+    assert _one(counts, "ca:24", "adp_nonexpedited_approved_1_7d", "2025-12").value == 122
+    assert _one(counts, "ca:24", "adp_nonexpedited_approved_over_30d", "2025-12").value == 11
+    assert _mech(mech, "ca:24", "adp_nonexpedited_days_avg", "2025-12").value == 9.0
+    assert _one(counts, "ca:07", "adp_nonexpedited_approved_1_7d", "2026-06").value == 300
+    assert _one(counts, "ca:24", "renewals_due_sar7", "2025-12").flags == flags
+
+
+def test_alpine_october_2025_is_null_in_every_cell(defects):
+    counts, mech = defects
+    # Alpine row 9 equals Amador row 10 in every cell (H 163, I 117, BN 1, BR 17); Amador is kept.
+    alpine = [r for r in counts if r.source_unit_id == "ca:02" and r.month == "2025-10"]
+    alpine += [r for r in mech if r.source_unit_id == "ca:02" and r.period_start.strftime("%Y-%m") == "2025-10"]
+    assert len(alpine) == 68
+    assert all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in alpine)
+    assert _one(counts, "ca:03", "renewals_due_sar7", "2025-10").value == 163
+    assert _one(counts, "ca:03", "renewals_due_rrr", "2025-10").value == 117
+    assert _mech(mech, "ca:03", "adp_nonexpedited_days_avg", "2025-10").value == 17.0
+    assert _one(counts, "ca:02", "renewals_due_sar7", "2025-12").value is not None
+
+
+def test_statewide_nulled_on_the_defective_cells(defects):
+    counts, mech = defects
+    flags = ("state_total", "source_defect", "cohort_month", "includes_state_funded")
+    # Statewide December 2025, row 66: H66 331,826 (Merced's 140,872 in it); BS66 6,591 kept.
+    assert _one(counts, "ca:state", "renewals_due_sar7", "2025-12").value is None
+    assert _one(counts, "ca:state", "renewals_due_sar7", "2025-12").flags == flags
+    assert _mech(mech, "ca:state", "renewals_late_days_lost_avg_rrr", "2025-12").flags == flags
+    assert _one(counts, "ca:state", "adp_nonexpedited_approved_1_7d", "2025-12").value == 6591
+    # Statewide June 2026, row 125: H125 348,945 nulled; BP125 11,358 (Cell 60) kept.
+    assert _one(counts, "ca:state", "renewals_due_sar7", "2026-06").value is None
+    assert _one(counts, "ca:state", "adp_expedited_approved_1_3d", "2026-06").value == 11358
+    # Statewide October 2025, row 7: every cell, H7 214,171 and BS7 10,384 among them.
+    assert all(r.value is None for r in counts if r.source_unit_id == "ca:state" and r.month == "2025-10")
+    assert _mech(mech, "ca:state", "adp_expedited_days_avg", "2025-10").flags == flags
+    assert not [r for r in counts if "component_mismatch" in r.flags]
+
+
+def test_named_row_printing_other_values_refuses():
+    data, release = _defect_sheets()
+    data[89][CELL1] = 2050  # Merced December 2025, Cell 1, as a corrected re-release might print it
+    with pytest.raises(ParseError, match=r"row 90: Merced 2025-12 is named in DEFECT_ROWS with Cells 1 and 2 \(140872, 125722\), but prints \(2050, 125722\)"):
+        _parse(data, release)
+
+
+def test_spike_guard_passes_the_named_defects(defects):
+    counts, _ = defects
+    check_spikes(counts)
+
+
+def test_spike_guard_refuses_an_unnamed_spike(monkeypatch):
+    m = _meta(DEFECTS)
+    monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("07", "2026-06"))
+    counts, _ = parse_cf18(DEFECTS.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    with pytest.raises(ParseError, match="3 county values") as e:
+        check_spikes(counts)
+    # Contra Costa's other two months, H14 (October 2025) 4,379 and H73 (December 2025) 3,736.
+    assert "Contra Costa (ca:07) 2026-06 renewals_due_sar7: 148,968, against a median month of 4,379" in str(e.value)
+    assert "Contra Costa (ca:07) 2026-06 renewals_due_rrr: 110,057" in str(e.value)
+
+
+def test_spike_guard_threshold(sheets):
+    data, release = sheets
+    # Alameda Cell 1, row 8 (July 2025) and row 67 (January 2026): with May 2026 (row 126) the
+    # largest of the three, the median month is the larger of these two.
+    median = max(data[7][CELL1], data[66][CELL1])
+    data[125][CELL1] = 5 * median  # at the ratio: passes
+    check_spikes(_parse(data, release)[0])
+    data[125][CELL1] = 5 * median + 1
+    with pytest.raises(ParseError, match=r"Alameda \(ca:01\) 2026-05 renewals_due_sar7"):
+        check_spikes(_parse(data, release)[0])

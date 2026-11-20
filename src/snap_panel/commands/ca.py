@@ -1,0 +1,93 @@
+"""California: the CF 256, CF 296 and CF 18 workbooks and the CalFresh dashboard workbook."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from snap_panel.commands._util import print_records, report, stored_date, with_vintage
+from snap_panel.fetch.archive import read_log
+from snap_panel.paths import RAW_DIR, REPO_ROOT
+
+# Archived workbooks the parsers refuse by design (docs/sources/ca.md,
+# Flags and refusals): CF 296 FY 2016-17 to 2019-20 keep their data in a
+# `FinalData` sheet of another shape; CF 18 FY 2020-21 to 2023-24 each
+# contradict themselves (a Release Summary short a month, a comment that is
+# not a county, a Report Month column from another year, a blank county the
+# summary does not name). Any other refusal is an error.
+KNOWN_UNPARSED = (
+    "CF296FY16-17.xlsx", "CF296FY17-18.xlsx", "CF296FY18-19.xlsx", "CF296FY19-20.xlsx",
+    "CF18FY20-21.xlsx", "CF18FY21-22.xlsx", "CF18FY22-23.xlsx", "CF18FY23-24.xlsx",
+)
+
+
+def fetch(args: argparse.Namespace) -> int:
+    from snap_panel.fetch.ca import fetch_ca
+
+    print_records(fetch_ca())
+    return 0
+
+
+def parse(args: argparse.Namespace) -> int:
+    from snap_panel.fetch.ca import is_cf296_rolling, report_of
+    from snap_panel.parse.ca import SOURCE_ID, parse_cf256, parse_dashboard
+    from snap_panel.parse.ca_cf18 import check_spikes, parse_cf18
+    from snap_panel.parse.ca_cf296 import compare_with_dashboard, parse_cf296
+    from snap_panel.parse.common import ParseError, write_mechanism
+
+    log = [r for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.path.endswith(".xlsx") and (args.vintage is None or r.fetch_date == args.vintage)]
+    latest: dict[str, dict[str, object]] = defaultdict(dict)  # report -> file name -> its latest record
+    for r in log:
+        latest[report_of(Path(r.path).name)][Path(r.path).name] = r
+    missing = [k for k in ("cf256", "dashboard", "cf296", "cf18") if not latest[k]]
+    if missing:
+        print(f"no archived ca {missing} workbooks" + (f" for vintage {args.vintage}" if args.vintage else "") + "; run `snap-panel fetch ca`", file=sys.stderr)
+        return 1
+    if not any(is_cf296_rolling(n) for n in latest["cf296"]):
+        print("no archived CF 296 rolling ('and Ongoing') workbook; run `snap-panel fetch ca`", file=sys.stderr)
+        return 1
+
+    def read(rec):
+        return (REPO_ROOT / rec.path).read_bytes()
+
+    cf = list(latest["cf256"].values())[-1]
+    dash = list(latest["dashboard"].values())[-1]
+    rows = parse_cf256(read(cf), vintage=stored_date(cf), raw_sha256=cf.sha256)
+    dashboard_counts, mechanism = parse_dashboard(read(dash), vintage=stored_date(dash), raw_sha256=dash.sha256)
+
+    cf296, cf18 = [], []
+    refused = []
+    for report_name, rows_out in (("cf296", cf296), ("cf18", cf18)):
+        for name, rec in sorted(latest[report_name].items()):
+            try:
+                if report_name == "cf296":
+                    rows_out += parse_cf296(read(rec), vintage=stored_date(rec), raw_sha256=rec.sha256)
+                else:
+                    counts, mech = parse_cf18(read(rec), vintage=stored_date(rec), raw_sha256=rec.sha256)
+                    rows_out += counts
+                    mechanism += mech
+            except ParseError as e:
+                if name not in KNOWN_UNPARSED:
+                    raise
+                refused.append(f"{name}: {e}")
+    for line in refused:
+        print(f"refused, as documented: {line}")
+    unexpected_ok = [n for n in KNOWN_UNPARSED if n in latest["cf296"] | latest["cf18"] and not any(line.startswith(n) for line in refused)]
+    if unexpected_ok:
+        print(f"documented as unparsed but parsed now; update KNOWN_UNPARSED and the docs: {unexpected_ok}", file=sys.stderr)
+        return 1
+    check_spikes(cf18)  # across every CF 18 file read, so a new fiscal year's first months have a median to meet
+
+    compared, bad = compare_with_dashboard(cf296, dashboard_counts)
+    print(f"dashboard check: {compared} unit-month counts compared with CF 296, {len(bad)} differ" + ("" if not bad else ":\n  " + "\n  ".join(bad[:10])))
+    status = report(SOURCE_ID, rows + cf296 + cf18)
+    out = write_mechanism(SOURCE_ID, mechanism)
+    print(f"{len(mechanism)} mechanism rows, measures {sorted({m.measure for m in mechanism})} -> {out}")
+    return status
+
+
+def register(fetch_sub, parse_sub) -> None:
+    fetch_sub.add_parser("ca", help="California CF 256, CF 296, CF 18 and CalFresh dashboard workbooks").set_defaults(func=fetch)
+    with_vintage(parse_sub.add_parser("ca", help="California CF 256, CF 296, CF 18 and CalFresh dashboard workbooks")).set_defaults(func=parse)

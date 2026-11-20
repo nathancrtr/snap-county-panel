@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tx/2025-10-28/20251028011416_snap-cases-eligible-ind-by-county-aug-2025.xls",
+  "url": "http://web.archive.org/web/20251028011416id_/https://www.hhs.texas.gov/sites/default/files/documents/snap-cases-eligible-ind-by-county-aug-2025.xls",
+  "raw_sha256": "f9cadda44c755b23abc780338249a46701a22110feecd198796205ccde237547",
+  "fetch_date": "2025-10-28",
+  "why_this_file": "August 2025, the last workbook month; .xls; header on row 3"
+}

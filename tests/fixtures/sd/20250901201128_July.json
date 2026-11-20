@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/sd/2025-09-01/20250901201128_July.pdf",
+  "url": "http://web.archive.org/web/20250901201128id_/https://dss.sd.gov/docs/statistics/snap_data/2025/July.pdf",
+  "raw_sha256": "97e155b228b95ea3344b9eaebf4f7faf085cfa9ff934756ab2ddbb2a12b35fdb",
+  "fetch_date": "2025-09-01",
+  "why_this_month": "the July 2025 baseline; its dollar column is split by stray spaces after the $, and Oglala Lakota sits between Sanborn and Spink"
+}

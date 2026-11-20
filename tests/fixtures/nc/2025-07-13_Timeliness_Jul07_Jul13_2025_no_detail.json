@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/nc/2026-10-04/2025-07-13_Timeliness_Jul07_Jul13_2025.xlsx",
+  "url": "https://www.ncdhhs.gov/timeliness-jul07-jul13/download?attachment",
+  "raw_sha256": "355fbe3236688675ec0b7e216384aa162a2234ee116ceaa2490cb83efffab123",
+  "fetch_date": "2026-10-04",
+  "derived": "the archived workbook with its 'Detailed Data' sheet (application-level records) deleted by openpyxl and re-saved; Instructions, County and Weekly sheets as archived",
+  "fixture_sha256": "13c01e17fa92cf9d6cb472f4771bf4109078a64e3948b7d0e816b31ad6b1055f",
+  "why_this_file": "the one week published as xlsx rather than PDF; Hyde and Watauga have a group of no approvals"
+}

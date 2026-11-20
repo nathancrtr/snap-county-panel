@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-recipients-cy23.xls",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-recipients-cy23.xls",
+  "raw_sha256": "dfedfb4e762374aa93028ab01c2eca77515be1680600d0bcc5d015f30d56e96a",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "true .xls (OLE2); January 2023 State Total 717,288, float counts"
+}

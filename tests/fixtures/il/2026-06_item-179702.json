@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/il/2026-10-07/2026-06_item-179702.html",
+  "url": "https://www.dhs.state.il.us/page.aspx?item=179702",
+  "raw_sha256": "19e0d4e362b148c84f435fe217442d3b97c626b3b2d777f42668cc416c1cbf93",
+  "fetch_date": "2026-10-07",
+  "why_this_month": "the misspelled office names the source note cites ('Madions County Granite City FCRC', 'St. Clari County FCRC')"
+}

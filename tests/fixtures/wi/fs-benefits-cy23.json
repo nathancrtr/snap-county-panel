@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/wi/2026-10-07/fs-benefits-cy23.xls",
+  "url": "https://www.dhs.wisconsin.gov/foodshare/fs-benefits-cy23.xls",
+  "raw_sha256": "6bacc53a773183b73ba603f631b3edbe9cd95331634d084670b4fccbac6fa486",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "true .xls; cents in unit cells (Adams September 482463.39), float noise in the State Total, title BENEFITS*, emergency-allotment footnote"
+}

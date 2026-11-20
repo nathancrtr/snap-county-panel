@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/sd/2026-10-15/querydata_2025-07.json",
+  "url": "https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/querydata?synchronous=true#benefit_period=2025-07",
+  "raw_sha256": "c4a91a06c1a1cf5d525b440f84d5a39b584f3489f2b427b287547782862b18fb",
+  "fetch_date": "2026-10-15",
+  "why_this_month": "the July 2025 baseline, the month the PDF fixture also holds; county names are dictionary-encoded and the month repeats by the R bitmask"
+}

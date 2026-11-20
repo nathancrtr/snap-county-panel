@@ -1,0 +1,42 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.egg-info/
+
+# Agent worktrees, both spellings Claude Code has used.
+.claude-worktrees/
+.claude/worktrees/
+
+# data/raw is the archive, its own repository (nathancrtr/snap-county-panel-archive)
+# mounted here as a submodule (split 2026-10-29; it was committed here from 2026-10-02).
+# data/interim and data/panel are rebuilt from raw and are not committed.
+data/interim/
+data/panel/
+# data/validate IS committed: the double read's manifest, batch ids and raw
+# results are the evidence behind its agreement rates, and they are small
+# (docs/validation/double-read.md).
+
+# Local secrets: the API key the double read bills. Never committed.
+# An editor's copies of it can hold the same keys: vim's swap files (.env.swp, .env.swo)
+# and any .env.<suffix> backup.
+.env
+.env.*
+*.sw[a-p]
+
+# BLS LAUS county series: 337 MB per vintage, rewritten monthly by BLS, and a
+# durable federal source. Not committed (decided 2026-10-03); the fetch log
+# keeps its URL and the sha256 of the gzip and the uncompressed file. The
+# small reference files beside it (la.txt, la.area, la.series ...) are kept.
+data/raw/bls_laus_county/**/la.data.*
+
+# data/import/<source>/ is the drop folder for files a site will only give a
+# real browser (Arizona's bulletins, Minnesota's landing page). `snap-panel
+# import <source>` moves them into data/raw through the archiver; nothing
+# stays here.
+data/import/
+
+# data/site/ holds the public page's data (`snap-panel site`), rebuilt from
+# data/panel and data/raw; not committed.
+data/site/

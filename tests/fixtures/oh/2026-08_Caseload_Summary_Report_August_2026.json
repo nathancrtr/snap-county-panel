@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-10-24/2026-08_Caseload_Summary_Report_August_2026.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/pams/Caseload_Summary_Report_August_2026.pdf",
+  "raw_sha256": "a67e385a8143b69a4cc64f5e101d949435935b343e5b36a23aa0e65e3d7ae89b",
+  "fetch_date": "2026-10-24",
+  "why_this_month": "every footer reads July 2026 under an August 2026 title"
+}

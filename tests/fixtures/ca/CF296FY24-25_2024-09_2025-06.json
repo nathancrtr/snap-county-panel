@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY24-25.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY24-25.xlsx",
+  "raw_sha256": "4ab8ff86f7f5dda169d77053c2c1197ac1d089d1c59cb6d9412703da798a98dc",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "8df2c28c5da7b0f878842f404a58a8278aeaff62f2b2f7fd3bdbc3922e5864be",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2024-09 and 2025-06 (both 'Not reporting: Alameda'); sheet Data_External rows 1-5 plus the rows dated 2024-09-01 (Alameda blank, '#REF!' in Statewide and Marin cells 44-46) and 2025-06-01 (118 rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

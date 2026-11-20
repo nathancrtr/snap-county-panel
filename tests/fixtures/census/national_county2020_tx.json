@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/census_county_codes/2026-10-02/national_county2020.txt",
+  "raw_sha256": "9f6e5f6eb6ac2f5e9a36d5fd01dec77991bddc75118f748a069441a4782970d6",
+  "fetch_date": "2026-10-02",
+  "filter": "header plus TX rows"
+}

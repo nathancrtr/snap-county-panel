@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<!-- snap-2071-dashboard build 2071.2026-09-12.4 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNAP Public Dashboard</title>
+<meta name="description" content="SNAP general caseload for Oregon, statewide and by county.">
+<style>
+/* snap-2071-dashboard build 2071.2026-09-12.4 */
+:root{
+  --navy:#143156; --navy-d:#0e2440; --ink:#1c2530; --mute:#5a6672;
+  --bar:#34538E;
+  --paper:#fff; --field:#f5f7f9; --rule:#d5dce3; --rule-s:#e7ecf1; --band:#eef3f8;
+  --gold:#a9791f; --link:#1c4f8f;
+  --c1:#e9f0f7; --c2:#c3d7ea; --c3:#8fb5d6; --c4:#578cc0; --c5:#2c5f9e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--field);color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{margin:0;font-weight:600}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 14px;z-index:50}
+.skip:focus{left:8px;top:8px;outline:3px solid var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.masthead{background:var(--bar);color:#fff;border-bottom:3px solid var(--gold)}
+.masthead .wrap{padding-top:9px;padding-bottom:10px}
+.agency{margin:0;font-size:11.5px;color:#cbd8ea;line-height:1.3}
+.masthead h1{font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.masthead .sub{margin:2px 0 0;font-size:12.5px;color:#c4d3e4;line-height:1.35}
+
+select{font:inherit;font-size:14px;padding:5px 9px;border:1px solid var(--rule);
+  border-radius:2px;background:#fff;color:var(--ink);max-width:100%}
+.btn{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--rule);
+  border-radius:2px;background:#fff;color:var(--link);cursor:pointer}
+.btn:hover{background:var(--c1)}
+.btn-block{display:block;width:100%;margin-top:10px}
+
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;
+  padding-top:16px;padding-bottom:32px;align-items:start}
+.rail{background:var(--paper);border:1px solid var(--rule);border-radius:2px;
+  padding:12px;position:sticky;top:12px}
+#map-title{font-size:14px;margin-bottom:8px}
+.rail-ctl{margin-top:12px;padding-top:11px;border-top:1px solid var(--rule)}
+.rail-ctl label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.rail-ctl label.spaced{margin-top:10px}
+.rail-ctl select{width:100%}
+#month,#county{font-weight:600}
+#shade{font-size:12.5px;padding:4px 7px}
+.map-note{margin:0 0 5px;color:var(--ink)}
+
+svg.ormap{width:100%;height:auto;display:block}
+svg.ormap path{fill:var(--c1);stroke:#fff;stroke-width:1;cursor:pointer}
+svg.ormap path:hover{stroke:var(--navy);stroke-width:1.4}
+svg.ormap path.on{stroke:var(--gold);stroke-width:2.4}
+svg.ormap path:focus-visible{outline:none;stroke:var(--gold);stroke-width:2.4}
+.legend{display:flex;align-items:center;margin-top:9px;font-size:11px;color:var(--mute)}
+.legend .sw{flex:1;height:11px}
+.legend .ends{display:flex;justify-content:space-between;width:100%;margin-top:3px}
+.legend-wrap{width:100%}
+
+.scope{margin-bottom:10px}
+.scope h2{font-size:19px;font-weight:600}
+.scope p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+
+.table{background:var(--paper);border:1px solid var(--rule);border-radius:2px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:hidden}
+.grp-hd{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;
+  padding:5px 10px;background:var(--band);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.grp-hd:first-child{border-top:0}
+.grp-hd h3{font-size:13px;color:var(--navy);font-weight:600}
+
+.tile{padding:7px 9px 8px;display:flex;flex-direction:column;min-width:0;
+  border-right:1px solid var(--rule-s);border-bottom:1px solid var(--rule-s)}
+.tile-hd{display:flex;align-items:flex-start;gap:4px;min-height:29px}
+.tile-hd h4{font-size:11px;font-weight:600;color:var(--mute);line-height:1.32;
+  overflow-wrap:break-word;min-width:0}
+.info{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid var(--rule);
+  background:#fff;color:var(--link);font:600 9.5px/12px inherit;cursor:help;padding:0}
+.info:hover{background:var(--c1);border-color:var(--c3)}
+.val{font-size:19px;font-weight:600;color:var(--navy);letter-spacing:-.025em;
+  line-height:1.15;margin-top:2px}
+.val.na{font-size:13px;color:var(--mute);font-weight:500}
+.note{margin:4px 0 0;padding-left:6px;border-left:2px solid var(--gold);
+  font-size:10px;line-height:1.25;color:var(--ink)}
+.cmp{margin-top:auto;padding-top:5px;font-size:10.5px;color:var(--mute);line-height:1.3}
+.cmp b{color:var(--ink);font-weight:600}
+
+.history{padding-bottom:34px}
+.hist-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.hist-hd h2{font-size:16px;color:var(--navy)}
+.hist-hd p{margin:0;font-size:12px;color:var(--mute)}
+.hist-scroll{max-height:420px;overflow:auto;background:var(--paper);
+  border:1px solid var(--rule);border-radius:2px}
+.hist-scroll:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#hist{border-collapse:separate;border-spacing:0;width:100%;font-size:11.5px}
+#hist th,#hist td{padding:4px 9px;white-space:nowrap;
+  border-bottom:1px solid var(--rule-s);border-right:1px solid var(--rule-s)}
+#hist td{text-align:right}
+#hist thead th{position:sticky;background:var(--band);color:var(--navy);
+  font-weight:600;text-align:right;z-index:2;border-bottom:1px solid var(--rule)}
+#hist thead tr:first-child th{top:0}
+#hist thead tr:nth-child(2) th{top:23px}
+#hist th.grp{text-align:left;color:var(--navy);font-size:11px;font-weight:600;
+  border-right:1px solid var(--rule)}
+#hist thead th button{font:inherit;color:inherit;background:none;border:0;padding:0;
+  cursor:pointer;width:100%;display:flex;align-items:center;gap:3px;
+  justify-content:flex-end}
+#hist thead th.mo button{justify-content:flex-start}
+#hist thead th button:hover{color:var(--link);text-decoration:underline}
+#hist thead th button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#hist thead th .ar{font-size:8px;color:var(--gold);line-height:1}
+#hist th.mo{text-align:left;left:0;position:sticky;background:var(--paper);
+  font-weight:600;color:var(--ink);z-index:1;border-right:1px solid var(--rule);
+  cursor:pointer}
+#hist thead th.mo{background:var(--band);z-index:3;cursor:default}
+#hist tbody tr:hover td,#hist tbody tr:hover th.mo{background:#f3f7fb}
+#hist tbody tr.sw td,#hist tbody tr.sw th.mo{background:var(--band);font-weight:600}
+#hist tbody tr.cur td,#hist tbody tr.cur th.mo{background:#fbf6e9;font-weight:600}
+#hist tbody tr:last-child th,#hist tbody tr:last-child td{border-bottom:0}
+.hist-foot{margin:7px 0 0;font-size:11.5px;color:var(--ink)}
+.hist-foot:empty{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.tip{position:absolute;z-index:60;max-width:290px;background:var(--navy-d);color:#fff;
+  padding:8px 10px;border-radius:3px;font-size:12.5px;line-height:1.45;
+  box-shadow:0 3px 10px rgba(0,0,0,.24);pointer-events:none}
+
+.foot{background:var(--paper);border-top:1px solid var(--rule);padding:14px 0 32px;
+  font-size:12px;color:var(--mute)}
+.foot p{margin:0 0 5px;max-width:90ch}
+.foot a{color:var(--link)}
+
+@media (max-width:1180px){
+  .table{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:16px}
+  .rail{position:static}
+  .table{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hist-scroll{max-height:320px}
+}
+@media (max-width:620px){
+  .table{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+  .rail,.skip,.btn{display:none}
+  body{background:#fff}
+  .layout{display:block}
+  .hist-scroll{max-height:none;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#figures">Skip to the figures</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="agency">Oregon Department of Human Services</p>
+    <h1>SNAP Public Dashboard</h1>
+    <p class="sub">General caseload information, by county</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <aside class="rail" aria-label="Controls and Oregon county map">
+    <h2 id="map-title">Oregon counties</h2>
+    <div id="map-holder"></div>
+    <div id="legend" class="legend" role="img" aria-label="Map shading scale"></div>
+    <div class="rail-ctl">
+      <label for="month">Month</label>
+      <select id="month"></select>
+      <label for="county" class="spaced">Area</label>
+      <select id="county"><option value="SW">Oregon, statewide</option></select>
+      <label for="shade" class="spaced">Shade the map by</label>
+      <select id="shade"></select>
+    </div>
+    <button id="reset" type="button" class="btn btn-block" hidden>Back to statewide</button>
+  </aside>
+
+  <section id="figures" class="figures" aria-live="polite">
+    <div class="scope">
+      <h2 id="scope-name">Oregon, statewide</h2>
+      <p id="scope-sub"></p>
+    </div>
+    <div id="groups" class="table"></div>
+  </section>
+</main>
+
+<section class="wrap history">
+  <div class="hist-hd">
+    <h2>All counties</h2>
+    <p id="hist-sub"></p>
+  </div>
+  <div class="hist-scroll" tabindex="0" role="region" aria-labelledby="hist-cap">
+    <table id="hist"><caption id="hist-cap" class="vh"></caption></table>
+  </div>
+  <p class="hist-foot" id="hist-foot"></p>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p id="map-note" class="map-note"></p>
+    <p id="foot-note"></p>
+    <p class="fine">Statewide figures are built up from the 36 county records in
+    each monthly extract. Counts are added together, and the average benefit is
+    total benefits divided by total households. Figures come from administrative
+    case records and may be revised as records are updated.</p>
+  </div>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script type="application/json" id="snap-data">{"meta":{"agency":"Oregon Department of Human Services","subtitle":"General caseload information, by county","contact":"","months":[202508,202509,202510,202511,202512,202601,202602,202603,202604,202605,202606,202607,202608],"monthLbls":["August 2025","September 2025","October 2025","November 2025","December 2025","January 2026","February 2026","March 2026","April 2026","May 2026","June 2026","July 2026","August 2026"],"latest":202608,"generated":"September 25, 2026","build":"2071.2026-09-12.4","suppress":0},"groups":[{"id":"caseload","label":"Caseload"},{"id":"age","label":"Age of people served"},{"id":"household","label":"Household circumstances"},{"id":"benefits","label":"Benefits issued"}],"metrics":[{"id":"hh","group":"caseload","label":"Total Number of Households","short":"Households","fmt":"int","cmp":"share","tip":"SNAP households, sometimes called cases, receiving benefits during the month.","note":"","agg":"sum"},{"id":"ind","group":"caseload","label":"Total Number of Individuals","short":"Individuals","fmt":"int","cmp":"share","tip":"Everyone included on a SNAP case during the month, counted once.","note":"","agg":"sum"},{"id":"age0_4","group":"age","label":"Children less than 5","short":"Under 5","fmt":"int","cmp":"share","tip":"People served who were younger than 5.","note":"","agg":"sum"},{"id":"age5_17","group":"age","label":"Individuals aged 5-17","short":"5 to 17","fmt":"int","cmp":"share","tip":"People served who were aged 5 through 17.","note":"","agg":"sum"},{"id":"age18_59","group":"age","label":"Individuals aged 18-59","short":"18 to 59","fmt":"int","cmp":"share","tip":"People served who were aged 18 through 59.","note":"","agg":"sum"},{"id":"age60p","group":"age","label":"Individuals over 60","short":"60 and over","fmt":"int","cmp":"share","tip":"People served who were 60 or older. The extract reports 60 to 64 and 65 and older separately, and they are added together here.","note":"","agg":"sum"},{"id":"students","group":"household","label":"Students of Higher Education","short":"Students","fmt":"int","cmp":"share","tip":"People served who were enrolled in higher education. Students must meet extra conditions to qualify for SNAP.","note":"","agg":"sum"},{"id":"homeless","group":"household","label":"Individuals-Unhoused","short":"Unhoused","fmt":"int","cmp":"share","tip":"People served who were recorded as unhoused.","note":"","agg":"sum"},{"id":"disabled","group":"household","label":"Individuals with Disabilities","short":"Disabilities","fmt":"int","cmp":"share","tip":"People served with a recorded disability. Disability affects both eligibility rules and how benefits are calculated.","note":"","agg":"sum"},{"id":"ben_avg","group":"benefits","label":"Average Benefit Amount per HH","short":"Avg benefit","fmt":"usd2","cmp":"diff","tip":"The average benefit per household for the month, as reported for the county. Larger households receive more, so this figure tracks household size as much as anything else. The statewide figure is total benefits issued divided by total households.","note":"","agg":"ratio_sw"},{"id":"ben_sum","group":"benefits","label":"Sum of Benefit Amount","short":"Total issued","fmt":"usd0","cmp":"share","tip":"All SNAP benefits issued during the month.","note":"","agg":"sum"}],"counties":[{"fips":"41001","name":"Baker"},{"fips":"41003","name":"Benton"},{"fips":"41005","name":"Clackamas"},{"fips":"41007","name":"Clatsop"},{"fips":"41009","name":"Columbia"},{"fips":"41011","name":"Coos"},{"fips":"41013","name":"Crook"},{"fips":"41015","name":"Curry"},{"fips":"41017","name":"Deschutes"},{"fips":"41019","name":"Douglas"},{"fips":"41021","name":"Gilliam"},{"fips":"41023","name":"Grant"},{"fips":"41025","name":"Harney"},{"fips":"41027","name":"Hood River"},{"fips":"41029","name":"Jackson"},{"fips":"41031","name":"Jefferson"},{"fips":"41033","name":"Josephine"},{"fips":"41035","name":"Klamath"},{"fips":"41037","name":"Lake"},{"fips":"41039","name":"Lane"},{"fips":"41041","name":"Lincoln"},{"fips":"41043","name":"Linn"},{"fips":"41045","name":"Malheur"},{"fips":"41047","name":"Marion"},{"fips":"41049","name":"Morrow"},{"fips":"41051","name":"Multnomah"},{"fips":"41053","name":"Polk"},{"fips":"41055","name":"Sherman"},{"fips":"41057","name":"Tillamook"},{"fips":"41059","name":"Umatilla"},{"fips":"41061","name":"Union"},{"fips":"41063","name":"Wallowa"},{"fips":"41065","name":"Wasco"},{"fips":"41067","name":"Washington"},{"fips":"41069","name":"Wheeler"},{"fips":"41071","name":"Yamhill"}],"sw":{"YYYYMM":[202508,202509,202510,202511,202512,202601,202602,202603,202604,202605,202606,202607,202608],"hh":[447382,445441,441254,432694,430305,425865,424789,420992,410510,408050,404335,400289,395448],"ind":[726627,722461,714072,700356,694913,687304,683873,677593,663120,658696,652680,646910,639261],"age0_4":[43168,43749,44176,44491,44942,45853,46537,47203,48230,48964,49385,49901,50327],"age5_17":[159264,158119,155889,152993,151171,149367,147646,146633,145879,144593,143201,142076,140121],"age18_59":[382734,380303,374913,365400,361791,356033,354366,349498,336725,333445,329873,325671,320705],"age60p":[141481,140338,139186,137539,137071,136090,135345,134269,132291,131694,130224,129263,128109],"students":[31071,35108,35183,34131,33469,33873,34003,34031,33922,33806,32645,31512,30663],"homeless":[58500,58502,57908,56294,56080,55718,55457,53611,50315,49596,48730,48287,47930],"disabled":[181570,180773,179881,178114,178123,177969,177627,177383,176640,176328,175782,174637,173304],"ben_avg":[313.552562,312.610139,324.930983,322.230195,321.023604,314.578719,314.987077,313.498,311.520528,311.356052,310.592256,309.521094,311.55957],"ben_sum":[140277772.42,139249373,143377096,139427072,138138061.8,133968066,133803045.6,131980150,127882292,127048837,125583320,123897889,123205609]},"cty":{"YYYYMM":[202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202508,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202509,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202510,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202511,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202512,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202601,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202602,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202603,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202604,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202605,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202606,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202607,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608,202608],"FIPS_Code":["41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071","41001","41003","41005","41007","41009","41011","41013","41015","41017","41019","41021","41023","41025","41027","41029","41031","41033","41035","41037","41039","41041","41043","41045","41047","41049","41051","41053","41055","41057","41059","41061","41063","41065","41067","41069","41071"],"CountyName":["Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill","Baker","Benton","Clackamas","Clatsop","Columbia","Coos","Crook","Curry","Deschutes","Douglas","Gilliam","Grant","Harney","Hood River","Jackson","Jefferson","Josephine","Klamath","Lake","Lane","Lincoln","Linn","Malheur","Marion","Morrow","Multnomah","Polk","Sherman","Tillamook","Umatilla","Union","Wallowa","Wasco","Washington","Wheeler","Yamhill"],"hh":[2058,9511,29925,4394,5571,10219,2845,3446,15333,16884,219,789,837,1585,28773,3537,15587,11690,1205,48486,6669,16205,4512,37834,1129,94346,8582,211,2864,8580,3381,651,3216,36887,123,9298,2029,9541,29841,4340,5571,10201,2829,3405,15202,16793,220,779,827,1550,28616,3512,15510,11702,1196,48357,6564,16121,4479,37581,1114,94027,8574,207,2853,8537,3373,653,3186,36806,115,9230,2030,9541,29563,4271,5536,10139,2806,3385,15051,16600,219,777,810,1533,28196,3491,15336,11540,1183,48019,6493,16031,4459,37222,1088,92971,8523,203,2838,8478,3379,664,3139,36496,112,9132,1991,9287,28962,4220,5461,10008,2731,3347,14711,16422,216,765,795,1476,27751,3440,15116,11351,1171,47153,6352,15765,4377,36418,1073,90837,8351,202,2804,8325,3341,641,3056,35737,110,8931,1991,9201,28706,4207,5438,9980,2710,3339,14714,16355,214,767,794,1484,27617,3447,15097,11356,1176,46810,6350,15722,4368,36189,1073,90126,8308,200,2803,8267,3323,650,3051,35457,112,8903,1970,9181,28020,4170,5429,9924,2683,3306,14775,16283,218,765,799,1471,27600,3461,15111,11292,1168,46794,6319,15604,4335,36014,1079,87999,8246,200,2785,8224,3332,659,3035,34827,110,8677,1951,9171,27772,4173,5431,9874,2704,3302,14861,16204,217,767,798,1494,27563,3437,15046,11279,1174,46686,6322,15553,4338,35903,1055,87836,8174,199,2770,8231,3353,651,3020,34755,108,8617,1946,9034,27274,4169,5453,9808,2694,3298,14825,16125,213,760,796,1466,27437,3442,14939,11258,1154,46620,6270,15518,4322,35854,1041,86149,8166,206,2771,8215,3346,650,2982,34189,109,8493,1864,8972,27204,3991,5264,9289,2692,3119,14153,15396,205,735,767,1473,26267,3439,14028,10721,1136,45081,5993,14934,4099,34572,1034,86118,7885,195,2652,7834,3193,623,2884,34136,111,8451,1847,8933,27112,3991,5187,9217,2682,3091,14037,15262,203,732,742,1462,26077,3393,13880,10620,1125,44800,5901,14816,4029,34292,1037,85859,7820,200,2605,7746,3171,620,2840,34181,108,8432,1818,8779,26860,3948,5157,9144,2642,3054,13822,15149,200,713,729,1435,25877,3369,13725,10527,1122,44496,5835,14654,3994,34018,1045,85149,7760,198,2608,7707,3133,609,2806,33881,113,8259,1816,8464,26608,3913,5136,9045,2625,3045,13619,14998,191,704,713,1412,25684,3338,13688,10430,1101,43962,5788,14525,3959,33803,1032,84303,7679,196,2559,7657,3083,601,2782,33579,112,8139,1798,8163,26437,3921,5090,8969,2559,3034,13380,14845,187,702,705,1375,25388,3291,13644,10382,1101,43292,5684,14374,3927,33402,1014,83285,7599,195,2547,7556,3002,600,2745,33124,111,8020],"ind":[3326,13092,49402,6781,9060,15917,4911,5137,24655,27512,398,1309,1394,2830,47276,6316,24970,19660,2017,73014,10233,27131,8593,68179,2027,143110,15051,356,4565,15744,5695,1052,5299,64520,181,15914,3277,13079,49126,6695,9092,15784,4859,5087,24438,27389,401,1298,1377,2745,47070,6221,24888,19645,2010,72688,10067,26972,8490,67600,1997,142357,15010,350,4557,15616,5670,1050,5266,64348,174,15768,3277,13031,48546,6609,9015,15676,4795,5010,24052,27040,395,1289,1340,2735,46158,6157,24570,19340,1978,71996,9963,26725,8418,66723,1938,140646,14903,328,4517,15449,5622,1065,5184,63805,172,15605,3198,12689,47577,6561,8870,15488,4694,4969,23492,26741,388,1257,1331,2623,45491,6078,24179,19020,1948,70817,9706,26318,8241,65264,1927,137214,14669,328,4462,15226,5558,1030,5044,62554,171,15233,3172,12530,47077,6528,8816,15373,4657,4960,23535,26570,386,1269,1346,2630,45157,6027,24162,19026,1977,70237,9669,26183,8179,64662,1932,135577,14575,329,4466,15105,5513,1052,5042,61853,173,15168,3149,12478,46109,6430,8779,15276,4573,4895,23589,26471,398,1266,1339,2621,45073,6026,24164,18912,1955,70077,9582,25929,8066,64305,1931,132252,14527,327,4421,14964,5536,1046,4991,60817,170,14860,3116,12454,45579,6414,8798,15164,4594,4882,23636,26302,395,1251,1341,2665,45009,5989,24044,18829,1963,69704,9531,25744,8063,63947,1879,131685,14399,326,4384,14909,5564,1025,4913,60473,168,14734,3104,12296,44854,6397,8820,15093,4575,4843,23631,26179,376,1234,1329,2619,44670,5974,23823,18799,1920,69439,9420,25677,8030,63866,1872,129148,14376,340,4362,14884,5572,1022,4849,59509,170,14521,2983,12199,44790,6169,8570,14432,4571,4629,22681,25208,361,1190,1281,2620,43040,5949,22598,18100,1922,67463,9026,24927,7719,61910,1874,129052,13951,321,4199,14331,5337,983,4698,59396,173,14467,2972,12177,44616,6143,8437,14283,4541,4596,22478,24993,365,1170,1222,2573,42641,5842,22419,17964,1888,67023,8885,24772,7599,61425,1877,128520,13811,330,4105,14211,5314,976,4622,59339,165,14402,2927,11981,44240,6092,8419,14168,4457,4567,22123,24817,352,1147,1186,2520,42465,5797,22099,17801,1870,66518,8816,24530,7534,60992,1884,127308,13675,334,4114,14150,5287,954,4550,58754,181,14071,2947,11659,43762,6022,8379,14038,4430,4540,21830,24548,341,1136,1155,2488,42244,5736,22102,17619,1835,65945,8730,24292,7495,60498,1864,126237,13546,323,4033,14045,5225,945,4538,58343,182,13858,2931,11297,43381,6058,8279,13922,4324,4517,21485,24363,332,1130,1152,2400,41769,5654,22009,17533,1824,64969,8511,24086,7406,59819,1846,124681,13428,323,4029,13865,5078,933,4460,57618,182,13667],"age0_4":[154,504,2919,350,495,757,302,207,1384,1429,19,71,69,180,2785,424,1295,1149,97,3534,508,1583,630,5080,189,7979,937,24,248,1373,368,52,309,4757,8,999,148,502,2957,358,510,770,296,210,1389,1436,21,75,70,183,2828,431,1306,1153,96,3577,514,1609,639,5152,190,8115,960,24,258,1382,373,55,318,4838,8,998,155,522,3003,371,515,792,289,201,1390,1459,19,79,71,192,2835,445,1320,1151,94,3607,518,1623,658,5172,189,8208,989,20,259,1394,366,51,315,4870,10,1024,157,524,3028,382,526,801,287,209,1393,1478,21,75,76,190,2868,445,1329,1148,94,3649,511,1628,665,5161,190,8243,1017,22,270,1401,371,52,309,4946,10,1015,157,515,3059,395,532,805,286,210,1438,1476,22,81,82,205,2926,441,1359,1171,102,3666,525,1667,655,5209,206,8277,1010,23,273,1430,370,52,314,4960,10,1033,163,528,3123,406,532,816,283,210,1484,1528,24,85,83,208,2983,436,1426,1202,109,3763,538,1680,679,5327,210,8362,1033,23,279,1449,371,51,307,5078,10,1064,162,530,3154,410,554,818,294,212,1510,1545,24,82,83,211,3018,446,1464,1227,114,3820,543,1703,675,5441,205,8459,1042,22,288,1479,369,52,300,5194,11,1076,164,539,3185,415,561,834,300,214,1560,1570,24,84,84,218,3009,463,1467,1239,115,3884,551,1749,690,5565,219,8504,1061,28,292,1505,377,55,298,5289,11,1080,174,538,3276,420,584,859,313,225,1604,1621,26,85,85,221,3083,451,1480,1264,124,3974,558,1789,700,5698,230,8697,1072,26,298,1510,381,57,304,5371,12,1120,186,561,3313,436,586,867,333,231,1643,1649,27,84,79,218,3106,447,1518,1293,124,4046,556,1828,717,5775,225,8782,1077,26,297,1544,388,53,304,5494,13,1138,184,565,3366,439,595,860,329,234,1656,1706,25,85,78,218,3165,463,1518,1329,125,4076,558,1859,720,5842,233,8794,1098,27,307,1558,392,53,306,5487,19,1116,188,573,3368,437,586,884,342,236,1663,1732,22,82,76,215,3206,464,1557,1356,123,4145,547,1863,728,5898,242,8866,1116,24,308,1573,403,55,319,5557,19,1128,188,578,3427,444,585,891,329,233,1665,1762,19,85,85,200,3248,475,1589,1366,123,4178,528,1863,730,5973,243,8943,1135,25,314,1593,404,53,309,5583,20,1141],"age5_17":[677,2002,11086,1307,1918,2981,1091,858,5280,5670,96,271,287,770,10599,1547,5039,4347,413,13705,1949,6055,2364,18399,583,27789,3738,70,970,4376,1260,200,1238,16531,26,3772,680,1985,10976,1279,1940,2909,1077,865,5259,5690,97,268,281,740,10592,1515,5053,4345,416,13595,1923,6016,2322,18219,567,27554,3703,68,973,4315,1243,197,1239,16459,27,3732,674,1949,10790,1264,1928,2876,1081,841,5135,5606,91,259,271,738,10298,1489,4986,4295,407,13402,1912,5941,2299,17948,550,27208,3668,60,955,4249,1212,206,1215,16361,28,3697,651,1902,10575,1270,1866,2844,1070,840,5021,5549,86,249,264,705,10187,1473,4890,4203,401,13247,1852,5877,2239,17560,555,26513,3633,60,938,4207,1192,196,1174,16060,29,3615,643,1862,10457,1254,1851,2800,1056,836,5019,5493,88,248,281,697,10075,1442,4901,4200,410,13104,1836,5835,2221,17284,557,25969,3617,65,942,4158,1174,201,1176,15792,29,3598,648,1855,10327,1200,1842,2786,1028,822,5005,5462,92,241,274,715,10047,1437,4876,4149,400,13007,1781,5726,2141,17158,546,25453,3612,66,926,4087,1184,199,1160,15534,28,3553,643,1850,10137,1192,1844,2758,1030,827,4968,5380,90,233,277,727,10032,1420,4833,4099,392,12810,1745,5623,2133,16938,528,25163,3573,69,899,4063,1187,191,1127,15341,28,3496,638,1850,10109,1177,1854,2737,1022,797,4944,5327,83,226,272,724,9919,1400,4762,4095,374,12672,1701,5590,2130,16895,522,24965,3566,71,891,4055,1193,192,1111,15255,28,3486,620,1837,10077,1187,1825,2718,1006,814,4897,5301,77,225,271,718,9754,1399,4697,4123,378,12668,1687,5593,2130,16716,533,24922,3521,68,885,4021,1185,190,1098,15247,27,3464,628,1819,10045,1163,1800,2694,980,801,4841,5259,83,212,256,699,9687,1363,4664,4091,368,12567,1666,5557,2102,16615,542,24652,3468,70,869,3979,1170,194,1079,15170,22,3418,619,1799,9975,1152,1800,2673,959,803,4763,5183,79,209,247,679,9656,1361,4556,4037,358,12472,1651,5496,2087,16486,542,24411,3427,72,860,3952,1179,188,1047,15045,25,3353,626,1786,9869,1142,1793,2647,947,795,4723,5116,81,210,236,671,9614,1339,4571,3971,351,12431,1631,5456,2074,16243,532,24300,3401,68,839,3904,1174,186,1040,14982,28,3299,628,1751,9702,1165,1772,2633,935,790,4646,5088,79,204,229,643,9507,1319,4526,3941,339,12220,1574,5426,2045,16016,527,23948,3369,68,835,3842,1129,181,1020,14771,26,3227],"age18_59":[1618,8832,25747,3514,4733,8096,2374,2430,13273,14303,195,625,668,1338,24757,3171,13097,10356,974,41101,5065,14207,4211,33507,898,79431,7948,177,2205,7405,3115,521,2643,32010,75,8114,1578,8852,25575,3452,4735,8066,2360,2386,13121,14241,194,621,664,1284,24603,3128,13038,10367,968,40954,4964,14116,4150,33137,884,79006,7931,172,2186,7312,3105,516,2619,31900,71,8047,1580,8829,25202,3381,4673,7999,2303,2355,12888,14036,196,619,648,1266,24074,3101,12803,10173,950,40572,4904,13964,4099,32558,853,77780,7849,165,2172,7233,3100,529,2570,31491,67,7931,1548,8550,24497,3326,4590,7880,2235,2322,12527,13819,190,600,644,1202,23536,3060,12530,9991,922,39694,4764,13688,3992,31641,832,75344,7653,165,2141,7089,3057,504,2496,30606,69,7696,1530,8452,24128,3300,4550,7829,2228,2323,12524,13704,190,609,643,1207,23267,3039,12513,9966,933,39296,4744,13553,3955,31323,831,74289,7590,162,2139,7003,3036,520,2496,30191,69,7659,1515,8408,23278,3251,4529,7768,2187,2284,12579,13630,196,608,638,1175,23207,3052,12509,9898,917,39184,4706,13432,3899,31064,838,71641,7546,160,2124,6938,3056,516,2455,29370,69,7406,1495,8395,22986,3247,4544,7717,2202,2263,12663,13556,196,603,640,1187,23170,3032,12426,9877,931,39034,4699,13340,3911,30845,813,71397,7448,160,2111,6882,3078,507,2425,29183,68,7335,1489,8247,22452,3250,4544,7658,2192,2239,12661,13465,185,592,633,1142,22981,3026,12293,9816,914,38849,4644,13280,3874,30692,803,69455,7412,168,2092,6829,3069,500,2404,28427,70,7151,1387,8171,22372,3034,4306,7068,2195,2041,11820,12594,180,555,599,1144,21631,3009,11258,9154,912,37056,4296,12619,3592,29020,788,69362,7060,157,1951,6364,2858,462,2265,28285,73,7087,1363,8170,22236,3014,4217,6930,2174,2013,11663,12431,176,553,563,1127,21346,2948,11091,9027,888,36706,4206,12490,3506,28602,782,69050,6990,166,1887,6259,2842,458,2224,28204,69,7074,1338,8026,21963,2981,4215,6873,2117,1994,11429,12335,170,541,545,1097,21232,2908,10942,8929,885,36412,4182,12342,3463,28317,783,68436,6905,166,1905,6212,2799,443,2191,27857,75,6865,1350,7720,21623,2925,4209,6777,2101,1975,11205,12149,162,538,534,1078,21073,2879,10934,8805,862,35906,4152,12179,3443,28065,759,67635,6789,160,1852,6157,2735,435,2177,27518,74,6736,1348,7408,21425,2936,4141,6708,2036,1961,10963,12016,159,531,540,1036,20731,2824,10881,8769,871,35269,4054,12025,3388,27611,750,66595,6701,160,1863,6052,2643,427,2143,27043,76,6621],"age60p":[877,1754,9650,1610,1914,4083,1144,1642,4718,6111,88,342,371,542,9136,1174,5541,3810,533,14675,2711,5286,1390,11194,357,27916,2428,85,1142,2591,952,279,1109,11225,72,3029,871,1740,9619,1606,1907,4043,1126,1626,4671,6026,89,334,363,538,9050,1151,5493,3785,530,14564,2666,5232,1379,11094,356,27695,2416,86,1140,2609,950,282,1090,11151,68,2992,868,1731,9553,1593,1905,4015,1122,1614,4644,5945,89,332,350,539,8954,1133,5464,3729,527,14423,2630,5199,1362,11049,347,27468,2400,83,1131,2575,944,279,1084,11084,67,2954,842,1714,9477,1583,1890,3966,1102,1599,4553,5899,91,333,347,526,8903,1110,5431,3685,531,14232,2580,5126,1345,10905,351,27126,2367,81,1115,2531,939,278,1065,10946,63,2907,843,1701,9433,1579,1883,3943,1087,1592,4556,5901,86,331,340,521,8891,1113,5390,3694,532,14178,2566,5129,1348,10849,339,27052,2359,79,1114,2517,933,279,1056,10914,65,2878,823,1687,9381,1573,1876,3908,1075,1580,4521,5855,86,332,344,523,8836,1107,5354,3664,529,14128,2558,5092,1347,10758,338,26804,2337,78,1094,2491,925,280,1069,10837,63,2837,816,1679,9302,1565,1856,3873,1068,1580,4495,5821,85,333,341,540,8789,1095,5322,3627,526,14043,2545,5079,1344,10724,334,26667,2336,75,1088,2485,930,275,1061,10757,61,2828,813,1660,9110,1555,1861,3864,1061,1593,4466,5817,84,332,340,535,8761,1085,5302,3649,517,14035,2525,5058,1336,10714,328,26225,2337,73,1087,2495,933,275,1036,10542,61,2804,802,1653,9067,1528,1855,3787,1057,1549,4360,5692,78,325,326,537,8572,1090,5163,3559,508,13765,2486,4926,1297,10476,323,26072,2298,70,1065,2436,913,274,1031,10494,61,2796,795,1627,9022,1530,1834,3792,1054,1551,4331,5654,79,321,324,529,8502,1084,5146,3553,508,13704,2457,4897,1274,10433,328,26036,2276,68,1052,2429,914,271,1015,10471,61,2772,786,1591,8936,1520,1809,3762,1052,1536,4275,5593,78,312,316,526,8412,1065,5083,3506,502,13559,2425,4833,1264,10348,326,25668,2245,69,1042,2428,917,270,1006,10365,62,2737,783,1580,8902,1518,1791,3730,1040,1534,4239,5552,76,306,309,524,8351,1054,5040,3487,499,13463,2400,4794,1250,10292,331,25436,2240,71,1034,2411,913,269,1002,10286,61,2695,767,1560,8827,1513,1781,3690,1024,1533,4211,5497,75,310,298,521,8283,1036,5013,3457,491,13303,2355,4772,1243,10219,326,25195,2223,70,1017,2378,902,272,988,10221,60,2678],"students":[54,3502,1700,166,198,425,89,87,901,721,7,16,23,90,1633,101,581,806,29,4644,188,965,224,1944,33,6695,838,8,87,314,446,21,118,2786,2,629,49,3737,1965,191,213,517,91,98,1012,809,10,22,23,103,1889,123,686,927,35,5270,224,1064,249,2291,43,7529,937,7,100,352,507,24,141,3161,2,707,56,3857,1942,190,218,538,91,91,993,816,10,22,23,104,1851,132,667,951,39,5381,218,1074,240,2243,38,7453,950,4,101,355,522,23,134,3151,2,703,50,3779,1908,177,220,537,92,85,961,790,9,21,23,101,1799,128,636,920,36,5271,209,1058,235,2148,35,7189,911,4,104,349,515,22,125,3005,2,677,53,3756,1876,179,215,522,94,83,957,751,8,27,22,94,1766,124,641,928,36,5172,212,1017,236,2097,35,6989,902,3,103,323,505,21,118,2934,2,668,50,3899,1868,178,215,533,95,78,959,778,6,27,26,95,1780,119,663,944,33,5286,219,1020,249,2138,30,6925,917,3,113,342,530,22,114,2923,2,694,50,3959,1845,177,217,532,88,75,980,770,6,27,26,102,1783,118,672,953,34,5344,227,1007,254,2102,30,6965,918,3,108,331,538,21,114,2941,2,684,53,3936,1840,192,219,538,95,77,1003,781,4,27,26,98,1752,114,685,956,33,5409,226,1023,256,2117,31,6925,908,3,112,325,524,20,116,2920,2,685,49,3911,1828,190,217,542,88,77,972,788,4,26,26,95,1750,110,677,943,30,5442,223,1011,248,2093,31,6964,881,4,116,326,520,21,116,2901,3,699,51,3917,1844,190,213,544,88,84,956,795,3,29,22,94,1751,109,675,946,27,5414,223,999,246,2088,35,6918,883,4,110,324,519,23,115,2878,3,686,51,3748,1810,189,216,523,89,81,915,769,4,27,23,88,1694,109,667,891,28,5245,211,967,241,2022,41,6705,845,3,104,320,492,22,106,2779,3,617,50,3455,1742,186,211,502,89,81,904,751,4,28,22,84,1632,105,662,854,27,5063,210,931,229,1951,42,6518,839,3,101,317,460,21,106,2741,2,589,56,3232,1726,192,206,499,79,86,894,736,4,28,23,80,1592,100,647,860,28,4806,200,934,220,1936,40,6428,814,3,102,321,434,21,106,2675,2,553],"homeless":[179,824,3521,673,580,1162,281,549,2307,1932,7,64,51,116,3801,541,2170,1374,91,6624,1043,2037,643,5026,100,15141,809,25,381,860,265,42,430,3882,5,964,167,832,3542,663,579,1157,283,552,2338,1897,7,64,57,119,3831,542,2147,1390,95,6586,1044,2023,655,5013,99,15144,806,20,375,857,277,39,425,3912,2,963,166,798,3468,651,587,1169,281,554,2311,1878,6,64,57,128,3766,556,2123,1361,93,6549,1036,2002,652,4953,100,14941,802,19,388,869,270,37,398,3941,2,932,160,764,3293,633,562,1140,269,528,2280,1839,7,61,57,125,3666,546,2040,1325,96,6377,1004,1985,647,4826,101,14495,756,18,386,857,267,34,387,3847,3,913,173,752,3281,627,547,1129,259,528,2278,1822,7,57,55,134,3635,540,2042,1300,96,6345,980,2009,651,4834,102,14469,740,20,392,832,272,35,390,3816,2,929,169,747,3266,637,557,1128,258,520,2236,1812,6,54,58,135,3609,539,2024,1304,92,6314,965,1989,626,4839,109,14424,718,19,381,823,280,35,399,3743,2,901,173,726,3231,647,538,1110,266,509,2231,1783,6,59,60,132,3637,541,2007,1308,94,6286,952,1976,629,4841,98,14378,729,18,368,829,280,35,396,3692,2,890,172,685,2993,648,542,1087,274,496,2194,1781,6,58,54,125,3565,530,1994,1314,93,6315,928,1968,620,4839,92,13360,724,20,363,835,272,35,385,3442,2,800,161,634,2938,582,491,958,265,427,2027,1587,7,56,47,125,3256,541,1751,1166,93,5837,837,1772,532,4461,92,13067,662,18,327,750,237,31,371,3413,2,794,154,636,2889,611,477,913,268,424,2004,1536,5,50,42,123,3192,529,1696,1140,98,5784,813,1715,510,4342,97,12997,641,19,322,749,242,28,370,3385,2,793,148,618,2804,586,474,890,275,414,1984,1502,6,50,39,118,3162,514,1664,1147,101,5741,783,1705,504,4230,99,12753,650,18,323,710,238,31,353,3322,2,772,153,602,2740,586,476,897,268,416,1970,1478,4,53,45,113,3107,494,1660,1149,90,5700,787,1703,506,4221,95,12621,655,20,328,695,233,38,353,3269,2,760,155,591,2716,587,478,884,274,414,1971,1461,4,53,45,108,3128,470,1658,1148,93,5626,796,1691,498,4134,88,12512,665,22,348,700,236,34,339,3254,3,746],"disabled":[961,2579,12177,1797,2568,4946,1163,1508,5863,8057,110,385,427,513,11055,1342,6304,5049,614,20074,3032,7166,1980,14839,410,37264,3430,102,1339,3389,1425,299,1391,14082,60,3870,951,2582,12153,1802,2544,4914,1164,1502,5837,7995,111,378,421,512,10991,1329,6245,5029,621,20005,2994,7113,1980,14745,405,37121,3432,97,1331,3394,1432,299,1386,14044,57,3857,952,2574,12153,1785,2520,4899,1156,1501,5779,7913,115,378,418,518,10885,1320,6220,4990,617,19800,2978,7127,1974,14658,386,37026,3410,102,1338,3377,1420,302,1378,14039,57,3816,933,2544,12032,1771,2495,4853,1132,1485,5705,7867,113,375,416,509,10878,1289,6192,4946,607,19601,2937,7061,1975,14488,384,36624,3374,101,1324,3340,1426,294,1345,13903,54,3741,935,2541,12050,1769,2490,4842,1125,1481,5725,7883,110,379,416,510,10884,1287,6204,4957,610,19566,2949,7071,1987,14495,379,36580,3343,96,1338,3325,1439,294,1341,13916,57,3749,915,2537,12021,1745,2496,4828,1105,1466,5732,7862,110,380,424,506,10886,1290,6241,4964,601,19613,2940,7107,1974,14508,388,36472,3361,96,1324,3315,1447,298,1343,13912,55,3707,910,2522,11940,1738,2472,4819,1096,1467,5734,7838,107,379,420,502,10891,1290,6223,4944,605,19585,2915,7104,1970,14498,380,36503,3365,93,1322,3296,1451,299,1340,13816,53,3740,907,2526,11879,1739,2485,4804,1091,1478,5728,7852,106,374,416,505,10892,1282,6222,4959,593,19629,2898,7100,1958,14487,375,36395,3368,90,1316,3300,1463,302,1325,13754,54,3731,902,2519,11846,1734,2480,4778,1096,1446,5685,7780,102,368,409,513,10804,1281,6125,4929,580,19587,2869,7045,1935,14346,371,36396,3358,85,1303,3247,1458,301,1320,13831,54,3757,900,2480,11811,1750,2471,4759,1092,1454,5687,7771,104,361,400,504,10788,1269,6136,4934,572,19569,2846,7024,1933,14345,369,36378,3359,83,1286,3220,1463,301,1311,13807,54,3737,902,2452,11796,1741,2448,4753,1063,1448,5658,7728,105,363,392,500,10756,1252,6093,4912,567,19539,2868,6993,1943,14312,373,36210,3354,86,1292,3251,1458,303,1300,13782,55,3734,918,2432,11767,1733,2424,4723,1067,1451,5581,7661,103,354,390,495,10682,1240,6046,4873,565,19466,2832,6952,1920,14267,378,35942,3345,91,1289,3217,1444,305,1300,13622,54,3708,897,2408,11701,1732,2400,4697,1053,1450,5523,7621,102,355,384,487,10591,1207,6006,4814,554,19306,2797,6934,1903,14161,379,35660,3329,90,1285,3187,1426,305,1287,13518,54,3701],"ben_avg":[280.11,283.88,324.37,295.13,308.44,286.72,311.23,279.07,308.42,298.85,312.46,295.7,274.07,320.76,316.72,333.93,310.63,316.8,302.66,293.31,285.56,311.68,337.67,340.52,328.59,310.48,329.9,294.67,292.89,330.98,306.84,282.29,299.34,338.63,238.95,316.17,280.66,275.53,323.48,294.96,307.7,282.81,311.33,278.94,306.73,299.43,309.28,296.42,274.08,318.46,316.67,332.01,310.84,316.26,301.43,292.59,284.74,311.35,337.95,339.25,332.88,309.35,327.46,299.49,294.6,328.1,305.8,279.81,297.24,338.73,255.89,315.88,291.78,290.38,335.9,303.48,320.95,296.15,322.72,286.07,318.64,311.15,313.79,306.5,289.32,333.4,327.87,345.88,322.32,328.73,314.49,305.36,297.48,323.53,351.67,352.2,344.95,320.81,341.36,288.06,304.27,341.23,319.09,289.28,308.38,353.09,263.89,328.81,291.35,289.76,333.38,299.29,318.97,294.85,320.01,285.3,315.74,309.26,308.55,291.87,289.61,328.8,325.17,343.48,319.88,324.47,311.51,303.39,295.23,320.06,346.68,348.65,340.56,317.52,340.7,298.37,300.73,339.25,312.29,288.01,306.83,351.2,258.61,325.63,287.01,288.4,332.1,305.44,318.77,292.23,320.43,284.62,314.88,307.44,306.51,295.06,289.19,322.6,323.98,342.04,319.11,323.93,313.39,301.71,296.49,318.89,344.28,348.61,343.27,315.88,338.2,296.38,302.66,338.27,311.39,283.36,306.88,349.29,265.61,324.31,280.82,282.11,324.36,295.41,311.84,285.74,313.77,277.78,310.04,302.03,305.27,290.63,283.86,315.21,317.16,337.21,313.05,319.45,305.62,295.73,288.5,313.09,338.69,341.16,336.54,309.04,333.03,293.38,296.55,332.58,306.6,278.41,298.08,343.29,276.49,318.64,280.59,285.96,324.9,295.08,312.81,287.09,314.07,278.56,310.87,301.69,305.27,286.82,288.24,317.43,318.26,338.11,313.91,321.07,301.42,296.16,286.24,312.06,340.08,341.81,340.01,308.9,334.31,297.33,297.47,333.2,305.77,285.68,299.42,343.27,277.45,318.64,282.39,283.95,322.35,293.43,312.5,285.99,309.59,277.09,311.38,302.1,312.16,286.42,288.21,315.21,316.65,334.97,312.24,320.35,301.46,295.23,286.72,312.11,341.52,340.65,332.84,306.42,334.1,295.35,293.14,333.15,306.45,288.71,296.39,340.57,274.15,316.31,276.31,283.31,322.46,288.68,309.22,281.1,310.6,272.17,308.57,296.69,326.6,278.12,282.56,315.91,313.23,335,307.27,317.07,307.09,292.38,282.18,309.52,338.78,337.91,332.39,306.44,332.12,298.02,290.37,330.59,302.33,278.95,291.59,340.01,261.88,314.84,272.67,284,322.56,289.76,310.32,280.78,312.33,272.52,308.37,298.12,320.05,271.69,279.39,317.96,312.9,334.74,307.69,317.06,303.76,292.46,279.3,308.87,337.46,338.69,332.23,306.11,331.93,304.91,289.72,329.21,302.74,275.33,290.52,338.48,266.23,315.3,271.72,283.67,321.78,289.22,310.81,280.24,313.41,273.16,306.72,296.92,313.91,279.43,275.92,314.07,312.76,334.96,306.93,314.66,300.61,291.65,276.99,309.37,338.06,337.6,327.89,305.32,330.45,294.93,289.67,329.88,305.63,271.47,289.51,337.19,280.3,314.56,271.14,274.83,320.85,287.73,309.62,280.42,313,272.5,305.68,296.19,310.27,278.01,274.22,315.83,312.17,345.78,307.5,313.39,301.37,289.85,277.76,307.47,336.13,336.37,337.31,304.62,326.4,295.84,287.98,328.5,299.54,270.29,288.86,335.87,286.29,313.83,275.25,276.77,322.13,289.33,311.66,281.68,315.2,271.76,306.98,297.32,299.05,274.93,281.1,316.29,314.26,340.97,310.65,315.62,302.09,291.22,278.47,311.88,335.22,338.97,340.31,306.72,330.36,291.9,289.01,330.23,303.08,268.41,291.39,338.86,294.01,316.23],"ben_sum":[576469,2700514,9708060,1297103,1718323,2930279,885440,961670,4729331,5047034,68429,233311,229399,508398,9114384,1181113,4843268,3703718,364707,14222656,1904717,5051085,1523580,12884752,371308,29296324,2831893,62175,838834,2840479,1038335,183774,962969,12494782.42,29391,2939768,569449,2629380,9654532,1280443,1714215,2885532,880764,949787,4663158,5029569,68042,230912,226666,493608,9063762,1166335,4822622,3701497,360513,14150590,1869333,5019816,1513679,12751137,371160,29091399,2808270,61995,840504,2801641,1032367,182713,947307,12471680,29427,2915569,592306,2771107,9930899,1296464,1776770,3003270,905543,968631,4796126,5166350,68721,238148,234348,511106,9246829,1207828,4944361,3793533,372045,14663545,1931866,5187230,1568104,13111858,375648,29829170,2909720,58477,863515,2892914,1079177,192083,968007,12889162,29556,3002679,580082,2691559,9656701,1263296,1741898,2951452,873954,955199,4645529,5080161,66647,223280,230241,485309,9025977,1181917,4836660,3683054,364779,14307499,1875575,5046320,1517402,12699200,365764,28846347,2845494,60270,843255,2824251,1044313,184615,937972,12554162,28447,2908491,571440.27,2654168.99,9535158.83,1285297.73,1733770.18,2917007.21,868678.2,950619.23,4633790.03,5029692.92,65593.87,226307.39,229619.63,478740.93,8950056.55,1179341.52,4818953.43,3678533.23,368542.08,14125479.27,1883037.48,5014503.19,1503825.24,12617893.62,368671.96,28473329.48,2810463.86,59275.7,848346.78,2796470.44,1035667.76,184180.98,936287.26,12388255,29748.53,2887313.03,553206,2590596,9091696,1232141,1693311,2836301,842167,918604,4581399,4919434,66549,222333,226802,463675,8757125,1167428,4732931,3607524,356966,13841614,1823620,4886015,1468202,12289921,363132,27201821,2746843,58675,826202,2736125,1022521,183469,904668,11959507,30414,2765129,547436.2,2623074.45,9025929.92,1231678.99,1698885.61,2835340.09,849562.87,920092.1,4620499.82,4890061.62,66242.95,219988.85,230019,474240.75,8776127.86,1162437.15,4725604.86,3621647.11,353865.92,13829881.44,1810497.75,4854456.61,1475251.96,12276196.15,358712.6,27138598.36,2733333.22,59168,824275.69,2743250.68,1026163.52,185975.65,904258.8,11934324.85,29965,2745999.2,549526,2565766,8794596,1223587,1704056,2805516,834347,914106,4616881,4872920,66491,217678,229419,462099,8690960,1153311,4666987,3606789,347890,13766894,1798573,4844495,1476055,12217831,346488,26404319,2728908,60842,812578,2737511,1026290,187659,883825,11648352,29882,2686723,515047,2542398,8775025,1152394,1627721,2611743,836444,849174,4367865,4569319,66954,204421,216726,465337,8231613,1152390,4313141,3399642,348850,13184443,1691925,4623679,1388984,11686250,343689,26396545,2619461,58114,770359,2590514,966246,173785,840952,11611349,29069,2660724,503616,2537555,8748480,1156707,1609634,2588489,837980,842620,4328848,4551050,64970,199150,207306,464860,8163443,1135774,4273750,3367507,341730,13106173,1648991,4577413,1359947,11618604,344527,26288314,2596384,60981,755016,2550693,960895,170704,825080,11574293,28753,2658600,493989,2490932,8646289,1142122,1602827,2563039,828341,834511,4239786,4499272,62781,199513,201143,450690,8096723,1128481,4215396,3312776,337283,12981315,1617083,4534686,1350556,11488491,342647,26005129,2564963,58396,755450,2543077,958140,165325,812377,11429855,31674,2598262,492383,2326718,8540616,1126177,1590199,2536949,821932,830047,4163320,4443494,59262,195994,195519,445957,8021248,1154219,4211244,3269252,331809,12746515,1608520,4467278,1331066,11374282,348104,25687022,2507096,58281,736940,2516003,924071,162446,803617,11283684,32065,2554560,494894,2259806,8519383,1134735,1586351,2527199,806914,824799,4107688,4415276,55922,193273,198179,434903,7982196,1122121,4240690,3277080,332600,12611467,1583677,4484487,1316746,11326651,345411,25552464,2511086,57212,736113,2495863,910451,161046,799852,11229623,32635,2536816]},"map":{"viewBox":"0 0 1000 737","paths":{"41001":"M942.1 254.4L928.9 262L926 265.7L919.3 283.5L915.2 298.6L907.9 307.2L907.1 310.5L910.2 332.9L909.3 339.7L873.6 339L873.6 324.1L860.6 314.4L813.6 314.5L791.2 339.3L781.4 346.8L748.6 347L752.1 333.3L759.4 325.7L759.6 312.9L772.2 289.5L763.9 279.7L747.7 276.3L745.9 269.2L774.8 261.5L773.4 242.3L780.8 242.5L779.8 225.9L793.9 210.9L813.9 219.4L829.4 208.6L837.6 220L864 219.9L864.1 205L960.4 205.1L952.8 215.7L951.2 222.5L952.1 225.9L954.4 230.2L951.9 238L942.1 254.4Z","41003":"M117.4 266.7L173.5 266.8L182.8 277.7L171.6 281.1L159.7 295.2L165.4 303.5L166.5 314.6L161.8 325.7L169.2 342L96.1 342.1L90.9 331.5L103.5 328.8L102.9 316.3L118.1 316.3L117.4 266.7Z","41005":"M353 174.2L355 175.5L354.8 179.2L352.4 179L347 186.6L357.7 207.2L339.6 216.7L348.4 238.3L266.7 238.3L252.7 232.5L218.1 196.3L224.2 174L208.3 174L208.2 164L223.6 161.5L223.6 144L235.3 144.1L235 143.5L235.8 142.6L234.9 141.9L233.8 139.8L337.8 139.1L353 154.3L353 174.2Z","41007":"M72.1 83.8L73.1 74.5L72.3 62.3L70.8 58.4L69.2 57L69.1 55.7L72 51.7L73.6 50.8L76 50.3L77.2 44.8L77 39.2L76.5 34.1L73.3 22L67 7.9L65.3 6.9L66.9 5.7L68 5.5L69.7 7.8L69.9 10L74.5 11.3L77.3 13.4L80.1 17.3L86.2 19.3L87.7 18.8L87.9 17.2L85.2 15L84.8 14.1L85.1 13.8L88.2 13.3L90.3 13.6L98 10.7L100.8 11.9L104.6 12L109.5 8.8L113.2 9.5L114.5 7.4L114.9 5.7L116.1 5.2L117.1 5.2L119.5 7L124.2 3.7L124.2 1.8L132.1 0L133.2 0.3L136.6 3.4L139.1 6.9L138.7 15.1L146 21.2L147 21.2L147.3 84.4L103 85.5L72.1 83.8Z","41009":"M165.6 16.7L171.3 13.9L177.6 14.5L203.8 32L214.9 53.1L218.5 69.2L218.4 72.2L217.1 76.6L217.2 79.2L220.4 84.2L221.4 87.9L221.3 93.2L200.7 94.4L188.1 84.5L147.3 84.4L147 21.2L157.3 21.5L165.6 16.7Z","41011":"M91.5 599.4L51.9 620.6L50.7 589.1L36.5 570.9L9 570.9L11.8 563.1L14.4 550.9L14.9 546.4L14.6 543.2L15.9 541.3L19.4 526.8L19.4 524.6L21 516.6L20.2 513.1L18.5 510.5L22.2 504.8L24.6 504.1L26.1 502.6L29.4 496.3L32.8 488L36.7 476.7L39.4 467.2L41.2 458L83.7 458.4L83.7 474.3L90.9 474.3L90.8 488.9L97.5 488.7L97.5 518.7L104.9 518.7L105.1 548.1L97.9 548.8L97.7 563.8L90.4 563.8L91.5 599.4Z","41013":"M425.9 323.6L440.6 323.7L440.6 308.8L460.5 308.8L460.5 294L515.1 293.8L515.1 315.5L560.1 315.4L560.2 323.8L575.3 323.8L575.3 338.1L605.4 338L605.1 398L590.5 398L590.3 442.9L530.9 442.8L530.9 427.9L516 427.9L516 413L470.3 413.1L470.3 398.3L440.8 397.6L440.7 367.9L426.5 367.1L425.9 323.6Z","41015":"M9 570.9L36.5 570.9L50.7 589.1L51.9 620.6L91.5 599.4L95.8 597.8L102 601L103.4 600.3L89.1 626.4L82.4 648.5L67.3 649.9L63.1 668.6L65.1 673.5L81.6 674.6L88.1 681.7L94.1 694.7L86 711.1L90.4 736.2L42.1 735.7L41.8 734.4L34.9 727.5L32.8 727.5L31.3 726.5L26.1 719.4L24.3 715.6L24.8 712.1L24.3 710.9L23.6 710.6L22.9 708.1L23.8 707.4L23.7 704.3L21.9 702.1L21.6 697.7L20.9 696.3L17.5 692.2L18.2 687.5L17.5 682.4L15.2 678.2L15.8 667.3L14.5 659.6L16.1 655.9L16.2 650.7L20 637.8L20.1 636.4L18.7 632.5L18.7 627.4L16.8 621.4L12.6 619L12.9 616.6L9.7 609.2L7.5 607.6L5.2 608.8L4.7 608.5L3.5 599.4L0 590.6L6.5 577.4L9 570.9Z","41017":"M340.4 346.4L335 323.3L425.9 323.6L426.5 367.1L440.7 367.9L440.8 397.6L470.3 398.3L470.3 413.1L516 413L516 427.9L530.9 427.9L530.9 442.8L575.4 442.9L575.6 458L516 457.9L516 457.1L315.2 457.2L319.9 455.2L317.3 449.2L320.4 431.6L318.6 415.6L325.4 405.8L331.7 406.1L344.2 373.4L340.4 346.4Z","41019":"M41.2 458L47.5 423.8L48.7 414.4L77.5 414L77.5 408.3L89.6 400.4L105 400.4L115.4 404.7L120.3 413.6L133.8 423.6L148.9 423.8L148.9 428.8L174.9 428.9L175 458.8L178.6 470.1L223.8 469.4L224 487.9L299.2 487.3L314.3 504L318.8 518.1L310.9 525.7L304.2 550L280.7 551.5L280.7 563.7L266 563.8L258.7 573.5L231.8 583.6L217.3 601.1L173.2 605.2L163.5 614.4L146.7 609.3L137 614.3L103.5 608L103.4 600.3L102 601L95.8 597.8L91.5 599.4L90.4 563.8L97.7 563.8L97.9 548.8L105.1 548.1L104.9 518.7L97.5 518.7L97.5 488.7L90.8 488.9L90.9 474.3L83.7 474.3L83.7 458.4L41.2 458Z","41021":"M482 91.7L484.3 90.2L489.7 90.1L493.6 91.5L500.3 98.1L503.2 99.1L512.9 98.2L536.7 93.6L541.7 87.4L545.3 85.5L562.9 78.8L562 174.3L577.4 174.6L577.3 189.4L592.5 189.8L588.7 207L501.6 206.9L501.7 205.8L500.5 204.4L505.6 201.2L503.3 185.5L496 181.3L497.9 148.9L501.5 138.5L518.6 126.7L482 91.7Z","41023":"M605.4 338L605.8 249.1L603.3 219.6L745.9 219.4L779.8 225.9L780.8 242.5L773.4 242.3L774.8 261.5L745.9 269.2L747.7 276.3L763.9 279.7L772.2 289.5L759.6 312.9L759.4 325.7L752.1 333.3L748.6 347L781.4 346.8L781.9 384L737.5 384L709.1 382.7L709.1 397.8L605.1 398L605.4 338Z","41025":"M785.7 735.9L714 736.7L641.9 736.4L641.3 606.4L569.7 606.8L571.2 532.3L575.6 532.3L575.4 442.9L590.3 442.9L590.5 398L709.1 397.8L709.1 382.7L737.5 384L781.9 384L781.4 429L783.5 687.8L785.9 687.9L785.7 735.9Z","41027":"M326.9 106L327.8 104.6L327.7 103.1L332 99.3L338.9 96.9L348.3 99.1L351.7 99L361.8 97.1L373.3 93.5L382 97.9L384.6 98.6L384.7 129.2L379.5 129.2L379.6 174.2L353 174.2L353 154.3L327.1 129L325.2 107L326.9 106Z","41029":"M163.5 685.9L163.5 614.4L173.2 605.2L217.3 601.1L231.8 583.6L258.7 573.5L266 563.8L280.7 563.7L279.8 734.1L268.8 733.7L237.1 734.6L191.8 734.9L172.8 734L163.4 734.7L163.5 685.9Z","41031":"M341 273.1L345.3 248.7L516.9 249.4L515.1 293.8L460.5 294L460.5 308.8L440.6 308.8L440.6 323.7L335 323.3L341 273.1Z","41033":"M163.5 685.9L163.4 734.7L149 735.5L114.7 735.4L90.4 736.2L86 711.1L94.1 694.7L88.1 681.7L81.6 674.6L65.1 673.5L63.1 668.6L67.3 649.9L82.4 648.5L89.1 626.4L103.4 600.3L103.5 608L137 614.3L146.7 609.3L163.5 614.4L163.5 685.9Z","41035":"M299.2 487.3L299.4 467.2L315.2 457.2L398 456.9L398 487.6L396.1 501.7L395.9 606.8L453.6 607.3L454.1 736.5L385.4 735.9L279.8 734.1L280.7 551.5L304.2 550L310.9 525.7L318.8 518.1L314.3 504L299.2 487.3Z","41037":"M398 456.9L516 457.1L516 457.9L575.6 458L575.6 532.3L571.2 532.3L569.7 606.8L641.3 606.4L641.9 736.4L588.7 735.8L527.4 736.6L454.1 736.5L453.6 607.3L395.9 606.8L396.1 501.7L398 487.6L398 456.9Z","41039":"M299.2 487.3L224 487.9L223.8 469.4L178.6 470.1L175 458.8L174.9 428.9L148.9 428.8L148.9 423.8L133.8 423.6L120.3 413.6L115.4 404.7L105 400.4L89.6 400.4L77.5 408.3L77.5 414L48.7 414.4L53.2 372.9L52.7 369.2L53.8 361.3L54.8 345.2L54 343.3L96.1 342.1L169.2 342L171.5 356.5L203.6 356.4L208.7 341.3L221.5 340.9L244.2 351.6L267.8 353.5L275.2 347.3L340.4 346.4L344.2 373.4L331.7 406.1L325.4 405.8L318.6 415.6L320.4 431.6L317.3 449.2L319.9 455.2L315.2 457.2L299.4 467.2L299.2 487.3Z","41041":"M67.7 210.9L102.2 211.1L102.3 263.6L117.4 266.7L118.1 316.3L102.9 316.3L103.5 328.8L90.9 331.5L96.1 342.1L54 343.3L54.8 336.7L55.9 333.7L57.9 319.3L59.9 317.1L59.2 316.1L58.5 316.7L57.9 307L60 286.2L59.7 285.3L58.1 286L57.9 285.7L60.2 283.7L61.1 277.4L60.9 275.6L59.6 273.2L60.5 269.8L61 263.9L60.1 259.5L59 258L59.1 253.4L60 247.7L61.6 246.5L64.3 235.7L67.7 210.9Z","41043":"M159.7 295.2L171.6 281.1L182.8 277.7L173.5 266.8L173.3 265.6L175.4 263.7L174.2 261.8L184.3 262.1L191.1 272.6L216.8 254.6L238.9 255L256.4 260.8L279.9 261.2L287 270.7L296.5 266.9L311.4 272.8L341 273.1L335 323.3L340.4 346.4L275.2 347.3L267.8 353.5L244.2 351.6L221.5 340.9L208.7 341.3L203.6 356.4L171.5 356.5L169.2 342L161.8 325.7L166.5 314.6L165.4 303.5L159.7 295.2Z","41045":"M938.4 405L935.8 412.8L934.1 414.2L930.4 424L930.4 735.3L785.7 735.9L785.9 687.9L783.5 687.8L781.4 429L781.9 384L781.4 346.8L791.2 339.3L813.6 314.5L860.6 314.4L873.6 324.1L873.6 339L909.3 339.7L910.2 343.7L912.6 346.3L928.6 348.9L930.3 348L936.7 349.1L945.7 360L946.6 361.4L946.8 363.3L942.1 373.3L941.7 392.9L938.4 405Z","41047":"M348.4 238.3L348.5 239L347 240.1L346.1 242.6L346.3 243.3L347.4 244L347.4 245.3L346.5 247.3L345.3 248.7L341 273.1L311.4 272.8L296.5 266.9L287 270.7L279.9 261.2L256.4 260.8L238.9 255L216.8 254.6L191.1 272.6L184.3 262.1L174.2 261.8L180.5 250.8L169.8 247.3L177.9 231L187 227L183.3 205.7L192.3 198L187 180.4L196.5 169.7L204.2 174.4L210.5 173.9L224.2 174L218.1 196.3L252.7 232.5L266.7 238.3L348.4 238.3Z","41049":"M579.1 74.7L587.2 72.7L590.9 73L603.6 71.1L609.4 62.7L612.2 60.3L615.8 59.3L621.6 62.2L626.1 62.6L633 61.3L632.7 114.8L655.7 115L655.7 129.8L668.5 129.8L668.3 204.4L666.2 219.4L588.6 219.6L588.7 207L592.5 189.8L577.3 189.4L577.4 174.6L562 174.3L562.9 78.8L579.1 74.7Z","41051":"M284.8 124.3L290.6 121.5L292.8 119.2L298.1 118L301.7 118.5L303 118.2L317.6 111.4L325.2 107L327.1 129L337.8 139.1L233.8 139.8L234.9 141.9L235.8 142.6L235 143.5L235.3 144.1L223.6 144L223.6 129.2L221 127.4L200.7 109.5L200.7 94.4L221.3 93.2L220 98.2L219.8 101.5L221.1 105.5L232.1 112.2L235.9 113.6L254.7 118.2L268.5 119.5L271.9 120.6L274.6 124.2L279.1 125L282.6 125L284.8 124.3Z","41053":"M173.5 266.8L120.1 267L102.3 263.6L102.4 205.6L183.3 205.7L187 227L177.9 231L169.8 247.3L180.5 250.8L174.2 261.8L175.4 263.7L173.3 265.6L173.5 266.8Z","41055":"M500.5 204.4L472.6 204.2L473.3 196.1L452.9 183.8L436.2 181L435.3 169.4L444.6 165.2L455.4 149.6L460.8 130.2L453.8 127.8L449.6 108.2L455.2 104.8L457 103L465.3 100.5L477.6 95.4L482 91.7L518.6 126.7L501.5 138.5L497.9 148.9L496 181.3L503.3 185.5L505.6 201.2L500.5 204.4Z","41057":"M72.1 83.8L103 85.5L147.3 84.4L147.3 96.6L132 101.7L154.9 114.1L137.2 128.9L134.4 143.9L134.6 181.4L94.9 181.5L94.9 205.5L102.4 205.6L102.2 211.1L67.7 210.9L67.7 210.4L66.1 210.1L66.8 205.4L67.5 204.1L69.6 202.5L71.3 193.6L72.2 184L71.6 181.3L72.9 170.4L72.7 164.1L71.6 160.6L70.9 160.3L67.3 160.7L67.4 160.1L70.8 158.8L71.6 157.6L72.5 152.1L73.2 144.5L71.2 134.3L72.5 133.7L73.5 130.8L74.8 121.4L73.6 120.3L74.3 117.8L75.8 104.7L75.8 96.6L75.3 93.4L72.2 88.3L70.4 87.4L70.5 86.3L72.1 83.8Z","41059":"M810.4 46.3L812.8 46.3L812.8 70.4L813.4 70.4L813.3 77.9L804.5 77.9L801.8 100.1L795.6 100.1L795.6 137.6L785.6 137.6L785.6 145.1L757.1 144.8L757.1 157.5L723.8 159.2L723.9 174.3L729 184.8L742.5 184.7L742.2 204.8L745.9 219.4L666.2 219.4L668.3 204.4L668.5 129.8L655.7 129.8L655.7 115L632.7 114.8L633 61.3L639.9 60L646.6 57.9L654.6 56.8L662.3 58.8L665.5 58.9L670.8 58L674.9 56.3L683.1 51.7L685.4 50L688 46.4L810.4 46.3Z","41061":"M745.9 219.4L742.2 204.8L742.5 184.7L729 184.8L723.9 174.3L723.8 159.2L757.1 157.5L757.1 144.8L785.6 145.1L785.6 137.6L795.6 137.6L795.6 100.1L801.8 100.1L804.5 77.9L813.3 77.9L813.4 70.4L841.3 70.4L841.3 85.5L836.2 85.4L836.3 99.9L843.8 112.3L843.8 130L849.1 129.9L851.6 155.7L861.6 160.4L869.2 172.5L874.7 190.2L900.6 190.1L900.7 204.7L864.1 205L864 219.9L837.6 220L829.4 208.6L813.9 219.4L793.9 210.9L779.8 225.9L745.9 219.4Z","41063":"M859.1 46.6L944.1 47.2L949.1 56.4L950.2 60.7L951.3 62.9L959.7 72.6L979 83.5L983.8 84.5L989.5 89.1L991.1 92.2L991.1 99.5L992 101.3L996.8 106.5L1000 112.6L1000 114.8L988.9 132.7L974 163.3L967.1 194.2L960.4 205.1L900.7 204.7L900.6 190.1L874.7 190.2L869.2 172.5L861.6 160.4L851.6 155.7L849.1 129.9L843.8 130L843.8 112.3L836.3 99.9L836.2 85.4L841.3 85.5L841.3 70.4L812.8 70.4L812.8 46.3L859.1 46.6Z","41065":"M348.4 238.3L339.6 216.7L357.7 207.2L347 186.6L352.4 179L354.8 179.2L355 175.5L353 174.2L379.6 174.2L379.5 129.2L384.7 129.2L384.6 98.6L389.5 99.3L393.1 97.6L397.4 97.2L400.6 98.1L412.5 103.1L414.4 106.7L415 110.2L428.5 107.3L431.2 106.3L446.1 105.6L449.6 108.2L453.8 127.8L460.8 130.2L455.4 149.6L444.6 165.2L435.3 169.4L436.2 181L452.9 183.8L473.3 196.1L472.6 204.2L500.5 204.4L501.7 205.8L506.5 241.7L516.9 249.4L345.3 248.7L346.5 247.3L347.4 245.3L347.4 244L346.3 243.3L346.1 242.6L347 240.1L348.5 239L348.4 238.3Z","41067":"M221 127.4L223.6 129.2L223.6 161.5L208.2 164L175.2 144L134.4 143.9L137.2 128.9L154.9 114.1L132 101.7L147.3 96.6L147.3 84.4L188.1 84.5L200.7 94.4L200.7 109.5L221 127.4Z","41069":"M516.9 249.4L506.5 241.7L501.6 206.9L588.7 207L588.6 219.6L603.3 219.6L605.8 249.1L605.4 338L575.3 338.1L575.3 323.8L560.2 323.8L560.1 315.4L515.1 315.5L515.1 293.8L516.9 249.4Z","41071":"M210.5 173.9L204.2 174.4L196.5 169.7L187 180.4L192.3 198L183.3 205.7L94.9 205.5L94.9 181.5L134.6 181.4L134.4 143.9L175.2 144L208.2 164L208.3 174L210.5 173.9Z"},"names":{"41001":"Baker","41003":"Benton","41005":"Clackamas","41007":"Clatsop","41009":"Columbia","41011":"Coos","41013":"Crook","41015":"Curry","41017":"Deschutes","41019":"Douglas","41021":"Gilliam","41023":"Grant","41025":"Harney","41027":"Hood River","41029":"Jackson","41031":"Jefferson","41033":"Josephine","41035":"Klamath","41037":"Lake","41039":"Lane","41041":"Lincoln","41043":"Linn","41045":"Malheur","41047":"Marion","41049":"Morrow","41051":"Multnomah","41053":"Polk","41055":"Sherman","41057":"Tillamook","41059":"Umatilla","41061":"Union","41063":"Wallowa","41065":"Wasco","41067":"Washington","41069":"Wheeler","41071":"Yamhill"}}}</script>
+<script>
+// snap-2071-dashboard build 2071.2026-09-12.4
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById('snap-data').textContent);
+var M = D.metrics, G = D.groups, META = D.meta;
+var nf  = new Intl.NumberFormat('en-US');
+var nf2 = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+// county rows indexed by month then fips
+var idx = {};
+for (var i = 0; i < D.cty.FIPS_Code.length; i++){
+  var k = D.cty.YYYYMM[i] + '|' + D.cty.FIPS_Code[i];
+  idx[k] = i;
+}
+var fipsName = {};
+D.counties.forEach(function(c){ fipsName[c.fips] = c.name; });
+
+var state = { month: META.latest, geo: 'SW', shade: 'ind',
+               sortKey: 'name', sortDir: 'asc' };
+
+function monthLabel(ym){
+  var j = META.months.indexOf(ym);
+  return j < 0 ? String(ym) : META.monthLbls[j];
+}
+function valueAt(geo, id, ym){
+  if (geo === 'SW'){
+    var k = D.sw.YYYYMM.indexOf(ym);
+    return k < 0 ? null : D.sw[id][k];
+  }
+  var r = idx[ym + '|' + geo];
+  return (r === undefined) ? null : D.cty[id][r];
+}
+function fmt(v, m){
+  if (v === null || v === undefined || !isFinite(v)) return null;
+  if (m.fmt === 'usd0')  return '$' + nf.format(Math.round(v));
+  if (m.fmt === 'usd2')  return '$' + nf2.format(v);
+  if (m.fmt === 'num2')  return v.toFixed(2);
+  return nf.format(Math.round(v));
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                  .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function metricsInOrder(){
+  var out = [];
+  G.forEach(function(g){ M.forEach(function(m){ if (m.group === g.id) out.push(m); }); });
+  return out;
+}
+
+// ---------- link the shading control to its metric box
+var HL_BG = '#eaf3fb', HL_LINE = '#2c5f9e';
+function markShaded(){
+  var tiles = document.querySelectorAll('.tile');
+  for (var i = 0; i < tiles.length; i++){
+    var t = tiles[i], on = (t.dataset.metric === state.shade);
+    t.classList.toggle('shaded', on);
+    t.style.background = on ? HL_BG : '';
+    t.style.boxShadow  = on ? 'inset 0 0 0 2px ' + HL_LINE : '';
+    var v = t.querySelector('.val'); if (v) v.style.color = on ? HL_LINE : '';
+    var l = t.querySelector('h4');   if (l) l.style.color = on ? '#143156' : '';
+    if (on) t.setAttribute('aria-current', 'true');
+    else    t.removeAttribute('aria-current');
+  }
+}
+
+// ---------- one tile
+function tile(m){
+  var ym  = state.month;
+  var cur = valueAt(state.geo, m.id, ym);
+  var vTxt = fmt(cur, m);
+
+  var html = '<article class="tile" data-metric="'+m.id+'">' +
+    '<div class="tile-hd"><h4>'+esc(m.label)+'</h4>' +
+    '<button class="info" type="button" aria-label="What does &quot;'+esc(m.label)+
+    '&quot; mean?" data-tip="'+esc(m.tip)+'">i</button></div>' +
+    '<div class="val'+(vTxt===null?' na':'')+'">'+(vTxt===null?'Not shown':vTxt)+'</div>' +
+    (m.note ? '<p class="note">'+esc(m.note)+'</p>' : '');
+
+  if (state.geo !== 'SW'){
+    var swv = valueAt('SW', m.id, ym), swTxt = fmt(swv, m), line;
+    if (swTxt === null)      line = 'No statewide figure';
+    else if (cur === null)   line = 'Statewide <b>' + swTxt + '</b>';
+    else if (m.cmp === 'share' && swv !== 0){
+      var sh = cur / swv * 100;
+      line = (sh > 0 && sh < 0.05 ? 'less than 0.1' : sh.toFixed(1)) +
+             '% of statewide <b>' + swTxt + '</b>';
+    } else {
+      var d = cur - swv;
+      line = (Math.abs(d) < 0.005 ? 'Level with' :
+              fmt(Math.abs(d), m) + ' ' + (d > 0 ? 'above' : 'below')) +
+             ' statewide <b>' + swTxt + '</b>';
+    }
+    html += '<div class="cmp">' + line + '</div>';
+  }
+  return html + '</article>';
+}
+
+// ---------- figures
+function renderFigures(){
+  var name = state.geo === 'SW' ? 'Oregon, statewide' : (fipsName[state.geo] + ' County');
+  document.getElementById('scope-name').textContent =
+    name + ' (' + monthLabel(state.month) + ')';
+  document.getElementById('scope-sub').textContent =
+    state.geo === 'SW'
+      ? 'Statewide totals are built from all 36 counties. Select a county to compare it with them.'
+      : 'Each measure is shown against the statewide figure.';
+
+  var out = '';
+  G.forEach(function(g){
+    var ms = M.filter(function(m){ return m.group === g.id; });
+    if (!ms.length) return;
+    out += '<div class="grp-hd"><h3>'+esc(g.label)+'</h3></div>' +
+           ms.map(tile).join('');
+  });
+  document.getElementById('groups').innerHTML = out;
+  markShaded();
+  renderTable();
+
+  var fn = 'Data for ' + monthLabel(state.month) + '. Page generated ' +
+           META.generated + ' by ' + META.agency + '.';
+  if (META.suppress > 0) fn += ' County counts below ' + META.suppress +
+      ' are withheld to protect privacy and appear as "Not shown".';
+  window.SNAP_BUILD = META.build;
+  var fnEl = document.getElementById('foot-note');
+  fnEl.textContent = fn;
+  if (META.contact && !document.getElementById('contact-line')){
+    var p = document.createElement('p'); p.id = 'contact-line';
+    var a = document.createElement('a');
+    a.href = META.contact; a.textContent = 'Questions about these figures';
+    p.appendChild(a); fnEl.parentNode.insertBefore(p, fnEl.nextSibling);
+  }
+}
+
+// ---------- all-counties table for the selected month
+function sortedCounties(){
+  var ym = state.month, key = state.sortKey, dir = state.sortDir === 'asc' ? 1 : -1;
+  var list = D.counties.slice();
+  if (key === 'name'){
+    list.sort(function(a, b){ return dir * a.name.localeCompare(b.name); });
+    return list;
+  }
+  list.sort(function(a, b){
+    var x = valueAt(a.fips, key, ym), y = valueAt(b.fips, key, ym);
+    var xb = (x === null || !isFinite(x)), yb = (y === null || !isFinite(y));
+    if (xb && yb) return a.name.localeCompare(b.name);   // blanks last, either way
+    if (xb) return 1;
+    if (yb) return -1;
+    if (x === y) return a.name.localeCompare(b.name);
+    return dir * (x < y ? -1 : 1);
+  });
+  return list;
+}
+
+function sortTh(key, label, cls, title){
+  var on  = state.sortKey === key;
+  var ar  = !on ? '' : (state.sortDir === 'asc' ? '\u25b2' : '\u25bc');
+  var aria = on ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+  return '<th scope="col" aria-sort="'+aria+'"'+(cls ? ' class="'+cls+'"' : '')+
+         (title ? ' title="'+esc(title)+'"' : '')+
+         '><button type="button" data-sort="'+esc(key)+'">'+esc(label)+
+         '<span class="ar" aria-hidden="true">'+ar+'</span></button></th>';
+}
+
+function joinList(a){
+  if (a.length < 3) return a.join(' and ');
+  return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+}
+
+function renderTable(){
+  var cols = metricsInOrder(), ym = state.month;
+
+  var h = '<thead><tr>' + sortTh('name', 'Area', 'mo') .replace('<th', '<th rowspan="2"');
+  G.forEach(function(g){
+    var n = M.filter(function(m){ return m.group === g.id; }).length;
+    if (n) h += '<th class="grp" colspan="'+n+'" scope="colgroup">'+
+                esc(g.label)+'</th>';
+  });
+  h += '</tr><tr>';
+  cols.forEach(function(m){
+    h += sortTh(m.id, m.short + (m.note ? '\u2020' : ''), null,
+                m.label + (m.note ? ' - ' + m.note : ''));
+  });
+  h += '</tr></thead><tbody>';
+
+  function row(label, geo, cls){
+    var r = '<tr'+(cls?' class="'+cls+'"':'')+' data-fips="'+geo+'">' +
+            '<th scope="row" class="mo">'+esc(label)+'</th>';
+    cols.forEach(function(m){
+      var v = fmt(valueAt(geo, m.id, ym), m);
+      r += '<td>'+(v === null ? '\u2014' : v)+'</td>';
+    });
+    return r + '</tr>';
+  }
+  h += row('Oregon, statewide', 'SW', 'sw');       // stays on top whatever the sort
+  sortedCounties().forEach(function(c){
+    h += row(c.name, c.fips, c.fips === state.geo ? 'cur' : '');
+  });
+
+  var tbl = document.getElementById('hist');
+  tbl.innerHTML = '<caption id="hist-cap" class="vh">SNAP general caseload by ' +
+                  'county for ' + monthLabel(ym) + '</caption>' + h + '</tbody>';
+
+  var sortedBy = state.sortKey === 'name' ? 'county name' :
+    (M.filter(function(m){ return m.id === state.sortKey; })[0] || {}).label;
+  var noted = cols.filter(function(m){ return m.note; });
+  document.getElementById('hist-foot').textContent = noted.length
+    ? '\u2020 ' + joinList(noted.map(function(m){ return m.label; })) +
+      ' ' + (noted.length > 1 ? 'are averages' : 'is an average') + ' ' +
+      noted[0].note.replace(/^Among/, 'among') + '.'
+    : '';
+  document.getElementById('hist-sub').textContent =
+    monthLabel(ym) + '. Sorted by ' + sortedBy +
+    (state.sortKey === 'name' ? '' :
+      (state.sortDir === 'asc' ? ', lowest first' : ', highest first')) +
+    '. Select a column heading to sort, or a row to switch to that county.';
+}
+
+function sortBy(key){
+  if (state.sortKey === key){
+    state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.sortKey = key;
+    state.sortDir = (key === 'name') ? 'asc' : 'desc';   // biggest first for figures
+  }
+  renderTable();
+}
+
+// ---------- map
+var mapPaths = {};
+function buildMap(){
+  var svg = '<svg class="ormap" viewBox="'+D.map.viewBox+'" xmlns="http://www.w3.org/2000/svg" '+
+            'role="group" aria-labelledby="map-title">';
+  Object.keys(D.map.paths).forEach(function(f){
+    svg += '<path d="'+D.map.paths[f]+'" data-fips="'+f+'" tabindex="0" role="button" '+
+           'aria-label="'+esc(D.map.names[f])+' County"><title>'+esc(D.map.names[f])+
+           ' County</title></path>';
+  });
+  svg += '</svg>';
+  var holder = document.getElementById('map-holder');
+  holder.innerHTML = svg;
+  holder.querySelectorAll('path').forEach(function(p){ mapPaths[p.dataset.fips] = p; });
+
+  holder.addEventListener('click', function(e){
+    var p = e.target.closest('path[data-fips]'); if (p) select(p.dataset.fips);
+  });
+  holder.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var p = e.target.closest('path[data-fips]');
+    if (p){ e.preventDefault(); select(p.dataset.fips); }
+  });
+
+  var sel = document.getElementById('shade');
+  sel.innerHTML = metricsInOrder().map(function(m){
+    return '<option value="'+m.id+'">'+esc(m.label)+'</option>';
+  }).join('');
+  sel.value = state.shade;
+  sel.addEventListener('change', function(){
+    state.shade = sel.value; shadeMap(); markShaded();
+  });
+  shadeMap();
+}
+
+function shadeMap(){
+  var m = M.filter(function(x){ return x.id === state.shade; })[0] || M[0];
+  var vals = [], byC = {};
+  D.counties.forEach(function(c){
+    var v = valueAt(c.fips, m.id, state.month);
+    byC[c.fips] = v;
+    if (v !== null && isFinite(v)) vals.push(v);
+  });
+  vals.sort(function(a,b){ return a-b; });
+  function q(p){ if(!vals.length) return 0;
+    var i=(vals.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i);
+    return vals[lo] + (vals[hi]-vals[lo])*(i-lo); }
+  var cuts = [q(0.2), q(0.4), q(0.6), q(0.8)];
+  var ramp = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+  Object.keys(mapPaths).forEach(function(f){
+    var v = byC[f], k = 0;
+    if (v === null || !isFinite(v)){ mapPaths[f].style.fill = '#eef1f4'; return; }
+    while (k < 4 && v > cuts[k]) k++;
+    mapPaths[f].style.fill = ramp[k];
+  });
+  document.getElementById('legend').innerHTML =
+    '<div class="legend-wrap"><div style="display:flex">' +
+    ramp.map(function(c){ return '<span class="sw" style="background:'+c+'"></span>'; }).join('') +
+    '</div><div class="ends"><span>'+(vals.length?fmt(vals[0],m):'')+'</span>'+
+    '<span>'+(vals.length?fmt(vals[vals.length-1],m):'')+'</span></div></div>';
+  document.getElementById('map-note').textContent =
+    'Shading shows ' + m.label.toLowerCase() + ' for ' + monthLabel(state.month) +
+    ', in five equal-sized groups. Select a county on the map or from the list ' +
+    'above to see its figures.';
+}
+
+// ---------- selection
+function select(geo){
+  state.geo = geo;
+  document.getElementById('county').value = geo;
+  document.getElementById('reset').hidden = (geo === 'SW');
+  Object.keys(mapPaths).forEach(function(f){
+    mapPaths[f].classList.toggle('on', f === geo);
+  });
+  renderFigures();
+}
+function setMonth(ym){
+  state.month = ym;
+  document.getElementById('month').value = ym;
+  shadeMap();
+  renderFigures();
+}
+
+// ---------- tooltip
+var tipEl = document.getElementById('tip');
+function showTip(el){
+  tipEl.textContent = el.dataset.tip;
+  tipEl.hidden = false;
+  var r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  var left = r.left + window.scrollX + r.width/2 - tw/2;
+  left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+  var top = r.top + window.scrollY - th - 8;
+  if (top < window.scrollY + 4) top = r.bottom + window.scrollY + 8;
+  tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px';
+}
+function hideTip(){ tipEl.hidden = true; }
+document.addEventListener('mouseover', function(e){
+  var b = e.target.closest('.info'); if (b) showTip(b);
+});
+document.addEventListener('mouseout', function(e){ if (e.target.closest('.info')) hideTip(); });
+document.addEventListener('focusin', function(e){
+  var b = e.target.closest('.info'); if (b) showTip(b);
+});
+document.addEventListener('focusout', hideTip);
+document.addEventListener('click', function(e){
+  var b = e.target.closest('.info');
+  if (b) { tipEl.hidden ? showTip(b) : hideTip(); } else hideTip();
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll', hideTip, {passive:true});
+
+// ---------- init
+(function init(){
+  var ms = document.getElementById('month');
+  for (var i = META.months.length - 1; i >= 0; i--){      // newest first
+    var o = document.createElement('option');
+    o.value = META.months[i]; o.textContent = META.monthLbls[i];
+    ms.appendChild(o);
+  }
+  ms.value = state.month;
+  ms.addEventListener('change', function(){ setMonth(parseInt(ms.value, 10)); });
+
+  var cs = document.getElementById('county');
+  D.counties.forEach(function(c){
+    var o = document.createElement('option');
+    o.value = c.fips; o.textContent = c.name + ' County';
+    cs.appendChild(o);
+  });
+  cs.addEventListener('change', function(){ select(cs.value); });
+  document.getElementById('reset').addEventListener('click', function(){ select('SW'); });
+
+  document.getElementById('hist').addEventListener('click', function(e){
+    var sb = e.target.closest('button[data-sort]');
+    if (sb){ sortBy(sb.dataset.sort); return; }
+    var tr = e.target.closest('tr[data-fips]');
+    if (tr) select(tr.dataset.fips);
+  });
+
+  buildMap();
+  renderFigures();
+})();
+})();
+</script>
+</body>
+</html>
+

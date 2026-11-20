@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/il/2026-10-07/office-locator_Cook.html",
+  "url": "https://www.dhs.state.il.us/page.aspx?module=12&officetype=5&county=Cook",
+  "raw_sha256": "cfbec316ce905060ed38cf2f8f57b89b31e4a9cc748b23a15438056e6126caf1",
+  "fetch_date": "2026-10-07"
+}

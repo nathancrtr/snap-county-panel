@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/sd/2025-11-28/20251128150921_October.pdf",
+  "url": "http://web.archive.org/web/20251128150921id_/https://dss.sd.gov/docs/statistics/snap_data/2025/October.pdf",
+  "raw_sha256": "a849b0faf314efd01931c5238a1748284cc015f27eecdf5a3ba466aeae958046",
+  "fetch_date": "2025-11-28",
+  "why_this_month": "the one month whose Sully dollar cell is printed as a lone 'a' with no amount"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/la/2026-10-04/program-statistics-2025-2026.html",
+  "url": "https://ldh.la.gov/page/program-statistics-2025-2026",
+  "raw_sha256": "646882f9446147f568d30f59d814c069fca2900d08b481e557ac0712ced43446",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "SFY 2025-26 index page; FITAP section reuses SNAP link texts"
+}

@@ -1,0 +1,2 @@
+# Parallel branches each append to the fetch log; keep both sides.
+data/raw/fetch_log.jsonl merge=union

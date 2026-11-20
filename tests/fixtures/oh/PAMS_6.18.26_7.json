@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/oh/2026-10-03/PAMS_6.18.26_7.csv",
+  "url": "https://dam.assets.ohio.gov/raw/upload/f_auto/q_auto/v1782401267/jfs.ohio.gov/pams/PAMS_6.18.26_7.csv",
+  "raw_sha256": "74d62d196ee1b4cb4f815027f517547d702f6e07897bb32846e43207280ecc7c",
+  "fetch_date": "2026-10-03"
+}

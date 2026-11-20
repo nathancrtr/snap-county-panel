@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tn/2026-10-07/2025-07.xlsx",
+  "url": "https://www.tn.gov/content/dam/tn/human-services/documents/2025-07%20SNAP%20Participation%20Report%20July%202025.xlsx",
+  "raw_sha256": "4305004aabf7ef140c6dbd4be735045803c8c525673b33b032711be8bba161ed",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "July 2025 baseline; sheet named Sheet1, title in B1"
+}

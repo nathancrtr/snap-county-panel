@@ -1,0 +1,26 @@
+# The suite, from the fixtures committed with it. No archive is needed: every parser test
+# reads a file under tests/fixtures/, so the data/raw submodule is not checked out.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      # The page's report form is tested by running site/report.js under Node; without Node
+      # those tests skip, and a skip here would hide them.
+      - run: node --version
+      - run: uv sync --locked
+      - run: uv run pytest

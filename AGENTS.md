@@ -1,0 +1,243 @@
+# AGENTS.md
+
+A county-by-month panel of SNAP participation from state-published data: the
+pipeline that archives and parses each state's files, the panel reconciled
+against FNA's state totals, and the page that serves it. Decisions recorded
+below are settled unless Nathan reopens them. `CONTRIBUTING.md` is the same
+ground for people; `docs/methods.md` and the state notes hold the facts about
+each source.
+
+## Commands
+
+```bash
+uv sync                       # creates .venv with the lockfile
+uv run pytest                 # full suite; parser tests use committed fixtures
+uv run snap-panel registry    # sources from docs/snap_county_data_inventory.csv
+uv run snap-panel fetch fns   # archive the FNA page and files under data/raw/
+uv run snap-panel parse fns   # -> data/interim/fns_state_monthly.parquet
+uv run snap-panel fetch ny    # data.ny.gov caseload CSV + metadata
+uv run snap-panel fetch census  # Census county codes for the crosswalk
+uv run snap-panel parse ny    # -> data/interim/ny.parquet
+uv run snap-panel fetch sc && uv run snap-panel parse sc   # South Carolina monthly PDFs
+uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload PDFs
+uv run snap-panel fetch popest && uv run snap-panel parse popest   # Census county population, 2019-2025
+uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already archived)
+uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
+uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo
+uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
+uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo
+uv run snap-panel parse in    # Indiana: whole archive; `fetch in` runs weekly
+uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback captures)
+uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
+uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
+uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
+uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (about three years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
+uv run snap-panel fetch tx [--wayback] && uv run snap-panel parse tx  # Texas dashboard CSV (+ Wayback workbooks); parse reads every archived month
+uv run snap-panel import tx     # dashboard months exported by hand (County_SNAP CSV) into data/import/tx/
+uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (45 archived); parse reads every import, the newest copy of each month
+uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
+uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
+uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
+uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
+uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/; needs build, fetch census-cb
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, known-issues, manifest -> data/site/, plus the downloads beside them, panel.parquet and fetch_log.jsonl (full build only); needs build, parse popest, and site geo for its map check
+scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
+uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
+```
+
+Two sources cannot be fetched by code (decided 2026-10-12). Arizona's DES
+site puts a Cloudflare challenge on every PDF that headless Chromium fails
+too; Minnesota's DHS site walls its HTML pages, though its workbooks download
+once a URL is known. For both, a person downloads in a browser into
+`data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
+each file into `data/raw/` through the archiver, logged against the URL its
+name implies with agent `import` and status 0; a name the source does not
+recognize stops the import before anything moves. Arizona: the bulletins
+themselves. Minnesota: the landing page saved as HTML, which `fetch mn` then
+reads for the current workbook links (`fetch mn --url` takes the links by
+hand when no page is on file). `fetch/importer.py` is the mechanism.
+
+A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
+Indiana, Texas, Kentucky, Idaho and Virginia. When one of them publishes
+something new it commits the files to the archive repository's `main` directly
+(append-only, nothing to review but the pointer) and opens a
+`scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
+failure opens or comments on a "Scheduled fetch failing" issue.
+
+`scripts/refresh-site-data.sh` keeps the main checkout's `data/panel/` and
+`data/site/` built from its HEAD, run in the background by the post-merge
+hook after a pull on `main` (`scripts/git-hooks/install.sh`; the hook does
+nothing in other worktrees or on other branches). It builds in a worktree
+beside the checkout (`<checkout>-site-build`) and swaps the results in by rename;
+`data/site/built-from.json` names the commit. Logs:
+`~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS, and
+under `~/.local/state/snap-county-panel/` elsewhere.
+
+The same installer adds a pre-push hook that refuses, on a push to this
+repository, any branch from the private histories it was started from, one
+of which held North Carolina's record-level workbook. Work made in one of
+those histories is cherry-picked onto `origin/main`, never pushed here.
+
+Rebuild from a clean clone (`git clone --recurse-submodules`, or `git
+submodule update --init` to fill `data/raw/`): `parse fns`, `parse <st>`
+for each panel state, `parse popest`, `parse abawd`, `build`, then `site
+geo` and `site data` (`docs/BUILD.md` has the list; `site data` refuses
+without the waiver table). Nothing under `data/interim`, `data/panel` or
+`data/site` is committed.
+
+The public page is designed in `docs/site/design.md` (2026-10-23): a
+time-first hierarchy (national path, state tile grid, a page per state, a
+page per unit), both series always with the ratio printed, a descriptive
+explorer in v1 with no narrative layer, a static site with its data
+public. Its data is built (`site geo`, `site data`) and so is the page, a
+static site under `site/` (plain HTML, CSS and ES modules, Plot and D3
+pinned from jsDelivr), with the v1.1 mechanism panels. The
+post-merge hook keeps `data/site/` built from main (below); serve the
+checkout root with `python3 -m http.server` and open `/site/` to read it.
+
+## Decisions (2026-10-02)
+
+- Python 3.12+, uv, src layout. polars + pyarrow for frames, DuckDB for
+  ad-hoc queries, pdfplumber for state PDFs, httpx for fetching, pytest.
+- Parquet under `data/interim/` and `data/panel/`, both gitignored and
+  rebuilt from raw. `data/raw/` is the archive, because state sites move:
+  committed in this repo from 2026-10-02 (663 MB by 2026-10-13), and since
+  2026-10-29 its own repository, `nathancrtr/snap-county-panel-archive`,
+  mounted here as a git submodule so a clone of the code is small and the
+  archive keeps its own append-only history. A commit on `main` pins the
+  archive commit it was built against. The archive's files and the one
+  record-level North Carolina workbook are in no commit here.
+- An inventory row is `verified=false` until someone opens the source.
+
+## Conventions
+
+- `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
+  is the key every raw file, log line and panel row carries. Add a row before
+  fetching a new source. `registry.py` is strict: unknown columns, statuses or
+  duplicate ids raise.
+- The federal agency is the FNA, USDA's Food and Nutrition Administration,
+  the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
+  Prose, the page and the dictionary say FNA; identifiers (`fns`, the `fns_`
+  flags, `fns_state_monthly`), form names (FNS-388, FNS-388A) and quotations
+  keep FNS. North Carolina's own "FNS" is the state program.
+- `data/raw/` holds pipeline inputs only (decided 2026-10-23). A page or
+  file the pipeline never reads does not go there. A published file that
+  carries record-level data is redacted at fetch time before it is stored
+  (North Carolina's July 2025 weekly workbook, `fetch/nc.py` `REDACT`;
+  decided 2026-10-28): the log line's `note` names the dropped sheets, and
+  the redaction is deterministic so a refetch dedupes. The file as served is
+  kept off git.
+- Raw files go through `fetch/archive.py` only. Layout is
+  `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
+  `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never
+  overwritten. The dedupe is per URL: a refetch whose bytes equal the newest
+  stored copy of the same source and URL is logged with `stored: false` and
+  `same_as`, not stored again; the same bytes served at two URLs are stored
+  once per URL, each a provenance fact of its own (28 such pairs as of
+  2026-11-03, most of them Virginia's workbooks at their old and new
+  addresses; decided 2026-11-03).
+- A source's CLI commands live in `snap_panel/commands/<source>.py`, which
+  registers its own `fetch` and `parse` subcommands. Do not edit `cli.py`
+  to add a source.
+- A package installed beside this one can add command groups through the
+  `snap_panel.commands` entry point and `validate` subcommands through
+  `snap_panel.validate`; `cli.py` loads whatever is installed.
+- One parser module per source under `parse/`. Each has a fixture test built
+  from one archived raw file (`tests/fixtures/<source>/`, with a `.json`
+  sidecar naming the archive path and hashes) that asserts values read by
+  eye, not values the parser produced.
+- Parsers refuse rather than guess: an unknown block name, moved header or
+  non-integer count raises `ParseError` with the sheet named.
+- A parse command reads the files its latest fetch date logged, and refuses
+  that vintage when it logged fewer distinct URLs than the fetch before it
+  (`commands/_util.py` `files_in_vintage`; `--allow-fewer` admits a source
+  that dropped files on purpose), because a fetch that stops partway leaves
+  a shorter list and nothing else says so (decided 2026-11-03). The
+  `vintage` a row carries is the date naming its archived copy's directory,
+  not the date of a later refetch that found the same bytes.
+- Missing or suppressed cells are null with a flag, never zero. Fix July 2025
+  as the baseline in code; other baselines are sensitivity only.
+- No state series reaches `data/panel/` without reconciling against the FNA
+  state totals in `fns_state_monthly`.
+- Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
+  never rejects. `fns_missing` marks months the state has reported but FNA
+  has not yet.
+- Persons and households are the reconciliation gate; benefit dollars are a
+  diagnostic (decided 2026-10-12). Every state publishes gross issuance and
+  FNA's "Cost" is net of returns, expungements and replacements
+  (`docs/notes/ny-benefits-gap.md`), so a benefits ratio of about 1.00 to 1.02
+  is the expected steady state, an exact match means FNA has not reconciled
+  the month yet, and the ratio never sets `fns_gap`. It sets
+  `fns_benefits_diverge` outside 0.95 to 1.60, the guard for a dropped or
+  doubled county; the two known FNA-side spikes (Florida July 2023, Indiana
+  April 2023) trip it, and that is the flag telling the truth.
+- A month some of whose units the source does not cover is `partial_month` on
+  every one of its unit rows, set by the parser, which knows its geography.
+  Reconciliation sums what is there and flags the month `fns_partial` instead
+  of comparing it; `fns_gap` always means a disagreement. Absent units get a
+  null `not_reported` row so the county-month grid is complete. Indiana is
+  the first source to use it.
+- `series_break` is an event: a parser puts it on the first month of a new
+  series, where the count's definition changed. The panel adds the period
+  (`panel.SERIES_BREAKS`): `before_series_break` or `after_series_break` on
+  every row on the far side of the break from the July 2025 baseline, which
+  is what a consumer selects on. Illinois breaks in July 2025 (its earlier
+  months are kept, flagged, and excluded from the headline comparison);
+  Louisiana in October 2025. A series that merely starts after the baseline
+  (Oregon, August 2025) has no break and no flag (all decided 2026-10-12).
+- A panel state's reconciliation against FNA, its named source defects and
+  the decisions about its source open its note, `docs/sources/<st>.md`,
+  under *In brief*. `docs/methods.md`, *State by state*, is the reader's
+  summary, with figures from the panel. Update both when a state's
+  comparison with FNA changes.
+- `docs/sources/<st>.md` holds the verified source facts and a parser brief
+  for each state checked. Read it before writing a parser.
+- FNA's own revision status travels with its rows: `parse fns` reads the
+  "Preliminary" and "Initial" column headers of the three latest-month
+  workbooks archived with the zip and flags those months `fns_preliminary`
+  and `fns_initial` (decided 2026-10-23). The fiscal-year workbooks carry no
+  such mark. A consumer treats the flagged months as the ones FNA will
+  revise; the panel's reconciliation does not exclude them. A cell FNA
+  prints wrong is named with its printed value in `DEFECT_CELLS` and is null
+  with `source_defect`; a named cell printing anything else stops the parse
+  (decided 2026-11-04). The one so far is North Dakota's October 2025
+  persons and households (7,130 and 3,273 beside 57,171 and 54,616 on either
+  side, with normal benefits), so the national path, which sums all 51, has
+  no October 2025 point.
+- FNA's bi-annual county file prints some rows with another county's values
+  (Arizona July 2025 among them); `parse/fns_county_biannual.py`
+  `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
+- A parser may emit the state's own statewide row as `<source_id>:state`
+  with `county_fips` null and the flag `state_total`. Reconciliation skips
+  it; it exists so the county sum can be checked against the state's figure.
+- A measure the source does not print, built by the parser from ones it
+  does (Missouri's and Oregon's `persons_adults`, Oregon's
+  `persons_children`), carries `derived`; the parser's docstring gives the
+  formula.
+- A district that spans counties (New York City) has `county_fips` null and
+  its members listed in the crosswalk module. Do not allocate it across
+  counties in the panel; that is an analysis choice.
+- The double read (`docs/validation/double-read.md`) has a language model
+  read every candidate PDF page the parsers use, without seeing their output,
+  and counts county-month agreement with the parsers. It is a measurement of
+  the parsers, not a second source: the parser's value is the panel's, a
+  disagreement is never a parser defect until a person has opened the page,
+  and fixes go into the parser with a fixture. Its output under
+  `data/validate/` is committed as evidence. `submit` and `adjudicate submit`
+  bill the API and refuse without `--confirm`.
+- `docs/literature.md` lists the prior work the dataset's documents cite:
+  one entry per work, with a key (`pukelis2025`), what the work gives the
+  dataset and where the repo uses it. A work not yet listed gets an entry in
+  the same PR that cites it, written from a fetched record, never from
+  memory.
+- `CHANGELOG.md` gets a line under **Unreleased** in any PR that changes what a
+  reader gets (a state or unit, a published number, a flag, a column or file,
+  the page); the weekly fetch's new months do not. A release PR renames the
+  heading to the version, and `scripts/release.sh` refuses a version without one.
+- Deferred work is filed as an issue at the moment it is deferred, labeled
+  `triage`; Nathan decides what stays open.
+- Never add AI co-authorship trailers to commits or PRs.
+
+## Public pages
+
+The browsing site follows `docs/site/design.md`; its settled decisions stand.

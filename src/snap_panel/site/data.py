@@ -1,0 +1,838 @@
+"""The page's numbers (docs/site/design.md, *Data contract*): every value the
+page draws or prints, computed here from the panel, so the page computes
+nothing but pixel positions. Pure: `Inputs` in, plain dicts out, and `dumps`
+writes them with sorted keys and floats rounded to six places, so unchanged
+inputs give identical bytes.
+
+Changes are cumulative percent changes, 100 * (value / base - 1). Units are
+read from the panel; a state's `state_total` row is not a unit and is never
+summed.
+
+Usable months (the design's *Months*). A state month is usable for a
+measure when none of its unit rows carries `partial_month` or
+`before_series_break`, not every one is `not_reported`, and their sum is not
+null; a month that passes all but the break test is complete, and only a
+complete month carries a ratio to FNA. `usable` governs drawing; a
+`partial_month` month has no state value at all, since its sum is of the
+units present. An FNA month is usable when its value is not null.
+
+A unit's `persons_base`, `rate_base` and `small` are at its state's segment
+base (`base_month`), July 2025 wherever the current segment has it.
+
+Segments. A source with a series break (`panel.SERIES_BREAKS`) is cut at it:
+`before_series_break` months are never usable; `after_series_break` months
+are a new series, usable within it and drawn from their own first usable
+month; every other month is in `series`, drawn from July 2025
+(`panel.BASELINE_MONTH`) when that month is usable and otherwise from the
+first usable month after it (Oregon's series starts in August 2025). Every
+month's change is from the base of its own segment, so the page can draw
+each segment without rebasing anything. FNA and the national path are
+always from July 2025.
+
+The headline is about the segment holding the state's latest usable month:
+its `latest_month` is the latest month in that segment where the state and
+FNA are both usable and neither carries a HEADLINE_SKIP_FLAGS flag, and the
+two changes are printed only when the segment's base is July 2025. Louisiana
+and Texas, whose current series starts after their breaks, and Oregon carry
+`baseline_is_2025_07: false` and no change; the baseline is never moved
+otherwise.
+
+Unit files carry the rows of PAGE_MEASURES only; the other measures are in
+the panel Parquet the page links.
+
+A unit carries its own flags only (decided 2026-10-23). The panel stamps a
+reconciliation flag (`fns_gap`, `fns_partial`, ...) on every unit row of a state
+month, but it describes the state's series against FNA's, not the unit: a flag
+whose dictionary channel is `pair` is dropped from every unit record and unit
+row, and stays in the state's series and headline.
+
+Combined features. A geo feature with `combined: true` (Illinois's two office
+pairs sharing a county) draws several units as one polygon; the state file
+carries one `combined` record per such feature, the units' persons summed at
+the headline's base and latest months and the change and deviation from the
+sums, for the map to shade by. The units stay apart in `units`.
+"""
+
+from __future__ import annotations
+
+import datetime
+
+import json
+import math
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+import polars as pl
+
+from snap_panel.clock import LOST_FLOOR, clock_month
+from snap_panel.periods import BAD_END_FLAGS, PRE_MONTHS, STEP_FROM, STEP_TO
+from snap_panel.units import members_table, unit_population
+from snap_panel.crosswalk.states import STATE_FIPS
+from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
+from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
+from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
+
+FNS = "fns_state_monthly"
+STATE_TOTAL = "state_total"
+# The measures the page draws (docs/site/design.md, *Measure*), each where the source has it:
+# the state files' series and the unit files' rows. Everything else is in the Parquet download.
+PAGE_MEASURES = ("persons", "households", "persons_adults", "persons_children")
+# A month carrying one of these in the state's series or FNA's is never the headline's latest
+# month (decided 2026-10-23).
+HEADLINE_SKIP_FLAGS = BAD_END_FLAGS
+FNS_MEASURES = ("persons", "households")  # the measures FNA publishes beside the state's
+SMALL_PERSONS = 500  # a unit under this many persons at the base is marked `small`
+POPULATION_YEAR = int(BASELINE_MONTH[:4])
+AXIS_START = PRE_MONTHS[0]  # the page's axis starts in January 2025
+# A unit's month is out of its path when its own row carries one of these.
+UNIT_UNUSABLE = ("partial_month", "before_series_break", "not_reported", "suppressed")
+BEFORE, SERIES, AFTER = "before_series_break", "series", "after_series_break"
+NAME_OF = {fips: name for name, fips in STATE_FIPS.items()}
+PAIR_FLAGS = frozenset(f for f, (channel, _) in FLAGS.items() if channel == "pair")
+
+
+class SiteDataError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Inputs:
+    panel: pl.DataFrame  # panel.SCHEMA
+    reconciliation: dict[str, pl.DataFrame]  # source_id -> reconcile.Reconciliation.table
+    state_fips: dict[str, str]  # source_id -> state FIPS, every state source in the panel
+    unit_names: dict[str, str | None]  # source_unit_id -> name as the source prints it
+    popest: pl.DataFrame  # census_popest_county: county_fips, year, measure, value
+    members: dict[str, tuple[str, ...]]  # crosswalk.members.unit_members()
+    notes: dict[str, dict]  # docs/site/state-notes.yaml: source_id -> checked, source, ratio, series
+    county_names: dict[str, str]  # county_fips -> name as Census prints it (crosswalk.counties.load_counties)
+    combined: dict[str, list[dict]]  # source_id -> its geo features with `combined: true`: units, name, member_county_fips
+    archive_paths: dict[str, list[str]]  # raw_sha256 -> repo-relative paths the fetch log stores it under
+    built_from: dict
+    # The interim mechanism tables the timeliness panels read (site/mechanism.py): name -> frame.
+    mechanism_tables: dict[str, pl.DataFrame] = field(default_factory=dict)
+    # state FIPS -> the end date of the waiver its counties lost in the headline window
+    # (clock.waiver_ends over data/interim/abawd_waivers.parquet).
+    waiver_ends: dict[str, str] = field(default_factory=dict)
+    # docs/site/known-issues.yaml's `general` entries, each with id, title and text.
+    known_issues: list[dict] = field(default_factory=list)
+
+
+def own_flags(flags: list[str]) -> list[str]:
+    """A unit row's flags without the state-pair ones, sorted."""
+    return sorted(f for f in flags if f not in PAIR_FLAGS)
+
+
+def pct(value: int | None, base: int | None) -> float | None:
+    if value is None or base is None or base == 0:
+        return None
+    return 100.0 * (value / base - 1.0)
+
+
+def ratio(a: int | None, b: int | None) -> float | None:
+    if a is None or b is None or b == 0:
+        return None
+    return a / b
+
+
+def _round(obj: Any) -> Any:
+    if isinstance(obj, float):
+        if not math.isfinite(obj):
+            raise SiteDataError(f"not a finite number: {obj}")
+        return round(obj, 6)
+    if isinstance(obj, dict):
+        return {k: _round(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_round(v) for v in obj]
+    return obj
+
+
+def dumps(obj: Any) -> str:
+    """The bytes a file holds: sorted keys, floats to six places, compact, one trailing newline."""
+    return json.dumps(_round(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def built_from_block(panel: pl.DataFrame, panel_sha256: str, fns_data_as_of: str | None, notes: dict[str, dict]) -> dict:
+    """`sources` is source_id -> the vintages its panel rows carry (one for most;
+    Indiana, South Dakota and Texas carry several)."""
+    vintages = panel.group_by("source_id").agg(pl.col("vintage").drop_nulls().unique().sort())
+    return {
+        "panel_sha256": panel_sha256,
+        "sources": {sid: v for sid, v in vintages.sort("source_id").iter_rows()},
+        "fns_data_as_of": fns_data_as_of,
+        "notes_checked": {st: str(n["checked"]) for st, n in sorted(notes.items())},
+    }
+
+
+def citation_block(cff: dict, built_from: dict | None = None, today: datetime.date | None = None) -> dict:
+    """The how-to-cite line every page's footer prints, from CITATION.cff, so the DOI
+    appears on the page once it is added there. `text` is author(s), year of release,
+    title, version, then the DOI link where one exists, else the repository.
+
+    Until the first release, CITATION.cff carries no `version` or `date-released`
+    (the release PR adds them; `scripts/release.sh` refuses to run without them), and
+    the line says "Unreleased, build <hash>" with the year of the build, so nobody
+    cites a version nothing resolves to."""
+    authors = cff.get("authors") or []
+    names = [f"{a['family-names']}, {a['given-names']}" if i == 0 else f"{a['given-names']} {a['family-names']}"
+             for i, a in enumerate(authors)]
+    who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    doi = cff.get("doi")
+    url = f"https://doi.org/{doi}" if doi else cff["repository-code"]
+    version = cff.get("version")
+    if version is not None:
+        year = str(cff["date-released"])[:4]
+        edition = f"Version {version}"
+    else:
+        year = str((today or datetime.date.today()).year)
+        sha = (built_from or {}).get("panel_sha256") or ""
+        edition = f"Unreleased, build {sha[:12]}" if sha else "Unreleased"
+    text = f"{who}. {year}. {cff['title']}. {edition}. {url}"
+    return {"text": text, "url": url, "doi": doi, "version": None if version is None else str(version)}
+
+
+def axis(panel: pl.DataFrame) -> dict:
+    """The x axis every chart shares: January 2025 to the latest month any persons series holds a value."""
+    end = panel.filter((pl.col("measure") == "persons") & pl.col("value").is_not_null())["month"].max()
+    return {"start": AXIS_START, "end": end, "baseline": BASELINE_MONTH,
+            "band": {"from": STEP_FROM, "to": STEP_TO, "flag": PERIOD_FLAGS["2025-11"]}}
+
+
+# --- the dictionary -----------------------------------------------------------
+
+
+def build_dictionary(panel: pl.DataFrame) -> dict:
+    """Every column, measure and flag the panel uses, glossed. Raises on any without an entry."""
+    flags = sorted(panel["flags"].explode(empty_as_null=True).drop_nulls().unique().to_list())
+    measures = sorted(panel["measure"].unique().to_list())
+    unglossed = [f for f in flags if f not in FLAGS]
+    if unglossed:
+        raise SiteDataError(f"flags with no entry in site/dictionary.py: {unglossed}")
+    missing = [m for m in measures if measure_gloss(m) is None]
+    if missing:
+        raise SiteDataError(f"measures with no entry in site/dictionary.py: {missing}")
+    # A mechanism panel's value is a panel measure or a field glossed in FIELDS.
+    unglossed_values = sorted(k for k in value_keys() if measure_gloss(k) is None and k not in FIELDS)
+    if unglossed_values:
+        raise SiteDataError(f"mechanism values with no entry in site/dictionary.py: {unglossed_values}")
+    bad = sorted({c for c, _ in FLAGS.values()} - set(CHANNELS))
+    if bad:
+        raise SiteDataError(f"unknown channels in site/dictionary.py: {bad}")
+    unglossed_columns = [c for c in panel.columns if c not in COLUMNS]
+    if unglossed_columns:
+        raise SiteDataError(f"panel columns with no entry in site/dictionary.py: {unglossed_columns}")
+    return {
+        "columns": {c: COLUMNS[c] for c in panel.columns},
+        "measures": {m: measure_gloss(m) for m in measures},
+        "flags": {f: {"channel": FLAGS[f][0], "gloss": FLAGS[f][1]} for f in flags},
+        "channels": list(CHANNELS),
+        "page_measures": list(PAGE_MEASURES),
+        "fields": dict(FIELDS),
+    }
+
+
+# --- the national level ---------------------------------------------------------
+
+
+def _status(flags: list[str]) -> str | None:
+    if "fns_preliminary" in flags:
+        return "preliminary"
+    if "fns_initial" in flags:
+        return "initial"
+    return None
+
+
+def build_national(inp: Inputs) -> dict:
+    fns = inp.panel.filter((pl.col("source_id") == FNS) & (pl.col("measure") == "persons"))
+    jurisdictions = sorted(fns["state_fips"].unique().to_list())
+    if jurisdictions != sorted(STATE_FIPS.values()):
+        raise SiteDataError(f"FNA persons rows cover {len(jurisdictions)} jurisdictions, not the 51: {sorted(set(STATE_FIPS.values()) ^ set(jurisdictions))}")
+    months = sorted(fns["month"].unique().to_list())
+    cell = {(r["state_fips"], r["month"]): (r["value"], sorted(r["flags"])) for r in fns.iter_rows(named=True)}
+
+    totals: dict[str, int | None] = {}
+    for m in months:
+        vals = [cell.get((s, m), (None, []))[0] for s in jurisdictions]
+        totals[m] = None if any(v is None for v in vals) else sum(vals)
+    base = totals.get(BASELINE_MONTH)
+    path = []
+    for m in months:
+        flags = {f for s in jurisdictions for f in cell.get((s, m), (None, []))[1]}
+        path.append({"month": m, "persons": totals[m], "change_pct": pct(totals[m], base),
+                     "preliminary": "fns_preliminary" in flags, "initial": "fns_initial" in flags})
+
+    panel_source = {fips: sid for sid, fips in inp.state_fips.items()}
+    records = []
+    for s in jurisdictions:
+        s_base = cell.get((s, BASELINE_MONTH), (None, []))[0]
+        rows = []
+        for m in months:
+            v, f = cell.get((s, m), (None, []))
+            rows.append({"month": m, "persons": v, "flags": f, "change_pct": pct(v, s_base), "usable": v is not None})
+        usable = [r for r in rows if r["usable"]]
+        latest = usable[-1] if usable else None
+        records.append({
+            "state_fips": s,
+            "name": NAME_OF[s],
+            "months": rows,
+            "latest_month": latest["month"] if latest else None,
+            "change_pct": latest["change_pct"] if latest else None,
+            "latest_status": _status(latest["flags"]) if latest else None,
+            "has_panel_series": s in panel_source,
+            "panel_source_id": panel_source.get(s),
+        })
+    return {"axis": axis(inp.panel), "path": path, "jurisdictions": records, "built_from": inp.built_from}
+
+
+def national_change(national: dict) -> dict[str, float | None]:
+    return {r["month"]: r["change_pct"] for r in national["path"]}
+
+
+# --- a state ------------------------------------------------------------------------
+
+
+@dataclass
+class _Month:
+    value: int | None
+    flags: list[str]
+    segment: str
+    complete: bool  # every unit present: the sum is a whole-state figure and can be compared with FNA
+    usable: bool  # complete and comparable with its segment's base
+
+
+def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
+    """month -> the state's own value (the sum of its units), the union of their flags (less a
+    placeholder's not_reported when the figure is whole), segment and usability."""
+    rows = units.filter(pl.col("measure") == measure)
+    if rows.height == 0:
+        return {}
+    # A unit's placeholder months are the ones before it first reports (Illinois's specialty
+    # office before July 2025, written null so the grid is whole): their not_reported says
+    # nothing about the state's figure. A not_reported row after a unit's first reported month
+    # is a gap in the figure (North Carolina's blank caseload cell, Colorado's, Louisiana's),
+    # and the state month keeps the flag.
+    first = rows.filter(pl.col("value").is_not_null()).group_by("source_unit_id").agg(first_reported=pl.col("month").min())
+    rows = rows.join(first, on="source_unit_id", how="left").with_columns(
+        gap=pl.col("flags").list.contains("not_reported") & pl.col("first_reported").is_not_null() & (pl.col("month") > pl.col("first_reported")))
+    agg = rows.group_by("month").agg(
+        value=pl.col("value").sum(),
+        nulls=pl.col("value").null_count(),
+        n=pl.len(),
+        not_reported=pl.col("flags").list.contains("not_reported").sum(),
+        gaps=pl.col("gap").sum(),
+        flags=pl.col("flags").explode(empty_as_null=True).drop_nulls().unique().sort(),
+    )
+    out = {}
+    for r in agg.sort("month").iter_rows(named=True):
+        flags = r["flags"] or []
+        value = None if r["nulls"] == r["n"] else r["value"]  # polars sums a column of nulls to 0
+        segment = BEFORE if BEFORE in flags else AFTER if AFTER in flags else SERIES
+        complete = value is not None and "partial_month" not in flags and r["not_reported"] < r["n"]
+        if complete and r["gaps"] == 0:
+            flags = [f for f in flags if f != "not_reported"]
+        out[r["month"]] = _Month(value, flags, segment, complete, complete and segment != BEFORE)
+    return out
+
+
+def _segment_bases(months: dict[str, _Month]) -> dict[str, str | None]:
+    """segment -> the month its changes are from."""
+    bases: dict[str, str | None] = {BEFORE: None}
+    series = sorted(m for m, x in months.items() if x.segment == SERIES and x.usable)
+    after = sorted(m for m, x in months.items() if x.segment == AFTER and x.usable)
+    if BASELINE_MONTH in series:
+        bases[SERIES] = BASELINE_MONTH
+    else:
+        later = [m for m in series if m > BASELINE_MONTH]
+        bases[SERIES] = later[0] if later else None
+    bases[AFTER] = after[0] if after else None
+    return bases
+
+
+def _check_reconciliation(st: str, measure: str, months: dict[str, _Month], rec: pl.DataFrame, fns: dict[str, int | None]) -> dict[str, dict]:
+    """month -> the reconciliation row, after checking its state_sum is the units' sum and its FNA value the panel's."""
+    by_month = {r["month"]: r for r in rec.filter(pl.col("measure") == measure).iter_rows(named=True)}
+    for m, x in months.items():
+        r = by_month.get(m)
+        if r is None:
+            raise SiteDataError(f"[{st}] {measure} {m}: no reconciliation row")
+        if r["state_sum"] != x.value:
+            raise SiteDataError(f"[{st}] {measure} {m}: units sum to {x.value}, reconciliation's state_sum is {r['state_sum']}")
+        if r["fns_value"] != fns.get(m):
+            raise SiteDataError(f"[{st}] {measure} {m}: FNA row {fns.get(m)}, reconciliation's fns_value {r['fns_value']}")
+    return by_month
+
+
+def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,
+            rec: dict[str, dict] | None, national: dict[str, float | None],
+            fns_flags: dict[str, list[str]] | None = None) -> dict:
+    """`fns_flags` carries FNA's own flags for the month (fns_preliminary, fns_initial) onto the
+    row as `fns_flags`, so the page can mark a figure FNA will revise on every measure's view, not
+    only persons."""
+    bases = _segment_bases(months)
+    if fns is not None:
+        first = min(months)
+        all_months = sorted(set(months) | {m for m in fns if m >= first})
+    else:
+        all_months = sorted(months)
+    fns_base = fns.get(BASELINE_MONTH) if fns is not None else None
+    rows = []
+    for m in all_months:
+        x = months.get(m)
+        base = bases.get(x.segment) if x else None
+        # A partial month's sum is of the units present, not the state: null is empty (the design's *Months*).
+        state_value = x.value if x and "partial_month" not in x.flags else None
+        fns_value = fns.get(m) if fns is not None else None
+        rows.append({
+            "month": m,
+            "state_value": state_value,
+            "state_change_pct": pct(state_value, months[base].value) if x and x.usable and base else None,
+            "fns_value": fns_value,
+            "fns_change_pct": pct(fns_value, fns_base) if fns is not None else None,
+            "national_change_pct": national.get(m),
+            "ratio": ratio(state_value, fns_value) if x and x.complete and fns is not None else None,
+            "gap_flag": (rec or {}).get(m, {}).get("gap_flag"),
+            "flags": x.flags if x else [],
+            "fns_flags": sorted(f for f in (fns_flags or {}).get(m, ()) if f in ("fns_preliminary", "fns_initial")) if fns is not None else [],
+            "segment": x.segment if x else None,
+            "usable": bool(x and x.usable),
+            "fns_usable": fns_value is not None,
+        })
+    return {"measure": measure, "bases": {k: v for k, v in bases.items() if k != BEFORE}, "months": rows}
+
+
+def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: dict[str, list[str]], notes: dict) -> dict:
+    usable = sorted(m for m, x in months.items() if x.usable)
+    if not usable:
+        raise SiteDataError("no usable persons month")
+    segment = months[usable[-1]].segment
+    base = _segment_bases(months)[segment]
+
+    def clean(m: str) -> bool:
+        return not any(f in HEADLINE_SKIP_FLAGS for f in (*months[m].flags, *fns_flags.get(m, ())))
+
+    both = [m for m in usable if base is not None and months[m].segment == segment and fns.get(m) is not None
+            and m >= base and clean(m)]
+    latest = both[-1] if both else None
+    fixed = base == BASELINE_MONTH
+    printed = fixed and latest is not None
+    # The usable months after the headline month, and why each is not it: FNA has no figure yet
+    # (fns_missing), or a flag HEADLINE_SKIP_FLAGS names on either series; the page's note under the
+    # units table says which.
+    past = []
+    for m in usable:
+        if latest is None or m <= latest:
+            continue
+        if fns.get(m) is None:
+            why = ["fns_missing"]
+        else:
+            why = sorted({f for f in (*months[m].flags, *fns_flags.get(m, ())) if f in HEADLINE_SKIP_FLAGS}) or ["other_segment"]
+        past.append({"month": m, "why": why})
+    return {
+        "baseline_month": base,
+        "baseline_is_2025_07": fixed,
+        "segment": segment,
+        "latest_month": latest,
+        "state_change_pct": pct(months[latest].value, months[base].value) if printed else None,
+        "fns_change_pct": pct(fns[latest], fns.get(BASELINE_MONTH)) if printed else None,
+        "ratio_at_latest": ratio(months[latest].value, fns[latest]) if latest else None,
+        # FNA's revision status of the headline month itself, not of FNA's latest month for the
+        # state, which moves past the headline when FNA publishes a month the state has not.
+        "latest_status": _status(fns_flags.get(latest, [])) if latest else None,
+        "after_latest": past,
+        "ratio_sentence": notes.get("ratio"),
+        "series_sentence": notes.get("series"),
+        "source_sentence": notes.get("source"),
+    }
+
+
+def _unit_rows(units: pl.DataFrame) -> dict[str, dict[tuple[str, str], tuple[int | None, list[str]]]]:
+    out: dict[str, dict] = {}
+    for r in units.select("source_unit_id", "measure", "month", "value", "flags").iter_rows():
+        out.setdefault(r[0], {})[(r[1], r[2])] = (r[3], own_flags(r[4]))
+    return out
+
+
+def _unit_usable(cell: tuple[int | None, list[str]] | None) -> bool:
+    return cell is not None and cell[0] is not None and not any(f in UNIT_UNUSABLE for f in cell[1])
+
+
+def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
+    ids = units.select("source_unit_id", "county_fips").unique()
+    mt = members_table(ids, inp.members)
+    pop = unit_population(inp.popest, mt, POPULATION_YEAR)
+    return dict(zip(pop["source_unit_id"], pop["population"]))
+
+
+def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, dict]]:
+    """states/<st>.json and units/<st>/<unit>.json, keyed by the id after the colon."""
+    if st not in inp.notes:
+        raise SiteDataError(f"[{st}] no entry in docs/site/state-notes.yaml")
+    fips = inp.state_fips[st]
+    src = inp.panel.filter(pl.col("source_id") == st)
+    total_units = set(src.filter(pl.col("flags").list.contains(STATE_TOTAL))["source_unit_id"].unique())
+    units = src.filter(~pl.col("source_unit_id").is_in(list(total_units)))
+    twice = units.select("source_unit_id", "county_fips").unique().group_by("source_unit_id").len().filter(pl.col("len") > 1)
+    if twice.height:
+        raise SiteDataError(f"[{st}] units with more than one county_fips: {twice['source_unit_id'].to_list()}")
+    nat = national_change(national)
+    fns_rows = inp.panel.filter((pl.col("source_id") == FNS) & (pl.col("state_fips") == fips))
+    rec = inp.reconciliation[st]
+    fp = fns_rows.filter(pl.col("measure") == "persons")
+    fns_flags_of = dict(zip(fp["month"], fp["flags"].to_list()))  # FNA's own flags by month (the same on every measure's row)
+
+    series, months_of = {}, {}
+    for measure in PAGE_MEASURES:
+        months = _state_months(units, measure)
+        if not months:
+            continue
+        months_of[measure] = months
+        if measure in FNS_MEASURES:
+            fm = fns_rows.filter(pl.col("measure") == measure)
+            fns = dict(zip(fm["month"], fm["value"]))
+            by_month = _check_reconciliation(st, measure, months, rec, fns)
+            series[measure] = _series(measure, months, fns, by_month, nat, fns_flags_of)
+        else:
+            series[measure] = _series(measure, months, None, None, nat)
+    if "persons" not in months_of:
+        raise SiteDataError(f"[{st}] no persons rows")
+    persons = months_of["persons"]
+    try:
+        headline = _headline(persons, dict(zip(fp["month"], fp["value"])), fns_flags_of, inp.notes[st])
+    except SiteDataError as e:
+        raise SiteDataError(f"[{st}] {e}") from None
+    base, latest = headline["baseline_month"], headline["latest_month"]
+    bases_of = {m: _segment_bases(x) for m, x in months_of.items()}
+    state_paths = {m: {r["month"]: r["state_change_pct"] for r in s["months"]} for m, s in series.items()}
+
+    cells = _unit_rows(units)
+    rows_of = units.filter(pl.col("measure").is_in(PAGE_MEASURES)).sort("month", "measure").partition_by("source_unit_id", as_dict=True)
+    population = _population(inp, units)
+    county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
+    unit_records, off_map, unit_docs, usable_ends = [], [], {}, {}
+    for uid in sorted(cells):
+        c = cells[uid]
+        county = county_of[uid]
+        members = sorted(inp.members.get(uid, ()))
+        is_place = county is not None or bool(members)
+        at_base = c.get(("persons", base)) if base else None
+        at_latest = c.get(("persons", latest)) if latest else None
+        p_base = at_base[0] if at_base else None
+        p_latest = at_latest[0] if at_latest else None
+        change = (pct(p_latest, p_base)
+                  if headline["state_change_pct"] is not None and _unit_usable(at_base) and _unit_usable(at_latest) else None)
+        pop = population.get(uid) if is_place else None
+        rec_u = {
+            "source_unit_id": uid,
+            "name": inp.unit_names.get(uid),
+            "county_fips": county,
+            "county_name": _county_name(inp, st, county) if county else None,
+            "member_county_fips": members,
+            "member_counties": [{"fips": f, "name": _county_name(inp, st, f)} for f in members],
+            "is_place": is_place,
+            "base_month": base,
+            "persons_base": p_base,
+            "persons_latest": p_latest,
+            "change_pct": change,
+            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "population_2025": pop,
+            "rate_base": ratio(p_base, pop),
+            "small": p_base < SMALL_PERSONS if p_base is not None else None,
+            "flags_latest": at_latest[1] if at_latest else None,
+        }
+        unit_records.append(rec_u)
+        usable_ends[uid] = _unit_usable(at_base) and _unit_usable(at_latest)
+        if not is_place:
+            off_map.append({"source_unit_id": uid, "name": rec_u["name"], "persons_base": p_base})
+        key = uid.split(":", 1)[1]
+        if "/" in key or key in ("", ".", ".."):
+            raise SiteDataError(f"[{st}] unit id {uid} cannot name a file")
+        unit_docs[key] = _unit_doc(inp, st, fips, rec_u, rows_of.get((uid,), units.clear()), c, months_of, bases_of, state_paths, nat, base)
+
+    try:
+        mechanism = build_mechanism(st, inp.panel, inp.mechanism_tables, national["axis"], inp.notes[st].get("panels"))
+    except MechanismError as e:
+        raise SiteDataError(str(e)) from None
+    unglossed = sorted({f for p in mechanism for f in (*p["flags"], *(f for r in p["rows"] for f in r["flags"]))} - set(FLAGS))
+    if unglossed:
+        raise SiteDataError(f"[{st}] mechanism flags with no entry in site/dictionary.py: {unglossed}")
+
+    waiver_end = inp.waiver_ends.get(fips)
+    doc = {
+        "source_id": st,
+        "state_fips": fips,
+        "name": NAME_OF[fips],
+        "axis": national["axis"],
+        "headline": headline,
+        "series": series,
+        "waiver": {"end_date": waiver_end, "end_month": waiver_end[:7] if waiver_end else None, "clock_month": clock_month(waiver_end, LOST_FLOOR.get(fips)) if waiver_end else None},
+        "units": unit_records,
+        "combined": _combined(inp, st, unit_records, usable_ends, headline),
+        "off_map": off_map,
+        "mechanism": mechanism,
+        "built_from": inp.built_from,
+    }
+    return doc, unit_docs
+
+
+def archive_path(paths: list[str] | None, source_id: str, vintage: str | None) -> str | None:
+    """The archived file a row was read from: the copy under the row's own source and vintage
+    when the same bytes are stored twice, else the first path in order."""
+    if not paths:
+        return None
+    own = [p for p in paths if f"/{source_id}/{vintage}/" in p]
+    return sorted(own or paths)[0]
+
+
+def stored_vintage(path: str | None, source_id: str, vintage: str | None) -> str | None:
+    """The vintage the page prints for a row: the date in the linked file's directory
+    (data/raw/<source_id>/<date>/...), which is what the dictionary defines. A row's own
+    `vintage` is its fetch-log line's date, and when a later fetch logged the same bytes
+    without storing them (`stored: false`) that date is later than the copy's directory."""
+    if path:
+        parts = path.split("/")
+        if len(parts) >= 5 and parts[:2] == ["data", "raw"] and parts[2] == source_id:
+            return parts[3]
+    return vintage
+
+
+def _county_name(inp: Inputs, st: str, fips: str) -> str:
+    name = inp.county_names.get(fips)
+    if name is None:
+        raise SiteDataError(f"[{st}] county {fips} is not in the Census county codes file")
+    return name
+
+
+def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[str, bool], headline: dict) -> list[dict]:
+    """One record per geo feature that draws several units as one polygon, the figures from the sums
+    of its units' persons at the headline's base and latest months. A figure a unit lacks is null for the whole."""
+    by_id = {u["source_unit_id"]: u for u in unit_records}
+    out = []
+    for feature in inp.combined.get(st, ()):
+        ids = list(feature["units"])
+        absent = [i for i in ids if i not in by_id]
+        if absent:
+            raise SiteDataError(f"[{st}] combined feature {feature['name']!r} names units the state does not have: {absent}")
+        us = [by_id[i] for i in ids]
+
+        def total(key: str) -> int | None:
+            vals = [u[key] for u in us]
+            return None if any(v is None for v in vals) else sum(vals)
+
+        p_base, p_latest = total("persons_base"), total("persons_latest")
+        change = pct(p_latest, p_base) if headline["state_change_pct"] is not None and all(usable_ends[i] for i in ids) else None
+        flags = [u["flags_latest"] for u in us]
+        members = sorted(feature["member_county_fips"])
+        out.append({
+            "units": ids,
+            "name": feature["name"],
+            "member_county_fips": members,
+            "member_counties": [{"fips": f, "name": _county_name(inp, st, f)} for f in members],
+            "base_month": headline["baseline_month"],
+            "persons_base": p_base,
+            "persons_latest": p_latest,
+            "change_pct": change,
+            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "small": p_base < SMALL_PERSONS if p_base is not None else None,
+            "flags_latest": sorted({x for f in flags if f for x in f}),
+        })
+    return out
+
+
+def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, cells: dict, months_of: dict[str, dict[str, _Month]],
+              bases_of: dict[str, dict[str, str | None]], state_paths: dict[str, dict[str, float | None]],
+              nat: dict[str, float | None], base: str | None) -> dict:
+    """The unit's panel rows for the page's measures with their archive paths, and a path for each
+    page measure it has, beside its state's and (for persons) the nation's."""
+    months = []
+    for r in raw.iter_rows(named=True):
+        path = archive_path(inp.archive_paths.get(r["raw_sha256"]), st, r["vintage"])
+        months.append({
+            "month": r["month"], "measure": r["measure"], "value": r["value"], "flags": own_flags(r["flags"]),
+            "vintage": stored_vintage(path, st, r["vintage"]), "raw_sha256": r["raw_sha256"],
+            "archive_path": path,
+        })
+    paths = {}
+    for measure in PAGE_MEASURES:
+        state = months_of.get(measure)
+        own = {k[1]: v for k, v in cells.items() if k[0] == measure}
+        if not own:
+            continue
+        rows = []
+        for m in sorted(set(state or ()) | set(own)):
+            x = (state or {}).get(m)
+            seg_base = bases_of[measure].get(x.segment) if x else None
+            here = own.get(m)
+            usable = bool(x and x.usable and _unit_usable(here))
+            at_base = cells.get((measure, seg_base)) if seg_base else None
+            rows.append({
+                "month": m,
+                "value": here[0] if here else None,
+                "change_pct": pct(here[0], at_base[0]) if usable and _unit_usable(at_base) else None,
+                "state_change_pct": state_paths[measure].get(m),
+                "national_change_pct": nat.get(m) if measure == "persons" else None,
+                "segment": x.segment if x else None,
+                "usable": usable,
+                "flags": here[1] if here else [],
+            })
+        paths[measure] = rows
+    return {
+        "source_unit_id": rec_u["source_unit_id"],
+        "source_id": st,
+        "state_fips": fips,
+        "name": rec_u["name"],
+        "county_fips": rec_u["county_fips"],
+        "county_name": rec_u["county_name"],
+        "member_county_fips": rec_u["member_county_fips"],
+        "member_counties": rec_u["member_counties"],
+        "is_place": rec_u["is_place"],
+        "population_2025": rec_u["population_2025"],
+        "rate_base": rec_u["rate_base"],
+        "base_month": base,
+        "months": months,
+        "paths": paths,
+        "built_from": inp.built_from,
+    }
+
+
+def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
+    """Unit-month rows whose raw file the fetch log does not name."""
+    return sum(1 for d in unit_docs.values() for r in d["months"] if r["archive_path"] is None)
+
+
+def check_geo(st: str, doc: dict, features: list[dict] | None, sidecar: dict | None) -> None:
+    """Every place unit is in some map feature (features: each one's properties, as
+    `site/geo.py` `feature_properties` reads them) and every off-map unit in the sidecar, and
+    the reverse; `site geo`'s files are optional, and a state without them is not checked.
+    The sidecar also lists the state's own `<st>:state` row, which is not a unit here."""
+    place = {u["source_unit_id"] for u in doc["units"] if u["is_place"]}
+    off = {u["source_unit_id"] for u in doc["off_map"]}
+    if features is not None:
+        drawn = {u for p in features for u in p["units"]}
+        if drawn != place:
+            raise SiteDataError(f"[{st}] map features and place units differ: not drawn {sorted(place - drawn)}, drawn but not places {sorted(drawn - place)}")
+    if sidecar is not None:
+        listed = {u["source_unit_id"] for u in sidecar["off_map"]} - {f"{st}:state"}
+        if listed != off:
+            raise SiteDataError(f"[{st}] off-map units and the geo sidecar differ: {sorted(off ^ listed)}")
+
+
+def build_search(national: dict, state_docs: list[dict], built_from: dict) -> dict:
+    """The header search's index: one entry per jurisdiction and one per unit
+    of every panel state, with the names a reader might type. A jurisdiction's
+    `source_id` is null when the panel has no series for it, so it has no page. A unit's
+    `counties` are the Census names of the county it is or the counties it serves, so
+    "Kendall" finds the Illinois office that serves Kendall County. The page filters this
+    list by what is typed and computes nothing from the panel."""
+    entries = [{"kind": "state", "name": j["name"], "source_id": j["panel_source_id"]}
+               for j in sorted(national["jurisdictions"], key=lambda j: j["name"])]
+    for doc in sorted(state_docs, key=lambda d: d["name"]):
+        for u in doc["units"]:
+            counties = [u["county_name"]] if u["county_name"] else [c["name"] for c in u["member_counties"]]
+            entries.append({"kind": "unit", "name": u["name"], "source_unit_id": u["source_unit_id"],
+                            "state": doc["name"], "counties": counties})
+    return {"entries": entries, "built_from": built_from}
+
+
+GENERAL_FIELDS = ("id", "title", "text")
+
+
+def _general_entries(entries: Any, dictionary: dict) -> list[dict]:
+    """docs/site/known-issues.yaml's entries, checked: each has exactly GENERAL_FIELDS, all
+    non-empty text, ids are unique slugs, and a backticked word in a text is a flag the
+    dictionary glosses (the page draws it as a flag and glosses it in its legend)."""
+    if not isinstance(entries, list):
+        raise SiteDataError("known-issues.yaml: `general` is not a list")
+    seen = set()
+    for i, e in enumerate(entries):
+        where = f"known-issues.yaml general[{i}]"
+        if not isinstance(e, dict):
+            raise SiteDataError(f"{where}: not a mapping")
+        missing = [k for k in GENERAL_FIELDS if not isinstance(e.get(k), str) or not e[k].strip()]
+        if missing:
+            raise SiteDataError(f"{where}: missing {missing}")
+        extra = sorted(set(e) - set(GENERAL_FIELDS))
+        if extra:
+            raise SiteDataError(f"{where}: unknown fields {extra}")
+        if not re.fullmatch(r"[a-z][a-z0-9-]{2,}", e["id"]) or e["id"] in seen:
+            raise SiteDataError(f"{where}: id {e['id']!r} is not a unique lower-case slug of three or more characters")
+        seen.add(e["id"])
+        unglossed = sorted(set(re.findall(r"`([^`]+)`", e["text"])) - set(dictionary["flags"]))
+        if unglossed:
+            raise SiteDataError(f"{where}: backticked words that are not flags in the dictionary: {unglossed}")
+    return [{k: e[k] for k in GENERAL_FIELDS} for e in entries]
+
+
+def _known_issues_state(doc: dict, dictionary: dict, checked: str) -> dict:
+    """One state's section, read from its state file: what the state page prints beside
+    its numbers. The pair flags are per measure, each flag with the months inside the
+    page's axis that carry it; the series flags are those of the series' months inside
+    the axis and of the units' latest months, as the state page's standing note collects
+    them; `breaks` are the months carrying `series_break` with the segment they open."""
+    channel = {f: v["channel"] for f, v in dictionary["flags"].items()}
+    ax = doc["axis"]
+    pair: dict[str, dict[str, list[str]]] = {}
+    series_flags: set[str] = set()
+    for measure, s in doc["series"].items():
+        runs: dict[str, list[str]] = {}
+        for r in s["months"]:
+            if not ax["start"] <= r["month"] <= ax["end"]:
+                continue
+            for f in r["flags"]:
+                if channel.get(f) == "pair":
+                    runs.setdefault(f, []).append(r["month"])
+                elif channel.get(f) == "series":
+                    series_flags.add(f)
+        if runs:
+            pair[measure] = {f: sorted(ms) for f, ms in sorted(runs.items())}
+    for u in doc["units"]:
+        series_flags |= {f for f in u["flags_latest"] or () if channel.get(f) == "series"}
+    h = doc["headline"]
+    breaks = [{"month": r["month"], "segment": r["segment"]} for r in doc["series"]["persons"]["months"] if "series_break" in r["flags"]]
+    return {
+        "source_id": doc["source_id"],
+        "name": doc["name"],
+        "checked": checked,
+        "source_sentence": h["source_sentence"],
+        "ratio_sentence": h["ratio_sentence"],
+        "series_sentence": h["series_sentence"],
+        "pair_flags": pair,
+        "series_flags": sorted(series_flags),
+        "segment": {
+            "segment": h["segment"],
+            "baseline_month": h["baseline_month"],
+            "baseline_is_2025_07": h["baseline_is_2025_07"],
+            "change_printed": h["baseline_is_2025_07"] and h["state_change_pct"] is not None,
+            "breaks": breaks,
+        },
+    }
+
+
+def build_known_issues(state_docs: list[dict], dictionary: dict, notes: dict[str, dict], general: Any, built_from: dict) -> dict:
+    """known-issues.json: the hand-written general entries, then one section per panel
+    state in order of name, each read from the state file `build_state` wrote, so the page
+    of caveats says what the state pages say and computes no flag of its own."""
+    return {
+        "general": _general_entries(general, dictionary),
+        "states": [_known_issues_state(d, dictionary, str(notes[d["source_id"]]["checked"]))
+                   for d in sorted(state_docs, key=lambda d: d["name"])],
+        "built_from": built_from,
+    }
+
+
+def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
+    """Every file the page reads, keyed by its path under data/site/: national.json,
+    dictionary.json, states/<st>.json and units/<st>/<unit>.json for each state named,
+    and search.json and known-issues.json when the states named are every panel state (a
+    partial build leaves them alone, as it leaves the manifest)."""
+    national = build_national(inp)
+    files = {"national.json": national, "dictionary.json": build_dictionary(inp.panel)}
+    for st in states:
+        doc, units = build_state(inp, st, national)
+        files[f"states/{st}.json"] = doc
+        for key, u in units.items():
+            files[f"units/{st}/{key}.json"] = u
+    if set(states) == set(inp.state_fips):
+        docs = [files[f"states/{st}.json"] for st in states]
+        files["search.json"] = build_search(national, docs, inp.built_from)
+        files["known-issues.json"] = build_known_issues(docs, files["dictionary.json"], inp.notes, inp.known_issues, inp.built_from)
+    return files

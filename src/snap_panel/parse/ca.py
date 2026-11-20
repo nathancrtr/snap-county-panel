@@ -1,0 +1,336 @@
+"""Parse California's CF 256 workbook and CalFresh dashboard workbook.
+
+CF 256 ("CalFresh Participation and Benefit Issuance Report"), sheet
+`Data_Internal`: one row per county-month from May 2024, Statewide first in
+each month. Row 2 is the report title, row 5 the item label of each data
+cell, row 6 the machine header (Date, County Name, a blank, County Code, SFY,
+FFY, Report Month, Cell 1 ... Cell 50), data from row 7. Measures:
+
+    households             Cell 1 + Cell 15   Items 1 + 3, PA + non-PA households
+    persons                Cell 8 + Cell 16   Items 2 + 4, PA + non-PA persons
+    benefits_usd           Cell 38            Item 10, issuance value excluding replacements
+    households_pa, households_non_pa          Cells 1, 15
+    persons_pa, persons_non_pa                Cells 8, 16
+    persons_federal        Cells 22+24+32+34  Items 6a, 6b1, 8a, 8b1
+    persons_state_only     Cells 25+26+35+36  Items 6b2, 6c, 8b2, 8c (CFAP)
+    benefits_usd_federal, benefits_usd_state  Cells 39, 40 (Items 10a, 10b)
+
+"Federal" and "State Only" are Part B's split by funding; state-only persons
+are the California Food Assistance Program (CFAP), which FNA does not count.
+So `persons` and `benefits_usd` include CFAP and FNA figures do not; the
+`_federal` measures are the ones comparable to FNA. `persons` and
+`benefits_usd` get `component_mismatch` when their federal and state parts
+do not add up to them.
+
+The label in row 5 above every cell read must match ITEM_LABELS (whitespace
+collapsed). "*" and blank cells are null and flagged `suppressed`; a sum with a
+suppressed addend is null and flagged too. Each month must hold the
+Statewide row (code "00") and the 58 counties exactly once, each named as the
+Census names its code (see `snap_panel.crosswalk.ca`). Statewide becomes unit
+"ca:state" with the flag `state_total`, and `component_mismatch` where it
+differs from the sum of the 58 counties.
+
+Dashboard ("Master data PUBLIC ACCESSIBLE.xlsx"), sheets `Monthly` and
+`Quarterly`, header in row 2, Statewide plus the 58 counties per period with
+FIPS printed "US-06001". From `Monthly`, months from FIRST_MONTH (the CF 256's
+first month): three monthly counts as StateRows (applications, denials,
+denials_procedural) and two timeliness rates as monthly MechanismRows. From
+`Quarterly`, every quarter: four churn rates and average days to approve as
+quarterly MechanismRows. Rates are printed as fractions (0.9847) and stored as
+percent (98.47). Blank cells are null and `suppressed` (the dashboard blanks
+cells for de-identification); cells holding an Excel error ("#VALUE!",
+"#DIV/0!") are null and `source_error`; "n/a" is null and `not_reported`.
+Trailing months with no value in any column read are unpublished (the sheet's
+last month carries only unemployment) and are dropped; an empty month before
+a filled one raises.
+"""
+
+from __future__ import annotations
+
+import calendar
+import datetime as dt
+import re
+from collections import defaultdict
+from pathlib import Path
+
+from snap_panel.crosswalk.ca import STATE_CODE, STATE_ROW_NAME, CrosswalkError, code_for_dashboard_fips
+from snap_panel.parse.ca_common import EXCEL_ERRORS, KEY_COLUMNS, N_COUNTIES, NOT_REPORTED, SOURCE_ID, STATE_UNIT_ID, Units as _Units  # noqa: F401
+from snap_panel.parse.ca_common import blank as _blank, cell_flag as _cell_flag, check_units as _check_units, count as _count, get as _get, mechanism_row as _mech, month as _month, month_bounds as _month_bounds, norm as _norm, sheet_rows as _sheet_rows, state_rows as _state_rows
+from snap_panel.parse.common import MechanismRow, ParseError, StateRow
+
+FIRST_MONTH = "2024-05"  # the CF 256 series starts May 2024; the dashboard is read from the same month
+
+# ---- CF 256
+
+CF256_SHEET = "Data_Internal"
+CF256_TITLE = "CalFresh Participation and Benefit Issuance Report (CF 256)"  # row 2, column A
+CF256_KEYS = KEY_COLUMNS  # row 6, before Cell 1
+CF256_N_CELLS = 50
+LABEL_ROW, HEADER_ROW = 5, 6  # 1-based sheet rows
+
+ITEM_LABELS = {
+    1: "Item 1. Public Assistance Households",
+    8: "Item 2. Persons in Public Assistance Households",
+    15: "Item 3. Non-Public Assistance Households",
+    16: "Item 4. Persons in Non-Public Assistance Households",
+    22: "Item 6a. Persons in Item 6 participating in Federal Only",
+    24: "Item 6b1. Persons in Item 6b in Federal/State Households participating in Federal Only",
+    25: "Item 6b2. Persons in Item 6b in Federal/State Households participating in State Only",
+    26: "Item 6c. Persons in Item 6 participating in State Only",
+    32: "Item 8a. Persons in Item 8 participating in Federal Only",
+    34: "Item 8b1. Persons in Item 8b in Federal/State Households participating in Federal Only",
+    35: "Item 8b2. Persons in Item 8b in Federal/State Households participating in State Only",
+    36: "Item 8c. Persons in Item 8 participating in State Only",
+    38: "Item 10. Total value of benefit issuances, excluding replacements (dollar amount)",
+    39: "Item 10a. Value of federal benefit issuances (dollar amount)",
+    40: "Item 10b. Value of state benefit issuances (dollar amount)",
+}
+
+# measure -> the cells it sums
+CF256_MEASURES = {
+    "households": (1, 15),
+    "persons": (8, 16),
+    "benefits_usd": (38,),
+    "households_pa": (1,),
+    "households_non_pa": (15,),
+    "persons_pa": (8,),
+    "persons_non_pa": (16,),
+    "persons_federal": (22, 24, 32, 34),
+    "persons_state_only": (25, 26, 35, 36),
+    "benefits_usd_federal": (39,),
+    "benefits_usd_state": (40,),
+}
+# total -> parts that must add up to it
+CF256_COMPONENTS = {
+    "persons": ("persons_federal", "persons_state_only"),
+    "benefits_usd": ("benefits_usd_federal", "benefits_usd_state"),
+}
+
+# ---- Dashboard
+
+MONTHLY_SHEET, QUARTERLY_SHEET = "Monthly", "Quarterly"
+DASHBOARD_HEADER_ROW = 2
+MONTHLY_KEYS = ["County", "FIPS", "County Center X", "County Center Y", "Consortium", "Month", "Date"]
+MONTHLY_COUNTS = {
+    "Applications Received": "applications",
+    "Applications_Denied": "denials",
+    "Procedural_Denials": "denials_procedural",
+}
+MONTHLY_RATES = {
+    "Timeliness 30 day Percentage": "apps_timely_30d_pct",
+    "Timeliness Expedited Services Percentage  Monthly": "apps_timely_expedited_pct",  # two spaces, as printed
+}
+QUARTERLY_KEYS = ["County", "FIPS", "County Center X", "County Center Y", "Consortium", "Calendar Year", "Quarter"]
+# printed header -> (measure, unit); every column after the keys, in order
+QUARTERLY_MEASURES = {
+    "30 Day Churn Pct of Reapplications": ("churn_30d_pct_reapplications", "percent"),
+    "90 Day Churn Pct of Reapplications": ("churn_90d_pct_reapplications", "percent"),
+    "30 Day Percentage of Scheduled Recertifications": ("churn_30d_pct_recertifications", "percent"),
+    "90 Day Percentage of Scheduled Recertifications": ("churn_90d_pct_recertifications", "percent"),
+    "Average Days to Approve": ("avg_days_to_approve", "days"),
+}
+
+_QUARTER = re.compile(r"^Q([1-4])$")
+
+
+def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
+    """Parse the `Data_Internal` sheet's rows (every row from row 1, values only)."""
+    sheet = CF256_SHEET
+    if len(rows) <= HEADER_ROW:
+        raise ParseError(f"{sheet}: only {len(rows)} rows")
+    title = _norm(_get(rows[1], 0))
+    if title != CF256_TITLE:
+        raise ParseError(f"{sheet} A2: expected title {CF256_TITLE!r}, got {title!r}")
+    header = [_norm(v) for v in rows[HEADER_ROW - 1]]
+    expected_header = CF256_KEYS + [f"Cell {n}" for n in range(1, CF256_N_CELLS + 1)]
+    if header[: len(expected_header)] != expected_header or any(header[len(expected_header):]):
+        raise ParseError(f"{sheet} row {HEADER_ROW}: header changed: {header}")
+    first = len(CF256_KEYS)  # column index of Cell 1
+    labels = rows[LABEL_ROW - 1]
+    for n, label in ITEM_LABELS.items():
+        got = _norm(_get(labels, first + n - 1))
+        if got != label:
+            raise ParseError(f"{sheet} row {LABEL_ROW}, Cell {n}: expected label {label!r}, got {got!r}")
+
+    units = _Units(county_codes_path)
+    codes_by_month: dict[str, list[str]] = defaultdict(list)
+    recs: list[dict] = []
+    for i, row in enumerate(rows[HEADER_ROW:], start=HEADER_ROW + 1):
+        if all(_blank(v) for v in row):
+            continue
+        where = f"{sheet} row {i}"
+        month = _month(row[0], f"{where} Date")
+        if _month(row[6], f"{where} Report Month") != month:
+            raise ParseError(f"{where}: Date {row[0]} and Report Month {row[6]} disagree")
+        code = units.check(_norm(row[3]), row[1], where)
+        codes_by_month[month].append(code)
+        cells: dict[int, int | None] = {}
+        for n in {n for ns in CF256_MEASURES.values() for n in ns}:
+            v = _get(row, first + n - 1)
+            cells[n] = None if _blank(v) or (isinstance(v, str) and v.strip() == "*") else _count(v, f"{where} Cell {n}")
+        values: dict[str, int | None] = {}
+        for measure, ns in CF256_MEASURES.items():
+            parts = [cells[n] for n in ns]
+            values[measure] = None if None in parts else sum(parts)
+        for measure, v in values.items():
+            flags = ["suppressed"] if v is None else []
+            parts = CF256_COMPONENTS.get(measure, ())
+            if v is not None and parts and None not in (values[p] for p in parts) and sum(values[p] for p in parts) != v:
+                flags.append("component_mismatch")
+            recs.append({"code": code, "month": month, "measure": measure, "value": v, "flags": flags})
+    if not codes_by_month:
+        raise ParseError(f"{sheet}: no data rows")
+    _check_units(codes_by_month, sheet)
+    return _state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256)
+
+
+def parse_cf256(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
+    rows = _sheet_rows(data, [CF256_SHEET])[CF256_SHEET]
+    return parse_cf256_sheet(rows, vintage=vintage, raw_sha256=raw_sha256, county_codes_path=county_codes_path)
+
+
+# ---- Dashboard
+
+
+def _dashboard_header(rows: list[tuple], sheet: str, keys: list[str], wanted: list[str]) -> dict[str, int]:
+    if len(rows) <= DASHBOARD_HEADER_ROW:
+        raise ParseError(f"{sheet}: only {len(rows)} rows")
+    header = [_norm(v) if v is not None else None for v in rows[DASHBOARD_HEADER_ROW - 1]]
+    if header[: len(keys)] != keys:
+        raise ParseError(f"{sheet} row {DASHBOARD_HEADER_ROW}: key columns changed: {header[: len(keys)]}")
+    raw = rows[DASHBOARD_HEADER_ROW - 1]
+    out = {}
+    for name in wanted:
+        hits = [i for i, h in enumerate(raw) if h == name]
+        if len(hits) != 1:
+            raise ParseError(f"{sheet} row {DASHBOARD_HEADER_ROW}: expected one column headed {name!r}, found {len(hits)}")
+        out[name] = hits[0]
+    return out
+
+
+def _dashboard_code(row: tuple, units: _Units, where: str) -> str:
+    county, fips = row[0], row[1]
+    if county == STATE_ROW_NAME and fips is None:
+        return STATE_CODE
+    try:
+        code = code_for_dashboard_fips(fips)
+    except CrosswalkError as e:
+        raise ParseError(f"{where}: {e}") from e
+    return units.check(code, county, where)
+
+
+def _fraction_to_percent(v, where: str) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1:
+        raise ParseError(f"{where}: not a fraction between 0 and 1: {v!r}")
+    return round(v * 100, 10)
+
+
+def _quarter_bounds(year: int, q: int) -> tuple[dt.date, dt.date]:
+    last = 3 * q
+    return dt.date(year, last - 2, 1), dt.date(year, last, calendar.monthrange(year, last)[1])
+
+
+def parse_monthly_sheet(rows: list[tuple], units: _Units, *, vintage: str, raw_sha256: str, first_month: str = FIRST_MONTH) -> tuple[list[StateRow], list[MechanismRow]]:
+    sheet = MONTHLY_SHEET
+    cols = _dashboard_header(rows, sheet, MONTHLY_KEYS, list(MONTHLY_COUNTS) + list(MONTHLY_RATES))
+    by_month: dict[str, list[tuple[int, tuple]]] = defaultdict(list)
+    for i, row in enumerate(rows[DASHBOARD_HEADER_ROW:], start=DASHBOARD_HEADER_ROW + 1):
+        if all(_blank(v) for v in row):
+            continue
+        month = _month(row[6], f"{sheet} row {i} Date")
+        if row[5] != calendar.month_name[int(month[5:])]:
+            raise ParseError(f"{sheet} row {i}: Month {row[5]!r} disagrees with Date {month}")
+        if month >= first_month:
+            by_month[month].append((i, row))
+    filled = [m for m in sorted(by_month) if any(not _blank(_get(row, c)) for _, row in by_month[m] for c in cols.values())]
+    if not filled:
+        raise ParseError(f"{sheet}: no values from {first_month}")
+    empty = [m for m in sorted(by_month) if m not in filled]
+    early = [m for m in empty if m < filled[-1]]
+    if early:
+        raise ParseError(f"{sheet}: no value in any column read for {early}, before later filled months")
+
+    codes_by_month: dict[str, list[str]] = defaultdict(list)
+    recs: list[dict] = []
+    mech: list[MechanismRow] = []
+    for month in filled:
+        bounds = _month_bounds(month)
+        for i, row in by_month[month]:
+            where = f"{sheet} row {i}"
+            code = _dashboard_code(row, units, where)
+            codes_by_month[month].append(code)
+            for header, measure in MONTHLY_COUNTS.items():
+                v = _get(row, cols[header])
+                flag = _cell_flag(v)
+                if flag is not None:
+                    recs.append({"code": code, "month": month, "measure": measure, "value": None, "flags": [flag]})
+                else:
+                    recs.append({"code": code, "month": month, "measure": measure, "value": _count(v, f"{where} {header}"), "flags": []})
+            for header, measure in MONTHLY_RATES.items():
+                v = _get(row, cols[header])
+                flag = _cell_flag(v)
+                value = None if flag else _fraction_to_percent(v, f"{where} {header}")
+                mech.append(_mech(units, code, "month", bounds, measure, value, "percent", [flag] if flag else [], vintage=vintage, raw_sha256=raw_sha256))
+    _check_units(codes_by_month, sheet)
+    return _state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256), mech
+
+
+def parse_quarterly_sheet(rows: list[tuple], units: _Units, *, vintage: str, raw_sha256: str) -> list[MechanismRow]:
+    sheet = QUARTERLY_SHEET
+    header = rows[DASHBOARD_HEADER_ROW - 1] if len(rows) >= DASHBOARD_HEADER_ROW else ()
+    measures_printed = [_norm(v) for v in header[len(QUARTERLY_KEYS):] if v is not None]
+    if measures_printed != list(QUARTERLY_MEASURES):
+        raise ParseError(f"{sheet} row {DASHBOARD_HEADER_ROW}: measure columns changed: {measures_printed}")
+    cols = _dashboard_header(rows, sheet, QUARTERLY_KEYS, list(QUARTERLY_MEASURES))
+    codes_by_quarter: dict[str, list[str]] = defaultdict(list)
+    out: list[MechanismRow] = []
+    for i, row in enumerate(rows[DASHBOARD_HEADER_ROW:], start=DASHBOARD_HEADER_ROW + 1):
+        if all(_blank(v) for v in row):
+            continue
+        where = f"{sheet} row {i}"
+        year, quarter = row[5], row[6]
+        m = _QUARTER.match(quarter) if isinstance(quarter, str) else None
+        if isinstance(year, bool) or not isinstance(year, int) or not m:
+            raise ParseError(f"{where}: not a calendar year and quarter: {year!r} {quarter!r}")
+        bounds = _quarter_bounds(year, int(m[1]))
+        code = _dashboard_code(row, units, where)
+        codes_by_quarter[f"{year}-{quarter}"].append(code)
+        for header_text, (measure, unit) in QUARTERLY_MEASURES.items():
+            v = _get(row, cols[header_text])
+            flag = _cell_flag(v)
+            if flag:
+                value = None
+            elif unit == "percent":
+                value = _fraction_to_percent(v, f"{where} {header_text}")
+            elif isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
+                value = float(v)
+            else:
+                raise ParseError(f"{where} {header_text}: not a number of days: {v!r}")
+            out.append(_mech(units, code, "quarter", bounds, measure, value, unit, [flag] if flag else [], vintage=vintage, raw_sha256=raw_sha256))
+    if not codes_by_quarter:
+        raise ParseError(f"{sheet}: no data rows")
+    _check_units(codes_by_quarter, sheet)
+    return out
+
+
+def parse_dashboard_sheets(
+    monthly: list[tuple],
+    quarterly: list[tuple],
+    *,
+    vintage: str,
+    raw_sha256: str,
+    county_codes_path: Path | None = None,
+    first_month: str = FIRST_MONTH,
+) -> tuple[list[StateRow], list[MechanismRow]]:
+    units = _Units(county_codes_path)
+    state_rows, mech = parse_monthly_sheet(monthly, units, vintage=vintage, raw_sha256=raw_sha256, first_month=first_month)
+    mech += parse_quarterly_sheet(quarterly, units, vintage=vintage, raw_sha256=raw_sha256)
+    return state_rows, mech
+
+
+def parse_dashboard(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, first_month: str = FIRST_MONTH) -> tuple[list[StateRow], list[MechanismRow]]:
+    sheets = _sheet_rows(data, [MONTHLY_SHEET, QUARTERLY_SHEET])
+    return parse_dashboard_sheets(
+        sheets[MONTHLY_SHEET], sheets[QUARTERLY_SHEET], vintage=vintage, raw_sha256=raw_sha256,
+        county_codes_path=county_codes_path, first_month=first_month,
+    )

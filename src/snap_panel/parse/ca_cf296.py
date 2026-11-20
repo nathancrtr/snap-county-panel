@@ -1,0 +1,262 @@
+"""Parse California's CF 296, the CalFresh Monthly Caseload Movement
+Statistical Report: applications and how they were disposed of, expedited
+service, the certified caseload's movement (brought forward, added,
+discontinued, carried forward) and recertifications, by county and month.
+
+Two layouts (docs/sources/ca.md, the CF 296 and CF 18 section, Hazards). The rolling file
+"CF 296 July 2025 and Ongoing.xlsx" (form CF296v2025_07) has the machine
+header in row 6, cells headed `Cell 1` ... `Cell 135`, the part in row 2,
+the item in row 3 and the column in rows 4 and 5. The fiscal-year files
+`CF296FY<YY>-<YY>.xlsx` (form CF296v2016_07) have the header in row 5,
+cells headed `1` ... `123`, the part in row 2, the item in row 3 and the
+column in row 4. Items were renumbered between the two, so every measure
+is found by its item's label text and the column label `TOTAL (C)` (or the
+item's only column), and the cell that resolves to must be the one
+ITEMS documents for that layout; the parser refuses when either side
+disagrees.
+
+Each item's total is one measure (decided 2026-10-15); the PACF / NACF and
+Federal / Fed-State / State sub-columns and the signed bookkeeping items
+(4.a, 4.b, 5.b, 5.c) are not carried. All counts are cases (households),
+except `persons_federal_cases` (Item 6.a.1).
+
+The July 2025 form is a new series for Parts C and D: the July 2025
+caseload is re-based (Item 4.b adjusts by 469,760 statewide) and
+recertifications disposed of jump from 110,164 in June 2025 to 146,406,
+those found ineligible from 885 to 4,109. Parts A and B run continuously
+across the boundary. So `series_break` goes on the Part C and D measures
+in BREAK_MONTH and nowhere else.
+
+The `Release Summary` sheet lists each report month with "All reporting"
+or "Not reporting: <county>". A county named there has every data cell
+blank for the month, and a county with every cell blank must be named
+there; the parser refuses otherwise. Its rows are null with `not_reported`,
+and every row of that month carries `partial_month`; the Statewide row is
+then the sum of the reporting counties, and is checked as such. A `*` is
+`suppressed`, an Excel error is `source_error`, and a sum identity that
+fails (disposed = approved + denied + withdrawn; denied = ineligible +
+procedural; recertifications = continued + ineligible; open = brought
+forward + added = discontinued + carried forward) flags the total
+`component_mismatch`. A number no count can be (negative, or fractional) is
+null with `source_defect`: FY 2022-23 prints −631 other approvals for San
+Luis Obispo in April 2023.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+from snap_panel.parse.ca_common import KEY_COLUMNS, RELEASE_SHEET, Units, blank, check_not_reporting, check_units, count, count_flag, get, month, norm, parse_release_summary, sheet_rows, state_rows
+from snap_panel.parse.common import ParseError, StateRow
+
+SHEET = "Data_External"
+RELEASE_TITLE = "CalFresh Monthly Caseload Movement Statistical Report (CF 296)"  # Release Summary A2
+TOTAL_COLUMN = "TOTAL (C)"  # compared case-insensitively: the old layout prints "Total (C)"
+BREAK_MONTH = "2025-07"  # the first month of the CF296v2025_07 form
+
+
+@dataclass(frozen=True)
+class Layout:
+    name: str
+    header_row: int  # 1-based row of the machine header
+    item_row: int  # 1-based row of the item labels
+    column_rows: tuple[int, ...]  # 1-based rows that may hold the column label
+    n_cells: int
+    cell_header: str  # "Cell {n}" or "{n}"
+
+
+NEW = Layout("2025-07", header_row=6, item_row=3, column_rows=(4, 5), n_cells=135, cell_header="Cell {n}")
+OLD = Layout("2016-07", header_row=5, item_row=3, column_rows=(4,), n_cells=123, cell_header="{n}")
+LAYOUTS = (NEW, OLD)
+
+
+@dataclass(frozen=True)
+class Item:
+    measure: str
+    part: str  # A, B, C, D
+    new: tuple[str, int] | None  # (item label, cell) in the 2025-07 layout
+    old: tuple[str, int] | None  # (item label, cell) in the 2016-07 layout
+
+
+ITEMS: tuple[Item, ...] = (
+    Item("applications", "A", ("1. Applications received during the month", 1), ("1. Applications received during the month", 1)),
+    Item("applications_online", "A", ("1.a. Online applications received during the month", 2), ("1A. Online applications received during the month", 2)),
+    Item("applications_disposed", "A", ("2. Applications disposed of during the month", 3), ("2. Applications disposed of during the month", 3)),
+    Item("applications_approved", "A", ("2.a. Applications approved", 6), ("2A. Applications approved", 4)),
+    Item("applications_approved_over_30d", "A", ("2.a.1) Applications approved in over 30 days (CWD caused)", 9), ("2A.1) Applications approved in over 30 days (CWD caused)", 7)),
+    Item("denials", "A", ("2.b. Applications denied", 12), ("2B. Applications denied", 10)),
+    Item("denials_ineligible", "A", ("2.b.1) Applications denied because determined ineligible", 15), ("2B.1) Applications denied because determined ineligible", 13)),
+    Item("denials_procedural", "A", ("2.b.2) Applications denied for procedural reasons", 18), ("2B.2) Applications denied for procedural reasons", 16)),
+    Item("denials_over_30d", "A", ("2.b.3) Applications denied in over 30 days (CWD caused)", 21), ("2B.C) Applications denied in over 30 days (CWD caused)", 19)),
+    Item("applications_withdrawn", "A", ("2.c. Applications withdrawn", 24), ("2C. Applications withdrawn", 22)),
+    Item("applications_expedited", "B", ("3. Of the applications disposed of during the month in Item 2, applications processed under ES", 27), ("3. Of the applications disposed of during the month in Item 2, applications processed under ES", 25)),
+    Item("applications_expedited_entitled", "B", ("3.a. Found entitled to ES", 30), ("3A. Found entitled to ES", 28)),
+    Item("applications_expedited_issued_1_3d", "B", ("3.a.1) Benefits issued in 1-3 days", 33), ("3A.1) Benefits issued in 1-3 days", 31)),
+    Item("applications_expedited_issued_4_7d", "B", ("3.a.2) Benefits issued in 4-7 days", 36), ("3A.2) Benefits issued in 4-7 days", 34)),
+    Item("applications_expedited_issued_over_7d", "B", ("3.a.3) Benefits issued in over 7 days", 39), ("3A.3) Benefits issued in over 7 days", 37)),
+    Item("applications_expedited_not_entitled", "B", ("3.b. Found not entitled to ES", 42), ("3B. Found not entitled to ES", 40)),
+    Item("cases_brought_forward", "C", ("4. Cases brought forward at the beginning of the month", 45), ("4. Cases brought forward at the beginning of the month", 43)),
+    Item("cases_added", "C", ("5. Cases added during the month", 54), ("5. Cases added during the month", 52)),
+    Item("cases_added_approved", "C", ("5.a. Applications approved", 63), ("5A. Applications Approved", 61)),
+    Item("cases_added_approved_overdue_federal", "C", ("5.a.1) Of those applications approved in Item 5a, those approved Overdue Applications with federal funding (derived from Cells 55, 56, 58, 59)", 64), None),
+    Item("cases_added_approved_overdue_1_30d", "C", ("5.a.1)I. 1-30 days", 65), None),
+    Item("cases_added_approved_overdue_31_60d", "C", ("5.a.1)II. 31-60 days", 66), None),
+    Item("cases_added_approved_overdue_61_90d", "C", ("5.a.1)III. 61-90 days", 67), None),
+    Item("cases_added_approved_overdue_91d_plus", "C", ("5.a.1)IV. 91+days", 68), None),
+    Item("cases_added_reinstated", "C", ("5.d. Cases with eligibility reinstated and benefits pro-rated during the month", 77), ("5D. Cases with eligibility reinstated and benefits pro-rated during the month", 70)),
+    Item("cases_added_other", "C", ("5.e. Other approvals", 80), ("5E. Other Approvals", 73)),
+    Item("cases_open", "C", ("6. Total cases open during the month (Certified eligible to participate during the month)", 83), ("6. Total cases open during the month (Certified eligible to participate during the month)", 76)),
+    Item("cases_open_federal", "C", ("6.a. Pure federal cases", 86), ("6A. Pure federal cases", 79)),
+    Item("persons_federal_cases", "C", ("6.a.1) Federal persons in Item 6a cases plus federal persons in Item 6b cases", 87), ("6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases", 80)),
+    Item("cases_open_federal_state", "C", ("6.b. Federal/State combined cases", 92), ("6B. Federal/State combined cases", 85)),
+    Item("cases_open_state", "C", ("6.c. Pure state cases", 97), ("6C. Pure state cases", 90)),
+    Item("closures", "C", ("7. Cases discontinued during the month", 100), ("7. Cases discontinued during the month", 93)),
+    Item("closures_es_incomplete_application", "C", ("7.a. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)", 103), ("7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)", 96)),
+    Item("cases_end_of_month", "C", ("8. Cases brought forward at the end of the month", 106), ("8. Cases brought forward at the end of the month", 99)),
+    Item("recertifications", "D", ("9. Recertifications disposed of during the month", 109), ("9. Recertifications disposed of during the month", 102)),
+    Item("recertifications_continued", "D", ("9.a. Determined continuing eligible", 118), ("9A. Determined continuing eligible", 111)),
+    Item("recertifications_continued_overdue_federal", "D", ("9.a.1) Of the recertifications from Item 9a, those approved Overdue recertifications with federal funding (derived from Cells 110, 111, 113, 114)", 119), None),
+    Item("recertifications_continued_overdue_1_30d", "D", ("9.a.1)I. 1-30 days", 120), None),
+    Item("recertifications_continued_overdue_31_60d", "D", ("9.a.1)II. 31-60 days", 121), None),
+    Item("recertifications_continued_overdue_61_90d", "D", ("9.a.1)III. 61-90 days", 122), None),
+    Item("recertifications_continued_overdue_91d_plus", "D", ("9.a.1)IV. 91+days", 123), None),
+    Item("recertifications_ineligible", "D", ("9.b. Determined ineligible", 132), ("9B. Determined ineligible", 120)),
+    Item("recertifications_overdue", "D", ("10. Overdue recertifications (CWD caused) during the month", 135), ("10. Overdue recertifications (CWD caused) during the month", 123)),
+)
+MEASURES = tuple(i.measure for i in ITEMS)
+BREAK_PARTS = ("C", "D")
+# total -> parts that must add up to it
+COMPONENTS = {
+    "applications_disposed": ("applications_approved", "denials", "applications_withdrawn"),
+    "denials": ("denials_ineligible", "denials_procedural"),
+    "recertifications": ("recertifications_continued", "recertifications_ineligible"),
+    "cases_open": ("cases_brought_forward", "cases_added"),
+    "cases_open_balance": ("closures", "cases_end_of_month"),  # checked on cases_open too
+}
+
+
+def detect_layout(rows: list[tuple]) -> Layout:
+    for layout in LAYOUTS:
+        if len(rows) > layout.header_row and [norm(v) for v in rows[layout.header_row - 1][: len(KEY_COLUMNS)]] == KEY_COLUMNS:
+            return layout
+    raise ParseError(f"{SHEET}: neither layout's key columns {KEY_COLUMNS} found in row {NEW.header_row} or {OLD.header_row}")
+
+
+def _item_span(item_labels: list[str], label: str, where: str) -> tuple[int, int]:
+    """[start, end) of the columns under an item label, which may be printed
+    more than once in a row (the 2016-07 layout prints 5A twice)."""
+    hits = [j for j, v in enumerate(item_labels) if v == label]
+    if not hits:
+        raise ParseError(f"{where}: no column is labeled {label!r}")
+    start = hits[0]
+    end = next((j for j in range(start + 1, len(item_labels)) if item_labels[j] and item_labels[j] != label), len(item_labels))
+    if any(j >= end for j in hits):
+        raise ParseError(f"{where}: {label!r} appears at columns {hits}, not contiguously")
+    return start, end
+
+
+def resolve_cells(rows: list[tuple], layout: Layout) -> dict[str, int]:
+    """measure -> 0-based column, found by the item's label and its TOTAL (C)
+    column, and checked against ITEMS' documented cell number."""
+    sheet = SHEET
+    header = [norm(v) for v in rows[layout.header_row - 1]]
+    first = len(KEY_COLUMNS)
+    expected = KEY_COLUMNS + [layout.cell_header.format(n=n) for n in range(1, layout.n_cells + 1)]
+    if header[: len(expected)] != expected or any(header[len(expected):]):
+        raise ParseError(f"{sheet} row {layout.header_row}: header is not the {layout.name} layout's: {header[:12]} ... ({len(header)} columns)")
+    item_labels = [norm(v) for v in rows[layout.item_row - 1]] + [""] * (len(header) - len(rows[layout.item_row - 1]))
+    column_labels = [[norm(get(rows[r - 1], j)).upper() for r in layout.column_rows] for j in range(len(header))]
+    out: dict[str, int] = {}
+    for item in ITEMS:
+        spec = item.new if layout is NEW else item.old
+        if spec is None:
+            continue
+        label, cell = spec
+        where = f"{sheet} row {layout.item_row}"
+        start, end = _item_span(item_labels, label, where)
+        if end - start == 1:
+            col = start
+        else:
+            totals = [j for j in range(start, end) if TOTAL_COLUMN in column_labels[j]]
+            if len(totals) != 1:
+                raise ParseError(f"{where}: {label!r} spans columns {start}-{end - 1} with {len(totals)} {TOTAL_COLUMN!r} columns, expected one")
+            col = totals[0]
+        if col != first + cell - 1:
+            raise ParseError(f"{where}: {label!r} resolves to {header[col]!r}, but ITEMS documents cell {cell} for the {layout.name} layout")
+        out[item.measure] = col
+    return out
+
+
+def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
+    sheet = SHEET
+    layout = detect_layout(data_rows)
+    cols = resolve_cells(data_rows, layout)
+    units = Units(county_codes_path)
+    not_reporting = parse_release_summary(release_rows, units, title=RELEASE_TITLE)
+
+    codes_by_month: dict[str, list[str]] = defaultdict(list)
+    blank_by_month: dict[str, set[str]] = defaultdict(set)
+    recs: list[dict] = []
+    for i, row in enumerate(data_rows[layout.header_row:], start=layout.header_row + 1):
+        if all(blank(v) for v in row):
+            continue
+        where = f"{sheet} row {i}"
+        m = month(row[0], f"{where} Date")
+        if month(row[6], f"{where} Report Month") != m:
+            raise ParseError(f"{where}: Date {row[0]} and Report Month {row[6]} disagree")
+        code = units.check(norm(row[3]), row[1], where)
+        codes_by_month[m].append(code)
+        data = row[len(KEY_COLUMNS):]
+        if all(blank(v) for v in data):
+            blank_by_month[m].add(code)
+            for measure in cols:
+                recs.append({"code": code, "month": m, "measure": measure, "value": None, "flags": ["not_reported"]})
+            continue
+        values: dict[str, int | None] = {}
+        flags: dict[str, list[str]] = {}
+        for measure, col in cols.items():
+            v = get(row, col)
+            flag = count_flag(v)
+            values[measure] = None if flag else count(v, f"{where} {layout.cell_header.format(n=col - len(KEY_COLUMNS) + 1)}")
+            flags[measure] = [flag] if flag else []
+        for total, parts in COMPONENTS.items():
+            key = "cases_open" if total == "cases_open_balance" else total
+            if values[key] is not None and None not in (values[p] for p in parts) and sum(values[p] for p in parts) != values[key]:
+                if "component_mismatch" not in flags[key]:
+                    flags[key].append("component_mismatch")
+        for measure, v in values.items():
+            recs.append({"code": code, "month": m, "measure": measure, "value": v, "flags": flags[measure]})
+    if not codes_by_month:
+        raise ParseError(f"{sheet}: no data rows")
+    check_units(codes_by_month, sheet)
+    check_not_reporting(sheet, codes_by_month, blank_by_month, not_reporting)
+    parts_by_measure = {i.measure: i.part for i in ITEMS}
+    for r in recs:
+        if r["month"] == BREAK_MONTH and parts_by_measure[r["measure"]] in BREAK_PARTS and layout is NEW:
+            r["flags"] = r["flags"] + ["series_break"]
+        if not_reporting[r["month"]]:
+            r["flags"] = r["flags"] + ["partial_month"]
+    absent = frozenset((m, c) for m, cs in not_reporting.items() for c in cs)
+    return state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256, absent=absent)
+
+
+def parse_cf296(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
+    sheets = sheet_rows(data, [SHEET, RELEASE_SHEET])
+    return parse_cf296_sheets(sheets[SHEET], sheets[RELEASE_SHEET], vintage=vintage, raw_sha256=raw_sha256, county_codes_path=county_codes_path)
+
+
+def compare_with_dashboard(cf296: list[StateRow], dashboard: list[StateRow]) -> tuple[int, list[str]]:
+    """The dashboard's `applications`, `denials` and `denials_procedural` against
+    CF 296's (Cells 1, 12 and 18 of the 2025-07 layout), where both are
+    printed: (pairs compared, disagreements as text)."""
+    ours = {(r.source_unit_id, r.month, r.measure): r.value for r in cf296 if r.value is not None}
+    compared, bad = 0, []
+    for r in dashboard:
+        if r.value is None or (r.source_unit_id, r.month, r.measure) not in ours:
+            continue
+        compared += 1
+        if ours[(r.source_unit_id, r.month, r.measure)] != r.value:
+            bad.append(f"{r.source_unit_id} {r.month} {r.measure}: CF 296 {ours[(r.source_unit_id, r.month, r.measure)]}, dashboard {r.value}")
+    return compared, bad

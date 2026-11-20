@@ -1,0 +1,167 @@
+{"measure": "persons", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_adults", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_children", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_0_4", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_lt5", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_5_17", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_18_59", "ruling": "take", "at": "2026-10-26T23:38:20.889Z", "note": "Nathan's own click in the page."}
+{"measure": "persons_age_60_64", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_60plus", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_age_65p", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_disabled", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_students", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_homeless", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_fa_only", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_pa", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_non_pa", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_pa", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_non_pa", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_non_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_non_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd_non_ta", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_tanf", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_snap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_lacap", "ruling": "own", "wording": "Louisiana households in the Louisiana Combined Application Project (LaCAP), a simplified SNAP for one-person households aged 60 or over who receive SSI.", "note": "DCFS brochure LaCAP 2 (Rev. 02/17): 'a food assistance program for Louisiana residents who are at least 60 years of age and receive SSI', living alone or buying food separately, not with a spouse or own child under 22; policy K-1310 (effective 2026-05-01) agrees. Checked 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_federal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_state_only", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd_federal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd_state", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_fytd_avg", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "households_fytd_avg", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "benefits_usd_fytd", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_received", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_processed", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_approved", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_rejected", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited", "ruling": "own", "wording": "Applications handled under expedited service in the month (California: of those disposed of; Missouri: a heading the report does not define).", "note": "One gloss naming both sources, answering the open question. 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_online", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_disposed", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_approved_over_30d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_withdrawn", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited_entitled", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited_not_entitled", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited_issued_1_3d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited_issued_4_7d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_expedited_issued_over_7d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_snap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_lacap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_certified", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_certified_snap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_certified_lacap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_rejected_snap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "applications_rejected_lacap", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "denials", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "denials_ineligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "denials_procedural", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "denials_over_30d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_brought_forward", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved_overdue_federal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved_overdue_1_30d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved_overdue_31_60d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved_overdue_61_90d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_approved_overdue_91d_plus", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_reinstated", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_added_other", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_open", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_open_federal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_open_federal_state", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_open_state", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "persons_federal_cases", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_es_incomplete_application", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "cases_end_of_month", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued_overdue_federal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued_overdue_1_30d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued_overdue_31_60d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued_overdue_61_90d", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_continued_overdue_91d_plus", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_ineligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "recertifications_overdue", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_expedited_approved_1_3d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_expedited_approved_4_7d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_expedited_approved_over_7d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_nonexpedited_approved_1_7d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_nonexpedited_approved_8_15d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_nonexpedited_approved_16_22d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_nonexpedited_approved_23_30d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "adp_nonexpedited_approved_over_30d", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_applications_disposed", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_applications_recent_participant", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "abawd_active", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "abawd_closed", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_earned_income_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_unearned_income_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_other_eligibility_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_procedural_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_sanction_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_other_reasons_total", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_net_income_test", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_gross_income_test", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_not_receiving_ssi", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_resource_test", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_resource_transfer", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_voluntary_withdrawal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_residency", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_out_of_home", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_incarcerated", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_no_eligible_children", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_case_name_deceased", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_citizenship", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_not_purchase_prepare_together", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_ipv_disqualified", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_program_requirement", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_other_eligibility_other", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_age_requirement", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_benefits_in_another_case", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_abawd_work_requirement", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_lacap_not_one_person", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_to_provide_information", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_redetermination", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_interview", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_failed_semiannual_report", "ruling": "own", "wording": "Louisiana cases closed: the simplified report (SR), due at the midpoint of the certification period, was not completed.", "note": "SR is the Simplified Report: DCFS policy C-820-SNAP ('a Simplified Report (SR) will be due every six months'), form OFS 004SR, the CAFE FAQ. Slug renamed to closures_failed_simplified_report in the same PR. Checked 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_et_sanction", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_qc_noncooperation", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_work_registration", "ruling": "own", "wording": "Louisiana cases closed: did not register for work with the Louisiana Workforce Commission (HiRE).", "note": "DCFS work-registration policy: a mandatory work registrant registers with LWC by holding an active HiRE account. Checked 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_sievs_noncompliance", "ruling": "own", "wording": "Louisiana cases closed: did not comply with the Statewide Income and Eligibility Verification System (SIEVS).", "note": "LAC 67:III, chapter 7, 'Statewide Income and Eligibility Verification System (SIEVS)'. Checked 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_application_withdrawal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "closures_client_request", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_due", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_timely_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_timely_ineligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_untimely_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_untimely_ineligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_late_eligible", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_late_eligible_no_loss", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_late_eligible_loss", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_late_ineligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m1_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m1_ineligible", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m2_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m2_ineligible", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m3_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m3_ineligible", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m4_eligible", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "renewals_not_renewed_reapplied_m4_ineligible", "ruling": "take", "note": "Taken in bulk 2026-10-28; the fact behind it rechecked against the source.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_applications_recent_renewal", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_denials_after_restoration", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_denials_closed_m1", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_denials_closed_m2", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_denials_closed_m3", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_denials_closed_m4", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_approvals_closed_m1", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_approvals_closed_m2", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_approvals_closed_m3", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "churn_approvals_closed_m4", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "_sar7", "ruling": "ok", "note": "Ok'd in bulk 2026-10-28: gloss clear, read conclusive.", "at": "2026-10-28T21:17:57.701565Z"}
+{"measure": "_rrr", "ruling": "own", "wording": "RRR (redetermination, recertification or reapplication: the annual renewal) households", "note": "CDSS ACL 18-117, CF 18 definitions: 'Redetermination/Recertification/Reapplication (RRR): RRR is the annual process for re-determining a household's eligibility.' Checked 2026-10-28.", "at": "2026-10-28T21:17:57.701565Z"}

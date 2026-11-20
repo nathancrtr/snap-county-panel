@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/mn/2026-10-13/snap-cy2024v2_tcm1053-718684.xlsx",
+  "url": "https://mn.gov/dhs/assets/snap-cy2024v2_tcm1053-718684.xlsx",
+  "raw_sha256": "9b9932dd8cb376d30dd22fcb0b3091db32dea2ce3c80377945a54ada379c3625",
+  "fetch_date": "2026-10-13",
+  "why_this_file": "December 2024 has a non-zero OTHER row; an extra 'CY 2024' sheet"
+}

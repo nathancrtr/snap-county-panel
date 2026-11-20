@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/nc/2026-10-04/FNS-Cases-and-Participants-Website-Data-thru-08-2026.xlsx",
+  "url": "https://www.ncdhhs.gov/fns-cases-and-participants-website-data-thru-08-2026/download?attachment",
+  "raw_sha256": "cf4e0db36cc547383336602771964bb7b793a545be346e8f58875ccbb8ee9248",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "the caseload workbook; Summary differs from the county sum in March 2025, and sheet 202509 has a REPORTMONTH slip (Macon)"
+}

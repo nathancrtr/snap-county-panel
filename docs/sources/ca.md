@@ -1,0 +1,610 @@
+# California (ca) — source verification
+
+Checked 2026-10-02 (UTC). Agency: California Department of Social Services (CDSS).
+Two publications carry monthly county CalFresh participation: the CF 256 "CalFresh
+Participation and Benefit Issuance Report" data table, and the CalFresh Data Dashboard
+raw-data workbook. Both are Excel. Two more workbooks, CF 296 and CF 18, carry
+applications, the caseload's movement and renewals; they have their own section at the
+end of this note.
+
+## In brief
+
+California's data on applications, caseload movement and renewals (decided 2026-10-15;
+*Parser brief and pipeline findings (built 2026-10-15)*, below): CF 296 gives applications and their disposal, expedited service, the certified
+caseload's movement and recertifications, by county and month, and CF 18 the SAR 7 and RRR
+renewal outcomes, reapplications after a lapse and days to approve. Every CF 296 item's
+total is one measure (43 in the 2025-07 form, 33 in the 2016-07 form), no PACF/NACF or
+funding sub-columns; CF 296 owns `applications`, `denials` and `denials_procedural`, and the
+dashboard's three counts are read only to check it. Cells are found by label text and must
+land on the documented cell number. The CF 296 flow identities (open = brought forward +
+added = discontinued + end of month; disposed = approved + denied + withdrawn) hold in every
+row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 on the
+Part C and D measures only (the caseload is re-based and recertifications recounted;
+applications run through). A county the `Release Summary` names as not reporting is
+`not_reported` and its month `partial_month`, with Statewide checked as the sum of the rest.
+A negative or fractional count is `source_defect`, and so are four CF 18 county rows CDSS
+printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
+`parse/ca_cf18.py`; decided 2026-11-07), with a guard that refuses any other county month
+over five times the county's median. Every fiscal-year file is archived; the ones that
+refuse (CF 296 before FY 2020-21, CF 18 before FY 2024-25) are named in `commands/ca.py`
+with the source's own reason, and any other refusal fails `parse ca`.
+
+## 1. Index and file URLs
+
+- CF 256 (primary, the official monthly county report):
+  index `https://www.cdss.ca.gov/inforesources/Research-and-Data/CalFresh-Data-Tables/DFA256`
+  (reached from `https://www.cdss.ca.gov/inforesources/research-and-data/calfresh-data-tables`).
+  One workbook per fiscal year plus one rolling file:
+  - `https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF256%20May%202024%20and%20Ongoing.xlsx`
+    (May 2024 through the latest month; page says "Updated 07/29/2026"; HTTP
+    Last-Modified Mon, 31 Aug 2026 23:29:01 GMT; 828,959 bytes). This single file holds
+    July 2025 and the latest month.
+  - `…/Tables/DFA256FY23-24.xlsx` … `DFA256FY15-16.xlsx` for SFY 2015-16 to SFY 2023-24
+    (through April 2024). The page says: "As of May 2024, the DFA 256 was discontinued
+    and replaced with the CF 256."
+- Dashboard raw data (secondary, wider measures):
+  index `https://www.cdss.ca.gov/inforesources/data-portal/research-and-data/calfresh-data-dashboard`
+  ("Raw Data (Excel) | Updated: 9/8/2026"), file
+  `https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Master%20data%20PUBLIC%20ACCESSIBLE.xlsx`
+  (12,392,785 bytes). Tableau dashboard:
+  `https://public.tableau.com/views/CFdashboard-PUBLIC/Home`.
+  The dashboard file is one rolling URL; there is no per-month file.
+
+## 2. Format
+
+xlsx, machine-readable. CF 256 rolling file: sheets `Release Summary` and
+`Data_Internal` (long table, one row per county-month, 57 columns). Dashboard file:
+sheets `Updates`, `Monthly` (8,970 rows × 303 columns, county-month long table),
+`Point in Time`, `Quarterly` (churn), `Annual`, `PRI`.
+
+## 3. Geography
+
+58 counties plus a `Statewide` row (59 units). CF 256 carries `County Code` as a
+two-digit text ("00" statewide, "01" Alameda … "58" Yuba, alphabetical). The dashboard
+carries `FIPS` as "US-06001" style.
+
+## 4. Measures
+
+CF 256 `Data_Internal` columns (row 6 headers): `Date, County Name, (blank), County
+Code, SFY, FFY, Report Month, Cell 1 … Cell 50`. Row 5 names each cell; Part A
+"Participation During the Month": Item 1 Public Assistance Households (Cell 1), Item 2
+Persons in PA Households (Cell 8), Item 3 Non-PA Households (Cell 15), Item 4 Persons in
+Non-PA Households (Cell 16), with sub-items by PA program; Part B repeats the split by
+Federal / Federal-State / State-only (Cells 17-36; "State Only" is CFAP, the state-funded
+program for some non-citizens); Part C Benefit Issuances: Cell 37 EBT issuances (count),
+Cell 38 total value of issuances excluding replacements (dollars), 39 federal, 40 state,
+41-44 replacements; Part D Disaster CalFresh (Cells 45-50).
+Total households = Cell 1 + Cell 15; total persons = Cell 8 + Cell 16. July 2025
+statewide: 1,079,215 + 2,187,062 households; 1,966,476 + 3,543,101 = 5,509,577 persons;
+$1,059,228,306 issued. The dashboard `Monthly` sheet gives `CalFresh Persons` 5,509,577
+and `CalFresh Households` 3,266,281 for July 2025 statewide (households differ by 4 from
+the CF 256 sum).
+Dashboard `Monthly` extra columns of interest: `Applications Received`, `Online
+Applications Received`, `Applications_Approved`, `Applications_Denied`,
+`Procedural_Denials`, `Timeliness 30 day Percentage`, `Timeliness Expedited Services
+Percentage Monthly`, `Negative Error Rate`, `Active Error Rate`, `Child Only Households`,
+`Unemployment Monthly`, `Medi-Cal Enrollement`. `Quarterly` sheet: `30 Day Churn Pct of
+Reapplications`, `90 Day Churn …`, `30/90 Day Percentage of Scheduled Recertifications`,
+`Average Days to Approve` (county × calendar quarter). Work registrants were not
+found as a column.
+
+## 5. Months available
+
+- CF 256 rolling file: May 2024 to July 2026 (27 months; every row in `Release Summary`
+  says "All reporting", all released 2026-07-29). Older DFA 256 workbooks reach back to
+  SFY 2015-16; the dashboard `Monthly` sheet runs January 2014 to July 2026 for
+  participation (its date column goes to 2026-08 but only unemployment is filled there).
+- July 2025: present in both. Latest: July 2026 in both (checked 2026-10-02). Lag is
+  about two months.
+
+## 6. Hazards
+
+- Suppression: CF 256 cells print `*` where de-identified (864 `*` in Cell 19 alone;
+  Alpine Item 1b is `*` in July 2025). The dashboard leaves cells blank "to meet
+  de-identification guidelines", and the page warns "County data may be missing for some
+  variables or months due to data validation concerns, please see the Updates tab". Treat
+  `*` and blank as null with a `suppressed` flag.
+- Revisions: the dashboard `Updates` sheet logs each refresh, which repeatedly labels
+  months "Final" one or two months after first posting (e.g. "Final CF Persons data
+  (August 2022)" posted 2022-10-26), so first releases are preliminary. The CF 256 file
+  is re-released whole (all 27 months on one release date), so vintages must be kept.
+- Series break at May 2024: DFA 256 → CF 256 with renumbered items. Within the study
+  window (July 2025 on) only CF 256 applies.
+- The emergency-allotment note on the DFA 256 page: April to July 2020 issuance is
+  inconsistent; irrelevant to the window but applies to any pre-period.
+- Households total differs by a few units between CF 256 and the dashboard.
+- Fetch: both hosts returned 200 to the project agent and the browser agent; no block.
+- Some county-month rows may be absent rather than starred; the parser should count rows
+  per month (expect 59).
+
+## 7. Retrieval and structure check
+
+Both files downloaded with curl and the project agent (HTTP 200, correct Excel MIME
+type). CF 256 `Data_Internal`: rows 1-4 hold the report title ("CalFresh Participation
+and Benefit Issuance Report (CF 256)"), part headings and the "Public Assistance" /
+"Non-Public Assistance" group labels; row 5 holds the item descriptions ("Item 1.
+Public Assistance Households", "Item 1a. Households in Item 1 receiving SSI/SSP only",
+…); row 6 is the machine header `Date | County Name | | County Code | SFY | FFY |
+Report Month | Cell 1 | … | Cell 50`; data start at row 7, first row `2024-05-01,
+Statewide, None, "00", "2023-24", 2024, 2024-05-01, 1064126, 555667, …`, ordered by month
+then county with Statewide first; `*` marks suppressed cells. The dashboard `Monthly`
+sheet has a one-cell description in row 1 and the header in row 2 (`County, FIPS, County
+Center X, County Center Y, Consortium, Month, Date, Calendar Year, Federal Fiscal Year,
+State Fiscal Year, Unemployment Monthly, Federal Public Assistance Households, …`), with
+Statewide and the 58 counties repeated for each month from 2014-01.
+
+## Parser brief
+
+1. Fetch the CF 256 rolling workbook (one URL, re-released whole) and archive each
+   vintage; also archive the dashboard master workbook for the mechanism measures.
+2. Read `Data_Internal` with header row 6; map `Cell N` to measure names from row 5;
+   require row 5 text for Cells 1, 8, 15, 16, 38 to match the expected item labels.
+3. households = Cell 1 + Cell 15; persons = Cell 8 + Cell 16; benefits_usd = Cell 38;
+   also keep PA/non-PA splits and the CFAP (state-only) persons from Part B.
+4. `*` → null + `suppressed`; a sum with a suppressed addend is null.
+5. County key: `County Code` "01"-"58" → FIPS 06001 + 2×(code−1); "00" → state total
+   (exclude from panel rows, use for the internal sum check).
+6. From the dashboard `Monthly` sheet take `Applications Received`, `Procedural_Denials`,
+   `Applications_Denied`, `Timeliness 30 day Percentage`; from `Quarterly` the churn
+   percentages (quarterly, not monthly).
+7. Reconcile persons against FNA California; note households differ slightly between
+   the two CDSS files and pick CF 256 as canonical.
+
+## Pipeline findings (built 2026-10-04)
+
+`snap-panel fetch ca` archives both index pages and both workbooks
+(`data/raw/ca/2026-10-04/`, 13,275,433 bytes; project agent, no block). The CF
+256 page URL in section 1 answers 301 to the lowercase path
+`/inforesources/research-and-data/calfresh-data-tables/dfa256`, which the
+fetcher uses. `snap-panel parse ca` writes `ca.parquet` (CF 256 and dashboard
+counts) and `ca_mechanism.parquet` (rates).
+
+What the source note did not say, or said differently:
+
+- **FNA counts federal persons only.** Part B's federal persons (Items 6a +
+  6b1 + 8a + 8b1, Cells 22 + 24 + 32 + 34) equal FNA California persons
+  exactly in 15 of 26 months from May 2024 to June 2026 and within 2% in all
+  26. The brief's persons (Cell 8 + Cell 16) include state-only CFAP persons
+  (Cells 25 + 26 + 35 + 36, 60,145 in July 2025) and run about 1.1% above
+  FNA. Likewise Cell 38 includes state CFAP dollars (Cell 40); Cell 39
+  (federal) is the comparable figure. The parser follows the brief for
+  `persons` and `benefits_usd` and also emits `persons_federal`,
+  `persons_state_only`, `benefits_usd_federal` and `benefits_usd_state`.
+  Federal persons are not usable by county: a Part B cell is `*` in 277 of
+  754 county-months from July 2025 (25 counties).
+- **Benefits spike in June 2025.** CF 256 statewide issuance is $1,269,175,112
+  in June 2025 against about $1.06 billion either side; FNA shows $1.04
+  billion. Unexplained. The other months run about 2% above FNA (median
+  1.022, December 2025 among them).
+- `*` never appears in Cells 1, 8, 15, 16, 38, 39 or 40 in this vintage, so
+  households, persons and benefits are complete for every county-month. It
+  appears in the PA sub-items and in Part B.
+- The 58 counties sum exactly to the Statewide row in every cell where no
+  county is `*`, in all 27 months.
+- `Release Summary` lists June 2025 twice (28 rows for 27 months).
+  `Data_Internal` holds 27 months × 59 rows with no gaps.
+- **Churn ends in 2020.** The dashboard `Quarterly` sheet runs 2014 Q1 to 2020
+  Q4 only, so it has no churn for the study window. It is parsed anyway, as
+  quarterly mechanism rows.
+- Dashboard rates are printed as fractions (0.9847); mechanism rows store
+  percent (98.47). Timeliness cells sometimes hold Excel errors (`#VALUE!`,
+  `#DIV/0!`) and, from July 2016 to April 2018, `n/a`; these become null with `source_error`
+  and `not_reported`. Blank count cells are empty strings, not empty cells.
+- Two procedural-denial columns exist. `Procedural_Denials` (52,570 statewide
+  in July 2025, never above `Applications_Denied`) is the one parsed as
+  `denials_procedural`; `Denial Reason - Procedural` (1,549) sits among the
+  SSI and student columns and is a different series.
+- Column start dates in `Monthly`: `Applications Received` and
+  `Procedural_Denials` from July 2016, `Applications_Approved` December 2020,
+  `Applications_Denied` January 2024. The parser reads from May 2024 (the CF
+  256's first month). The sheet's last month (August 2026) carries only
+  unemployment and is dropped as unpublished.
+- `Updates` logs months that were missing for some counties at first release
+  (for example Contra Costa applications, March 2026) and filled later, so
+  the dashboard is revised in place; each fetch is a vintage.
+
+## Applications, caseload movement and renewals: CF 296 and CF 18
+
+Checked 2026-10-15 (UTC). Two more county-reported workbooks on the CalFresh Data Tables
+page are in the panel, and the page's California panels on applications, cases opened and
+closed, and renewals are drawn from them:
+
+- **CF 296**, the monthly caseload movement report: applications received, approved,
+  denied (ineligible or procedural) and withdrawn; expedited processing in 1-3, 4-7 and
+  over 7 days; approvals over 30 days; cases added and discontinued; recertifications
+  disposed of, continued and found ineligible; overdue recertifications.
+- **CF 18**, the monthly churn report: SAR 7 (semi-annual report) and RRR (redetermination,
+  recertification or reapplication, the annual renewal; CDSS ACL 18-117) households due,
+  and whether they were submitted timely, untimely or late, and deemed eligible or
+  ineligible; non-renewers who reapply 1 to 4 months later; applications from recently
+  discontinued households; and days to approve.
+
+Both cover 58 counties plus `Statewide`, by month. Every page and file below answered
+HTTP 200 to the project user agent.
+
+**No series gives closures by reason.** No county or state table splits discontinuances
+into procedural, income and sanction reasons, and none counts closures for the ABAWD time
+limit. Beyond ineligible against procedural, no denial reasons are published for all
+applications. A third workbook on the same page, STAT 47 (quarterly, with monthly cells:
+new work registrants, new ABAWDs, discretionary exemptions, E&T participants), is
+published and not read.
+
+### Index and files
+
+| Page | URL | What it holds |
+|---|---|---|
+| CalFresh Data Tables index | `https://www.cdss.ca.gov/inforesources/research-and-data/calfresh-data-tables` | Links to CF 18, CF 296, CF 256, CF 358F, CF 358S, STAT 47, WINS 2, the dashboard, and Report Forms and Instructions |
+| CF 18 page | `https://www.cdss.ca.gov/inforesources/data-portal/research-and-data/calfresh-data-tables/cf-18` | "CF 18: CalFresh Churn Monthly Report". One workbook per state fiscal year, FY 2020-21 to FY 2025-26; "Fiscal Year 2025-26 … 09/23/26" |
+| CF 296 page | `https://www.cdss.ca.gov/inforesources/Research-and-Data/CalFresh-Data-Tables/CF296` (redirects to lowercase `…/calfresh-data-tables/cf296`) | "CF 296 - CalFresh Monthly Caseload Movement Statistical Report". "July 2025 and Ongoing" (updated 08/25/26) plus FY files FY 2016-17 to FY 2024-25 |
+| Report Forms and Instructions | `https://www.cdss.ca.gov/inforesources/research-and-data/report-form-and-instructions` | Blank county forms: `CF296v2025_07.xls` and `CF296v2016_07.xls`, `CF18v2021_02.xls`, `STAT47v2024_07.xls` |
+
+File base for the data tables:
+`https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/`.
+
+Both workbooks share CF 256's layout. A `Release Summary` sheet lists each report month
+with its release date and "All reporting" or "Not reporting: <county>". A long data
+sheet has one row per county-month: rows 1-5 hold labels (part, item and column), the
+machine header is in the last header row, and the data rows follow. They are ordered by
+month, then `Statewide` followed by the 58 counties alphabetically. Every month has 59
+rows. The metadata columns are
+`Date | County Name | (blank) | County Code | SFY | FFY | Report Month` ("00" is
+Statewide, "01" Alameda … "58" Yuba).
+
+### CF 296: applications, denials and timeliness
+
+- Current file: `…/Tables/CF%20296%20July%202025%20and%20Ongoing.xlsx`. Sheets
+  `Release Summary` and `Data_External`. The header is in row 6 (`Cell 1` … `Cell 135`),
+  data start at row 7, and the sheet runs 2025-07 to 2026-07 (13 months × 59 rows; all
+  released 2026-08-24).
+- Earlier: `…/Tables/CF296FY24-25.xlsx` (2024-07 to 2025-06). It is laid out
+  differently: the header is in row 5, data start at row 6, and cells are labeled bare
+  `1` … `123` rather than `Cell N`. File names follow `CF296FY<YY>-<YY>.xlsx` back to
+  `CF296FY16-17.xlsx`.
+- Items in the July 2025 file, verbatim from rows 2-5 (sub-columns `PACF (A)`, `NACF (B)`,
+  `TOTAL (C)`, i.e. public assistance, non-assistance and total, unless noted):
+  - `PART A.  APPLICATIONS FOR CALFRESH`: `1. Applications received during the month`
+    (Cell 1); `1.a. Online applications received during the month` (Cell 2);
+    `2. Applications disposed of during the month ` (Cell 3); `2.a. Applications approved`
+    (Cells 4-6); `2.a.1) Applications approved in over 30 days (CWD caused) ` (7-9);
+    `2.b. Applications denied ` (10-12);
+    `2.b.1) Applications denied because determined ineligible` (13-15);
+    `2.b.2) Applications denied for procedural reasons` (16-18);
+    `2.b.3) Applications denied in over 30 days (CWD caused)` (19-21);
+    `2.c. Applications withdrawn` (22-24).
+  - `PART B.  APPLICATIONS PROCESSED UNDER EXPEDITED SERVICES (ES)`:
+    `3. Of the applications disposed of during the month in Item 2, applications processed under ES `
+    (25-27); `3.a.  Found entitled to ES ` (28-30); `3.a.1) Benefits issued in 1-3 days`
+    (31-33); `3.a.2) Benefits issued in 4-7 days` (34-36);
+    `3.a.3) Benefits issued in over 7 days` (37-39); `3.b. Found not entitled to ES` (40-42).
+  - `PART C.  CERTIFIED CASELOAD MOVEMENT`: Items 4-6 (cases brought forward, added,
+    open); `5.a.1) Of those applications approved in Item 5a, those approved Overdue Applications with federal funding …`
+    (Cell 64) with aging `5.a.1)I. 1-30 days` … `5.a.1)IV. 91+days` (65-68).
+- Denial reasons: the only split is ineligible against procedural (Items 2.b.1 and
+  2.b.2). Statewide in July 2025: 73,700 denied = 21,130 ineligible + 52,570 procedural;
+  10,025 withdrawn.
+- Timeliness: approvals over 30 days caused by the county (Item 2.a.1) and expedited
+  issuance in 1-3, 4-7 and over 7 days (Item 3.a.1-3). The dashboard's rates, which the page draws, come from these cells. For July 2025 statewide, `Timeliness 30 day Percentage`
+  0.98471 = 1 − Cell 9 / Cell 6 (1,694 / 110,809), and
+  `Timeliness Expedited Services Percentage  Monthly` 0.95969 = Cell 33 / Cell 30
+  (57,230 / 59,634). Both equalities are arithmetic on the cells; the workbook does not state them.
+  The dashboard's `Applications Received`, `Applications_Approved`,
+  `Applications_Denied` and `Procedural_Denials` equal Cells 1, 6, 12 and 18.
+- Statewide monthly series from this file (Cells 1 / 12 / 15 / 18 / 100), received /
+  denied / ineligible / procedural / discontinued: 2025-07 177,783 / 73,700 / 21,130 /
+  52,570 / 196,527; 2025-11 123,791 / 52,178 / 13,235 / 38,943 / 197,808; 2026-07
+  183,020 / 67,477 / 19,452 / 48,025 / 179,112.
+
+### CF 296: closures and recertifications
+
+- CF 296 `7. Cases discontinued during the month` (Cells 98-100) is a total with no
+  reason breakdown. The only reason-specific discontinuance is
+  `7.a. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)`
+  (Cells 101-103; 911 statewide in July 2025).
+- Closures at recertification are split by eligibility outcome in CF 296 Part D and in CF 18
+  (both below). CF 18 lets one separate households found ineligible on a
+  submitted SAR 7 or RRR from households that submitted nothing. The second group is
+  not printed: it is households due minus all submissions. For July 2025 statewide, SAR 7:
+  222,338 − (63,618 + 4,902 + 53,339 + 4,189 + 32,249 + 2,535) = 61,506; RRR: 184,038 −
+  126,771 = 57,267. This is arithmetic on the printed cells, not a published figure.
+
+`PART D.  RECERTIFICATIONS`: `9. Recertifications disposed of during the month`
+(107-109); `9.a. Determined continuing eligible` (110-118, also by Federal / Fed/State
+/ State); `9.a.1) Of the recertifications from Item 9a, those approved Overdue recertifications with federal funding …`
+(119) with aging `9.a.1)I. 1-30 days` … `9.a.1)IV. 91+days` (120-123);
+`9.b. Determined ineligible` (124-132);
+`10. Overdue recertifications (CWD caused) during the month` (133-135). July 2025
+statewide: 146,406 disposed, 142,297 continued, 4,109 ineligible, 2,053 overdue (CWD
+caused). Items 5.a.1 and 9.a.1 (the overdue aging) are in the July 2025 file only. The
+FY 2024-25 file's last items are `9A`, `9B` and
+`10. Overdue recertifications (CWD caused) during the month` (cells 121-123).
+
+### CF 18: renewal outcomes, churn and days to approve
+
+- Files: `…/Tables/CF18FY25-26.xlsx` (2025-07 to 2026-06; all released 2026-09-23;
+  299,421 bytes) and `…/Tables/CF18FY24-25.xlsx` (2024-07 to 2025-06), back to
+  `CF18FY20-21.xlsx`. Sheets `Release Summary`, `DataDictionary` (cell → measurement,
+  part, item, column) and `Data_Internal`. The header is in row 6
+  (`Cell 1` … `Cell 68`) and data start at row 7. No FY 2026-27 file is posted yet, so
+  the latest month is June 2026.
+- Columns `SAR 7` and `RRR` (odd and even cells). Items verbatim from row 4:
+  - `CHURN MEASUREMENT 1`: `1. CalFresh and CFAP households scheduled for submission within the Data Cohort Month`
+    (Cells 1-2). Timely submissions deemed eligible (`2.`, 3-4) or ineligible (`3.`, 5-6).
+    Untimely submissions deemed eligible with no loss of benefits (`4.`, 7-8) or
+    ineligible (`5.`, 9-10). Late submissions in the following month deemed eligible
+    (`6.`, 11-12), split by no loss (`6a.`, 13-14) and loss of benefits (`6b.`, 15-16).
+    `7. Average number of days where benefits were lost …` (17-18). Late submissions
+    deemed ineligible (`8.`, 19-20). Under `SAR 7s and RRRs Not Renewed`: households
+    that do not renew but submit a new application in the first, second, third or fourth
+    following month, deemed eligible or ineligible (`9.`-`16.`, Cells 21-36).
+  - `CHURN MEASUREMENT #2`: `17. CalFresh and CFAP applications disposed of during the Data Cohort Month`
+    (37). `18. … from a household who participated in CalFresh/CFAP within the prior four full calendar months`
+    (38). Applications from households with a SAR 7 or RRR due in the prior four
+    months (`19.`, 39-40). Denied applications after a restoration (`20.`, 41-42).
+    Denied or approved applications from households whose case was closed or
+    discontinued 1, 2, 3 or 4 months earlier (`21.`-`28.`, 43-58).
+  - `Average Days to Process (ADP)`:
+    `29. Average number of days to approval of initial CalFresh and CFAP applications with expedited service …`
+    (59), then counts approved in 1-3, 4-7 and over 7 days (60-62).
+    `33. … non-expedited service …` (63), then counts approved in 1-7, 8-15, 16-22, 23-30
+    and over 30 days (64-68).
+- This is the current, monthly version of the churn the panel takes from the dashboard
+  `Quarterly` sheet, and it is richer. That sheet still ends in 2020: its Statewide
+  calendar years run 2014 to 2020 in the file fetched today.
+
+### Hazards
+
+- **Series break at July 2025 in CF 296.** The form changed (`CF296v2025_07.xls` replaced
+  `CF296v2016_07.xls`). The July 2025 file has 135 cells; FY 2024-25 has 123, with the
+  header in row 5 not row 6 and labels `1`, `2` rather than `Cell 1`. Items were
+  renumbered (for example discontinuances are Cell 100 now, cell `93` in FY 2024-25), and
+  Items 2.a split by PACF/NACF, 5.a.1 and 9.a.1 are new. Map cells by row-4 text, not by
+  number.
+- **Not reporting.** CF 296 FY 2024-25 `Release Summary` says "Not reporting:  Alameda"
+  for all 12 months, and Alameda's rows are blank. In the July 2025 file, Alameda's
+  `4.a. Item 8 from last month's report` is 0. In CF 18, San Joaquin is "Not reporting"
+  for January 2026 (68 blank cells). One Monterey May 2026 CF 18 cell holds the text
+  `BLANK`.
+- **Excel errors.** CF 296 FY 2024-25 has `#REF!` in Statewide and Marin September 2024,
+  in three cells (columns 51-53).
+- **Suppression is uneven.** CF 296 July 2025 has 576 `*` cells, all in the state-person
+  Cells 88, 89, 93 and 94. CF 18 FY 2025-26 and FY 2024-25 have
+  none, even though the page says values under 11 are starred; small counts such as 3 and
+  7 are printed.
+- **Overwrites and revisions.** Each file is re-released whole: CF 296 July 2025 onward,
+  every month released 2026-08-24; CF 18 FY 2025-26 on 2026-09-23. The CF 296 FY 2024-25 file was re-released on 2025-12-08 and
+  last modified 2026-06-24. The pages say "County revisions for current and prior years
+  are anticipated for this report". Keep every vintage.
+- **Lag.** CF 296 reaches 2026-07 and CF 18 2026-06 (a fiscal-year file, so the next
+  months arrive in a new file name), both checked 2026-10-15.
+- **Definitions.** CF 18 is a cohort report. Rows are the data-cohort month in which the
+  SAR 7 or RRR was due, and outcomes reach up to four months later, so recent months are
+  likely incomplete and revised. CF 18 counts CalFresh and CFAP (state-only) households.
+
+### Download check
+
+`curl -A 'snap-county-panel/0.1 (…)' 'https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF%20296%20July%202025%20and%20Ongoing.xlsx'`
+returned HTTP 200, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
+863,451 bytes, Last-Modified Mon, 31 Aug 2026 23:25:22 GMT. Read with openpyxl:
+
+- Sheets: `Release Summary`, `Data_External` (773 × 142).
+- Row 1, column A: `Accessible data table begins in Cell A6. Item descriptions are contained within input messages in Row 6.`
+- Column H rows 2-5: `PART A.  APPLICATIONS FOR CALFRESH` / `1. Applications received during the month` / (blank) / `TOTAL`.
+- Row 6: `Date | County Name |   | County Code | SFY | FFY | Report Month | Cell 1 | Cell 2 | Cell 3 | … | Cell 134 | Cell 135`
+- Row 7: `2025-07-01 | Statewide | None | 00 | 2025-26 | 2025 | 2025-07-01 | 177783 | 100938 | 194534 | 17817 | 92992 | 110809 | 227 …`
+- Row 8: `2025-07-01 | Alameda | None | 01 | 2025-26 | 2025 | 2025-07-01 | 6173 | 3930 | 6961 | 525 | 3032 | 3557 | 3 …`
+
+Also downloaded: `CF18FY25-26.xlsx` (299,421 bytes; Last-Modified Fri, 25 Sep 2026;
+row 7 `2025-07-01 | Statewide | None | 00 | 2025 - 26 | 2025 | 2025-07-01 | 222338 | 184038 | 63618 …`),
+`CF18FY24-25.xlsx` (301,026 bytes) and `CF296FY24-25.xlsx` (519,773 bytes).
+
+### Parser brief and pipeline findings (built 2026-10-15)
+
+`snap-panel fetch ca` archives the CF 296 and CF 18 index pages and every
+workbook they link (ten CF 296 files, FY 2016-17 to the rolling "July 2025 and
+Ongoing" file; six CF 18 files, FY 2020-21 to FY 2025-26; 7.6 MB, first vintage
+`data/raw/ca/2026-10-16/`), beside the CF 256 and dashboard workbooks. `snap-panel parse ca` reads them with `parse/ca_cf296.py` and
+`parse/ca_cf18.py`, which share `parse/ca_common.py` with the CF 256 parser, and
+writes the counts into `ca.parquet` as StateRows and the four CF 18 averages into
+`ca_mechanism.parquet` as MechanismRows in days. Decisions, all 2026-10-15:
+
+- **Every CF 296 item's total is one measure, no sub-columns.** The PACF / NACF
+  split and the Federal / Fed-State / State split are not carried, nor are the
+  signed bookkeeping items 4.a, 4.b, 5.b and 5.c. 43 measures in the 2025-07
+  layout, 33 in the 2016-07 layout.
+- **CF 296 owns `applications`, `denials` and `denials_procedural`.** The
+  dashboard's three count columns are still read, but only to check CF 296
+  (`compare_with_dashboard`, printed by `parse ca`), and are no longer written.
+  The dashboard's timeliness rates and the quarterly churn stay as before.
+- **Every linked fiscal-year file is archived.** The parsers read the rolling
+  file and CF 296 FY 2020-21 to FY 2024-25 (the 2016-07 layout, header in row 5),
+  and CF 18 FY 2024-25 and FY 2025-26. The rest refuse, each for a reason the
+  file itself gives (below), and `commands/ca.py` names them in
+  `KNOWN_UNPARSED`; a refusal of any other file, or one of these parsing, fails
+  the command.
+
+#### CF 296 measures and cells
+
+Cells are found by label text, not number: the item's label in row 3 and the
+`TOTAL (C)` column label in rows 4 and 5 (row 4 in the 2016-07 layout, where it
+is printed `Total (C)`), or the item's only column. The parser then requires the
+column found to be the one in this table, so the table and the labels check each
+other. The 2025-07 layout's cell is first, the 2016-07 layout's second; `—` is an
+item that layout does not have.
+
+| measure | item | 2025-07 | 2016-07 |
+|---|---|---:|---:|
+| `applications` | 1. Applications received | 1 | 1 |
+| `applications_online` | 1.a. Online applications received | 2 | 2 |
+| `applications_disposed` | 2. Applications disposed of | 3 | 3 |
+| `applications_approved` | 2.a. Applications approved | 6 | 4 |
+| `applications_approved_over_30d` | 2.a.1) Approved in over 30 days (CWD caused) | 9 | 7 |
+| `denials` | 2.b. Applications denied | 12 | 10 |
+| `denials_ineligible` | 2.b.1) Denied because determined ineligible | 15 | 13 |
+| `denials_procedural` | 2.b.2) Denied for procedural reasons | 18 | 16 |
+| `denials_over_30d` | 2.b.3) Denied in over 30 days (CWD caused) | 21 | 19 |
+| `applications_withdrawn` | 2.c. Applications withdrawn | 24 | 22 |
+| `applications_expedited` | 3. Applications processed under ES | 27 | 25 |
+| `applications_expedited_entitled` | 3.a. Found entitled to ES | 30 | 28 |
+| `applications_expedited_issued_1_3d` | 3.a.1) Benefits issued in 1-3 days | 33 | 31 |
+| `applications_expedited_issued_4_7d` | 3.a.2) Benefits issued in 4-7 days | 36 | 34 |
+| `applications_expedited_issued_over_7d` | 3.a.3) Benefits issued in over 7 days | 39 | 37 |
+| `applications_expedited_not_entitled` | 3.b. Found not entitled to ES | 42 | 40 |
+| `cases_brought_forward` | 4. Cases brought forward at the beginning of the month | 45 | 43 |
+| `cases_added` | 5. Cases added during the month | 54 | 52 |
+| `cases_added_approved` | 5.a. Applications approved | 63 | 61 |
+| `cases_added_approved_overdue_federal` | 5.a.1) Overdue applications approved, federal funding | 64 | — |
+| `cases_added_approved_overdue_1_30d` … `_31_60d`, `_61_90d`, `_91d_plus` | 5.a.1) I to IV | 65-68 | — |
+| `cases_added_reinstated` | 5.d. Eligibility reinstated and benefits pro-rated | 77 | 70 |
+| `cases_added_other` | 5.e. Other approvals | 80 | 73 |
+| `cases_open` | 6. Total cases open during the month | 83 | 76 |
+| `cases_open_federal` | 6.a. Pure federal cases | 86 | 79 |
+| `persons_federal_cases` | 6.a.1) Federal persons in Item 6a and 6b cases | 87 | 80 |
+| `cases_open_federal_state` | 6.b. Federal/State combined cases | 92 | 85 |
+| `cases_open_state` | 6.c. Pure state cases | 97 | 90 |
+| `closures` | 7. Cases discontinued during the month | 100 | 93 |
+| `closures_es_incomplete_application` | 7.a. Discontinued, failure to complete the application process (ES only) | 103 | 96 |
+| `cases_end_of_month` | 8. Cases brought forward at the end of the month | 106 | 99 |
+| `recertifications` | 9. Recertifications disposed of | 109 | 102 |
+| `recertifications_continued` | 9.a. Determined continuing eligible | 118 | 111 |
+| `recertifications_continued_overdue_federal` | 9.a.1) Overdue recertifications approved, federal funding | 119 | — |
+| `recertifications_continued_overdue_1_30d` … `_91d_plus` | 9.a.1) I to IV | 120-123 | — |
+| `recertifications_ineligible` | 9.b. Determined ineligible | 132 | 120 |
+| `recertifications_overdue` | 10. Overdue recertifications (CWD caused) | 135 | 123 |
+
+All are cases (households) except `persons_federal_cases`. Four sum identities
+are checked on every row and flag the total `component_mismatch` when they fail:
+disposed = approved + denied + withdrawn; denied = ineligible + procedural;
+recertifications = continued + ineligible; open = brought forward + added =
+discontinued + end of month. **They hold in every row of the rolling file and
+FY 2023-24 and FY 2024-25**; the last identity fails in 4 to 11 rows a year in
+FY 2020-21 to FY 2022-23. So the report is a complete flow account: `cases_added`
+are the month's entries, `closures` its exits, and the two reconcile to the
+caseload. The 58 counties sum to Statewide in every cell checked.
+
+#### CF 18 measures and cells
+
+One layout from FY 2020-21: the item label in row 4 at the item's first cell,
+the column (`SAR 7`, `RRR`, `TOTAL`) in row 5, and the parser requires both at
+every cell. SAR 7 and RRR are two measures, suffixed `_sar7` and `_rrr`.
+
+| cells | measure | item |
+|---|---|---|
+| 1-2 | `renewals_due` | 1. households scheduled for submission in the cohort month |
+| 3-4, 5-6 | `renewals_timely_eligible`, `renewals_timely_ineligible` | 2, 3 |
+| 7-8, 9-10 | `renewals_untimely_eligible`, `renewals_untimely_ineligible` | 4, 5 |
+| 11-12, 13-14, 15-16 | `renewals_late_eligible`, `_no_loss`, `_loss` | 6, 6a, 6b |
+| 17-18 | `renewals_late_days_lost_avg` (mechanism, days) | 7 |
+| 19-20 | `renewals_late_ineligible` | 8 |
+| 21-36 | `renewals_not_renewed_reapplied_m<1-4>_eligible` / `_ineligible` | 9 to 16 |
+| 37, 38 | `churn_applications_disposed`, `churn_applications_recent_participant` (no SAR 7/RRR split) | 17, 18 |
+| 39-40 | `churn_applications_recent_renewal` | 19 |
+| 41-42 | `churn_denials_after_restoration` | 20 |
+| 43-58 | `churn_denials_closed_m<1-4>`, `churn_approvals_closed_m<1-4>` | 21 to 28 |
+| 59 | `adp_expedited_days_avg` (mechanism, days) | 29 |
+| 60-62 | `adp_expedited_approved_1_3d`, `_4_7d`, `_over_7d` | 30 to 32 |
+| 63 | `adp_nonexpedited_days_avg` (mechanism, days) | 33 |
+| 64-68 | `adp_nonexpedited_approved_1_7d`, `_8_15d`, `_16_22d`, `_23_30d`, `_over_30d` | 34 to 38 |
+
+Every CF 18 row carries `cohort_month` (the row's month is when the SAR 7 or
+RRR was due, and outcomes reach four months on, so the latest cohorts are
+incomplete until re-released) and `includes_state_funded` (CalFresh and CFAP
+households together). The count of households that submitted nothing (due minus every
+submission) is not a printed figure; the page computes it for its renewals
+panel (`site/mechanism.py`).
+
+#### Flags and refusals
+
+- **`series_break` at 2025-07 on the Part C and D measures only.** The July
+  2025 form re-bases the caseload (Item 4.b adjusts by 469,760 statewide) and
+  changes what Part D counts: recertifications disposed of go from 110,164 in
+  June 2025 to 146,406 in July, those found ineligible from 885 to 4,109, overdue
+  from 4,999 to 2,053, far beyond Alameda's return (below). Parts A and B run
+  continuously (applications 180,818 to 177,783, denials 72,826 to 73,700). The
+  panel's `SERIES_BREAKS` is per source and so is not used for California.
+- **Not reporting.** The `Release Summary` names the counties missing from a
+  month ("Not reporting: Alameda"; CF 18 joins two with "and"). The parser
+  requires the counties whose every cell is blank to be exactly those, gives
+  their rows null with `not_reported`, puts `partial_month` on every row of the
+  month, and checks Statewide against the sum of the reporting counties, which
+  it equals: CDSS sums what was reported. Alameda is absent from all of
+  FY 2024-25, two county-months are absent in FY 2023-24, and San Joaquin from
+  CF 18 January 2026. So June to July 2025 also adds Alameda back (6,173
+  applications, about 3% of the state).
+- **Impossible counts are `source_defect`.** A negative or fractional number
+  in a count cell is null with that flag: CF 18 Item 20 holds −1 and −2 in a few
+  county-months (14 in FY 2024-25, 3 in FY 2025-26), CF 18 Statewide November
+  2025 Cell 61 is 446.63 because Tehama's is 4.63, and CF 296 FY 2022-23 prints
+  −631 other approvals for San Luis Obispo in April 2023. `*` is `suppressed`,
+  an Excel error `source_error` (the `#REF!` cells are in Item 4.a, which is not
+  carried), the printed word `BLANK` `not_reported`.
+- **Four CF 18 county rows are wrong whole, and Statewide with them.** Merced
+  prints 155,480 SAR 7s and 115,831 RRRs due in May 2025 and 140,872 and
+  125,722 in December 2025, against about 2,000 of each in its other months;
+  Contra Costa prints 148,968 and 110,057 in June 2026, against about 3,500.
+  In those three rows every count of Items 1 to 28 is 30 to 70 times the
+  county's usual size, applications disposed (Item 17) included, while Items
+  29 to 38 (days to approve) are at it. Alpine in October 2025 prints
+  Amador's row in all 68 cells. CF 296 prints all four county-months at their
+  usual size, so the defect is in CF 18. Statewide is the sum of the counties
+  for the counts and the unweighted mean of the 58 county averages for the
+  averages, so it carries the bad values: its May 2025 SAR 7s due read 361,653
+  against 183,423 and 218,940 in April and June. `parse/ca_cf18.py` names the
+  four rows in `DEFECT_ROWS` and nulls with `source_defect` Cells 1 to 58 of
+  the three inflated rows (the two averages there are taken over the inflated
+  Item 6b), all 68 of Alpine's, and the same cells of each month's Statewide
+  row; a named row that prints other due counts raises, so a corrected
+  re-release is noticed. `check_spikes`, run by `parse ca` over every CF 18
+  file it reads, refuses a county month whose SAR 7s due, RRRs due or
+  applications disposed exceed five times the county's median month. Outside
+  the four rows the largest such ratio in FY 2024-25 and FY 2025-26 is 2.8
+  (Plumas's applications disposed, October 2024; 4,161 county-months, 99th
+  percentile 1.7); inside them the smallest is 27.
+- **Two single cells look wrong and are kept, unflagged.** CF 18 Merced June
+  2025 prints 1,957 SAR 7 late submissions found eligible (Item 6; 1,786 of
+  them in 6a), against about 400 in other months, and its SAR 7 outcomes then
+  exceed the 2,112 due by 1,205. In every other county-month the outcomes are
+  at most the households due, and Item 6 is 6a plus 6b in every one. CF 296
+  Kings January 2023 prints 11,090 applications received against 885 and 1,002
+  in the months around it, with applications disposed and online applications
+  at their usual size; Statewide carries it. Neither is the whole-row kind the
+  guard looks for.
+- **Files that refuse, and why.** CF 296 FY 2016-17 to FY 2019-20 keep their
+  data in a `FinalData` sheet of another shape. CF 18 FY 2020-21's Release
+  Summary lists February to May 2021 while the data run to June; FY 2021-22's
+  comment for one month reads "Not reporting: San Luis Obispo Under review:
+  Alameda"; FY 2022-23's `Report Month` column says 2020 in rows dated 2022;
+  FY 2023-24 has Tulare blank in November 2023 without naming it. Every one of
+  them ends before July 2024.
+- **Dashboard check.** Of 4,676 county-month counts both sources print (May
+  2024 to July 2026), 19 differ: the Statewide row in July and August 2024,
+  January, February, June and December 2025, and Butte in December 2025. The
+  county rows agree everywhere else, so the dashboard's Statewide is not always
+  the sum of its counties, and the dashboard vintage (2026-10-04) is older than
+  the CF 296 one. `parse ca` prints the list.
+
+#### Fixtures
+
+`tests/fixtures/ca/CF296_2025-07_2026-07.xlsx` (the rolling file, July 2025 and
+July 2026), `CF296FY24-25_2024-09_2025-06.xlsx` (September 2024 with the Alameda
+gap and the `#REF!` cells, and June 2025) and
+`CF18FY25-26_2025-07_2026-01_2026-05.xlsx` (July 2025, January 2026 with San
+Joaquin absent and Tehama's −1, May 2026 with Monterey's `BLANK`) and
+`CF18FY25-26_2025-10_2025-12_2026-06.xlsx` (the months of Alpine's copy of
+Amador, Merced's December and Contra Costa's June), each the
+archived workbook's Release Summary and data sheet cut to those months, with a
+`.json` beside it naming the archive, its hash and the trim. The tests assert
+cells read from the workbook, not parser output.
+
+### On the page
+
+The California page draws four statewide panels from these files (`site/mechanism.py`;
+`docs/site/design.md`, *Mechanism panels (v1.1)*):
+
+| Panel | Source | Measures |
+|---|---|---|
+| Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
+| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form |
+| Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
+| Timeliness | Dashboard `Monthly` sheet | CDSS's two printed rates: approvals not over 30 days, and expedited applications with benefits issued in 1 to 3 days (the arithmetic under *CF 296: applications, denials and timeliness*) |
+
+A month in which a county did not report is not drawn, and the panel names the county.

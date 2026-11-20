@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/ca/2026-10-04/Master data PUBLIC ACCESSIBLE.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Master%20data%20PUBLIC%20ACCESSIBLE.xlsx",
+  "raw_sha256": "abf7bb3c1057023dab4764818d25527c76ab11030896ac4b9d1ae00f64979b0f",
+  "fetch_date": "2026-10-04",
+  "fixture_sha256": "05d8dc631190957cc43d55c2c2d7e4cd845127c11331bf9248ddb985844cd9ee",
+  "trimmed": "sheets Monthly and Quarterly only, all columns; Monthly rows 1-2 plus months 2024-07 (blank cells), 2025-06 (#VALUE!), 2025-07 (baseline), 2025-11 (#DIV/0!), 2026-07 (latest) and 2026-08 (unpublished, unemployment only) (354 rows); Quarterly rows 1-2 plus 2020 Q3 and Q4, the last two quarters in the sheet (118 rows); cell values copied with openpyxl (data_only), styles dropped",
+  "note": "cells holding an empty string ('') in the archived workbook (e.g. Monthly 2024-07 Alameda applications) come back from the fixture as empty cells; tests cover '' by setting it in memory"
+}

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/co/2026-10-04/2025_caseload.xlsx",
+  "url": "https://docs.google.com/spreadsheets/d/1ojmnZPGJTDcv52he5BAtnu06ryJzesxg/export?format=xlsx",
+  "raw_sha256": "353aa0353e12340c7eb5a91b16c7e88cccce6752f35fb7d09320904ea43ab383",
+  "fetch_date": "2026-10-04",
+  "why_this_file": "July 2025 baseline; June 2025 statewide issuance printed in whole dollars; January 2025 '-' in the PA columns"
+}

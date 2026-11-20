@@ -1,0 +1,117 @@
+"""Indiana: FSSA Division of Family Resources Monthly Management Reports (MMR).
+
+The DFR statistics page links one PDF per county (`MMR-<County>-en-us.pdf`)
+and a statewide archive with irregular names. County files carry no month in
+the URL and are overwritten in place, so each fetch keeps only the month on
+the site that day; the archiver stores a new copy only when the bytes change.
+Hrefs are taken from the page, never synthesized (`Saint%20Joseph`, `Dekalb`).
+
+History before the project began exists only in Wayback captures of the county
+files. `fetch_in(wayback=True)` adds every county capture from WAYBACK_SINCE on,
+which covers the July 2025 baseline (captured 2025-08-31). WAYBACK_SINCE is a
+capture date, not a report month: Wayback also captured about 180 statewide
+reports for 2012 to 2024 in February 2025, so statewide captures are left out
+(the live page lists statewide reports from January 2024). See docs/sources/in.md.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import time
+from pathlib import Path
+from typing import Callable
+from urllib.parse import urljoin
+
+import httpx
+
+from snap_panel.fetch.archive import FetchRecord, archive_with_retries
+from snap_panel.fetch.wayback import PDF, Capture, RefusedBytes, archive_captures
+from snap_panel.paths import RAW_DIR
+
+SOURCE_ID = "in"
+INDEX_URL = "https://www.in.gov/fssa/dfr/forms-documents-and-tools/statistics/"
+N_COUNTIES = 92
+WAYBACK_PREFIX = "in.gov/fssa/dfr/files/MMR-"
+WAYBACK_SINCE = "2025"  # Nathan, 2026-10-03: older captures (to 2020, ~400 MB more) stay on Wayback
+
+_PDF_HREF = re.compile(r'href="([^"]+\.pdf)"', re.IGNORECASE)
+_COUNTY = re.compile(r"/fssa/dfr/files/MMR-([^/]+)-en-us\.pdf")
+
+
+class FetchIncomplete(RuntimeError):
+    """Some files were archived and some were not."""
+
+
+def discover(index_html: str, base: str = INDEX_URL) -> tuple[list[str], list[str]]:
+    """(county report URLs, statewide report URLs) linked from the statistics page."""
+    hrefs = sorted(set(_PDF_HREF.findall(index_html)))
+    statewide = [h for h in hrefs if "statewide" in h.lower()]
+    county = [h for h in hrefs if h not in statewide and _COUNTY.fullmatch(h)]
+    other = [h for h in hrefs if h not in statewide and h not in county]
+    if other:
+        raise RuntimeError(f"IN statistics page links PDFs that are neither county nor statewide reports: {other}")
+    if len(county) != N_COUNTIES:
+        raise RuntimeError(f"IN statistics page links {len(county)} county reports, expected {N_COUNTIES}")
+    if not statewide:
+        raise RuntimeError("IN statistics page links no statewide reports")
+    return [urljoin(base, h) for h in county], [urljoin(base, h) for h in statewide]
+
+
+def is_county_capture(c: Capture) -> bool:
+    return "statewide" not in c.name.lower()
+
+
+def fetch_in(
+    *,
+    raw_dir: Path = RAW_DIR,
+    fetch_date: dt.date | None = None,
+    index_url: str = INDEX_URL,
+    client: httpx.Client | None = None,
+    wayback: bool = False,
+    pause: float = 1.0,
+    log: Callable[[str], None] = lambda msg: None,
+) -> list[FetchRecord]:
+    """Archive the statistics page, the 92 county reports and the statewide reports;
+    with `wayback`, also every Wayback capture of the county files from WAYBACK_SINCE."""
+    fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
+    own = client is None
+    client = client or httpx.Client(follow_redirects=True, timeout=120.0)
+    repo_root = raw_dir.parents[1]
+    try:
+        page = archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
+        county, statewide = discover((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), base=index_url)
+        records = [page]
+        # in.gov dropped the connection after 38 back-to-back requests (2026-10-05).
+        # A report that still fails after retries is passed over so the rest are
+        # archived this week; the run then raises, naming it.
+        failed = []
+        for url in county + statewide:
+            if pause:
+                time.sleep(pause)
+            try:
+                records.append(archive_with_retries(
+                    SOURCE_ID, url, wait=pause * 10,
+                    raw_dir=raw_dir, fetch_date=fetch_date, client=client, check=PDF,
+                ))
+            except (RefusedBytes, httpx.HTTPStatusError, httpx.TransportError) as e:
+                failed.append(url)
+                log(f"{SOURCE_ID}: {url} failed: {e}")
+        log(f"{SOURCE_ID}: {len(county)} county and {len(statewide)} statewide reports, {len(failed)} failed")
+        if wayback:
+            # Wayback's CDX index answers 503 now and then (2026-10-26). Its captures are
+            # history, not this week's reports, so a listing that cannot be read is logged
+            # and left for the next run rather than failing the fetch.
+            try:
+                records += archive_captures(
+                    SOURCE_ID, WAYBACK_PREFIX, since=WAYBACK_SINCE, keep=is_county_capture, check=PDF,
+                    raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,
+                )
+            except (httpx.HTTPStatusError, httpx.TransportError) as e:
+                log(f"{SOURCE_ID}: Wayback captures skipped this run: {e}")
+        if failed:
+            raise FetchIncomplete(f"{SOURCE_ID}: {len(failed)} reports not archived: {failed}")
+        return records
+    finally:
+        if own:
+            client.close()
