@@ -23,6 +23,12 @@
 #   - --production only: HEAD is origin/main.
 # --dry-run assembles the upload directory, prints its path and size, and
 # stops. Needs `npx wrangler login` once on the Mac.
+#
+# An upload names its Cloudflare account explicitly: CLOUDFLARE_ACCOUNT_ID, or
+# the first line of ~/.config/snap-county-panel/cloudflare-account-id (kept out
+# of the repository). Without one it stops before anything else, so a wrangler
+# login that sees other accounts (a work login, say) can never receive the page
+# by wrangler choosing for it. A dry run needs no account.
 
 set -euo pipefail
 
@@ -41,6 +47,18 @@ while [ $# -gt 0 ]; do
 done
 
 die() { echo "deploy-site: $*" >&2; exit 1; }
+
+if [ "$DRY" = 0 ]; then
+  account_file="${XDG_CONFIG_HOME:-$HOME/.config}/snap-county-panel/cloudflare-account-id"
+  if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -f "$account_file" ]; then
+    CLOUDFLARE_ACCOUNT_ID="$(head -n 1 "$account_file" | tr -d '[:space:]')"
+  fi
+  [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] \
+    || die "no Cloudflare account named: set CLOUDFLARE_ACCOUNT_ID or write it to $account_file"
+  [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] \
+    || die "CLOUDFLARE_ACCOUNT_ID is not a 32-character hex account ID: '$CLOUDFLARE_ACCOUNT_ID'"
+  export CLOUDFLARE_ACCOUNT_ID
+fi
 
 head="$(git -C "$REPO" rev-parse HEAD)"
 git -C "$REPO" diff --quiet HEAD -- site || die "site/ has changes against HEAD in $REPO"
