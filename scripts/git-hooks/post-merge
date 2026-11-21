@@ -10,7 +10,8 @@
 root="$(git rev-parse --show-toplevel)"
 [ -f "$root/scripts/refresh-site-data.sh" ] || exit 0
 
-copy="$(mktemp -t snap-site-refresh)"
+# A template with its X's works with both mktemps (GNU refuses `-t name` without them).
+copy="$(mktemp "${TMPDIR:-/tmp}/snap-site-refresh.XXXXXX")"
 cp "$root/scripts/refresh-site-data.sh" "$copy"
 REPO="$root" nohup bash -c 'bash "$0"; rm -f "$0"' "$copy" >/dev/null 2>&1 </dev/null &
 if [ -d "$HOME/Library/Logs" ]; then logs="$HOME/Library/Logs/snap-county-panel"; else logs="${XDG_STATE_HOME:-$HOME/.local/state}/snap-county-panel"; fi
