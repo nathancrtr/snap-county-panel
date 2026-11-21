@@ -193,7 +193,7 @@ script (`snap-county-panel` on Nathan's account), uploaded from the Mac:
 ```bash
 npx wrangler login                 # once
 # once: the account that holds the Worker, kept outside the repository
-echo <account id> > ~/.config/snap-county-panel/cloudflare-account-id
+mkdir -p ~/.config/snap-county-panel && echo <account id> > ~/.config/snap-county-panel/cloudflare-account-id
 scripts/deploy-site.sh --dry-run   # assemble the upload and check it
 scripts/deploy-site.sh             # the preview: a new version under the alias `preview`, noindex
 scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no noindex
