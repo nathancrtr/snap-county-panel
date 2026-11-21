@@ -14,8 +14,9 @@
 commands live in its own module under snap_panel/commands/; add a source there,
 not here. `validate double-read` is not a source, so it lives here beside
 `build`; nor is `site`, which registers its group from snap_panel/site/commands.py.
-A package installed beside this one can add command groups of its own through the
-`snap_panel.commands` entry point, and `validate` subcommands through `snap_panel.validate`.
+A package installed beside this one can add sources through the `snap_panel.sources`
+entry point (snap_panel/commands/__init__.py), command groups of its own through
+`snap_panel.commands`, and `validate` subcommands through `snap_panel.validate`.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import argparse
 import sys
 from importlib.metadata import entry_points
 
-from snap_panel.commands import register_all
+from snap_panel.commands import register_all, register_plugins
 from snap_panel.paths import INTERIM_DIR, PANEL_DIR
 
 
@@ -122,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     parse = sub.add_parser("parse", help="parse archived raw files").add_subparsers(dest="what", required=True)
     import_ = sub.add_parser("import", help="archive files downloaded by hand from data/import/<source>/").add_subparsers(dest="what", required=True)
     register_all(fetch, parse, import_)
+    register_plugins(fetch, parse, import_)
     sub.add_parser("build", help="reconcile and write data/panel/").set_defaults(func=cmd_build)
     from snap_panel.site.commands import register as register_site
 
