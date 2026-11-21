@@ -192,6 +192,8 @@ script (`snap-county-panel` on Nathan's account), uploaded from the Mac:
 
 ```bash
 npx wrangler login                 # once
+# once: the account that holds the Worker, kept outside the repository
+echo <account id> > ~/.config/snap-county-panel/cloudflare-account-id
 scripts/deploy-site.sh --dry-run   # assemble the upload and check it
 scripts/deploy-site.sh             # the preview: a new version under the alias `preview`, noindex
 scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no noindex
@@ -200,7 +202,9 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 The script uploads the checkout's `site/` and `data/site/` at the paths the
 page reads them from, with a redirect from `/` to `/site/`, and refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
-main checkout's build current). The preview is at
+main checkout's build current). An upload also refuses unless it names the
+Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
+login that can see other accounts never has wrangler pick one. The preview is at
 `preview-snap-county-panel.<account>.workers.dev`, and Cloudflare Access
 (set in the dashboard) restricts every preview hostname of the Worker to
 Nathan; a request without his login is redirected to the Access sign-in.
