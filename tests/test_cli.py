@@ -88,3 +88,44 @@ def test_state_sources_come_from_the_registry():
     s = cli.state_sources()
     assert s["ny"] == "36" and s["la"] == "22"
     assert "fns_state_monthly" not in s
+
+
+class _EntryPoint:
+    def __init__(self, name, register):
+        self.name, self._register = name, register
+
+    def load(self):
+        return self._register
+
+
+def test_an_installed_package_adds_sources_through_the_entry_point(monkeypatch):
+    # A package beside this one (the study's inputs) names `register` functions under
+    # `snap_panel.sources`; they get the same groups a module in snap_panel/commands/ gets.
+    def two(fetch, parse):
+        fetch.add_parser("plug-two")
+        parse.add_parser("plug-two")
+
+    def three(fetch, parse, import_):
+        import_.add_parser("plug-three")
+
+    seen = []
+
+    def fake(group):
+        seen.append(group)
+        return [_EntryPoint("b", three), _EntryPoint("a", two)] if group == "snap_panel.sources" else []
+
+    monkeypatch.setattr(commands, "entry_points", fake)
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers()
+    fetch, parse, import_ = (sub.add_parser(n).add_subparsers() for n in ("fetch", "parse", "import"))
+    assert commands.register_plugins(fetch, parse, import_) == ["a", "b"]
+    assert seen == ["snap_panel.sources"]
+    assert "plug-two" in fetch.choices and "plug-two" in parse.choices and "plug-three" in import_.choices
+
+
+def test_the_cli_calls_the_source_plugins(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "register_plugins", lambda *groups: calls.append(len(groups)) or [])
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert calls == [3]
