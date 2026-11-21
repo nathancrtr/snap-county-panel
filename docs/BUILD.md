@@ -78,7 +78,7 @@ scripts/git-hooks/install.sh
 
 After each `git pull` on `main`, it runs `scripts/refresh-site-data.sh` in
 the background. The script builds steps 1 to 3 in its own worktree
-beside the checkout (`<checkout>-site-build`), the state parsers six at a time,
+inside the checkout (`<checkout>/.claude/worktrees/site-build`), the state parsers six at a time,
 about two minutes in all. It then swaps `data/panel/` and `data/site/` into
 the checkout, so `python3 -m http.server` serves the new build without a
 half-written moment. `data/site/built-from.json` names the commit it was
