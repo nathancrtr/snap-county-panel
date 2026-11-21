@@ -59,6 +59,8 @@ exec >>"$LOG" 2>&1
 # One refresh at a time. A refresh started while another runs exits; the
 # running one checks HEAD again when it finishes. A lock whose process is gone
 # (killed, or the machine slept through a reboot) is taken over.
+# The lock sits beside the build worktree, whose folder a fresh clone does not have yet.
+mkdir -p "$(dirname "$LOCK")"
 if ! mkdir "$LOCK" 2>/dev/null; then
   holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
   if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
