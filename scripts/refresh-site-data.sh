@@ -21,7 +21,7 @@
 # notification names the log (on macOS), and it exits 1.
 #
 #   REPO=dir      the main checkout (default: the one this script is in)
-#   BUILD_WT=dir  the worktree to build in (default: <REPO>-site-build, beside the checkout)
+#   BUILD_WT=dir  the worktree to build in (default: <REPO>/.claude/worktrees/site-build)
 #   LOG_DIR=dir   default ~/Library/Logs/snap-county-panel on macOS, else
 #                 ${XDG_STATE_HOME:-~/.local/state}/snap-county-panel
 #   FORCE=1   rebuild even if the inputs are unchanged
@@ -40,7 +40,7 @@ if [ -z "${REPO:-}" ]; then
     || { echo "set REPO to the main checkout" >&2; exit 2; }
   REPO="$(dirname "$common")"
 fi
-BUILD_WT="${BUILD_WT:-$REPO-site-build}"
+BUILD_WT="${BUILD_WT:-$REPO/.claude/worktrees/site-build}"
 if [ -z "${LOG_DIR:-}" ]; then
   if [ -d "$HOME/Library/Logs" ]; then
     LOG_DIR="$HOME/Library/Logs/snap-county-panel"

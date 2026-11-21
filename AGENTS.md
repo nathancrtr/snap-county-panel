@@ -68,7 +68,7 @@ failure opens or comments on a "Scheduled fetch failing" issue.
 `data/site/` built from its HEAD, run in the background by the post-merge
 hook after a pull on `main` (`scripts/git-hooks/install.sh`; the hook does
 nothing in other worktrees or on other branches). It builds in a worktree
-beside the checkout (`<checkout>-site-build`) and swaps the results in by rename;
+inside the checkout (`<checkout>/.claude/worktrees/site-build`) and swaps the results in by rename;
 `data/site/built-from.json` names the commit. Logs:
 `~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS, and
 under `~/.local/state/snap-county-panel/` elsewhere.
