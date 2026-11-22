@@ -202,9 +202,11 @@ cause is unconfirmed.
 applications, denials, closures and renewals in its CF 296 and CF 18
 reports. Its persons include people on the
 state-only food program (CFAP), about 60,000 in July 2025, so they run about
-1 percent above FNA, which counts federal participants only. The parser also
-gives the federal persons and dollars separately, but those cells are
-withheld for some small counties.
+1 percent above FNA, which counts federal participants only. Its households
+and dollars include CFAP too, and every row of the three carries
+`includes_state_funded`. The parser also gives the federal persons and
+dollars separately, without the flag, but those cells are withheld for some
+small counties.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
 month of the federal funding lapse, when the county sum is 7 percent below on
