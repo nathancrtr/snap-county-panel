@@ -22,6 +22,14 @@ So `persons` and `benefits_usd` include CFAP and FNA figures do not; the
 `benefits_usd` get `component_mismatch` when their federal and state parts
 do not add up to them.
 
+Every measure but the two `_federal` ones (CF256_FEDERAL) counts CFAP, so its
+rows carry `includes_state_funded`, Statewide and suppressed rows included.
+Part A's households and persons are Part B's totals, which hold the state-only
+households and persons: Item 1 equals Item 5 (5a + 5b + 5c, where 5c is the
+state-only households) and Item 2 equals Item 6 (6a + 6b + 6c); Items 3 and 4
+equal Items 7 and 8 the same way. The `_state` and `_state_only` measures are
+CFAP alone.
+
 The label in row 5 above every cell read must match ITEM_LABELS (whitespace
 collapsed). "*" and blank cells are null and flagged `suppressed`; a sum with a
 suppressed addend is null and flagged too. Each month must hold the
@@ -105,6 +113,9 @@ CF256_COMPONENTS = {
     "persons": ("persons_federal", "persons_state_only"),
     "benefits_usd": ("benefits_usd_federal", "benefits_usd_state"),
 }
+# the measures that leave CFAP out; every other one carries STATE_FUNDED
+CF256_FEDERAL = ("persons_federal", "benefits_usd_federal")
+STATE_FUNDED = "includes_state_funded"
 
 # ---- Dashboard
 
@@ -177,6 +188,8 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
             parts = CF256_COMPONENTS.get(measure, ())
             if v is not None and parts and None not in (values[p] for p in parts) and sum(values[p] for p in parts) != v:
                 flags.append("component_mismatch")
+            if measure not in CF256_FEDERAL:
+                flags.append(STATE_FUNDED)
             recs.append({"code": code, "month": month, "measure": measure, "value": v, "flags": flags})
     if not codes_by_month:
         raise ParseError(f"{sheet}: no data rows")

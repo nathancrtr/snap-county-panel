@@ -9,6 +9,15 @@ end of this note.
 
 ## In brief
 
+California's participation (CF 256; *Pipeline findings (built 2026-10-04)*, below)
+counts CalFresh and the California Food Assistance Program (CFAP), the state-funded
+program for some non-citizens, which FNA does not count. So every CF 256 row carries
+`includes_state_funded`, Statewide and suppressed rows too, except those of
+`persons_federal` and `benefits_usd_federal`, the federal parts FNA counts (issue #1).
+Households count CFAP as well: 17,979 of July 2025's 3,266,277 statewide households
+are state-only. Persons run about 1 percent above FNA because of CFAP, inside the 2
+percent tolerance; federal persons equal FNA exactly in 15 of 26 months.
+
 California's data on applications, caseload movement and renewals (decided 2026-10-15;
 *Parser brief and pipeline findings (built 2026-10-15)*, below): CF 296 gives applications and their disposal, expedited service, the certified
 caseload's movement and recertifications, by county and month, and CF 18 the SAR 7 and RRR
@@ -149,6 +158,9 @@ Statewide and the 58 counties repeated for each month from 2014-01.
    percentages (quarterly, not monthly).
 7. Reconcile persons against FNA California; note households differ slightly between
    the two CDSS files and pick CF 256 as canonical.
+8. Flag `includes_state_funded` on every row of a measure that counts CFAP: all of
+   them but federal persons (Cells 22 + 24 + 32 + 34) and federal dollars (Cell 39),
+   Statewide and suppressed rows included (added 2026-11-21, issue #1).
 
 ## Pipeline findings (built 2026-10-04)
 
@@ -172,6 +184,17 @@ What the source note did not say, or said differently:
   `persons_state_only`, `benefits_usd_federal` and `benefits_usd_state`.
   Federal persons are not usable by county: a Part B cell is `*` in 277 of
   754 county-months from July 2025 (25 counties).
+- **Households count CFAP too.** Part A's items are Part B's totals: Item 1
+  equals Item 5 (Cell 1 = Cell 17) and Item 3 equals Item 7 (Cell 15 = Cell
+  27), and Items 5 and 7 each sum Federal Only, Federal/State and State Only
+  households (5c and 7c, Cells 20 and 30, are State Only). Persons are the
+  same: Items 2 and 4 equal Items 6 and 8, which hold the state-only 6b2, 6c,
+  8b2 and 8c. In July 2025 statewide 17,979 households are State Only (1,998 +
+  15,981); the Federal Only and Federal/State households (Cells 18 + 19 + 28
+  + 29, 3,248,298) sit 0.3% above FNA's 3,237,802, the total (3,266,277) 0.9%
+  above. The parser keeps no federal households measure, so every measure but
+  `persons_federal` and `benefits_usd_federal` carries `includes_state_funded`,
+  the PA and non-PA splits and the `_state` measures (CFAP alone) included.
 - **Benefits spike in June 2025.** CF 256 statewide issuance is $1,269,175,112
   in June 2025 against about $1.06 billion either side; FNA shows $1.04
   billion. Unexplained. The other months run about 2% above FNA (median

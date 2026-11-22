@@ -25,7 +25,7 @@ COUNTIES = FIX / "census" / "national_county2020_ca.txt"
 # Fixture rows (1-based, as openpyxl and Excel number them) and columns quoted below.
 # CF 256 Data_Internal: row 7 Statewide July 2025, then counties in code order (row 7 + code),
 # row 66 Statewide July 2026. Cell n sits in column 7 + n: Cell 1 H, 8 O, 15 V, 16 W,
-# 22 AC, 24 AE, 25 AF, 26 AG, 32 AM, 34 AO, 35 AP, 36 AQ, 38 AS, 39 AT, 40 AU.
+# 17 X, 18 Y, 19 Z, 20 AA, 22 AC, 24 AE, 25 AF, 26 AG, 32 AM, 34 AO, 35 AP, 36 AQ, 38 AS, 39 AT, 40 AU.
 CF_CELL1_COL = 7  # 0-based index of Cell 1 (column H)
 
 
@@ -126,11 +126,30 @@ def test_star_is_null_and_flagged(cf):
     # Siskiyou (code 47) July 2025, row 54: AQ54 (Cell 36, Item 8c) is "*",
     # so state-only persons is null; its federal persons cells are all printed.
     r = _one(cf, "ca:47", "persons_state_only", "2025-07")
-    assert r.value is None and r.flags == ("suppressed",)
+    assert r.value is None and r.flags == ("suppressed", "includes_state_funded")
     # AC54 3,014 + AE54 0 + AM54 6,106 + AO54 18.
     assert _one(cf, "ca:47", "persons_federal", "2025-07").value == 9138
     # A county hole means the statewide row cannot be checked against the sum.
-    assert _one(cf, "ca:state", "persons_state_only", "2025-07").flags == ("state_total",)
+    assert _one(cf, "ca:state", "persons_state_only", "2025-07").flags == ("state_total", "includes_state_funded")
+
+
+def test_cfap_counts_carry_state_funded(cf):
+    # Part A counts CFAP: Statewide July 2025 H7 1,079,215 PA households is X7 Item 5
+    # (Y7 1,065,050 federal only + Z7 12,167 federal/state + AA7 1,998 state only).
+    # Only Part B's federal persons and Part C's federal dollars (AT7) leave CFAP out.
+    including = {"households", "persons", "benefits_usd", "households_pa", "households_non_pa",
+                 "persons_pa", "persons_non_pa", "persons_state_only", "benefits_usd_state"}
+    federal = {"persons_federal", "benefits_usd_federal"}
+    assert {r.measure for r in cf} == including | federal
+    for r in cf:
+        assert ("includes_state_funded" in r.flags) == (r.measure in including), r
+    assert _one(cf, "ca:19", "persons", "2025-07").flags == ("includes_state_funded",)
+    assert _one(cf, "ca:19", "persons_federal", "2025-07").flags == ()
+    assert _one(cf, "ca:state", "households", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert _one(cf, "ca:state", "benefits_usd_federal", "2025-07").flags == ("state_total",)
+    # Amador (code 03) July 2025, row 10: AE10 (Cell 24, Item 6b1) is "*".
+    r = _one(cf, "ca:03", "persons_federal", "2025-07")
+    assert r.value is None and r.flags == ("suppressed",)
 
 
 @pytest.mark.parametrize("blank", ["*", None, "", " "])
@@ -139,9 +158,9 @@ def test_suppressed_addend_nulls_the_sum(cf_rows, blank):
     rows = _parse_cf(cf_rows)
     for measure in ("households", "households_non_pa"):
         r = _one(rows, "ca:01", measure, "2025-07")
-        assert r.value is None and r.flags == ("suppressed",)
+        assert r.value is None and r.flags == ("suppressed", "includes_state_funded")
     assert _one(rows, "ca:01", "households_pa", "2025-07").value == 39302  # H8
-    assert _one(rows, "ca:state", "households", "2025-07").flags == ("state_total",)
+    assert _one(rows, "ca:state", "households", "2025-07").flags == ("state_total", "includes_state_funded")
 
 
 def test_non_integer_cell_rejected(cf_rows):
@@ -197,7 +216,8 @@ def test_county_name_must_match_code(cf_rows):
 def test_statewide_row_is_state_total(cf):
     state = [r for r in cf if r.source_unit_id == "ca:state"]
     assert len(state) == 2 * 11
-    assert all(r.county_fips is None and r.source_unit_name == "Statewide" and r.flags == ("state_total",) for r in state)
+    assert all(r.county_fips is None and r.source_unit_name == "Statewide" and r.flags[0] == "state_total" for r in state)
+    assert {r.flags for r in state} == {("state_total",), ("state_total", "includes_state_funded")}
     assert not [r for r in cf if "state_total" in r.flags and r.source_unit_id != "ca:state"]
 
 
@@ -205,16 +225,16 @@ def test_statewide_row_checked_against_county_sum(cf_rows):
     cf_rows[7][CF_CELL1_COL] += 1  # Alameda Cell 1 (H8), PA households
     rows = _parse_cf(cf_rows)
     for measure in ("households", "households_pa"):
-        assert _one(rows, "ca:state", measure, "2025-07").flags == ("state_total", "component_mismatch")
-    assert _one(rows, "ca:state", "persons", "2025-07").flags == ("state_total",)
-    assert _one(rows, "ca:state", "households", "2026-07").flags == ("state_total",)
+        assert _one(rows, "ca:state", measure, "2025-07").flags == ("state_total", "includes_state_funded", "component_mismatch")
+    assert _one(rows, "ca:state", "persons", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert _one(rows, "ca:state", "households", "2026-07").flags == ("state_total", "includes_state_funded")
 
 
 def test_funding_parts_must_add_to_total(cf_rows):
     cf_rows[7][CF_CELL1_COL + 21] += 1  # Alameda Cell 22 (AC8), federal-only PA persons
     rows = _parse_cf(cf_rows)
-    assert _one(rows, "ca:01", "persons", "2025-07").flags == ("component_mismatch",)
-    assert _one(rows, "ca:01", "benefits_usd", "2025-07").flags == ()
+    assert _one(rows, "ca:01", "persons", "2025-07").flags == ("component_mismatch", "includes_state_funded")
+    assert _one(rows, "ca:01", "benefits_usd", "2025-07").flags == ("includes_state_funded",)
 
 
 # ---- Dashboard

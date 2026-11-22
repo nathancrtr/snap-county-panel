@@ -41,8 +41,9 @@ general:
       Texas counts the people eligible at the end of the month, where FNA counts
       participation during it (`month_end_count`). Ohio counts by the month
       benefits were issued, which can be a month before the month they are for
-      (`issuance_month`). Minnesota includes people on food assistance the state
-      pays for itself, which FNA does not count (`includes_state_funded`). When
+      (`issuance_month`). Minnesota and California include people on food
+      assistance the state pays for itself, which FNA does not count
+      (`includes_state_funded`). When
       the two counts are not within 2 percent of each other in a month, that
       month carries `fns_gap`. For several states the cause of a gap is unconfirmed. Each
       state's section below says what is known about its own count.
