@@ -22,7 +22,9 @@ The ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 i
 October). Closures are statewide only and dated by the month they took effect
 (`closure_effective_month`). Closures effective December 2025 and February 2026 print the
 same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
-September 2026 carry `redets_extended_storm`. Benefits printed with cents are rounded half
+September 2026 carry `redets_extended_storm`; the deferred cases came due in October, whose
+report prints no footnote, so October carries no flag and the page's note says to read the two
+months together (decided 2026-11-21). Benefits printed with cents are rounded half
 up and flagged `cents_rounded`. Section 10 says what the page's two Louisiana panels draw.
 
 ## 1. Index and file URLs
@@ -176,6 +178,16 @@ fetched 2026-10-04 (4,784,657 bytes: two index pages, eight PDFs).
   `not_reported`); no other month prints that reason. The August 2026 report carries the
   footnote "*August REDETS & SRs were extended one month due to Tropical Storm Arthur*"
   (flag `redets_extended_storm`); its procedural closures fall to 4,996 from 18,657.
+- The September 2026 report (closures effective October 2026) prints no footnote, but the
+  deferred cases close there: "Failure to complete redet" and "Failure to complete SR" are
+  6,248 and 2,620 in August, 56 and 42 in September, and 9,158 and 5,718 in October
+  (8,868, 98 and 14,876 together). Procedural closures are 24,126, the most since April
+  2026, and the State Total 30,899. The caseload moves the other way: households rise from
+  311,341 in August to 324,244 in September and persons from 620,176 to 651,543, the
+  month the closures were put off; October's participation is not yet published. The
+  parser puts no flag on October, because the flag means the source printed the footnote;
+  the closures panel's note in `docs/site/state-notes.yaml` says to read September and
+  October together (decided 2026-11-21).
 - The SFY 2026 closures file prints the November Report (effective December 2025,
   page 8) twice: the January Report (effective February 2026, page 6) has the same
   State Total (27,643), category totals and reasons, except "Individual does not meet
