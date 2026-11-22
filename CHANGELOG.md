@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- Louisiana's closures panel says to read September and October 2026 together: the redeterminations and semi-annual reports put off a month for Tropical Storm Arthur closed in October, whose report prints no footnote and so carries no flag.
 - California's CF 256 rows carry `includes_state_funded`, as Minnesota's do: CDSS counts the state-funded California Food Assistance Program (CFAP) in its persons, households and benefits, and FNA does not, so California's persons run about 1 percent above FNA's. Federal persons and federal dollars, the parts FNA counts, carry no flag. The state page's standing note and the known-issues page name the flag for California; no month's comparison with FNA changes.
 - The page has a form for reporting a number that looks wrong (`#/report`), reached from every footer, the state page's headline and units table, and the unit page's chart and table. It fills the state, unit, month and measure from the page the reader came from and opens the reader's email app with a message to hi@nthncrtr.com, whose address the form also prints for a reader without one.
 - FNA's North Dakota persons and households for October 2025 are null with `source_defect`: FNA prints them at about a seventh of the months on either side beside a normal benefits figure, so North Dakota's line and the national line have no October 2025 point. The known-issues page says so. The Pukelis comparison is recomputed on the current panel; every row is unchanged.
