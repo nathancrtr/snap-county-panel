@@ -51,10 +51,10 @@ tightened SNAP's work requirement and the reference month for the page:
 | Jurisdictions | Share of participants | |
 |---|---|---|
 | 24 in the panel | 76% | Arizona, California, Colorado, Florida, Illinois, Indiana, Louisiana, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Virginia, Wisconsin |
-| 8 that publish monthly county counts the panel does not read yet | 6% | Connecticut, Hawaii, Iowa, Kansas, Maine, Massachusetts, Utah, Vermont |
-| 11 that publish county figures once a year or less | 12% | Alabama, Arkansas, Delaware, District of Columbia (by ward), Georgia, North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
+| 11 that publish monthly county counts the panel does not read yet | 13% | Alabama, Connecticut, Georgia (households, not persons), Hawaii, Iowa, Kansas, Maine, Maryland, Massachusetts, Utah, Vermont |
+| 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project has archived weekly since October 2026), New Mexico (by office, and cases rather than persons) |
-| 5 with nothing below the state found | 3% | Alaska, Nebraska, Nevada, New Hampshire; Maryland not yet checked |
+| 4 with nothing below the state found | 2% | Alaska, Nebraska, Nevada, New Hampshire |
 
 All 51 jurisdictions (the 50 states and the District of Columbia) appear on
 the page through FNA's state totals. The
