@@ -23,6 +23,11 @@ code and docs need nothing from it, the suite skips the few tests that
 read it, and a rebuild needs it. Clone with it,
 or add it to a clone you already have:
 
+<!-- This paragraph goes when the archive repository is public. -->
+The archive repository is not public yet. Until it is, both commands below
+fail for anyone without access to it. A plain `git clone` works, the suite
+runs from its fixtures, and a rebuild has to wait for the archive.
+
 ```bash
 git clone --recurse-submodules https://github.com/nathancrtr/snap-county-panel
 git submodule update --init      # in an existing clone; data/raw is empty until then
