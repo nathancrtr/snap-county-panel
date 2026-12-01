@@ -206,7 +206,9 @@ state-only food program (CFAP), about 60,000 in July 2025, so they run about
 and dollars include CFAP too, and every row of the three carries
 `includes_state_funded`. The parser also gives the federal persons and
 dollars separately, without the flag, but those cells are withheld for some
-small counties.
+small counties. The CF 296's caseload counts (cases open, added and closed)
+and its recertifications include CFAP cases and carry the flag as well; its
+application counts do not say whether they do, and carry none.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
 month of the federal funding lapse, when the county sum is 7 percent below on

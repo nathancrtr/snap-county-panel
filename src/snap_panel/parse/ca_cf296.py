@@ -27,6 +27,21 @@ those found ineligible from 885 to 4,109. Parts A and B run continuously
 across the boundary. So `series_break` goes on the Part C and D measures
 in BREAK_MONTH and nowhere else.
 
+Parts C and D count CalFresh cases and cases of the state-funded California
+Food Assistance Program (CFAP) together, so their rows carry
+`includes_state_funded`, Statewide, suppressed and not-reported rows
+included. Item 6, cases open, is the sum of 6.a pure federal, 6.b
+Federal/State combined and 6.c pure state cases, and Items 4 + 5 and 7 + 8
+each add up to it. Items 5.a, 9.a and 9.b print a State column inside their
+totals, and Item 9 is 9.a + 9.b. Items 5.d, 5.e, 7.a and 10 print no funding
+split and are counted over the same caseload. The measures the form limits
+to cases with federal funding (FEDERAL_FUNDED) are left without the flag:
+6.a, 6.a.1 and 6.b, and Items 5.a.1 and 9.a.1 with their aging rows, which
+the form derives from the Federal and Fed/State columns alone. A
+Federal/State case has federally funded members, so it is a case FNA counts.
+Parts A and B carry no flag: the form does not print whether an application
+for CFAP alone is counted there.
+
 The `Release Summary` sheet lists each report month with "All reporting"
 or "Not reporting: <county>". A county named there has every data cell
 blank for the month, and a county with every cell blank must be named
@@ -127,6 +142,17 @@ ITEMS: tuple[Item, ...] = (
 )
 MEASURES = tuple(i.measure for i in ITEMS)
 BREAK_PARTS = ("C", "D")
+# Parts C and D count pure state (CFAP) cases with the federal ones, so every measure of those
+# parts carries STATE_FUNDED but the ones the form limits to cases with federal funding.
+STATE_FUNDED = "includes_state_funded"
+STATE_FUNDED_PARTS = ("C", "D")
+FEDERAL_FUNDED = (
+    "cases_open_federal", "persons_federal_cases", "cases_open_federal_state",
+    "cases_added_approved_overdue_federal", "cases_added_approved_overdue_1_30d", "cases_added_approved_overdue_31_60d",
+    "cases_added_approved_overdue_61_90d", "cases_added_approved_overdue_91d_plus",
+    "recertifications_continued_overdue_federal", "recertifications_continued_overdue_1_30d", "recertifications_continued_overdue_31_60d",
+    "recertifications_continued_overdue_61_90d", "recertifications_continued_overdue_91d_plus",
+)
 # total -> parts that must add up to it
 COMPONENTS = {
     "applications_disposed": ("applications_approved", "denials", "applications_withdrawn"),
@@ -234,6 +260,8 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
     check_not_reporting(sheet, codes_by_month, blank_by_month, not_reporting)
     parts_by_measure = {i.measure: i.part for i in ITEMS}
     for r in recs:
+        if parts_by_measure[r["measure"]] in STATE_FUNDED_PARTS and r["measure"] not in FEDERAL_FUNDED:
+            r["flags"] = r["flags"] + [STATE_FUNDED]
         if r["month"] == BREAK_MONTH and parts_by_measure[r["measure"]] in BREAK_PARTS and layout is NEW:
             r["flags"] = r["flags"] + ["series_break"]
         if not_reporting[r["month"]]:

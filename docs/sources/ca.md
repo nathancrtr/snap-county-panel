@@ -38,6 +38,13 @@ over five times the county's median. Every fiscal-year file is archived; the one
 refuse (CF 296 before FY 2020-21, CF 18 before FY 2024-25) are named in `commands/ca.py`
 with the source's own reason, and any other refusal fails `parse ca`.
 
+CF 296's caseload and recertification counts (Parts C and D) include CFAP cases, so their
+rows carry `includes_state_funded` too (decided 2026-12-01, issue #29): 18,278 of July
+2025's 3,303,120 statewide open cases are pure state cases. The measures the form limits to
+cases with federal funding carry no flag. The application counts (Parts A and B) carry
+none either, because the form does not say whether they include applications for CFAP
+alone; that half of issue #29 is open.
+
 ## 1. Index and file URLs
 
 - CF 256 (primary, the official monthly county report):
@@ -434,6 +441,30 @@ writes the counts into `ca.parquet` as StateRows and the four CF 18 averages int
   split and the Federal / Fed-State / State split are not carried, nor are the
   signed bookkeeping items 4.a, 4.b, 5.b and 5.c. 43 measures in the 2025-07
   layout, 33 in the 2016-07 layout.
+- **Parts C and D carry `includes_state_funded`** (decided 2026-12-01, issue #29).
+  The certified caseload the two parts count holds CFAP cases. Item 6, cases
+  open, is the sum of 6.a pure federal, 6.b Federal/State combined and 6.c pure
+  state cases: statewide in July 2025, 3,303,120 = 3,256,261 + 28,581 + 18,278
+  (Cells 83, 86, 92, 97). Items 4 + 5 and 7 + 8 each add up to Item 6 (3,107,248
+  + 195,872 and 196,527 + 3,106,593), so cases brought forward, added,
+  discontinued and carried to the end of the month are counted over the same
+  caseload. Items 5.a, 9.a and 9.b print a State column inside their totals (in
+  July 2025, 755 of 110,809 approvals, 520 of 142,297 recertifications continued
+  and 19 of 4,109 found ineligible), and Item 9 is 9.a + 9.b. Items 5.d, 5.e,
+  7.a and 10 print PACF, NACF and TOTAL only; they are parts of, or drawn from,
+  the same caseload, and nothing on the form limits them to federal cases, so
+  they carry the flag as well. Left without it are the measures whose cases all
+  have federal funding: `cases_open_federal` (6.a), `persons_federal_cases`
+  (6.a.1), `cases_open_federal_state` (6.b, whose cases have federally funded
+  members and are cases FNA counts), and Items 5.a.1 and 9.a.1 with their aging
+  rows, which the form derives from the Federal and Fed/State columns ("derived
+  from Cells 55, 56, 58, 59" and "110, 111, 113, 114"). Both layouts count this
+  way; the 2016-07 form's September 2024 statewide Item 6 is 3,164,095 =
+  3,117,201 + 27,557 + 19,337. The flag goes on Statewide, suppressed and
+  not-reported rows too. Parts A and B carry no flag: the CF 296 does not print
+  whether an application for CFAP alone is counted in Item 1 or Item 2, though
+  the CF 18 labels its own count "CalFresh and CFAP applications". The form's
+  instructions have not been read for it.
 - **CF 296 owns `applications`, `denials` and `denials_procedural`.** The
   dashboard's three count columns are still read, but only to check CF 296
   (`compare_with_dashboard`, printed by `parse ca`), and are no longer written.
@@ -626,7 +657,7 @@ The California page draws four statewide panels from these files (`site/mechanis
 | Panel | Source | Measures |
 |---|---|---|
 | Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
-| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form |
+| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form. Both count CFAP cases and carry `includes_state_funded` |
 | Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
 | Timeliness | Dashboard `Monthly` sheet | CDSS's two printed rates: approvals not over 30 days, and expedited applications with benefits issued in 1 to 3 days (the arithmetic under *CF 296: applications, denials and timeliness*) |
 
