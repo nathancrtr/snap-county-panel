@@ -97,12 +97,13 @@ total (`repeated_closure_months`), every closure count of both is null and
 flagged `source_defect`.
 
 SNAP moved from the Department of Children and Family Services to the
-Louisiana Department of Health on October 1, 2025. The October 2025 rows are
-flagged `series_break`, the first month of the new series, although the
-tables show no visible break; the panel builder marks every month from
-October 2025 on `after_series_break` (panel.SERIES_BREAKS), since the break
-falls after the July 2025 baseline. The November 2025 shutdown flag is the
-panel builder's too.
+Louisiana Department of Health on October 1, 2025. The move did not change
+the published series, so no row carries `series_break` (decided 2026-12-01;
+October 2025 carried it until then). The old department's site went on
+serving this same file, and its copies captured after the move equal the
+Department of Health's in every cell, October 2025 included; no parish
+shifts between September and October (docs/sources/la.md, section 11). The
+November 2025 shutdown flag is the panel builder's.
 """
 
 from __future__ import annotations
@@ -118,7 +119,6 @@ from snap_panel.crosswalk.la import BY_PRINTED, OTHER_UNIT_ID, PARISHES, REGIONS
 from snap_panel.parse.common import ParseError, StateRow
 
 SOURCE_ID = "la"
-SERIES_BREAK_FROM = "2025-10"  # program moved from DCFS to LDH on 2025-10-01
 # The closure reason categories (`closures_<category>_total`) and the procedural reasons the
 # page reads, as the parser names them.
 LA_CATEGORIES = ("earned_income", "unearned_income", "other_eligibility", "procedural", "sanction", "other_reasons")
@@ -632,8 +632,6 @@ def parse_sfy(files: dict[str, ReportFile], *, sfy: int) -> list[StateRow]:
     rows: list[StateRow] = []
 
     def emit(src: ReportFile, unit_id: str, fips: str | None, name: str, month: str, measure: str, value: int | None, flags: list[str]) -> None:
-        if month == SERIES_BREAK_FROM:
-            flags = flags + ["series_break"]
         rows.append(StateRow(
             state_fips=STATE_FIPS, county_fips=fips, source_unit_id=unit_id, source_unit_name=name,
             month=month, measure=measure, value=value, flags=tuple(flags),

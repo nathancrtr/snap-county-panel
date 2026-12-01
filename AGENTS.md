@@ -182,9 +182,14 @@ checkout root with `python3 -m http.server` and open `/site/` to read it.
   (`panel.SERIES_BREAKS`): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
-  months are kept, flagged, and excluded from the headline comparison);
-  Louisiana in October 2025. A series that merely starts after the baseline
-  (Oregon, August 2025) has no break and no flag (all decided 2026-10-12).
+  months are kept, flagged, and excluded from the headline comparison). A
+  series that merely starts after the baseline (Oregon, August 2025) has no
+  break and no flag (decided 2026-10-12). Neither does a source that changes
+  agency or format while its count stays the same: Louisiana's October 2025
+  and Texas's September 2025 were breaks until 2026-12-01, when a
+  unit-by-unit comparison found no change at either
+  (`scripts/check_series_continuity.py`; `docs/sources/la.md`, section 11;
+  `docs/sources/tx.md`). Run that check before flagging a new break.
 - A panel state's reconciliation against FNA, its named source defects and
   the decisions about its source open its note, `docs/sources/<st>.md`,
   under *In brief*. `docs/methods.md`, *State by state*, is the reader's

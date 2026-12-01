@@ -42,10 +42,15 @@ BASELINE_MONTH = "2025-07"  # fixed in code; other baselines are sensitivity onl
 # on every row on the far side of the break from BASELINE_MONTH,
 # `before_series_break` or `after_series_break`, so a consumer can select the
 # rows comparable with the baseline without knowing the date. A series that
-# merely starts after the baseline (Oregon) has no break and no flag.
+# merely starts after the baseline (Oregon) has no break and no flag, and
+# neither does a source that changed hands or format while its count stayed
+# the same: Louisiana's October 2025 and Texas's September 2025 were breaks
+# here until 2026-12-01, when a unit-by-unit comparison found no change at
+# either (docs/sources/la.md, docs/sources/tx.md). No source has a break
+# after the baseline today, so no row carries `after_series_break`.
 # tests/test_reconcile_panel.py checks this table against the parsers' own
 # constants, so the two cannot drift apart.
-SERIES_BREAKS = {"il": "2025-07", "la": "2025-10", "tx": "2025-09"}
+SERIES_BREAKS = {"il": "2025-07"}
 
 
 def _period_flag_expr() -> pl.Expr:

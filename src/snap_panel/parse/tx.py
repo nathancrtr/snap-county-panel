@@ -34,8 +34,12 @@ unit and the grid stays complete, as AGENTS.md requires), and `tx:state`
 counts exactly and dollars within a dollar per row: August 2022, before the
 window). Every row carries `month_end_count`: HHSC
 counts cases and individuals eligible at month end, where FNA counts
-participation during the month. The first dashboard month, 2025-09, carries
-`series_break`; the panel adds `after_series_break` from it on.
+participation during the month. The source changes at 2025-09, the first
+dashboard month, and the count does not: no row carries `series_break`
+(decided 2026-12-01; September 2025 carried it until then), because no
+county, household count or age band shifts between the last workbook month
+and the first dashboard month (docs/sources/tx.md, "The September 2025
+change of source").
 
 The month a workbook's title names must be the month its file name implies,
 except for files in TITLE_TYPOS: the November 2022 capture is titled
@@ -67,14 +71,14 @@ from snap_panel.parse.common import ParseError, StateRow
 SOURCE_ID = "tx"
 STATE_UNIT_ID = "tx:state"
 FIRST_MONTH = "2023-01"
-DASHBOARD_FROM = "2025-09"  # the first dashboard month; series_break
+DASHBOARD_FROM = "2025-09"  # the first dashboard month; a change of source, not of the count
 FLAGS = ("month_end_count",)
 MEASURES = ("households", "persons", "persons_age_lt5", "persons_age_5_17", "persons_age_18_59", "persons_age_60_64", "persons_age_65p", "benefits_usd")
 
 
 def month_flags(month: str) -> tuple[str, ...]:
-    """Every row's flags for a month, from either shape: `month_end_count`, and `series_break` on the first dashboard month."""
-    return FLAGS + (("series_break",) if month == DASHBOARD_FROM else ())
+    """Every row's flags for a month, from either shape: `month_end_count`, the same on both sides of DASHBOARD_FROM."""
+    return FLAGS
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 _TITLE = re.compile(r"by COUNTY\s*-\s*(" + "|".join(MONTHS) + r")\s+(\d{4})\s+Benefit Month", re.IGNORECASE)

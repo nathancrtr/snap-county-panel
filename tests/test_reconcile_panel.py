@@ -125,24 +125,31 @@ def test_reconcile_partial_month_is_not_compared():
 
 
 def test_series_breaks_table_agrees_with_the_parsers():
-    assert SERIES_BREAKS == {"il": il.SPECIALTY_FROM, "la": la.SERIES_BREAK_FROM, "tx": tx.DASHBOARD_FROM}
-    assert "series_break" not in or_.FLAGS
+    assert SERIES_BREAKS == {"il": il.SPECIALTY_FROM}
+    # Oregon starts after the baseline, Texas changes source and Louisiana changes agency: none is a break.
+    assert "series_break" not in or_.FLAGS and "series_break" not in tx.month_flags(tx.DASHBOARD_FROM)
+    assert not hasattr(la, "SERIES_BREAK_FROM")
 
 
-def test_build_panel_series_break_period_flags(tmp_path: Path):
+def test_build_panel_series_break_period_flags(tmp_path: Path, monkeypatch):
+    # No source breaks after the baseline today, so one is made up ("xx") to keep that path tested.
+    import snap_panel.panel as panel_module
+    monkeypatch.setattr(panel_module, "SERIES_BREAKS", {**SERIES_BREAKS, "xx": "2025-10"})
     interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
     interim.mkdir()
     months = ["2025-06", "2025-07", "2025-09", "2025-10", "2025-12"]
     _fns({(m, "persons"): 1000 for m in months}).write_parquet(interim / "fns_state_monthly.parquet")
-    for sid in ("il", "la", "ny"):
+    for sid in ("il", "xx", "la", "ny"):
         _state({"a": {(m, "persons"): 1000 for m in months}}).with_columns(pl.lit(sid).alias("source_id")).write_parquet(interim / f"{sid}.parquet")
-    panel, _ = build_panel({"il": "36", "la": "36", "ny": "36"}, interim_dir=interim, panel_dir=panel_dir)
+    panel, _ = build_panel({"il": "36", "xx": "36", "la": "36", "ny": "36"}, interim_dir=interim, panel_dir=panel_dir)
     f = {(r["source_id"], r["month"]): r["flags"] for r in panel.iter_rows(named=True)}
     # Illinois breaks in the baseline month: the months before are the far side.
     assert f[("il", "2025-06")] == ["before_series_break"]
     assert f[("il", "2025-07")] == [] and f[("il", "2025-12")] == []
-    # Louisiana breaks after the baseline: October 2025 on is the far side.
-    assert f[("la", "2025-09")] == [] and f[("la", "2025-10")] == ["after_series_break"] and f[("la", "2025-12")] == ["after_series_break"]
+    # A break after the baseline: October 2025 on is the far side.
+    assert f[("xx", "2025-09")] == [] and f[("xx", "2025-10")] == ["after_series_break"] and f[("xx", "2025-12")] == ["after_series_break"]
+    # Louisiana has no break: the move to the Department of Health changed nothing in the count.
+    assert f[("la", "2025-09")] == [] and f[("la", "2025-10")] == [] and f[("la", "2025-12")] == []
     assert f[("ny", "2025-06")] == [] and f[("ny", "2025-12")] == []
     assert f[("fns_state_monthly", "2025-06")] == []
 

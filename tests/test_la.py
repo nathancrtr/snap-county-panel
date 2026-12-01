@@ -181,13 +181,12 @@ def test_missing_report_rejected(words):
         parse_sfy(files, sfy=2026)
 
 
-def test_series_break_marks_october_2025_only(rows):
-    # The event, on the first month of the new series; the period flag is the panel builder's.
-    assert "series_break" not in _one(rows, "la:jefferson", "persons", "2025-09").flags
-    assert "series_break" in _one(rows, "la:jefferson", "persons", "2025-10").flags
-    assert "series_break" not in _one(rows, "la:jefferson", "persons", "2026-06").flags
-    assert {r.month for r in rows if "series_break" in r.flags} == {"2025-10"}
-    # The November 2025 shutdown and after_series_break flags belong to the panel builder.
+def test_the_move_to_the_department_of_health_is_not_a_series_break(rows):
+    # SNAP moved from DCFS to LDH on October 1, 2025, and the published series did not change
+    # (docs/sources/la.md, section 11), so October 2025 carries no series_break.
+    assert _one(rows, "la:jefferson", "persons", "2025-09").flags == _one(rows, "la:jefferson", "persons", "2025-10").flags == ()
+    assert not [r for r in rows if "series_break" in r.flags]
+    # The November 2025 shutdown flag belongs to the panel builder.
     assert not [r for r in rows if "shutdown_nov2025" in r.flags or "after_series_break" in r.flags]
 
 

@@ -174,11 +174,11 @@ def test_louisiana_closures(blocks):
     assert v["procedural_share_pct"] == pytest.approx(55.30, abs=0.005)
     assert p["series"][0] == "closures_procedural_total"  # the stack's base
     assert p["month_meaning"] == "effective" and "closure_effective_month" in p["flags"]
-    # The page printed twice; the storm footnote; the move to the Department of Health.
+    # The page printed twice; the storm footnote; the move to the Department of Health is no break.
     assert [r["period"] for r in p["rows"] if not r["drawn"]] == ["2025-12", "2026-02"]
     assert all("source_defect" in rows[m]["flags"] for m in ("2025-12", "2026-02"))
     assert "redets_extended_storm" in rows["2026-09"]["flags"] and rows["2026-09"]["drawn"]
-    assert p["breaks"] == ["2025-10"] and rows["2025-09"]["segment"] == "series" and rows["2025-10"]["segment"] == "after_series_break"
+    assert p["breaks"] == [] and rows["2025-09"]["segment"] == "series" and rows["2025-10"]["segment"] == "series"
 
 
 @real

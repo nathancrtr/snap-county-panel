@@ -66,19 +66,19 @@ in:
   ratio: "Indiana matches FNA in the months where every county report is on file; months with counties missing are marked partial and are summed, not compared."
   series: "Indiana's county reports are overwritten in place, so many months are read from a later report's prior-month or year-ago column."
 la:
-  checked: 2026-11-03
+  checked: 2026-12-01
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."
-  ratio: "Louisiana's program moved from DCFS to LDH in October 2025 and the count's definition changed with it, so the months from October 2025 are a new series with no July 2025 baseline. FNA's series runs through the change: the state's count is within 2 percent of it on both sides except November 2025 and March 2026 (4 to 5 percent below, flagged). Whether FNA's own figure changed definition with the move is not known."
+  ratio: "Louisiana's program moved from the Department of Children and Family Services to the Department of Health in October 2025, and the published count runs through the move unchanged. It is within 2 percent of FNA's except in November 2025 and March 2026 (4 to 5 percent below, flagged)."
   series: null
   panels:
     la_closures:
       - "A month here is the month the closures took effect, one after the month of the report that counts them."
       - "December 2025 and February 2026 are not drawn: the state's PDF prints one page for both months, two reasons apart, and does not say which month it holds."
-      - "October 2025 begins a new series: the program moved from the Department of Children and Family Services to the Department of Health that month, though the tables show no visible change."
+      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. Copies of this report from the old department's site date two of its pages a month earlier than the Department of Health's file does: the closures shown here for October and November 2025 were printed there as September and October, and September's were not there. The chart follows the Department of Health's file."
       - "For September 2026 the source notes that redeterminations and semi-annual reports were extended a month for Tropical Storm Arthur. The cases came due in October, so read the two months together: closures for a missed redetermination or semi-annual report were 8,868 in August, 98 in September and 14,876 in October."
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:
-      - "Applications include LaCAP, the combined application for people who receive SSI, as the state totals them. October 2025 begins a new series, as for closures."
+      - "Applications include LaCAP, the combined application for people who receive SSI, as the state totals them."
 mi:
   checked: 2026-11-03
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
@@ -153,9 +153,9 @@ tn:
   ratio: "Tennessee's count diverges from FNA in episodes (mid-2023, late 2024 to early 2025, late 2025), by up to 10 percent in persons."
   series: null
 tx:
-  checked: 2026-11-03
+  checked: 2026-12-01
   source: "254 counties, plus Call Center and State Office rows for cases with no county, from the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
-  ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The series moves from the state's workbooks to its dashboard in September 2025 and is a new series from that month."
+  ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard; no county's count shifts between the two."
   series: null
 va:
   checked: 2026-11-03

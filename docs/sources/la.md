@@ -16,10 +16,13 @@ both), which carry `fns_gap`. July 2025: 805,633 persons against FNA 800,046 (1.
 September and October 2024 (0.918, `fns_benefits_diverge`, and 0.952), the months after
 Hurricane Francine. August and September 2026 are `fns_missing`.
 
-`series_break` falls on October 2025, the first month under the Louisiana Department of
-Health, and the panel puts `after_series_break` on every later row (decided 2026-10-12).
-The ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 in
-October). Closures are statewide only and dated by the month they took effect
+The program moved from DCFS to the Louisiana Department of Health on October 1, 2025, and
+the published series did not change with it, so October 2025 is not a `series_break`
+(decided 2026-12-01, issue #15; it was one from 2026-10-12 until then, and every later row
+carried `after_series_break`). The old department's site went on serving the same file,
+its copies equal LDH's in every cell through October 2025, and no parish shifts between
+September and October (section 11). The ratio to FNA runs through the move (persons 1.014
+in September 2025, 1.004 in October). Closures are statewide only and dated by the month they took effect
 (`closure_effective_month`). Closures effective December 2025 and February 2026 print the
 same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
 September 2026 carry `redets_extended_storm`; the deferred cases came due in October, whose
@@ -106,7 +109,8 @@ no parish.
   scheme, and the SFY 2026 tables run July 2025 to June 2026 without a visible break
   (October 2025 387,703 cases → November 361,823 → December 371,568; the November dip
   is the federal shutdown month, not the transfer). Record the break date anyway; the
-  reporting system may have changed.
+  reporting system may have changed. (Checked 2026-12-01, section 11: it did not, as far
+  as the published counts show, and the break is no longer flagged.)
 - Fetch: `ldh.la.gov` returns 403 to the project user agent (118-byte body) and 200 to a
   browser user agent for the index pages. Directory listing is 403. On 2026-10-04 the
   PDFs were served to the project agent; `archive()` falls back to the browser agent
@@ -303,6 +307,84 @@ redeterminations report instead, so a file's page title should be checked agains
 link text before it is parsed. LDH publishes no timeliness measure, no churn series and
 no counts of ABAWDs, exemptions or work registrants.
 
+## 11. The October 2025 move is not a series break (2026-12-01)
+
+The parser flagged October 2025 `series_break` from 2026-10-12 because the program changed
+agencies that month and the reporting system might have changed with it. Issue #15 asked for
+a parish-by-parish comparison across the month. Two checks, both against it being a break:
+
+**The file is the same file.** DCFS's site went on serving the SFY 2026 participation
+report after the move, under the path LDH uses, and the Wayback Machine holds four captures
+of it. Each was read with `parse/la.py` and set beside LDH's copy as archived on 2026-10-04
+(`data/raw/la/2026-10-04/fy2026_FS_Part_Reg.pdf`), month by month: 64 parish rows, the
+Other and Virtual rows and STATE TOTALS, seven columns each, 483 cells a month.
+
+| Capture (UTC) | Host | SHA-256 | Months | Cells that differ |
+|---|---|---|---|---:|
+| 2025-10-06 10:24:43 | www.dcfs.louisiana.gov | `3f7af265eb5ccdb82cc513a575f1857a89d9bec638602603fbfff94fcfed53b1` | July, August 2025 | 0 |
+| 2025-10-31 01:37:38 | dcfs.louisiana.gov | `fd5fb187b98992799779891db6bbcdfe7bcbb4c3b725fdbf476791440a26113e` | July to September 2025 | 0 |
+| 2025-12-17 06:46:06 | www.dcfs.louisiana.gov | `2479f2b033e9b883a72a9cbdfe6448630d5b5baf74a428ffe9ca87208c17caf1` | July to October 2025 | 0 |
+| 2026-02-14 01:59:10 | www.dcfs.louisiana.gov | the same bytes | July to October 2025 | 0 |
+
+The capture address is
+`https://web.archive.org/web/<timestamp>id_/https://<host>/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Part_Reg.pdf`.
+So the months before the move are, at LDH, what DCFS published, and October 2025, the first
+month under LDH, was printed in the same report on DCFS's own site. The age and applications
+reports are the same files too: DCFS's copies captured 2025-12-17 06:46:12
+(`fy2026_FS_Age.pdf`, SHA-256 `bb3dcf114585025fead97f0f3343fb02fbe30a35e80a2fd3890313d93268d1d2`;
+`fy2026_FS_Apps.pdf`, `577402a98cb10c2c39c642f1d7b1b39578fe85d4f00f61f918c1129f03f06b47`)
+equal LDH's for July to October 2025 in all 207 and 759 cells a month. The captures are not
+in the archive, which holds pipeline inputs only;
+`scripts/check_series_continuity.py la 2025-10 --la-capture <file>` repeats the comparison
+on a downloaded copy of any of the four reports.
+
+**The closures file is not the same, and the difference is in its month headings.** DCFS's
+copies and LDH's agree on closures effective August 2025 and then date the same pages a
+month apart:
+
+| Copy | Effective Aug 2025 | Sep 2025 | Oct 2025 | Nov 2025 |
+|---|---:|---:|---:|---:|
+| DCFS, captured 2025-10-06 (`bb3c0207cb26aa6ad573cd0d9b6cab68d8789135d1ebcbb03689bd8e79b442d1`) | 25,941 | | | |
+| DCFS, captured 2025-10-31 (`e13319a78b61a086b1570bdaccf63eab8f8a5cc5b60144a5299183998dd7ffcb`) | 25,941 | 23,539 | | |
+| DCFS, captured 2025-12-17 and 2026-02-14 (`cf3e9a05a213797d07ffeaabc700769380cc7bfc26cc4b6861dcd1e30c26966b`) | 25,941 | 23,539 | 23,254 | |
+| LDH, archived 2026-10-04 (`a8fd8869aed83183c15f2c0b83882ec6b1a74342fa0c3b08c3dde1428c773d7b`) | 25,941 | 26,468 | 23,539 | 23,254 |
+
+The figures are each page's State Total, and the pages match reason by reason: DCFS's
+"August Report - Closures Effective SEPTEMBER 2025" is LDH's "September Report - Closures
+Effective OCTOBER 2025", DCFS's October page is LDH's November page, and LDH's September
+page (26,468) is in no DCFS copy. Which heading is right is not known from the files. The
+panel follows LDH's file, the one the parser reads, and the closures panel's note on the
+page says so. This is a question about three months' labels in one report, like the page
+that file prints twice (section 8), and not a change in what a closure is; whether to flag
+closures effective September to November 2025 is undecided.
+
+**No parish shifts.** From the panel (`scripts/check_series_continuity.py la 2025-10 --first
+2024-07`), September to October 2025 against the 25 other pairs of consecutive months since
+July 2024, for units with 500 or more at July 2025:
+
+| Measure | State, Sep to Oct 2025 | Spread of the parishes' changes (interquartile range) | Its rank among 26 pairs, tightest first | Parishes far from their own history |
+|---|---:|---:|---:|---:|
+| Persons | −0.85% | 0.68 points | 2 | 0 |
+| Households | −0.96% | 0.67 | 6 | 0 |
+| Children | −0.66% | 1.01 | 5 | 0 |
+| Adults | −1.01% | 0.76 | 9 | 0 |
+
+The statewide change follows −0.86 and −0.74 percent in the two months before. "Far from
+its own history" is more than five robust standard deviations from the parish's usual
+monthly change, net of the state's. The ratio of the state's persons to FNA's steps by
+−0.0099 into October (1.0136 to 1.0037), beside a median monthly step of 0.0095, and it
+steps further in 10 of 24 months; households the same (−0.0083 against 0.0082).
+
+The same 65 units report on both sides. Applications received fall from 34,449 in
+September 2025 to 26,693 in October, the month of the move and the first of the federal
+funding lapse, after falling from 40,169 to 34,927 a year earlier; certifications (17,240
+to 16,293) and rejections (17,607 to 16,717) move less. That is a month's count inside one
+unchanged report, not a new definition, so the applications and closures rows lose the
+flag with the rest.
+
+What this cannot show: a change in how cases are counted that left every published number
+where it would have been. Nothing in the files or on either agency's page describes one.
+
 ## Parser brief
 
 1. Discover SFY index pages `https://ldh.la.gov/page/program-statistics-<Y>-<Y+1>` for
@@ -318,7 +400,6 @@ no counts of ABAWDs, exemptions or work registrants.
 5. Validate: region totals equal their parish sums; `STATE TOTALS` equals regions +
    `Others Totals`; the Age `TOTAL RECIPIENTS` equals `Part_Reg` RECIPIENTS per parish.
 6. Fixed 64-parish list with FIPS; `Other`/`Virtual` rows go to a non-county unit.
-7. Flag October 2025, the first month under LDH, `series_break`. The panel builder puts
-   `after_series_break` on every row from that month, because the break falls after the
-   July 2025 baseline (`panel.SERIES_BREAKS`), and `shutdown_nov2025` on November 2025.
-   Reconcile persons against FNA Louisiana.
+7. No `series_break` at October 2025, the first month under LDH (section 11). The panel
+   builder puts `shutdown_nov2025` on November 2025. Reconcile persons against FNA
+   Louisiana.
