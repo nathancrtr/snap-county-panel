@@ -46,7 +46,7 @@ def cmd_geo(args: argparse.Namespace) -> int:
     if rec is None:
         print("no archived county boundary file; run `snap-panel fetch census-cb`", file=sys.stderr)
         return 1
-    panel = pl.read_parquet(panel_path, columns=["source_id", "source_unit_id", "county_fips"])
+    panel = pl.read_parquet(panel_path, columns=["source_id", "source_unit_id", "county_fips", "measure"])
     fips_of = state_sources()
     present = sorted(set(panel["source_id"].unique()) & fips_of.keys())
     states = args.state or present
