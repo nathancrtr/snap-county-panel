@@ -189,8 +189,13 @@ def panel_units(panel: pl.DataFrame, source_id: str, interim: pl.DataFrame | Non
     """The source's units as the panel carries them, named from its interim table.
 
     The panel has no unit names; the interim table's latest-month name is taken
-    where it has the column. A unit with two different county codes raises."""
-    rows = panel.filter(pl.col("source_id") == source_id).select("source_unit_id", "county_fips").unique()
+    where it has the column. A unit with two different county codes raises. A unit
+    with no row of a page measure is left out, as `site data` leaves it out
+    (`build_state`): the page has nothing to draw or list for it."""
+    from snap_panel.site.data import PAGE_MEASURES
+
+    rows = (panel.filter((pl.col("source_id") == source_id) & pl.col("measure").is_in(PAGE_MEASURES))
+            .select("source_unit_id", "county_fips").unique())
     twice = rows.group_by("source_unit_id").len().filter(pl.col("len") > 1)
     if twice.height:
         raise GeoError(f"{source_id}: units with more than one county_fips: {twice['source_unit_id'].to_list()}")
