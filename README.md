@@ -20,11 +20,13 @@ checks each state's sum against FNA's figure and stacks them into one table.
 
 ## What's in it
 
+<!-- When the archive repository is public, the archive row's last sentence goes, with the note in docs/BUILD.md. -->
+
 | File | What it is |
 |---|---|
 | `panel.parquet` | The panel: one row per unit (county or office, below), month and measure, with its flags (labels marking a caveat on the value), its source, and the SHA-256 (a fingerprint of the exact bytes) of the archived file it was read from. About 2 MB, attached to each release and offered on the page. |
 | `dictionary.json` | Every column, measure and flag defined in one sentence each, each measure's definition read against its source by a person. Attached to each release. |
-| [snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive) | The archive: every file the project's code read, as the state served it, and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About half a gigabyte, in its own repository. |
+| [snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive) | The archive: every file the project's code read, as the state served it, and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About half a gigabyte, in its own repository. It is not public yet and opens after this repository; until then the link returns a 404, and `fetch_log.jsonl` is attached to each release. |
 | `docs/methods.md` | How the panel is built and checked, and a section on each state. |
 | `docs/sources/<st>.md` | One note per state, `<st>` being its two-letter postal code: where the files are, what the counts mean, and how the state's monthly count compares with FNA's. |
 | `docs/snap_county_data_inventory.csv` | Every state and what it publishes below the state level. |
