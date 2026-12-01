@@ -4,7 +4,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from snap_panel.parse.ca_cf296 import BREAK_PARTS, ITEMS, MEASURES, NEW, OLD, compare_with_dashboard, detect_layout, parse_cf296, parse_cf296_sheets, resolve_cells
+from snap_panel.parse.ca_cf296 import BREAK_PARTS, FEDERAL_FUNDED, ITEMS, MEASURES, NEW, OLD, compare_with_dashboard, detect_layout, parse_cf296, parse_cf296_sheets, resolve_cells
 from snap_panel.parse.common import ParseError, StateRow, check_unique
 
 FIX = Path(__file__).parent / "fixtures"
@@ -146,12 +146,59 @@ def test_rolling_shape_and_flags(rolling):
     parts = {i.measure: i.part for i in ITEMS}
     for r in rolling:
         own = tuple(f for f in r.flags if f != "state_total")
+        funded = ("includes_state_funded",) if parts[r.measure] in ("C", "D") and r.measure not in FEDERAL_FUNDED else ()
         if r.month == "2025-07" and parts[r.measure] in BREAK_PARTS:
-            assert own == ("series_break",), r
+            assert own == (*funded, "series_break"), r
         else:
-            assert own == (), r
+            assert own == funded, r
         assert ("state_total" in r.flags) == (r.source_unit_id == "ca:state")
     assert not any("partial_month" in r.flags or "not_reported" in r.flags for r in rolling)
+
+
+def test_caseload_counts_carry_state_funded(rolling, fy2425):
+    # Parts C and D count pure state (CFAP) cases. Statewide July 2025, row 7: Item 6 CL7 3,303,120
+    # is CO7 3,256,261 pure federal + CU7 28,581 Federal/State + CZ7 18,278 pure state, and both
+    # AZ7 3,107,248 + BI7 195,872 (Items 4 + 5) and DC7 196,527 + DI7 3,106,593 (Items 7 + 8) add
+    # up to it. Item 5.a BR7 110,809 holds BL7 49 + BO7 706 State approvals, Item 9.a DU7 142,297
+    # holds DO7 76 + DR7 444 and Item 9.b EI7 4,109 holds EF7 19; Item 9 DL7 146,406 is their sum.
+    state = {m: _one(rolling, "ca:state", m, "2025-07").value for m in MEASURES}
+    assert state["cases_open"] == 3303120 == 3256261 + 28581 + 18278
+    assert (state["cases_open_federal"], state["cases_open_federal_state"], state["cases_open_state"]) == (3256261, 28581, 18278)
+    assert state["cases_brought_forward"] + state["cases_added"] == 3107248 + 195872 == 3303120
+    assert state["closures"] + state["cases_end_of_month"] == 196527 + 3106593 == 3303120
+    assert (state["cases_added_approved"], state["recertifications_continued"], state["recertifications_ineligible"]) == (110809, 142297, 4109)
+    assert state["recertifications"] == 146406 == 142297 + 4109
+    including = {
+        "cases_brought_forward", "cases_added", "cases_added_approved", "cases_added_reinstated", "cases_added_other",
+        "cases_open", "cases_open_state", "closures", "closures_es_incomplete_application", "cases_end_of_month",
+        "recertifications", "recertifications_continued", "recertifications_ineligible", "recertifications_overdue",
+    }
+    # Left without the flag: 6.a, 6.a.1 and 6.b, whose cases all have federally funded members, and
+    # Items 5.a.1 and 9.a.1 with their aging rows, "with federal funding (derived from Cells 55,
+    # 56, 58, 59)" and "(derived from Cells 110, 111, 113, 114)", the Federal and Fed/State columns.
+    federal = {
+        "cases_open_federal", "persons_federal_cases", "cases_open_federal_state",
+        "cases_added_approved_overdue_federal", "cases_added_approved_overdue_1_30d", "cases_added_approved_overdue_31_60d",
+        "cases_added_approved_overdue_61_90d", "cases_added_approved_overdue_91d_plus",
+        "recertifications_continued_overdue_federal", "recertifications_continued_overdue_1_30d",
+        "recertifications_continued_overdue_31_60d", "recertifications_continued_overdue_61_90d",
+        "recertifications_continued_overdue_91d_plus",
+    }
+    assert including | federal == {i.measure for i in ITEMS if i.part in ("C", "D")} and not including & federal
+    for rows in (rolling, fy2425):
+        for r in rows:
+            assert ("includes_state_funded" in r.flags) == (r.measure in including), r
+    assert _one(rolling, "ca:state", "cases_open", "2025-07").flags == ("state_total", "includes_state_funded", "series_break")
+    assert _one(rolling, "ca:state", "closures", "2026-07").flags == ("state_total", "includes_state_funded")
+    assert _one(rolling, "ca:19", "cases_added", "2026-07").flags == ("includes_state_funded",)
+    assert _one(rolling, "ca:state", "cases_open_federal", "2025-07").flags == ("state_total", "series_break")
+    assert _one(rolling, "ca:19", "applications", "2026-07").flags == ()
+    # The 2016-07 form counts the same way. Statewide September 2024, row 6: CE6 3,164,095 is
+    # CH6 3,117,201 + CN6 27,557 + CS6 19,337.
+    assert _one(fy2425, "ca:state", "cases_open", "2024-09").value == 3164095 == 3117201 + 27557 + 19337
+    assert _one(fy2425, "ca:state", "cases_open", "2024-09").flags == ("state_total", "includes_state_funded", "partial_month")
+    # A county that did not report keeps the flag on its empty rows (Alameda, row 7).
+    assert _one(fy2425, "ca:01", "closures", "2024-09").flags == ("not_reported", "includes_state_funded", "partial_month")
 
 
 # ---- the 2016-07 layout
