@@ -63,6 +63,7 @@ Units: households, persons, USD, application counts. Statewide July 2025 (Table 
 - dss.mo.gov: every month January 2023 to February 2026 (38 files, each resolved and HEAD-checked today, returning a PDF length and Last-Modified; September 2023 and March 2024 by the irregular routes above).
 - Records Center: March, April and May 2026 as single reports, January and February 2026 again, and 2021 to 2025 as yearly files.
 - Latest: May 2026 (Records Center, uploaded 2026-07-09). Nothing for June 2026 or later in either place; the Children's Division series on the same directory has reached August 2026, so the FSD series is running about two months behind it.
+- Checked again 2026-12-01: both routes still end at May 2026 (38 dss.mo.gov files and five Records Center files, every one unchanged), so the series is now more than six months behind the calendar.
 - July 2025: present (dss.mo.gov file above, 5,149,019 bytes, Last-Modified 2026-01-20).
 - The county tables carry the report month only, so each month needs its own report. Table 7's extra columns are statewide.
 
