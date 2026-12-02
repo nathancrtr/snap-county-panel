@@ -12,7 +12,9 @@ each month.
 
 The listing is a static directory page whose links are relative to
 /documents/. The calendar-year files before SFY 2023 and the two archive
-subfolders are left alone (docs/sources/md.md).
+subfolders are left alone (docs/sources/md.md). A PDF whose name starts with
+2023 or a later year in any other form than the fiscal-year files' stops the
+fetch, so a renamed file is not passed over.
 """
 
 from __future__ import annotations
@@ -33,8 +35,15 @@ LISTING_URL = "https://dhs.maryland.gov/documents/?dir=Data+and+Reports/FIA/Stat
 FIRST_SFY = 2023  # July 2022 to June 2023, the first fiscal-year file and the one holding January 2023
 
 # href="Data%20and%20Reports/FIA/Statistical%20Reports/SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf"
-_REPORT_LINK = re.compile(r'href="([^"]*/(SFY-(\d{4})-All-Prg-MoStat-Public-Web-w-Charts-[^"/]*\.pdf))"')
+_PDF_LINK = re.compile(r'href="([^"]*\.pdf)"', re.IGNORECASE)
 _FILE_NAME = re.compile(r"^SFY-(\d{4})-All-Prg-MoStat-Public-Web-w-Charts-.*\.pdf$")
+# A year at the start of a file name, after "SFY" or "FY" or neither and followed by a hyphen or a space,
+# which is where both the fiscal-year files (SFY-2024-All-...) and the calendar-year files
+# before them (2022-All-..., 2017%20-%20All%20Prg...) carry it.
+_YEAR_FIRST = re.compile(r"^(?:S?FY(?:-|_|%20| )?)?(\d{4})(?:-|%20| )", re.IGNORECASE)
+_MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+# ...-data-through-June-2024.pdf, ...-October-2026.pdf
+_THROUGH = re.compile(r"-(" + "|".join(_MONTH_NAMES) + r")-(\d{4})\.pdf$")
 
 
 def sfy_of(name: str) -> int:
@@ -45,14 +54,39 @@ def sfy_of(name: str) -> int:
     return int(m.group(1))
 
 
+def through_month(name: str) -> str:
+    """The last month ("YYYY-MM") an archived report prints, from the month and year that end its
+    file name. Raises on a name that does not end in one, or on a month outside the fiscal year
+    the name carries."""
+    sfy = sfy_of(name)
+    m = _THROUGH.search(name)
+    if not m:
+        raise ValueError(f"{name!r} does not end in the month the report runs through (-<Month>-<YYYY>.pdf)")
+    month, year = _MONTH_NAMES.index(m.group(1)) + 1, int(m.group(2))
+    if (year + 1 if month >= 7 else year) != sfy:
+        raise ValueError(f"{name!r}: {m.group(1)} {year} is not in state fiscal year {sfy}")
+    return f"{year:04d}-{month:02d}"
+
+
 def discover_reports(listing_html: str, base_url: str = LISTING_URL, first_sfy: int = FIRST_SFY) -> dict[int, str]:
     """Map state fiscal year -> absolute PDF URL, for every fiscal-year file the listing holds from first_sfy on.
 
-    Two files for one fiscal year raise: the folder has held one edition of each year at a time,
-    and a second would mean a layout this fetcher has not seen."""
+    A PDF whose name starts with a year from first_sfy on (`_YEAR_FIRST`) and does not fit the
+    fiscal-year files' name raises, because a renamed file would otherwise be passed over while
+    the fetch succeeds. Two files for one fiscal year raise too. The folder has put two files of
+    one year side by side before (the calendar-year files of 2018, 2019 and 2020 each have a
+    FINAL and a PRELIMINARY edition), and nothing here says which of two is the edition to read."""
     found: dict[int, str] = {}
-    for href, _name, sfy in _REPORT_LINK.findall(listing_html):
-        year = int(sfy)
+    for href in _PDF_LINK.findall(listing_html):
+        name = href.rsplit("/", 1)[-1]
+        m = _FILE_NAME.match(name)
+        if m is None:
+            year_first = _YEAR_FIRST.match(name)
+            if year_first and int(year_first.group(1)) >= first_sfy:
+                raise RuntimeError(f"Maryland listing has a PDF for {year_first.group(1)} whose name does not fit "
+                                   f"SFY-<YYYY>-All-Prg-MoStat-Public-Web-w-Charts-...pdf: {name}; the naming changed")
+            continue
+        year = int(m.group(1))
         if year < first_sfy:
             continue
         url = urljoin(base_url, href)

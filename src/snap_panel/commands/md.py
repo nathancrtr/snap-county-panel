@@ -28,14 +28,15 @@ def editions(records) -> list:
 
 def parse(args: argparse.Namespace) -> int:
     from snap_panel.fetch.archive import read_log
-    from snap_panel.fetch.md import sfy_of
+    from snap_panel.fetch.md import sfy_of, through_month
     from snap_panel.parse.md import SOURCE_ID, parse_editions
 
     records = [r for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.path.endswith(".pdf")]
     if not records:
         print("no archived md report; run `snap-panel fetch md`", file=sys.stderr)
         return 1
-    files = [(sfy_of(Path(r.path).name), (REPO_ROOT / r.path).read_bytes(), stored_date(r), r.sha256) for r in editions(records)]
+    files = [(sfy_of(Path(r.path).name), through_month(Path(r.path).name), (REPO_ROOT / r.path).read_bytes(), stored_date(r), r.sha256)
+             for r in editions(records)]
     rows, revised = parse_editions(files)
     if revised:
         print(f"md: months whose archived editions differ (the newest is read): {revised}", file=sys.stderr)

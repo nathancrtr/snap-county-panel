@@ -14,12 +14,19 @@ two of them, which is why each measure has two labels. The report's other
 SNAP pages (applications, households and recipients by age) have other titles
 and are not read.
 
-The months come from the header (a line of years over a line of month names)
-and must be the fiscal year the file name carries: July to December of the
-year before it, January to June of its own. A year still in progress prints
-only the months published so far, so a row has one cell per published month
-and a last cell, the fiscal-year average, which is dropped. Every row of a
-table must have the same number of cells.
+The header (a line of years over a line of month names) must print the fiscal
+year the file name carries, July to December of the year before it and
+January to June of its own, and all twelve month names whatever the edition
+has filled. A year still in progress prints only the months published so far,
+so a row has one cell per published month and a last cell, the fiscal-year
+average, which is checked and dropped. The cells say nothing about which
+months they are, so they are taken in order from July, and two checks stand
+between a blank cell and a shifted month. Every row of all three tables must
+print as many months as the file name says the edition runs through (`through`,
+`...-October-2026.pdf` for July to October). And the last cell of every row must
+be the average of the cells before it, rounded to the whole count or cent; a
+tie may round either way, because four rows of the SFY 2024 participants table
+round a half down where every other table rounds it up.
 
 The 24 jurisdictions are Maryland's 23 counties and Baltimore City, one to one
 with Census county-equivalents, in the report's fixed order (Baltimore City
@@ -31,8 +38,10 @@ in KNOWN_MISMATCHES with both figures; it is kept as printed with
 
 Each edition restates its whole fiscal year, and the year in progress is
 reissued every month. `parse_editions` reads every archived edition and keeps
-the newest copy of each month; it also names the months an older edition
-printed differently. Months before FIRST_MONTH are not emitted.
+the newest copy of each month, the one from the edition that prints the most
+of its fiscal year, the later archive date breaking a tie; it also names the
+months an older edition printed differently. Months before FIRST_MONTH are
+checked and not emitted.
 """
 
 from __future__ import annotations
@@ -101,7 +110,6 @@ KNOWN_MISMATCHES = {("persons", "2023-09"): (681830, 681825)}
 
 _COUNT = re.compile(r"^\d{1,3}(,\d{3})*$")
 _DOLLARS = re.compile(r"^\$\d{1,3}(,\d{3})*\.\d\d$")
-_NUMERIC = re.compile(r"^\$?[\d,]+(\.\d+)?$")
 
 
 def _dollars(cents: int) -> int:
@@ -139,7 +147,7 @@ def _header(lines: list[str], sfy: int, where: str) -> str:
 
 
 def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[int]]]:
-    """measure, and row name -> one value per published month (the average dropped)."""
+    """measure, and row name -> one value per published month (the average checked and dropped)."""
     measure = _header(lines, sfy, where)
     body = lines[3:]
     if len(body) < len(ROW_NAMES):
@@ -151,9 +159,12 @@ def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[
         cells = line[len(name) + 1 :].split(" ")
         table[name] = [_cell(c, measure, f"{where} row {name!r}") for c in cells]
     for line in body[len(ROW_NAMES) :]:
-        # Below State Totals come a footnote, sometimes several lines long, and the page code.
+        # Below State Totals come a footnote, sometimes several lines long, and the page code. A
+        # line whose last two words are cells as the tables print them (counts with thousands
+        # commas, dollars with cents) is another row; a footnote ending in a date ("February 27,
+        # 2026") is not.
         words = line.split(" ")
-        if len(words) > 2 and all(_NUMERIC.match(w) for w in words[-2:]):
+        if len(words) > 2 and all(_COUNT.match(w) or _DOLLARS.match(w) for w in words[-2:]):
             raise ParseError(f"{where}: a row of figures after {STATE_ROW_NAME!r}: {line!r}")
     widths = {len(v) for v in table.values()}
     if len(widths) != 1:
@@ -162,6 +173,13 @@ def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[
     n = widths.pop() - 1  # the last cell is the fiscal-year average
     if not 1 <= n <= 12:
         raise ParseError(f"{where}: {n + 1} cells a row; expected 2 to 13")
+    for name, v in table.items():
+        # The average of the n months, to the nearest whole count or cent, a tie either way.
+        # A blank month or a blank average leaves a last cell that is no such average.
+        total, average = sum(v[:n]), v[n]
+        if abs(2 * (average * n - total)) > n:
+            raise ParseError(f"{where} row {name!r}: the last cell, {average}, is not the average of the {n} before it "
+                             f"({total}/{n}); a month or the average is blank")
     return measure, {name: v[:n] for name, v in table.items()}
 
 
@@ -176,13 +194,18 @@ def snap_pages(data: bytes) -> list[tuple[int, list[str]]]:
     return pages
 
 
-def parse_report(data: bytes, *, sfy: int, vintage: str, raw_sha256: str) -> list[StateRow]:
-    """Every month one fiscal-year report prints, all three measures. sfy: the fiscal year in the file's name."""
-    return parse_pages(snap_pages(data), sfy=sfy, vintage=vintage, raw_sha256=raw_sha256)
+def parse_report(data: bytes, *, sfy: int, through: str, vintage: str, raw_sha256: str) -> list[StateRow]:
+    """Every month one fiscal-year report prints, all three measures.
+
+    sfy and through are the fiscal year and the last month ("YYYY-MM") the file's name carries
+    (`fetch.md.sfy_of`, `fetch.md.through_month`)."""
+    return parse_pages(snap_pages(data), sfy=sfy, through=through, vintage=vintage, raw_sha256=raw_sha256)
 
 
-def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, vintage: str, raw_sha256: str) -> list[StateRow]:
+def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, vintage: str, raw_sha256: str) -> list[StateRow]:
     """The rows of one report, from the text lines of its three SNAP pages."""
+    if through not in fiscal_months(sfy):
+        raise ParseError(f"SFY {sfy}: the file name's last month, {through}, is not in the fiscal year")
     tables: dict[str, dict[str, list[int]]] = {}
     for number, lines in pages:
         where = f"SFY {sfy} page {number}"
@@ -197,6 +220,9 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, vintage: str, r
     if len(published) != 1:
         raise ParseError(f"SFY {sfy}: the three tables print different numbers of months: {sorted(published)}")
     months = fiscal_months(sfy)[: published.pop()]
+    if months[-1] != through:
+        raise ParseError(f"SFY {sfy}: the tables print {len(months)} months, {months[0]} to {months[-1]}, and the file name says "
+                         f"the edition runs through {through}; a month is blank")
 
     rows: list[StateRow] = []
     for measure in MEASURES:
@@ -241,26 +267,32 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, vintage: str, r
     return rows
 
 
-def parse_editions(files: list[tuple[int, bytes, str, str]]) -> tuple[list[StateRow], list[str]]:
-    """files: (sfy, bytes, vintage, sha256), one per archived edition, in any order.
+def parse_editions(files: list[tuple[int, str, bytes, str, str]]) -> tuple[list[StateRow], list[str]]:
+    """files: (sfy, through, bytes, vintage, sha256), one per archived edition, in any order.
 
     Returns the rows of the newest edition that prints each month, and the months for which an
-    older edition printed a different value in any cell."""
+    older edition printed a different value in any cell. Of two editions of one fiscal year, the
+    one that prints more months is the newer whatever the date it was archived (an in-progress
+    edition can be archived after the final one, from a Wayback capture); between editions that
+    print the same months, the later archive date is the newer."""
     if not files:
         raise ParseError("no Maryland report to read")
-    by_month: dict[str, list[tuple[str, dict[tuple[str, str], int | None], list[StateRow]]]] = {}
-    for sfy, data, vintage, sha in files:
+    # month -> ((months the edition prints, vintage), cell values, rows), one per edition printing it
+    by_month: dict[str, list[tuple[tuple[int, str], dict[tuple[str, str], int | None], list[StateRow]]]] = {}
+    for sfy, through, data, vintage, sha in files:
         per_month: dict[str, list[StateRow]] = {}
-        for r in parse_report(data, sfy=sfy, vintage=vintage, raw_sha256=sha):
+        for r in parse_report(data, sfy=sfy, through=through, vintage=vintage, raw_sha256=sha):
             per_month.setdefault(r.month, []).append(r)
+        key = (fiscal_months(sfy).index(through) + 1, vintage)
         for month, rs in per_month.items():
-            by_month.setdefault(month, []).append((vintage, {(r.source_unit_id, r.measure): r.value for r in rs}, rs))
+            by_month.setdefault(month, []).append((key, {(r.source_unit_id, r.measure): r.value for r in rs}, rs))
     rows: list[StateRow] = []
     revised: list[str] = []
     for month in sorted(by_month):
         copies = sorted(by_month[month], key=lambda c: c[0])
         if len({c[0] for c in copies}) != len(copies):
-            raise ParseError(f"{month}: two editions archived on one date print it; which is newer is unknown")
+            raise ParseError(f"{month}: two editions that print the same months and were archived on one date print it; "
+                             f"which is newer is unknown")
         newest = copies[-1]
         if any(c[1] != newest[1] for c in copies[:-1]):
             revised.append(month)
