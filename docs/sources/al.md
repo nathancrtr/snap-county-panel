@@ -1,6 +1,43 @@
 # Alabama (al) — source verification
 
-Checked 2026-12-01 UTC.
+Checked 2026-12-01 UTC. In the panel from 2026-12-02.
+
+## In brief
+
+Alabama (43 monthly reports, 2023-01 to 2026-07, from the Department of Human Resources'
+Facts and Figures page) sums to FNA persons exactly in all 43 months and to FNA households
+in 42; February 2025 is 373,805 against FNA's 373,508. No month carries `fns_gap`. July
+2025: 730,758 persons and 366,546 households, equal to FNA. Benefits are gross and run
+1.003 to 1.020 of FNA in 36 months; seven are outside 2 percent, and March 2023 (0.687)
+carries `fns_benefits_diverge`, the month the state's dollars fall and FNA's do not yet.
+
+The 68 units are the 67 counties and `al:aesap`, the Alabama Elderly Simplified
+Application Project, whose cases Table 19 assigns to no county (`county_fips` null, no
+member counties). They sum to TOTAL (`al:state`) in every month and all five columns, and
+the parser stops if they do not. AESAP held 99,137 of 366,546 households in July 2025, so
+the 67 counties alone are 27 percent short of the state's households and 14 percent short
+of its persons, more among the elderly.
+
+Decisions (2026-12-02):
+
+- **May 2026 is a `series_break` on the 67 counties and AESAP**, and `panel.SERIES_BREAKS`
+  marks every Alabama row from May 2026 `after_series_break`. From April to May 2026 AESAP
+  fell from 91,260 households to 69,633 while the counties rose from 243,943 to 251,112.
+  The continuity check that Texas and Louisiana were put through (`scripts/check_series_continuity.py`
+  on the branch of pull request #38, run against this panel) finds all 67 counties'
+  households far from their own history that month (no county in any other month), 44 of
+  68 units on persons (at most one in any other month), the widest spread of 30 month
+  pairs on both, and no step in the ratio to FNA. So the rows divide the state differently
+  from May 2026 and the state's total is unchanged. The report prints no explanation and
+  DHR has not been asked; the cause is unconfirmed.
+- The panel's break is by source, so `al:state` and the state's sum carry
+  `after_series_break` too, although the total is continuous and equals FNA's. The page
+  therefore prints no change from July 2025 for Alabama after April 2026. A break that
+  applied to units and not to their sum would keep the state's headline; the panel has no
+  such flag.
+- Recipients in public assistance and non-public-assistance households are kept as
+  `persons_pa` and `persons_non_pa`.
+- The month comes from the file name and must equal the month Table 19's heading prints.
 
 **Result: monthly SNAP households, recipients and benefits for all 67 counties, January 2023 to July 2026 with no gaps, published by the SNAP agency. A quarter of the state's households are in a row with no county.** The Alabama Department of Human Resources (DHR) posts a monthly statistical report as one PDF per month; its Table 19, "Food Assistance Program" (Alabama's name for SNAP), has a row per county, a statewide total, and a row for the Alabama Elderly Simplified Application Project (AESAP), whose cases are not assigned to counties. The printed total equals FNA's persons in all 43 months and its households in 42. Status `confirmed`. The inventory row had said `annual_only`, latest FY2016.
 
@@ -49,7 +86,7 @@ Checked 2026-12-01 UTC.
 
 ## 6. Hazards
 
-- Fetching: every page, API call and PDF returned 200 to a browser user agent sent by curl (`server: nginx`). The project user agent was not tried.
+- Fetching: every page, API call and PDF returned 200 to a browser user agent sent by curl (`server: nginx`). `snap-panel fetch al` on 2026-12-02 got 200 for the page and all 43 reports with the project user agent.
 - **AESAP moved in May 2026.** The row falls from 91,260 households in April 2026 to 69,633 in May, while the 67 counties together rise from 243,943 to 251,112 and TOTAL falls from 335,203 to 320,745. Recipients: AESAP 94,187 to 71,557, counties 573,272 to 577,363. Some AESAP cases appear to have been moved into county rows that month, which would lift every county's count without anyone joining the program. The report prints no note about it. A county's change across April to May 2026 is not comparable with its other months until this is explained.
 - Against FNA (`fns_state_monthly`, vintage 2026-10-23), January 2023 to July 2026, 43 months, using the printed TOTAL (counties plus AESAP):
   - Persons: equal in all 43 months.

@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- Alabama is in the panel, the 26th state: households, persons and benefit dollars for its 67 counties, January 2023 to July 2026, from Table 19 of the Department of Human Resources' monthly statistical report, with recipients split by whether the household also receives public assistance (`persons_pa`, `persons_non_pa`). One more unit, `al:aesap`, holds the Alabama Elderly Simplified Application Project, whose cases the table assigns to no county (27 percent of the state's households in July 2025), so the counties alone are short of the state. The units sum to FNA's persons in all 43 months. May 2026 carries `series_break` and the months from it `after_series_break`: about 21,600 households left the AESAP row that month while every county's count rose, which the report does not explain, so the page prints no change from July 2025 for Alabama or its units after April 2026. The states in the panel now hold 80 percent of July 2025 participants.
 - Maryland is in the panel, the 25th state: households, persons and benefit dollars for its 23 counties and Baltimore City, January 2023 to October 2026, from the Department of Human Services' fiscal-year statistical reports. Its count equals FNA's to within four persons in 34 of the 43 months compared; July 2023, August 2023 and November 2025 carry `fns_gap`. Its dollars are net expenditures, printed to the cent and rounded (`cents_rounded`). The states in the panel now hold 78 percent of July 2025 participants.
 - California's CF 296 caseload and recertification rows carry `includes_state_funded`: the form's cases open, added, closed and carried forward, and its recertifications, count cases of the state-funded California Food Assistance Program (CFAP) with CalFresh cases (18,278 of 3,303,120 open cases statewide in July 2025). The measures the form limits to cases with federal funding carry no flag, and neither do the application counts, where the form does not say. The page's data lists the flag on California's panel of cases opened and closed (`states/ca.json`); the state page's standing note already names it for California.
 - Louisiana's closures panel says to read September and October 2026 together: the redeterminations and semi-annual reports put off a month for Tropical Storm Arthur closed in October, whose report prints no footnote and so carries no flag.
@@ -30,7 +31,7 @@ The first public release.
 - The double read now covers South Dakota's PDFs (5,226 cells, all agree); the methods note dates its claim and names the pages read since that wait for the next run.
 - The cite line in every page's footer says "Unreleased, build <hash>" until the first release, and `CITATION.cff` carries no version until then. `docs/BUILD.md`'s state loop includes Virginia and its page section runs `parse abawd`, which `site data` needs.
 - The panel: SNAP participation by county, or by the state's own office or
-  district where it reports that way, and month, from the files 25 states
+  district where it reports that way, and month, from the files 26 states
   publish. Persons, households and benefit dollars where the state prints
   them, with each state's series reconciled against FNA's state totals and
   every disagreement flagged rather than corrected.

@@ -25,6 +25,11 @@
 # percent"), a bound ("within 0.1 percent", "up to 4 percent") or tied to a
 # named month. tests/test_site_data.py lints this cheaply.
 
+al:
+  checked: 2026-12-02
+  source: "67 counties, plus AESAP, a row for the Alabama Elderly Simplified Application Project whose cases the state assigns to no county, from the Department of Human Resources' monthly statistical report."
+  ratio: "Alabama's units sum to FNA's persons exactly in every month."
+  series: "About a quarter of Alabama's households are in the AESAP row and in no county's count. In May 2026 about 21,600 households left that row while every county's count rose, which the state's report does not explain, so May 2026 begins a new series and the counties' later months are not compared with July 2025."
 az:
   checked: 2026-10-23
   source: "15 counties, from the Department of Economic Security's monthly statistical bulletin."

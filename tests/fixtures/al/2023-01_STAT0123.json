@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/al/2026-12-02/2023-01_STAT0123.pdf",
+  "url": "https://dhr.alabama.gov/wp-content/uploads/2023/08/STAT0123.pdf",
+  "raw_sha256": "58e279901fe543890e8690bcb5627be3d64c95f6151c4f73e86b40367d1aac53",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "the only issue whose Table 19 header prints letter-spaced (\"P UBLIC\", \"Average P er R ecipient\"), one of the four (January to April 2023) whose rows run over three pages, and the only one that prints its second column-name line after the table's last line"
+}
