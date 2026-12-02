@@ -61,8 +61,8 @@ series is drawn only over its complete months: not `partial_month`, not
 (decided 2026-10-23). Months before a break that precedes the baseline
 (`before_series_break`, Illinois before July 2025) are never drawn. Months
 after a break that follows the baseline (`after_series_break`, Louisiana
-from October 2025, Texas from September 2025) are a segment of their own,
-drawn from its first complete month; the months before such a break are
+from October 2025, Texas from September 2025, Alabama from May 2026) are a
+segment of their own, drawn from its first complete month; the months before such a break are
 drawn from July 2025 as usual. A segment's base is July 2025, or, where
 July 2025 is not complete, its first complete month after it (Oregon from
 August 2025), never a month before July 2025. A series whose current
@@ -150,7 +150,7 @@ The page's center. In reading order:
    while the strip and the tables keep the four offices apart (decided
    2026-10-23, `site/geo.py`; no other state has a shared county). A unit that is not
    a place (`il:specialty`, `fl:99`, `mi:unassigned`, `mo:not_available`,
-   `mn:other`, `oh:no_caseworker_assigned`, `la:other_virtual`,
+   `mn:other`, `oh:no_caseworker_assigned`, `la:other_virtual`, `al:aesap`,
    `tx:call-centers`, `tx:state-office`, the Wisconsin tribal units, every
    `<st>:state` row) is not on the map and is listed under it with its
    baseline persons, so the reader sees what the map leaves out. A unit
@@ -558,11 +558,11 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     and the link to the report form (*Reporting a number*).
 - **Segments.** A state's `after_series_break` months are a new series,
   drawn from their own first usable month (Louisiana from October 2025,
-  Texas from September 2025), and its `before_series_break` months are not
+  Texas from September 2025, Alabama from May 2026), and its `before_series_break` months are not
   drawn. Each month's change is from the base of its own segment, so the
   page draws each segment as it comes. The headline is about the segment
-  holding the latest month; Louisiana, Texas and Oregon (from August 2025)
-  carry `baseline_is_2025_07: false`, no headline change and no unit
+  holding the latest month; Louisiana, Texas, Alabama and Oregon (from
+  August 2025) carry `baseline_is_2025_07: false`, no headline change and no unit
   changes, though the ratio at the latest shared month is printed. The
   headline's latest month skips event-flagged months (*Months*).
 - **Geometry.** `snap-panel site geo` (built 2026-10-23) writes the

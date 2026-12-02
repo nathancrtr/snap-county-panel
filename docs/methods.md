@@ -195,18 +195,20 @@ states. Every November 2025 row carries `shutdown_nov2025`.
 **Alabama** matches FNA to the person in all 43 months, and on households
 in 42. Its 68 units are the 67 counties and AESAP, the Alabama Elderly
 Simplified Application Project, a row of cases the state's table assigns to
-no county: 27 percent of the state's households and 14 percent of its
-people in July 2025. The counties alone are therefore short of the state in
-every month, and by more among the elderly. In May 2026 the AESAP row fell
-by 21,627 households while the 67 counties rose by 7,169, with every
-county's households far above its own trend that month, so some cases
-appear to have moved from AESAP into county rows. The state's report does
-not explain it and the cause is unconfirmed. May 2026 carries
-`series_break` on the counties and AESAP, and a county's count from then on
-is not comparable with July 2025. The state's total is not affected. Its
-dollars run 0.3 to 2 percent above FNA in 36 months. March 2023 is at
-0.687 and carries `fns_benefits_diverge`: the state's figure falls from
-$217.8 million to $148.5 million in March, and FNA's falls a month later.
+no county. That row held 27 percent of the state's households and 14
+percent of its people in July 2025, so the counties alone are short of the
+state in every month. In May 2026 the AESAP row fell by 21,627 households,
+the 67 counties rose by 7,169, every one of them up, and the state's total
+fell by 14,458, or 4.3 percent, the largest one-month fall in the series.
+Some cases appear to have moved from AESAP into county rows, and twice as
+many left the count altogether. The state's report explains neither and
+the cause is unconfirmed. May 2026 carries `series_break` on the counties
+and AESAP, and no change from July 2025 is printed for Alabama or its units
+after April 2026. The total equals FNA's in May 2026 as in every month,
+which shows that the two hold one count and nothing about why it fell. Its
+dollars run 0.3 to 2 percent above FNA in 36 months. March 2023 is at 0.687
+and carries `fns_benefits_diverge`, because the state's figure falls from
+$217.8 million to $148.5 million in March and FNA's falls a month later.
 
 **Arizona** publishes a monthly statistical bulletin that its site will not
 serve to code, so each one is downloaded by hand. It runs above FNA in every

@@ -55,12 +55,13 @@ AESAP_SHIFT_FROM is the first month of a series break on the 67 county rows
 and AESAP. From April to May 2026 the AESAP row fell from 91,260 households
 to 69,633 while the 67 counties together rose from 243,943 to 251,112, and
 AESAP's recipients fell from 94,187 to 71,557 while the counties' rose from
-573,272 to 577,363. Some AESAP cases appear to have moved into county rows
-that month, which would lift each county's count without anyone joining the
-program. The report prints no note about it and the cause is unconfirmed
-(`docs/sources/al.md`, Hazards). Every measure of those 68 units in May 2026
-carries `series_break`. `al:state` does not, because a case moved from AESAP
-to a county stays in the statewide row.
+573,272 to 577,363. TOTAL fell from 335,203 households to 320,745, its
+largest one-month fall. Some AESAP cases appear to have moved into county
+rows that month and more left the count; the report prints no note about
+either and the cause is unconfirmed (`docs/sources/al.md`, *In brief*). Every
+measure of those 68 units in May 2026 carries `series_break`, the event.
+`al:state` carries only `state_total`; the period flag the panel adds
+(`panel.SERIES_BREAKS`) covers its months from May 2026 with the units'.
 """
 
 from __future__ import annotations
@@ -327,7 +328,7 @@ def parse_pdf(
     vintage: str,
     raw_sha256: str,
     county_codes_path: Path | None = None,
-    expected_month: str | None = None,
+    expected_month: str,
 ) -> list[StateRow]:
     """expected_month: YYYY-MM from the archived file's name; a different month in the heading raises."""
     return parse_lines(

@@ -1,18 +1,21 @@
+import datetime as dt
 import json
 import re
 import zlib
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
 import pytest
 
 from snap_panel.crosswalk.al import AESAP_UNIT_ID, STATE_UNIT_ID, CrosswalkError, build_al_crosswalk
-from snap_panel.fetch.al import archive_filename, discover_reports
+from snap_panel.fetch.al import archive_filename, discover_reports, fetch_al
 from snap_panel.parse.al import MEASURES, Line, parse_lines, parse_pdf, read_lines
 from snap_panel.parse.common import ParseError, check_unique
 
 FIX = Path(__file__).parent / "fixtures"
 JAN_2023 = FIX / "al" / "2023-01_STAT0123.pdf"
+MAY_2023 = FIX / "al" / "2023-05_STAT0523.pdf"
 MAY_2026 = FIX / "al" / "2026-05_STAT0526.pdf"
 AL_INDEX = FIX / "al" / "index.html"
 COUNTIES = FIX / "census" / "national_county2020_al.txt"
@@ -43,8 +46,13 @@ def jan_lines():
     return read_lines(JAN_2023.read_bytes())
 
 
-def _parse(data: bytes, **kw):
-    return parse_pdf(data, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, **kw)
+@pytest.fixture(scope="module")
+def may_lines():
+    return read_lines(MAY_2026.read_bytes())
+
+
+def _parse(data: bytes, expected_month: str = "2026-05"):
+    return parse_pdf(data, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, expected_month=expected_month)
 
 
 def _parse_lines(lines, **kw):
@@ -124,6 +132,19 @@ def test_known_cells_may_2026(may):
     assert _printed(may, AESAP_UNIT_ID) == (69633, 23200, 48357, 71557, 10635107)  # "AESAP 69,633 23,200 48,357 71,557 10,635,107.00"
 
 
+def test_known_cells_may_2023():
+    # The layout of May to July 2023: the page number shares the heading's line ("-31 TABLE 19."),
+    # and the second page's rule line ends with the first word of "FOOD ASSISTANCE RECIPIENTS".
+    rows = _load(MAY_2023, "2023-05")
+    assert _printed(rows, STATE_UNIT_ID) == (390_591, 102_620, 670_193, 772_813, 145_854_051)
+    assert _printed(rows, AUTAUGA) == (2_797, 703, 6_164, 6_867, 1_314_211)  # first row, page 35
+    assert _printed(rows, FRANKLIN) == (2_019, 448, 4_284, 4_732, 899_440)  # last row of page 35
+    assert _printed(rows, GENEVA) == (1_849, 485, 3_856, 4_341, 807_906)  # first row of page 36
+    assert _printed(rows, WINSTON) == (1_308, 354, 2_748, 3_102, 566_691)
+    assert _printed(rows, AESAP_UNIT_ID) == (92_602, 32_314, 63_485, 95_799, 13_962_551)
+    assert len(rows) == 69 * 5 and not any(r.flags for r in rows if r.source_unit_id != STATE_UNIT_ID)
+
+
 @pytest.mark.parametrize("which,month", [("jan", "2023-01"), ("may", "2026-05")])
 def test_month_and_units(which, month, request):
     rows = request.getfixturevalue(which)
@@ -181,6 +202,34 @@ def test_county_changed_so_sum_fails():
     bad = _mangle(MAY_2026.read_bytes(), b"(1,)4(540)", b"(1,)4(541)")
     with pytest.raises(ParseError, match=r"sum to 320746 households, TOTAL prints 320745"):
         _parse(bad)
+
+
+def test_dollars_changed_so_sum_fails(jan_lines):
+    # No identity within a row covers the dollars; only the column's sum does.
+    lines = _edit(jan_lines, "Winston 1,323 371 2,827 3,198 850,756.00", "Winston 1,323 371 2,827 3,198 850,757.00")
+    with pytest.raises(ParseError, match=r"sum to \d+ benefits_usd, TOTAL prints \d+"):
+        _parse_lines(lines)
+
+
+def test_series_break_is_the_month_and_not_the_months_after(may_lines):
+    # May 2026's own lines under a June 2026 heading: the event flag belongs to May alone.
+    assert sum(line.text == "MAY 2026" for line in may_lines) == 3  # Table 19's two pages and Table 20
+    june = [replace(line, text="JUNE 2026") if line.text == "MAY 2026" else line for line in may_lines]
+    rows = _parse_lines(june, expected_month="2026-06")
+    assert {r.month for r in rows} == {"2026-06"} and not any("series_break" in r.flags for r in rows)
+    assert sum("series_break" in r.flags for r in _parse_lines(may_lines, expected_month="2026-05")) == 68 * 5
+
+
+def test_aesap_footnote_must_be_there(may_lines):
+    lines = _edit(may_lines, "(AESAP) Alabama Elderly Simplified Application Project.", None)
+    with pytest.raises(ParseError, match="appears 0 times after Table 19, expected once"):
+        _parse_lines(lines)
+
+
+def test_table_20_must_follow(may_lines):
+    cut = next(i for i, line in enumerate(may_lines) if line.text == "TABLE 20.")
+    with pytest.raises(ParseError, match="no 'TABLE 20.' heading after Table 19"):
+        _parse_lines(may_lines[:cut])
 
 
 def test_count_with_non_digit_rejected():
@@ -293,3 +342,43 @@ def test_two_files_for_one_month_rejected():
     twice = html + '<a href="https://dhr.alabama.gov/wp-content/uploads/2026/11/STAT0725-2.pdf">Jul</a>'
     with pytest.raises(RuntimeError, match="links 2025-07 to two files"):
         discover_reports(twice)
+
+
+def test_report_link_outside_the_pattern_rejected():
+    html = AL_INDEX.read_text(encoding="utf-8")
+    # Names the page already uses for 2011 to 2013, outside the series, are passed over.
+    assert "STAT0712_2.pdf" in html and "STAT03132.pdf" in html
+    for odd in ("STAT0826_2.pdf", "Stat0826.pdf", "STAT0826.pdf?ver=2"):
+        more = html + f'<a href="https://dhr.alabama.gov/wp-content/uploads/2026/11/{odd}">Aug</a>'
+        with pytest.raises(RuntimeError, match="under a name that is not STAT<MM><YY>.pdf"):
+            discover_reports(more)
+
+
+def _client(index_html: str) -> httpx.Client:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith(".pdf"):
+            return httpx.Response(200, content=b"%PDF-1.7 " + request.url.path.encode(), headers={"content-type": "application/pdf"})
+        return httpx.Response(200, text=index_html, headers={"content-type": "text/html"})
+
+    return httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+
+
+def test_fetch_archives_the_page_and_each_month_under_its_month(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    recs = fetch_al(raw_dir=raw, fetch_date=dt.date(2026, 12, 2), client=_client(AL_INDEX.read_text(encoding="utf-8")))
+    names = [Path(r.path).name for r in recs]
+    assert len(recs) == 44 and all(r.stored and r.source_id == "al" for r in recs)
+    assert names[0] == "index.html" and names[1] == "2023-01_STAT0123.pdf" and names[-1] == "2026-07_STAT0726.pdf"
+    assert "2024-11_STAT1124-2.pdf" in names
+    assert (raw / "al" / "2026-12-02" / "2025-07_STAT0725.pdf").read_bytes().endswith(b"/2025/09/STAT0725.pdf")
+
+
+def test_fetch_refuses_a_page_with_a_month_missing(tmp_path):
+    html = AL_INDEX.read_text(encoding="utf-8")
+    raw = tmp_path / "data" / "raw"
+    assert html.count("/STAT0325.pdf") == 1 and html.count("/STAT0123.pdf") == 1
+    with pytest.raises(RuntimeError, match=r"no report for \['2025-03'\] though it links later months"):
+        fetch_al(raw_dir=raw, fetch_date=dt.date(2026, 12, 2), client=_client(html.replace("/STAT0325.pdf", "/gone.pdf")))
+    with pytest.raises(RuntimeError, match="no STAT<MM><YY>.pdf link for 2023-01"):
+        fetch_al(raw_dir=raw, fetch_date=dt.date(2026, 12, 3), client=_client(html.replace("/STAT0123.pdf", "/gone.pdf")))
+    assert not list((raw / "al").glob("*/*.pdf"))
