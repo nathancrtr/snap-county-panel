@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/md/2026-12-02/SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "url": "https://dhs.maryland.gov/documents/Data%20and%20Reports/FIA/Statistical%20Reports/SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "raw_sha256": "f080606be9e22cc127bdc82c527bb6dbaebb3cbbf933a0295710464678e21aea",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "a finished year, twelve months and the average; the one printed total that is not the sum of its rows (participants, September 2023); a footnote under each table; cents that round up, round half up and are zero"
+}

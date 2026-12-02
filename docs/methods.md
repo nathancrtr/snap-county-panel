@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 24 states, month by month, most of them
+panel collects those counts for 25 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -101,7 +101,8 @@ The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
 county table is the same extract: the county sum equals FNA's figure to
 the person. New York matches in every month since January 2023, Missouri
-in 39 of 41, Colorado in 28 of 31, South Carolina in 16 of 19 (all 19
+in 39 of 41, Colorado in 28 of 31, Maryland in 22 of 43 (34 within four
+persons), South Carolina in 16 of 19 (all 19
 within 0.1 percent), Mississippi within 0.1 percent in every month,
 Indiana within 0.1 percent in 11 of its 15 complete months, and Illinois
 in 9 of the 13 months since July 2025, after running 2 to 4 percent above
@@ -157,6 +158,7 @@ quirk the parser handles.
 | Illinois | 55 offices | 2023-01 to 2026-09 | 1.000 | 21 of 43 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 15 |
 | Louisiana | 65 units | 2024-07 to 2026-09 | 1.007 | 2 of 25 |
+| Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 43 |
 | Michigan | 84 units | 2023-01 to 2026-09 | 0.919 | 43 of 43 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 20 |
@@ -240,6 +242,19 @@ virtual office that has no parish. Its series breaks in October
 2025, when the program moved to the state's Department of Health. It matches
 FNA to within 2 percent except November 2025 (the funding lapse) and March
 2026.
+
+**Maryland** publishes one report per state fiscal year (July to June) and
+reissues the report for the year in progress each month, so the panel reads
+every edition it has archived and keeps the newest copy of each month. Its
+count equals FNA's to within four persons in 34 of 43 months. Three months
+are off by more than 2 percent: July 2023 (3.4 percent above on persons),
+August 2023 (3.3 percent below) and November 2025, the funding lapse (4.9
+percent above on persons, 8.4 on households). The state's report says July
+2023 was revised after it was first published; the cause of all three is
+unconfirmed. Its dollars are net of returned benefits, as FNA's are, and
+run within 1 percent of FNA in 30 of 43 months. One printed total, participants
+in September 2023, is five under the sum of its rows and carries
+`component_mismatch`.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to
@@ -369,6 +384,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 24 states hold about three quarters of the nation's
+state are. The 25 states hold about three quarters of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

@@ -1,6 +1,41 @@
 # Maryland (md) — source verification
 
-Checked 2026-12-01 UTC.
+Checked 2026-12-01 UTC. In the panel from 2026-12-02.
+
+## In brief
+
+Maryland (five fiscal-year reports, 2023-01 to 2026-10, from the Department of Human
+Services' statistical reports folder) equals FNA persons in 22 of the 43 compared months
+and is within four persons in 34; households are equal in 26 and within four in 33. Three
+months carry `fns_gap` on both counts: July 2023 (persons 1.034, households 1.032), August
+2023 (0.967, 1.023) and November 2025 (1.049, 1.084). The SFY 2024 report's footnote says
+July 2023 was revised when the August report was published, and November 2025 is the month
+of the federal funding lapse; the cause of each gap is unconfirmed. July 2025: 663,803
+persons and 369,307 households, equal to FNA. August to October 2026 are `fns_missing`.
+
+Benefits are the report's net expenditures, net of returns as FNA's cost is, so the ratio
+sits nearer 1.000 than the gross-issuance states' 1.00 to 1.02: 0.99 to 1.02 in 33 of 43
+months, eleven of them below 1. May and June 2023 are at 1.20 and April and May 2024 at
+1.08; no month is outside 0.95 to 1.60. Dollars are printed to the cent and rounded half up
+(`cents_rounded`), so the units' dollars can differ from the state row's by a few dollars.
+
+The 24 jurisdictions sum to State Totals (`md:state`) in every month and measure, to the
+cent, except participants in September 2023: the SFY 2024 report prints 681,825 under rows
+that sum to 681,830. That total is kept as printed with `component_mismatch`, and the
+parser stops if the cell ever prints anything else.
+
+Decisions (2026-12-02):
+
+- The report for the year in progress is reissued each month under a new name, and the
+  name before it is removed. Each edition is archived as its own file; `parse md` reads
+  every archived edition, keeps the newest copy of each month, and prints the months an
+  older edition had differently. None so far: the archive holds one edition of each year.
+- July to December 2022, which the SFY 2023 report prints, are not emitted. The series
+  starts in January 2023 (`FIRST_MONTH`), as Virginia's and Missouri's do.
+- No `series_break`. The SFY 2027 report renames two labels ("Recipients", "Net
+  Issuances") and the numbers continue the series.
+- The applications tables (pages 15 to 17) and the tables by age (pages 22 to 27) are not
+  read yet.
 
 **Result: monthly SNAP cases, participants and net issuance for all 24 jurisdictions (23 counties and Baltimore City), July 2022 to October 2026, published by the SNAP agency.** The Maryland Department of Human Services (DHS), Family Investment Administration (FIA), posts an "All Program Monthly Statistical Report": one PDF per state fiscal year (July to June), reissued each month with one more column filled. Over the 43 months from January 2023 to July 2026, the state totals are within four of FNA's persons in 35 months and of its households in 33. Status `confirmed`. The inventory row had pointed at a Baltimore City dashboard and was marked `likely_unverified`.
 
@@ -61,11 +96,11 @@ Checked 2026-12-01 UTC.
 
 ## 6. Hazards
 
-- Fetching: every request returned 200 to a browser user agent sent by curl. The site answers through Cloudflare (`server: cloudflare`) and set no challenge. The project user agent was not tried.
+- Fetching: every request returned 200 to a browser user agent sent by curl. The site answers through Cloudflare (`server: cloudflare`) and set no challenge. `snap-panel fetch md` on 2026-12-02 got 200 for the listing and all five reports with the project user agent.
 - Vintages: the file for the year in progress is replaced each month under a new name, so the only copy of an edition is the one archived when it was live. The Wayback Machine (CDX, prefix `dhs.maryland.gov/documents/Data%20and%20Reports/FIA/Statistical%20Reports/`, 2023 on, status 200) holds three editions from inside a year: SFY 2025 "data-through-April-2025" (captured 2025-06-09), SFY 2026 "July-2025" (2025-08-31) and "September-2025" (2025-11-01). It holds the final SFY 2023, 2024 and 2025 files and no capture of the SFY 2026 June edition or of SFY 2027.
 - Revisions: none found in SFY 2026. Cases, participants and net expenditures for July 2025 in the "July-2025" edition, and for July to September 2025 in the "September-2025" edition, equal the June 2026 edition in all 24 rows and the total. The SFY 2024 footnote shows DHS does revise a month in the next edition at times (July and October 2023).
 - Against FNA (`fns_state_monthly`, vintage 2026-10-23), January 2023 to July 2026, 43 months:
-  - Persons: ratio 0.967 to 1.049; equal to within four persons in 35 months. Outside the 2% tolerance in three: July 2023 (1.034), August 2023 (0.967) and November 2025 (1.049).
+  - Persons: ratio 0.967 to 1.049; equal to within four persons in 34 months. Outside the 2% tolerance in three: July 2023 (1.034), August 2023 (0.967) and November 2025 (1.049).
   - Households: 0.997 to 1.084; equal to within four in 33 months, and outside 2% in the same three (1.032, 1.023, 1.084).
   - Benefits: 0.991 to 1.205, with May and June 2023 at 1.20 and April and May 2024 at 1.08. No month is outside 0.95 to 1.60.
   - August to October 2026 have no FNA figure yet.
