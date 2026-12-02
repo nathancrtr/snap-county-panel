@@ -21,7 +21,7 @@ of its persons, more among the elderly.
 Decisions (2026-12-02):
 
 - **May 2026 is a `series_break` on the 67 counties and AESAP**, and `panel.SERIES_BREAKS`
-  marks every Alabama row from May 2026 `after_series_break`. From April to May 2026 AESAP
+  marks every Alabama row from May 2026 `after_series_break` (Nathan's decision, 2026-12-02). From April to May 2026 AESAP
   fell from 91,260 households to 69,633 while the counties rose from 243,943 to 251,112.
   The continuity check that Texas and Louisiana were put through (`scripts/check_series_continuity.py`
   on the branch of pull request #38, run against this panel) finds all 67 counties'
