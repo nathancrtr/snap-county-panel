@@ -251,8 +251,10 @@ are off by more than 2 percent: July 2023 (3.4 percent above on persons),
 August 2023 (3.3 percent below) and November 2025, the funding lapse (4.9
 percent above on persons, 8.4 on households). The state's report says July
 2023 was revised after it was first published; the cause of all three is
-unconfirmed. Its dollars are net of returned benefits, as FNA's are, and
-run within 1 percent of FNA in 30 of 43 months. One printed total, participants
+unconfirmed. The report calls its dollars net expenditures and does not
+define the term for SNAP; they run within 1 percent of FNA in 30 of 43
+months. November 2025's include $2.7 million of state funds, by the
+report's footnote. One printed total, participants
 in September 2023, is five under the sum of its rows and carries
 `component_mismatch`.
 
