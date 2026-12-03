@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/al/2026-12-02/2023-05_STAT0523.pdf",
+  "url": "https://dhr.alabama.gov/wp-content/uploads/2023/08/STAT0523.pdf",
+  "raw_sha256": "051497b588d46138de73c453c1ec753b74eacfb9a458d66733e2b80cc9669d64",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "one of the three issues (May to July 2023) that print the page number on Table 19's heading line and end the second page's rule line with the first word of the next heading"
+}

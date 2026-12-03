@@ -1,10 +1,10 @@
 # SNAP county panel
 
-A county-by-month table of SNAP participation for 24 states, built from the
+A county-by-month table of SNAP participation for 26 states, built from the
 files each state publishes, and a website, the page, for browsing it. Every
 state's monthly sum is checked against the federal government's figure for
 the state, and every value names the copy of the file it was read from,
-which this project keeps. The states cover about three quarters of the
+which this project keeps. The states cover about four fifths of the
 people on SNAP.
 
 SNAP is the federal food benefit the states administer. The Food and
@@ -50,11 +50,11 @@ tightened SNAP's work requirement and the reference month for the page:
 
 | Jurisdictions | Share of participants | |
 |---|---|---|
-| 24 in the panel | 76% | Arizona, California, Colorado, Florida, Illinois, Indiana, Louisiana, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Virginia, Wisconsin |
-| 8 that publish monthly county counts the panel does not read yet | 6% | Connecticut, Hawaii, Iowa, Kansas, Maine, Massachusetts, Utah, Vermont |
-| 11 that publish county figures once a year or less | 12% | Alabama, Arkansas, Delaware, District of Columbia (by ward), Georgia, North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
+| 26 in the panel | 80% | Alabama, Arizona, California, Colorado, Florida, Illinois, Indiana, Louisiana, Maryland, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Virginia, Wisconsin |
+| 9 that publish monthly county counts the panel does not read yet | 9% | Connecticut, Georgia (households, not persons), Hawaii, Iowa, Kansas, Maine, Massachusetts, Utah, Vermont |
+| 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project has archived weekly since October 2026), New Mexico (by office, and cases rather than persons) |
-| 5 with nothing below the state found | 3% | Alaska, Nebraska, Nevada, New Hampshire; Maryland not yet checked |
+| 4 with nothing below the state found | 2% | Alaska, Nebraska, Nevada, New Hampshire |
 
 All 51 jurisdictions (the 50 states and the District of Columbia) appear on
 the page through FNA's state totals. The

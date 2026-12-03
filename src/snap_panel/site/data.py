@@ -33,9 +33,9 @@ The headline is about the segment holding the state's latest usable month:
 its `latest_month` is the latest month in that segment where the state and
 FNA are both usable and neither carries a HEADLINE_SKIP_FLAGS flag, and the
 two changes are printed only when the segment's base is July 2025. A state
-whose current series starts after a break, and one whose series starts after
-July 2025 (Oregon), carry `baseline_is_2025_07: false` and no change; the
-baseline is never moved otherwise.
+whose current series starts after a break (Alabama), and one whose series
+starts after July 2025 (Oregon), carry `baseline_is_2025_07: false` and no
+change; the baseline is never moved otherwise.
 
 Unit files carry the rows of PAGE_MEASURES only; the other measures are in
 the panel Parquet the page links.
@@ -510,6 +510,10 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
     unit_records, off_map, unit_docs, usable_ends = [], [], {}, {}
     for uid in sorted(cells):
+        if (uid,) not in rows_of:
+            # No row of a page measure (Florida's code 99 holds applications alone): the unit is
+            # in the Parquet and has no record, page, search entry or map listing here.
+            continue
         c = cells[uid]
         county = county_of[uid]
         members = sorted(inp.members.get(uid, ()))

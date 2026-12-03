@@ -298,25 +298,40 @@ export function panelChart({ axis, start, kind, unit, rows, series, rules = [], 
 /** A color ramp with ticks: `color` maps a value to a color over `domain`, left to right. */
 export function rampLegend({ color, domain, ticks, tickFormat = fmtTick, width = 300, label, tokens, endLabels }) {
   const h = endLabels ? 62 : 48;
-  const x = d3.scaleLinear(domain, [8, width - 8]);
+  // Room at each end for half of a centered tick label ("+10"), which a tick at the end of the
+  // domain would otherwise lose to the edge of the SVG.
+  const pad = 16;
+  const x = d3.scaleLinear(domain, [pad, width - pad]);
   const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", width).attr("height", h)
     .attr("viewBox", [0, 0, width, h]).attr("font-family", tokens.font).attr("font-size", 11).attr("fill", tokens.fg);
   const gid = `ramp-${Math.random().toString(36).slice(2, 8)}`;
   const grad = svg.append("defs").append("linearGradient").attr("id", gid);
   d3.range(0, 1.0001, 0.05).forEach((t) => grad.append("stop").attr("offset", t)
     .attr("stop-color", color(domain[0] + t * (domain[1] - domain[0]))));
-  svg.append("text").attr("x", 8).attr("y", 11).text(label);
-  svg.append("rect").attr("x", 8).attr("y", 17).attr("width", width - 16).attr("height", 10).attr("fill", `url(#${gid})`);
+  svg.append("text").attr("x", pad).attr("y", 11).text(label);
+  svg.append("rect").attr("x", pad).attr("y", 17).attr("width", width - 2 * pad).attr("height", 10).attr("fill", `url(#${gid})`);
   const g = svg.append("g").attr("transform", "translate(0,27)");
   for (const t of ticks) {
     g.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", 0).attr("y2", 4).attr("stroke", tokens.fg);
     g.append("text").attr("x", x(t)).attr("y", 15).attr("text-anchor", "middle").text(tickFormat(t));
   }
   if (endLabels) {
-    g.append("text").attr("x", 8).attr("y", 30).attr("fill", tokens.muted).text(endLabels[0]);
-    g.append("text").attr("x", width - 8).attr("y", 30).attr("text-anchor", "end").attr("fill", tokens.muted).text(endLabels[1]);
+    g.append("text").attr("x", pad).attr("y", 30).attr("fill", tokens.muted).text(endLabels[0]);
+    g.append("text").attr("x", width - pad).attr("y", 30).attr("text-anchor", "end").attr("fill", tokens.muted).text(endLabels[1]);
   }
   return svg.node();
+}
+
+let measurer;
+/** The drawn width of a string in a CSS font, or an estimate where there is no canvas. */
+function textWidth(text, font) {
+  try {
+    measurer ??= document.createElement("canvas").getContext("2d");
+    measurer.font = font;
+    return measurer.measureText(text).width;
+  } catch {
+    return String(text).length * 6.4;
+  }
 }
 
 /**
@@ -324,16 +339,32 @@ export function rampLegend({ color, domain, ticks, tickFormat = fmtTick, width =
  * square, band, rule, hatch, outline, disc, ring. Wraps to the width given.
  */
 export function markLegend({ items, width, tokens }) {
-  const charW = 6.4, rowH = 20, gap = 18, sw = 26;
-  let x = 0, y = 0;
+  const charW = 6.4, rowH = 20, lineH = 14, gap = 18, sw = 26;
+  // A label wider than the key is broken at spaces into lines, so a phone shows all of it. The
+  // label is measured, since charW (which only spaces the items along a row) runs wide.
+  const room = (width - sw - 6) * 0.97;
+  const fits = (text) => textWidth(text, `11px ${tokens.font}`) <= room;
+  const wrap = (label) => {
+    if (fits(label)) return [label];
+    const lines = [];
+    for (const word of String(label).split(" ")) {
+      const last = lines[lines.length - 1];
+      if (last !== undefined && fits(`${last} ${word}`)) lines[lines.length - 1] = `${last} ${word}`;
+      else lines.push(word);
+    }
+    return lines;
+  };
+  let x = 0, y = 0, extra = 0;
   const placed = items.map((it) => {
-    const w = sw + 6 + it.label.length * charW;
-    if (x > 0 && x + w > width) { x = 0; y += rowH; }
-    const at = { ...it, x, y };
+    const lines = wrap(it.label);
+    const w = lines.length > 1 ? width : sw + 6 + it.label.length * charW;
+    if (x > 0 && x + w > width) { x = 0; y += rowH + extra; extra = 0; }
+    const at = { ...it, lines, x, y };
+    extra = Math.max(extra, (lines.length - 1) * lineH);
     x += w + gap;
     return at;
   });
-  const height = y + rowH;
+  const height = y + rowH + extra;
   const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", width).attr("height", height)
     .attr("viewBox", [0, 0, width, height]).attr("font-family", tokens.font).attr("font-size", 11);
   const pid = `lhatch-${Math.random().toString(36).slice(2, 8)}`;
@@ -364,7 +395,8 @@ export function markLegend({ items, width, tokens }) {
       g.append("rect").attr("x", 2).attr("y", -7).attr("width", sw - 4).attr("height", 14)
         .attr("fill", it.kind === "hatch" ? `url(#${pid})` : tokens.bg).attr("stroke", tokens.muted).attr("stroke-width", 0.7);
     }
-    g.append("text").attr("x", sw + 6).attr("dy", "0.35em").attr("fill", tokens.fg).text(it.label);
+    const text = g.append("text").attr("x", sw + 6).attr("dy", "0.35em").attr("fill", tokens.fg);
+    it.lines.forEach((line, i) => text.append("tspan").attr("x", sw + 6).attr("dy", i ? lineH : null).text(line));
   }
   return svg.node();
 }

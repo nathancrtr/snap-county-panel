@@ -18,7 +18,7 @@ from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
-from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_site, build_state, dumps
+from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -255,6 +255,22 @@ def test_unit_files_carry_the_page_measures_only():
     d = build_dictionary(inp.panel)
     assert d["page_measures"] == ["persons", "households", "persons_adults", "persons_children"]
     assert "applications" in d["measures"]  # still glossed: it is in the Parquet download
+
+
+def test_a_unit_with_no_page_measure_has_no_page():
+    # A unit the source lists under applications alone (Florida's code 99) is in the Parquet and
+    # nowhere on the page: no record in the state file, no unit file, no search entry, and it is
+    # not listed with the units off the map, so the geo sidecar must not list it either.
+    apps = pl.DataFrame([{"state_fips": "01", "county_fips": None, "source_unit_id": "xa:99", "month": "2025-07", "measure": "applications",
+                          "value": 3, "source_id": "xa", "vintage": "2026-10-01", "raw_sha256": "sha-xa-2025-07", "flags": []}], schema=PANEL_SCHEMA)
+    inp = _inputs(other_measures=apps)
+    assert "xa:99" in set(inp.panel["source_unit_id"])
+    national = build_national(inp)
+    doc, units = build_state(inp, "xa", national)
+    assert {u["source_unit_id"] for u in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
+    assert "99" not in units and {u["source_unit_id"] for u in doc["off_map"]} == {"xa:900"}
+    search = build_search(national, [doc], inp.built_from)
+    assert not [e for e in search["entries"] if e.get("source_unit_id") == "xa:99"]
 
 
 def test_a_series_with_no_july_2025_has_its_own_base_and_no_headline_change():
@@ -830,13 +846,14 @@ def test_known_issues_on_the_real_panel():
     assert october["persons"] is None and october["flags"] == ["source_defect"] and not october["usable"]
     assert next(p for p in site["national.json"]["path"] if p["month"] == "2025-10")["persons"] is None
     by = {s["source_id"]: s for s in ki["states"]}
-    assert len(by) == 24 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
+    assert len(by) == 26 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
     assert "issuance_month" in by["oh"]["series_flags"] and "includes_state_funded" in by["mn"]["series_flags"]
     assert by["il"]["segment"]["breaks"] == [{"month": "2025-07", "segment": "series"}]
     for st in ("tx", "la"):
         assert by[st]["segment"] == {"segment": "series", "baseline_month": "2025-07", "baseline_is_2025_07": True,
                                      "change_printed": True, "breaks": []}
-    assert by["oh"]["segment"]["change_printed"]
+    assert by["al"]["segment"]["breaks"] == [{"month": "2026-05", "segment": "after_series_break"}]
+    assert not by["al"]["segment"]["change_printed"] and by["oh"]["segment"]["change_printed"]
     assert by["or"]["segment"]["baseline_month"] == "2025-08"
     oh = by["oh"]["pair_flags"]["persons"]["fns_gap"]
     assert oh[0] == "2025-01" and all(m in oh for m in ("2025-07", "2025-12", "2026-06"))
@@ -871,7 +888,7 @@ def test_a_source_line_counts_what_the_state_file_holds():
         unnamed = [u["name"] for u in doc["off_map"] if u["name"].lower() not in n["source"].lower()]
         assert not unnamed, (st, n["source"], unnamed)
         checked += 1
-    assert checked == 24  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29)
+    assert checked == 26  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02)
 
 
 def test_the_reconciliation_fns_value_must_be_the_panels():

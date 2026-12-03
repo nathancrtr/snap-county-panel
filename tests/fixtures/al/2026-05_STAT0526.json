@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/al/2026-12-02/2026-05_STAT0526.pdf",
+  "url": "https://dhr.alabama.gov/wp-content/uploads/2026/08/STAT0526.pdf",
+  "raw_sha256": "b24cf8803a978c0a79eff443ab29ce5d24db9c6e523db5aabe4ef884474a1ecf",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "the month the AESAP row shrinks and the county rows grow (the series break), in the two-page layout used from August 2025 on"
+}

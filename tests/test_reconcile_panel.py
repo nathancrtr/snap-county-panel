@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 
 from snap_panel.panel import SCHEMA, SERIES_BREAKS, build_panel
-from snap_panel.parse import il, or_
+from snap_panel.parse import al, il, or_
 from snap_panel.validate.reconcile import reconcile
 
 
@@ -125,7 +125,7 @@ def test_reconcile_partial_month_is_not_compared():
 
 
 def test_series_breaks_table_agrees_with_the_parsers():
-    assert SERIES_BREAKS == {"il": il.SPECIALTY_FROM}
+    assert SERIES_BREAKS == {"al": al.AESAP_SHIFT_FROM, "il": il.SPECIALTY_FROM}
     # Oregon starts after the baseline, which is no break. Louisiana's change of agency and Texas's
     # change of source are none either; test_la.py and test_tx.py check that no row of their
     # fixtures carries series_break.

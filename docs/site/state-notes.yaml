@@ -25,6 +25,11 @@
 # percent"), a bound ("within 0.1 percent", "up to 4 percent") or tied to a
 # named month. tests/test_site_data.py lints this cheaply.
 
+al:
+  checked: 2026-12-02
+  source: "67 counties, plus AESAP, a row for the Alabama Elderly Simplified Application Project whose cases the state assigns to no county, from the Department of Human Resources' monthly statistical report."
+  ratio: "Alabama's units sum to FNA's persons exactly in every month."
+  series: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count. In May 2026 about 21,600 households left that row, every county's households rose and the state's total fell by over 4 percent, none of which the state's report explains, so May 2026 begins a new series and later months are not compared with July 2025."
 az:
   checked: 2026-10-23
   source: "15 counties, from the Department of Economic Security's monthly statistical bulletin."
@@ -52,7 +57,7 @@ co:
   series: null
 fl:
   checked: 2026-11-03
-  source: "67 counties, from the Department of Children and Families' monthly caseload workbook; a 68th code, 99, is not explained in the source."
+  source: "67 counties, from the Department of Children and Families' monthly caseload workbook. A 68th code, 99, which the source does not explain, holds a few applications and no participation count, so it is in the download and not on this page."
   ratio: "Florida's count runs 0.1 to 1.5 percent above FNA in all but four months: January 2023 is 1.2 percent below on persons, the two months after Hurricanes Helene and Milton (November and December 2024) are 5 to 10 percent below and marked as a disaster period, and June 2026, FNA's preliminary month, is 3 to 5 percent below."
   series: null
 il:
@@ -79,6 +84,11 @@ la:
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:
       - "Applications include LaCAP, the combined application for people who receive SSI, as the state totals them."
+md:
+  checked: 2026-12-02
+  source: "24 jurisdictions, the 23 counties and Baltimore City, from the Department of Human Services' monthly statistical report."
+  ratio: "Maryland's count equals FNA's to within four persons in most months. July 2023, August 2023 and November 2025 are off by over 2 percent, and the cause is unconfirmed."
+  series: null
 mi:
   checked: 2026-11-03
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
