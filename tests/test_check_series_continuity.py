@@ -141,7 +141,7 @@ def test_a_month_where_every_unit_is_null_is_named_and_left_out():
     assert p["skipped"] == ["2025-08", "2025-09"] and "rank" in p
     assert any("pairs into 2025-08, 2025-09 left out, no usable state sum" in line for line in csc.lines(res))
     at = csc.check(panel(null_month=null), "xx", null, FIRST)
-    assert _measure(at)["note"] == "no usable state sum in 2025-07 or 2025-08 (no unit with a value)"
+    assert _measure(at)["note"] == "no usable state sum in 2025-07 or 2025-08 (no unit with a value, or a partial month)"
     assert at["units_month"] == 0 and len(at["stop"]) == UNITS
     csc.lines(at)
 
@@ -155,3 +155,22 @@ def test_one_odd_month_does_not_move_the_level():
     r, plain_r = _ratio(csc.check(odd, "xx", M, FIRST)), _ratio(csc.check(p, "xx", M, FIRST))
     assert r["level_from_months"] == plain_r["level_from_months"] == 9
     assert r["level_from"] == pytest.approx(plain_r["level_from"], abs=0.001)
+
+
+def test_a_partial_month_is_left_out_like_a_month_with_no_unit(plain):
+    # Half the units have no value in a month flagged partial_month: the sum of the rest is not the
+    # state's, so the pairs on either side of it are named and left out, and the pair into M reads
+    # as it does on the steady panel.
+    p = panel(flags={"2025-06": ["partial_month", "fns_partial"]})  # the build flags a partial month both ways
+    p = p.with_columns(value=pl.when((pl.col("source_id") == "xx") & (pl.col("month") == "2025-06")
+                                     & (pl.col("source_unit_id") < "xx:20")).then(None).otherwise(pl.col("value")))
+    res = csc.check(p, "xx", M, FIRST)
+    m = _measure(res)
+    assert m["skipped"] == ["2025-06", "2025-07"] and m["pairs"] == _measure(plain)["pairs"] - 2
+    # Summed as if whole, the month would halve the state and put every unit far from its history.
+    assert m["far"] == 0 and max(m["far_other"]) <= 1
+    at = csc.check(p, "xx", "2025-06", FIRST)
+    assert "partial month" in _measure(at)["note"] and "state_pct" not in _measure(at)
+    # The ratio takes no step into the partial month, and the step into M is the steady panel's size.
+    assert "step" not in _ratio(at) and abs(_ratio(res)["step"]) < 0.01
+    assert _ratio(res)["steps"] == _ratio(plain)["steps"] - 1  # the step after it is taken from the month before it

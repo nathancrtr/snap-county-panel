@@ -20,7 +20,7 @@ for each measure the source has among MEASURES, each over the months that measur
 - how many units sit more than FAR robust standard deviations (1.4826 times the median
   absolute deviation) from their own usual monthly change, net of the state's change that
   month, in the month and in every other month. A pair with no usable state sum in one of its
-  months (no unit with a value) is left out and named;
+  months (no unit with a value, or a month flagged `partial_month`) is left out and named;
 
 and for persons and households:
 
@@ -62,6 +62,7 @@ FAR = 5.0
 MIN_UNITS = 10  # a pair with fewer units holding a value in both months has no spread
 LEVEL_MONTHS = 12
 LEVEL_SKIP = ("fns_partial", "fns_missing")
+PARTIAL = "partial_month"  # a month some of whose units the source does not cover
 FNS = "fns_state_monthly"
 
 
@@ -77,12 +78,13 @@ def spread(wide: pl.DataFrame, a: str, b: str) -> dict | None:
     return {"pair": f"{a} to {b}", "units": d.len(), "median": d.median(), "iqr": d.quantile(0.75) - d.quantile(0.25), "sd": d.std()}
 
 
-def state_sums(all_units: pl.DataFrame, months: list[str]) -> dict[str, int | None]:
-    """Month -> the sum of the units' values; None when no unit has a value or the sum is not positive."""
+def state_sums(all_units: pl.DataFrame, months: list[str], partial: set[str]) -> dict[str, int | None]:
+    """Month -> the sum of the units' values; None when no unit has a value, the sum is not
+    positive, or the month is partial, since a sum over some of the units is not the state's."""
     out: dict[str, int | None] = {}
     for m in months:
         col = all_units[m]
-        total = col.sum() if col.null_count() < col.len() else None
+        total = col.sum() if col.null_count() < col.len() and m not in partial else None
         out[m] = total if total else None
     return out
 
@@ -128,13 +130,14 @@ def measure_check(own: pl.DataFrame, measure: str, month: str) -> dict:
         return out | {"note": f"no {month} or no month before it"}
     before = months[months.index(month) - 1]
     all_units = rows.pivot(on="month", index="source_unit_id", values="value")
-    sums = state_sums(all_units, months)
+    partial = set(rows.filter(pl.col("flags").list.contains(PARTIAL))["month"])
+    sums = state_sums(all_units, months, partial)
     floor = floor_month(sums)
     out |= {"before": before, "floor_month": floor}
     if sums[before] is None or sums[month] is None:
-        return out | {"note": f"no usable state sum in {before} or {month} (no unit with a value)"}
+        return out | {"note": f"no usable state sum in {before} or {month} (no unit with a value, or a partial month)"}
     wide = all_units.filter(pl.col(floor) >= FLOOR)
-    pairs = [s for a, b in zip(months, months[1:]) if (s := spread(wide, a, b))]
+    pairs = [s for a, b in zip(months, months[1:]) if sums[a] is not None and sums[b] is not None and (s := spread(wide, a, b))]
     here = next((s for s in pairs if s["pair"] == f"{before} to {month}"), None)
     far, skipped = far_units(wide, sums, months)
     out |= {"state_pct": (sums[month] / sums[before] - 1) * 100, "skipped": skipped,
@@ -160,7 +163,8 @@ def ratio_check(own: pl.DataFrame, panel: pl.DataFrame, measure: str, month: str
     out: dict = {"measure": measure}
     if month not in r["month"] or r.height < 6:
         return out | {"note": f"no ratio in {month} or fewer than 6 months with one"}
-    stepped = r.with_columns(step=pl.col("ratio") - pl.col("ratio").shift(1)).drop_nulls("step")
+    whole = r.filter(~pl.col("skip"))  # a partial month's ratio is about coverage, so no step is taken from or into it
+    stepped = whole.with_columns(step=pl.col("ratio") - pl.col("ratio").shift(1)).drop_nulls("step")
     steps = sorted(abs(v) for v in stepped["step"])
     mine = stepped.filter(pl.col("month") == month)["step"]
     if mine.len():

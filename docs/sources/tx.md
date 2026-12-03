@@ -48,7 +48,7 @@ Dashboard title: "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by
 ## 6. Hazards
 
 - hhs.texas.gov returns Akamai "Access Denied" 403 to curl for the landing page and for every file, with the project agent, a Chrome user agent, and full browser headers. WebFetch reads the HTML page but cannot download the xls files. A real browser can; the fetch pipeline cannot. The Tableau host does not block curl.
-- Series break at September 2025: file format → dashboard, with the file series containing the July 2025 baseline and the dashboard containing every 2026 month. The two must be reconciled (same "month-end" definition? unconfirmed). (Checked 2026-12-01: no county shifts between the two, and the break is no longer flagged; *The September 2025 change of source*, below.)
+- Series break at September 2025: file format → dashboard, with the file series containing the July 2025 baseline and the dashboard containing every 2026 month. The two must be reconciled (same "month-end" definition? unconfirmed). (Checked 2026-12-01: no county's count jumps between the two, and the break is no longer flagged; *The September 2025 change of source*, below.)
 - Retention policy deletes older files; archive 2022–2025 files soon by hand.
 - CSV values are strings with thousands separators ("35,130") and `Average Payment/Case` is a float string; measure names carry trailing spaces.
 - `All` and `CALL CENTER` rows must be excluded from county sums; `CALL CENTER` cannot be allocated.
