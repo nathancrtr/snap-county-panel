@@ -247,8 +247,15 @@ checkout root with `python3 -m http.server` and open `/site/` to read it.
   reader gets (a state or unit, a published number, a flag, a column or file,
   the page); the weekly fetch's new months do not. A release PR renames the
   heading to the version, and `scripts/release.sh` refuses a version without one.
-- Deferred work is filed as an issue at the moment it is deferred, labeled
-  `triage`; Nathan decides what stays open.
+- Deferred work is recorded at the moment it is deferred, by the first of
+  these that fits (decided 2026-12-02). Fix it in the same PR when it is
+  small and comes from that PR's own change. Otherwise add an item or a
+  comment to an open issue on the same subject. Otherwise file a new issue,
+  labeled `triage`. Search the open issues before filing. An agent working
+  for another agent reports what it would file to that agent and files
+  nothing. A PR's description lists the issues it opened and the issues it
+  closes, and one that opens more than it closes says why. The tracker
+  should shrink over a run of PRs; Nathan decides what stays open.
 - Never add AI co-authorship trailers to commits or PRs.
 
 ## Public pages
