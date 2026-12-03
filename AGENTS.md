@@ -36,7 +36,7 @@ uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in p
 uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (about three years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
 uv run snap-panel fetch tx [--wayback] && uv run snap-panel parse tx  # Texas dashboard CSV (+ Wayback workbooks); parse reads every archived month
 uv run snap-panel import tx     # dashboard months exported by hand (County_SNAP CSV) into data/import/tx/
-uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (45 archived); parse reads every import, the newest copy of each month
+uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
@@ -226,7 +226,11 @@ checkout root with `python3 -m http.server` and open `/site/` to read it.
 - A measure the source does not print, built by the parser from ones it
   does (Missouri's and Oregon's `persons_adults`, Oregon's
   `persons_children`), carries `derived`; the parser's docstring gives the
-  formula.
+  formula. So does a combined unit the parser keeps whole after the source
+  splits it: Ohio prints Defiance and Paulding as two rows from September
+  2026, and the panel adds them back into `oh:def_paulding`, without
+  emitting the two counties as units (decided 2026-12-03;
+  `docs/sources/oh.md`, section 3).
 - A district that spans counties (New York City) has `county_fips` null and
   its members listed in the crosswalk module. Do not allocate it across
   counties in the panel; that is an analysis choice.

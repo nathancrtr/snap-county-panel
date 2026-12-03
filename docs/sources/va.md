@@ -31,7 +31,14 @@ persons and 4.7 to 9.0% on households (July 2025: 863,138 persons against FNA 81
 1.057), so every revised month carries `fns_gap`. FNA's preliminary and initial months (June
 and July 2026) equal the state's count within 0.2%, so FNA's revisions bring Virginia down 5
 to 10%. Its November 2025 is a one-month spike (persons 0.990). Benefits run 0.9995 to 1.061
-except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.214). The
+except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.214) and
+August 2026, which is the state's: that month's workbook (run date 09/02/2026, one copy
+archived, 2026-11-16) prints issuance at 2.2 to 3.6 times July's in every locality,
+$356,289,434 statewide against $122,733,373 in July and $119,557,136 in September, beside
+ordinary households and persons; FNA's initial figure is $120,500,716 (2.957,
+`fns_benefits_diverge`, seen 2026-12-03 when FNA's August arrived). The dollars are kept as
+printed, with no `source_defect`; nothing from VDSS explains them. FNA's initial August
+2026 persons are 2.1% below the state's (1.021), where June and July were within 0.2%. The
 cause of the persons gap is unconfirmed. The 132 localities sum to Statewide (`va:state`) in
 every month. Salem city has no row and is inside Roanoke County (`va:161`, a combined unit,
 members in `crosswalk/va.py`). November and December 2025 have no month line, and their
