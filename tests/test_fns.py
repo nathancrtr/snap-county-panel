@@ -52,7 +52,35 @@ def test_shape_and_keys(fy26_rows):
     assert _lookup(fy26_rows, "NERO", "2026-05", "persons").state_fips is None
     assert _lookup(fy26_rows, "NERO", "2026-05", "persons").level == "region"
     assert _lookup(fy26_rows, "Puerto Rico", "2026-05", "persons").level == "territory"
-    assert all(r.data_as_of == "2026-09-11" for r in fy26_rows)
+    assert all(r.data_as_of == "2026-09-11" for r in fy26_rows)  # F1 is a date cell in this file
+
+
+def _with_as_of(cells: dict[str, object]) -> bytes:
+    """The FY26 fixture with F1 of the named sheets set to the given cells."""
+    import openpyxl
+
+    wb = openpyxl.load_workbook(FIXTURES / "FY26.xlsx")
+    for sheet, cell in cells.items():
+        wb[sheet]["F1"] = cell
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def test_as_of_printed_as_text_is_read():
+    # FNA's zip archived 2026-12-03 prints F1 of every FY23-FY26 sheet as the text "11/13/2026",
+    # read by eye; its FY20-FY22 sheets keep a date cell, 2024-03-08.
+    data = _with_as_of({ws: "11/13/2026" for ws in ("NERO", "MARO", "SERO", "MWRO", "SWRO", "MPRO", "WRO", "US Summary")})
+    rows = parse_workbook(data, vintage="2026-12-03", raw_sha256="x")
+    assert {r.data_as_of for r in rows} == {"2026-11-13"}
+
+
+@pytest.mark.parametrize("cell", ["11/13/26", "2026-11-13", "11-13-2026", "November 13, 2026", "13/11/2026", None])
+def test_an_as_of_cell_of_another_shape_is_refused(cell):
+    # A two-digit year, another order or separator, an impossible date, or a blank: a null as-of
+    # date drops out of the page's maximum and leaves an older workbook's date in the footer.
+    with pytest.raises(ParseError, match=r"MPRO: data-as-of cell F1 is not a date"):
+        parse_workbook(_with_as_of({"MPRO": cell}), vintage="2026-12-03", raw_sha256="x")
 
 
 def test_unreported_months_are_null_and_flagged(fy26_rows):

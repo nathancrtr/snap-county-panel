@@ -3,7 +3,8 @@ fiscal-year workbooks (FY20 onward, .xlsx) into long rows.
 
 Workbook layout, one sheet per FNA region plus "US Summary":
 
-    row 1   title ... F1 = data-as-of date
+    row 1   title ... F1 = data-as-of date, a date cell or text such as
+            "11/13/2026" (FY23-FY26 in the zip of November 2026)
     row 2   "... Fiscal Year 2026"
     rows 5-7 column headers: Household, Persons, Cost, Cost per HH, Cost per person
     then repeated blocks:
@@ -58,6 +59,7 @@ MEASURES = ("households", "persons", "benefits_usd")  # columns B, C, D
 _MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), start=1)}
 _MONTH_ROW = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$")
 _FY_TITLE = re.compile(r"Fiscal Year (\d{4})")
+_AS_OF_TEXT = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")  # month/day/year
 _SKIP_BLOCKS = frozenset({"Footnotes:", "ALL DATA SUBJECT TO REVISION"})
 MONTH_STATUS_FLAGS = {"Preliminary": "fns_preliminary", "Initial": "fns_initial"}
 # (block name, month, measure) -> the wrong value FNA prints there; the cell is null with DEFECT_FLAG.
@@ -88,7 +90,7 @@ class FnsStateRow:
     measure: str
     value: int | None
     flags: tuple[str, ...]
-    data_as_of: str | None  # YYYY-MM-DD from the workbook header
+    data_as_of: str  # YYYY-MM-DD from the workbook header
     source_id: str
     vintage: str  # fetch date YYYY-MM-DD
     raw_sha256: str
@@ -111,14 +113,28 @@ def _value(cell) -> tuple[int | None, tuple[str, ...]]:
     return int(cell), ()
 
 
+def _as_of(cell, sheet: str) -> str:
+    """F1's date as YYYY-MM-DD. Every sheet of the archived workbooks has one, so a blank
+    cell is refused like any other shape; a null would drop out of the maximum the page
+    prints as "FNA data as of" (site/commands.py `load_inputs`)."""
+    if isinstance(cell, dt.datetime):
+        return cell.date().isoformat()
+    m = _AS_OF_TEXT.match(cell.strip()) if isinstance(cell, str) else None
+    if m:
+        try:
+            return dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))).isoformat()
+        except ValueError:
+            pass
+    raise ParseError(f"{sheet}: data-as-of cell F1 is not a date or month/day/year text: {cell!r}")
+
+
 def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str) -> list[FnsStateRow]:
     wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True, read_only=True)
     rows: list[FnsStateRow] = []
     for ws in wb.worksheets:
         it = ws.iter_rows(values_only=True)
         header = [next(it) for _ in range(7)]
-        as_of = header[0][5] if len(header[0]) > 5 else None
-        data_as_of = as_of.date().isoformat() if isinstance(as_of, dt.datetime) else None
+        data_as_of = _as_of(header[0][5] if len(header[0]) > 5 else None, ws.title)
         m = _FY_TITLE.search(str(header[1][0] or ""))
         if not m:
             raise ParseError(f"{ws.title}: fiscal year not found in row 2: {header[1][0]!r}")
