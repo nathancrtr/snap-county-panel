@@ -120,7 +120,7 @@ function seriesFlagList(flags, fs) {
  * month the state's chart starts from (null where nothing more needs saying). */
 function noChangeWords(name, { segment, baseline_month: base, baseline_is_2025_07: fixed }) {
   if (segment === "after_series_break") {
-    return [`${name}'s current series begins in ${fmtMonth(base)}, after a change in the count's definition, and has no July 2025 value, so no change from July 2025 is printed.`,
+    return [`${name}'s series breaks in ${fmtMonth(base)}, and the months from then are a new series, so no change from July 2025 is printed.`,
       `The chart draws that series from ${fmtMonth(base)}.`];
   }
   if (fixed) return ["No month after July 2025 is held by both series without a flag that rules it out as an end month, so no change is printed.", null];

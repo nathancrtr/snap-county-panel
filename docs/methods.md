@@ -143,7 +143,7 @@ baseline month should select on `series_break` and ignore them.
 
 ## State by state
 
-The table and notes below are from the panel as built on November 14,
+The table and notes below are from the panel as built on December 2,
 2026, when FNA's latest month was July 2026. Each release has later months
 than the last. Each state's note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
@@ -175,7 +175,7 @@ quirk the parser handles.
 | South Dakota | 66 counties | 2021-07 to 2026-09 | 1.001 | 0 of 61 |
 | Tennessee | 95 counties | 2023-01 to 2026-09 | 1.000 | 10 of 43 |
 | Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 35 of 43 |
-| Virginia | 132 counties and cities | 2023-01 to 2026-07 | 1.057 | 40 of 43 |
+| Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 40 of 43 |
 | Wisconsin | 80 units | 2023-01 to 2026-09 | 0.997 | 0 of 43 |
 
 "Units" counts every unit with a row, including units with no county:

@@ -107,7 +107,7 @@ Oregon once their parsers carry them). Benefit dollars are not on the page.
    states have county series on the page and that the rest have FNA state
    totals only. The FNA bi-annual county file (January and July counts for
    every state) is not drawn in v1; it is the natural later layer for the
-   29 states and is listed under *Not in v1*.
+   states with no county series and is listed under *Not in v1*.
 
 The grid's sort (by the change to the latest month) is also offered as an
 alternative layout, a ranked list of sparklines, for a reader who wants an order
@@ -577,7 +577,7 @@ the page computes nothing but pixel positions. Built 2026-10-23:
   map and the boundary file's hash. The TopoJSON stores each
   shared border once and is quantized to a million steps across the
   state (about 1.4 m in Texas), with every ring rewound to d3's winding;
-  the 22 states are 3.5 MB against 12.8 MB as GeoJSON, and each feature
+  the 22 states of October 2026 were 3.5 MB against 12.8 MB as GeoJSON, and each feature
   keeps its properties (`units`, `name`, `county_fips`,
   `member_county_fips`, `combined`). The page reads it with
   `topojson-client` 3.1.0 from jsDelivr. `site data` checks that every
@@ -639,7 +639,7 @@ file and no archive path. Nothing needs a database in the browser.
    Georgia's June 2026 persons were revised up 13 percent, and the
    preliminary/initial labels are a follow-up.
 2. **Multi-county polygons.** Done 2026-10-23 (`site geo`, above): every
-   county in the 22 states is drawn exactly once. Connecticut's planning
+   county in a panel state is drawn exactly once. Connecticut's planning
    regions and Alaska's 2020 split are LAUS hazards, not panel ones.
 3. **Texas.** Done 2026-10-23: the dashboard months September 2025 to
    September 2026 are in the panel. The series from September
@@ -666,7 +666,7 @@ file and no archive path. Nothing needs a database in the browser.
 - A narrative layer.
 - Any model or estimate.
 - Benefit dollars in any form.
-- The FNA bi-annual county file as a layer for the 29 non-panel states.
+- The FNA bi-annual county file as a layer for the non-panel states.
 - Two vintages of a series on one chart.
 - The mechanism panels (v1.1, *Mechanism panels (v1.1)* above).
 - An embed endpoint beyond the SVG download and the permalink.

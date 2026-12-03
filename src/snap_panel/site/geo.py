@@ -28,8 +28,8 @@ simplified.
 The page reads TopoJSON (decided 2026-10-23): the features become
 one topology whose shared borders are stored once, quantized to a grid of a
 million steps across the state's extent (`QUANTIZE`; about 1.4 m in Texas,
-the widest, the same order as the NAD83 offset), which takes the 22 states
-from 12.8 MB of GeoJSON to 3.5 MB. Each feature keeps its properties.
+the widest, the same order as the NAD83 offset), which took the 22 states
+of October 2026 from 12.8 MB of GeoJSON to 3.5 MB. Each feature keeps its properties.
 """
 
 from __future__ import annotations
