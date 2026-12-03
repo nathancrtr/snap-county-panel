@@ -34,8 +34,11 @@ unit and the grid stays complete, as AGENTS.md requires), and `tx:state`
 counts exactly and dollars within a dollar per row: August 2022, before the
 window). Every row carries `month_end_count`: HHSC
 counts cases and individuals eligible at month end, where FNA counts
-participation during the month. The first dashboard month, 2025-09, carries
-`series_break`; the panel adds `after_series_break` from it on.
+participation during the month. The workbooks and the dashboard count the
+same thing, so both shapes give their rows the same FLAGS and no row carries
+`series_break`: no county, household count or age band shifts between the
+last workbook month and the first dashboard month (docs/sources/tx.md, "The
+September 2025 change of source").
 
 The month a workbook's title names must be the month its file name implies,
 except for files in TITLE_TYPOS: the November 2022 capture is titled
@@ -67,14 +70,8 @@ from snap_panel.parse.common import ParseError, StateRow
 SOURCE_ID = "tx"
 STATE_UNIT_ID = "tx:state"
 FIRST_MONTH = "2023-01"
-DASHBOARD_FROM = "2025-09"  # the first dashboard month; series_break
-FLAGS = ("month_end_count",)
+FLAGS = ("month_end_count",)  # on every row of either shape
 MEASURES = ("households", "persons", "persons_age_lt5", "persons_age_5_17", "persons_age_18_59", "persons_age_60_64", "persons_age_65p", "benefits_usd")
-
-
-def month_flags(month: str) -> tuple[str, ...]:
-    """Every row's flags for a month, from either shape: `month_end_count`, and `series_break` on the first dashboard month."""
-    return FLAGS + (("series_break",) if month == DASHBOARD_FROM else ())
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 _TITLE = re.compile(r"by COUNTY\s*-\s*(" + "|".join(MONTHS) + r")\s+(\d{4})\s+Benefit Month", re.IGNORECASE)
@@ -177,7 +174,7 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, expected_month
             out.append(StateRow(STATE_FIPS, fips, unit_id, name, month, measure, v, flags, SOURCE_ID, vintage, raw_sha256))
 
     out: list[StateRow] = []
-    flags = month_flags(month)
+    flags = FLAGS
     seen: set[str] = set()
     sums = [0] * len(MEASURES)
     total = None
@@ -272,7 +269,7 @@ def _value(measure: str, val: str, where: str) -> int:
 
 def _from_cells(cells: dict[tuple[str, str], int], month: str, counties: dict, *, vintage: str, raw_sha256: str, label: str) -> list[StateRow]:
     """StateRows for one dashboard month from its (printed unit, measure) cells, either shape."""
-    flags = month_flags(month)
+    flags = FLAGS
     out: list[StateRow] = []
     sums = [0] * len(MEASURES)
     total = None

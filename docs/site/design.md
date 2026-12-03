@@ -60,9 +60,9 @@ series is drawn only over its complete months: not `partial_month`, not
 `not_reported` in every unit. A series break cuts a series into segments
 (decided 2026-10-23). Months before a break that precedes the baseline
 (`before_series_break`, Illinois before July 2025) are never drawn. Months
-after a break that follows the baseline (`after_series_break`, Louisiana
-from October 2025, Texas from September 2025, Alabama from May 2026) are a
-segment of their own, drawn from its first complete month; the months before such a break are
+after a break that follows the baseline (`after_series_break`, Alabama from
+May 2026) are a segment of their own,
+drawn from its first complete month; the months before such a break are
 drawn from July 2025 as usual. A segment's base is July 2025, or, where
 July 2025 is not complete, its first complete month after it (Oregon from
 August 2025), never a month before July 2025. A series whose current
@@ -305,9 +305,10 @@ is the place to change a rule.
    report month (`closure_effective_month`), and the axis label says so.
    - December 2025 and February 2026 are gaps (`source_defect`): the PDF
      prints one page for both, two reasons apart. The note says so.
-   - October 2025 carries a "New series" rule: the program moved from DCFS
-     to the Department of Health that month (`series_break`), though the
-     tables show no visible change.
+   - September to November 2025 are drawn and marked
+     (`effective_month_disputed`): the old department's copies of the
+     report date those pages a month earlier than the Department of
+     Health's file, which the chart follows. The note says so.
    - September 2026 is drawn and marked, with the source's footnote that
      redeterminations were extended a month for Tropical Storm Arthur.
    - March 2026's other-eligibility closures (13,013 against about 3,500)
@@ -560,13 +561,15 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     also gives the contact address, `hi@nthncrtr.com`, the reply promise
     and the link to the report form (*Reporting a number*).
 - **Segments.** A state's `after_series_break` months are a new series,
-  drawn from their own first usable month (Louisiana from October 2025,
-  Texas from September 2025, Alabama from May 2026), and its `before_series_break` months are not
+  drawn from their own first usable month (Alabama from May 2026), and its
+  `before_series_break` months are not
   drawn. Each month's change is from the base of its own segment, so the
   page draws each segment as it comes. The headline is about the segment
-  holding the latest month; Louisiana, Texas, Alabama and Oregon (from
-  August 2025) carry `baseline_is_2025_07: false`, no headline change and no unit
-  changes, though the ratio at the latest shared month is printed. The
+  holding the latest month; a state whose latest segment does not start at
+  July 2025 (Alabama, after its break, and Oregon, whose series starts in
+  August 2025) carries `baseline_is_2025_07: false`, no headline change
+  and no unit changes, though the ratio at the latest shared month is
+  printed. The
   headline's latest month skips event-flagged months (*Months*).
 - **Geometry.** `snap-panel site geo` (built 2026-10-23) writes the
   state's units as polygons, `data/site/geo/<st>.topojson`, from the Census

@@ -124,17 +124,22 @@ as partial, and the missing units get empty rows flagged `not_reported`, so
 every unit has a row in every month.
 
 Where a state changed what it counts, the first month of the new count is
-flagged `series_break`. The months on either side are kept. Four states'
-participation counts have a break: Illinois in July 2025, Texas in September
-2025, Louisiana in October 2025 and Alabama in May 2026. California's caseload-movement and
-recertification measures break in July 2025, when the state changed its
-reporting form; its application counts run through.
+flagged `series_break`. The months on either side are kept. Two states'
+participation counts have a break: Illinois in July 2025 and Alabama in May
+2026. California's caseload-movement and recertification measures break in
+July 2025, when the state changed its reporting form; its application counts
+run through. A change of agency or of file format that leaves the count
+alone is not a break: Louisiana's program changed departments in October
+2025 and Texas's series moves from workbooks to a dashboard in September
+2025, and in neither does any county's count jump or the ratio to FNA change
+level (their notes in `docs/sources/` have the comparison and what it cannot
+show).
 
 The panel also marks which side of a break each month is on, measured from
 July 2025: `before_series_break` on the months before a break that falls at
 or before July 2025 (Illinois before July 2025), and `after_series_break`
-on the months from a break that falls after it (Texas from September 2025,
-Louisiana from October 2025, Alabama from May 2026). These two flags serve a comparison with July
+on the months from a break that falls after it (Alabama from May 2026).
+These two flags serve a comparison with July
 2025, the month the One Big Beautiful Bill Act (Public Law 119-21) was
 signed. It tightened SNAP's work requirement for adults without dependent
 children and narrowed the rules that let states waive it, and the page
@@ -257,10 +262,12 @@ every overlapping copy agrees. The 15 complete
 months match FNA to within 0.5 percent; the other 18 are partial.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
-virtual office that has no parish. Its series breaks in October
-2025, when the program moved to the state's Department of Health. It matches
-FNA to within 2 percent except November 2025 (the funding lapse) and March
-2026.
+virtual office that has no parish. The program moved to the state's
+Department of Health in October 2025, and the published series runs through
+the move unchanged. It matches FNA to within 2 percent except November 2025
+(the funding lapse) and March 2026. Its closures report is the one file
+the two departments' copies date differently: the closures printed for
+September to November 2025 carry `effective_month_disputed`.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
@@ -364,14 +371,13 @@ November 2025. The state's own series is smooth through each.
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged
 `month_end_count`, and runs 0.5 to 5 percent above FNA on persons and
-households, 2 to 4 percent in most months. The series breaks in September
-2025, the first month from the state's dashboard; the earlier months come
-from workbooks in the Wayback Machine. The ratio to FNA runs straight
-through the break (1.023 in August 2025, 1.028 in September), which
-suggests the two sources hold the same count. The months from September
-2025 carry `after_series_break` because the source changed; whether the
-count changed is open. The call centers and the
-state office have no county.
+households, 2 to 4 percent in most months. The months to August 2025 come
+from the state's workbooks, in the Wayback Machine, and the months from
+September 2025 from its dashboard. The count does not change with the
+source: no county's count jumps between August and September, and the ratio to FNA
+runs straight through (1.023 in August 2025, 1.028 in September). The two
+sources share no month, so this rests on that continuity. The call centers
+and the state office have no county.
 
 **Virginia** runs 5 to 10 percent above FNA's revised figures on persons
 and households. FNA's preliminary and initial figures for June and July 2026

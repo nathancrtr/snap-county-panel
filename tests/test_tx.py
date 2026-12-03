@@ -118,13 +118,13 @@ def test_september_2025_crosstab():
     assert {r.month for r in rows} == {"2025-09"}
     assert [_one(rows, ANDERSON, "2025-09", mm).value for mm in ("persons_age_60_64", "persons_age_65p", "benefits_usd")] == [362, 768, 1171738]
     assert [_one(rows, "tx:48029", "2025-09", mm).value for mm in ("persons_age_60_64", "persons_age_65p", "benefits_usd")] == [11699, 28974, 49892953]
-    assert _one(rows, ANDERSON, "2025-09", "persons").flags == ("month_end_count", "series_break")
+    assert _one(rows, ANDERSON, "2025-09", "persons").flags == ("month_end_count",)
     st = _one(rows, STATE_UNIT_ID, "2025-09", "persons")
-    assert (st.value, st.source_unit_name, st.flags) == (3552204, "Total", ("state_total", "month_end_count", "series_break"))
+    assert (st.value, st.source_unit_name, st.flags) == (3552204, "Total", ("state_total", "month_end_count"))
     assert _one(rows, STATE_UNIT_ID, "2025-09", "households").value == 1632777
     assert _one(rows, STATE_UNIT_ID, "2025-09", "benefits_usd").value == 617154490
     assert _one(rows, "tx:call-centers", "2025-09", "households").county_fips is None
-    assert _one(rows, "tx:state-office", "2025-09", "persons").flags == ("not_reported", "month_end_count", "series_break")
+    assert _one(rows, "tx:state-office", "2025-09", "persons").flags == ("not_reported", "month_end_count")
     assert {r.source_unit_id for r in rows} == {f"tx:{c.county_fips}" for c in build_tx_crosswalk(COUNTIES).values()} | {"tx:call-centers", "tx:state-office", STATE_UNIT_ID}
     assert csv_month(text) == "2025-09"
 
@@ -171,20 +171,25 @@ def test_every_texas_unit_has_a_row_for_every_month_in_both_shapes(aug25):
         assert len({(r.source_unit_id, r.measure) for r in rows}) == 257 * 8 == len(rows)
 
 
-def test_month_flags_mark_the_first_dashboard_month_only():
-    # One function gives both shapes their flags, so a workbook titled September 2025 would carry the break too.
-    from snap_panel.parse.tx import month_flags
-    assert month_flags("2025-08") == ("month_end_count",)
-    assert month_flags("2025-09") == ("month_end_count", "series_break")
-    assert month_flags("2025-10") == ("month_end_count",)
+def test_no_fixture_row_of_either_shape_is_a_series_break(aug25):
+    # The workbooks end at August 2025 and the dashboard starts at September. The count does not
+    # change there (docs/sources/tx.md), so the last workbook month and the first dashboard month
+    # carry the same flags, and no row of any fixture, workbook or dashboard, is a series break.
+    sep25 = parse_crosstab_csv(decode_dashboard_text(SEP25.read_bytes()), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    sep26 = parse_dashboard_csv(SEP26.read_text(encoding="utf-8-sig"), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    assert _one(aug25, ANDERSON, "2025-08", "persons").flags == _one(sep25, ANDERSON, "2025-09", "persons").flags == ("month_end_count",)
+    assert _one(aug25, STATE_UNIT_ID, "2025-08", "persons").flags == _one(sep25, STATE_UNIT_ID, "2025-09", "persons").flags
+    rows = [*aug25, *_workbook(JUL25, expected_month="2025-07"), *_workbook(NOV22), *sep25, *sep26]
+    assert {r.month for r in rows} == {"2022-11", "2025-07", "2025-08", "2025-09", "2026-09"}
+    assert not [r for r in rows if "series_break" in r.flags]
 
 
-def test_series_break_on_the_first_dashboard_month():
-    text = SEP26.read_text(encoding="utf-8-sig").replace("September 2026", "September 2025")
-    rows = parse_dashboard_csv(text, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
-    assert _one(rows, ANDERSON, "2025-09", "persons").flags == ("month_end_count", "series_break")
-    rows = parse_dashboard_csv(SEP26.read_text(encoding="utf-8-sig").replace("September 2026", "October 2025"), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
-    assert _one(rows, ANDERSON, "2025-10", "persons").flags == ("month_end_count",)
+def test_the_first_dashboard_month_is_not_a_series_break():
+    for month in ("September 2025", "October 2025"):
+        text = SEP26.read_text(encoding="utf-8-sig").replace("September 2026", month)
+        rows = parse_dashboard_csv(text, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+        assert {r.flags for r in rows if r.source_unit_id == ANDERSON} == {("month_end_count",)}
+        assert not [r for r in rows if "series_break" in r.flags]
 
 
 def test_csv_refusals():

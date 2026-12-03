@@ -75,7 +75,7 @@ def test_a_break_at_the_baseline_sets_the_months_before_it_aside():
 
 
 def test_a_break_after_the_baseline_starts_a_segment_of_its_own():
-    # Louisiana's October 2025: the months from it are `after_series_break`, drawn.
+    # A break in October 2025, after the baseline: the months from it are `after_series_break`, drawn.
     cells = _cells({"2025-09": {"a": (1,), "b": (1,)}, "2025-10": {"a": (2, "series_break"), "b": (2,)}, "2025-11": {"a": (3,), "b": (3,)}})
     rows = _by_period(build_panel(SPEC, "xx", cells, AXIS))
     assert [rows[p]["segment"] for p in ("2025-09", "2025-10", "2025-11")] == ["series", "after_series_break", "after_series_break"]
@@ -174,11 +174,17 @@ def test_louisiana_closures(blocks):
     assert v["procedural_share_pct"] == pytest.approx(55.30, abs=0.005)
     assert p["series"][0] == "closures_procedural_total"  # the stack's base
     assert p["month_meaning"] == "effective" and "closure_effective_month" in p["flags"]
-    # The page printed twice; the storm footnote; the move to the Department of Health.
+    # The page printed twice; the storm footnote; the move to the Department of Health is no break.
     assert [r["period"] for r in p["rows"] if not r["drawn"]] == ["2025-12", "2026-02"]
     assert all("source_defect" in rows[m]["flags"] for m in ("2025-12", "2026-02"))
     assert "redets_extended_storm" in rows["2026-09"]["flags"] and rows["2026-09"]["drawn"]
-    assert p["breaks"] == ["2025-10"] and rows["2025-09"]["segment"] == "series" and rows["2025-10"]["segment"] == "after_series_break"
+    assert p["breaks"] == [] and rows["2025-09"]["segment"] == "series" and rows["2025-10"]["segment"] == "series"
+    # The three pages the two departments date a month apart: drawn as printed, and flagged. Pages 11,
+    # 10 and 9, effective September, October and November 2025, print "State Total 26,468", "23,539"
+    # and "23,254".
+    disputed = [r["period"] for r in p["rows"] if "effective_month_disputed" in r["flags"]]
+    assert disputed == ["2025-09", "2025-10", "2025-11"] and all(rows[m]["drawn"] for m in disputed)
+    assert [rows[m]["values"]["closures_total"] for m in disputed] == [26468, 23539, 23254]
 
 
 @real

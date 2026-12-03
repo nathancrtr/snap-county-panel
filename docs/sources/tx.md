@@ -10,12 +10,14 @@ dashboard UI on 2026-10-23 as County_Table crosstabs and archived by `import tx`
 cases and individuals eligible at month end, flagged `month_end_count`, and runs 0.5 to 5%
 above FNA on persons and households, 2 to 4% in most months (eight months under 2%, January
 2023 the lowest at 1.005; July 2025: 3,521,957 persons against FNA 3,446,051, 1.022; June
-2026 1.040; the state note gives the same range). The ratio runs straight through the
-September 2025 break (1.023 in August, 1.028 in September), so the dashboard's count is the
-workbooks'. Benefits run below FNA and far below in January and February 2023, because HHSC
+2026 1.040; the state note gives the same range). The ratio runs straight through
+September 2025, the first dashboard month (1.023 in August, 1.028 in September), and no
+county shifts there, so the dashboard's count is the workbooks' and the month is not a
+`series_break` (decided 2026-12-01, issue #15; it was one until then; *The September 2025
+change of source*, below). Benefits run below FNA and far below in January and February 2023, because HHSC
 excludes supplemental issuance and FNA's figure holds the emergency allotments that ended
 that February. July 2023 persons and July 2024 benefits are FNA-side outliers. `tx:call-
-centers` is a unit with no county; `series_break` at 2025-09, the first dashboard month. The
+centers` is a unit with no county. The
 two dashboard shapes (URL CSV, UI crosstab) give identical numbers for September 2026.
 
 ## 1. Index and file discovery
@@ -46,7 +48,7 @@ Dashboard title: "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by
 ## 6. Hazards
 
 - hhs.texas.gov returns Akamai "Access Denied" 403 to curl for the landing page and for every file, with the project agent, a Chrome user agent, and full browser headers. WebFetch reads the HTML page but cannot download the xls files. A real browser can; the fetch pipeline cannot. The Tableau host does not block curl.
-- Series break at September 2025: file format → dashboard, with the file series containing the July 2025 baseline and the dashboard containing every 2026 month. The two must be reconciled (same "month-end" definition? unconfirmed).
+- Series break at September 2025: file format → dashboard, with the file series containing the July 2025 baseline and the dashboard containing every 2026 month. The two must be reconciled (same "month-end" definition? unconfirmed). (Checked 2026-12-01: no county's count jumps between the two, and the break is no longer flagged; *The September 2025 change of source*, below.)
 - Retention policy deletes older files; archive 2022–2025 files soon by hand.
 - CSV values are strings with thousands separators ("35,130") and `Average Payment/Case` is a float string; measure names carry trailing spaces.
 - `All` and `CALL CENTER` rows must be excluded from county sums; `CALL CENTER` cannot be allocated.
@@ -62,7 +64,7 @@ Dashboard title: "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by
 2. Measures: `households` (Number of Cases), `persons` (Number of Eligible Individuals), `benefits_usd` (Total SNAP Payments), age bands as extra measures; store `CALL CENTER` as a unit with county_fips null.
 3. Back months September 2025 – July 2026: one-time export through the dashboard UI (Download → Crosstab per month) by hand, archived with the fetch date; or a Tableau session script if the UI export is too slow.
 4. Pre-September 2025 (incl. July 2025): download the xls files in a browser by hand into `data/raw/tx/`, then write a second parser once their layout is seen; `xlrd` is needed for `.xls`.
-5. Flag `series_break` at 2025-09 and check September 2025 from both sources if the file series is ever extended.
+5. No `series_break` at 2025-09 (*The September 2025 change of source*, below); check September 2025 from both sources if the file series is ever extended.
 
 ## Archived, 2026-10-03
 
@@ -104,8 +106,8 @@ Cases), `persons` (Number of Eligible Individuals), `persons_age_lt5`,
 `persons_age_65p`, `benefits_usd` (Total SNAP Payments); the average is
 dropped. Every row carries `month_end_count` (HHSC counts cases and
 individuals eligible at month end; FNA counts participation during the
-month); 2025-09 will carry `series_break` when it arrives, and the panel
-adds `after_series_break` from 2025-09 on (`panel.SERIES_BREAKS`).
+month). 2025-09, the first dashboard month, carried `series_break` until
+2026-12-01 and carries nothing now (*The September 2025 change of source*).
 
 **Corrections to §1 to §7.** The workbooks were not inspected before (§2);
 they are: one sheet, title row, header on row 2 (to early 2025) or row 3
@@ -171,8 +173,8 @@ September 2026 from both shapes agrees in all 2,048 cells
 
 **The months.** Every file has 256 units and sums to its Total exactly on
 counts and within a dollar per row on payments (no `component_mismatch`).
-September 2025 carries `series_break` and the panel `after_series_break`
-from it on. Statewide persons: 3,552,204 in September 2025, 3,415,110 in
+September 2025 carried `series_break`, and the panel `after_series_break`
+from it on, until 2026-12-01. Statewide persons: 3,552,204 in September 2025, 3,415,110 in
 November, 2,924,703 in June 2026, 2,814,639 in September 2026; the fall
 from the July 2025 workbook (3,521,957) to June 2026 is 17.0% on HHSC's
 count and 18.4% on FNA's.
@@ -183,7 +185,7 @@ Texas month after June 2026 on this date, so July to September 2026 are
 1.027, 1.032, 1.040 and households 1.028, 1.030, 1.014, 1.027, 1.022,
 1.028, 1.022, 1.027, 1.030, 1.035, so `fns_gap` on every month but November
 2025, the shutdown month, when FNA's figure sits closer to HHSC's. The
-ratio runs straight through the break (persons 1.023 in August 2025, 1.028
+ratio runs straight through the change of source (persons 1.023 in August 2025, 1.028
 in September), which answers the open question: the dashboard counts what
 the workbooks counted. Benefits run 0.977 to 1.008 of FNA, no
 `fns_benefits_diverge`. The series now has 67 `fns_gap` and 10
@@ -201,3 +203,55 @@ figures are benefit months. The June 2026 ratio (1.040) is the widest
 ordinary month and July's (1.039) holds level; whether the gap widens as
 the caseload falls is worth another look when FNA publishes August and
 September 2026.
+
+## The September 2025 change of source (2026-12-01)
+
+HHSC published a workbook a month through August 2025 and a dashboard from September
+2025, and the two share no month, so there is no month to match. The parser flagged
+September 2025 `series_break` on that ground. Issue #15 asked whether any county shifts
+between the last workbook month and the first dashboard month. No county's count jumps.
+
+From the panel (`scripts/check_series_continuity.py tx 2025-09`), August to September 2025
+against the 32 other pairs of consecutive months since January 2024, for units with 500 or
+more at July 2025:
+
+| Measure | State, Aug to Sep 2025 | Units | Spread of their changes (interquartile range) | Its rank among 33 pairs, tightest first | Units far from their own history |
+|---|---:|---:|---:|---:|---:|
+| Persons | +0.66% | 204 | 1.45 points | 11 | 0 |
+| Households | +0.81% | 174 | 1.02 | 7 | 0 |
+| Under 5 | +0.42% | 94 | 1.41 | 5 | 0 |
+| 5 to 17 | +0.51% | 157 | 1.68 | 9 | 0 |
+| 18 to 59 | +0.83% | 163 | 1.56 | 13 | 0 |
+| 60 to 64 | +0.44% | 47 | 1.06 | 7 | 0 |
+| 65 and over | +0.99% | 83 | 0.77 | 11 | 0 |
+| Benefit dollars | +0.47% | 255 | 2.37 | 16 | 0 |
+
+"Far from its own history" is more than five robust standard deviations from the unit's
+usual monthly change, net of the state's; no other month has more than two such units. The
+ratio of HHSC's persons to FNA's steps by +0.0053 into September (1.0228 to 1.0281), beside
+a median monthly step of 0.0049, and it steps further in 13 of 30 months; households +0.0047
+against 0.0054, further in 18 of 30. The ratio's level is the same on both sides: its
+median over the 12 months before September 2025 is 1.0267 on persons and 1.0258 on
+households, and over the 11 months from it 1.0281 and 1.0276. The 254 counties and the
+call centers row are on both sides. The workbooks also print a State Office row, zero in
+all 32 workbook months, that the dashboard does not have (`tx:state-office`, null and
+`not_reported` from September 2025). The two sources name the count in the same words: the August 2025 workbook is titled "*MONTH END
+SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - August 2025 Benefit Month"
+and the dashboard "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by County",
+each with the columns `Number of Cases` and `Number of Eligible Individuals`.
+
+So the source changes that month and nothing shows the count changing with it, and the
+month carries no flag (decided 2026-12-01). What rests on it: Texas's and its counties'
+change from July 2025, which compares a workbook month with dashboard months.
+
+What the check can and cannot show. The spread and the count of units far from their own
+history find a change that differs from county to county. They read only units with 500
+or more at July 2025 (204 of the 256 on persons; the 52 left out hold 0.33 percent of the
+state's persons), and a county is "far" only at five times its usual month-to-month
+variation, so they show that no county's count jumps, which is less than showing that none
+moved. A change that moved every county by the same proportion would show only in the
+ratio to FNA, whose level differs by 0.14 percent on persons and 0.18 on households across
+the month, so a lasting shift of that kind would have to be smaller than about two tenths
+of a percent. The state rose 0.66 percent that month, after 0.20 in August and before a
+fall of 0.76 in October, and 2.94 in the same month of 2024. A workbook for September
+2025, if HHSC ever posts one, would settle it.

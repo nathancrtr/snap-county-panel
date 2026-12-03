@@ -184,15 +184,20 @@ checkout root with `python3 -m http.server` and open `/site/` to read it.
   (`panel.SERIES_BREAKS`): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
-  months are kept, flagged, and excluded from the headline comparison);
-  Louisiana in October 2025. A series that merely starts after the baseline
-  (Oregon, August 2025) has no break and no flag (all decided 2026-10-12).
+  months are kept, flagged, and excluded from the headline comparison).
   Alabama breaks in May 2026, when 21,627 households left its AESAP row,
   every county's households rose and the state's total fell 4.3 percent,
   its largest one-month fall, none of it explained by the report. The break
   is by source, so the state's sum carries the period flag too, and the
   page prints no change from July 2025 for Alabama after April 2026
-  (decided 2026-12-02; `docs/sources/al.md`, *In brief*).
+  (decided 2026-12-02; `docs/sources/al.md`, *In brief*). A series that
+  merely starts after the baseline (Oregon, August 2025) has no break and no
+  flag (decided 2026-10-12). Neither does a source that changes agency or
+  format while its count stays the same (decided 2026-12-01 for Louisiana's
+  October 2025 and Texas's September 2025; `docs/sources/la.md`, section 11;
+  `docs/sources/tx.md`). Run `scripts/check_series_continuity.py` before
+  flagging a new break. It finds a shift that differs from unit to unit; a
+  shift the same in every unit shows only in the ratio to FNA.
 - A panel state's reconciliation against FNA, its named source defects and
   the decisions about its source open its note, `docs/sources/<st>.md`,
   under *In brief*. `docs/methods.md`, *State by state*, is the reader's

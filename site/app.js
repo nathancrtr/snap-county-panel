@@ -620,8 +620,9 @@ function buildState(ctx, { nat, dict, s, geo }, main) {
     ["deviation_pts", "From the state (pts)", "num"],
     ["flags_latest", `Flags, ${fmtMonthShort(hl.latest_month)}`, "text"],
   ];
-  // A column that is null in every row (Texas's change and deviation, whose series
-  // has no July 2025 base) is not 256 empty cells; it is dropped and said once.
+  // A column that is null in every row (the change and deviation, where the state's
+  // current series has no July 2025 base) is not a column of empty cells; it is dropped
+  // and said once.
   const emptyCols = allCols.filter(([k]) => k !== "name" && k !== "flags_latest" && s.units.every((u) => u[k] == null)).map(([, label]) => label);
   // A Flags column with no flag in any row is dropped too, silently: there is nothing to say.
   const noFlags = s.units.every((u) => !(u.flags_latest ?? []).length);
