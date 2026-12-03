@@ -37,6 +37,17 @@ showing one is refused:
 If either named month is ever printed without its difference, the parser
 raises, so a corrected reissue is taken up on purpose.
 
+August 2026's issuance is wrong in print (decided 2026-12-03). The workbook
+run 09/02/2026 has ISSUANCE at 2.2 to 3.6 times July's in every locality,
+$356,289,434 Statewide beside $122,733,373 in July and $119,557,136 in
+September, with ordinary households and persons; FNA has $120,500,716. Every
+`benefits_usd` row of the month, Statewide too, is null with `source_defect`.
+ISSUANCE_DEFECT names the month with the Statewide total it prints, and that
+month printing any other total stops the parse, so a corrected reissue is
+taken up on purpose. So that the next such month is seen when it is parsed,
+`parse_files` refuses a month whose Statewide issuance is more than twice,
+or less than half, the last month before it that has a figure.
+
 Refused: a changed header, an unknown row, a blank or non-numeric cell, a
 negative count, a fractional count, a FIPS or name Census does not know, a
 repeated locality.
@@ -76,6 +87,10 @@ MEASURES = {"hh": "households", "p": "persons", "usd": "benefits_usd"}
 NO_MONTH_LINE = frozenset({"2025-11", "2025-12"})
 # month -> cents by which Statewide ISSUANCE (NPA) is printed short.
 STATEWIDE_NPA_SHORT: dict[str, int] = {"2025-11": 100_000_000 * 100, "2025-12": 100_000_000 * 100}
+# month -> the Statewide ISSUANCE (TOTAL), in cents, of a workbook whose issuance is wrong in
+# every row; the month's benefits_usd rows are null with DEFECT_FLAG.
+ISSUANCE_DEFECT: dict[str, int] = {"2026-08": 356_289_434 * 100}
+DEFECT_FLAG = "source_defect"
 
 
 @dataclass
@@ -242,6 +257,36 @@ def check_sums(wb: Workbook, month: str) -> None:
             raise ParseError(f"{month}: Statewide {wb.state.values} against the {what}' {total}")
 
 
+def check_issuance_defect(wb: Workbook, month: str) -> bool:
+    """Whether the month's issuance is a named defect. Raises when the named month prints
+    another Statewide total than the one named."""
+    if month not in ISSUANCE_DEFECT:
+        return False
+    printed, named = wb.state.values["usd"], ISSUANCE_DEFECT[month]
+    if printed != named:
+        raise ParseError(
+            f"{month}: Statewide ISSUANCE (TOTAL) is {printed / 100:,.2f}, not the {named / 100:,.2f} named as wrong in print; "
+            "the workbook may be corrected, so review ISSUANCE_DEFECT"
+        )
+    return True
+
+
+def check_issuance_run(state_dollars: dict[str, int | None]) -> None:
+    """Raise on a month whose Statewide issuance is more than twice, or less than half, the
+    last month before it that has a figure. A named defect's month has none (None)."""
+    prev: tuple[str, int] | None = None
+    for month in sorted(state_dollars):
+        value = state_dollars[month]
+        if value is None:
+            continue
+        if prev is not None and not prev[1] / 2 <= value <= prev[1] * 2:
+            raise ParseError(
+                f"{month}: Statewide issuance {value:,} is more than twice or less than half of {prev[0]}'s {prev[1]:,}; "
+                "a defect like August 2026's? Check it and add it to ISSUANCE_DEFECT"
+            )
+        prev = (month, value)
+
+
 def _dollars(cents: int) -> int:
     return int((Decimal(cents) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
@@ -253,6 +298,7 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
         raise ParseError(f"{month}: {e}") from e
     check_month(wb, month)
     check_sums(wb, month)
+    defect = check_issuance_defect(wb, month)
     try:
         xwalk = build_va_crosswalk({r.code: r.name for r in wb.localities}, county_codes_path)
     except CrosswalkError as e:
@@ -263,8 +309,11 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     def emit(unit_id: str, county_fips: str | None, name: str, values: dict[str, int], base: tuple[str, ...]) -> None:
         for col, measure in MEASURES.items():
             flags = list(base)
-            value = values[col]
-            if col == "usd":
+            value: int | None = values[col]
+            if col == "usd" and defect:
+                value = None
+                flags.append(DEFECT_FLAG)
+            elif col == "usd":
                 if value % 100:
                     flags.append("cents_rounded")
                 value = _dollars(value)
@@ -292,4 +341,5 @@ def parse_files(files: list[tuple[str, bytes, str, str]], county_codes_path: Pat
             rows += parse_workbook(data, month=month, vintage=vintage, raw_sha256=sha, county_codes_path=county_codes_path)
     if not rows:
         raise ParseError(f"no workbook from {FIRST_MONTH}")
+    check_issuance_run({r.month: r.value for r in rows if r.source_unit_id == STATE_UNIT_ID and r.measure == "benefits_usd"})
     return rows

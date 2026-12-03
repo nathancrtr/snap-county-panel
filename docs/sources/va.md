@@ -35,9 +35,12 @@ except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.2
 August 2026, which is the state's: that month's workbook (run date 09/02/2026, one copy
 archived, 2026-11-16) prints issuance at 2.2 to 3.6 times July's in every locality,
 $356,289,434 statewide against $122,733,373 in July and $119,557,136 in September, beside
-ordinary households and persons; FNA's initial figure is $120,500,716 (2.957,
-`fns_benefits_diverge`, seen 2026-12-03 when FNA's August arrived). The dollars are kept as
-printed, with no `source_defect`; nothing from VDSS explains them. FNA's initial August
+ordinary households and persons; FNA's initial figure is $120,500,716, which put the month
+at 2.957 when it arrived on 2026-12-03. Nothing from VDSS explains the figures. The month's
+`benefits_usd` is null with `source_defect` in every locality and Statewide (decided
+2026-12-03); the parser names the month by the Statewide total it prints
+(`ISSUANCE_DEFECT`), so a corrected reissue stops the parse and is taken up on purpose, and
+it raises on any other month above twice or below half the one before. FNA's initial August
 2026 persons are 2.1% below the state's (1.021), where June and July were within 0.2%. The
 cause of the persons gap is unconfirmed. The 132 localities sum to Statewide (`va:state`) in
 every month. Salem city has no row and is inside Roanoke County (`va:161`, a combined unit,
@@ -257,12 +260,18 @@ any month whose copies differ (none do) -> `data/interim/va.parquet`.
   parser raises, so the correction is taken up on purpose. The missing month
   line is allowed in those two months only (`NO_MONTH_LINE`). The printed
   month must match the file's, and the run date must fall after the month and
-  within four months of it.
+  within four months of it. August 2026's issuance is null with
+  `source_defect` while its workbook prints the Statewide total named in
+  `ISSUANCE_DEFECT`; across months, Statewide issuance above twice or below
+  half the last month with a figure stops the parse (the widest ordinary
+  moves are 1.054 and, at the end of emergency allotments in March 2023,
+  0.605).
 - **Build, 2026-10-29:** of 129 month-measures, 80 carry `fns_gap` (persons
   and households in every revised month) and one `fns_benefits_diverge` (May
   2023).
-- **Tests:** `tests/test_va.py` reads two archived workbooks (July 2025;
-  November 2025, the other build), values read by eye. Five mutations of
+- **Tests:** `tests/test_va.py` reads three archived workbooks (July 2025;
+  November 2025, the other build; August 2026, the issuance defect), values
+  read by eye. Five mutations of
   the parser and crosswalk each turn a test red: the Richmond alias, the
   November shortfall, half-up rounding, Salem's place in Roanoke County, and
   November's missing month line.

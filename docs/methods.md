@@ -393,8 +393,7 @@ cause is unconfirmed. Virginia's August 2026 workbook prints issuance at
 about three times the months beside it in every locality ($356.3 million
 statewide, against $122.7 million in July and $119.6 million in September)
 while its persons and households are ordinary, and FNA has $120.5 million.
-The dollars are kept as printed and the month carries
-`fns_benefits_diverge`. Its units are its counties and independent cities,
+That month's dollars are empty and flagged `source_defect`. Its units are its counties and independent cities,
 which are county-level areas of their own; Salem city is inside Roanoke
 County's row.
 
