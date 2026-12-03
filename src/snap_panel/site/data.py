@@ -510,6 +510,10 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
     unit_records, off_map, unit_docs, usable_ends = [], [], {}, {}
     for uid in sorted(cells):
+        if (uid,) not in rows_of:
+            # No row of a page measure (Florida's code 99 holds applications alone): the unit is
+            # in the Parquet and has no record, page, search entry or map listing here.
+            continue
         c = cells[uid]
         county = county_of[uid]
         members = sorted(inp.members.get(uid, ()))

@@ -214,7 +214,18 @@ def test_a_unit_with_two_county_codes_is_refused():
     from snap_panel.site.geo import panel_units
 
     panel = pl.DataFrame({"source_id": ["xa", "xa", "xa"], "source_unit_id": ["xa:1", "xa:1", "xa:2"],
-                          "county_fips": ["99001", "99003", "99005"]})
+                          "county_fips": ["99001", "99003", "99005"], "measure": ["persons", "persons", "households"]})
     with pytest.raises(GeoError, match="more than one county_fips.*xa:1"):
         panel_units(panel, "xa", None)
     assert [u.unit_id for u in panel_units(panel.filter(pl.col("county_fips") != "99003"), "xa", None)] == ["xa:1", "xa:2"]
+
+
+def test_a_unit_with_no_page_measure_is_not_a_map_unit():
+    # Florida's code 99 has applications and nothing else: the map's files neither draw nor list it.
+    import polars as pl
+
+    from snap_panel.site.geo import panel_units
+
+    panel = pl.DataFrame({"source_id": ["xa", "xa", "xa"], "source_unit_id": ["xa:1", "xa:1", "xa:99"],
+                          "county_fips": ["99001", "99001", None], "measure": ["persons", "applications", "applications"]})
+    assert [u.unit_id for u in panel_units(panel, "xa", None)] == ["xa:1"]

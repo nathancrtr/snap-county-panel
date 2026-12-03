@@ -18,7 +18,7 @@ from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
-from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_site, build_state, dumps
+from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -255,6 +255,22 @@ def test_unit_files_carry_the_page_measures_only():
     d = build_dictionary(inp.panel)
     assert d["page_measures"] == ["persons", "households", "persons_adults", "persons_children"]
     assert "applications" in d["measures"]  # still glossed: it is in the Parquet download
+
+
+def test_a_unit_with_no_page_measure_has_no_page():
+    # A unit the source lists under applications alone (Florida's code 99) is in the Parquet and
+    # nowhere on the page: no record in the state file, no unit file, no search entry, and it is
+    # not listed with the units off the map, so the geo sidecar must not list it either.
+    apps = pl.DataFrame([{"state_fips": "01", "county_fips": None, "source_unit_id": "xa:99", "month": "2025-07", "measure": "applications",
+                          "value": 3, "source_id": "xa", "vintage": "2026-10-01", "raw_sha256": "sha-xa-2025-07", "flags": []}], schema=PANEL_SCHEMA)
+    inp = _inputs(other_measures=apps)
+    assert "xa:99" in set(inp.panel["source_unit_id"])
+    national = build_national(inp)
+    doc, units = build_state(inp, "xa", national)
+    assert {u["source_unit_id"] for u in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
+    assert "99" not in units and {u["source_unit_id"] for u in doc["off_map"]} == {"xa:900"}
+    search = build_search(national, [doc], inp.built_from)
+    assert not [e for e in search["entries"] if e.get("source_unit_id") == "xa:99"]
 
 
 def test_a_series_with_no_july_2025_has_its_own_base_and_no_headline_change():

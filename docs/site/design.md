@@ -149,11 +149,14 @@ The page's center. In reading order:
    colored by the pair's combined change and labeled with both offices,
    while the strip and the tables keep the four offices apart (decided
    2026-10-23, `site/geo.py`; no other state has a shared county). A unit that is not
-   a place (`il:specialty`, `fl:99`, `mi:unassigned`, `mo:not_available`,
+   a place (`il:specialty`, `mi:unassigned`, `mo:not_available`,
    `mn:other`, `oh:no_caseworker_assigned`, `la:other_virtual`, `al:aesap`,
    `tx:call-centers`, `tx:state-office`, the Wisconsin tribal units, every
    `<st>:state` row) is not on the map and is listed under it with its
    baseline persons, so the reader sees what the map leaves out. A unit
+   with no row of a page measure has no record, page or search entry at all
+   (Florida's code 99, which holds a few applications and no participation
+   count; decided 2026-12-01): it is in the Parquet only. A unit
    whose latest month is `not_reported`, `partial_month` or out of series
    is hatched, not colored. The map is the state's alone; there is no
    national county map.
