@@ -1,4 +1,5 @@
 import datetime as dt
+import io
 import json
 from pathlib import Path
 
@@ -448,3 +449,75 @@ def test_cli_has_ca(cmd):
         cli.main([cmd, "ca", "--help"])
     assert e.value.code == 0
     assert cli.state_sources()["ca"] == "06"
+
+
+# ---- CF 256 from the release of 2026-11-04: the data sheet is named Data_External
+
+CF256_RENAMED = FIX / "ca" / "CF256_2025-07_2026-09.xlsx"
+
+
+def _workbook(sheets: dict[str, list[list]]) -> bytes:
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for name, rows in sheets.items():
+        ws = wb.create_sheet(name)
+        for r in rows:
+            ws.append(r)
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+
+def test_cf256_read_under_the_sheets_new_name():
+    # Statewide September 2026: H 1,050,510 + V 2,019,462 households; O 1,886,999 + W 3,196,393
+    # persons; AS $973,098,311. Los Angeles: H 394,456 + V 518,958; O 629,925 + W 791,346.
+    # Alpine: O 46 + W 108 persons. Read from the archived workbook's Data_External sheet by eye.
+    m = _meta(CF256_RENAMED)
+    rows = parse_cf256(CF256_RENAMED.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    assert _one(rows, "ca:state", "households", "2026-09").value == 3069972
+    assert _one(rows, "ca:state", "persons", "2026-09").value == 5083392
+    assert _one(rows, "ca:state", "benefits_usd", "2026-09").value == 973098311
+    assert _one(rows, "ca:19", "households", "2026-09").value == 913414
+    assert _one(rows, "ca:19", "persons", "2026-09").value == 1421271
+    assert _one(rows, "ca:02", "persons", "2026-09").value == 154
+    # July 2025 is the same row the earlier release printed under Data_Internal.
+    assert _one(rows, "ca:state", "persons", "2025-07").value == 5509577
+
+
+def test_cf256_refusal_names_the_sheet_the_workbook_has():
+    rows = _sheet(CF256_RENAMED, "Data_External")
+    rows[7][CF_CELL1_COL] = "n/a"
+    with pytest.raises(ParseError, match="Data_External row 8 Cell 1"):
+        parse_cf256(_workbook({"Data_External": rows}), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_cf256_with_both_sheet_names_or_neither_refused():
+    rows = _sheet(CF256_RENAMED, "Data_External")
+    with pytest.raises(ParseError, match="has 2 of the sheets"):
+        parse_cf256(_workbook({"Data_Internal": rows, "Data_External": rows}), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    with pytest.raises(ParseError, match="has 0 of the sheets"):
+        parse_cf256(_workbook({"Data": rows}), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_a_renamed_rolling_workbook_replaces_its_earlier_name():
+    # CDSS renamed "CF 296 July 2025 and Ongoing.xlsx" to "CF296 July 2025 and Ongoing.xlsx"
+    # by 2026-12-03. Both hold July 2025 on; reading both repeats every row.
+    from types import SimpleNamespace
+
+    from snap_panel.commands.ca import latest_workbooks
+
+    def rec(date, name):
+        return SimpleNamespace(path=f"data/raw/ca/{date}/{name}", fetch_date=date)
+
+    log = [
+        rec("2026-10-16", "CF 296 July 2025 and Ongoing.xlsx"),
+        rec("2026-10-16", "CF296FY24-25.xlsx"),
+        rec("2026-10-04", "CF256 May 2024 and Ongoing.xlsx"),
+        rec("2026-12-03", "CF296 July 2025 and Ongoing.xlsx"),
+        rec("2026-12-03", "CF256 May 2024 and Ongoing.xlsx"),
+    ]
+    latest = latest_workbooks(log)
+    assert sorted(latest["cf296"]) == ["CF296 July 2025 and Ongoing.xlsx", "CF296FY24-25.xlsx"]
+    assert latest["cf296"]["CF296 July 2025 and Ongoing.xlsx"].fetch_date == "2026-12-03"
+    assert latest["cf296"]["CF296FY24-25.xlsx"].fetch_date == "2026-10-16"
+    assert latest["cf256"]["CF256 May 2024 and Ongoing.xlsx"].fetch_date == "2026-12-03"

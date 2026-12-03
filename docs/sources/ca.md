@@ -629,15 +629,31 @@ panel (`site/mechanism.py`).
   Alameda"; FY 2022-23's `Report Month` column says 2020 in rows dated 2022;
   FY 2023-24 has Tulare blank in November 2023 without naming it. Every one of
   them ends before July 2024.
-- **Dashboard check.** Of 4,676 county-month counts both sources print (May
-  2024 to July 2026), 19 differ: the Statewide row in July and August 2024,
-  January, February, June and December 2025, and Butte in December 2025. The
-  county rows agree everywhere else, so the dashboard's Statewide is not always
-  the sum of its counties, and the dashboard vintage (2026-10-04) is older than
-  the CF 296 one. `parse ca` prints the list.
+- **Dashboard check.** Of 5,030 county-month counts both sources print (May
+  2024 to September 2026, files of 2026-12-03), 27 differ: the Statewide row in
+  July and August 2024, January, February, June, August, September and December
+  2025, Contra Costa (code 07) in December 2025, and Fresno (code 10) in August
+  and September 2025. Fresno's two months and their Statewide rows are new:
+  the CF 296 archived 2026-12-03 has one more disposed application and one
+  more denial for Fresno in each than the copy of 2026-10-16, and the
+  dashboard has the earlier figures. The county rows agree everywhere else.
+  `parse ca` prints the first ten. (On the files of October 2026 it was 19 of
+  4,676, and this note named the December 2025 county as Butte; the unit was
+  `ca:07`, Contra Costa.)
+- **Two renames by CDSS, seen 2026-12-03.** The CF 256 workbook's data sheet
+  is `Data_External` from the release of 2026-11-04 (it was `Data_Internal`);
+  its six header rows and all 1,593 earlier data rows are unchanged, and the
+  parser reads whichever of the two names the workbook has, refusing a
+  workbook with both or neither. The rolling CF 296 workbook is "CF296 July
+  2025 and Ongoing.xlsx" (it was "CF 296 July 2025 and Ongoing.xlsx", with a
+  space), at a new address, so the archive holds it under both names; `parse
+  ca` treats names that differ only in spacing or case as one workbook and
+  reads the newest.
 
 #### Fixtures
 
+`tests/fixtures/ca/CF256_2025-07_2026-09.xlsx` (the CF 256 of 2026-12-03, sheet
+`Data_External`, July 2025 and September 2026),
 `tests/fixtures/ca/CF296_2025-07_2026-07.xlsx` (the rolling file, July 2025 and
 July 2026), `CF296FY24-25_2024-09_2025-06.xlsx` (September 2024 with the Alameda
 gap and the `#REF!` cells, and June 2025) and

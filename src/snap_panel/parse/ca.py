@@ -1,8 +1,9 @@
 """Parse California's CF 256 workbook and CalFresh dashboard workbook.
 
 CF 256 ("CalFresh Participation and Benefit Issuance Report"), sheet
-`Data_Internal`: one row per county-month from May 2024, Statewide first in
-each month. Row 2 is the report title, row 5 the item label of each data
+`Data_Internal`, named `Data_External` from the release of 2026-11-04 with
+the same six header rows and every earlier row unchanged: one row per
+county-month from May 2024, Statewide first in each month. Row 2 is the report title, row 5 the item label of each data
 cell, row 6 the machine header (Date, County Name, a blank, County Code, SFY,
 FFY, Report Month, Cell 1 ... Cell 50), data from row 7. Measures:
 
@@ -63,14 +64,15 @@ from pathlib import Path
 
 from snap_panel.crosswalk.ca import STATE_CODE, STATE_ROW_NAME, CrosswalkError, code_for_dashboard_fips
 from snap_panel.parse.ca_common import EXCEL_ERRORS, KEY_COLUMNS, N_COUNTIES, NOT_REPORTED, SOURCE_ID, STATE_UNIT_ID, Units as _Units  # noqa: F401
-from snap_panel.parse.ca_common import blank as _blank, cell_flag as _cell_flag, check_units as _check_units, count as _count, get as _get, mechanism_row as _mech, month as _month, month_bounds as _month_bounds, norm as _norm, sheet_rows as _sheet_rows, state_rows as _state_rows
+from snap_panel.parse.ca_common import blank as _blank, cell_flag as _cell_flag, check_units as _check_units, count as _count, get as _get, mechanism_row as _mech, month as _month, month_bounds as _month_bounds, norm as _norm, one_sheet_rows as _one_sheet_rows, sheet_rows as _sheet_rows, state_rows as _state_rows
 from snap_panel.parse.common import MechanismRow, ParseError, StateRow
 
 FIRST_MONTH = "2024-05"  # the CF 256 series starts May 2024; the dashboard is read from the same month
 
 # ---- CF 256
 
-CF256_SHEET = "Data_Internal"
+CF256_SHEET = "Data_Internal"  # to the release archived 2026-10-04
+CF256_SHEETS = (CF256_SHEET, "Data_External")  # a workbook has exactly one of them
 CF256_TITLE = "CalFresh Participation and Benefit Issuance Report (CF 256)"  # row 2, column A
 CF256_KEYS = KEY_COLUMNS  # row 6, before Cell 1
 CF256_N_CELLS = 50
@@ -144,9 +146,8 @@ QUARTERLY_MEASURES = {
 _QUARTER = re.compile(r"^Q([1-4])$")
 
 
-def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
-    """Parse the `Data_Internal` sheet's rows (every row from row 1, values only)."""
-    sheet = CF256_SHEET
+def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, sheet: str = CF256_SHEET) -> list[StateRow]:
+    """Parse the data sheet's rows (every row from row 1, values only); `sheet` names it in a refusal."""
     if len(rows) <= HEADER_ROW:
         raise ParseError(f"{sheet}: only {len(rows)} rows")
     title = _norm(_get(rows[1], 0))
@@ -198,8 +199,8 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
 
 
 def parse_cf256(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
-    rows = _sheet_rows(data, [CF256_SHEET])[CF256_SHEET]
-    return parse_cf256_sheet(rows, vintage=vintage, raw_sha256=raw_sha256, county_codes_path=county_codes_path)
+    sheet, rows = _one_sheet_rows(data, CF256_SHEETS)
+    return parse_cf256_sheet(rows, vintage=vintage, raw_sha256=raw_sha256, county_codes_path=county_codes_path, sheet=sheet)
 
 
 # ---- Dashboard
