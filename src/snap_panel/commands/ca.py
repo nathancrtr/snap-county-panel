@@ -23,6 +23,16 @@ KNOWN_UNPARSED = (
 )
 
 
+def _workbook_key(name: str) -> str:
+    """A workbook's name without its spacing and case, which CDSS changes."""
+    return "".join(name.upper().split())
+
+
+def known_unparsed(name: str) -> bool:
+    """Whether the workbook is one documented as refused, under any spacing or case of its name."""
+    return _workbook_key(name) in {_workbook_key(n) for n in KNOWN_UNPARSED}
+
+
 def latest_workbooks(records) -> dict[str, dict[str, object]]:
     """report -> archived file name -> the newest log record of that workbook.
 
@@ -37,7 +47,7 @@ def latest_workbooks(records) -> dict[str, dict[str, object]]:
     newest: dict[str, object] = {}
     for r in records:
         name = Path(r.path).name
-        newest["".join(name.upper().split())] = r
+        newest[_workbook_key(name)] = r
     latest: dict[str, dict[str, object]] = defaultdict(dict)
     for r in newest.values():
         name = Path(r.path).name
@@ -89,12 +99,12 @@ def parse(args: argparse.Namespace) -> int:
                     rows_out += counts
                     mechanism += mech
             except ParseError as e:
-                if name not in KNOWN_UNPARSED:
+                if not known_unparsed(name):
                     raise
                 refused.append(f"{name}: {e}")
     for line in refused:
         print(f"refused, as documented: {line}")
-    unexpected_ok = [n for n in KNOWN_UNPARSED if n in latest["cf296"] | latest["cf18"] and not any(line.startswith(n) for line in refused)]
+    unexpected_ok = [n for n in latest["cf296"] | latest["cf18"] if known_unparsed(n) and not any(line.startswith(n) for line in refused)]
     if unexpected_ok:
         print(f"documented as unparsed but parsed now; update KNOWN_UNPARSED and the docs: {unexpected_ok}", file=sys.stderr)
         return 1

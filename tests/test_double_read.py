@@ -581,3 +581,68 @@ def test_collect_leaves_out_a_result_page_the_manifest_no_longer_lists(tmp_path,
     (out / dr.MANIFEST).write_text("")
     assert api.collect(out_dir=out) == 1
     assert pl.read_parquet(out / dr.READS).height == 1
+
+
+# ---------------------------------------------------------------- a unit the parser builds by adding printed rows
+
+
+def _oh_interim():
+    rows = [("Def/Paulding", "persons", 5271, ["derived"]), ("Licking", "persons", 20000, [])]
+    return pl.DataFrame(
+        [{"source_unit_name": u, "measure": m, "value": v, "month": "2026-09", "raw_sha256": SHA, "flags": f} for u, m, v, f in rows],
+        schema={"source_unit_name": pl.Utf8, "measure": pl.Utf8, "value": pl.Int64, "month": pl.Utf8, "raw_sha256": pl.Utf8, "flags": pl.List(pl.Utf8)},
+    )
+
+
+def _oh_reads(rows):
+    """(page, unit, value) persons reads of one Ohio file, September 2026."""
+    return dr.reads_frame([
+        {"custom_id": f"oh-ssssssssssssssss-p{page}", "source_id": "oh", "raw_sha256": SHA, "page": page, "unit": unit,
+         "unit_norm": dr.unit_norm(unit), "month": "2026-09", "measure": "persons", "value": value,
+         "model": "claude-haiku-4-5", "result_type": "succeeded", "notes": ""}
+        for page, unit, value in rows
+    ])
+
+
+def _oh_diff(reads):
+    d = dr.diff(reads, dr.parser_cells(_oh_interim(), "oh", [SHA]))
+    return {r["unit_norm"]: r for r in d.iter_rows(named=True)}
+
+
+def test_ohios_rebuilt_unit_is_a_parser_cell_though_derived():
+    cells = dr.parser_cells(_oh_interim(), "oh", [SHA])
+    assert sorted(cells["parser_unit"].to_list()) == ["Def/Paulding", "Licking"]
+
+
+def test_the_reads_of_defiance_and_paulding_are_added_before_the_comparison():
+    # The September 2026 report prints Defiance 3,720 and Paulding 1,551 persons, on two pages.
+    d = _oh_diff(_oh_reads([(6, "Defiance", 3720), (7, "Paulding", 1551), (6, "Licking", 20000)]))
+    cell = d[dr.unit_norm("Def/Paulding")]
+    assert cell["class"] == "agree" and cell["model_value"] == 5271 and cell["model_unit"] == "Defiance + Paulding"
+    assert sorted(cell["custom_ids"]) == ["oh-ssssssssssssssss-p6", "oh-ssssssssssssssss-p7"]
+    assert set(d) == {dr.unit_norm("Def/Paulding"), dr.unit_norm("Licking")}  # no model_only rows for the two counties
+
+
+def test_a_misread_member_shows_as_a_disagreement():
+    d = _oh_diff(_oh_reads([(6, "Defiance", 3720), (7, "Paulding", 1557)]))
+    cell = d[dr.unit_norm("Def/Paulding")]
+    assert cell["class"] == "disagree" and cell["model_value"] == 5277 and cell["parser_value"] == 5271
+
+
+def test_members_are_left_as_read_when_one_is_missing_conflicting_or_beside_the_unit():
+    missing = _oh_diff(_oh_reads([(6, "Defiance", 3720)]))
+    assert missing[dr.unit_norm("Def/Paulding")]["class"] == "parser_only" and missing[dr.unit_norm("Defiance")]["class"] == "model_only"
+    conflicting = _oh_diff(_oh_reads([(6, "Defiance", 3720), (7, "Defiance", 3721), (7, "Paulding", 1551)]))
+    assert conflicting[dr.unit_norm("Def/Paulding")]["class"] == "parser_only" and conflicting[dr.unit_norm("Defiance")]["class"] == "model_conflict"
+    beside = _oh_diff(_oh_reads([(6, "Def/Paulding", 5271), (6, "Defiance", 3720), (7, "Paulding", 1551)]))
+    assert beside[dr.unit_norm("Def/Paulding")]["class"] == "agree" and beside[dr.unit_norm("Paulding")]["class"] == "model_only"
+
+
+def test_a_null_member_makes_the_sum_null():
+    d = _oh_diff(_oh_reads([(6, "Defiance", 3720), (7, "Paulding", None)]))
+    assert d[dr.unit_norm("Def/Paulding")]["class"] == "model_null"
+
+
+def test_reads_of_another_source_are_not_summed():
+    reads = _oh_reads([(6, "Defiance", 3720), (7, "Paulding", 1551)]).with_columns(pl.lit("mo").alias("source_id"))
+    assert dr.sum_member_reads(reads).equals(reads)

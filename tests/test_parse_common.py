@@ -11,7 +11,7 @@ def test_printed_int_reads_bare_and_grouped_digits(cell, value):
     assert printed_int(cell) == value
 
 
-@pytest.mark.parametrize("cell", ["", " ", "16,74", "1,6746", "16,746,", ",746", "16.0", "16,746.00", "-16", "+16", "1e3", "16 746", "$16,746", "n/a", "١٦"])
+@pytest.mark.parametrize("cell", ["", " ", "16,74", "1,6746", "16,746,", ",746", "16.0", "16,746.00", "-16", "+16", "1e3", "16 746", "$16,746", "n/a", "١٦", "0,123", "000,123", "01,234"])
 def test_printed_int_refuses_anything_else(cell):
     assert printed_int(cell) is None
 

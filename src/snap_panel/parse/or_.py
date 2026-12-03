@@ -188,6 +188,18 @@ def _check_metrics(metrics, source_name: str) -> None:
         raise ParseError(f"{source_name}: metric aggregation rules changed: {agg}")
 
 
+def _check_unread(data: dict, source_name: str) -> None:
+    """Raise unless a column that is read past is in `cty`, `sw` and `metrics` together, or in none."""
+    ids = {m.get("id") for m in data["metrics"]}
+    for col in UNREAD_COLUMNS:
+        where = {"cty": col in data["cty"], "sw": col in data["sw"], "metrics": col in ids}
+        if len(set(where.values())) != 1:
+            raise ParseError(
+                f"{source_name}: {col} is in {[k for k, v in where.items() if v]} and not in {[k for k, v in where.items() if not v]}; "
+                "it is read past only where all three carry it"
+            )
+
+
 def _period(month: str) -> tuple[date, date]:
     y, m = int(month[:4]), int(month[5:])
     return date(y, m, 1), date(y, m, calendar.monthrange(y, m)[1])
@@ -199,6 +211,7 @@ def parse_dashboard(html: str, *, vintage: str, raw_sha256: str, source_name: st
     _check_metrics(data["metrics"], source_name)
     cty = _columns(data["cty"], CTY_KEYS, "cty", source_name)
     sw = _columns(data["sw"], SW_KEYS, "sw", source_name)
+    _check_unread(data, source_name)
 
     printed = {c.get("fips"): c.get("name") for c in data["counties"]}
     if len(printed) != len(data["counties"]) or len(printed) != N_COUNTIES:

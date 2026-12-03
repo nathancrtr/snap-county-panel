@@ -284,3 +284,19 @@ def test_another_new_column_still_refused():
 
     with pytest.raises(ParseError, match="metrics ids"):
         parse_dashboard(_edit_unemp(add_metric), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_unemployment_column_without_its_metrics_entry_is_refused():
+    def no_entry(d):
+        d["metrics"] = [m for m in d["metrics"] if m["id"] != "unemp"]
+
+    with pytest.raises(ParseError, match=r"unemp is in \['cty', 'sw'\] and not in \['metrics'\]"):
+        parse_dashboard(_edit_unemp(no_entry), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_unemployment_column_in_one_table_only_is_refused():
+    def no_sw(d):
+        del d["sw"]["unemp"]
+
+    with pytest.raises(ParseError, match=r"unemp is in \['cty', 'metrics'\] and not in \['sw'\]"):
+        parse_dashboard(_edit_unemp(no_sw), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)

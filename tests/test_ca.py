@@ -521,3 +521,16 @@ def test_a_renamed_rolling_workbook_replaces_its_earlier_name():
     assert latest["cf296"]["CF296 July 2025 and Ongoing.xlsx"].fetch_date == "2026-12-03"
     assert latest["cf296"]["CF296FY24-25.xlsx"].fetch_date == "2026-10-16"
     assert latest["cf256"]["CF256 May 2024 and Ongoing.xlsx"].fetch_date == "2026-12-03"
+
+
+@pytest.mark.parametrize("name, known", [
+    ("CF18FY20-21.xlsx", True),
+    ("CF18 FY20-21.xlsx", True),  # respaced, as CDSS did to the rolling CF 296, the other way round
+    ("cf296fy16-17.XLSX", True),
+    ("CF18FY24-25.xlsx", False),
+    ("CF296 July 2025 and Ongoing.xlsx", False),
+])
+def test_a_documented_refusal_is_known_under_any_spacing_of_its_name(name, known):
+    from snap_panel.commands.ca import known_unparsed
+
+    assert known_unparsed(name) is known

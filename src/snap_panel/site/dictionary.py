@@ -116,7 +116,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
     "issuance_month": ("series", "The month is the month benefits were issued, which may be one month before the month they are for."),
     "pdf_series": ("series", "The value is from the state's earlier PDF reports, not the dashboard the rest of the series comes from."),
-    "derived": ("series", "The source does not print this figure; it is computed from two it does (adults are persons less children)."),
+    "derived": ("series", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, or a combined unit as the sum of its counties' rows)."),
     "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in."),
     "from_prior_month_column": ("series", "Read from a later report's prior-month column; the archive holds no report for the month itself."),
     "from_year_ago_column": ("series", "Read from a later report's year-ago column; the archive holds neither the month's own report nor one whose prior month it is."),

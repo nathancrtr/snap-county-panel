@@ -54,7 +54,7 @@ class ParseError(ValueError):
     pass
 
 
-_PRINTED_INT = re.compile(r"[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+")  # ASCII digits only; \d would take any script's
+_PRINTED_INT = re.compile(r"[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+")  # ASCII digits only; \d would take any script's
 
 
 def printed_int(cell: str, *, dollars: bool = False) -> int | None:
