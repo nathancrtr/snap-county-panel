@@ -4,6 +4,10 @@ One CSV row (district-month) becomes nine measures: total, TA and non-TA each
 for households, persons and benefits. Totals are checked against TA + non-TA
 and flagged `component_mismatch` if they differ.
 
+Counts are bare integers in the vintages archived to October 2026 and grouped
+in threes ("16,746") from December 2026, when the fetcher moved to the
+portal's new export (fetch/socrata.py); both are read.
+
 Refused: a changed header, a duplicate district-month, a non-integer, no
 rows, and a county no district in the file covers (the crosswalk's check).
 A month that lacks a district the file has in other months is a partial
@@ -23,7 +27,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from snap_panel.crosswalk.ny import District, STATE_FIPS, build_ny_crosswalk, normalise_code
-from snap_panel.parse.common import ParseError, StateRow
+from snap_panel.parse.common import ParseError, StateRow, printed_int
 
 SOURCE_ID = "ny"
 PARTIAL_FLAG = "partial_month"  # validate/reconcile.py reads it
@@ -57,10 +61,10 @@ def _int(cell: str, where: str) -> int | None:
     cell = cell.strip()
     if cell == "":
         return None
-    try:
-        return int(cell)
-    except ValueError as e:
-        raise ParseError(f"{where}: non-integer value {cell!r}") from e
+    value = printed_int(cell)
+    if value is None:
+        raise ParseError(f"{where}: non-integer value {cell!r}")
+    return value
 
 
 def district_names(data: bytes) -> dict[int, str]:
