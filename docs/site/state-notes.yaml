@@ -52,7 +52,7 @@ co:
   series: null
 fl:
   checked: 2026-11-03
-  source: "67 counties, from the Department of Children and Families' monthly caseload workbook; a 68th code, 99, is not explained in the source."
+  source: "67 counties, from the Department of Children and Families' monthly caseload workbook. A 68th code, 99, which the source does not explain, holds a few applications and no participation count, so it is in the download and not on this page."
   ratio: "Florida's count runs 0.1 to 1.5 percent above FNA in all but four months: January 2023 is 1.2 percent below on persons, the two months after Hurricanes Helene and Milton (November and December 2024) are 5 to 10 percent below and marked as a disaster period, and June 2026, FNA's preliminary month, is 3 to 5 percent below."
   series: null
 il:
