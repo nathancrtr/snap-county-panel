@@ -9,6 +9,13 @@ offices but are reported together; the SNAP table misprints it "Def/Paudling"
 in some months. A combined unit gets county_fips None and its members listed
 in COMBINED_UNITS so a consumer can allocate or aggregate explicitly.
 
+From the September 2026 report the SNAP table prints Defiance and Paulding as
+two rows and no "Def/Paulding" row, with no note. The panel keeps the combined
+unit (decided 2026-12-03): the parser adds the two rows back into
+"Def/Paulding" from the month `SPLIT_FROM` names, so the unit keeps its
+series from January 2025 and its change from July 2025. The two counties'
+own figures stay in the archived reports and are not units.
+
 Two rows are not geographic: "No Caseworker Assigned" (cases with no county
 caseworker, counted in the statewide total) and "Statewide".
 """
@@ -30,6 +37,8 @@ COMBINED_UNITS = {
     "Def/Paulding": ("Defiance", "Paulding"),
     "South Central": ("Hocking", "Ross", "Vinton"),
 }
+# combined unit -> the first report month that prints its members as rows of their own
+SPLIT_FROM = {"Def/Paulding": "2026-09"}
 # misprints seen in the reports -> the name used for the unit id
 NAME_ALIASES = {"Def/Paudling": "Def/Paulding"}
 

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/oh/2026-12-03/2026-09_Caseload_Summary_Report_September_2026.pdf",
+  "url": "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/pams/Caseload_Summary_Report_September_2026.pdf",
+  "raw_sha256": "59fa2e0d8bef9e56ac59418190c88c8db7704ad199ff0ea970c0ff9075b47310",
+  "fetch_date": "2026-12-03",
+  "why_this_month": "the first report that prints Defiance and Paulding as rows of their own, with no Def/Paulding row"
+}

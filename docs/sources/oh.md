@@ -49,7 +49,18 @@ counties. Two more rows are not places. "No Caseworker Assigned" holds cases wit
 county caseworker, counted in the statewide total; it is unit
 `oh:no_caseworker_assigned`, which makes the panel's 86 units for Ohio.
 "Statewide" is kept as `oh:state` with the flag `state_total`, to check the
-86 against, and is never added to them. (A unit's id is the
+86 against, and is never added to them.
+
+From the September 2026 report the SNAP table prints Defiance and Paulding
+as two rows and no "Def/Paulding" row, with no note saying why (September:
+Defiance 3,720 persons and Paulding 1,551, together 5,271; the combined row
+had 5,340 in August). The panel keeps the combined unit, so that it keeps
+its series and its change from July 2025 (decided 2026-12-03): from
+September 2026 the parser adds the two rows together, measure by measure,
+into `oh:def_paulding` and flags those rows `derived`. The two counties'
+own figures are in the archived reports and are not units. The split's
+first month is named in `crosswalk/oh.py` (`SPLIT_FROM`); the two rows
+printed apart before it, or beside a combined row, stop the parse. (A unit's id is the
 `source_unit_id` column: the state's code, a colon, and a name.)
 
 ## 4. Measures
