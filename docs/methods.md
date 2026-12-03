@@ -254,9 +254,9 @@ percent above on persons, 8.4 on households). The state's report says July
 unconfirmed. The report calls its dollars net expenditures and does not
 define the term for SNAP; they run within 1 percent of FNA in 30 of 43
 months. November 2025's include $2.7 million of state funds, by the
-report's footnote. One printed total, participants
-in September 2023, is five under the sum of its rows and carries
-`component_mismatch`.
+report's footnote, and carry `state_funds_in_benefits`. One printed total,
+participants in September 2023, is five under the sum of its rows and
+carries `component_mismatch`.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to

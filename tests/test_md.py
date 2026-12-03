@@ -18,6 +18,8 @@ from snap_panel.parse.md import STATE_UNIT_ID, fiscal_months, parse_editions, pa
 FIX = Path(__file__).parent / "fixtures" / "md"
 SFY2024 = FIX / "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf"
 SFY2027 = FIX / "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf"
+# The three SNAP pages of the SFY 2026 report, cut from the archived file (the sidecar says how).
+SFY2026 = FIX / "pages-18-20" / "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf"
 LISTING = FIX / "listing.html"
 CENSUS = Path(__file__).parent / "fixtures" / "census" / "national_county2020_md.txt"
 FOLDER = "https://dhs.maryland.gov/documents/Data%20and%20Reports/FIA/Statistical%20Reports/"
@@ -615,3 +617,35 @@ def test_fetch_refuses_a_listing_that_skips_a_fiscal_year(tmp_path):
     with pytest.raises(RuntimeError, match="no SFY 2023 report"):
         fetch_md(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 3), client=_client(html.replace("SFY-2023-All", "Old-SFY-2023-All")))
     assert not list((tmp_path / "data" / "raw" / "md").glob("*/*.pdf"))
+
+
+def test_november_2025_dollars_carry_the_state_funds_flag():
+    # SFY 2026, page 20: the footnote under the net expenditures table says "November 2025
+    # includes $2,685,524 in state funds". Allegany's cells read from the page.
+    rows = _report(SFY2026, 2026)
+    flagged = [r for r in rows if "state_funds_in_benefits" in r.flags]
+    assert {(r.month, r.measure) for r in flagged} == {("2025-11", "benefits_usd")} and len(flagged) == 25
+    november = _one(rows, "md:24001", "benefits_usd", "2025-11")  # $2,282,832.34
+    assert november.value == 2_282_832 and november.flags == ("state_funds_in_benefits", "cents_rounded")
+    october = _one(rows, "md:24001", "benefits_usd", "2025-10")  # $2,329,756.54
+    assert october.value == 2_329_757 and october.flags == ("cents_rounded",)
+    assert "state_funds_in_benefits" not in _one(rows, "md:24001", "persons", "2025-11").flags
+
+
+def test_state_funds_footnote_must_say_what_the_flag_says():
+    pages = snap_pages(SFY2026.read_bytes())
+    dollars = next(i for i, (_n, lines) in enumerate(pages) if lines[2].startswith("Expenditures"))
+    footnote = next(line for line in pages[dollars][1] if "in state funds" in line)
+    # The footnote gone, or giving another amount, while the edition still prints November 2025.
+    for new in (footnote.replace("$2,685,524", "$2,700,000"), "*A note about something else."):
+        with pytest.raises(ParseError, match="the footnote no longer says 'November 2025 includes"):
+            _pages(_edit(pages, dollars, footnote, new), sfy=2026, through="2026-06")
+
+
+def test_state_funds_footnote_for_an_unnamed_month_rejected(pages27):
+    # The SFY 2027 dollars page has no footnote; one that speaks of state funds must be named first.
+    dollars = next(i for i, (_n, lines) in enumerate(pages27) if lines[2].startswith("Issuances"))
+    code = pages27[dollars][1][-1]
+    assert code == "FSP2-20"
+    with pytest.raises(ParseError, match="speaks of state funds for a month STATE_FUNDS does not name"):
+        _pages(_edit(pages27, dollars, code, "*September 2026 includes $1,000,000 in state funds. FSP2-20"), sfy=2027, through="2026-10")

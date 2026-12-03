@@ -36,6 +36,12 @@ measure, to the cent for dollars. The one printed total that does not is named
 in KNOWN_MISMATCHES with both figures; it is kept as printed with
 `component_mismatch`, and that cell printing anything else stops the parse.
 
+A month whose dollars the report's footnote says include state funds is named
+in STATE_FUNDS with the footnote's words, and its 25 `benefits_usd` rows carry
+`state_funds_in_benefits`. An edition that prints the month without those
+words, or a dollars table whose footnote speaks of state funds for a month
+not named here, stops the parse.
+
 Each edition restates its whole fiscal year, and the year in progress is
 reissued every month. `parse_editions` reads every archived edition and keeps
 the newest copy of each month, the one from the edition that prints the most
@@ -108,6 +114,11 @@ ROW_NAMES = [*JURISDICTIONS, STATE_ROW_NAME]
 # participants total is five under its rows in the SFY 2024 report.
 KNOWN_MISMATCHES = {("persons", "2023-09"): (681830, 681825)}
 
+# month -> the words of the net expenditures table's footnote that say the month's dollars
+# include state money. November 2025 is the month of the federal funding lapse.
+STATE_FUNDS = {"2025-11": "November 2025 includes $2,685,524 in state funds"}
+STATE_FUNDS_FLAG = "state_funds_in_benefits"
+
 _COUNT = re.compile(r"^\d{1,3}(,\d{3})*$")
 _DOLLARS = re.compile(r"^\$\d{1,3}(,\d{3})*\.\d\d$")
 
@@ -146,8 +157,9 @@ def _header(lines: list[str], sfy: int, where: str) -> str:
     return LABELS[label]
 
 
-def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[int]]]:
-    """measure, and row name -> one value per published month (the average checked and dropped)."""
+def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[int]], str]:
+    """measure, row name -> one value per published month (the average checked and dropped), and
+    the text under State Totals (the footnote and the page code) as one string."""
     measure = _header(lines, sfy, where)
     body = lines[3:]
     if len(body) < len(ROW_NAMES):
@@ -180,7 +192,7 @@ def _table(lines: list[str], sfy: int, where: str) -> tuple[str, dict[str, list[
         if abs(2 * (average * n - total)) > n:
             raise ParseError(f"{where} row {name!r}: the last cell, {average}, is not the average of the {n} before it "
                              f"({total}/{n}); a month or the average is blank")
-    return measure, {name: v[:n] for name, v in table.items()}
+    return measure, {name: v[:n] for name, v in table.items()}, " ".join(body[len(ROW_NAMES) :])
 
 
 def snap_pages(data: bytes) -> list[tuple[int, list[str]]]:
@@ -209,7 +221,9 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, v
     tables: dict[str, dict[str, list[int]]] = {}
     for number, lines in pages:
         where = f"SFY {sfy} page {number}"
-        measure, table = _table(lines, sfy, where)
+        measure, table, footer = _table(lines, sfy, where)
+        if measure == "benefits_usd":
+            dollars_footer, dollars_where = footer, where
         if measure in tables:
             raise ParseError(f"{where}: a second {measure} table")
         tables[measure] = table
@@ -223,6 +237,13 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, v
     if months[-1] != through:
         raise ParseError(f"SFY {sfy}: the tables print {len(months)} months, {months[0]} to {months[-1]}, and the file name says "
                          f"the edition runs through {through}; a month is blank")
+
+    state_funds = {m for m in months if m in STATE_FUNDS}
+    for m in state_funds:
+        if STATE_FUNDS[m] not in dollars_footer:
+            raise ParseError(f"{dollars_where}: the footnote no longer says {STATE_FUNDS[m]!r}")
+    if "state funds" in dollars_footer.lower() and not state_funds:
+        raise ParseError(f"{dollars_where}: the footnote speaks of state funds for a month STATE_FUNDS does not name: {dollars_footer!r}")
 
     rows: list[StateRow] = []
     for measure in MEASURES:
@@ -246,6 +267,8 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, v
                     if parts != total:
                         flags.append("component_mismatch")
                 if measure == "benefits_usd":
+                    if month in state_funds:
+                        flags.append(STATE_FUNDS_FLAG)
                     if value % 100:
                         flags.append("cents_rounded")
                     value = _dollars(value)

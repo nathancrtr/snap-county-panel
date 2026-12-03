@@ -22,7 +22,10 @@ eleven of them below 1, with a median of 1.0006. Missouri's and Indiana's median
 returns as FNA's cost is, and the panel treats them as it does every state's. May and June
 2023 are at 1.20 and April and May 2024 at 1.08; no month is outside 0.95 to 1.60.
 November 2025 (1.028) includes $2,685,524 of state funds, by the report's footnote, and
-would be at 1.006 without them; no flag marks those dollars. Dollars are printed to the
+would be at 1.006 without them; its 25 dollar rows carry `state_funds_in_benefits`. The
+same footnote says "the state's typical share would have been $706,902", so some state
+money for the $50 supplement it describes may be in other months' dollars too; the report
+does not say. Dollars are printed to the
 cent and rounded half up (`cents_rounded`), so the units' dollars can differ from the
 state row's by a few dollars.
 
@@ -52,6 +55,12 @@ Decisions (2026-12-02):
   starts in January 2023 (`FIRST_MONTH`), as Virginia's and Missouri's do.
 - No `series_break`. The SFY 2027 report renames two labels ("Recipients", "Net
   Issuances") and the numbers continue the series.
+- November 2025's dollars carry `state_funds_in_benefits` (Nathan's decision, 2026-12-02).
+  The flag is on `benefits_usd` only, on all 24 jurisdictions and the state row, since the
+  report gives the amount statewide. The parser names the month with the footnote's words
+  and stops if an edition prints the month without them, or if a dollars footnote speaks of
+  state funds for a month it does not name. `includes_state_funded` was not used, because it
+  marks a whole series whose count of people includes a state program.
 - The applications tables (pages 15 to 17) and the tables by age (pages 22 to 27) are not
   read yet (issue #40).
 
