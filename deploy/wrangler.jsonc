@@ -8,8 +8,10 @@
   // No public workers.dev address while the repository is private; the
   // custom domain goes in `routes` when the page goes public. Preview URLs
   // stay on: `deploy-site.sh` without --production uploads a version under
-  // the alias `preview`, and every *-snap-county-panel preview hostname sits
-  // behind Cloudflare Access (set in the dashboard, checked 2026-11-08).
+  // the alias `preview`. The Worker sits behind Cloudflare Access (set in
+  // the dashboard), and an Access application for the `preview` hostname
+  // alone lets everyone through, so that address is open and every other
+  // *-snap-county-panel hostname asks for a login (checked 2026-12-02).
   "workers_dev": false,
   "preview_urls": true,
   "assets": {
