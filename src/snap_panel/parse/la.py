@@ -96,14 +96,22 @@ so when two months of one report share the State Total and every category
 total (`repeated_closure_months`), every closure count of both is null and
 flagged `source_defect`.
 
-SNAP moved from the Department of Children and Family Services to the
-Louisiana Department of Health on October 1, 2025. The move did not change
-the published series, so no row carries `series_break` (decided 2026-12-01;
-October 2025 carried it until then). The old department's site went on
-serving this same file, and its copies captured after the move equal the
-Department of Health's in every cell, October 2025 included; no parish
-shifts between September and October (docs/sources/la.md, section 11). The
-November 2025 shutdown flag is the panel builder's.
+SNAP moved from the Department of Children and Family Services (DCFS) to the
+Louisiana Department of Health (LDH) on October 1, 2025. The move left the
+count unchanged, so no row carries `series_break`: DCFS's site went on
+serving the participation, age and applications files after the move, its
+copies of those three equal LDH's in every cell for July to October 2025, and
+no parish shifts between September and October (docs/sources/la.md, section
+11). The November 2025 shutdown flag is the panel builder's.
+
+The closures file is the exception. DCFS's copies date the same pages a
+month earlier than LDH's: LDH's pages for closures effective October and
+November 2025 are the ones DCFS printed as September and October, and LDH's
+September 2025 page is in no DCFS copy. Which heading is right is not known,
+so every closure row of the three months named in EFFECTIVE_MONTH_DISPUTED
+keeps its printed value and carries `effective_month_disputed`. Each entry
+holds the State Total its page prints; a named month printing any other total
+raises, so a corrected file stops the parse and the flag is revisited.
 """
 
 from __future__ import annotations
@@ -229,6 +237,11 @@ CLOSURE_CATEGORIES = {
 CLOSURE_NOTES = {
     "August REDETS & SRs were extended one month due to Tropical Storm Arthur": "redets_extended_storm",
 }
+# Effective month -> the State Total its page prints in LDH's SFY 2026 closures report, for the
+# months whose headings DCFS's copies of the report put a month earlier (docs/sources/la.md,
+# section 11). Every closure row of these months keeps its value and carries DISPUTED_FLAG.
+EFFECTIVE_MONTH_DISPUTED = {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
+DISPUTED_FLAG = "effective_month_disputed"
 
 _MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{4})$", re.I)
 _CLOSURE_MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") Report - Closures Effective (" + "|".join(MONTHS) + r") (\d{4})$", re.I)
@@ -660,8 +673,12 @@ def parse_sfy(files: dict[str, ReportFile], *, sfy: int) -> list[StateRow]:
                     emit(files[kind], unit_id, fips, name, month, measure, value, flags)
     repeated = repeated_closure_months(closures)
     for month, c in sorted(closures.items()):
+        disputed = EFFECTIVE_MONTH_DISPUTED.get(month)
+        if disputed is not None and c.values["closures_total"] != disputed:
+            raise ParseError(f"closures {month} page {c.page}: State Total prints {c.values['closures_total']}, not the {disputed} "
+                             "EFFECTIVE_MONTH_DISPUTED names; LDH has changed the page, so check its heading and the entry")
         for measure, value in c.values.items():
-            flags = ["state_total", "closure_effective_month", *c.flags]
+            flags = ["state_total", "closure_effective_month", *c.flags, *([DISPUTED_FLAG] if disputed is not None else [])]
             if month in repeated:
                 value = None
                 flags.append("source_defect")

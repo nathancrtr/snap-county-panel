@@ -13,6 +13,7 @@ from snap_panel.fetch.archive import USER_AGENT
 from snap_panel.fetch.la import discover_reports, fetch_la, index_url
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.la import (
+    EFFECTIVE_MONTH_DISPUTED,
     ReportFile,
     Row,
     _check_row,
@@ -403,6 +404,41 @@ def test_a_closures_page_printed_twice_is_a_source_defect_in_both_months(rows):
     assert not [r for r in rows if "source_defect" in r.flags and r.month not in ("2025-12", "2026-02")]
     # Participation in those months is untouched.
     assert _one(rows, "la:state", "persons", "2025-12").value is not None
+
+
+def test_closures_whose_effective_month_is_disputed_keep_their_figures_and_are_flagged(rows):
+    # Closures page 11, "August Report - Closures Effective SEPTEMBER 2025": "State Total 26,468 100.00%";
+    # page 10, "September Report - Closures Effective OCTOBER 2025": "State Total 23,539 100.00%",
+    # "Procedural Reasons Total 16,795 71.35%"; page 9, "October Report - Closures Effective NOVEMBER
+    # 2025": "State Total 23,254 100.00%". DCFS's copies of the report date the October and November
+    # pages a month earlier and hold no September page (docs/sources/la.md, section 11).
+    assert [_one(rows, "la:state", "closures_total", m).value for m in ("2025-09", "2025-10", "2025-11")] == [26468, 23539, 23254]
+    assert _one(rows, "la:state", "closures_procedural_total", "2025-10").value == 16795
+    assert EFFECTIVE_MONTH_DISPUTED == {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
+    for month in ("2025-09", "2025-10", "2025-11"):
+        closure_rows = [r for r in rows if r.month == month and r.measure.startswith("closures_")]
+        assert len(closure_rows) == 36
+        assert all("effective_month_disputed" in r.flags for r in closure_rows)
+        assert all(r.value is not None for r in closure_rows if "not_reported" not in r.flags)
+    assert {r.month for r in rows if "effective_month_disputed" in r.flags} == {"2025-09", "2025-10", "2025-11"}
+    assert not [r for r in rows if "effective_month_disputed" in r.flags and not r.measure.startswith("closures_")]
+    # The months either side carry no such flag: page 12, effective August 2025, "State Total 25,941".
+    r = _one(rows, "la:state", "closures_total", "2025-08")
+    assert r.value == 25941 and r.flags == ("state_total", "closure_effective_month")
+
+
+def test_a_disputed_months_changed_total_stops_the_parse(words):
+    # Page 10 (effective October 2025) changed so its own totals still agree: State Total 23,539 -> 23,540,
+    # "Other Reasons Total 908 3.86%" and "Client Request 908 3.86%" -> 909. The page alone parses;
+    # the State Total no longer equals the one EFFECTIVE_MONTH_DISPUTED names, so parse_sfy stops.
+    pages = copy.deepcopy(words["closures"])
+    _cell(pages, 10, "State", "23,539")["text"] = "23,540"
+    _cell(pages, 10, "Other", "908")["text"] = "909"
+    _cell(pages, 10, "Client", "908")["text"] = "909"
+    assert parse_closures(pages)["2025-10"].values["closures_total"] == 23540
+    files = {k: ReportFile(words[k], "x", "x") for k in ("part_reg", "age", "apps")} | {"closures": ReportFile(pages, "x", "x")}
+    with pytest.raises(ParseError, match="closures 2025-10 page 10: State Total prints 23540, not the 23539 EFFECTIVE_MONTH_DISPUTED names"):
+        parse_sfy(files, sfy=2026)
 
 
 def test_repeated_closure_months_compares_the_totals(words):

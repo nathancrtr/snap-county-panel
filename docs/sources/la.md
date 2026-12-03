@@ -19,10 +19,13 @@ Hurricane Francine. August and September 2026 are `fns_missing`.
 The program moved from DCFS to the Louisiana Department of Health on October 1, 2025, and
 the published series did not change with it, so October 2025 is not a `series_break`
 (decided 2026-12-01, issue #15; it was one from 2026-10-12 until then, and every later row
-carried `after_series_break`). The old department's site went on serving the same file,
-its copies equal LDH's in every cell through October 2025, and no parish shifts between
-September and October (section 11). The ratio to FNA runs through the move (persons 1.014
-in September 2025, 1.004 in October). Closures are statewide only and dated by the month they took effect
+carried `after_series_break`). The old department's site went on serving the
+participation, age and applications reports, its copies equal LDH's in every cell through
+October 2025, and no parish's count jumps between September and October (section 11). The
+ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 in October).
+The closures report is the exception: the two departments' copies date three of its pages
+a month apart, and closures effective September, October and November 2025 carry
+`effective_month_disputed` (decided 2026-12-02; section 11). Closures are statewide only and dated by the month they took effect
 (`closure_effective_month`). Closures effective December 2025 and February 2026 print the
 same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
 September 2026 carry `redets_extended_storm`; the deferred cases came due in October, whose
@@ -311,9 +314,10 @@ no counts of ABAWDs, exemptions or work registrants.
 
 The parser flagged October 2025 `series_break` from 2026-10-12 because the program changed
 agencies that month and the reporting system might have changed with it. Issue #15 asked for
-a parish-by-parish comparison across the month. Two checks, both against it being a break:
+a parish-by-parish comparison across the month. Two of the three checks below are against it
+being a break, and the third found a discrepancy of another kind in one report.
 
-**The file is the same file.** DCFS's site went on serving the SFY 2026 participation
+**Three of the four files are the same files.** DCFS's site went on serving the SFY 2026 participation
 report after the move, under the path LDH uses, and the Wayback Machine holds four captures
 of it. Each was read with `parse/la.py` and set beside LDH's copy as archived on 2026-10-04
 (`data/raw/la/2026-10-04/fy2026_FS_Part_Reg.pdf`), month by month: 64 parish rows, the
@@ -328,8 +332,11 @@ Other and Virtual rows and STATE TOTALS, seven columns each, 483 cells a month.
 
 The capture address is
 `https://web.archive.org/web/<timestamp>id_/https://<host>/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Part_Reg.pdf`.
-So the months before the move are, at LDH, what DCFS published, and October 2025, the first
-month under LDH, was printed in the same report on DCFS's own site. The age and applications
+All four captures were made after the move, so they show that the months before it are, at
+LDH, what DCFS's site was serving after October 1, and that October 2025, the first month
+under LDH, was printed in the same report on DCFS's own site. They show that no month was
+restated. They cannot show how October was counted, which rests on the comparison of
+parishes below. The age and applications
 reports are the same files too: DCFS's copies captured 2025-12-17 06:46:12
 (`fy2026_FS_Age.pdf`, SHA-256 `bb3dcf114585025fead97f0f3343fb02fbe30a35e80a2fd3890313d93268d1d2`;
 `fy2026_FS_Apps.pdf`, `577402a98cb10c2c39c642f1d7b1b39578fe85d4f00f61f918c1129f03f06b47`)
@@ -354,11 +361,16 @@ The figures are each page's State Total, and the pages match reason by reason: D
 Effective OCTOBER 2025", DCFS's October page is LDH's November page, and LDH's September
 page (26,468) is in no DCFS copy. Which heading is right is not known from the files. The
 panel follows LDH's file, the one the parser reads, and the closures panel's note on the
-page says so. This is a question about three months' labels in one report, like the page
-that file prints twice (section 8), and not a change in what a closure is; whether to flag
-closures effective September to November 2025 is undecided.
+page says so. Closures effective September, October and November 2025 carry
+`effective_month_disputed` (decided 2026-12-02): the values are as LDH prints them, the
+months are drawn and marked, and the parser names each month with its State Total (26,468,
+23,539 and 23,254) and stops if LDH's file ever prints another, so a corrected file is
+looked at before the flag is dropped. DCFS's copies end at their October page, so whether
+LDH's later pages are also a month later than DCFS would have dated them cannot be checked,
+and they carry no flag. This is a question about the labels in one report, like the page
+that file prints twice (section 8); nothing in either copy changes what a closure is.
 
-**No parish shifts.** From the panel (`scripts/check_series_continuity.py la 2025-10 --first
+**No parish's count jumps.** From the panel (`scripts/check_series_continuity.py la 2025-10 --first
 2024-07`), September to October 2025 against the 25 other pairs of consecutive months since
 July 2024, for units with 500 or more at July 2025:
 
@@ -379,11 +391,24 @@ The same 65 units report on both sides. Applications received fall from 34,449 i
 September 2025 to 26,693 in October, the month of the move and the first of the federal
 funding lapse, after falling from 40,169 to 34,927 a year earlier; certifications (17,240
 to 16,293) and rejections (17,607 to 16,717) move less. That is a month's count inside one
-unchanged report, not a new definition, so the applications and closures rows lose the
-flag with the rest.
+unchanged report, so the applications rows lose the flag with the rest, and the closures
+rows lose `series_break` and take the flag described above.
 
-What this cannot show: a change in how cases are counted that left every published number
-where it would have been. Nothing in the files or on either agency's page describes one.
+The level of the ratio does not move either: over the 12 months before October 2025 its
+median is 1.0062 on persons and 1.0067 on households, and over the 10 months from it 1.0056
+and 1.0053.
+
+What this can and cannot show. The spread and the count of parishes far from their own
+history find a change that differs from parish to parish. A change that moved every parish
+by the same proportion would show only in the ratio to FNA, and the ratio's level differs
+by about a tenth of a percent across the move, so a lasting shift of that kind would have
+to be smaller than that. Nothing in the files or on either agency's page describes a
+change in how cases are counted.
+
+One other month in the window does stand out on this check, and it is before the baseline:
+from December 2024 to January 2025 the state's households fell 4.74 percent, 15 parishes
+were far from their own history on households and 19 on adults, and the spread was the
+widest of the 26 pairs. It carries no flag and has not been looked into.
 
 ## Parser brief
 

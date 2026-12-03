@@ -32,10 +32,10 @@ always from July 2025.
 The headline is about the segment holding the state's latest usable month:
 its `latest_month` is the latest month in that segment where the state and
 FNA are both usable and neither carries a HEADLINE_SKIP_FLAGS flag, and the
-two changes are printed only when the segment's base is July 2025. Louisiana
-and Texas, whose current series starts after their breaks, and Oregon carry
-`baseline_is_2025_07: false` and no change; the baseline is never moved
-otherwise.
+two changes are printed only when the segment's base is July 2025. A state
+whose current series starts after a break, and one whose series starts after
+July 2025 (Oregon), carry `baseline_is_2025_07: false` and no change; the
+baseline is never moved otherwise.
 
 Unit files carry the rows of PAGE_MEASURES only; the other measures are in
 the panel Parquet the page links.

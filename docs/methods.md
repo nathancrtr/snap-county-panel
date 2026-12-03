@@ -130,13 +130,14 @@ state changed its reporting form; its application counts run through. A
 change of agency or of file format that leaves the count alone is not a
 break: Louisiana's program changed departments in October 2025 and Texas's
 series moves from workbooks to a dashboard in September 2025, and in
-neither does any county's count shift (their notes in `docs/sources/` have
-the comparison).
+neither does any county's count jump or the ratio to FNA change level
+(their notes in `docs/sources/` have the comparison and what it cannot
+show).
 
 The panel also marks which side of a break each month is on, measured from
 July 2025: `before_series_break` on the months before a break that falls at
 or before July 2025 (Illinois before July 2025), and `after_series_break`
-on the months from a break that falls after it (no state has one today).
+on the months from a break that falls after it.
 These two flags serve a comparison with July
 2025, the month the One Big Beautiful Bill Act (Public Law 119-21) was
 signed. It tightened SNAP's work requirement for adults without dependent
@@ -242,9 +243,10 @@ months match FNA to within 0.5 percent; the other 18 are partial.
 **Louisiana** reports by parish (Louisiana's counties), with one
 virtual office that has no parish. The program moved to the state's
 Department of Health in October 2025, and the published series runs through
-the move unchanged. It matches
-FNA to within 2 percent except November 2025 (the funding lapse) and March
-2026.
+the move unchanged. It matches FNA to within 2 percent except November 2025
+(the funding lapse) and March 2026. Its closures report is the one file
+the two departments' copies date differently: the closures printed for
+September to November 2025 carry `effective_month_disputed`.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to
@@ -336,7 +338,7 @@ end of the month, flagged
 households, 2 to 4 percent in most months. The months to August 2025 come
 from the state's workbooks, in the Wayback Machine, and the months from
 September 2025 from its dashboard. The count does not change with the
-source: no county shifts between August and September, and the ratio to FNA
+source: no county's count jumps between August and September, and the ratio to FNA
 runs straight through (1.023 in August 2025, 1.028 in September). The two
 sources share no month, so this rests on that continuity. The call centers
 and the state office have no county.

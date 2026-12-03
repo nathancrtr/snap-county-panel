@@ -171,12 +171,17 @@ def test_every_texas_unit_has_a_row_for_every_month_in_both_shapes(aug25):
         assert len({(r.source_unit_id, r.measure) for r in rows}) == 257 * 8 == len(rows)
 
 
-def test_month_flags_are_the_same_on_both_sides_of_the_change_of_source():
+def test_no_fixture_row_of_either_shape_is_a_series_break(aug25):
     # The workbooks end at August 2025 and the dashboard starts at September. The count does not
-    # change there (docs/sources/tx.md), so one function gives both shapes the same flags and no
-    # month is a series break.
-    from snap_panel.parse.tx import month_flags
-    assert month_flags("2025-08") == month_flags("2025-09") == month_flags("2025-10") == ("month_end_count",)
+    # change there (docs/sources/tx.md), so the last workbook month and the first dashboard month
+    # carry the same flags, and no row of any fixture, workbook or dashboard, is a series break.
+    sep25 = parse_crosstab_csv(decode_dashboard_text(SEP25.read_bytes()), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    sep26 = parse_dashboard_csv(SEP26.read_text(encoding="utf-8-sig"), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    assert _one(aug25, ANDERSON, "2025-08", "persons").flags == _one(sep25, ANDERSON, "2025-09", "persons").flags == ("month_end_count",)
+    assert _one(aug25, STATE_UNIT_ID, "2025-08", "persons").flags == _one(sep25, STATE_UNIT_ID, "2025-09", "persons").flags
+    rows = [*aug25, *_workbook(JUL25, expected_month="2025-07"), *_workbook(NOV22), *sep25, *sep26]
+    assert {r.month for r in rows} == {"2022-11", "2025-07", "2025-08", "2025-09", "2026-09"}
+    assert not [r for r in rows if "series_break" in r.flags]
 
 
 def test_the_first_dashboard_month_is_not_a_series_break():

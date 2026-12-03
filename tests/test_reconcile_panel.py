@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 
 from snap_panel.panel import SCHEMA, SERIES_BREAKS, build_panel
-from snap_panel.parse import il, la, or_, tx
+from snap_panel.parse import il, or_
 from snap_panel.validate.reconcile import reconcile
 
 
@@ -126,13 +126,15 @@ def test_reconcile_partial_month_is_not_compared():
 
 def test_series_breaks_table_agrees_with_the_parsers():
     assert SERIES_BREAKS == {"il": il.SPECIALTY_FROM}
-    # Oregon starts after the baseline, Texas changes source and Louisiana changes agency: none is a break.
-    assert "series_break" not in or_.FLAGS and "series_break" not in tx.month_flags(tx.DASHBOARD_FROM)
-    assert not hasattr(la, "SERIES_BREAK_FROM")
+    # Oregon starts after the baseline, which is no break. Louisiana's change of agency and Texas's
+    # change of source are none either; test_la.py and test_tx.py check that no row of their
+    # fixtures carries series_break.
+    assert "series_break" not in or_.FLAGS
 
 
 def test_build_panel_series_break_period_flags(tmp_path: Path, monkeypatch):
-    # No source breaks after the baseline today, so one is made up ("xx") to keep that path tested.
+    # A made-up source ("xx") with a break after the baseline keeps that path tested whichever
+    # sources have one.
     import snap_panel.panel as panel_module
     monkeypatch.setattr(panel_module, "SERIES_BREAKS", {**SERIES_BREAKS, "xx": "2025-10"})
     interim, panel_dir = tmp_path / "interim", tmp_path / "panel"

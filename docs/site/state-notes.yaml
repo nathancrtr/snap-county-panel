@@ -74,7 +74,7 @@ la:
     la_closures:
       - "A month here is the month the closures took effect, one after the month of the report that counts them."
       - "December 2025 and February 2026 are not drawn: the state's PDF prints one page for both months, two reasons apart, and does not say which month it holds."
-      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. Copies of this report from the old department's site date two of its pages a month earlier than the Department of Health's file does: the closures shown here for October and November 2025 were printed there as September and October, and September's were not there. The chart follows the Department of Health's file."
+      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. Copies of this report from the old department's site date two of its pages a month earlier than the Department of Health's file does: the closures shown here for October and November 2025 were printed there as September and October, and September's were not there. The chart follows the Department of Health's file and marks the three months. The old department's copies stop there, so whether later months are dated the same way cannot be checked."
       - "For September 2026 the source notes that redeterminations and semi-annual reports were extended a month for Tropical Storm Arthur. The cases came due in October, so read the two months together: closures for a missed redetermination or semi-annual report were 8,868 in August, 98 in September and 14,876 in October."
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:
@@ -155,7 +155,7 @@ tn:
 tx:
   checked: 2026-12-01
   source: "254 counties, plus Call Center and State Office rows for cases with no county, from the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
-  ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard; no county's count shifts between the two."
+  ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard; no county's count jumps between the two."
   series: null
 va:
   checked: 2026-11-03

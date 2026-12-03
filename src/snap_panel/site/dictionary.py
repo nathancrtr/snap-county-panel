@@ -104,6 +104,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "series_break": ("event", "The first month of a new series: the count's definition changed this month."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
     "redets_extended_storm": ("event", "Louisiana's footnote for the month: \"August REDETS & SRs were extended one month due to Tropical Storm Arthur\"."),
+    "effective_month_disputed": ("event", "Louisiana's two departments date this page of closures a month apart: the figures the Department of Health prints for October and November 2025 are the ones the Department of Children and Family Services' copy of the report printed for September and October, and its September 2025 page is in no earlier copy. Which heading is right is not known."),
     # pair
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
     "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),

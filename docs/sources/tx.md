@@ -185,7 +185,7 @@ Texas month after June 2026 on this date, so July to September 2026 are
 1.027, 1.032, 1.040 and households 1.028, 1.030, 1.014, 1.027, 1.022,
 1.028, 1.022, 1.027, 1.030, 1.035, so `fns_gap` on every month but November
 2025, the shutdown month, when FNA's figure sits closer to HHSC's. The
-ratio runs straight through the break (persons 1.023 in August 2025, 1.028
+ratio runs straight through the change of source (persons 1.023 in August 2025, 1.028
 in September), which answers the open question: the dashboard counts what
 the workbooks counted. Benefits run 0.977 to 1.008 of FNA, no
 `fns_benefits_diverge`. The series now has 67 `fns_gap` and 10
@@ -209,7 +209,7 @@ September 2026.
 HHSC published a workbook a month through August 2025 and a dashboard from September
 2025, and the two share no month, so there is no month to match. The parser flagged
 September 2025 `series_break` on that ground. Issue #15 asked whether any county shifts
-between the last workbook month and the first dashboard month. None does.
+between the last workbook month and the first dashboard month. No county's count jumps.
 
 From the panel (`scripts/check_series_continuity.py tx 2025-09`), August to September 2025
 against the 32 other pairs of consecutive months since January 2024, for units with 500 or
@@ -222,21 +222,36 @@ more at July 2025:
 | Under 5 | +0.42% | 94 | 1.41 | 5 | 0 |
 | 5 to 17 | +0.51% | 157 | 1.68 | 9 | 0 |
 | 18 to 59 | +0.83% | 163 | 1.56 | 13 | 0 |
+| 60 to 64 | +0.44% | 47 | 1.06 | 7 | 0 |
 | 65 and over | +0.99% | 83 | 0.77 | 11 | 0 |
+| Benefit dollars | +0.47% | 255 | 2.37 | 16 | 0 |
 
 "Far from its own history" is more than five robust standard deviations from the unit's
 usual monthly change, net of the state's; no other month has more than two such units. The
 ratio of HHSC's persons to FNA's steps by +0.0053 into September (1.0228 to 1.0281), beside
 a median monthly step of 0.0049, and it steps further in 13 of 30 months; households +0.0047
-against 0.0054, further in 18 of 30. The same 256 units are on both sides, and the two
-sources name the count in the same words: the August 2025 workbook is titled "*MONTH END
+against 0.0054, further in 18 of 30. The ratio's level is the same on both sides: its
+median over the 12 months before September 2025 is 1.0267 on persons and 1.0258 on
+households, and over the 11 months from it 1.0281 and 1.0276. The 254 counties and the
+call centers row are on both sides. The workbooks also print a State Office row, zero in
+all 32 workbook months, that the dashboard does not have (`tx:state-office`, null and
+`not_reported` from September 2025). The two sources name the count in the same words: the August 2025 workbook is titled "*MONTH END
 SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - August 2025 Benefit Month"
 and the dashboard "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by County",
 each with the columns `Number of Cases` and `Number of Eligible Individuals`.
 
-So the month is a change of source and not of the count, and it carries no flag (decided
-2026-12-01). What rests on it: Texas's and its counties' change from July 2025, which
-compares a workbook month with dashboard months. What the check cannot show is a change
-that moved every county by the same small amount: the state rose 0.66 percent that month,
-after 0.20 in August and before a fall of 0.76 in October, and 2.94 in the same month of
-2024. A workbook for September 2025, if HHSC ever posts one, would settle it.
+So the source changes that month and nothing shows the count changing with it, and the
+month carries no flag (decided 2026-12-01). What rests on it: Texas's and its counties'
+change from July 2025, which compares a workbook month with dashboard months.
+
+What the check can and cannot show. The spread and the count of units far from their own
+history find a change that differs from county to county. They read only units with 500
+or more at July 2025 (204 of the 256 on persons; the 52 left out hold 0.33 percent of the
+state's persons), and a county is "far" only at five times its usual month-to-month
+variation, so they show that no county's count jumps, which is less than showing that none
+moved. A change that moved every county by the same proportion would show only in the
+ratio to FNA, whose level differs by 0.14 percent on persons and 0.18 on households across
+the month, so a lasting shift of that kind would have to be smaller than about two tenths
+of a percent. The state rose 0.66 percent that month, after 0.20 in August and before a
+fall of 0.76 in October, and 2.94 in the same month of 2024. A workbook for September
+2025, if HHSC ever posts one, would settle it.

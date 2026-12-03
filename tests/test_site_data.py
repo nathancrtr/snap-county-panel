@@ -74,7 +74,7 @@ XA = {
 XA_TOTAL = {"xa:state": (None, {m: (v, ("state_total",)) for m, v in {"2025-06": 1500, "2025-07": 1500, "2025-08": 1300, "2025-09": 1100, "2025-10": 950}.items()})}
 # State xb (02): a series that starts in August 2025, like Oregon's.
 XB = {"xb:013": ("02013", {"2025-08": 950, "2025-09": 900, "2025-10": 855})}
-# State xc (04): a break after the baseline, like Louisiana's: September 2025 starts a new series.
+# State xc (04): a break after the baseline, where September 2025 starts a new series.
 XC = {"xc:001": ("04001", {"2025-07": 500, "2025-08": 450,
                           "2025-09": (600, ("series_break", "after_series_break")), "2025-10": (540, ("after_series_break",))})}
 # State xd (05): June 2025 usable, July 2025 partial, so the base is August, never June; a
@@ -815,9 +815,10 @@ def test_one_changed_cell_moves_exactly_its_numbers(tmp_path):
 def test_known_issues_on_the_real_panel():
     # Facts from the source notes' reconciliation decisions, not from a build: Ohio's report month
     # is the issuance month; Minnesota's count includes state-funded food; Illinois breaks in
-    # July 2025, at the baseline, so its earlier months are the ones not drawn; Texas breaks
-    # in September 2025 and Louisiana in October 2025, each a new series with no July 2025
-    # change; Oregon starts in August 2025; every Ohio month carries fns_gap on persons.
+    # July 2025, at the baseline, so its earlier months are the ones not drawn; Texas's change
+    # of source in September 2025 and Louisiana's change of agency in October 2025 are no
+    # breaks, so both print a change from July 2025; Oregon starts in August 2025; every Ohio
+    # month carries fns_gap on persons.
     inp = commands.load_inputs()
     site = build_site(inp, sorted(inp.state_fips))
     ki = site["known-issues.json"]
@@ -832,9 +833,10 @@ def test_known_issues_on_the_real_panel():
     assert len(by) == 24 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
     assert "issuance_month" in by["oh"]["series_flags"] and "includes_state_funded" in by["mn"]["series_flags"]
     assert by["il"]["segment"]["breaks"] == [{"month": "2025-07", "segment": "series"}]
-    assert by["tx"]["segment"]["breaks"] == [{"month": "2025-09", "segment": "after_series_break"}]
-    assert by["la"]["segment"]["breaks"] == [{"month": "2025-10", "segment": "after_series_break"}]
-    assert not by["tx"]["segment"]["change_printed"] and by["oh"]["segment"]["change_printed"]
+    for st in ("tx", "la"):
+        assert by[st]["segment"] == {"segment": "series", "baseline_month": "2025-07", "baseline_is_2025_07": True,
+                                     "change_printed": True, "breaks": []}
+    assert by["oh"]["segment"]["change_printed"]
     assert by["or"]["segment"]["baseline_month"] == "2025-08"
     oh = by["oh"]["pair_flags"]["persons"]["fns_gap"]
     assert oh[0] == "2025-01" and all(m in oh for m in ("2025-07", "2025-12", "2026-06"))

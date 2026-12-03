@@ -25,8 +25,8 @@ first drawn row (decided 2026-10-23). Each row carries:
   `after_series_break`. A break (`series_break` on a drawn input) at or before
   July 2025 puts the months before it `before_series_break`, never drawn
   (California's July 2025 form); one after July 2025 puts the months from it
-  `after_series_break`, drawn as a segment of their own (Louisiana's October
-  2025 move to the Department of Health). A panel has at most one break;
+  `after_series_break`, drawn as a segment of their own. A panel has at most
+  one break;
 - `incomplete`: true on a drawn cohort in the latest four months of a cohort
   panel, whose outcomes are counted up to four months on.
 
