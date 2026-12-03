@@ -12,9 +12,10 @@
 #
 # Without --production the build is uploaded as a new version under the
 # preview alias, https://preview-snap-county-panel.<account>.workers.dev,
-# which Cloudflare Access restricts to Nathan; it is not deployed, and every
-# response carries `X-Robots-Tag: noindex`. --production deploys it as the
-# live page, without the noindex header.
+# which anyone with the address can read (since 2026-12-02; the Worker's
+# other hostnames stay behind Cloudflare Access); it is not deployed, and
+# every response carries `X-Robots-Tag: noindex`. --production deploys it as
+# the live page, without the noindex header.
 #
 # Checked before anything is uploaded:
 #   - site/ has no change against HEAD, and HEAD is on origin;

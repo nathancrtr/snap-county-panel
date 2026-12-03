@@ -210,9 +210,12 @@ unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
 main checkout's build current). An upload also refuses unless it names the
 Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
 login that can see other accounts never has wrangler pick one. The preview is at
-`preview-snap-county-panel.<account>.workers.dev`, and Cloudflare Access
-(set in the dashboard) restricts every preview hostname of the Worker to
-Nathan; a request without his login is redirected to the Access sign-in.
+`preview-snap-county-panel.<account>.workers.dev`, open to anyone who has the
+address since 2026-12-02 and served `noindex`. Cloudflare Access (set in the
+dashboard) still restricts the Worker to Nathan, and one Access application
+for the preview hostname alone lets everyone through, so every other
+hostname of the Worker (each uploaded version's own address, any other
+alias) redirects a request without his login to the Access sign-in.
 Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
 `workers_dev` is off while the repository is private, and the custom domain
 goes in its `routes` when the page goes public. Cloudflare serves requests for static assets without
