@@ -10,6 +10,11 @@ read (the panel's window). Each kept row gives two measures:
 
 There are no households in this source (docs/sources/pa.md section 4).
 
+The vintages archived to October 2026 print bare integers; from December 2026,
+when the fetcher moved to the portal's new export (fetch/socrata.py), counts
+are grouped in threes ("7,997") and dollars carry a "$" ("$1,330,807"). Both
+are read; a "$" on a count is refused.
+
 Counties map to FIPS through crosswalk.pa, which checks the printed FIPS code
 and name against the Census list. The Statewide row is unit `pa:state` with
 county_fips None and flag `state_total`, and its measures get
@@ -41,7 +46,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from snap_panel.crosswalk.pa import CrosswalkError, N_COUNTIES, STATE_FIPS, build_pa_crosswalk
-from snap_panel.parse.common import ParseError, StateRow
+from snap_panel.parse.common import ParseError, StateRow, printed_int
 
 SOURCE_ID = "pa"
 STATE_UNIT_ID = "pa:state"
@@ -62,11 +67,11 @@ DEFECT_FLAG = "source_defect"
 KNOWN_DEFECTS: dict[str, frozenset[str]] = {"2024-01": frozenset({"benefits_usd"})}
 
 
-def _int(cell: str, where: str) -> int:
-    cell = cell.strip()
-    if not cell.isdigit():
+def _int(cell: str, where: str, *, dollars: bool = False) -> int:
+    value = printed_int(cell.strip(), dollars=dollars)
+    if value is None:
         raise ParseError(f"{where}: not a non-negative integer: {cell!r}")
-    return int(cell)
+    return value
 
 
 def _previous_month(month: str) -> str:
@@ -120,7 +125,7 @@ def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: 
             raise ParseError(f"{where}: duplicate county-month ({code} {name}, {month})")
         if printed.setdefault(code, (fips3, name)) != (fips3, name):
             raise ParseError(f"{where}: county code {code} is {(fips3, name)}, elsewhere {printed[code]}")
-        values = {m: _int(r[col], f"{where} {month} {name} {col}") for col, m in MEASURE_COLUMNS.items()}
+        values = {m: _int(r[col], f"{where} {month} {name} {col}", dollars=m == "benefits_usd") for col, m in MEASURE_COLUMNS.items()}
         by_month[month][code] = (fips3, name, values)
 
     if not by_month:

@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/pa/2026-12-03/kd9x-cq7y.csv",
+  "url": "https://data.pa.gov/api/v3/views/kd9x-cq7y/export.csv",
+  "raw_sha256": "e4e6cbeaf17623da5eb71733ab036ff836f2113dd300395d891af798e4cff68e",
+  "fetch_date": "2026-12-03",
+  "rows_kept": 340,
+  "filter": "rows whose Date is 12/2023, 01/2024, 02/2024, 09/2026 or 10/2026, in the export's own order, lines byte for byte as served; header and all columns unchanged",
+  "why_this_file": "The first copy from the portal's new export address, which prints counts grouped in threes and dollars with a $. December 2023 to February 2024 hold the January 2024 dollars defect and its neighbors; September and October 2026 are the newest months."
+}

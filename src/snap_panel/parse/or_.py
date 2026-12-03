@@ -45,6 +45,10 @@ a fact of coverage, visible in the rows, and not a break: nothing in the file
 says the definitions changed, so no row carries `series_break` (decided
 2026-10-12; the rows did carry it before, as a stand-in for "no pre-period").
 
+From the build of 2026-11-13 the dashboard also carries `unemp`, the monthly
+unemployment rate from the Bureau of Labor Statistics, in `cty`, `sw` and
+`metrics`. It is not SNAP data and is not read (`UNREAD_COLUMNS`).
+
 Refused: a missing or repeated script block, keys other than those expected,
 `meta.suppress` other than 0, a null or non-numeric cell, a non-integer count,
 arrays of unequal length, months that disagree with `meta.months` or
@@ -77,6 +81,13 @@ TOP_KEYS = {"meta", "groups", "metrics", "counties", "sw", "cty", "map"}
 # dated policy notes written for readers (work rules in six counties from October
 # 2025, the November 2025 eligibility changes), added by 2026-10-24.
 UNREAD_KEYS = {"events"}
+# Columns the page may carry that are not SNAP data and are not read, each with the
+# aggregation rule its `metrics` entry must give: `unemp`, the monthly unemployment rate
+# "from the U.S. Bureau of Labor Statistics via FRED" (the metric's own tip), added to
+# `cty`, `sw` and `metrics` by the build of 2026-11-13, with nulls in the months BLS has
+# not published. Its rule is "ext", external; a column marked "sum" would be a count the
+# parser does not know, and is refused.
+UNREAD_COLUMNS = {"unemp": "ext"}
 
 # JSON column -> StateRow measure; counts are integers, ben_sum is dollars.
 COUNT_MEASURES = {
@@ -116,7 +127,7 @@ def extract_json(html: str, source_name: str = "dashboard") -> dict:
 
 
 def _columns(table, keys: list[str], what: str, source_name: str) -> dict[str, list]:
-    if not isinstance(table, dict) or list(table) != keys:
+    if not isinstance(table, dict) or [k for k in table if k not in UNREAD_COLUMNS] != keys:
         raise ParseError(f"{source_name}: {what} columns {list(table) if isinstance(table, dict) else type(table).__name__}, expected {keys}")
     lengths = {len(v) for v in table.values() if isinstance(v, list)}
     if len(lengths) != 1 or not all(isinstance(v, list) for v in table.values()):
@@ -167,11 +178,26 @@ def _check_meta(meta, source_name: str) -> list[str]:
 def _check_metrics(metrics, source_name: str) -> None:
     ids = [m.get("id") for m in metrics] if isinstance(metrics, list) else None
     expected = [k for k in CTY_KEYS[3:]]
-    if ids is None or sorted(ids) != sorted(expected):
+    if ids is None or sorted(i for i in ids if i not in UNREAD_COLUMNS) != sorted(expected):
         raise ParseError(f"{source_name}: metrics ids {ids}, expected {sorted(expected)}")
     agg = {m["id"]: m.get("agg") for m in metrics}
+    for col, rule in UNREAD_COLUMNS.items():
+        if col in agg and agg[col] != rule:
+            raise ParseError(f"{source_name}: metric {col} aggregates by {agg[col]!r}, expected {rule!r}; it is read past only as an external series")
     if agg[RATIO_COLUMN] != "ratio_sw" or any(agg[k] != "sum" for k in expected if k != RATIO_COLUMN):
         raise ParseError(f"{source_name}: metric aggregation rules changed: {agg}")
+
+
+def _check_unread(data: dict, source_name: str) -> None:
+    """Raise unless a column that is read past is in `cty`, `sw` and `metrics` together, or in none."""
+    ids = {m.get("id") for m in data["metrics"]}
+    for col in UNREAD_COLUMNS:
+        where = {"cty": col in data["cty"], "sw": col in data["sw"], "metrics": col in ids}
+        if len(set(where.values())) != 1:
+            raise ParseError(
+                f"{source_name}: {col} is in {[k for k, v in where.items() if v]} and not in {[k for k, v in where.items() if not v]}; "
+                "it is read past only where all three carry it"
+            )
 
 
 def _period(month: str) -> tuple[date, date]:
@@ -185,6 +211,7 @@ def parse_dashboard(html: str, *, vintage: str, raw_sha256: str, source_name: st
     _check_metrics(data["metrics"], source_name)
     cty = _columns(data["cty"], CTY_KEYS, "cty", source_name)
     sw = _columns(data["sw"], SW_KEYS, "sw", source_name)
+    _check_unread(data, source_name)
 
     printed = {c.get("fips"): c.get("name") for c in data["counties"]}
     if len(printed) != len(data["counties"]) or len(printed) != N_COUNTIES:

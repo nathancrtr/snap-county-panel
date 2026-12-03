@@ -263,7 +263,14 @@ had nothing to send.
 The comparison leaves out a measure the parser derives from others (flag
 `derived`): no page prints it, so there is nothing for the model to have
 read. Missouri's `persons_adults` (persons less children) is the one such
-measure, 4,797 cells across its 41 reports. A file whose footers carry the
+measure, 4,797 cells across its 41 reports. A unit the parser builds by
+adding rows the page does print is compared, though it too is flagged
+`derived`: Ohio's Def/Paulding from September 2026, when the report prints
+Defiance and Paulding apart (`SUMMED_UNITS`). The model's reads of the two
+rows are added the same way before the comparison, so a misread addend or a
+wrong sum shows as a disagreement. Where the model missed one of the two,
+or read one with two values, the rows are left as read and the unit shows
+as `parser_only`. No report from September 2026 on has been read yet. A file whose footers carry the
 wrong month reads under that month on the model's side: every footer of
 Ohio's August 2026 report prints "July 2026" under an August title
 (`parse/oh.py`), so the model keys its 348 cells to July and the parser to

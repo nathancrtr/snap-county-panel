@@ -50,6 +50,7 @@ from typing import Iterable, Iterator
 import polars as pl
 import pypdfium2 as pdfium
 
+from snap_panel.crosswalk.oh import COMBINED_UNITS as OH_COMBINED_UNITS, SPLIT_FROM as OH_SPLIT_FROM
 from snap_panel.fetch.archive import read_log
 from snap_panel.paths import INTERIM_DIR, RAW_DIR, REPO_ROOT
 
@@ -746,17 +747,25 @@ def unit_norm(name: str) -> str:
 
 KEY = ["source_id", "raw_sha256", "month", "measure", "unit_norm"]
 
+# source -> unit name -> the rows the page prints that the parser adds into that unit, flagged
+# `derived` (Ohio's Def/Paulding from September 2026, parse/oh.py). The reads' member rows are
+# added the same way before the comparison, so the sum is checked like any printed cell.
+SUMMED_UNITS: dict[str, dict[str, tuple[str, ...]]] = {"oh": {u: OH_COMBINED_UNITS[u] for u in OH_SPLIT_FROM}}
+
 
 def parser_cells(interim: pl.DataFrame, source_id: str, shas: Iterable[str]) -> pl.DataFrame:
     """The parser's rows for these files, in the schema's measures, keyed like the reads.
 
-    State-total rows stay in: the model reads the total row too. A row the parser
+    State-total rows stay in: the model reads the total row too. A measure the parser
     built from others (flag `derived`, Missouri's persons_adults) is left out: no
-    page prints it, so there is nothing for the model to have read."""
+    page prints it, so there is nothing for the model to have read. A unit built by
+    adding rows the page does print (SUMMED_UNITS) stays in, and `sum_member_reads`
+    builds the model's side of it."""
     aliases = MEASURE_ALIASES.get(source_id, {})
+    summed = list(SUMMED_UNITS.get(source_id, {}))
     df = (
         interim.filter(pl.col("raw_sha256").is_in(list(shas)))
-        .filter(~pl.col("flags").list.contains("derived") if "flags" in interim.columns else pl.lit(True))
+        .filter((~pl.col("flags").list.contains("derived") | pl.col("source_unit_name").is_in(summed)) if "flags" in interim.columns else pl.lit(True))
         .with_columns(pl.col("measure").replace(aliases))
         .filter(pl.col("measure").is_in(MEASURES))
         .select(
@@ -779,6 +788,48 @@ def values_agree(measure: str, a: int, b: int) -> bool:
     if measure == "benefits_usd":
         return abs(a - b) <= BENEFITS_TOLERANCE
     return a == b
+
+
+def sum_member_reads(reads: pl.DataFrame) -> pl.DataFrame:
+    """The reads, with the member rows of a summed unit (SUMMED_UNITS) turned into reads of that unit.
+
+    In a file, month and measure where the model read every member once, or more than once with
+    one value, and did not read the unit itself, each member row becomes a row of the unit holding
+    the members' sum (null when a member is null), on the page it was read from. Anywhere else the
+    rows are left as read, so a missing or conflicting member shows as parser_only and model_only."""
+    group = ["source_id", "raw_sha256", "month", "measure"]
+    for sid, units in SUMMED_UNITS.items():
+        for unit, members in units.items():
+            norm, member_norms = unit_norm(unit), [unit_norm(m) for m in members]
+            ok = reads.filter((pl.col("source_id") == sid) & (pl.col("result_type") == "succeeded"))
+            unit_read = ok.filter(pl.col("unit_norm") == norm).select(group).unique()
+            per_member = ok.filter(pl.col("unit_norm").is_in(member_norms)).group_by(*group, "unit_norm").agg(
+                pl.col("value").n_unique().alias("n"), pl.col("value").first().alias("v")
+            )
+            sums = (
+                per_member.group_by(group)
+                .agg(
+                    pl.len().alias("members"),
+                    pl.col("n").max().alias("n"),
+                    pl.when(pl.col("v").null_count() > 0).then(None).otherwise(pl.col("v").sum()).alias("_sum"),
+                )
+                .filter((pl.col("members") == len(members)) & (pl.col("n") == 1))
+                .join(unit_read, on=group, how="anti")
+                .select(*group, "_sum", pl.lit(True).alias("_summed"))
+            )
+            if sums.is_empty():
+                continue
+            is_member = pl.col("_summed").fill_null(False) & pl.col("unit_norm").is_in(member_norms) & (pl.col("result_type") == "succeeded")
+            reads = (
+                reads.join(sums, on=group, how="left")
+                .with_columns(
+                    pl.when(is_member).then(pl.lit(" + ".join(members))).otherwise(pl.col("unit")).alias("unit"),
+                    pl.when(is_member).then(pl.col("_sum")).otherwise(pl.col("value")).alias("value"),
+                    pl.when(is_member).then(pl.lit(norm)).otherwise(pl.col("unit_norm")).alias("unit_norm"),
+                )
+                .drop("_sum", "_summed")
+            )
+    return reads
 
 
 def model_cells(reads: pl.DataFrame) -> pl.DataFrame:
@@ -813,7 +864,7 @@ def classify(measure: str, parser_side: bool, model_side: bool, conflict: bool, 
 
 def diff(reads: pl.DataFrame, parser: pl.DataFrame) -> pl.DataFrame:
     """Every key either side has, which sides have it, and its class (CLASSES)."""
-    model = model_cells(reads).with_columns(pl.lit(True).alias("in_model"))
+    model = model_cells(sum_member_reads(reads)).with_columns(pl.lit(True).alias("in_model"))
     parser = parser.with_columns(pl.lit(True).alias("in_parser"))
     j = parser.join(model, on=KEY, how="full", coalesce=True).with_columns(
         pl.col("in_parser").fill_null(False), pl.col("in_model").fill_null(False), pl.col("conflict").fill_null(False)

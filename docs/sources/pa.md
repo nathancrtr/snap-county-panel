@@ -4,7 +4,7 @@ Checked 2026-10-13.
 
 ## In brief
 
-Pennsylvania (data.pa.gov, 44 months, 2023-01 to 2026-08) has persons and benefits only, no
+Pennsylvania (data.pa.gov, 46 months, 2023-01 to 2026-10) has persons and benefits only, no
 households. Persons run 0.3 to 2.2% above FNA; nine months to January 2024 carry `fns_gap`
 and every month since is within 1.9% (July 2025: 1,956,135 against FNA 1,937,908, ratio
 1.009). The column counts persons "deemed eligible"; cause of the excess unconfirmed.
@@ -19,7 +19,7 @@ sum to the Statewide row exactly.
 
 - The inventory's URL (https://www.porh.psu.edu/need-data-on-medicaid-and-snap/, a Penn State Office of Rural Health post dated April 14, 2025) is a pointer. Its "PA Department of Human Services Dashboard" link is an Outlook safelink wrapping a Constant Contact redirect, which resolves to https://www.pa.gov/agencies/dhs/resources/data-reports ("Data Dashboards & Reports"). The post's "interactive map by county and age group" is the DHS Services Map (https://www.pa.gov/agencies/dhs/resources/data-reports/dhs-services-map), which shows one month, January 2021, and whose only age split is Medicaid adults (21 and older) against children. There is no SNAP age group anywhere below.
 - **The source: data.pa.gov dataset `kd9x-cq7y`**, "Supplemental Nutrition Assistance Program Individuals And Dollars 2004 - Current Monthly County & Statewide Human Services". Landing page https://data.pa.gov/d/kd9x-cq7y (redirects to https://data.pa.gov/Human-Services/Supplemental-Nutrition-Assistance-Program-Individu/kd9x-cq7y). Attribution "Department of Human Services", update frequency "Monthly", licence Public Domain. Found through the Socrata catalog (https://api.us.socrata.com/api/catalog/v1?domains=data.pa.gov&q=SNAP), which returns it as the only SNAP dataset on the domain; the DHS data-reports page links data.pa.gov only for the Medicaid twin (`2ght-hfn9`).
-- URLs: full CSV export `https://data.pa.gov/api/views/kd9x-cq7y/rows.csv?accessType=DOWNLOAD`; metadata `https://data.pa.gov/api/views/kd9x-cq7y.json`; SODA API `https://data.pa.gov/resource/kd9x-cq7y.json` (or `.csv`) with `$where`/`$limit`. One dataset holds every month; it is rewritten in place (metadata `rowsUpdatedAt` 2026-09-18 19:31 UTC, matching the CSV's `Last-Modified: Fri, 18 Sep 2026 19:31:14 GMT`; created 2017-08-02).
+- URLs: full CSV export `https://data.pa.gov/api/v3/views/kd9x-cq7y/export.csv` (from 2026-12-03; until then `https://data.pa.gov/api/views/kd9x-cq7y/rows.csv?accessType=DOWNLOAD`, which the portal's vendor deprecated on 2026-10-07, removes on 2026-12-16 and answered 410 on 2026-12-03; the new export has the same header and rows, every field quoted, with counts grouped in threes, "7,997", and dollars with a "$", "$1,330,807", both of which the parser reads, refusing any other shape and a "$" on a count); metadata `https://data.pa.gov/api/views/kd9x-cq7y.json`; SODA API `https://data.pa.gov/resource/kd9x-cq7y.json` (or `.csv`) with `$where`/`$limit`. One dataset holds every month; it is rewritten in place (metadata `rowsUpdatedAt` 2026-09-18 19:31 UTC, matching the CSV's `Last-Modified: Fri, 18 Sep 2026 19:31:14 GMT`; created 2017-08-02).
 - Two DHS files on the same data-reports page, both checked:
   - "Historical Medicaid, SNAP, and TANF data": https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/resources/data-dashboards-reports/ma-tanf-ga-snap-historical-data.xlsx (905,879 bytes, `Last-Modified: Thu, 16 Jan 2025`). County by month, January 2004 to December 2024, and the only place **households** appear (sheet `SNAP Budgets-HistorybyCounty`). Frozen since January 2025.
   - "DHS Enrollment and Services Overview Report (by month) — August 2026": https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/about/documents/2026-08-august-dhs-monthly-data-report.pdf (708,472 bytes, 20 pages, title "Monthly Data Report | August 2026"). This is the "Monthly Data Report" family. Statewide charts only (page 10, "SNAP Eligible Persons"); no county table. Not a panel source.
@@ -90,7 +90,8 @@ The historical workbook (downloaded, read with openpyxl read-only, then deleted)
 Modules: `fetch/pa.py` (through `fetch/socrata.py`), `parse/pa.py`,
 `crosswalk/pa.py`, `commands/pa.py`; tests in `tests/test_pa.py` against
 `tests/fixtures/pa/kd9x-cq7y_trimmed.csv`, seven months of the 2026-10-13
-vintage.
+vintage, and `kd9x-cq7y_export_trimmed.csv`, five months of the 2026-12-03
+vintage, the first from the new export address.
 
 **Fetch, 2026-10-13.** `snap-panel fetch pa` archived the CSV export
 (2,158,318 bytes, sha256 `e8b81ccae81b…`) and the metadata (33,766 bytes)

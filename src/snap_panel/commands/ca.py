@@ -23,6 +23,38 @@ KNOWN_UNPARSED = (
 )
 
 
+def _workbook_key(name: str) -> str:
+    """A workbook's name without its spacing and case, which CDSS changes."""
+    return "".join(name.upper().split())
+
+
+def known_unparsed(name: str) -> bool:
+    """Whether the workbook is one documented as refused, under any spacing or case of its name."""
+    return _workbook_key(name) in {_workbook_key(n) for n in KNOWN_UNPARSED}
+
+
+def latest_workbooks(records) -> dict[str, dict[str, object]]:
+    """report -> archived file name -> the newest log record of that workbook.
+
+    A workbook is the same one under a name that differs only in spacing or
+    case: CDSS renamed the rolling "CF 296 July 2025 and Ongoing.xlsx" to
+    "CF296 July 2025 and Ongoing.xlsx" by 2026-12-03, and both copies hold
+    July 2025. The newest record wins and its own name is the key, so only
+    one of them is parsed. `records` are in log order, oldest first.
+    """
+    from snap_panel.fetch.ca import report_of
+
+    newest: dict[str, object] = {}
+    for r in records:
+        name = Path(r.path).name
+        newest[_workbook_key(name)] = r
+    latest: dict[str, dict[str, object]] = defaultdict(dict)
+    for r in newest.values():
+        name = Path(r.path).name
+        latest[report_of(name)][name] = r
+    return latest
+
+
 def fetch(args: argparse.Namespace) -> int:
     from snap_panel.fetch.ca import fetch_ca
 
@@ -31,16 +63,14 @@ def fetch(args: argparse.Namespace) -> int:
 
 
 def parse(args: argparse.Namespace) -> int:
-    from snap_panel.fetch.ca import is_cf296_rolling, report_of
+    from snap_panel.fetch.ca import is_cf296_rolling
     from snap_panel.parse.ca import SOURCE_ID, parse_cf256, parse_dashboard
     from snap_panel.parse.ca_cf18 import check_spikes, parse_cf18
     from snap_panel.parse.ca_cf296 import compare_with_dashboard, parse_cf296
     from snap_panel.parse.common import ParseError, write_mechanism
 
     log = [r for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.path.endswith(".xlsx") and (args.vintage is None or r.fetch_date == args.vintage)]
-    latest: dict[str, dict[str, object]] = defaultdict(dict)  # report -> file name -> its latest record
-    for r in log:
-        latest[report_of(Path(r.path).name)][Path(r.path).name] = r
+    latest = latest_workbooks(log)
     missing = [k for k in ("cf256", "dashboard", "cf296", "cf18") if not latest[k]]
     if missing:
         print(f"no archived ca {missing} workbooks" + (f" for vintage {args.vintage}" if args.vintage else "") + "; run `snap-panel fetch ca`", file=sys.stderr)
@@ -69,12 +99,12 @@ def parse(args: argparse.Namespace) -> int:
                     rows_out += counts
                     mechanism += mech
             except ParseError as e:
-                if name not in KNOWN_UNPARSED:
+                if not known_unparsed(name):
                     raise
                 refused.append(f"{name}: {e}")
     for line in refused:
         print(f"refused, as documented: {line}")
-    unexpected_ok = [n for n in KNOWN_UNPARSED if n in latest["cf296"] | latest["cf18"] and not any(line.startswith(n) for line in refused)]
+    unexpected_ok = [n for n in latest["cf296"] | latest["cf18"] if known_unparsed(n) and not any(line.startswith(n) for line in refused)]
     if unexpected_ok:
         print(f"documented as unparsed but parsed now; update KNOWN_UNPARSED and the docs: {unexpected_ok}", file=sys.stderr)
         return 1

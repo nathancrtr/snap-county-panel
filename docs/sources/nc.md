@@ -9,12 +9,15 @@ recertification timeliness reports.
 ## In brief
 
 North Carolina reports by county: 100 counties, with the workbook's Summary row kept as
-`nc:state`. The panel holds persons and households from January 2023 to September 2026
-in the build of 2026-11-19, and no benefit dollars, which the state does not publish by
+`nc:state`. The panel holds persons and households from January 2023 to October 2026
+in the build of 2026-12-03, and no benefit dollars, which the state does not publish by
 county. Both measures are within 1.2% of FNA in every compared month except October 2024
 (persons 0.898, households 0.908), which carries `fns_gap`; the cause is not established.
+August 2026 persons are 0.985 against FNA's initial figure, which rises 19,699 from July
+while the state's persons and both household counts fall (households 1.001); it is inside
+the tolerance and carries no flag.
 July 2025: 1,357,112 persons against FNA 1,353,090 (1.003) and 674,009 households against
-672,676 (1.002). August and September 2026 are `fns_missing`. The Summary row differs
+672,676 (1.002). September and October 2026 are `fns_missing`. The Summary row differs
 from the county sum in two months (households, April 2023 and March 2025, digit
 transpositions) and carries `component_mismatch` there. Ten rows name the month before
 their sheet in the report-month column; the sheet's month is kept and the rows are

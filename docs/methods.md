@@ -101,12 +101,12 @@ The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
 county table is the same extract: the county sum equals FNA's figure to
 the person. New York and Alabama match in every month since January 2023, Missouri
-in 39 of 41, Colorado in 28 of 31, Maryland in 22 of 43 (34 within four
-persons), South Carolina in 16 of 19 (all 19
+in 39 of 41, Colorado in 28 of 32, Maryland in 22 of 44 (35 within four
+persons), South Carolina in 17 of 20 (all 20
 within 0.1 percent), Mississippi within 0.1 percent in every month,
-Indiana within 0.1 percent in 11 of its 15 complete months, and Illinois
-in 9 of the 13 months since July 2025, after running 2 to 4 percent above
-before. Montana's own statewide row equals FNA's figure in 42 of the 43
+Indiana within 0.1 percent in 12 of its 16 complete months, and Illinois
+in 10 of the 14 months since July 2025, after running 2 to 4 percent above
+before. Montana's own statewide row equals FNA's figure in 43 of the 44
 months since January 2023 while its counties sum 0.1 to 0.4 percent below it. In those states the
 comparison confirms that the two files hold one count; it cannot catch a
 county the state misread, and the double read and the fixture tests are
@@ -148,8 +148,8 @@ baseline month should select on `series_break` and ignore them.
 
 ## State by state
 
-The table and notes below are from the panel as built on December 2,
-2026, when FNA's latest month was July 2026. Each release has later months
+The table and notes below are from the panel as built on December 3,
+2026, when FNA's latest month was August 2026. Each release has later months
 than the last. Each state's note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
 quirk the parser handles.
@@ -157,31 +157,31 @@ quirk the parser handles.
 | State | Units | Months | Persons against FNA, July 2025 | Compared months off by over 2% |
 | --- | --- | --- | --- | --- |
 | Alabama | 68 units | 2023-01 to 2026-07 | 1.000 | 0 of 43 |
-| Arizona | 15 counties | 2023-01 to 2026-09 | 1.030 | 41 of 43 |
-| California | 58 counties | 2024-05 to 2026-07 | 1.011 | 1 of 27 |
-| Colorado | 64 counties | 2024-01 to 2026-09 | 1.000 | 1 of 31 |
-| Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 43 |
-| Illinois | 55 offices | 2023-01 to 2026-09 | 1.000 | 21 of 43 |
-| Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 15 |
-| Louisiana | 65 units | 2024-07 to 2026-09 | 1.007 | 2 of 25 |
-| Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 43 |
-| Michigan | 84 units | 2023-01 to 2026-09 | 0.919 | 43 of 43 |
+| Arizona | 15 counties | 2023-01 to 2026-10 | 1.030 | 42 of 44 |
+| California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 28 |
+| Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
+| Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
+| Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
+| Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
+| Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
+| Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
+| Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
-| Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 20 |
+| Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
 | Missouri | 116 units | 2023-01 to 2026-05 | 1.000 | 0 of 41 |
-| Montana | 56 counties | 2017-07 to 2026-09 | 0.998 | 3 of 82 |
-| New Jersey | 21 counties | 2023-01 to 2026-07 | 0.971 | 10 of 43 |
-| New York | 58 districts | 2002-01 to 2026-07 | 1.000 | 0 of 82 |
-| North Carolina | 100 counties | 2023-01 to 2026-09 | 1.003 | 1 of 43 |
-| Ohio | 86 units | 2025-01 to 2026-08 | 0.961 | 19 of 19 |
-| Oregon | 36 counties | 2025-08 to 2026-09 | none | 12 of 12 |
-| Pennsylvania | 67 counties | 2023-01 to 2026-09 | 1.009 | 9 of 43 |
-| South Carolina | 46 counties | 2025-01 to 2026-09 | 1.000 | 0 of 19 |
-| South Dakota | 66 counties | 2021-07 to 2026-09 | 1.001 | 0 of 61 |
-| Tennessee | 95 counties | 2023-01 to 2026-09 | 1.000 | 10 of 43 |
-| Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 35 of 43 |
-| Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 40 of 43 |
-| Wisconsin | 80 units | 2023-01 to 2026-09 | 0.997 | 0 of 43 |
+| Montana | 56 counties | 2017-07 to 2026-10 | 0.998 | 3 of 83 |
+| New Jersey | 21 counties | 2023-01 to 2026-08 | 0.971 | 10 of 44 |
+| New York | 58 districts | 2002-01 to 2026-09 | 1.000 | 0 of 83 |
+| North Carolina | 100 counties | 2023-01 to 2026-10 | 1.003 | 1 of 44 |
+| Ohio | 86 units | 2025-01 to 2026-10 | 0.961 | 20 of 20 |
+| Oregon | 36 counties | 2025-08 to 2026-10 | none | 13 of 13 |
+| Pennsylvania | 67 counties | 2023-01 to 2026-10 | 1.009 | 9 of 44 |
+| South Carolina | 46 counties | 2025-01 to 2026-10 | 1.000 | 0 of 20 |
+| South Dakota | 66 counties | 2021-07 to 2026-10 | 1.001 | 0 of 62 |
+| Tennessee | 95 counties | 2023-01 to 2026-10 | 1.000 | 10 of 44 |
+| Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 36 of 44 |
+| Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 41 of 44 |
+| Wisconsin | 80 units | 2023-01 to 2026-10 | 0.997 | 0 of 44 |
 
 "Units" counts every unit with a row, including units with no county:
 Florida's 68 are its 67 counties and an undocumented code that appears only
@@ -218,11 +218,13 @@ $217.8 million to $148.5 million in March and FNA's falls a month later.
 **Arizona** publishes a monthly statistical bulletin that its site will not
 serve to code, so each one is downloaded by hand. It runs above FNA in every
 month, by a steady 2 to 3 percent on persons and households to August 2025,
-then by more: 12 percent above on persons by June 2026 and 16 percent by
-July. Both series bottom in April 2026 and rise to July, the state's faster
-than FNA's. From July 2025 to June 2026 the state's count falls 48.1 percent
-and FNA's 52.3 percent, so which series a study uses matters most here. The
-cause is unconfirmed.
+then by more: 12 percent above on persons by June 2026, 16 percent in July
+and 10 percent in August. Both series bottom in April 2026 and rise from
+there. The state's count is up 19.3 percent by October 2026 (435,196 to
+519,229 persons) and FNA's 11.8 percent by August, its latest month. From
+July 2025 to August 2026 the state's count falls 45.9 percent and FNA's 49.2
+percent, so which series a study uses matters most here. The cause is
+unconfirmed.
 
 **California** publishes participation in its CF 256 report, and
 applications, denials, closures and renewals in its CF 296 and CF 18
@@ -258,7 +260,7 @@ Internet Archive's Wayback Machine. Its county rows start in November 2023;
 the months of 2023 before that hold only the statewide row.
 Many county values come from a later report's prior-month or year-ago
 column, flagged `from_prior_month_column` or `from_year_ago_column`, and
-every overlapping copy agrees. The 15 complete
+every overlapping copy agrees. The 16 complete
 months match FNA to within 0.5 percent; the other 18 are partial.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
@@ -272,13 +274,13 @@ September to November 2025 carry `effective_month_disputed`.
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
 every edition it has archived and keeps the newest copy of each month. Its
-count equals FNA's to within four persons in 34 of 43 months. Three months
+count equals FNA's to within four persons in 35 of 44 months. Three months
 are off by more than 2 percent: July 2023 (3.4 percent above on persons),
 August 2023 (3.3 percent below) and November 2025, the funding lapse (4.9
 percent above on persons, 8.4 on households). The state's report says July
 2023 was revised after it was first published; the cause of all three is
 unconfirmed. The report calls its dollars net expenditures and does not
-define the term for SNAP; they run within 1 percent of FNA in 30 of 43
+define the term for SNAP; they run within 1 percent of FNA in 31 of 44
 months. November 2025's include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
@@ -308,7 +310,7 @@ county.
 
 **Montana** publishes an interactive dashboard and no files, so each fetch
 archives the whole exchange of data between the dashboard and a browser. Its statewide row equals FNA's figure in
-76 of the 82 months FNA publishes, on persons. The exceptions are
+77 of the 83 months FNA publishes, on persons. The exceptions are
 one-month drops on FNA's side in August, September and December 2020 (the
 state 26 percent above in August) and March 2021, and two months within
 0.15 percent, September 2022 and March 2026. Its 56 counties sum 0.06 to 0.44 percent below
@@ -327,7 +329,9 @@ than 2 percent in 25 months, almost all from 2021 to early 2024.
 `docs/notes/ny-benefits-gap.md` shows the difference is on FNA's side.
 
 **North Carolina** matches FNA to within about 1 percent apart from October
-2024.
+2024 and, on persons, August 2026. FNA's initial figure for August 2026 is
+1.5 percent above the state's: it rises by about 20,000 persons from July
+while the state's count and both household counts fall.
 
 **Ohio** counts "Active Members" in the month benefits were issued, and runs
 3 to 6 percent below FNA in every month, so every month carries `fns_gap`.
@@ -338,7 +342,10 @@ its rows carry `issuance_delayed`; November 2025 is above FNA. Two of its
 reports are wrong in print. July 2026's SNAP table repeats May 2026's
 statewide row, so that row is empty and flagged `source_defect`. August
 2026's footers say "July 2026" under an August title, and its values are
-August's. Counties have no dollar figure.
+August's. From September 2026 the report prints Defiance and Paulding as two
+rows where it printed one combined unit. The panel keeps the combined unit,
+adding the two rows together, and flags those months `derived`. Counties
+have no dollar figure.
 
 **Oregon** publishes a dashboard from August 2025. Its persons run 5 to 7
 percent below FNA while households and dollars match. The cause is
@@ -379,11 +386,19 @@ runs straight through (1.023 in August 2025, 1.028 in September). The two
 sources share no month, so this rests on that continuity. The call centers
 and the state office have no county.
 
-**Virginia** runs 5 to 10 percent above FNA's revised figures on persons
-and households. FNA's preliminary and initial figures for June and July 2026
-equal the state's to within 0.2 percent, so FNA's later revisions appear to
-be what bring Virginia down. The
-cause is unconfirmed. Its units are its counties and independent cities,
+**Virginia** runs 5 to 10 percent above FNA on persons and households in
+every month to May 2026 but November 2025. FNA's figures for June and July
+2026 equal the state's to within 0.2 percent. Both are still FNA's first
+figures: June's has not changed since FNA published it as preliminary,
+though it no longer carries that mark. If FNA revises them as it did the
+months before, its revisions are what bring Virginia down. August 2026 does
+not fit that reading, because FNA's initial figure is already 2 percent
+below the state's. The
+cause is unconfirmed. Virginia's August 2026 workbook prints issuance at
+about three times the months beside it in every locality ($356.3 million
+statewide, against $122.7 million in July and $119.6 million in September)
+while its persons and households are ordinary, and FNA has $120.5 million.
+That month's dollars are empty and flagged `source_defect`. Its units are its counties and independent cities,
 which are county-level areas of their own; Salem city is inside Roanoke
 County's row.
 

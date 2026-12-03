@@ -12,9 +12,17 @@ not require reading the code.
   of Temporary and Disability Assistance (OTDA) on the state's open-data
   portal: https://data.ny.gov/d/dq6j-8u8z.
 - `fetch ny` stores the whole dataset as one CSV
-  (`https://data.ny.gov/api/views/dq6j-8u8z/rows.csv?accessType=DOWNLOAD`)
+  (`https://data.ny.gov/api/v3/views/dq6j-8u8z/export.csv`)
   and its metadata (`https://data.ny.gov/api/views/dq6j-8u8z.json`), which
   carries the date the rows were last updated.
+- The CSV came from `.../api/views/dq6j-8u8z/rows.csv?accessType=DOWNLOAD`
+  until 2026-12-03, when that address answered 410: the portal's vendor
+  deprecated it on 2026-10-07 and removes it on 2026-12-16. The export that
+  replaces it has the same header and rows, with every field quoted and
+  counts grouped in threes ("16,746" where the old file had 16746). The
+  parser reads both shapes and refuses a count grouped any other way. Every
+  value the panel held from the old export came out the same from the new
+  one. The vendor's machine-format address (`query.csv`) needs an app token.
 - OTDA's own caseload pages (otda.ny.gov/resources/caseload/) refused
   connections on 2026-10-02. The open-data copy is the source of record.
 

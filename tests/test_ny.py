@@ -134,3 +134,36 @@ def test_component_mismatch_flagged():
     month = f"{int(parts[0]):04d}-{int(parts[2]):02d}"
     r = [x for x in rows if x.source_unit_id == unit and x.month == month and x.measure == "persons"][0]
     assert "component_mismatch" in r.flags
+
+
+# ---- The portal's new export (from 2026-12-03): every field quoted, counts grouped in threes
+
+NY_EXPORT = FIX / "ny" / "dq6j-8u8z_export_2026.csv"
+
+
+def _parse_export(data: bytes):
+    return parse_csv(data, vintage="2026-12-03", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_grouped_counts_in_the_new_export():
+    # Read from the archived CSV by eye. Albany (01), September 2026: "16,667","28,467","5,609,615",
+    # TA "5,398","7,256","1,703,147". New York City (66): "974,109","1,604,843","380,740,790".
+    # Yates (57): "1,094","1,658","270,167". Albany, July 2026: "16,746","28,647".
+    rows = _parse_export(NY_EXPORT.read_bytes())
+    assert _one(rows, "ny:1", "2026-09", "households").value == 16667
+    assert _one(rows, "ny:1", "2026-09", "persons").value == 28467
+    assert _one(rows, "ny:1", "2026-09", "benefits_usd").value == 5609615
+    assert _one(rows, "ny:1", "2026-09", "persons_ta").value == 7256
+    assert _one(rows, "ny:66", "2026-09", "persons").value == 1604843
+    assert _one(rows, "ny:66", "2026-09", "benefits_usd").value == 380740790
+    assert _one(rows, "ny:57", "2026-09", "households").value == 1094
+    assert _one(rows, "ny:1", "2026-07", "persons").value == 28647
+    assert not [r for r in rows if r.flags]
+
+
+@pytest.mark.parametrize("cell", ["28,46", "2,8467", "28467.0", "$28,467", "28 467", "-28,467", "28,467,"])
+def test_misgrouped_count_in_the_new_export_rejected(cell):
+    text = NY_EXPORT.read_text()
+    assert text.count('"28,467"') == 1
+    with pytest.raises(ParseError, match="Total SNAP Persons: non-integer value"):
+        _parse_export(text.replace('"28,467"', f'"{cell}"').encode())

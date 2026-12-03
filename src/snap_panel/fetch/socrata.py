@@ -1,9 +1,18 @@
 """Archive a Socrata open-data dataset: the full CSV export plus the dataset
 metadata JSON, which carries the publisher's own last-updated timestamp.
 
-Socrata's CSV export (`/api/views/<id>/rows.csv?accessType=DOWNLOAD`) returns
-every row with the human column names as headers. The metadata endpoint
+The export (`/api/v3/views/<id>/export.csv`) returns every row with the human
+column names as headers and needs no credentials for a public dataset. It
+honors the dataset's display formatting, so counts arrive grouped in threes
+("16,746") and Pennsylvania's dollars with a "$"; the parsers read exactly
+those shapes (`parse.common.printed_int`). The metadata endpoint
 (`/api/views/<id>.json`) is archived beside it as `<id>.meta.json`.
+
+Until 2026-12-03 this fetched `/api/views/<id>/rows.csv?accessType=DOWNLOAD`,
+which printed bare integers. The vendor deprecated that address on 2026-10-07
+and removes it on 2026-12-16; it answered 410 on 2026-12-03. The vendor's
+notice ("Using the SODA3 API", read 2026-12-03) names the export above as its
+replacement. Its machine-format endpoint, `query.csv`, needs an app token.
 """
 
 from __future__ import annotations
@@ -18,7 +27,7 @@ from snap_panel.paths import RAW_DIR
 
 
 def csv_export_url(domain: str, dataset_id: str) -> str:
-    return f"https://{domain}/api/views/{dataset_id}/rows.csv?accessType=DOWNLOAD"
+    return f"https://{domain}/api/v3/views/{dataset_id}/export.csv"
 
 
 def metadata_url(domain: str, dataset_id: str) -> str:

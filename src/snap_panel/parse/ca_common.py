@@ -173,6 +173,22 @@ def mechanism_row(units: Units, code: str, period_type: str, bounds, measure: st
     )
 
 
+def one_sheet_rows(data: bytes, names: tuple[str, ...]) -> tuple[str, list[tuple]]:
+    """The rows of the one sheet among `names` the workbook has, with its name.
+
+    For a sheet the publisher has renamed between releases. None of the names,
+    or more than one, is refused: two data sheets would need a choice.
+    """
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    try:
+        found = [n for n in names if n in wb.sheetnames]
+        if len(found) != 1:
+            raise ParseError(f"workbook has {len(found)} of the sheets {list(names)}, expected exactly one; sheets are {wb.sheetnames}")
+        return found[0], list(wb[found[0]].iter_rows(values_only=True))
+    finally:
+        wb.close()
+
+
 def sheet_rows(data: bytes, sheets: list[str]) -> dict[str, list[tuple]]:
     wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     try:

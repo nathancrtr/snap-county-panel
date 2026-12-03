@@ -14,7 +14,7 @@ from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.va import INDEX_URL, REPORTS_PATH, UnreadLinks, archive_filename, discover_reports, fetch_va, keep_capture, month_of
 from snap_panel.fetch.wayback import Capture, RefusedBytes
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.va import STATE_UNIT_ID, check_month, check_sums, parse_workbook, read_workbook
+from snap_panel.parse.va import ISSUANCE_DEFECT, STATE_UNIT_ID, check_issuance_defect, check_issuance_run, check_month, check_sums, parse_files, parse_workbook, read_workbook
 
 FIX = Path(__file__).parent / "fixtures" / "va"
 BASE = "https://www.dss.virginia.gov" + REPORTS_PATH
@@ -127,6 +127,7 @@ def test_wayback_keeps_workbooks_from_2023_only():
 COUNTIES = Path(__file__).parent / "fixtures" / "census" / "national_county2020_va.txt"
 JULY = FIX / "2025-07_July_2025_Participation_Report.xls"
 NOV = FIX / "2025-11_Nov_2025_Participation_Report.xls"
+AUG26 = FIX / "2026-08_Aug_2026_Participation_Report.xls"
 
 
 def _rows(path: Path, month: str):
@@ -252,3 +253,59 @@ def test_archived_names_and_the_newest_copy():
     assert newest == {"2025-07": new, "2023-07": other} and revised == []
     _, revised = newest_per_month([old, _rec(new.path, new.fetch_date, "c")])
     assert revised == ["2025-07"]
+
+
+def test_august_2026_issuance_is_null_and_marked():
+    rows = _rows(AUG26, "2026-08")
+    # Read by eye: "Central | Richmond City | 760 | 3902 14659 18561 | 5868 27186 33054 | 2238409 14102929 16341338"
+    # and "Statewide | 68779 320371 389150 | 93863 657489 751352 | 30362245 325927189 356289434".
+    assert _one(rows, "va:760", "households").value == 18561
+    assert _one(rows, "va:760", "persons").value == 33054
+    assert _one(rows, STATE_UNIT_ID, "households").value == 389150
+    assert _one(rows, STATE_UNIT_ID, "persons").value == 751352
+    # Richmond's printed $16,341,338 and the Statewide $356,289,434 are not the panel's.
+    dollars = [r for r in rows if r.measure == "benefits_usd"]
+    assert len(dollars) == 133
+    assert all(r.value is None and "source_defect" in r.flags and "cents_rounded" not in r.flags for r in dollars)
+    assert "state_total" in _one(rows, STATE_UNIT_ID, "benefits_usd").flags
+    counts = [r for r in rows if r.measure != "benefits_usd"]
+    assert len(counts) == 266 and all(r.value is not None and "source_defect" not in r.flags for r in counts)
+
+
+def test_a_month_without_the_defect_keeps_its_dollars(july):
+    s = _one(july, STATE_UNIT_ID, "benefits_usd")
+    assert s.value is not None and "source_defect" not in s.flags
+
+
+def test_the_named_month_printing_another_total_is_refused():
+    aug = read_workbook(AUG26.read_bytes())
+    assert check_issuance_defect(aug, "2026-08") is True
+    assert check_issuance_defect(aug, "2026-07") is False  # a month not named is never a defect
+    fixed = copy.deepcopy(aug)
+    fixed.state.values["usd"] = 120_500_716 * 100  # a corrected reissue
+    with pytest.raises(ParseError, match="review ISSUANCE_DEFECT"):
+        check_issuance_defect(fixed, "2026-08")
+
+
+def test_a_month_at_over_twice_or_under_half_the_one_before_is_refused():
+    # July and September 2026 as the workbooks print them; August is the named defect and has no figure.
+    check_issuance_run({"2026-07": 122_733_373, "2026-08": None, "2026-09": 119_557_136})
+    with pytest.raises(ParseError, match="2026-08: Statewide issuance 356,289,434"):
+        check_issuance_run({"2026-07": 122_733_373, "2026-08": 356_289_434, "2026-09": 119_557_136})
+    with pytest.raises(ParseError, match="2026-09"):
+        check_issuance_run({"2026-07": 122_733_373, "2026-08": None, "2026-09": 61_000_000})
+    check_issuance_run({"2023-02": 251_596_215, "2023-03": 152_223_524})  # the end of emergency allotments, 0.605
+
+
+def test_parse_files_runs_the_check_across_months(monkeypatch):
+    import snap_panel.parse.va as va
+
+    july, aug = JULY.read_bytes(), AUG26.read_bytes()
+    files = [("2025-07", july, "2026-10-29", "x"), ("2026-08", aug, "2026-11-16", "y")]
+    rows = parse_files(files, COUNTIES)
+    assert _one([r for r in rows if r.month == "2026-08"], STATE_UNIT_ID, "benefits_usd").value is None
+    # Unnamed, August's printed dollars reach the check and stop the parse.
+    monkeypatch.setattr(va, "ISSUANCE_DEFECT", {})
+    with pytest.raises(ParseError, match="add it to ISSUANCE_DEFECT"):
+        parse_files(files, COUNTIES)
+    assert ISSUANCE_DEFECT == {"2026-08": 35_628_943_400}

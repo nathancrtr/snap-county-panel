@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/ny/2026-12-03/dq6j-8u8z.csv",
+  "url": "https://data.ny.gov/api/v3/views/dq6j-8u8z/export.csv",
+  "raw_sha256": "d4bcff69bbec6753b6b8a807d4879b1269677018e09d4b6c17f4cb712393829a",
+  "fetch_date": "2026-12-03",
+  "rows_kept": 522,
+  "filter": "Year = 2026 (January to September), lines byte for byte as served, every field quoted and counts grouped in threes",
+  "why_this_file": "The first copy from the portal's new export address, which prints counts with thousands separators; the earlier fixture is the retired export's bare integers."
+}

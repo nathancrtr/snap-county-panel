@@ -25,6 +25,16 @@ benefit figure. Its measures get `component_mismatch` when they differ from
 the sum of the other units, and any unit's persons gets it when adults plus
 children differ from persons.
 
+From September 2026 the table prints Defiance and Paulding as rows of their
+own where it printed "Def/Paulding" (crosswalk.oh `SPLIT_FROM`). The panel
+keeps the combined unit, built here and flagged `derived`:
+
+    Def/Paulding  =  Defiance + Paulding, measure by measure
+
+and the two rows are not emitted. A measure either row lacks is null and
+`suppressed`. The members printed apart in an earlier month, or beside the
+combined row, are refused.
+
 Values are placed in columns by their horizontal center against the header
 words, because the numbers are centered under their headings. A column with no
 value is null and flagged `suppressed`; a cell that is not a comma-grouped
@@ -51,7 +61,7 @@ from pathlib import Path
 
 import pdfplumber
 
-from snap_panel.crosswalk.oh import STATE_FIPS, STATE_ROW_NAME, CrosswalkError, build_oh_crosswalk
+from snap_panel.crosswalk.oh import COMBINED_UNITS, NAME_ALIASES, SPLIT_FROM, STATE_FIPS, STATE_ROW_NAME, CrosswalkError, build_oh_crosswalk
 from snap_panel.parse.common import ParseError, StateRow
 
 SOURCE_ID = "oh"
@@ -224,6 +234,33 @@ def _snap_table(pages: list[list[list[dict]]], printed: str) -> list[tuple[str, 
     raise ParseError(f"SNAP table has no {STATE_ROW_NAME!r} row")
 
 
+def _recombine(table: list[tuple[str, list]], month: str) -> tuple[list[tuple[str, list]], set[str]]:
+    """The table with a split combined unit's member rows added back into one row, and the
+    names of the units so built. The row takes the first member's place."""
+    printed = {NAME_ALIASES.get(n, n) for n, _ in table}
+    built: set[str] = set()
+    for unit, start in SPLIT_FROM.items():
+        members = COMBINED_UNITS[unit]
+        if not all(m in printed for m in members):
+            continue  # printed as one unit, or a member is missing and the crosswalk refuses it
+        if unit in printed:
+            raise ParseError(f"{month}: {unit!r} is printed beside its member counties {list(members)}")
+        if month < start:
+            raise ParseError(f"{month}: {list(members)} are printed as rows of their own before {start}, the first month named for the split of {unit!r}")
+        rows = dict(table)
+        parts = [rows[m] for m in members]
+        total = [None if any(v is None for v in col) else sum(col) for col in zip(*parts)]
+        out: list[tuple[str, list]] = []
+        for name, values in table:
+            if name == members[0]:
+                out.append((unit, total))
+            elif name not in members:
+                out.append((name, values))
+        table = out
+        built.add(unit)
+    return table, built
+
+
 def parse_pages(
     pages_words: list[list[dict]],
     *,
@@ -246,6 +283,8 @@ def parse_pages(
     dupes = sorted({n for n in names if names.count(n) > 1})
     if dupes:
         raise ParseError(f"{month}: unit listed twice: {dupes}")
+    table, recombined = _recombine(table, month)
+    names = [n for n, _ in table]
     try:
         xwalk = build_oh_crosswalk(names[:-1], county_codes_path)
     except CrosswalkError as e:
@@ -271,7 +310,7 @@ def parse_pages(
         is_state = name == STATE_ROW_NAME
         unit_id, fips = (STATE_UNIT_ID, None) if is_state else (xwalk[name].unit_id, xwalk[name].county_fips)
         for k, (measure, v) in enumerate(zip(MEASURES, values)):
-            flags: list[str] = ["state_total"] if is_state else []
+            flags: list[str] = ["state_total"] if is_state else ["derived"] if name in recombined else []
             if is_state and stale:
                 rows.append(row(unit_id, fips, name, measure, None, flags + [DEFECT_FLAG]))
                 continue

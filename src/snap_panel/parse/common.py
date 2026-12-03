@@ -10,6 +10,7 @@ not reported, never zero.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -51,6 +52,25 @@ class StateRow:
 
 class ParseError(ValueError):
     pass
+
+
+_PRINTED_INT = re.compile(r"[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+")  # ASCII digits only; \d would take any script's
+
+
+def printed_int(cell: str, *, dollars: bool = False) -> int | None:
+    """The whole number a cell prints, or None when the cell is not one.
+
+    Two shapes are read: bare digits ("16746") and digits grouped in threes by
+    commas ("16,746", "1,036,941"). With `dollars`, one leading "$" is allowed
+    ("$324,697,292"). A misplaced comma ("16,74"), a sign, a decimal point or a
+    "$" where none is expected is not a whole number here, and the caller
+    refuses it.
+    """
+    if dollars and cell.startswith("$"):
+        cell = cell[1:]
+    if not _PRINTED_INT.fullmatch(cell):
+        return None
+    return int(cell.replace(",", ""))
 
 
 def to_dataframe(rows: Iterable[StateRow]) -> pl.DataFrame:

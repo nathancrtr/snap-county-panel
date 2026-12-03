@@ -151,3 +151,42 @@ def test_crosswalk_refuses_unknown_fips_and_gaps():
         build_pa_crosswalk({"01": ("002", "Adams")}, COUNTIES)
     with pytest.raises(CrosswalkError, match="no row"):
         build_pa_crosswalk({"01": ("001", "Adams")}, COUNTIES)
+
+
+# ---- The portal's new export (from 2026-12-03): every field quoted, counts grouped in threes, dollars with a $
+
+PA_EXPORT = FIX / "pa" / "kd9x-cq7y_export_trimmed.csv"
+
+
+def test_grouped_counts_and_dollars_in_the_new_export():
+    # Read from the archived CSV by eye, rows for 10/2026: Statewide "1,701,906","$324,697,292";
+    # Adams "7,997","$1,330,807"; Philadelphia "409,386","$86,760,094"; Sullivan "531","$86,748".
+    rows = _parse(PA_EXPORT.read_bytes())
+    assert _one(rows, STATE_UNIT_ID, "2026-10", "persons").value == 1701906
+    assert _one(rows, STATE_UNIT_ID, "2026-10", "benefits_usd").value == 324697292
+    assert _one(rows, "pa:01", "2026-10", "persons").value == 7997
+    assert _one(rows, "pa:01", "2026-10", "benefits_usd").value == 1330807
+    assert _one(rows, "pa:51", "2026-10", "persons").value == 409386
+    assert _one(rows, "pa:57", "2026-10", "persons").value == 531
+    assert _one(rows, "pa:57", "2026-10", "benefits_usd").value == 86748
+    assert {r.month for r in rows} == {"2023-12", "2024-01", "2024-02", "2026-09", "2026-10"}
+    # January 2024 dollars are still the defect, null and flagged, in this export too.
+    assert _one(rows, STATE_UNIT_ID, "2024-01", "benefits_usd").value is None
+    assert not [r for r in rows if "component_mismatch" in r.flags]
+
+
+@pytest.mark.parametrize("cell", ["$7,997", "7,99", "79,97", "7997.0", "7 997", "-7,997"])
+def test_misprinted_count_in_the_new_export_rejected(cell):
+    text = PA_EXPORT.read_text()
+    old = '"Adams","7,997","$1,330,807"'
+    assert text.count(old) == 1
+    with pytest.raises(ParseError, match="SNAP Individuals"):
+        _parse(text.replace(old, f'"Adams","{cell}","$1,330,807"').encode())
+
+
+@pytest.mark.parametrize("cell", ["$$1,330,807", "1,330,807$", "$1,330,807.00", "$1330,807", "($1,330,807)"])
+def test_misprinted_dollars_in_the_new_export_rejected(cell):
+    text = PA_EXPORT.read_text()
+    old = '"Adams","7,997","$1,330,807"'
+    with pytest.raises(ParseError, match="SNAP Dollars"):
+        _parse(text.replace(old, f'"Adams","7,997","{cell}"').encode())

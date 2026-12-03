@@ -19,6 +19,7 @@ OCT = FIX / "oh" / "2025-10_CaseloadSummaryReportOctober2025.pdf"
 JAN = FIX / "oh" / "2025-01_CaseloadSummaryReportJanuary2025.pdf"
 JUL26 = FIX / "oh" / "2026-07_Caseload_Summary_Report_July_2026.pdf"
 AUG26 = FIX / "oh" / "2026-08_Caseload_Summary_Report_August_2026.pdf"
+SEP26 = FIX / "oh" / "2026-09_Caseload_Summary_Report_September_2026.pdf"
 INDEX = FIX / "oh" / "index.html"
 LISTING = FIX / "oh" / "PAMS_6.18.26_7.csv"
 COUNTIES = FIX / "census" / "national_county2020_oh.txt"
@@ -313,3 +314,39 @@ def test_stale_footer_named_for_august_2026_only(may_words, monkeypatch):
     monkeypatch.setitem(oh.STALE_FOOTERS, "May 2026", "April 2026")
     with pytest.raises(ParseError, match="footer"):
         _parse_words(may_words)
+
+
+def test_september_2026_defiance_and_paulding_are_added_back_into_their_unit():
+    rows = _parse(SEP26, expected_month="2026-09")
+    # Read by eye, SNAP table: "Defiance 1,840 3,720 2,175 1,545" and "Paulding 725 1,551 886 665",
+    # no "Def/Paulding" row; "Licking" is an ordinary county row beside them.
+    unit = {r.measure: r for r in rows if r.source_unit_id == "oh:def_paulding"}
+    assert {m: r.value for m, r in unit.items()} == {"households": 2565, "persons": 5271, "persons_adults": 3061, "persons_children": 2210}
+    assert all(r.county_fips is None and r.source_unit_name == "Def/Paulding" and "derived" in r.flags for r in unit.values())
+    assert not [r for r in rows if r.source_unit_id in ("oh:defiance", "oh:paulding")]
+    # The same 87 units as every earlier month, and no other row is derived.
+    assert len({r.source_unit_id for r in rows}) == 87
+    assert {r.source_unit_id for r in rows if "derived" in r.flags} == {"oh:def_paulding"}
+    # The counties and units still add to the Statewide row the report prints.
+    state = _one(rows, "oh:state", "persons")
+    assert state.value == sum(r.value for r in rows if r.measure == "persons" and r.source_unit_id != "oh:state")
+    assert "component_mismatch" not in state.flags
+
+
+def test_a_split_before_its_named_month_is_refused(monkeypatch):
+    import snap_panel.parse.oh as oh
+
+    monkeypatch.setattr(oh, "SPLIT_FROM", {"Def/Paulding": "2026-10"})
+    with pytest.raises(ParseError, match="printed as rows of their own before 2026-10"):
+        _parse(SEP26, expected_month="2026-09")
+
+
+def test_a_combined_unit_printed_beside_its_members_is_refused():
+    pages = _words(SEP26)
+    # Rename the Statewide-adjacent county row "Licking" to the combined unit's name, so the
+    # table holds Def/Paulding, Defiance and Paulding at once.
+    hits = [(i, w) for i, page in enumerate(pages) for w in page if w["text"] == "Licking"]
+    snap = hits[-1][1]  # the SNAP table's row; the OWF table's comes first
+    snap["text"] = "Def/Paulding"
+    with pytest.raises(ParseError, match="printed beside its member counties"):
+        _parse_words(pages, expected_month="2026-09")
