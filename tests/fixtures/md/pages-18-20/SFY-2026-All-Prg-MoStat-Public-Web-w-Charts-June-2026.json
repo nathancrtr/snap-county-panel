@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/md/2026-12-02/SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "url": "https://dhs.maryland.gov/documents/Data%20and%20Reports/FIA/Statistical%20Reports/SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "raw_sha256": "144660be17766efa3f7a48c3e7871eaa4ada46401657bf2ef9614d52e0a7e96b",
+  "fetch_date": "2026-12-02",
+  "filter": "pages 18 to 20 of 61, the three SNAP tables, copied into a new file with pypdfium2; their text lines equal the archived file's",
+  "why_this_file": "the only report whose net expenditures footnote says a month's dollars include state funds (November 2025)"
+}

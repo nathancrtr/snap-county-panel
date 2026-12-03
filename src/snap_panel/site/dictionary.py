@@ -103,6 +103,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far below the month before), so the value is null or kept with this mark."),
     "series_break": ("event", "The first month of a new series: the count's definition changed this month."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
+    "state_funds_in_benefits": ("event", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the federal funding lapse. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("event", "Louisiana's footnote for the month: \"August REDETS & SRs were extended one month due to Tropical Storm Arthur\"."),
     # pair
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),

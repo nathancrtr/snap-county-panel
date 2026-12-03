@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/md/2026-12-02/SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf",
+  "url": "https://dhs.maryland.gov/documents/Data%20and%20Reports/FIA/Statistical%20Reports/SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf",
+  "raw_sha256": "8b91bdc7bc09b0de985f5e5a42d38c9629c3fa14e27c6d85d2271d1578ac9008",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "a year in progress, four months and the average, so the blank months and the dropped last cell are exercised; the first report with the renamed labels (Recipients, Net Issuances)"
+}

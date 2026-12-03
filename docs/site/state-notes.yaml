@@ -79,6 +79,11 @@ la:
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:
       - "Applications include LaCAP, the combined application for people who receive SSI, as the state totals them. October 2025 begins a new series, as for closures."
+md:
+  checked: 2026-12-02
+  source: "24 jurisdictions, the 23 counties and Baltimore City, from the Department of Human Services' monthly statistical report."
+  ratio: "Maryland's count equals FNA's to within four persons in most months. July 2023, August 2023 and November 2025 are off by over 2 percent, and the cause is unconfirmed."
+  series: null
 mi:
   checked: 2026-11-03
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
