@@ -16,7 +16,7 @@ program for some non-citizens, which FNA does not count. So every CF 256 row car
 `persons_federal` and `benefits_usd_federal`, the federal parts FNA counts (issue #1).
 Households count CFAP as well: 17,979 of July 2025's 3,266,277 statewide households
 are state-only. Persons run about 1 percent above FNA because of CFAP, inside the 2
-percent tolerance; federal persons equal FNA exactly in 15 of 26 months.
+percent tolerance; federal persons equal FNA exactly in 17 of 28 months.
 
 California's data on applications, caseload movement and renewals (decided 2026-10-15;
 *Parser brief and pipeline findings (built 2026-10-15)*, below): CF 296 gives applications and their disposal, expedited service, the certified

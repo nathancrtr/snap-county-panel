@@ -101,12 +101,12 @@ The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
 county table is the same extract: the county sum equals FNA's figure to
 the person. New York and Alabama match in every month since January 2023, Missouri
-in 39 of 41, Colorado in 28 of 31, Maryland in 22 of 43 (34 within four
-persons), South Carolina in 16 of 19 (all 19
+in 39 of 41, Colorado in 28 of 32, Maryland in 22 of 44 (35 within four
+persons), South Carolina in 17 of 20 (all 20
 within 0.1 percent), Mississippi within 0.1 percent in every month,
-Indiana within 0.1 percent in 11 of its 15 complete months, and Illinois
-in 9 of the 13 months since July 2025, after running 2 to 4 percent above
-before. Montana's own statewide row equals FNA's figure in 42 of the 43
+Indiana within 0.1 percent in 12 of its 16 complete months, and Illinois
+in 10 of the 14 months since July 2025, after running 2 to 4 percent above
+before. Montana's own statewide row equals FNA's figure in 43 of the 44
 months since January 2023 while its counties sum 0.1 to 0.4 percent below it. In those states the
 comparison confirms that the two files hold one count; it cannot catch a
 county the state misread, and the double read and the fixture tests are
@@ -260,7 +260,7 @@ Internet Archive's Wayback Machine. Its county rows start in November 2023;
 the months of 2023 before that hold only the statewide row.
 Many county values come from a later report's prior-month or year-ago
 column, flagged `from_prior_month_column` or `from_year_ago_column`, and
-every overlapping copy agrees. The 15 complete
+every overlapping copy agrees. The 16 complete
 months match FNA to within 0.5 percent; the other 18 are partial.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
@@ -274,13 +274,13 @@ September to November 2025 carry `effective_month_disputed`.
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
 every edition it has archived and keeps the newest copy of each month. Its
-count equals FNA's to within four persons in 34 of 43 months. Three months
+count equals FNA's to within four persons in 35 of 44 months. Three months
 are off by more than 2 percent: July 2023 (3.4 percent above on persons),
 August 2023 (3.3 percent below) and November 2025, the funding lapse (4.9
 percent above on persons, 8.4 on households). The state's report says July
 2023 was revised after it was first published; the cause of all three is
 unconfirmed. The report calls its dollars net expenditures and does not
-define the term for SNAP; they run within 1 percent of FNA in 30 of 43
+define the term for SNAP; they run within 1 percent of FNA in 31 of 44
 months. November 2025's include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
@@ -310,7 +310,7 @@ county.
 
 **Montana** publishes an interactive dashboard and no files, so each fetch
 archives the whole exchange of data between the dashboard and a browser. Its statewide row equals FNA's figure in
-76 of the 82 months FNA publishes, on persons. The exceptions are
+77 of the 83 months FNA publishes, on persons. The exceptions are
 one-month drops on FNA's side in August, September and December 2020 (the
 state 26 percent above in August) and March 2021, and two months within
 0.15 percent, September 2022 and March 2026. Its 56 counties sum 0.06 to 0.44 percent below
@@ -329,7 +329,9 @@ than 2 percent in 25 months, almost all from 2021 to early 2024.
 `docs/notes/ny-benefits-gap.md` shows the difference is on FNA's side.
 
 **North Carolina** matches FNA to within about 1 percent apart from October
-2024.
+2024 and, on persons, August 2026. FNA's initial figure for August 2026 is
+1.5 percent above the state's: it rises by about 20,000 persons from July
+while the state's count and both household counts fall.
 
 **Ohio** counts "Active Members" in the month benefits were issued, and runs
 3 to 6 percent below FNA in every month, so every month carries `fns_gap`.
@@ -384,11 +386,14 @@ runs straight through (1.023 in August 2025, 1.028 in September). The two
 sources share no month, so this rests on that continuity. The call centers
 and the state office have no county.
 
-**Virginia** runs 5 to 10 percent above FNA's revised figures on persons
-and households. FNA's preliminary and initial figures for June and July 2026
-equal the state's to within 0.2 percent, so FNA's later revisions appear to
-be what bring Virginia down; its initial figure for August 2026 is already 2
-percent below the state's. The
+**Virginia** runs 5 to 10 percent above FNA on persons and households in
+every month to May 2026 but November 2025. FNA's figures for June and July
+2026 equal the state's to within 0.2 percent. Both are still FNA's first
+figures: June's has not changed since FNA published it as preliminary,
+though it no longer carries that mark. If FNA revises them as it did the
+months before, its revisions are what bring Virginia down. August 2026 does
+not fit that reading, because FNA's initial figure is already 2 percent
+below the state's. The
 cause is unconfirmed. Virginia's August 2026 workbook prints issuance at
 about three times the months beside it in every locality ($356.3 million
 statewide, against $122.7 million in July and $119.6 million in September)

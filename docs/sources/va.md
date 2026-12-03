@@ -24,13 +24,18 @@ months, the Statewide NPA issuance cell, stands (§6). Nothing is derived.
 
 ## In brief
 
-Virginia (VDSS monthly locality workbooks, added 2026-10-29, 43 months, 2023-01 to 2026-07:
+Virginia (VDSS monthly locality workbooks, added 2026-10-29, 46 months, 2023-01 to 2026-10:
 2024 on from the live page, which keeps about three years, and 2023 from the old site's
-Wayback captures, `fetch va --wayback`) runs above FNA's revised months by 4.9 to 10.1% on
-persons and 4.7 to 9.0% on households (July 2025: 863,138 persons against FNA 816,587,
-1.057), so every revised month carries `fns_gap`. FNA's preliminary and initial months (June
-and July 2026) equal the state's count within 0.2%, so FNA's revisions bring Virginia down 5
-to 10%. Its November 2025 is a one-month spike (persons 0.990). Benefits run 0.9995 to 1.061
+Wayback captures, `fetch va --wayback`) runs above FNA by 4.9 to 10.1% on persons and 4.7
+to 9.0% on households in every month to May 2026 but one (July 2025: 863,138 persons
+against FNA 816,587, 1.057), and those months carry `fns_gap`. The one is November 2025, a
+one-month FNA spike (persons 0.990). June and July 2026 equal the state's count within 0.2%.
+They were FNA's preliminary and initial months in its file of 2026-10-23; in the file of
+2026-12-03 those marks are on July and August, and June's figure (750,364 persons) is
+unchanged and unmarked. So June and July are still FNA's first figures, and whether its
+revisions are what bring Virginia down 5 to 10% waits on FNA revising them. August 2026
+does not fit that reading: FNA's initial figure is already 2.1% below the state's
+(`fns_gap`). Benefits run 0.9995 to 1.061
 except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.214) and
 August 2026, which is the state's: that month's workbook (run date 09/02/2026, one copy
 archived, 2026-11-16) prints issuance at 2.2 to 3.6 times July's in every locality,
@@ -40,8 +45,7 @@ at 2.957 when it arrived on 2026-12-03. Nothing from VDSS explains the figures. 
 `benefits_usd` is null with `source_defect` in every locality and Statewide (decided
 2026-12-03); the parser names the month by the Statewide total it prints
 (`ISSUANCE_DEFECT`), so a corrected reissue stops the parse and is taken up on purpose, and
-it raises on any other month above twice or below half the one before. FNA's initial August
-2026 persons are 2.1% below the state's (1.021), where June and July were within 0.2%. The
+it raises on any other month above twice or below half the one before. The
 cause of the persons gap is unconfirmed. The 132 localities sum to Statewide (`va:state`) in
 every month. Salem city has no row and is inside Roanoke County (`va:161`, a combined unit,
 members in `crosswalk/va.py`). November and December 2025 have no month line, and their

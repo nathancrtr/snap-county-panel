@@ -4,7 +4,7 @@ Checked 2026-10-13.
 
 ## In brief
 
-Pennsylvania (data.pa.gov, 44 months, 2023-01 to 2026-08) has persons and benefits only, no
+Pennsylvania (data.pa.gov, 46 months, 2023-01 to 2026-10) has persons and benefits only, no
 households. Persons run 0.3 to 2.2% above FNA; nine months to January 2024 carry `fns_gap`
 and every month since is within 1.9% (July 2025: 1,956,135 against FNA 1,937,908, ratio
 1.009). The column counts persons "deemed eligible"; cause of the excess unconfirmed.

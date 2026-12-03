@@ -4,11 +4,11 @@ Checked 2026-10-15 UTC (about 05:40 to 05:50 UTC).
 
 ## In brief
 
-Montana (DPHHS Tableau dashboard, added 2026-10-24, 111 months, 2017-07 to 2026-09;
+Montana (DPHHS Tableau dashboard, added 2026-10-24, 112 months, 2017-07 to 2026-10;
 inventory status `confirmed`, decided 2026-10-24 on South Dakota's precedent) has no file;
 `fetch mt` reads one whole VizQL session, archived only once complete because each
 response's values index a dictionary the earlier responses built (about 43 MB a fetch on
-disk). State Totals (`mt:state`) equal FNA persons in 76 of 82 months and households in 77
+disk). State Totals (`mt:state`) equal FNA persons in 77 of 83 months and households in 78
 (July 2025: 78,677 and 41,054, exact); the exceptions are FNA-side, one-month drops in
 August, September and December 2020 (persons 1.261 in August) and March 2021, and on
 persons September 2022 (+0.04%) and March 2026 (+0.15%). The 56 counties sum 0.06 to 0.44% below State Totals in every

@@ -56,9 +56,9 @@ co:
   ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 below on households, and December 2025 is 3 percent below on households, each flagged. Application counts under 30 are suppressed in the source."
   series: null
 fl:
-  checked: 2026-11-03
+  checked: 2026-12-03
   source: "67 counties, from the Department of Children and Families' monthly caseload workbook. A 68th code, 99, which the source does not explain, holds a few applications and no participation count, so it is in the download and not on this page."
-  ratio: "Florida's count runs 0.1 to 1.5 percent above FNA in all but four months: January 2023 is 1.2 percent below on persons, the two months after Hurricanes Helene and Milton (November and December 2024) are 5 to 10 percent below and marked as a disaster period, and June 2026, FNA's preliminary month, is 3 to 5 percent below."
+  ratio: "Florida's count runs 0.1 to 1.5 percent above FNA in all but four months: January 2023 is 1.2 percent below on persons, the two months after Hurricanes Helene and Milton (November and December 2024) are 5 to 10 percent below and marked as a disaster period, and June 2026 is 3 to 5 percent below, on a figure FNA has not revised since first publishing it."
   series: null
 il:
   checked: 2026-10-23
@@ -115,9 +115,9 @@ mt:
   ratio: "Montana's State Totals equal FNA's count in almost every month; its 56 counties sum to within 0.5 percent below them, so the county total sits just under FNA."
   series: null
 nc:
-  checked: 2026-11-03
+  checked: 2026-12-03
   source: "100 counties, from the Department of Health and Human Services' monthly caseload workbook."
-  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the federal law, for reasons not yet examined."
+  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged, and August 2026, when persons are 1.5 percent below FNA's first figure; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the federal law, for reasons not yet examined."
   series: null
   panels:
     nc_timeliness:
@@ -168,9 +168,9 @@ tx:
   ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard; no county's count jumps between the two."
   series: null
 va:
-  checked: 2026-11-03
+  checked: 2026-12-03
   source: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks; Roanoke County's count includes Salem."
-  ratio: "Virginia's count runs about 5 to 10 percent above FNA's revised figures in every month but November 2025, a one-month FNA spike that puts the state 1 percent below. Benefit dollars run 0 to 2.6 percent above FNA except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figure for a month matches the state's count, and its later revision lowers it."
+  ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike that puts the state 1 percent below. Benefit dollars run 0 to 2.6 percent above FNA except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figures for June and July 2026 match the state's count and have not been revised; its first figure for August 2026 is 2 percent below."
   series: null
 wi:
   checked: 2026-10-23

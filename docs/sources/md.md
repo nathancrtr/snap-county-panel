@@ -5,19 +5,19 @@ Checked 2026-12-01 UTC. In the panel from 2026-12-02.
 ## In brief
 
 Maryland (five reports, one per state fiscal year (SFY, July to June), 2023-01 to 2026-10,
-from the Department of Human Services' statistical reports folder) equals FNA persons in 22 of the 43 compared months
-and is within four persons in 34; households are equal in 26 and within four in 33. Three
+from the Department of Human Services' statistical reports folder) equals FNA persons in 22 of the 44 compared months
+and is within four persons in 35; households are equal in 26 and within four in 34. Three
 months carry `fns_gap` on both counts: July 2023 (persons 1.034, households 1.032), August
 2023 (0.967, 1.023) and November 2025 (1.049, 1.084). The SFY 2024 report's footnote says
 July 2023 was revised when the August report was published, and November 2025 is the month
 of the federal funding lapse; the cause of each gap is unconfirmed. July 2025: 663,803
-persons and 369,307 households, equal to FNA. August to October 2026 are `fns_missing`.
+persons and 369,307 households, equal to FNA. September and October 2026 are `fns_missing`.
 
 Benefits are what the report calls "Net Expenditures" ("Net Issuances" from SFY 2027). It
 puts that label on every program's dollar table and does not define it for SNAP; its one
 gloss, on the burial and emergency assistance pages, is that the amount "may include
-recoupments that were resolved". The ratio to FNA is 0.99 to 1.02 in 33 of 43 months,
-eleven of them below 1, with a median of 1.0006. Missouri's and Indiana's medians are
+recoupments that were resolved". The ratio to FNA is 0.99 to 1.02 in 34 of 44 months,
+eleven of them below 1, with a median of 1.0005. Missouri's and Indiana's medians are
 1.0006 and 1.0009, so the ratio does not show whether Maryland's dollars are net of
 returns as FNA's cost is, and the panel treats them as it does every state's. May and June
 2023 are at 1.20 and April and May 2024 at 1.08; no month is outside 0.95 to 1.60.
