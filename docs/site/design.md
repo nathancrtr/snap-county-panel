@@ -61,8 +61,8 @@ series is drawn only over its complete months: not `partial_month`, not
 (decided 2026-10-23). Months before a break that precedes the baseline
 (`before_series_break`, Illinois before July 2025) are never drawn. Months
 after a break that follows the baseline (`after_series_break`, Louisiana
-from October 2025, Texas from September 2025) are a segment of their own,
-drawn from its first complete month; the months before such a break are
+from October 2025, Texas from September 2025, Alabama from May 2026) are a
+segment of their own, drawn from its first complete month; the months before such a break are
 drawn from July 2025 as usual. A segment's base is July 2025, or, where
 July 2025 is not complete, its first complete month after it (Oregon from
 August 2025), never a month before July 2025. A series whose current
@@ -107,7 +107,7 @@ Oregon once their parsers carry them). Benefit dollars are not on the page.
    states have county series on the page and that the rest have FNA state
    totals only. The FNA bi-annual county file (January and July counts for
    every state) is not drawn in v1; it is the natural later layer for the
-   29 states and is listed under *Not in v1*.
+   states with no county series and is listed under *Not in v1*.
 
 The grid's sort (by the change to the latest month) is also offered as an
 alternative layout, a ranked list of sparklines, for a reader who wants an order
@@ -150,7 +150,7 @@ The page's center. In reading order:
    while the strip and the tables keep the four offices apart (decided
    2026-10-23, `site/geo.py`; no other state has a shared county). A unit that is not
    a place (`il:specialty`, `mi:unassigned`, `mo:not_available`,
-   `mn:other`, `oh:no_caseworker_assigned`, `la:other_virtual`,
+   `mn:other`, `oh:no_caseworker_assigned`, `la:other_virtual`, `al:aesap`,
    `tx:call-centers`, `tx:state-office`, the Wisconsin tribal units, every
    `<st>:state` row) is not on the map and is listed under it with its
    baseline persons, so the reader sees what the map leaves out. A unit
@@ -561,11 +561,11 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     and the link to the report form (*Reporting a number*).
 - **Segments.** A state's `after_series_break` months are a new series,
   drawn from their own first usable month (Louisiana from October 2025,
-  Texas from September 2025), and its `before_series_break` months are not
+  Texas from September 2025, Alabama from May 2026), and its `before_series_break` months are not
   drawn. Each month's change is from the base of its own segment, so the
   page draws each segment as it comes. The headline is about the segment
-  holding the latest month; Louisiana, Texas and Oregon (from August 2025)
-  carry `baseline_is_2025_07: false`, no headline change and no unit
+  holding the latest month; Louisiana, Texas, Alabama and Oregon (from
+  August 2025) carry `baseline_is_2025_07: false`, no headline change and no unit
   changes, though the ratio at the latest shared month is printed. The
   headline's latest month skips event-flagged months (*Months*).
 - **Geometry.** `snap-panel site geo` (built 2026-10-23) writes the
@@ -577,7 +577,7 @@ the page computes nothing but pixel positions. Built 2026-10-23:
   map and the boundary file's hash. The TopoJSON stores each
   shared border once and is quantized to a million steps across the
   state (about 1.4 m in Texas), with every ring rewound to d3's winding;
-  the 22 states are 3.5 MB against 12.8 MB as GeoJSON, and each feature
+  the 22 states of October 2026 were 3.5 MB against 12.8 MB as GeoJSON, and each feature
   keeps its properties (`units`, `name`, `county_fips`,
   `member_county_fips`, `combined`). The page reads it with
   `topojson-client` 3.1.0 from jsDelivr. `site data` checks that every
@@ -639,7 +639,7 @@ file and no archive path. Nothing needs a database in the browser.
    Georgia's June 2026 persons were revised up 13 percent, and the
    preliminary/initial labels are a follow-up.
 2. **Multi-county polygons.** Done 2026-10-23 (`site geo`, above): every
-   county in the 22 states is drawn exactly once. Connecticut's planning
+   county in a panel state is drawn exactly once. Connecticut's planning
    regions and Alaska's 2020 split are LAUS hazards, not panel ones.
 3. **Texas.** Done 2026-10-23: the dashboard months September 2025 to
    September 2026 are in the panel. The series from September
@@ -666,7 +666,7 @@ file and no archive path. Nothing needs a database in the browser.
 - A narrative layer.
 - Any model or estimate.
 - Benefit dollars in any form.
-- The FNA bi-annual county file as a layer for the 29 non-panel states.
+- The FNA bi-annual county file as a layer for the non-panel states.
 - Two vintages of a series on one chart.
 - The mechanism panels (v1.1, *Mechanism panels (v1.1)* above).
 - An embed endpoint beyond the SVG download and the permalink.

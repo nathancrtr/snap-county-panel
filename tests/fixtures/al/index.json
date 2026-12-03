@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/al/2026-12-02/index.html",
+  "url": "https://dhr.alabama.gov/facts-and-figures/",
+  "raw_sha256": "767b5141d7500f18ed01ef71680fadec18f14e1340465df53e1cb20bb58c0069",
+  "fetch_date": "2026-12-02",
+  "why_this_file": "the Facts and Figures page the fetcher read: 43 report links from January 2023 to July 2026, two of them re-uploads named STAT<MM><YY>-2.pdf"
+}

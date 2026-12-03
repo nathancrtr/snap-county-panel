@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 25 states, month by month, most of them
+panel collects those counts for 26 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -100,7 +100,7 @@ wrong in the state's file. The dollars never set `fns_gap`.
 The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
 county table is the same extract: the county sum equals FNA's figure to
-the person. New York matches in every month since January 2023, Missouri
+the person. New York and Alabama match in every month since January 2023, Missouri
 in 39 of 41, Colorado in 28 of 31, Maryland in 22 of 43 (34 within four
 persons), South Carolina in 16 of 19 (all 19
 within 0.1 percent), Mississippi within 0.1 percent in every month,
@@ -124,9 +124,9 @@ as partial, and the missing units get empty rows flagged `not_reported`, so
 every unit has a row in every month.
 
 Where a state changed what it counts, the first month of the new count is
-flagged `series_break`. The months on either side are kept. Three states'
+flagged `series_break`. The months on either side are kept. Four states'
 participation counts have a break: Illinois in July 2025, Texas in September
-2025 and Louisiana in October 2025. California's caseload-movement and
+2025, Louisiana in October 2025 and Alabama in May 2026. California's caseload-movement and
 recertification measures break in July 2025, when the state changed its
 reporting form; its application counts run through.
 
@@ -134,7 +134,7 @@ The panel also marks which side of a break each month is on, measured from
 July 2025: `before_series_break` on the months before a break that falls at
 or before July 2025 (Illinois before July 2025), and `after_series_break`
 on the months from a break that falls after it (Texas from September 2025,
-Louisiana from October 2025). These two flags serve a comparison with July
+Louisiana from October 2025, Alabama from May 2026). These two flags serve a comparison with July
 2025, the month the One Big Beautiful Bill Act (Public Law 119-21) was
 signed. It tightened SNAP's work requirement for adults without dependent
 children and narrowed the rules that let states waive it, and the page
@@ -143,7 +143,7 @@ baseline month should select on `series_break` and ignore them.
 
 ## State by state
 
-The table and notes below are from the panel as built on November 14,
+The table and notes below are from the panel as built on December 2,
 2026, when FNA's latest month was July 2026. Each release has later months
 than the last. Each state's note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
@@ -151,6 +151,7 @@ quirk the parser handles.
 
 | State | Units | Months | Persons against FNA, July 2025 | Compared months off by over 2% |
 | --- | --- | --- | --- | --- |
+| Alabama | 68 units | 2023-01 to 2026-07 | 1.000 | 0 of 43 |
 | Arizona | 15 counties | 2023-01 to 2026-09 | 1.030 | 41 of 43 |
 | California | 58 counties | 2024-05 to 2026-07 | 1.011 | 1 of 27 |
 | Colorado | 64 counties | 2024-01 to 2026-09 | 1.000 | 1 of 31 |
@@ -174,7 +175,7 @@ quirk the parser handles.
 | South Dakota | 66 counties | 2021-07 to 2026-09 | 1.001 | 0 of 61 |
 | Tennessee | 95 counties | 2023-01 to 2026-09 | 1.000 | 10 of 43 |
 | Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 35 of 43 |
-| Virginia | 132 counties and cities | 2023-01 to 2026-07 | 1.057 | 40 of 43 |
+| Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 40 of 43 |
 | Wisconsin | 80 units | 2023-01 to 2026-09 | 0.997 | 0 of 43 |
 
 "Units" counts every unit with a row, including units with no county:
@@ -190,6 +191,24 @@ August 2025, after the baseline, so it has no July 2025 ratio.
 Several notes mention the federal funding lapse, the government shutdown of
 October 1 to November 12, 2025, which delayed November's benefits in many
 states. Every November 2025 row carries `shutdown_nov2025`.
+
+**Alabama** matches FNA to the person in all 43 months, and on households
+in 42. Its 68 units are the 67 counties and AESAP, the Alabama Elderly
+Simplified Application Project, a row of cases the state's table assigns to
+no county. That row held 27 percent of the state's households and 14
+percent of its people in July 2025, so the counties alone are short of the
+state in every month. In May 2026 the AESAP row fell by 21,627 households,
+the 67 counties rose by 7,169, every one of them up, and the state's total
+fell by 14,458, or 4.3 percent, the largest one-month fall in the series.
+Some cases appear to have moved from AESAP into county rows, and twice as
+many left the count altogether. The state's report explains neither and
+the cause is unconfirmed. May 2026 carries `series_break` on the counties
+and AESAP, and no change from July 2025 is printed for Alabama or its units
+after April 2026. The total equals FNA's in May 2026 as in every month,
+which shows that the two hold one count and nothing about why it fell. Its
+dollars run 0.3 to 2 percent above FNA in 36 months. March 2023 is at 0.687
+and carries `fns_benefits_diverge`, because the state's figure falls from
+$217.8 million to $148.5 million in March and FNA's falls a month later.
 
 **Arizona** publishes a monthly statistical bulletin that its site will not
 serve to code, so each one is downloaded by hand. It runs above FNA in every
@@ -386,6 +405,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 25 states hold about three quarters of the nation's
+state are. The 26 states hold about four fifths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

@@ -62,7 +62,7 @@ Decisions (2026-12-02):
   state funds for a month it does not name. `includes_state_funded` was not used, because it
   marks a whole series whose count of people includes a state program.
 - The applications tables (pages 15 to 17) and the tables by age (pages 22 to 27) are not
-  read yet (issue #40).
+  read yet (issue #8).
 
 **Result: monthly SNAP cases, participants and net issuance for all 24 jurisdictions (23 counties and Baltimore City), July 2022 to October 2026, published by the SNAP agency.** The Maryland Department of Human Services (DHS), Family Investment Administration (FIA), posts an "All Program Monthly Statistical Report": one PDF per state fiscal year (July to June), reissued each month with one more column filled. Over the 43 months from January 2023 to July 2026, the state totals are within four of FNA's persons in 34 months and of its households in 33. Status `confirmed`. The inventory row had pointed at a Baltimore City dashboard and was marked `likely_unverified`.
 

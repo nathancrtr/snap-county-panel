@@ -45,7 +45,7 @@ BASELINE_MONTH = "2025-07"  # fixed in code; other baselines are sensitivity onl
 # merely starts after the baseline (Oregon) has no break and no flag.
 # tests/test_reconcile_panel.py checks this table against the parsers' own
 # constants, so the two cannot drift apart.
-SERIES_BREAKS = {"il": "2025-07", "la": "2025-10", "tx": "2025-09"}
+SERIES_BREAKS = {"al": "2026-05", "il": "2025-07", "la": "2025-10", "tx": "2025-09"}
 
 
 def _period_flag_expr() -> pl.Expr:
