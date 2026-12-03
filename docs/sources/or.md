@@ -7,6 +7,12 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 Reconciled 2026-10-07; the facts below were decided 2026-10-12. Oregon persons run 5 to 7%
 below FNA while households and benefits match.
 
+The dashboard build of 2026-11-13 (archived 2026-12-03, months August 2025 to October 2026)
+adds a column, `unemp`, to `cty`, `sw` and `metrics`: the monthly unemployment rate "from
+the U.S. Bureau of Labor Statistics via FRED", null in the months BLS has not published.
+It is not SNAP data. The parser reads past it, by name and only while its `metrics` entry
+marks it external (`agg: "ext"`); any other new column is still refused.
+
 ## 1. Index and file discovery
 
 - Landing page: https://www.oregon.gov/odhs/data/Pages/snap-data.aspx ("Oregon SNAP Data"). It carries an at-a-glance block ("SNAP at-a-glance: August 2026 — 639,261 people received SNAP, 395,448 households, $123.2 million") and the sentence "Monthly SNAP data Data is available from January 2026 through the most recent reporting month. The file is updated around the middle of each month." There is no download link on the page.

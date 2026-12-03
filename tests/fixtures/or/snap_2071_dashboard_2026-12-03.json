@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/or/2026-12-03/snap_2071_dashboard.html",
+  "url": "https://bglass-odhs.github.io/SNAP_Dashboard_Page/snap_2071_dashboard.html",
+  "raw_sha256": "e892afa8fc11d69b4449d24f7af757c7ffeeee50657e235692ec09da2eb04ae6",
+  "fetch_date": "2026-12-03",
+  "why_this_file": "The first archived build that carries `unemp`, the Bureau of Labor Statistics unemployment rate, beside the SNAP columns."
+}

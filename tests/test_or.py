@@ -234,3 +234,53 @@ def test_county_not_in_oregon_refused():
 
     with pytest.raises(ParseError, match="differ from Census"):
         _parse(_edit(rename))
+
+
+# ---- The build of 2026-11-13, which adds `unemp` (the BLS unemployment rate)
+
+OR_HTML_UNEMP = FIX / "or" / "snap_2071_dashboard_2026-12-03.html"
+
+
+def _edit_unemp(fn) -> str:
+    html = OR_HTML_UNEMP.read_text(encoding="utf-8")
+    m = re.search(r'(<script type="application/json" id="snap-data">)(.*?)(</script>)', html, re.S)
+    data = json.loads(m.group(2))
+    fn(data)
+    return html[: m.start(2)] + json.dumps(data) + html[m.end(2) :]
+
+
+def test_unemployment_column_is_read_past():
+    # Read from the page's JSON by eye: sw October 2026 hh 388681, ind 628982, ben_sum
+    # 126232898; cty Multnomah (41051) ind 122154; Wheeler (41069) hh 114, age0_4 19,
+    # age5_17 32. `unemp` is null for October 2026 in every county and statewide.
+    rows, mech = parse_dashboard(OR_HTML_UNEMP.read_text(encoding="utf-8"), vintage="2026-12-03", raw_sha256="x", county_codes_path=COUNTIES)
+    assert _one(rows, "or:state", "households", "2026-10").value == 388681
+    assert _one(rows, "or:state", "persons", "2026-10").value == 628982
+    assert _one(rows, "or:state", "benefits_usd", "2026-10").value == 126232898
+    assert _one(rows, "or:41051", "persons", "2026-10").value == 122154
+    assert _one(rows, "or:41069", "households", "2026-10").value == 114
+    assert _one(rows, "or:41069", "persons_children", "2026-10").value == 51
+    assert {r.month for r in rows} == {f"{y}-{m:02d}" for y, m in [(2025, m) for m in range(8, 13)] + [(2026, m) for m in range(1, 11)]}
+    assert not [r for r in rows if "unemp" in r.measure] and not [m for m in mech if "unemp" in m.measure]
+
+
+def test_unemployment_column_only_as_an_external_series():
+    def as_a_sum(d):
+        next(m for m in d["metrics"] if m["id"] == "unemp")["agg"] = "sum"
+
+    with pytest.raises(ParseError, match="metric unemp aggregates by 'sum'"):
+        parse_dashboard(_edit_unemp(as_a_sum), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_another_new_column_still_refused():
+    def add(d):
+        d["cty"]["veterans"] = [0] * len(d["cty"]["hh"])
+
+    with pytest.raises(ParseError, match="cty columns"):
+        parse_dashboard(_edit_unemp(add), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+    def add_metric(d):
+        d["metrics"].append({"id": "veterans", "agg": "sum"})
+
+    with pytest.raises(ParseError, match="metrics ids"):
+        parse_dashboard(_edit_unemp(add_metric), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
