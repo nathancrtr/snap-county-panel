@@ -11,7 +11,7 @@ def test_inventory_loads_with_expected_sources():
     assert "fns_state_monthly" in reg
     assert reg["ny"].state_fips == "36"
     assert reg["ny"].monthly_county_confirmed
-    assert not reg["ga"].monthly_county_confirmed
+    assert not reg["wa"].monthly_county_confirmed
     assert reg["la"].extra_measures == ("applications_certified", "applications_rejected", "closures_by_reason")
     confirmed = [s for s in reg.values() if s.monthly_county_confirmed]
     # The first sixteen, North Carolina (docs/sources/nc.md), Texas, Michigan, Missouri and Pennsylvania
@@ -19,10 +19,12 @@ def test_inventory_loads_with_expected_sources():
     # Maine, South Dakota, Connecticut), and the five from the second run the same day: Iowa, Kansas,
     # Utah, Vermont, and Kentucky (confirmed_no_pre_period: a rolling twelve-month dashboard), and
     # Montana (confirmed 2026-10-24, once `fetch mt` read its dashboard through the session API), and
-    # Virginia (confirmed 2026-10-29: VDSS's monthly locality workbooks, January 2024 on, docs/sources/va.md).
-    assert len(confirmed) == 33
-    assert all(reg[s].monthly_county_confirmed for s in ("tx", "mi", "mo", "pa", "hi", "ma", "me", "sd", "ct", "ia", "ks", "ut", "vt", "ky", "mt", "va"))
-    assert not any(reg[s].monthly_county_confirmed for s in ("de", "nh", "nv", "dc", "ri", "nm", "id", "ak", "nd", "ok", "ar", "ne", "wv", "wy"))
+    # Virginia (confirmed 2026-10-29: VDSS's monthly locality workbooks, January 2024 on, docs/sources/va.md),
+    # and the three confirmed 2026-12-01, when the last unverified rows were opened: Maryland, Alabama and
+    # Georgia (households and issuance only). Washington, opened the same day, is annual_only.
+    assert len(confirmed) == 36
+    assert all(reg[s].monthly_county_confirmed for s in ("tx", "mi", "mo", "pa", "hi", "ma", "me", "sd", "ct", "ia", "ks", "ut", "vt", "ky", "mt", "va", "md", "al", "ga"))
+    assert not any(reg[s].monthly_county_confirmed for s in ("de", "nh", "nv", "dc", "ri", "nm", "id", "ak", "nd", "ok", "ar", "ne", "wv", "wy", "wa"))
     assert len(reg) == 62  # 10 federal and supporting inputs (the State Options Report and the county boundary file added 2026-10-23) plus 50 states and DC
 
 
