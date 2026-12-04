@@ -778,6 +778,32 @@ def test_the_county_page_opens_with_sentences(site):
                  "Across Arkansas the change from July 2025 was −10.0 percent.")
 
 
+def test_the_compared_view_never_joins_a_count_to_one_across_a_break(site):
+    # Arizona's county One is 500 to August 2025, then a new series: 600 in September, 540 in
+    # October. Its index covers the new series only, 100 at September and 540 / 600 = 90 in
+    # October; from September 2024 = 100 it would run 100, ..., 100, 120, 108, a 20 percent rise
+    # that is the break and no change in who was counted.
+    ix = site["units/yc/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert (ix["base_month"], ix["segment"], ix["months"]) == ("2025-09", "after_series_break", ["2025-09", "2025-10"])
+    assert ix["unit"] == [100.0, pytest.approx(90.0)] and ix["state"] == [100.0, pytest.approx(90.0)]
+    assert ix["title"] == "People receiving SNAP in Delta County and across Arizona, September 2025 = 100"
+    # On rows built by hand: the row breaks in March and the state does not. The index starts at
+    # the break, and no month before it has a value on either line.
+    own = {"2025-01": _row(100), "2025-02": _row(110), "2025-03": _row(50, "series_break", segment="after_series_break"),
+           "2025-04": _row(55, segment="after_series_break")}
+    state = {m: _row(v) for m, v in (("2025-01", 1000), ("2025-02", 1000), ("2025-03", 900), ("2025-04", 990))}
+    ix = pages.compared_index(own, state, sorted(own))
+    assert (ix["base_month"], ix["months"]) == ("2025-03", ["2025-03", "2025-04"])
+    assert ix["unit"] == [100.0, pytest.approx(110.0)] and ix["state"] == [100.0, pytest.approx(110.0)]
+    # The state breaks in April and the row does not: the index is of the state's new series.
+    state["2025-04"] = _row(990, "series_break", segment="after_series_break")
+    flat = {m: _row(100) for m in state}
+    ix = pages.compared_index(flat, state, sorted(flat))
+    assert (ix["base_month"], ix["months"], ix["state"]) == ("2025-04", ["2025-04"], [100.0])
+    # A row with no month its state is drawn in has no index.
+    assert pages.compared_index({"2024-01": _row(5)}, state, ["2024-01"]) is None
+
+
 def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     home = site["national.json"]["home"]
     rows = home["states"]
@@ -1242,6 +1268,26 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
+    # Alabama breaks in May 2026 and Illinois in July 2025: every one of their rows is indexed
+    # from the break month, and no index anywhere holds a value from two series.
+    spans = 0
+    for rel, d in real_site.items():
+        if not rel.startswith("units/"):
+            continue
+        for measure, bm in d["page"]["by_measure"].items():
+            ix = bm["index"]
+            if not ix:
+                continue
+            segment = {p["month"]: p["segment"] for p in d["paths"][measure]}
+            assert {segment[m] for m, v in zip(ix["months"], ix["unit"]) if v is not None} == {ix["segment"]}, (rel, measure)
+            if rel[6:8] in ("al", "il"):
+                assert ix["base_month"] == {"al": "2026-05", "il": "2025-07"}[rel[6:8]], (rel, measure)
+                spans += 1
+    assert spans == 68 * 2 + 55 * 2  # Alabama's 68 rows and Illinois's 55, people and households
 
 
 @real

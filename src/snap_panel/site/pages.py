@@ -1295,6 +1295,37 @@ def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: f
     return " ".join(parts)
 
 
+def compared_index(own: dict[str, Row], srows: dict[str, Row], drawn: list[str]) -> dict | None:
+    """A row and its state, each 100 at one base month, for the county page's "Compared with
+    <state>" view. The index covers the latest series only: the months of the segment the row's
+    last drawn month is in, where the state's months are in one segment too. A count after a
+    break is not the count before it, so an index carried across the break would draw the
+    break's step as a change; one that restarted at 100 would draw the step as no change. The
+    base is the first month of that series both are drawn. `drawn`: the row's drawn months in
+    order. None where the two share no such month."""
+    if not drawn:
+        return None
+    segment = own[drawn[-1]].segment
+    both = [m for m in drawn if own[m].segment == segment and m in srows and srows[m].usable and srows[m].value]
+    if both:
+        both = [m for m in both if srows[m].segment == srows[both[-1]].segment]
+    if not both or not own[both[0]].value:
+        return None
+    base, end = both[0], drawn[-1]
+    state_segment = srows[base].segment
+    months = sorted(m for m in own if base <= m <= end)
+
+    def unit(m: str) -> float | None:
+        r = own[m]
+        return 100.0 * r.value / own[base].value if r.usable and r.value is not None and r.segment == segment else None
+
+    def state(m: str) -> float | None:
+        r = srows.get(m)
+        return 100.0 * r.value / srows[base].value if r and r.usable and r.value is not None and r.segment == state_segment else None
+
+    return {"base_month": base, "segment": segment, "months": months, "unit": [unit(m) for m in months], "state": [state(m) for m in months]}
+
+
 def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int) -> dict:
     """The `page` block of units/<st>/<code>.json."""
     st, state_name = state_doc["source_id"], state_doc["name"]
@@ -1343,20 +1374,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
         rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))
-        # Indexed to 100 at the first month both the row and its state are drawn.
-        both = [m for m in drawn if m in srows and srows[m].usable and srows[m].value]
-        index = None
-        if both and own[both[0]].value:
-            base = both[0]
-            months = sorted(m for m in own if base <= m <= end)
-            index = {
-                "base_month": base,
-                "title": f"{mw['title']} {at} and across {state_name}, {month_name(base)} = 100",
-                "months": months,
-                "unit": [100.0 * own[m].value / own[base].value if own[m].usable and own[m].value is not None else None for m in months],
-                "state": [100.0 * srows[m].value / srows[base].value if m in srows and srows[m].usable and srows[m].value is not None else None
-                          for m in months],
-            }
+        index = compared_index(own, srows, drawn)
+        if index:
+            index["title"] = f"{mw['title']} {at} and across {state_name}, {month_name(index['base_month'])} = 100"
         by_measure[measure] = {
             "headline": {"month": hm, "value": value, "text": count(value), "changes": chs,
                          "share": ({"pct": share, "text": f"{share:.1f}%", "label": f"Share of {count(pop)} residents ({population_year})"}
