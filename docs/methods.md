@@ -62,8 +62,9 @@ applications, denials, closures and renewals.
 
 A flag is a label on a row that says something a reader needs to know about
 its value. Most say why a value is missing or unusual: `suppressed` (the
-source withheld it, usually because it is small), `not_reported` (the
-source printed nothing for that unit and month) and `source_defect` (the
+source withheld it, usually because it is small), `not_reported` (no figure
+for that unit and month: the file the row cites prints none, or no archived
+file holds the month, which the source may or may not have published) and `source_defect` (the
 source printed a figure that is wrong). Some say how the state counts:
 `month_end_count` (people eligible at the end of the month) and
 `includes_state_funded` (people on a food program the state pays for

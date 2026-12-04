@@ -415,7 +415,7 @@ def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
 def _state_rows(months: dict[str, _Month], unfiled: Collection[str] = frozenset()) -> dict[str, pages.Row]:
     """A state's months as the rows the page's rule for a change reads (`pages.change`). A
     partial month's sum is of the units present, so it has no value here. unfiled: the months
-    no archived file holds (`pages.state_unfiled`)."""
+    no archived file holds (`pages.unit_rows_unfiled`)."""
     return {m: pages.Row(x.value if "partial_month" not in x.flags else None, frozenset(x.flags), x.segment, x.usable, m in unfiled)
             for m, x in months.items()}
 
@@ -607,7 +607,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     # the reason beside a dash says apart from a month the source did not publish.
     raw_of = {uid: g.to_dicts() for (uid,), g in units.select("source_unit_id", "measure", "month", "value", "flags", "raw_sha256")
               .partition_by("source_unit_id", as_dict=True).items()}
-    unfiled_of = pages.state_unfiled(raw_of.values())
+    unfiled_of = pages.unit_rows_unfiled(raw_of.values())
     series, months_of, partly_of = {}, {}, {}
     for measure in PAGE_MEASURES:
         months = _state_months(units, measure)
@@ -795,10 +795,10 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
 def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, cells: dict, months_of: dict[str, dict[str, _Month]],
               bases_of: dict[str, dict[str, str | None]], state_paths: dict[str, dict[str, float | None]],
               nat: dict[str, float | None], base: str | None, wide: dict[str, set[str]],
-              state_unfiled: dict[str, set[str]] | None = None) -> dict:
+              units_unfiled: dict[str, set[str]] | None = None) -> dict:
     """The unit's panel rows for the page's measures with their archive paths, and a path for each
     page measure it has, beside its state's and (for persons) the nation's. wide: per measure,
-    the months whose jump or dip every row of the state carries; state_unfiled: per measure, the
+    the months whose jump or dip every row of the state carries; units_unfiled: per measure, the
     state's months no archived file holds."""
     months = []
     for r in raw.iter_rows(named=True):
@@ -816,7 +816,7 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
             continue
         rows = []
         mine = _unit_page_rows(own, state or {}, pages.unfiled_months(months, measure))
-        direction = pages.unit_direction(mine, _state_rows(state or {}, (state_unfiled or {}).get(measure, ())), wide.get(measure, set()),
+        direction = pages.unit_direction(mine, _state_rows(state or {}, (units_unfiled or {}).get(measure, ())), wide.get(measure, set()),
                                          NAME_OF[fips])
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
@@ -1041,7 +1041,7 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
         doc["page"] = pages.checked(page, f"[{st}] page")
         doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
-        wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unfiled(unit_docs)
+        wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unit_rows_unfiled(unit_docs)
         for u in unit_docs.values():
             u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly,
                                                             unfiled),

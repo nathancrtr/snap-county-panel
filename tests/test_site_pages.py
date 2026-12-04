@@ -3,6 +3,7 @@
 four states whose expected values are worked in the comments, then the hand-written
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 
+import itertools
 import json
 from dataclasses import replace
 import re
@@ -818,21 +819,78 @@ def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     mixed = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(7, "before_series_break", usable=False),
              "2025-04": _row(None, "not_reported", usable=False), "2025-05": _row(9)}
     assert pages.gap_note("Indiana", mixed, words) == (
-        "Indiana's line is not drawn in one month with no published count and one in which not every county has a count.")
+        "Indiana's line is not drawn in two months. Of these, one has no published count and in one not every county has a count.")
     assert pages.gap_note("Indiana", {m: r for m, r in mixed.items() if m not in ("2025-02", "2025-04")}, words) is None
 
 
 def test_a_chart_says_which_kind_of_month_with_no_count_its_line_leaves_out():
     # Kansas's reports that stop short: the rows cite the short file, so no count was published.
-    # Vermont's months: the rows cite no file, so the source published them and no copy was kept.
+    # Vermont's months: the rows cite no file, so no archived file holds them, published or not.
     words = {"one": "county", "many": "counties"}
     gap = Row(None, frozenset({"not_reported"}), "series", False)
     rows = {"2024-01": _row(10), "2024-02": gap, "2024-03": gap, "2024-04": _row(9)}
     assert pages.gap_note("Kansas", rows, words) == "Kansas's line is not drawn in the two months with no published count."
     unfiled = {m: replace(r, unfiled=r.value is None) for m, r in rows.items()}
-    assert pages.gap_note("Vermont", unfiled, words) == "Vermont's line is not drawn in the two months with no archived report."
+    assert pages.gap_note("Vermont", unfiled, words) == "Vermont's line is not drawn in the two months with no archived county report."
     # Months before the first drawn month or after the last are no gap.
     assert pages.gap_note("Vermont", {"2024-02": gap, "2024-03": _row(10), "2024-04": _row(9), "2024-05": gap}, words) is None
+    # A month in which no county's report is on file is incomplete too (Indiana's rows carry
+    # partial_month in every month any county is missing); it is said as a month with no archived
+    # report, the kind tested first, not as one in which not every county has a count.
+    none_on_file = Row(None, frozenset({"partial_month", "not_reported"}), "series", False, unfiled=True)
+    some_on_file = Row(None, frozenset({"partial_month"}), "series", False)
+    rows = {"2024-01": _row(10), "2024-02": none_on_file, "2024-03": none_on_file, "2024-04": some_on_file, "2024-05": _row(9)}
+    assert pages.gap_note("Indiana", rows, words) == (
+        "Indiana's line is not drawn in three months. Of these, two have no archived county report and in one not every county has a count.")
+
+
+def test_a_charts_gap_note_counts_only_the_months_its_view_draws():
+    # Kansas opens on "Since 2023": the gaps of 2021 are not in that view, and are not counted.
+    words = {"one": "county", "many": "counties"}
+    gap = _row(None, "not_reported", usable=False)
+    rows = {"2021-03": _row(12), "2021-04": gap, "2021-05": gap, "2021-06": _row(11), "2023-01": _row(10), "2024-02": gap, "2024-03": _row(9)}
+    assert pages.gap_note("Kansas", rows, words) == "Kansas's line is not drawn in the three months with no published count."
+    assert pages.gap_note("Kansas", rows, words, "2023-01") == "Kansas's line is not drawn in the month with no published count."
+    notes = pages.view_notes(lambda view: pages.gap_note("Kansas", rows, words, view), ["July 2025 is a dip."], "2021-03")
+    assert notes == {"note": "Kansas's line is not drawn in the three months with no published count. July 2025 is a dip.",
+                     "note_since_2023": "Kansas's line is not drawn in the month with no published count. July 2025 is a dip."}
+    # A view with no gap in it says nothing of gaps, and nothing at all where it has nothing else to say.
+    early = {m: r for m, r in rows.items() if m != "2024-02"}
+    assert pages.view_notes(lambda view: pages.gap_note("Kansas", early, words, view), [None], "2021-03") == {
+        "note": "Kansas's line is not drawn in the two months with no published count.", "note_since_2023": None}
+    # A chart that starts in 2023 or later has one view, and one note.
+    assert pages.view_notes(lambda view: pages.gap_note("Kansas", rows, words, view), [], "2023-01") == {
+        "note": "Kansas's line is not drawn in the three months with no published count."}
+
+
+def test_a_charts_gap_note_fits_the_word_limit_for_any_kinds_and_the_longest_name():
+    # The longest name it is built to fit, with the longest word for a row any state uses, in
+    # every combination of the three kinds, one month or many of each.
+    name = " ".join(["Lower", "Connecticut", "River", "Valley", "Planning", "Region", "Long", "Name"][:pages.GAP_NAME_WORDS])
+    assert len(name.split()) == pages.GAP_NAME_WORDS
+    words = {"one": "planning region", "many": "planning regions"}
+    kinds = {"unfiled": Row(None, frozenset({"not_reported"}), "series", False, unfiled=True),
+             "unpublished": Row(None, frozenset({"not_reported"}), "series", False),
+             "partial": Row(None, frozenset({"partial_month"}), "series", False)}
+    for chosen in itertools.chain.from_iterable(itertools.combinations(kinds, k) for k in (1, 2, 3)):
+        for n in (1, 2, 13):
+            rows, month = {"2024-01": _row(10)}, 2
+            for kind in chosen:
+                for _ in range(n):
+                    rows[f"{2024 + (month - 1) // 12}-{(month - 1) % 12 + 1:02d}"] = kinds[kind]
+                    month += 1
+            rows[f"{2024 + (month - 1) // 12}-{(month - 1) % 12 + 1:02d}"] = _row(9)
+            note = pages.gap_note(name, rows, words)
+            sentences = [s + "." for s in note.removesuffix(".").split(". ")]
+            assert all(pages.word_count(s) <= pages.EVENT_NOTE_WORDS for s in sentences), note
+    # And a name past it is refused rather than printed over the limit.
+    with pytest.raises(pages.PageError, match="gaps is over 25 words"):
+        pages.gap_note(" ".join(["Name"] * 12), {"2024-01": _row(10), "2024-02": kinds["partial"], "2024-03": _row(9)}, words)
+
+
+def test_no_states_word_for_its_rows_is_longer_than_a_gap_note_fits():
+    notes = _yaml(commands.NOTES_PATH)
+    assert all(len(w.split()) <= 2 for n in notes.values() if isinstance(n, dict) and n.get("rows") for w in n["rows"].values())
 
 
 def test_the_reason_beside_a_dash_says_which_kind_of_month_has_no_count():
@@ -853,7 +911,7 @@ def test_a_month_no_archived_file_holds_is_one_whose_rows_cite_no_file():
     b = [raw("2025-03", None, None, "not_reported"), raw("2025-04", None, "f", "not_reported"), raw("2025-05", 7, "g", "partial_month")]
     assert pages.unfiled_months(a, "persons") == {"2025-03", "2025-05"} and pages.unfiled_months(a, "households") == set()
     assert pages.unfiled_months(b, "persons") == {"2025-03"}
-    assert pages.state_unfiled([a, b]) == {"persons": {"2025-03"}}
+    assert pages.unit_rows_unfiled([a, b]) == {"persons": {"2025-03"}}
 
 
 def test_a_phrase_that_holds_in_every_month_is_said_once():
@@ -2117,6 +2175,8 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
     lane = real_site["units/ks/20101.json"]["page"]["by_measure"]["persons"]
     assert lane["chart"]["note"] == ("Lane County's line is not drawn in the eight months with no published count. "
                                      "July 2025 is a one-month dip in Kansas's count that the source does not explain.")
+    assert lane["chart"]["note_since_2023"] == ("Lane County's line is not drawn in the five months with no published count. "
+                                                "July 2025 is a one-month dip in Kansas's count that the source does not explain.")
     # The notes page says each state's word too, in the entry's text and its title.
     notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
     for st, word in (("wi", "jump"), ("ks", "dip")):
@@ -2129,8 +2189,8 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
 
 @real
 def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_not_print(real_site):
-    # Vermont's 25 months and Indiana's missing county reports cite no file: the source published
-    # them and no copy was kept. Kansas's eight months cite the reports that stop short.
+    # Vermont's 25 months and Indiana's missing county reports cite no file: no archived file holds
+    # them, whether or not the source published them. Kansas's eight months cite the reports that stop short.
     vt, ks = real_site["states/vt.json"], real_site["states/ks.json"]
     no_file = "No file in the archive has Vermont's count for this month"
     vt_months = {r["month"]: r for r in vt["page"]["by_measure"]["persons"]["months"]}
@@ -2139,15 +2199,25 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     assert vt["page"]["by_measure"]["persons"]["headline"]["note"] == "A dash is printed because no file in the archive has the count for October 2025."
     assert {r["month"]: r["state_change_reason"] for r in vt["series"]["persons"]["months"]}["2025-10"] == (
         "no file in the archive has the count for October 2025")
-    assert vt["page"]["by_measure"]["persons"]["chart"]["note"].startswith("Vermont's line is not drawn in the 25 months with no archived report.")
+    assert vt["page"]["by_measure"]["persons"]["chart"]["note"].startswith("Vermont's line is not drawn in the 25 months with no archived county report.")
+    assert "note_since_2023" not in vt["page"]["by_measure"]["persons"]["chart"]
     ks_months = {r["month"]: r for r in ks["page"]["by_measure"]["persons"]["months"]}
     assert ks_months["2021-04"]["notes"] == ["No count published"]
-    assert ks["page"]["by_measure"]["persons"]["chart"]["note"].startswith("Kansas's line is not drawn in the eight months with no published count.")
+    # Each of Kansas's two views counts its own gaps: all eight, or the five from 2023.
+    ks_chart = ks["page"]["by_measure"]["persons"]["chart"]
+    assert ks_chart["note"].startswith("Kansas's line is not drawn in the eight months with no published count.")
+    assert ks_chart["note_since_2023"].startswith("Kansas's line is not drawn in the five months with no published count.")
+    hi_chart = real_site["states/hi.json"]["page"]["by_measure"]["persons"]["chart"]
+    assert hi_chart["note"].startswith("Hawaii's line is not drawn in the three months with no published count.")
+    assert hi_chart["note_since_2023"].startswith("Hawaii's line is not drawn in the month with no published count.")
+    # Indiana's statewide report is archived in every month; what is missing is county reports.
+    in_note = real_site["states/in.json"]["page"]["by_measure"]["persons"]["chart"]["note"]
+    assert in_note.startswith("Indiana's line is not drawn in 18 months. Of these, eight have no archived county report and in ten not every county has a count.")
     # A row's page and its file say the same.
     chittenden = real_site["units/vt/50007.json"]
     bm = chittenden["page"]["by_measure"]["persons"]
     assert bm["month_notes"]["2025-10"] == ["No file in the archive has Chittenden County's count for this month"]
-    assert bm["chart"]["note"] == "Chittenden County's line is not drawn in the 25 months with no archived report."
+    assert bm["chart"]["note"] == "Chittenden County's line is not drawn in the 25 months with no archived county report."
     reason = "no file in the archive has the count for October 2025"
     assert [c["reason"] for c in bm["headline"]["changes"]][0] == reason
     assert {r["month"]: r["change_reason"] for r in chittenden["paths"]["persons"]}["2025-10"] == reason
@@ -2158,7 +2228,11 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     # The home table says how many months of the span have a state count where some have none.
     home = {r["name"]: (r["held"], r["held_count"]) for r in real_site["national.json"]["home"]["states"]}
     assert home["Vermont"] == ("April 2023 to October 2026", "18 of 43 months")
-    assert home["Kansas"][1] == "78 of 86 months" and home["Ohio"][1] is None and home["Texas"][1] is None
+    assert home["Kansas"][1] == "78 of 86 months" and home["Hawaii"][1] == "81 of 84 months"
+    assert home["Indiana"] == ("November 2023 to August 2026", "every county in 16 of 34")
+    assert home["Ohio"][1] is None and home["Texas"][1] is None
+    # Every unit's name fits the gap note.
+    assert max(len(d["page"]["title"].split()) for rel, d in real_site.items() if rel.startswith("units/")) <= pages.GAP_NAME_WORDS
 
 
 @real
