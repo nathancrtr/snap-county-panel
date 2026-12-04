@@ -123,10 +123,22 @@ def word_count(text: str) -> int:
 
 # The page's measures in words: the control's label, the noun in a sentence, a chart's title.
 MEASURE_WORDS: dict[str, dict[str, str]] = {
-    "persons": {"label": "People", "noun": "people", "title": "People receiving SNAP"},
-    "households": {"label": "Households", "noun": "households", "title": "Households receiving SNAP"},
-    "persons_adults": {"label": "Adults", "noun": "adults", "title": "Adults receiving SNAP"},
-    "persons_children": {"label": "Children", "noun": "children", "title": "Children receiving SNAP"},
+    "persons": {"label": "People", "noun": "people", "one": "person", "title": "People receiving SNAP"},
+    "households": {"label": "Households", "noun": "households", "one": "household", "title": "Households receiving SNAP"},
+    "persons_adults": {"label": "Adults", "noun": "adults", "one": "adult", "title": "Adults receiving SNAP"},
+    "persons_children": {"label": "Children", "noun": "children", "one": "child", "title": "Children receiving SNAP"},
+}
+# The federal agency at its first mention on a page; FNA after that (AGENTS.md, decided 2026-10-28).
+FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
+FNA_GLOSS = ("USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
+             "each state's total for each month, which every state's count here is compared with.")
+# A one-month event that keeps a month out of the comparison with FNA, as the words after
+# "the month before" or "the latest month before" in the comparison sentence.
+COMPARED_BEFORE = {
+    "shutdown_nov2025": "the government shutdown month",
+    "issuance_delayed": "a month in which {name} issued benefits late",
+    "unexplained_spike": "a one-month jump in {name}'s count",
+    "disaster_period": "a disaster period in {name}",
 }
 
 # --- flags ----------------------------------------------------------------------------
@@ -253,7 +265,8 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
 def glossary(flags: list[str]) -> list[dict]:
     """The notes page's glossary for the flags the panel uses, in the dictionary's order, one
     entry per term: the term, its explanation in words, and the code names it stands for."""
-    out: list[dict] = []
+    # The agency first: a term of every page, with no code name in the download.
+    out: list[dict] = [{"term": "FNA", "text": FNA_GLOSS, "codes": []}]
     by_term: dict[str, dict] = {}
     for flag in (f for f in FLAGS if f in set(flags)):
         if flag not in GLOSSARY:

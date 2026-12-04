@@ -632,28 +632,70 @@ def test_what_a_tables_note_says_once_stays_on_each_month_for_the_csv(site):
     assert county["persons"]["months_once"] == [] and county["persons"]["months_note"] is None
 
 
+FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
-    # 850 / 840 - 1 = 1.190476 percent.
+    # 850 / 840 - 1 = 1.190476 percent. FNA's first mention is its whole name.
     ya = _persons(site, "ya")["comparison"]
-    assert ya["sentence"] == ("FNA counted 840 people for October 2025, its latest month and a first release. "
-                              "Alabama's count for that month was 1.2 percent higher.")
-    assert (ya["month"], ya["first_release"]) == ("2025-10", True) and ya["difference_pct"] == pytest.approx(1.190476, abs=1e-6)
+    assert ya["sentence"] == (f"In October 2025, the latest month {FNA_FULL} has published, Alabama counted 850 people and FNA 840 "
+                              "in a first release, a difference of 1.2 percent.")
+    assert (ya["month"], ya["first_release"], ya["difference"]) == ("2025-10", True, 10) and ya["difference_pct"] == pytest.approx(1.190476, abs=1e-6)
     assert ya["text"] == ya["sentence"] + " Alabama's count matches FNA's in every month but October 2025."
     # Behind: Alaska stops at September and FNA has October. 900 / 1000 - 1 = -10. September is
     # no first release, so the sentence does not call it one.
     yb = _persons(site, "yb")["comparison"]
-    assert yb["sentence"] == ("FNA counted 1,000 people for September 2025, the latest month both have published. "
-                              "Alaska's count for that month was 10.0 percent lower.")
+    assert yb["sentence"] == (f"In September 2025, the latest month both have published, Alaska counted 900 people and {FNA_FULL} 1,000, "
+                              "a difference of 10.0 percent.")
     assert yb["first_release"] is False and yb["short"] is None and yb["text"] == yb["sentence"]
-    # Level: Arizona and FNA both end in October, equal.
+    # Level: Arizona and FNA both end in October, equal: said once, with no difference.
     yc = _persons(site, "yc")["comparison"]
-    assert yc["sentence"] == "FNA counted 540 people for October 2025. Arizona's count for that month was the same."
+    assert yc["sentence"] == f"In October 2025, the latest month {FNA_FULL} has published, Arizona counted 540 people and FNA the same."
     # Colorado's October 2025 is a one-month event, so the compared month is September, 10,113
-    # against 10,000, though October is equal.
+    # against 10,000, though October is equal, and the sentence says why it is September.
     ye = _persons(site, "ye")["comparison"]
     assert (ye["month"], ye["state_value"], ye["fns_value"]) == ("2025-09", 10113, 10000)
     assert ye["difference_pct"] == pytest.approx(1.13)
+    assert ye["sentence"] == (f"In September 2025, the month before a one-month jump in Colorado's count, Colorado counted 10,113 people and "
+                              f"{FNA_FULL} 10,000, a difference of 1.1 percent.")
+    # A measure FNA does not publish by state.
+    assert site["states/yd.json"]["page"]["by_measure"]["persons_adults"]["comparison"]["sentence"] == (
+        f"{FNA_FULL} publishes no count of adults by state, so this is Arkansas's count alone.")
+
+
+def _compare(state, fna, measure="persons", first=()):
+    rows = {m: v if isinstance(v, Row) else _row(v) for m, v in state.items()}
+    series = [{"month": m, "fns_value": v, "fns_flags": ["fns_initial"] if m in first else []} for m, v in fna.items()]
+    return pages.comparison("Alabama", measure, rows, series)["sentence"]
+
+
+def test_the_comparison_sentence_gives_a_difference_that_rounds_to_zero_as_a_count():
+    # 100,004 against 100,000 is 0.004 percent, which would print as 0.0: the sentence gives the
+    # four people. One household is one household. 0.05 percent and over is a percent.
+    lead = f"In March 2025, the latest month {FNA_FULL} has published, Alabama counted"
+    assert _compare({"2025-03": 100004}, {"2025-03": 100000}) == f"{lead} 100,004 people and FNA 100,000, a difference of 4 people."
+    assert _compare({"2025-03": 99999}, {"2025-03": 100000}, "households", first=("2025-03",)) == (
+        f"{lead} 99,999 households and FNA 100,000 in a first release, a difference of 1 household.")
+    assert _compare({"2025-03": 100050}, {"2025-03": 100000}) == f"{lead} 100,050 people and FNA 100,000, a difference of 0.1 percent."
+    # Equal in a first release: said once.
+    assert _compare({"2025-03": 500}, {"2025-03": 500}, first=("2025-03",)) == f"{lead} 500 people and FNA the same, in a first release."
+
+
+def test_the_comparison_sentence_says_which_event_keeps_later_months_out():
+    # One later month both have, a month of late benefits: "the month before" it where it is the
+    # next month, and named with its month where FNA has no count for the month between. More
+    # than one later month, or one that is no such event, gets the general words.
+    late = _row(50, "issuance_delayed")
+    fna = {"2025-03": 1000, "2025-04": 1000, "2025-05": 1000}
+    assert _compare({"2025-03": 990, "2025-04": late}, {"2025-03": 1000, "2025-04": 1000}) == (
+        "In March 2025, the month before a month in which Alabama issued benefits late, Alabama counted "
+        f"990 people and {FNA_FULL} 1,000, a difference of 1.0 percent.")
+    assert _compare({"2025-03": 990, "2025-05": late}, {"2025-03": 1000, "2025-05": 1000}).startswith(
+        "In March 2025, the latest month before a month in which Alabama issued benefits late in May 2025, Alabama counted 990 people")
+    general = "In March 2025, the latest month in which the two can be compared, Alabama counted"
+    assert _compare({"2025-03": 990, "2025-04": late, "2025-05": late}, fna).startswith(general)
+    assert _compare({"2025-03": 990, "2025-04": _row(70, usable=False)}, fna).startswith(general)
 
 
 def test_a_first_release_is_said_only_of_a_month_that_is_one(site):
@@ -1020,6 +1062,11 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
         ("fetch_log.jsonl", "The fetch log", "lists every archived file with its address and SHA-256 hash.")]
     # A tile's label prints its change with the change's months.
     assert (al["fna"]["change_12_label"], wy["fna"]["change_12_label"]) == ("October 2024 to October 2025",) * 2
+    # The opening names the agency in full before any "FNA", and claims a link only where one is.
+    assert home["opening"].endswith("Each state's and county's month table links the archived files its counts were read from, and every "
+                                    f"state's total is checked against the count of {FNA_FULL}.")
+    assert home["states_caption"] == ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
+                                      "and the change to that month.")
     # The tile map's key names its heading and the month its sparklines start.
     assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
     # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
@@ -1086,6 +1133,13 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     assert nc["counted"].endswith("North Carolina also publishes application timeliness for the state as a whole, drawn on a page of its own.")
     assert nc["flows"] == [{"panel": "nc_timeliness", "title": "Applications processed on time in North Carolina, by week", "paragraphs": [
         {"id": "nc-nc_timeliness-1", "text": "Published each week."}, {"id": "nc-nc_timeliness-2", "text": "Each week is placed at its last day."}]}]
+    # The page's first mention of the agency is its whole name, and the glossary's first entry says
+    # what it is and what it was called, with no code name.
+    assert notes["intro"].endswith(f"Each state's count is compared with the state totals published by {FNA_FULL}.")
+    assert notes["intro"].index("FNA") == notes["intro"].index(FNA_FULL) + len(FNA_FULL) - 4
+    assert notes["glossary"][0] == {"term": "FNA", "codes": [], "text": (
+        "USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
+        "each state's total for each month, which every state's count here is compared with.")}
     # One glossary, in words, the code names beside each term and nowhere else.
     terms = {e["term"]: e["codes"] for e in notes["glossary"]}
     assert terms["First release"] == ["fns_initial"] and terms["Government shutdown month"] == ["shutdown_nov2025"]

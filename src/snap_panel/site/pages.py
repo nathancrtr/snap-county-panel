@@ -43,7 +43,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
     check_words, count, date_name, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     signed_pct, word_count, words_list,
 )
@@ -326,39 +326,47 @@ def every_month(where: str, text: str, checks: list[dict]) -> None:
 
 def comparison(name: str, measure: str, rows: dict[str, Row], series_months: list[dict]) -> dict:
     """One sentence comparing the state's count with FNA's for the latest month both have a
-    count for that is no event in the state's series."""
-    noun = MEASURE_WORDS[measure]["noun"]
+    count for that is no event in the state's series, to one pattern: the month and why it is
+    the month, the two counts, and the difference in percent. FNA's first mention is its whole
+    name. Where the difference rounds to 0.0 percent it is given as a count, and where the two
+    counts are equal the sentence says so and gives no difference."""
+    words = MEASURE_WORDS[measure]
+    noun = words["noun"]
     fns = {r["month"]: r for r in series_months if r["fns_value"] is not None}
     both = [m for m in fns if point_ok(rows.get(m)) and rows[m].value and fns[m]["fns_value"]]
     if measure not in FNS_MEASURES or not fns:
-        return {"month": None, "sentence": f"FNA's monthly file has no count of {noun} by state, so this is {name}'s count alone."}
+        return {"month": None, "sentence": f"{FNA_FULL} publishes no count of {noun} by state, so this is {name}'s count alone."}
     if not both:
-        return {"month": None, "sentence": f"FNA has published no count of {noun} for a month {name}'s count can be compared with."}
+        return {"month": None, "sentence": f"{FNA_FULL} has published no count of {noun} for a month {name}'s count can be compared with."}
     m = max(both)
-    fns_latest = max(fns)
-    state_latest = max(k for k, r in rows.items() if r.value is not None)
-    asides = []
-    if m == fns_latest:
-        if state_latest > m:
-            asides.append("its latest month")
-    elif all(rows.get(k) is None or rows[k].value is None for k in fns if k > m):
-        asides.append("the latest month both have published")
+    named = False  # whether the aside has given FNA's whole name
+    if m == max(fns):
+        aside, named = f"the latest month {FNA_FULL} has published", True
     else:
-        asides.append("the latest month in which the two can be compared")
+        # The later months both have a count for, each kept out by a one-month event in the state's series.
+        later = [k for k in sorted(fns) if k > m and rows.get(k) is not None and rows[k].value is not None]
+        kinds = {next((f for f in BAD_END_FLAGS if f in rows[k].flags), None) for k in later}
+        if not later:
+            aside = "the latest month both have published"
+        elif len(later) == 1 and None not in kinds:
+            (flag,) = kinds
+            event = COMPARED_BEFORE[flag].format(name=name)
+            aside = f"the month before {event}" if later == [add_months(m, 1)] else f"the latest month before {event} in {month_name(later[0])}"
+        else:
+            aside = "the latest month in which the two can be compared"
     first = bool(set(fns[m]["fns_flags"]) & FIRST_RELEASE_FLAGS)
-    if first:
-        asides.append("a first release")
     a, b = rows[m].value, fns[m]["fns_value"]
     d = _off(a, b)
+    fna = "FNA" if named else FNA_FULL
     if a == b:
-        versus = "the same"
-    elif round(d, 1) == 0:
-        versus = "within 0.05 percent of it"
+        versus = f"and {fna} the same" + (", in a first release" if first else "")
     else:
-        versus = f"{abs(d):.1f} percent {'higher' if d > 0 else 'lower'}"
-    sentence = (f"FNA counted {count(b)} {noun} for {month_name(m)}" + (f", {' and '.join(asides)}" if asides else "")
-                + f". {name}'s count for that month was {versus}.")
-    return {"month": m, "fns_value": b, "state_value": a, "difference_pct": d, "first_release": first, "sentence": sentence}
+        apart = abs(a - b)
+        size = f"{abs(d):.1f} percent" if round(abs(d), 1) > 0 else f"{apart:,} {words['one'] if apart == 1 else noun}"
+        versus = f"and {fna} {count(b)}" + (" in a first release" if first else "") + f", a difference of {size}"
+    sentence = f"In {month_name(m)}, {aside}, {name} counted {count(a)} {noun} {versus}."
+    return {"month": m, "fns_value": b, "state_value": a, "difference_pct": d, "difference": a - b, "first_release": first,
+            "sentence": sentence}
 
 
 # --- a state's page -----------------------------------------------------------------------
@@ -1634,13 +1642,13 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "opening": (f"How many people receive SNAP, the federal food assistance program once called food stamps, in every state and, "
                     f"for {f'{n_paged} of the {n_states} states with county data' if no_page else f'{n_states} states'}, in each county or "
                     f"local office. The counts come from the files state agencies publish each "
-                    f"month. Every number links to the archived file it was read from, and every state's total is checked against the "
-                    f"federal government's count."),
+                    f"month. Each state's and county's month table links the archived files its counts were read from, and every "
+                    f"state's total is checked against the count of {FNA_FULL}."),
         "facts": facts,
         "coverage_line": " ".join(f"{f['value']} {f['text']}." for f in facts),
         "country": country,
         "states": rows,
-        "states_caption": ("Each row gives a state's latest count, its own where the site has county data and FNA's otherwise, "
+        "states_caption": ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
                            "and the change to that month."),
         "dash_note": "A dash means one of the change's two months is missing or a one-month event, or a series break falls between them.",
         "against_note": ("Against FNA covers the last twelve months both have published. The same means equal in each of them, "
@@ -2049,7 +2057,8 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
         "title": "Notes on the numbers",
         "intro": ("This page is the full account of what qualifies the numbers on this site. A state's page says the one thing a "
                   f"reader needs beside its chart and links here for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
-                  f"appl{'y' if n != 1 else 'ies'} to every state, and each state with county data has a section."),
+                  f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has a section. Each state's count is "
+                  f"compared with the state totals published by {FNA_FULL}."),
         "general": entries,
         "states": states,
         "glossary": glossary(dictionary_flags),
