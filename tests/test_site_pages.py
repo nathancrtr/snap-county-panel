@@ -663,6 +663,26 @@ def test_a_rows_jump_or_dip_is_the_states_where_every_row_carries_the_event_and_
         assert pages.change_or_reason(own, "2025-07", "2025-08", direction)[1] == f"July 2025 has {said[0].lower()}{said[1:]}"
 
 
+def test_jumps_or_dips_in_several_months_are_said_once_for_all_of_them():
+    # Two months in one phrase: two jumps are "jumps", two dips "dips", and a jump and a dip keep
+    # both words.
+    phrase = words.EVENT_SENTENCES["unexplained_spike"][1].format(months="March and September 2025")
+    jumps = {"2025-02": 10, "2025-03": 30, "2025-04": 10, "2025-08": 10, "2025-09": 40, "2025-10": 10}
+    dips = {m: 50 - v for m, v in jumps.items()}
+    mixed = {**jumps, "2025-09": 5}
+    assert words.directed(phrase, ["2025-03", "2025-09"], jumps) == "March and September 2025 are one-month jumps the source does not explain."
+    assert words.directed(phrase, ["2025-03", "2025-09"], dips) == "March and September 2025 are one-month dips the source does not explain."
+    assert words.directed(phrase, ["2025-03", "2025-09"], mixed) == phrase
+    # Through a chart's sentence, from the rows themselves.
+    rows = {m: _row(v, *(("unexplained_spike",) if m in ("2025-03", "2025-09") else ())) for m, v in jumps.items()}
+    assert pages.event_note(rows, "2025-01", "2025-12", pages.DEFAULT_ROWS) == (
+        "March and September 2025 are one-month jumps the source does not explain.")
+    # Said as another's count, the plural names it once.
+    state = words.Whose(dips, "Kansas")
+    assert words.directed(phrase, ["2025-03", "2025-09"], state) == (
+        "March and September 2025 are one-month dips in Kansas's count that the source does not explain.")
+
+
 def test_a_jump_or_dip_said_from_the_states_count_on_a_rows_page_names_the_state():
     # Every phrase that says "jump or dip" reads with the state's name: the chart's sentence, the
     # month table's note, the reason for a dash, the point label, and the comparison's "the month
