@@ -31,7 +31,8 @@ Three readers, chosen by what the file is:
   spelled-out row labels ("Oahu Branch", "Maui Island") and "SNAP ONLY" for NPA.
 
 A file that is none of these stops the parse, except the one file named in
-NOT_A_SUMMARY (DHS's 2022 audit, posted under a summary's name).
+NOT_A_SUMMARY (DHS's 2022 audit, posted under a summary's name, archived
+before that was known and no longer fetched).
 
 The year is never on a PDF page or an xls sheet. It comes from the state
 fiscal year the file's name carries (`fetch.hi.sfy_of`), July to December
@@ -59,6 +60,12 @@ county_fips null (decided 2026-12-04); STATE is `hi:state` with the flag
 `parse_editions` reads every archived edition and keeps, for each month,
 the copy in the edition posted last (the media listing's modified date, then
 the archive date); it names the months an older edition printed differently.
+Two things stop it, because the year comes from the file's name and a later
+edition replaces an earlier one's months: an edition that prints a month
+differently from the edition posted before it, unless REVISED names that
+revision (April 2020 is the one), and a cumulative edition that does not
+report a month an earlier edition of its year reports, unless NOT_READ names
+the page.
 Months before FIRST_MONTH are checked and not emitted. A month from
 FIRST_MONTH to the last month printed that no edition reports gets null
 `not_reported` rows citing the newest edition of the month's fiscal year;
@@ -152,6 +159,18 @@ NOT_READ = {
     ("857020b78fea38f5960b0598ee46f4aa8757eec73bd5969d8d672c5dd7ae0148", "AUG"):
         "SFY 2021 through July, posted 2020-08-20: August 2020, not yet reported, prints one TAONF household "
         "in the MB and STATE rows and nothing else",
+}
+# (month, older edition's sha256, newer edition's sha256) -> what the newer edition revised. The
+# only month two readable editions print differently. Any other difference between an edition and
+# the one posted before it stops the parse: the year comes from the file's name, so a file posted
+# under another year's name would otherwise replace that year's months without a word.
+# (February 2020 also prints differently in the edition of June 2020, but that page is in
+# NOT_READ and is never compared.)
+REVISED = {
+    ("2020-04", "fa295932b72e47ca5ed4cdf035a6c9d62eba85643176418b8c87eaf429990242",
+     "ed824ff840f9f084641cbe54da51d4f7a43f74ede9931727abf712d1ad565993"):
+        "the Kauai Branch's GA issuance, 474,410 in the SFY 2020 summary posted 2020-06-24 and 47,410 in the one "
+        "posted 2020-07-17, so KB's TOTAL goes from 2,694,032 to 2,267,032 and STATE's from 41,674,753 to 41,247,753",
 }
 # Months no archived edition reports; FNA has each. May and June 2021: the last SFY 2021 summary,
 # posted 2021-05-04, runs through April, and neither media listing nor Wayback holds a later one.
@@ -263,8 +282,9 @@ def _pdf_row(line: str, code: str, month: str, measure: str, where: str) -> tupl
 
 def _is_title(line: str, title: str) -> bool:
     # The SFY 2024 and 2025 prints run the acronym key on beside a title ("NUMBER OF HOUSEHOLDS HHs
-    # Household Size"); the page's own "NUMBER OF HOUSEHOLDS & PEOPLE BY CATEGORY & AREA" is not a title.
-    return line == title or (line.startswith(title + " ") and not line.startswith(title + " &"))
+    # Household Size"). The page's "NUMBER OF HOUSEHOLDS & PEOPLE BY CATEGORY & AREA" prints after
+    # the issuance table, so the search for the households title never reaches it.
+    return line == title or line.startswith(title + " ")
 
 
 def _pdf_tables(lines: list[str], month: str, where: str) -> Month:
@@ -413,8 +433,14 @@ def read_xlsx(data: bytes, sfy: int, label: str) -> list[tuple[str, Month | None
 
 def read_edition(ed: Edition) -> dict[str, Month]:
     """month -> tables, for every month the edition reports. An empty dict for NOT_A_SUMMARY."""
+    return read_edition_pages(ed)[1]
+
+
+def read_edition_pages(ed: Edition) -> tuple[tuple[str, ...], dict[str, Month]]:
+    """The month pages or sheets the edition prints (JUL ... JUN, reported or not), and month ->
+    tables for every month it reports. A one-month file prints one page; a cumulative file more."""
     if ed.sha256 in NOT_A_SUMMARY:
-        return {}
+        return (), {}
     sfy = edition_sfy(ed.name)
     skip = frozenset(mon for sha, mon in NOT_READ if sha == ed.sha256)
     if ed.data.startswith(b"%PDF"):
@@ -457,7 +483,28 @@ def read_edition(ed: Edition) -> dict[str, Month]:
             table[code] = table[code][:i] + (sum(table[c][i] for c in parts),) + table[code][i + 1:]
         check_month(tables, where)
         out[month] = tables
-    return out
+    return tuple(order), out
+
+
+def _check_no_page_lost(read: list[tuple[Edition, tuple[str, ...], dict[str, Month]]]) -> None:
+    """A cumulative edition (more than one month page) reports every month that an edition of its
+    fiscal year posted before it reports, unless NOT_READ names that page in it. Otherwise a page
+    missing from the newer file would leave the older copy in the panel without a word."""
+    by_sfy: dict[int, list[tuple[Edition, tuple[str, ...], dict[str, Month]]]] = {}
+    for ed, pages, months in read:
+        if ed.sha256 not in NOT_A_SUMMARY:
+            by_sfy.setdefault(edition_sfy(ed.name), []).append((ed, pages, months))
+    for eds in by_sfy.values():
+        eds.sort(key=lambda e: (e[0].posted, e[0].vintage))
+        held: dict[str, Edition] = {}  # month -> the first edition that reported it
+        for ed, pages, months in eds:
+            if len(pages) > 1:
+                lost = [m for m in sorted(held) if m not in months and (ed.sha256, MONTHS[MONTH_NUMBERS.index(int(m[5:]))]) not in NOT_READ]
+                if lost:
+                    raise ParseError(f"{ed.name} does not report {lost}, which {held[lost[0]].name}, posted before it, does; "
+                                     "NOT_READ names no such incomplete page")
+            for m in months:
+                held.setdefault(m, ed)
 
 
 def _next(month: str) -> str:
@@ -472,23 +519,42 @@ def parse_editions(editions: list[Edition], *, county_codes_path: Path | None = 
     if not editions:
         raise ParseError("no Hawaii summary to read")
     branches = build_hi_crosswalk(county_codes_path)
+    read = [(ed, *read_edition_pages(ed)) for ed in editions]
+    _check_no_page_lost(read)
     by_month: dict[str, list[tuple[tuple[str, str], Month, Edition]]] = {}
-    for ed in editions:
-        for month, tables in read_edition(ed).items():
+    for ed, _, months in read:
+        for month, tables in months.items():
             by_month.setdefault(month, []).append(((ed.posted, ed.vintage), tables, ed))
     if not by_month:
         raise ParseError("no month in any Hawaii summary")
     revised: list[str] = []
+    unnamed: dict[tuple[str, str], list[str]] = {}
+    named: set[tuple[str, str, str]] = set()
     newest: dict[str, tuple[Month, Edition]] = {}
-    for month, copies in by_month.items():
+    for month, copies in sorted(by_month.items()):
         copies.sort(key=lambda c: c[0])
         top = copies[-1]
         tied = [c for c in copies if c[0] == top[0] and c[1] != top[1]]
         if tied:
             raise ParseError(f"{month}: {top[2].name} and {tied[0][2].name} were posted and archived at the same time and print it differently")
+        for (_, old, before), (_, new, after) in zip(copies, copies[1:]):
+            if old != new:
+                key = (month, before.sha256, after.sha256)
+                if key in REVISED:
+                    named.add(key)
+                else:
+                    unnamed.setdefault((before.name, after.name), []).append(month)
         if any(c[1] != top[1] for c in copies[:-1]):
             revised.append(month)
         newest[month] = (top[1], top[2])
+    if unnamed:
+        said = "; ".join(f"{after} prints {months} differently from {before}, posted before it" for (before, after), months in unnamed.items())
+        raise ParseError(f"{said}. REVISED names no such revision; the year of a month comes from the file's name, so a "
+                         "file posted under another year's name would print that year's months differently")
+    shas = {ed.sha256 for ed in editions}
+    unseen = [k for k in REVISED if k[1] in shas and k[2] in shas and k not in named]
+    if unseen:
+        raise ParseError(f"REVISED names revisions the two editions do not show: {unseen}")
 
     first, last = min(newest), max(newest)
     if first > first_month:

@@ -9,9 +9,9 @@ file of each year. Every upload is listed, with the date it was last
 replaced, by the WordPress media API of the two sites the files live on, the
 main DHS site and the BESSD sub-site. So each fetch archives both listings
 and every summary they list for SFY 2020 (July 2019 to June 2020, which holds
-October 2019, the panel's first month) and later (ruling of 2026-12-04:
-every vintage the listing offers is archived; the parser keeps the newest copy
-of each month).
+October 2019, the panel's first month) and later that it has not fetched since
+the upload was last modified (ruling of 2026-12-04: every vintage the listing
+offers is archived; the parser keeps the newest copy of each month).
 
 A summary is an upload whose file name says SUMMARY or Partic and names one
 year from 20xx, the state fiscal year; the year is the only one in the name in
@@ -27,7 +27,17 @@ fetch instead of being passed over.
 
 Archived names carry the site and the upload folder (`main-2025-11_SFY-2026-SUMMARY.xls`,
 `bessd-2026-08_SFY-2027-SUMMARY.xls`), since one fiscal year's file sits under one name in
-several folders. A refetch of unchanged bytes stores nothing, so the fetch is safe to run weekly.
+several folders.
+
+A summary is downloaded only when its address is new to the fetch log, or the listing's
+`modified_gmt` for it is not before the last fetch of that address (`fetched_at`, UTC), or
+the archived copy is not on disk. An upload replaced in place gets a new modified date (the
+SFY 2027 file of `bessd/files/2026/08/` did on 2026-10-09), so an unchanged file is not
+downloaded again; the fetch names each one it passes over. The archive's own dedupe still
+stores nothing when the bytes downloaded are the same.
+
+NOT_SUMMARIES names a listed upload that is not a summary though its name says so. It is
+named in the fetch's output and not downloaded: data/raw holds pipeline inputs only.
 """
 
 from __future__ import annotations
@@ -37,13 +47,14 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlparse
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, download, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive, download, filename_from_url, latest_archived, read_log
 from snap_panel.fetch.wayback import RefusedBytes, require_magic
-from snap_panel.paths import RAW_DIR
+from snap_panel.paths import RAW_DIR, REPO_ROOT
 
 SOURCE_ID = "hi"
 LANDING_URL = "https://humanservices.hawaii.gov/bessd/snap/"
@@ -55,6 +66,13 @@ LISTINGS = {
 # site -> the path prefix its uploads are served under
 UPLOADS = {"main": "/wp-content/uploads/", "bessd": "/bessd/files/"}
 SFY_FIRST = 2020
+# url -> what the upload is. Listed under a summary's name and not one, so not downloaded. The copy
+# archived on 2026-12-04, before this was known, stays in the archive (parse.hi NOT_A_SUMMARY).
+NOT_SUMMARIES = {
+    "https://humanservices.hawaii.gov/wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf":
+        "DHS's financial and compliance audit for the year to June 30, 2022, 126 pages, posted 2023-03-30 under "
+        "a summary's name; December 2022's summary is the BESSD site's file of that name",
+}
 
 SUMMARY_FILE = require_magic(b"%PDF", b"\xd0\xcf\x11\xe0", b"PK\x03\x04", what="a PDF, xls or xlsx summary")
 
@@ -69,6 +87,7 @@ class Upload:
     url: str
     sfy: int
     modified: str  # the listing's `modified`, Hawaii time, YYYY-MM-DDTHH:MM:SS
+    modified_gmt: str  # the same in UTC
 
     @property
     def filename(self) -> str:
@@ -104,7 +123,7 @@ def _require_listing(data: bytes) -> None:
         items = json.loads(data)
     except ValueError as e:
         raise RefusedBytes(f"not a media listing: {data[:80]!r}") from e
-    if not isinstance(items, list) or not all(isinstance(i, dict) and "source_url" in i and "modified" in i for i in items):
+    if not isinstance(items, list) or not all(isinstance(i, dict) and "source_url" in i and "modified" in i and "modified_gmt" in i for i in items):
         raise RefusedBytes(f"not a media listing: {data[:80]!r}")
 
 
@@ -118,7 +137,7 @@ def summaries(listing: bytes, site: str, sfy_first: int = SFY_FIRST) -> list[Upl
         url = item["source_url"]
         sfy = sfy_of(filename_from_url(url))
         if sfy is not None and sfy >= sfy_first:
-            out.append(Upload(site, url, sfy, item["modified"]))
+            out.append(Upload(site, url, sfy, item["modified"], item["modified_gmt"]))
     return sorted(out, key=lambda u: (u.modified, u.url))
 
 
@@ -143,13 +162,20 @@ def landing_summaries(html: str, sfy_first: int = SFY_FIRST) -> set[str]:
     return out
 
 
+def _utc(stamp: str) -> dt.datetime:
+    t = dt.datetime.fromisoformat(stamp)
+    return t.replace(tzinfo=dt.timezone.utc) if t.tzinfo is None else t
+
+
 def fetch_hi(
     *,
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
     client: httpx.Client | None = None,
+    log: Callable[[str], None] = print,
 ) -> list[FetchRecord]:
-    """Archive both media listings and every summary they list from SFY_FIRST on."""
+    """Archive both media listings and every summary they list from SFY_FIRST on that is new or
+    modified since its last fetch; `log` hears of each upload passed over."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
@@ -167,7 +193,17 @@ def fetch_hi(
             raise RuntimeError(f"Hawaii's SNAP page links summaries the media listings do not name: {sorted(unlisted)}")
         if not any(u.sfy == SFY_FIRST for u in uploads):
             raise RuntimeError(f"Hawaii media listings name no SFY {SFY_FIRST} summary; the listings changed")
+        history = read_log(raw_dir / "fetch_log.jsonl")
+        repo_root = raw_dir.parents[1] if raw_dir.name == "raw" and raw_dir.parent.name == "data" else REPO_ROOT
         for u in uploads:
+            if u.url in NOT_SUMMARIES:
+                log(f"{SOURCE_ID}: not a summary, not downloaded: {u.url} ({NOT_SUMMARIES[u.url]})")
+                continue
+            last = latest_archived(history, SOURCE_ID, u.url)
+            if last is not None and (repo_root / last.path).exists() and _utc(u.modified_gmt) < _utc(last.fetched_at):
+                log(f"{SOURCE_ID}: unchanged, not downloaded: {u.filename} (listed as modified {u.modified_gmt} UTC, "
+                    f"fetched {last.fetched_at})")
+                continue
             records.append(archive(SOURCE_ID, u.url, raw_dir=raw_dir, fetch_date=fetch_date, filename=u.filename, client=client, check=SUMMARY_FILE))
         return records
     finally:

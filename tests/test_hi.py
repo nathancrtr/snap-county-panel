@@ -97,20 +97,25 @@ def test_pdf_acronyms_beside_the_rows(sfy2024, pdf_b_pages):
 
 
 def test_xls(sfy2027):
-    # docs/sources/hi.md section 7, read with xlrd when the note was written: sheet JUL rows 5, 11, 12, 23, 34.
+    """Every value read from the fixture's cells as printed by xlrd, used only to print each sheet's
+    rows A to H (2026-12-04): sheet JUL rows 5, 11, 12, 23 and 34, sheet SEP rows 12 and 23. They
+    equal the readings in docs/sources/hi.md sections 5 and 7."""
     assert sorted(sfy2027) == ["2026-07", "2026-08", "2026-09"]
     assert sfy2027["2026-07"]["persons"]["OB"] == (2212, 39, 1890, 7902, 351, 81863, 94257)
     assert sfy2027["2026-07"]["persons"]["MB"] == (351, 5, 333, 1029, 20, 15504, 17242)
     assert _total(sfy2027, "2026-07", "persons", "STATE") == 158135
     assert _total(sfy2027, "2026-07", "households", "STATE") == 78231
     assert _total(sfy2027, "2026-07", "benefits_usd", "STATE") == 50737758
-    # Section 5: September 2026, the latest month.
+    # Sheet SEP: September 2026, the latest month.
     assert _total(sfy2027, "2026-09", "persons", "STATE") == 157065
     assert _total(sfy2027, "2026-09", "households", "STATE") == 77580
 
 
 def test_xlsx(sfy2026):
-    # Section 5 and 7: sheet "JUL 2025" rows 8 and 15, and the branches' persons.
+    """Every value read from the fixture's cells as printed by openpyxl, used only to print each
+    sheet's rows A to H (2026-12-04): sheet "JUL 2025" rows 8 to 15, 26 and 37, "JAN 2026" row 26,
+    "MAY 2026" row 15, and "JUN 2026", every cell of whose three tables is empty. They equal the
+    readings in docs/sources/hi.md sections 5 and 7."""
     assert sorted(sfy2026) == [f"2025-{m:02d}" for m in range(7, 13)] + [f"2026-{m:02d}" for m in range(1, 6)]
     assert sfy2026["2025-07"]["persons"]["OB"] == (2277, 12, 1984, 8162, 418, 85194, 98047)
     assert [_total(sfy2026, "2025-07", "persons", c) for c in ("HB", "KB", "MB")] == [40884, 8516, 18089]
@@ -126,9 +131,20 @@ def test_xlsx(sfy2026):
 
 
 def test_rows_units_and_the_blank_month():
+    """The values are the TOTAL column as the files print it, read from the cells printed by openpyxl
+    (xlsx, sheet "JUL 2025": rows 8, 14 and 15 of the persons table, 19, 25 and 26 of the households
+    table, 30, 36 and 37 of the issuance table) and xlrd (xls, sheet SEP: rows 6, 12, 22, 23 and 34),
+    each library used only to print the cells (2026-12-04)."""
     rows, revised = hi.parse_editions([_edition(XLSX), _edition(XLS)], county_codes_path=COUNTIES,
                                       first_month="2025-07", absent_months=("2026-06",))
     check_unique(rows)
+    value = {(r.source_unit_id, r.month, r.measure): r.value for r in rows}
+    assert {m: value[("hi:15003", "2025-07", m)] for m in hi.MEASURES} == {"persons": 98047, "households": 49842, "benefits_usd": 34137639}
+    assert {m: value[(MAUI_BRANCH_UNIT, "2025-07", m)] for m in hi.MEASURES} == {"persons": 18089, "households": 9230, "benefits_usd": 6257451}
+    assert {m: value[("hi:state", "2025-07", m)] for m in hi.MEASURES} == {"persons": 165536, "households": 84847, "benefits_usd": 57751636}
+    assert {m: value[("hi:state", "2026-09", m)] for m in hi.MEASURES} == {"persons": 157065, "households": 77580, "benefits_usd": 50303195}
+    assert value[("hi:15001", "2026-09", "persons")] == 38223
+    assert value[(MAUI_BRANCH_UNIT, "2026-09", "households")] == 8360
     assert revised == []
     units = {r.source_unit_id: (r.county_fips, r.source_unit_name) for r in rows}
     assert units == {"hi:15003": ("15003", "Oahu Branch"), "hi:15001": ("15001", "Hawaii Branch"),
@@ -158,27 +174,109 @@ def test_the_window_must_start_in_the_files():
 
 
 def _fake_month(state_persons: int) -> hi.Month:
-    t = {c: (0, 0, 0, 0, 0, 1, 1) for c in hi.ROWS}
-    t["STATE"] = (0, 0, 0, 0, 0, state_persons, state_persons)
-    return {m: dict(t) for m in hi.MEASURES}
+    """STATE prints `state_persons` persons, ten times as many households and a hundred times as many
+    dollars, its SNAP-only column one less than TOTAL; every other row prints 1."""
+    out = {}
+    for k, m in enumerate(hi.MEASURES):
+        n = state_persons * 10 ** k
+        t = {c: (0, 0, 0, 0, 0, 1, 1) for c in hi.ROWS}
+        t["STATE"] = (1, 0, 0, 0, 0, n - 1, n)
+        out[m] = t
+    return out
+
+
+def _fake_read(content: dict, pages=("JUL",)):
+    """read_edition_pages for editions whose sha256 names their months in `content`."""
+    return lambda ed: (pages, content[ed.sha256])
+
+
+def _state(rows, month="2025-07") -> dict:
+    return {r.measure: r.value for r in rows if r.source_unit_id == "hi:state" and r.month == month}
 
 
 def test_the_newest_posted_copy_is_read(monkeypatch):
     content = {"old": {"2025-07": _fake_month(10)}, "new": {"2025-07": _fake_month(11)}, "same": {"2025-07": _fake_month(10)}}
-    monkeypatch.setattr(hi, "read_edition", lambda ed: content[ed.sha256])
-    eds = [hi.Edition("a", b"", "2025-09-01", "2026-12-04", "new"), hi.Edition("b", b"", "2025-08-01", "2026-12-04", "old")]
+    monkeypatch.setattr(hi, "read_edition_pages", _fake_read(content))
+    monkeypatch.setattr(hi, "REVISED", {("2025-07", "old", "new"): "test"})
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY-a.xls", b"", "2025-09-01", "2026-12-04", "new"), hi.Edition("main-2025-09_SFY-2026-SUMMARY-b.xls", b"", "2025-08-01", "2026-12-04", "old")]
     rows, revised = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
     assert revised == ["2025-07"]
     assert {r.raw_sha256 for r in rows} == {"new"}
-    assert next(r.value for r in rows if r.source_unit_id == "hi:state" and r.measure == "persons") == 11
+    assert _state(rows) == {"persons": 11, "households": 110, "benefits_usd": 1100}
     # Same posting and archive date, different figures: which is newer is unknown.
-    eds = [hi.Edition("a", b"", "2025-09-01", "2026-12-04", "new"), hi.Edition("b", b"", "2025-09-01", "2026-12-04", "old")]
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY-a.xls", b"", "2025-09-01", "2026-12-04", "new"), hi.Edition("main-2025-09_SFY-2026-SUMMARY-b.xls", b"", "2025-09-01", "2026-12-04", "old")]
     with pytest.raises(ParseError, match="posted and archived at the same time"):
         hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
     # ... and the same figures are no conflict.
-    eds = [hi.Edition("a", b"", "2025-09-01", "2026-12-04", "same"), hi.Edition("b", b"", "2025-09-01", "2026-12-04", "old")]
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY-a.xls", b"", "2025-09-01", "2026-12-04", "same"), hi.Edition("main-2025-09_SFY-2026-SUMMARY-b.xls", b"", "2025-09-01", "2026-12-04", "old")]
     rows, revised = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
     assert revised == []
+
+
+def test_the_posting_date_outranks_the_archive_date(monkeypatch):
+    # "new" was posted later and archived earlier than "old"; the posting decides.
+    content = {"old": {"2025-07": _fake_month(10)}, "new": {"2025-07": _fake_month(11)}}
+    monkeypatch.setattr(hi, "read_edition_pages", _fake_read(content))
+    monkeypatch.setattr(hi, "REVISED", {("2025-07", "old", "new"): "test"})
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY-a.xls", b"", "2025-09-01", "2026-12-04", "new"), hi.Edition("main-2025-09_SFY-2026-SUMMARY-b.xls", b"", "2025-08-01", "2026-12-11", "old")]
+    rows, _ = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+    assert _state(rows)["persons"] == 11
+    # The same posting date: the copy archived later is read.
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY-a.xls", b"", "2025-09-01", "2026-12-04", "old"), hi.Edition("main-2025-09_SFY-2026-SUMMARY-b.xls", b"", "2025-09-01", "2026-12-11", "new")]
+    rows, _ = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+    assert _state(rows)["persons"] == 11
+
+
+def test_a_revision_must_be_named(monkeypatch):
+    # A later file under the same year's name printing other figures for a month it shares with an
+    # earlier one, as a file posted under the wrong year's name would.
+    content = {"old": {"2025-07": _fake_month(10), "2025-08": _fake_month(10)},
+               "new": {"2025-07": _fake_month(11), "2025-08": _fake_month(12)}}
+    monkeypatch.setattr(hi, "read_edition_pages", _fake_read(content, ("JUL", "AUG")))
+    eds = [hi.Edition("main-2025-09_SFY-2026-SUMMARY.xls", b"", "2025-09-01", "2026-12-04", "old"),
+           hi.Edition("main-2025-10_SFY-2026-SUMMARY.xls", b"", "2025-10-01", "2026-12-04", "new")]
+    monkeypatch.setattr(hi, "REVISED", {})
+    with pytest.raises(ParseError, match=r"main-2025-10_SFY-2026-SUMMARY.xls prints \['2025-07', '2025-08'\] differently "
+                                         r"from main-2025-09_SFY-2026-SUMMARY.xls"):
+        hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+    monkeypatch.setattr(hi, "REVISED", {("2025-07", "old", "new"): "test"})
+    with pytest.raises(ParseError, match=r"prints \['2025-08'\] differently"):
+        hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+    monkeypatch.setattr(hi, "REVISED", {("2025-07", "old", "new"): "test", ("2025-08", "old", "new"): "test"})
+    rows, revised = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+    assert revised == ["2025-07", "2025-08"] and _state(rows, "2025-08")["persons"] == 12
+    # A named revision the two editions do not show stops the parse too.
+    content["new"]["2025-08"] = _fake_month(10)
+    with pytest.raises(ParseError, match="REVISED names revisions the two editions do not show"):
+        hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2025-07", absent_months=())
+
+
+def test_the_april_2020_revision_is_named():
+    (month, older, newer), = hi.REVISED
+    assert month == "2020-04"
+    assert older not in hi.NOT_A_SUMMARY and newer not in hi.NOT_A_SUMMARY and older != newer
+
+
+def test_a_page_an_earlier_edition_holds_must_not_go_missing(monkeypatch):
+    # The newer cumulative file prints no March page; the older one reported March.
+    content = {"old": {"2026-01": _fake_month(10), "2026-02": _fake_month(10), "2026-03": _fake_month(10)},
+               "new": {"2026-01": _fake_month(10), "2026-02": _fake_month(10), "2026-04": _fake_month(10)}}
+    pages = {"old": tuple(hi.MONTHS), "new": tuple(m for m in hi.MONTHS if m != "MAR")}
+    monkeypatch.setattr(hi, "read_edition_pages", lambda ed: (pages[ed.sha256], content[ed.sha256]))
+    eds = [hi.Edition("main-2026-04_SFY-2026-SUMMARY.xls", b"", "2026-04-01", "2026-12-04", "old"),
+           hi.Edition("main-2026-05_SFY-2026-SUMMARY.xls", b"", "2026-05-01", "2026-12-04", "new")]
+    with pytest.raises(ParseError, match=r"main-2026-05_SFY-2026-SUMMARY.xls does not report \['2026-03'\], which "
+                                         r"main-2026-04_SFY-2026-SUMMARY.xls, posted before it, does"):
+        hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2026-01", absent_months=())
+    # Named in NOT_READ, the page is incomplete there and the older copy is read.
+    monkeypatch.setattr(hi, "NOT_READ", {("new", "MAR"): "test"})
+    rows, _ = hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2026-01", absent_months=())
+    assert {r.raw_sha256 for r in rows if r.month == "2026-03"} == {"old"}
+    # A one-month file posted later is no cumulative edition and lacks the other months by design.
+    monkeypatch.setattr(hi, "NOT_READ", {})
+    pages["new"] = ("APR",)
+    content["new"] = {"2026-04": _fake_month(10)}
+    hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2026-01", absent_months=())
 
 
 def test_the_misposted_audit_is_no_summary():
@@ -244,6 +342,19 @@ def test_a_named_defect_cell_must_print_its_figure(monkeypatch, sfy2023):
     monkeypatch.setattr(hi, "DEFECT_CELLS", {("2023-04", "benefits_usd", "STATE", "GA"): month["STATE"][2] + 1})
     with pytest.raises(ParseError, match="DEFECT_CELLS names"):
         hi.read_edition(_edition(PDF_A))
+
+
+def test_a_named_defect_cell_of_the_maui_branch_is_replaced_by_its_islands_sum(monkeypatch, pdf_a_pages):
+    # Put the Kauai Branch's GA in April 2023's MB GA, as November 2020's print does, and name it.
+    pages = [(n, list(lines)) for n, lines in pdf_a_pages]
+    page = next(lines for n, lines in pages if lines[1] == "(APR)")
+    i = page.index("COUPON ISSUANCE") + 2 + hi.ROWS.index("MB")
+    assert page[i] == "MB 202,277 3,244 108,825 419,262 11,778 5,737,021 6,482,407"
+    page[i] = "MB 202,277 3,244 73,771 419,262 11,778 5,737,021 6,482,407"
+    monkeypatch.setattr(hi, "pdf_pages", lambda data: pages)
+    monkeypatch.setattr(hi, "DEFECT_CELLS", {("2023-04", "benefits_usd", "MB", "GA"): 73771})
+    months = hi.read_edition(_edition(PDF_A))
+    assert months["2023-04"]["benefits_usd"]["MB"][2] == 108825  # Maui 89,794 + Molokai 16,509 + Lanai 2,522
 
 
 def test_a_named_defect_cell_is_replaced_by_its_column_sum(monkeypatch, pdf_a_pages):
@@ -513,6 +624,17 @@ def test_the_listings_name_the_summaries():
     assert modified["https://humanservices.hawaii.gov/bessd/files/2026/08/SFY-2027-SUMMARY.xls"] == "2026-10-09T12:48:14"
 
 
+def test_a_later_listing_dates_an_upload():
+    url = "https://humanservices.hawaii.gov/bessd/files/2026/08/SFY-2027-SUMMARY.xls"
+    gone = "https://humanservices.hawaii.gov/bessd/files/2026/07/SFY-2027-SUMMARY.xls"
+
+    def listing(*items):
+        return json.dumps([{"source_url": u, "modified": m, "modified_gmt": m} for u, m in items]).encode()
+    first = listing((url, "2026-08-11T16:44:02"), (gone, "2026-07-01T00:00:00"))
+    later = listing((url, "2026-10-09T12:48:14"))
+    assert fetch_hi.modified_dates([("bessd", first), ("bessd", later)]) == {url: "2026-10-09T12:48:14", gone: "2026-07-01T00:00:00"}
+
+
 def test_a_summary_name_must_carry_one_year():
     assert fetch_hi.sfy_of("SFY-may-2020-SUMMARY.pdf") == 2020
     assert fetch_hi.sfy_of("SFY-2025-SCASF-Report-signed.pdf") is None
@@ -527,28 +649,69 @@ LANDING = '<a href="https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-202
           '<a href="https://humanservices.hawaii.gov/wp-content/uploads/2020/06/SFY-2019-SUMMARY.pdf">SFY 2019</a>'
 
 
-def _client(landing: str, served: dict[str, bytes] | None = None):
+def _client(landing: str, served: dict[str, bytes] | None = None, asked: list[str] | None = None,
+            listings: dict[str, bytes] | None = None):
+    """The fixture listings (or `listings`, by site), the landing page, and any file; `asked`
+    collects the files requested."""
     def handler(req: httpx.Request) -> httpx.Response:
         url = str(req.url)
-        if url == fetch_hi.LISTINGS["main"]:
-            return httpx.Response(200, content=(HI / "media-main.json").read_bytes())
-        if url == fetch_hi.LISTINGS["bessd"]:
-            return httpx.Response(200, content=(HI / "media-bessd.json").read_bytes())
+        for site, listing in fetch_hi.LISTINGS.items():
+            if url == listing:
+                return httpx.Response(200, content=(listings or {}).get(site) or (HI / f"media-{site}.json").read_bytes())
         if url == fetch_hi.LANDING_URL:
             return httpx.Response(200, text=landing)
+        if asked is not None:
+            asked.append(url)
         if served and url in served:
             return httpx.Response(200, content=served[url])
         return httpx.Response(200, content=b"%PDF-1.4 " + url.encode())
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_fetch_archives_every_summary_and_stores_nothing_twice(tmp_path):
+AUDIT = "https://humanservices.hawaii.gov/wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf"
+
+
+def test_fetch_archives_every_summary_and_not_the_audit(tmp_path):
     raw = tmp_path / "data" / "raw"
-    recs = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(LANDING))
-    assert len(recs) == 2 + 49 and all(r.stored for r in recs)
+    said, asked = [], []
+    recs = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(LANDING, asked=asked), log=said.append)
+    assert len(recs) == 2 + 48 and all(r.stored for r in recs)
     assert recs[0].path.endswith("hi/2026-12-04/media-main.json")
-    again = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 11), client=_client(LANDING))
-    assert not any(r.stored for r in again)
+    # The audit posted under a summary's name is listed, named in the output, and neither asked for nor stored.
+    assert AUDIT in fetch_hi.NOT_SUMMARIES and AUDIT in {u.url for u in fetch_hi.summaries((HI / "media-main.json").read_bytes(), "main")}
+    assert AUDIT not in asked and AUDIT not in {r.url for r in recs}
+    assert [s for s in said if AUDIT in s] == [f"hi: not a summary, not downloaded: {AUDIT} ({fetch_hi.NOT_SUMMARIES[AUDIT]})"]
+    assert not (raw / "hi" / "2026-12-04" / "main-2023-03_SFY-2023-SUMMARY-dec.pdf").exists()
+
+
+def test_fetch_downloads_only_what_is_new_or_modified(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    recs = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(LANDING), log=lambda s: None)
+    # A week later the listings are the same: no summary is asked for, and each is named.
+    said, asked = [], []
+    again = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 11), client=_client(LANDING, asked=asked), log=said.append)
+    assert asked == [] and [r.url for r in again] == list(fetch_hi.LISTINGS.values())
+    assert sum("unchanged, not downloaded" in s for s in said) == 48
+    # Then one upload is replaced in place after it was fetched, and one is posted at a new address.
+    replaced = "https://humanservices.hawaii.gov/bessd/files/2026/08/SFY-2027-SUMMARY.xls"
+    new = "https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls"
+    fetched = next(r.fetched_at for r in recs if r.url == replaced)
+    later = (dt.datetime.fromisoformat(fetched) + dt.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%S")
+    items = json.loads((HI / "media-bessd.json").read_bytes())
+    item = next(i for i in items if i["source_url"] == replaced)
+    item["modified_gmt"] = later
+    items.append(dict(item, source_url=new, modified_gmt=later))
+    asked = []
+    third = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 18), log=lambda s: None,
+                              client=_client(LANDING, {replaced: b"\xd0\xcf\x11\xe0 replaced"}, asked, {"bessd": json.dumps(items).encode()}))
+    assert sorted(asked) == sorted([replaced, new])
+    assert {r.url: r.stored for r in third if r.url in (replaced, new)} == {replaced: True, new: True}
+    # An upload listed as modified before its last fetch whose archived copy is gone is asked for again.
+    march = "https://humanservices.hawaii.gov/wp-content/uploads/2023/04/SFY-2023-SUMMARY-mar.pdf"
+    (tmp_path / next(r.path for r in recs if r.url == march)).unlink()
+    asked = []
+    fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 25), log=lambda s: None, client=_client(LANDING, asked=asked))
+    assert asked == [march]
 
 
 def test_fetch_refuses_a_linked_summary_the_listings_do_not_name(tmp_path):
@@ -579,7 +742,7 @@ def test_no_edition_or_no_month_is_refused(monkeypatch):
 
 
 def test_an_absent_month_cites_its_fiscal_years_file(monkeypatch):
-    monkeypatch.setattr(hi, "read_edition", lambda ed: {"2026-05": _fake_month(10), "2026-07": _fake_month(10)})
+    monkeypatch.setattr(hi, "read_edition_pages", lambda ed: (("JUL",), {"2026-05": _fake_month(10), "2026-07": _fake_month(10)}))
     eds = [hi.Edition("bessd-2026-10_SFY-2027-SUMMARY-1.xls", b"", "2026-10-09", "2026-12-04", "x")]
     with pytest.raises(ParseError, match="2026-06: no archived summary for SFY 2026"):
         hi.parse_editions(eds, county_codes_path=COUNTIES, first_month="2026-05", absent_months=("2026-06",))
