@@ -20,7 +20,8 @@ A month has 100 rows: the 99 counties, each with its five-digit Census code,
 and one row named `DHS` with no code, which the table does not explain and
 the state's F-1 report counts in its total. Counties map to FIPS through
 crosswalk.ia, which checks the printed code and name against the Census list;
-the unit id is `ia:<FIPS>`. `DHS` is unit `ia:dhs` with county_fips None
+the unit id is `ia:<FIPS>` and its name the Census one (O'Brien, which the
+table prints `O Brien`). `DHS` is unit `ia:dhs` with county_fips None
 (decided 2026-12-03). The table has no statewide row and none is made here:
 the state's figure is the sum of the 100 units, which is what reconciliation
 compares with FNA.
@@ -234,14 +235,14 @@ def parse_zip(data: bytes, *, vintage: str, raw_sha256: str, meta: bytes | None 
     for month in sorted(by_month):
         units = by_month[month]
         for fips in sorted(units, key=lambda f: (f == "", f)):  # the counties by code, then DHS
-            name, values = units[fips]
+            printed_name, values = units[fips]
             for measure in MEASURE_COLUMNS.values():
                 rows.append(
                     StateRow(
                         state_fips=STATE_FIPS,
                         county_fips=fips or None,
                         source_unit_id=xwalk[fips].unit_id if fips else DHS_UNIT_ID,
-                        source_unit_name=name,
+                        source_unit_name=xwalk[fips].name if fips else printed_name,
                         month=month,
                         measure=measure,
                         value=values[measure],

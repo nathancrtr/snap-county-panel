@@ -21,10 +21,12 @@ its bytes differ from one export to the next while the CSV inside is the same
 (checked 2026-12-04: two exports four minutes apart, the zips differing in
 four bytes, the CSVs identical). The archiver's dedupe, which compares bytes,
 cannot recognize an unchanged table. So the zip is stored as served only when
-the CSV inside differs from the CSV in the last zip archived, Kentucky's rule;
-an unchanged table stores no zip and logs no line for it. The metadata's
-bytes do repeat, so it goes through the archiver every run: logged each time,
-stored when it changes.
+the CSV inside differs from the CSV in the last zip archived, and an
+unchanged table stores nothing and logs nothing: Kentucky's rule for its
+dashboard. The metadata goes through the archiver only with a zip,
+logged just before it, because `parse ia` reads the metadata logged with the
+zip it parses and no other: a copy stored on its own, after an edit to the
+dataset's description, say, would be a file the pipeline never reads.
 """
 
 from __future__ import annotations
@@ -66,7 +68,7 @@ def fetch_ia(
     client: httpx.Client | None = None,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the metadata, and the zip when its table differs from the last one archived."""
+    """Archive the metadata and the zip when the table differs from the last one archived; otherwise nothing."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
@@ -84,15 +86,15 @@ def fetch_ia(
     except ParseError as e:
         raise RefusedBytes(f"{SOURCE_ID}: {ROWS_URL}: {e}; nothing stored") from e
 
+    span = f"{len(export.rows)} rows, {export.first_month} to {export.last_month}"
+    if export.csv_sha256 == last_csv_sha256(raw_dir):
+        log(f"{SOURCE_ID}: the table is unchanged since the last zip archived ({span}); nothing stored")
+        return []
     records = [archive_bytes(
         SOURCE_ID, METADATA_URL, meta.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=METADATA_FILENAME,
         status=meta.status_code, content_type=meta.headers.get("content-type"), etag=meta.headers.get("etag"),
         last_modified=meta.headers.get("last-modified"), user_agent=meta_agent,
     )]
-    span = f"{len(export.rows)} rows, {export.first_month} to {export.last_month}"
-    if export.csv_sha256 == last_csv_sha256(raw_dir):
-        log(f"{SOURCE_ID}: the table is unchanged since the last zip archived ({span}); no zip stored")
-        return records
     records.append(archive_bytes(
         SOURCE_ID, ROWS_URL, rows.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=ZIP_FILENAME,
         status=rows.status_code, content_type=rows.headers.get("content-type"), etag=rows.headers.get("etag"),

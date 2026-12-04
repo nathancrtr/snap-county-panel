@@ -45,8 +45,8 @@ def _zip(members: dict[str, bytes], when=(2026, 12, 3, 20, 29, 0)) -> bytes:
     return buf.getvalue()
 
 
-def _join(lines: list[list[str]]) -> bytes:
-    return _zip({MEMBER: ("\n".join(",".join(p) for p in lines) + "\n").encode()})
+def _join(lines: list[list[str]], when=(2026, 12, 3, 20, 29, 0)) -> bytes:
+    return _zip({MEMBER: ("\n".join(",".join(p) for p in lines) + "\n").encode()}, when=when)
 
 
 def _edit(record_id: str, col: int, value: str) -> bytes:
@@ -111,9 +111,9 @@ def test_july_2025_units_sum_to_the_f1_reports_state_totals(rows):
 def test_geography(rows):
     adair = _one(rows, "ia:19001", "2025-07", "persons")
     assert adair.county_fips == "19001" and adair.source_unit_name == "Adair" and adair.state_fips == "19"
-    # The table prints O'Brien with a space; the unit joins on the code and keeps the printed name.
+    # The table prints O'Brien with a space; the unit joins on the code and takes the Census name.
     obrien = _one(rows, "ia:19141", "2025-07", "persons")
-    assert obrien.county_fips == "19141" and obrien.source_unit_name == "O Brien"
+    assert obrien.county_fips == "19141" and obrien.source_unit_name == "O'Brien"
     dhs = _one(rows, DHS_UNIT_ID, "2025-07", "persons")
     assert dhs.county_fips is None and dhs.source_unit_name == "DHS"
     assert len({r.county_fips for r in rows if r.county_fips}) == 99
@@ -194,11 +194,13 @@ def test_period_label_disagreeing_with_the_month_rejected(col, value):
         _parse(_edit("19001202507", col, value))
 
 
-def test_record_id_disagreeing_with_code_and_month_rejected():
+@pytest.mark.parametrize("record, wrong, prefix", [("19001202507", "19001202506", "19001"), ("19000202507", "19000202506", "19000")])
+def test_record_id_disagreeing_with_code_and_month_rejected(record, wrong, prefix):
+    # The second case is the DHS row, which has no code and whose record_id starts 19000.
     lines = _lines()
-    row = next(p for p in lines if p[RECORD] == "19001202507")
-    row[RECORD] = "19001202506"
-    with pytest.raises(ParseError, match="record_id '19001202506' is not 19001 followed by 202507"):
+    row = next(p for p in lines if p[RECORD] == record)
+    row[RECORD] = wrong
+    with pytest.raises(ParseError, match=f"record_id '{wrong}' is not {prefix} followed by 202507"):
         _parse(_join(lines))
 
 
@@ -292,12 +294,23 @@ def test_county_name_checked_against_census():
 def test_crosswalk_takes_the_printed_and_the_census_spelling_of_obrien_and_refuses_gaps():
     census = {ln.split("|")[1] + ln.split("|")[2]: ln.split("|")[4].removesuffix(" County") for ln in COUNTIES.read_text().splitlines()[1:]}
     assert len(census) == 99 and census["19141"] == "O'Brien"
-    assert build_ia_crosswalk({**census, "19141": "O Brien"}, COUNTIES)["19141"].unit_id == "ia:19141"
+    printed = build_ia_crosswalk({**census, "19141": "O Brien"}, COUNTIES)["19141"]
+    assert (printed.unit_id, printed.name) == ("ia:19141", "O'Brien")
     assert build_ia_crosswalk(census, COUNTIES)["19141"].name == "O'Brien"
+    # The table's spelling is accepted for O'Brien's code only.
+    with pytest.raises(CrosswalkError, match="19001 is 'Adair' in the Census file, printed 'O Brien'"):
+        build_ia_crosswalk({**census, "19001": "O Brien"}, COUNTIES)
     with pytest.raises(CrosswalkError, match="printed 'OBrien'"):
         build_ia_crosswalk({**census, "19141": "OBrien"}, COUNTIES)
     with pytest.raises(CrosswalkError, match=r"no row: \['19197'\]"):
         build_ia_crosswalk({k: v for k, v in census.items() if k != "19197"}, COUNTIES)
+
+
+def test_census_spelling_of_obrien_in_the_table_is_read_too():
+    # Should the hub print the apostrophe, the unit and its name are the same.
+    lines = [[*p[:NAME], "O'Brien", *p[NAME + 1:]] if p[NAME] == "O Brien" else p for p in _lines()]
+    obrien = [r for r in _parse(_join(lines)) if r.source_unit_id == "ia:19141"]
+    assert len(obrien) == 85 * 3 and {(r.county_fips, r.source_unit_name) for r in obrien} == {("19141", "O'Brien")}
 
 
 # ---- Refusals: the export against the hub's metadata
@@ -394,11 +407,20 @@ def test_refetch_of_an_unchanged_table_stores_nothing_though_the_zip_differs(tmp
     assert again != IA_ZIP.read_bytes()
     said: list[str] = []
     recs = fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=Hub(zip_bytes=again).client(), log=said.append)
-    assert not (raw / "ia" / "2026-12-07").exists()
-    assert [(r.url, r.stored, r.same_as) for r in recs] == [(METADATA_URL, False, "data/raw/ia/2026-12-04/956.meta.json")]
-    assert [(r.fetch_date, r.url) for r in read_log(raw / "fetch_log.jsonl")] == [
-        ("2026-12-04", METADATA_URL), ("2026-12-04", ROWS_URL), ("2026-12-07", METADATA_URL)]
-    assert said == ["ia: the table is unchanged since the last zip archived (18928 rows, 2011-01 to 2026-10); no zip stored"]
+    assert recs == [] and not (raw / "ia" / "2026-12-07").exists()
+    assert [(r.fetch_date, r.url) for r in read_log(raw / "fetch_log.jsonl")] == [("2026-12-04", METADATA_URL), ("2026-12-04", ROWS_URL)]
+    assert said == ["ia: the table is unchanged since the last zip archived (18928 rows, 2011-01 to 2026-10); nothing stored"]
+
+
+def test_changed_metadata_with_an_unchanged_table_stores_nothing(tmp_path):
+    # An edit to the dataset's record moves `modifiedAt`; the parse would never read that copy.
+    raw = tmp_path / "data" / "raw"
+    fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=Hub().client())
+    edited = _meta(modifiedAt="2026-12-05T10:00:00.000000-06:00")
+    assert edited != IA_META.read_bytes()
+    recs = fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=Hub(zip_bytes=_repacked((2026, 12, 7, 7, 0, 2)), meta=edited).client())
+    assert recs == [] and not (raw / "ia" / "2026-12-07").exists()
+    assert len(read_log(raw / "fetch_log.jsonl")) == 2
 
 
 def test_changed_table_is_stored_as_a_new_vintage(tmp_path):
@@ -408,6 +430,12 @@ def test_changed_table_is_stored_as_a_new_vintage(tmp_path):
     recs = fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 21), client=Hub(zip_bytes=new_zip, meta=new_meta).client())
     assert [(r.path, r.stored) for r in recs] == [("data/raw/ia/2026-12-21/956.meta.json", True), (f"data/raw/ia/2026-12-21/{ZIP_FILENAME}", True)]
     assert (raw / "ia" / "2026-12-04" / ZIP_FILENAME).read_bytes() == IA_ZIP.read_bytes()  # the earlier vintage is untouched
+    # The November table again, packed later: compared with the newest zip, not the first, it is unchanged.
+    november_lines = [ln.split(",") for ln in zipfile.ZipFile(io.BytesIO(new_zip)).read(MEMBER).decode().splitlines()]
+    repacked = _join(november_lines, when=(2026, 12, 22, 7, 0, 2))
+    assert repacked != new_zip
+    assert fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 22), client=Hub(zip_bytes=repacked, meta=new_meta).client()) == []
+    assert not (raw / "ia" / "2026-12-22").exists()
     # A revised cell with no new month is a new vintage too.
     revised = _edit("19001202507", HOUSEHOLDS, "239")
     recs = fetch_ia(raw_dir=raw, fetch_date=dt.date(2026, 12, 28), client=Hub(zip_bytes=revised).client())

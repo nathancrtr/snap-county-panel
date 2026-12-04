@@ -3,9 +3,10 @@
 The data hub's table prints each county with its five-digit Census code
 (`fips_county_code`, 19001 Adair to 19197 Wright) and a name that is the
 Census 2020 name without " County", except O'Brien, which it prints with a
-space for the apostrophe (`O Brien`, 19141). All 99 counties are there in
-every month and none is combined with another. The unit id is
-`ia:<five-digit FIPS>`.
+space for the apostrophe (`O Brien`, 19141). Either spelling is accepted for
+that code, and the county's name is the Census one, so the page says
+O'Brien. All 99 counties are there in every month and none is combined with
+another. The unit id is `ia:<five-digit FIPS>`.
 
 One row a month from January 2017 has no code and the name `DHS`. HHS's F-1
 report lists it as "Area 0 - DHS", ahead of its five service areas, and
@@ -36,7 +37,7 @@ class CrosswalkError(ValueError):
 @dataclass(frozen=True)
 class IaCounty:
     unit_id: str
-    name: str  # as the table prints it
+    name: str  # the Census name without " County", whichever spelling the table prints
     county_fips: str  # five digits
 
 
@@ -55,7 +56,7 @@ def build_ia_crosswalk(printed: dict[str, str], county_codes_path: Path | None =
             raise CrosswalkError(f"fips_county_code {fips!r} ({name!r}) is not an Iowa county")
         if name not in (census[fips], PRINTED_NAMES.get(fips)):
             raise CrosswalkError(f"fips_county_code {fips} is {census[fips]!r} in the Census file, printed {name!r}")
-        out[fips] = IaCounty(f"ia:{fips}", name, fips)
+        out[fips] = IaCounty(f"ia:{fips}", census[fips], fips)
     missing = sorted(set(census) - set(out))
     if missing:
         raise CrosswalkError(f"Iowa counties with no row: {missing}")
