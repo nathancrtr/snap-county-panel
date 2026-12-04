@@ -213,8 +213,11 @@ def parse_pdf(data: bytes, *, vintage: str, raw_sha256: str, expected_month: str
 # --- dashboard ---------------------------------------------------------------------------------
 
 
-def decode_dsr(doc: dict, label: str = "sd querydata") -> list[dict[str, object]]:
-    """Rows of a querydata response as dicts keyed by the query's Select names."""
+def decode_dsr(doc: dict, label: str = "sd querydata", select_names: tuple[str, ...] = SELECT_NAMES) -> list[dict[str, object]]:
+    """Rows of a querydata response as dicts keyed by the query's Select names.
+
+    `select_names` are the names the caller's query gave its columns; Georgia's parser decodes its own
+    table with this (parse/ga.py)."""
     try:
         result = doc["results"][0]["result"]
         data = result["data"]
@@ -223,9 +226,9 @@ def decode_dsr(doc: dict, label: str = "sd querydata") -> list[dict[str, object]
     if "error" in result or "error" in data.get("dsr", {}):
         raise ParseError(f"{label}: the query failed: {json.dumps(result)[:300]}")
     names = {s["Value"]: s["Name"] for s in data["descriptor"]["Select"]}
-    unknown = sorted(set(names.values()) - set(SELECT_NAMES))
+    unknown = sorted(set(names.values()) - set(select_names))
     if unknown:
-        raise ParseError(f"{label}: columns {unknown} are not among {SELECT_NAMES}")
+        raise ParseError(f"{label}: columns {unknown} are not among {select_names}")
     dsr = data["dsr"]
     if len(dsr["DS"]) != 1:
         raise ParseError(f"{label}: {len(dsr['DS'])} data sets, expected one")

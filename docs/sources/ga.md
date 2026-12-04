@@ -1,8 +1,32 @@
 # Georgia (ga) — source verification
 
-Checked 2026-12-01 UTC.
+Checked 2026-12-01 UTC, and again against the live report on 2026-12-04 UTC (the evening of 2026-12-03 US), when the first capture was archived. In the panel from 2026-12-03.
 
-**Result: `confirmed` (households and benefit dollars; no persons).** Georgia publishes monthly SNAP households and issuance (benefit dollars) for all 159 counties. The publisher is the Department of Human Services (DHS), through its Division of Family and Children Services (DFCS). The figures are not in a file. They sit in a public Power BI report, "Office of Family Independence Data" (embed title "OFI OIG Data Source"), embedded on DHS's Office of Family Independence (OFI) data page. Its public query endpoint returns the whole county-by-month table in one request. The table runs from October 2017 to June 2026, 104 months. April 2023 is missing from the model, so the panel window holds 41 months, January 2023 to June 2026, July 2025 among them. The report is refreshed about quarterly; the model was last refreshed 2026-11-02, and the page reads "Data updated as of 2026 Q4" (state fiscal year 2026, fourth quarter, April to June 2026). The report has no persons count at any level. Its statewide households run a median 2.0% below FNA's households (0.89 to 1.00 in 2023 and 2024, 0.97 to 0.99 since January 2025), so about half the months would carry `fns_gap`. Issuance is within 3% of FNA's benefits in most months. The annual *Descriptive Data by County* report that the inventory row names stops at SFY 2020 and has no later edition, live or in the Wayback Machine. The Atlanta Journal-Constitution's October 2025 statewide household figure for June 2025 fits this report's, and the article does not name its source; its one county figure is a share, which this report cannot confirm.
+## In brief
+
+Georgia (one Power BI table, 81 months, 2019-10 to 2026-06, from the Department of Human Services' Office of Family Independence report) has households and benefit dollars only, with no count of persons at any level, the one panel state without one. Households alone are its reconciliation gate. Its rows are in the panel and the downloads, and it has no page yet, because the page's figures are all of persons (`site/data.py` `NO_PAGE`).
+
+Households are below FNA in 78 of the 80 compared months, by a median 1.8 percent (ratio 0.888 to 1.001), and 33 months carry `fns_gap`, every one on the low side: 13 of the 39 months to December 2022, 16 of the 23 in 2023 and 2024, and 4 of the 18 since January 2025, when the ratio is 0.972 to 0.993 (July 2025: 711,588 against FNA 719,514, ratio 0.989). December 2023 equals FNA exactly, at 651,249, and June 2020 is 0.1 percent above. The report never says what "Households Receiving SNAP" counts, and the cause of the shortfall is unconfirmed. From July 2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8 percent. FNA's latest month is August 2026 and the report's is June, so no month is `fns_missing`.
+
+October 2024 is the lowest ratio, 0.888. That month 51 counties, Richmond, Chatham and Lowndes the largest, report 61 to 75 percent more households than in September (143,507 to 235,305 together) and fall back in November (147,883); the other 108 move by between -1.3 and +3.9 percent. The state's total rises 14.8 percent to 789,169 and FNA's 26.5 percent to 888,368. November 2024 is at 0.977, and dollars are 0.789 and 0.795 of FNA in the two months. Both months keep their flags and no cause is claimed; section 6 names two DFCS documents on disaster SNAP that have not been opened.
+
+Benefits are the table's `Issuance`; whether it is gross or net of returns is not stated. The ratio to FNA is 0.95 to 1.05 in 65 of the 78 compared months, with a median of 0.980, and 0.968 to 1.007 since January 2025. Nine months carry `fns_benefits_diverge`, all on the low side (0.789 to 0.945): March and August 2020, March, June and October 2021, April 2022, December 2023, and October and November 2024. None is explained. Four months are 10 to 31 percent above FNA (January, September and October 2022, September 2023), where FNA's figure is low beside the months around it; none is outside the guard.
+
+Two defects in the table are named in the parser, which stops if either changes or another appears:
+
+- April 2023 has no row in any county. Every county is null with `not_reported` on both measures, and the month is `fns_partial`. DHS had the month in February 2024: the bar chart in its OFI deck of that date draws April 2023 at about 715,000 families (section 5).
+- In December 2021 and May 2024 every county's issuance equals the month before's to the dollar, while its households differ. The later month is taken as the copy, and its `benefits_usd` is null with `source_defect` in every county. For May 2024 FNA agrees: April's ratio is 0.953, in line with the months around it, and May's would be 1.013. For December 2021 FNA's two months are within 0.02 percent of each other, so FNA does not show which month the figures belong to.
+
+Decisions (2026-12-03):
+
+- Georgia joins the panel and the downloads with households and benefit dollars. It gets no page in this change; `site data` leaves it out by name and says so in its output.
+- The window starts in October 2019, the first month of FNA's series in `fns_state_monthly`. The table's months from October 2017 to September 2019 stay in the archive.
+- October and November 2024 keep `fns_gap` and no cause is claimed.
+- The six applications and renewals columns are queried into every archived response and are not parsed.
+- A capture is stored only when the table's rows or the "Data updated as of" card differ from the last capture's (Kentucky's rule), so a weekly fetch stores nothing in a week DHS has not republished.
+- No `series_break`. The ratio to FNA is nearer 1 from 2025 than in 2024, and `scripts/check_series_continuity.py` over December 2024 and January 2025 puts the change at 0.009 (a median of 0.976 over the 12 months before, 0.985 over the 12 from), under the 1 percent it can tell from the ratio's usual monthly movement, with no county far from its own history in either month.
+
+**Result: `confirmed` (households and benefit dollars; no persons).** Georgia publishes monthly SNAP households and issuance (benefit dollars) for all 159 counties. The publisher is the Department of Human Services (DHS), through its Division of Family and Children Services (DFCS). The figures are not in a file. They sit in a public Power BI report, "Office of Family Independence Data" (embed title "OFI OIG Data Source"), embedded on DHS's Office of Family Independence (OFI) data page. Its public query endpoint returns the whole county-by-month table in one request. The table runs from October 2017 to June 2026, 104 months, and has no row for April 2023. The report is refreshed about quarterly; the model was last refreshed 2026-11-02, and the page reads "Data updated as of 2026 Q4" (state fiscal year 2026, fourth quarter, April to June 2026). The report has no persons count at any level. The annual *Descriptive Data by County* report that the inventory row names stops at SFY 2020 and has no later edition, live or in the Wayback Machine. The Atlanta Journal-Constitution's October 2025 statewide household figure for June 2025 fits this report's, and the article does not name its source; its one county figure is a share, which this report cannot confirm.
 
 ## 1. Index and file discovery
 
@@ -17,6 +41,7 @@ Checked 2026-12-01 UTC.
   - Page a person opens: https://dhs.georgia.gov/division-family-children-services-office-family-independence ("Division of Family & Children Services - Office of Family Independence", 200, Drupal node 17201). It has no static data and one iframe, `https://app.powerbigov.us/view?r=eyJrIjoiMTc4MmRmZDMtNWU5ZC00YTBmLTg3NmItNzM0ZGRjMjllNmIxIiwidCI6IjUxMmRhMTBkLTA3MWItNGI5NC04YWJjLTllYzQwNDRkMTUxNiJ9`, titled "OFI OIG Data Source".
   - The `r` parameter is base64 for `{"k":"1782dfd3-5e9d-4a0f-876b-734ddc29e6b1","t":"512da10d-071b-4b94-8abc-9ec4044d1516"}`. `k` is the report's public resource key and `t` the State of Georgia's Power BI tenant.
   - The report was not rendered in a browser. Its definition and data were read through Power BI Gov's public API, the same route `fetch/sd.py` uses for South Dakota.
+  - On 2026-12-04 the page carried the same iframe and key, and the definition the same model id and `LastRefreshTime` (338,073 bytes).
 - **The report definition.**
   - `GET https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/1782dfd3-5e9d-4a0f-876b-734ddc29e6b1/modelsAndExploration?preferReadOnlySession=true` with header `X-PowerBI-ResourceKey: 1782dfd3-5e9d-4a0f-876b-734ddc29e6b1` returned 200 (338,055 bytes). The same call to the `wabi-us-gov-virginia-api` host returned 401.
   - Model: id `335716`, name `OFI_OIG_Transparency_PROD_Automation`, `LastRefreshTime` `2026-11-02T17:30:28.63`, `refreshEnabled: false`. That last field suggests the model is republished by hand rather than on a schedule (unconfirmed).
@@ -48,6 +73,8 @@ Checked 2026-12-01 UTC.
   ```
 
   It returned 200 with `IC: true` (complete) and 16,536 rows: 159 counties × 104 months, one row per county-month (a `Count` of `COUNTY` was 1 in every group). The response is Power BI's compressed DSR format (value dictionaries, repeat and null bitmasks); `parse/sd.py` `decode_dsr` decodes it.
+- **The request `fetch ga` sends** (`fetch/ga.py` `table_body`) asks for more, so that each archived capture holds every named column of the table: it groups by `COUNTY`, `SFY`, `Year`, `SFY Qtr`, `Month` and `MonthYear`, sums `CountOfCase_Ct`, `Issuance`, `PerHousehold` and the six applications and renewals columns, and counts the table's rows behind each county-month (`rows`, 1 in all 16,536). On 2026-12-04 it returned 1,140,672 bytes, `IC: true`. A second request reads the "Data updated as of" card; its one-row result names its cell by column (`"G0":"2026 Q4"`) where a longer result lists cells under `C`.
+- **How a response encodes the table**, as read in the archived file. The rows come county by county. The response's dictionary of county names holds the first 100; from Mitchell on, a county's first row gives its name as text. A row lists only the cells that differ from the row above, with a bitmask (`R`) naming the ones carried over, so a county's households can be absent from its row (Worth, November 2025, takes December's 2,019).
 - **Identifiers.** None is minted per session. The resource key and tenant come from the iframe `src`; the model id comes from `modelsAndExploration`; no cookie, token or session call is needed. They are not permanent, though. The Wayback captures of the OFI page show the key changing:
 
   | capture | key |
@@ -70,8 +97,8 @@ Checked 2026-12-01 UTC.
 ## 2. Format
 
 - **Power BI report, read through the public `querydata` endpoint**; the response is JSON. No file download or export is offered on the page. The UI's export setting was not checked because the page was not rendered.
-- **Values.** `CountOfCase_Ct` and `Issuance` are integers (whole dollars). `PerHousehold` is a decimal.
-- **Calendar fields.** Each row carries `SFY` (state fiscal year, July to June), calendar `Year`, and `Month` as an English month name. July 2025 has `SFY` 2026 and `Year` 2025.
+- **Values.** `CountOfCase_Ct` and `Issuance` are integers (whole dollars). `PerHousehold` is a decimal in some months ("370.39966992177926" in January 2023) and a whole number in others (381 in July 2025).
+- **Calendar fields.** Each row carries `SFY` (state fiscal year, July to June), calendar `Year`, and `Month` as an English month name. July 2025 has `SFY` 2026 and `Year` 2025. `SFY Qtr` is text ("2026 Q1" for July 2025). `MonthYear` is the fiscal year followed by the month's place in it, July being 01: 202601 for July 2025 and 202612 for June 2026. All four agree with `Year` and `Month` in every row, and the parser refuses a row where they do not.
 - **The report's own month dimension differs.** `trans_ofi_sfy_dim.YEAR` holds the SFY, not the calendar year. Querying the measure with `trans_ofi_sfy_dim.YEAR=2025, MONTH='July'` returns July **2024**. Use the fact table's own `Year` and `Month`.
 - **Descriptive Data FY 2020** (for reference): an 85-page PDF made with Telerik Reporting, with a clean text layer. The SNAP county table is on pages 25 to 28.
 
@@ -86,7 +113,7 @@ Checked 2026-12-01 UTC.
 - **`Issuance` (benefit dollars).** Benefit dollars issued per county-month. Whether this is gross or net of adjustments is not stated. The note on page "OFI" says the COVID-19 emergency allotments, from March 2020, are included; issuance per household rises from about $260 in February 2020 to about $363 in March 2020.
 - **`PerHousehold` is a statewide figure repeated on every county row.** In July 2025 every county reads 381.0; the statewide issuance divided by households is $270,851,928 / 711,588 = $380.6. It is not a county measure.
 - **No persons.** The table has no persons or recipients column at any level; `Column15` to `Column34` are empty. The panel would carry `households` and `benefits_usd` only.
-- **Other measures, not panel measures:** `SNAP Approved`, `SNAP Denied` and `SNAP Processed` (applications), and `SNAP Renewals Approved`, `SNAP Renewals Received` and `SNAP Renewals Terminated`. July 2025 statewide: 32,635 approved, 23,972 denied, 56,607 processed.
+- **Other measures, not panel measures:** `SNAP Approved`, `SNAP Denied` and `SNAP Processed` (applications), and `SNAP Renewals Approved`, `SNAP Renewals Received` and `SNAP Renewals Terminated`. July 2025 statewide: 32,635 approved, 23,972 denied, 56,607 processed; 11,971 renewals approved, 12,341 terminated, 24,312 received. They are in every archived capture and are not parsed (decided 2026-12-03). Unlike the two panel measures, they have empty cells: `SNAP Approved` in 17 of the 16,536 county-months, `SNAP Renewals Terminated` in 16, `SNAP Denied` in 5 and `SNAP Processed` in 1.
 - **The dashboard's own statewide measure is not the sum.** With no county selected, the measure `Households receiving SNAP1` returns exactly one fifth of the county sum: 142,317.6 for July 2025 against 711,588. With one county selected, it equals that county's `CountOfCase_Ct` (Fulton, July 2024: 70,565). The divisor is unexplained. A parser should sum `CountOfCase_Ct` and never read this measure.
 - **Descriptive Data FY 2020, county SNAP table** (pages 25 to 28), header lines verbatim: "FOOD STAMPS" / "STATE FISCAL YEAR 2020" / "MONTHLY AVERAGE MONTHLY AVERAGE" / "COUNTY TOTAL BENEFIT DOLLARS" / "HOUSEHOLDS RECIPIENTS". The rows read like "APPLING 1,638 3,554 $5,802,732", and the total line is "STATE TOTAL 659,211 1,396,081 $2,328,661,042".
   - Measures: SFY averages of monthly households and recipients, plus SFY total dollars. This is the only public Georgia source with county persons, and it ends with SFY 2020 (July 2019 to June 2020).
@@ -95,7 +122,8 @@ Checked 2026-12-01 UTC.
 ## 5. Months
 
 - **In the model.** October 2017 to June 2026, 104 months. April 2023 is absent: no row for any county, with the statewide list going "March" then "May" in calendar 2023. Every other month has 159 county rows and no nulls. The smallest county-month count is 154 households.
-- **In the window.** January 2023 to June 2026 less April 2023: 41 months.
+- **In the panel.** October 2019, the first month of FNA's series, to June 2026: 81 calendar months, 80 with rows and April 2023 with none.
+- **April 2023 was once published.** DHS's "OFI Monthly Data Report" of 2/27/2024 (section 1) charts "SNAP Families" by month from January 2023 to January 2024 and draws a bar for April 2023, between March's and May's. The slide prints one number, 669,370 for January 2024. Scaling the bars' heights in the PDF by that number gives the table's own figure for each of the other eleven months to within 75 households, and about 715,000 for April 2023 (FNA has 750,630). That is a reading of a chart and is not in the panel.
 - **July 2025: present.** Rows (county, households, issuance):
   - Appling 1,690, $621,953
   - Calhoun 688, $234,135
@@ -111,33 +139,36 @@ Checked 2026-12-01 UTC.
 ## 6. Hazards
 
 - **Fetching.**
-  - Every request used curl with a generic browser user agent (Chrome 129 on macOS). The project's own agent was not tried.
-  - The dhs.georgia.gov and dfcs.georgia.gov pages are behind Cloudflare and answered 200 without a challenge.
+  - The first check, on 2026-12-01, used curl with a generic browser user agent (Chrome 129 on macOS).
+  - On 2026-12-04 every request was made with the project's own agent (`snap-county-panel/0.1 (research archive; ...)`): the DHS page answered 200 through Cloudflare with no challenge, and the definition, the schema and both queries answered 200. `fetch ga` sends no other agent and does not fall back to a browser's.
   - The Power BI API answered on the `wabi-us-gov-iowa-api` host only.
   - The rendered report was not opened in a browser.
+  - **Bytes repeat for a while.** A response carries a job id and a timestamp, but four pulls of the table query over 13 minutes on 2026-12-04 returned the same bytes, job id and timestamp included, so the service was answering from a cache. How long it keeps an answer was not established. South Dakota's responses, from the same service, differ from pull to pull (`fetch/sd.py`). `fetch ga` therefore compares the decoded rows with the last capture's and does not rely on the bytes.
 - **The key changes.** The embed key has changed at least three times since 2019, and dead keys return 401 (§1). Scrape the iframe `src` each run, and refuse if the model's table or column names change.
-- **The data are overwritten in place.** The model is one live dataset, not a series of files, and an older model differs from the current one for the same months (§5). Archive every fetch as a vintage.
+- **The data are overwritten in place.** The model is one live dataset, not a series of files, and an older model differs from the current one for the same months (§5). Each capture is a vintage of the whole series; one is stored whenever the table's rows or the card's value have changed since the last.
 - **Missing month.** April 2023 is not in the model. Emit null `not_reported` rows for it, not zeros.
 - **Copied issuance.** In two months, every county's issuance equals the previous month's to the dollar, while households change:
   - December 2021 = November 2021, statewide $379,227,750;
   - May 2024 = April 2024, statewide $250,892,968.
 
-  May 2024 is in the window. Treat its `Issuance` as a source defect (null with `source_defect`), and check for repeats on each fetch.
-- **Households against FNA.** This is a comparison of the model's statewide sums with FNA's Georgia rows in `data/interim/fns_state_monthly.parquet`, January 2023 to June 2026, the 41 months both have.
+  Both are in the panel's window. The later month's `Issuance` is a source defect (null with `source_defect`); the parser names the two months and refuses a repeat it does not name.
+- **Households against FNA.** This is a comparison of the table's statewide sums with FNA's Georgia rows in `data/interim/fns_state_monthly.parquet` (FNA's files archived 2026-12-03, data as of 2026-11-13), October 2019 to June 2026, the 80 months both have. The figures are from `snap-panel build`.
 
   | month | state households | FNA households | ratio | state issuance | FNA benefits | ratio |
   |---|---|---|---|---|---|---|
+  | 2019-10 | 613,409 | 637,219 | 0.963 | 164,274,543 | 172,363,745 | 0.953 |
+  | 2020-03 | 613,102 | 656,081 | 0.934 | 222,649,375 | 246,518,632 | 0.903 |
   | 2023-01 | 795,569 | 804,567 | 0.989 | 294,678,495 | 287,730,242 | 1.024 |
   | 2023-05 | 688,157 | 730,943 | 0.941 | 254,350,820 | 263,026,481 | 0.967 |
   | 2023-12 | 651,249 | 651,249 | 1.000 | 255,509,143 | 270,261,206 | 0.945 |
   | 2024-10 | 789,169 | 888,368 | 0.888 | 294,880,425 | 373,555,334 | 0.789 |
   | 2025-07 | 711,588 | 719,514 | 0.989 | 270,851,928 | 271,184,355 | 0.999 |
-  | 2026-06 | 651,309 | 663,282 | 0.982 | 245,831,342 | 248,953,865 | 0.987 |
+  | 2026-06 | 651,309 | 663,282 | 0.982 | 245,831,342 | 248,732,494 | 0.988 |
 
-  - Households: median ratio 0.980, range 0.888 to 1.000. Twenty of the 41 months fall outside the 2% tolerance, all on the low side. They are concentrated in 2023 and 2024; since January 2025 the range is 0.972 to 0.993.
+  - Households: median ratio 0.982, range 0.888 to 1.001. Thirty-three of the 80 months fall outside the 2% tolerance, all on the low side: 3 in 2019, 3 in 2020, 5 in 2021, 2 in 2022, 7 in 2023, 9 in 2024, 3 in 2025 and 1 in 2026. From October 2019 to March 2020 the ratio is 0.934 to 0.967; from April 2020 to February 2021 it is 0.982 to 1.001; since January 2025 it is 0.972 to 0.993.
   - December 2023 matches FNA exactly, although FNA's own persons that month (1,339,647) dip against the months either side. FNA may have taken that month's households from the same state system.
-  - October and November 2024 are far below FNA in both measures. FNA's October 2024 households jump to 888,368, probably disaster SNAP (D-SNAP) after Hurricane Helene, which this model seems to leave out. That reading is unconfirmed: Wayback holds 2024-11-10 captures of `d-snap-flyerpdf` and `d-snap-locations-phase-2pdf` on dfcs.georgia.gov, which were not opened.
-  - Issuance: median ratio 0.987, range 0.789 to 1.315. The high of 1.315 is September 2023, where FNA's figure is low; September 2022, before the months compared here, is at 1.28 for the same reason. Since January 2025 the ratio is 0.968 to 1.007.
+  - October and November 2024. The table's own households rise 14.8 percent in October 2024, from 687,664 to 789,169, and fall to 710,069 in November. The rise is in 51 counties, each 61 to 75 percent above its September count: Appling, Atkinson, Bacon, Ben Hill, Berrien, Brantley, Bryan, Bulloch, Burke, Camden, Candler, Charlton, Chatham, Clinch, Coffee, Colquitt, Columbia, Dodge, Echols, Effingham, Emanuel, Evans, Glascock, Glynn, Irwin, Jeff Davis, Jefferson, Jenkins, Johnson, Lanier, Laurens, Liberty, Lincoln, Long, Lowndes, McDuffie, McIntosh, Montgomery, Pierce, Richmond, Taliaferro, Tattnall, Telfair, Tift, Toombs, Treutlen, Ware, Warren, Washington, Wayne and Wheeler. Together they go from 143,507 households to 235,305 and back to 147,883, and their issuance from $54.8 million to $76.7 million and back to $57.0 million. The other 108 counties move by between -1.3 and +3.9 percent. FNA's October households rise further, from 702,215 to 888,368, which leaves the state 99,199 below FNA (0.888), and FNA's benefits are $373.6 million and $351.9 million in the two months against the state's $294.9 million and $279.6 million. So the table holds a one-month addition in those counties, and FNA's count holds a larger one. An earlier reading of this note, that the table leaves disaster SNAP (D-SNAP) after Hurricane Helene out, does not fit the first of those facts. What the addition is, and why FNA's is larger, is unconfirmed: Wayback holds 2024-11-10 captures of `d-snap-flyerpdf` and `d-snap-locations-phase-2pdf` on dfcs.georgia.gov, which were not opened.
+  - Issuance: median ratio 0.980 over the 78 months compared, range 0.789 to 1.315. The high of 1.315 is September 2023, where FNA's figure is low; September 2022 is at 1.28 and October 2022 at 1.25 for the same reason. Nine months are below 0.95 (*In brief*). Since January 2025 the ratio is 0.968 to 1.007.
   - There are no persons to compare with FNA.
 - **Definitions are undocumented.** The report never says what "Households Receiving SNAP" counts or what "Issuance" includes. The OFI deck calls the household count "SNAP families".
 
@@ -155,6 +186,17 @@ Checked 2026-12-01 UTC.
   | `descriptive_data_report_syf_2019_01082020.pdf` | 1,471,178 | not examined |
   | `Office of Family Independence 2.27.24.pdf` | 657,352 | 19 pages |
 
+- **The first archived capture, fetched 2026-12-04 by `snap-panel fetch ga` with the project's agent** (`data/raw/ga/2026-12-04/`):
+
+  | file | bytes | notes |
+  |---|---|---|
+  | `division-family-children-services-office-family-independence.html` | 79,618 | the DHS page with the iframe |
+  | `modelsAndExploration.json` | 338,073 | report definition; model `335716`, `LastRefreshTime` `2026-11-02T17:30:28.63` |
+  | `conceptualschema.json` | 35,610 | every table and column of the model |
+  | `querydata_SHAREPOINT_COMMON_QUARTER_UPD.json` | 1,656 | the card: "2026 Q4" |
+  | `querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json` | 1,140,672 | the table: 16,536 rows, 16 columns, `IC: true` |
+
+  Its July 2025 rows equal the ones in §5, and its statewide sums for January 2024, 669,370 households and $259,492,630, equal the two figures the OFI deck prints (§1).
 - **Statewide query.** It grouped `SRC_TRANS_OFI_SNAP_FS_CASES` by `SFY`, `Year` and `Month`, summing `CountOfCase_Ct` and `Issuance`. Every month had a `Count` and a distinct count of `COUNTY` of 159. Its sums equal the county query's sums, for example July 2025: 711,588 and $270,851,928.
 - **County query, decoded rows:**
   - "Appling, SFY 2026, 2025, July, 1690, 621953, 381"
@@ -164,11 +206,13 @@ Checked 2026-12-01 UTC.
 
 ## Parser brief
 
-1. **Find the report.** Fetch https://dhs.georgia.gov/division-family-children-services-office-family-independence and take the `app.powerbigov.us/view?r=` iframe. Base64-decode `r` for the key `k`. Archive the page.
-2. **Read the definition.** `GET …/public/reports/<k>/modelsAndExploration?preferReadOnlySession=true` on `wabi-us-gov-iowa-api.analysis.usgovcloudapi.net`, header `X-PowerBI-ResourceKey: <k>`. Take `models[0].id` and `LastRefreshTime`, and archive the response. Refuse if the schema (`conceptualschema`) lacks `SRC_TRANS_OFI_SNAP_FS_CASES` or any of `COUNTY`, `Year`, `Month`, `CountOfCase_Ct`, `Issuance`.
-3. **Pull the table.** Send the §1 `querydata` body and archive the response. Also pull `SHAREPOINT_COMMON_QUARTER_UPD.CURRENT_QUARTER_UPDATE`, the "Data updated as of" value. Refuse an incomplete result (`IC` false) and any county-month with more than one row.
-4. **Decode.** Use the `decode_dsr` logic from `parse/sd.py`. The benefit month is `Year` plus `Month` (an English name), never the `trans_ofi_sfy_dim` fields. Measures: `households` from `CountOfCase_Ct` and `benefits_usd` from `Issuance`. There is no persons measure. Ignore `PerHousehold` and the `Households receiving SNAP1` measure.
-5. **Check the counties and months.** Expect 159 counties a month; map "Dekalb" to DeKalb (13089) and match the other names to Census names. Emit null `not_reported` rows for all 159 counties in April 2023.
-6. **Flag copied issuance.** Null and flag `source_defect` for any month in which every county's `Issuance` equals the previous month's (May 2024; December 2021 is before the window). Name such months in the parser and refuse a new one that is not listed.
-7. **Reconcile.** Reconcile households against FNA and treat dollars as a diagnostic. Expect `fns_gap` in about half the months of 2023 and 2024, and October and November 2024 far below FNA (probably D-SNAP excluded).
-8. **Fetch on a schedule.** Fetch quarterly at least, since the model is overwritten in place and the Wayback Machine keeps none of it.
+As built on 2026-12-03 (`fetch/ga.py`, `parse/ga.py`, `commands/ga.py`).
+
+1. **Find the report.** Fetch https://dhs.georgia.gov/division-family-children-services-office-family-independence and take the `app.powerbigov.us/view?r=` iframe. Base64-decode `r` for the key `k`. A page with no such iframe, or with two different ones, is refused.
+2. **Read the definition.** `GET …/public/reports/<k>/modelsAndExploration?preferReadOnlySession=true` on `wabi-us-gov-iowa-api.analysis.usgovcloudapi.net`, header `X-PowerBI-ResourceKey: <k>`. Take the one model's `id` and `LastRefreshTime`. Refuse if the schema (`conceptualschema`) lacks `SRC_TRANS_OFI_SNAP_FS_CASES`, the card's table, or any column the queries name.
+3. **Pull the table.** Send the `querydata` body of `fetch/ga.py` `table_body` (§1), then the query for `SHAREPOINT_COMMON_QUARTER_UPD.CURRENT_QUARTER_UPDATE`, the "Data updated as of" value. Refuse an incomplete result (`IC` false). Archive the five responses, the table last, when the table's rows or the card's value differ from the last capture's.
+4. **Decode.** `parse/sd.py` `decode_dsr`. The benefit month is `Year` plus `Month` (an English name), never the `trans_ofi_sfy_dim` fields; `SFY`, `SFY Qtr` and `MonthYear` must agree with it. Measures: `households` from `CountOfCase_Ct` and `benefits_usd` from `Issuance`. There is no persons measure. `PerHousehold`, the applications and renewals columns and the `Households receiving SNAP1` measure are not read. Refuse a county-month built from more than one row of the table.
+5. **Check the counties and months.** 159 counties a month; "Dekalb" is DeKalb (13089) and the other names are the Census names. Months are emitted from October 2019. All 159 counties get null `not_reported` rows for April 2023; any other month without rows, and an April 2023 that has them, is refused.
+6. **Flag copied issuance.** `benefits_usd` is null with `source_defect` in December 2021 and May 2024, the months in which every county's `Issuance` equals the previous month's. A repeat in a month not named, or a named month that no longer repeats, is refused.
+7. **Reconcile.** Households against FNA; dollars are a diagnostic. *In brief* has the result.
+8. **Fetch on a schedule.** `fetch ga` is safe to run weekly: it stores a capture only when the table or the card has changed. The model is overwritten in place and the Wayback Machine keeps none of it, so a quarter that is missed is lost.

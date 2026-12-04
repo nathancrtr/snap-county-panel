@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ga/2026-12-04/querydata_SHAREPOINT_COMMON_QUARTER_UPD.json",
+  "url": "https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/querydata?synchronous=true#table=SHAREPOINT_COMMON_QUARTER_UPD",
+  "raw_sha256": "565e7f71f76dd082e00aad0c0dfaefdac71d797aa81378703a13053649926606",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the \"Data updated as of\" card of the same capture: a one-row result, which names its cell by column instead of listing it under C"
+}

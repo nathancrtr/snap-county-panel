@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ga/2026-12-04/querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "url": "https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/querydata?synchronous=true#table=SRC_TRANS_OFI_SNAP_FS_CASES",
+  "raw_sha256": "26836c38b9fbd8e990bce93901d23c0d3aa8677a69ff817ce752f64d9bd20268",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the source is one response and this is the first archived: every county and month from October 2017 to June 2026. It holds each hazard the parser names: no April 2023 row, issuance repeated to the dollar in December 2021 and May 2024, county names after the hundredth given as text instead of a dictionary index, and cells carried from the row above by the R bitmask"
+}
