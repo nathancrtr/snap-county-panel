@@ -217,6 +217,8 @@ function buildHome(ctx, { nat, manifest }, main) {
       csvLabel: "Difference from FNA (percent)", csv: (r) => r.fna_difference.pct ?? "",
       cell: (r) => [r.fna_difference.text, r.fna_difference.month_label ? h("span", { class: "sub" }, shortMonths(r.fna_difference.month_label, r.fna_difference.month)) : null] },
     { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.fna_difference.month ?? "" },
+    // Where no difference is printed, the reason the cell gives ("FNA's count").
+    { label: "Difference from FNA, why none", csvOnly: true, csv: (r) => r.fna_difference.reason ?? "" },
   ];
   ui.states ??= {};
   const tb = tableBits("Every state", home.states_caption);
@@ -224,7 +226,8 @@ function buildHome(ctx, { nat, manifest }, main) {
   table.classList.add("states-table");
   const states = h("section", { class: "sec", id: "states" },
     secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
-    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.difference_note}`)),
+    // The difference's note at every width: a phone prints the difference under each name.
+    h("p", { class: "table-note under" }, home.dash_note, ` ${home.difference_note}`),
     home.fna_source ? h("p", { class: "table-note" }, namingFiles(home.fna_source, fnaFiles)) : null);
 
   // The tile map, below the table at desktop width and absent on a phone.
@@ -416,6 +419,7 @@ function mapSection(s, bm, geo, carry, jump) {
     const c = combinedOf(f);
     return c ? c.change_pct : byId.get(f.properties.units[0])?.[info.change_key];
   };
+  const shadeOf = (f) => { const c = combinedOf(f); return c ? c.shade : byId.get(f.properties.units[0])?.shade; };
   const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
   // Each end's places with their counts and changes, as the data says them.
   const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
@@ -426,12 +430,12 @@ function mapSection(s, bm, geo, carry, jump) {
   const slot = h("div", { class: "map-wrap" });
   drawn(slot, (el) => {
     const t = tokens();
-    const color = changeColor(info, t);
+    const color = shadeColor(t);
     el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: `${info.title}. ${info.description}`,
-      fillOf: (f) => { const v = changeOf(f); return v == null ? null : color(v); },
+      fillOf: (f) => { const sh = shadeOf(f); return sh == null ? null : color(sh); },
       tipOf: (f) => { const v = changeOf(f); return `${nameOf(f)}: ${v == null ? info.hatch_label : fmtPct(v)}`; },
       hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0], carry) : null) }));
-    keySlot.replaceChildren(ramp({ color, domain: [info.low_pct, info.high_pct], ticks: info.ticks, mark: info.mark,
+    keySlot.replaceChildren(ramp({ stops: info.key_stops.map((k) => ({ offset: k.offset, color: color(k) })), domain: [info.low_pct, info.high_pct], ticks: info.ticks, mark: info.mark,
       width: Math.min(340, widthOf(keySlot)), hatchLabel: info.hatch_label, label: info.description }));
   });
   const [before, after] = info.table_note.split(info.table_link);
@@ -444,16 +448,14 @@ function mapSection(s, bm, geo, carry, jump) {
 }
 
 /**
- * The map's colors: a fall in the home tile map's purple and a rise in gold, from the pale end at
- * no change, each as deep as the change is large against the larger of the state's two ends,
- * so one depth means one size of change on either side (docs/site/design.md, *Encodings*).
+ * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
+ * `pages.shade`), as a color, a fall in the home tile map's purple and a rise in gold from the
+ * pale end at no change (docs/site/design.md, *Encodings*). No arithmetic on the change is done here.
  */
-function changeColor(info, t) {
-  const most = Math.max(-info.low_pct, info.high_pct) || 1;
+function shadeColor(t) {
   // Interpolated as the tile map's scale is (d3's default, in RGB), so one depth is one color on both.
   const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
-  // A place beyond an end of the scale takes the end's color (the key says "or lower", "or higher").
-  return (x) => { const v = Math.max(info.low_pct, Math.min(info.high_pct, x)); return v < 0 ? fall(-v / most) : rise(v / most); };
+  return (sh) => (sh.side === "fall" ? fall(sh.depth) : sh.side === "rise" ? rise(sh.depth) : t.seqLo);
 }
 
 function monthsSection(s, bm, ui) {

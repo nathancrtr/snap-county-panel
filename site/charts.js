@@ -251,8 +251,11 @@ function hatchPattern(defs, id, t) {
   p.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).attr("stroke", t.hatch).attr("stroke-width", 1.6);
 }
 
-/** A color ramp on one line with the ticks the data names, and the hatch's meaning beside it. */
-export function ramp({ color, domain, ticks, mark, width = 300, hatchLabel, label }) {
+/**
+ * A color ramp on one line with the ticks the data names, and the hatch's meaning beside it. Its
+ * colors are `color(v)` sampled along the domain, or the gradient `stops` given ({offset, color}).
+ */
+export function ramp({ color, stops, domain, ticks, mark, width = 300, hatchLabel, label }) {
   const t = tokens();
   const pad = 4, hw = hatchLabel ? textWidth(hatchLabel, 11) + 60 : 0;
   const total = width + hw;
@@ -265,20 +268,26 @@ export function ramp({ color, domain, ticks, mark, width = 300, hatchLabel, labe
   const gid = `ramp-${Math.random().toString(36).slice(2, 8)}`;
   const defs = svg.append("defs");
   const grad = defs.append("linearGradient").attr("id", gid);
-  d3.range(0, 1.0001, 0.02).forEach((s) => grad.append("stop").attr("offset", s).attr("stop-color", color(domain[0] + s * (domain[1] - domain[0]))));
+  (stops ?? d3.range(0, 1.0001, 0.02).map((s) => ({ offset: s, color: color(domain[0] + s * (domain[1] - domain[0])) })))
+    .forEach((s) => grad.append("stop").attr("offset", s.offset).attr("stop-color", s.color));
   svg.append("rect").attr("x", pad).attr("y", top + 2).attr("width", width - 2 * pad).attr("height", 10).attr("fill", `url(#${gid})`).attr("stroke", t.rule).attr("stroke-width", 0.5);
-  // A tick's label is left out where it would meet a label already placed (the ends first),
-  // its tick kept; the key's words (`label`) say every one.
+  // The ends' labels are placed first. A label between them is centered on its tick, or, where
+  // that would meet a label already placed, set to one side of it ("0%" beside "−15% or lower"),
+  // and is left out, its tick kept, only where neither side fits; the key's words (`label`) say every one.
   const placed = [];
   const order = ticks.map((k, i) => i).sort((a, b) => (a === 0 || a === ticks.length - 1 ? 0 : 1) - (b === 0 || b === ticks.length - 1 ? 0 : 1));
   order.forEach((i) => {
     const k = ticks[i];
-    const anchor = i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle";
     const w = textWidth(k.label, 11), at = x(k.at);
-    const span = anchor === "start" ? [at, at + w] : anchor === "end" ? [at - w, at] : [at - w / 2, at + w / 2];
+    const spanOf = (anchor) => (anchor === "start" ? [at, at + w] : anchor === "end" ? [at - w, at] : [at - w / 2, at + w / 2]);
+    const tries = i === 0 ? ["start"] : i === ticks.length - 1 ? ["end"] : ["middle", "start", "end"];
     svg.append("line").attr("x1", at).attr("x2", at).attr("y1", top + 12).attr("y2", top + 16).attr("stroke", t.fg);
-    if (placed.some(([a, b]) => span[0] < b + 6 && span[1] > a - 6)) return;
-    placed.push(span);
+    const anchor = tries.find((a) => {
+      const [l, r] = spanOf(a);
+      return l >= 0 && r <= width && !placed.some(([p, q]) => l < q + 6 && r > p - 6);
+    });
+    if (!anchor) return;
+    placed.push(spanOf(anchor));
     svg.append("text").attr("x", at).attr("y", top + 28).attr("text-anchor", anchor).text(k.label);
   });
   if (mark) {
