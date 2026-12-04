@@ -619,6 +619,11 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     state_paths = {m: {r["month"]: r["state_change_pct"] for r in s["months"]} for m, s in series.items()}
 
     cells = _unit_rows(units)
+    # Per measure, the months whose jump or dip every row carries, which each row's path says
+    # from the state's count, as its page does (`pages.wide_months`).
+    wide = {measure: pages.wide_months({uid: _unit_page_rows({k[1]: v for k, v in c.items() if k[0] == measure}, months)
+                                        for uid, c in cells.items()})
+            for measure, months in months_of.items()}
     rows_of = units.filter(pl.col("measure").is_in(PAGE_MEASURES)).sort("month", "measure").partition_by("source_unit_id", as_dict=True)
     population = _population(inp, units)
     county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
@@ -671,7 +676,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         key = uid.split(":", 1)[1]
         if "/" in key or key in ("", ".", ".."):
             raise SiteDataError(f"[{st}] unit id {uid} cannot name a file")
-        unit_docs[key] = _unit_doc(inp, st, fips, rec_u, rows_of.get((uid,), units.clear()), c, months_of, bases_of, state_paths, nat, base)
+        unit_docs[key] = _unit_doc(inp, st, fips, rec_u, rows_of.get((uid,), units.clear()), c, months_of, bases_of, state_paths, nat, base,
+                                   wide)
 
     try:
         mechanism = build_mechanism(st, inp.panel, inp.mechanism_tables, national["axis"], inp.notes[st].get("panels"))
@@ -769,9 +775,10 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
 
 def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, cells: dict, months_of: dict[str, dict[str, _Month]],
               bases_of: dict[str, dict[str, str | None]], state_paths: dict[str, dict[str, float | None]],
-              nat: dict[str, float | None], base: str | None) -> dict:
+              nat: dict[str, float | None], base: str | None, wide: dict[str, set[str]]) -> dict:
     """The unit's panel rows for the page's measures with their archive paths, and a path for each
-    page measure it has, beside its state's and (for persons) the nation's."""
+    page measure it has, beside its state's and (for persons) the nation's. wide: per measure,
+    the months whose jump or dip every row of the state carries."""
     months = []
     for r in raw.iter_rows(named=True):
         path = archive_path(inp.archive_paths.get(r["raw_sha256"]), st, r["vintage"])
@@ -788,12 +795,14 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
             continue
         rows = []
         mine = _unit_page_rows(own, state or {})
+        direction = pages.unit_direction(mine, _state_rows(state or {}), wide.get(measure, set()))
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
             here = own.get(m)
             usable = bool(x and x.usable and _unit_usable(here))
             # The page's rule, from the base of the month's own segment, as the state's series is.
-            change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m)
+            change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m,
+                                                 direction)
             rows.append({
                 "month": m,
                 "value": here[0] if here else None,
@@ -1010,8 +1019,9 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
         doc["page"] = pages.checked(page, f"[{st}] page")
         doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
+        wide = pages.source_wide(unit_docs)
         for u in unit_docs.values():
-            u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR),
+            u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide),
                                       f"[{st}] {u['source_unit_id']} page")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None

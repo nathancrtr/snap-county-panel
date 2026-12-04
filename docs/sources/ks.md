@@ -32,7 +32,7 @@ count taken on one day, against FNA's count of the month; and DCF's statewide PA
 more people than this report (188,016 against 180,687 in July 2025). Neither is confirmed
 as the reason. The report has no benefit dollars.
 
-**July 2025** (ruling KS-1, 2026-12-04). The baseline month is one of the single months
+**July 2025** (decided 2026-12-04). The baseline month is one of the single months
 below FNA: 180,687 persons and 90,218 households against FNA's 187,384 and 93,715. All 32
 counties with 1,000 or more persons fell from June to July (by 0.7 to 7.6 percent, median
 3.9) and rose from July to August (by 2.1 to 14.1 percent, median 5.3; Sedgwick 47,980 to

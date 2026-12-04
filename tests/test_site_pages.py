@@ -637,6 +637,32 @@ def test_jump_or_dip_is_said_from_the_month_against_the_months_beside_it():
     assert words.directed("Marked as a disaster period", ["2025-07"], ks) == "Marked as a disaster period"
 
 
+def _path(values: dict[str, int], flagged: set[str]) -> list[dict]:
+    return [{"month": m, "value": v, "flags": ["unexplained_spike"] if m in flagged else [], "segment": "series", "usable": True}
+            for m, v in values.items()]
+
+
+def test_a_rows_jump_or_dip_is_the_states_where_every_row_carries_the_event_and_its_own_where_some_do():
+    # The state dips in July 2025; row b rose that month. Where the flag is on every row, the
+    # event is the source's, and row b's page says dip, the state's direction. Where only row b
+    # carries it, row b's page says what its own count did: a jump.
+    a = {"2025-06": 100, "2025-07": 80, "2025-08": 100}
+    b = {"2025-06": 10, "2025-07": 12, "2025-08": 10}
+    state = pages.state_rows([{"month": m, "state_value": a[m] + b[m], "flags": [], "segment": "series", "usable": True} for m in a])
+    phrase = words.FLAG_PHRASES["unexplained_spike"]
+    every = {"a": {"paths": {"persons": _path(a, {"2025-07"})}}, "b": {"paths": {"persons": _path(b, {"2025-07"})}}}
+    some = {"a": {"paths": {"persons": _path(a, set())}}, "b": {"paths": {"persons": _path(b, {"2025-07"})}}}
+    assert pages.source_wide(every) == {"persons": {"2025-07"}} and pages.source_wide(some) == {"persons": set()}
+    for docs, said in ((every, "A one-month dip the source does not explain"), (some, "A one-month jump the source does not explain")):
+        own = pages.path_rows(docs["b"]["paths"]["persons"])
+        direction = pages.unit_direction(own, state, pages.source_wide(docs)["persons"])
+        assert words.directed(phrase, ["2025-07"], direction) == said
+        assert pages.event_note(own, "2025-06", "2025-08", pages.DEFAULT_ROWS, direction) == f"July 2025 is {said[0].lower()}{said[1:]}."
+        assert pages.point_labels({**own, "2025-07": pages.Row(1, own["2025-07"].flags, "series", True)}, "2025-06", "2025-08",
+                                  direction)[0]["label"] == f"One-month {said.split()[2]}, July 2025"
+        assert pages.change_or_reason(own, "2025-07", "2025-08", direction)[1] == f"July 2025 has {said[0].lower()}{said[1:]}"
+
+
 def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     # Indiana's line is drawn in the months every county's report is on file: two gaps inside
     # its span, three months, are said; a partial month after its last drawn month is not.
@@ -1869,6 +1895,19 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
             spike = [s for s in said if "one-month" in s]
             assert spike and all(f"one-month {word} the source" in s for s in spike), (st, measure, said)
             assert not any(other in s for s in spike), (st, measure, spike)
+    # Both months are on every row of their state, so every county's page says the state's word:
+    # no Kansas county's page calls July 2025 a jump, though some counties rose that month.
+    for st, month, word, other in (("wi", "2026-08", "jump", "dip"), ("ks", "2025-07", "dip", "jump")):
+        units = [d["page"] for rel, d in real_site.items() if rel.startswith(f"units/{st}/")]
+        said = [s for u in units for bm in u["by_measure"].values()
+                for s in [(bm["chart"] or {}).get("note") or "", *bm["month_notes"].get(month, []),
+                          *(c["reason"] or "" for c in (bm["headline"] or {}).get("changes", []))] if "one-month" in s]
+        assert len(units) > 70 and said and all(f"one-month {word} the source" in s for s in said), st
+        assert not any(other in s for s in said), st
+        # And each row's file gives the same reason beside a null change (site/data.py).
+        reasons = {r["change_reason"] for rel, d in real_site.items() if rel.startswith(f"units/{st}/")
+                   for path in d["paths"].values() for r in path if "one-month" in (r["change_reason"] or "")}
+        assert reasons and all(f"one-month {word} the source" in r for r in reasons), (st, reasons)
     assert real_site["dictionary.json"]["flags"]["unexplained_spike"]["gloss"].startswith("A one-month jump or dip")
 
 

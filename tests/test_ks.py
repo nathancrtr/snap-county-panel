@@ -162,7 +162,7 @@ def test_units_measures_and_flags(rows26):
     assert len(rows26) == 12 * 106 * 4
     state = [r for r in rows26 if r.source_unit_id == STATE_UNIT_ID]
     assert all(r.county_fips is None and "state_total" in r.flags for r in state)
-    # July 2025 (ruling KS-1): every row of every unit carries unexplained_spike; no other month does.
+    # July 2025 (decided 2026-12-04): every row of every unit carries unexplained_spike; no other month does.
     july = [r for r in rows26 if r.month == "2025-07"]
     assert len(july) == 106 * 4 and all("unexplained_spike" in r.flags for r in july)
     assert _one(rows26, STATE_UNIT_ID, "persons", "2025-07").flags == ("state_total", "unexplained_spike")

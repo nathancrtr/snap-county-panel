@@ -20,7 +20,7 @@ how a number, a month and a flag are said, in one place, so every sentence
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Callable
 
 from snap_panel.site.dictionary import FLAGS
 
@@ -178,16 +178,18 @@ JUMP_OR_DIP = "jump or dip"
 JUMPS_OR_DIPS = "jumps or dips"
 
 
-def directed(phrase: str, months: list[str], values: dict[str, int | None]) -> str:
+def directed(phrase: str, months: list[str], values: dict[str, int | None] | Callable[[str], dict[str, int | None]]) -> str:
     """The phrase with "jump or dip" ("jumps or dips") said as "jump" ("jumps") where every
-    month it names has a count above both months beside it in this series (values: month ->
-    count), or "dip" ("dips") where every one is below both. Where a month beside one has no
-    count, or the count lies between them, or the months differ, both words stay."""
+    month it names has a count above both months beside it in the series that decides (values:
+    month -> count, or a function giving that series for a month), or "dip" ("dips") where every
+    one is below both. Where a month beside one has no count, or the count lies between them, or
+    the months differ, both words stay."""
     if JUMP_OR_DIP not in phrase and JUMPS_OR_DIPS not in phrase:
         return phrase
     said = set()
     for m in months:
-        before, at, after = values.get(add_months(m, -1)), values.get(m), values.get(add_months(m, 1))
+        series = values(m) if callable(values) else values
+        before, at, after = series.get(add_months(m, -1)), series.get(m), series.get(add_months(m, 1))
         if before is None or at is None or after is None:
             return phrase
         said.add("jump" if at > max(before, after) else "dip" if at < min(before, after) else JUMP_OR_DIP)
