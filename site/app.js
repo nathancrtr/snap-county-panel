@@ -7,7 +7,8 @@ import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./cha
 import { dataTable, downloadLink } from "./table.js";
 import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
-import { CONTACT, mailtoURL, reportHash, reportMessage, reportPrefill } from "./report.js";
+import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
+import { notesState, parse } from "./route.js";
 
 const DATA = "../data/site/";
 const METHODS = "../docs/methods.md";
@@ -155,9 +156,9 @@ function tableBits(title, note) {
 }
 
 /** A chart's months as a table, behind a disclosure under it: named by the chart's title, with its CSV. */
-function chartTable(columns, rows, { label, file, noun = "months" }) {
+function chartTable(columns, rows, { label, file, noun = "months", summary = null }) {
   const t = dataTable({ columns, rows, limit: 24, noun, state: {}, label });
-  return h("details", { class: "panel-table" }, h("summary", {}, "Show the months as a table"),
+  return h("details", { class: "panel-table" }, h("summary", {}, summary ?? "Show the months as a table"),
     h("p", { class: "more" }, downloadLink(t, file)), t);
 }
 
@@ -698,10 +699,17 @@ function outsideTable(cmp, st) {
 }
 
 function buildNotes(ctx, { notes }, main) {
-  if (ctx.state && !notes.states.some((n) => n.anchor === ctx.state)) throw new Error(`no notes for the state ${ctx.state}`);
   ctx.report = () => ({});
+  const n = notesState(ctx, notes);
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
   const ratioChart = (st, m, c) => {
+    const table = chartTable([
+      { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+      { label: c.chart.title, num: true, cell: (r) => (r.pct == null ? "—" : `${r.pct.toFixed(1)}%`), csv: (r) => r.pct ?? "" },
+    ], [...c.series].reverse(), { label: c.chart.title, file: `snap-${st}-${m}-percent-of-fna.csv`, summary: c.chart.drawn ? null : c.chart.title });
+    // Where every month is the same as FNA's or inside the band, the lead says so and no chart
+    // is drawn; the months are the table, named by what the chart's title would have said.
+    if (!c.chart.drawn) return h("div", { class: "ratio-block" }, table);
     // A month the data marks as not drawn (a one-month event, said in the chart's note) is a gap
     // in the line and sets no axis; the table under the chart keeps it.
     const vals = c.series.filter((p) => p.drawn).map((p) => p.pct);
@@ -714,43 +722,72 @@ function buildNotes(ctx, { notes }, main) {
     redraws.add(() => { if (slot.firstChild) slot.draw(); });
     return h("div", { class: "ratio-block" },
       h("p", { class: "chart-title" }, c.chart.title), slot,
-      c.chart.note ? h("p", { class: "chart-note" }, c.chart.note) : null,
-      chartTable([
-        { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
-        { label: c.chart.title, num: true, cell: (r) => (r.pct == null ? "—" : `${r.pct.toFixed(1)}%`), csv: (r) => r.pct ?? "" },
-      ], [...c.series].reverse(), { label: c.chart.title, file: `snap-${st}-${m}-percent-of-fna.csv` }));
+      c.chart.note ? h("p", { class: "chart-note" }, c.chart.note) : null, table);
   };
-  const section = (n) => {
+  // The parts of a state's notes, in the order and under the headings the data gives.
+  const parts = (n) => {
     const cmp = n.comparison;
-    return h("section", { class: "notes-state", id: n.anchor },
-      h("h2", {}, n.name),
+    const body = {
+      comparison: () => [cmp ? cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)) : null,
+        cmp?.outside_lead ? h("p", {}, cmp.outside_lead) : null,
+        cmp?.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
+        cmp?.outside_table ? outsideTable(cmp, n.source_id) : null,
+        n.why ? entry("h3")(n.why) : null],
+      counted: () => h("p", {}, n.counted),
+      standing: () => n.standing.map(entry("h3")),
+      events: () => n.events.map(entry("h3")),
+      flows: () => n.flows.map((fl) => [h("h3", {}, fl.title), fl.paragraphs.map((p) => h("p", { id: p.id }, p.text))]),
+      latest: () => h("p", {}, n.latest),
+      fetched: () => h("p", {}, n.fetched, n.fetched ? " " : null, n.checked),
+      months: () => cmp.measures.map((m) => ratioChart(n.source_id, m, cmp.by_measure[m])),
+    };
+    return n.parts.map((p) => h("section", { class: "notes-part", id: `${n.anchor}-part-${p.key}` }, h("h2", {}, p.heading), body[p.key]()));
+  };
+  const toPage = (bits) => bits.map((b) => (b.anchor == null ? b.text : h("a", { href: b.anchor ? `#/notes?chart=${b.anchor}` : "#/notes" }, b.text)));
+
+  if (n) {
+    // One state's notes at its own address: the answer to the link that led here comes first.
+    put(main, h("div", { class: "notes-page notes-one", id: n.anchor },
+      crumbs(["#/", "All states"], ["#/notes", notes.title], n.name),
+      h("h1", {}, n.title),
       h("p", { class: "other-pages" }, h("a", { href: `#/state/${n.source_id}` }, n.links.state),
         n.links.flows ? h("a", { href: `#/state/${n.source_id}/flows` }, n.links.flows) : null),
-      h("h3", {}, "What is counted and where it comes from"),
-      h("p", {}, n.counted),
-      cmp ? [h("h3", {}, "How it compares with FNA's count"),
-        cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)),
-        cmp.outside_lead ? h("p", {}, cmp.outside_lead) : null,
-        cmp.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
-        cmp.outside_table ? outsideTable(cmp, n.source_id) : null,
-        cmp.measures.map((m) => ratioChart(n.source_id, m, cmp.by_measure[m]))] : null,
-      n.standing.length ? [h("h3", {}, "Standing notes"), n.standing.map(entry("h4"))] : null,
-      n.events.length ? [h("h3", {}, "Dated events"), n.events.map(entry("h4"))] : null,
-      n.flows.length ? [h("h3", {}, n.links.flows), n.flows.map((fl) => [h("h4", {}, fl.title), fl.paragraphs.map((p) => h("p", { id: p.id }, p.text))])] : null,
-      n.latest ? [h("h3", {}, "The latest months"), h("p", {}, n.latest)] : null,
-      h("h3", {}, "When the files were fetched"),
-      h("p", {}, n.fetched, " ", n.checked));
-  };
+      parts(n),
+      h("p", { class: "elsewhere" }, toPage(notes.elsewhere))));
+    return n.title;
+  }
+
+  // The page of every state: the opening, the notes for every state, the index of the states'
+  // notes and the glossary.
+  const ix = notes.index;
+  const columns = [
+    { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
+      cell: (r) => [h("a", { href: `#/notes/${r.anchor}` }, r.name),
+        // A phone has no column for the sentence or the difference, so they ride under the name.
+        r.short ? h("span", { class: "sub narrow-only" }, r.short) : null,
+        r.difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.difference.phrase, r.difference.month)) : null] },
+    { label: ix.difference_heading, num: true, cls: "wide-only", tdCls: "nowrap", sort: (r) => r.difference.pct,
+      csvLabel: "Difference from FNA (percent)", csv: (r) => r.difference.pct ?? "",
+      cell: (r) => [r.difference.text, r.difference.month_label ? h("span", { class: "sub" }, shortMonths(r.difference.month_label, r.difference.month)) : null] },
+    { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.difference.month ?? "" },
+    { label: ix.short_heading, cls: "wide-only", tdCls: "short", cell: (r) => r.short },
+  ];
+  ctx.ui.index ??= {};
+  // The table is named by its heading and described by the note under it, which says what the difference is.
+  const tb = tableBits(ix.heading, null);
+  const noteId = nextId("n");
+  const table = dataTable({ columns, rows: ix.rows, noun: "states", state: ctx.ui.index, labelledBy: tb.labelledBy, describedBy: noteId });
+  table.classList.add("notes-index");
   put(main, h("div", { class: "notes-page" },
     crumbs(["#/", "All states"], notes.title),
     h("h1", {}, notes.title),
     h("p", { class: "opening" }, notes.intro),
-    h("nav", { class: "notes-contents", "aria-label": "States on this page" },
-      h("ul", { class: "state-list" }, h("li", {}, h("a", { href: "#/notes?chart=every-state" }, "Every state")),
-        notes.states.map((n) => h("li", {}, h("a", { href: `#/notes/${n.anchor}` }, n.name))),
-        h("li", {}, h("a", { href: "#/notes?chart=terms" }, "Terms used in the month tables")))),
+    h("nav", { class: "other-pages", "aria-label": "On this page" },
+      h("a", { href: "#/notes?chart=every-state" }, "Every state"), h("a", { href: "#/notes?chart=notes-index" }, ix.heading),
+      h("a", { href: "#/notes?chart=terms" }, "Terms used in the month tables")),
     h("section", { id: "every-state" }, h("h2", {}, "Every state"), notes.general.map(entry("h3"))),
-    notes.states.map(section),
+    h("section", { id: "notes-index" }, secHead(tb.heading, downloadLink(table, "snap-notes-by-state.csv")), table,
+      h("p", { class: "table-note under", id: noteId }, ix.difference_note)),
     h("section", { id: "terms" },
       h("h2", {}, "Terms used in the month tables"),
       h("p", { class: "muted" }, notes.glossary_intro),
@@ -1012,47 +1049,6 @@ function footer(ctx, manifest) {
   ];
 }
 
-// Old addresses keep working: a section of the old state page leads to its place on the new
-// one, an extra panel to the page that now holds it, and the known-issues page to the notes.
-const OLD_STATE_SECTIONS = { path: "chart", ages: "chart", units: "rows", table: "rows", map: "map", downloads: "months", flags: "months" };
-const OLD_UNIT_SECTIONS = { path: "chart", months: "months", facts: "facts", downloads: "facts", flags: "months" };
-const PANEL_IDS = /^(la|ca|nc)_[a-z_]+$/;
-
-function parse() {
-  // A malformed escape in the hash (#/state/%E0) throws here; render draws Not found for it.
-  const raw = decodeURIComponent(location.hash.slice(1)) || "/";
-  const [path, q = ""] = raw.split("?");
-  const parts = path.split("/").filter(Boolean);
-  const params = new URLSearchParams(q);
-  const chart = params.get("chart");
-  const measure = /^[a-z_]+$/.test(params.get("measure") ?? "") ? params.get("measure") : null;
-  const st = /^[a-z]{2}$/.test(parts[1] ?? "") ? parts[1] : null;
-  if (parts[0] === "notes" && (parts.length === 1 || (parts.length === 2 && st))) {
-    return { view: "notes", path: "/notes", state: st, anchor: chart ?? st };
-  }
-  if (parts[0] === "known-issues" && parts.length === 1) {
-    const s = params.get("state");
-    return { view: "notes", path: "/notes", anchor: /^[a-z]{2}$/.test(s ?? "") ? s : null };
-  }
-  if (parts[0] === "report" && parts.length === 1) return { view: "report", path: "/report", prefill: reportPrefill(params) };
-  if (parts[0] === "state" && st && parts[2] === "flows" && parts.length === 3) return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart };
-  // The old router opened a state's page whatever followed its code, and a row's page whatever
-  // followed its id (#/state/oh/extra, #/unit/oh/hamilton/extra); those keep opening.
-  if (parts[0] === "state" && st) {
-    if (chart && (PANEL_IDS.test(chart) || chart === "mechanism")) {
-      return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart === "mechanism" ? null : chart };
-    }
-    return { view: "state", st, path: `/state/${st}`, measure, anchor: chart ? OLD_STATE_SECTIONS[chart] ?? chart : null };
-  }
-  if (parts[0] === "unit" && st && /^[A-Za-z0-9_.-]+$/.test(parts[2] ?? "") && !/^\.+$/.test(parts[2])) {
-    return { view: "unit", st, id: parts[2], path: `/unit/${st}/${parts[2]}`, measure, anchor: chart ? OLD_UNIT_SECTIONS[chart] ?? chart : null };
-  }
-  if (!parts.length) return { view: "home", path: "/", anchor: chart };
-  // Any other address (#/garbage, #/state/OH, #/report/x) names no page. The old router showed
-  // the home page for these, under an address that was not the home page's.
-  throw new Error(`no page at ${path}`);
-}
-
 const VIEWS = {
   home: [async () => {
     const [nat, manifest] = await Promise.all([load("national.json"), load("manifest.json").catch(() => null)]);
@@ -1109,7 +1105,8 @@ async function render({ keepScroll = false } = {}) {
   let ctx = { view: "home", path: "/" };
   let title = null;
   try {
-    ctx = parse();
+    // A malformed escape in the hash (#/state/%E0) throws in parse; render draws Not found for it.
+    ctx = parse(location.hash);
     // The header's search box is left off the home page, which has its own (style.css).
     document.documentElement.dataset.view = ctx.view;
     ctx.ui = uiFor(ctx);
