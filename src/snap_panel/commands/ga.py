@@ -32,7 +32,8 @@ def parse(args: argparse.Namespace) -> int:
     if rec is None:
         print("no archived ga table; run `snap-panel fetch ga`", file=sys.stderr)
         return 1
-    rows = parse_table((REPO_ROOT / rec.path).read_bytes(), vintage=stored_date(rec), raw_sha256=rec.sha256, label=rec.path)
+    # The check for months that repeat the month before in many counties prints what it finds, or that it found none.
+    rows = parse_table((REPO_ROOT / rec.path).read_bytes(), vintage=stored_date(rec), raw_sha256=rec.sha256, label=rec.path, log=print)
     return report(SOURCE_ID, rows)
 
 

@@ -31,9 +31,27 @@ them or shows another:
 - ABSENT_MONTHS. April 2023 has no row for any county. Every county gets a
   null row flagged `not_reported` for each measure.
 - COPIED_ISSUANCE. In December 2021 and May 2024 every county's issuance
-  equals the month before's to the dollar while its households differ. The
-  later month is taken as the copy: its `benefits_usd` is null with
-  `source_defect`.
+  equals the month before's to the dollar, while its households differ (in
+  all 159 counties in December 2021, in 157 in May 2024). The
+  report gives no way to tell which month of a pair holds the copied
+  figures, so the later month is taken as the copy by rule (decided
+  2026-12-03; whether to null both months waits on the maintainer): its
+  `benefits_usd` is null with `source_defect`, and the earlier month's is
+  kept. FNA's benefits do not settle it. In December 2021 FNA's two months
+  are within 0.02 percent of each other ($392,128,555 and $392,059,695), so
+  the repeated figure is 0.967 of either. In May 2024 the repeated figure
+  is 0.953 of FNA's April and 1.013 of FNA's May, while February, March,
+  June and July 2024 run 0.970 to 1.008: neither reading falls inside that
+  range, and April's falls further outside it, which leans, weakly, the
+  other way from the rule.
+
+A repeat in fewer than every county is not refused and nulls nothing, but
+`parse ga` reports it: any month from FIRST_MONTH in which REPEAT_SHARE or
+more of the counties (40 of 159) print the month before's households, or
+its dollars, exactly (`repeats`). In the capture of 2026-12-04 no month
+from October 2019 comes near it: outside the two named copies at most 9
+counties repeat their households, and one county its dollars. In May 2024,
+beside the copied dollars, 2 counties' households repeat too.
 
 Refused: an error or incomplete result, or columns other than the query's;
 a county-month built from more than one row of the table, or appearing
@@ -48,7 +66,9 @@ that no longer repeats.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
+from typing import Callable
 
 from snap_panel.crosswalk.counties import counties_for_state
 from snap_panel.fetch.ga import SELECT_NAMES
@@ -63,6 +83,10 @@ MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augus
 PRINTED_AS = {"Dekalb": "DeKalb"}  # the table's spelling -> the Census name
 ABSENT_MONTHS = ("2023-04",)  # in no county's rows
 COPIED_ISSUANCE = ("2021-12", "2024-05")  # every county's issuance equals the month before's
+# A month in which this share of the counties or more repeat the month before's households or
+# dollars exactly is reported by `parse ga` (`repeats`). A quarter, 40 of 159: at most 9 counties
+# repeat either in any month of the 2026-12-04 capture outside the two named copies.
+REPEAT_SHARE = 0.25
 
 
 def _counties(county_codes_path: Path | None) -> dict[str, str]:
@@ -76,6 +100,11 @@ def _counties(county_codes_path: Path | None) -> dict[str, str]:
 def _next(month: str) -> str:
     y, m = int(month[:4]), int(month[5:])
     return f"{y + m // 12:04d}-{m % 12 + 1:02d}"
+
+
+def _prev(month: str) -> str:
+    y, m = int(month[:4]), int(month[5:])
+    return f"{y - (m == 1):04d}-{(m - 2) % 12 + 1:02d}"
 
 
 def _month(r: dict[str, object], where: str) -> str:
@@ -95,11 +124,31 @@ def _month(r: dict[str, object], where: str) -> str:
     return f"{year:04d}-{m:02d}"
 
 
+def repeats(cells: dict[str, dict[str, tuple[int, int]]], first_month: str = FIRST_MONTH) -> list[tuple[str, str, int, int]]:
+    """(month, measure, counties repeating, counties) for each month from `first_month` in which REPEAT_SHARE
+    or more of the counties print exactly the month before's figure. The named copies' dollars are left out:
+    the parser already nulls them."""
+    out = []
+    for month in sorted(cells):
+        prev = _prev(month)
+        if month < first_month or prev not in cells:
+            continue
+        shared = sorted(set(cells[month]) & set(cells[prev]))
+        for i, measure in enumerate(MEASURES):
+            if measure == "benefits_usd" and month in COPIED_ISSUANCE:
+                continue
+            n = sum(cells[month][c][i] == cells[prev][c][i] for c in shared)
+            if shared and n >= REPEAT_SHARE * len(shared):
+                out.append((month, measure, n, len(shared)))
+    return out
+
+
 def parse(
     data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, first_month: str = FIRST_MONTH,
-    label: str = "ga querydata",
+    label: str = "ga querydata", log: Callable[[str], None] | None = None,
 ) -> list[StateRow]:
-    """Households and benefit dollars for the 159 counties, every month from `first_month` to the table's last."""
+    """Households and benefit dollars for the 159 counties, every month from `first_month` to the table's last.
+    `log`, when given, receives a line for each month `repeats` finds, or one saying there is none."""
     counties = _counties(county_codes_path)
     cells: dict[str, dict[str, tuple[int, int]]] = {}  # month -> county name -> (households, issuance)
     for n, r in enumerate(decode_dsr(json.loads(data), label, SELECT_NAMES)):
@@ -139,6 +188,15 @@ def parse(
     ]
     if copied != sorted(COPIED_ISSUANCE):
         raise ParseError(f"{label}: months whose issuance repeats the month before's in every county are {copied}, expected {sorted(COPIED_ISSUANCE)}")
+    if log is not None:
+        found = repeats(cells, first_month)
+        for month, measure, n, of in found:
+            log(f"{label} {month}: {n} of {of} counties' {measure} equal the month before's exactly; not named in the parser, "
+                f"nothing nulled; open the report before trusting the month")
+        if not found:
+            log(f"{label}: no month from {first_month} repeats the month before's households or dollars in "
+                f"{math.ceil(REPEAT_SHARE * len(counties))} or more of the {len(counties)} counties, apart from the named copies "
+                f"of dollars {list(COPIED_ISSUANCE)}")
 
     out: list[StateRow] = []
     for month in calendar:

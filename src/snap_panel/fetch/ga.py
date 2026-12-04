@@ -31,7 +31,11 @@ service, differ from pull to pull; so the archiver's dedupe, which compares
 bytes, is not what recognizes an unchanged model. A capture is stored only
 when the data changed (Kentucky's rule): the rows of the table and the
 card's value are compared with the last archived capture's, and a run that
-finds them equal stores nothing and logs nothing. The table is archived
+finds them equal stores nothing and logs nothing. A last capture asked for
+with other columns than today's query (one added to SELECT_NAMES, or taken
+out) is not compared: the new capture is stored, and the run's output and
+the table's log line (`note`) say the query changed, so a change to the
+query never stops the fetch. The table is archived
 last, so a capture whose table is on file is whole, and a rerun on the day
 of a capture does nothing.
 
@@ -215,6 +219,31 @@ def updated_as_of(data: bytes, label: str = "ga card querydata") -> str:
     return value
 
 
+def query_columns(table: bytes, label: str = "ga querydata") -> list[str]:
+    """The names a table response's query gave its columns, sorted, read from its descriptor without decoding
+    the rows, so a capture made under another query can be told apart from one whose data changed."""
+    try:
+        return sorted(s["Name"] for s in json.loads(table)["results"][0]["result"]["data"]["descriptor"]["Select"])
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        raise RefusedBytes(f"{label}: no descriptor of the query's columns: {table[:120]!r}") from e
+
+
+def changed_query(prior_table: bytes) -> str | None:
+    """None when the last capture's table was asked for with today's SELECT_NAMES; otherwise the note the new
+    capture's log line carries, naming the columns added to the query and those taken out of it, or saying
+    that the last capture's columns cannot be read. Its rows are not compared then: under another query
+    they would decode to other keys (a column added) or be refused (one taken out)."""
+    try:
+        before = set(query_columns(prior_table))
+    except RefusedBytes as e:
+        return f"the last capture's query columns could not be read ({e}); stored without comparing"
+    added, gone = sorted(set(SELECT_NAMES) - before), sorted(before - set(SELECT_NAMES))
+    if not added and not gone:
+        return None
+    return (f"the query's columns changed since the last capture (added {added or 'none'}, taken out {gone or 'none'}); "
+            f"stored without comparing rows")
+
+
 def fingerprint(table: bytes, card: bytes) -> str:
     """A digest of the table's rows and the card's value, which two pulls of an unchanged model share
     though their bytes differ. Rows are sorted, so the order the server returns them in does not matter."""
@@ -303,7 +332,10 @@ def fetch_ga(
     log(f"{SOURCE_ID}: key {key}, model {model_id} last refreshed {refreshed}, updated as of {as_of!r}, {len(rows)} rows")
 
     prior = last_capture(raw_dir)
-    if prior is not None and fingerprint(*prior) == fingerprint(table.content, card.content):
+    note = changed_query(prior[0]) if prior is not None else None
+    if note is not None:
+        log(f"{SOURCE_ID}: {note}")
+    elif prior is not None and fingerprint(*prior) == fingerprint(table.content, card.content):
         log(f"{SOURCE_ID}: the table and the card are unchanged since the last capture; nothing stored")
         return []
 
@@ -316,7 +348,7 @@ def fetch_ga(
         today.get(url) or archive_bytes(
             SOURCE_ID, url, resp.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=name, status=resp.status_code,
             content_type=resp.headers.get("content-type"), etag=resp.headers.get("etag"),
-            last_modified=resp.headers.get("last-modified"), user_agent=USER_AGENT,
+            last_modified=resp.headers.get("last-modified"), user_agent=USER_AGENT, note=note if url == TABLE_URL else None,
         )
         for url, name, resp in files
     ]

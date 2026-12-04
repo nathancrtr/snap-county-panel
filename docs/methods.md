@@ -284,16 +284,21 @@ page yet, because the page's figures are of persons; its rows are in the
 downloads. Its households are below FNA's in 78 of 80 months, by a median
 1.8 percent, and 33 months are off by over 2 percent, 16 of them in 2023 and
 2024. Since January 2025 the state is 0.7 to 2.8 percent below. The report
-does not say what its count includes and the cause is unconfirmed. From July
+does not say what its count includes and the cause is unconfirmed. Read side
+by side from July 2025 to June 2026, the state's dollars are 0.988 to 1.007
+of FNA's and its households 0.972 to 0.993; the households are the report's
+column `CountOfCase_Ct`, which it does not describe. From July
 2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8
 percent. In October 2024, 51 counties report 61 to 75 percent more
 households than the month before and fall back in November. FNA's total
 rises further that month, to 12.6 percent above the state's, the widest gap
 in the series, and the cause is unconfirmed. April 2023 is missing from the
 report and is null in every county. In December 2021 and May 2024 every
-county's dollars repeat the month before's to the dollar, and the later
-month's dollars are null with `source_defect`. Dollars are within 5 percent
-of FNA in 65 of the 78 months compared.
+county's dollars repeat the month before's to the dollar. The report does
+not show which month of each pair is the copy, and FNA's figures do not
+settle it, so by rule the later month's dollars are null with
+`source_defect`. Dollars are within 5 percent of FNA in 65 of the 78 months
+compared.
 
 **Illinois** reports by office. Twenty-one offices serve one county, 32
 serve several, and Cook County is one row. Its series breaks in July 2025,

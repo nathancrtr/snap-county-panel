@@ -9,7 +9,7 @@ import pytest
 
 from snap_panel.commands.ga import table_record
 from snap_panel.fetch import ga as fetch_ga_module
-from snap_panel.fetch.archive import USER_AGENT, read_log
+from snap_panel.fetch.archive import USER_AGENT, archive_bytes, read_log
 from snap_panel.fetch.ga import (
     CARD_TABLE, CARD_URL, GROUP_COLUMNS, PAGE_URL, QUERY_URL, SCHEMA_URL, SELECT_NAMES, SUM_COLUMNS, TABLE, TABLE_URL, WINDOW,
     fetch_ga, fingerprint, model, report_url, require_columns, resource_key, schema_url, table_body, table_rows, updated_as_of,
@@ -227,6 +227,44 @@ def test_refuses_a_repeat_of_issuance_not_named_and_a_named_one_that_no_longer_r
     monkeypatch.setattr(parse_ga_module, "COPIED_ISSUANCE", ("2024-05",))
     with pytest.raises(ParseError, match=r"in every county are \['2021-12', '2024-05'\], expected \['2024-05'\]"):
         _parse(TABLE_FILE.read_bytes())
+
+
+def _cells(n_counties, same_households, same_dollars, month="2025-08"):
+    """Two months of n counties; the first `same_*` counties print July's figure again in August."""
+    prev = parse_ga_module._prev(month)
+    july = {f"C{i:03d}": (1000 + i, 50000 + i) for i in range(n_counties)}
+    august = {c: (hh if i < same_households else hh + 7, usd if i < same_dollars else usd + 7) for i, (c, (hh, usd)) in enumerate(july.items())}
+    return {prev: july, month: august}
+
+
+def test_a_month_repeating_in_a_quarter_of_the_counties_is_reported_and_none_below():
+    # 0.25 of 159 is 39.75: 40 counties repeating is reported, 39 is not, for either measure.
+    assert parse_ga_module.REPEAT_SHARE == 0.25
+    assert parse_ga_module.repeats(_cells(159, 39, 39)) == []
+    assert parse_ga_module.repeats(_cells(159, 40, 0)) == [("2025-08", "households", 40, 159)]
+    # A partial copy of the dollars, which the all-county check passes, is reported.
+    assert parse_ga_module.repeats(_cells(159, 0, 150)) == [("2025-08", "benefits_usd", 150, 159)]
+    # Before the first month, and the named copies' dollars, which the parser already nulls, are left out.
+    assert parse_ga_module.repeats(_cells(159, 159, 159, month="2019-09")) == []
+    assert parse_ga_module.repeats(_cells(159, 159, 159, month="2024-05")) == [("2024-05", "households", 159, 159)]
+    # January's month before is December.
+    assert parse_ga_module.repeats(_cells(159, 50, 0, month="2025-01")) == [("2025-01", "households", 50, 159)]
+
+
+def test_parse_reports_repeats_and_nulls_nothing_for_them(monkeypatch, rows):
+    # The archived table: the most counties repeating their households from October 2019 is 9 (Aug 2025,
+    # Dec 2025), so at the rule's quarter the parse says there is none.
+    said = []
+    assert _parse(TABLE_FILE.read_bytes(), log=said.append) == rows
+    assert len(said) == 1 and "no month from 2019-10 repeats the month before's households or dollars in 40 or more of the 159 counties" in said[0]
+    # Lowered to 8.5 of 159, the two months are reported, and the rows are the same: nothing is nulled.
+    monkeypatch.setattr(parse_ga_module, "REPEAT_SHARE", 8.5 / 159)
+    said = []
+    assert _parse(TABLE_FILE.read_bytes(), log=said.append) == rows
+    assert [line.split("; not named")[0] for line in said] == [
+        "ga querydata 2025-08: 9 of 159 counties' households equal the month before's exactly",
+        "ga querydata 2025-12: 9 of 159 counties' households equal the month before's exactly"]
+    assert all("nothing nulled" in line for line in said)
 
 
 def test_refuses_an_incomplete_result_and_columns_other_than_the_querys(table_doc):
@@ -459,6 +497,65 @@ def test_unchanged_table_stores_nothing_and_a_change_is_captured(tmp_path, table
     # A new quarter on the card alone is a change too.
     recs = _fetch(raw, Report(table=revised, card=CARD_FILE.read_bytes().replace(b"2026 Q4", b"2027 Q1")), date=dt.date(2027, 1, 4))
     assert [r.stored for r in recs] == [False, False, False, True, False]
+
+
+def test_fingerprint_does_not_depend_on_the_order_of_the_rows(monkeypatch):
+    # The response's own row order cannot be shuffled without breaking its repeat bits, so the decoded
+    # rows are reversed on their way into the fingerprint.
+    table, card = TABLE_FILE.read_bytes(), CARD_FILE.read_bytes()
+    before = fingerprint(table, card)
+    decode = fetch_ga_module.table_rows
+    monkeypatch.setattr(fetch_ga_module, "table_rows", lambda data, label="ga querydata": decode(data, label)[::-1])
+    assert fingerprint(table, card) == before
+
+
+def _without_rows_column(table_doc) -> bytes:
+    """The fixture as a query without `rows` would have returned it: the column gone from the descriptor,
+    the schema and the one row that states it (every other row carries it from the row above)."""
+    def drop(dm, ds, data):
+        assert dm[0]["S"][-1]["N"] == "M9" and data["descriptor"]["Select"][-1]["Name"] == "rows"
+        dm[0]["S"].pop()
+        dm[0]["C"].pop()
+        data["descriptor"]["Select"].pop()
+
+    return _changed(table_doc, drop)
+
+
+def test_a_change_to_the_querys_columns_stores_the_capture_and_says_so(tmp_path, table_doc):
+    raw = tmp_path / "data" / "raw"
+    # The last capture was asked for without `rows`; today's query adds it. The rows are not compared
+    # (the old ones have no `rows` key): the capture is stored, and the table's log line says why.
+    _fetch(raw, Report(table=_without_rows_column(table_doc)))
+    said = []
+    recs = fetch_ga(raw_dir=raw, fetch_date=dt.date(2026, 12, 11), client=Report().client(), pause=0, wait=0, log=said.append)
+    assert [r.stored for r in recs] == [False, False, False, False, True]
+    note = "the query's columns changed since the last capture (added ['rows'], taken out none); stored without comparing rows"
+    assert recs[-1].note == note and all(r.note is None for r in recs[:-1])
+    assert read_log(raw / "fetch_log.jsonl")[-1].note == note
+    assert any(note in line for line in said)
+    # The week after, the two captures share the query, and an unchanged table stores nothing.
+    assert _fetch(raw, Report(table=_later(TABLE_FILE.read_bytes())), date=dt.date(2026, 12, 18)) == []
+
+
+def test_a_column_taken_out_of_the_query_or_an_unreadable_capture_is_stored_and_named(tmp_path, table_doc):
+    raw = tmp_path / "data" / "raw"
+    # The last capture named a column today's query no longer asks for: decoding it would be refused.
+    def renamed(dm, ds, data):
+        next(s for s in data["descriptor"]["Select"] if s["Name"] == "snap_denied")["Name"] = "snap_denied_old"
+
+    old = _changed(table_doc, renamed)
+    for url, data, name in ((CARD_URL, CARD_FILE.read_bytes(), "card.json"), (TABLE_URL, old, "table.json")):
+        archive_bytes("ga", url, data, raw_dir=raw, fetch_date=dt.date(2026, 11, 27), filename=name, status=200)
+    recs = _fetch(raw, Report())
+    assert recs[-1].stored and recs[-1].note == (
+        "the query's columns changed since the last capture (added ['snap_denied'], taken out ['snap_denied_old']); "
+        "stored without comparing rows")
+    # A last capture whose table has no descriptor at all is not compared either.
+    raw2 = tmp_path / "other" / "data" / "raw"
+    for url, data, name in ((CARD_URL, CARD_FILE.read_bytes(), "card.json"), (TABLE_URL, b'{"results": []}', "table.json")):
+        archive_bytes("ga", url, data, raw_dir=raw2, fetch_date=dt.date(2026, 11, 27), filename=name, status=200)
+    recs = _fetch(raw2, Report())
+    assert recs[-1].stored and recs[-1].note.startswith("the last capture's query columns could not be read")
 
 
 def test_same_day_rerun_asks_nothing(tmp_path):
