@@ -974,6 +974,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                   "shares": sorted({o for others in shares.get(u["source_unit_id"], {}).values() for o in others})} for u in units],
         "files": files,
         "fna_files": list(fna_files or []),
+        # Under the month table: where its FNA column comes from.
+        "fna_source": fna_source(list(fna_files or []), "FNA's counts in this table"),
         "by_measure": by_measure,
         "band": dict(SHUTDOWN),
         "notes_link": f"Notes on {name}'s numbers",
@@ -1374,6 +1376,17 @@ def national_rows(national: dict) -> dict[str, Row]:
     return {p["month"]: Row(p["persons"], frozenset(flags[p["month"]]), "series", p["persons"] is not None) for p in national["path"]}
 
 
+def fna_source(files: list[dict], what: str) -> str | None:
+    """The sentence that names FNA's archived file or files a set of counts was read from, each
+    with its fetch date: "FNA's counts in this table were read from snap.zip, fetched on October 9,
+    2026." The page links each file's name where it appears. None where no file is known."""
+    if not files:
+        return None
+    named = words_list([f"{f['name']}, {f['fetched_text'][0].lower()}{f['fetched_text'][1:]}" if len(files) == 1
+                        else f"{f['name']} ({f['fetched_text'][0].lower()}{f['fetched_text'][1:]})" for f in files])
+    return f"{what} were read from {named}."
+
+
 def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict, fna_files: list[dict] | None = None,
                fna_file_of: dict[tuple[str, str], list[int]] | None = None, no_page: dict[str, dict] | None = None) -> dict:
     """The `home` block of national.json. panel_states: state FIPS -> what the home table
@@ -1411,7 +1424,9 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                      "label": month_name(hm) + (", first release" if hm in first_release else ""), "changes": chs, "note": dash_note(chs),
                      "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
         "chart": {"note": " ".join(note_bits) or None, "start": held[0], "end": held[-1], "since_2023": held[0] < SINCE,
-                  "rules": [{"month": BASELINE_MONTH, "label": month_name(BASELINE_MONTH)}]},
+                  "rules": [{"month": BASELINE_MONTH, "label": month_name(BASELINE_MONTH)}],
+                  # Under the chart: the file the country's counts were read from, linked once there.
+                  "source": fna_source(list(fna_files or []), "These counts")},
     }
 
     rows, firsts, places_total = [], {}, 0
@@ -1530,6 +1545,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                               f"own statewide figures. The other {panel_shape['unit_rows']:,} are what the states publish for their "
                               f"counties, offices and other rows, {panel_shape['unit_rows_empty']:,} of them without a value.")},
         "fna_files": list(fna_files or []),
+        # Under the table: where the FNA counts in it come from, the one link to FNA's file there.
+        "fna_source": fna_source(list(fna_files or []), "FNA's counts in this table"),
         "band": dict(SHUTDOWN),
     }
 

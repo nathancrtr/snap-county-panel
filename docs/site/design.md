@@ -635,7 +635,8 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       fetch log's `fetched_at`; `captured_on`, the day the Wayback Machine
       captured it, for a capture, else null; `fetched_text`); `fna_files`,
       FNA's archived files the month tables' FNA counts were read from, in
-      the same shape; `band`, the shutdown's dates; `notes_link` and
+      the same shape, and `fna_source`, the sentence under the month table
+      that names them, the one place the page links them; `band`, the shutdown's dates; `notes_link` and
       `notes_anchor`; and `by_measure`, keyed by measure:
       - `headline`: `month`, `value`, `text`, `label`, `changes` (each with
         `key`, `from_month`, `to_month`, `pct`, `text`, `label`, and
@@ -739,7 +740,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       `data`, the Parquet's rows, columns and measures, and how many of its
       rows are FNA's (`fna_rows`), states' own statewide figures
       (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of
-      them without a value); and the notes under the table.
+      them without a value); the notes under the table, and `fna_source`,
+      the sentence under it naming FNA's file, as `country.chart.source`
+      names it under the country's chart: the two places the home page
+      links it.
     - `notes.json` (a full build only): `title`, `intro`, `general` (the
       entries under `notes` in `docs/site/known-issues.yaml`, the general
       notes in the new pages' words), `glossary` (one entry per term a

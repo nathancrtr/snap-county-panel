@@ -772,6 +772,14 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert [(x["label"], x["text"]) for x in c["changes"]] == [("October 2024 to October 2025", "−0.8%"), ("July 2025 to October 2025", "−0.2%")]
     assert home["fna_files"] == [{"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None,
                                   "fetched_text": "Fetched on October 9, 2026"}]
+    # The one place each view links FNA's file: under the country's chart and under the table.
+    assert home["country"]["chart"]["source"] == "These counts were read from snap.zip, fetched on October 9, 2026."
+    assert home["fna_source"] == "FNA's counts in this table were read from snap.zip, fetched on October 9, 2026."
+    assert site["states/ya.json"]["page"]["fna_source"] == home["fna_source"]
+    two = [{"name": "a.zip", "fetched_text": "Fetched on October 2, 2026"}, {"name": "b.zip", "fetched_text": "Fetched on October 5, 2026"}]
+    assert pages.fna_source(two, "These counts") == (
+        "These counts were read from a.zip (fetched on October 2, 2026) and b.zip (fetched on October 5, 2026).")
+    assert pages.fna_source([], "These counts") is None
     # Coverage: six states; 2 + 1 + 1 + 2 + 2 + 1 places; five series start in September 2024; the
     # latest count is Alabama's November; the six states' FNA counts in July 2025 are 1,000 +
     # 1,000 + 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
