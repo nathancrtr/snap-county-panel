@@ -54,6 +54,7 @@ if EVENT != set(EVENT_WORDS):
 FIRST_RELEASE_FLAGS = frozenset({"fns_preliminary", "fns_initial"})
 FNS_MEASURES = ("persons", "households")  # the measures FNA publishes by state
 TOLERANCE_PCT = 2.0  # the reconciliation tolerance (AGENTS.md, decided 2026-10-02)
+OUTSIDE_AS_SENTENCES = 3  # the notes page lists this many months apart from FNA's as sentences; more are a table
 SHORT_WORDS, BREAK_WORDS, CLAUSE_WORDS, PANEL_NOTE_WORDS = 20, 25, 15, 25
 SINCE = "2023-01"  # a chart opens on the months since January 2023 where its series starts earlier
 # The federal government shutdown, drawn as one band on every chart.
@@ -1578,10 +1579,31 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
         text = f"In {month_name(m)} {name}'s count of {MEASURE_WORDS[here[0]]['noun']} was {_side(diffs[here[0]][m], fna)}"
         for k in here[1:]:
             text += f" and its count of {MEASURE_WORDS[k]['noun']} {_side(diffs[k][m], 'it')}"
-        outside.append({"month": m, "text": text + "."})
-    return {"measures": fns_measures, "by_measure": by_measure, "outside": outside,
-            "outside_lead": (f"The {number_word(len(outside))} month{'s' if len(outside) != 1 else ''} in which either count is more than "
-                             f"2 percent from FNA's {'are' if len(outside) != 1 else 'is'} listed here.") if outside else None}
+        # Each measure's difference from FNA's in percent, for the table that holds a long list.
+        outside.append({"month": m, "text": text + ".", "pct": {k: diffs[k].get(m) for k in fns_measures}})
+    table = len(outside) > OUTSIDE_AS_SENTENCES
+    if not outside:
+        lead = None
+    elif not table:
+        lead = (f"The {number_word(len(outside))} month{'s' if len(outside) != 1 else ''} in which either count is more than "
+                f"2 percent from FNA's {'are' if len(outside) != 1 else 'is'} listed here.")
+    else:
+        # A long list is a table; the sentence gives how many months and how far apart.
+        first, last = outside[0]["month"], outside[-1]["month"]
+        lead = f"Either count is more than 2 percent from FNA's in {len(outside):,} months from {month_name(first)} to {month_name(last)}."
+        ranges = []
+        for k in fns_measures:
+            ds = [r["pct"][k] for r in outside if r["pct"][k] is not None]
+            if ds:
+                ranges.append((MEASURE_WORDS[k]["noun"], min(ds), max(ds)))
+        parts = []
+        for i, (noun, lo, hi) in enumerate(ranges):
+            whose, of = (f"{name}'s count", "FNA's") if i == 0 else ("its count", "it")
+            parts.append(f"{whose} of {noun} ran from {_side(lo, of)} to {_side(hi, 'it')}")
+        if parts:
+            lead += " In those months " + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + "."
+    return {"measures": fns_measures, "by_measure": by_measure, "outside": outside, "outside_lead": lead,
+            "outside_table": [{"key": k, "label": f"{MEASURE_WORDS[k]['noun'].capitalize()}, from FNA's"} for k in fns_measures] if table else None}
 
 
 def _latest_sentence(name: str, doc: dict, measure: str) -> str | None:

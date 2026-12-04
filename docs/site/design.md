@@ -744,7 +744,11 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       `lead` sentence, the `agreement`, and the `series` of the state's
       count as a percent of FNA's with its chart's title and band; and
       `outside`, every month in which either count is more than 2 percent
-      from FNA's, each a sentence); `standing` (the hand-written ratio and
+      from FNA's, each a sentence with `pct`, each measure's difference
+      from FNA's; `outside_lead`, the sentence above them, which for more
+      than three months gives how many and how far apart; and
+      `outside_table`, the columns of the table those months are printed
+      as when there are more than three, else null); `standing` (the hand-written ratio and
       series sentences, whose figures are checked against the series
       (`ratio_check`), the state's own statewide figure beside the sum of
       its rows where they differ, the series' flags in words, each saying

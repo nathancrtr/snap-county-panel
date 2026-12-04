@@ -798,7 +798,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     # The state's count as a percent of FNA's: 100 where equal, 850 / 840 = 101.190476 in October.
     assert [r["pct"] for r in cmp["series"]][-2:] == [100.0, pytest.approx(101.190476, abs=1e-6)]
     # June 2025 is listed for its households (520 against 500), though its persons are equal.
-    assert al["comparison"]["outside"] == [{"month": "2025-06", "text": (
+    assert [{k: r[k] for k in ("month", "text")} for r in al["comparison"]["outside"]] == [{"month": "2025-06", "text": (
         "In June 2025 Alabama's count of people was within 0.05 percent of FNA's and its count of households 4.0 percent above.")}]
     assert al["latest"] == ("FNA's latest month for Alabama is October 2025. It has not yet published November 2025, "
                             "so that month has Alabama's count and nothing to compare it with.")
@@ -822,7 +822,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     assert ar["comparison"]["by_measure"]["persons"]["lead"] == (
         "Arkansas's count of people is more than 2 percent from FNA's in every one of the 14 months both have published, September 2024 to October 2025.")
     assert len(ar["comparison"]["outside"]) == 14
-    assert ar["comparison"]["outside"][1] == {"month": "2024-10", "text": "In October 2024 Arkansas's count of people was 30.0 percent below FNA's."}
+    assert ar["comparison"]["outside"][1]["text"] == "In October 2024 Arkansas's count of people was 30.0 percent below FNA's."
     # Arkansas's adults are derived, and the measure's clause says so: no second note. The
     # disaster gloss is Florida's, so Arkansas's month says only what the flag marks.
     assert [e["id"] for e in ar["standing"]] == ["yd-persons-adults", "yd-persons-children"]
@@ -851,10 +851,33 @@ def test_the_notes_page_lists_a_month_over_2_percent_in_either_measure():
 
     doc = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1000, 1000)),
                       "households": series(("2025-01", 500, 500), ("2025-02", 530, 500))}}
-    out = pages._compared("Alabama", doc, ["persons", "households"])["outside"]
+    out = [{k: r[k] for k in ("month", "text")} for r in pages._compared("Alabama", doc, ["persons", "households"])["outside"]]
     assert out == [
         {"month": "2025-01", "text": "In January 2025 Alabama's count of people was 3.0 percent above FNA's and its count of households within 0.05 percent of it."},
         {"month": "2025-02", "text": "In February 2025 Alabama's count of people was within 0.05 percent of FNA's and its count of households 6.0 percent above."}]
+
+
+def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
+    # Four months apart from FNA's: the sentence says how many and how far, and each month
+    # carries both measures' differences for the table.
+    def series(*rows):
+        return {"months": [{"month": m, "state_value": a, "fns_value": b, "ratio": a / b} for m, a, b in rows]}
+
+    doc = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1000, 1000), ("2025-03", 1050, 1000), ("2025-04", 960, 1000)),
+                      "households": series(("2025-01", 500, 500), ("2025-02", 530, 500), ("2025-03", 500, 500), ("2025-04", 500, 500))}}
+    c = pages._compared("Alabama", doc, ["persons", "households"])
+    assert c["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in 4 months from January 2025 to April 2025. In those months Alabama's "
+        "count of people ran from 4.0 percent below FNA's to 5.0 percent above, and its count of households ran from within "
+        "0.05 percent of it to 6.0 percent above.")
+    assert c["outside_table"] == [{"key": "persons", "label": "People, from FNA's"}, {"key": "households", "label": "Households, from FNA's"}]
+    assert [(r["month"], r["pct"]) for r in c["outside"]] == [
+        ("2025-01", {"persons": 3.0, "households": 0.0}), ("2025-02", {"persons": 0.0, "households": 6.0}),
+        ("2025-03", {"persons": 5.0, "households": 0.0}), ("2025-04", {"persons": -4.0, "households": 0.0})]
+    # Three months stay sentences, with no table.
+    three = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1030, 1000), ("2025-03", 1030, 1000))}}
+    c = pages._compared("Alabama", three, ["persons"])
+    assert c["outside_table"] is None and c["outside_lead"].startswith("The three months")
 
 
 def _notes_with(st, **fields):
