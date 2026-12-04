@@ -97,6 +97,24 @@ function fileCell(files) {
   return h("details", { class: "files" }, h("summary", {}, `${files.length} files`), h("ul", {}, files.map((f) => h("li", {}, a(f)))));
 }
 
+/** A sentence from the data that names archived files: each file's name, where it appears, is
+ * the link to the file, with its fetch date as the link's title. */
+function namingFiles(text, files) {
+  const out = [];
+  let rest = text;
+  for (const f of files) {
+    const i = rest.indexOf(f.name);
+    if (i < 0) continue;
+    out.push(rest.slice(0, i), h("a", { href: archived(f.path), title: f.fetched_text ?? null }, f.name));
+    rest = rest.slice(i + f.name.length);
+  }
+  out.push(rest);
+  return out;
+}
+
+/** A month named in a label from the data, given short ("Oct 2026") for a table cell. */
+const shortMonths = (text, ...months) => months.reduce((t, m) => (m ? t.replace(fmtMonth(m), fmtMonthShort(m)) : t), text ?? "");
+
 /** A section's heading row: the heading and the controls beside it. */
 function secHead(heading, ...tools) {
   return h("div", { class: "sec-head" }, heading, tools.some(Boolean) ? h("div", { class: "tools" }, tools) : null);
@@ -121,8 +139,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   const ui = ctx.ui;
   const t = tokens();
   const c = home.country;
-  const fna = home.fna_files?.length === 1 ? home.fna_files[0] : null;
-  const fnaLink = (text) => (fna ? h("a", { href: archived(fna.path), title: `${fna.name}, ${fna.fetched_text.toLowerCase()}` }, text) : text);
+  const fnaFiles = home.fna_files ?? [];
   ctx.report = () => ({ month: c.headline.month, measure: c.measure });
 
   // The country's chart: FNA's count for all 51, with its first-release months hollow.
@@ -134,14 +151,15 @@ function buildHome(ctx, { nat, manifest }, main) {
     h("h2", {}, c.title),
     h("div", { class: "country-head" },
       h("div", { class: "figures" },
-        h("dl", { class: "figure figure-fns figure-main" }, h("dt", {}, c.headline.label), h("dd", {}, fnaLink(c.headline.text))),
+        h("dl", { class: "figure figure-fns figure-main" }, h("dt", {}, c.headline.label), h("dd", {}, c.headline.text)),
         c.headline.changes.map((ch) => h("dl", { class: "figure" },
           h("dt", {}, ch.label),
           h("dd", {}, ch.text)))),
       h("div", { class: "tools" }, rangeToggle(c.chart.since_2023, ui, redraw))),
     c.headline.note ? h("p", { class: "words muted" }, c.headline.note) : null,
     drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: window.innerWidth > 700 ? 200 : 220, band: home.band, range: ui.range }))),
-    c.chart.note ? h("p", { class: "chart-note" }, c.chart.note) : null,
+    c.chart.note || c.chart.source ? h("p", { class: "chart-note" }, c.chart.note, c.chart.note && c.chart.source ? " " : null,
+      c.chart.source ? namingFiles(c.chart.source, fnaFiles) : null) : null,
     chartTable([
       { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
       { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
@@ -154,23 +172,25 @@ function buildHome(ctx, { nat, manifest }, main) {
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
-        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${r.month_label}`)] },
-    { label: "County data", cls: "wide-only", sort: (r) => r.places, cell: (r) => r.county_data },
-    { label: "Months held", cls: "wide-only", sort: (r) => r.first, cell: (r) => r.held },
-    { label: "Latest month", cls: "wide-only", sort: (r) => r.month, cell: (r) => r.month_label },
+        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`)] },
+    { label: "County data", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.places, cell: (r) => r.county_data },
+    { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, cell: (r) => shortMonths(r.held, r.first, r.last), csv: (r) => r.held },
+    { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
-      cell: (r) => [r.whose === "fna" ? fnaLink(fmtInt(r.value)) : fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
+      cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
     { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
-    { label: "Against FNA", cls: "wide-only", sort: (r) => r.against_fna, csv: (r) => r.against_fna ?? "",
+    { label: "Against FNA", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.against_fna, csv: (r) => r.against_fna ?? "",
       cell: (r) => (r.against_fna === "differs, see notes" ? ["differs, ", h("a", { href: `#/notes/${r.source_id}` }, "see notes")] : r.against_fna ?? "") },
   ];
   ui.states ??= {};
   const tb = tableBits("Every state", home.states_caption);
   const table = dataTable({ columns, rows, noun: "states and D.C.", state: ui.states, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  table.classList.add("states-table");
   const states = h("section", { class: "sec", id: "states" },
     secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
-    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.against_note}`)));
+    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.against_note}`)),
+    home.fna_source ? h("p", { class: "table-note" }, namingFiles(home.fna_source, fnaFiles)) : null);
 
   // The tile map, below the table at desktop width and absent on a phone.
   const tk = home.tile_key;
@@ -283,6 +303,7 @@ function buildState(ctx, { s, geo }, main) {
     lines.push({ label: bm.chart.lines[1], color: "orange",
       points: series.map((r) => ({ m: r.month, v: r.fns_usable ? r.fns_value : null, z: "fna", first: FIRST_RELEASE.some((f) => r.fns_flags.includes(f)) })) });
   }
+  // Drawn in reverse: FNA's line first and the state's over it. The key keeps the state's first.
   const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines: [...lines].reverse() };
   const chartSec = h("section", { class: "sec", id: "chart" },
     secHead(h("h2", { class: "chart-title" }, bm.chart.title), rangeToggle(bm.chart.since_2023, ui, redraw)),
@@ -346,7 +367,7 @@ function mapSection(s, bm, geo) {
     const r = byId.get(f.properties.units[0]);
     return { change: r?.[info.change_key], dev: r?.deviation_pts };
   };
-  const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : f.properties.name);
+  const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
   const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
     h("h3", {}, e.label),
     h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
@@ -382,7 +403,8 @@ function monthsSection(s, bm, ui) {
   ui.months ??= {};
   const tb = tableBits("Month by month", [bm.months_caption, bm.months_note].filter(Boolean).join(" ") || null);
   const table = dataTable({ columns, rows: bm.months, limit: 18, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
-  return h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`)), tb.note, table);
+  return h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`)), tb.note, table,
+    withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null);
 }
 
 // --- applications and closures -------------------------------------------------------------
@@ -528,7 +550,8 @@ function buildUnit(ctx, { s, u }, main) {
         ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
         rangeToggle(bm.chart.since_2023, ui, redraw)),
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
-      spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null),
+      spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
+      bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null),
     h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), table),
     h("section", { class: "sec", id: "facts" },
       page.facts.length ? h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text)))) : null,
@@ -563,6 +586,14 @@ function later(slot) {
   if (pending.length === 1) queueMicrotask(drainPending);
 }
 
+/** The months a state's count is more than 2 percent from FNA's, as a table behind a disclosure. */
+function outsideTable(cmp) {
+  const columns = [{ label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+    ...cmp.outside_table.map((c) => ({ label: c.label, num: true, cell: (r) => fmtPct(r.pct[c.key]), csv: (r) => r.pct[c.key] ?? "" }))];
+  const t = dataTable({ columns, rows: cmp.outside, limit: 1000, noun: "months", state: {} });
+  return h("details", { class: "panel-table outside" }, h("summary", {}, `Show the ${cmp.outside.length} months`), t);
+}
+
 function buildNotes(ctx, { notes }, main) {
   ctx.report = () => ({});
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
@@ -594,7 +625,8 @@ function buildNotes(ctx, { notes }, main) {
       cmp ? [h("h3", {}, "How it compares with FNA's count"),
         cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)),
         cmp.outside_lead ? h("p", {}, cmp.outside_lead) : null,
-        cmp.outside.length ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
+        cmp.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
+        cmp.outside_table ? outsideTable(cmp) : null,
         cmp.measures.map((m) => ratioChart(n.name, m, cmp.by_measure[m]))] : null,
       n.standing.length ? [h("h3", {}, "Standing notes"), n.standing.map(entry("h4"))] : null,
       n.events.length ? [h("h3", {}, "Dated events"), n.events.map(entry("h4"))] : null,

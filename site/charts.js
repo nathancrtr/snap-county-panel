@@ -149,7 +149,7 @@ export function lineChart(spec, { width, height = 320, band, range = "all", yFor
     const isolated = l.pts.filter((p, i) => p.v != null
       && !(l.pts[i - 1]?.v != null && l.pts[i - 1].z === p.z) && !(l.pts[i + 1]?.v != null && l.pts[i + 1].z === p.z));
     marks.push(Plot.line(l.pts, { x: "date", y: "v", z: "z", stroke: l.stroke, strokeWidth: l.color === "blue" ? 2.2 : 2, curve: "linear" }));
-    marks.push(Plot.dot(isolated.filter((p) => !p.first), { x: "date", y: "v", r: 2.5, fill: l.stroke }));
+    marks.push(Plot.dot(isolated.filter((p) => !p.first), { x: "date", y: "v", r: 3.5, fill: l.stroke }));
   }
   for (const l of lines) {
     marks.push(Plot.dot(l.pts.filter((p) => p.first && p.v != null), { x: "date", y: "v", r: 3.5, fill: t.bg, stroke: l.stroke, strokeWidth: 1.6 }));
