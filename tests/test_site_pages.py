@@ -902,6 +902,15 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
         "The whole dataset is one file, panel.parquet, of 1,904 rows in 10 columns, each row one month of one of 4 measures. "
         "Of those rows, 1,632 are FNA's figures by state and 14 are states' own statewide figures. The other 258 are what the "
         "states publish for their counties, offices and other rows, 7 of them without a value.")
+    # The rest of "Get the data" is the data's too: the download's words and three sentences,
+    # each opening with its link.
+    assert home["data"]["download"] == "Download panel.parquet"
+    assert [(g["file"], g["link"], g["rest"]) for g in home["data"]["guide"]] == [
+        ("dictionary.json", "The dictionary", "defines every column, measure and flag."),
+        ("methods", "The methods note", "says how the dataset is built."),
+        ("fetch_log.jsonl", "The fetch log", "lists every archived file with its address and SHA-256 hash.")]
+    # A tile's label prints its change with the change's months.
+    assert (al["fna"]["change_12_label"], wy["fna"]["change_12_label"]) == ("October 2024 to October 2025",) * 2
     # The tile map's key names its heading and the month its sparklines start.
     assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
     # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
@@ -1004,6 +1013,8 @@ def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
         "count of people ran from 4.0 percent below FNA's to 5.0 percent above, and its count of households ran from within "
         "0.05 percent of it to 6.0 percent above.")
     assert c["outside_table"] == [{"key": "persons", "label": "People, from FNA's"}, {"key": "households", "label": "Households, from FNA's"}]
+    assert (c["outside_summary"], c["outside_caption"]) == (
+        "Show the 4 months", "The 4 months in which Alabama's count is more than 2 percent from FNA's")
     assert [(r["month"], r["pct"]) for r in c["outside"]] == [
         ("2025-01", {"persons": 3.0, "households": 0.0}), ("2025-02", {"persons": 0.0, "households": 6.0}),
         ("2025-03", {"persons": 5.0, "households": 0.0}), ("2025-04", {"persons": -4.0, "households": 0.0})]
@@ -1011,6 +1022,7 @@ def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
     three = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1030, 1000), ("2025-03", 1030, 1000))}}
     c = pages._compared("Alabama", three, ["persons"])
     assert c["outside_table"] is None and c["outside_lead"].startswith("The three months")
+    assert c["outside_summary"] is None and c["outside_caption"] is None
 
 
 def _notes_with(st, **fields):

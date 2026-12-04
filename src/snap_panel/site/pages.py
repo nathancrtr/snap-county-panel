@@ -1522,6 +1522,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         f_held = sorted(m for m, r in fns.items() if r.value is not None)
         fna = {"measure": "persons", "month": f_hm, "value": fns[f_hm].value if f_hm else None,
                "change_12_pct": f_chs[0]["pct"] if f_chs else None,
+               # The change's two months in words, so a tile's label prints no change without them.
+               "change_12_label": f_chs[0]["label"] if f_chs else None,
                "change_july_pct": next((c["pct"] for c in f_chs if c["from_month"] == BASELINE_MONTH), None),
                "first_release": bool(f_hm and fns[f_hm].flags & FIRST_RELEASE_FLAGS),
                "files": of.get((j["state_fips"], f_hm), []) if f_hm else []}
@@ -1629,7 +1631,14 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                               f"columns, each row one month of one of {panel_shape['measures']} measures. Of those rows, "
                               f"{panel_shape['fna_rows']:,} are FNA's figures by state and {panel_shape['statewide_rows']:,} are states' "
                               f"own statewide figures. The other {panel_shape['unit_rows']:,} are what the states publish for their "
-                              f"counties, offices and other rows, {panel_shape['unit_rows_empty']:,} of them without a value.")},
+                              f"counties, offices and other rows, {panel_shape['unit_rows_empty']:,} of them without a value."),
+                 # The rest of "Get the data", each sentence opening with the words that are its
+                 # link: `file` is a file beside this one, and "methods" the methods note.
+                 "download": "Download panel.parquet",
+                 "guide": [{"file": "dictionary.json", "link": "The dictionary", "rest": "defines every column, measure and flag."},
+                           {"file": "methods", "link": "The methods note", "rest": "says how the dataset is built."},
+                           {"file": "fetch_log.jsonl", "link": "The fetch log",
+                            "rest": "lists every archived file with its address and SHA-256 hash."}]},
         "fna_files": list(fna_files or []),
         # Under the table: where the FNA counts in it come from, the one link to FNA's file there.
         "fna_source": fna_source(list(fna_files or []), "FNA's counts in this table"),
@@ -1739,8 +1748,12 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
             parts.append(f"{whose} of {noun} ran from {_side(lo, of)} to {_side(hi, 'it')}")
         if parts:
             lead += " In those months " + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + "."
+    n = len(outside)
     return {"measures": fns_measures, "by_measure": by_measure, "outside": outside, "outside_lead": lead,
-            "outside_table": [{"key": k, "label": f"{MEASURE_WORDS[k]['noun'].capitalize()}, from FNA's"} for k in fns_measures] if table else None}
+            "outside_table": [{"key": k, "label": f"{MEASURE_WORDS[k]['noun'].capitalize()}, from FNA's"} for k in fns_measures] if table else None,
+            # The table's disclosure and its name, which a screen reader reads before its rows.
+            "outside_summary": f"Show the {n:,} months" if table else None,
+            "outside_caption": f"The {n:,} months in which {name}'s count is more than 2 percent from FNA's" if table else None}
 
 
 def _latest_sentence(name: str, doc: dict, measure: str) -> str | None:
