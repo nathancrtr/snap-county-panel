@@ -292,3 +292,286 @@ def test_a_feed_answered_by_a_redirect_stops_the_run(tmp_path):
     with pytest.raises(RefusedBytes, match="Versions: redirected to"):
         fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(redirect=VERSIONS_URL), pause=0)
     assert _paths(raw) == ["vt/2026-12-04/3SqVT-County.pdf"]
+
+
+# --- the parser ------------------------------------------------------------------------------------
+
+from snap_panel.commands import vt as vt_commands  # noqa: E402
+from snap_panel.parse import vt  # noqa: E402
+from snap_panel.parse.common import ParseError, check_unique  # noqa: E402
+
+JUL_2025 = (FIXTURES / "20250902005414_3SqVT-County.pdf").read_bytes()
+CENSUS = Path(__file__).parent / "fixtures" / "census" / "national_county2020_vt.txt"
+ROWS = vt.expected_rows(vt.county_names(CENSUS))
+
+
+def _text(data: bytes) -> tuple[str, str]:
+    import io
+
+    import pdfplumber
+
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        return pdf.pages[0].extract_text(), pdf.metadata["Title"]
+
+
+JUL_TEXT, JUL_TITLE = _text(JUL_2025)
+JUL_TABLE = vt.read_pdf(JUL_2025, "jul", ROWS)[1]
+
+
+def _read(text: str = JUL_TEXT, title: str = JUL_TITLE):
+    return vt.read_page(text, title, "label", ROWS)
+
+
+def test_the_july_2025_capture_reads_as_printed():
+    # Read by eye from the rendered page: "By Vermont County for July 2025"; ADDISON COUNTY 1554 2505
+    # 695 $472,455; ESSEX COUNTY 591 980 280 $175,777; WINDSOR COUNTY 3284 5442 1578 $1,030,535;
+    # UNKNOWN COUNTY 113 220 84 $41,563; State Total 38759 63852 18689 $12,379,870.
+    month, table = vt.read_pdf(JUL_2025, "jul", ROWS)
+    assert month == "2025-07"
+    assert table["ADDISON COUNTY"] == (1554, 2505, 695, 472455)
+    assert table["ESSEX COUNTY"] == (591, 980, 280, 175777)
+    assert table["WINDSOR COUNTY"] == (3284, 5442, 1578, 1030535)
+    assert table["UNKNOWN COUNTY"] == (113, 220, 84, 41563)
+    assert table["State Total"] == (38759, 63852, 18689, 12379870)
+    assert list(table) == list(ROWS) and len(ROWS) == 16
+
+
+def test_the_december_2025_version_reads_as_printed():
+    # Read by eye: "By Vermont County for December 2025"; ADDISON COUNTY 1498 2384 657 $447,068;
+    # GRAND ISLE COUNTY 435 795 268 $149,039; UNKNOWN COUNTY 69 109 26 $25,172; State Total 37783
+    # 61409 17698 $12,093,382.
+    month, table = vt.read_pdf(DEC_2025, "dec", ROWS)
+    assert month == "2025-12"
+    assert table["ADDISON COUNTY"] == (1498, 2384, 657, 447068)
+    assert table["GRAND ISLE COUNTY"] == (435, 795, 268, 149039)
+    assert table["UNKNOWN COUNTY"] == (69, 109, 26, 25172)
+    assert table["State Total"] == (37783, 61409, 17698, 12093382)
+
+
+def _copy(data: bytes, name: str, date: str) -> vt.Copy:
+    return vt.Copy(name=name, data=data, fetch_date=date, sha256=sha256_of(data))
+
+
+TWO = [_copy(JUL_2025, "20250902005414_3SqVT-County.pdf", "2025-09-02"), _copy(DEC_2025, "version-43.0_3SqVT-County.pdf", "2026-12-04")]
+BETWEEN = ("2025-08", "2025-09", "2025-10", "2025-11")
+
+
+def test_rows_units_flags_and_the_absent_months():
+    rows, revised = vt.parse_copies(TWO, county_codes_path=CENSUS, first_month="2025-07", absent_months=BETWEEN)
+    check_unique(rows)
+    assert revised == []
+    assert len(rows) == 6 * 16 * 4  # July to December 2025, 16 rows, four measures
+    by = {(r.source_unit_id, r.month, r.measure): r for r in rows}
+    addison = by[("vt:50001", "2025-07", "households")]
+    assert (addison.county_fips, addison.source_unit_name, addison.value, addison.flags) == ("50001", "ADDISON COUNTY", 1554, ())
+    assert (addison.vintage, addison.raw_sha256) == ("2025-09-02", sha256_of(JUL_2025))
+    assert by[("vt:50027", "2025-12", "persons_children")].value == 1460  # WINDSOR COUNTY's Children Under 18, read by eye
+    unknown = by[("vt:unknown", "2025-07", "persons")]
+    assert (unknown.county_fips, unknown.value, unknown.flags) == (None, 220, ())
+    state = by[("vt:state", "2025-12", "benefits_usd")]
+    assert (state.county_fips, state.value, state.flags) == (None, 12093382, ("state_total",))
+    # A month no copy reports: null, not_reported on every row, no file cited.
+    gap = [r for r in rows if r.month == "2025-10"]
+    assert len(gap) == 64 and all(r.value is None and "not_reported" in r.flags and r.raw_sha256 is None for r in gap)
+    assert by[("vt:state", "2025-10", "persons")].flags == ("state_total", "not_reported")
+    assert {r.vintage for r in gap} == {"2026-12-04"}
+
+
+def test_the_census_file_must_list_fourteen_counties(tmp_path):
+    short = tmp_path / "codes.txt"
+    short.write_text("\n".join(CENSUS.read_text().splitlines()[:-1]) + "\n")
+    with pytest.raises(ParseError, match="13 Vermont counties, expected 14"):
+        vt.county_names(short)
+
+
+# The page's refusals, each on the July 2025 page's own text with one thing changed.
+
+
+def test_a_changed_title_is_refused():
+    with pytest.raises(ParseError, match="the page begins"):
+        _read(JUL_TEXT.replace("3SquaresVT", "3SquaresVT Report", 1))
+
+
+def test_a_page_without_its_month_line_is_refused_by_the_parser():
+    for bad in ("By Vermont County for Jul 2025", "By Vermont County for July", "By Vermont County for Julember 2025", "By Vermont District for July 2025"):
+        with pytest.raises(ParseError, match="line 3 is"):
+            _read(JUL_TEXT.replace("By Vermont County for July 2025", bad))
+
+
+def test_the_metadata_title_must_name_the_pages_month():
+    assert _read()[0] == "2025-07" and JUL_TITLE == "Microsoft Word - 2025-07.docx"
+    for title in ("Microsoft Word - 2025-06.docx", "", "3SVT County.xlsx"):
+        with pytest.raises(ParseError, match="the page reports 2025-07 and the PDF's metadata title is"):
+            _read(title=title)
+
+
+def test_a_changed_header_is_refused():
+    with pytest.raises(ParseError, match="header changed"):
+        _read(JUL_TEXT.replace("Households Recipients Under 18", "Households Persons Under 18"))
+
+
+def test_a_moved_or_unknown_row_is_refused():
+    swapped = JUL_TEXT.replace("ADDISON COUNTY", "@@").replace("BENNINGTON COUNTY", "ADDISON COUNTY").replace("@@", "BENNINGTON COUNTY")
+    with pytest.raises(ParseError, match="expected row 'ADDISON COUNTY', found 'BENNINGTON COUNTY 1554"):
+        _read(swapped)
+    with pytest.raises(ParseError, match="expected row 'ESSEX COUNTY', found 'ESSEX TOWN"):
+        _read(JUL_TEXT.replace("ESSEX COUNTY", "ESSEX TOWN"))
+
+
+def test_a_missing_or_extra_row_is_refused():
+    lines = JUL_TEXT.splitlines()
+    unknown = next(i for i, line in enumerate(lines) if line.startswith("UNKNOWN COUNTY"))
+    with pytest.raises(ParseError, match="expected 16 rows and then"):
+        _read("\n".join(lines[:unknown] + lines[unknown + 1:]))
+    with pytest.raises(ParseError, match="expected 16 rows and then"):
+        _read("\n".join(lines[:unknown + 2] + ["OUT OF STATE 1 1 0 $100 0%"] + lines[unknown + 2:]))
+
+
+def test_a_figure_that_is_not_a_count_is_refused():
+    for bad in ("ADDISON COUNTY 1,55 2505", "ADDISON COUNTY 15S4 2505", "ADDISON COUNTY -1554 2505"):
+        with pytest.raises(ParseError, match="ADDISON COUNTY"):
+            _read(JUL_TEXT.replace("ADDISON COUNTY 1554 2505", bad))
+    with pytest.raises(ParseError, match="not counts and dollars"):
+        _read(JUL_TEXT.replace("$472,455", "472,455"))
+    with pytest.raises(ParseError, match="not counts and dollars"):
+        _read(JUL_TEXT.replace("$472,455", "$472,45"))
+
+
+def test_rows_that_miss_the_state_total_are_refused():
+    with pytest.raises(ParseError, match="the 15 rows' persons sum to 63853, State Total prints 63852"):
+        _read(JUL_TEXT.replace("ESSEX COUNTY 591 980", "ESSEX COUNTY 591 981"))
+    with pytest.raises(ParseError, match="the 15 rows' benefits_usd sum to 12379871"):
+        _read(JUL_TEXT.replace("$175,777", "$175,778"))
+
+
+def test_a_file_that_is_no_one_page_pdf_is_refused():
+    with pytest.raises(ParseError, match="not a PDF"):
+        vt.read_pdf(b"<html>gone</html>", "x", ROWS)
+    with pytest.raises(ParseError, match="pages; the report is one"):
+        vt.read_pdf(NOT_THE_REPORT, "x", ROWS)
+
+
+# Which copy of a month is read. The tables below stand in for what read_pdf returns.
+
+
+def _fake_reads(monkeypatch, reads: dict[bytes, tuple[str, int]]):
+    """Each copy's bytes -> (month, households of Addison); every other cell is July 2025's."""
+    base = JUL_TABLE
+
+    def fake(data, label, rows_expected):
+        month, households = reads[data]
+        table = dict(base)
+        table["ADDISON COUNTY"] = (households, *base["ADDISON COUNTY"][1:])
+        return month, table
+
+    monkeypatch.setattr(vt, "read_pdf", fake)
+
+
+def _parse(copies, **kw):
+    kw.setdefault("first_month", "2025-07")
+    kw.setdefault("absent_months", ())
+    return vt.parse_copies(copies, county_codes_path=CENSUS, **kw)
+
+
+def _addison(rows, month):
+    return next(r.value for r in rows if r.source_unit_id == "vt:50001" and r.month == month and r.measure == "households")
+
+
+def test_the_higher_version_is_read(monkeypatch):
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-07", 2)})
+    copies = [_copy(b"b", "version-45.0_3SqVT-County.pdf", "2026-12-04"), _copy(b"a", "version-44.1_3SqVT-County.pdf", "2026-12-11")]
+    rows, revised = _parse(copies)
+    assert _addison(rows, "2025-07") == 2 and revised == ["2025-07"]
+
+
+def test_the_live_file_ranks_above_the_versions_archived_with_or_before_it(monkeypatch):
+    # The live file of 2026-12-04 was the current file then, newer than every version the feed listed
+    # that day; version 53.0, archived a week later, is newer than it.
+    _fake_reads(monkeypatch, {b"live": ("2025-07", 3), b"v52": ("2025-07", 2), b"v53": ("2025-07", 4)})
+    live = _copy(b"live", "3SqVT-County.pdf", "2026-12-04")
+    v52 = _copy(b"v52", "version-52.0_3SqVT-County.pdf", "2026-12-04")
+    assert _addison(_parse([live, v52])[0], "2025-07") == 3
+    assert _addison(_parse([v52, live])[0], "2025-07") == 3
+    v53 = _copy(b"v53", "version-53.0_3SqVT-County.pdf", "2026-12-11")
+    assert _addison(_parse([v53, live, v52])[0], "2025-07") == 4
+
+
+def test_a_capture_ranks_as_the_live_file_of_its_date(monkeypatch):
+    # A capture of 2025 predates every archived version, so a version of its month outranks it; of
+    # two captures, the later.
+    _fake_reads(monkeypatch, {b"c1": ("2025-07", 1), b"c2": ("2025-07", 2), b"v": ("2025-07", 5)})
+    c1 = _copy(b"c1", "20250902005414_3SqVT-County.pdf", "2025-09-02")
+    c2 = _copy(b"c2", "20250910000000_3SqVT-County.pdf", "2025-09-10")
+    assert _addison(_parse([c2, c1])[0], "2025-07") == 2
+    v = _copy(b"v", "version-40.0_3SqVT-County.pdf", "2026-12-04")
+    assert _addison(_parse([c2, v, c1])[0], "2025-07") == 5
+
+
+def test_two_copies_that_rank_alike_and_differ_are_refused(monkeypatch):
+    _fake_reads(monkeypatch, {b"c1": ("2025-07", 1), b"c2": ("2025-07", 2), b"c3": ("2025-07", 1)})
+    c1 = _copy(b"c1", "20250902005414_3SqVT-County.pdf", "2025-09-02")
+    with pytest.raises(ParseError, match="2025-07: .* rank alike and print it differently"):
+        _parse([c1, _copy(b"c2", "20250902120000_3SqVT-County.pdf", "2025-09-02")])
+    # Alike and the same: no refusal and nothing revised.
+    assert _parse([c1, _copy(b"c3", "20250902120000_3SqVT-County.pdf", "2025-09-02")])[1] == []
+
+
+def test_a_file_of_another_name_is_refused():
+    with pytest.raises(ParseError, match="3SqVT-District.pdf: neither the live file, a version nor a Wayback capture"):
+        _parse([_copy(DEC_2025, "3SqVT-District.pdf", "2026-12-04")])
+
+
+def test_an_absent_month_must_be_named_and_a_named_month_absent(monkeypatch):
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-09", 1)})
+    copies = [_copy(b"a", "version-1.0_3SqVT-County.pdf", "2026-12-04"), _copy(b"b", "version-2.0_3SqVT-County.pdf", "2026-12-04")]
+    with pytest.raises(ParseError, match=r"no copy reports are \['2025-08'\], expected \[\] \(ABSENT_MONTHS\)"):
+        _parse(copies)
+    assert len(_parse(copies, absent_months=("2025-08",))[0]) == 3 * 16 * 4
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-09", 1), b"c": ("2025-08", 1)})
+    with pytest.raises(ParseError, match=r"no copy reports are \[\], expected \['2025-08'\]"):
+        _parse(copies + [_copy(b"c", "version-3.0_3SqVT-County.pdf", "2026-12-04")], absent_months=("2025-08",))
+
+
+def test_the_window_starts_at_the_first_month_reported(monkeypatch):
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1)})
+    copies = [_copy(b"a", "version-1.0_3SqVT-County.pdf", "2026-12-04")]
+    with pytest.raises(ParseError, match="the archived copies start at 2025-07, not FIRST_MONTH 2025-06"):
+        _parse(copies, first_month="2025-06")
+    with pytest.raises(ParseError, match="the archived copies start at 2025-07, not FIRST_MONTH 2025-08"):
+        _parse(copies, first_month="2025-08")
+    with pytest.raises(ParseError, match="no Vermont report to read"):
+        _parse([])
+
+
+def test_parse_reads_every_archived_copy_once(tmp_path, monkeypatch):
+    # The fetch log of 2026-12-04 in small: a capture, a version, the live file and a rerun's line for
+    # the unchanged live file (stored: false, the same path). Each archived file is read once.
+    raw = tmp_path / "data" / "raw"
+    log = []
+    for data, rel, date, stored in [
+        (JUL_2025, "vt/2025-09-02/20250902005414_3SqVT-County.pdf", "2025-09-02", True),
+        (DEC_2025, "vt/2026-12-04/version-43.0_3SqVT-County.pdf", "2026-12-04", True),
+        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-04", True),
+        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-11", False),
+    ]:
+        path = raw / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        log.append({"source_id": "vt", "url": "https://x/" + rel, "path": f"data/raw/{rel}", "sha256": sha256_of(data),
+                    "fetch_date": date, "fetched_at": f"{date}T00:00:00Z", "status": 200, "bytes": len(data), "stored": stored,
+                    "content_type": "application/pdf", "etag": None, "last_modified": None, "same_as": None if stored else f"data/raw/{rel}",
+                    "user_agent": USER_AGENT})
+    (raw / "fetch_log.jsonl").write_text("".join(json.dumps(r) + "\n" for r in log))
+    monkeypatch.setattr(vt_commands, "RAW_DIR", raw)
+    monkeypatch.setattr(vt_commands, "REPO_ROOT", tmp_path)
+    seen = {}
+
+    def fake_parse(copies):
+        seen["copies"] = copies
+        return [], []
+
+    monkeypatch.setattr(vt, "parse_copies", fake_parse)
+    monkeypatch.setattr(vt_commands, "report", lambda source_id, rows: 0)
+    assert vt_commands.parse(None) == 0
+    assert [(c.name, c.fetch_date) for c in seen["copies"]] == [
+        ("20250902005414_3SqVT-County.pdf", "2025-09-02"), ("3SqVT-County.pdf", "2026-12-04"), ("version-43.0_3SqVT-County.pdf", "2026-12-04")]
