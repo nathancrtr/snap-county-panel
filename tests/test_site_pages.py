@@ -553,6 +553,29 @@ def test_a_chart_names_the_one_month_events_it_draws(site):
     assert "shutdown" not in (_persons(site, "ya")["chart"]["note"] or "")
 
 
+def test_a_charts_event_sentence_names_only_the_months_the_chart_draws():
+    # A jump in March and another in September; a chart of January to June names March alone, and
+    # a chart of October on names neither. An event month with no count, or an incomplete one, is
+    # not drawn and not named.
+    words = {"one": "county", "many": "counties"}
+    rows = {"2025-01": _row(10), "2025-03": _row(30, "unexplained_spike"), "2025-06": _row(10), "2025-09": _row(40, "unexplained_spike"),
+            "2025-10": _row(10), "2025-11": _row(None, "unexplained_spike", usable=False), "2025-12": _row(9, "issuance_delayed", usable=False)}
+    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025: a one-month jump the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025: a one-month jump the source does not explain."
+    assert pages.event_note(rows, "2025-10", "2025-12", words) is None
+
+
+def test_a_charts_event_sentence_is_refused_past_twenty_five_words():
+    # Two kinds of event in one chart come to 26 words: the build stops and prints the sentence.
+    words = {"one": "county", "many": "counties"}
+    rows = {"2025-01": _row(10, "issuance_delayed"), "2025-03": _row(30, "unexplained_spike"), "2025-05": _row(8, "disaster_period")}
+    with pytest.raises(PageError, match="event sentence is over 25 words: January 2025: benefits were issued late"):
+        pages.event_note(rows, "2025-01", "2025-03", words)
+    # One kind, 16 words, passes.
+    assert pages.event_note(rows, "2025-01", "2025-02", words) == (
+        "January 2025: benefits were issued late, so the count is a fraction of a normal month.")
+
+
 def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     # Indiana's line is drawn in the months every county's report is on file: two gaps inside
     # its span, three months, are said; a partial month after its last drawn month is not.
@@ -565,6 +588,12 @@ def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     assert pages.partial_gap_note("Indiana", {m: r for m, r in rows.items() if m != "2025-04" and m != "2025-05" and m != "2025-02"}, words) is None
     one = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(9)}
     assert pages.partial_gap_note("Indiana", one, words) == "Indiana's line is not drawn in the month in which not every county has a count."
+    # A month that is not drawn for another reason (an earlier series, no count at all) is no such
+    # gap: of three undrawn months here, the one incomplete month is counted.
+    mixed = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(7, "before_series_break", usable=False),
+             "2025-04": _row(None, "not_reported", usable=False), "2025-05": _row(9)}
+    assert pages.partial_gap_note("Indiana", mixed, words) == "Indiana's line is not drawn in the month in which not every county has a count."
+    assert pages.partial_gap_note("Indiana", {m: r for m, r in mixed.items() if m != "2025-02"}, words) is None
 
 
 def test_a_phrase_that_holds_in_every_month_is_said_once():
@@ -1324,6 +1353,19 @@ def test_no_row_of_the_real_build_is_named_in_capitals(real_site):
     search = {e["source_unit_id"]: e["name"] for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
     assert search["co:08001"] == "Adams County" and search["mn:88"] == "Mille-Lacs-Band Tribe"
     assert real_site["units/co/08001.json"]["page"]["title"] == "Adams County"
+
+
+def test_a_row_in_capitals_that_shares_its_county_keeps_its_own_name():
+    # Colorado's NORTH OFFICE has Mu County as its county, and the South office serves Mu County
+    # too: the county's name is not the North office's, whose count is part of the county's. Alpha
+    # County's one row, printed ONE COUNTY, takes the county's name.
+    names = {"ye:a": "NORTH OFFICE", "ye:b": "SOUTH OFFICE", "ya:001": "ONE COUNTY", "ya:003": "Three County", "ya:900": "SPECIALTY",
+             "ya:state": "Alabama total"}
+    inp = _inputs()
+    site = _build(_inputs(unit_names={**inp.unit_names, **names}), ["ya", "ye"])
+    assert {r["source_unit_id"]: r["name"] for r in site["states/ye.json"]["page"]["rows"]} == {"ye:a": "North Office", "ye:b": "South Office"}
+    assert {r["source_unit_id"]: r["name"] for r in site["states/ya.json"]["page"]["rows"]} == {
+        "ya:001": "Alpha County", "ya:003": "Three County", "ya:900": "Specialty"}
 
 
 def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
