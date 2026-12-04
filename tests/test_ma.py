@@ -635,8 +635,11 @@ def test_a_box_missing_or_doubled_on_the_raw_sheet_is_refused():
         _parse(_base_rows(), boxes={2: [[p for p in _box() if p != "Suppressed Counts"]]})  # the heading gone
     with pytest.raises(ParseError, match=r"2 text boxes headed 'Suppressed Counts' on the sheet"):
         _parse(_base_rows(), boxes={2: [_box(), _box()]})
-    # Another text box on the sheet, without the heading, is not read.
+    # Another text box on the sheet, without the heading, is not read; nor is one whose paragraph
+    # only contains the words (the cover's "The suppressed total counts ... are included").
     assert len(_parse(_base_rows(), boxes={2: [["Special Information:", "SNAP Cases: 5"], _box()]})) == 30
+    mention = ["Suppressed Counts are listed in the box below.", "SNAP Cases:     5", "SNAP Clients:   5"]
+    assert [r.value for r in _parse(_base_rows(), boxes={2: [mention, _box()]}) if r.source_unit_id == "ma:suppressed"] == [0, 0]
 
 
 @pytest.mark.parametrize("paras, message", [

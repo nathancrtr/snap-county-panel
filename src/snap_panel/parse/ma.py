@@ -37,16 +37,30 @@ headed "Suppressed Counts" (July 2025: "SNAP Cases: 1,406" and "SNAP Clients:
 says they "should be added to the total cases and clients count per program".
 They become one row with no county, `ma:suppressed`, named "Suppressed
 Counts" as the box is headed, so the state's sum is the 14 counties plus the
-withheld counts. The row is printed, not built, and leaves nothing out, so it
-carries no flag; the counties keep `omits_withheld`, since each still leaves
-out its own share, which the report does not give. The box is a drawing, not
-cells: the copy read is the one on the raw-data sheet itself (`read_withheld`).
-The same box is drawn on four or five other sheets, and in April 2024 and
-August 2025 one of those copies still holds the month before, so the raw
-sheet's figures must be those of more than half the copies. Each figure must
-also be one the blank cells can hold: at least one for each blank cell of its
-measure (a ZIP code with no count is not listed) and at most the threshold
-less one for each. All 45 workbooks archived on 2026-12-04 meet both.
+withheld counts. The name is the workbook's heading; the row is not the
+panel's `suppressed` flag, which marks a null. The row is printed, not built,
+and leaves nothing out, so it carries no flag; the counties keep
+`omits_withheld`, since each still leaves out its own share, which the report
+does not give. The row is a sum of withheld cells, not of people: a ZIP code's
+CASES can be blanked while its CLIENTS are printed (76 SNAP rows in July
+2025), so its households run above its persons, and it moves with how many
+cells are blanked.
+
+The box is a drawing, not cells: the copy read is the one on the raw-data
+sheet itself (`read_withheld`), the box whose paragraph is exactly "Suppressed
+Counts". The same box is drawn on four or five other sheets, and in April
+2024 and August 2025 one of those copies still holds the month before, so the
+raw sheet's figures must be those of more than half the copies. That rule is
+what protects the figure. Each figure must also lie between the number of
+blank cells of its measure and that number times the threshold less one, as
+it must if each blank cell holds 1 to 10 (1 to 11 through May 2023); the box
+averages 4 to 5 a cell, so the bound is two to two and a half times wider than
+the figures on either side and catches only a misread of about an order of
+magnitude. It does not catch a stale figure (April 2024's stale 1,433 lies in
+its bound) or the two figures swapped (July 2025's 1,105 and 1,406 fit either
+way round); no invariant of the workbook tells cases from clients in the box,
+so there is no refusal for a swapped pair. All 45 workbooks archived on
+2026-12-04 meet both rules.
 
 Each county is named as the Census file names it, less " County"
 ("Barnstable"), not in the report's capitals ("BARNSTABLE"): the name is the

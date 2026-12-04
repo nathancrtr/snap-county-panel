@@ -312,6 +312,24 @@ def test_the_heading_of_each_end_of_the_map_is_true_of_every_change_in_it():
     assert pages.extremes_label([0.04, -0.5], "high") == "No change and smallest falls"
 
 
+def test_the_maps_key_is_set_by_the_places_alone():
+    # Ten counties within 2 points of the state's -18 percent and one row that is no place, 25
+    # points off it (Massachusetts's Suppressed Counts). The 90th percentile of the ten counties'
+    # distances is 2, so the key is +-2 points; with the row in it would be 25.
+    table = [{"source_unit_id": f"xx:{i}", "deviation_pts": d, "change_12_pct": -18.0 + d}
+             for i, d in enumerate([-2.0, -1.5, -1.0, -0.5, 0.0, 0.3, 0.6, 1.0, 1.4, 1.8])]
+    table.append({"source_unit_id": "xx:other", "deviation_pts": 25.0, "change_12_pct": 7.0})
+    is_place = {r["source_unit_id"]: r["source_unit_id"] != "xx:other" for r in table}
+    state_change = {"key": "twelve_months", "from_month": "2025-09", "pct": -18.0}
+    info, extremes = pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table, is_place)
+    assert info["extent_pts"] == 2.0
+    assert [t["label"] for t in info["ticks"]] == ["−20% or lower", "−18.0%, Massachusetts", "−16% or higher"]
+    assert "xx:other" not in {u for e in extremes for u in e["units"]}
+    # A state whose only change is a row that is no place draws no map.
+    assert pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table[-1:],
+                      {"xx:other": False}) == ({"drawn": False, "change_key": None}, None)
+
+
 def test_an_incomplete_month_says_how_many_rows_or_reports_it_has():
     counties = {"one": "county", "many": "counties"}
     assert pages.partial_phrase("xx", {}, counties, 2, 2, 3) == "2 of 3 counties have a count this month"
@@ -1078,29 +1096,47 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
         "In every month here, the printed total differs from the sum of its parts (2 of 36 counties).")
 
 
-def test_rows_that_leave_out_withheld_counts_beside_a_row_that_holds_them_say_so_on_their_own_pages():
-    # Massachusetts's shape: two counties that leave out what the source withheld, and a row of
-    # the withheld counts with no flag, so the state's count leaves out nothing. Four months.
-    withheld = "Leaves out counts the source withheld"
+def _withheld_table(county_flags, other_flags, notes_yaml, other_value=2):
+    """A state of two counties and one row that is no place, over four months."""
     months = ["2025-07", "2025-08", "2025-09", "2025-10"]
-    words_ = {"one": "county", "many": "counties"}
+    unit_rows = {"xx:1": {m: _row(100, *county_flags) for m in months}, "xx:2": {m: _row(50, *county_flags) for m in months},
+                 "xx:other": {m: _row(other_value, *other_flags) for m in months}}
+    flags = sorted(set(county_flags) | set(other_flags))
+    series = [{"month": m, "state_value": 152, "fns_value": 150, "ratio": 152 / 150, "flags": flags, "fns_flags": [],
+               "segment": "series", "usable": True} for m in months]
+    return pages._month_table("xx", "Massachusetts", "persons", {"one": "county", "many": "counties"}, series, unit_rows,
+                              {"xx:1": "One", "xx:2": "Two", "xx:other": "Other"}, {}, False, notes_yaml, [])
 
-    def table(county_flags, other_flags):
-        unit_rows = {"ma:1": {m: _row(100, *county_flags) for m in months}, "ma:2": {m: _row(50, *county_flags) for m in months},
-                     "ma:suppressed": {m: _row(2, *other_flags) for m in months}}
-        flags = sorted(set(county_flags) | set(other_flags))
-        series = [{"month": m, "state_value": 152, "fns_value": 150, "ratio": 152 / 150, "flags": flags, "fns_flags": [],
-                   "segment": "series", "usable": True} for m in months]
-        return pages._month_table("ma", "Massachusetts", "persons", words_, series, unit_rows,
-                                  {"ma:1": "One", "ma:2": "Two", "ma:suppressed": "Suppressed Counts"}, {}, False, {}, [])
 
-    rows, note, _ = table(("omits_withheld",), ())
+WITHHELD = "Leaves out counts the source withheld"
+
+
+def test_rows_that_leave_out_withheld_counts_beside_a_row_that_holds_them_say_so_on_their_own_pages():
+    # Massachusetts's shape: two counties that leave out what the source withheld, and the row
+    # state-notes.yaml names as holding those counts, with no flag, so the state's count leaves
+    # out nothing.
+    rows, note, _ = _withheld_table(("omits_withheld",), (), {"withheld_row": "xx:other"})
     assert note is None and all(r["notes"] == [] for r in rows)
     # The table's download keeps it, with how many rows carry it.
-    assert all(r["notes_csv"] == [f"{withheld} (2 of 3 rows)"] for r in rows)
+    assert all(r["notes_csv"] == [f"{WITHHELD} (2 of 3 rows)"] for r in rows)
     # Where every row leaves them out, the state's count does too, and the table says so once.
-    rows, note, _ = table(("omits_withheld",), ("omits_withheld",))
+    rows, note, _ = _withheld_table(("omits_withheld",), ("omits_withheld",), {"withheld_row": "xx:other"})
     assert note == "Each of Massachusetts's counts here leaves out counts the source withheld." and all(r["notes"] == [] for r in rows)
+
+
+def test_rows_that_leave_out_withheld_counts_with_no_row_that_holds_them_keep_the_note_on_the_state_table():
+    # Connecticut's shape: regions that leave out towns' withheld counts and an Out of State row,
+    # and no row that holds the withheld counts, so the state's count is short too.
+    # The table prints it: here, in all four months alike, said once in the table's note.
+    rows, note, _ = _withheld_table(("omits_withheld",), (), {})
+    assert note == "In every month here, leaves out counts the source withheld (2 of 3 rows)."
+    assert all(r["notes"] == [] and r["notes_csv"] == [f"{WITHHELD} (2 of 3 rows)"] for r in rows)
+    # A named row with no count in the month holds nothing that month, and every row there is leaves them out.
+    _, note, _ = _withheld_table(("omits_withheld",), (), {"withheld_row": "xx:other"}, other_value=None)
+    assert note == "Each of Massachusetts's counts here leaves out counts the source withheld."
+    # How some rows are computed is the rows' pages' to say, with or without a named row.
+    rows, _, _ = _withheld_table(("derived",), (), {})
+    assert all(r["notes"] == [] and r["notes_csv"] == ["Computed from figures the source prints (2 of 3 rows)"] for r in rows)
 
 
 def test_what_a_tables_note_says_once_stays_on_each_month_for_the_csv(site):
@@ -1480,6 +1516,12 @@ def test_a_row_that_is_no_place_needs_its_words():
     notes = {**P_NOTES, "yb": {**P_NOTES["yb"], "not_places": {"yb:013": "not a county"}}}
     with pytest.raises(SiteDataError, match=r"\[yb\].*places or absent"):
         build_site(_inputs(notes=notes), ["yb"])
+    # The row named as holding the withheld counts must be one of the state's rows that are no place.
+    for named in ("ya:001", "ya:999"):
+        notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "withheld_row": named}}
+        with pytest.raises(SiteDataError, match=rf"\[ya\] state-notes.yaml withheld_row names {named}, which is not"):
+            build_site(_inputs(notes=notes), ["ya"])
+    assert build_site(_inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], "withheld_row": "ya:900"}}), ["ya"])
 
 
 def test_the_map_is_shaded_by_the_first_change_the_state_prints(site):
@@ -2425,7 +2467,8 @@ def test_massachusetts_counties_say_once_that_they_leave_out_what_the_source_wit
     assert suffolk["months_once"] == ["Leaves out counts the source withheld"]
     assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
     row = real_site["units/ma/suppressed.json"]["page"]
-    assert row["label"] == "Not a county; the report's statewide total of the ZIP-code counts it withholds, which it does not give by county"
+    assert row["label"].startswith("Not a county; the report's statewide total of the ZIP-code counts it withholds, which it does not give by county.")
+    assert "more households than people" in row["label"] and "how many cells are withheld" in row["label"]
     assert row["by_measure"]["persons"]["months_note"] is None
 
 
