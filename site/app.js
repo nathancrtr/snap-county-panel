@@ -173,7 +173,7 @@ function buildHome(ctx, { nat, manifest }, main) {
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
         h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`)] },
-    { label: "County data", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.places, cell: (r) => r.county_data },
+    { label: "County data", cls: "wide-only", tdCls: "county-data", sort: (r) => r.places, cell: (r) => r.county_data },
     { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, cell: (r) => shortMonths(r.held, r.first, r.last), csv: (r) => r.held },
     { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
@@ -250,7 +250,15 @@ function licenseSentence() {
 
 // --- a state -----------------------------------------------------------------------------
 
+/** A state the data has a page for; any other (Georgia, Wyoming) is Not found without asking
+ * the server for a file it does not have. */
+async function hasPage(st) {
+  const nat = await load("national.json");
+  if (!nat.jurisdictions.some((j) => j.panel_source_id === st)) throw new Error(`no page for the state ${st}`);
+}
+
 async function loadState(ctx) {
+  await hasPage(ctx.st);
   const s = await load(`states/${ctx.st}.json`);
   const topo = await load(`geo/${ctx.st}.topojson`).catch(() => null);
   const geo = topo ? feature(topo, topo.objects[ctx.st]) : null;
@@ -458,7 +466,7 @@ function buildFlows(ctx, { s }, main) {
       { label: weekly ? "Week ending" : "Month", cls: "month", csv: (r) => (weekly ? r.period_end : r.period),
         cell: (r) => (weekly ? [fmtDate(r.period_end), notesOf(r).length ? h("span", { class: "sub narrow-only" }, notesOf(r).join(". ")) : null] : monthCell(r.period, notesOf(r))) },
       ...keys.map((k, i) => ({ label: p.labels[k], num: true, cls: i < 3 ? null : "wide-only", cell: (r) => fmtV(k, r.values[k]), csv: (r) => r.values[k] ?? "" })),
-      { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
+      { label: "Notes", cls: "wide-only notes-col", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
     ];
     const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {} });
     if (columns.length > 10) table.classList.add("dense");
@@ -484,6 +492,7 @@ function buildFlows(ctx, { s }, main) {
 // --- a county or office --------------------------------------------------------------------
 
 async function loadUnit(ctx) {
+  await hasPage(ctx.st);
   const [s, u] = await Promise.all([load(`states/${ctx.st}.json`), load(`units/${ctx.st}/${ctx.id}.json`)]);
   return { s, u };
 }
@@ -808,7 +817,17 @@ function initSearch(input, list) {
   input.dataset.ready = "1";
   const prefix = list.id;
   let entries = null, options = [], at = -1;
-  const ensure = () => { if (!entries) load("search.json").then((d) => { entries = d.entries; if (input.value) draw(); }).catch(() => { entries = []; }); };
+  // A state with no page is described in the home table's words for it ("state total only", or
+  // Georgia's "159 counties' households in the download; no page yet").
+  let coverage = new Map();
+  const ensure = () => {
+    if (entries) return;
+    Promise.all([load("search.json"), load("national.json").catch(() => null)]).then(([d, nat]) => {
+      coverage = new Map((nat?.home?.states ?? []).map((r) => [r.name, r.county_data]));
+      entries = d.entries;
+      if (input.value) draw();
+    }).catch(() => { entries = []; });
+  };
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
   const go = (o) => {
     const href = searchHref(o.e);
@@ -831,7 +850,7 @@ function initSearch(input, list) {
     const { shown, more } = searchMatches(entries, input.value);
     options = shown;
     const detail = ({ e, viaCounty }) => {
-      if (e.kind === "state") return e.source_id ? "State page" : "State total only, no page";
+      if (e.kind === "state") return e.source_id ? "State page" : cap(coverage.get(e.name) ?? "state total only");
       const hit = viaCounty && e.counties.find((c) => words(input.value).every((t) => words(c).some((w) => w.startsWith(t))));
       // A row that is one county is that county; one of several serves them.
       return hit ? `${e.state}; ${e.counties.length > 1 ? "serves " : ""}${hit}` : e.state;

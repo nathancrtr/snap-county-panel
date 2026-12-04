@@ -225,6 +225,8 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .states-table th, .states-table td { padding-left: 6px; padding-right: 6px; }
 .states-table thead th { min-width: 0; }
 .states-table tbody .name { white-space: nowrap; }
+/* Georgia's "159 counties' households in the download; no page yet" is the one entry that wraps. */
+.states-table td.county-data { min-width: 17.8em; max-width: 17.8em; }
 .states-table tbody .name .sub { white-space: normal; }
 .panel-table.outside .tbl { width: fit-content; max-width: 100%; }
 .panel-table.outside table { width: auto; min-width: min(100%, 30em); }
@@ -235,7 +237,9 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .tbl details.files summary { cursor: pointer; color: var(--link); }
 .tbl details.files ul { list-style: none; margin: 4px 0 2px; padding: 0; }
 .tbl details.files li { margin: 1px 0; }
-.dense th, .dense td { padding-left: 5px; padding-right: 5px; }
+.dense th, .dense td { padding-left: 4px; padding-right: 4px; }
+.dense table { font-size: 0.8rem; }
+.dense thead th { min-width: 0; }
 .dense thead th { min-width: 0; }
 .dense td.notes { min-width: 8em; }
 .table-note { font-size: 0.88rem; color: var(--muted); margin: 0 0 8px; max-width: 46em; }
@@ -245,7 +249,13 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .panel-table { margin-top: 8px; }
 .panel-table summary { cursor: pointer; color: var(--link); font-size: 0.88rem; }
 .panel-table[open] summary { margin-bottom: 8px; }
-@media (min-width: 701px) { .narrow-only { display: none !important; } }
+@media (min-width: 701px) {
+  .narrow-only { display: none !important; }
+  /* A table of more than ten columns (Louisiana's closures) keeps its notes under the month at
+     every width, so it fits the column. */
+  .dense .notes-col { display: none !important; }
+  .dense .month .sub.narrow-only { display: block !important; max-width: 11em; }
+}
 
 /* The map and its one-line key, the largest and smallest changes beside it. */
 .map-row { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 22em); gap: 14px 56px; align-items: start; }
