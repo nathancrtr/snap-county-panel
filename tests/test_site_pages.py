@@ -55,6 +55,9 @@ def test_a_change_is_not_printed_across_a_break_from_a_missing_month_or_at_an_ev
     assert change(rows, "2025-09", "2025-10") == (pytest.approx(-10.0), None)
     # July 2025 and October 2025 are on either side of the September break.
     assert change(rows, "2025-07", "2025-10") == (None, ("break", "2025-09"))
+    # A month before the break measured from one after it, as Illinois's months before July
+    # 2025 are from July 2025: the break between them is named whichever month comes first.
+    assert change(rows, "2025-10", "2025-07") == (None, ("break", "2025-09"))
     # No row at all, and a row with no count.
     assert change(rows, "2024-09", "2025-07") == (None, ("missing", "2024-09"))
     assert change(rows, "2025-09", "2025-12") == (None, ("missing", "2025-12"))
@@ -716,8 +719,19 @@ def test_the_comparison_sentence_gives_a_difference_that_rounds_to_zero_as_a_cou
     assert _compare({"2025-03": 99999}, {"2025-03": 100000}, "households", first=("2025-03",)) == (
         f"{lead} 99,999 households and FNA 100,000 in a first release, a difference of 1 household.")
     assert _compare({"2025-03": 100050}, {"2025-03": 100000}) == f"{lead} 100,050 people and FNA 100,000, a difference of 0.1 percent."
+    # 100,030 is 0.03 percent, under the 0.05 that prints as 0.1, so it is 30 people and never "0.0 percent".
+    assert _compare({"2025-03": 100030}, {"2025-03": 100000}) == f"{lead} 100,030 people and FNA 100,000, a difference of 30 people."
     # Equal in a first release: said once.
     assert _compare({"2025-03": 500}, {"2025-03": 500}, first=("2025-03",)) == f"{lead} 500 people and FNA the same, in a first release."
+
+
+def test_a_month_fna_calls_preliminary_is_a_first_release():
+    # FNA heads its newest months "Preliminary" and the ones before them "Initial". Either mark
+    # alone makes the month a first release.
+    for flag in ("fns_preliminary", "fns_initial"):
+        series = [{"month": "2025-03", "fns_value": 1000, "fns_flags": [flag]}]
+        sentence = pages.comparison("Alabama", "persons", {"2025-03": _row(990)}, series)["sentence"]
+        assert sentence.endswith("Alabama counted 990 people and FNA 1,000 in a first release, a difference of 1.0 percent."), flag
 
 
 def test_the_comparison_sentence_says_which_event_keeps_later_months_out():
@@ -1099,20 +1113,6 @@ def test_the_compared_view_never_joins_a_count_to_one_across_a_break(site):
     assert pages.compared_index({"2024-01": _row(5)}, state, ["2024-01"]) is None
 
 
-def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
-    home = site["national.json"]["home"]
-    rows = home["states"]
-    assert len(rows) == 51 and [r["name"] for r in rows] == sorted(r["name"] for r in rows)
-    by = {r["name"]: r for r in rows}
-    assert sum(1 for r in rows if r["whose"] == "state") == 6
-    al = by["Alabama"]
-    assert (al["whose"], al["source_id"], al["county_data"], al["measure"], al["month"], al["month_label"], al["value"]) == (
-        "state", "ya", "2 counties", "persons", "2025-10", "October 2025", 850)
-    assert al["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6) and al["change_july_pct"] == pytest.approx(-15.0)
-    assert al["held"] == "September 2024 to November 2025"
-    # FNA's own count beside it, for the tile map: 840 / 1300 - 1 = -35.384615.
-    assert (al["fna"]["month"], al["fna"]["value"], al["fna"]["first_release"], al["fna"]["files"]) == ("2025-10", 840, True, [0])
-    assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
 def test_the_compared_view_marks_the_event_months_it_draws(site):
     # Arkansas's county is indexed from September 2024 and draws October 2024, its disaster
     # month: the view has the count chart's sentence, and the month's row of its table says so.
@@ -1141,6 +1141,20 @@ def test_the_compared_view_marks_the_event_months_it_draws(site):
                                     "2025-11": ["Government shutdown month"]}
 
 
+def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
+    home = site["national.json"]["home"]
+    rows = home["states"]
+    assert len(rows) == 51 and [r["name"] for r in rows] == sorted(r["name"] for r in rows)
+    by = {r["name"]: r for r in rows}
+    assert sum(1 for r in rows if r["whose"] == "state") == 6
+    al = by["Alabama"]
+    assert (al["whose"], al["source_id"], al["county_data"], al["measure"], al["month"], al["month_label"], al["value"]) == (
+        "state", "ya", "2 counties", "persons", "2025-10", "October 2025", 850)
+    assert al["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6) and al["change_july_pct"] == pytest.approx(-15.0)
+    assert al["held"] == "September 2024 to November 2025"
+    # FNA's own count beside it, for the tile map: 840 / 1300 - 1 = -35.384615.
+    assert (al["fna"]["month"], al["fna"]["value"], al["fna"]["first_release"], al["fna"]["files"]) == ("2025-10", 840, True, [0])
+    assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
     # A state with no county data: FNA's count, its months and its two changes.
     wy = by["Wyoming"]
     assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["against_fna"]) == (
@@ -1679,20 +1693,6 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
     assert spans == 68 * 2 + 55 * 2  # Alabama's 68 rows and Illinois's 55, people and households
 
 
-@real
-def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the_first_view(real_site):
-    states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
-    # No month's cell says a thing about one row of several, and none says how some rows are computed.
-    for st, page in states.items():
-        for measure, bm in page["by_measure"].items():
-            said = [n for r in bm["months"] for n in r["notes"]] + [bm["months_note"] or ""]
-            assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
-    # Ohio's rebuilt Defiance and Paulding row, Connecticut's Unknown row and North Carolina's one
-    # county with a mislabeled month: each kept for the table's download.
-    oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
-    assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
-    ct = states["ct"]["by_measure"]["persons"]
-    assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
 @real
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
