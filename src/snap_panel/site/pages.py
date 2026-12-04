@@ -716,6 +716,10 @@ LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
 # The flags a state's month table says even where one row alone carries them: the state's month
 # is then a one-month event or the first of a new series, and its changes are not printed.
 ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
+# How a row's figure is built from what the source prints, which some of a state's rows carry and
+# others not: each row's page says it. Massachusetts's counties leave out the ZIP-code counts the
+# source withholds, and its Suppressed Counts row holds them, so the state's count leaves out none.
+ROW_COMPUTATION = frozenset({"derived", "omits_withheld"})
 
 
 def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dict[str, Counter], dict[str, list[str]], dict[str, int], dict[str, int]]:
@@ -832,7 +836,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
                 # state's month is then treated as one.
-                if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f == "derived"):
+                if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f in ROW_COMPUTATION):
                     unprinted.append(phrase)
                     continue
             if phrase is not None:
