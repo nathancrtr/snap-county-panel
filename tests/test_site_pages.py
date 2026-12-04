@@ -260,16 +260,17 @@ def test_identifiers_and_ordinary_words_pass_the_refusal():
 def test_the_adults_and_children_clauses_and_the_dictionary_say_the_same():
     # The dictionary's two entries, as ruled on in docs/site/dictionary-review-2026-10.md and with
     # Utah added (its adults are its persons less its children, and its report does not say who
-    # is a child: docs/sources/ut.md), are assembled from the groups the clauses are keyed by.
+    # is a child: docs/sources/ut.md) and Kansas (its report prints adults and children and says
+    # neither's age: docs/sources/ks.md), are assembled from the groups the clauses are keyed by.
     assert MEASURES["persons_adults"] == (
         "Recipients the source counts as adults: 18 and over where it says so (Louisiana, South Dakota, and Oregon's persons "
-        "less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's and Utah's "
+        "less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Kansas, Michigan and New Jersey; Missouri's and Utah's "
         "are persons less children.")
     assert MEASURES["persons_children"] == (
         "Recipients the source counts as children: under 18 where it says so (Louisiana, Oregon, South Dakota), under 22 and "
-        "living with a parent in Ohio, undefined in Arizona, Florida, Michigan, New Jersey and Utah; Missouri's probably excludes "
+        "living with a parent in Ohio, undefined in Arizona, Florida, Kansas, Michigan, New Jersey and Utah; Missouri's probably excludes "
         "disabled children (docs/sources/mo.md).")
-    name = {"az": "Arizona", "fl": "Florida", "la": "Louisiana", "mi": "Michigan", "mo": "Missouri", "nj": "New Jersey",
+    name = {"az": "Arizona", "fl": "Florida", "ks": "Kansas", "la": "Louisiana", "mi": "Michigan", "mo": "Missouri", "nj": "New Jersey",
             "oh": "Ohio", "or": "Oregon", "sd": "South Dakota", "ut": "Utah"}
     for measure, groups in DEFINITIONS.items():
         seen = set()
@@ -281,7 +282,7 @@ def test_the_adults_and_children_clauses_and_the_dictionary_say_the_same():
                 assert measure_clause(measure, st) == clause
             seen |= set(clauses)
         assert seen == set(name), measure
-    undefined = dict(DEFINITIONS["persons_adults"])["undefined in Arizona, Florida, Michigan and New Jersey"]
+    undefined = dict(DEFINITIONS["persons_adults"])["undefined in Arizona, Florida, Kansas, Michigan and New Jersey"]
     assert undefined["az"] == "Arizona's report does not say who it counts as an adult."
     assert measure_clause("persons", "az") is None
     with pytest.raises(KeyError):

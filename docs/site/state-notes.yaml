@@ -249,6 +249,21 @@ in:
       text: "Indiana's count is within 0.5 percent of FNA's in the months where every county's report is on file."
       check: [{upto: 0.5}]
     households: *in_short
+ks:
+  checked: 2026-12-04
+  source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
+  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, apart from eight one-month dips of 2 to 7 percent below, none explained. July 2025 is one of them, and the page marks it."
+  series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
+  ratio_check:
+    persons: &ks_ratio_check [{upto: 0.2, to: "2020-12"}, {between: [-0.4, 3.1], side: above, from: "2021-01", except: &ks_dips ["2023-06", "2024-12", "2025-01", "2025-02", "2025-03", "2025-05", "2025-07", "2026-08"]}, {between: [2, 7], side: below, months: *ks_dips}]
+    households: *ks_ratio_check
+  short:
+    persons:
+      text: "Kansas's count is within 0.2 percent of FNA's through 2020 and within 3.1 percent since, except six one-month dips below."
+      check: [{upto: 0.2, to: "2020-12"}, {upto: 3.1, from: "2021-01", except: &ks_deep ["2023-06", "2024-12", "2025-01", "2025-03", "2025-07", "2026-08"]}, {between: [3.1, 7], side: below, months: *ks_deep}]
+    households:
+      text: "Kansas's count is within 0.03 percent of FNA's through 2020 and within 2.4 percent since, except eight one-month dips below."
+      check: [{upto: 0.03, to: "2020-12"}, {upto: 2.4, from: "2021-01", except: *ks_dips}, {between: [2.4, 7], side: below, months: *ks_dips}]
 la:
   checked: 2026-12-01
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."

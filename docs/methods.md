@@ -168,6 +168,7 @@ quirk the parser handles.
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
+| Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 75 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
 | Massachusetts | 14 counties | 2023-01 to 2026-09 | 0.996 | 0 of 44 |
@@ -332,6 +333,22 @@ September 2020, May 2022 and June 2022 carry `fns_benefits_diverge`. Its
 100 units are 99 counties and a row named DHS that has no county. The panel reads the table
 from October 2019, where FNA's series begins; the archived file starts in
 January 2011.
+
+**Kansas** publishes one report per state fiscal year (July to June) and
+adds each month to it, so the archive keeps each edition. It equals FNA
+within 0.2 percent to December 2020. From January 2021 it runs up to 3
+percent above FNA on persons and 2 percent on households, and in eight
+months it falls below FNA for one month and comes back, by up to 7 percent
+(June 2023). July 2025 is one of those months: the state's count is 3.6
+percent below FNA's, every county of 1,000 or more people fell into July and
+rose again in August, and FNA's count rose. Its rows carry
+`unexplained_spike`, so no change from July 2025 is printed for Kansas or its
+counties. Persons are more than 2 percent from FNA in 20 of 75 months and
+households in 14; the causes are unconfirmed. The report gives households,
+adults, children and persons for the 105 counties and no dollars. Its files
+for state fiscal years 2021 and 2024 stop early, so April to June 2021 and
+February to June 2024 have no county counts. The panel reads the reports
+from October 2019, where FNA's series begins.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
 virtual office that has no parish. The program moved to the state's
