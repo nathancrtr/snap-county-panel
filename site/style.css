@@ -230,7 +230,7 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .panel-table.outside table { width: auto; min-width: min(100%, 30em); }
 .tbl .month .sub { white-space: normal; overflow-wrap: anywhere; }
 .tbl td.notes { min-width: 12em; color: var(--muted); }
-.tbl td.file { overflow-wrap: break-word; min-width: 13em; }
+.tbl td.file { overflow-wrap: anywhere; min-width: 13em; }
 .tbl .sub { display: block; color: var(--muted); font-size: 0.92em; margin: 0; }
 .tbl details.files summary { cursor: pointer; color: var(--link); }
 .tbl details.files ul { list-style: none; margin: 4px 0 2px; padding: 0; }

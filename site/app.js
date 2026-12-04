@@ -536,8 +536,8 @@ function buildUnit(ctx, { s, u }, main) {
     { label: "Source file", cls: "wide-only", tdCls: "file", cell: (r) => fileCell(r.files), csv: (r) => r.files.map((f) => f.path).join(" ") },
   ];
   ui.months ??= {};
-  const tb = tableBits("Every month");
-  const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy });
+  const tb = tableBits("Every month", bm.months_note ?? null);
+  const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
 
   put(main, 
     crumbs(["#/", "All states"], [`#/state/${s.source_id}`, page.state], page.title),
@@ -552,7 +552,7 @@ function buildUnit(ctx, { s, u }, main) {
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
       bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null),
-    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), table),
+    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note, table),
     h("section", { class: "sec", id: "facts" },
       page.facts.length ? h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text)))) : null,
       h("p", { class: "words" }, page.source_sentence, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), ".")));
