@@ -200,7 +200,13 @@ def test_independent_cities_are_named_in_the_count_of_a_states_rows():
              {"source_unit_id": "md:24001", "county_fips": "24001", "county_name": "Allegany County", "is_place": True}]
     assert pages.independent_cities(units, {}, counties) == ["Baltimore City"]
     assert pages.places_text(24, 24, counties, ["Baltimore City"]) == "23 counties and Baltimore City"
-    assert pages.rows_heading(24, 24, counties, ["Baltimore City"]) == "Counties and Baltimore City (24)"
+    # The heading's number is the table's rows and its words say what they are; "Show all" counts
+    # counties only where every row is one.
+    assert pages.rows_heading(24, 24, counties, ["Baltimore City"]) == ("Counties and Baltimore City (24)", "rows")
+    assert pages.rows_heading(15, 15, counties) == ("Counties (15)", "counties")
+    assert pages.rows_heading(67, 67, counties, others=1) == ("Counties and one other row (68)", "rows")
+    assert pages.rows_heading(84, 80, counties, others=4) == ("Counties, combined rows and four other rows (88)", "rows")
+    assert pages.rows_heading(54, 54, {"one": "office", "many": "offices"}, others=1) == ("Offices and one other row (55)", "rows")
     mo = [{**units[0], "source_unit_id": "mo:29510", "county_name": "St. Louis city"}]
     assert pages.independent_cities(mo, {"city_words": {"mo:29510": "the City of St. Louis"}}, counties) == ["the City of St. Louis"]
     with pytest.raises(PageError, match="not independent cities"):
@@ -508,7 +514,7 @@ def test_the_state_headline_is_a_count_with_its_month_and_two_changes(site):
     h = _persons(site, "ya")["headline"]
     # October 2025, not November (the shutdown month, 820) or December (incomplete).
     assert (h["month"], h["value"], h["text"]) == ("2025-10", 850, "850")
-    assert h["label"] == "People receiving SNAP, October 2025, Alabama's count"
+    assert h["label"] == "October 2025, people receiving SNAP"
     twelve, july = h["changes"]
     # 850 / 1300 - 1 = -34.615385 from October 2024; 850 / 1000 - 1 = -15 from July 2025.
     assert (twelve["label"], twelve["text"]) == ("October 2024 to October 2025", "−34.6%")
@@ -944,12 +950,16 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     assert named["ya:001"]["label"] is None
     assert ya["rows_caption"] == "Counts are for October 2025. Changes are from October 2024 and from July 2025."
     assert ya["change_columns"] == [{"key": "change_12_pct", "label": "From October 2024"}, {"key": "change_july_pct", "label": "From July 2025"}]
-    assert (page["rows_heading"], page["places"], page["places_text"], page["row_words"]) == ("Counties (2)", 2, "2 counties", {"one": "county", "many": "counties"})
+    assert (page["places"], page["places_text"], page["row_words"]) == (2, "2 counties", {"one": "county", "many": "counties"})
+    # The heading counts the table's three rows, as its "Show all" does, and says what they are.
+    assert (ya["rows_heading"], ya["rows_noun"], len(ya["rows"])) == ("Counties and one other row (3)", "rows", 3)
+    yb = _persons(site, "yb")
+    assert (yb["rows_heading"], yb["rows_noun"], len(yb["rows"])) == ("Counties (1)", "counties", 1)
     assert "sparkline" not in json.dumps(page)
     # A row that covers two counties says which; Arkansas has one county and one such row.
     yd = site["states/yd.json"]["page"]
     assert {r["source_unit_id"]: r["label"] for r in yd["rows"]} == {"yd:001": None, "yd:pair": "covers Zeta County and Eta County"}
-    assert (yd["rows_heading"], yd["places_text"]) == ("Counties and combined rows (2)", "1 county and 1 combined row")
+    assert (_persons(site, "yd")["rows_heading"], yd["places_text"]) == ("Counties and combined rows (2)", "1 county and 1 combined row")
 
 
 def test_a_change_no_row_can_print_for_one_reason_is_no_column():
@@ -1789,6 +1799,62 @@ def test_a_states_residents_count_each_county_once_and_match_the_census_where_it
     # Illinois's offices share Kane and Madison counties: each is counted once.
     il = real_site["states/il.json"]["page"]
     assert {r["source_unit_id"] for r in il["rows"] if r["shares"]} == {"il:053", "il:114", "il:065", "il:115"}
+
+
+def test_a_table_read_from_the_same_file_in_every_month_says_so_once():
+    # Colorado's two offices are read from one file in every month: the table's note names it once,
+    # with its fetch date, on the state's page and on each office's, and the page prints no column
+    # that would repeat the link on every row.
+    one = "data/raw/ye/2026-10-05/all.csv"
+    base = _inputs()
+    fetches = {**P_FETCHES, "ye": [{"url": "https://ye.example/all.csv", "fetched_at": "2026-10-05T12:00:00+00:00",
+                                    "fetch_date": "2026-10-05", "path": one, "stored": True}]}
+    archive = {**base.archive_paths, **{f"sha-{u}-{m}": [one] for u in ("ye:a", "ye:b") for m in MONTHS}}
+    built = _build(_inputs(archive_paths=archive, fetches=fetches), ["ye"])
+    said = {"text": "Every month's counts in this table were read from all.csv, fetched on October 5, 2026.", "paths": [one]}
+    assert built["states/ye.json"]["page"]["by_measure"]["persons"]["files_once"] == said
+    assert built["units/ye/a.json"]["page"]["files_once"] == said
+    # One month of the South Office with no file in the archive: its own table cannot say "every
+    # month", and keeps its column.
+    del archive["sha-ye:b-2025-08"]
+    built = _build(_inputs(archive_paths=archive, fetches=fetches), ["ye"])
+    assert built["units/ye/b.json"]["page"]["files_once"] is None and built["units/ye/a.json"]["page"]["files_once"] == said
+    # Alabama's months come from different files, and some from none.
+    assert _persons(site_all(), "ya")["files_once"] is None and site_all()["units/ya/001.json"]["page"]["files_once"] is None
+    # Up to three files are named; more are counted, and the page lists them behind the count.
+    f = [{"path": f"data/raw/mt/2026-12-03/{i}.json", "name": f"{i}.json", "fetched_text": "Fetched on December 3, 2026"} for i in range(4)]
+    assert pages.files_once([f[:2], f[:2]])["text"] == ("Every month's counts in this table were read from 0.json (fetched on December 3, 2026) "
+                                                       "and 1.json (fetched on December 3, 2026).")
+    assert pages.files_once([f, f, f]) == {"text": "Every month's counts in this table were read from the same 4 files.", "paths": [x["path"] for x in f]}
+    assert pages.files_once([f[:1], f[:2]]) is None and pages.files_once([f[:1], []]) is None and pages.files_once([f[:1]]) is None
+
+
+@real
+def test_the_states_of_one_file_say_so_once_and_the_headings_count_their_tables(real_site):
+    states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
+    once = sorted(st for st, p in states.items() if p["by_measure"][p["opens_on"]]["files_once"])
+    assert once == ["ca", "ct", "fl", "ia", "mt", "nc", "ny", "or", "pa", "ut"]
+    ny = states["ny"]["by_measure"]["persons"]
+    assert ny["files_once"]["text"].startswith("Every month's counts in this table were read from dq6j-8u8z.csv, fetched on ")
+    assert states["mt"]["by_measure"]["persons"]["files_once"]["text"] == "Every month's counts in this table were read from the same 56 files."
+    # What the sentence says is true of the table: every month with a count lists exactly those files.
+    for st in once:
+        for measure, bm in states[st]["by_measure"].items():
+            listed = [states[st]["files"][i]["path"] for i in next(r["files"] for r in bm["months"] if r["state_value"] is not None)]
+            assert bm["files_once"]["paths"] == listed, (st, measure)
+            assert all([states[st]["files"][i]["path"] for i in r["files"]] == listed for r in bm["months"] if r["state_value"] is not None), (st, measure)
+    # The heading's number is the number of rows under it, in every state and measure.
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            assert bm["rows_heading"].endswith(f"({len(bm['rows']):,})"), (st, measure)
+            assert bm["rows_noun"] == (page["row_words"]["many"] if bm["rows_heading"].split(" (")[0].lower() == page["row_words"]["many"] else "rows")
+    got = {st: states[st]["by_measure"][states[st]["opens_on"]]["rows_heading"] for st in ("al", "az", "il", "mn", "wi", "tx", "md")}
+    assert got == {"al": "Counties and one other row (68)", "az": "Counties (15)", "il": "Offices and one other row (55)",
+                   "mn": "Counties, combined rows and four other rows (88)", "wi": "Counties and eight other rows (80)",
+                   "tx": "Counties and two other rows (256)", "md": "Counties and Baltimore City (24)"}
+    # The headline's label opens with its month.
+    assert states["mn"]["by_measure"]["persons"]["headline"]["label"] == "March 2026, people receiving SNAP"
+    assert states["ut"]["by_measure"]["persons_adults"]["headline"]["label"].startswith("October 2026, adults")
 
 
 @real

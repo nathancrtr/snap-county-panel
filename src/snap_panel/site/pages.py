@@ -394,15 +394,33 @@ def places_text(places: int, single: int, words: dict[str, str], cities: list[st
     return words_list(parts)
 
 
-def rows_heading(n_places: int, single: int, words: dict[str, str], cities: list[str] | tuple[str, ...] = ()) -> str:
-    """The heading of a state's table of rows: "Counties (67)", "Counties and Baltimore City
-    (24)", "Counties and combined rows (85)", "Offices (54)"."""
+def rows_heading(n_places: int, single: int, words: dict[str, str], cities: list[str] | tuple[str, ...] = (), others: int = 0) -> tuple[str, str]:
+    """The heading of a state's table of rows and the noun its "Show all" counts by. The number
+    is the table's rows, and the words say what they are: "Counties (15)" over "counties",
+    "Counties and Baltimore City (24)", "Offices and one other row (55)", "Counties, combined
+    rows and four other rows (88)", each over "rows". `others` is the rows that are no place."""
     parts = [words["many"].capitalize()]
     if words == DEFAULT_ROWS:
         parts += list(cities)
         if single != n_places:
             parts.append("combined rows")
-    return f"{words_list(parts)} ({n_places:,})"
+    if others:
+        parts.append(f"{number_word(others)} other row{'s' if others != 1 else ''}")
+    return f"{words_list(parts)} ({n_places + others:,})", (words["many"] if len(parts) == 1 else "rows")
+
+
+def files_once(lists: list[list[dict]]) -> dict | None:
+    """Where every month of a table was read from the same file or files, the sentence that says
+    so once, in the table's note, and the files: the page then prints no column that would repeat
+    one link on every row (New York's on 297). Up to three files are named, each a link on the
+    page; more are counted ("the same 56 files") and listed behind the count. None where the
+    months differ, where one has no file, or where the table has under two months."""
+    if len(lists) < 2 or not lists[0] or any(l != lists[0] for l in lists):
+        return None
+    files = lists[0]
+    what = "Every month's counts in this table"
+    text = fna_source(files, what) if len(files) <= 3 else f"{what} were read from the same {len(files):,} files."
+    return {"text": text, "paths": [f["path"] for f in files]}
 
 
 def independent_cities(units: list[dict], notes: dict, words: dict[str, str]) -> list[str]:
@@ -936,6 +954,12 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         cities = independent_cities(units, notes, words)
     except PageError as e:
         raise PageError(f"[{st}] {e}") from None
+    unit_of = {u["source_unit_id"]: u for u in units}
+    city_word = {}
+    for u in units:
+        said = {k: v for k, v in (notes.get("city_words") or {}).items() if k == u["source_unit_id"]}
+        for word in independent_cities([u], {"city_words": said}, words):
+            city_word[u["source_unit_id"]] = word
     facts = StateFacts(carriers={}, rows={}, held={}, names=unit_names, break_note=None, gone=[])
     stray = sorted(set(notes.get("not_places") or {}) - {u for u, place in is_place.items() if not place})
     if stray:
@@ -976,7 +1000,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         own_total = statewide.get(measure, {}).get(hm)
         headline = {
             "month": hm, "value": value, "text": count(value),
-            "label": f"{mw['title']}, {month_name(hm)}, {name}'s count",
+            # The month leads: it is the second thing a reader needs, and the page's title says whose count.
+            "label": f"{month_name(hm)}, {mw['title'][0].lower()}{mw['title'][1:]}",
             "changes": chs, "share": share, "note": note,
             "statewide_value": own_total, "statewide_text": count(own_total) if own_total is not None else None,
             "sum_less_statewide": value - own_total if own_total is not None else None,
@@ -1040,6 +1065,12 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                 "share_pct": 100.0 * latest / pop if measure == "persons" and latest is not None and pop and uid not in shares else None,
                 "deviation_pts": shaded - shade["pct"] if shaded is not None else None,
             })
+        # The heading counts this measure's table, which has no row for a unit without the measure.
+        shown = [unit_of[r["source_unit_id"]] for r in table]
+        t_places = sum(1 for u in shown if u["is_place"])
+        heading, rows_noun = rows_heading(t_places, sum(1 for u in shown if u["is_place"] and u["county_fips"]), words,
+                                          [city_word[u["source_unit_id"]] for u in shown if u["source_unit_id"] in city_word],
+                                          len(shown) - t_places)
         # A change no row can print, for one reason, is no column of dashes: the column is left
         # out and the table's note says why, once (Alabama after its break, Oregon's July 2025,
         # Ohio's October 2025).
@@ -1095,8 +1126,10 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             "headline": headline, "comparison": cmp, "break_month": break_month, "break_sentence": break_text,
             "agreement": agree, "chart": chart,
             "months": months, "months_note": months_note,
+            "files_once": files_once([[files[i] for i in r["files"]] for r in months if r["state_value"] is not None]),
             "months_caption": (f"Difference is how far {name}'s count is above or below FNA's." if cmp["month"] else None),
             "rows": table, "rows_caption": caption, "change_columns": columns,
+            "rows_heading": heading, "rows_noun": rows_noun,
             "map": map_info, "extremes": extremes, "combined": combined,
         }
     if notes.get("break") and not any_break:
@@ -1125,7 +1158,6 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     page = {
         "opens_on": opening_measure(measures),
         "row_words": words,
-        "rows_heading": rows_heading(n_places, n_single, words, cities),
         "places": n_places,
         "places_single": n_single,
         "places_text": places_text(n_places, n_single, words, cities),
@@ -1532,6 +1564,15 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                       "text": words_list([by_id[o]["name"] for o in row["shares"]])})
     if pop:
         facts.append({"label": f"Population, {population_year}", "text": count(pop)})
+    # The files each month of the row's table was read from, for the sentence that names them
+    # once where they never change.
+    entry = {f["path"]: f for f in state_page["files"]}
+    paths_of: dict[str, set[str]] = defaultdict(set)
+    counted_months = {r["month"] for r in unit_doc["months"] if r["value"] is not None}
+    for r in unit_doc["months"]:
+        if r["archive_path"]:
+            paths_of[r["month"]].add(r["archive_path"])
+    by_month = {m: [entry[p] for p in sorted(paths_of.get(m, ()))] for m in counted_months}
     return {
         "title": title,
         # The subtitle under the page's title: the state table's phrase, opening with a capital.
@@ -1542,6 +1583,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         "by_measure": by_measure,
         "facts": facts,
         "source_sentence": state_page["row_source"],
+        "files_once": files_once([paths for _, paths in sorted(by_month.items())]),
         "band": dict(SHUTDOWN),
         "notes_link": state_page["notes_link"],
         "notes_anchor": state_page["notes_anchor"],
