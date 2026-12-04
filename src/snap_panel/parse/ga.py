@@ -38,8 +38,9 @@ them or shows another:
   (November and December 2021, April and May 2024; decided 2026-12-04).
   FNA's benefits do not tell them apart either: its November and December
   2021 are within 0.02 percent of each other, and the repeated May 2024
-  figure is as far outside the months around it read as April's as read as
-  May's.
+  figure falls outside the months around it read either way. It is 0.953
+  of FNA's April and 1.013 of its May, where February, March, June and July
+  2024 run 0.970 to 1.008, so it is further outside read as April's.
 
 A repeat in fewer than every county is not refused and nulls nothing, but
 `parse ga` reports it: any month from FIRST_MONTH in which REPEAT_SHARE or

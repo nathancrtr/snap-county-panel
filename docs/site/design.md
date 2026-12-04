@@ -96,11 +96,14 @@ hold and `tests/test_site_pages.py` tests:
 - **Claims are checked as written.** A figure in a hand-written sentence
   (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
   percent" fails at 2.04, and a sentence that says "every month" must hold
-  in every month the two counts share, but the months it names. A range's
-  bounds and a point figure are rounded figures, so each is compared at the
-  places the sentence prints it: a range must end where the series does,
-  rounded so, and a largest difference of 3.14 percent is "to 3.1", not "to
-  3.2" (decided 2026-12-04).
+  in every month the two counts share, but the months it names. A point
+  figure ("7 percent below") is compared at the places the sentence prints
+  it. A range's bounds are rounded figures too, so a range must end where
+  the series does, rounded to the places it prints, and a largest
+  difference of 3.14 percent is "to 3.1", not "to 3.2" (decided
+  2026-12-04). The side of FNA a range names is exact: "0 to 3 percent
+  above" fails at a month 0.4 below. Figures are rounded as a reader
+  rounds them, half away from zero.
 - **A sentence is data.** Every label, caption and paragraph the new
   pages print is built in Python and carried in the JSON. The build
   refuses one that carries a flag's code name, "unit", "jurisdiction",
@@ -778,10 +781,13 @@ are drawn, event months among them, and marked (`index.note`,
         kinds, the months no archived file holds (rows citing no file),
         the months the source printed no count for, and the months in
         which not every row has a count, in one sentence for one kind and
-        two for several, each 25 words or fewer; then one sentence of 25 words or fewer
-        for each one-month event the chart draws, as "Benefits for October
-        2025 were issued late, so that month's count is a fraction of a
-        normal month."; the shutdown month is the band and is not named),
+        two for several, each 25 words or fewer; then, for the one-month events
+        the chart draws, one sentence for each kind, naming every month of
+        that kind in the plural where there are several ("June 2023, May
+        2025 and July 2025 are one-month dips the source does not explain."),
+        as "Benefits for October 2025 were issued late, so that month's count
+        is a fraction of a normal month.", all of them 25 words or fewer
+        together; the shutdown month is the band and is not named),
         `point_labels` (for an event month whose count is half or double
         the months beside it, the `month` and the `label` drawn at its
         point: "Benefits issued late, October 2025"), `start`, `end`,

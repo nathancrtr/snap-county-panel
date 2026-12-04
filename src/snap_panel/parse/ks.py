@@ -106,7 +106,8 @@ PRINTED_NAMES = {"McPherson": "Mcpherson"}
 ABSENT_MONTHS = ("2021-04", "2021-05", "2021-06", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06")
 # Months whose rows carry a flag in every unit. June 2023, May 2025 and July 2025 are one-month
 # dips, each 2 to 7 percent below FNA and back near it the next month: nearly every county of
-# 1,000 or more persons fell into the month and rose out of it while FNA's count did not fall
+# 1,000 or more persons fell into the month and rose out of it, while FNA's count of persons rose
+# into June 2023 and July 2025 and fell 0.08 percent into May 2025, where the state's fell 3.0
 # (decided 2026-12-04; docs/sources/ks.md, In brief). The four months from December 2024 to
 # March 2025 and August 2026 are below FNA too and are not one-month events, so they carry no
 # flag of this kind.

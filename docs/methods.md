@@ -362,8 +362,9 @@ are single months, each back near FNA the next month; December 2024 to March
 2025 are four months in a row; and August 2026 is the latest month FNA has,
 a first release, after which the state's own count has fallen every month.
 In each of the three single months nearly every county of 1,000 or more
-people fell into the month and rose again the next, while FNA's count did
-not fall; in July 2025 the state's count is 3.6 percent below FNA's. The
+people fell into the month and rose again the next, while FNA's count of
+people rose into June 2023 and July 2025 and fell 0.08 percent into May
+2025, where the state's fell 3.0 percent; in July 2025 the state's count is 3.6 percent below FNA's. The
 rows of all three months carry `unexplained_spike` (decided 2026-12-04), so
 no change from July 2025 is printed for Kansas or its counties; the run of
 four months and August 2026 carry no such flag. Persons are more than 2 percent from FNA in 20 of 75 months and
