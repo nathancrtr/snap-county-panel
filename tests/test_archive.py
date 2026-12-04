@@ -28,6 +28,23 @@ def test_archive_stores_file_and_logs(tmp_path):
     assert [r.sha256 for r in log] == [rec.sha256]
 
 
+def test_gzip_bytes_is_the_same_for_the_same_input_whenever_it_runs(monkeypatch):
+    import gzip
+    import time
+
+    from snap_panel.fetch.archive import gzip_bytes
+
+    data = b"year,month,count\n2025,7,37825\n" * 50
+    first = gzip_bytes(data)
+    later = time.time() + 7 * 86400
+    monkeypatch.setattr(time, "time", lambda: later)
+    assert gzip_bytes(data) == first
+    assert gzip.decompress(first) == data
+    # RFC 1952 header: magic, method 8 (deflate), no flags, a zero time, extra flags 2 (level 9),
+    # OS 255 (unknown), whatever platform wrote it.
+    assert first[:10] == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+
+
 def test_unchanged_content_logged_not_duplicated(tmp_path):
     raw = tmp_path / "data" / "raw"
     client = _client(lambda req: httpx.Response(200, content=b"same"))

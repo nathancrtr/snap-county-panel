@@ -41,8 +41,10 @@ newest three months as it goes. Those months carry no flag (decided
 
 `TBA`, "SNAP TBA - Transitional Benefits Alternative", is a second, small
 SNAP code (190 persons statewide in July 2025, 20 of its 33 town cells
-withheld). It is not read: a recipient in two types of assistance is counted
-in both, and whether TP09 and TBA overlap is not confirmed.
+withheld). It is not read. Its recipients receive SNAP and FNA counts them;
+a recipient in two types of assistance is counted in both, and whether TP09
+and TBA overlap is not confirmed, though the statewide figures suggest TBA is
+additional. Whether to add it is open (docs/sources/ct.md section 4).
 
 The copies archived from December 2026 come from the portal's export
 (fetch/ct.py), which quotes every field and groups counts in threes
@@ -53,7 +55,10 @@ one of the two known pairs; a TP09 row whose year, month or count is not a
 whole number of the expected shape; a repeated town-month; a name that is
 neither a town in the Census file, `Out of State` nor `Unknown`; a month
 missing a town or `Out of State`; a file that does not start in January
-2023 or skips a month.
+2023 or skips a month. `parse ct` also refuses a copy whose last month is
+earlier than the last month of the copy archived before it: the export
+orders months as text (2023-1, 2023-10, 2023-11, 2023-12, 2023-2, ...), so a
+file cut cleanly after a block still starts in January 2023 with no gap.
 """
 
 from __future__ import annotations
@@ -91,6 +96,21 @@ _NAMES_SNAP = re.compile(r"SNAP|Supplemental Nutrition", re.IGNORECASE)
 def _next_month(month: str) -> str:
     y, m = int(month[:4]), int(month[5:])
     return f"{y + 1}-01" if m == 12 else f"{y}-{m + 1:02d}"
+
+
+def last_month(data: bytes) -> str:
+    """The newest month with a TP09 row, read without the rest of the parse: `parse ct` compares
+    it with the copy archived before (commands/ct.py)."""
+    newest = ""
+    for i, r in enumerate(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))), start=2):
+        if r.get("toa") != SNAP_TOA:
+            continue
+        if not _YEAR.fullmatch(r["year"] or "") or not _MONTH.fullmatch(r["month"] or ""):
+            raise ParseError(f"line {i}: year {r['year']!r} month {r['month']!r} is not a month")
+        newest = max(newest, f"{r['year']}-{int(r['month']):02d}")
+    if not newest:
+        raise ParseError(f"no {SNAP_TOA} rows")
+    return newest
 
 
 def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, crosswalk_path: Path | None = None) -> list[StateRow]:

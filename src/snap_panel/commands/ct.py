@@ -21,15 +21,18 @@ def fetch(args: argparse.Namespace) -> int:
 def parse(args: argparse.Namespace) -> int:
     from snap_panel.crosswalk.ct import check_against_archived_census, latest_crosswalk_path, load_ct_crosswalk
     from snap_panel.fetch.ct import CSV_FILENAME
-    from snap_panel.parse.ct import SOURCE_ID, parse_csv
+    from snap_panel.parse.common import ParseError
+    from snap_panel.parse.ct import SOURCE_ID, last_month, parse_csv
 
     vintage = getattr(args, "vintage", None)
-    recs = [r for r in read_log(RAW_DIR / "fetch_log.jsonl")
-            if r.source_id == SOURCE_ID and r.path and r.path.endswith(CSV_FILENAME) and (vintage is None or r.fetch_date == vintage)]
+    logged = [r for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.path.endswith(CSV_FILENAME)]
+    recs = [r for r in logged if vintage is None or r.fetch_date == vintage]
     if not recs:
         print("no archived ct CSV; run `snap-panel fetch ct`", file=sys.stderr)
         return 1
     rec = recs[-1]
+    copies = list(dict.fromkeys(r.path for r in logged))  # each stored copy once, oldest first
+    earlier = copies[copies.index(rec.path) - 1] if copies.index(rec.path) > 0 else None
     try:
         crosswalk = latest_crosswalk_path(RAW_DIR)
     except FileNotFoundError as e:
@@ -39,6 +42,12 @@ def parse(args: argparse.Namespace) -> int:
     # file counts; a CrosswalkError here stops the parse, as a ParseError does.
     check_against_archived_census(load_ct_crosswalk(crosswalk), RAW_DIR)
     rows = parse_csv(gzip.decompress((REPO_ROOT / rec.path).read_bytes()), vintage=stored_date(rec), raw_sha256=rec.sha256, crosswalk_path=crosswalk)
+    # The file is replaced whole and only grows. One that ends earlier than the copy before it
+    # was cut short, though it can still start in January 2023 with no gap (parse/ct.py).
+    if earlier is not None:
+        ends, ended = max(r.month for r in rows), last_month(gzip.decompress((REPO_ROOT / earlier).read_bytes()))
+        if ends < ended:
+            raise ParseError(f"{rec.path} ends in {ends}, earlier than {earlier}, archived before it, which ends in {ended}")
     return report(SOURCE_ID, rows)
 
 

@@ -3,6 +3,7 @@
 import datetime as dt
 import gzip
 import json
+import time
 
 import httpx
 import pytest
@@ -43,9 +44,15 @@ def test_first_fetch_stores_the_csv_gzipped_and_the_metadata(tmp_path):
     assert (raw / "ct" / "2026-12-04" / META_FILENAME).read_bytes() == _meta(1)
 
 
-def test_a_refetch_of_the_same_csv_stores_nothing_though_the_metadata_moved(tmp_path):
+def test_a_refetch_of_the_same_csv_stores_nothing_though_the_metadata_moved(tmp_path, monkeypatch):
     raw = tmp_path / "data" / "raw"
     fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(views=1))
+    stored = (raw / "ct" / "2026-12-04" / CSV_FILENAME).read_bytes()
+    assert stored[4:8] == b"\x00\x00\x00\x00"  # the gzip header's time field: none is written
+    # The second run is three days later by the clock too. A gzip that wrote the time into its
+    # header would make new bytes from the same CSV, and the dedupe would store a second copy.
+    later = time.time() + 3 * 86400
+    monkeypatch.setattr(time, "time", lambda: later)
     recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=_client(views=2))
     assert [(r.url, r.stored, r.same_as) for r in recs] == [(ROWS_URL, False, f"data/raw/ct/2026-12-04/{CSV_FILENAME}")]
     assert not (raw / "ct" / "2026-12-07").exists()

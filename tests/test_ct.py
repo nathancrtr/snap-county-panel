@@ -76,6 +76,14 @@ def test_a_region_is_the_sum_of_its_towns(rows):
     assert _one(rows, "ct:09120", "2025-07").value == 31568 + 73 + 1590 + 428 + 4809 + 1054 == 39522
     assert _one(rows, "ct:09120", "2026-10").value == 26214 + 65 + 1342 + 309 + 3848 + 901 == 32679
     assert _one(rows, "ct:09120", "2023-01").value == 33964 + 80 + 1480 + 452 + 4918 + 1028 == 41922
+    # South Central Connecticut (09170), the fifteen towns the Census file gives it, July 2025, read by
+    # eye from data/raw/ct/2026-12-04/g7bd-zbqw.csv.gz: Bethany 115, Branford 1,419, East Haven 2,967,
+    # Guilford 544, Hamden 6,050, Madison 275, Meriden 11,567, Milford 2,466, New Haven 31,298,
+    # North Branford 528, North Haven 994, Orange 333, Wallingford 2,307, West Haven 7,523,
+    # Woodbridge 191. A town moved in from a neighboring region (Warren, 18, from Northwest Hills)
+    # or out of it changes this sum, though not the statewide total.
+    south_central = 115 + 1419 + 2967 + 544 + 6050 + 275 + 11567 + 2466 + 31298 + 528 + 994 + 333 + 2307 + 7523 + 191
+    assert _one(rows, "ct:09170", "2025-07").value == south_central == 68577
 
 
 def test_the_units_sum_to_the_files_snap_total(rows):
@@ -160,7 +168,7 @@ def test_a_zero_on_a_town_keeps_its_regions_sum_and_says_it_leaves_some_out(rows
     out = _parse(_swap(2025, 7, "Union", "25", _line(2025, 7, "Union", "0")))
     region = _one(out, "ct:09150", "2025-07")
     assert (region.value, region.flags) == (_one(rows, "ct:09150", "2025-07").value - 25, ("derived", "omits_withheld"))
-    assert [(r.source_unit_id, r.month) for r, was in zip(out, rows) if (r.value, r.flags) != (was.value, was.flags)] == [("ct:09150", "2025-07")]
+    assert [(r.source_unit_id, r.month) for r, was in zip(out, rows, strict=True) if (r.value, r.flags) != (was.value, was.flags)] == [("ct:09150", "2025-07")]
     assert not any("omits_withheld" in r.flags for r in rows)  # no town has printed 0 so far
 
 
@@ -424,10 +432,10 @@ def test_the_archived_census_files_agree_on_the_nine_regions():
     assert xw.popest_regions(ARCHIVED[1].read_bytes()) == REGION_NAMES
 
 
-def test_parse_command_checks_the_census_files_and_stamps_the_archived_copy(tmp_path, monkeypatch):
+def _command_archive(tmp_path, monkeypatch):
+    """The parse command pointed at an empty archive under tmp_path: (cmd, store, written)."""
     from snap_panel.commands import ct as cmd
-    from snap_panel.fetch.archive import archive_bytes, gzip_bytes
-    from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID, CT_COUSUB_SOURCE_ID, POPEST_SOURCE_ID
+    from snap_panel.fetch.archive import archive_bytes
 
     raw = tmp_path / "data" / "raw"
 
@@ -438,18 +446,39 @@ def test_parse_command_checks_the_census_files_and_stamps_the_archived_copy(tmp_
     monkeypatch.setattr(cmd, "REPO_ROOT", tmp_path)
     written = {}
     monkeypatch.setattr(cmd, "report", lambda source_id, rows: written.setdefault(source_id, rows) and 0)
+    return cmd, store, written
 
+
+def _store_census(store, day: int = 4) -> None:
+    from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID, CT_COUSUB_SOURCE_ID, POPEST_SOURCE_ID
+
+    store(CT_COUSUB_SOURCE_ID, "ct_cou_to_cousub_crosswalk.txt", CROSSWALK.read_bytes(), day)
+    store(CB_COUNTY_SOURCE_ID, "cb_2025_us_county_500k.zip", _boundary_zip(REGION_NAMES), day)
+    store(POPEST_SOURCE_ID, "co-est2025-alldata.csv", POPEST.read_bytes(), day)
+
+
+def test_parse_command_checks_the_census_files_and_stamps_the_archived_copy(tmp_path, monkeypatch):
+    from snap_panel.fetch.archive import gzip_bytes
+    from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID, POPEST_SOURCE_ID
+
+    cmd, store, written = _command_archive(tmp_path, monkeypatch)
     gz = gzip_bytes(CT_CSV.read_bytes())
     store("ct", "g7bd-zbqw.csv.gz", gz, 4)
     assert cmd.parse(argparse.Namespace()) == 1  # no town file archived: said, not guessed
-    store(CT_COUSUB_SOURCE_ID, "ct_cou_to_cousub_crosswalk.txt", CROSSWALK.read_bytes(), 4)
-    store(CB_COUNTY_SOURCE_ID, "cb_2025_us_county_500k.zip", _boundary_zip(REGION_NAMES), 4)
-    store(POPEST_SOURCE_ID, "co-est2025-alldata.csv", POPEST.read_bytes(), 4)
+    _store_census(store)
     assert cmd.parse(argparse.Namespace()) == 0
     rows = written["ct"]
     assert len(rows) == 46 * 11
     assert {(r.vintage, r.raw_sha256) for r in rows} == {("2026-12-04", hashlib.sha256(gz).hexdigest())}
     assert gzip.decompress(gz) == CT_CSV.read_bytes()
+
+    # A refetch on December 7 finds the same bytes and stores nothing. The newest log line is that
+    # day's, pointing at the December 4 copy, and the rows still name the copy they were read from.
+    again = store("ct", "g7bd-zbqw.csv.gz", gz, 7)
+    assert (again.stored, again.fetch_date, again.path) == (False, "2026-12-07", "data/raw/ct/2026-12-04/g7bd-zbqw.csv.gz")
+    written.clear()
+    assert cmd.parse(argparse.Namespace()) == 0
+    assert {(r.vintage, r.raw_sha256) for r in written["ct"]} == {("2026-12-04", hashlib.sha256(gz).hexdigest())}
 
     # A later population file that names a region differently stops the parse before any row is written.
     written.clear()
@@ -465,3 +494,45 @@ def test_parse_command_checks_the_census_files_and_stamps_the_archived_copy(tmp_
     with pytest.raises(CrosswalkError, match="the boundary file cb_2026_us_county_500k.zip only"):
         cmd.parse(argparse.Namespace())
     assert not written
+
+
+
+def _cut_after(last: str) -> bytes:
+    """The fixture with every row after `last` (a month, "2026-01") dropped, the rest in the export's
+    own order: what a response cut cleanly after one block of the export would hold."""
+    lines = [ln for ln in _text().split("\n") if ln]
+    kept = [ln for ln in lines[1:] if "{}-{:02d}".format(*(int(c.strip('"')) for c in ln.split(",", 2)[:2])) <= last]
+    return "\n".join([lines[0], *kept, ""]).encode()
+
+
+def test_a_copy_cut_cleanly_after_a_block_passes_the_parser_alone():
+    # The export orders months as text (2023-1, 2023-10, ..., 2026-1, 2026-10, 2026-2, ...), so a
+    # copy cut after the 2026-1 block starts in January 2023 and skips no month. parse_csv cannot
+    # tell; the command's comparison with the copy before it can (next test).
+    cut = _parse(_cut_after("2026-01"))
+    months = sorted({r.month for r in cut})
+    assert (months[0], months[-1], len(months)) == ("2023-01", "2026-01", 37)
+
+
+def test_parse_command_refuses_a_copy_that_ends_earlier_than_the_copy_before_it(tmp_path, monkeypatch):
+    from snap_panel.fetch.archive import gzip_bytes
+    from snap_panel.parse.ct import last_month
+
+    cmd, store, written = _command_archive(tmp_path, monkeypatch)
+    _store_census(store)
+    store("ct", "g7bd-zbqw.csv.gz", gzip_bytes(CT_CSV.read_bytes()), 4)
+    assert last_month(CT_CSV.read_bytes()) == "2026-10"
+    store("ct", "g7bd-zbqw.csv.gz", gzip_bytes(_cut_after("2026-01")), 14)
+    with pytest.raises(ParseError, match=r"data/raw/ct/2026-12-14/g7bd-zbqw.csv.gz ends in 2026-01, earlier than "
+                                         r"data/raw/ct/2026-12-04/g7bd-zbqw.csv.gz, archived before it, which ends in 2026-10"):
+        cmd.parse(argparse.Namespace())
+    assert not written
+    # The earlier copy, asked for by its date, has nothing before it and parses.
+    assert cmd.parse(argparse.Namespace(vintage="2026-12-04")) == 0
+    # A later copy that ends where the first did, with a revised count, parses: it is compared
+    # with the copy just before it, which it does not end before.
+    written.clear()
+    revised = _swap(2026, 10, "Union", "6", _line(2026, 10, "Union", "7"))
+    store("ct", "g7bd-zbqw.csv.gz", gzip_bytes(revised), 21)
+    assert cmd.parse(argparse.Namespace()) == 0
+    assert {r.vintage for r in written["ct"]} == {"2026-12-21"}
