@@ -86,7 +86,7 @@ does not define the member status beyond its name (§4).
 - These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. County is the client's county of residence (Metadata: "Massachusetts County of residence").
 - Finer units are in the same file: ZIP code (615 SNAP ZIPs in 2026-08, 626 in 2023-01), city/town, and from layout B the DTA local office (e.g. "Springfield/Center TAO - DTA", "EOHHS - Chelsea Center").
 - The county is the row's `COUNTY`, not its city's: January 2023 has a row for city NANTUCKET, ZIP 02552, in county DUKES (2026-12-04).
-- Units are `ma:<county FIPS>` (`ma:25001` Barnstable to `ma:25027` Worcester), with the name as the report prints it, in capitals.
+- Units are `ma:<county FIPS>` (`ma:25001` Barnstable to `ma:25027` Worcester), named as the Census file names the county, less " County" ("Barnstable"), where the report prints it in capitals (corrected 2026-12-04: the parser first kept the capitals, which reached the page).
 
 ## 4. Measures
 

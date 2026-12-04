@@ -275,7 +275,8 @@ def test_july_2025_counties_read_by_eye(july):
     for name, fips, cases, clients in JULY_2025_COUNTY_SUMMARY:
         hh, p = _one(july, f"ma:{fips}", "households"), _one(july, f"ma:{fips}", "persons")
         assert (hh.value, p.value) == (cases, clients), name
-        assert hh.source_unit_name == name and hh.county_fips == fips and hh.state_fips == "25"
+        # Named as the Census file names the county, less " County", not in the report's capitals.
+        assert hh.source_unit_name == p.source_unit_name == name.title() and hh.county_fips == fips and hh.state_fips == "25"
     assert sum(r.value for r in july if r.measure == "households") == JULY_2025_GRAND_TOTAL[0]
     assert sum(r.value for r in july if r.measure == "persons") == JULY_2025_GRAND_TOTAL[1]
     assert len(july) == 28 and {r.measure for r in july} == {"households", "persons"}
@@ -371,7 +372,7 @@ def _with(index: int, column: int, value) -> list[list]:
 def test_the_built_workbook_parses_and_other_programs_are_not_counted():
     rows = _parse(_base_rows())
     assert len(rows) == 28
-    barnstable = [r for r in rows if r.source_unit_name == "BARNSTABLE"]
+    barnstable = [r for r in rows if r.source_unit_name == "Barnstable"]
     assert [(r.measure, r.value, r.flags) for r in barnstable] == [("households", 100, ()), ("persons", 150, ())]  # not 140 and 240
     # The layout before August 2023, without LOCAL_OFFICE, reads the same.
     assert [(r.value, r.flags) for r in _parse([r[:8] for r in _base_rows()], header=BASE_HEADER)] == [(r.value, r.flags) for r in rows]
@@ -381,7 +382,7 @@ def test_a_blank_count_is_left_out_and_flagged_on_its_own_measure():
     rows = _base_rows()
     rows.append([JULY_1, "SNAP", "TOWN 0", "CLOSED", "01000", NAMES[0], None, 12, "Some TAO - DTA"])  # cases withheld, clients printed
     rows.append([JULY_1, "SNAP", "TOWN 1", "CLOSED", "01001", NAMES[1], None, None, "Some TAO - DTA"])
-    out = {(r.source_unit_name, r.measure): r for r in _parse(rows)}
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(rows)}
     assert (out[NAMES[0], "households"].value, out[NAMES[0], "households"].flags) == (100, ("omits_withheld",))
     assert (out[NAMES[0], "persons"].value, out[NAMES[0], "persons"].flags) == (162, ())  # ACTIVE plus CLOSED, nothing withheld
     assert (out[NAMES[1], "households"].value, out[NAMES[1], "persons"].value) == (101, 151)
@@ -391,7 +392,7 @@ def test_a_blank_count_is_left_out_and_flagged_on_its_own_measure():
 
 
 def test_a_county_with_every_cell_blank_is_null_not_zero():
-    out = {(r.source_unit_name, r.measure): r for r in _parse(_with(13, 6, None))}  # WORCESTER's only CASES cell
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(_with(13, 6, None))}  # WORCESTER's only CASES cell
     assert (out["WORCESTER", "households"].value, out["WORCESTER", "households"].flags) == (None, ("suppressed",))
     assert (out["WORCESTER", "persons"].value, out["WORCESTER", "persons"].flags) == (163, ())
 

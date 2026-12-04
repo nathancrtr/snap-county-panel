@@ -32,6 +32,10 @@ clients, beside county sums of 658,265 and 1,072,984), and that box is not
 read here. A county all of whose cells for a measure are blank is null with
 `suppressed`; none is.
 
+Each county is named as the Census file names it, less " County"
+("Barnstable"), not in the report's capitals ("BARNSTABLE"): the name is the
+county the rows' COUNTY column names, one to one, and the page prints it.
+
 The source prints no statewide SNAP row outside the pivots, so there is no
 `ma:state` unit.
 
@@ -189,14 +193,14 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
         raise ParseError(f"{month}: no {PROGRAM} row for {missing}")
 
     out: list[StateRow] = []
-    for name, (fips, _) in sorted(counties.items(), key=lambda kv: kv[1][0]):
+    for name, (fips, census_name) in sorted(counties.items(), key=lambda kv: kv[1][0]):
         for col, measure in MEASURES.items():
             if n_printed[name][col] == 0:
                 value, flags = None, (ALL_BLANK_FLAG,)
             else:
                 value, flags = printed[name][col], ((OMITS_FLAG,) if n_blank[name][col] else ())
             out.append(StateRow(
-                state_fips=STATE_FIPS, county_fips=fips, source_unit_id=f"{SOURCE_ID}:{fips}", source_unit_name=name,
+                state_fips=STATE_FIPS, county_fips=fips, source_unit_id=f"{SOURCE_ID}:{fips}", source_unit_name=census_name,
                 month=month, measure=measure, value=value, flags=flags,
                 source_id=SOURCE_ID, vintage=vintage, raw_sha256=raw_sha256,
             ))
