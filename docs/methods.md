@@ -300,9 +300,8 @@ in the series, and the cause is unconfirmed. April 2023 is missing from the
 report and is null in every county. In December 2021 and May 2024 every
 county's dollars repeat the month before's to the dollar. The report does
 not show which month of each pair is the copy, and FNA's figures do not
-settle it, so by rule the later month's dollars are null with
-`source_defect`. Dollars are within 5 percent of FNA in 65 of the 78 months
-compared.
+settle it, so both months' dollars are null with `source_defect`.
+Dollars are within 5 percent of FNA in 63 of the 76 months compared.
 
 **Hawaii** reports by branch: the Oahu, Hawaii and Kauai branches are one
 county each, and the Maui Branch covers Maui County and Kalawao County, which

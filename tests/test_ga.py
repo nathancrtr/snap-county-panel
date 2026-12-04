@@ -136,20 +136,25 @@ def test_april_2023_is_null_and_not_reported(rows):
     assert sum("not_reported" in r.flags for r in rows) == 159 * 2
 
 
-def test_copied_issuance_is_null_with_source_defect(rows):
+def test_copied_issuance_is_null_with_source_defect_in_both_months_of_each_pair(rows):
     # Fulton, April 2024: {"C":[26,6,202410,66694,24496609,381,...]}; May 2024:
-    # {"C":[8,202411,67369,24496609,383,...]}. The same dollars beside different households.
-    assert _pair(rows, FULTON, "2024-04") == [66694, 24496609]
+    # {"C":[8,202411,67369,24496609,383,...]}. The same dollars beside different households, and
+    # nothing says which month they belong to, so both months' dollars are null (decided
+    # 2026-12-04) and both months' households are kept.
+    assert _pair(rows, FULTON, "2024-04") == [66694, None]
     assert _pair(rows, FULTON, "2024-05") == [67369, None]
-    assert _one(rows, FULTON, "benefits_usd", "2024-05").flags == ("source_defect",)
-    assert _one(rows, FULTON, "households", "2024-05").flags == ()
+    for month in ("2024-04", "2024-05"):
+        assert _one(rows, FULTON, "benefits_usd", month).flags == ("source_defect",)
+        assert _one(rows, FULTON, "households", month).flags == ()
     # Appling, December 2021: {"C":[16,0,202206,1781,883587,495,...]}; November 2021:
     # {"C":[1,202205,1738,497,...],"R":32911}, where bit 7 says the issuance repeats the row above.
-    assert _pair(rows, APPLING, "2021-11") == [1738, 883587]
+    assert _pair(rows, APPLING, "2021-11") == [1738, None]
     assert _pair(rows, APPLING, "2021-12") == [1781, None]
+    # The months beside the pairs keep their dollars.
+    assert all(_one(rows, c, "benefits_usd", m).value is not None for c in (FULTON, APPLING) for m in ("2021-10", "2022-01", "2024-03", "2024-06"))
     defects = {(r.month, r.measure) for r in rows if "source_defect" in r.flags}
-    assert defects == {("2021-12", "benefits_usd"), ("2024-05", "benefits_usd")}
-    assert sum("source_defect" in r.flags for r in rows) == 159 * 2
+    assert defects == {(m, "benefits_usd") for m in ("2021-11", "2021-12", "2024-04", "2024-05")}
+    assert sum("source_defect" in r.flags for r in rows) == 159 * 4
 
 
 def test_refuses_a_county_month_built_from_two_rows(table_doc):
