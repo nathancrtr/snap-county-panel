@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ia/2026-12-04/iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "url": "https://idh-be.iowa.gov/api/v1/datasets/956/rows.csv",
+  "raw_sha256": "507720327304795edcb5aabf198deeafb7281a7acb0220708efe194d4aec4779",
+  "fetch_date": "2026-12-04",
+  "filter": "none: the zip byte for byte as archived, under a shorter name",
+  "why_this_file": "The only file the source publishes, and the first copy archived: every month from January 2011 to October 2026 in one CSV inside a zip. It holds the months before the window, which must be dropped (99 rows a month to December 2016, 100 from January 2017, when the DHS row starts), the first month of the window (October 2019), the baseline (July 2025) and the DHS row with no county code."
+}

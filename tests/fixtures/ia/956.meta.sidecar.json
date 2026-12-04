@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ia/2026-12-04/956.meta.json",
+  "url": "https://idh-be.iowa.gov/api/v1/datasets/956/",
+  "raw_sha256": "6c2efb2c61ee6d9eaa66737b9583822cd5f867ea62f9572d8494b21b433d10e7",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "The hub's metadata for the dataset, fetched in the same run as the zip: numRows 18928 and coverage January 2011 to October 2026, which the export is held to."
+}
