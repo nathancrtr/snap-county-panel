@@ -68,6 +68,7 @@ import datetime
 import json
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -81,7 +82,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase
+from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -549,6 +550,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     rows_of = units.filter(pl.col("measure").is_in(PAGE_MEASURES)).sort("month", "measure").partition_by("source_unit_id", as_dict=True)
     population = _population(inp, units)
     county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
+    # How many rows cover each county: a row is one whole county where it alone covers its county.
+    covering = Counter(c for uid in county_of for c in ((county_of[uid],) if county_of[uid] else inp.members.get(uid, ())))
     unit_records, off_map, unit_docs, usable_ends = [], [], {}, {}
     for uid in sorted(cells):
         if (uid,) not in rows_of:
@@ -568,7 +571,9 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         pop = population.get(uid) if is_place else None
         rec_u = {
             "source_unit_id": uid,
-            "name": inp.unit_names.get(uid),
+            # The page's name for the row: a source's capitals are not printed (words.page_name).
+            "name": page_name(inp.unit_names.get(uid),
+                              _county_name(inp, st, county) if county and covering[county] == 1 else None),
             "county_fips": county,
             "county_name": _county_name(inp, st, county) if county else None,
             "member_county_fips": members,
@@ -669,7 +674,7 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
         members = sorted(feature["member_county_fips"])
         out.append({
             "units": ids,
-            "name": feature["name"],
+            "name": page_name(feature["name"], None),
             "member_county_fips": members,
             "member_counties": [{"fips": f, "name": _county_name(inp, st, f)} for f in members],
             "base_month": headline["baseline_month"],

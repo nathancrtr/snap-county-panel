@@ -299,3 +299,35 @@ def check_words(obj: Any, where: str) -> None:
     elif isinstance(obj, (list, tuple)):
         for i, v in enumerate(obj):
             check_words(v, f"{where}[{i}]")
+
+
+# --- row names -----------------------------------------------------------------------------
+
+# Words a name in capitals keeps as printed, being acronyms or a name's own spelling.
+NAME_AS_PRINTED = {"AESAP": "AESAP", "WPHS": "WPHS", "DHS": "DHS", "MNPRAIRIE": "MNPrairie"}
+NAME_SMALL_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to"})
+ROMAN = re.compile(r"^(?=[IVXLC]+$)C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
+
+
+def _title_word(word: str, first: bool) -> str:
+    if word in NAME_AS_PRINTED:
+        return NAME_AS_PRINTED[word]
+    if ROMAN.match(word):
+        return word
+    if not first and word.lower() in NAME_SMALL_WORDS:
+        return word.lower()
+    return "-".join(part[:1].upper() + part[1:].lower() for part in word.split("-"))
+
+
+def page_name(source: str | None, county_name: str | None) -> str | None:
+    """The name the page prints for a row. A source that spells its rows in capitals (Colorado,
+    Minnesota, Missouri, Mississippi, New Jersey) is not printed in capitals: a row that is one
+    whole county takes the county's Census name ("ADAMS" -> "Adams County", "HINDS COUNTY DHS
+    250+251+252" -> "Hinds County"), and any other row is put in title case, its small words in
+    lower case and Roman numerals and acronyms as printed ("MILLE-LACS-BAND TRIBE" ->
+    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed."""
+    if not source or not any(c.isalpha() for c in source) or source != source.upper():
+        return source
+    if county_name:
+        return county_name
+    return " ".join(_title_word(w, i == 0) for i, w in enumerate(source.split()))

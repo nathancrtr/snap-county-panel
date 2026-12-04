@@ -524,7 +524,11 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     waiver-end date and month and the clock month
     (`clock.py`: `waiver_ends` over `data/interim/abawd_waivers.parquet`,
     so `site data` needs `parse abawd`, and `clock_month`); one record per unit
-    (ids, name, FIPS or members, `is_place`; `base_month`, the state's
+    (ids, name, FIPS or members, `is_place`; the name is the source's unless
+    the source prints it in capitals, when a row that alone covers one county
+    takes the county's Census name and any other row is put in title case,
+    small words lower and Roman numerals and acronyms as printed, `words.page_name`,
+    decided 2026-12-03; the Parquet keeps no name and the parsers are unchanged; `base_month`, the state's
     segment base, July 2025 wherever the current segment has it;
     `persons_base` and latest persons, change, deviation from the state,
     2025 population, `rate_base` at the base, `small` under 500 persons at

@@ -1193,7 +1193,7 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
         assert linked <= anchors, s["source_id"]
     # Facts from the source notes, not from a build. The rows that are no place, by state:
     off = {st: sorted(r["name"] for r in d["page"]["rows"] if not r["is_place"]) for st, d in states.items()}
-    assert off["tx"] == ["CALL CENTER", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
+    assert off["tx"] == ["Call Center", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
     assert off["ia"] == ["DHS"] and off["ct"] == ["Out of State", "Unknown"]
     assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 11
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])
@@ -1207,6 +1207,44 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_no_row_of_the_real_build_is_named_in_capitals(real_site):
+    # Five sources spell their rows in capitals. A row that is one whole county is named by the
+    # Census; any other is put in title case. The search entry and the row's own page agree.
+    named = {(st, r["source_unit_id"]): r["name"] for rel, d in real_site.items() if rel.startswith("states/")
+             for st in [rel[7:9]] for r in d["page"]["rows"]}
+    assert {k: named[k] for k in [("co", "co:08001"), ("mn", "mn:37"), ("mn", "mn:88"), ("mn", "mn:74"), ("mo", "mo:29001"),
+                                  ("mo", "mo:not_available"), ("nj", "nj:34003"), ("ms", "ms:10"), ("il", "il:cook")]} == {
+        ("co", "co:08001"): "Adams County",          # ADAMS
+        ("mn", "mn:37"): "Lac qui Parle County",     # LAC QUI PARLE
+        ("mn", "mn:88"): "Mille-Lacs-Band Tribe",    # MILLE-LACS-BAND TRIBE, no county
+        ("mn", "mn:74"): "MNPrairie",                # MNPRAIRIE, three counties
+        ("mo", "mo:29001"): "Adair County",          # ADAIR
+        ("mo", "mo:not_available"): "Not Available",  # NOT AVAILABLE
+        ("nj", "nj:34003"): "Bergen County",         # BERGEN
+        ("ms", "ms:10"): "Adams County",             # ADAMS COUNTY DHS
+        ("il", "il:cook"): "Cook County",            # COOK COUNTY
+    }
+    caps = sorted(n for n in named.values() if n and re.search(r"[A-Z]{2,}[a-z]*\s+[A-Z]{2,}|^[A-Z]{3,}$", n))
+    assert caps == ["AESAP", "WPHS"]
+    search = {e["source_unit_id"]: e["name"] for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
+    assert search["co:08001"] == "Adams County" and search["mn:88"] == "Mille-Lacs-Band Tribe"
+    assert real_site["units/co/08001.json"]["page"]["title"] == "Adams County"
+
+
+def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
+    from snap_panel.site.words import page_name
+    assert page_name("ADAMS", "Adams County") == "Adams County"
+    assert page_name("HINDS COUNTY DHS 250+251+252", "Hinds County") == "Hinds County"
+    assert page_name("LAKE OF THE WOODS", None) == "Lake of the Woods"
+    assert page_name("DISTRICT II OFFICE", None) == "District II Office"
+    assert page_name("MILLE-LACS-BAND TRIBE", None) == "Mille-Lacs-Band Tribe"
+    assert page_name("AESAP", None) == "AESAP"
+    # A name the source prints in mixed case is its own, whatever the county is called.
+    assert page_name("New York City", None) == "New York City" and page_name("St. Louis City", "St. Louis city") == "St. Louis City"
+    assert page_name(None, "Adams County") is None and page_name("061", None) == "061"
 
 
 @real
