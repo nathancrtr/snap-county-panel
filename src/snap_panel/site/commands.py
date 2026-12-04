@@ -113,6 +113,13 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         if topo.exists():
             combined[st] = [p for p in feature_properties(topo.read_text(), st) if p["combined"]]
     fns_as_of = pl.read_parquet(interim_dir / "fns_state_monthly.parquet", columns=["data_as_of"])["data_as_of"].max()
+    county_names = {c.county_fips: c.name for c in load_counties()}
+    if "ct" in present:
+        # Connecticut's units are its nine planning regions, which the 2020 codes file predates;
+        # their names come from the Census file its towns are summed with.
+        from snap_panel.crosswalk.ct import region_names
+
+        county_names.update(region_names())
     return Inputs(
         panel=panel,
         reconciliation={st: pl.read_parquet(panel_dir / f"reconciliation_{st}.parquet") for st in present},
@@ -120,7 +127,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         unit_names=names,
         popest=pl.read_parquet(interim_dir / "census_popest_county.parquet"),
         members=unit_members(),
-        county_names={c.county_fips: c.name for c in load_counties()},
+        county_names=county_names,
         combined=combined,
         notes=notes,
         archive_paths=archive_paths,
