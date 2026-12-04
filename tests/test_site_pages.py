@@ -1003,7 +1003,7 @@ def test_the_flows_block_links_the_chart_note_to_its_paragraph_and_says_the_waiv
 
 
 CODE_NAMES = sorted(f for f in FLAGS if "_" in f)
-NOT_SAID = re.compile(r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|" + "|".join(CODE_NAMES), re.IGNORECASE)
+NOT_SAID = re.compile(r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|\bnull\b|`|" + "|".join(CODE_NAMES), re.IGNORECASE)
 
 
 def _strings(obj, path=""):
