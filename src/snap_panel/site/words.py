@@ -195,6 +195,12 @@ FLAG_PHRASES: dict[str, str | None] = {
 }
 
 
+# Flags whose phrase, where it holds in every month of a table, is said once in the table's
+# note instead of in each row (Massachusetts: every county in every month leaves out the counts
+# the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here".
+SAID_ONCE = ("omits_withheld",)
+
+
 def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
     """The flag's phrase for a table row, None where it has none on purpose. A flag with no
     entry is refused."""

@@ -684,7 +684,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
         `fns_files`, indexes into `fna_files`. A month with no count on
         either side has no row. `months_note` says
         once what holds for a long run of months (Texas's State Office row
-        has no count from September 2025); `months_caption`.
+        has no count from September 2025), and what a flag listed in
+        `words.SAID_ONCE` says of every month, taken out of the rows
+        (Massachusetts: "Each of Massachusetts's counts here leaves out
+        counts the source withheld."); `months_caption`.
       - `rows`, in the state file's order of units: `source_unit_id`,
         `value` at the headline month, `change_12_pct`, `change_july_pct`,
         `share_pct` (persons only, and null for a row that shares a
@@ -722,7 +725,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       `note`, the same sentence for the row's own event months, or null), `index`
       (the row and its state, each 100 at the first month both are drawn:
       `base_month`, `title`, and `months`, `unit` and `state` as parallel
-      lists) and `month_notes` (month to the row's own flags in words).
+      lists), `month_notes` (month to the row's own flags in words) and
+      `months_note` (a phrase that holds in every month, said once instead:
+      "Each of Suffolk County's counts here leaves out counts the source
+      withheld", or null).
       The table's rows are the `months` the unit file already carries.
     - `national.json` gains `home`, built for every panel state whichever
       states a build names: `heading`, `opening`, `facts` and

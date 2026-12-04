@@ -567,6 +567,17 @@ def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     assert pages.partial_gap_note("Indiana", one, words) == "Indiana's line is not drawn in the month in which not every county has a count."
 
 
+def test_a_phrase_that_holds_in_every_month_is_said_once():
+    withheld = "Leaves out counts the source withheld"
+    notes = [[withheld, "FNA's count is a first release"], [withheld]]
+    assert pages.said_once(notes, "Massachusetts's") == "Each of Massachusetts's counts here leaves out counts the source withheld."
+    assert notes == [["FNA's count is a first release"], []]
+    # Where one month lacks it, every month keeps it.
+    some = [[withheld], []]
+    assert pages.said_once(some, "Massachusetts's") is None and some == [[withheld], []]
+    assert pages.said_once([], "Massachusetts's") is None
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
     # 850 / 840 - 1 = 1.190476 percent.
@@ -1224,6 +1235,17 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_massachusetts_says_once_that_its_counts_leave_out_what_the_source_withheld(real_site):
+    once = "Each of Massachusetts's counts here leaves out counts the source withheld."
+    for measure, bm in real_site["states/ma.json"]["page"]["by_measure"].items():
+        assert once in bm["months_note"], measure
+        assert not any("withheld" in n for r in bm["months"] for n in r["notes"]), measure
+    suffolk = real_site["units/ma/25025.json"]["page"]["by_measure"]["persons"]
+    assert suffolk["months_note"] == "Each of Suffolk County's counts here leaves out counts the source withheld."
+    assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
 
 
 @real

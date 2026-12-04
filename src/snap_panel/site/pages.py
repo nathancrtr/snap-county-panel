@@ -43,7 +43,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
     check_words, count, date_name, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     signed_pct, word_count, words_list,
 )
@@ -657,7 +657,25 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
             "rows_counted": counted.get(m, 0), "rows": n_rows.get(m, 0),
             "fns_files": fns_files if r["fns_value"] is not None else [],
         })
+    once = said_once([t["notes"] for t in table if t["state_value"] is not None], f"{name}'s")
+    if once:
+        note = f"{note} {once}" if note else once
     return table, note
+
+
+def said_once(notes: list[list[str]], whose: str) -> str | None:
+    """Where a SAID_ONCE flag's phrase is among the notes of every month that has a count, it is
+    taken out of each (the lists are changed in place) and returned as one sentence for the
+    table's note: "Each of Massachusetts's counts here leaves out counts the source withheld."
+    notes: each counted month's notes. None where no such phrase holds in every month."""
+    out = []
+    for f in SAID_ONCE:
+        phrase = flag_phrase(f)
+        if notes and all(phrase in n for n in notes):
+            for n in notes:
+                n.remove(phrase)
+            out.append(f"Each of {whose} counts here {phrase[0].lower()}{phrase[1:]}.")
+    return " ".join(out) or None
 
 
 def _map(name: str, words: dict[str, str], hm: str, state_change: dict | None, why_none: str | None, table: list[dict],
@@ -1295,11 +1313,13 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                 phrase = flag_phrase(f, **words)
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
+        months_note = said_once([month_notes[m] for m, r in own.items() if r.value is not None and m in month_notes]
+                                if all(m in month_notes for m, r in own.items() if r.value is not None) else [], f"{title}'s")
         month_notes = {m: v for m, v in month_notes.items() if v}
         hm = headline_month(own)
         if hm is None:
             by_measure[measure] = {"headline": None, "sentence": f"{title} has no month with a complete count of {mw['noun']}.",
-                                   "chart": None, "index": None, "month_notes": month_notes}
+                                   "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note}
             continue
         chs = changes(own, hm)
         s_chs = changes(srows, hm)
@@ -1334,6 +1354,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                       "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words)},
             "index": index,
             "month_notes": month_notes,
+            "months_note": months_note,
         }
 
     facts = []
