@@ -27,9 +27,13 @@ const TILE = {
   HI: [7, 0], TX: [7, 3], FL: [7, 8],
 };
 
-/** Ink that reads on a fill: white on a dark one, near-black on a light one. */
+/** Ink that reads on a fill: white or black, whichever has the higher contrast with it (WCAG's
+ * ratio), which is 4.58 to 1 or more on any fill. */
 function textOn(fill) {
-  return d3.lab(fill).l < 58 ? "#ffffff" : "#111111";
+  const { r, g, b } = d3.rgb(fill);
+  const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? "#ffffff" : "#000000";
 }
 
 /**
@@ -52,8 +56,10 @@ export function tileGrid({ states, sparks, fill, tokens, hrefOf }) {
     el.style.gridColumn = String(col + 1);
     el.style.background = bg;
     el.style.color = textOn(bg);
-    el.setAttribute("aria-label", `${s.name}, ${fmtPct(c12)}`);
-    el.title = `${s.name}: ${fmtPct(c12)}`;
+    // The change and the months it runs between, as the data labels them.
+    const said = [fmtPct(c12), c12 == null ? null : s.fna.change_12_label].filter(Boolean).join(", ");
+    el.setAttribute("aria-label", `${s.name}, ${said}`);
+    el.title = `${s.name}: ${said}`;
     const head = document.createElement("span");
     head.className = "tile-head";
     const name = document.createElement("strong");

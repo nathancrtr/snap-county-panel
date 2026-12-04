@@ -17,7 +17,7 @@ export function tokens() {
     bg: v("bg"), fg: v("fg"), muted: v("muted"), rule: v("rule"), surface: v("surface"),
     blue: v("blue"), blueAlt: v("blue-alt"), orange: v("orange"), gray: v("gray"), band: v("band"),
     seqLo: v("seq-lo"), seqHi: v("seq-hi"), divNeg: v("div-neg"), divMid: v("div-mid"), divPos: v("div-pos"),
-    hatch: v("hatch"), font: v("font"), stack: [1, 2, 3, 4, 5].map((i) => v(`stack-${i}`)),
+    hatch: v("hatch"), font: v("font"), stack: [1, 2, 3, 4, 5].map((i) => v(`stack-${i}`)), under: parseFloat(v("under")) || 0.42,
   };
 }
 
@@ -117,18 +117,25 @@ function timeFrame({ start, end, width, band, rules = [], t, marginLeft = 46, ma
   // Ticks: as many as fit without their labels meeting.
   const n = monthIndex(end) - monthIndex(start) + 1;
   const perMonth = plotW / n;
-  const step = [3, 6, 12, 24, 48].find((s) => perMonth * s >= (s >= 12 ? 40 : 72)) ?? 48;
+  // A tick a month where a year or less is drawn (a series that began at a recent break).
+  const step = [1, 3, 6, 12, 24, 48].find((s) => perMonth * s >= (s >= 12 ? 40 : 72)) ?? 48;
   const ticks = d3.utcMonth.range(monthDate(start), new Date(+monthDate(end) + 864e5))
     .filter((d) => (step >= 12 ? d.getUTCMonth() === 0 && d.getUTCFullYear() % (step / 12) === 0 : d.getUTCMonth() % step === 0));
   const x = { type: "utc", domain: [x0, x1], ticks, tickFormat: d3.utcFormat(step >= 12 ? "%Y" : "%b %Y"), label: null };
   return { x, before, after: [...ruleMarks, ...labelMarks], marginTop, marginLeft, marginRight };
 }
 
+/** A line's width and opacity by its weight: "under" is the wide, light line a thin "over" line
+ * is drawn on, so both show where the two counts are the same (FNA's under the state's). */
+const weightOf = (l, t) => (l.weight === "under" ? { width: 6, opacity: t.under } : l.weight === "over" ? { width: 1.6, opacity: 1 }
+  : { width: l.color === "blue" ? 2.2 : 2, opacity: 1 });
+
 /**
- * Lines over months. spec: {title, start, end, lines: [{label, color, points: [{m, v, z, first, date, when}]}],
- * rules, percent, index}. A null v is a gap; a line never runs from one z to another; a point
- * marked first is hollow. A point may carry its own date (a week's last day) and `when`, the
- * words its tooltip names it by; otherwise it is drawn at its month.
+ * Lines over months. spec: {title, start, end, lines: [{label, color, weight, labeled, points: [{m, v, z, first, date, when}]}],
+ * rules, percent, index, pointLabels: [{month, label}]}. A null v is a gap; a line never runs
+ * from one z to another; a point marked first is hollow. A point may carry its own date (a
+ * week's last day) and `when`, the words its tooltip names it by; otherwise it is drawn at its
+ * month. A point label is written beside its month's point on the line marked `labeled`.
  */
 export function lineChart(spec, { width, height = 320, band, range = "all", yFormat, yDomain, shade }) {
   const t = tokens();
@@ -148,11 +155,25 @@ export function lineChart(spec, { width, height = 320, band, range = "all", yFor
     // A point with no neighbor in its own series would draw no line; it is a dot instead.
     const isolated = l.pts.filter((p, i) => p.v != null
       && !(l.pts[i - 1]?.v != null && l.pts[i - 1].z === p.z) && !(l.pts[i + 1]?.v != null && l.pts[i + 1].z === p.z));
-    marks.push(Plot.line(l.pts, { x: "date", y: "v", z: "z", stroke: l.stroke, strokeWidth: l.color === "blue" ? 2.2 : 2, curve: "linear" }));
-    marks.push(Plot.dot(isolated.filter((p) => !p.first), { x: "date", y: "v", r: 3.5, fill: l.stroke }));
+    const w = weightOf(l, t);
+    marks.push(Plot.line(l.pts, { x: "date", y: "v", z: "z", stroke: l.stroke, strokeWidth: w.width, strokeOpacity: w.opacity, curve: "linear",
+      strokeLinecap: "round", strokeLinejoin: "round" }));
+    marks.push(Plot.dot(isolated.filter((p) => !p.first), { x: "date", y: "v", r: Math.max(3.5, w.width / 2 + 1), fill: l.stroke, fillOpacity: w.opacity }));
   }
   for (const l of lines) {
     marks.push(Plot.dot(l.pts.filter((p) => p.first && p.v != null), { x: "date", y: "v", r: 3.5, fill: t.bg, stroke: l.stroke, strokeWidth: 1.6 }));
+  }
+  // A month the data labels at its point: a dot there and the label beside it, toward the
+  // wider side of the chart, at the point's own height (the line leaves a dip or a jump steeply).
+  const named = lines.find((l) => l.labeled);
+  const [d0, d1] = frame.x.domain;
+  for (const pl of (named ? spec.pointLabels ?? [] : [])) {
+    const p = named.pts.find((q) => q.m === pl.month && q.v != null);
+    if (!p) continue;
+    const left = (p.date - d0) / (d1 - d0) > 0.55;
+    marks.push(Plot.dot([p], { x: "date", y: "v", r: 3.2, fill: named.stroke }));
+    marks.push(Plot.text([p], { x: "date", y: "v", text: () => pl.label, textAnchor: left ? "end" : "start", dx: left ? -8 : 8,
+      fill: t.fg, stroke: t.bg, strokeWidth: 4 }));
   }
   marks.push(...frame.after);
   const fmtV = spec.percent ? (v) => `${v.toFixed(1)}%` : spec.index ? (v) => v.toFixed(1) : fmtInt;
@@ -200,7 +221,7 @@ export function barChart({ title, start, end, rows, labels, colors, rules }, { w
   });
 }
 
-/** The key: lines only, or blocks for bars. items: [{label, color, kind}]. */
+/** The key: lines, each at its chart weight, or blocks for bars. items: [{label, color, kind, weight}]. */
 export function key(items) {
   const t = tokens();
   const el = document.createElement("div");
@@ -208,7 +229,11 @@ export function key(items) {
   for (const it of items) {
     const svg = d3.create("svg").attr("width", 26).attr("height", 12).attr("aria-hidden", "true");
     if (it.kind === "block") svg.append("rect").attr("x", 4).attr("y", 0).attr("width", 18).attr("height", 12).attr("fill", t[it.color] ?? it.color);
-    else svg.append("line").attr("x1", 0).attr("x2", 26).attr("y1", 6).attr("y2", 6).attr("stroke", t[it.color] ?? it.color).attr("stroke-width", 2.2);
+    else {
+      const w = weightOf(it, t);
+      svg.append("line").attr("x1", 3).attr("x2", 23).attr("y1", 6).attr("y2", 6).attr("stroke", t[it.color] ?? it.color)
+        .attr("stroke-width", w.width).attr("stroke-opacity", w.opacity).attr("stroke-linecap", "round");
+    }
     const span = document.createElement("span");
     span.append(svg.node(), it.label);
     el.append(span);

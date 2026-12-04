@@ -11,7 +11,6 @@ import { CONTACT, mailtoURL, reportHash, reportMessage, reportPrefill } from "./
 
 const DATA = "../data/site/";
 const METHODS = "../docs/methods.md";
-const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 // The report form's labels for the page's measures, as the measure control names them.
 const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
 const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
@@ -46,7 +45,8 @@ function h(tag, attrs = {}, ...kids) {
 /** Append what is there, skipping the parts a page leaves out (null, false). */
 const put = (el, ...kids) => el.append(...kids.flat(Infinity).filter((k) => k != null && k !== false));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const unitHash = (uid) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}`;
+/** A row's page; `measure` where the page it is reached from shows a measure other than its first. */
+const unitHash = (uid, measure) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}${measure ? `?measure=${measure}` : ""}`;
 /** An archived file's address, each part escaped (file names carry spaces). */
 const archived = (path) => `../${path.split("/").map(encodeURIComponent).join("/")}`;
 const widthOf = (el) => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 640));
@@ -86,15 +86,37 @@ function rangeToggle(show, ui, redraw) {
 function monthCell(m, notes, files) {
   return [h("span", { class: "wide-only" }, fmtMonth(m)), h("span", { class: "narrow-only" }, fmtMonthShort(m)),
     notes?.length ? h("span", { class: "sub narrow-only" }, notes.join(". ")) : null,
-    files?.length ? h("span", { class: "sub narrow-only" }, fileCell(files)) : null];
+    files?.length ? h("span", { class: "sub narrow-only" }, fileCell(files, true)) : null];
 }
 
-/** One archived file as a link, or several behind "N files", listed in place when opened. */
-function fileCell(files) {
+/** One archived file as a link, or several behind "N files", listed in place when opened. The
+ * link's text is the file's name, cut to its cell's width by the stylesheet; `short`, under a
+ * month at phone width, makes it "file". Either way the title gives the whole name and the fetch date. */
+function fileCell(files, short = false) {
   if (!files.length) return "";
-  const a = (f) => h("a", { href: archived(f.path), title: f.fetched_text ?? null }, f.name);
-  if (files.length === 1) return a(files[0]);
-  return h("details", { class: "files" }, h("summary", {}, `${files.length} files`), h("ul", {}, files.map((f) => h("li", {}, a(f)))));
+  const a = (f, brief) => h("a", { href: archived(f.path), title: [f.name, f.fetched_text].filter(Boolean).join(". "),
+    "aria-label": brief ? `file ${f.name}` : null }, brief ? "file" : f.name);
+  if (files.length === 1) return a(files[0], short);
+  return h("details", { class: "files" }, h("summary", {}, `${files.length} files`), h("ul", {}, files.map((f) => h("li", {}, a(f, false)))));
+}
+
+/** The sentence that names, once, the file or files every month of a table was read from
+ * (`files_once` in the data), as a note under the table's heading; more than three files are
+ * listed behind their count. Null where the months differ and the table keeps its column. */
+function filesOnce(once, fileOf) {
+  if (!once) return null;
+  const files = once.paths.map(fileOf).filter(Boolean);
+  return [h("p", { class: "table-note" }, namingFiles(once.text, files)),
+    files.length > 3 ? h("div", { class: "table-note" }, fileCell(files)) : null];
+}
+
+/** Move to a section of the page and put the keyboard at its heading. */
+function jumpTo(id) {
+  const sec = document.getElementById(id);
+  if (!sec) return;
+  sec.scrollIntoView();
+  const hd = sec.querySelector("h2");
+  if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); }
 }
 
 /** A sentence from the data that names archived files: each file's name, where it appears, is
@@ -126,10 +148,11 @@ function tableBits(title, note) {
   return { heading: h("h2", { id: hid }, title), note: note ? h("p", { class: "table-note", id: nid }, note) : null, labelledBy: hid, describedBy: nid };
 }
 
-/** A chart's months as a table, behind a disclosure under it. */
-function chartTable(columns, rows, noun = "months") {
-  const t = dataTable({ columns, rows, limit: 24, noun, state: {} });
-  return h("details", { class: "panel-table" }, h("summary", {}, "Show the months as a table"), t);
+/** A chart's months as a table, behind a disclosure under it: named by the chart's title, with its CSV. */
+function chartTable(columns, rows, { label, file, noun = "months" }) {
+  const t = dataTable({ columns, rows, limit: 24, noun, state: {}, label });
+  return h("details", { class: "panel-table" }, h("summary", {}, "Show the months as a table"),
+    h("p", { class: "more" }, downloadLink(t, file)), t);
 }
 
 // --- the home page -------------------------------------------------------------------
@@ -163,7 +186,7 @@ function buildHome(ctx, { nat, manifest }, main) {
     chartTable([
       { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
       { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
-    ], [...path].reverse()));
+    ], [...path].reverse(), { label: c.title, file: "snap-country-months.csv" }));
 
   // Every state: the coverage table.
   const nouns = [...new Set(home.states.map((s) => s.noun))];
@@ -202,17 +225,15 @@ function buildHome(ctx, { nat, manifest }, main) {
     h("div", { class: "keyline" }, h("span", {}, tk.label), ramp({ color: fill, domain: tk.domain, ticks: tk.ticks, width: 220, label: tk.label }), h("span", {}, tk.bold)));
 
   // Getting the data.
+  // The sentences are the data's (`home.data`); the citation and the license are the footer's.
   const dl = manifest?.downloads ?? {};
+  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: METHODS, "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
   const data = h("section", { class: "sec getdata", id: "data" },
     h("h2", {}, "Get the data"),
     h("p", {}, home.data.sentence, " ",
-      h("a", { href: `${DATA}panel.parquet`, download: "" }, "Download panel.parquet"), dl["panel.parquet"] ? ` (${fmtBytes(dl["panel.parquet"].bytes)}).` : "."),
+      h("a", { href: `${DATA}panel.parquet`, download: "" }, home.data.download), dl["panel.parquet"] ? ` (${fmtBytes(dl["panel.parquet"].bytes)}).` : "."),
     h("pre", {}, h("code", {}, ["import polars as pl", "panel = pl.read_parquet(\"panel.parquet\")", "panel.filter(pl.col(\"measure\") == \"persons\")"].join("\n"))),
-    h("p", {}, h("a", { href: `${DATA}dictionary.json` }, "The dictionary"), " defines every column, measure and flag. ",
-      h("a", { href: METHODS }, "The methods note"), " says how the dataset is built. ",
-      h("a", { href: `${DATA}fetch_log.jsonl` }, "The fetch log"), " lists every archived file with its address and SHA-256 hash."),
-    manifest?.citation ? h("p", {}, "Cite as: ", manifest.citation.text) : null,
-    h("p", {}, licenseSentence()));
+    h("p", {}, home.data.guide.map((g, i) => [i ? " " : null, h("a", { href: guideHref[g.file] }, g.link), ` ${g.rest}`])));
 
   put(main, 
     h("h1", {}, home.heading),
@@ -243,9 +264,11 @@ function boldFigures(text, figures) {
   return out;
 }
 
-function licenseSentence() {
-  return ["The data and the documentation are under ", h("a", { href: CC_BY }, "CC BY 4.0"),
-    ": use them for anything, with attribution. The code is under the MIT License; the archived state files are as the agencies published them."];
+/** The manifest's license sentence, the license's name in it a link. */
+function licenseSentence(license) {
+  if (!license) return null;
+  const [before, after] = license.text.split(license.link);
+  return [before, h("a", { href: license.url }, license.link), after, " "];
 }
 
 // --- a state -----------------------------------------------------------------------------
@@ -305,54 +328,61 @@ function buildState(ctx, { s, geo }, main) {
 
   // The chart: the state's count and FNA's, from the series the state file carries.
   const series = s.series[ui.measure].months.filter((r) => r.month >= bm.chart.start && r.month <= bm.chart.end);
-  const lines = [{ label: bm.chart.lines[0], color: "blue",
+  const withFna = bm.chart.lines.length > 1;
+  const lines = [{ label: bm.chart.lines[0], color: "blue", weight: withFna ? "over" : null, labeled: true,
     points: series.map((r) => ({ m: r.month, v: r.usable ? r.state_value : null, z: r.segment })) }];
-  if (bm.chart.lines.length > 1) {
-    lines.push({ label: bm.chart.lines[1], color: "orange",
+  if (withFna) {
+    lines.push({ label: bm.chart.lines[1], color: "orange", weight: "under",
       points: series.map((r) => ({ m: r.month, v: r.fns_usable ? r.fns_value : null, z: "fna", first: FIRST_RELEASE.some((f) => r.fns_flags.includes(f)) })) });
   }
-  // Drawn in reverse: FNA's line first and the state's over it. The key keeps the state's first.
-  const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines: [...lines].reverse() };
+  // Drawn in reverse: FNA's line first, wide and light, and the state's thin over it, so both
+  // show where they are the same. The key keeps the state's first.
+  const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines: [...lines].reverse(),
+    pointLabels: bm.chart.point_labels };
   const chartSec = h("section", { class: "sec", id: "chart" },
     secHead(h("h2", { class: "chart-title" }, bm.chart.title), rangeToggle(bm.chart.since_2023, ui, redraw)),
     drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
-    lines.length > 1 ? key(lines.map((l) => ({ color: l.color, label: l.label }))) : null,
+    lines.length > 1 ? key(lines.map((l) => ({ color: l.color, label: l.label, weight: l.weight }))) : null,
     bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null);
 
-  const others = h("p", { class: "other-pages" },
-    s.flows ? h("a", { href: `#/state/${st}/flows` }, s.flows.link) : null,
-    h("a", { href: `${DATA}states/${st}.json`, download: `snap-${st}.json` }, "Download this state's data (JSON)"));
+  // The line under the chart: the way to each part of the page below it, and to the state's other page.
+  const carry = ui.measure !== page.opens_on ? ui.measure : null;
+  const jump = (id, text) => h("a", { href: `#${ctx.path}?${carry ? `measure=${carry}&` : ""}chart=${id}`,
+    onclick: (e) => { e.preventDefault(); jumpTo(id); } }, text);
+  const others = h("nav", { class: "other-pages", "aria-label": "On this page" },
+    jump("rows", cap(page.row_words.many)), jump("months", "Month by month"),
+    s.flows ? h("a", { href: `#/state/${st}/flows` }, s.flows.link) : null);
 
   put(main, 
     crumbs(["#/", "All states"], s.name),
     h("h1", {}, s.name),
-    h("p", { class: "source-line" }, page.source_sentence),
+    h("p", { class: "source-line" }, page.subtitle),
     measureControl(page, ui, redraw),
     leadBlock(hl),
     hl.note ? h("p", { class: "words muted" }, hl.note) : null,
     h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
     bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
     chartSec, others,
-    rowsSection(ctx, s, bm, ui), mapSection(s, bm, geo), monthsSection(s, bm, ui));
+    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry), monthsSection(s, bm, ui));
   return s.name;
 }
 
-function rowsSection(ctx, s, bm, ui) {
+function rowsSection(ctx, s, bm, ui, carry) {
   const page = s.page;
   const info = new Map(page.rows.map((r) => [r.source_unit_id, r]));
   const rows = bm.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
   const hasShare = rows.some((r) => r.share_pct != null);
   const columns = [
     { label: cap(page.row_words.one), cls: "name", sort: (r) => r.name, csv: (r) => r.name,
-      cell: (r) => [h("a", { href: unitHash(r.source_unit_id) }, r.name), r.label ? h("span", { class: "mark" }, r.label) : null] },
+      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.name), r.label ? h("span", { class: "mark" }, r.label) : null] },
     { label: fmtMonth(bm.headline.month), num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
     ...bm.change_columns.map((c, i) => ({ label: c.label, num: true, cls: i ? "wide-only" : null, sort: (r) => r[c.key], cell: (r) => fmtPct(r[c.key]), csv: (r) => r[c.key] ?? "" })),
     hasShare ? { label: "Share of residents", num: true, cls: "wide-only", sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
   ].filter(Boolean);
   ui.rows ??= {};
-  const noun = rows.length > page.places ? "rows" : page.row_words.many;
-  const tb = tableBits(page.rows_heading, bm.rows_caption);
-  const table = dataTable({ columns, rows, limit: 20, noun, state: ui.rows, filterOf: (r) => r.name, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  // The heading's number and the "Show all" count are the same rows, named by the data.
+  const tb = tableBits(bm.rows_heading, bm.rows_caption);
+  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => r.name, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
   const filter = h("input", { class: "filter", type: "search", placeholder: `Filter ${page.row_words.many}`, "aria-label": `Filter ${page.row_words.many}`,
     value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
   return h("section", { class: "sec", id: "rows" },
@@ -360,11 +390,10 @@ function rowsSection(ctx, s, bm, ui) {
     tb.note, table);
 }
 
-function mapSection(s, bm, geo) {
+function mapSection(s, bm, geo, carry) {
   const info = bm.map;
-  if (!info.drawn || !geo) {
-    return h("section", { class: "sec", id: "map" }, h("p", { class: "words" }, info.sentence ?? ""));
-  }
+  // No map where no change can shade it: the table's note has said why, and that is enough.
+  if (!info.drawn || !geo) return null;
   const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.name]));
   const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
   const combinedOf = (f) => (f.properties.combined
@@ -378,7 +407,7 @@ function mapSection(s, bm, geo) {
   const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
   const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
     h("h3", {}, e.label),
-    h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
+    h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id, carry) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
   const keySlot = h("div", { class: "keyline" });
   const slot = h("div", { class: "map-wrap" });
   drawn(slot, (el) => {
@@ -387,7 +416,7 @@ function mapSection(s, bm, geo) {
     el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: info.title,
       fillOf: (f) => { const v = valueOf(f).dev; return v == null ? null : color(v); },
       tipOf: (f) => `${nameOf(f)}: ${fmtPct(valueOf(f).change)}`,
-      hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0]) : null) }));
+      hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0], carry) : null) }));
     keySlot.replaceChildren(ramp({ color, domain: [-info.extent_pts, info.extent_pts], ticks: info.ticks, width: Math.min(340, widthOf(keySlot)),
       hatchLabel: info.hatch_label, label: info.ticks.map((k) => k.label).join(", ") }));
   });
@@ -400,18 +429,24 @@ function monthsSection(s, bm, ui) {
   const page = s.page;
   const withFna = bm.comparison.month != null;
   const filesOf = (r) => r.files.map((i) => page.files[i]);
+  // Where one file holds every month the note names it once and the table has no column for it;
+  // the CSV keeps the path on every row, and every note the page says once (`notes_csv`).
+  const once = bm.files_once;
   const columns = [
-    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, filesOf(r)), csv: (r) => r.month },
+    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, once ? [] : filesOf(r)), csv: (r) => r.month },
     { label: bm.chart.lines[0], num: true, cell: (r) => fmtInt(r.state_value), csv: (r) => r.state_value ?? "" },
     withFna ? { label: bm.chart.lines[1], num: true, cell: (r) => fmtInt(r.fns_value), csv: (r) => r.fns_value ?? "" } : null,
     withFna ? { label: "Difference", num: true, cell: (r) => fmtPct(r.difference_pct), csv: (r) => r.difference_pct ?? "" } : null,
-    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
-    { label: "Source file", cls: "wide-only", tdCls: "file", cell: (r) => fileCell(filesOf(r)), csv: (r) => filesOf(r).map((f) => f.path).join(" ") },
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => (r.notes_csv ?? r.notes).join("; ") },
+    { label: "Source file", cls: "wide-only", tdCls: "file", csvOnly: Boolean(once), cell: (r) => fileCell(filesOf(r)), csv: (r) => filesOf(r).map((f) => f.path).join("; ") },
   ].filter(Boolean);
   ui.months ??= {};
   const tb = tableBits("Month by month", [bm.months_caption, bm.months_note].filter(Boolean).join(" ") || null);
   const table = dataTable({ columns, rows: bm.months, limit: 18, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
-  return h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`)), tb.note, table,
+  return h("section", { class: "sec", id: "months" },
+    secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`),
+      h("a", { href: `${DATA}states/${s.source_id}.json`, download: `snap-${s.source_id}.json` }, "Download this state's data (JSON)")),
+    tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), table,
     withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null);
 }
 
@@ -468,7 +503,7 @@ function buildFlows(ctx, { s }, main) {
       ...keys.map((k, i) => ({ label: p.labels[k], num: true, cls: i < 3 ? null : "wide-only", cell: (r) => fmtV(k, r.values[k]), csv: (r) => r.values[k] ?? "" })),
       { label: "Notes", cls: "wide-only notes-col", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
     ];
-    const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {} });
+    const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {}, label: p.title });
     if (columns.length > 10) table.classList.add("dense");
     return h("section", { class: "sec", id: p.id },
       secHead(h("h2", { class: "chart-title" }, p.title)),
@@ -521,12 +556,15 @@ function buildUnit(ctx, { s, u }, main) {
   ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
 
   const pts = (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end);
-  const count = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules,
-    lines: [{ label: page.title, color: "blue", points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
+  const count = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
+    lines: [{ label: page.title, color: "blue", labeled: true, points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
+  // Compared with the state: the data's index holds one series only, the latest, so no line here
+  // crosses a break. The chart runs over the index's own months, so a series that began at a
+  // break opens on the break's rule, labeled as the count chart labels it.
   const ix = bm.index;
   const compared = ix && { title: ix.title, start: ix.months[0], end: ix.months[ix.months.length - 1], rules: bm.chart.rules, index: true,
-    lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i] })) },
-      { label: page.title, color: "blue", points: ix.months.map((m, i) => ({ m, v: ix.unit[i] })) }] };
+    lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
+      { label: page.title, color: "blue", points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
   const spec = ui.view === "index" ? compared : count;
 
   // Every month: one row per month, a column per measure, the selected measure's notes, the files.
@@ -535,25 +573,35 @@ function buildUnit(ctx, { s, u }, main) {
   const months = [...byMonth.keys()].sort().reverse().map((m) => {
     const rs = byMonth.get(m);
     const paths = [...new Set(rs.map((r) => r.archive_path).filter(Boolean))].sort();
+    // What the table's note says once of every month with a count goes back on those months in the CSV.
+    const value = rs.find((r) => r.measure === ui.measure)?.value;
     return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: bm.month_notes[m] ?? [],
+      notesCsv: [...(value != null ? bm.months_once ?? [] : []), ...(bm.month_notes[m] ?? [])],
       files: paths.map((p) => fetched.get(p) ?? { path: p, name: p.split("/").pop() }) };
   });
+  const once = page.files_once;
   const columns = [
-    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, r.files), csv: (r) => r.month },
+    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, once ? [] : r.files), csv: (r) => r.month },
     ...page.measures.map((m) => ({ label: m.label, num: true, cell: (r) => fmtInt(r.values[m.key]), csv: (r) => r.values[m.key] ?? "" })),
-    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
-    { label: "Source file", cls: "wide-only", tdCls: "file", cell: (r) => fileCell(r.files), csv: (r) => r.files.map((f) => f.path).join(" ") },
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notesCsv.join("; ") },
+    { label: "Source file", cls: "wide-only", tdCls: "file", csvOnly: Boolean(once), cell: (r) => fileCell(r.files), csv: (r) => r.files.map((f) => f.path).join("; ") },
   ];
   ui.months ??= {};
-  const tb = tableBits("Every month", bm.months_note ?? null);
+  // The same table as a state's, under the same name.
+  const tb = tableBits("Month by month", bm.months_note ?? null);
   const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  // Back to the state on the measure this page shows, where the state has it and opens on another.
+  const back = ui.measure !== s.page.opens_on && s.page.measures.some((m) => m.key === ui.measure) ? `?measure=${ui.measure}` : "";
 
   put(main, 
-    crumbs(["#/", "All states"], [`#/state/${s.source_id}`, page.state], page.title),
+    crumbs(["#/", "All states"], [`#/state/${s.source_id}${back}`, page.state], page.title),
     h("h1", {}, page.title),
     page.label ? h("p", { class: "source-line" }, page.label) : null,
     measureControl(page, ui, redraw),
     h("p", { class: "answer" }, answer(bm.sentence, page.state)),
+    // Where the number comes from, in one sentence, and the way to the notes.
+    h("p", { class: "words muted" }, page.source_sentence ? [page.source_sentence, " "] : null,
+      h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
     h("section", { class: "sec", id: "chart" },
       secHead(h("h2", { class: "chart-title" }, spec.title),
         ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
@@ -561,10 +609,10 @@ function buildUnit(ctx, { s, u }, main) {
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
       bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null),
-    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note, table),
-    h("section", { class: "sec", id: "facts" },
-      page.facts.length ? h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text)))) : null,
-      h("p", { class: "words" }, page.source_sentence, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), ".")));
+    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
+      filesOnce(once, (p) => fetched.get(p)), table),
+    page.facts.length ? h("section", { class: "sec", id: "facts" },
+      h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text))))) : null);
   return page.title;
 }
 
@@ -596,20 +644,24 @@ function later(slot) {
 }
 
 /** The months a state's count is more than 2 percent from FNA's, as a table behind a disclosure. */
-function outsideTable(cmp) {
+function outsideTable(cmp, st) {
   const columns = [{ label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
     ...cmp.outside_table.map((c) => ({ label: c.label, num: true, cell: (r) => fmtPct(r.pct[c.key]), csv: (r) => r.pct[c.key] ?? "" }))];
-  const t = dataTable({ columns, rows: cmp.outside, limit: 1000, noun: "months", state: {} });
-  return h("details", { class: "panel-table outside" }, h("summary", {}, `Show the ${cmp.outside.length} months`), t);
+  const t = dataTable({ columns, rows: cmp.outside, limit: 1000, noun: "months", state: {}, label: cmp.outside_caption });
+  return h("details", { class: "panel-table outside" }, h("summary", {}, cmp.outside_summary),
+    h("p", { class: "more" }, downloadLink(t, `snap-${st}-months-outside-2-percent.csv`)), t);
 }
 
 function buildNotes(ctx, { notes }, main) {
+  if (ctx.state && !notes.states.some((n) => n.anchor === ctx.state)) throw new Error(`no notes for the state ${ctx.state}`);
   ctx.report = () => ({});
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
-  const ratioChart = (name, m, c) => {
-    const vals = c.series.map((p) => p.pct);
+  const ratioChart = (st, m, c) => {
+    // A month the data marks as not drawn (a one-month event, said in the chart's note) is a gap
+    // in the line and sets no axis; the table under the chart keeps it.
+    const vals = c.series.filter((p) => p.drawn).map((p) => p.pct);
     const spec = { title: c.chart.title, start: c.chart.start, end: c.chart.end, rules: [], percent: true,
-      lines: [{ label: c.chart.title, color: "blue", points: c.series.map((p) => ({ m: p.month, v: p.pct })) }] };
+      lines: [{ label: c.chart.title, color: "blue", points: c.series.map((p) => ({ m: p.month, v: p.drawn ? p.pct : null })) }] };
     const yDomain = [Math.min(c.chart.band[0] - 2, Math.floor(d3.min(vals)) - 1), Math.max(c.chart.band[1] + 2, Math.ceil(d3.max(vals)) + 1)];
     const slot = h("div", { class: "chart ratio" });
     slot.draw = () => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 200, yDomain, shade: c.chart.band, yFormat: (v) => `${v}%` }));
@@ -621,7 +673,7 @@ function buildNotes(ctx, { notes }, main) {
       chartTable([
         { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
         { label: c.chart.title, num: true, cell: (r) => (r.pct == null ? "—" : `${r.pct.toFixed(1)}%`), csv: (r) => r.pct ?? "" },
-      ], [...c.series].reverse()));
+      ], [...c.series].reverse(), { label: c.chart.title, file: `snap-${st}-${m}-percent-of-fna.csv` }));
   };
   const section = (n) => {
     const cmp = n.comparison;
@@ -635,8 +687,8 @@ function buildNotes(ctx, { notes }, main) {
         cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)),
         cmp.outside_lead ? h("p", {}, cmp.outside_lead) : null,
         cmp.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
-        cmp.outside_table ? outsideTable(cmp) : null,
-        cmp.measures.map((m) => ratioChart(n.name, m, cmp.by_measure[m]))] : null,
+        cmp.outside_table ? outsideTable(cmp, n.source_id) : null,
+        cmp.measures.map((m) => ratioChart(n.source_id, m, cmp.by_measure[m]))] : null,
       n.standing.length ? [h("h3", {}, "Standing notes"), n.standing.map(entry("h4"))] : null,
       n.events.length ? [h("h3", {}, "Dated events"), n.events.map(entry("h4"))] : null,
       n.flows.length ? [h("h3", {}, n.links.flows), n.flows.map((fl) => [h("h4", {}, fl.title), fl.paragraphs.map((p) => h("p", { id: p.id }, p.text))])] : null,
@@ -658,7 +710,7 @@ function buildNotes(ctx, { notes }, main) {
       h("h2", {}, "Terms used in the month tables"),
       h("p", { class: "muted" }, notes.glossary_intro),
       h("dl", { class: "glossary" }, notes.glossary.flatMap((g) => [
-        h("dt", {}, g.term, h("code", {}, `(${g.codes.join(", ")})`)), h("dd", {}, g.text)])))));
+        h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null), h("dd", {}, g.text)])))));
   return notes.title;
 }
 
@@ -908,7 +960,7 @@ function footer(ctx, manifest) {
   return [
     manifest?.citation ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
       h("a", { href: manifest.citation.url }, manifest.citation.url)) : null,
-    h("p", {}, licenseSentence(), " ", ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
+    h("p", {}, licenseSentence(manifest?.license), ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
     built ? h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet`, title: built.panel_sha256 }, `panel.parquet ${built.panel_sha256.slice(0, 12)}`),
       `; FNA's counts as of ${fmtDate(built.fns_data_as_of)}.`) : null,
     themeControl(),
@@ -930,8 +982,8 @@ function parse() {
   const chart = params.get("chart");
   const measure = /^[a-z_]+$/.test(params.get("measure") ?? "") ? params.get("measure") : null;
   const st = /^[a-z]{2}$/.test(parts[1] ?? "") ? parts[1] : null;
-  if (parts[0] === "notes" && parts.length <= 2) {
-    return { view: "notes", path: "/notes", anchor: chart ?? (parts[1] && /^[a-z]{2}$/.test(parts[1]) ? parts[1] : null) };
+  if (parts[0] === "notes" && (parts.length === 1 || (parts.length === 2 && st))) {
+    return { view: "notes", path: "/notes", state: st, anchor: chart ?? st };
   }
   if (parts[0] === "known-issues" && parts.length === 1) {
     const s = params.get("state");
@@ -939,16 +991,21 @@ function parse() {
   }
   if (parts[0] === "report" && parts.length === 1) return { view: "report", path: "/report", prefill: reportPrefill(params) };
   if (parts[0] === "state" && st && parts[2] === "flows" && parts.length === 3) return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart };
-  if (parts[0] === "state" && st && parts.length === 2) {
+  // The old router opened a state's page whatever followed its code, and a row's page whatever
+  // followed its id (#/state/oh/extra, #/unit/oh/hamilton/extra); those keep opening.
+  if (parts[0] === "state" && st) {
     if (chart && (PANEL_IDS.test(chart) || chart === "mechanism")) {
       return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart === "mechanism" ? null : chart };
     }
     return { view: "state", st, path: `/state/${st}`, measure, anchor: chart ? OLD_STATE_SECTIONS[chart] ?? chart : null };
   }
-  if (parts[0] === "unit" && st && /^[A-Za-z0-9_.-]+$/.test(parts[2] ?? "") && !/^\.+$/.test(parts[2]) && parts.length === 3) {
+  if (parts[0] === "unit" && st && /^[A-Za-z0-9_.-]+$/.test(parts[2] ?? "") && !/^\.+$/.test(parts[2])) {
     return { view: "unit", st, id: parts[2], path: `/unit/${st}/${parts[2]}`, measure, anchor: chart ? OLD_UNIT_SECTIONS[chart] ?? chart : null };
   }
-  return { view: "home", path: "/", anchor: chart };
+  if (!parts.length) return { view: "home", path: "/", anchor: chart };
+  // Any other address (#/garbage, #/state/OH, #/report/x) names no page. The old router showed
+  // the home page for these, under an address that was not the home page's.
+  throw new Error(`no page at ${path}`);
 }
 
 const VIEWS = {
@@ -957,7 +1014,7 @@ const VIEWS = {
     return { nat, manifest };
   }, buildHome],
   state: [loadState, buildState],
-  flows: [async (ctx) => ({ s: await load(`states/${ctx.st}.json`) }), buildFlows],
+  flows: [async (ctx) => { await hasPage(ctx.st); return { s: await load(`states/${ctx.st}.json`) }; }, buildFlows],
   unit: [loadUnit, buildUnit],
   notes: [async () => ({ notes: await load("notes.json") }), buildNotes],
   report: [loadReport, buildReport],
@@ -1008,6 +1065,8 @@ async function render({ keepScroll = false } = {}) {
   let title = null;
   try {
     ctx = parse();
+    // The header's search box is left off the home page, which has its own (style.css).
+    document.documentElement.dataset.view = ctx.view;
     ctx.ui = uiFor(ctx);
     const [loadFn, build] = VIEWS[ctx.view];
     const [data, manifest] = await Promise.all([loadFn(ctx), load("manifest.json").catch(() => null)]);
@@ -1022,10 +1081,14 @@ async function render({ keepScroll = false } = {}) {
   } catch (e) {
     if (seq !== renderSeq) return;
     redraws.clear();
+    document.documentElement.dataset.view = "missing";
     console.warn(e);
     main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
       h("a", { href: "#/" }, "Back to all states"), "."));
-    foot.replaceChildren(...footer(ctx, null).filter(Boolean));
+    // The footer keeps its citation and license where the manifest loads.
+    const manifest = await load("manifest.json").catch(() => null);
+    if (seq !== renderSeq) return;
+    foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
     title = "Not found";
   }
   document.title = `${title ?? "SNAP"} · SNAP county panel`;

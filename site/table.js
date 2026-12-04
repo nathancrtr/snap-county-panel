@@ -17,13 +17,15 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 /**
- * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel}]; the first
- * column heads each row. rows: the table's rows in their opening order. limit: rows shown
- * before "Show all". noun: what the rows are ("counties", "months"). state: kept across
- * redraws (sort, filter, open). filterOf(row): the text a filter matches. labelledBy and
- * describedBy: the ids of the heading and the note that name the table.
+ * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel, csvOnly}]; the
+ * first column heads each row; a `csvOnly` column is in the download and not on the page.
+ * rows: the table's rows in their opening order. limit: rows shown before "Show all". noun:
+ * what the rows are ("counties", "months"). state: kept across redraws (sort, filter, open).
+ * filterOf(row): the text a filter matches. labelledBy and describedBy: the ids of the heading
+ * and the note that name the table; `label` names one that has no heading of its own.
  */
-export function dataTable({ columns, rows, limit, noun, state, filterOf, labelledBy, describedBy }) {
+export function dataTable({ columns: every, rows, limit, noun, state, filterOf, labelledBy, describedBy, label }) {
+  const columns = every.filter((c) => !c.csvOnly);
   state.sort ??= null;
   const wrap = el("div", { class: "tbl-wrap" });
   const visible = () => {
@@ -58,7 +60,7 @@ export function dataTable({ columns, rows, limit, noun, state, filterOf, labelle
     const body = shown.map((r) => el("tr", {}, columns.map((c, i) => el(i === 0 ? "th" : "td",
       { class: cls(c, c.tdCls), scope: i === 0 ? "row" : null }, c.cell(r)))));
     wrap.replaceChildren(...[
-      el("div", { class: "tbl" }, el("table", { "aria-labelledby": labelledBy ?? null, "aria-describedby": describedBy ?? null },
+      el("div", { class: "tbl" }, el("table", { "aria-labelledby": labelledBy ?? null, "aria-label": labelledBy ? null : label ?? null, "aria-describedby": describedBy ?? null },
         el("thead", {}, head), el("tbody", {}, body))),
       q && !total ? el("p", { class: "more muted" }, `No ${noun} match “${state.filter}”.`) : null,
       limit && total > limit && !q ? el("p", { class: "more" }, el("button", { type: "button", class: "linklike", "aria-expanded": String(!!state.open),
@@ -77,7 +79,7 @@ export function dataTable({ columns, rows, limit, noun, state, filterOf, labelle
       const v = c.cell(r);
       return v instanceof Node ? v.textContent : Array.isArray(v) ? v.map((x) => (x instanceof Node ? x.textContent : x ?? "")).join(" ") : v;
     };
-    const cols = columns.filter((c) => c.csv !== false);
+    const cols = every.filter((c) => c.csv !== false);
     return d3.csvFormatRows([cols.map((c) => c.csvLabel ?? c.label), ...shown.map((r) => cols.map((c) => text(c, r) ?? ""))]);
   };
   return wrap;

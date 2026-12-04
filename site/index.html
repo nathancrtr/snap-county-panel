@@ -10,6 +10,8 @@
       const t = localStorage.getItem("snap-panel-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
+    // The home page has its own search box; the header's is left off it from the first paint.
+    if (/^#?\/?(\?.*)?$/.test(location.hash)) document.documentElement.dataset.view = "home";
   </script>
   <!-- One typeface, served from fonts/ beside the page so a visitor's browser asks no
        third party for it; style.css declares it. -->

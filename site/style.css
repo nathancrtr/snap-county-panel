@@ -32,6 +32,9 @@
   --blue: #2a78d6;
   --blue-alt: #173f74;
   --orange: #eb6834;
+  /* The opacity of a line drawn wide under another (FNA's count under a state's): light in
+     both themes, and less faint on the dark ground, where a thin share of orange goes brown. */
+  --under: 0.42;
   --gray: #8a8984;
   --band: #ececea;
   --seq-lo: #f1eff7;
@@ -61,6 +64,7 @@
     --surface: #2a2c30;
     --link: #8cbcf5;
     --blue-alt: #9cc6f7;
+    --under: 0.62;
     --band: #2b2c2f;
     --seq-lo: #2a2733;
     --seq-hi: #cdb6ff;
@@ -86,6 +90,7 @@
   --surface: #2a2c30;
   --link: #8cbcf5;
   --blue-alt: #9cc6f7;
+  --under: 0.62;
   --band: #2b2c2f;
   --seq-lo: #2a2733;
   --seq-hi: #cdb6ff;
@@ -152,6 +157,8 @@ header.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .search li.none { color: var(--muted); cursor: default; font-size: 0.82rem; }
 .search .opt-detail { color: var(--muted); font-size: 0.82rem; }
 .big-search { max-width: 30em; margin: 0 0 8px; }
+/* The home page has its own search box, so the header's is left off it: one in view. */
+html[data-view="home"] header.site .search { display: none; }
 .big-search input { font-size: 1.125rem; padding: 9px 12px; border-color: var(--muted); }
 
 .crumbs { margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
@@ -232,17 +239,20 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .panel-table.outside table { width: auto; min-width: min(100%, 30em); }
 .tbl .month .sub { white-space: normal; overflow-wrap: anywhere; }
 .tbl td.notes { min-width: 12em; color: var(--muted); }
-.tbl td.file { overflow-wrap: anywhere; min-width: 13em; }
+/* A source file's name stays on one line, cut with an ellipsis; the link's title has it whole. */
+.tbl td.file { white-space: nowrap; }
+.tbl td.file > a { display: inline-block; max-width: 17em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .tbl .sub { display: block; color: var(--muted); font-size: 0.92em; margin: 0; }
-.tbl details.files summary { cursor: pointer; color: var(--link); }
-.tbl details.files ul { list-style: none; margin: 4px 0 2px; padding: 0; }
-.tbl details.files li { margin: 1px 0; }
+details.files summary { cursor: pointer; color: var(--link); }
+details.files ul { list-style: none; margin: 4px 0 2px; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+details.files li { margin: 1px 0; }
 .dense th, .dense td { padding-left: 4px; padding-right: 4px; }
 .dense table { font-size: 0.8rem; }
 .dense thead th { min-width: 0; }
 .dense thead th { min-width: 0; }
 .dense td.notes { min-width: 8em; }
-.table-note { font-size: 0.88rem; color: var(--muted); margin: 0 0 8px; max-width: 46em; }
+/* A long file name in a note (Iowa's) breaks rather than widening the page. */
+.table-note { font-size: 0.88rem; color: var(--muted); margin: 0 0 8px; max-width: 46em; overflow-wrap: break-word; }
 .table-note.under { margin-top: 10px; max-width: none; }
 .more { margin: 8px 0 0; font-size: 0.88rem; }
 .filter { font-size: 0.88rem; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--fg); width: 15em; max-width: 100%; }
@@ -342,6 +352,10 @@ a.tile:hover { box-shadow: inset 0 0 0 1px var(--tile-edge), inset 0 0 0 2px cur
   header.site { gap: 6px 14px; padding-top: 12px; padding-bottom: 10px; }
   .site-nav { order: 2; flex-basis: 100%; gap: 2px 14px; font-size: 0.82rem; }
   header.site .search { order: 3; flex-basis: 100%; max-width: none; }
+  /* A sort button is a 44 pixel target for a thumb, its label still on the header's last line. */
+  th .sort { display: inline-flex; align-items: flex-end; min-width: 44px; min-height: 44px; }
+  th.num .sort { justify-content: flex-end; }
+  th .sort::after { margin-left: 0.25em; }
   h1 { font-size: 1.45rem; }
   .wide-only { display: none !important; }
   .sec { margin: 34px 0; }
