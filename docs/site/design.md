@@ -410,16 +410,28 @@ pages' do.
 title that name the state ("Notes on Arizona's numbers"), then the link to
 the state's page and its applications and closures page. The parts are in
 the reader's order (decided 2026-12-04; `pages.SECTION_PARTS`): how the
-count compares with FNA's (the hand-written note on why the two differ,
-where the state has one, then the computed leads, then how far the months
-more than 2 percent from FNA's ran, with those months), what is counted, standing notes, dated events, the
-applications and closures notes, the latest months, when the files were
-fetched, and last the months: per measure, the state's count as a percent
-of FNA's, charted against the 98 to 102 percent band where some month
-both have published, a one-month event included, is outside it, and
-otherwise a table alone under a disclosure named by what the chart's title
-would say (decided 2026-12-04; `pages.ratio_chart_drawn`). The table under
-a chart, and the table alone, carry every month both have published. One
+count compares with FNA's, what is counted, standing notes, dated events,
+the applications and closures notes, the latest months, when the files
+were fetched, and last the months: per measure, the state's count as a
+percent of FNA's, charted against the 98 to 102 percent band where some
+month the line draws (a one-month event is left out of it) is outside
+it, and otherwise a table alone under a disclosure named by what the
+chart's title would say (decided 2026-12-04; `pages.ratio_chart_drawn`).
+The table under a chart, and the table alone, carry every month both
+have published.
+
+As built, the comparison opens on the hand-written note on why the two
+counts differ where `state-notes.yaml` sets the note's `ratio_leads`,
+which a person sets by reading it: true where the note is about how the
+counts compare, false where it is about something else (New York's and
+Wisconsin's benefit dollars, Louisiana's change of agency), and then it
+comes last in the part. Then the computed leads, per measure: the side
+of the band most months are on, with how many, and, for a measure with
+no chart, the side of FNA's count it is on ("and below it in each").
+Then the months more than 2 percent from FNA's: up to three as
+sentences, more as a table under a sentence giving how many, from when
+to when, and how far each count ran, leaving out a measure whose range
+the leading note already gives (`pages.ranges_in_note`). One
 line at the end links `#/notes` and its glossary. Of the 64 measures
 compared in December 2026, 42 keep a chart; the 22 drawn no more are
 Alabama's, Indiana's, Mississippi's, Missouri's, New York's, South
@@ -1130,24 +1142,30 @@ are drawn, event months among them, and marked (`index.note`,
       own how many are Wayback Machine captures and when they were
       captured); and `checked`. Beside those, each state's `title` (its page's
       `notes_link`), `why` (the hand-written ratio note, taken out of
-      `standing` and printed with the comparison) and `parts` (each part's
+      `standing` and printed with the comparison, and `first`, its
+      `ratio_leads`: whether it opens the comparison) and `parts` (each part's
       `key` and `heading`, in the order the page prints them, leaving out
       a part with nothing to say); `comparison.leads`, the sentences that
       open the comparison: per measure, the side of the band most months
       are on with how many ("more than 2 percent from FNA's in 42 of the 44
       months ..." where most are outside, "within 2 percent ... in 55 of the
       75" where most or half are inside), or the same or within the largest
-      difference in every month, said once of both measures where the two
-      read the same (`pages.lead_claim`, `pages.leads`); `outside_lead`
-      over more than three months then says only how far they ran; each
-      measure's `chart` carries `drawn`,
+      difference in every month, with the side of FNA's count where no
+      chart is drawn, said once of both measures where the two read the
+      same (`pages.lead_claim`, `pages.side_clause`, `pages.leads`);
+      `outside_lead` over more than three months then says how many,
+      from when to when and how far they ran; each measure's `chart`
+      carries `drawn`,
       and a chart not drawn has no `note`. `index` (decided 2026-12-04):
       its `heading`, the home block's `difference_heading` and
-      `difference_note`, `short_heading`, and `rows`, one per state with
-      notes in order of name, each its `source_id`, `name`, `anchor`,
-      `difference` (the home row's `fna_difference`, the same object) and
-      `short` (the state page's `comparison.short` for the measure it opens
-      on). `elsewhere`: the line at the end of a state's notes, as parts
+      `difference_note` (without its first-release sentence, which the
+      general note above the table makes, and with one saying which count
+      the sentences are about), `short_heading`, and `rows`, one per state
+      with notes in order of name, each its `source_id`, `name`, `anchor`,
+      `difference` (the home row's `fna_difference`, the same object),
+      `opens_on`, `short` (the state page's `comparison.short` for the
+      measure it opens on) and `short_measure` (that measure's noun where
+      it is not the one the note names, else null). `elsewhere`: the line at the end of a state's notes, as parts
       with an `anchor` where they link (`""` for the top of `#/notes`).
       `known-issues.json` is unchanged beside it.
   - `manifest.json`: the provenance block and every file a full `site data`
