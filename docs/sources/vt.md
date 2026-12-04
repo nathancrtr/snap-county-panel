@@ -1,6 +1,6 @@
 # Vermont (vt) — source verification
 
-Checked 2026-10-15 UTC (server `Date: Thu, 15 Oct 2026 06:04:28 GMT`).
+Checked 2026-10-15 UTC (server `Date: Thu, 15 Oct 2026 06:04:28 GMT`). Rechecked on 2026-12-04 UTC, when `snap-panel fetch vt --wayback` archived every month then reachable (§5, *Archive*).
 
 Vermont's SNAP is called 3SquaresVT, run by the Economic Services Division (ESD) of the Department for Children and Families (DCF).
 
@@ -12,13 +12,13 @@ Vermont's SNAP is called 3SquaresVT, run by the Economic Services Division (ESD)
   - "Monthly Participation Report": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-Participation-Report.pdf (statewide)
   - "Participation and Benefits": https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SVT-Participation-Benefits.pdf (statewide, by state fiscal year)
   - It also links "Vermont cities/towns", https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/Towns-County-District.pdf (`Last-Modified: Thu, 16 Jun 2022`), a lookup table from town to county to district office.
-- **Each file name is fixed and the file is overwritten every month.** The live site shows only the latest month. Headers for `3SqVT-County.pdf` on 2026-10-15: `Last-Modified: Mon, 05 Oct 2026 11:43:05 GMT`, `ETag: "{96CCB1CB-DE61-4720-A52C-4B07AD65B2CB},51"`. The `,51` is the SharePoint version number.
+- **Each file name is fixed and the file is overwritten every month.** The live site shows only the latest month. Headers for `3SqVT-County.pdf` on 2026-10-15: `Last-Modified: Mon, 05 Oct 2026 11:43:05 GMT`, `ETag: "{96CCB1CB-DE61-4720-A52C-4B07AD65B2CB},51"`. The `,51` is the SharePoint version number. On 2026-12-04 the ETag ended `,53` and `Last-Modified` was `Tue, 24 Nov 2026 15:41:54 GMT` (October 2026). Two downloads of that file, 16 minutes apart, had the same bytes: the file changes only when DCF uploads.
 - **Past months are in the SharePoint version history, which anonymous users can read.**
-  - The REST call `https://outside.vermont.gov/dept/DCF/_api/web/GetFileByServerRelativeUrl('/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf')/Versions` returned 200 (`application/atom+xml`, 11,074 bytes) to the project agent. It lists 10 prior versions, 41.0 to 50.0. Each entry has `d:ID`, `d:VersionLabel`, `d:Created` and `d:Url`.
-  - Each `d:Url` has the form `_vti_history/<ID>/Shared Documents/ESD/Reports/3SqVT-County.pdf`, where ID = 512 × major version (41.0 → 20992 … 50.0 → 25600). Each URL fetched with 200 as `application/pdf`, for example https://outside.vermont.gov/dept/DCF/_vti_history/25600/Shared%20Documents/ESD/Reports/3SqVT-County.pdf (July 2026).
+  - The REST call `https://outside.vermont.gov/dept/DCF/_api/web/GetFileByServerRelativeUrl('/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf')/Versions` returned 200 (`application/atom+xml`, 11,074 bytes) to the project agent. It lists 10 prior versions, 41.0 to 50.0 on 2026-10-15 and 43.0 to 52.0 on 2026-12-04. Each entry has `d:ID`, `d:VersionLabel`, `d:Created`, `d:Length` and `d:Url`. The feed's own bytes differ on every request (its `<id>` and `<updated>` elements are made for the request), though the versions it lists do not.
+  - Each `d:Url` has the form `_vti_history/<ID>/Shared Documents/ESD/Reports/3SqVT-County.pdf`, where ID = 512 × major version (41.0 → 20992 … 50.0 → 25600). Each URL fetched with 200 as `application/pdf`, for example https://outside.vermont.gov/dept/DCF/_vti_history/25600/Shared%20Documents/ESD/Reports/3SqVT-County.pdf (July 2026). A version keeps its ID and address while it is kept: 43.0 was 22016, created 2026-01-20, on both dates.
   - The same call for `3SqVT-District.pdf` also returns versions 41.0 to 50.0, created at the same times.
   - This route is not linked from DCF's pages. It is a standard SharePoint feature that the server serves without authentication. Whoever runs the archive step should decide whether to use it; it is the only source for most of the post-baseline months (§5).
-- The version history only keeps the **last 10 major versions**: 41.0, created 2025-10-02, is the oldest. July 2025 (version 40, by sequence) has already been dropped and was recovered from the Wayback Machine instead (§5).
+- The version history only keeps the **last 10 major versions**. On 2026-10-15 the oldest was 41.0 (August 2025, created 2025-10-02); July 2025 (version 40, by sequence) had already been dropped and survives in the Wayback Machine (§5). On 2026-12-04 the oldest was 43.0 (December 2025): 41.0 and 42.0 dropped out with the uploads of 2026-11-03 and 2026-11-24.
 
 ## 2. Format
 
@@ -47,7 +47,7 @@ Footer on both: "These figures are not fully reconciled with accounting totals."
 
 ## 5. Months
 
-All months below were read from the title line "By Vermont County for <Month> <YYYY>". Each title agrees with the `Microsoft Word - YYYY-MM.docx` metadata.
+All months below were read from the title line "By Vermont County for <Month> <YYYY>". Each title agrees with the `Microsoft Word - YYYY-MM.docx` metadata. The table is as of 2026-12-04; the archived copies are listed under *Archive* below.
 
 | month | where found | State Total households / recipients / allotments |
 |---|---|---|
@@ -57,8 +57,8 @@ All months below were read from the title line "By Vermont County for <Month> <Y
 | 2025-01 | Wayback 20250321081715 | 39482 / 65808 / $12,717,485 |
 | 2025-04 | Wayback 20250529090431 | 39354 / 64938 / $12,531,916 |
 | **2025-07** | Wayback 20250902005414 | 38759 / 63852 / $12,379,870 |
-| 2025-08 | version 41.0 (ID 20992, created 2025-10-02) | 38715 / 63744 / $12,406,743 |
-| 2025-09 | version 42.0 (21504, 2025-10-30); also Wayback 20251031190501, same size (192,689 bytes) | 38616 / 63480 / $12,328,167 |
+| ~~2025-08~~ | **lost**: version 41.0 (ID 20992, created 2025-10-02), read on 2026-10-15 and dropped from the version history on 2026-11-03; no Wayback capture, no copy kept | 38715 / 63744 / $12,406,743 (as read on 2026-10-15) |
+| 2025-09 | Wayback 20251031190501 (192,689 bytes); version 42.0 (21504, 2025-10-30) dropped on 2026-11-24 | 38616 / 63480 / $12,328,167 |
 | 2025-12 | version 43.0 (22016, 2026-01-20) | 37783 / 61409 / $12,093,382 |
 | 2026-01 | version 44.0 (22528, 2026-03-10) | 37779 / 61272 / $12,056,533 |
 | 2026-02 | version 45.0 (23040, 2026-04-13) | 37782 / 61039 / $11,941,052 |
@@ -67,24 +67,37 @@ All months below were read from the title line "By Vermont County for <Month> <Y
 | 2026-05 | version 48.0 (24576, 2026-06-30) | 36485 / 58742 / $11,458,886 |
 | 2026-06 | version 49.0 (25088, 2026-08-04) | 36448 / 58520 / $11,436,563 |
 | 2026-07 | version 50.0 (25600, 2026-09-03) | 36469 / 58465 / $11,423,397 |
-| 2026-08 | live file (version 51, `Last-Modified` 2026-10-05; footer date 9/16/2026) | 36424 / 58411 / $11,425,432 |
+| 2026-08 | version 51.0 (26112, 2026-10-05; footer date 9/16/2026) | 36424 / 58411 / $11,425,432 |
+| 2026-09 | version 52.0 (26624, 2026-11-03; footer 10/16/2026) | 36492 / 58626 / $11,443,080 |
+| 2026-10 | live file (version 53, `Last-Modified` 2026-11-24; footer 11/16/2026) | 36606 / 58770 / $12,006,504 |
 
-- Earliest seen: April 2023 (Wayback). Latest: August 2026 (live).
+- Earliest seen: April 2023 (Wayback). Latest: October 2026 (live, 2026-12-04).
 - **July 2025 is present**, but only in the Wayback Machine. Wayback has the full one-page county table for it.
-- **2026**: January through August are present, all except August from the version history.
+- **2026**: January through October are present, all except October from the version history.
 - **Gaps in Jan 2023 to Aug 2026**:
-  - Not found anywhere: 2023-01 to 2023-03, 2023-05 to 2024-08, 2024-10, 2024-11, 2025-02, 2025-03, 2025-05, 2025-06, 2025-10 and 2025-11.
+  - Not found anywhere: 2023-01 to 2023-03, 2023-05 to 2024-08, 2024-10, 2024-11, 2025-02, 2025-03, 2025-05, 2025-06, 2025-08, 2025-10 and 2025-11: 28 of the 46 months from January 2023 to October 2026.
+  - **August 2025 was lost between October and December 2026.** It was read from version 41.0 on 2026-10-15 (the row above), but the copies went to `/tmp` and none survives; the version history dropped it on 2026-11-03, and Wayback never captured it. Only FNA's statewide figure remains.
   - The **district** report fills two of these at district level only: June 2023 (Wayback 20230805181149) and February 2025 (Wayback 20250325215522).
 - **October and November 2025.** The version history has no version between 42.0 (September 2025, created 2025-10-30) and 43.0 (December 2025, created 2026-01-20), and Wayback has no capture between 20251031 and 20260717. The two months appear never to have been posted as their own versions. The cause is unconfirmed. The FNA state file shows odd Vermont benefit figures for those months ($8,090,953 and $16,823,029).
-- Wayback CDX (`http://web.archive.org/cdx/search/cdx?url=outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf&output=json`) holds 7 captures with status 200, from 20230612 to 20251031. It also holds one 301 at 20260717011125, which Wayback replays as a 302 to the 20251031 capture. The district file has 8 captures with status 200 (20230612 to 20251031).
+- Wayback CDX (`http://web.archive.org/cdx/search/cdx?url=outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf&output=json`) holds 7 captures with status 200, from 20230612 to 20251031, each a different month. It also holds one 301 at 20260717011125, which Wayback replays as a 302 to the 20251031 capture. The district file has 8 captures with status 200 (20230612 to 20251031). Unchanged on 2026-12-04.
+
+### Archive
+
+`snap-panel fetch vt --wayback` (`fetch/vt.py`) archived 18 files on 2026-12-04, one per month, each with the month read from its page in the fetch log's `note`, plus the version feed (`versions.xml`) and the CDX listing (archive commit `54ab231` in `nathancrtr/snap-county-panel-archive`, 3.76 MB):
+
+- the live file, `vt/2026-12-04/3SqVT-County.pdf` (October 2026);
+- the 10 versions the feed listed, `vt/2026-12-04/version-<label>_3SqVT-County.pdf` (43.0, December 2025, to 52.0, September 2026), each logged against the `_vti_history/<ID>/...` address that served it;
+- the 7 Wayback captures, under their capture dates as `<timestamp>_3SqVT-County.pdf` (April 2023 to September 2025).
+
+A rerun stores nothing until DCF uploads: the live file is deduplicated by its bytes, the feed is stored only when the versions it lists change, and a version or capture already archived is not requested again. When DCF uploads, the new live file is stored and the month it replaces is stored again as a new version, at its `_vti_history` address. Months now archived: 2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-09, 2025-12 and 2026-01 to 2026-10.
 
 ## 6. Hazards
 
 - **Overwritten in place.** One fixed URL per report. A month not archived before the next upload survives only in the version history, and only for 10 more months.
-- **Version-history retention of 10 major versions.** Version 41.0 (August 2025) should be dropped when the September 2026 report is uploaded. The post-baseline months (August 2025 to July 2026) should therefore be archived now, from `_vti_history`. There may be minor or unpublished versions that the `/Versions` feed does not show; this was not checked.
-- **Undocumented route.** `_api/.../Versions` and `_vti_history/` are not linked from DCF and could be locked down without notice. The person running the archive step should decide whether to rely on them.
-- **Fetching.** No blocking. Every `outside.vermont.gov` and `dcf.vermont.gov` request returned 200 to the project agent; a browser agent also returned 200 on the county PDF. `web.archive.org` refused plain HTTP on port 80 for a few minutes ("Failed to connect … port 80"); the same requests over https succeeded.
-- **Lag.** The August 2026 report is dated 9/16/2026 in its footer but was uploaded 2026-10-05. Versions are uploaded 4 to 8 weeks after the benefit month.
+- **Version-history retention of 10 major versions.** Version 41.0 (August 2025) was dropped when the September 2026 report was uploaded (2026-11-03), before it was archived. December 2025 onward were archived on 2026-12-04 (§5, *Archive*); a month now survives the overwrite only if `fetch vt` runs between its upload and its eleventh successor's (version 41.0 went when 52 was uploaded). DCF uploaded twice in November 2026 (the 3rd and the 24th). There may be minor or unpublished versions that the `/Versions` feed does not show; this was not checked.
+- **Undocumented route.** `_api/.../Versions` and `_vti_history/` are not linked from DCF and could be locked down without notice. Settled 2026-12-04: `fetch vt` uses them, and logs each version against the `_vti_history` address that served it. Once the live file is fetched every month, the route matters only for the backlog.
+- **Fetching.** No blocking. Every `outside.vermont.gov` and `dcf.vermont.gov` request returned 200 to the project agent, on 2026-10-15 and on 2026-12-04; a browser agent also returned 200 on the county PDF. `fetch vt` sends only the project agent. `web.archive.org` refused plain HTTP on port 80 for a few minutes ("Failed to connect … port 80"); the same requests over https succeeded. On 2026-12-04 its CDX server answered one request 503, so `fetch vt` retries the listing.
+- **Lag.** The August 2026 report is dated 9/16/2026 in its footer but was uploaded 2026-10-05. Versions are uploaded 3 to 8 weeks after the benefit month ends (September 2026 on 2026-11-03, about 5 weeks; October 2026 on 2026-11-24, about 3.5).
 - **"Not fully reconciled with accounting totals."** Compared with the FNA state file (`FY25.xlsx` / `FY26.xlsx` from `data/raw/fns_state_monthly/2026-10-02/snap-zip-fy69tocurrent-9.zip`, read without copying it):
   - **Recipients** equal FNA persons exactly in every month compared: July 2025 63,852; December 2024 65,525; December 2025 61,409; January 2026 61,272; June 2026 58,520.
   - **Households** run 4 to 9 above FNA: July 2025 38,759 against 38,755; March 2026 36,768 against 36,760.
@@ -120,11 +133,7 @@ The July 2025 Wayback capture (https://web.archive.org/web/20250902005414id_/htt
 
 ## Parser brief
 
-1. Discover:
-   - Fetch the live `3SqVT-County.pdf`.
-   - Fetch the `/Versions` feed and every `_vti_history/<ID>/…/3SqVT-County.pdf` it lists.
-   - For months before August 2025, fetch the Wayback `id_` captures listed by CDX.
-   - Deduplicate by content hash; September 2025 exists both as version 42.0 and in Wayback.
+1. Discover: done by `fetch vt` (§5, *Archive*). Read every archived PDF and take the newest copy of each month; once a new upload lands, the same month is archived twice (as the live file and then as a version), with the same bytes expected.
 2. Month: parse `By Vermont County for <Month> <YYYY>` from line 3. Assert it agrees with the PDF metadata `Title` `Microsoft Word - <YYYY-MM>.docx`. Never use upload or capture dates as the month.
 3. Rows: regex `^([A-Z ]+ COUNTY|State Total) (\d+) (\d+) (\d+) \$([\d,]+) (\d+)%$`. Expect exactly 14 named counties plus `UNKNOWN COUNTY` plus `State Total`. Strip ` COUNTY` and map names to FIPS 50001 … 50027 (odd codes; the 14 Vermont rows of `data/raw/census_county_codes/*/national_county2020.txt`, Addison 001 to Windsor 027).
 4. `UNKNOWN COUNTY` is a non-geographic remainder unit with `county_fips` null. `State Total` is the state row. Assert that the 15 rows sum to it on all four count columns.
@@ -134,4 +143,4 @@ The July 2025 Wayback capture (https://web.archive.org/web/20250902005414id_/htt
    - `persons_children` (Children Under 18)
    - `benefits_usd` (Monthly Allotments)
    Drop the percentage column.
-6. Months to expect: 2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-08, 2025-09, 2025-12, and 2026-01 to 2026-08, a total of 17. Flag the gaps listed in §5. Do not interpolate.
+6. Months to expect from the archive of 2026-12-04: 2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-09, 2025-12, and 2026-01 to 2026-10, a total of 18. Flag the gaps listed in §5. Do not interpolate.

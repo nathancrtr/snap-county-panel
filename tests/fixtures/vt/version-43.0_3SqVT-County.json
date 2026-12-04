@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/vt/2026-12-04/version-43.0_3SqVT-County.pdf",
+  "url": "https://outside.vermont.gov/dept/DCF/_vti_history/22016/Shared%20Documents/ESD/Reports/3SqVT-County.pdf",
+  "raw_sha256": "25067a6f2403169dcae7a12c74b0253415b2ee2e6b3862eeed642fd787215562",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the oldest version SharePoint kept on 2026-12-04 (43.0), the one the next upload drops; its page reads 'By Vermont County for December 2025', State Total 37783 households and 61409 recipients, footer dated 1/16/2026"
+}

@@ -39,6 +39,7 @@ uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback cap
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
+uv run snap-panel fetch vt [--wayback]   # Vermont: DCF's 3SquaresVT county PDF, overwritten in place, and the 10 past versions SharePoint keeps (+ Wayback captures); the month read from each page goes in the log's note (archive only, no parser)
 uv run snap-panel fetch ut && uv run snap-panel parse ut   # Utah: the DWS workbook on Tableau Public (a zip holding a Hyper extract, every month since July 2012), stored only when the extract inside has changed; parse reads the newest copy with tableauhyperapi and prints the cells that differ from the copy before
 uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (about three years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
 uv run snap-panel fetch tx [--wayback] && uv run snap-panel parse tx  # Texas dashboard CSV (+ Wayback workbooks); parse reads every archived month
