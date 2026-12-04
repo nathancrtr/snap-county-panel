@@ -1334,7 +1334,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         facts.append({"label": f"Population, {population_year}", "text": count(pop)})
     return {
         "title": title,
-        "label": row["label"],
+        # The subtitle under the page's title: the state table's phrase, opening with a capital.
+        "label": row["label"][0].upper() + row["label"][1:] if row["label"] else None,
         "state": state_name,
         "opens_on": measures[0],
         "measures": [m for m in state_page["measures"] if m["key"] in measures],

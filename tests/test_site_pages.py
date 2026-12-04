@@ -530,6 +530,8 @@ def test_a_county_two_rows_serve_is_counted_once_and_neither_row_has_a_share(sit
     # prints no share of residents.
     north = site["units/ye/a.json"]["page"]
     assert (north["title"], north["by_measure"]["persons"]["headline"]["share"]) == ("North Office", None)
+    # Its subtitle is the table's phrase as a sentence's opening, with a capital.
+    assert north["label"] == "One of two offices serving Mu County"
     assert north["facts"] == [{"label": "County FIPS code", "text": "08001"}, {"label": "Also serving Mu County", "text": "South Office"}]
     assert north["by_measure"]["persons"]["sentence"].startswith("6,113 people received SNAP through North Office in September 2025.")
     south = site["units/ye/b.json"]["page"]
@@ -732,7 +734,7 @@ def test_the_county_page_opens_with_sentences(site):
     assert households["headline"]["share"] is None and households["sentence"].startswith("250 households in Alpha County received SNAP in October 2025. ")
     # A row that is no place has no share and says what it is.
     off = site["units/ya/900.json"]["page"]
-    assert off["label"] == "not a county; cases with no county" and off["facts"] == []
+    assert off["label"] == "Not a county; cases with no county" and off["facts"] == []
     assert off["by_measure"]["persons"]["sentence"].startswith("100 people were in Alabama's Specialty row in October 2025. ")
     assert off["by_measure"]["persons"]["headline"]["share"] is None
     assert off["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP in Alabama's Specialty row, by month"
