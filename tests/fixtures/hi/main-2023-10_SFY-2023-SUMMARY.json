@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/main-2023-10_SFY-2023-SUMMARY.pdf",
+  "url": "https://humanservices.hawaii.gov/wp-content/uploads/2023/10/SFY-2023-SUMMARY.pdf",
+  "raw_sha256": "c768e5a8224f901b04a7d0fe7de6ff46a9da9004d1309394f0878f5b16fbb258",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "layout A: ten pages a month, nothing beside the tables; the final SFY 2023 summary, with March and April 2023, the months either side of the household change"
+}

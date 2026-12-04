@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+  "url": "https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx",
+  "raw_sha256": "72f69058d21f0d711bc430499e139e928f0b17a8790d90fe2de0e25b9755905e",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the xlsx remake: July 2025 to May 2026 reported, June 2026 blank"
+}

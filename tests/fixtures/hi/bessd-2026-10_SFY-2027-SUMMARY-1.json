@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/bessd-2026-10_SFY-2027-SUMMARY-1.xls",
+  "url": "https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls",
+  "raw_sha256": "ccc1ddf2bf5eb0754adee55a91434fb0de8d626d22633024c20cc06ad6920dcb",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the xls workbook: July to September 2026 reported, October to June blank (categories empty, TOTAL 0)"
+}

@@ -1,9 +1,10 @@
 """The member counties of every source unit that spans more than one county.
 
-Five sources report a unit that is not a county and is made of counties:
+Six sources report a unit that is not a county and is made of counties:
 Illinois offices (32 of 53 serve several counties), New York City (one
 district, five counties), Minnesota's joint agencies, Ohio's two combined
-units, and Virginia's Roanoke County, which carries Salem city. Each crosswalk module lists its own members; this module
+units, Virginia's Roanoke County, which carries Salem city, and Hawaii's
+Maui Branch (Maui and Kalawao counties). Each crosswalk module lists its own members; this module
 pools them under the `source_unit_id` the panel carries, so the analysis can
 sum a county input (unemployment, population) to the unit.
 
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from snap_panel.crosswalk import il, mn, ny, oh, va
+from snap_panel.crosswalk import hi, il, mn, ny, oh, va
 from snap_panel.crosswalk.counties import counties_for_state
 
 
@@ -38,4 +39,5 @@ def unit_members(county_codes_path: Path | None = None) -> dict[str, tuple[str, 
         if len(unit.member_county_fips) > 1:
             out[unit.unit_id] = unit.member_county_fips
     out.update(va.combined_members())
+    out.update(hi.combined_members(county_codes_path))
     return out

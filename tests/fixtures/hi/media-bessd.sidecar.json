@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/media-bessd.json",
+  "url": "https://humanservices.hawaii.gov/bessd/wp-json/wp/v2/media?search=SFY&per_page=100",
+  "raw_sha256": "51d5d6c1080587f47d747880a6e4a74ad6f7e688d1c5cc25985e8b1cdea4ec90",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the BESSD sub-site media listing (search=SFY), read by fetch.hi"
+}
