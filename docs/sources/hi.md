@@ -30,8 +30,10 @@ claimed. The other months over 0.1 percent apart are January 2024 (persons 1.016
 households 1.014), July 2024 (0.992 and 0.992) and, for households, September 2021 (0.998).
 September 2026 is `fns_missing`.
 
-Benefits are the summaries' "COUPON ISSUANCE", whole dollars, gross; they run 0.4 to 1.9
-percent above FNA's net cost in most months. August 2021 is 0.740 (FNA $111,129,861 against
+Benefits are the summaries' "COUPON ISSUANCE", whole dollars, gross; they run 0 to 2 percent
+above FNA's net cost in 62 of the 80 months compared (median 0.7 percent above), 2.5 to 5.2
+percent above from February to June 2022 and 3.5 in March 2024, and less than 1 percent below
+in six months (2020-02, 2020-05, 2020-07, 2020-08, 2026-03, 2026-04). August 2021 is 0.740 (FNA $111,129,861 against
 the state's $82,247,744) and carries `fns_benefits_diverge`; February 2023 (0.950), January
 2022 (1.126), April and May 2023 (1.066, 1.083) and September 2023 (1.144) are inside the
 guard. No cause is claimed for any of them.
@@ -41,7 +43,7 @@ May and June 2021 and June 2026 are published nowhere: the last SFY 2021 summary
 the SFY 2026 summary leaves June blank and no later SFY 2026 file was posted. Each of the
 three months is null with `not_reported` in every row. FNA has all three.
 
-The units (decided 2026-12-04, HI-1) are the Oahu, Hawaii and Kauai branches, which are
+The units (decided 2026-12-04) are the Oahu, Hawaii and Kauai branches, which are
 Honolulu, Hawaii and Kauai counties by island, and `hi:maui_branch`, the Maui Branch, which
 "consists of Maui, Molokai and Lanai" (the files' acronym key) and so spans Maui County and
 Kalawao County, on Molokai, which has no row: `county_fips` null, its two counties listed in
@@ -50,7 +52,7 @@ two counties merged and its population is theirs summed. The island rows (Maui, 
 Lanai) are checked to sum to the Maui Branch and are not units. The STATE row is `hi:state`
 (`state_total`); the four branches sum to it in every month and measure.
 
-Households before April 2023 (decided 2026-12-04, HI-2). From May 2020 to March 2023 the
+Households before April 2023 (decided 2026-12-04). From May 2020 to March 2023 the
 summaries count households on another basis: the GA and SSI categories, about 4,300 and
 13,200 households in April 2020, fall to 1,275 and 528 in May 2020 and to a few dozen from
 July 2021, and come back in April 2023 (3,105 and 12,422). Households rose 8.0 percent into
@@ -161,14 +163,15 @@ source line reads "HAWI REPORT KHQA3C2R (FSP MONTHLY SUMMARY)" (PDF footer).
   with a temporary file name ("a22c2e7b-….xls") or "SFY 2021 SUMMARY" as the first line;
   months not yet reported print each island and branch row as a lone "0". One-month PDFs
   (`SFY-2023-SUMMARY-may.pdf`, ten pages) sit beside the cumulative files for SFY 2020 to
-  2024. The SFY 2024 and SFY 2025 PDFs posted in 2025 are 63 pages, three a month, with the
-  acronym key printed beside the rows. SFY 2025 has PDF editions (March, April and June
-  2025) before its xls ones.
+  2024. The two summaries posted in March 2025, of SFY 2024 and SFY 2025, are 63 pages, three
+  a month, with the acronym key printed beside the rows; the other SFY 2024 and SFY 2025
+  cumulative PDFs (187 and 203 pages) print ten pages a month, nothing beside the rows. SFY
+  2025 has PDF editions (March, April and June 2025) before its xls ones.
 - **SFY 2023, SFY 2024: PDF**, a print of the workbook with a clean text
   layer. SFY 2023 is 121 pages (an acronym page, then ten pages per month:
-  "NUMBER OF PERSONS" with households and issuance, then breakdown pages); SFY
-  2024 is 63 pages (state totals, three pages per month, island totals, the
-  388A sheets). Each page heads "SFY 2023 SUMMARY" / "(JAN)".
+  "NUMBER OF PERSONS" with households and issuance, then breakdown pages); the final SFY
+  2024 file (posted March 2025) is 63 pages (state totals, three pages per month, island
+  totals, the 388A sheets). Each page heads "SFY 2023 SUMMARY" / "(JAN)".
 - **SFY 2025, SFY 2027: xls** (BIFF, `application/vnd.ms-excel`), 23 sheets:
   `Acronym Key`, `JUL` … `JUN`, `STATE TOTALS`, `OAHU TOTALS`, `HAWAII
   TOTALS`, `KAUAI TOTALS`, `MAUI (ISLAND) TOTALS`, `MOLOKAI TOTALS`, `LANAI
@@ -210,8 +213,8 @@ branch subtotal, and the state.
   plus `TOTAL`.
 - So the panel gets three county units and the Maui Branch, one unit spanning Maui and
   Kalawao counties, since its islands include Molokai, where Kalawao lies (corrected
-  2026-12-04, HI-1: this note first gave the branch Maui County's code and said no unit spans
-  counties; see *In brief*). The island detail inside the branch is not a unit.
+  2026-12-04: this note first gave the branch Maui County's code and said no unit spans
+  counties; see *In brief*, on the units). The island detail inside the branch is not a unit.
 
 ## 4. Measures
 
@@ -296,7 +299,7 @@ assistance category.
 - **Unreported months:** 0 in the xls, blank in the xlsx. A 0 STATE row means
   not yet reported, not zero recipients.
 - **Category break in April 2023.** (2026-12-04: the stretch began in May 2020; see *In
-  brief*, HI-2.) In the SFY 2023 PDF, March 2023 shows GA
+  brief*, on households before April 2023.) In the SFY 2023 PDF, March 2023 shows GA
   3 and SSI 91 households; April 2023 shows GA 3,105 and SSI 12,422, with NPA
   households falling from 85,459 to 65,532 and total households from 86,953 to
   83,110, while persons barely moved (155,789 to 155,150). The category split,

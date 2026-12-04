@@ -720,6 +720,24 @@ def test_fetch_refuses_a_linked_summary_the_listings_do_not_name(tmp_path):
         fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4), client=_client(landing))
 
 
+def test_the_landing_check_reads_relative_links():
+    html = ('<a href="/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">SFY 2027</a>'
+            "<a href='../files/2026/10/SFY-2027-SUMMARY-1.xls'>SFY 2027</a>"
+            '<a href="http://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx">SFY 2026</a>'
+            '<a href="/wp-content/uploads/2020/06/SFY-2019-SUMMARY.pdf">SFY 2019</a>')
+    assert fetch_hi.landing_summaries(html) == {
+        "https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls",
+        "https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx",
+    }
+
+
+def test_fetch_refuses_a_summary_linked_by_a_relative_address_the_listings_do_not_name(tmp_path):
+    landing = LANDING + '<a href="/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">SFY 2027</a>'
+    with pytest.raises(RuntimeError, match="SFY-2027-SUMMARY-2.xls"):
+        fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4), client=_client(landing), log=lambda s: None)
+
+
 def test_fetch_refuses_bytes_that_are_no_summary(tmp_path):
     url = "https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx"
     with pytest.raises(Exception, match="expected a PDF, xls or xlsx summary"):

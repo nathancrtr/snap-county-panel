@@ -315,8 +315,8 @@ September figures are close to Hawaii's for October; no cause is claimed.
 From May 2020 to March 2023 the summaries count households on another basis,
 which makes the average household about 4 percent smaller; persons are not
 affected, and FNA prints the same households. May and June 2021 and June 2026
-are published nowhere and are null. Dollars run 0.4 to 1.9 percent above
-FNA's in most months; August 2021, 26 percent below, carries
+are published nowhere and are null. Dollars run 0 to 2 percent above FNA's
+in 62 of the 80 months compared; August 2021, 26 percent below, carries
 `fns_benefits_diverge`.
 
 **Illinois** reports by office. Twenty-one offices serve one county, 32

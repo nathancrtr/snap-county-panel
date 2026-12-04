@@ -3,7 +3,7 @@
 The summary for a state fiscal year (July to June) is uploaded again as months
 are added, usually under a new path (`wp-content/uploads/2025/11/SFY-2026-SUMMARY.xls`,
 then `.../2025/12/...`), sometimes over an old one (`bessd/files/2026/08/SFY-2027-SUMMARY.xls`
-was replaced on 2026-10-09), and for SFY 2020 to 2023 also as one-month
+was replaced on 2026-10-09), and for SFY 2020 to 2024 also as one-month
 files (`SFY-2023-SUMMARY-may.pdf`). The landing page links only the newest
 file of each year. Every upload is listed, with the date it was last
 replaced, by the WordPress media API of the two sites the files live on, the
@@ -46,9 +46,10 @@ import datetime as dt
 import json
 import re
 from dataclasses import dataclass
+from html import unescape
 from pathlib import Path
 from typing import Callable
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -78,7 +79,9 @@ SUMMARY_FILE = require_magic(b"%PDF", b"\xd0\xcf\x11\xe0", b"PK\x03\x04", what="
 
 _SUMMARY_NAME = re.compile(r"SUMMARY|Partic", re.IGNORECASE)
 _YEAR = re.compile(r"20\d\d")
-_LINK = re.compile(r'href="(https://humanservices\.hawaii\.gov/[^"]+\.(?:pdf|xlsx?))"', re.IGNORECASE)
+# Any link to a PDF or workbook, absolute or relative: a relative address is resolved against the
+# landing page, so a summary linked that way is checked like any other.
+_LINK = re.compile(r'href=["\']([^"\']+\.(?:pdf|xlsx?))["\']', re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -155,7 +158,8 @@ def modified_dates(listings: list[tuple[str, bytes]]) -> dict[str, str]:
 def landing_summaries(html: str, sfy_first: int = SFY_FIRST) -> set[str]:
     """The summary URLs the landing page links, from sfy_first on."""
     out = set()
-    for url in _LINK.findall(html):
+    for href in _LINK.findall(html):
+        url = urljoin(LANDING_URL, unescape(href)).replace("http://", "https://", 1)
         sfy = sfy_of(filename_from_url(url))
         if sfy is not None and sfy >= sfy_first:
             out.add(url)

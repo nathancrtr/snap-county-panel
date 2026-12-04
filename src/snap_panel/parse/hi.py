@@ -1,7 +1,7 @@
 """Parse Hawaii's SNAP Monthly Participation summaries, every archived edition.
 
 BESSD publishes one summary per state fiscal year (July to June), posted again
-as months are added, and for SFY 2020 to 2023 also one-month files. Three
+as months are added, and for SFY 2020 to 2024 also one-month files. Three
 formats carry the same report, each month the same three tables:
 
     NUMBER OF PERSONS     -> persons
@@ -21,8 +21,8 @@ Three readers, chosen by what the file is:
   ("(OCT)", no year) and "NUMBER OF PERSONS" on its third. Two prints occur:
   ten pages a month with nothing beside the tables, and three pages a month
   with the acronym key printed to the right of the rows (the SFY 2024 and
-  2025 files posted in 2025), so a row is its label, seven figures, and any
-  text after them. The pages titled with an area's totals ("(STATE TOTALS)",
+  SFY 2025 files posted in March 2025), so a row is its label, seven
+  figures, and any text after them. The pages titled with an area's totals ("(STATE TOTALS)",
   "(OAHU TOTALS)" ...) are fiscal-year summaries and are not read.
 - xls (SFY 2025 to 2027): month sheets JUL ... JUN with the three tables at
   fixed rows and the sheet name as the only month.
