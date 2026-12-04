@@ -2106,7 +2106,8 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     off = {st: sorted(r["name"] for r in d["page"]["rows"] if not r["is_place"]) for st, d in states.items()}
     assert off["tx"] == ["Call Center", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
     assert off["ia"] == ["DHS"] and off["ct"] == ["Out of State", "Unknown"] and off["vt"] == ["Unknown County"]
-    assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 12
+    assert off["ma"] == ["Suppressed Counts"]
+    assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 13
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])
     nyc = next(r for r in states["ny"]["page"]["rows"] if r["name"] == "New York City")
     assert nyc["label"] == "covers Bronx County, Kings County, New York County, Queens County and Richmond County"
@@ -2277,7 +2278,8 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     # Every row's page says its source in one sentence, read here from four states' pages.
     assert all(p["row_source"] for p in states.values())
     assert states["az"]["row_source"] == "From the Department of Economic Security's monthly statistical bulletin."
-    assert states["ma"]["row_source"] == "Summed from the ZIP-code rows of the Department of Transitional Assistance's monthly caseload report."
+    # Massachusetts's is true of its counties and of its Suppressed Counts row, which is no sum of ZIP-code rows.
+    assert states["ma"]["row_source"] == "From the Department of Transitional Assistance's monthly caseload report."
     assert states["il"]["row_source"] == "From the Department of Human Services' monthly pages by servicing office."
     assert states["tx"]["row_source"] == "From the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
     assert states["mo"]["row_source"] == "From the Family Support Division's monthly management report."
