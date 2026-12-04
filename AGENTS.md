@@ -94,9 +94,10 @@ without the waiver table). Nothing under `data/interim`, `data/panel` or
 
 The public page is designed in `docs/site/design.md` (2026-12-03, over
 the 2026-10-23 design): counts first, each with its month and two changes;
-a home page with the country's count and every state; a page per state, per
-county or office, and for Louisiana's, California's and North Carolina's
-applications and closures; and one notes page for every caveat. Its data
+a home page with the country's count and every state; a page for each of
+30 of the panel's 31 states (Georgia, households only, has none yet), for
+each of their counties, regions and offices, and for Louisiana's,
+California's and North Carolina's applications and closures; and one notes page for every caveat. Its data
 is built (`site geo`, `site data`) and so is the page, a static site under
 `site/` (plain HTML, CSS and ES modules, Plot and D3 pinned from jsDelivr)
 that prints the JSON's sentences as given. The post-merge hook keeps

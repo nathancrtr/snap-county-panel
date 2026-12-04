@@ -169,9 +169,11 @@ in `site/pages.py` `build_home` and marked there as the maintainer's to
 edit); a line of coverage facts; a large search box; the country's count,
 FNA's sum of the 51, with its two changes and a chart; a table of every
 state and D.C., which is also the coverage table; the tile map; and *Get
-the data*. A state with county data links to its page; a state with FNA's
-total only says "state total only" and links nowhere. FNA's counts link
-to the archived FNA file they were read from (`home.fna_files`). The tile
+the data*. A state with a page links to it; a state with FNA's total only
+says "state total only", and Georgia, whose counties are in the download
+with no page yet (households only), says so; neither links anywhere. One line under the
+country's chart and one under the table link the archived FNA file their
+counts were read from (`home.fna_files`). The tile
 map is filled by the change in FNA's count over twelve months and carries
 a sparkline of FNA's count since January 2023; it is below the table at
 desktop width and left out at phone width, where the table carries the
@@ -198,7 +200,8 @@ The map is shaded by each county's difference from the state's change on
 the diverging scale; a county with no change to show is hatched, and the
 key says so in words. Where no map can be drawn honestly (Alabama, whose
 changes straddle its May 2026 break) the data's sentence stands in the
-map's place. A state with no county data has no page.
+map's place. A state with no county data has no page, and neither does
+Georgia, whose source counts households only (`site/data.py` `NO_PAGE`).
 
 ### A county or office (`#/unit/<st>/<id>`)
 
@@ -432,7 +435,7 @@ those rows one.
   teal-and-white are not the palette.
 - **Color is never alone.** The map's key names its ends and center in
   words and its hatching ("no change to show"); the tile map's bold
-  abbreviation marks a state with county data and the key says so; every
+  abbreviation marks a state with a page of its own and the key says so; every
   chart's months are also a table (the month tables on state and county
   pages, a disclosure under every other chart).
 - **Flags are words.** A month's flags are a phrase in its table's notes
