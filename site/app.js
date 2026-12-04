@@ -198,7 +198,7 @@ function buildHome(ctx, { nat, manifest }, main) {
     h("h1", {}, home.heading),
     // The opening paragraph is the maintainer's to edit, in src/snap_panel/site/pages.py, build_home.
     h("p", { class: "opening" }, home.opening),
-    h("p", { class: "facts-line" }, home.facts.flatMap((f, i) => [i ? " " : null, h("b", {}, f.value), ` ${f.text}.`])),
+    h("p", { class: "facts-line" }, boldFigures(home.coverage_line, home.facts.map((f) => f.value))),
     h("div", { class: "big-search search", role: "search" },
       h("label", { for: "find", class: "visually-hidden" }, "Find a state, county or office"),
       h("input", { id: "find", type: "search", placeholder: "Find a state, county or office", autocomplete: "off", spellcheck: "false",
@@ -207,6 +207,20 @@ function buildHome(ctx, { nat, manifest }, main) {
     country, states, tiles, data);
   initSearch(document.getElementById("find"), document.getElementById("find-results"));
   return home.heading;
+}
+
+/** A sentence as written, its figures (found in order) in bold. */
+function boldFigures(text, figures) {
+  const out = [];
+  let at = 0;
+  for (const f of figures) {
+    const i = text.indexOf(f, at);
+    if (i < 0) continue;
+    out.push(text.slice(at, i), h("b", {}, f));
+    at = i + f.length;
+  }
+  out.push(text.slice(at));
+  return out;
 }
 
 function licenseSentence() {
