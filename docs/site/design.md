@@ -410,9 +410,9 @@ pages' do.
 title that name the state ("Notes on Arizona's numbers"), then the link to
 the state's page and its applications and closures page. The parts are in
 the reader's order (decided 2026-12-04; `pages.SECTION_PARTS`): how the
-count compares with FNA's (the computed lead per measure, the months more
-than 2 percent from FNA's, and the hand-written note on why the two differ,
-under its own title), what is counted, standing notes, dated events, the
+count compares with FNA's (the hand-written note on why the two differ,
+where the state has one, then the computed leads, then how far the months
+more than 2 percent from FNA's ran, with those months), what is counted, standing notes, dated events, the
 applications and closures notes, the latest months, when the files were
 fetched, and last the months: per measure, the state's count as a percent
 of FNA's, charted against the 98 to 102 percent band where some month
@@ -1132,7 +1132,15 @@ are drawn, event months among them, and marked (`index.note`,
       `notes_link`), `why` (the hand-written ratio note, taken out of
       `standing` and printed with the comparison) and `parts` (each part's
       `key` and `heading`, in the order the page prints them, leaving out
-      a part with nothing to say); each measure's `chart` carries `drawn`,
+      a part with nothing to say); `comparison.leads`, the sentences that
+      open the comparison: per measure, the side of the band most months
+      are on with how many ("more than 2 percent from FNA's in 42 of the 44
+      months ..." where most are outside, "within 2 percent ... in 55 of the
+      75" where most or half are inside), or the same or within the largest
+      difference in every month, said once of both measures where the two
+      read the same (`pages.lead_claim`, `pages.leads`); `outside_lead`
+      over more than three months then says only how far they ran; each
+      measure's `chart` carries `drawn`,
       and a chart not drawn has no `note`. `index` (decided 2026-12-04):
       its `heading`, the home block's `difference_heading` and
       `difference_note`, `short_heading`, and `rows`, one per state with
