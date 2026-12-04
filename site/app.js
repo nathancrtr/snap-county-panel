@@ -385,8 +385,10 @@ function rowsSection(ctx, s, bm, ui, carry) {
   const rows = bm.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
   const hasShare = rows.some((r) => r.share_pct != null);
   const columns = [
-    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.name, csv: (r) => r.name,
-      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.name), r.label ? h("span", { class: "mark" }, r.label) : null] },
+    // A county's bare name under a heading that says what the rows are (the data's `list_name`);
+    // the CSV, which outlives the heading, keeps the full name.
+    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.list_name, csv: (r) => r.name,
+      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.list_name), r.label ? h("span", { class: "mark" }, r.label) : null] },
     { label: fmtMonth(bm.headline.month), num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
     ...bm.change_columns.map((c, i) => ({ label: c.label, num: true, cls: i ? "wide-only" : null, sort: (r) => r[c.key], cell: (r) => fmtPct(r[c.key]), csv: (r) => r[c.key] ?? "" })),
     hasShare ? { label: "Share of residents", num: true, cls: "wide-only", sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
@@ -394,7 +396,7 @@ function rowsSection(ctx, s, bm, ui, carry) {
   ui.rows ??= {};
   // The heading's number and the "Show all" count are the same rows, named by the data.
   const tb = tableBits(bm.rows_heading, bm.rows_caption);
-  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => r.name, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => `${r.list_name} ${r.name}`, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
   const filter = h("input", { class: "filter", type: "search", placeholder: `Filter ${page.row_words.many}`, "aria-label": `Filter ${page.row_words.many}`,
     value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
   return h("section", { class: "sec", id: "rows" },
@@ -406,7 +408,7 @@ function mapSection(s, bm, geo, carry) {
   const info = bm.map;
   // No map where no change can shade it: the table's note has said why, and that is enough.
   if (!info.drawn || !geo) return null;
-  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.name]));
+  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.list_name]));
   const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
   const combinedOf = (f) => (f.properties.combined
     ? bm.combined.find((c) => c.units.length === f.properties.units.length && c.units.every((u) => f.properties.units.includes(u))) : null);

@@ -1516,7 +1516,7 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     # The Specialty row is flat at 100 and is no place: no share, and words for its name cell.
     assert (rows["ya:900"]["change_12_pct"], rows["ya:900"]["share_pct"]) == (0.0, None)
     named = {r["source_unit_id"]: r for r in page["rows"]}
-    assert named["ya:900"] == {"source_unit_id": "ya:900", "name": "Specialty", "is_place": False, "label": "not a county; cases with no county",
+    assert named["ya:900"] == {"source_unit_id": "ya:900", "name": "Specialty", "list_name": "Specialty", "is_place": False, "label": "not a county; cases with no county",
                                "shares": []}
     assert named["ya:001"]["label"] is None
     assert ya["rows_caption"] == "Counts are for October 2025. Changes are from October 2024 and from July 2025."
@@ -1581,6 +1581,73 @@ def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source(
     assert pages.row_source("One borough.") is None and site_all()["states/yb.json"]["page"]["row_source"] is None
     notes = {**P_NOTES, "yb": {**P_NOTES["yb"], "row_source": "From the borough's report."}}
     assert _build(_inputs(notes=notes), ["yb"])["units/yb/013.json"]["page"]["source_sentence"] == "From the borough's report."
+
+
+def _unit(uid, name, county=None, county_name=None, members=(), place=True):
+    return {"source_unit_id": uid, "name": name, "county_fips": county, "county_name": county_name,
+            "member_county_fips": list(members), "is_place": place}
+
+
+def test_a_whole_county_is_listed_by_its_bare_name_unless_another_row_would_share_it():
+    units = [
+        _unit("va:1", "Accomack County", "51001", "Accomack County"),
+        _unit("va:2", "Richmond County", "51159", "Richmond County"),
+        _unit("va:3", "Richmond City", "51760", "Richmond city"),
+        _unit("va:4", "Roanoke County", None, None, ("51161", "51775")),  # combined: keeps its name
+        _unit("va:5", "Roanoke City", "51770", "Roanoke city"),
+        _unit("va:6", "Baltimore Co", "24005", "Baltimore County"),  # the source's abbreviation
+        _unit("va:7", "Baltimore City", "24510", "Baltimore city"),
+        _unit("va:8", "Acadia", "22001", "Acadia Parish"),  # already bare
+        _unit("va:9", "Unknown County", place=False),  # no place: keeps its name
+        _unit("va:10", "Kane County", "17089", "Kane County"),  # shares its county: keeps its name
+        _unit("va:11", "Capitol Planning Region", "09110", "Capitol Planning Region"),
+    ]
+    assert pages.list_names("va", units, {"va:10"}) == {
+        "va:1": "Accomack", "va:2": "Richmond County", "va:3": "Richmond City", "va:4": "Roanoke County", "va:5": "Roanoke City",
+        "va:6": "Baltimore County", "va:7": "Baltimore City", "va:8": "Acadia", "va:9": "Unknown County", "va:10": "Kane County",
+        "va:11": "Capitol"}
+    # A state of offices heads its table "Office", so a county's row there keeps its name.
+    assert pages.list_names("il", [_unit("il:cook", "Cook County", "17031", "Cook County")], set(),
+                            {"one": "office", "many": "offices"}) == {"il:cook": "Cook County"}
+    # A row that is no place can keep a county's word too: "Adams" beside Adams County.
+    assert pages.list_names("co", [_unit("co:1", "Adams County", "08001", "Adams County"), _unit("co:2", "Adams", place=False)], set()) == {
+        "co:1": "Adams County", "co:2": "Adams"}
+    # Two rows that would be listed under one name stop the build.
+    with pytest.raises(PageError, match="both be listed as \"Other\""):
+        pages.list_names("co", [_unit("co:1", "Other", place=False), _unit("co:2", "Other", place=False)], set())
+
+
+def _listed_names_are_one_each_and_bare(site: dict) -> int:
+    """Every built state: no two of its rows are listed under one name, and a whole county is
+    listed without the Census's word for it unless another row's name, less its own such word,
+    is the same. Returns how many rows kept the word."""
+    kept = 0
+    for rel, doc in site.items():
+        if not rel.startswith("states/"):
+            continue
+        page = doc["page"]
+        listed = [r["list_name"] for r in page["rows"]]
+        assert len({n.casefold() for n in listed}) == len(listed), rel
+        units = {u["source_unit_id"]: u for u in doc["units"]}
+        shared = {r["source_unit_id"] for r in page["rows"] if r["shares"]}
+        stems = {r["source_unit_id"]: pages.STEM_SUFFIX.sub("", r["name"]).casefold() for r in page["rows"]}
+        for r in page["rows"]:
+            u = units[r["source_unit_id"]]
+            if not pages.whole_county(u, shared) or page["row_words"]["one"] in pages.OFFICE_WORDS:
+                assert r["list_name"] == r["name"], (rel, r)
+                continue
+            if pages.COUNTY_SUFFIX.search(r["list_name"]):
+                kept += 1
+                assert any(stems[o] == stems[r["source_unit_id"]] for o in stems if o != r["source_unit_id"]), (rel, r)
+    return kept
+
+
+def test_every_states_rows_are_listed_under_one_name_each_and_bare(site):
+    assert _listed_names_are_one_each_and_bare(site) == 0
+    # Alabama's "One County" is listed as "One"; its row page keeps a full name, the county's.
+    ya = {r["source_unit_id"]: r for r in site["states/ya.json"]["page"]["rows"]}
+    assert (ya["ya:001"]["name"], ya["ya:001"]["list_name"]) == ("One County", "One")
+    assert site["units/ya/001.json"]["page"]["title"] == "Alpha County"
 
 
 def test_a_row_that_is_no_place_needs_its_words():
@@ -2250,6 +2317,16 @@ def test_every_real_states_home_difference_is_its_pages_comparison(real_site):
         d = r["fna_difference"]
         assert (d["month"], d["pct"], d["difference"]) == (cmp["month"], cmp["difference_pct"], cmp["difference"]), r["name"]
         _the_sentence_says_the_cell(d, cmp)
+
+
+@real
+def test_every_real_states_rows_are_listed_under_one_name_each_and_bare(real_site):
+    # Kept: Virginia's Fairfax, Franklin and Richmond counties, Maryland's Baltimore County and
+    # Missouri's St. Louis County, each beside a city of the same name.
+    assert _listed_names_are_one_each_and_bare(real_site) == 5
+    # Search still finds a county by its full name.
+    entries = {(e.get("state"), e["name"]) for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
+    assert ("Indiana", "Marion County") in entries
 
 
 @real

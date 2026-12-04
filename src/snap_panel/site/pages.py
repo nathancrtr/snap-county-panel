@@ -596,6 +596,66 @@ def sharing(units: list[dict]) -> dict[str, dict[str, list[str]]]:
     return out
 
 
+# The words the Census puts after a county's own name ("Marion County", "Acadia Parish", "Capitol
+# Planning Region"), and the words after a name that make it a county or a city where a row's
+# name is compared with another's ("Baltimore Co" and "Baltimore City" are both Baltimore).
+COUNTY_SUFFIX = re.compile(r" (County|Parish|Borough|Census Area|City and Borough|Municipality|Planning Region)$")
+STEM_SUFFIX = re.compile(r" (County|Co\.?|Parish|Borough|Census Area|City and Borough|Municipality|Planning Region|City|city)$", re.I)
+
+
+def whole_county(unit: dict, shared: Collection[str]) -> bool:
+    """Whether a row is one whole county: a place of one county, which no other row also covers,
+    and which the Census does not call a city (Virginia's, Baltimore City, St. Louis city)."""
+    name = unit.get("county_name") or ""
+    return (unit["is_place"] and bool(unit["county_fips"]) and not unit["member_county_fips"]
+            and unit["source_unit_id"] not in shared and not name.endswith(" city"))
+
+
+# A state whose rows are offices (Illinois, Hawaii) heads its table "Office" or "Branch", under
+# which a county's bare name would read as an office's: every row there keeps its name.
+OFFICE_WORDS = frozenset({"office", "branch"})
+
+
+def list_names(st: str, units: list[dict], shared: Collection[str], words: dict[str, str] = DEFAULT_ROWS) -> dict[str, str]:
+    """row -> the name a list of the state's rows prints, under a heading that says what the rows
+    are ("County", "Parish"). A whole county prints its name without the Census's word for it
+    ("Marion County" -> "Marion"), as 21 states' sources already print theirs, unless another row
+    of the state has the same name once its own such word is taken off (Virginia's Richmond
+    County and Richmond City, Maryland's Baltimore County and Baltimore City, Missouri's St.
+    Louis County and St. Louis city): that row keeps the word, as the source prints it, or as the
+    Census does where the source abbreviates it ("Baltimore Co" -> "Baltimore County"). Any
+    other row (a city, an office, a combined row, a row that is no place) keeps its name, and so
+    does every row of a state whose rows are offices (`OFFICE_WORDS`: Illinois's Cook County
+    among its offices). The row's own page, the search and every download keep the full name.
+    shared: the rows that share a county with another row (`sharing`); words: the state's word
+    for its rows."""
+    names = {u["source_unit_id"]: u["name"] for u in units}
+    if words["one"] in OFFICE_WORDS:
+        return names
+    stem = {uid: STEM_SUFFIX.sub("", n or "").casefold() for uid, n in names.items()}
+    out = dict(names)
+    for u in units:
+        uid, name = u["source_unit_id"], u["name"]
+        if not name or not whole_county(u, shared):
+            continue
+        m = COUNTY_SUFFIX.search(u["county_name"] or "")
+        if m is None:
+            continue
+        word = m.group(0)
+        bare = name[: -len(word)] if name.casefold().endswith(word.casefold()) else name
+        if any(stem[o] == STEM_SUFFIX.sub("", bare).casefold() for o in names if o != uid):
+            out[uid] = name if bare != name else u["county_name"]
+        else:
+            out[uid] = bare
+    seen: dict[str, str] = {}
+    for uid, n in out.items():
+        if n is not None and n.casefold() in seen:
+            raise PageError(f"[{st}] {seen[n.casefold()]} and {uid} would both be listed as \"{n}\"")
+        if n is not None:
+            seen[n.casefold()] = uid
+    return out
+
+
 def row_label(st: str, unit: dict, notes: dict, words: dict[str, str], shared: dict[str, list[str]] | None = None,
               names: dict[str, str] | None = None) -> str | None:
     """What a row is, in words, where it is not one county: the hand-written words of
@@ -1444,6 +1504,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         clauses[measure] = clause
     n_places = sum(1 for u in units if u["is_place"])
     n_single = sum(1 for u in units if u["is_place"] and u["county_fips"])
+    listed = list_names(st, units, shares, words)
     source = notes.get("source_words") or notes.get("source")
     subtitle = notes.get("subtitle") or source
     if subtitle and word_count(subtitle) > SUBTITLE_WORDS:
@@ -1462,7 +1523,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         # The sentence a row's own page says of its source.
         "row_source": notes.get("row_source") or row_source(subtitle),
         "measures": [{"key": m, "label": MEASURE_WORDS[m]["label"], "noun": MEASURE_WORDS[m]["noun"], "clause": clauses[m]} for m in measures],
-        "rows": [{"source_unit_id": u["source_unit_id"], "name": u["name"], "is_place": u["is_place"],
+        "rows": [{"source_unit_id": u["source_unit_id"], "name": u["name"], "list_name": listed[u["source_unit_id"]], "is_place": u["is_place"],
                   "label": row_label(st, u, notes, words, shares.get(u["source_unit_id"]), unit_names),
                   "shares": sorted({o for others in shares.get(u["source_unit_id"], {}).values() for o in others})} for u in units],
         "files": files,
