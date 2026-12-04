@@ -149,8 +149,9 @@ baseline month should select on `series_break` and ignore them.
 ## State by state
 
 The table and notes below are from the panel as built on December 3,
-2026, when FNA's latest month was August 2026. Each release has later months
-than the last. Each state's note in `docs/sources/`
+2026 (Iowa's row and note on December 4), when FNA's latest month was
+August 2026. Each release has later months than the last. Each state's
+note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
 quirk the parser handles.
 
@@ -274,9 +275,10 @@ of the difference is unconfirmed. The one month below is September 2020,
 when FNA's figure is 25 percent above its own August and back down in
 October while the state's rises 2 percent; that cause is unconfirmed too.
 Dollars are within about 3 percent of FNA's apart from six months in which
-FNA's figure moves for a month and the state's does not; September 2020, May
-2022 and June 2022 carry `fns_benefits_diverge`. Its 100 units are 99
-counties and a row named DHS that has no county. The panel reads the table
+FNA's figure moves for a month. In five the state's changes by less than 1
+percent; in September 2020 it falls 4 percent while FNA's rises 23.
+September 2020, May 2022 and June 2022 carry `fns_benefits_diverge`. Its
+100 units are 99 counties and a row named DHS that has no county. The panel reads the table
 from October 2019, where FNA's series begins; the archived file starts in
 January 2011.
 

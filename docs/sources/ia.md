@@ -23,10 +23,11 @@ September 2020 is the one month below, and it is FNA-side: FNA has 376,876 perso
 179,417 households, 25 and 18 percent above its own August, back down in October, while
 the state's count rises 2 percent (ratios 0.847 and 0.884); cause unconfirmed, not looked
 into. Benefits run 0.978 to 1.030 of FNA apart from six months in which FNA's figure moves
-for one month and the state's does not: September 2020 (0.802), May 2022 (4.463) and June
-2022 (1.921), which carry `fns_benefits_diverge`, and July 2021 (1.108), July 2023 (1.363)
-and June 2024 (1.138), inside the guard. FNA has no figure yet for September and October
-2026 (`fns_missing`).
+for one month: September 2020 (0.802), May 2022 (4.463) and June 2022 (1.921), which carry
+`fns_benefits_diverge`, and July 2021 (1.108), July 2023 (1.363) and June 2024 (1.138),
+inside the guard. In five of them the state's dollars change by less than 1 percent from
+the month before; in September 2020 they fall 4.0 percent while FNA's rise 23 percent. FNA
+has no figure yet for September and October 2026 (`fns_missing`).
 
 The 100 units are the 99 counties, joined on the Census code the table prints, and
 `ia:dhs`, the table's `DHS` row, which has no county code (`county_fips` null, no member
@@ -40,12 +41,18 @@ Decisions (2026-12-03):
 - **The window starts in October 2019**, the first month of FNA's series in
   `fns_state_monthly`, not January 2023. The archive keeps the whole file back to 2011.
 - **`DHS` is `ia:dhs`, a unit with no county**, as Michigan's unassigned cases are.
-- **The source joins the weekly fetch**, so `fetch ia` must store nothing when nothing is
-  new. The hub packs the zip anew for every export and its bytes never repeat (section 6),
-  so `fetch ia` follows Kentucky's rule: it compares the CSV inside with the CSV in the last
-  zip archived and stores the zip, as served, only when they differ. An unchanged table
-  stores no zip and logs no line for it. The metadata JSON, whose bytes do repeat, goes
-  through the archiver and is logged on every run.
+- **The source is to join the weekly fetch** (decided 2026-12-03; not yet done, since the
+  job changes after the pull requests adding states have merged; tracked in
+  [#7](https://github.com/nathancrtr/snap-county-panel/issues/7), the issue on sources the
+  weekly job does not fetch). So `fetch ia` must store nothing when nothing is new. The hub
+  packs the zip anew for every export and its bytes never repeat (section 6), so `fetch ia`
+  follows Kentucky's rule: it compares the CSV inside with the CSV in the last zip archived
+  and stores the zip, as served, only when they differ. An unchanged table stores nothing
+  and logs no line. The metadata JSON is archived only with a zip, logged just before it,
+  because the parse reads only the metadata logged with its zip. The JSON has no counters,
+  so its bytes change only with the dataset's record (`lastUpdated`, `modifiedAt`, the
+  description), and the archive's one copy came back byte for byte five minutes later. An
+  edit to the record between two changes of the table is stored with the next table.
 
 There is no `series_break`. The change of run date and categories in January 2017 is before
 the window, and `scripts/check_series_continuity.py ia 2020-09 --first 2019-10` puts the
@@ -70,7 +77,7 @@ over the 12 from it: one FNA-side month, not a shift.
 
 ## 3. Geography
 
-- 99 county rows a month, and the 99 `fips_county_code` values equal the 99 Iowa counties in Census 2020 `national_county2020.txt` (`data/raw/census_county_codes/2026-10-02/`, checked with a script). They map one to one, with no county missing and no unit spanning counties. The only name difference is `O Brien` against Census "O'Brien County" (FIPS 19141), so join on FIPS.
+- 99 county rows a month, and the 99 `fips_county_code` values equal the 99 Iowa counties in Census 2020 `national_county2020.txt` (`data/raw/census_county_codes/2026-10-02/`, checked with a script). They map one to one, with no county missing and no unit spanning counties. The only name difference is `O Brien` against Census "O'Brien County" (FIPS 19141), so join on FIPS. The unit takes the Census name, O'Brien, and the parser accepts either spelling for that code and no other.
 - **One extra unit from January 2017**: `county_name` = `DHS`, `fips_county_code` empty, `record_id` `19000YYYYMM`. So there are 99 rows a month from January 2011 to December 2016 and 100 rows from January 2017 to October 2026. In the F-1 PDF it is "Area 0 - DHS" (July 2025: 14 households, 31 recipients, $4,988; participation rate "0.0%"). It is a non-geographic office unit, and the F-1 "State Totals" include it. It is small: 3 to 19 households a month from October 2019 on (19 in September 2020 and July 2024, 14 in July 2025, 12 in October 2026). An earlier version of this note said 3 to 14 from 2023 on, a miscount: the December 2025 Wayback copy (section 6) already has 15 to 19 from March to November 2024.
 - The CSV has no state-total row. The state figure is the sum of the 100 rows (§7).
 
@@ -98,7 +105,7 @@ over the 12 from it: one FNA-side month, not a shift.
 - **Platform migration**: the hub moved from Socrata (`nqiw-f9td`) to a new platform, with dataset 956 created 2025-08-26 and the old URLs now 404. The schema changed: `Service Area`, `CY` and lat/long were dropped, and `fips_county_code` and the period labels were added. Another move would break the URLs again.
 - **The non-county `DHS` row** (January 2017 on): it has a blank FIPS and must be kept for the state total but not mapped to a county.
 - **Count timing differs from FNA.** The landing page says: "Timing of when the report is run also changed starting January 2017. Reports were previously ran on the 1st, but changed to the 17th to better capture Food Assistance households that received benefits for the prior month." Against FNA (`fns_state_monthly` as archived 2026-12-03, Iowa to August 2026; an earlier version of this note used the file archived 2026-10-02, to June 2026), the 100-row sums run **above FNA in every month from 2019-10 to 2026-08 but September 2020**. Leaving that month out, households are 1.0041 (2020-05) to 1.0314 (2024-02) of FNA and persons 1.0084 (2020-05) to 1.0359 (2020-03). Households are more than 2% off in 43 of 83 months and persons in 63 (from 2023-01: 32 and 39 of 44), so `fns_gap` is set in most months. In July 2025: households 132,786 against FNA 130,333 (1.0188), persons 271,708 against FNA 265,969 (1.0216). Shifting a month either way does not close the gap: from 2023-01, persons against the prior FNA month run 0.984 to 1.036, against the next 1.015 to 1.052. The cause of the persons and households excess (a count of anyone issued in the month, or the run-date timing) is **not confirmed**.
-- **September 2020 is FNA-side.** FNA's Iowa figures that month are 179,417 households, 376,876 persons and $68,476,080, between 152,280, 302,232 and $55,519,060 in August and 150,996, 303,379 and $57,291,505 in October. The state's table has 158,679, 319,210 and $54,919,700, up 1.8 and 2.1 percent on August in households and persons. The ratios are 0.884, 0.847 and 0.802. What FNA counted that month and the state did not is **not confirmed** and was not looked into. In the state's own table the counties' changes from August to September 2020 are more uneven than in almost any other pair of months in the window: the widest of 84 on households, the fourth widest on persons (`scripts/check_series_continuity.py ia 2020-09 --first 2019-10`).
+- **September 2020 is FNA-side.** FNA's Iowa figures that month are 179,417 households, 376,876 persons and $68,476,080, between 152,280, 302,232 and $55,519,060 in August and 150,996, 303,379 and $57,291,505 in October. The state's table has 158,679, 319,210 and $54,919,700, up 1.8 and 2.1 percent on August in households and persons and down 4.0 percent in dollars (from $57,204,301), while FNA's dollars rise 23 percent. The ratios are 0.884, 0.847 and 0.802. What FNA counted that month and the state did not is **not confirmed** and was not looked into. In the state's own table the counties' changes from August to September 2020 are more uneven than in almost any other pair of months in the window: the widest of 84 on households, the fourth widest on persons (`scripts/check_series_continuity.py ia 2020-09 --first 2019-10`).
 - **Benefits.** The state's allotments are 0.9784 (2020-10) to 1.0304 (2020-08) of FNA's cost in 77 of 83 months. The other six: September 2020 above; May 2022 (4.4628; FNA $8,838,214 against the state's $39,442,782) and June 2022 (1.9206; FNA $20,478,060), July 2021 (1.1077; FNA $57,939,399), July 2023 (1.3634; FNA $31,673,210 against about $42 to 43 million in the months around it) and June 2024 (1.1380; FNA $39,030,553). All five look like FNA-side dips: the state's dollars are level across each. The allotments column steps from $31,977,438 in March 2020 to $56,786,878 in April 2020 and from $69,032,508 in March 2022 to $39,456,546 in April 2022, and FNA's cost steps with it (ratios 1.0005, 1.0083, 0.9977, 0.9931), so whatever was added to benefits between those months is in both.
 - **F-1 internal inconsistency**: the July 2025 F-1 page 1 "Total Households 132,777" and "Total Recipients 271,755" differ slightly from the same PDF's page 9 "State Totals" (132,786, 271,708), and page 1 "SNAP/Hawki" recipients read 2,799 against 2,736 on page 9. Allotments agree ($45,467,068). The CSV matches page 9, the county tables. Do not reconcile to page 1.
 - **Suppression**: none. The metadata says `"suppressionThreshold": null`, no cell is blank, zero or non-integer, and the smallest county from October 2019 on has 128 households (Adams, January 2025). The `DHS` row prints values down to 3 households.
@@ -125,13 +132,13 @@ Cross-check against the F-1 PDF for July 2025 (https://publications.iowa.gov/539
 
 Page 4 has "DHS 0 0 $0 11 25 $3,999 0 0 $0 3 6 $989 14 31 $4,988 0.0%". The CSV totals equal the F-1 total columns for these rows, and the 100-row CSV sum equals "State Totals".
 
-Archived 2026-12-04 by `snap-panel fetch ia`: `data/raw/ia/2026-12-04/iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip` (1,549,061 bytes, sha256 `50772032…4aec4779`, holding the CSV of 1,548,775 bytes and 18,929 lines) and `956.meta.json` (3,241 bytes). Every line quoted above is in it unchanged, except that the last line is now `19197202610,2026-10 (October),October 2026,2026-10-01,19197,Wright,363,723,125045`. A second run a few minutes later stored nothing.
+Archived 2026-12-04 by `snap-panel fetch ia`: `data/raw/ia/2026-12-04/iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip` (1,549,061 bytes, sha256 `50772032…4aec4779`, holding the CSV of 1,548,775 bytes and 18,929 lines) and `956.meta.json` (3,241 bytes). Every line quoted above is in it unchanged, except that the last line is now `19197202610,2026-10 (October),October 2026,2026-10-01,19197,Wright,363,723,125045`. A second run a few minutes later stored nothing; it logged the metadata as unchanged, which `fetch ia` no longer does when the table is unchanged.
 
 ## Parser brief
 
-1. GET `https://idh-be.iowa.gov/api/v1/datasets/956/` and record `lastUpdated`, `latestDataCoverageDate` and `numRows`. GET `.../956/rows.csv` (a zip) and archive the zip as fetched, when the CSV in it differs from the CSV in the last zip archived (section 6). Unzip the single member. Refuse unless there is exactly one `.csv` member.
+1. GET `https://idh-be.iowa.gov/api/v1/datasets/956/` and record `lastUpdated`, `latestDataCoverageDate` and `numRows`. GET `.../956/rows.csv` (a zip) and archive the metadata and the zip as fetched, when the CSV in the zip differs from the CSV in the last zip archived (section 6). Unzip the single member. Refuse unless there is exactly one `.csv` member.
 2. Assert the header is exactly `record_id,report_period_filtering,report_period_label,report_month,fips_county_code,county_name,households,recipients,allotments`, the row count equals `numRows`, and the first and last `report_month` equal `earliestDataCoverageDate` and `latestDataCoverageDate`.
-3. Keep `report_month` ≥ 2019-10-01 (decided 2026-12-03; the brief first said 2023-01-01). Per month, expect 99 rows whose `fips_county_code` is in the Census 2020 Iowa list plus exactly one `DHS` row with an empty FIPS. Assert `record_id` == FIPS (or `19000`) + YYYYMM and the labels agree with `report_month`. Join on FIPS, not name (`O Brien`).
+3. Keep `report_month` ≥ 2019-10-01 (decided 2026-12-03; the brief first said 2023-01-01). Per month, expect 99 rows whose `fips_county_code` is in the Census 2020 Iowa list plus exactly one `DHS` row with an empty FIPS. Assert `record_id` == FIPS (or `19000`) + YYYYMM and the labels agree with `report_month`. Join on FIPS, not name (`O Brien`), and name the unit O'Brien, as Census does.
 4. Measures: `households`, `persons` (from `recipients`) and `benefits_usd` (from `allotments`), all integers. Emit `DHS` as a non-county unit (`ia:dhs`, `county_fips` null). With no state row in the file, the state figure is the 100-row sum.
 5. Expect `fns_gap` on persons and households in most months: Iowa's count runs 0.4 to 3.6% above FNA. Benefits should sit within about 3% except in the six months section 6 names.
 6. Optional: the F-1 PDF's case-type split (SNAP/FIP, SNAP/Medical Assistance, SNAP/Hawki, SNAP Only) and participation rate by county. Not needed for the panel.
