@@ -1,28 +1,22 @@
-// The page: hash router, data loading and the three levels (docs/site/design.md,
-// *The three levels*). Every number printed is a field of a file under data/site/;
-// this module filters, sorts and formats them and leaves the arithmetic to the
-// pipeline (*Data contract*).
+// The page: a hash router and one builder per view (docs/site/design.md, *The pages*).
+// Every number and sentence printed is a field of a file under data/site/; this module
+// chooses which, formats it and lays it out, and computes nothing a reader could quote.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
-import { bundleSVG, downloadText, hideTip, mapChart, markLegend, niceDomain, panelChart, pathChart, rampLegend, showTip, stripChart } from "./charts.js";
-import { rankedList, tileGrid } from "./tiles.js";
-import { fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtPts, fmtRatio, fmtRuns, fmtShare, inAxis, monthDate } from "./format.js";
+import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./charts.js";
+import { dataTable, downloadLink } from "./table.js";
+import { tileGrid } from "./tiles.js";
+import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
 import { CONTACT, mailtoURL, reportHash, reportMessage, reportPrefill } from "./report.js";
 
 const DATA = "../data/site/";
-const MEASURE_LABEL = { persons: "Persons", households: "Households", persons_adults: "Adults", persons_children: "Children" };
-const PAGE_ORDER = ["persons", "households", "persons_adults", "persons_children"];
-const CHANNEL_WORDS = {
-  coverage: "drawn as a gap in a line, a hollow mark on the strip or hatching on the map",
-  event: "drawn as a dotted segment",
-  pair: "said in the headline block",
-  series: "said in the note under the chart",
-  band: "drawn as the shaded band",
-  revision: "drawn as a hollow point",
-  note: "in the tables only",
-};
+const METHODS = "../docs/methods.md";
+const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
+// The report form's labels for the page's measures, as the measure control names them.
+const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
+const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
 
-// --- data ----------------------------------------------------------------------
+// --- data ---------------------------------------------------------------------------
 
 const cache = new Map();
 function load(path) {
@@ -35,7 +29,7 @@ function load(path) {
   return cache.get(path);
 }
 
-// --- DOM helpers ------------------------------------------------------------------
+// --- DOM ----------------------------------------------------------------------------
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -49,977 +43,568 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-function tokens() {
-  const cs = getComputedStyle(document.documentElement);
-  const v = (n) => cs.getPropertyValue(`--${n}`).trim();
-  return {
-    bg: v("bg"), fg: v("fg"), muted: v("muted"), rule: v("rule"), surface: v("surface"),
-    blue: v("blue"), blueAlt: v("blue-alt"), orange: v("orange"), gray: v("gray"), band: v("band"),
-    seqLo: v("seq-lo"), seqHi: v("seq-hi"), divNeg: v("div-neg"), divMid: v("div-mid"), divPos: v("div-pos"),
-    hatch: v("hatch"), font: v("font"),
-    stack: [1, 2, 3, 4, 5].map((i) => v(`stack-${i}`)),
-  };
-}
-
-function axisMonths(axis) {
-  return d3.utcMonth.range(new Date(`${axis.start}-01T00:00Z`), d3.utcMonth.offset(new Date(`${axis.end}-01T00:00Z`), 1))
-    .map((d) => d.toISOString().slice(0, 7));
-}
-
-/** "Kane County and Kendall County", each name carrying its FIPS code on hover. */
-function countyList(counties) {
-  const n = counties.length;
-  return counties.flatMap((c, i) => [
-    i === 0 ? "" : i === n - 1 ? (n > 2 ? ", and " : " and ") : ", ",
-    h("span", { title: c.fips }, c.name ?? c.fips),
-  ]);
-}
-
+/** Append what is there, skipping the parts a page leaves out (null, false). */
+const put = (el, ...kids) => el.append(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const unitHash = (uid) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}`;
+/** An archived file's address, each part escaped (file names carry spaces). */
+const archived = (path) => `../${path.split("/").map(encodeURIComponent).join("/")}`;
+const widthOf = (el) => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 640));
 
-// Flags in their own channel (design, *Encodings*): each page collects the flags it
-// shows and glosses every one of them in its legend from dictionary.json.
-class Flags {
-  constructor(dict, words = {}) { this.dict = dict; this.seen = new Set(); this.words_ = { ...CHANNEL_WORDS, ...words }; }
-  channel(f) { return this.dict.flags[f]?.channel; }
-  gloss(f) { return this.dict.flags[f]?.gloss ?? ""; }
-  add(...fs) { for (const f of fs.flat()) if (f && this.dict.flags[f]) this.seen.add(f); }
-  has(flags, channel) { return (flags ?? []).some((f) => this.channel(f) === channel); }
-  word(f) { this.add(f); return h("span", { class: "flag", title: this.gloss(f) }, f); }
-  words(fs) { return (fs ?? []).flatMap((f, i) => (i ? [" ", this.word(f)] : [this.word(f)])); }
-  legend() {
-    const fs = [...this.seen].sort();
-    if (!fs.length) return null;
-    return h("section", { class: "legend", id: "chart-flags" },
-      h("h2", {}, "Flags on this page"),
-      h("p", { class: "muted" }, "Words the panel attaches to a month or a cell, in the glosses of the data dictionary."),
-      h("dl", {}, fs.flatMap((f) => [
-        h("dt", {}, h("span", { class: "flag" }, f)),
-        h("dd", {}, this.gloss(f), " ", h("span", { class: "muted" }, `(${this.words_[this.channel(f)] ?? this.channel(f)})`)),
-      ])));
-  }
+function crumbs(...parts) {
+  return h("nav", { class: "crumbs", "aria-label": "Breadcrumb" },
+    parts.flatMap((p, i) => [i ? " / " : null, Array.isArray(p) ? h("a", { href: p[0] }, p[1]) : h("span", { "aria-current": "page" }, p)]));
 }
 
-// A state's caveats in words, shared by its own page and the known-issues page so the
-// two say the same thing in the same way.
-
-/** Pair flags, each with the months it marks as runs: runs is [[flag, months], ...]. */
-function pairFlagList(flags, runs) {
-  return runs.length ? h("ul", { class: "pair-flags" }, runs.map(([f, months]) => h("li", {}, flags.word(f), ": ", fmtRuns(months)))) : null;
+/** A control of two or more buttons, the chosen one pressed. */
+function toggle(options, current, onPick, label) {
+  return h("span", { class: "toggle", role: "group", "aria-label": label },
+    options.map(([value, text]) => h("button", { type: "button", class: value === current ? "on" : null,
+      "aria-pressed": String(value === current), onclick: () => onPick(value) }, text)));
 }
 
-/** Flags that describe the whole series, each with its gloss. */
-function seriesFlagList(flags, fs) {
-  return fs.length ? [h("p", {}, "Throughout the series:"),
-    h("ul", { class: "flag-list" }, [...fs].sort().map((f) => h("li", {}, flags.word(f), flags.gloss(f))))] : null;
+/** A heading's id, for a table to name itself by. */
+let idSeq = 0;
+const nextId = (stem) => `${stem}-${++idSeq}`;
+
+/** Charts and maps drawn at their container's width, drawn again when it changes. */
+const redraws = new Set();
+function drawn(slot, draw) {
+  const run = () => draw(slot);
+  queueMicrotask(run);
+  redraws.add(run);
+  return slot;
 }
 
-/** Why no change from July 2025 is printed, from the headline's segment fields, and the
- * month the state's chart starts from (null where nothing more needs saying). */
-function noChangeWords(name, { segment, baseline_month: base, baseline_is_2025_07: fixed }) {
-  if (segment === "after_series_break") {
-    return [`${name}'s series breaks in ${fmtMonth(base)}, and the months from then are a new series, so no change from July 2025 is printed.`,
-      `The chart draws that series from ${fmtMonth(base)}.`];
-  }
-  if (fixed) return ["No month after July 2025 is held by both series without a flag that rules it out as an end month, so no change is printed.", null];
-  return [`${name}'s series begins in ${fmtMonth(base)} and has no July 2025 value, so no change from July 2025 is printed.`, `The chart draws it from ${fmtMonth(base)}.`];
+/** "Since 2023 / All months", only where the series starts before 2023. */
+function rangeToggle(show, ui, redraw) {
+  return show ? toggle([["since2023", "Since 2023"], ["all", "All months"]], ui.range, (v) => { ui.range = v; redraw(); }, "Months shown") : null;
 }
 
-/** Hand-written text in which a backticked word is a flag (docs/site/known-issues.yaml). */
-function flagText(flags, text) {
-  return text.split("`").map((part, i) => (i % 2 ? flags.word(part) : part));
+/** The month cell: the month in full, or short at phone width with the notes and the
+ * source file under it, since those columns are dropped there. */
+function monthCell(m, notes, files) {
+  return [h("span", { class: "wide-only" }, fmtMonth(m)), h("span", { class: "narrow-only" }, fmtMonthShort(m)),
+    notes?.length ? h("span", { class: "sub narrow-only" }, notes.join(". ")) : null,
+    files?.length ? h("span", { class: "sub narrow-only" }, fileCell(files)) : null];
 }
 
-/** A chart's frame: title, permalink, SVG download, the chart slot and its key. */
-function chartSection(ctx, { id, title, provenance, level = "h2" }) {
-  const titleEl = h(level, {}, title);
-  const slot = h("div", { class: "chart" });
-  const key = h("div", { class: "key" });
-  const notes = h("div", { class: "notes" });
-  const download = () => {
-    const parts = [...slot.querySelectorAll(":scope > svg"), ...key.querySelectorAll(":scope > svg")];
-    if (!parts.length) return;
-    downloadText(`${ctx.slug}-${id}.svg`, bundleSVG({ title: titleEl.textContent, note: provenance, parts, tokens: tokens() }), "image/svg+xml");
-  };
-  const tools = h("div", { class: "chart-tools" }, h("span", { class: "quiet" },
-    h("a", { href: `#${ctx.path}?chart=${id}`, class: "permalink" }, "Permalink"),
-    h("button", { type: "button", onclick: download }, "Download SVG")));
-  const section = h("section", { class: "chart-section", id: `chart-${id}` },
-    h("div", { class: "chart-head" }, titleEl, tools), slot, key, notes);
-  return { section, slot, key, notes, titleEl, tools };
+/** One archived file as a link, or several behind "N files", listed in place when opened. */
+function fileCell(files) {
+  if (!files.length) return "";
+  const a = (f) => h("a", { href: archived(f.path), title: f.fetched_text ?? null }, f.name);
+  if (files.length === 1) return a(files[0]);
+  return h("details", { class: "files" }, h("summary", {}, `${files.length} files`), h("ul", {}, files.map((f) => h("li", {}, a(f)))));
 }
 
-function width(el) { return Math.max(260, Math.floor(el.clientWidth || 640)); }
-
-function provenanceLine(built) {
-  return `SNAP county panel, build ${built.panel_sha256.slice(0, 12)}; FNA data as of ${built.fns_data_as_of}.`;
+/** A section's heading row: the heading and the controls beside it. */
+function secHead(heading, ...tools) {
+  return h("div", { class: "sec-head" }, heading, tools.some(Boolean) ? h("div", { class: "tools" }, tools) : null);
 }
 
-function toggle(name, options, value, onChange) {
-  return h("div", { class: "toggle", role: "radiogroup", "aria-label": name },
-    options.map(([v, label]) => h("button", {
-      type: "button", role: "radio", "aria-checked": String(v === value), class: v === value ? "on" : null,
-      onclick: () => onChange(v),
-    }, label)));
+/** A table section's parts: its heading, its note and the table, the table named by both. */
+function tableBits(title, note) {
+  const hid = nextId("t"), nid = note ? nextId("n") : null;
+  return { heading: h("h2", { id: hid }, title), note: note ? h("p", { class: "table-note", id: nid }, note) : null, labelledBy: hid, describedBy: nid };
 }
 
-const UI = new Map();
-function uiFor(path, defaults) {
-  if (!UI.has(path)) UI.set(path, { ...defaults });
-  return UI.get(path);
+/** A chart's months as a table, behind a disclosure under it. */
+function chartTable(columns, rows, noun = "months") {
+  const t = dataTable({ columns, rows, limit: 24, noun, state: {} });
+  return h("details", { class: "panel-table" }, h("summary", {}, "Show the months as a table"), t);
 }
 
-/** The download block and the flag legend, one reference region at the foot of a page. */
-function endmatter(...sections) {
-  const kids = sections.filter(Boolean);
-  return h("div", { class: `endmatter${kids.length > 1 ? " two" : ""}` }, kids);
-}
+// --- the home page -------------------------------------------------------------------
 
-const METHODS = "../docs/methods.md";
-const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
-
-function downloads(items, foot) {
-  return h("section", { class: "downloads", id: "chart-downloads" },
-    h("h2", {}, "Data"),
-    h("ul", {}, items.map(([label, href, extra]) => h("li", {},
-      typeof href === "function" ? h("button", { type: "button", class: "linklike", onclick: href }, label) : h("a", { href, download: "" }, label),
-      extra ? [" ", h("span", { class: "muted" }, extra)] : null))),
-    foot ? h("p", { class: "muted" }, foot) : null);
-}
-
-/** The Data block's last line: the methods note and the licenses (README.md, "License"). */
-function dataFoot() {
-  return [h("a", { href: METHODS }, "How the panel is built"), ", the methods note. Code is under the MIT License; the panel, this page's data and the documentation are under ",
-    h("a", { href: CC_BY }, "CC BY 4.0"), ": use them for anything, with attribution. The archived state files are redistributed as the agencies published them; rights in them stay with the agencies."];
-}
-
-/** A link to the report form, filled from the view as it stands when the reader follows
- * it (a measure toggled after the page drew is the one sent): ctx.report, which each
- * level's build sets, gives the view's state, unit, month and measure; over replaces
- * any of them for a link beside one particular number. */
-function reportLink(ctx, text = "Report a number that looks wrong", over = {}) {
-  const href = () => reportHash({ ...ctx.report?.(), ...over });
-  const a = h("a", { href: href(), class: "report-link" }, text);
-  a.addEventListener("click", () => { a.href = href(); });
-  return a;
-}
-
-/** Points for one line over the axis: every axis month present, null where the field is null. */
-function points(axis, byMonth, pick) {
-  return axisMonths(axis).map((m) => {
-    const r = byMonth.get(m);
-    return { month: m, ...(r ? pick(r) : { y: null, z: "none" }) };
-  });
-}
-
-// --- level 0: the country ----------------------------------------------------------
-
-async function loadCountry() {
-  const [nat, dict] = await Promise.all([load("national.json"), load("dictionary.json")]);
-  return { nat, dict };
-}
-
-function buildCountry(ctx, { nat, dict }, main) {
+function buildHome(ctx, { nat, manifest }, main) {
+  const home = nat.home;
+  const ui = ctx.ui;
   const t = tokens();
-  const axis = nat.axis;
-  const flags = new Flags(dict);
-  const ui = uiFor(ctx.path, { layout: "grid" });
-  const natRows = new Map(nat.path.map((p) => [p.month, p]));
+  const c = home.country;
+  const fna = home.fna_files?.length === 1 ? home.fna_files[0] : null;
+  const fnaLink = (text) => (fna ? h("a", { href: archived(fna.path), title: `${fna.name}, ${fna.fetched_text.toLowerCase()}` }, text) : text);
+  ctx.report = () => ({ month: c.headline.month, measure: c.measure });
 
-  main.append(h("header", { class: "intro" },
-    h("h1", {}, "SNAP participation by state and county, month by month"),
-    h("p", {}, "SNAP, the Supplemental Nutrition Assistance Program, is the federal program that pays for food for people with low incomes. ",
-      "FNA, the US Department of Agriculture's Food and Nutrition Administration (the Food and Nutrition Service until June 2026), runs SNAP and publishes every state's monthly count."),
-    h("p", {}, "Every chart shows the number of people receiving SNAP as a change from July 2025, the fixed baseline. ",
-      "A state with a county or office series opens to its own page; from there each county or office has a page of its own."),
-    h("p", {}, "The counts are each state's own, and their definitions differ, so a level in one state is not comparable with a level in another. Changes within a state are. ",
-      h("a", { href: METHODS }, "How the panel is built"), " says what each series is and what it can and cannot compare.")));
+  // The country's chart: FNA's count for all 51, with its first-release months hollow.
+  const path = nat.path.filter((p) => p.month >= c.chart.start && p.month <= c.chart.end);
+  const spec = { title: c.title, start: c.chart.start, end: c.chart.end, rules: c.chart.rules,
+    lines: [{ label: c.title, color: "orange", points: path.map((p) => ({ m: p.month, v: p.persons, first: p.preliminary || p.initial })) }] };
+  const redraw = () => rebuild(ctx, () => buildHome(ctx, { nat, manifest }, main));
+  const country = h("section", { class: "sec", id: "country" },
+    h("h2", {}, c.title),
+    h("div", { class: "country-head" },
+      h("div", { class: "figures" },
+        h("dl", { class: "figure figure-fns figure-main" }, h("dt", {}, c.headline.label), h("dd", {}, fnaLink(c.headline.text))),
+        c.headline.changes.map((ch) => h("dl", { class: "figure" },
+          h("dt", {}, ch.label),
+          h("dd", {}, ch.text)))),
+      h("div", { class: "tools" }, rangeToggle(c.chart.since_2023, ui, redraw))),
+    c.headline.note ? h("p", { class: "words muted" }, c.headline.note) : null,
+    drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: window.innerWidth > 700 ? 200 : 220, band: home.band, range: ui.range }))),
+    c.chart.note ? h("p", { class: "chart-note" }, c.chart.note) : null,
+    chartTable([
+      { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+      { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
+    ], [...path].reverse()));
 
-  // 1. The national path.
-  const sec = chartSection(ctx, { id: "national", title: "Persons in all 51 jurisdictions, change from July 2025 (FNA)", provenance: provenanceLine(nat.built_from) });
-  main.append(sec.section);
-  const pts = points(axis, natRows, (p) => ({ y: p.change_pct, z: "n", event: false, revision: p.preliminary || p.initial }));
-  const latest = [...pts].reverse().find((p) => p.y != null);
-  const latestRow = natRows.get(latest.month);
-  const status = latestRow.preliminary ? "preliminary" : latestRow.initial ? "initial" : null;
-  ctx.report = () => ({ month: latest.month, measure: "persons" });
-  flags.add(axis.band.flag);
-  if (pts.some((p) => natRows.get(p.month)?.preliminary)) flags.add("fns_preliminary");
-  if (pts.some((p) => natRows.get(p.month)?.initial)) flags.add("fns_initial");
-  sec.slot.append(pathChart({
-    axis, width: width(sec.slot), height: 280, tokens: t, yDomain: niceDomain(pts.map((p) => p.y)),
-    lines: [{ label: "All 51 jurisdictions", color: t.orange, width: 2.2, points: pts }],
-    annotation: { month: latest.month, y: latest.y, color: t.fg, text: `${fmtPct(latest.y)}, ${fmtMonth(latest.month)}${status ? ` (${status})` : ""}` },
-    tipText: (m) => {
-      const r = natRows.get(m);
-      return `${fmtMonth(m)}\nAll 51 jurisdictions: ${r?.change_pct == null ? "no figure yet" : fmtPct(r.change_pct)}${r?.preliminary ? "\nfns_preliminary" : ""}${r?.initial ? "\nfns_initial" : ""}`;
-    },
-  }));
-  sec.key.append(markLegend({ width: width(sec.slot), tokens: t, items: [
-    { kind: "line", color: t.orange, label: "All 51 jurisdictions, FNA persons" },
-    { kind: "hollow", color: t.orange, label: "FNA figure preliminary or initial" },
-    { kind: "band", label: "Funding lapse, October 1 to November 12, 2025 (shaded October to December)" },
-    { kind: "rule", label: "July 2025 baseline" },
-  ] }));
+  // Every state: the coverage table.
+  const nouns = [...new Set(home.states.map((s) => s.noun))];
+  const countLabel = nouns.length === 1 ? cap(nouns[0]) : "Latest count";
+  const rows = [...home.states].sort((a, b) => (b.source_id ? 1 : 0) - (a.source_id ? 1 : 0) || a.name.localeCompare(b.name));
+  const columns = [
+    { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
+      cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
+        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${r.month_label}`)] },
+    { label: "County data", cls: "wide-only", sort: (r) => r.places, cell: (r) => r.county_data },
+    { label: "Months held", cls: "wide-only", sort: (r) => r.first, cell: (r) => r.held },
+    { label: "Latest month", cls: "wide-only", sort: (r) => r.month, cell: (r) => r.month_label },
+    { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
+      cell: (r) => [r.whose === "fna" ? fnaLink(fmtInt(r.value)) : fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
+    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
+    { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
+    { label: "Against FNA", cls: "wide-only", sort: (r) => r.against_fna, csv: (r) => r.against_fna ?? "",
+      cell: (r) => (r.against_fna === "differs, see notes" ? ["differs, ", h("a", { href: `#/notes/${r.source_id}` }, "see notes")] : r.against_fna ?? "") },
+  ];
+  ui.states ??= {};
+  const tb = tableBits("Every state", home.states_caption);
+  const table = dataTable({ columns, rows, noun: "states and D.C.", state: ui.states, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  const states = h("section", { class: "sec", id: "states" },
+    secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
+    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.against_note}`)));
 
-  // 2. The tile grid.
-  const js = nat.jurisdictions;
-  const deepest = d3.min(js, (j) => j.change_pct);
-  const fill = d3.scaleSequential([0, deepest], d3.interpolateLab(t.seqLo, t.seqHi)).clamp(true);
-  const natPts = pts.map((p) => ({ month: p.month, y: p.y }));
-  const yDomain = niceDomain([...natPts.map((p) => p.y), ...js.flatMap((j) => j.months.filter((r) => inAxis(r.month, axis)).map((r) => r.change_pct))], 0.02);
-  const natAt = (m) => natRows.get(m)?.change_pct;
-  const latestMonths = [...new Set(js.map((j) => j.latest_month))].sort();
-  // When every jurisdiction's latest figure has the same status, a mark on every
-  // tile distinguishes nothing; the key says it once (tiles.js, marks).
-  const statuses = [...new Set(js.map((j) => j.latest_status ?? "final"))];
-  const uniformStatus = statuses.length === 1 && latestMonths.length === 1 && js[0].latest_status != null;
-  const tipHtml = (j) => `<strong>${esc(j.name)}</strong><br>FNA persons, ${fmtMonth(axis.baseline)} to ${fmtMonth(j.latest_month)}: <b>${fmtPct(j.change_pct)}</b>${j.latest_status ? ` (${j.latest_status})` : ""}`
-    + `<br>All 51 jurisdictions, same months: <b>${fmtPct(natAt(j.latest_month))}</b>`
-    + `<br><span class="muted">${j.has_panel_series ? "County or office series on this page" : "FNA state totals only"}</span>`;
-  const note = h("p", { class: "pick-note", "aria-live": "polite" });
-  const onPick = (j) => { note.textContent = `${j.name}: the panel holds FNA state totals only, so it has no state page.`; };
-  const grid = chartSection(ctx, { id: "states", title: "Persons in each jurisdiction, change from July 2025 (FNA)", provenance: provenanceLine(nat.built_from) });
-  main.append(grid.section);
-  const opts = { jurisdictions: js, national: natPts, axis, yDomain, fill, tokens: t, onPick, tipHtml, onTip: showTip, offTip: hideTip, uniformStatus };
-  const drawTiles = () => {
-    grid.slot.replaceChildren(
-      h("div", { class: `layout layout-${ui.layout}` }, tileGrid(opts), rankedList(opts)));
-  };
-  const layoutToggle = toggle("Layout", [["grid", "Map grid"], ["list", "Ranked list"]], ui.layout, (v) => {
-    ui.layout = v;
-    grid.tools.querySelectorAll(".toggle button").forEach((b, i) => {
-      const on = ["grid", "list"][i] === v;
-      b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
-    });
-    drawTiles();
-  });
-  layoutToggle.classList.add("layout-toggle");
-  grid.tools.prepend(layoutToggle);
-  drawTiles();
-  if (js.some((j) => j.latest_status === "preliminary")) flags.add("fns_preliminary");
-  if (js.some((j) => j.latest_status === "initial")) flags.add("fns_initial");
-  const kw = Math.min(width(grid.slot), 620);
-  grid.key.append(
-    rampLegend({ color: fill, domain: [Math.floor(deepest), 0], ticks: d3.ticks(deepest, 0, 5), width: Math.min(kw, 360), tokens: t,
-      label: `Tile fill: FNA persons, change from July 2025 to ${latestMonths.map(fmtMonth).join(" or ")}` }),
-    markLegend({ width: kw, tokens: t, items: [
-      { kind: "line", color: t.orange, label: "The jurisdiction, FNA persons" },
-      { kind: "line", color: t.gray, label: "All 51 jurisdictions" },
-      ...(uniformStatus ? [] : [{ kind: "ring", label: "Latest FNA figure preliminary or initial" }]),
-      { kind: "square", label: "County or office series on this page (bold, opens the state)" },
-    ] }));
-  if (uniformStatus) {
-    grid.notes.append(h("p", { class: "muted" }, `Every jurisdiction's latest figure, ${fmtMonth(latestMonths[0])}, is ${js[0].latest_status}: FNA will revise it.`));
-  }
-  // 3. Coverage, said plainly.
-  const withSeries = js.filter((j) => j.has_panel_series).length;
-  grid.notes.append(note,
-    h("p", { class: "coverage" }, `${withSeries} of the ${js.length} jurisdictions have a county or local-office series on this page; the other ${js.length - withSeries} have FNA state totals only.`));
-  main.append(endmatter(downloads([
-    ["The panel (Parquet)", `${DATA}panel.parquet`, "every source, unit, month and measure"],
-    ["The national path and the 51 jurisdictions (JSON)", `${DATA}national.json`],
-    ["The data dictionary (JSON)", `${DATA}dictionary.json`],
-    ["The fetch log (JSON lines)", `${DATA}fetch_log.jsonl`, "every archived file with its URL and SHA-256"],
-  ], dataFoot()), flags.legend()));
-  return nat.built_from;
+  // The tile map, below the table at desktop width and absent on a phone.
+  const tk = home.tile_key;
+  const fill = d3.scaleLinear(tk.domain, [t.seqHi, t.seqLo]).clamp(true);
+  const sparks = new Map(nat.jurisdictions.map((j) => [j.state_fips, j.months.filter((r) => r.month >= tk.spark_from).map((r) => r.persons)]));
+  const tiles = h("section", { class: "sec wide-only", id: "map" },
+    h("h2", {}, tk.title),
+    h("div", { class: "tiles-wrap" }, tileGrid({ states: home.states, sparks, fill, tokens: t, hrefOf: (s) => (s.source_id ? `#/state/${s.source_id}` : null) })),
+    h("div", { class: "keyline" }, h("span", {}, tk.label), ramp({ color: fill, domain: tk.domain, ticks: tk.ticks, width: 220, label: tk.label }), h("span", {}, tk.bold)));
+
+  // Getting the data.
+  const dl = manifest?.downloads ?? {};
+  const data = h("section", { class: "sec getdata", id: "data" },
+    h("h2", {}, "Get the data"),
+    h("p", {}, home.data.sentence, " ",
+      h("a", { href: `${DATA}panel.parquet`, download: "" }, "Download panel.parquet"), dl["panel.parquet"] ? ` (${fmtBytes(dl["panel.parquet"].bytes)}).` : "."),
+    h("pre", {}, h("code", {}, ["import polars as pl", "panel = pl.read_parquet(\"panel.parquet\")", "panel.filter(pl.col(\"measure\") == \"persons\")"].join("\n"))),
+    h("p", {}, h("a", { href: `${DATA}dictionary.json` }, "The dictionary"), " defines every column, measure and flag. ",
+      h("a", { href: METHODS }, "The methods note"), " says how the dataset is built. ",
+      h("a", { href: `${DATA}fetch_log.jsonl` }, "The fetch log"), " lists every archived file with its address and SHA-256 hash."),
+    manifest?.citation ? h("p", {}, "Cite as: ", manifest.citation.text) : null,
+    h("p", {}, licenseSentence()));
+
+  put(main, 
+    h("h1", {}, home.heading),
+    // The opening paragraph is the maintainer's to edit, in src/snap_panel/site/pages.py, build_home.
+    h("p", { class: "opening" }, home.opening),
+    h("p", { class: "facts-line" }, home.facts.flatMap((f, i) => [i ? " " : null, h("b", {}, f.value), ` ${f.text}.`])),
+    h("div", { class: "big-search search", role: "search" },
+      h("label", { for: "find", class: "visually-hidden" }, "Find a state, county or office"),
+      h("input", { id: "find", type: "search", placeholder: "Find a state, county or office", autocomplete: "off", spellcheck: "false",
+        role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": "find-results" }),
+      h("ul", { id: "find-results", role: "listbox", "aria-label": "Matches", hidden: true })),
+    country, states, tiles, data);
+  initSearch(document.getElementById("find"), document.getElementById("find-results"));
+  return home.heading;
 }
 
-// --- level 1: a state ---------------------------------------------------------------
+function licenseSentence() {
+  return ["The data and the documentation are under ", h("a", { href: CC_BY }, "CC BY 4.0"),
+    ": use them for anything, with attribution. The code is under the MIT License; the archived state files are as the agencies published them."];
+}
+
+// --- a state -----------------------------------------------------------------------------
 
 async function loadState(ctx) {
-  const [nat, dict, s] = await Promise.all([load("national.json"), load("dictionary.json"), load(`states/${ctx.st}.json`)]);
-  // The map's units as TopoJSON (`site geo`), one object named for the state; feature()
-  // gives back the GeoJSON FeatureCollection, each feature with its properties.
+  const s = await load(`states/${ctx.st}.json`);
   const topo = await load(`geo/${ctx.st}.topojson`).catch(() => null);
   const geo = topo ? feature(topo, topo.objects[ctx.st]) : null;
-  return { nat, dict, s, geo };
+  return { s, geo };
 }
 
-function baseWords(bases, axis) {
-  const series = bases.series === axis.baseline ? fmtMonth(axis.baseline) : `${fmtMonth(bases.series)}, the series' first month`;
-  return bases.after_series_break ? `${series} (FNA); the state's own line is the series after the break, from zero at ${fmtMonth(bases.after_series_break)}` : series;
-}
-
-function buildState(ctx, { nat, dict, s, geo }, main) {
-  const t = tokens();
-  const axis = s.axis, hl = s.headline, name = s.name;
-  const flags = new Flags(dict);
-  const ui = uiFor(ctx.path, { measure: "persons", small: false, sort: ["name", 1] });
-  const jur = nat.jurisdictions.find((j) => j.state_fips === s.state_fips);
-  const fnsRows = new Map(jur.months.map((r) => [r.month, r]));
-  const natRows = new Map(nat.path.map((p) => [p.month, p]));
-  const prov = provenanceLine(s.built_from);
-  const monthsOf = (m) => new Map((s.series[m]?.months ?? []).map((r) => [r.month, r]));
-  const stateLine = (measure, color, label) => ({
-    label, color, width: 2.2,
-    points: points(axis, monthsOf(measure), (r) => ({ y: r.usable ? r.state_change_pct : null, z: r.segment ?? "none", event: flags.has(r.flags, "event") })),
-  });
-  const fnsLine = (measure) => ({
-    label: "FNA", color: t.orange, width: 2,
-    points: measure === "persons"
-      ? points(axis, fnsRows, (r) => ({ y: r.usable ? r.change_pct : null, z: "fns", revision: flags.has(r.flags, "revision") }))
-      : points(axis, monthsOf(measure), (r) => ({ y: r.fns_usable ? r.fns_change_pct : null, z: "fns", revision: flags.has(r.fns_flags ?? [], "revision") })),
-  });
-  const natLine = { label: "All 51 jurisdictions", color: t.gray, width: 1.5,
-    points: points(axis, natRows, (p) => ({ y: p.change_pct, z: "nat", revision: p.preliminary || p.initial })) };
-  const yDomain = niceDomain(PAGE_ORDER.filter((m) => s.series[m]).flatMap((m) => [
-    ...stateLine(m).points.map((p) => p.y), ...(m === "persons" || m === "households" ? fnsLine(m).points.map((p) => p.y) : []),
-  ]).concat(natLine.points.map((p) => p.y)));
-
-  // Flags shown on this page: the drawn months of every series, FNA's, the band, the units'.
-  for (const m of Object.keys(s.series)) for (const r of s.series[m].months) if (inAxis(r.month, axis)) flags.add(r.flags);
-  for (const r of jur.months) if (inAxis(r.month, axis)) flags.add(r.flags.filter((f) => flags.channel(f) === "revision" || flags.channel(f) === "band"));
-  flags.add(axis.band.flag);
-
-  main.append(h("nav", { class: "crumbs" }, h("a", { href: "#/" }, "All jurisdictions"), " / ", name),
-    h("h1", {}, name),
-    // What the units are and where they come from, written by a person.
-    hl.source_sentence ? h("p", { class: "source-line" }, hl.source_sentence) : null);
-
-  // 1. The state's path, both ways.
-  const sec = chartSection(ctx, { id: "path", title: "", provenance: prov });
-  main.append(sec.section);
-  const measures = ["persons", "households"].filter((m) => s.series[m]);
-  if (!measures.includes(ui.measure)) ui.measure = "persons";
-  const rules = [];
-  if (s.waiver.end_month) rules.push({ month: s.waiver.end_month, label: `Waiver end, ${fmtMonthShort(s.waiver.end_month)}`, dash: "4,3" });
-  if (s.waiver.clock_month) rules.push({ month: s.waiver.clock_month, label: `Time-limit clock, ${fmtMonthShort(s.waiver.clock_month)}`, dash: "2,2" });
-  const drawPath = () => {
-    const m = ui.measure;
-    sec.titleEl.textContent = `${MEASURE_LABEL[m]}, change from ${baseWords(s.series[m].bases, axis)}`;
-    const after = s.series[m].bases.after_series_break;
-    const ownLabel = after ? `${name}'s own count, change from ${fmtMonth(after)}` : `${name}'s own count`;
-    const own = stateLine(m, t.blue, ownLabel);
-    const fns = fnsLine(m);
-    const lines = [natLine, fns, own];
-    const rows = monthsOf(m);
-    const allRules = after ? [...rules, { month: after, label: `New series, ${fmtMonthShort(after)}`, color: t.blue, dash: "1,2" }] : rules;
-    sec.slot.replaceChildren(pathChart({
-      axis, lines, rules: allRules, width: width(sec.slot), height: 320, yDomain, tokens: t,
-      tipText: (mo) => {
-        const r = rows.get(mo);
-        const at = (l) => l.points.find((p) => p.month === mo)?.y;
-        return [fmtMonth(mo),
-          `${name}: ${at(own) == null ? "not drawn" : fmtPct(at(own))}`,
-          `FNA: ${at(fns) == null ? "no figure" : fmtPct(at(fns))}`,
-          `All 51: ${at(natLine) == null ? "no figure" : fmtPct(at(natLine))}`,
-          r?.ratio != null ? `Ratio to FNA: ${fmtRatio(r.ratio)}` : null,
-          r?.flags?.length ? r.flags.join(", ") : null].filter(Boolean).join("\n");
-      },
-    }));
-    const items = [
-      { kind: "line", color: t.blue, label: ownLabel },
-      { kind: "line", color: t.orange, label: after ? `FNA, change from ${fmtMonth(axis.baseline)}` : "FNA" },
-      { kind: "line", color: t.gray, label: "All 51 jurisdictions, FNA persons" },
-    ];
-    if (lines.some((l) => l.points.some((p) => p.event))) items.push({ kind: "dotted", color: t.blue, label: "Month with an event flag" });
-    if (lines.some((l) => l.points.some((p) => p.revision))) items.push({ kind: "hollow", color: t.orange, label: "FNA figure preliminary or initial" });
-    items.push({ kind: "band", label: "Funding lapse, Oct 1 to Nov 12, 2025 (shaded Oct to Dec)" }, { kind: "rule", label: "July 2025 baseline" });
-    if (s.waiver.end_month) items.push({ kind: "rule", color: t.muted, label: "Waiver end" });
-    if (s.waiver.clock_month) items.push({ kind: "rule", color: t.muted, label: "Time-limit clock" });
-    if (after) items.push({ kind: "rule", color: t.blue, label: `First month of the new series, ${fmtMonthShort(after)}: the state's line starts at zero here, so its gap from FNA's line means nothing` });
-    sec.key.replaceChildren(markLegend({ items, width: width(sec.slot), tokens: t }));
-  };
-  if (measures.length > 1) {
-    sec.tools.prepend(toggle("Measure", measures.map((m) => [m, MEASURE_LABEL[m]]), ui.measure, (v) => {
+/** The measure control, with the clause the data carries for a measure whose definition the source leaves open. */
+function measureControl(page, ui, redraw) {
+  const m = page.measures.find((x) => x.key === ui.measure);
+  return h("div", { class: "measure" },
+    page.measures.length > 1 ? toggle(page.measures.map((x) => [x.key, x.label]), ui.measure, (v) => {
       ui.measure = v;
-      sec.tools.querySelectorAll(".toggle button").forEach((b, i) => {
-        const on = measures[i] === v;
-        b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
-      });
-      drawPath();
-    }));
+      measureInHash(ui.ctx, v, page.opens_on);
+      redraw();
+    }, "Measure") : null,
+    m?.clause ? h("p", { class: "clause" }, m.clause) : null);
+}
+
+/** Put the measure in the address, so a link to the page opens on it. */
+function measureInHash(ctx, measure, opensOn) {
+  const q = measure && measure !== opensOn ? `?measure=${measure}` : "";
+  history.replaceState(null, "", `#${ctx.path}${q}`);
+}
+
+function leadBlock(hl) {
+  return h("div", { class: "lead" },
+    h("dl", { class: "main" }, h("dt", {}, hl.label), h("dd", {}, hl.text)),
+    h("div", { class: "side" },
+      hl.changes.map((c) => h("dl", { class: "figure" },
+        h("dt", {}, c.label),
+        h("dd", {}, c.text))),
+      hl.share ? h("dl", { class: "figure" }, h("dt", {}, hl.share.label), h("dd", {}, hl.share.text)) : null));
+}
+
+function buildState(ctx, { s, geo }, main) {
+  const page = s.page;
+  const ui = ctx.ui;
+  if (!page.measures.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
+  const bm = page.by_measure[ui.measure];
+  const st = s.source_id;
+  const redraw = () => rebuild(ctx, () => buildState(ctx, { s, geo }, main));
+  ctx.report = () => ({ state: st, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
+  const hl = bm.headline;
+
+  // The chart: the state's count and FNA's, from the series the state file carries.
+  const series = s.series[ui.measure].months.filter((r) => r.month >= bm.chart.start && r.month <= bm.chart.end);
+  const lines = [{ label: bm.chart.lines[0], color: "blue",
+    points: series.map((r) => ({ m: r.month, v: r.usable ? r.state_value : null, z: r.segment })) }];
+  if (bm.chart.lines.length > 1) {
+    lines.push({ label: bm.chart.lines[1], color: "orange",
+      points: series.map((r) => ({ m: r.month, v: r.fns_usable ? r.fns_value : null, z: "fna", first: FIRST_RELEASE.some((f) => r.fns_flags.includes(f)) })) });
   }
-  drawPath();
-  ctx.report = () => ({ state: s.source_id, month: hl.latest_month, measure: ui.measure });
+  const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines: [...lines].reverse() };
+  const chartSec = h("section", { class: "sec", id: "chart" },
+    secHead(h("h2", { class: "chart-title" }, bm.chart.title), rangeToggle(bm.chart.since_2023, ui, redraw)),
+    drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
+    lines.length > 1 ? key(lines.map((l) => ({ color: l.color, label: l.label }))) : null,
+    bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null);
 
-  // The headline block (design, Level 1, item 1): both series, both months, the
-  // ratio, before any note, since it is the one thing a journalist came for.
-  const pairRows = [...monthsOf("persons").values()].filter((r) => inAxis(r.month, axis));
-  const pairFlags = [...new Set(pairRows.flatMap((r) => r.flags.filter((f) => flags.channel(f) === "pair")))].sort();
-  const printed = hl.baseline_is_2025_07 && hl.state_change_pct != null;
-  const noChange = noChangeWords(name, hl).filter(Boolean).join(" ");
-  const figure = (cls, label, value) => h("div", { class: `figure ${cls}` }, h("dt", {}, label), h("dd", {}, value));
-  // FNA's revision status of the headline month itself (the state file's headline block), said beside
-  // its figure; national.json's jurisdiction row names FNA's latest month, which moves past the headline
-  // once FNA publishes a month the state has not.
-  const fnsStatus = hl.latest_status ?? null;
-  sec.notes.append(h("div", { class: "headline" },
-    h("h3", {}, printed ? `Persons, ${fmtMonth(hl.baseline_month)} to ${fmtMonth(hl.latest_month)}` : "Persons"),
-    printed ? null : h("p", {}, noChange),
-    (printed || hl.latest_month) ? h("dl", { class: "figures" },
-      printed ? figure("figure-state", `${name}'s own count`, fmtPct(hl.state_change_pct)) : null,
-      printed ? figure("figure-fns", `FNA, the same months${fnsStatus ? ` (its ${fmtMonthShort(hl.latest_month)} figure is ${fnsStatus}; FNA will revise it)` : ""}`, fmtPct(hl.fns_change_pct)) : null,
-      hl.latest_month ? figure("figure-ratio", `Ratio of ${name}'s count to FNA's, ${fmtMonth(hl.latest_month)}${fnsStatus ? ` (FNA's figure ${fnsStatus})` : ""}`, fmtRatio(hl.ratio_at_latest)) : null) : null,
-    hl.ratio_sentence ? h("p", { class: "sentence" }, hl.ratio_sentence) : null,
-    pairFlagList(flags, pairFlags.map((f) => [f, pairRows.filter((r) => r.flags.includes(f)).map((r) => r.month)])),
-    h("p", { class: "report" }, reportLink(ctx, undefined, { measure: "persons" }))));
+  const others = h("p", { class: "other-pages" },
+    s.flows ? h("a", { href: `#/state/${st}/flows` }, s.flows.link) : null,
+    h("a", { href: `${DATA}states/${st}.json`, download: `snap-${st}.json` }, "Download this state's data (JSON)"));
 
-  // Standing note: the series sentence, whole-series flags, and vintages (design, *Vintages*).
-  const seriesFlags = [...flags.seen].filter((f) => flags.channel(f) === "series");
-  for (const u of s.units) for (const f of u.flags_latest ?? []) if (flags.channel(f) === "series" && !seriesFlags.includes(f)) seriesFlags.push(f);
-  const vintages = s.built_from.sources[s.source_id] ?? [];
-  sec.notes.append(h("div", { class: "standing" },
-    hl.series_sentence ? h("p", {}, hl.series_sentence) : null,
-    s.waiver.end_month ? h("p", {}, `Waiver end (${fmtMonth(s.waiver.end_month)}): the last month of the waiver ${name} held in July 2025, from the time limit on SNAP for adults able to work (since OBBBA, ages 18 to 64 with no child under 14 at home). A newer waiver may cover some of its areas after it.`,
-      s.waiver.clock_month ? ` Time-limit clock (${fmtMonth(s.waiver.clock_month)}): the first month that time limit can close a case in the areas that lost the waiver.` : "") : null,
-    seriesFlagList(flags, seriesFlags),
-    vintages.length > 1 ? h("p", {}, `${name}'s rows come from files fetched on more than one date, ${vintages[0]} to ${vintages[vintages.length - 1]}, drawn together in these charts; the footer lists every date.`) : null,
-    h("p", {}, h("a", { href: `#/known-issues?state=${s.source_id}` }, `Known issues for ${name}`))));
+  put(main, 
+    crumbs(["#/", "All states"], s.name),
+    h("h1", {}, s.name),
+    h("p", { class: "source-line" }, page.source_sentence),
+    measureControl(page, ui, redraw),
+    leadBlock(hl),
+    hl.note ? h("p", { class: "words muted" }, hl.note) : null,
+    h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
+    bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
+    chartSec, others,
+    rowsSection(ctx, s, bm, ui), mapSection(s, bm, geo), monthsSection(s, bm, ui));
+  return s.name;
+}
 
-  // 2 and 3. The units' strip at full width, then the within-state map beneath it (design, Level 1).
-  const pair = h("div", { class: "pair" });
-  main.append(pair);
-  const drawable = hl.state_change_pct != null;
-  const byId = new Map(s.units.map((u) => [u.source_unit_id, u]));
-  const withChange = s.units.filter((u) => u.change_pct != null);
-  const big = withChange.filter((u) => !u.small);
-  const M = d3.nice(0, d3.max(big.length ? big : withChange, (u) => Math.abs(u.deviation_pts)) || 1, 4)[1];
-  const divInterp = d3.piecewise(d3.interpolateLab, [t.divNeg, t.divMid, t.divPos]);
-  const div = (v) => divInterp((Math.max(-M, Math.min(M, v)) + M) / (2 * M));
-  const divLegend = (w) => rampLegend({ color: div, domain: [-M, M], ticks: d3.ticks(-M, M, 4), tickFormat: (v) => (v === 0 ? "0" : d3.format("+")(v)),
-    width: Math.min(w, 340), tokens: t, label: "Deviation from the state's change, percentage points",
-    endLabels: ["More decline than the state", "Less decline"] });
-  const coverage = (u) => flags.has(u?.flags_latest, "coverage");
-  for (const u of s.units) flags.add(u.flags_latest ?? []);
-  for (const c of s.combined ?? []) flags.add(c.flags_latest ?? []);
+function rowsSection(ctx, s, bm, ui) {
+  const page = s.page;
+  const info = new Map(page.rows.map((r) => [r.source_unit_id, r]));
+  const rows = bm.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+  const hasShare = rows.some((r) => r.share_pct != null);
+  const columns = [
+    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.name, csv: (r) => r.name,
+      cell: (r) => [h("a", { href: unitHash(r.source_unit_id) }, r.name), r.label ? h("span", { class: "mark" }, r.label) : null] },
+    { label: fmtMonth(bm.headline.month), num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
+    ...bm.change_columns.map((c, i) => ({ label: c.label, num: true, cls: i ? "wide-only" : null, sort: (r) => r[c.key], cell: (r) => fmtPct(r[c.key]), csv: (r) => r[c.key] ?? "" })),
+    hasShare ? { label: "Share of residents", num: true, cls: "wide-only", sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
+  ].filter(Boolean);
+  ui.rows ??= {};
+  const noun = rows.length > page.places ? "rows" : page.row_words.many;
+  const tb = tableBits(page.rows_heading, bm.rows_caption);
+  const table = dataTable({ columns, rows, limit: 20, noun, state: ui.rows, filterOf: (r) => r.name, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  const filter = h("input", { class: "filter", type: "search", placeholder: `Filter ${page.row_words.many}`, "aria-label": `Filter ${page.row_words.many}`,
+    value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
+  return h("section", { class: "sec", id: "rows" },
+    secHead(tb.heading, filter, downloadLink(table, `snap-${s.source_id}-${ui.measure}-${page.row_words.many}.csv`)),
+    tb.note, table);
+}
 
-  const strip = chartSection(ctx, { id: "units", provenance: prov,
-    title: drawable ? `Units, persons, change from ${fmtMonth(hl.baseline_month)} to ${fmtMonth(hl.latest_month)}` : "Units" });
-  pair.append(strip.section);
-  // A skip link under the strip, shown when it takes focus: past the map and
-  // its list to the table, where every unit is a link. It moves focus itself, since a
-  // fragment in the hash would be read by the router.
-  strip.slot.after(h("a", { class: "skip", href: `#${ctx.path}?chart=table`, onclick: (e) => {
-    e.preventDefault();
-    const target = document.getElementById("chart-table");
-    target.setAttribute("tabindex", "-1");
-    target.focus();
-  } }, "Skip to the units table"));
-  if (drawable) {
-    const hasSmall = withChange.some((u) => u.small);
-    const drawStrip = () => {
-      const shown = ui.small ? withChange : big;
-      strip.slot.replaceChildren(stripChart({
-        units: shown, rDomain: [0, d3.max(withChange, (u) => u.persons_base)], stateChange: hl.state_change_pct, color: div,
-        xDomain: niceDomain([...withChange.map((u) => u.change_pct), hl.state_change_pct], 0.04, false), width: width(strip.slot), tokens: t,
-        tipText: (u) => `${u.name ?? u.source_unit_id}\nChange: ${fmtPct(u.change_pct)}\nFrom the state: ${fmtPts(u.deviation_pts)}\nPersons, ${fmtMonthShort(u.base_month)}: ${fmtInt(u.persons_base)}${u.small ? "\nUnder 500 persons at the base" : ""}`,
-        onOpen: (u) => { location.hash = unitHash(u.source_unit_id); },
-      }));
-    };
-    if (hasSmall) {
-      strip.tools.prepend(h("label", { class: "check" },
-        h("input", { type: "checkbox", checked: ui.small, onchange: (e) => { ui.small = e.target.checked; drawStrip(); } }),
-        " Units under 500 persons"));
-    }
-    drawStrip();
-    strip.key.append(divLegend(width(strip.slot)), markLegend({ width: width(strip.slot), tokens: t, items: [
-      { kind: "disc", color: div(0), label: `Unit, area by persons in ${fmtMonth(hl.baseline_month)}` },
-      ...(hasSmall ? [{ kind: "ring", color: t.muted, label: "Under 500 persons (off unless ticked)" }] : []),
-      { kind: "rule", label: `The state's change, ${fmtPct(hl.state_change_pct)}` },
-    ] }));
-    const missing = s.units.filter((u) => u.change_pct == null);
-    if (missing.length) {
-      strip.notes.append(h("p", { class: "muted" }, "No change at the latest month, not drawn: ",
-        missing.map((u, i) => [i ? "; " : "", u.name ?? u.source_unit_id, u.flags_latest?.length ? [" (", flags.words(u.flags_latest), ")"] : ""])));
-    }
-  } else {
-    strip.tools.remove();
-    strip.slot.append(h("p", { class: "note" }, `No strip: ${name}'s units carry no change from July 2025, since its current series has none (see the headline above). The units table below lists each unit's persons.`));
+function mapSection(s, bm, geo) {
+  const info = bm.map;
+  if (!info.drawn || !geo) {
+    return h("section", { class: "sec", id: "map" }, h("p", { class: "words" }, info.sentence ?? ""));
   }
+  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.name]));
+  const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
+  const combinedOf = (f) => (f.properties.combined
+    ? bm.combined.find((c) => c.units.length === f.properties.units.length && c.units.every((u) => f.properties.units.includes(u))) : null);
+  const valueOf = (f) => {
+    const c = combinedOf(f);
+    if (c) return { change: c.change_pct, dev: c.deviation_pts };
+    const r = byId.get(f.properties.units[0]);
+    return { change: r?.[info.change_key], dev: r?.deviation_pts };
+  };
+  const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : f.properties.name);
+  const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
+    h("h3", {}, e.label),
+    h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
+  const keySlot = h("div", { class: "keyline" });
+  const slot = h("div", { class: "map-wrap" });
+  drawn(slot, (el) => {
+    const t = tokens();
+    const color = d3.scaleLinear([-info.extent_pts, 0, info.extent_pts], [t.divNeg, t.divMid, t.divPos]).clamp(true);
+    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: info.title,
+      fillOf: (f) => { const v = valueOf(f).dev; return v == null ? null : color(v); },
+      tipOf: (f) => `${nameOf(f)}: ${fmtPct(valueOf(f).change)}`,
+      hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0]) : null) }));
+    keySlot.replaceChildren(ramp({ color, domain: [-info.extent_pts, info.extent_pts], ticks: info.ticks, width: Math.min(340, widthOf(keySlot)),
+      hatchLabel: info.hatch_label, label: info.ticks.map((k) => k.label).join(", ") }));
+  });
+  return h("section", { class: "sec", id: "map" },
+    h("h2", {}, info.title),
+    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot, lists)));
+}
 
-  const map = chartSection(ctx, { id: "map", provenance: prov, title: drawable ? "Units on the map, deviation from the state's change" : "Units on the map" });
-  pair.append(map.section);
-  if (geo) {
-    const combinedOf = (f) => (f.properties.combined
-      ? (s.combined ?? []).find((c) => c.units.length === f.properties.units.length && c.units.every((id) => f.properties.units.includes(id))) : null);
-    map.slot.append(mapChart({
-      geo, id: s.source_id, width: width(map.slot), tokens: t,
-      fillOf: (f) => {
-        if (!drawable) return t.surface;
-        const c = combinedOf(f);
-        if (c) return c.deviation_pts == null ? null : div(c.deviation_pts);
-        const u = byId.get(f.properties.units[0]);
-        return u?.deviation_pts == null ? null : div(u.deviation_pts);
-      },
-      hatchOf: (f) => {
-        if (!drawable) return false;
-        const c = combinedOf(f);
-        return c ? flags.has(c.flags_latest, "coverage") : f.properties.units.some((id) => coverage(byId.get(id)));
-      },
-      tipOf: (f) => {
-        const c = combinedOf(f);
-        if (c) {
-          return `<strong>${esc(c.name)}</strong><br><span class="muted">${esc(c.member_counties.map((m) => m.name).join(", "))}</span>`
-            + (drawable ? `<br>Change ${fmtPct(c.change_pct) || "none"}, from the state ${fmtPts(c.deviation_pts) || "none"}` : "")
-            + `<br>Persons, ${fmtMonthShort(c.base_month)}: ${fmtInt(c.persons_base)}`
-            + `<br>Persons, ${fmtMonthShort(hl.latest_month)}: ${fmtInt(c.persons_latest)}`
-            + `<br><span class="muted">Offices: ${esc(c.units.map((id) => byId.get(id)?.name ?? id).join("; "))}</span>`
-            + (c.flags_latest?.length ? `<br><span class="muted">${esc(c.flags_latest.join(", "))}</span>` : "");
-        }
-        return f.properties.units.map((id) => byId.get(id)).filter(Boolean).map((u) => `<strong>${esc(u.name ?? u.source_unit_id)}</strong>`
-          + (u.county_name ? `<br><span class="muted">${esc(u.county_name)}</span>` : "")
-          + (drawable ? `<br>Change ${fmtPct(u.change_pct) || "none"}, from the state ${fmtPts(u.deviation_pts) || "none"}` : "")
-          + `<br>Persons, ${fmtMonthShort(u.base_month)}: ${fmtInt(u.persons_base)}`
-          + (u.flags_latest?.length ? `<br><span class="muted">${esc(u.flags_latest.join(", "))}</span>` : "")).join("<hr>");
-      },
-      onOpen: (id) => { location.hash = unitHash(id); },
-    }));
-    if (drawable) {
-      // The key is sized to its own column, which on a wide screen is beside the map.
-      map.key.append(divLegend(width(map.key)), markLegend({ width: width(map.key), tokens: t, items: [
-        { kind: "hatch", label: "Latest month carries a coverage flag" },
-        { kind: "outline", label: "No change for this unit" },
-      ] }));
-      if (s.combined?.length) {
-        map.notes.append(h("p", { class: "muted" }, "Where two offices serve the same county, the map draws them as one area over their counties and shades it by their combined change; the strip and the table keep them apart."));
-      }
+function monthsSection(s, bm, ui) {
+  const page = s.page;
+  const withFna = bm.comparison.month != null;
+  const filesOf = (r) => r.files.map((i) => page.files[i]);
+  const columns = [
+    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, filesOf(r)), csv: (r) => r.month },
+    { label: bm.chart.lines[0], num: true, cell: (r) => fmtInt(r.state_value), csv: (r) => r.state_value ?? "" },
+    withFna ? { label: bm.chart.lines[1], num: true, cell: (r) => fmtInt(r.fns_value), csv: (r) => r.fns_value ?? "" } : null,
+    withFna ? { label: "Difference", num: true, cell: (r) => fmtPct(r.difference_pct), csv: (r) => r.difference_pct ?? "" } : null,
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
+    { label: "Source file", cls: "wide-only", tdCls: "file", cell: (r) => fileCell(filesOf(r)), csv: (r) => filesOf(r).map((f) => f.path).join(" ") },
+  ].filter(Boolean);
+  ui.months ??= {};
+  const tb = tableBits("Month by month", [bm.months_caption, bm.months_note].filter(Boolean).join(" ") || null);
+  const table = dataTable({ columns, rows: bm.months, limit: 18, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  return h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`)), tb.note, table);
+}
+
+// --- applications and closures -------------------------------------------------------------
+
+/** A panel's colors: a total in gray and its parts in the blues; otherwise blue, then gray. */
+function panelColors(keys) {
+  if (keys.includes("applications")) {
+    const blues = ["blue", "blueAlt"];
+    let i = 0;
+    return keys.map((k) => (k === "applications" ? "gray" : blues[i++ % 2]));
+  }
+  return keys.map((_, i) => ["blue", "gray", "blueAlt"][i % 3]);
+}
+
+function buildFlows(ctx, { s }, main) {
+  const f = s.flows;
+  if (!f) throw new Error(`states/${s.source_id}.json has no applications or closures`);
+  const page = s.page;
+  const st = s.source_id;
+  const t = tokens();
+  ctx.report = () => ({ state: st });
+  const july = page.by_measure[page.opens_on].chart.rules.filter((r) => r.month === "2025-07");
+  const notesHref = (anchor) => `#/notes/${page.notes_anchor}?chart=${anchor}`;
+  const sections = f.panels.map((p) => {
+    const m = s.mechanism.find((x) => x.id === p.id);
+    const weekly = m.period === "week";
+    const monthOf = (r) => (weekly ? r.period_end.slice(0, 7) : r.period);
+    const rows = m.rows;
+    const start = m.axis_start, end = d3.max(rows, monthOf);
+    const notesOf = (r) => p.row_notes[weekly ? r.period_end : r.period] ?? p.row_notes[monthOf(r)] ?? [];
+    const colors = m.kind === "stacked" ? ["blue", ...t.stack] : panelColors(m.series);
+    const percent = m.unit === "percent";
+    const fmtV = (k, v) => (v == null ? "—" : k.endsWith("_pct") ? `${v.toFixed(1)}%` : fmtInt(v));
+    let chart;
+    if (m.kind === "stacked") {
+      const data = rows.map((r) => ({ m: monthOf(r), parts: r.drawn ? m.series.map((k) => r.values[k]) : null,
+        tip: [fmtMonth(monthOf(r)), ...(r.drawn ? m.series.map((k) => `${p.labels[k]}: ${fmtV(k, r.values[k])}`) : notesOf(r))].join("\n") }));
+      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(barChart({ title: p.title, start, end, rows: data, colors: colors.map((c) => t[c] ?? c), rules: july },
+        { width: widthOf(slot), band: page.band })));
     } else {
-      map.notes.append(h("p", { class: "note" }, "Not shaded: the units have no change from July 2025 to color by."));
+      const spec = { title: p.title, start, end, rules: july, percent,
+        lines: m.series.map((k, i) => ({ label: p.labels[k], color: colors[i],
+          points: rows.map((r) => ({ m: monthOf(r), date: weekly ? new Date(`${r.period_end}T00:00Z`) : null, when: weekly ? fmtDate(r.period_end) : null,
+            v: r.drawn ? r.values[k] : null, z: r.segment, first: r.incomplete })) })).reverse() };
+      const yd = percent ? [0, Math.min(100, d3.scaleLinear().domain([0, (d3.max(rows, (r) => d3.max(m.series, (k) => r.values[k])) ?? 100) * 1.06]).nice().domain()[1])] : null;
+      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 280, band: page.band,
+        yDomain: yd, yFormat: percent ? (v) => `${v}%` : null })));
     }
-  } else {
-    map.tools.remove();
-    map.slot.append(h("p", { class: "note" }, "No map file for this state."));
-  }
-  if (s.off_map.length) {
-    map.notes.append(h("div", { class: "offmap" }, h("h3", {}, "Not on the map"),
-      h("ul", {}, s.off_map.map((o) => h("li", {}, h("a", { href: unitHash(o.source_unit_id) }, o.name ?? o.source_unit_id),
-        ` (${o.source_unit_id}), `, o.persons_base == null ? `no persons value in ${fmtMonth(hl.baseline_month)}` : `${fmtInt(o.persons_base)} persons in ${fmtMonth(hl.baseline_month)}`)))));
-  }
-
-  // 4. Adults and children, on the same axes as the path.
-  if (s.series.persons_adults && s.series.persons_children) {
-    const ages = chartSection(ctx, { id: "ages", provenance: prov,
-      title: `Adults and children, change from ${baseWords(s.series.persons_adults.bases, axis)}` });
-    main.append(ages.section);
-    const lines = [stateLine("persons_adults", t.blue, "Adults"), stateLine("persons_children", t.blueAlt, "Children")];
-    ages.slot.append(pathChart({ axis, lines, rules, width: width(ages.slot), height: 260, yDomain, tokens: t,
-      tipText: (mo) => [fmtMonth(mo), ...lines.map((l) => `${l.label}: ${fmtPct(l.points.find((p) => p.month === mo)?.y) || "not drawn"}`)].join("\n") }));
-    const items = [{ kind: "line", color: t.blue, label: "Adults" }, { kind: "line", color: t.blueAlt, label: "Children" }];
-    if (lines.some((l) => l.points.some((p) => p.event))) items.push({ kind: "dotted", color: t.blue, label: "Month with an event flag" });
-    items.push({ kind: "band", label: "Funding lapse, Oct 1 to Nov 12, 2025 (shaded Oct to Dec)" });
-    ages.key.append(markLegend({ items, width: width(ages.slot), tokens: t }));
-  }
-
-  // 6. The mechanism panels (design, *Mechanism panels (v1.1)*), before the table.
-  if (s.mechanism?.length) mechanismPanels(ctx, s, flags, t, rules, prov, main);
-
-  // 5. The units table.
-  const tbl = chartSection(ctx, { id: "table", title: "Every unit", provenance: prov });
-  tbl.tools.querySelector("button").remove();
-  tbl.tools.querySelector(".quiet").append(reportLink(ctx, "Report an error", { measure: "persons" }));
-  main.append(tbl.section);
-  const allCols = [
-    ["name", "Unit", "text"],
-    ["persons_base", `Persons, ${fmtMonthShort(hl.baseline_month)}`, "num"],
-    ["persons_latest", `Persons, ${fmtMonthShort(hl.latest_month)}`, "num"],
-    ["change_pct", "Change", "num"],
-    ["deviation_pts", "From the state (pts)", "num"],
-    ["flags_latest", `Flags, ${fmtMonthShort(hl.latest_month)}`, "text"],
-  ];
-  // A column that is null in every row (the change and deviation, where the state's
-  // current series has no July 2025 base) is not a column of empty cells; it is dropped
-  // and said once.
-  const emptyCols = allCols.filter(([k]) => k !== "name" && k !== "flags_latest" && s.units.every((u) => u[k] == null)).map(([, label]) => label);
-  // A Flags column with no flag in any row is dropped too, silently: there is nothing to say.
-  const noFlags = s.units.every((u) => !(u.flags_latest ?? []).length);
-  const cols = allCols.filter(([k, label]) => !emptyCols.includes(label) && !(k === "flags_latest" && noFlags));
-  if (emptyCols.length) {
-    tbl.slot.append(h("p", { class: "table-note" }, `No ${emptyCols.join(" or ")} column: no unit has a value, since ${name}'s current series has no July 2025 base (see the headline).`));
-  }
-  const cell = (u, k) => {
-    const nullWord = () => h("span", { class: "nullcell" }, flags.words((u.flags_latest ?? []).filter((f) => flags.channel(f) === "coverage")));
-    if (k === "name") return [h("a", { href: unitHash(u.source_unit_id) }, u.name ?? u.source_unit_id), u.is_place ? null : h("span", { class: "muted" }, " (not on the map)")];
-    if (k === "flags_latest") return flags.words(u.flags_latest);
-    const v = u[k];
-    if (v == null) return nullWord();
-    return k === "change_pct" ? fmtPct(v) : k === "deviation_pts" ? fmtPts(v) : fmtInt(v);
-  };
-  const tbody = h("tbody");
-  const drawRows = () => {
-    const [k, dir] = ui.sort;
-    const val = (u) => (k === "flags_latest" ? (u.flags_latest ?? []).join(" ") : k === "name" ? (u.name ?? u.source_unit_id) : u[k]);
-    const rows = [...s.units].sort((a, b) => {
-      const x = val(a), y = val(b);
-      if (x == null || y == null) return (x == null) - (y == null);
-      return dir * (typeof x === "string" ? x.localeCompare(y) : x - y);
-    });
-    tbody.replaceChildren(...rows.map((u) => h("tr", {}, cols.map(([key, , type]) => h("td", { class: type }, cell(u, key))))));
-  };
-  const thead = h("thead", {}, h("tr", {}, cols.map(([key, label, type]) => h("th", { class: type, scope: "col",
-    "aria-sort": ui.sort[0] === key ? (ui.sort[1] > 0 ? "ascending" : "descending") : null },
-  h("button", { type: "button", class: "sort", onclick: () => {
-    ui.sort = [key, ui.sort[0] === key ? -ui.sort[1] : 1];
-    thead.querySelectorAll("th").forEach((th, i) => th.setAttribute("aria-sort", cols[i][0] === key ? (ui.sort[1] > 0 ? "ascending" : "descending") : "none"));
-    drawRows();
-  } }, label)))));
-  drawRows();
-  tbl.slot.append(h("div", { class: "table-wrap" }, h("table", {}, thead, tbody)));
-  const after = (hl.after_latest ?? []).filter((x) => inAxis(x.month, axis));
-  if (hl.latest_month && after.length) {
-    // Each later month's own reason: FNA has no figure yet, or a flag that keeps it out of the headline.
-    const ownLast = after[after.length - 1].month;
-    const unpublished = after.filter((x) => x.why.length === 1 && x.why[0] === "fns_missing").map((x) => x.month);
-    const skipped = after.filter((x) => !(x.why.length === 1 && x.why[0] === "fns_missing"));
-    // Months are named one by one: a skip-flagged month can sit between two unpublished ones,
-    // so "first to last" would call it unpublished.
-    const listed = (ms) => ms.map(fmtMonth).join(ms.length > 2 ? ", " : " and ");
-    const parts = [];
-    if (unpublished.length) parts.push(`${listed(unpublished)} ${unpublished.length === 1 ? "is a month" : "are months"} FNA has not yet published (flagged fns_missing)`);
-    for (const x of skipped) parts.push(`${fmtMonth(x.month)} is left out of the headline because it carries ${x.why.join(", ")}`);
-    tbl.slot.append(h("p", { class: "table-note" }, `The table ends at ${fmtMonth(hl.latest_month)}, the latest month both series hold for ${name}; the state's own line in the chart above runs to ${fmtMonth(ownLast)}: ${parts.join("; ")}.`));
-  }
-
-  // 6. The download block.
-  const csv = () => downloadText(`${s.source_id}-units.csv`, d3.csvFormat(s.units.map((u) => ({
-    source_unit_id: u.source_unit_id, name: u.name, county_fips: u.county_fips, member_county_fips: u.member_county_fips.join(";"),
-    base_month: u.base_month, persons_base: u.persons_base, latest_month: hl.latest_month, persons_latest: u.persons_latest,
-    change_pct: u.change_pct, deviation_pts: u.deviation_pts, small: u.small, flags_latest: (u.flags_latest ?? []).join(";"),
-  }))), "text/csv");
-  main.append(endmatter(downloads([
-    ["The units table as CSV", csv, "the fields of this page's table, as the state file holds them"],
-    [`${name}'s page data (JSON)`, `${DATA}states/${s.source_id}.json`],
-    ["The panel (Parquet)", `${DATA}panel.parquet`, "every source, unit, month and measure"],
-    ["The data dictionary (JSON)", `${DATA}dictionary.json`],
-    ["The fetch log (JSON lines)", `${DATA}fetch_log.jsonl`, "every archived file with its URL and SHA-256"],
-  ]), flags.legend()));
-  return s.built_from;
+    const keys = [...m.series, ...m.table];
+    const columns = [
+      { label: weekly ? "Week ending" : "Month", cls: "month", csv: (r) => (weekly ? r.period_end : r.period),
+        cell: (r) => (weekly ? [fmtDate(r.period_end), notesOf(r).length ? h("span", { class: "sub narrow-only" }, notesOf(r).join(". ")) : null] : monthCell(r.period, notesOf(r))) },
+      ...keys.map((k, i) => ({ label: p.labels[k], num: true, cls: i < 3 ? null : "wide-only", cell: (r) => fmtV(k, r.values[k]), csv: (r) => r.values[k] ?? "" })),
+      { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
+    ];
+    const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {} });
+    if (columns.length > 10) table.classList.add("dense");
+    return h("section", { class: "sec", id: p.id },
+      secHead(h("h2", { class: "chart-title" }, p.title)),
+      chart,
+      key(m.series.map((k, i) => ({ kind: m.kind === "stacked" ? "block" : "line", color: colors[i], label: p.labels[k] }))),
+      h("p", { class: "chart-note" }, p.note, " ", h("a", { href: notesHref(p.note_anchor) }, page.notes_link), "."),
+      h("details", { class: "panel-table" }, h("summary", {}, weekly ? "Show the weeks as a table" : "Show the months as a table"),
+        p.not_drawn ? h("p", { class: "table-note" }, p.not_drawn) : null,
+        h("p", { class: "more" }, downloadLink(table, `snap-${p.id}.csv`)), table));
+  });
+  put(main, 
+    crumbs(["#/", "All states"], [`#/state/${st}`, s.name], f.title),
+    h("h1", {}, f.title),
+    h("p", { class: "words" }, f.intro),
+    f.waiver_sentence ? h("p", { class: "words" }, f.waiver_sentence) : null,
+    sections,
+    h("p", { class: "other-pages" }, h("a", { href: `#/state/${st}` }, s.name), h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link)));
+  return f.title;
 }
 
-// --- level 1, item 6: the mechanism panels ---------------------------------------------------
-// Each panel's rows, values and flags are site/mechanism.py's; this draws them and words
-// them. Categories and reasons are named as the source names them.
-
-const PANEL_TITLE = {
-  la_closures: "Closures by category",
-  la_applications: "Applications certified and rejected",
-  ca_applications: "Applications received, approved and denied",
-  ca_flows: "Cases added and cases discontinued",
-  ca_renewals: "Renewals not submitted, and submitted renewals found ineligible",
-  ca_timeliness: "Applications decided on time",
-  nc_timeliness: "Applications processed on time, by week",
-};
-const PANEL_WHEN = { effective: ", by the month they took effect", report: "", cohort: ", by the month they fell due" };
-const PANEL_LABEL = {
-  closures_procedural_total: "Procedural Reasons", closures_earned_income_total: "Earned Income",
-  closures_unearned_income_total: "Unearned Income", closures_other_eligibility_total: "Other Eligibility",
-  closures_sanction_total: "Sanction Reasons", closures_other_reasons_total: "Other Reasons",
-  closures_total: "State Total", procedural_share_pct: "Procedural share",
-  closures_failed_to_provide_information: "Failed to Provide required information within specific timeframe",
-  closures_failed_redetermination: "Failure to complete redet", closures_failed_semiannual_report: "Failure to complete SR",
-  closures_failed_interview: "Failed to complete interview",
-  closures_abawd_work_requirement: "ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week",
-  applications_certified: "Certified", applications_rejected: "Rejected", certification_rate_pct: "Certification rate",
-  applications: "Applications received", applications_approved: "Approved", denials: "Denied",
-  denials_procedural: "Denied for procedural reasons", approval_rate_pct: "Approval rate",
-  procedural_denial_share_pct: "Procedural share of denials",
-  cases_added: "Cases added", closures: "Cases discontinued", net_flow: "Added less discontinued",
-  not_submitted_share_pct: "Not submitted, share of households due", ineligible_share_pct: "Found ineligible, share of those submitted",
-  renewals_due: "Households due", renewals_not_submitted: "Not submitted", renewals_ineligible: "Found ineligible",
-  sar7_not_submitted_share_pct: "SAR 7 not submitted, share", rrr_not_submitted_share_pct: "RRR not submitted, share",
-  apps_timely_30d_pct: "Decided within 30 days", apps_timely_expedited_pct: "Expedited, decided within 7 days",
-  timely_share_pct: "Processed on time", apps_timely_all: "On time", apps_untimely_all: "Not on time",
-  timely_expedited_share_pct: "Expedited on time, share", timely_not_expedited_share_pct: "Other on time, share",
-};
-// The level above the parts it holds is gray, as everywhere on the page; the parts take the blues.
-const PANEL_COLOR = { applications: "gray" };
-const NOT_DRAWN_ORDER = ["partial_month", "source_defect", "before_series_break", "suppressed"];
-
-const fmtPanelValue = (k, v) => (v == null ? "" : k.endsWith("_pct") ? `${v.toFixed(1)}%` : fmtInt(v));
-const fmtPeriod = (p, r) => (p.period === "week" ? `Week to ${r.period_end}` : fmtMonthShort(r.period));
-
-function mechanismPanels(ctx, s, flags, t, pageRules, prov, main) {
-  const group = h("section", { class: "mechanism", id: "chart-mechanism" },
-    h("h2", {}, "Applications, closures and renewals"),
-    h("p", { class: "muted" }, "Statewide, as the state counts them. FNA publishes none of these series, so no panel has an FNA line."));
-  main.append(group);
-  const unitName = (id) => s.units.find((u) => u.source_unit_id === id)?.name ?? id;
-  for (const p of s.mechanism) {
-    const drawn = p.rows.filter((r) => r.drawn);
-    if (!drawn.length) continue;
-    for (const r of p.rows) flags.add(r.flags);
-    const monthOf = (r) => (p.period === "week" ? r.period_end.slice(0, 7) : r.period);
-    const title = `${PANEL_TITLE[p.id] ?? p.id}, ${fmtMonth(monthOf(drawn[0]))} to ${fmtMonth(monthOf(drawn[drawn.length - 1]))}${PANEL_WHEN[p.month_meaning] ?? ""}`;
-    const sec = chartSection(ctx, { id: p.id, title, provenance: prov, level: "h3" });
-    group.append(sec.section);
-    const blues = [t.blue, t.blueAlt];
-    let b = 0;
-    const series = p.series.map((k, i) => ({
-      key: k, label: PANEL_LABEL[k] ?? k,
-      color: p.kind === "stacked" ? (i === 0 ? t.blue : t.stack[(i - 1) % t.stack.length]) : PANEL_COLOR[k] ? t[PANEL_COLOR[k]] : blues[b++ % 2],
-    }));
-    // An event month is marked as on the path, except a series break, which has its own rule.
-    const isEvent = (r) => r.flags.some((f) => f !== "series_break" && flags.channel(f) === "event");
-    const rows = p.rows.map((r) => ({
-      ...r, date: p.period === "week" ? new Date(`${r.period_end}T00:00Z`) : monthDate(r.period), event: isEvent(r),
-    }));
-    const rules = [...pageRules, ...p.breaks.map((m) => ({ month: m, label: `New series, ${fmtMonthShort(m)}`, color: t.blue, dash: "1,2" }))];
-    const tipKeys = [...p.series, ...p.table.filter((k) => k.endsWith("_pct") || ["closures_total", "applications", "net_flow", "renewals_due"].includes(k))];
-    const draw = () => sec.slot.replaceChildren(panelChart({
-      axis: s.axis, start: p.axis_start, kind: p.kind, unit: p.unit, rows, series, rules, width: width(sec.slot), tokens: t,
-      tipText: (r) => [fmtPeriod(p, r), ...(r.drawn
-        ? tipKeys.map((k) => `${PANEL_LABEL[k] ?? k}: ${fmtPanelValue(k, r.values[k]) || "no figure"}`)
-        : ["Not drawn"]), r.flags.length ? r.flags.join(", ") : null].filter(Boolean).join("\n"),
-    }));
-    draw();
-    const items = p.kind === "stacked"
-      ? series.map((x) => ({ kind: "block", color: x.color, label: x.label }))
-      : series.map((x) => ({ kind: "line", color: x.color, label: x.label }));
-    if (drawn.some(isEvent)) {
-      items.push(p.kind === "stacked" ? { kind: "block", color: t.blue, opacity: 0.5, label: "Month with an event flag (lighter)" } : { kind: "dotted", color: t.blue, label: "Month with an event flag" });
-    }
-    if (drawn.some((r) => r.incomplete)) items.push({ kind: "hollow", color: t.blue, label: "Cohort still incomplete" });
-    // The key lists only the rules that fall on this panel's chart.
-    const onChart = (m) => m && m >= p.axis_start && m <= s.axis.end;
-    items.push({ kind: "band", label: "Funding lapse, Oct 1 to Nov 12, 2025 (shaded Oct to Dec)" });
-    if (onChart(s.axis.baseline)) items.push({ kind: "rule", label: "July 2025 baseline" });
-    if (onChart(s.waiver.end_month)) items.push({ kind: "rule", color: t.muted, label: "Waiver end" });
-    if (onChart(s.waiver.clock_month)) items.push({ kind: "rule", color: t.muted, label: "Time-limit clock" });
-    if (p.breaks.length) items.push({ kind: "rule", color: t.blue, label: "First month of a new series" });
-    sec.key.append(markLegend({ items, width: width(sec.slot), tokens: t }));
-
-    // Notes: the months not drawn and why, from the rows; then the state's notes on the panel.
-    const byReason = new Map();
-    for (const r of p.rows.filter((x) => !x.drawn)) {
-      const reason = NOT_DRAWN_ORDER.find((f) => r.flags.includes(f)) ?? "no_value";
-      if (!byReason.has(reason)) byReason.set(reason, { months: [], units: new Set() });
-      byReason.get(reason).months.push(r.period);
-      r.missing_units.forEach((u) => byReason.get(reason).units.add(u));
-    }
-    for (const [reason, { months, units }] of byReason) {
-      const missing = [...units].map(unitName);
-      sec.notes.append(h("p", { class: "muted" }, `Not drawn: ${fmtRuns(months)} `,
-        reason === "no_value" ? "(no figure)" : ["(", flags.word(reason), ")"],
-        missing.length ? `; ${missing.join(" and ")} did not report, so the Statewide figure lacks ${missing.length > 1 ? "them" : "it"}.` : "."));
-    }
-    for (const n of p.notes ?? []) sec.notes.append(h("p", {}, n));
-
-    // The table of its months, newest first, and its CSV.
-    const keys = [...p.series, ...p.table];
-    const csv = () => downloadText(`${s.source_id}-${p.id}.csv`, d3.csvFormat(p.rows.map((r) => ({
-      period: r.period, period_end: r.period_end ?? "", drawn: r.drawn, segment: r.segment, incomplete: r.incomplete,
-      ...Object.fromEntries(keys.map((k) => [k, r.values[k]])), flags: r.flags.join(";"),
-      missing_units: r.missing_units.join(";"),
-    }))), "text/csv");
-    sec.tools.querySelector(".quiet").append(h("button", { type: "button", onclick: csv }, "Download CSV"));
-    sec.notes.append(h("details", { class: "panel-table" },
-      h("summary", {}, `The ${p.period === "week" ? "weeks" : "months"} as a table`),
-      h("div", { class: "table-wrap tall" }, h("table", {},
-        h("thead", {}, h("tr", {}, h("th", { scope: "col", class: "text" }, p.period === "week" ? "Week" : "Month"),
-          keys.map((k) => h("th", { scope: "col", class: "num", title: k }, PANEL_LABEL[k] ?? k)),
-          h("th", { scope: "col", class: "text" }, "Flags"))),
-        h("tbody", {}, [...p.rows].reverse().map((r) => h("tr", { class: r.drawn ? null : "not-drawn" },
-          h("td", { class: "month" }, fmtPeriod(p, r), r.incomplete ? h("span", { class: "muted" }, " (incomplete)") : null),
-          keys.map((k) => h("td", { class: "num" }, fmtPanelValue(k, r.values[k]))),
-          h("td", {}, flags.words(r.flags)))))))));
-  }
-}
-
-// --- level 2: a unit ----------------------------------------------------------------------
+// --- a county or office --------------------------------------------------------------------
 
 async function loadUnit(ctx) {
-  const [nat, dict, s, u] = await Promise.all([load("national.json"), load("dictionary.json"),
-    load(`states/${ctx.st}.json`), load(`units/${ctx.st}/${ctx.id}.json`)]);
-  return { nat, dict, s, u };
+  const [s, u] = await Promise.all([load(`states/${ctx.st}.json`), load(`units/${ctx.st}/${ctx.id}.json`)]);
+  return { s, u };
 }
 
-function buildUnit(ctx, { nat, dict, s, u }, main) {
-  const t = tokens();
-  const axis = s.axis;
-  const flags = new Flags(dict, {
-    coverage: "drawn as a gap in the line; the value cell is empty",
+// A count or a percent in a sentence, not a year.
+const FIGURE = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)? percent|\d+(?= (?:people|households|adults|children)\b))/;
+
+/** The opening sentences, their figures in bold except the state's, which are for comparison. */
+function answer(text, state) {
+  return text.split(/(?<=\.) /).map((sentence, i) => {
+    const plain = sentence.startsWith(`Across ${state}`);
+    const parts = plain ? [sentence] : sentence.split(FIGURE).map((x, k) => (k % 2 ? h("b", {}, x) : x));
+    return [i ? " " : null, parts];
   });
-  const prov = provenanceLine(u.built_from);
-  const ui = uiFor(ctx.path, { view: "persons" });
-  const label = u.name ?? u.source_unit_id;
-  const natRows = new Map(nat.path.map((p) => [p.month, p]));
+}
 
-  main.append(h("nav", { class: "crumbs" }, h("a", { href: "#/" }, "All jurisdictions"), " / ",
-    h("a", { href: `#/state/${s.source_id}` }, s.name), " / ", label),
-  h("h1", {}, label), h("p", { class: "muted sub" }, `${u.source_unit_id}, ${s.name}`));
-
-  // 1. The unit's path against its state and the nation.
-  const sec = chartSection(ctx, { id: "path", title: "", provenance: prov });
-  main.append(sec.section);
-  const pathsOf = u.paths ?? {};
-  const views = [["persons", "Persons"]];
-  if (pathsOf.households) views.push(["households", "Households"]);
-  if (pathsOf.persons_adults && pathsOf.persons_children) views.push(["ages", "Adults and children"]);
-  if (!views.some(([v]) => v === ui.view)) ui.view = "persons";
-  flags.add(axis.band.flag);
-  const unitLine = (measure, color, text) => ({
-    label: text, color, width: 2.4,
-    points: points(axis, new Map(pathsOf[measure].map((p) => [p.month, p])),
-      (p) => ({ y: p.usable ? p.change_pct : null, z: p.segment ?? "none", event: flags.has(p.flags, "event") })),
-  });
-  const stateLine = (measure) => {
-    const rows = new Map((s.series[measure]?.months ?? []).map((r) => [r.month, r]));
-    return { label: s.name, color: t.gray, width: 2,
-      points: points(axis, new Map(pathsOf[measure].map((p) => [p.month, p])),
-        (p) => ({ y: p.state_change_pct, z: p.segment ?? "none", event: flags.has(rows.get(p.month)?.flags, "event") })) };
-  };
-  const drawPath = () => {
-    const ages = ui.view === "ages";
-    const ms = ages ? [["persons_adults", t.blue, "Adults"], ["persons_children", t.blueAlt, "Children"]] : [[ui.view, t.blue, label]];
-    const base = ages ? "persons" : ui.view;
-    const after = (s.series[base] ?? s.series.persons).bases.after_series_break;
-    const since = after ? `, change from ${fmtMonth(after)}` : "";
-    const withNation = !ages && ui.view === "persons";
-    sec.titleEl.textContent = `${ages ? "Adults and children" : MEASURE_LABEL[ui.view]}, change from ${baseWords((s.series[base] ?? s.series.persons).bases, axis)}`;
-    const lines = [];
-    if (withNation) {
-      lines.push({ label: "All 51 jurisdictions", color: t.gray, width: 1.2, opacity: 0.55,
-        points: points(axis, new Map(pathsOf.persons.map((p) => [p.month, p])), (p) => ({ y: p.national_change_pct, z: "nat", revision: natRows.get(p.month)?.preliminary || natRows.get(p.month)?.initial })) });
-    }
-    lines.push(stateLine(base));
-    for (const [m, color, text] of ms) lines.push(unitLine(m, color, text));
-    const items = ms.map(([, color, text]) => ({ kind: "line", color, label: `${text}${since}` }));
-    items.push({ kind: "line", color: t.gray, label: `${s.name}, the state's own count${since}` });
-    items.push(withNation
-      ? { kind: "line", color: t.gray, label: `All 51 jurisdictions, FNA persons (lighter)${after ? `, change from ${fmtMonth(axis.baseline)}` : ""}` }
-      : { kind: "none", label: `No national line: the nation is drawn for persons only` });
-    if (lines.some((l) => l.points.some((p) => p.event))) items.push({ kind: "dotted", color: t.blue, label: "Month with an event flag" });
-    if (lines.some((l) => l.points.some((p) => p.revision))) items.push({ kind: "hollow", color: t.gray, label: "FNA figure preliminary or initial" });
-    items.push({ kind: "band", label: "Funding lapse, Oct 1 to Nov 12, 2025 (shaded Oct to Dec)" }, { kind: "rule", label: "July 2025 baseline" });
-    sec.slot.replaceChildren(pathChart({
-      axis, lines, width: width(sec.slot), height: 300, tokens: t,
-      yDomain: niceDomain(lines.flatMap((l) => l.points.map((p) => p.y))),
-      tipText: (mo) => [fmtMonth(mo), ...lines.map((l) => {
-        const y = l.points.find((p) => p.month === mo)?.y;
-        return `${l.label}: ${y == null ? "not drawn" : fmtPct(y)}`;
-      })].join("\n"),
-    }));
-    sec.key.replaceChildren(markLegend({ items, width: width(sec.slot), tokens: t }));
-  };
-  if (views.length > 1) {
-    sec.tools.prepend(toggle("Measure", views, ui.view, (v) => {
-      ui.view = v;
-      sec.tools.querySelectorAll(".toggle button").forEach((b, i) => {
-        const on = views[i][0] === v;
-        b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
-      });
-      drawPath();
-    }));
-  }
-  drawPath();
-
-  // 2. The monthly table: every month, every page measure, the file behind each value.
-  const order = (m) => PAGE_ORDER.indexOf(m);
-  const rows = [...u.months].sort((a, b) => d3.descending(a.month, b.month) || order(a.measure) - order(b.measure));
-  for (const r of rows) flags.add(r.flags);
-  // The report form opens on the table's newest month and the measure the chart shows;
-  // "Adults and children" is two measures, so it names none.
+function buildUnit(ctx, { s, u }, main) {
+  const page = u.page;
+  const ui = ctx.ui;
+  if (!page.measures.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
+  ui.view ??= "count";
+  const bm = page.by_measure[ui.measure];
+  if (!bm.index) ui.view = "count";
+  const redraw = () => rebuild(ctx, () => buildUnit(ctx, { s, u }, main));
   const unitKey = u.source_unit_id.split(":").slice(1).join(":");
-  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: rows[0]?.month, measure: ui.view === "ages" ? null : ui.view });
-  sec.tools.querySelector(".quiet").append(reportLink(ctx, "Report an error"));
-  const tbl = chartSection(ctx, { id: "months", title: "Every month the panel holds for this unit", provenance: prov });
-  tbl.tools.querySelector("button").remove();
-  tbl.tools.querySelector(".quiet").append(reportLink(ctx, "Report an error"));
-  main.append(tbl.section);
-  // One month, several measures: the month cell spans its rows and a rule
-  // separates one month's group from the next, so the eye reads months first.
-  const groupSize = new Map();
-  for (const r of rows) groupSize.set(r.month, (groupSize.get(r.month) ?? 0) + 1);
-  const started = new Set();
-  tbl.slot.append(h("div", { class: "table-wrap tall" }, h("table", {},
-    h("thead", {}, h("tr", {}, ["Month", "Measure", "Value", "Flags", "Vintage", "Source file"].map((c, i) => h("th", { scope: "col", class: i === 2 ? "num" : "text" }, c)))),
-    h("tbody", {}, rows.map((r) => {
-      const first = !started.has(r.month);
-      started.add(r.month);
-      return h("tr", { class: first ? "group-start" : null },
-      first ? h("td", { class: "month", rowspan: String(groupSize.get(r.month)) }, fmtMonthShort(r.month)) : null,
-      h("td", {}, MEASURE_LABEL[r.measure] ?? r.measure),
-      h("td", { class: "num" }, r.value == null ? h("span", { class: "nullcell" }, flags.words(r.flags.filter((f) => flags.channel(f) === "coverage"))) : fmtInt(r.value)),
-      h("td", {}, flags.words(r.flags)),
-      h("td", {}, r.vintage ?? ""),
-      h("td", {}, r.archive_path
-        ? h("a", { href: `../${r.archive_path}`, title: `SHA-256 ${r.raw_sha256}` }, r.archive_path.split("/").pop())
-        : h("span", { class: "muted", title: "The fetch log names no file for this row" }, "no file")));
-    })))));
+  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
 
-  // 3. The unit's facts.
-  const facts = [
-    ["Unit id", u.source_unit_id],
-    ["Name", label],
-    ["State", `${s.name} (${s.source_id})`],
-    u.county_fips ? ["County", u.county_name ? `${u.county_name} (${u.county_fips})` : u.county_fips] : null,
-    u.member_counties.length ? [u.member_counties.length === 1 ? "County served" : "Counties served", countyList(u.member_counties)] : null,
-    u.is_place ? null : ["On the map", "No: the unit is not a place"],
-    ["Population, 2025", fmtInt(u.population_2025)],
-    [`Persons as a share of the 2025 population, ${fmtMonth(u.base_month)}`, fmtShare(u.rate_base)],
-    ["Base month", fmtMonth(u.base_month)],
-  ].filter(Boolean);
-  main.append(h("section", { class: "facts", id: "chart-facts" }, h("h2", {}, "The unit"),
-    h("dl", {}, facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v || "")]))));
+  const pts = (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end);
+  const count = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules,
+    lines: [{ label: page.title, color: "blue", points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
+  const ix = bm.index;
+  const compared = ix && { title: ix.title, start: ix.months[0], end: ix.months[ix.months.length - 1], rules: bm.chart.rules, index: true,
+    lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i] })) },
+      { label: page.title, color: "blue", points: ix.months.map((m, i) => ({ m, v: ix.unit[i] })) }] };
+  const spec = ui.view === "index" ? compared : count;
 
-  main.append(endmatter(downloads([
-    ["This unit's page data (JSON)", `${DATA}units/${s.source_id}/${unitKey}.json`],
-    ["The panel (Parquet)", `${DATA}panel.parquet`, "every source, unit, month and measure"],
-    ["The data dictionary (JSON)", `${DATA}dictionary.json`],
-    ["The fetch log (JSON lines)", `${DATA}fetch_log.jsonl`, "every archived file with its URL and SHA-256"],
-  ]), flags.legend()));
-  return u.built_from;
-}
-
-// --- known issues ---------------------------------------------------------------------------
-// Every standing caveat on one page (`#/known-issues`): the hand-written general entries,
-// then each panel state's section as known-issues.json gives it, which `site data` reads from
-// the state files, so a section says what the state's own page says beside its numbers.
-
-const KI_MEASURE = { persons: "Persons against FNA's count", households: "Households against FNA's count" };
-
-async function loadKnownIssues() {
-  const [ki, dict] = await Promise.all([load("known-issues.json"), load("dictionary.json")]);
-  return { ki, dict };
-}
-
-function buildKnownIssues(ctx, { ki, dict }, main) {
-  const flags = new Flags(dict, {
-    coverage: "marked on the state's charts, map and tables",
-    event: "marked on the state's charts",
-    pair: "listed under the state with its months",
-    series: "listed under the state",
-    band: "drawn as the shaded band on every chart",
-    revision: "drawn as a hollow point on the charts",
+  // Every month: one row per month, a column per measure, the selected measure's notes, the files.
+  const fetched = new Map(s.page.files.map((f) => [f.path, f]));
+  const byMonth = d3.group(u.months, (r) => r.month);
+  const months = [...byMonth.keys()].sort().reverse().map((m) => {
+    const rs = byMonth.get(m);
+    const paths = [...new Set(rs.map((r) => r.archive_path).filter(Boolean))].sort();
+    return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: bm.month_notes[m] ?? [],
+      files: paths.map((p) => fetched.get(p) ?? { path: p, name: p.split("/").pop() }) };
   });
-  main.append(h("header", { class: "intro" },
-    h("h1", {}, "Known issues"),
-    h("p", {}, "The caveats that apply to the numbers on this site. The first notes apply to every state. ",
-      "After them, each state with a county or office series has a section that repeats what its own page says beside its numbers. ",
-      "FNA, the US Department of Agriculture's Food and Nutrition Administration, publishes every state's monthly count. ",
-      "A flag is a word the panel attaches to a month, and the list at the foot of the page explains each one. ",
-      h("a", { href: METHODS }, "How the panel is built"), " says what each series is and what it can and cannot compare.")));
+  const columns = [
+    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, r.files), csv: (r) => r.month },
+    ...page.measures.map((m) => ({ label: m.label, num: true, cell: (r) => fmtInt(r.values[m.key]), csv: (r) => r.values[m.key] ?? "" })),
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
+    { label: "Source file", cls: "wide-only", tdCls: "file", cell: (r) => fileCell(r.files), csv: (r) => r.files.map((f) => f.path).join(" ") },
+  ];
+  ui.months ??= {};
+  const tb = tableBits("Every month");
+  const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy });
 
-  main.append(h("section", { class: "ki-group", id: "ki-general" }, h("h2", {}, "Every state"),
-    ki.general.map((g) => h("section", { class: "ki-entry", id: `ki-${g.id}` }, h("h3", {}, g.title), h("p", {}, flagText(flags, g.text))))));
+  put(main, 
+    crumbs(["#/", "All states"], [`#/state/${s.source_id}`, page.state], page.title),
+    h("h1", {}, page.title),
+    page.label ? h("p", { class: "source-line" }, page.label) : null,
+    measureControl(page, ui, redraw),
+    h("p", { class: "answer" }, answer(bm.sentence, page.state)),
+    h("section", { class: "sec", id: "chart" },
+      secHead(h("h2", { class: "chart-title" }, spec.title),
+        ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
+        rangeToggle(bm.chart.since_2023, ui, redraw)),
+      drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
+      spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null),
+    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), table),
+    h("section", { class: "sec", id: "facts" },
+      page.facts.length ? h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text)))) : null,
+      h("p", { class: "words" }, page.source_sentence, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), ".")));
+  return page.title;
+}
 
-  main.append(h("section", { class: "ki-group", id: "ki-states" }, h("h2", {}, "State by state"),
-    ki.states.map((s) => {
-      const seg = s.segment;
-      const [noChange] = seg.change_printed ? [null] : noChangeWords(s.name, seg);
-      const measures = PAGE_ORDER.filter((m) => s.pair_flags[m]);
-      return h("section", { class: "ki-entry ki-state", id: `ki-${s.source_id}` },
-        h("h3", {}, h("a", { href: `#/state/${s.source_id}` }, s.name)),
-        s.source_sentence ? h("p", { class: "source-line" }, s.source_sentence) : null,
-        s.ratio_sentence ? h("p", {}, s.ratio_sentence) : null,
-        noChange ? h("p", {}, noChange) : null,
-        seg.breaks.length ? h("ul", { class: "pair-flags" }, seg.breaks.map((b) => h("li", {}, flags.word("series_break"), ": ", fmtMonth(b.month),
-          b.segment === "after_series_break" ? ". The months from it are a new series, drawn from that month and starting at zero there, so the state's line is not a change from July 2025." : ". The months before it are a different series, kept in the data and not drawn."))) : null,
-        measures.map((m) => h("div", { class: "ki-pair" }, h("p", { class: "ki-measure" }, KI_MEASURE[m] ?? MEASURE_LABEL[m] ?? m),
-          pairFlagList(flags, Object.entries(s.pair_flags[m])))),
-        s.series_sentence ? h("p", {}, s.series_sentence) : null,
-        seriesFlagList(flags, s.series_flags),
-        h("p", { class: "muted ki-checked" }, `These notes were last checked on ${fmtDate(s.checked)}.`));
-    })));
+// --- notes on the numbers -------------------------------------------------------------------
 
-  main.append(endmatter(downloads([
-    ["The known issues (JSON)", `${DATA}known-issues.json`],
-    ["The data dictionary (JSON)", `${DATA}dictionary.json`],
-  ]), flags.legend()));
-  return ki.built_from;
+/** The notes page has two charts for each state: those near the screen are drawn first, the
+ * rest one at a time while the browser is idle, so the page answers at once and every chart is
+ * there for a reader who prints it or jumps down. */
+const pending = [];
+const lazy = typeof IntersectionObserver === "function"
+  ? new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) drawPending(e.target); }), { rootMargin: "600px 0px" })
+  : null;
+function drawPending(slot) {
+  const i = pending.indexOf(slot);
+  if (i < 0) return;
+  pending.splice(i, 1);
+  lazy?.unobserve(slot);
+  if (slot.isConnected) slot.draw();
+}
+const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 30));
+function drainPending() {
+  if (!pending.length) return;
+  idle(() => { drawPending(pending[0]); drainPending(); });
+}
+function later(slot) {
+  pending.push(slot);
+  lazy?.observe(slot);
+  if (pending.length === 1) queueMicrotask(drainPending);
+}
+
+function buildNotes(ctx, { notes }, main) {
+  ctx.report = () => ({});
+  const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
+  const ratioChart = (name, m, c) => {
+    const vals = c.series.map((p) => p.pct);
+    const spec = { title: c.chart.title, start: c.chart.start, end: c.chart.end, rules: [], percent: true,
+      lines: [{ label: c.chart.title, color: "blue", points: c.series.map((p) => ({ m: p.month, v: p.pct })) }] };
+    const yDomain = [Math.min(c.chart.band[0] - 2, Math.floor(d3.min(vals)) - 1), Math.max(c.chart.band[1] + 2, Math.ceil(d3.max(vals)) + 1)];
+    const slot = h("div", { class: "chart ratio" });
+    slot.draw = () => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 200, yDomain, shade: c.chart.band, yFormat: (v) => `${v}%` }));
+    later(slot);
+    redraws.add(() => { if (slot.firstChild) slot.draw(); });
+    return h("div", { class: "ratio-block" },
+      h("p", { class: "chart-title" }, c.chart.title), slot,
+      c.chart.note ? h("p", { class: "chart-note" }, c.chart.note) : null,
+      chartTable([
+        { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+        { label: c.chart.title, num: true, cell: (r) => (r.pct == null ? "—" : `${r.pct.toFixed(1)}%`), csv: (r) => r.pct ?? "" },
+      ], [...c.series].reverse()));
+  };
+  const section = (n) => {
+    const cmp = n.comparison;
+    return h("section", { class: "notes-state", id: n.anchor },
+      h("h2", {}, n.name),
+      h("p", { class: "other-pages" }, h("a", { href: `#/state/${n.source_id}` }, n.links.state),
+        n.links.flows ? h("a", { href: `#/state/${n.source_id}/flows` }, n.links.flows) : null),
+      h("h3", {}, "What is counted and where it comes from"),
+      h("p", {}, n.counted),
+      cmp ? [h("h3", {}, "How it compares with FNA's count"),
+        cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)),
+        cmp.outside_lead ? h("p", {}, cmp.outside_lead) : null,
+        cmp.outside.length ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
+        cmp.measures.map((m) => ratioChart(n.name, m, cmp.by_measure[m]))] : null,
+      n.standing.length ? [h("h3", {}, "Standing notes"), n.standing.map(entry("h4"))] : null,
+      n.events.length ? [h("h3", {}, "Dated events"), n.events.map(entry("h4"))] : null,
+      n.flows.length ? [h("h3", {}, n.links.flows), n.flows.map((fl) => [h("h4", {}, fl.title), fl.paragraphs.map((p) => h("p", { id: p.id }, p.text))])] : null,
+      n.latest ? [h("h3", {}, "The latest months"), h("p", {}, n.latest)] : null,
+      h("h3", {}, "When the files were fetched"),
+      h("p", {}, n.fetched, " ", n.checked));
+  };
+  put(main, h("div", { class: "notes-page" },
+    crumbs(["#/", "All states"], notes.title),
+    h("h1", {}, notes.title),
+    h("p", { class: "opening" }, notes.intro),
+    h("nav", { class: "notes-contents", "aria-label": "States on this page" },
+      h("ul", { class: "state-list" }, h("li", {}, h("a", { href: "#/notes?chart=every-state" }, "Every state")),
+        notes.states.map((n) => h("li", {}, h("a", { href: `#/notes/${n.anchor}` }, n.name))),
+        h("li", {}, h("a", { href: "#/notes?chart=terms" }, "Terms used in the month tables")))),
+    h("section", { id: "every-state" }, h("h2", {}, "Every state"), notes.general.map(entry("h3"))),
+    notes.states.map(section),
+    h("section", { id: "terms" },
+      h("h2", {}, "Terms used in the month tables"),
+      h("p", { class: "muted" }, notes.glossary_intro),
+      h("dl", { class: "glossary" }, notes.glossary.flatMap((g) => [
+        h("dt", {}, g.term, h("code", {}, `(${g.codes.join(", ")})`)), h("dd", {}, g.text)])))));
+  return notes.title;
 }
 
 // --- the report form ------------------------------------------------------------------------
@@ -1044,10 +629,9 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     if (hint) { hint.id = `${control.id}-hint`; control.setAttribute("aria-describedby", hint.id); }
     return h("div", { class: "field" }, h("label", { for: control.id }, label), control, hint);
   };
-
-  // The page redraws on a theme change or a turned phone (render), so the reader's choices
-  // and words are kept for the form's address and put back.
-  const draft = uiFor(reportHash(pre), {});
+  // The page redraws on a theme change or a turned phone, so the reader's choices and words
+  // are kept for the form's address and put back.
+  const draft = ctx.ui;
   const startFips = draft.fips ?? startJur?.state_fips ?? "";
   const wantMeasure = draft.measure ?? pre.measure;
 
@@ -1056,7 +640,6 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
   const unitSel = h("select", { id: "report-unit" });
   const unitHint = h("p", { class: "hint muted" });
   const monthSel = h("select", { id: "report-month" });
-  // The measures the page draws, in the dictionary's order and glossed in its words.
   const measures = dict.page_measures;
   const measureSel = h("select", { id: "report-measure" },
     measures.map((m) => option(m, MEASURE_LABEL[m] ?? m, m === wantMeasure)),
@@ -1068,24 +651,23 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
   text.value = draft.text ?? "";
   const status = h("p", { class: "report-status", "aria-live": "polite" });
 
-  // The state's own file gives its units and months; a state with FNA's totals only has neither.
+  // The state's own file gives its counties or offices and months; a state with FNA's totals only has neither.
   let s = first?.state_fips === startFips ? first : null;
   const fill = (wantUnit, wantMonth) => {
     const j = byFips.get(stateSel.value);
     const units = s ? [...s.units].sort((a, b) => (a.name ?? a.source_unit_id).localeCompare(b.name ?? b.source_unit_id)) : [];
     unitSel.replaceChildren(
       option("", j ? "The state as a whole" : "Choose a state first", !wantUnit),
-      ...units.map((u) => option(u.source_unit_id, u.name ?? u.source_unit_id, u.source_unit_id === wantUnit)));
+      ...units.map((x) => option(x.source_unit_id, x.name ?? x.source_unit_id, x.source_unit_id === wantUnit)));
     unitSel.disabled = !units.length;
-    unitHint.textContent = j && !s ? `The panel has FNA's statewide count for ${j.name} only, no county or office series.` : "";
+    unitHint.textContent = j && !s ? `The site has FNA's statewide count for ${j.name} only, with no county or office counts.` : "";
     const held = s ? [...Object.values(s.series).flatMap((x) => x.months.map((r) => r.month)), ...j.months.map((r) => r.month)]
       : j ? j.months.map((r) => r.month) : nat.path.map((p) => p.month);
     const months = [...new Set(held)].sort().reverse();
     monthSel.replaceChildren(option("", "Not one month, or not sure", !months.includes(wantMonth)),
       ...months.map((m) => option(m, fmtMonth(m), m === wantMonth)));
   };
-  const save = () => Object.assign(draft, {
-    fips: stateSel.value, unit: unitSel.value, month: monthSel.value, measure: measureSel.value, text: text.value });
+  const save = () => Object.assign(draft, { fips: stateSel.value, unit: unitSel.value, month: monthSel.value, measure: measureSel.value, text: text.value });
   let seq = 0;
   const pickState = async (wantUnit, wantMonth) => {
     const mine = ++seq;
@@ -1107,12 +689,12 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
 
   const current = () => {
     const j = byFips.get(stateSel.value);
-    const u = s?.units.find((x) => x.source_unit_id === unitSel.value);
+    const x = s?.units.find((v) => v.source_unit_id === unitSel.value);
     const st = j?.panel_source_id;
-    const view = u ? unitHash(u.source_unit_id) : st ? `#/state/${st}` : "#/";
+    const view = x ? unitHash(x.source_unit_id) : st ? `#/state/${st}` : "#/";
     return {
       state: j ? { label: j.name, id: st } : null,
-      unit: u ? { label: u.name ?? u.source_unit_id, id: u.source_unit_id } : null,
+      unit: x ? { label: x.name ?? x.source_unit_id, id: x.source_unit_id } : null,
       month: monthSel.value ? { label: fmtMonth(monthSel.value), id: monthSel.value } : null,
       measure: measureSel.value ? { label: MEASURE_LABEL[measureSel.value] ?? measureSel.value, id: measureSel.value } : null,
       text: text.value,
@@ -1126,11 +708,10 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     location.href = mailtoURL(CONTACT, reportMessage(current()));
   };
 
-  main.append(h("nav", { class: "crumbs" }, h("a", { href: "#/" }, "All jurisdictions"), " / Report a number"),
-    h("header", { class: "intro" },
-      h("h1", {}, "Report a number that looks wrong"),
-      h("p", {}, "Tell us which number and what looks wrong with it. The button opens your email app with a message to ",
-        CONTACT, ", filled in from this form, with the address of the page the number is on and the build the page came from. Nothing is sent until you send it from there.")),
+  put(main, crumbs(["#/", "All states"], "Report a number"),
+    h("h1", {}, "Report a number that looks wrong"),
+    h("p", { class: "words" }, "Tell us which number and what looks wrong with it. The button opens your email app with a message to ",
+      CONTACT, ", filled in from this form, with the address of the page the number is on and the build the page came from. Nothing is sent until you send it from there."),
     h("form", { class: "report-form", onsubmit: send, oninput: save, onchange: save },
       field(stateSel, "State"),
       field(unitSel, "County or office", unitHint),
@@ -1141,19 +722,19 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
         h("button", { type: "submit" }, "Write the email"),
         h("p", {}, "No email app? Write to ", h("span", { class: "address" }, CONTACT), ".")),
       status));
-  return nat.built_from;
+  return "Report a number that looks wrong";
 }
 
-// --- search ---------------------------------------------------------------------------------
-// The header's search: search.json, a build output of `site data`, lists every
-// jurisdiction and unit with the names a reader might type; this filters it as they type.
+// --- search ----------------------------------------------------------------------------------
+// search.json, a build output of `site data`, lists every state, county and office with the
+// names a reader might type; this filters it as they type, in the header and on the home page.
 
-const fold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
 
-/** Entries whose words start with every typed word, best first: the name beginning with
- * what was typed, then every typed word in the name, then a match through a county or
- * the state's name; states before units, then by name. */
+/** Entries whose words start with every typed word, best first: the name beginning with what
+ * was typed, then every typed word in the name, then a match through a county or the state's
+ * name; states before counties and offices, then by name. */
 function searchMatches(entries, query, limit = 10) {
   const q = words(query);
   if (!q.length) return { shown: [], more: 0 };
@@ -1176,9 +757,10 @@ function searchHref(e) {
   return unitHash(e.source_unit_id);
 }
 
-function initSearch() {
-  const input = document.getElementById("search");
-  const list = document.getElementById("search-results");
+function initSearch(input, list) {
+  if (!input || input.dataset.ready) return;
+  input.dataset.ready = "1";
+  const prefix = list.id;
   let entries = null, options = [], at = -1;
   const ensure = () => { if (!entries) load("search.json").then((d) => { entries = d.entries; if (input.value) draw(); }).catch(() => { entries = []; }); };
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
@@ -1194,7 +776,7 @@ function initSearch() {
     at = i;
     [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
     if (i >= 0) {
-      input.setAttribute("aria-activedescendant", `search-opt-${i}`);
+      input.setAttribute("aria-activedescendant", `${prefix}-opt-${i}`);
       list.children[i].scrollIntoView({ block: "nearest" });
     } else input.removeAttribute("aria-activedescendant");
   };
@@ -1203,13 +785,13 @@ function initSearch() {
     const { shown, more } = searchMatches(entries, input.value);
     options = shown;
     const detail = ({ e, viaCounty }) => {
-      if (e.kind === "state") return e.source_id ? "State page" : "FNA state totals only; no state page";
+      if (e.kind === "state") return e.source_id ? "State page" : "State total only, no page";
       const hit = viaCounty && e.counties.find((c) => words(input.value).every((t) => words(c).some((w) => w.startsWith(t))));
-      // A unit that is one county is that county; one of several serves them.
+      // A row that is one county is that county; one of several serves them.
       return hit ? `${e.state}; ${e.counties.length > 1 ? "serves " : ""}${hit}` : e.state;
     };
     list.replaceChildren(...shown.map((o, i) => h("li", {
-      id: `search-opt-${i}`, role: "option", "aria-selected": "false", "aria-disabled": searchHref(o.e) ? null : "true",
+      id: `${prefix}-opt-${i}`, role: "option", "aria-selected": "false", "aria-disabled": searchHref(o.e) ? null : "true",
       class: searchHref(o.e) ? null : "no-page",
       onmousedown: (ev) => { ev.preventDefault(); go(o); },
     }, h("span", { class: "opt-name" }, o.e.name ?? o.e.source_unit_id), h("span", { class: "opt-detail" }, detail(o)))));
@@ -1233,42 +815,47 @@ function initSearch() {
   });
 }
 
-// --- footer, router, theme ------------------------------------------------------------------
+// --- footer, router, theme -------------------------------------------------------------------
 
-// citation: manifest.json's block from CITATION.cff, so the DOI shows once it is added there.
-// ctx carries the view's choices for the report form's link (reportLink).
-function footer(ctx, built, st, citation) {
-  const sources = Object.entries(built.sources);
-  const here = st && built.sources[st];
-  const vintageWords = (sid, vs) => (vs.length <= 4
-    ? `${sid} ${vs.length === 1 ? "vintage" : "vintages"}: ${vs.join(", ")}.`
-    : `${sid}: ${vs.length} vintages, from ${vs[0]} to ${vs[vs.length - 1]}; every date is below.`);
-  return h("div", {},
-    citation ? h("p", { class: "cite" }, "Cite as: ", citation.text.slice(0, -citation.url.length),
-      h("a", { href: citation.url }, citation.url)) : null,
-    h("p", {}, h("a", { href: "#/known-issues" }, "Known issues"), " with the numbers, state by state."),
-    h("p", {}, "Questions and corrections: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), ". ",
-      ctx.level === "report" ? null : [reportLink(ctx), "."]),
-    h("p", {}, h("a", { href: METHODS }, "How the panel is built"), ", the methods note. Code is under the MIT License; the panel, this page's data and the documentation are under ",
-      h("a", { href: CC_BY }, "CC BY 4.0"), ": use them for anything, with attribution. The archived state files are redistributed as the agencies published them; the federal files are public domain, and rights in the state files stay with the agencies that published them."),
-    h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet` }, "panel.parquet"), ` ${built.panel_sha256.slice(0, 12)} `,
-      h("span", { title: built.panel_sha256 }, "(SHA-256, first 12 characters)"),
-      `. FNA data as of ${built.fns_data_as_of}.`,
-      here ? ` ${vintageWords(st, here)}` : ""),
-    h("details", {}, h("summary", {}, "Every source's vintages"),
-      h("ul", { class: "vintages" }, sources.map(([sid, vs]) => h("li", {}, h("code", {}, sid), `: ${vs.join(", ")}`)))));
+const THEME_KEY = "snap-panel-theme";
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
 }
 
-const LEVELS = {
-  0: [loadCountry, buildCountry],
-  1: [loadState, buildState],
-  2: [loadUnit, buildUnit],
-  "known-issues": [loadKnownIssues, buildKnownIssues],
-  report: [loadReport, buildReport],
-};
+function themeControl() {
+  let stored = "system";
+  try { stored = localStorage.getItem(THEME_KEY) ?? "system"; } catch { /* private mode */ }
+  const select = h("select", { id: "theme", onchange: (e) => {
+    try { localStorage.setItem(THEME_KEY, e.target.value); } catch { /* private mode */ }
+    applyTheme(e.target.value);
+    render({ keepScroll: true });
+  } }, ["system", "light", "dark"].map((v) => h("option", { value: v, selected: v === stored }, cap(v))));
+  return h("label", { class: "theme" }, "Theme ", select);
+}
 
-// `anchor` is the id of the element to scroll to: `?chart=<id>` names a chart section on
-// any page, and `?state=<st>` a state's section of the known-issues page.
+/** The footer, once per page: the cite line, the license, the report link filled from the
+ * view as it stands when followed, the build, and the theme. */
+function footer(ctx, manifest) {
+  const built = manifest?.built_from;
+  const report = h("a", { href: reportHash(ctx.report?.() ?? {}) }, "Report a number that looks wrong");
+  report.addEventListener("click", () => { report.href = reportHash(ctx.report?.() ?? {}); });
+  return [
+    manifest?.citation ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
+      h("a", { href: manifest.citation.url }, manifest.citation.url)) : null,
+    h("p", {}, licenseSentence(), " ", ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
+    built ? h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet`, title: built.panel_sha256 }, `panel.parquet ${built.panel_sha256.slice(0, 12)}`),
+      `; FNA's counts as of ${fmtDate(built.fns_data_as_of)}.`) : null,
+    themeControl(),
+  ];
+}
+
+// Old addresses keep working: a section of the old state page leads to its place on the new
+// one, an extra panel to the page that now holds it, and the known-issues page to the notes.
+const OLD_STATE_SECTIONS = { path: "chart", ages: "chart", units: "rows", table: "rows", map: "map", downloads: "months", flags: "months" };
+const OLD_UNIT_SECTIONS = { path: "chart", months: "months", facts: "facts", downloads: "facts", flags: "months" };
+const PANEL_IDS = /^(la|ca|nc)_[a-z_]+$/;
+
 function parse() {
   // A malformed escape in the hash (#/state/%E0) throws here; render draws Not found for it.
   const raw = decodeURIComponent(location.hash.slice(1)) || "/";
@@ -1276,21 +863,72 @@ function parse() {
   const parts = path.split("/").filter(Boolean);
   const params = new URLSearchParams(q);
   const chart = params.get("chart");
+  const measure = /^[a-z_]+$/.test(params.get("measure") ?? "") ? params.get("measure") : null;
+  const st = /^[a-z]{2}$/.test(parts[1] ?? "") ? parts[1] : null;
+  if (parts[0] === "notes" && parts.length <= 2) {
+    return { view: "notes", path: "/notes", anchor: chart ?? (parts[1] && /^[a-z]{2}$/.test(parts[1]) ? parts[1] : null) };
+  }
   if (parts[0] === "known-issues" && parts.length === 1) {
-    const st = params.get("state");
-    return { level: "known-issues", path: "/known-issues", slug: "snap-known-issues", chart,
-      anchor: /^[a-z]{2}$/.test(st ?? "") ? `ki-${st}` : chart ? `chart-${chart}` : null };
+    const s = params.get("state");
+    return { view: "notes", path: "/notes", anchor: /^[a-z]{2}$/.test(s ?? "") ? s : null };
   }
-  if (parts[0] === "report" && parts.length === 1) {
-    return { level: "report", path: "/report", slug: "snap-report", chart, prefill: reportPrefill(params) };
+  if (parts[0] === "report" && parts.length === 1) return { view: "report", path: "/report", prefill: reportPrefill(params) };
+  if (parts[0] === "state" && st && parts[2] === "flows" && parts.length === 3) return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart };
+  if (parts[0] === "state" && st && parts.length === 2) {
+    if (chart && (PANEL_IDS.test(chart) || chart === "mechanism")) {
+      return { view: "flows", st, path: `/state/${st}/flows`, anchor: chart === "mechanism" ? null : chart };
+    }
+    return { view: "state", st, path: `/state/${st}`, measure, anchor: chart ? OLD_STATE_SECTIONS[chart] ?? chart : null };
   }
-  if (parts[0] === "state" && /^[a-z]{2}$/.test(parts[1] ?? "")) {
-    return { level: 1, st: parts[1], path: `/state/${parts[1]}`, slug: `snap-${parts[1]}`, chart };
+  if (parts[0] === "unit" && st && /^[A-Za-z0-9_.-]+$/.test(parts[2] ?? "") && !/^\.+$/.test(parts[2]) && parts.length === 3) {
+    return { view: "unit", st, id: parts[2], path: `/unit/${st}/${parts[2]}`, measure, anchor: chart ? OLD_UNIT_SECTIONS[chart] ?? chart : null };
   }
-  if (parts[0] === "unit" && /^[a-z]{2}$/.test(parts[1] ?? "") && /^[A-Za-z0-9_.-]+$/.test(parts[2] ?? "") && !/^\.+$/.test(parts[2])) {
-    return { level: 2, st: parts[1], id: parts[2], path: `/unit/${parts[1]}/${parts[2]}`, slug: `snap-${parts[1]}-${parts[2]}`, chart };
+  return { view: "home", path: "/", anchor: chart };
+}
+
+const VIEWS = {
+  home: [async () => {
+    const [nat, manifest] = await Promise.all([load("national.json"), load("manifest.json").catch(() => null)]);
+    return { nat, manifest };
+  }, buildHome],
+  state: [loadState, buildState],
+  flows: [async (ctx) => ({ s: await load(`states/${ctx.st}.json`) }), buildFlows],
+  unit: [loadUnit, buildUnit],
+  notes: [async () => ({ notes: await load("notes.json") }), buildNotes],
+  report: [loadReport, buildReport],
+};
+
+// Each view's choices (measure, months shown, sorts, filters, a report's draft), kept for its
+// address while the page is open, so a redraw puts them back.
+const UI = new Map();
+function uiFor(ctx) {
+  const id = ctx.view === "report" ? reportHash(ctx.prefill) : ctx.path;
+  if (!UI.has(id)) UI.set(id, { range: "since2023" });
+  const ui = UI.get(id);
+  ui.ctx = ctx;
+  // The address names the measure; without one the page opens on its first.
+  if (ctx.view === "state" || ctx.view === "unit") ui.measure = ctx.measure;
+  return ui;
+}
+
+let current = null;
+
+/** Draw the view again in place, keeping the scroll and the focus on the control just used. */
+function rebuild(ctx, build) {
+  const main = document.getElementById("main");
+  const y = window.scrollY;
+  const was = document.activeElement?.closest?.(".toggle");
+  const focusKey = was ? [was.getAttribute("aria-label"), document.activeElement.textContent] : null;
+  redraws.clear();
+  hideTip();
+  main.replaceChildren();
+  build();
+  document.getElementById("footer").replaceChildren(...footer(ctx, current?.manifest).filter(Boolean));
+  window.scrollTo(0, y);
+  if (focusKey) {
+    const group = [...main.querySelectorAll(".toggle")].find((g) => g.getAttribute("aria-label") === focusKey[0]);
+    [...(group?.querySelectorAll("button") ?? [])].find((b) => b.textContent === focusKey[1])?.focus({ preventScroll: true });
   }
-  return { level: 0, path: "/", slug: "snap-national", chart };
 }
 
 let renderSeq = 0;
@@ -1301,57 +939,56 @@ async function render({ keepScroll = false } = {}) {
   const foot = document.getElementById("footer");
   const y = window.scrollY;
   hideTip();
-  let ctx = { level: 0, path: "/", slug: "snap-national", chart: null };
+  let ctx = { view: "home", path: "/" };
+  let title = null;
   try {
     ctx = parse();
-    const [loadFn, build] = LEVELS[ctx.level];
-    const data = await loadFn(ctx);
+    ctx.ui = uiFor(ctx);
+    const [loadFn, build] = VIEWS[ctx.view];
+    const [data, manifest] = await Promise.all([loadFn(ctx), load("manifest.json").catch(() => null)]);
     if (seq !== renderSeq) return;
+    current = { ctx, manifest };
+    redraws.clear();
+    pending.forEach((slot) => lazy?.unobserve(slot));
+    pending.length = 0;
     main.replaceChildren();
-    const built = build(ctx, data, main);
-    const manifest = await load("manifest.json").catch(() => null);
-    if (seq !== renderSeq) return;
-    foot.replaceChildren(footer(ctx, manifest?.built_from ?? built, ctx.st, manifest?.citation));
-    document.title = `${document.querySelector("#main h1")?.textContent ?? "SNAP"} · SNAP county panel`;
+    title = build(ctx, data, main);
+    foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
   } catch (e) {
     if (seq !== renderSeq) return;
-    main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, `This page could not load its data (${e.message}). `,
-      h("a", { href: "#/" }, "Back to all jurisdictions"), "."));
+    redraws.clear();
+    console.warn(e);
+    main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
+      h("a", { href: "#/" }, "Back to all states"), "."));
+    foot.replaceChildren(...footer(ctx, null).filter(Boolean));
+    title = "Not found";
   }
-  const anchor = ctx.anchor ?? (ctx.chart ? `chart-${ctx.chart}` : null);
-  const target = anchor && document.getElementById(anchor);
-  if (target && !keepScroll) target.scrollIntoView();
-  else if (keepScroll) window.scrollTo(0, y);
-  else if (lastPath !== ctx.path) window.scrollTo(0, 0);
+  document.title = `${title ?? "SNAP"} · SNAP county panel`;
+  const target = ctx.anchor && document.getElementById(ctx.anchor);
+  if (keepScroll) window.scrollTo(0, y);
+  else if (target) {
+    // A chart above the target draws after this, so the scroll waits for the layout to settle.
+    requestAnimationFrame(() => target.scrollIntoView());
+  } else if (lastPath !== ctx.path) window.scrollTo(0, 0);
+  if (!keepScroll && lastPath !== null && lastPath !== ctx.path) {
+    // A new view: move focus to its heading, so a screen reader starts there.
+    const h1 = main.querySelector("h1");
+    if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+  }
   lastPath = ctx.path;
 }
 
-const THEME_KEY = "snap-panel-theme";
-function applyTheme(choice) {
-  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
-  else delete document.documentElement.dataset.theme;
-}
-
 function init() {
-  const select = document.getElementById("theme");
-  select.value = localStorage.getItem(THEME_KEY) ?? "system";
-  applyTheme(select.value);
-  select.addEventListener("change", () => {
-    localStorage.setItem(THEME_KEY, select.value);
-    applyTheme(select.value);
-    render({ keepScroll: true });
-  });
-  initSearch();
+  try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
+  initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));
   window.addEventListener("hashchange", () => render());
-  let lastW = document.getElementById("main").clientWidth;
-  let timer;
+  let last = window.innerWidth, timer;
   window.addEventListener("resize", () => {
+    if (window.innerWidth === last) return;
+    last = window.innerWidth;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      const w = document.getElementById("main").clientWidth;
-      if (Math.abs(w - lastW) > 24) { lastW = w; render({ keepScroll: true }); }
-    }, 200);
+    timer = setTimeout(() => redraws.forEach((f) => f()), 150);
   });
   render();
 }
