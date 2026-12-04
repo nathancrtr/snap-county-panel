@@ -1116,7 +1116,11 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
     assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 30
-    assert all(r["county_data"] == "state total only" and r["value"] is not None for r in home["states"] if r["whose"] == "fna")
+    # A state with no county data has FNA's count; so has Georgia, whose counties are in the download
+    # and which has no page.
+    fna = {r["name"]: r for r in home["states"] if r["whose"] == "fna"}
+    assert all(r["county_data"] == "state total only" and r["value"] is not None for n, r in fna.items() if n != "Georgia")
+    assert fna["Georgia"]["county_data"] == "159 counties' households in the download; no page yet" and fna["Georgia"]["value"]
     notes = real_site["notes.json"]
     assert len(notes["states"]) == 30 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.

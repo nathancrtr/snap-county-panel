@@ -81,7 +81,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import WordsError, flag_phrase
+from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -974,6 +974,23 @@ def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) ->
             "row_words": words, "places_text": pages.places_text(places, single, words, cities)}
 
 
+def no_page_words(inp: Inputs) -> dict[str, str]:
+    """State FIPS -> the home table's county-data words for each source left off the page:
+    how many counties it has, of which measure, in the download, and that it has no page yet
+    ("159 counties' households in the download; no page yet")."""
+    out = {}
+    for st in sorted(inp.no_page):
+        rows = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null()
+                                & pl.col("measure").is_in(PAGE_MEASURES))
+        fips = rows["state_fips"].unique().to_list()
+        if rows.height == 0 or len(fips) != 1:
+            raise SiteDataError(f"[{st}] is left off the page and the panel has no county rows of one state for it")
+        measures = [m for m in PAGE_MEASURES if m in set(rows["measure"].to_list())]
+        nouns = " and ".join(MEASURE_WORDS[m]["noun"] for m in measures)
+        out[fips[0]] = f"{rows['county_fips'].n_unique():,} counties' {nouns} in the download; no page yet"
+    return out
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -988,7 +1005,7 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
-        return pages.checked(pages.build_home(national, states, shape, files, of), "national.json home")
+        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page_words(inp)), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 

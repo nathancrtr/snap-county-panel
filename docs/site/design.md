@@ -727,7 +727,9 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       the two changes, on a month no state's FNA row marks as a one-month
       event, and `files`, `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each
       with `whose` (`state`, the state's own count, or `fna`), `measure`
-      and `noun`, `county_data` ("67 counties", or "state total only"),
+      and `noun`, `county_data` ("67 counties", "state total only", or
+      for a panel state with no page "159 counties' households in the
+      download; no page yet"),
       the months `held`, `month`, `value`, the two changes, `against_fna`
       (over the last twelve months both have published: "the same",
       "within 0.1 percent", "within 2 percent" or "differs, see notes")

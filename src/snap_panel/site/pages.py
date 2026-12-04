@@ -1340,14 +1340,19 @@ def national_rows(national: dict) -> dict[str, Row]:
 
 
 def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict, fna_files: list[dict] | None = None,
-               fna_file_of: dict[tuple[str, str], list[int]] | None = None) -> dict:
+               fna_file_of: dict[tuple[str, str], list[int]] | None = None, no_page: dict[str, str] | None = None) -> dict:
     """The `home` block of national.json. panel_states: state FIPS -> what the home table
     needs of a state with county data (source_id, name, measure, series months, places and
     the state's row words), built by `site/data.py` from the same series function the state
     files use. panel_shape: the Parquet's rows, columns and measures, and how many of its rows
     are FNA's, states' own statewide figures and the rest. fna_files: FNA's archived files,
-    and fna_file_of (state FIPS, month) -> the indexes of those its count was read from."""
+    and fna_file_of (state FIPS, month) -> the indexes of those its count was read from.
+    no_page: state FIPS -> the county-data words for a state whose rows are in the download
+    and which has no page (Georgia); its row is FNA's count, as for a state with no county data."""
     of = fna_file_of or {}
+    no_page = no_page or {}
+    if set(no_page) & set(panel_states):
+        raise PageError(f"states both with and without a page: {sorted(set(no_page) & set(panel_states))}")
     path = national_rows(national)
     first_release = {p["month"] for p in national["path"] if p["preliminary"] or p["initial"]}
     hm = headline_month(path)
@@ -1406,7 +1411,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
             if f_hm is None:
                 raise PageError(f"FNA has no month with a count for {j['name']}")
             row = {
-                "county_data": "state total only", "places": 0,
+                "county_data": no_page.get(j["state_fips"], "state total only"), "places": 0,
                 "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"], "first": f_held[0], "last": f_held[-1],
                 "month": f_hm, "month_label": f"{month_name(f_hm)} (FNA)", "value": fna["value"],
                 "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"], "against_fna": None,

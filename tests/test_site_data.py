@@ -432,6 +432,23 @@ def test_a_source_named_as_having_no_page_is_left_out_and_any_other_without_pers
         build_state(bare, "xa", build_national(bare))
 
 
+def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_download_holds():
+    # Georgia's households for two counties: the row is FNA's count, like Wyoming's, and its
+    # county-data cell counts the counties and names the measure instead of "state total only".
+    inp = _inputs()
+    ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
+    inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
+    rows = {r["name"]: r for r in build_site(inp, sorted(inp.state_fips))["national.json"]["home"]["states"]}
+    georgia, wyoming = rows["Georgia"], rows["Wyoming"]
+    assert georgia["county_data"] == "2 counties' households in the download; no page yet"
+    keys = ("whose", "source_id", "places", "measure", "noun", "against_fna")
+    assert [georgia[k] for k in keys] == [wyoming[k] for k in keys] == ["fna", None, 0, "persons", "people", None]
+    assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
+    assert wyoming["county_data"] == "state total only"
+    # Georgia's counties are not the page's: four states with county data, as before.
+    assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
+
+
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
 def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
@@ -445,6 +462,11 @@ def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, m
     assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
     downloaded = pl.read_parquet(tmp_path / "panel.parquet")
     assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
+    # The home table's row for Georgia is FNA's count, as for any state with no page, and says
+    # in words what the download has.
+    home = next(r for r in json.loads((tmp_path / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
+    assert (home["whose"], home["source_id"], home["places"], home["county_data"]) == (
+        "fna", None, 0, "159 counties' households in the download; no page yet")
     # Asked for by name, it is refused with the reason, not reported as missing from the panel.
     assert commands.cmd_data(argparse.Namespace(state=["ga"])) == 1
     assert "no page is built for: ['ga']" in capsys.readouterr().err
