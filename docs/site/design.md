@@ -52,7 +52,11 @@ hold and `tests/test_site_pages.py` tests:
   are one. It is not printed, and a dash stands in its place, when either
   month has no count or an incomplete one, when either is a one-month
   event, or when a series break falls between them, and the reason is said
-  in words once.
+  in words once. The rule is about a change that is printed, as a number
+  or in a sentence. A chart draws what was counted, so an event month
+  stays a point on its line, on a count chart and in a county's compared
+  view alike, and the chart marks it: the shutdown band, the chart's note,
+  and a label at the point where the count is far from the month before.
 - **The comparison with FNA** is one sentence, to one pattern, about the
   latest month both have a count for that is no event in the state's
   series: the month and what it is (the latest FNA has published, the
@@ -154,8 +158,8 @@ is the latest count, with its month.
   Where a series starts before 2023, a control switches between "Since
   2023" and "All months". The key lists the lines only.
 - **Months.** A series is drawn over its usable months: not
-  `partial_month`, not `not_reported` in every unit, not one of the
-  one-month events. A series break ends one segment and starts the next;
+  `partial_month`, not `not_reported` in every unit. A one-month event is
+  drawn and marked. A series break ends one segment and starts the next;
   nothing is joined across it. Illinois's months before July 2025 are in
   its month table as an earlier series and not on its chart.
 - **Measure.** `opens_on` names the measure a page opens on; the others
@@ -260,13 +264,18 @@ A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
 row has it; the breadcrumb carries it back.
 
-The compared view covers one series only, the latest (decided 2026-12-04):
-the index starts at the first month, after any break, in which the row and
-the state are both drawn, so "May 2026 = 100" is true of every point and
-no line crosses a break. The chart runs over the index's own months and
-opens on the break's rule, labeled as the count chart labels it. Restarting
-the index in each series was the alternative; it would draw the break's
-step as no change at all.
+The compared view covers one series only, the latest (*proposed*,
+2026-12-04): the index starts at the first month, after any break, in
+which the row and the state are both drawn, so "May 2026 = 100" is true of
+every point and no line crosses a break. The chart runs over the index's
+own months and opens on the break's rule, labeled as the count chart
+labels it. Restarting the index in each series was the alternative; it
+would draw the break's step as no change at all. A one-month event inside
+those months is drawn and marked as the count chart marks it: the same
+label at the point (Ohio's October 2025, at about 11 of 100), the chart's
+note over the index's own months, and the shutdown band. The view's
+months are a table behind a disclosure under the chart, with its CSV, and
+the row of an event month says which event it is.
 
 ### Applications and closures (`#/state/<st>/flows`)
 
@@ -568,19 +577,27 @@ is worth showing one day), not v1.
 The page reads static JSON the pipeline writes. Python owns every number;
 the page computes nothing but pixel positions. Built 2026-10-23:
 
-A change in a data file is a number only where the page would print one
-(decided 2026-12-04). Every `change_pct`, `state_change_pct`,
-`fns_change_pct` and `national_change_pct` below comes from the function
-the pages' own changes come from (`site/pages.py` `change_or_reason`):
-where either month has no complete count or is a one-month event (the
-shutdown month, a late issuance, an unexplained jump, a disaster period),
-or the two months are in different series, the change is null. Beside a
-row's own change, `change_reason` (in national.json, a state's unit and
-combined records and a unit file's paths) or `state_change_reason` (a
-state's series and headline) gives the reason in the words the page prints
-beside a dash, and is null where the change is a number. A row's index
-against its state (`page.by_measure.<measure>.index`) takes no one-month
-event as its base for the same reason.
+The files refuse a change wherever the page does. Every `change_pct`,
+`state_change_pct`, `fns_change_pct` and `national_change_pct` below comes
+from the function the pages' own changes come from (`site/pages.py`
+`change_or_reason`), and the page's rule is the one stated in this note's
+decisions (*A change*, above): a dash where either month has no complete
+count or is a one-month event (the shutdown month, a late issuance, an
+unexplained jump, a disaster period), or where a series break falls
+between the two. There the change is null, and a field beside it gives the
+reason in the words the page prints beside a dash, null where the change
+is a number: `change_reason` (in national.json, a state's unit and
+combined records and a unit file's paths), `state_change_reason` (a
+state's series and headline) and `fns_change_reason` (the same two places,
+for FNA's change). Two copies carry no reason of their own, and
+`dictionary.json` says where each one's is: a unit file's
+`state_change_pct` (the same measure and month of its state's series) and
+`national_change_pct` wherever it appears (that month of national.json's
+`path`). A row's index against its state
+(`page.by_measure.<measure>.index`) takes no one-month event as its base,
+since every point of an index is a change from its base. Its other points
+are drawn, event months among them, and marked (`index.note`,
+`index.point_labels`, `index.month_notes`).
 
 - `snap-panel site data [--state st ...]` (`site/commands.py`, rules in
   `site/data.py`) reads `data/panel/panel.parquet`, the reconciliation
@@ -831,8 +848,12 @@ event as its base for the same reason.
       `note`, the same sentence for the row's own event months, or null, and `point_labels`), `index`
       (the row and its state over the latest series only, each 100 at the
       first month of it both are drawn:
-      `base_month`, `title`, and `months`, `unit` and `state` as parallel
-      lists), `month_notes` (month to the row's own flags in words),
+      `base_month`, `title`, `months`, `unit` and `state` as parallel
+      lists, and for the one-month events it draws `note`, the chart's
+      sentence over the index's own months, `point_labels`, the count
+      chart's labels that fall in them, and `month_notes`, month to each
+      event in words for the view's table), `month_notes` (month to the
+      row's own flags in words),
       `months_note` (a phrase that holds in every month, said once instead:
       "Each of Suffolk County's counts here leaves out counts the source
       withheld", or null) and `months_once`, those phrases, which the
