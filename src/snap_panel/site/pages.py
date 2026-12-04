@@ -1479,6 +1479,20 @@ def compared_index(own: dict[str, Row], srows: dict[str, Row], drawn: list[str])
     return {"base_month": base, "months": months, "unit": [unit(m) for m in months], "state": [state(m) for m in months]}
 
 
+def compared_marks(own: dict[str, Row], index: dict, labels: list[dict], words: dict) -> dict:
+    """How the compared view marks the one-month events it draws. A chart draws what was counted
+    and marks it, and the rule against printing a change governs numbers and sentences, so the
+    index keeps its event months and says of them what the count chart says: `note`, the chart's
+    sentence over the index's own months; `point_labels`, the count chart's labels (`labels`)
+    that fall on a month the index draws; and `month_notes`, month to each event of the row's
+    in words, the shutdown month included, for the view's table."""
+    drawn = [m for m, v in zip(index["months"], index["unit"]) if v is not None]
+    notes = {m: [flag_phrase(f, **words) for f in BAD_END_FLAGS if f in own[m].flags] for m in drawn}
+    return {"note": event_note(own, index["months"][0], index["months"][-1], words),
+            "point_labels": [label for label in labels if label["month"] in drawn],
+            "month_notes": {m: said for m, said in notes.items() if said}}
+
+
 def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int) -> dict:
     """The `page` block of units/<st>/<code>.json."""
     st, state_name = state_doc["source_id"], state_doc["name"]
@@ -1549,6 +1563,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
             "months_note": months_note,
             "months_once": months_once,
         }
+        if index:
+            index.update(compared_marks(own, index, by_measure[measure]["chart"]["point_labels"], words))
 
     facts = []
     if unit_doc["county_fips"]:

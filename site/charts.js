@@ -170,10 +170,14 @@ export function lineChart(spec, { width, height = 320, band, range = "all", yFor
   for (const pl of (named ? spec.pointLabels ?? [] : [])) {
     const p = named.pts.find((q) => q.m === pl.month && q.v != null);
     if (!p) continue;
-    const left = (p.date - d0) / (d1 - d0) > 0.55;
+    const at = (p.date - d0) / (d1 - d0);
+    const left = at > 0.55;
+    // The room on that side of the point, in ems of the chart's 12px text: a label longer than
+    // it breaks onto a second line and stays inside the plot (a phone's width).
+    const room = (width - frame.marginLeft - frame.marginRight) * (left ? at : 1 - at) - 8;
     marks.push(Plot.dot([p], { x: "date", y: "v", r: 3.2, fill: named.stroke }));
     marks.push(Plot.text([p], { x: "date", y: "v", text: () => pl.label, textAnchor: left ? "end" : "start", dx: left ? -8 : 8,
-      fill: t.fg, stroke: t.bg, strokeWidth: 4 }));
+      lineWidth: Math.max(8, room / 12), fill: t.fg, stroke: t.bg, strokeWidth: 4 }));
   }
   marks.push(...frame.after);
   const fmtV = spec.percent ? (v) => `${v.toFixed(1)}%` : spec.index ? (v) => v.toFixed(1) : fmtInt;

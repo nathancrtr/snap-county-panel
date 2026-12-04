@@ -560,12 +560,23 @@ function buildUnit(ctx, { s, u }, main) {
     lines: [{ label: page.title, color: "blue", labeled: true, points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
   // Compared with the state: the data's index holds one series only, the latest, so no line here
   // crosses a break. The chart runs over the index's own months, so a series that began at a
-  // break opens on the break's rule, labeled as the count chart labels it.
+  // break opens on the break's rule, labeled as the count chart labels it. A one-month event
+  // is drawn and marked as the count chart marks it: the data's label at the point, its note
+  // under the chart, and the event in words on that month's row of the view's table.
   const ix = bm.index;
   const compared = ix && { title: ix.title, start: ix.months[0], end: ix.months[ix.months.length - 1], rules: bm.chart.rules, index: true,
+    pointLabels: ix.point_labels, note: ix.note,
     lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
-      { label: page.title, color: "blue", points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
-  const spec = ui.view === "index" ? compared : count;
+      { label: page.title, color: "blue", labeled: true, points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
+  const spec = ui.view === "index" ? compared : { ...count, note: bm.chart.note };
+  const fmtIndex = (v) => (v == null ? "—" : v.toFixed(1));
+  const comparedTable = () => chartTable([
+    { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, []), csv: (r) => r.month },
+    { label: page.title, num: true, cell: (r) => fmtIndex(r.unit), csv: (r) => r.unit ?? "" },
+    { label: page.state, num: true, cell: (r) => fmtIndex(r.state), csv: (r) => r.state ?? "" },
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
+  ], ix.months.map((m, i) => ({ month: m, unit: ix.unit[i], state: ix.state[i], notes: ix.month_notes[m] ?? [] })).reverse(),
+  { label: ix.title, file: `snap-${s.source_id}-${unitKey}-${ui.measure}-compared.csv` });
 
   // Every month: one row per month, a column per measure, the selected measure's notes, the files.
   const fetched = new Map(s.page.files.map((f) => [f.path, f]));
@@ -608,7 +619,8 @@ function buildUnit(ctx, { s, u }, main) {
         rangeToggle(bm.chart.since_2023, ui, redraw)),
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
-      bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null),
+      spec.note ? h("p", { class: "chart-note" }, spec.note) : null,
+      ui.view === "index" ? comparedTable() : null),
     h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
       filesOnce(once, (p) => fetched.get(p)), table),
     page.facts.length ? h("section", { class: "sec", id: "facts" },

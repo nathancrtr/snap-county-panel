@@ -1113,6 +1113,34 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # FNA's own count beside it, for the tile map: 840 / 1300 - 1 = -35.384615.
     assert (al["fna"]["month"], al["fna"]["value"], al["fna"]["first_release"], al["fna"]["files"]) == ("2025-10", 840, True, [0])
     assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
+def test_the_compared_view_marks_the_event_months_it_draws(site):
+    # Arkansas's county is indexed from September 2024 and draws October 2024, its disaster
+    # month: the view has the count chart's sentence, and the month's row of its table says so.
+    yd = site["units/yd/001.json"]["page"]["by_measure"]["persons"]
+    assert yd["index"]["months"][:2] == ["2024-09", "2024-10"] and yd["index"]["unit"][1] is not None
+    assert yd["index"]["note"] is not None and yd["index"]["note"] == yd["chart"]["note"]
+    assert (yd["index"]["month_notes"], yd["index"]["point_labels"]) == ({"2024-10": ["Marked as a disaster period"]}, [])
+    # The shutdown month is the chart's band, so it has no sentence; the table names it.
+    ya = site["units/ya/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert (ya["note"], ya["point_labels"], ya["month_notes"]) == (None, [], {"2025-11": ["Government shutdown month"]})
+    # On rows built by hand. August is a disaster month, so the index starts in September and
+    # leaves August out: the view's sentence and labels are of the months it draws, October's
+    # late benefits (a tenth of September, labeled at the point) and not August. December has
+    # no count, so its flag is on no row of the table.
+    words = {"one": "county", "many": "counties"}
+    own = {"2025-08": _row(1000, "disaster_period"), "2025-09": _row(1000), "2025-10": _row(100, "issuance_delayed"),
+           "2025-11": _row(900, "shutdown_nov2025"), "2025-12": _row(None, "unexplained_spike", usable=False), "2026-01": _row(1000)}
+    drawn = [m for m, r in sorted(own.items()) if r.usable]
+    ix = pages.compared_index(own, own, drawn)
+    assert (ix["months"][0], ix["unit"][1], ix["unit"][3]) == ("2025-09", pytest.approx(10.0), None)
+    labels = [{"month": "2025-08", "label": "Disaster period, August 2025"}, {"month": "2025-10", "label": "Benefits issued late, October 2025"}]
+    marks = pages.compared_marks(own, ix, labels, words)
+    assert "October 2025" in marks["note"] and "August" not in marks["note"]
+    assert marks["point_labels"] == [{"month": "2025-10", "label": "Benefits issued late, October 2025"}]
+    assert marks["month_notes"] == {"2025-10": ["Benefits were issued late, so the count is a fraction of a normal month"],
+                                    "2025-11": ["Government shutdown month"]}
+
+
     # A state with no county data: FNA's count, its months and its two changes.
     wy = by["Wyoming"]
     assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["against_fna"]) == (
@@ -1665,6 +1693,33 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
     ct = states["ct"]["by_measure"]["persons"]
     assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+@real
+def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
+    # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
+    # November and December 2024, and Wisconsin's 160 draw August 2026. Each has the count
+    # chart's sentence over its own months, each event month is named on its row of the view's
+    # table, the shutdown month included, and a point the count chart labels is labeled here.
+    noted, labeled = {}, {}
+    for rel, d in real_site.items():
+        if not rel.startswith("units/"):
+            continue
+        for measure, bm in d["page"]["by_measure"].items():
+            ix = bm["index"]
+            if not ix:
+                continue
+            events = {p["month"]: set(p["flags"]) & set(pages.BAD_END_FLAGS) for p in d["paths"][measure]}
+            drawn = [m for m, v in zip(ix["months"], ix["unit"]) if v is not None]
+            assert sorted(ix["month_notes"]) == [m for m in drawn if events[m]], (rel, measure)
+            said = [m for m in drawn if events[m] - {"shutdown_nov2025"}]
+            assert bool(ix["note"]) == bool(said), (rel, measure)
+            assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
+            noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
+            labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160}
+    assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
+    cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
+    at = cuyahoga["months"].index("2025-10")
+    assert cuyahoga["unit"][at] == pytest.approx(11.6, abs=0.05) and cuyahoga["point_labels"][0]["month"] == "2025-10"
     # Texas's State Office row is said in its notes section, not under its month table.
     assert states["tx"]["by_measure"]["persons"]["months_note"] is None
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
