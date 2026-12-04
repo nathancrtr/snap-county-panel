@@ -9,7 +9,7 @@ import pytest
 
 from snap_panel.fetch.archive import USER_AGENT, read_log, sha256_of
 from snap_panel.fetch.vt import (
-    LIVE_URL, SITE, VERSIONS_URL, RefusedBytes, VermontFetchError, fetch_vt, month_of_page, parse_versions, report_month,
+    LIVE_URL, SITE, VERSIONS_URL, RefusedBytes, VermontFetchError, fetch_vt, month_note, month_of_page, parse_versions, report_month,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "vt"
@@ -49,10 +49,13 @@ CDX = json.dumps([
 ]).encode()
 
 
-def _client(*, live=DEC_2025, feed=None, bodies=None, status=200, requested=None):
-    """DCF and Wayback: the live file, the feed, a body per version URL (default the fixture PDF), and two captures."""
+def _client(*, live=DEC_2025, feed=None, bodies=None, status=200, requested=None, cdx_failures=0, redirect=None):
+    """DCF and Wayback: the live file, the feed, a body per version or capture URL (default the fixture PDF),
+    and two captures. The CDX listing answers 503 `cdx_failures` times first; `redirect` is a URL
+    answered with a 302 to the live file."""
     feed = feed if feed is not None else _feed([(22016, "43.0", len(DEC_2025)), (22528, "44.0", len(DEC_2025))])
     bodies = bodies or {}
+    cdx_left = [cdx_failures]
 
     def handler(req: httpx.Request) -> httpx.Response:
         url = str(req.url)
@@ -60,6 +63,8 @@ def _client(*, live=DEC_2025, feed=None, bodies=None, status=200, requested=None
             requested.append((url, req.headers["user-agent"]))
         if status != 200:
             return httpx.Response(status)
+        if url == redirect:
+            return httpx.Response(302, headers={"location": LIVE_URL})
         if url == LIVE_URL:
             return httpx.Response(200, content=live, headers={"content-type": "application/pdf"})
         if url == VERSIONS_URL:
@@ -67,12 +72,15 @@ def _client(*, live=DEC_2025, feed=None, bodies=None, status=200, requested=None
         if "/_vti_history/" in url:
             return httpx.Response(200, content=bodies.get(url, DEC_2025), headers={"content-type": "application/pdf"})
         if url.startswith("http://web.archive.org/cdx/"):
+            if cdx_left[0]:
+                cdx_left[0] -= 1
+                return httpx.Response(503)
             return httpx.Response(200, content=CDX)
         if url.startswith("http://web.archive.org/web/"):
-            return httpx.Response(200, content=DEC_2025)
+            return httpx.Response(200, content=bodies.get(url, DEC_2025))
         return httpx.Response(404)
 
-    return httpx.Client(transport=httpx.MockTransport(handler))
+    return httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)  # as fetch_vt makes its own
 
 
 def _paths(raw: Path) -> list[str]:
@@ -119,6 +127,19 @@ def test_a_page_without_its_month_line_is_refused():
             month_of_page(text.format(bad), "", "u")
 
 
+def test_a_broken_pdf_is_refused_with_the_address_not_the_pdf_librarys_error():
+    with pytest.raises(RefusedBytes, match="https://x/v.pdf: not a readable PDF"):
+        report_month(DEC_2025[:-3000], "https://x/v.pdf")
+
+
+def test_the_note_says_when_the_metadata_title_names_another_month():
+    text = "3SquaresVT\nHouseholds, Recipients and Benefits\nBy Vermont County for July 2025"
+    month, meta = month_of_page(text, "Microsoft Word - 2025-06.docx", "u")
+    assert (month, meta) == ("2025-07", "2025-06")
+    assert month_note(month, meta) == "reports 2025-07 (the metadata title names 2025-06)"
+    assert month_note("2025-07", "2025-07") == "reports 2025-07"
+
+
 @pytest.mark.parametrize("feed, message", [
     (b"<html><body>Sign in</body></html>", "expected an Atom feed"),
     (b"not xml", "not XML"),
@@ -144,9 +165,10 @@ def test_a_bad_feed_stops_the_run_after_the_live_file_is_kept(tmp_path):
 
 def test_a_version_that_is_not_the_report_is_not_stored_and_the_run_raises_after_the_rest(tmp_path):
     raw = tmp_path / "data" / "raw"
-    bodies = {_vurl(22016): b"<html>error</html>"}
+    junk = b"<html>error</html>"
+    feed = _feed([(22016, "43.0", len(junk)), (22528, "44.0", len(DEC_2025))])  # the feed's length agrees, the body is not a PDF
     with pytest.raises(VermontFetchError, match=r"_vti_history/22016/Shared%20Documents/ESD/Reports/3SqVT-County\.pdf: expected a PDF"):
-        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(bodies=bodies), pause=0)
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(feed=feed, bodies={_vurl(22016): junk}), pause=0)
     assert _paths(raw) == ["vt/2026-12-04/3SqVT-County.pdf", "vt/2026-12-04/version-44.0_3SqVT-County.pdf", "vt/2026-12-04/versions.xml"]
 
 
@@ -214,3 +236,59 @@ def test_fixture_sidecars_match_the_files():
         meta = json.loads(sidecar.read_text())
         data = (FIXTURES / Path(meta["from_archive"]).name).read_bytes()
         assert sha256_of(data) == meta["raw_sha256"], sidecar.name
+
+
+# --- refusals that do not stop the run, the listing's retries, size and redirects ----------------
+
+
+def test_a_junk_live_file_does_not_stop_the_versions(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(VermontFetchError, match=r"Reports/3SqVT-County\.pdf: expected a PDF"):
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(live=b"<html>Down for maintenance</html>"), pause=0)
+    assert _paths(raw) == ["vt/2026-12-04/version-43.0_3SqVT-County.pdf", "vt/2026-12-04/version-44.0_3SqVT-County.pdf", "vt/2026-12-04/versions.xml"]
+
+
+CAPTURE_1 = "http://web.archive.org/web/20250902005414id_/https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf"
+
+
+def test_a_refused_capture_is_reported_and_the_other_kept(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(VermontFetchError, match=r"web/20250902005414id_/.*: expected a PDF"):
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(bodies={CAPTURE_1: b"<html>Wayback error</html>"}), wayback=True, pause=0)
+    assert "vt/2025-10-31/20251031190501_3SqVT-County.pdf" in _paths(raw)
+    assert not (raw / "vt" / "2025-09-02").exists()
+
+
+def test_the_wayback_listing_is_tried_three_times(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    requested = []
+    fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(cdx_failures=2, requested=requested), wayback=True, pause=0)
+    assert sum(u.startswith("http://web.archive.org/cdx/") for u, _ in requested) == 3
+    assert "vt/2026-12-04/wayback-cdx-vt.json" in _paths(raw)
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_vt(raw_dir=tmp_path / "other" / "data" / "raw", fetch_date=DAY, client=_client(cdx_failures=3), wayback=True, pause=0)
+
+
+def test_a_version_of_another_size_than_the_feed_lists_is_refused(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    # The fixture with its last 10 bytes cut still reads as December 2025; only the size gives it away.
+    assert report_month(DEC_2025[:-10], "u") == ("2025-12", "2025-12")
+    with pytest.raises(VermontFetchError, match=rf"_vti_history/22016/.*: {len(DEC_2025) - 10} bytes where the feed lists {len(DEC_2025)}"):
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(bodies={_vurl(22016): DEC_2025[:-10]}), pause=0)
+    assert "vt/2026-12-04/version-43.0_3SqVT-County.pdf" not in _paths(raw)
+    assert "vt/2026-12-04/version-44.0_3SqVT-County.pdf" in _paths(raw)
+
+
+def test_a_version_answered_by_a_redirect_is_refused(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(VermontFetchError, match=r"_vti_history/22016/.*: redirected to https://outside"):
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(redirect=_vurl(22016)), pause=0)
+    assert "vt/2026-12-04/version-43.0_3SqVT-County.pdf" not in _paths(raw)
+    assert "vt/2026-12-04/version-44.0_3SqVT-County.pdf" in _paths(raw)
+
+
+def test_a_feed_answered_by_a_redirect_stops_the_run(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(RefusedBytes, match="Versions: redirected to"):
+        fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(redirect=VERSIONS_URL), pause=0)
+    assert _paths(raw) == ["vt/2026-12-04/3SqVT-County.pdf"]

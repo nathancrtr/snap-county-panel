@@ -32,11 +32,14 @@ upload or capture date. When the PDF's metadata title (`Microsoft Word -
 
 Every request carries the project's user agent and no other: a refusal is
 raised, not retried in disguise. Requests run one at a time with a pause, and
-DCF's are not retried (only Wayback's CDX listing is). A DCF request that fails, or a feed not of the expected shape,
+DCF's are not retried (only Wayback's CDX listing is). A DCF request that
+fails, or a feed that is not of the expected shape or came through a redirect,
 stops the run. A file that is not this report (not a PDF, or a first page
-without the title and a month) is not stored; the run carries on with the
-others and then raises, naming every address refused, so one bad file does
-not cost the months the rest hold.
+without the title and a month), a version whose size is not the length the
+feed lists, and a DCF file that came through a redirect are not stored; the
+run carries on with the others, the live file's refusal included, and then
+raises, naming every address refused, so one bad file does not cost the
+months the rest hold.
 """
 
 from __future__ import annotations
@@ -186,14 +189,24 @@ def _last_feed(raw_dir: Path) -> list[Version] | None:
     return parse_versions(path.read_bytes()) if path.exists() else None
 
 
-def _get(client: httpx.Client, url: str) -> httpx.Response:
+def _get(client: httpx.Client, url: str, *, redirects: bool = False) -> httpx.Response:
+    """GET with the project agent. A DCF response that came through a redirect is refused:
+    the log names the address asked for, and a dropped version's address answered with the
+    current file would otherwise be archived as that version. Wayback's (http to https)
+    are the shared convention and pass with `redirects`."""
     resp, _ = download(url, client=client, headers={"User-Agent": USER_AGENT})
     resp.raise_for_status()
+    if resp.history and not redirects:
+        raise RefusedBytes(f"{url}: redirected to {resp.url}; refused, since the log would name the address asked for")
     return resp
 
 
-def _archive_pdf(client: httpx.Client, url: str, *, filename: str, raw_dir: Path, fetch_date: dt.date, extra: str = "") -> FetchRecord:
-    resp = _get(client, url)
+def _archive_pdf(client: httpx.Client, url: str, *, filename: str, raw_dir: Path, fetch_date: dt.date, extra: str = "",
+                 length: int | None = None, redirects: bool = False) -> FetchRecord:
+    """Download, read the month, store. `length` is the byte count the feed lists, refused when the body differs."""
+    resp = _get(client, url, redirects=redirects)
+    if length is not None and len(resp.content) != length:
+        raise RefusedBytes(f"{url}: {len(resp.content)} bytes where the feed lists {length}")
     month, meta = report_month(resp.content, url)
     return archive_bytes(
         SOURCE_ID, url, resp.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename,
@@ -224,7 +237,7 @@ def fetch_versions(client: httpx.Client, *, raw_dir: Path, fetch_date: dt.date, 
         time.sleep(pause)
         try:
             rec = _archive_pdf(client, v.url, filename=v.filename, raw_dir=raw_dir, fetch_date=fetch_date,
-                               extra=f"; version {v.label}, created {v.created}")
+                               extra=f"; version {v.label}, created {v.created}", length=v.length)
         except RefusedBytes as e:
             refused.append(str(e))
             log(f"{SOURCE_ID}: version {v.label} refused: {e}")
@@ -254,7 +267,7 @@ def fetch_wayback(client: httpx.Client, *, raw_dir: Path, fetch_date: dt.date, p
     for c in todo:
         time.sleep(pause)
         try:
-            rec = _archive_pdf(client, c.url, filename=c.filename, raw_dir=raw_dir, fetch_date=c.date)
+            rec = _archive_pdf(client, c.url, filename=c.filename, raw_dir=raw_dir, fetch_date=c.date, redirects=True)
         except (RefusedBytes, httpx.HTTPStatusError, httpx.TransportError) as e:
             refused.append(f"{c.url}: {e}" if not isinstance(e, RefusedBytes) else str(e))
             log(f"{SOURCE_ID}: capture {c.timestamp} refused: {e}")
