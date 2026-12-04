@@ -153,6 +153,11 @@ co:
     households:
       text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 below."
       check: [{upto: 0.1, except: ["2025-11", "2025-12"]}, {is: 12, side: below, months: ["2025-11"]}, {is: 3, side: below, months: ["2025-12"]}]
+ct:
+  checked: 2026-12-03
+  source: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov, plus an Out of State row and an Unknown row, which have no region."
+  ratio: "Connecticut's count is of recipients who received benefits in the month and runs up to 1.7 percent above FNA, with no month flagged; the dataset has no household count."
+  series: "The Department refreshes its newest three months each time it publishes, so the latest months here can still change."
 fl:
   checked: 2026-12-03
   source: "67 counties, from the Department of Children and Families' monthly caseload workbook. A 68th code, 99, which the source does not explain, holds a few applications and no participation count, so it is in the download and not on this page."
