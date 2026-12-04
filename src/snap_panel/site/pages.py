@@ -112,7 +112,8 @@ def change(rows: dict[str, Row], a: str, b: str) -> tuple[float | None, tuple[st
             return None, ("missing", m)
     ra, rb = rows[a], rows[b]
     if ra.segment != rb.segment:
-        between = sorted(m for m, r in rows.items() if a < m <= b and "series_break" in r.flags)
+        lo, hi = min(a, b), max(a, b)
+        between = sorted(m for m, r in rows.items() if lo < m <= hi and "series_break" in r.flags)
         return None, ("break", between[0] if between else None)
     for m in (a, b):
         if rows[m].flags & EVENT:
@@ -136,6 +137,22 @@ def reason_words(reason: tuple[str, str | None], rows: dict[str, Row]) -> str:
         return f"the count for {month_name(m)} is zero"
     flag = next(f for f in BAD_END_FLAGS if f in rows[m].flags)
     return EVENT_WORDS[flag].format(month=month_name(m))
+
+
+NO_BASE = "there is no month to measure the change from"
+NO_SHARED_MONTH = "no month has both the state's count and FNA's"
+
+
+def change_or_reason(rows: dict[str, Row], a: str | None, b: str) -> tuple[float | None, str | None]:
+    """The one rule for every change this site writes, on a page or in a data file
+    (`site/data.py` calls it for each change in a state's and a unit's file): the percent
+    change from month a to month b, or None and the reason in the words the page prints beside
+    a dash. A change is a number only where both months have a complete count in one series
+    and neither is a one-month event (`change`)."""
+    if a is None:
+        return None, NO_BASE
+    pct, why = change(rows, a, b)
+    return pct, reason_words(why, rows) if why else None
 
 
 def changes(rows: dict[str, Row], hm: str) -> list[dict]:
@@ -1308,13 +1325,16 @@ def compared_index(own: dict[str, Row], srows: dict[str, Row], drawn: list[str])
     break is not the count before it, so an index carried across the break would draw the
     break's step as a change; one that restarted at 100 would draw the step as no change. The
     base is the first month of that series both are drawn. `drawn`: the row's drawn months in
-    order. None where the two share no such month."""
+    order, and the base is the first of them that is no one-month event for the row or the
+    state. None where the two share no such month."""
     if not drawn:
         return None
     segment = own[drawn[-1]].segment
     both = [m for m in drawn if own[m].segment == segment and m in srows and srows[m].usable and srows[m].value]
     if both:
         both = [m for m in both if srows[m].segment == srows[both[-1]].segment]
+    # Every point of an index is a change from its base, so the base is no one-month event.
+    both = both[next((i for i, m in enumerate(both) if point_ok(own[m]) and point_ok(srows[m])), len(both)):]
     if not both or not own[both[0]].value:
         return None
     base, end = both[0], drawn[-1]

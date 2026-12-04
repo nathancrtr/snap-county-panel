@@ -4,6 +4,7 @@ four states whose expected values are worked in the comments, then the hand-writ
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 
 import json
+from dataclasses import replace
 import re
 from datetime import date
 
@@ -701,6 +702,114 @@ def test_a_change_that_is_not_printed_says_why_once(site):
     assert yc["headline"]["note"] is None and yc["break_month"] == "2025-09"
     assert yc["break_sentence"] == "In September 2025 Arizona's total rose 20.0 percent, so changes across that month are not printed."
     assert yc["chart"]["rules"] == [{"month": "2025-07", "label": "July 2025"}, {"month": "2025-09", "label": "New series, September 2025"}]
+
+
+def _changes_from(obj, month):
+    """Every change either builder's page block states from `month`: the dicts that name it as their from_month."""
+    if isinstance(obj, dict):
+        if obj.get("from_month") == month:
+            yield obj
+        for v in obj.values():
+            yield from _changes_from(v, month)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _changes_from(v, month)
+
+
+def test_no_file_prints_a_change_from_a_baseline_month_that_is_a_one_month_event():
+    # Alabama's July 2025 is a one-month jump on every row. The page prints a dash for a change
+    # from it, and so does every file: the headline, each month of the state's series, each row
+    # and each month of each row's path carry no number measured from July 2025, and say why.
+    jump = {uid: (county, {**months, "2025-07": (months["2025-07"], ("unexplained_spike",))}) for uid, (county, months) in YA.items()}
+    site = _build(_inputs(ya=jump), ["ya"])
+    why = "July 2025 has a one-month jump the source does not explain"
+    doc = site["states/ya.json"]
+    # The data builder (site/data.py).
+    h = doc["headline"]
+    assert (h["baseline_month"], h["latest_month"]) == ("2025-07", "2025-10")
+    assert (h["state_change_pct"], h["state_change_reason"], h["fns_change_pct"]) == (None, why, None)
+    persons = doc["series"]["persons"]["months"]
+    assert len(persons) == 16 and all(r["state_change_pct"] is None for r in persons)
+    assert {r["state_change_reason"] for r in persons if r["state_value"] is not None and r["month"] not in ("2025-11", "2025-12")} == {why}
+    assert all((u["change_pct"], u["change_reason"], u["deviation_pts"]) == (None, why, None) for u in doc["units"]) and len(doc["units"]) == 3
+    for key in ("001", "003", "900"):
+        path = site[f"units/ya/{key}.json"]["paths"]["persons"]
+        assert all(r["change_pct"] is None and r["state_change_pct"] is None for r in path), key
+        assert {r["change_reason"] for r in path if r["month"] <= "2025-10"} == {why}, key
+    # Households carry no such flag in July 2025, so theirs are numbers: 250 / 300 - 1 in October for county One.
+    assert doc["series"]["households"]["months"][13]["state_change_pct"] == pytest.approx(-15.0)
+    assert site["units/ya/001.json"]["paths"]["households"][13]["change_pct"] == pytest.approx(-16.666667, abs=1e-6)
+    # The page builder (site/pages.py): every change it states from July 2025, on the state's
+    # page, the three rows' pages and the home table.
+    stated = [c for rel in site if rel.startswith(("states/", "units/")) for c in _changes_from(site[rel]["page"]["by_measure"]["persons"], "2025-07")]
+    # Once on the state's page and twice on each of three rows' pages (the row's and the state's beside it).
+    assert len(stated) == 7 and all((c["pct"], c["text"], c["reason"]) == (None, "—", why) for c in stated)
+    assert all(r["change_july_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
+    assert "than in July 2025" not in site["units/ya/001.json"]["page"]["by_measure"]["persons"]["sentence"]
+    home = {r["name"]: r for r in site["national.json"]["home"]["states"]}["Alabama"]
+    assert home["change_july_pct"] is None and home["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6)
+    # A row's index against its state takes no one-month event as its 100: with September 2024
+    # such a month for the row, the index starts in October.
+    own = {"2024-09": _row(10, "unexplained_spike"), "2024-10": _row(20), "2024-11": _row(30)}
+    state = {m: _row(100) for m in own}
+    ix = pages.compared_index(own, state, sorted(own))
+    assert (ix["base_month"], ix["unit"]) == ("2024-10", [100.0, pytest.approx(150.0)])
+
+
+def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
+    # Arkansas's October 2024 is a disaster month and its headline month is October 2025, so the
+    # twelve-month change starts on it: a dash on the pages, and in the files no number for
+    # October 2024 itself, whose change from July 2025 has the flagged month at one end.
+    why = "October 2024 is marked as a disaster period"
+    doc = site["states/yd.json"]
+    for measure in ("persons", "persons_adults", "persons_children"):
+        by_month = {r["month"]: r for r in doc["series"][measure]["months"]}
+        assert (by_month["2024-10"]["state_change_pct"], by_month["2024-10"]["state_change_reason"]) == (None, why), measure
+        assert all(r["state_change_pct"] is not None and r["state_change_reason"] is None for m, r in by_month.items() if m not in ("2024-10", "2025-11", "2025-12")), measure
+        for key in ("001", "pair"):
+            path = {r["month"]: r for r in site[f"units/yd/{key}.json"]["paths"][measure]}
+            assert (path["2024-10"]["change_pct"], path["2024-10"]["change_reason"], path["2024-10"]["state_change_pct"]) == (None, why, None), (measure, key)
+            assert path["2024-09"]["change_pct"] == 0.0 and path["2024-09"]["change_reason"] is None
+    # 810 / 900 - 1 = -10 from July 2025 to October 2025, both clean: still a number in the headline and each row.
+    assert (doc["headline"]["state_change_pct"], doc["headline"]["state_change_reason"]) == (pytest.approx(-10.0), None)
+    assert [(u["change_pct"], u["change_reason"]) for u in doc["units"]] == [(pytest.approx(-10.0), None)] * 2
+    stated = [c for rel in site if rel.startswith(("states/yd", "units/yd/")) for measure in site[rel]["page"]["by_measure"].values()
+              for c in _changes_from(measure, "2024-10")]
+    # Three measures, each stated once on the state's page and twice on each of two rows' pages (the row's and the state's).
+    assert len(stated) == 15 and all((c["pct"], c["reason"]) == (None, why) for c in stated)
+    assert all(r["change_12_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
+    assert {r["name"]: r for r in site["national.json"]["home"]["states"]}["Arkansas"]["change_12_pct"] is None
+    # The shutdown month is such a month for every state: no file measures a change to November 2025.
+    ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
+    assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
+        820, None, "November 2025 is the government shutdown month")
+    # A month after a break is measured from its own series' first month: 540 / 600 - 1 = -10.
+    yc = {r["month"]: r for r in site["states/yc.json"]["series"]["persons"]["months"]}
+    assert (yc["2025-10"]["state_change_pct"], yc["2025-10"]["state_change_reason"]) == (pytest.approx(-10.0), None)
+
+
+def test_fnas_own_changes_obey_the_rule_in_every_file():
+    # FNA's rows carry the shutdown flag in the real panel. Here every FNA row for October 2025
+    # carries it: the country's change to that month is not printed, nor any jurisdiction's, nor
+    # FNA's and the country's beside a state's own, and September's are (59,180 / 59,200 - 1 for
+    # the country, 880 / 1000 - 1 for Alabama).
+    inp = _inputs()
+    flagged = inp.panel.with_columns(flags=pl.when((pl.col("source_id") == FNS) & (pl.col("month") == "2025-10"))
+                                     .then(pl.col("flags").list.concat(pl.lit(["shutdown_nov2025"]))).otherwise(pl.col("flags")))
+    site = _build(replace(inp, panel=flagged), ["ya"])
+    why = "October 2025 is the government shutdown month"
+    path = {r["month"]: r for r in site["national.json"]["path"]}
+    assert (path["2025-10"]["persons"], path["2025-10"]["change_pct"], path["2025-10"]["change_reason"]) == (59070, None, why)
+    assert (path["2025-09"]["change_pct"], path["2025-09"]["change_reason"]) == (pytest.approx(-0.033784, abs=1e-6), None)
+    for j in site["national.json"]["jurisdictions"]:
+        months = {r["month"]: r for r in j["months"]}
+        assert (months["2025-10"]["change_pct"], months["2025-10"]["change_reason"]) == (None, why), j["name"]
+        assert months["2025-09"]["change_pct"] is not None and months["2025-11"]["change_reason"] == "there is no count for November 2025"
+    ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
+    assert (ya["2025-10"]["fns_value"], ya["2025-10"]["fns_change_pct"], ya["2025-10"]["national_change_pct"]) == (840, None, None)
+    assert ya["2025-09"]["fns_change_pct"] == pytest.approx(-12.0)
+    unit = {r["month"]: r for r in site["units/ya/001.json"]["paths"]["persons"]}
+    assert unit["2025-10"]["national_change_pct"] is None and unit["2025-09"]["national_change_pct"] is not None
 
 
 def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):

@@ -503,6 +503,20 @@ is worth showing one day), not v1.
 The page reads static JSON the pipeline writes. Python owns every number;
 the page computes nothing but pixel positions. Built 2026-10-23:
 
+A change in a data file is a number only where the page would print one
+(decided 2026-12-04). Every `change_pct`, `state_change_pct`,
+`fns_change_pct` and `national_change_pct` below comes from the function
+the pages' own changes come from (`site/pages.py` `change_or_reason`):
+where either month has no complete count or is a one-month event (the
+shutdown month, a late issuance, an unexplained jump, a disaster period),
+or the two months are in different series, the change is null. Beside a
+row's own change, `change_reason` (in national.json, a state's unit and
+combined records and a unit file's paths) or `state_change_reason` (a
+state's series and headline) gives the reason in the words the page prints
+beside a dash, and is null where the change is a number. A row's index
+against its state (`page.by_measure.<measure>.index`) takes no one-month
+event as its base for the same reason.
+
 - `snap-panel site data [--state st ...]` (`site/commands.py`, rules in
   `site/data.py`) reads `data/panel/panel.parquet`, the reconciliation
   tables beside it, the interim tables' unit names, the Census population

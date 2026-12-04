@@ -42,9 +42,11 @@ COLUMNS: dict[str, str] = {
 # JSON would otherwise have to guess; `site data` writes them to dictionary.json as `fields`.
 FIELDS: dict[str, str] = {
     "paths": "A unit file's paths, one per page measure the unit has, keyed by measure: each month's value and its cumulative percent change from the unit's segment base.",
-    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment.",
-    "state_change_pct": "The state's own cumulative percent change in the same measure and month, from the same kind of base.",
-    "national_change_pct": "The nation's cumulative percent change in FNA's persons from July 2025; null for any measure but persons.",
+    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment; null wherever the page would print a dash for a change between those two months (either has no complete count or is a one-month event, or the two are in different series).",
+    "change_reason": "Why `change_pct` is null, in the words the page prints beside a dash; null where the change is a number.",
+    "state_change_pct": "The state's own cumulative percent change in the same measure and month, from the same kind of base and null by the same rule.",
+    "state_change_reason": "Why `state_change_pct` is null, in the words the page prints beside a dash; null where the change is a number. In a state file only; a unit file's rows carry the state's change without it.",
+    "national_change_pct": "The nation's cumulative percent change in FNA's persons from July 2025, null by the same rule as `change_pct`; null for any measure but persons.",
     "usable": "Whether the month is drawn: the state's month is complete and in the current series, and the unit's own row is present and not partial, out of series, not reported or suppressed.",
     "flags": "In a unit file, the flags on the unit's own row; the state-against-FNS (`pair`) flags are not here, being the state's. In a mechanism panel, the flags every row carries; in its row, that row's other flags.",
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
