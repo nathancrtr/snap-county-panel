@@ -86,13 +86,17 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     from snap_panel.panel import BASELINE_MONTH
     from snap_panel.crosswalk.members import unit_members
     from snap_panel.fetch.archive import read_log
-    from snap_panel.site.data import Inputs, built_from_block
+    from snap_panel.site.data import Inputs, built_from_block, no_page
     from snap_panel.site.geo import feature_properties, panel_units
 
     panel_path = panel_dir / "panel.parquet"
     panel = pl.read_parquet(panel_path)
     fips_of = state_sources()
     present = sorted(set(panel["source_id"].unique()) & fips_of.keys())
+    # A source the page leaves out by name (Georgia, which has no persons) stays in the panel
+    # and the downloads; nothing below is built for it.
+    skipped = no_page(panel, present)
+    present = [st for st in present if st not in skipped]
     names: dict[str, str | None] = {}
     for st in present:
         interim_path = interim_dir / f"{st}.parquet"
@@ -139,6 +143,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         notes_general=known.get("notes"),
         fetches={st: fetches.get(st, []) for st in [*present, "fns_state_monthly"]},
         built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
+        no_page=skipped,
     )
 
 
@@ -164,9 +169,19 @@ def cmd_data(args: argparse.Namespace) -> int:
     if not (PANEL_DIR / "panel.parquet").exists():
         print(f"no {(PANEL_DIR / 'panel.parquet').relative_to(REPO_ROOT)}; run `snap-panel build`", file=sys.stderr)
         return 1
-    inp = load_inputs()
+    try:
+        inp = load_inputs()
+    except SiteDataError as e:
+        print(e, file=sys.stderr)
+        return 1
     present = sorted(inp.state_fips)
     states = sorted(args.state or present)
+    # Said on every run, since the build ends with exit 0 and a panel state the page does not have.
+    for st, why in sorted(inp.no_page.items()):
+        print(f"[{st}] skipped: {why}; its rows are in panel.parquet and it has no page")
+    if set(states) & set(inp.no_page):
+        print(f"no page is built for: {sorted(set(states) & set(inp.no_page))}", file=sys.stderr)
+        return 1
     missing = sorted(set(states) - set(present))
     if missing:
         print(f"not in the panel: {missing}", file=sys.stderr)

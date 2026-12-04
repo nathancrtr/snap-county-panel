@@ -100,6 +100,13 @@ UNIT_UNUSABLE = ("partial_month", "before_series_break", "not_reported", "suppre
 BEFORE, SERIES, AFTER = "before_series_break", "series", "after_series_break"
 NAME_OF = {fips: name for name, fips in STATE_FIPS.items()}
 PAIR_FLAGS = frozenset(f for f, (channel, _) in FLAGS.items() if channel == "pair")
+# Panel sources the page leaves out, by name, each with the reason `site data` prints (decided
+# 2026-12-03). The headline, the strip, the map, each unit's share of residents and the
+# known-issues section are all of persons, and Georgia's source has no count of persons
+# (docs/sources/ga.md): its rows are in panel.parquet, the download, and it has no state file,
+# unit files, search entries or link from the tile grid. Named, never detected: any other source
+# without persons rows still stops the build in `build_state`.
+NO_PAGE = {"ga": "its source has no count of persons"}
 
 
 class SiteDataError(ValueError):
@@ -110,7 +117,7 @@ class SiteDataError(ValueError):
 class Inputs:
     panel: pl.DataFrame  # panel.SCHEMA
     reconciliation: dict[str, pl.DataFrame]  # source_id -> reconcile.Reconciliation.table
-    state_fips: dict[str, str]  # source_id -> state FIPS, every state source in the panel
+    state_fips: dict[str, str]  # source_id -> state FIPS, every state source in the panel that the page carries
     unit_names: dict[str, str | None]  # source_unit_id -> name as the source prints it
     popest: pl.DataFrame  # census_popest_county: county_fips, year, measure, value
     members: dict[str, tuple[str, ...]]  # crosswalk.members.unit_members()
@@ -132,6 +139,24 @@ class Inputs:
     # log, for the day each archived file was fetched (and captured, where it is a Wayback
     # Machine capture) and the notes page's sentence on when a state's files were fetched.
     fetches: dict[str, list[dict]] = field(default_factory=dict)
+    # The panel's state sources left out of `state_fips` and everything built from it: source_id ->
+    # the reason (`no_page`).
+    no_page: dict[str, str] = field(default_factory=dict)
+
+
+def no_page(panel: pl.DataFrame, sources: list[str]) -> dict[str, str]:
+    """The sources among `sources` that NO_PAGE names, each with its reason. One of them that has
+    a persons row in the panel is refused: its entry is out of date, and the source should get its
+    page."""
+    out = {}
+    for st in sources:
+        if st not in NO_PAGE:
+            continue
+        if panel.filter((pl.col("source_id") == st) & (pl.col("measure") == "persons")).height:
+            raise SiteDataError(f"[{st}] is left off the page because {NO_PAGE[st]}, and the panel has persons rows for it; "
+                                f"take it out of site/data.py NO_PAGE")
+        out[st] = NO_PAGE[st]
+    return out
 
 
 def own_flags(flags: list[str]) -> list[str]:

@@ -18,7 +18,7 @@ from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
-from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps
+from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -403,6 +403,51 @@ def test_a_state_with_no_notes_entry_is_refused():
     inp = _inputs(notes={k: v for k, v in NOTES.items() if k != "xb"})
     with pytest.raises(SiteDataError, match=r"\[xb\] no entry"):
         build_state(inp, "xb", build_national(inp))
+
+
+def _households_only(src, fips, county):
+    return _rows(_state(src, fips, {f"{src}:{county[2:]}": (county, {"2025-07": 400, "2025-08": 390})})).with_columns(pl.lit("households").alias("measure"))
+
+
+def test_a_source_named_as_having_no_page_is_left_out_and_any_other_without_persons_still_stops():
+    # Georgia publishes households and dollars and no persons: named in NO_PAGE, it is left off
+    # the page and stays in the panel. The name is the whole rule: a source nobody named that has
+    # no persons rows is not skipped, and `build_state` stops on it as before.
+    assert set(NO_PAGE) == {"ga"}
+    inp = _inputs()
+    panel = pl.concat([inp.panel, _households_only("ga", "13", "13001"), _households_only("xe", "06", "06001")])
+    assert no_page(panel, ["ga", "xa", "xb", "xe"]) == {"ga": NO_PAGE["ga"]}
+    assert no_page(panel, ["xa", "xb"]) == {}
+    # Named, and the panel has persons for it: the entry is out of date and the build says so.
+    with_persons = pl.concat([panel, _rows(_state("ga", "13", {"ga:001": ("13001", {"2025-07": 900})}))])
+    with pytest.raises(SiteDataError, match=r"\[ga\] is left off the page .* the panel has persons rows"):
+        no_page(with_persons, ["ga", "xa"])
+    # xa stripped to its households: no name, no skip.
+    only_hh = inp.panel.filter(pl.col("source_id") != "xa")
+    hh = _households_only("xa", "01", "01001")
+    bare = Inputs(panel=pl.concat([only_hh, hh]), reconciliation={"xa": reconcile(hh, only_hh, "01").table}, state_fips={"xa": "01"},
+                  unit_names={}, popest=POPEST, members={}, county_names=COUNTY_NAMES, combined={}, notes=NOTES, archive_paths={},
+                  built_from={"panel_sha256": "test"})
+    with pytest.raises(SiteDataError, match=r"\[xa\] no persons rows"):
+        build_state(bare, "xa", build_national(bare))
+
+
+@pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
+def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    out = capsys.readouterr().out
+    assert "[ga] skipped: its source has no count of persons; its rows are in panel.parquet and it has no page" in out
+    assert not (tmp_path / "states" / "ga.json").exists() and not (tmp_path / "units" / "ga").exists()
+    georgia = next(j for j in json.loads((tmp_path / "national.json").read_text())["jurisdictions"] if j["state_fips"] == "13")
+    assert georgia["has_panel_series"] is False and georgia["panel_source_id"] is None
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
+    downloaded = pl.read_parquet(tmp_path / "panel.parquet")
+    assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
+    # Asked for by name, it is refused with the reason, not reported as missing from the panel.
+    assert commands.cmd_data(argparse.Namespace(state=["ga"])) == 1
+    assert "no page is built for: ['ga']" in capsys.readouterr().err
 
 
 def test_units_must_sum_to_the_reconciliation_state_sum():

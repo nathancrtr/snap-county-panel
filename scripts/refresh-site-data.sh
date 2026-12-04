@@ -11,7 +11,9 @@
 # reads a half-written build, and the rebuilt data/interim files, abawd's
 # among them, are copied over the old ones (files there from other commands
 # are left alone). The panel states are docs/site/state-notes.yaml's
-# keys, since `site data` refuses a state with no entry there.
+# keys, since `site data` refuses a state with no entry there, and the
+# sources it leaves off the page by name (site/data.py NO_PAGE: Georgia, which
+# has no count of persons), which are in the panel and have no entry.
 #
 # data/site/built-from.json records the commit and a hash of the inputs (the
 # trees of src and docs, the archive commit data/raw pins, pyproject.toml,
@@ -114,6 +116,10 @@ while :; do
   uv sync --quiet
 
   states="$(grep -o '^[a-z][a-z]:' docs/site/state-notes.yaml | tr -d :)"
+  # One per line, as xargs reads them below.
+  no_page="$(uv run python -c 'from snap_panel.site.data import NO_PAGE; print(*NO_PAGE, sep="\n")')"
+  [ -z "$no_page" ] || states="$states
+$no_page"
   uv run snap-panel parse fns
   mkdir -p data/.parse-logs
   # Each parser writes only data/interim/<st>.parquet (and <st>_mechanism.parquet).
