@@ -288,8 +288,11 @@ FLAG_PHRASES: dict[str, str | None] = {
 
 # Flags whose phrase, where it holds in every month of a table, is said once in the table's
 # note instead of in each row (Massachusetts: every county in every month leaves out the counts
-# the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here".
-SAID_ONCE = ("omits_withheld",)
+# the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here";
+# the value is the same verb phrase for a plural subject, for a phrase only some rows carry
+# ("5 to 9 of Connecticut's 10 rows with a count leave out ..."). A verb phrase not listed here
+# would reach the table's note with no subject.
+SAID_ONCE = {"omits_withheld": "leave out counts the source withheld"}
 
 
 def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
