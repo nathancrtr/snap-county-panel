@@ -900,7 +900,7 @@ def test_a_source_line_counts_what_the_state_file_holds():
         unnamed = [u["name"] for u in doc["off_map"] if u["name"].lower() not in n["source"].lower()]
         assert not unnamed, (st, n["source"], unnamed)
         checked += 1
-    assert checked == 29  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-03)
+    assert checked == 29  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-04)
 
 
 def test_the_reconciliation_fns_value_must_be_the_panels():

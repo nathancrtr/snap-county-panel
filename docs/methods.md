@@ -432,14 +432,14 @@ sources share no month, so this rests on that continuity. The call centers
 and the state office have no county.
 
 **Utah** publishes one Tableau workbook that holds every month since July
-2012 and replaces it each month, so the panel archives each new copy.
-Its persons run 2.0 to 4.1 percent above FNA in every month, and its
+2012 and replaces it each month, so the panel archives each copy it fetches.
+Its persons run 1.96 to 4.10 percent above FNA in every month, and its
 households are below FNA in 40 of 44 months, within 2 percent in 37. The
 state does not say what its cases and individuals count, and the cause is
 unconfirmed. Seven months are off by more than 2 percent on households; in
 five of them (March, April and October 2023, February and October 2024)
 FNA's figure sits 3 to 5 percent from the month before or the month after
-while the state's moves 1.3 percent or less. The workbook prints children and no adults,
+while the state's moves 1.31 percent or less. The workbook prints children and no adults,
 so adults are persons less children, flagged `derived`, and it gives no age
 for a child. It prints no benefit dollars. The counties sum to the state's
 own row in every month except persons in April 2025, where the row is 20

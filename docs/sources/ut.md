@@ -1,20 +1,21 @@
 # Utah (ut) — source verification
 
-Checked 2026-10-15 UTC; the workbook, its record, the DWS page and the about sheet were fetched again on 2026-12-04 UTC, and what that changed is marked "December 2026" below. In the panel from 2026-12-03.
+Checked 2026-10-15 UTC; the workbook, its record, the DWS page and the about sheet were fetched again on 2026-12-04 UTC, and what that changed is marked "December 2026" below. In the panel from 2026-12-04.
 
 ## In brief
 
 Utah (one workbook holding every month, read from 2023-01 to 2026-10; the Department of
 Workforce Services' Public Assistance Recipients workbook on Tableau Public) runs above FNA
-on persons in all 44 compared months, 1.020 to 1.041 with a median of 1.033, so 43 months
-carry `fns_gap` on persons; November 2025 (1.0196) is the one inside the tolerance.
+on persons in all 44 compared months, by 1.96 to 4.10 percent with a median of 3.28, so 43
+months carry `fns_gap` on persons; November 2025 (1.96 percent) is the one inside the
+tolerance.
 Households run the other way: below FNA in 40 of the 44 months, median 0.986, and within 2
 percent in 37. July 2025: 179,172 persons against FNA's 173,585 (1.032) and 86,962
 households against 88,002 (0.988). Neither the extract nor the DWS about sheet says what a
 case or an individual counts or on what date, so the cause of both differences is
 unconfirmed. September and October 2026 are `fns_missing`.
 
-Seven months carry `fns_gap` on households. In five of them the state's series moves 1.3
+Seven months carry `fns_gap` on households. In five of them the state's series moves 1.31
 percent or less from the month before while FNA's steps away from its neighbors: March
 2023 (0.974; FNA up 4.0 percent in the month), April 2023 (0.963; FNA falls 3.3 percent the
 month after), October 2023 (0.965; FNA up 3.6), February 2024 (1.039; FNA down 4.3, then up
@@ -44,8 +45,11 @@ Decisions (2026-12-03):
 - The window starts in January 2023. The archived workbook holds every month from July
   2012; before the window the state row and the counties part by thousands of cases in
   some months (section 6).
-- `fetch ut` joins the weekly scheduled fetch, since each republication replaces the last
-  and nothing else keeps a vintage.
+- `fetch ut` is to join the weekly scheduled fetch, since each republication replaces the
+  last and nothing else keeps a vintage. This is decided and not yet done: the job changes
+  after the pending state pull requests merge, and issue #7 tracks it. Until then a copy is
+  archived only when someone runs `fetch ut` by hand, and a month DWS publishes and then
+  replaces before that is lost.
 - The program label is matched without regard to case, as the extract's own collation
   matches it (section 4).
 
@@ -110,8 +114,8 @@ All from the extract downloaded 2026-10-15, except where December 2026 is named.
 - **Overwritten in place; one vintage only.** The workbook is republished monthly at the same URL with the whole history. Any revision of a past month silently replaces the old value. The zip is repackaged on each request (`last-modified` equals the request time; the inner `.twb` timestamp was 2026-10-15 06:04), so the zip's hash changes even when the data does not. **Hash the `.hyper` member**, not the download. December 2026: two downloads 57 seconds apart were both 310,496 bytes with different sha256 (`192580ba…`, `aad45bd1…`); all three members' bytes were identical between them, and only the `.twb` member's timestamp differed. Spot check of history stability: a Salt Lake Tribune article of 2019-12-06 (https://sltrib.com/news/politics/2019/12/06/just-utahns-may-be-among) quotes DWS: "As of October, 170,190 Utahns were receiving SNAP assistance ... That included 2,951 in San Juan County." The current extract has exactly 170,190 (state) and 2,951 (San Juan) for 201910.
 - **Wayback.** CDX for `public.tableau.com/workbooks/PublicAssist_extended` (prefix) returned no captures, so no older vintage exists for revision checks. CDX for `jobs.utah.gov/wi/data/misstats/pubassist/` has captures from 2019-02-09 (HTML landing pages only).
 - **State row ≠ county sum in some months.** Within the window (2023-01 to 2026-08), cases and children match in every month, and individuals match in every month except 2025-04, where the state row has 181,446 individuals against a county sum of 181,466. Before the window there are larger breaks, e.g. 202212 state 73,815 cases against a county sum of 77,395, 202210 69,371 against 75,605, and 2012–2015 discrepancies of up to about 1,700 cases (201406 state 94,876 against sum 93,157). Use county rows and flag the state row. December 2026: 37 of the 172 months have a state row that differs from the county sum on some measure, 31 of them from July 2012 to January 2015, then 202101, 202108, 202112, 202210, 202212 and 202504.
-- **No suppression.** The smallest SNAP values in the whole series are 7 cases, 14 individuals and 3 children. Daggett is the smallest county (July 2025: 14 cases, 29 individuals, 14 children). December 2026: still 7, 14 and 3; inside the window the smallest are Daggett's 12 cases, 17 individuals and 3 children in April 2026. No SNAP cell is zero or null. The parser would read a printed zero as zero.
-- **Definitional difference from FNA.** Against the FNA file archived 2026-10-02 this note had July 2025 at 0.988 on households and 1.032 on persons, and June 2026 at 0.985 and 1.038. FNA's figures for those two months are unchanged in the file archived 2026-12-03 (88,002 and 173,585; 74,504 and 145,780). The whole window, from the panel built on that file, is under *In brief*: persons 2.0 to 4.1 percent above FNA in every month, households below FNA in 40 of 44 months. That opposite-sign gap suggests a different counting rule (for example, counting all members on an eREP case rather than SNAP-eligible participants, or a different reference date). It is unconfirmed; the about sheet does not say.
+- **No suppression.** The smallest SNAP values in the whole series are 7 cases, 14 individuals and 3 children. Daggett is the smallest county (July 2025: 14 cases, 29 individuals, 14 children). December 2026: still 7, 14 and 3; inside the window the smallest are Daggett's 12 cases, 17 individuals and 3 children in April 2026. No SNAP cell is zero or null. The parser would read a printed zero as zero, and a county-month whose individuals are all children as 0 adults. A null, negative or fractional count, or more children than individuals, in any one county-month of the window stops the whole parse, households and persons included, rather than nulling that one cell; this is deliberate (refuse rather than guess), and no such cell exists today.
+- **Definitional difference from FNA.** Against the FNA file archived 2026-10-02 this note had July 2025 at 0.988 on households and 1.032 on persons, and June 2026 at 0.985 and 1.038. FNA's figures for those two months are unchanged in the file archived 2026-12-03 (88,002 and 173,585; 74,504 and 145,780). The whole window, from the panel built on that file, is under *In brief*: persons 1.96 to 4.10 percent above FNA in every month, households below FNA in 40 of 44 months. That opposite-sign gap suggests a different counting rule (for example, counting all members on an eREP case rather than SNAP-eligible participants, or a different reference date). It is unconfirmed; the about sheet does not say.
 - The `Note` and ESA columns differ by benefit type; filter on `BENEFIT_TYPE` before anything else.
 
 ## 7. Download check
@@ -145,7 +149,7 @@ December 2026, the archived copy: `data/raw/ut/2026-12-04/PublicAssist_extended.
 
 ## Parser brief
 
-As first written, 2026-10-15. Three points were changed by the decisions under *In brief*: the workbook is archived whole and only when its extract's hash is new (step 1), `persons_adults` is derived (step 5), and the `BENEFIT_TYPE` vocabulary is compared without case (step 7). `parse ut` reads the newest archived workbook and prints the cells that differ from the workbook archived before it.
+As first written, 2026-10-15. Three points were changed by the decisions under *In brief*: the workbook is archived whole and only when its extract's hash is new (step 1), `persons_adults` is derived (step 5), and the `BENEFIT_TYPE` vocabulary is compared without case (step 7). `parse ut` reads the newest archived workbook and prints the cells that differ from the workbook archived before it. It refuses the workbook when it lacks a cell that any earlier archived copy holds (a republication cut short at the end), naming the months, unless given `--allow-fewer`.
 
 1. Fetch https://public.tableau.com/workbooks/PublicAssist_extended.twb with the project agent. Also save https://public.tableau.com/profile/api/single_workbook/PublicAssist_extended (its `lastPublishDate` is the vintage stamp). Unzip, and archive the `.hyper` member keyed by its own sha256. A new hash means a new vintage, and every month in it should be compared with the previous vintage to log revisions.
 2. Read `"Extract"."Extract"` with `tableauhyperapi` (a new dependency; it ships its own `hyperd` binary). Filter `BENEFIT_TYPE = 'SNAP (Food Stamps)'` and `MONTH_ID >= 202301`.
