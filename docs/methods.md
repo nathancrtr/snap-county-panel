@@ -309,8 +309,8 @@ carries `component_mismatch`.
 **Massachusetts** publishes a workbook each month with SNAP cases and
 clients by ZIP code, and the panel sums the ZIP-code rows to the county.
 The report counts cases active at any point in the month, closed ones
-included. It leaves blank any count under 11, which happens in every county
-in every month, so every county's sum leaves some rows out and carries
+included. It leaves blank any count under 11 (under 12 from January to May
+2023), which happens in every county in every month, so every county's sum leaves some rows out and carries
 `omits_withheld`. The report prints the withheld counts for the state only,
 0.17 to 0.27 percent of the households summed and 0.08 to 0.14 percent of
 the persons, and the panel does not add them. Persons run 0.987 to 1.014 of
@@ -318,6 +318,17 @@ FNA's figure and households 0.985 to 1.010, apart from May 2025, when FNA's
 households are about 3 percent above its own April and June and the month
 carries `fns_gap`. The cause is unconfirmed. The report has no benefit
 dollars.
+
+The panel takes the report's active and closed cases together, as the
+report's own total does. Read against FNA, active cases alone are within 2
+percent of FNA's figure in none of the 44 months (0.950 to 0.973 of its
+households, May 2025 apart, and 0.946 to 0.975 of its persons), and active
+plus closed in all of them but May 2025's households. Closed cases are 1.7
+to 5.9 percent of the month's households, and the ratio of the sum to FNA
+rises with that share. December 2025 has the most closed cases and the
+highest ratio, 1.010 on households and 1.014 on persons. The report does
+not say what a closed case is, and why FNA's count falls between the two is
+unconfirmed.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to

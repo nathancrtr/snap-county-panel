@@ -20,11 +20,12 @@ against 1,077,698 (0.996). September 2026 is `fns_missing`.
 
 In May 2025 FNA prints 684,574 households between 665,980 in April and 663,156 in June,
 while its persons run on evenly (1,084,257, 1,081,316, 1,079,234). The state's 661,409
-households sit between its own April (664,252) and June (658,999). The gap is in FNA's
-figure, and its cause is unconfirmed.
+households sit between its own April (664,252) and June (658,999). FNA's household figure
+for that month stands above its neighbors; the cause is unconfirmed.
 
 Every county value carries `omits_withheld`. The report blanks a ZIP-code row's count when
-it is under 11, cases and clients each on their own, and every county has blank SNAP rows
+it is under 11 (under 12 from January to May 2023, as those workbooks say), cases and
+clients each on their own, and every county has blank SNAP rows
 in every month: 263 to 371 rows a month statewide, 323 in July 2025, of them 3 in Nantucket
 and 4 in Dukes. The value is the sum of the rows the report prints. It is kept, not nulled,
 and `suppressed`, which means a null, is not used. The report gives the withheld counts
@@ -50,13 +51,22 @@ Decisions (2026-12-03):
 - The window starts in January 2023. The list page links 62 earlier months, November 2017
   to December 2022, which are not fetched (§5).
 - Only the sheet `Reported Month Caseload Data ` is read, never a pivot (§6).
-- `fetch ma` joins the weekly scheduled fetch. It downloads every month again, since DTA
-  replaces files in place, and a workbook is stored only when its bytes changed. The list
-  page is stored only when the documents it lists changed (§1).
+- `fetch ma` is to join the weekly scheduled fetch. This is pending: the job changes after
+  the pull requests adding states merge, and issue #7 tracks it. It downloads every month
+  again, since DTA replaces files in place, and a workbook is stored only when its bytes
+  changed. The list page is stored only when the documents it lists changed (§1). So each
+  run downloads every workbook in the window, 45 on 2026-12-04 (41,453,273 bytes, with a
+  276,037-byte page, about 42 MB), and adds a line to `fetch_log.jsonl` for each workbook,
+  stored or not, and one for the page when it is stored: 46 lines on 2026-12-04. DTA keeps
+  every month back to November 2017 on the page. Whether the source runs weekly or monthly
+  waits on the maintainer.
 
 The parser emits the two totals only. The ACTIVE and CLOSED parts (July 2025: 639,083 and
 19,182 cases) stay in the archived workbooks and are not panel measures; the workbook
-does not define the member status beyond its name (§4).
+does not define the member status beyond its name (§4). Read against FNA, ACTIVE alone is
+within 2 percent of FNA's figure in none of the 44 months, and ACTIVE plus CLOSED in all
+but May 2025's households; the sum's ratio to FNA rises with CLOSED's share of the month
+(§6).
 
 ## 1. Index and file discovery
 
@@ -83,7 +93,7 @@ does not define the member status beyond its name (§4).
 ## 3. Geography
 
 - 14 counties in every month checked (all 44 files, and all 45 on 2026-12-04): BARNSTABLE, BERKSHIRE, BRISTOL, DUKES, ESSEX, FRANKLIN, HAMPDEN, HAMPSHIRE, MIDDLESEX, NANTUCKET, NORFOLK, PLYMOUTH, SUFFOLK, WORCESTER. The `COUNTY` column holds no other value: no unknown, out-of-state or blank county.
-- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. County is the client's county of residence (Metadata: "Massachusetts County of residence").
+- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. The county is the one the workbook prints for the row's ZIP code. The Metadata sheet calls the column "Massachusetts County of residence", but in all 45 files no SNAP ZIP code appears under two counties (654 ZIP codes in all), and a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK (29 clients in January 2023); WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES (2026-12-04). A ZIP code that crosses a county line is counted whole in one county. Which Massachusetts ZIP codes cross county lines was not checked.
 - Finer units are in the same file: ZIP code (615 SNAP ZIPs in 2026-08, 626 in 2023-01), city/town, and from layout B the DTA local office (e.g. "Springfield/Center TAO - DTA", "EOHHS - Chelsea Center").
 - The county is the row's `COUNTY`, not its city's: January 2023 has a row for city NANTUCKET, ZIP 02552, in county DUKES (2026-12-04).
 - Units are `ma:<county FIPS>` (`ma:25001` Barnstable to `ma:25027` Worcester), named as the Census file names the county, less " County" ("Barnstable"), where the report prints it in capitals (corrected 2026-12-04: the parser first kept the capitals, which reached the page).
@@ -102,11 +112,11 @@ does not define the member status beyond its name (§4).
 
 ## 5. Months
 
-- Online: November 2017 to August 2026. The 2018 section has no July 2018 link. The panel window 2023-01 to 2026-08 is complete: all 44 monthly files were downloaded (200) and each holds a single `CYCLE_MONTH` equal to its label.
+- **2026-10-15, superseded by the next item.** Online: November 2017 to August 2026. The 2018 section has no July 2018 link. The panel window 2023-01 to 2026-08 is complete: all 44 monthly files were downloaded (200) and each holds a single `CYCLE_MONTH` equal to its label.
 - **2026-12-04.** Online: November 2017 to September 2026, with no month missing. The 2018 section does link July 2018, under the text "Caseload by  zip code report July-2018" (served as `FINAL_ZIPCODE_July_2018.xlsx`, last-modified 2018-07-06; not opened). The window 2023-01 to 2026-09 is complete: 45 files, each with a single `CYCLE_MONTH` equal to its label. September 2026 has 546,568 SNAP cases and 865,166 clients.
 - The 62 months before the window (and the yearly summaries) are still served and nothing on the page says older reports will be removed; the yearly summaries for 2017 to 2022 were last modified between April and June 2023. They are not archived, since the pipeline does not read them (AGENTS.md, `data/raw/` holds pipeline inputs only).
 - July 2025: present (`DTA_ZIPCODE_Report_JUL_2025.xlsx`; SNAP 658,265 cases, 1,072,984 clients).
-- 2026: January to August are present. The latest is August 2026 (`DTA_ZIPCODE_Report_AUG_2026.xlsx`, last-modified 2026-09-22; SNAP 553,029 cases, 877,329 clients). September 2026 is not yet posted.
+- **2026-10-15, superseded: September 2026 was posted by 2026-12-04 (above).** 2026: January to August are present. The latest is August 2026 (`DTA_ZIPCODE_Report_AUG_2026.xlsx`, last-modified 2026-09-22; SNAP 553,029 cases, 877,329 clients). September 2026 is not yet posted.
 - The lag is about 3 to 8 weeks. Files are sometimes posted two months at a time: June and July 2025 both have last-modified 2025-08-12, August and September 2025 both 2025-10-28, January and February 2026 both 2026-04-03, and May and June 2026 both 2026-08-04.
 - The Wayback Machine was not needed: the live site covers the whole window.
 
@@ -118,12 +128,15 @@ does not define the member status beyond its name (§4).
   - 2025-05: it shows TAFDC only (40,064 cases, 104,484 clients = TAFDC ACTIVE + CLOSED).
   - It equals SNAP in 2024-05, 2024-06, 2024-08 to 2025-04 and 2025-06 to 2026-08, and in 2026-09 (2026-12-04).
   - The title says "by DTA's Programs" in all cases. **Never read the summary sheet.** Aggregate `Reported Month Caseload Data ` filtered to `SNAP`.
-- **"Active at any point" in the month, including cases that closed.** Each month counts ACTIVE plus CLOSED. FNA counts participation differently. Against the FNA file archived 2026-12-03 (`fns_state_monthly`; the first version of this note used the file of 2026-10-02), the DTA SNAP sums over 2023-01 to 2026-08 run 0.9846 to 1.0104 of FNA households, May 2025 apart, and 0.9874 to 1.0139 of FNA persons. July 2025: 658,265 / 662,282 = 0.9939 households; 1,072,984 / 1,077,698 = 0.9956 persons. The low month is May 2026 (0.9846 / 0.9874) and the high month December 2025 (1.0104 / 1.0139). Exception: May 2025 households are 0.9662, because the FNA figure (684,574) is out of line with its neighbors (665,980 in April, 663,156 in June) while persons are 0.9978. This looks like an FNA anomaly; unconfirmed.
-- **Small-cell suppression at the ZIP row.** Cover text, verbatim: "Please note that total aggregated cases and clients counts fewer than 11 appear as "Blank" to protect privacy. ZIP Code having no counts do not appear."
+- **"Active at any point" in the month, including cases that closed.** Each month counts ACTIVE plus CLOSED. Against the FNA file archived 2026-12-03 (`fns_state_monthly`; the first version of this note used the file of 2026-10-02), the DTA SNAP sums over 2023-01 to 2026-08 run 0.9846 to 1.0104 of FNA households, May 2025 apart, and 0.9874 to 1.0139 of FNA persons. July 2025: 658,265 / 662,282 = 0.9939 households; 1,072,984 / 1,077,698 = 0.9956 persons. The low month is May 2026 (0.9846 / 0.9874) and the high month December 2025 (1.0104 / 1.0139). Exception: May 2025 households are 0.9662 and persons 0.9978. FNA's household figure for that month (684,574) stands above its neighbors (665,980 in April, 663,156 in June); the cause is unconfirmed.
+  - ACTIVE alone and ACTIVE plus CLOSED, read against FNA (2026-12-04, summed from the 45 archived workbooks' SNAP rows, blank cells left out, against the FNA file archived 2026-12-03, 44 months to August 2026). ACTIVE alone is within 2 percent of FNA in none of the 44 months on either measure: households 0.950 (August 2026) to 0.973 (March 2025) of FNA's, and 0.942 in May 2025; persons 0.946 (August 2026) to 0.975 (March 2025). ACTIVE plus CLOSED is within 2 percent in 43 months on households, all but May 2025, and in all 44 on persons.
+  - CLOSED is 1.7 percent (February 2023) to 5.9 percent (December 2025) of the summed households, and 1.9 to 6.5 percent of the summed persons, in the same two months. ACTIVE alone falls further below FNA as that share rises (correlation −0.84 on households, May 2025 left out, and −0.89 on persons). ACTIVE plus CLOSED rises with it (correlation 0.53 on households, May 2025 left out, and 0.49 on persons): December 2025, with the most CLOSED households of any month (36,850, against 11,248 to 26,754 in the others), is its highest month, 1.010 on households and 1.014 on persons. Over 2023 to 2026, ACTIVE alone moves from about 0.97 of FNA to about 0.95 while CLOSED's share grows.
+  - This is what the figures show. The workbook does not say what a CLOSED case is, and nothing here establishes why FNA's count falls between the two.
+- **Small-cell suppression at the ZIP row.** Cover text, verbatim, from June 2023 on: "Please note that total aggregated cases and clients counts fewer than 11 appear as "Blank" to protect privacy. ZIP Code having no counts do not appear." January to May 2023 say "Please note that aggregated cases and clients counts fewer than 12 appear as "Blank" to protect privacy." Read in the text boxes (`xl/drawings/drawing*.xml`) of all 45 files (2026-12-04): every copy says "fewer than 12" in 2023-01 to 2023-05 and "fewer than 11" in 2023-06 to 2026-09. The parser holds the rule by month (`BLANK_BELOW`) and refuses a printed count under it.
   - Blank `CASES`/`CLIENTS` cells are `None`. July 2025 has 323 blank SNAP rows (89 ACTIVE, 234 CLOSED); Dukes has 4 and Nantucket 3.
-  - Each count is blanked on its own (2026-12-04): 57 to 88 SNAP rows a month print `CLIENTS` beside blank `CASES` (76 in July 2025), and no row prints `CASES` beside blank `CLIENTS`. Every one of the 14 counties has at least one blank SNAP cell in each measure in each of the 45 months. The smallest printed SNAP count is 12 in January to May 2023 and 11 from June 2023 on.
+  - Each count is blanked on its own (2026-12-04): 57 to 88 SNAP rows a month print `CLIENTS` beside blank `CASES` (76 in July 2025), and no row prints `CASES` beside blank `CLIENTS`. Every one of the 14 counties has at least one blank SNAP cell in each measure in each of the 45 months. The smallest printed SNAP count is 12 in January to May 2023 and 11 from June 2023 on, as the text boxes say; the same holds for TAFDC and EAEDC.
   - The statewide suppressed totals appear only in a text box, e.g. July 2025: "Suppressed Counts SNAP Cases: 1,406 SNAP Clients: 1,105 TAFDC Cases: 1,513 …". They are not broken down by county, so county sums are understated by an unknown share of that.
-  - The box is in all 45 files (2026-12-04), repeated in the workbook's drawings: six times in each of March 2024 and July 2025, the two files where the copies were counted and all agree. In two months one copy still holds the month before: April 2024 has 1,433 and 1,119 (March's) once beside 1,354 and 1,132 five times, and August 2025 has 1,406 and 1,105 (July's) once beside 1,350 and 1,128 five times. The Metadata sheet's entry `SUPPRESSED COUNTS` reads: "Disclosed counts suppressed where the total aggregated counts for each ZIP Code were fewer than 11 counts. These counts were included in the special information box and should be added to the total cases and clients count per program. These counts were suppressed to protect privacy and confidentiality." The parser does not read the box (*In brief*).
+  - The box is in all 45 files (2026-12-04), repeated in the workbook's drawings: six times in each of March 2024 and July 2025, the two files where the copies were counted and all agree. In two months one copy still holds the month before: April 2024 has 1,433 and 1,119 (March's) once beside 1,354 and 1,132 five times, and August 2025 has 1,406 and 1,105 (July's) once beside 1,350 and 1,128 five times. The Metadata sheet's entry `SUPPRESSED COUNTS` reads: "Disclosed counts suppressed where the total aggregated counts for each ZIP Code were fewer than 11 counts. These counts were included in the special information box and should be added to the total cases and clients count per program. These counts were suppressed to protect privacy and confidentiality." January to June 2023 say "fewer than 12 counts" there; June's Metadata sheet still says 12 while its text boxes say 11 and it prints counts of 11. The parser does not read the box (*In brief*).
   - The `County Summary` excludes the suppressed counts: it equals the sum of the non-blank cells.
 - **Files are replaced in place.** The January and February 2023 server file names carry `.v2`, the later 2023 to 2025-01 names `.v1`, and from 2025-02 there is no version tag. So DTA has re-uploaded corrected files under the same `/doc/` slug at least once. No change log was found. Archive by content hash.
 - Fetching was fine: 200 for the list page and all 44 files with the project agent. No browser agent was needed and no challenge appeared. A missing doc slug returns a 404 HTML page (87,420 bytes), so check the content type before parsing.

@@ -230,7 +230,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "issuance_month": ("Dated by the month benefits were issued", None),
     "pdf_series": ("From the state's earlier PDF reports", None),
     "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, or a combined row as the sum of its counties' rows)."),
-    "omits_withheld": ("Leaves out counts the source withheld", "The figure is the sum of the counts the source prints for the places within it, and the source withheld some of them as too small to publish (Massachusetts blanks a ZIP code's count under 11), so the figure is kept and is short by what the withheld counts hold."),
+    "omits_withheld": ("Leaves out counts the source withheld", "The figure is the sum of the counts the source prints for the places within it, and the source withheld some of them as too small to publish (Massachusetts blanks a ZIP code's count under 11, or under 12 before June 2023), so the figure is kept and is short by what the withheld counts hold."),
     "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in."),
     "from_prior_month_column": ("Read from a later report's prior-month column", None),
     "from_year_ago_column": ("Read from a later report's year-ago column", None),
