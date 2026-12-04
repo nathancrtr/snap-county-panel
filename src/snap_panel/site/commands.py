@@ -163,7 +163,7 @@ def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[
 def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
-    from snap_panel.site.data import SiteDataError, build_site, check_geo, citation_block, dumps, missing_archive_paths
+    from snap_panel.site.data import SiteDataError, build_site, check_geo, citation_block, dumps, missing_archive_paths, no_page_sources
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -200,6 +200,7 @@ def cmd_data(args: argparse.Namespace) -> int:
                 return 1
     try:
         files = build_site(inp, states)
+        skipped = no_page_sources(inp)
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -230,6 +231,9 @@ def cmd_data(args: argparse.Namespace) -> int:
         cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
         manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
                     "unit_rows": rows, "unit_rows_without_archive_path": no_path,
+                    # The panel states with no page (Georgia): in panel.parquet and in no file above.
+                    # scripts/release.sh counts and names them beside the states with a page.
+                    "no_page": skipped,
                     "citation": citation_block(cff, inp.built_from)}
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 

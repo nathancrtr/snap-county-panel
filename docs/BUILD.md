@@ -148,7 +148,8 @@ fails, and refuses a version with no section in `CHANGELOG.md`; the notes
 open with that section. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
-latest month. Cut one when a month closes for most states or when a
+latest month, the states with no page (`manifest.json` `no_page`, Georgia)
+counted and listed beside those with one. Cut one when a month closes for most states or when a
 correction changes published numbers, not on the weekly fetch.
 
 ### Zenodo (planned 2026-11-03, not set up)

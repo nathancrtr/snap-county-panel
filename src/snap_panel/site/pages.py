@@ -1340,15 +1340,17 @@ def national_rows(national: dict) -> dict[str, Row]:
 
 
 def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict, fna_files: list[dict] | None = None,
-               fna_file_of: dict[tuple[str, str], list[int]] | None = None, no_page: dict[str, str] | None = None) -> dict:
+               fna_file_of: dict[tuple[str, str], list[int]] | None = None, no_page: dict[str, dict] | None = None) -> dict:
     """The `home` block of national.json. panel_states: state FIPS -> what the home table
     needs of a state with county data (source_id, name, measure, series months, places and
     the state's row words), built by `site/data.py` from the same series function the state
     files use. panel_shape: the Parquet's rows, columns and measures, and how many of its rows
     are FNA's, states' own statewide figures and the rest. fna_files: FNA's archived files,
     and fna_file_of (state FIPS, month) -> the indexes of those its count was read from.
-    no_page: state FIPS -> the county-data words for a state whose rows are in the download
-    and which has no page (Georgia); its row is FNA's count, as for a state with no county data."""
+    no_page: state FIPS -> a state whose county rows are in the download and which has no page
+    (Georgia): its `county_data` words, its `places` (counties) and the `first` and `last` months
+    it has a count. Its row is FNA's count, as for a state with no county data; the coverage
+    facts count it among the states with county data and say how many of those have a page."""
     of = fna_file_of or {}
     no_page = no_page or {}
     if set(no_page) & set(panel_states):
@@ -1411,7 +1413,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
             if f_hm is None:
                 raise PageError(f"FNA has no month with a count for {j['name']}")
             row = {
-                "county_data": no_page.get(j["state_fips"], "state total only"), "places": 0,
+                "county_data": no_page[j["state_fips"]]["county_data"] if j["state_fips"] in no_page else "state total only", "places": 0,
                 "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"], "first": f_held[0], "last": f_held[-1],
                 "month": f_hm, "month_label": f"{month_name(f_hm)} (FNA)", "value": fna["value"],
                 "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"], "against_fna": None,
@@ -1419,8 +1421,21 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         row["held"] = f"{month_name(row['first'])} to {month_name(row['last'])}"
         rows.append({"name": j["name"], "state_fips": j["state_fips"], "source_id": s["source_id"] if s else None, **row, "fna": fna})
 
-    n_states = len(panel_states)
-    facts = [{"value": str(n_states), "text": "states with county data"},
+    # The coverage facts count every state with county data in the download, those with a page
+    # and those without one (Georgia), and say how many have a page; the share of participants is
+    # of the same states. The opening and the table speak of the states with a page.
+    names = {j["state_fips"]: j["name"] for j in national["jurisdictions"]}
+    unknown = sorted(set(no_page) - set(names))
+    if unknown:
+        raise PageError(f"states with no page that are not among FNA's jurisdictions: {unknown}")
+    lasts = [r["last"] for r in rows if r["whose"] == "state"]
+    for fips, n in no_page.items():
+        places_total += n["places"]
+        firsts[fips] = (n["first"], names[fips])
+        lasts.append(n["last"])
+    n_paged = len(panel_states)
+    n_states = n_paged + len(no_page)
+    facts = [{"value": str(n_states), "text": "states with county data" + (f", {n_paged} of them with a page here" if no_page else "")},
              {"value": f"{places_total:,}", "text": "counties and local offices"}]
     if firsts:
         common = Counter(m for m, _ in firsts.values()).most_common(1)[0][0]
@@ -1430,10 +1445,10 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         if earliest_month < common:
             text += f", {earliest_name} from {earliest_month[:4]}"
         facts.append({"value": str(early), "text": text})
-        latest = max(r["last"] for r in rows if r["whose"] == "state")
-        facts.append({"value": month_name(latest), "text": "is the latest month held"})
+        facts.append({"value": month_name(max(lasts)), "text": "is the latest month held"})
     base_total = path[BASELINE_MONTH].value if BASELINE_MONTH in path else None
-    base_panel = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in panel_states]
+    with_county_data = set(panel_states) | set(no_page)
+    base_panel = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in with_county_data]
     if base_total and base_panel and all(r is not None and r.value is not None for r in base_panel):
         share = 100.0 * sum(r.value for r in base_panel) / base_total
         facts.append({"value": f"{share:.0f} percent", "text": f"of the country's SNAP participants live in those states (FNA, {month_name(BASELINE_MONTH)})"})
@@ -1456,7 +1471,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
     return {
         "heading": "SNAP participation by state and county, month by month",
         "opening": (f"How many people receive SNAP, the federal food assistance program once called food stamps, in every state and, "
-                    f"for {n_states} states, in each county or local office. The counts come from the files state agencies publish each "
+                    f"for {f'{n_paged} of the {n_states} states with county data' if no_page else f'{n_states} states'}, in each county or "
+                    f"local office. The counts come from the files state agencies publish each "
                     f"month. Every number links to the archived file it was read from, and every state's total is checked against the "
                     f"federal government's count."),
         "facts": facts,

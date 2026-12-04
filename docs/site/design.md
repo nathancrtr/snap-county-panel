@@ -723,7 +723,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       The table's rows are the `months` the unit file already carries.
     - `national.json` gains `home`, built for every panel state whichever
       states a build names: `heading`, `opening`, `facts` and
-      `coverage_line`; `country` (FNA's national count: `headline` with
+      `coverage_line` (the facts count every state with county data in
+      the download, say how many of them have a page, and give the share
+      of participants for all of them: "31 states with county data, 30 of
+      them with a page here"); `country` (FNA's national count: `headline` with
       the two changes, on a month no state's FNA row marks as a one-month
       event, and `files`, `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each
       with `whose` (`state`, the state's own count, or `fna`), `measure`
@@ -768,7 +771,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     the date each state's sentences were checked.
     The manifest also carries `citation`, the how-to-cite line every
     footer prints, read from `CITATION.cff` at build time, so the DOI
-    reaches every page once it is added there (2026-11-03). The footer
+    reaches every page once it is added there (2026-11-03). Its `no_page`
+    names the panel states the page leaves out (Georgia), each with its
+    name, the reason, its counties, its measures and its first and latest
+    months, which the release notes count and list (2026-12-04). The footer
     also gives the contact address, `hi@nthncrtr.com`, the reply promise
     and the link to the report form (*Reporting a number*).
 - **Segments.** A state's `after_series_break` months are a new series,

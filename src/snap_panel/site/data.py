@@ -974,20 +974,29 @@ def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) ->
             "row_words": words, "places_text": pages.places_text(places, single, words, cities)}
 
 
-def no_page_words(inp: Inputs) -> dict[str, str]:
-    """State FIPS -> the home table's county-data words for each source left off the page:
-    how many counties it has, of which measure, in the download, and that it has no page yet
-    ("159 counties' households in the download; no page yet")."""
+def no_page_sources(inp: Inputs) -> dict[str, dict]:
+    """source_id -> what the panel holds for each source left off the page, read from its county
+    rows: its state, its name, the reason, how many counties, every measure it has in the panel,
+    its first and last month with a count on a page measure, and the home table's county-data
+    words ("159 counties' households in the download; no page yet"). The home page's coverage
+    line counts these states among those with county data, and `manifest.json` lists them as
+    `no_page`, so a release's notes can name them."""
     out = {}
     for st in sorted(inp.no_page):
-        rows = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null()
-                                & pl.col("measure").is_in(PAGE_MEASURES))
+        mine = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null())
+        rows = mine.filter(pl.col("measure").is_in(PAGE_MEASURES))
         fips = rows["state_fips"].unique().to_list()
         if rows.height == 0 or len(fips) != 1:
             raise SiteDataError(f"[{st}] is left off the page and the panel has no county rows of one state for it")
+        held = rows.filter(pl.col("value").is_not_null())["month"]
+        if held.len() == 0:
+            raise SiteDataError(f"[{st}] is left off the page and the panel has no count for it on {list(PAGE_MEASURES)}")
         measures = [m for m in PAGE_MEASURES if m in set(rows["measure"].to_list())]
         nouns = " and ".join(MEASURE_WORDS[m]["noun"] for m in measures)
-        out[fips[0]] = f"{rows['county_fips'].n_unique():,} counties' {nouns} in the download; no page yet"
+        counties = rows["county_fips"].n_unique()
+        out[st] = {"state_fips": fips[0], "name": NAME_OF[fips[0]], "reason": inp.no_page[st], "counties": counties,
+                   "measures": sorted(mine["measure"].unique().to_list()), "first_month": held.min(), "latest_month": held.max(),
+                   "county_data": f"{counties:,} counties' {nouns} in the download; no page yet"}
     return out
 
 
@@ -1005,7 +1014,9 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
-        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page_words(inp)), "national.json home")
+        no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
+                                     "last": s["latest_month"]} for s in no_page_sources(inp).values()}
+        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 

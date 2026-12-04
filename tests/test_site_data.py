@@ -449,6 +449,27 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
 
 
+def test_the_coverage_line_counts_the_states_in_the_download_and_says_how_many_have_a_page():
+    # The download holds five states' counties and the page four. FNA's July 2025 persons: xa (01)
+    # 1,500, xb (02) 2,000, xc (04) 1,000, xd (05) 1,000 and Georgia (13) 1,000, of 52,500 in all
+    # (01, 02, 04 and 48 states at 1,000). The five hold 6,500, 12.4 percent; the four with a page
+    # 5,500, 10.5 percent. Places: 2 + 1 + 1 + 2 on the page and Georgia's 2 counties, 8.
+    inp = _inputs()
+    ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
+    inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
+    home = build_site(inp, sorted(inp.state_fips))["national.json"]["home"]
+    assert home["facts"][0] == {"value": "5", "text": "states with county data, 4 of them with a page here"}
+    assert home["facts"][1] == {"value": "8", "text": "counties and local offices"}
+    assert home["facts"][-1]["value"] == "12 percent"
+    assert home["coverage_line"].startswith("5 states with county data, 4 of them with a page here. 8 counties and local offices. ")
+    assert home["coverage_line"].endswith(" 12 percent of the country's SNAP participants live in those states (FNA, July 2025).")
+    assert "in every state and, for 4 of the 5 states with county data, in each county or local office." in home["opening"]
+    # Without Georgia the line is the page's four, with no clause about pages.
+    plain = build_site(_inputs(), sorted(_inputs().state_fips))["national.json"]["home"]
+    assert plain["facts"][0] == {"value": "4", "text": "states with county data"} and plain["facts"][-1]["value"] == "10 percent"
+    assert "for 4 states, in each county" in plain["opening"]
+
+
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
 def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
@@ -460,6 +481,12 @@ def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, m
     assert georgia["has_panel_series"] is False and georgia["panel_source_id"] is None
     manifest = json.loads((tmp_path / "manifest.json").read_text())
     assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
+    # The manifest names it among the panel's states with no page, with what the download holds
+    # (docs/sources/ga.md: 159 counties, October 2019 to June 2026), for the release notes.
+    assert manifest["no_page"] == {"ga": {
+        "state_fips": "13", "name": "Georgia", "reason": "its source has no count of persons", "counties": 159,
+        "measures": ["benefits_usd", "households"], "first_month": "2019-10", "latest_month": "2026-06",
+        "county_data": "159 counties' households in the download; no page yet"}}
     downloaded = pl.read_parquet(tmp_path / "panel.parquet")
     assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
     # The home table's row for Georgia is FNA's count, as for any state with no page, and says
