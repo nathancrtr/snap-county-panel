@@ -86,7 +86,7 @@ XD = {
                        "2025-10": (None, ("not_reported",))}),
 }
 XD_MEMBERS = {"xd:pair": ("05003", "05005")}
-NOTES = {s: {"checked": date(2026, 10, 23), "source": f"{s} source sentence", "ratio": f"{s} ratio sentence", "series": None} for s in ("xa", "xb", "xc", "xd")}
+NOTES = {s: {"checked": date(2026, 10, 23), "source": f"{s} source sentence", "ratio": f"{s} ratio sentence", "ratio_leads": True, "series": None} for s in ("xa", "xb", "xc", "xd")}
 # What the restructured pages need of the notes (site/pages.py; tests/test_site_pages.py): words
 # for xa's row that is no place, and the sentence for xc's break.
 NOTES["xa"]["not_places"] = {"xa:900": "not a county; cases with no county"}
