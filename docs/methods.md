@@ -151,8 +151,8 @@ baseline month should select on `series_break` and ignore them.
 ## State by state
 
 The table and notes below are from the panel as built on December 3,
-2026 (Iowa's row and note on December 4), when FNA's latest month was
-August 2026. Each release has later months than the last. Each state's
+2026 (Iowa's and Connecticut's rows and notes on December 4), when FNA's
+latest month was August 2026. Each release has later months than the last. Each state's
 note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
 quirk the parser handles.
@@ -262,19 +262,30 @@ with no county, no households and no dollars. The Census Bureau's county
 equivalents for Connecticut are nine planning regions, so the panel sums the
 169 towns to those nine, using the Census Bureau's own list of the towns in
 each, and flags every region's row `derived`. The town figures are in the
-archived file. Recipients the state lists as out of state (355 in July 2025)
-are a unit with no county, and so is its Unknown row, which has no
-figure in any month: it prints 0 (a count under five) in 29 months and is
-absent in the other 17. The sum runs up to 1.7 percent above FNA, and in three months
-of 2024 falls just below it, by under 0.1 percent; no month is flagged. The
-state counts recipients "who received benefits" in the month, and the cause
-of the difference is unconfirmed. The state refreshes its newest three
-months each time it publishes, so the latest months will change: September
-2026 rose 1.5 percent between the copies of October and December 2026. The
-source prints a count under five as 0; no town's has been. A region with
-such a town would keep the sum of the others and carry `omits_withheld`,
-as Massachusetts's counties do; the source does not tell a true zero from
-a withheld count.
+archived file. SNAP is two codes there: the main one and the Transitional
+Benefits Alternative (TBA), a federal option under which a household leaving
+cash assistance keeps a frozen SNAP benefit for up to five months, 88 to 577
+people a month. The panel adds them, because TBA is added only if it is
+beside the main count and not inside it (decided 2026-12-04), and the
+state's documentation does not say which. The evidence is the Department's
+own statewide SNAP figure, from a second dataset archived beside the town
+file: in every month it is above the main code's sum by about TBA's size, and
+`parse ct` checks every month that what is left over, once the printed TBA
+counts are added, is within what the counts withheld can hold. That figure is
+the state's own row. Recipients the state lists as out of state (355 in July 2025) are a unit
+with no county, and so is its Unknown row, which has no figure in any month:
+it prints 0 (a count under five) in 29 months and is absent in the other 17.
+The sum runs 0.02 to 1.8 percent above FNA in every month; no month is
+flagged. Adding TBA raised it by 0.02 to 0.15 percent; before, three months
+of 2024 fell just below FNA. The state counts recipients "who received
+benefits" in the month, and the cause of the difference is unconfirmed. The
+state refreshes its newest three months each time it publishes, so the
+latest months will change: September 2026 rose 1.5 percent between the
+copies of October and December 2026. The source prints a count under five
+as 0. No town's main count has been, but 12 to 31 of its TBA counts are each
+month; a region with such a count keeps the sum of the others and carries
+`omits_withheld`, as Massachusetts's counties do, and the source does not
+tell a true zero from a withheld count.
 
 **Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
 after Hurricanes Helene and Milton, fall below FNA and carry

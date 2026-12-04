@@ -302,7 +302,7 @@ def test_a_statewide_file_with_no_snap_rows_is_refused():
 
 
 def test_the_statewide_programs_and_empty_rows_are_passed_over():
-    # The file prints 20 programs and 14 rows with no program, each "0"; only SNAP is read.
+    # The file prints 19 programs and 14 rows with no program, each "0"; only SNAP is read.
     figures = parse_statewide(ST_CSV.read_bytes())
     assert len(figures) == 178 and min(figures) == "2012-01" and max(figures) == "2026-10"
     assert figures["2025-07"] == 359811

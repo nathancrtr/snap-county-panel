@@ -1,7 +1,8 @@
 # Connecticut (ct) — source verification
 
 Checked 2026-10-15 UTC (evening of 2026-10-14 US); every fact marked 2026-12-04 was
-rechecked against the live source that day (evening of 2026-12-03 US).
+rechecked against the live source that day (evening of 2026-12-03 US). The statewide
+dataset `sx77-vjbh` was archived on 2026-12-04 (20:12 UTC) and TBA added the same day.
 
 ## In brief
 
@@ -9,19 +10,27 @@ Connecticut (one dataset on data.ct.gov, 46 months, 2023-01 to 2026-10) has pers
 town. The panel's units are the nine planning regions, the Census Bureau's county equivalents
 for Connecticut (09110 to 09190), each the sum of its towns and flagged `derived`; the town
 figures stay in the archived file (decided 2026-12-03). Two more units have no county:
-`ct:out_of_state` (355 persons in July 2025) and `ct:unknown`, null in every month. The
-units' sum runs 0.999 to 1.017 of FNA persons in the 44 months compared, above FNA in 41 of
-them, and no month carries `fns_gap` (July 2025: 359,564 against FNA 356,394, ratio 1.009;
-the widest are July 2026, 1.0172, and November 2025, 1.0171). The dataset counts "active
-recipients who received benefits" in the month; why that runs above FNA is unconfirmed.
-There are no households and no dollars. The Department refreshes the newest three months
+`ct:out_of_state` (355 persons in July 2025) and `ct:unknown`, null in every month. SNAP is
+two codes in the dataset, `TP09` and `TBA` (the Transitional Benefits Alternative, 88 to 577
+persons printed a month), and the panel adds them: TBA is added only if it is beside the main
+count and not inside it (decided 2026-12-04). The evidence that it is beside: the Department's
+statewide dataset `sx77-vjbh`, archived with the town file, prints a "SNAP" figure above the
+sum of the TP09 counts in all 46 months by an amount inside TBA's bounds, and `parse ct`
+checks that again every time it runs (§4). That figure is `ct:state`. The units' sum, TBA
+included, runs 1.0002 to 1.0179 of FNA persons in the 44 months compared, above FNA in all
+of them, and no month carries `fns_gap` (July 2025: 359,754 against FNA 356,394, ratio
+1.0094; the widest are July 2026, 1.0179, and November 2025, 1.0177). Adding TBA raised the
+sum by 0.02 to 0.15 percent a month; before, it ran 0.9992 to 1.0172, below FNA in three
+months of 2024. The dataset counts "active recipients who received benefits" in the month;
+why that runs above FNA is unconfirmed. There are no households and no dollars. The Department refreshes the newest three months
 each time it publishes, and those months carry no flag (decided 2026-12-03): September 2026
 was 296,792 in the copy read on 2026-10-15 and is 301,196 in the copy archived 2026-12-04,
-1.5 percent higher. A town count under five is printed as 0; no town has one yet (Union, the
-smallest, has printed 5 or 6 since July 2026). A region with a town printed as 0 keeps the
-sum of the towns printed and carries `omits_withheld` beside `derived` (flag and keep, the
-ruling for Massachusetts, decided 2026-12-03). The dataset gives no way to tell a town with
-no recipients from one with one to four: it has no flag column and no other mark, and both
+1.5 percent higher. A count under five is printed as 0. No town's TP09 count has been (Union,
+the smallest, has printed 5 or 6 since July 2026), but 12 to 31 TBA cells a month are. A unit
+with a cell printed as 0 keeps the sum of the cells printed and carries `omits_withheld`
+(beside `derived` on a region; flag and keep, the ruling for Massachusetts, decided
+2026-12-03): 333 of the 414 region-months do. The dataset gives no way to tell a town with no
+recipients from one with one to four: it has no flag column and no other mark, and both
 print 0.
 
 ## 1. Index and file discovery
@@ -29,8 +38,8 @@ print 0.
 - The source is a Department of Social Services (DSS) dataset on the state open-data portal (Socrata), not a page on DSS's own site: "DSS - People Served by Town and Type of Assistance (TOA) by Month - CY 2023-2026", id `g7bd-zbqw`. Landing page: https://data.ct.gov/d/g7bd-zbqw, which redirects (200) to https://data.ct.gov/Health-and-Human-Services/DSS-People-Served-by-Town-and-Type-of-Assistance-T/g7bd-zbqw . Metadata (https://data.ct.gov/api/views/g7bd-zbqw.json) gives attribution "Department of Social Services", "Update Frequency": "Monthly", "Temporal Coverage": "2023-2026", "Geographic Unit": "Municipality". Rows were last updated 2026-11-10 (`rowsUpdatedAt` 1794320953, 14:29:13 UTC, read 2026-12-04; on 2026-10-15 it was 2026-10-13).
 - How it was found: the Socrata catalog API, `https://api.us.socrata.com/api/catalog/v1?domains=data.ct.gov&q=town&limit=200` (and `q=SNAP`, `q=Social%20Services`). There is one file, so there is no URL pattern to guess. It is the whole series and is replaced in place each month.
 - Full download: `https://data.ct.gov/api/v3/views/g7bd-zbqw/export.csv`, the portal's export, which needs no credentials and is what `fetch ct` archives (200 to the project agent on 2026-12-04, twice, the same bytes both times). The address this note first used, `https://data.ct.gov/api/views/g7bd-zbqw/rows.csv?accessType=DOWNLOAD`, is being withdrawn by the portal's vendor: on 2026-12-04 it still answered 200 here, with the same rows, under the headers `Deprecation: @1791331200` (2026-10-07) and `Sunset: Tue, 22 Dec 2026 00:00:00 GMT`. Those headers were seen on 2026-12-04 and not kept: the address was never fetched through the archiver, and the fetch log records no such header, so they cannot be shown. The vendor's notice gives December 16 for the removal, and data.ny.gov and data.pa.gov had already answered 410 there on 2026-12-03 (`fetch/socrata.py`); the date evidently differs by portal. Filtered queries go to the SODA endpoint `https://data.ct.gov/resource/g7bd-zbqw.json` with `$where=toa='TP09'` (200 on 2026-12-04, no deprecation header).
+- `sx77-vjbh` "DSS Program Participation by Month CY 2012-2026" is a second pipeline input of this source, archived by `fetch ct` in the same run as the town file (a file of the source `ct`, not an inventory row of its own: it is the same department's, on the same portal, and read only by `parse ct`). It is statewide only, one row per month and program from January 2012, 19 programs (SNAP, TFA, Medicaid, MSP and others) and none called TBA; its columns are `year_month`, `program`, `active_recipients` and none has a description. Its metadata's description defines the count as the town file's does, with "program" for "type of assistance": "number of active recipients who received benefits under a program in that calendar year and month", a recipient in more than one program "counted more than once", and "a count of zero is used for counts less than five". "SNAP" is 359,811 for 2025-07 and 296,067 for 2026-10, where the TP09 rows sum to 359,564 and 295,899, Out of State included. Export address `https://data.ct.gov/api/v3/views/sx77-vjbh/export.csv` (2,567 lines, 77,382 bytes on 2026-12-04, counts grouped in threes; 14 rows of 2012 and 2013 have an empty program and print 0). Rows last updated 2026-11-10 14:24:10 UTC (`rowsUpdatedAt` 1794320650), five minutes before the town file's.
 - Related DSS datasets in the same catalog that are **not** panel sources:
-  - `sx77-vjbh` "DSS Program Participation by Month CY 2012-2026" is statewide only (`year_month`, `program`, `active_recipients`; "SNAP" 359,811 for 2025-07 and 296,067 for 2026-10, read 2026-12-04, where the TP09 rows sum to 359,564 and 295,899, Out of State included). It is an FNA-independent statewide check.
   - `vvvu-dkxn` "People Served by Town and Program, 2015-2025" and `2fq6-ae4m` "... Type of Assistance (TOA), 2015-2025" are annual by town (not opened beyond their catalog titles).
   - `968h-qbja` "Average Assistance Units and Recipients by Town, 2003-2014" ends before the window.
 - Not checked: whether portal.ct.gov/dss publishes any SNAP town table of its own.
@@ -51,7 +60,15 @@ CSV (the export of 2026-12-04: 23,502,042 bytes, 299,112 lines including the hea
 
 - Columns verbatim: `year,month,toa,township,description,count`. The export quotes every field, the header included, and prints `count` grouped in threes ("37,825"); `year` and `month` are bare ("2025", "7"). The old address printed nothing quoted and bare integers. The parser reads both.
 - SNAP rows: `toa` = `TP09`, `description` = "SNAP - Supplemental Nutritional Assistance Program - Federal". `count` is **persons**: per the metadata, "number of active recipients who received benefits from a type of assistance (TOA) in that calendar year and month".
-- A second SNAP code, `TBA`, "SNAP TBA - Transitional Benefits Alternative", is small, and the parser leaves it out. The Transitional Benefits Alternative is a federal option a state may take (7 CFR 273.26 and 273.27, read 2026-12-04): a household whose TANF cash assistance ends keeps its SNAP benefit, recalculated without the cash payment and then frozen, for up to five months. Its recipients receive SNAP, so FNA's count of participants includes them. As the archived file prints it, TBA came to 190 persons in July 2025, in 33 town rows of which 20 print 0 (a count under five), so between 190 and 270 in all; and 122 in October 2026, in 27 rows of which 18 print 0, so between 122 and 194. It ran 88 to 577 a month over the 46 months. A recipient in more than one TOA is "counted more than once", so TP09 and TBA could overlap. The statewide series `sx77-vjbh` (§1, not archived) exceeds the TP09 sum by 247 in July 2025 and by 168 in October 2026, each within TBA's range for that month, which suggests TBA is in addition to TP09, not inside it; if so, leaving it out lowers Connecticut's count by about 0.02 to 0.16 percent, month by month, and adding it would put the count slightly further above FNA. Whether to add TBA (summed into the regions with `omits_withheld`, as TP09 would be, or as a statewide unit) is open.
+- A second SNAP code, `TBA`, "SNAP TBA - Transitional Benefits Alternative", is small, and the parser adds it to TP09. The Transitional Benefits Alternative is a federal option a state may take (7 CFR 273.26 and 273.27, read 2026-12-04): a household whose TANF cash assistance ends keeps its SNAP benefit, recalculated without the cash payment and then frozen, for up to five months. Its recipients receive SNAP, so FNA's count of participants includes them (an inference from FNS-388's instruction to count people "based on documented issuance"; no instruction names transitional benefits). FNA's State Options Report, 17th edition, lists Connecticut among the states that have taken the option. As the archived file prints it, TBA came to 190 persons in July 2025, in 33 town rows of which 20 print 0 (a count under five), so between 210 and 270 in all; and 122 in October 2026, in 27 rows of which 18 print 0, so between 140 and 194. It ran 88 to 577 printed a month over the 46 months, at most 0.15 percent of TP09 as printed. TBA has a row only for a town with some recipients (25 to 57 towns a month, 101 ever); `Out of State` has one in three months.
+- **Why TBA is added.** The ruling: TBA is added, with the withheld-counts flag, only if it is beside the main count and not inside it (decided 2026-12-04). The dataset's own documentation does not say: its six columns have no descriptions, it has no data dictionary and no total or unduplicated row, and the only definition, in the description, is that "a recipient may have received benefits from multiple TOAs in the same month; if so that recipient will be included in multiple categories", which leaves open whether a TBA recipient is also counted under TP09. Nothing the Department publishes defines the two codes or says how they relate. The evidence is the statewide dataset `sx77-vjbh` (§1), archived with the town file. Its "SNAP" program, with no TBA program beside it, is above the sum of every printed TP09 count in all 46 months, by 135 (November 2024) to 619 (March 2024), and the amount moves with TBA's printed sum (correlation 0.997 over the 46 months; 540 against 472 printed in January 2023, 135 against 88 in November 2024, 168 against 122 in October 2026). It is inside TBA's bounds in every month. If TBA were inside TP09, the statewide SNAP figure would be at or below the TP09 sum. So the state's own SNAP figure is TP09 plus TBA, and TBA is beside TP09. This was first seen in an unarchived read of `sx77-vjbh`; `parse ct` now makes the comparison from the archived files every time it runs:
+
+  - Every month, the statewide figure less every printed TP09 and TBA count must lie between 1 and 4 times the number of TP09 and TBA cells printed 0 that month, counting every township row, `Unknown` and `Out of State` included. A cell printed 0 is taken to hold one to four people, not zero to four, because the file has a row only where there are recipients (TBA's rows come and go by town; `Unknown` has a TP09 row in 29 of the 46 months, each 0). A month that fails stops the parse with the month named, and so does a month the statewide file does not have.
+  - In the copies archived 2026-12-04, every month holds. The statewide figure is above the printed counts by 31 to 95 with 13 to 32 cells printed 0, and each month's gap is at least 17 above the lower bound and at least 18 below the upper (the closest are June 2026, 31 above the printed 308,409 with 14 cells printed 0, bounds 14 to 56, and five months 18 below the upper bound, among them January 2024 and July 2026). July 2025: 359,811 statewide, 359,564 TP09 and 190 TBA printed, 21 cells printed 0, so 57 above and bounds 21 to 84.
+  - The two datasets were refreshed five minutes apart (2026-11-10, 14:24 and 14:29 UTC) and `fetch ct` takes both in one run. Should one be refreshed and not the other, the newest three months, which the Department revises, could fail; the rule is not loosened for that, and the month is to be refetched.
+
+  The statewide figure is emitted as `ct:state` with `state_total`; reconciliation skips it. It is above the units' sum by exactly what the withheld cells hold (46 persons in October 2026).
+- How TBA is summed. Each region's persons are its towns' TP09 plus TBA as printed; each no-place unit's are its own TP09 plus TBA. A TBA cell printed 0 adds nothing and its unit carries `omits_withheld`. With TBA, 333 of the 414 region-months carry it (Capitol in every month), and `ct:out_of_state` in September 2023, the one month its TBA row prints 0.
 - No households, no cases and no benefit dollars at town level. Persons only.
 
 ## 5. Months
@@ -62,19 +79,20 @@ CSV (the export of 2026-12-04: 23,502,042 bytes, 299,112 lines including the hea
 - July 2025 is present: TP09 sum 359,564 (the 169 towns 359,209, Out of State 355); Hartford 37,825; Andover 113. In October 2026 the TP09 sum of 295,899 is the towns' 295,700 and Out of State's 199.
 - 2026: January to October are all present. The June 2026 TP09 sum is 308,208.
 - Months before 2023 are not in this dataset. They are out of the panel window, so the Wayback Machine was not searched.
-- Comparison with FNA persons, from the panel built 2026-12-04 on the FNA files archived 2026-12-03 (FNA's latest month is August 2026, so 44 months are compared):
-  - The ratio runs 0.9992 (May 2024) to 1.0172 (July 2026); three months are below 1, all within 0.1 percent (March, May and September 2024). No month is outside 2 percent.
-  - July 2025: 359,564 against FNA 356,394 (ratio 1.009).
-  - June 2026: 308,208 against FNA 304,528 (1.012).
-  - April 2026: 312,886 against FNA 308,862 (1.013). The step down from March 2026 (326,434, FNA 322,795) appears in both series and the ratio to FNA barely moves (1.0113 to 1.0130), so it is no series break. That rests on the ratio alone: `scripts/check_series_continuity.py`, which looks for a shift that differs from unit to unit, needs ten or more units with 500 or more persons in July 2025 and a value in both months it compares, and Connecticut has only its nine regions (Out of State held 355); `ct 2026-04` prints "fewer than 10 units".
-  - The median ratio is 1.0086 over the 12 months before April 2026 and 1.0147 over the 5 from it, FNA's two newest months being preliminary and initial.
+- Comparison with FNA persons, TBA included, from the panel built 2026-12-04 on the FNA files archived 2026-12-03 (FNA's latest month is August 2026, so 44 months are compared):
+  - The ratio runs 1.0002 (September 2024) to 1.0179 (July 2026), above 1 in every month. No month is outside 2 percent; the closest are July 2026 (1.0179) and November 2025 (1.0177). Before TBA was added the ratio ran 0.9992 (May 2024) to 1.0172, with March, May and September 2024 below 1 by under 0.1 percent; adding TBA raised each month by 0.02 to 0.15 percent.
+  - The state's own figure, `ct:state`, runs 1.0004 to 1.0180 of FNA's.
+  - July 2025: 359,754 against FNA 356,394 (ratio 1.009; 359,564 and 1.0089 without TBA).
+  - June 2026: 308,409 against FNA 304,528 (1.013).
+  - April 2026: 313,051 against FNA 308,862 (1.014). The step down from March 2026 (326,641, FNA 322,795) appears in both series and the ratio to FNA barely moves (1.0119 to 1.0136), so it is no series break. That rests on the ratio alone: `scripts/check_series_continuity.py`, which looks for a shift that differs from unit to unit, needs ten or more units with 500 or more persons in July 2025 and a value in both months it compares, and Connecticut has only its nine regions (Out of State held 355); `ct 2026-04` prints "fewer than 10 units".
+  - The median ratio is 1.0092 over the 12 months before April 2026 and 1.0152 over the 5 from it, FNA's two newest months being preliminary and initial.
 
 ## 6. Hazards
 
 - Fetch: no blocking. The project agent got 200 from the catalog API, the metadata, the SODA endpoint, the landing page and the CSV. No browser agent was needed. The server is nginx, with no Cloudflare challenge seen.
 - **Revisions.** The metadata says: "DSS will continue to refresh the monthly enrollment data for three months, after which time it will remain static … In the event of a significant change in enrollment data, the Department may republish reports". The single CSV is overwritten in place, so the archive keeps a dated copy of every pull whose bytes differ. One revision has been seen: September 2026, the newest month on 2026-10-15, rose from 296,792 to 301,196 (New Haven from 25,512 to 25,817) by 2026-12-04, while July 2025, March 2026, April 2026 and June 2026 are unchanged from the figures recorded here in October. The newest three months carry no flag (decided 2026-12-03).
-- **Suppression.** "a count of zero is used for counts less than five". No town's TP09 cell is 0 in any month. The smallest is Union, 5 in July 2026 and 6 in each of August to October 2026. Suppression therefore affects only `Unknown` and the TBA rows so far. A town printed as 0 leaves its region's sum short by up to four persons. The parser leaves the town out, keeps the region's sum and flags it `omits_withheld` as well as `derived` (decided 2026-12-03, the ruling for Massachusetts: flag and keep). Nothing in the file tells a true zero from a withheld count: its six columns carry no flag, the metadata's only word on it is the sentence quoted, and every town has a row in every month whether or not anyone there receives SNAP, so a 0 is treated as withheld in every case.
-- **Count basis.** Persons who "received benefits … in that calendar year and month", not a month-end count. The series runs up to 1.7% above FNA (see §5). The statewide program series `sx77-vjbh` gives 359,811 for July 2025, 247 above the TP09 sum and within the range of the TBA rows the parser leaves out (§4).
+- **Suppression.** "a count of zero is used for counts less than five". No town's TP09 cell is 0 in any month. The smallest is Union, 5 in July 2026 and 6 in each of August to October 2026. Suppression therefore affects `Unknown` and the TBA rows so far: 13 to 32 cells a month, 12 to 31 of them TBA's. A cell printed as 0 leaves its unit's sum short by up to four persons. The parser leaves the cell out, keeps the unit's sum and flags it `omits_withheld`, as well as `derived` on a region (decided 2026-12-03, the ruling for Massachusetts: flag and keep). Nothing in the file tells a true zero from a withheld count: its six columns carry no flag, the metadata's only word on it is the sentence quoted, and every town has a row in every month whether or not anyone there receives SNAP, so a 0 is treated as withheld in every case.
+- **Count basis.** Persons who "received benefits … in that calendar year and month", not a month-end count. The series runs up to 1.8% above FNA (see §5). The statewide program series `sx77-vjbh` gives 359,811 for July 2025, 247 above the TP09 sum and 57 above the TP09 and TBA counts printed, within what the 21 cells printed 0 can hold (§4).
 - **Address method.** The metadata reports two changes in how a recipient's town is assigned (October 2016 and March 2017). Both are before the window.
 - **Geography.** Towns, not counties (§3); the Census county equivalent has also changed.
 - The dataset title carries the year span ("CY 2023-2026") and the id `g7bd-zbqw` may be superseded when 2027 starts. Re-check the catalog each January. On 2026-12-04 the catalog lists it as current (data updated 2026-11-10) and lists no successor. The "CY 2012-2022" entry this note took for a twin of a statewide monthly dataset (`tjqh-fx92`) is a chart, updated on the same day as the datasets, and the statewide monthly datasets created in September 2018 (`sx77-vjbh` among them) are titled "CY 2012-2026", so those titles have been changed in place under one id. Whether this dataset's will be is not known.
@@ -89,6 +107,16 @@ On 2026-12-04 `snap-panel fetch ct` archived the export, `https://data.ct.gov/ap
 - 23,502,042 bytes as served, sha256 `b8714eb40bf2c699d49100880050669b515cafad082dab1cb0cd8a95e17ee959`; stored gzipped as `data/raw/ct/2026-12-04/g7bd-zbqw.csv.gz`, 1,926,677 bytes, sha256 `428f5d7d494ee2e2dad5e8f3d7fcee4abbcb96cf7c4c028d2f4d5a8a0e1fc0da`, which is the hash the fetch log and the panel's rows carry.
 - `Content-Type: text/csv; charset=utf-8`, no `Content-disposition`, and a `Last-Modified` that is the time of the request.
 - The metadata JSON is archived beside it (15,962 bytes). It carries view and download counters, so it is stored only with a new copy of the CSV.
+
+On 2026-12-04 at 20:12 UTC `fetch ct`, now taking both datasets, archived the statewide export `https://data.ct.gov/api/v3/views/sx77-vjbh/export.csv` as served, `data/raw/ct/2026-12-04/sx77-vjbh.csv`, 77,382 bytes, sha256 `edf9114b0d53a2e86865ff4a8dae01c70062b08b3620721826b938ce2f8df398`, `Content-Type: text/csv; charset=utf-8`, with its metadata (`https://data.ct.gov/api/views/sx77-vjbh.json`, `sx77-vjbh.meta.json`, 12,749 bytes) under the same rule as the town file's. The town export, refetched in the same run, was unchanged and is logged with `stored: false`. Lines verbatim:
+
+```
+"year_month","program","active_recipients"
+"2012-01","SNAP","416,660"
+"2012-09",,"0"
+"2025-07","SNAP","359,811"
+"2026-10","SNAP","296,067"
+```
 
 Lines verbatim from the export (the December copy):
 
@@ -121,10 +149,11 @@ Checks on the file:
 
 What `parse/ct.py` does, with `crosswalk/ct.py`.
 
-1. `fetch ct` archives the full CSV export gzipped, a new copy whenever its bytes differ, because the file is overwritten in place and the newest three months are revised. `fetch census-ct` archives the Census town file once. Adding `fetch ct` to the weekly scheduled fetch was decided on 2026-12-03 and is not yet done; issue #7 tracks it. `parse ct` refuses a copy whose last month is earlier than that of the copy archived before it.
-2. Keep `toa == 'TP09'` as `persons`. `TBA` is not read; §4 says what it is, how large, and that whether to add it is open. A `toa` or description that names SNAP and is neither of the two stops the parse.
+1. `fetch ct` archives the full CSV export gzipped, a new copy whenever its bytes differ, because the file is overwritten in place and the newest three months are revised, and in the same run the statewide export `sx77-vjbh` as served. `fetch census-ct` archives the Census town file once. Adding `fetch ct` to the weekly scheduled fetch was decided on 2026-12-03 and is not yet done; issue #7 tracks it. `parse ct` refuses a copy whose last month is earlier than that of the copy archived before it.
+2. Read `toa == 'TP09'` and `toa == 'TBA'` as `persons` and add them (§4, decided 2026-12-04). A `toa` or description that names SNAP and is neither of the two stops the parse, and so does a TBA row in a month with no TP09 rows.
 3. Expect 169 towns plus `Out of State` in every month, and optionally `Unknown`. Raise on any other name, on a missing town, on a repeated town-month, on a file that does not start in January 2023 or skips a month.
-4. Sum the towns to the nine planning regions with the Census file, never a list in code: units `ct:09110` to `ct:09190`, `county_fips` the region's code, name the region's Census name, every row flagged `derived`. A town printed as 0 is left out of the sum and its region's row also carries `omits_withheld`.
-5. `Out of State` is `ct:out_of_state` and `Unknown` is `ct:unknown`, both with no county. A 0 on either is null with `suppressed`; a month with no `Unknown` row gets a null `not_reported` row.
+4. Sum the towns' TP09 and TBA to the nine planning regions with the Census file, never a list in code: units `ct:09110` to `ct:09190`, `county_fips` the region's code, name the region's Census name, every row flagged `derived`. A cell printed as 0 is left out of the sum and its region's row also carries `omits_withheld`.
+5. `Out of State` is `ct:out_of_state` and `Unknown` is `ct:unknown`, both with no county, each its TP09 plus TBA. One whose every cell prints 0 is null with `suppressed`; one with a cell printed 0 beside a printed count keeps the count and carries `omits_withheld`; a month with no `Unknown` row gets a null `not_reported` row.
+5a. The statewide file's "SNAP" row for each month is `ct:state` with `state_total`, its `vintage` and `raw_sha256` those of the statewide copy (the newest archived by the town copy's fetch date). Every month of the town file must pass the check in §4, or the parse stops with the month named. The statewide file's header, a program other than "SNAP" that names SNAP, a malformed month, a count that is not a positive whole number and a repeated month are refused.
 6. Reconcile against FNA persons. Households and benefits are not available.
 7. Re-check the catalog for a successor dataset when the "CY 2023-2026" id stops updating.

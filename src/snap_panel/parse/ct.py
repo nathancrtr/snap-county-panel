@@ -47,7 +47,7 @@ cells prints 0 is null with `suppressed`. The file has no other column and no
 other mark, so a town with no recipients cannot be told from one with one to
 four; both are 0 and both are treated as withheld. No town's TP09 has printed
 0 so far (the smallest is Union, 5 in July 2026 and 6 since); TBA prints 0 in
-13 to 32 town cells a month.
+12 to 31 cells a month.
 
 The state's own row. The statewide file prints "SNAP" by month, the
 Department's count of active recipients statewide, with no TBA program
