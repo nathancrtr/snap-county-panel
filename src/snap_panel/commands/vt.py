@@ -24,14 +24,20 @@ def parse(args: argparse.Namespace) -> int:
     # refuse, which it does by raising on any failed DCF request.
     from snap_panel.commands.md import editions
     from snap_panel.fetch.archive import read_log
-    from snap_panel.parse.vt import SOURCE_ID, Copy, parse_copies
+    from snap_panel.parse.vt import SOURCE_ID, Copy, created_in_note, parse_copies
 
     records = [r for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.path.endswith(".pdf")]
     if not records:
         print("no archived vt report; run `snap-panel fetch vt --wayback`", file=sys.stderr)
         return 1
-    copies = [Copy(name=r.path.rsplit("/", 1)[-1], data=(REPO_ROOT / r.path).read_bytes(), fetch_date=stored_date(r), sha256=r.sha256)
-              for r in editions(records)]
+    # A copy ranks by when it was the current file (parse/vt.py, ranks): a version by the created
+    # time its log note keeps from the feed, the live file by the fetch that stored it (editions
+    # keeps the first line for each path).
+    copies = []
+    for r in editions(records):
+        name = r.path.rsplit("/", 1)[-1]
+        copies.append(Copy(name=name, data=(REPO_ROOT / r.path).read_bytes(), fetch_date=stored_date(r), sha256=r.sha256,
+                           created=created_in_note(name, r.note), fetched_at=r.fetched_at))
     rows, revised = parse_copies(copies)
     if revised:
         print(f"vt: months whose archived copies differ (the newest is read): {revised}", file=sys.stderr)

@@ -202,6 +202,8 @@ def test_fetch_archives_live_feed_versions_and_captures_with_the_month_in_each_n
     log = {r.url: r for r in read_log(raw / "fetch_log.jsonl")}
     assert log[LIVE_URL].note == "reports 2025-12"
     assert log[_vurl(22016)].note == "reports 2025-12; version 43.0, created 2026-01-01T12:00:00Z"
+    # The parser ranks a version by the created time this note keeps.
+    assert vt.created_in_note("version-43.0_3SqVT-County.pdf", log[_vurl(22016)].note) == "2026-01-01T12:00:00Z"
     assert log[VERSIONS_URL].note == "lists versions 43.0, 44.0"
     assert log["http://web.archive.org/web/20250902005414id_/https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf"].note == "reports 2025-12"
     assert not any(".bak" in u for u, _ in requested)
@@ -348,11 +350,16 @@ def test_the_december_2025_version_reads_as_printed():
     assert table["State Total"] == (37783, 61409, 17698, 12093382)
 
 
-def _copy(data: bytes, name: str, date: str) -> vt.Copy:
-    return vt.Copy(name=name, data=data, fetch_date=date, sha256=sha256_of(data))
+def _copy(data: bytes, name: str, date: str, at: str | None = None) -> vt.Copy:
+    """at: a version's created time or the live file's fetch time, noon of `date` where not given;
+    a capture's time is in its name."""
+    at = at or f"{date}T12:00:00Z"
+    return vt.Copy(name=name, data=data, fetch_date=date, sha256=sha256_of(data),
+                   created=at if name.startswith("version-") else None, fetched_at=at if name == vt.LIVE_NAME else None)
 
 
-TWO = [_copy(JUL_2025, "20250902005414_3SqVT-County.pdf", "2025-09-02"), _copy(DEC_2025, "version-43.0_3SqVT-County.pdf", "2026-12-04")]
+TWO = [_copy(JUL_2025, "20250902005414_3SqVT-County.pdf", "2025-09-02"),
+       _copy(DEC_2025, "version-43.0_3SqVT-County.pdf", "2026-12-04", "2026-01-20T15:58:44Z")]
 BETWEEN = ("2025-08", "2025-09", "2025-10", "2025-11")
 
 
@@ -477,43 +484,84 @@ def _addison(rows, month):
     return next(r.value for r in rows if r.source_unit_id == "vt:50001" and r.month == month and r.measure == "households")
 
 
-def test_the_higher_version_is_read(monkeypatch):
+def test_the_version_created_later_is_read(monkeypatch):
     _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-07", 2)})
-    copies = [_copy(b"b", "version-45.0_3SqVT-County.pdf", "2026-12-04"), _copy(b"a", "version-44.1_3SqVT-County.pdf", "2026-12-11")]
+    copies = [_copy(b"b", "version-45.0_3SqVT-County.pdf", "2026-12-04", "2026-04-13T02:49:12Z"),
+              _copy(b"a", "version-44.1_3SqVT-County.pdf", "2026-12-11", "2026-03-20T09:00:00Z")]
     rows, revised = _parse(copies)
     assert _addison(rows, "2025-07") == 2 and revised == ["2025-07"]
 
 
-def test_the_live_file_ranks_above_the_versions_archived_with_or_before_it(monkeypatch):
-    # The live file of 2026-12-04 was the current file then, newer than every version the feed listed
-    # that day; version 53.0, archived a week later, is newer than it.
+def test_the_live_file_ranks_above_the_versions_created_before_it_was_fetched(monkeypatch):
+    # The live file fetched on 2026-12-04 was the current file then, newer than every version created
+    # before; version 53.0, created on 2026-12-08 and archived a week later, is newer than it.
     _fake_reads(monkeypatch, {b"live": ("2025-07", 3), b"v52": ("2025-07", 2), b"v53": ("2025-07", 4)})
-    live = _copy(b"live", "3SqVT-County.pdf", "2026-12-04")
-    v52 = _copy(b"v52", "version-52.0_3SqVT-County.pdf", "2026-12-04")
+    live = _copy(b"live", "3SqVT-County.pdf", "2026-12-04", "2026-12-04T04:50:10+00:00")
+    v52 = _copy(b"v52", "version-52.0_3SqVT-County.pdf", "2026-12-04", "2026-11-03T13:13:09Z")
     assert _addison(_parse([live, v52])[0], "2025-07") == 3
     assert _addison(_parse([v52, live])[0], "2025-07") == 3
-    v53 = _copy(b"v53", "version-53.0_3SqVT-County.pdf", "2026-12-11")
+    v53 = _copy(b"v53", "version-53.0_3SqVT-County.pdf", "2026-12-11", "2026-12-08T15:00:00Z")
     assert _addison(_parse([v53, live, v52])[0], "2025-07") == 4
 
 
-def test_a_capture_ranks_as_the_live_file_of_its_date(monkeypatch):
-    # A capture of 2025 predates every archived version, so a version of its month outranks it; of
-    # two captures, the later.
-    _fake_reads(monkeypatch, {b"c1": ("2025-07", 1), b"c2": ("2025-07", 2), b"v": ("2025-07", 5)})
+def test_a_capture_ranks_as_the_file_current_when_it_was_taken(monkeypatch):
+    # Of two captures, the later; a version created after both outranks them, one created before
+    # them does not.
+    _fake_reads(monkeypatch, {b"c1": ("2025-07", 1), b"c2": ("2025-07", 2), b"v": ("2025-07", 5), b"old": ("2025-07", 0)})
     c1 = _copy(b"c1", "20250902005414_3SqVT-County.pdf", "2025-09-02")
     c2 = _copy(b"c2", "20250910000000_3SqVT-County.pdf", "2025-09-10")
     assert _addison(_parse([c2, c1])[0], "2025-07") == 2
-    v = _copy(b"v", "version-40.0_3SqVT-County.pdf", "2026-12-04")
+    v = _copy(b"v", "version-40.0_3SqVT-County.pdf", "2026-12-04", "2025-09-15T10:00:00Z")
     assert _addison(_parse([c2, v, c1])[0], "2025-07") == 5
+    old = _copy(b"old", "version-39.0_3SqVT-County.pdf", "2026-12-04", "2025-08-20T10:00:00Z")
+    assert _addison(_parse([old, c2, c1])[0], "2025-07") == 2
+
+
+def test_a_capture_taken_earlier_on_the_day_a_revision_is_archived_does_not_outrank_it(monkeypatch):
+    # The review's case: DCF revises October 2026 on 2027-01-05 at 10:00, uploads November later,
+    # and the fetch that day archives the revision as version 53.0; a Wayback capture taken at
+    # midnight that day holds the first October. Ranked by the day each was archived, the capture
+    # won; ranked by when each was the current file, the revision does.
+    _fake_reads(monkeypatch, {b"first": ("2025-07", 36606), b"revised": ("2025-07", 36613)})
+    capture = _copy(b"first", "20270105000000_3SqVT-County.pdf", "2027-01-05")
+    v53 = _copy(b"revised", "version-53.0_3SqVT-County.pdf", "2027-01-05", "2027-01-05T10:00:00Z")
+    rows, revised = _parse([capture, v53])
+    assert _addison(rows, "2025-07") == 36613 and revised == ["2025-07"]
+    # A capture taken after the revision was created holds it or a later one, and ranks above it.
+    _fake_reads(monkeypatch, {b"later": ("2025-07", 36620), b"revised": ("2025-07", 36613)})
+    assert _addison(_parse([_copy(b"later", "20270105120000_3SqVT-County.pdf", "2027-01-05"), v53])[0], "2025-07") == 36620
 
 
 def test_two_copies_that_rank_alike_and_differ_are_refused(monkeypatch):
-    _fake_reads(monkeypatch, {b"c1": ("2025-07", 1), b"c2": ("2025-07", 2), b"c3": ("2025-07", 1)})
-    c1 = _copy(b"c1", "20250902005414_3SqVT-County.pdf", "2025-09-02")
+    # Two versions SharePoint lists as created at the same instant.
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-07", 2), b"c": ("2025-07", 1)})
+    a = _copy(b"a", "version-44.0_3SqVT-County.pdf", "2026-12-04", "2026-03-10T18:49:31Z")
     with pytest.raises(ParseError, match="2025-07: .* rank alike and print it differently"):
-        _parse([c1, _copy(b"c2", "20250902120000_3SqVT-County.pdf", "2025-09-02")])
+        _parse([a, _copy(b"b", "version-44.1_3SqVT-County.pdf", "2026-12-04", "2026-03-10T18:49:31Z")])
     # Alike and the same: no refusal and nothing revised.
-    assert _parse([c1, _copy(b"c3", "20250902120000_3SqVT-County.pdf", "2025-09-02")])[1] == []
+    assert _parse([a, _copy(b"c", "version-44.1_3SqVT-County.pdf", "2026-12-04", "2026-03-10T18:49:31Z")])[1] == []
+
+
+def test_a_copy_with_no_time_to_rank_it_by_is_refused(monkeypatch):
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1)})
+    for copy, message in [
+        (vt.Copy("version-44.0_3SqVT-County.pdf", b"a", "2026-12-04", "x"), "a version with no created time"),
+        (vt.Copy("3SqVT-County.pdf", b"a", "2026-12-04", "x"), "the live file with no fetch time"),
+        (vt.Copy("version-44.0_3SqVT-County.pdf", b"a", "2026-12-04", "x", created="2026-03-10"), "is not a time in UTC"),
+    ]:
+        with pytest.raises(ParseError, match=message):
+            _parse([copy])
+
+
+def test_a_versions_created_time_is_read_from_its_log_note():
+    note = "reports 2025-12; version 43.0, created 2026-01-20T15:58:44Z"
+    assert vt.created_in_note("version-43.0_3SqVT-County.pdf", note) == "2026-01-20T15:58:44Z"
+    assert vt.created_in_note("3SqVT-County.pdf", "reports 2026-10") is None
+    assert vt.created_in_note("20250902005414_3SqVT-County.pdf", "reports 2025-07") is None
+    for name, bad in [("version-44.0_3SqVT-County.pdf", note), ("version-43.0_3SqVT-County.pdf", "reports 2025-12"),
+                      ("version-43.0_3SqVT-County.pdf", None)]:
+        with pytest.raises(ParseError, match="does not give the version's created time"):
+            vt.created_in_note(name, bad)
 
 
 def test_a_file_of_another_name_is_refused():
@@ -524,12 +572,30 @@ def test_a_file_of_another_name_is_refused():
 def test_an_absent_month_must_be_named_and_a_named_month_absent(monkeypatch):
     _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-09", 1)})
     copies = [_copy(b"a", "version-1.0_3SqVT-County.pdf", "2026-12-04"), _copy(b"b", "version-2.0_3SqVT-County.pdf", "2026-12-04")]
-    with pytest.raises(ParseError, match=r"no copy reports are \['2025-08'\], expected \[\] \(ABSENT_MONTHS\)"):
+    # A month skipped: the message names it and says what to edit once the copy is confirmed lost.
+    with pytest.raises(ParseError) as e:
         _parse(copies)
+    assert str(e.value) == (
+        "no archived copy reports 2025-08, between the first and the latest month the copies report (2025-07 to 2025-09), and "
+        "ABSENT_MONTHS does not name it. Look for a copy (the SharePoint version history keeps ten versions; the Wayback Machine "
+        "may have one). Once someone has confirmed the copy is lost, add 2025-08 to ABSENT_MONTHS in src/snap_panel/parse/vt.py, "
+        "and to docs/sources/vt.md (section 5 and In brief).")
     assert len(_parse(copies, absent_months=("2025-08",))[0]) == 3 * 16 * 4
+    # A named month a copy now reports.
     _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-09", 1), b"c": ("2025-08", 1)})
-    with pytest.raises(ParseError, match=r"no copy reports are \[\], expected \['2025-08'\]"):
+    with pytest.raises(ParseError, match=r"ABSENT_MONTHS in src/snap_panel/parse/vt.py names 2025-08, which an archived copy now reports; "
+                                         r"take it out of the list"):
         _parse(copies + [_copy(b"c", "version-3.0_3SqVT-County.pdf", "2026-12-04")], absent_months=("2025-08",))
+
+
+def test_a_named_month_outside_the_window_is_refused(monkeypatch):
+    # The list names only months between the first and the latest month the copies report: a month
+    # is known lost only once a later one is archived, and the archive only grows.
+    _fake_reads(monkeypatch, {b"a": ("2025-07", 1), b"b": ("2025-09", 1)})
+    copies = [_copy(b"a", "version-1.0_3SqVT-County.pdf", "2026-12-04"), _copy(b"b", "version-2.0_3SqVT-County.pdf", "2026-12-04")]
+    for named in (("2025-08", "2025-10"), ("2025-06", "2025-08")):
+        with pytest.raises(ParseError, match=r"names 2025-(10|06), which is not a month the copies leave out between 2025-07 and 2025-09"):
+            _parse(copies, absent_months=named)
 
 
 def test_the_window_starts_at_the_first_month_reported(monkeypatch):
@@ -560,11 +626,11 @@ def test_parse_reads_every_archived_copy_once(tmp_path, monkeypatch):
     # the unchanged live file (stored: false, the same path). Each archived file is read once.
     raw = tmp_path / "data" / "raw"
     log = []
-    for data, rel, date, stored in [
-        (JUL_2025, "vt/2025-09-02/20250902005414_3SqVT-County.pdf", "2025-09-02", True),
-        (DEC_2025, "vt/2026-12-04/version-43.0_3SqVT-County.pdf", "2026-12-04", True),
-        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-04", True),
-        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-11", False),
+    for data, rel, date, stored, note in [
+        (JUL_2025, "vt/2025-09-02/20250902005414_3SqVT-County.pdf", "2025-09-02", True, "reports 2025-07"),
+        (DEC_2025, "vt/2026-12-04/version-43.0_3SqVT-County.pdf", "2026-12-04", True, "reports 2025-12; version 43.0, created 2026-01-20T15:58:44Z"),
+        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-04", True, "reports 2025-12"),
+        (DEC_2025, "vt/2026-12-04/3SqVT-County.pdf", "2026-12-11", False, "reports 2025-12"),
     ]:
         path = raw / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -572,7 +638,7 @@ def test_parse_reads_every_archived_copy_once(tmp_path, monkeypatch):
         log.append({"source_id": "vt", "url": "https://x/" + rel, "path": f"data/raw/{rel}", "sha256": sha256_of(data),
                     "fetch_date": date, "fetched_at": f"{date}T00:00:00Z", "status": 200, "bytes": len(data), "stored": stored,
                     "content_type": "application/pdf", "etag": None, "last_modified": None, "same_as": None if stored else f"data/raw/{rel}",
-                    "user_agent": USER_AGENT})
+                    "user_agent": USER_AGENT, "note": note})
     (raw / "fetch_log.jsonl").write_text("".join(json.dumps(r) + "\n" for r in log))
     monkeypatch.setattr(vt_commands, "RAW_DIR", raw)
     monkeypatch.setattr(vt_commands, "REPO_ROOT", tmp_path)
@@ -585,5 +651,7 @@ def test_parse_reads_every_archived_copy_once(tmp_path, monkeypatch):
     monkeypatch.setattr(vt, "parse_copies", fake_parse)
     monkeypatch.setattr(vt_commands, "report", lambda source_id, rows: 0)
     assert vt_commands.parse(None) == 0
-    assert [(c.name, c.fetch_date) for c in seen["copies"]] == [
-        ("20250902005414_3SqVT-County.pdf", "2025-09-02"), ("3SqVT-County.pdf", "2026-12-04"), ("version-43.0_3SqVT-County.pdf", "2026-12-04")]
+    assert [(c.name, c.fetch_date, c.created, c.fetched_at) for c in seen["copies"]] == [
+        ("20250902005414_3SqVT-County.pdf", "2025-09-02", None, "2025-09-02T00:00:00Z"),
+        ("3SqVT-County.pdf", "2026-12-04", None, "2026-12-04T00:00:00Z"),  # the line that stored it, not the rerun's
+        ("version-43.0_3SqVT-County.pdf", "2026-12-04", "2026-01-20T15:58:44Z", "2026-12-04T00:00:00Z")]

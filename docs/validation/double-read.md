@@ -305,9 +305,11 @@ parsers read; `collect` names them when it runs.
 - Only files the interim rows cite are read. A report the parser skipped
   entirely is not.
 - Maryland's five reports and Alabama's 43, in the panel from 2026-12-02,
-  and Kansas's eight, from 2026-12-04 (202 candidate pages of 253 in
-  `plan --source ks`), have not been read. The manifest and the summary are
-  from before them.
+  Kansas's eight, from 2026-12-04 (202 candidate pages of 253 in
+  `plan --source ks`), and Vermont's 18 archived copies, from 2026-12-04
+  (18 candidate pages of 18 in `plan --source vt`, the program word
+  "3SquaresVT"), have not been read. The manifest and the summary are from
+  before them.
 - The model's read is the noisier side. Most disagreements will be model
   errors, which is why each one is reread by Opus before a person looks, and
   why a disagreement is never a parser defect until someone has opened the

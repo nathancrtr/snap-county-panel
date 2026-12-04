@@ -35,23 +35,26 @@ Total is `vt:state` with county_fips None and the flag `state_total`.
 live file (`3SqVT-County.pdf`, archived under the fetch date), the versions
 SharePoint keeps (`version-<major>.<minor>_3SqVT-County.pdf`) and Wayback
 captures of the live file (`<14-digit timestamp>_3SqVT-County.pdf`, under the
-capture date). Where a month has more than one copy the newest is read: a
-version by its label, and the live file or a capture, which was the current
-file on its date, as newer than every version archived on or before that
-date. Two copies of one month that rank alike and differ stop the parse; the
-months whose older copies differ from the one read are named.
+capture date). Where a month has more than one copy the newest is read, by
+when each copy was the current file: a version from the time SharePoint
+created it (the feed's `Created`, which the fetch log's note keeps), the live
+file at the time it was fetched, a capture at the time it was taken (`ranks`).
+Two copies of one month that rank alike and differ stop the parse; the months
+whose older copies differ from the one read are named.
 
 The window runs from FIRST_MONTH, the first month any archived copy reports,
 to the latest. A month in it that no copy reports gets null rows flagged
 `not_reported` for every unit and measure, citing no file (raw_sha256 None),
-as Indiana's counties with no report do; ABSENT_MONTHS names them, and any
-other month absent, a named month present, or a copy from before FIRST_MONTH
-stops the parse.
+as Indiana's counties with no report do; ABSENT_MONTHS names them. Any other
+month absent, a named month that a copy reports or that lies outside the
+window, or a copy from before FIRST_MONTH stops the parse, the message saying
+what to edit.
 """
 
 from __future__ import annotations
 
 import calendar
+import datetime as dt
 import io
 import re
 from dataclasses import dataclass
@@ -105,6 +108,34 @@ class Copy:
     data: bytes
     fetch_date: str  # the date the file is archived under: the fetch, or a capture's date
     sha256: str
+    created: str | None = None  # a version's: when SharePoint created it, as the feed lists it (`created_in_note`)
+    fetched_at: str | None = None  # the live file's: when it was fetched (the fetch log's `fetched_at`)
+
+
+# How `fetch vt` ends a version's log note (fetch/vt.py, fetch_versions): "...; version 43.0, created 2026-01-20T15:58:44Z".
+_NOTE_CREATED = re.compile(r"; version (\d+\.\d+), created (\S+)$")
+
+
+def created_in_note(name: str, note: str | None) -> str | None:
+    """A version's `created` time from its fetch-log note, which must name the version the file's
+    name does; None for a file that is not a version."""
+    v = _VERSION_NAME.match(name)
+    if not v:
+        return None
+    m = _NOTE_CREATED.search(note or "")
+    if not m or m.group(1) != f"{v.group(1)}.{v.group(2)}":
+        raise ParseError(f"{name}: the fetch log's note {note!r} does not give the version's created time")
+    return m.group(2)
+
+
+def _instant(text: str, label: str) -> dt.datetime:
+    try:
+        t = dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        t = None
+    if t is None or t.tzinfo is None:
+        raise ParseError(f"{label}: {text!r} is not a time in UTC")
+    return t.astimezone(dt.timezone.utc)
 
 
 def county_names(county_codes_path: Path | None = None) -> dict[str, str]:
@@ -165,26 +196,28 @@ def expected_rows(counties: dict[str, str]) -> tuple[str, ...]:
 
 
 def ranks(copies: list[Copy]) -> dict[Copy, tuple]:
-    """Copy -> a key that orders copies of one month oldest first.
+    """Copy -> a key that orders copies of one month oldest first, by when each was the current file.
 
-    A version ranks by its label. The live file and a capture were the current file on their
-    date, so each ranks above every version archived on or before it; of two such copies above
-    the same versions, the later date ranks higher."""
-    versions: list[tuple[tuple[int, int], str]] = []
-    for c in copies:
-        v = _VERSION_NAME.match(c.name)
-        if v:
-            versions.append(((int(v.group(1)), int(v.group(2))), c.fetch_date))
-        elif c.name != LIVE_NAME and not _CAPTURE_NAME.match(c.name):
-            raise ParseError(f"{c.name}: neither the live file, a version nor a Wayback capture of the county report")
+    A version became the current file when SharePoint created it. The live file was the current
+    file when it was fetched, and a capture when the Wayback Machine took it, so each holds the
+    version created last before then: it ranks above every version created by then and below
+    every version created after, whatever day either was archived. Of two such copies, the later
+    ranks higher."""
     out = {}
     for c in copies:
-        v = _VERSION_NAME.match(c.name)
-        if v:
-            out[c] = (int(v.group(1)), int(v.group(2)), 0, "")
+        label = f"{c.fetch_date}/{c.name}"
+        if _VERSION_NAME.match(c.name):
+            if not c.created:
+                raise ParseError(f"{label}: a version with no created time")
+            out[c] = (_instant(c.created, label), 0)
+        elif _CAPTURE_NAME.match(c.name):
+            out[c] = (dt.datetime.strptime(c.name[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc), 1)
+        elif c.name == LIVE_NAME:
+            if not c.fetched_at:
+                raise ParseError(f"{label}: the live file with no fetch time")
+            out[c] = (_instant(c.fetched_at, label), 1)
         else:
-            below = max((label for label, d in versions if d <= c.fetch_date), default=(0, 0))
-            out[c] = (*below, 1, c.fetch_date)
+            raise ParseError(f"{c.name}: neither the live file, a version nor a Wayback capture of the county report")
     return out
 
 
@@ -228,9 +261,19 @@ def parse_copies(copies: list[Copy], *, county_codes_path: Path | None = None, f
         raise ParseError(f"the archived copies start at {first}, not FIRST_MONTH {first_month}")
     window = _months_through(first_month, last)
     absent = [m for m in window if m not in newest]
-    named = [m for m in absent_months if m <= last]
-    if absent != named:
-        raise ParseError(f"months from {first_month} to {last} that no copy reports are {absent}, expected {named} (ABSENT_MONTHS)")
+    lost = [m for m in absent if m not in absent_months]
+    if lost:
+        raise ParseError(
+            f"no archived copy reports {', '.join(lost)}, between the first and the latest month the copies report ({first_month} to "
+            f"{last}), and ABSENT_MONTHS does not name it. Look for a copy (the SharePoint version history keeps ten versions; "
+            f"the Wayback Machine may have one). Once someone has confirmed the copy is lost, add {', '.join(lost)} to ABSENT_MONTHS "
+            "in src/snap_panel/parse/vt.py, and to docs/sources/vt.md (section 5 and In brief).")
+    stale = [m for m in absent_months if m not in absent]
+    if stale:
+        raise ParseError(
+            f"ABSENT_MONTHS in src/snap_panel/parse/vt.py names {', '.join(stale)}, which "
+            + ("an archived copy now reports" if all(m in newest for m in stale) else f"is not a month the copies leave out between {first_month} and {last}")
+            + "; take it out of the list, and out of docs/sources/vt.md (section 5 and In brief).")
 
     units = [(name, f"{SOURCE_ID}:{fips}", fips, ()) for name, fips in sorted(counties.items())]
     units += [(UNKNOWN_ROW_NAME, UNKNOWN_UNIT_ID, None, ()), (STATE_ROW_NAME, STATE_UNIT_ID, None, ("state_total",))]

@@ -60,6 +60,10 @@
 # which is the paragraph of the notes page it links to.
 # `ratio_check`: per measure, checks of the figures in `ratio_words` (or
 # `ratio`), in the form of `short`'s, run when the notes page is built.
+# `series_check`: the figures `series` gives for the months the state's series
+# holds, over the page's opening measure (site/pages.py `check_months_held`):
+# any of `first` and `last` (the first and latest months with a state count),
+# `months` (how many run from one to the other), `held` and `missing`.
 # `break_notes`: the notes page's one sentence on the break, for every measure
 # at once: {left:<row>:<measure>}, {fell:<measure>} and {rose:<measure>}.
 # `notes_omit`: notes the notes page leaves out of the state's section because
@@ -629,6 +633,7 @@ vt:
   source: "14 counties and one row, Unknown County, which names no county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
   ratio: "Vermont's report counts the same number of people as FNA in every month both have, and households above FNA's by under 0.03 percent."
   series: "The report is posted at one address and overwritten each month, so 25 of the 43 months from April 2023 to October 2026 are in no archived copy and have no count."
+  series_check: {first: "2023-04", last: "2026-10", months: 43, missing: 25}
   not_places:
     "vt:unknown": "not a county; the report's Unknown County row, which names no county"
   ratio_check:

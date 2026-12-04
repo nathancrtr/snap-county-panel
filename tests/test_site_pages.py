@@ -162,6 +162,23 @@ def test_a_claim_is_compared_as_written_and_never_rounded_toward_passing():
         check_claims("xx", [{"is": 2.0}], pairs)
 
 
+def test_a_sentence_on_the_months_held_is_checked_against_the_series():
+    # A state count in April, June and July 2025, none in May; FNA alone in August.
+    series = [{"month": m, "state_value": v} for m, v in
+              [("2025-03", None), ("2025-04", 10), ("2025-05", None), ("2025-06", 11), ("2025-07", 12), ("2025-08", None)]]
+    pages.check_months_held("xx", {"first": "2025-04", "last": "2025-07", "months": 4, "held": 3, "missing": 1}, series)
+    # A new month archived moves the last month and the span; a month filled moves held and missing.
+    later = series + [{"month": "2025-09", "state_value": 13}]
+    with pytest.raises(PageError, match=r"the sentence says \{'last': '2025-07', 'months': 4\}; the series has \{'last': '2025-09', 'months': 6\}"):
+        pages.check_months_held("xx", {"last": "2025-07", "months": 4}, later)
+    filled = [dict(r, state_value=9) if r["month"] == "2025-05" else r for r in series]
+    with pytest.raises(PageError, match="the series has {'missing': 0}"):
+        pages.check_months_held("xx", {"missing": 1}, filled)
+    for bad in ({}, {"gaps": 1}):
+        with pytest.raises(PageError, match="a check names some of"):
+            pages.check_months_held("xx", bad, series)
+
+
 def test_a_sentence_that_says_every_month_is_checked_over_every_month():
     checks = [{"between": [2, 3], "side": "above", "to": "2025-07"}]
     with pytest.raises(PageError, match="every month"):

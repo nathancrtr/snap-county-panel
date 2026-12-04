@@ -94,7 +94,7 @@ hold and `tests/test_site_pages.py` tests:
   map would need the same. The share of residents exists for persons alone
   and is null elsewhere.
 - **Claims are checked as written.** A figure in a hand-written sentence
-  (`short`, `ratio_check`) is compared with the series exactly: "up to 2
+  (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
   percent" fails at 2.04, and a sentence that says "every month" must hold
   in every month the two counts share, but the months it names.
 - **A sentence is data.** Every label, caption and paragraph the new

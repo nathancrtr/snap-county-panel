@@ -294,6 +294,25 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
             raise PageError(f"{where}: the sentence excepts {stale}, which no longer differ from the rest ({c})")
 
 
+def check_months_held(where: str, check: dict, series_months: list[dict]) -> None:
+    """Stop the build when a hand-written sentence's count of the months a state's series holds no
+    longer matches it (Vermont's `series`: "25 of the 43 months from April 2023 to October 2026 are
+    in no archived copy"). The check names any of `first` and `last`, the first and latest months
+    with a state count, `months`, how many months run from the one to the other, `held`, how many
+    of them have a state count, and `missing`, how many have none; a new month archived moves
+    `last` and `months`, and a month filled or lost moves `held` or `missing`."""
+    held = sorted(r["month"] for r in series_months if r["state_value"] is not None)
+    if not held:
+        raise PageError(f"{where}: the series has no month with a state count")
+    span = sum(1 for r in series_months if held[0] <= r["month"] <= held[-1])
+    found = {"first": held[0], "last": held[-1], "months": span, "held": len(held), "missing": span - len(held)}
+    if not check or set(check) - set(found):
+        raise PageError(f"{where}: a check names some of {sorted(found)}: {check}")
+    said = {k: str(v) if k in ("first", "last") else v for k, v in check.items()}
+    if any(said[k] != found[k] for k in said):
+        raise PageError(f"{where}: the sentence says {said}; the series has {({k: found[k] for k in said})}")
+
+
 def short_sentence(st: str, measure: str, notes: dict, pairs: dict[str, tuple[int, int]]) -> str | None:
     """The state's short second sentence for a measure, checked: 20 words at most, and its
     figures hold in the series. None where the state has none for the measure."""
@@ -2226,6 +2245,8 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         text = notes.get("ratio_words") or notes.get("ratio")
         every_month(where, text, checks)
         check_claims(where, checks, differences(doc["series"][measure]["months"]))
+    if notes.get("series_check") is not None:
+        check_months_held(f"[{st}] state-notes.yaml series_check", notes["series_check"], doc["series"][opens]["months"])
     statewide = _statewide_sentence(name, page, all_places)
     if statewide:
         reason = notes.get("statewide_reason")
