@@ -304,12 +304,60 @@ def test_a_sentence_that_says_every_month_is_checked_over_every_month():
     pages.every_month("xx", "Within 2 percent in most months.", [{"within": 2, "share": "most"}])
 
 
-def test_the_heading_of_each_end_of_the_map_is_true_of_every_change_in_it():
-    assert pages.extremes_label([-5.0, -3.2, -1.0], "low") == "Largest falls"
-    assert pages.extremes_label([-2.0, 0.04, 1.0], "low") == "Largest falls, no change and smallest rises"
-    assert pages.extremes_label([5.0, 3.0, 1.0], "high") == "Largest rises"
-    assert pages.extremes_label([-1.0, -2.0, -3.0], "high") == "Smallest falls"
-    assert pages.extremes_label([0.04, -0.5], "high") == "No change and smallest falls"
+def test_the_heading_of_each_end_of_the_map_is_plain_and_true_of_every_change_in_it():
+    assert pages.extremes_label([-5.0, -3.2, -1.0], "low") == "Fell most"
+    assert pages.extremes_label([-1.0, -2.0, -3.0], "high") == "Fell least"
+    assert pages.extremes_label([5.0, 3.0, 1.0], "high") == "Rose most"
+    assert pages.extremes_label([1.0, 3.0, 5.0], "low") == "Rose least"
+    # An end that mixes kinds holds every rise (or fall) the state has, so it says "rose" plainly,
+    # and a state with no rise never says "or rose".
+    assert pages.extremes_label([1.0, -0.5, -1.0], "high") == "Fell least or rose"
+    assert pages.extremes_label([-2.0, 0.04, 1.0], "low") == "Fell, did not change or rose least"
+    assert pages.extremes_label([0.04, -0.5], "high") == "Fell least or did not change"
+
+
+def _map_rows(*rows):
+    return [{"source_unit_id": u, "value": v, "change_12_pct": c, "change_july_pct": None} for u, v, c in rows]
+
+
+MT_ROWS = _map_rows(("mt:a", 14, -65.0), ("mt:b", 9, -47.1), ("mt:c", 56, -33.3), ("mt:d", 1000, -10.0),
+                    ("mt:e", 304, 5.6), ("mt:f", 31, 3.3), ("mt:g", 286, 1.8), ("mt:h", 500, None), ("mt:x", 1, 0.0))
+MT_PLACE = {r["source_unit_id"]: r["source_unit_id"] != "mt:x" for r in MT_ROWS}
+MT_CHANGE = {"key": "twelve_months", "from_month": "2025-10", "pct": -9.076578}
+
+
+def test_the_map_shades_each_places_own_change_and_marks_the_states():
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, MT_ROWS, MT_PLACE)
+    # The key runs over the state's own range, rounded out to a whole percent, with no change
+    # between a fall and a rise, and marks the state's own change; a place with none is hatched.
+    assert (info["low_pct"], info["high_pct"], info["state_pct"]) == (-65.0, 6.0, -9.076578)
+    assert [t["label"] for t in info["ticks"]] == ["−65%", "0%", "+6%"]
+    assert info["mark"] == {"at": -9.076578, "label": "Montana, −9.1%"}
+    assert info["hatch_label"] == "No change printed"
+    # Its words say what the colors do, the range and the table that lists every change.
+    assert info["description"] == (
+        "Each county is shaded by its change from October 2025 to October 2026. Purple is a fall and gold a rise, each stronger "
+        "the larger the change. The changes run from −65.0% to +5.6%, and Montana's own is −9.1%. A hatched county has no change printed.")
+    assert info["table_note"] == "Each county's change is in the table of counties, in the column “From October 2025”."
+    assert "center_pct" not in info and "extent_pts" not in info
+    # Each list prints the count beside the change, and its heading is plain.
+    assert [(e["label"], [x["text"] for x in e["entries"]]) for e in ends] == [
+        ("Fell most", ["14 people, −65.0%", "9 people, −47.1%", "56 people, −33.3%"]),
+        ("Rose most", ["304 people, +5.6%", "31 people, +3.3%", "286 people, +1.8%"])]
+
+
+def test_a_map_where_every_place_fell_is_one_hue_and_says_so():
+    rows = _map_rows(*((f"tx:{i}", 100 + i, -8.0 - 5 * i) for i in range(7)))
+    info, ends = pages._map("Texas", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -20.8},
+                            rows, {r["source_unit_id"]: True for r in rows})
+    # No rise: the key ends at no change, and nothing says "or rose".
+    assert (info["low_pct"], info["high_pct"], [t["label"] for t in info["ticks"]]) == (-38.0, 0.0, ["−38%", "0%"])
+    assert "Every county fell, and the stronger the purple, the larger the fall." in info["description"]
+    assert [e["label"] for e in ends] == ["Fell most", "Fell least"]
+    # A combined feature is shaded by its own change, and its rows' changes leave the key's range.
+    combined = [{"units": ["mt:a", "mt:b"], "change_pct": -20.0}]
+    info, _ = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, MT_ROWS, MT_PLACE, combined)
+    assert (info["low_pct"], info["high_pct"]) == (-34.0, 6.0)
 
 
 def test_the_maps_key_is_set_by_the_places_alone():
@@ -1509,10 +1557,9 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     ya = _persons(site, "ya")
     rows = {r["source_unit_id"]: r for r in ya["rows"]}
     # ya:001: 500 in October 2025; 500 / 800 - 1 = -37.5; 500 / 600 - 1 = -16.666667; 500 of 10,000
-    # residents; -37.5 - (-34.615385) = -2.884615 points from the state.
+    # residents.
     assert rows["ya:001"] == {"source_unit_id": "ya:001", "value": 500, "change_12_pct": pytest.approx(-37.5),
-                              "change_july_pct": pytest.approx(-16.666667, abs=1e-6), "share_pct": pytest.approx(5.0),
-                              "deviation_pts": pytest.approx(-2.884615, abs=1e-6)}
+                              "change_july_pct": pytest.approx(-16.666667, abs=1e-6), "share_pct": pytest.approx(5.0)}
     # The Specialty row is flat at 100 and is no place: no share, and words for its name cell.
     assert (rows["ya:900"]["change_12_pct"], rows["ya:900"]["share_pct"]) == (0.0, None)
     named = {r["source_unit_id"]: r for r in page["rows"]}
@@ -1666,14 +1713,19 @@ def test_a_row_that_is_no_place_needs_its_words():
 
 
 def test_the_map_is_shaded_by_the_first_change_the_state_prints(site):
-    # Alabama: the twelve-month change, centered on the state's -34.6. The rows sit 2.884615 and
-    # 34.615385 points from it; the key's half-width is the 90th percentile rounded up, at least 1.
+    # Alabama: the twelve-month change. Its two counties fell 37.5 percent, and the state 34.6.
     m = _persons(site, "ya")["map"]
     assert (m["drawn"], m["change_key"], m["title"]) == (True, "change_12_pct", "Change in each county, October 2024 to October 2025")
-    assert m["center_pct"] == pytest.approx(-34.615385, abs=1e-6) and m["ticks"][1]["label"] == "−34.6%, Alabama"
+    assert (m["low_pct"], m["high_pct"], m["mark"]["label"]) == (-38.0, 0.0, "Alabama, −34.6%")
     # Alaska prints no twelve-month change, so its map is of the change from July 2025.
     m = _persons(site, "yb")["map"]
-    assert (m["change_key"], m["title"], m["extent_pts"]) == ("change_july_pct", "Change in each county, July 2025 to September 2025", 1.0)
+    assert (m["change_key"], m["title"], m["low_pct"]) == ("change_july_pct", "Change in each county, July 2025 to September 2025", -10.0)
+    # North Carolina's one county did not change while the state fell 6.7 percent with its
+    # Unassigned row: the key reaches the state's own change, which it marks.
+    m = _persons(site, "nc")["map"]
+    assert (m["low_pct"], m["high_pct"]) == (-7.0, 0.0)
+    assert m["description"] == ("Each county is shaded by its change from October 2024 to October 2025. Every county's change is 0.0%, "
+                                "and North Carolina's own is −6.7%.")
     # Arizona prints neither: no map and nothing in its place. The note of its table of rows has
     # said why, once, and the table has no column of dashes.
     yc = _persons(site, "yc")

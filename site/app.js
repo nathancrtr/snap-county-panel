@@ -375,7 +375,7 @@ function buildState(ctx, { s, geo }, main) {
     h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
     bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
     chartSec, others,
-    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry), monthsSection(s, bm, ui));
+    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry, jump), monthsSection(s, bm, ui));
   return s.name;
 }
 
@@ -404,7 +404,7 @@ function rowsSection(ctx, s, bm, ui, carry) {
     tb.note, table);
 }
 
-function mapSection(s, bm, geo, carry) {
+function mapSection(s, bm, geo, carry, jump) {
   const info = bm.map;
   // No map where no change can shade it: the table's note has said why, and that is enough.
   if (!info.drawn || !geo) return null;
@@ -412,31 +412,47 @@ function mapSection(s, bm, geo, carry) {
   const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
   const combinedOf = (f) => (f.properties.combined
     ? bm.combined.find((c) => c.units.length === f.properties.units.length && c.units.every((u) => f.properties.units.includes(u))) : null);
-  const valueOf = (f) => {
+  const changeOf = (f) => {
     const c = combinedOf(f);
-    if (c) return { change: c.change_pct, dev: c.deviation_pts };
-    const r = byId.get(f.properties.units[0]);
-    return { change: r?.[info.change_key], dev: r?.deviation_pts };
+    return c ? c.change_pct : byId.get(f.properties.units[0])?.[info.change_key];
   };
   const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
+  // Each end's places with their counts and changes, as the data says them.
   const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
     h("h3", {}, e.label),
-    h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id, carry) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
+    h("ul", { class: "find-list" }, e.entries.map((x) => h("li", {}, h("a", { href: unitHash(x.source_unit_id, carry) }, names.get(x.source_unit_id)),
+      h("span", {}, x.text))))));
   const keySlot = h("div", { class: "keyline" });
   const slot = h("div", { class: "map-wrap" });
   drawn(slot, (el) => {
     const t = tokens();
-    const color = d3.scaleLinear([-info.extent_pts, 0, info.extent_pts], [t.divNeg, t.divMid, t.divPos]).clamp(true);
-    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: info.title,
-      fillOf: (f) => { const v = valueOf(f).dev; return v == null ? null : color(v); },
-      tipOf: (f) => `${nameOf(f)}: ${fmtPct(valueOf(f).change)}`,
+    const color = changeColor(info, t);
+    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: `${info.title}. ${info.description}`,
+      fillOf: (f) => { const v = changeOf(f); return v == null ? null : color(v); },
+      tipOf: (f) => { const v = changeOf(f); return `${nameOf(f)}: ${v == null ? info.hatch_label : fmtPct(v)}`; },
       hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0], carry) : null) }));
-    keySlot.replaceChildren(ramp({ color, domain: [-info.extent_pts, info.extent_pts], ticks: info.ticks, width: Math.min(340, widthOf(keySlot)),
-      hatchLabel: info.hatch_label, label: info.ticks.map((k) => k.label).join(", ") }));
+    keySlot.replaceChildren(ramp({ color, domain: [info.low_pct, info.high_pct], ticks: info.ticks, mark: info.mark,
+      width: Math.min(340, widthOf(keySlot)), hatchLabel: info.hatch_label, label: info.description }));
   });
+  const [before, after] = info.table_note.split(info.table_link);
   return h("section", { class: "sec", id: "map" },
     h("h2", {}, info.title),
-    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot, lists)));
+    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot,
+      h("p", { class: "chart-note" }, info.description, " ", before,
+        jump("rows", info.table_link), after),
+      lists)));
+}
+
+/**
+ * The map's colors: a fall in the home tile map's purple and a rise in gold, from the pale end at
+ * no change, each as deep as the change is large against the larger of the state's two ends,
+ * so one depth means one size of change on either side (docs/site/design.md, *Encodings*).
+ */
+function changeColor(info, t) {
+  const most = Math.max(-info.low_pct, info.high_pct) || 1;
+  // Interpolated as the tile map's scale is (d3's default, in RGB), so one depth is one color on both.
+  const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
+  return (v) => (v < 0 ? fall(Math.min(1, -v / most)) : rise(Math.min(1, v / most)));
 }
 
 function monthsSection(s, bm, ui) {
