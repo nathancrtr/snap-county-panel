@@ -663,7 +663,9 @@ the page computes nothing but pixel positions. Built 2026-10-23:
         from the series and refused when the series contradicts it).
       - `agreement`: `kind` (`same` or `within`), `pct`, and the `months`,
         `first` and `last` it covers, the months the chart draws.
-      - `chart`: `title`, `note` (first, one sentence of 25 words or fewer
+      - `chart`: `title`, `note` (first, where the state's line has gaps
+        inside its span because not every row has a count, a sentence
+        saying how many months are not drawn; then one sentence of 25 words or fewer
         naming each one-month event the chart draws and what it means, in
         the month table's words, as "October 2025: benefits were issued
         late, so the count is a fraction of a normal month."; the shutdown

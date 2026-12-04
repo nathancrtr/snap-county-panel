@@ -741,6 +741,21 @@ def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
     return sentence
 
 
+def partial_gap_note(name: str, rows: dict, words: dict) -> str | None:
+    """The sentence that says why a state's line has gaps inside its own span: the months in
+    which not every row has a count are not drawn (Indiana, whose reports come county by
+    county). None where the line has no such gap."""
+    drawn = sorted(m for m, r in rows.items() if r.usable and r.value is not None)
+    if not drawn:
+        return None
+    gaps = [m for m, r in rows.items() if drawn[0] < m < drawn[-1] and not r.usable and "partial_month" in r.flags]
+    if not gaps:
+        return None
+    n = len(gaps)
+    which = f"the {number_word(n)} months" if n > 1 else "the month"
+    return f"{name}'s line is not drawn in {which} in which not every {words['one']} has a count."
+
+
 def chart_rules(breaks: list[str]) -> list[dict]:
     """The vertical rules a chart of counts draws: July 2025, and each break in the series.
     A break in July 2025 itself is one rule."""
@@ -866,6 +881,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         event = event_note(rows, start, end, words)
         if event:
             note_bits.insert(0, event)
+        gap = partial_gap_note(name, rows, words)
+        if gap:
+            note_bits.insert(0, gap)
         chart = {
             "title": f"{mw['title']} in {name}, by month", "note": " ".join(note_bits) or None,
             "start": start, "end": end, "since_2023": start < SINCE,

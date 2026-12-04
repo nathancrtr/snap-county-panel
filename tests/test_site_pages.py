@@ -553,6 +553,20 @@ def test_a_chart_names_the_one_month_events_it_draws(site):
     assert "shutdown" not in (_persons(site, "ya")["chart"]["note"] or "")
 
 
+def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
+    # Indiana's line is drawn in the months every county's report is on file: two gaps inside
+    # its span, three months, are said; a partial month after its last drawn month is not.
+    rows = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(9),
+            "2025-04": _row(None, "partial_month", usable=False), "2025-05": _row(None, "partial_month", usable=False),
+            "2025-06": _row(8), "2025-07": _row(None, "partial_month", usable=False)}
+    words = {"one": "county", "many": "counties"}
+    assert pages.partial_gap_note("Indiana", rows, words) == (
+        "Indiana's line is not drawn in the three months in which not every county has a count.")
+    assert pages.partial_gap_note("Indiana", {m: r for m, r in rows.items() if m != "2025-04" and m != "2025-05" and m != "2025-02"}, words) is None
+    one = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(9)}
+    assert pages.partial_gap_note("Indiana", one, words) == "Indiana's line is not drawn in the month in which not every county has a count."
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
     # 850 / 840 - 1 = 1.190476 percent.
