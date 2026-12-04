@@ -43,7 +43,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
     check_words, count, date_name, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     signed_pct, word_count, words_list,
 )
@@ -778,29 +778,48 @@ NOTED_EVENTS = tuple(f for f in BAD_END_FLAGS if f != "shutdown_nov2025")
 EVENT_NOTE_WORDS = 25  # the longest a chart's sentence about its event months may be
 
 
-def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
-    """One sentence naming the event months a chart draws between start and end and what each
-    flag means, in the words of the month table's notes ("October 2025: benefits were issued
-    late, so the count is a fraction of a normal month."). The points stay drawn; this says why
-    they look as they do. None where the chart draws no such month."""
+def event_months(rows: dict, start: str, end: str) -> dict[str, list[str]]:
+    """flag -> the months between start and end a chart draws that carry it, for the one-month
+    events a chart says something about (every one but the shutdown month, which is its band)."""
     by_flag: dict[str, list[str]] = {}
     for m, r in sorted(rows.items()):
         if start <= m <= end and r.usable and r.value is not None:
             for f in NOTED_EVENTS:
                 if f in r.flags:
                     by_flag.setdefault(f, []).append(m)
+    return by_flag
+
+
+def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
+    """What a chart says of the event months it draws between start and end, a sentence for
+    each kind ("Benefits for October 2025 were issued late, so that month's count is a fraction
+    of a normal month."). The points stay drawn; this says why they look as they do. None where
+    the chart draws no such month."""
+    by_flag = event_months(rows, start, end)
     if not by_flag:
         return None
-    parts = []
-    for f in NOTED_EVENTS:
-        if f in by_flag:
-            phrase = flag_phrase(f, **words)
-            parts.append(f"{month_list(by_flag[f])}: {phrase[0].lower()}{phrase[1:]}")
-    sentence = "; ".join(parts) + "."
-    sentence = sentence[0].upper() + sentence[1:]
+    sentence = " ".join(EVENT_SENTENCES[f][len(by_flag[f]) > 1].format(months=month_list(by_flag[f])) for f in NOTED_EVENTS if f in by_flag)
     if word_count(sentence) > EVENT_NOTE_WORDS:
         raise PageError(f"a chart's event sentence is over {EVENT_NOTE_WORDS} words: {sentence}")
     return sentence
+
+
+POINT_LABEL_FACTOR = 2.0  # an event month is labeled at its point where its count is under half or over twice the month before
+
+
+def point_labels(rows: dict, start: str, end: str) -> list[dict]:
+    """The event months a chart labels at the point itself: the ones whose count is under half
+    or over twice the drawn month before, where a reader would otherwise take the point for an
+    error (Ohio's October 2025, a tenth of September)."""
+    drawn = [m for m, r in sorted(rows.items()) if r.usable and r.value is not None]
+    before = dict(zip(drawn[1:], drawn))
+    out = []
+    for flag, months in event_months(rows, start, end).items():
+        for m in months:
+            prev = rows[before[m]].value if m in before else None
+            if prev and not (prev / POINT_LABEL_FACTOR <= rows[m].value <= prev * POINT_LABEL_FACTOR):
+                out.append({"month": m, "label": f"{EVENT_LABELS[flag]}, {month_name(m)}"})
+    return sorted(out, key=lambda r: r["month"])
 
 
 def partial_gap_note(name: str, rows: dict, words: dict) -> str | None:
@@ -935,9 +954,6 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         note_bits = []
         if any(set(r["fns_flags"]) & FIRST_RELEASE_FLAGS for r in series_months if r["fns_value"] is not None and r["month"] in fns_drawn):
             note_bits.append("Hollow points are FNA's first release and will be revised.")
-        if agree and agree["pct"] < 0.5:
-            since = agree["first"] if agree["first"] > min(pairs) else None
-            note_bits.append(f"The two lines overlap. The counts are {agreement_words(agree, since)}.")
         rules = chart_rules([break_month] if break_month else [])
         start, end = drawn[0], max(drawn[-1], *fns_drawn) if fns_drawn else drawn[-1]
         event = event_note(rows, start, end, words)
@@ -951,6 +967,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             "start": start, "end": end, "since_2023": start < SINCE,
             "lines": ([f"{name}'s count", "FNA's count"] if fns_drawn else [f"{name}'s count"]),
             "rules": [r for r in rules if start <= r["month"] <= end],
+            "point_labels": point_labels(rows, start, end),
         }
 
         months, months_note = _month_table(st, name, measure, words, series_months, unit_rows, unit_names, files_of,
@@ -1423,7 +1440,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                          "state_changes": s_chs},
             "sentence": sentence,
             "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
-                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words)},
+                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words),
+                      "point_labels": point_labels(own, start, end)},
             "index": index,
             "month_notes": month_notes,
             "months_note": months_note,
@@ -1711,8 +1729,10 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
     if not fns_measures:
         return None
     by_measure, outside_months, diffs = {}, set(), {}
+    event_months_of: dict[str, set[str]] = {}
     for measure in fns_measures:
         months = doc["series"][measure]["months"]
+        flags_of = {r["month"]: set(r.get("flags") or ()) for r in months}
         pairs = differences(months)
         diff = {m: _off(a, b) for m, (a, b) in pairs.items()}
         diffs[measure] = diff
@@ -1739,11 +1759,19 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
             lead = f"{name}'s count of {noun} is within 2 percent of FNA's in {len(shared) - len(out):,} of {span}."
         if len(shared) == 1:
             lead = lead.replace("in that month", f"in {span}")
+        # A one-month event is no measure of how the two counts compare: the line leaves it out,
+        # the chart's note says so, and the month keeps its figure in the table under the chart.
+        events = {f: [m for m in shared if f in flags_of[m]] for f in NOTED_EVENTS}
+        left_out = {m for ms in events.values() for m in ms}
+        event_months_of[measure] = left_out
+        note = "The shaded band is 98 to 102 percent." + "".join(
+            f" The line leaves out {month_list(ms)}, {EVENT_ASIDES[f]}." for f, ms in events.items() if ms)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
-            "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": "The shaded band is 98 to 102 percent.",
+            "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
                       "band": [100.0 - TOLERANCE_PCT, 100.0 + TOLERANCE_PCT], "start": shared[0], "end": shared[-1]},
-            "series": [{"month": r["month"], "pct": 100.0 * r["ratio"] if r["ratio"] is not None else None}
+            "series": [{"month": r["month"], "pct": 100.0 * r["ratio"] if r["ratio"] is not None else None,
+                        "drawn": r["ratio"] is not None and r["month"] not in left_out}
                        for r in months if shared[0] <= r["month"] <= shared[-1]],
         }
     outside = []
@@ -1765,9 +1793,11 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
         # A long list is a table; the sentence gives how many months and how far apart.
         first, last = outside[0]["month"], outside[-1]["month"]
         lead = f"Either count is more than 2 percent from FNA's in {len(outside):,} months from {month_name(first)} to {month_name(last)}."
+        # The ranges are of ordinary months: a one-month event is named and left out of them.
+        events = sorted({r["month"] for r in outside for k in fns_measures if r["month"] in event_months_of[k]})
         ranges = []
         for k in fns_measures:
-            ds = [r["pct"][k] for r in outside if r["pct"][k] is not None]
+            ds = [r["pct"][k] for r in outside if r["pct"][k] is not None and r["month"] not in event_months_of[k]]
             if ds:
                 ranges.append((MEASURE_WORDS[k]["noun"], min(ds), max(ds)))
         parts = []
@@ -1775,7 +1805,8 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
             whose, of = (f"{name}'s count", "FNA's") if i == 0 else ("its count", "it")
             parts.append(f"{whose} of {noun} ran from {_side(lo, of)} to {_side(hi, 'it')}")
         if parts:
-            lead += " In those months " + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + "."
+            lead += (" In those months" + (f", apart from {month_list(events)}," if events else "") + " "
+                     + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + ".")
     n = len(outside)
     return {"measures": fns_measures, "by_measure": by_measure, "outside": outside, "outside_lead": lead,
             "outside_table": [{"key": k, "label": f"{MEASURE_WORDS[k]['noun'].capitalize()}, from FNA's"} for k in fns_measures] if table else None,

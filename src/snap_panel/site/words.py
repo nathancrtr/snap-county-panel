@@ -128,6 +128,24 @@ MEASURE_WORDS: dict[str, dict[str, str]] = {
     "persons_adults": {"label": "Adults", "noun": "adults", "one": "adult", "title": "Adults receiving SNAP"},
     "persons_children": {"label": "Children", "noun": "children", "one": "child", "title": "Children receiving SNAP"},
 }
+# A one-month event a chart draws, as the chart's sentence about it: for one month and for
+# several. {months} is the months in words ("October 2025", "November and December 2024").
+EVENT_SENTENCES = {
+    "issuance_delayed": ("Benefits for {months} were issued late, so that month's count is a fraction of a normal month.",
+                         "Benefits for {months} were issued late, so those months' counts are a fraction of a normal month."),
+    "unexplained_spike": ("{months} is a one-month jump the source does not explain.",
+                          "{months} are one-month jumps the source does not explain."),
+    "disaster_period": ("{months} is marked as a disaster period.", "{months} are marked as a disaster period."),
+}
+# The same events after a month's name and a comma, where a chart of the state's count against
+# FNA's leaves the month out of its line.
+EVENT_ASIDES = {
+    "issuance_delayed": "when benefits were issued late",
+    "unexplained_spike": "a one-month jump the source does not explain",
+    "disaster_period": "marked as a disaster period",
+}
+# And as the label beside the point, where the count is under half or over twice the month before.
+EVENT_LABELS = {"issuance_delayed": "Benefits issued late", "unexplained_spike": "One-month jump", "disaster_period": "Disaster period"}
 # The federal agency at its first mention on a page; FNA after that (AGENTS.md, decided 2026-10-28).
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 FNA_GLOSS = ("USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "

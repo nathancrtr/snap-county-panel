@@ -541,17 +541,20 @@ def test_a_county_two_rows_serve_is_counted_once_and_neither_row_has_a_share(sit
 
 def test_a_chart_names_the_one_month_events_it_draws(site):
     # Colorado's October 2025 is an unexplained spike, drawn: the state chart's note and each
-    # office's say so first, in the month table's words. Arkansas's October 2024 disaster month
-    # is said the same way. A chart with no such month says nothing of the kind.
-    spike = "October 2025: a one-month jump the source does not explain."
+    # office's say so first, in a sentence. Arkansas's October 2024 disaster month is said the
+    # same way. A chart with no such month says nothing of the kind.
+    spike = "October 2025 is a one-month jump the source does not explain."
     assert _persons(site, "ye")["chart"]["note"].startswith(spike)
     assert _table_month(_persons(site, "ye"), "2025-10")["notes"][0].startswith("A one-month jump the source does not explain")
     assert site["units/ye/a.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == spike
-    assert _persons(site, "yd")["chart"]["note"].startswith("October 2024: marked as a disaster period.")
-    assert site["units/yd/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == "October 2024: marked as a disaster period."
+    assert _persons(site, "yd")["chart"]["note"].startswith("October 2024 is marked as a disaster period.")
+    assert site["units/yd/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == "October 2024 is marked as a disaster period."
     assert site["units/ya/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] is None
     # The shutdown month is the chart's band, already labeled: no sentence.
     assert "shutdown" not in (_persons(site, "ya")["chart"]["note"] or "")
+    # No point is labeled: Colorado's spike month equals the month before, and Arkansas's
+    # disaster month is 700 against 900.
+    assert all(_persons(site, st)["chart"]["point_labels"] == [] for st in ALL)
 
 
 def test_a_charts_event_sentence_names_only_the_months_the_chart_draws():
@@ -561,20 +564,35 @@ def test_a_charts_event_sentence_names_only_the_months_the_chart_draws():
     words = {"one": "county", "many": "counties"}
     rows = {"2025-01": _row(10), "2025-03": _row(30, "unexplained_spike"), "2025-06": _row(10), "2025-09": _row(40, "unexplained_spike"),
             "2025-10": _row(10), "2025-11": _row(None, "unexplained_spike", usable=False), "2025-12": _row(9, "issuance_delayed", usable=False)}
-    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025: a one-month jump the source does not explain."
-    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025: a one-month jump the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025 is a one-month jump the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025 are one-month jumps the source does not explain."
     assert pages.event_note(rows, "2025-10", "2025-12", words) is None
 
 
 def test_a_charts_event_sentence_is_refused_past_twenty_five_words():
-    # Two kinds of event in one chart come to 26 words: the build stops and prints the sentence.
+    # Two kinds of event in one chart come to 30 words: the build stops and prints them.
     words = {"one": "county", "many": "counties"}
     rows = {"2025-01": _row(10, "issuance_delayed"), "2025-03": _row(30, "unexplained_spike"), "2025-05": _row(8, "disaster_period")}
-    with pytest.raises(PageError, match="event sentence is over 25 words: January 2025: benefits were issued late"):
+    with pytest.raises(PageError, match="event sentence is over 25 words: Benefits for January 2025 were issued late"):
         pages.event_note(rows, "2025-01", "2025-03", words)
-    # One kind, 16 words, passes.
+    # One kind, 18 words, passes; two months of it make the count plural.
     assert pages.event_note(rows, "2025-01", "2025-02", words) == (
-        "January 2025: benefits were issued late, so the count is a fraction of a normal month.")
+        "Benefits for January 2025 were issued late, so that month's count is a fraction of a normal month.")
+    two = {**rows, "2025-02": _row(11, "issuance_delayed")}
+    assert pages.event_note(two, "2025-01", "2025-02", words) == (
+        "Benefits for January and February 2025 were issued late, so those months' counts are a fraction of a normal month.")
+
+
+def test_an_event_month_far_from_the_month_before_is_labeled_at_its_point():
+    # October is a tenth of September: labeled. A jump to 1.9 times the month before is not, and
+    # one to 2.5 times is. The shutdown month is the band's, never a label. The first drawn
+    # month has no month before it.
+    rows = {"2025-08": _row(1000, "disaster_period"), "2025-09": _row(1000), "2025-10": _row(100, "issuance_delayed"),
+            "2025-11": _row(20, "shutdown_nov2025"), "2025-12": _row(1000), "2026-01": _row(1900, "unexplained_spike"),
+            "2026-02": _row(1000), "2026-03": _row(2500, "unexplained_spike")}
+    assert pages.point_labels(rows, "2025-08", "2026-03") == [
+        {"month": "2025-10", "label": "Benefits issued late, October 2025"}, {"month": "2026-03", "label": "One-month jump, March 2026"}]
+    assert pages.point_labels(rows, "2025-11", "2026-02") == []
 
 
 def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
@@ -707,16 +725,16 @@ def test_a_first_release_is_said_only_of_a_month_that_is_one(site):
     assert _table_month(ya, "2025-09")["notes"] == [] and _table_month(yd, "2025-10")["notes"] == []
     assert ya["chart"]["note"] == "Hollow points are FNA's first release and will be revised."
     # Arkansas's chart says only why its disaster month looks as it does: nothing of first releases.
-    assert yd["chart"]["note"] == "October 2024: marked as a disaster period."
+    assert yd["chart"]["note"] == "October 2024 is marked as a disaster period."
 
 
 def test_agreement_with_fna_is_computed_for_each_state(site):
     # Arizona equals FNA in all 14 published months; Alabama in 13, with October 2025 1.19 percent off.
     yc, ya = _persons(site, "yc"), _persons(site, "ya")
     assert yc["agreement"] == {"kind": "same", "pct": 0.0, "months": 14, "first": "2024-09", "last": "2025-10"}
-    assert yc["chart"]["note"] == "The two lines overlap. The counts are the same in every month both have published."
+    # The chart draws FNA's line under the state's, so its note says nothing of two lines that overlap.
+    assert yc["chart"]["note"] is None
     assert (ya["agreement"]["kind"], ya["agreement"]["pct"], ya["agreement"]["months"]) == ("within", 1.2, 14)
-    assert "overlap" not in ya["chart"]["note"]
     # Colorado's widest month is 1.13 percent, so the counts are within 1.2 percent: rounded up,
     # never to the nearest tenth, which would claim 1.1.
     assert _persons(site, "ye")["agreement"] == {"kind": "within", "pct": 1.2, "months": 14, "first": "2024-09", "last": "2025-10"}
@@ -1186,6 +1204,29 @@ def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
     c = pages._compared("Alabama", three, ["persons"])
     assert c["outside_table"] is None and c["outside_lead"].startswith("The three months")
     assert c["outside_summary"] is None and c["outside_caption"] is None
+
+
+def test_the_notes_pages_ratio_line_leaves_out_a_one_month_event():
+    # March is a month of late benefits, 90 percent below FNA's, among five months apart: the
+    # line leaves it out and the chart's note says so, the table keeps it, and the range of the
+    # other four months (3 to 5 percent above) does not run to 90 below. The shutdown month,
+    # which every chart bands, stays on the line.
+    months = [("2025-01", 1030, []), ("2025-02", 1040, []), ("2025-03", 100, ["issuance_delayed"]), ("2025-04", 1050, []),
+              ("2025-05", 1030, ["shutdown_nov2025"]), ("2025-06", 1000, [])]
+    doc = {"series": {"persons": {"months": [{"month": m, "state_value": a, "fns_value": 1000, "ratio": a / 1000, "flags": f} for m, a, f in months]}}}
+    c = pages._compared("Alabama", doc, ["persons"])
+    chart = c["by_measure"]["persons"]
+    assert chart["chart"]["note"] == "The shaded band is 98 to 102 percent. The line leaves out March 2025, when benefits were issued late."
+    assert [(r["month"], r["drawn"]) for r in chart["series"]] == [
+        ("2025-01", True), ("2025-02", True), ("2025-03", False), ("2025-04", True), ("2025-05", True), ("2025-06", True)]
+    assert chart["series"][2]["pct"] == pytest.approx(10.0)
+    assert c["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in 5 months from January 2025 to May 2025. In those months, apart from "
+        "March 2025, Alabama's count of people ran from 3.0 percent above FNA's to 5.0 percent above.")
+    assert [r["month"] for r in c["outside"]] == ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05"]
+    # With no such month the note is the band's alone.
+    plain = {"series": {"persons": {"months": [r for r in doc["series"]["persons"]["months"] if r["month"] != "2025-03"]}}}
+    assert pages._compared("Alabama", plain, ["persons"])["by_measure"]["persons"]["chart"]["note"] == "The shaded band is 98 to 102 percent."
 
 
 def _notes_with(st, **fields):
