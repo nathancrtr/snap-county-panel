@@ -189,6 +189,7 @@ quirk the parser handles.
 | Tennessee | 95 counties | 2023-01 to 2026-10 | 1.000 | 10 of 44 |
 | Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 36 of 44 |
 | Utah | 29 counties | 2023-01 to 2026-10 | 1.032 | 43 of 44 |
+| Vermont | 15 units | 2023-04 to 2026-10 | 1.000 | 0 of 16 |
 | Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 41 of 44 |
 | Wisconsin | 80 units | 2023-01 to 2026-10 | 0.997 | 0 of 44 |
 
@@ -532,6 +533,18 @@ so adults are persons less children, flagged `derived`, and it gives no age
 for a child. It prints no benefit dollars. The counties sum to the state's
 own row in every month except persons in April 2025, where the row is 20
 short.
+
+**Vermont** publishes one page a month at one address and replaces it,
+keeping only its last ten versions, so the panel holds the 18 months
+archived on December 4, 2026: the versions from December 2025, the live
+file for October 2026, and seven Wayback Machine captures from April 2023
+to September 2025, July 2025 among them. The other 25 of the 43 months from
+April 2023 to October 2026 are in no archived copy and are empty, flagged
+`not_reported`. Persons equal FNA's in all 16 months compared, and
+households are 3 to 11 above FNA's in each. Dollars run from 0.4 percent
+below FNA's to 1.8 percent above. A row the report calls UNKNOWN COUNTY,
+65 to 113 households, has no county. The report counts people under 18 as
+children.
 
 **Virginia** runs 5 to 10 percent above FNA on persons and households in
 every month to May 2026 but November 2025. FNA's figures for June and July

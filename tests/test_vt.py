@@ -543,6 +543,18 @@ def test_the_window_starts_at_the_first_month_reported(monkeypatch):
         _parse([])
 
 
+def test_absent_months_are_the_gaps_in_the_window():
+    # The twenty-five months from April 2023 to October 2026 that no archived copy reports, and the
+    # count the page's sentence about the series gives.
+    import yaml
+
+    from snap_panel.site.commands import NOTES_PATH
+
+    window = vt._months_through(vt.FIRST_MONTH, "2026-10")
+    assert (len(window), len(vt.ABSENT_MONTHS)) == (43, 25) and set(vt.ABSENT_MONTHS) < set(window)
+    assert f"{len(vt.ABSENT_MONTHS)} of the {len(window)} months from April 2023 to October 2026" in yaml.safe_load(NOTES_PATH.read_text())["vt"]["series"]
+
+
 def test_parse_reads_every_archived_copy_once(tmp_path, monkeypatch):
     # The fetch log of 2026-12-04 in small: a capture, a version, the live file and a rerun's line for
     # the unchanged live file (stored: false, the same path). Each archived file is read once.

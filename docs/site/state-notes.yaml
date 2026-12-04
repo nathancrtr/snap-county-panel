@@ -624,6 +624,23 @@ va:
       text: "Virginia's count ran 4.7 to 10.1 percent above FNA's through May 2026, except in November 2025, and closer since."
       check: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
     households: *va_short
+vt:
+  checked: 2026-12-04
+  source: "14 counties and one row, Unknown County, which names no county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
+  ratio: "Vermont's report counts the same number of people as FNA in every month both have, and households above FNA's by under 0.03 percent."
+  series: "The report is posted at one address and overwritten each month, so 25 of the 43 months from April 2023 to October 2026 are in no archived copy and have no count."
+  not_places:
+    "vt:unknown": "not a county; the report's Unknown County row, which names no county"
+  ratio_check:
+    persons: [{same: true}]
+    households: [{beyond: 0, side: above}, {upto: 0.03}]
+  short:
+    persons:
+      text: "Vermont's count of people is the same as FNA's in every month both have published."
+      check: [{same: true}]
+    households:
+      text: "Vermont's count of households is above FNA's by under 0.03 percent in every month both have published."
+      check: [{beyond: 0, side: above}, {upto: 0.03}]
 wi:
   checked: 2026-10-23
   source: "72 counties and eight tribal units (Menominee, on the map, and Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."

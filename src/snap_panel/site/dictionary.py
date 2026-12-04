@@ -162,10 +162,11 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
         }),
     ),
     "persons_children": (
-        ("under 18 where it says so (Louisiana, Oregon, South Dakota)", {
+        ("under 18 where it says so (Louisiana, Oregon, South Dakota, Vermont)", {
             "la": "Louisiana counts people under 18 as children.",
             "or": "Oregon counts people under 18 as children.",
             "sd": "South Dakota counts people under 18 as children.",
+            "vt": "Vermont counts people under 18 as children.",
         }),
         ("under 22 and living with a parent in Ohio", {"oh": "Ohio counts people under 22 who live with a parent as children."}),
         ("undefined in Arizona, Florida, Kansas, Michigan, New Jersey and Utah",
