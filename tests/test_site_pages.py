@@ -356,6 +356,9 @@ def test_the_maps_scale_is_measured_from_places_only():
     assert (info["low_pct"], info["high_pct"]) == (-65.0, 6.0)
     assert "from −65.0% to +5.6%" in info["description"]
     assert not {"mt:unknown", "mt:other"} & {x["source_unit_id"] for e in ends for x in e["entries"]}
+    # A state whose only change is a row that is no place draws no map.
+    assert pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, _map_rows(("mt:other", 20, 50.0)),
+                      {"mt:other": False}) == ({"drawn": False, "change_key": None}, None)
 
 
 def test_one_small_extreme_place_does_not_wash_out_the_rest_of_the_map():
@@ -462,24 +465,6 @@ def test_a_map_where_every_place_fell_is_one_hue_and_says_so():
     combined = [{"units": ["mt:a", "mt:b"], "change_pct": -20.0}]
     info, _ = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, MT_ROWS, MT_PLACE, combined)
     assert (info["low_pct"], info["high_pct"]) == (-34.0, 6.0)
-
-
-def test_the_maps_key_is_set_by_the_places_alone():
-    # Ten counties within 2 points of the state's -18 percent and one row that is no place, 25
-    # points off it (Massachusetts's Suppressed Counts). The 90th percentile of the ten counties'
-    # distances is 2, so the key is +-2 points; with the row in it would be 25.
-    table = [{"source_unit_id": f"xx:{i}", "deviation_pts": d, "change_12_pct": -18.0 + d}
-             for i, d in enumerate([-2.0, -1.5, -1.0, -0.5, 0.0, 0.3, 0.6, 1.0, 1.4, 1.8])]
-    table.append({"source_unit_id": "xx:other", "deviation_pts": 25.0, "change_12_pct": 7.0})
-    is_place = {r["source_unit_id"]: r["source_unit_id"] != "xx:other" for r in table}
-    state_change = {"key": "twelve_months", "from_month": "2025-09", "pct": -18.0}
-    info, extremes = pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table, is_place)
-    assert info["extent_pts"] == 2.0
-    assert [t["label"] for t in info["ticks"]] == ["−20% or lower", "−18.0%, Massachusetts", "−16% or higher"]
-    assert "xx:other" not in {u for e in extremes for u in e["units"]}
-    # A state whose only change is a row that is no place draws no map.
-    assert pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table[-1:],
-                      {"xx:other": False}) == ({"drawn": False, "change_key": None}, None)
 
 
 def test_an_incomplete_month_says_how_many_rows_or_reports_it_has():
