@@ -17,6 +17,57 @@ he answers it. This note is the place to change a rule.
 | Scope of v1 | A descriptive explorer: counts, paths, flags, provenance, download | A narrative layer; anything estimated rather than counted; benefit dollars |
 | Hosting | A static site with its data public: the per-state JSON the page reads and the Parquet it is built from | A server; a private preview tier (the repo goes public, or the data is mirrored, when the page does) |
 
+## Decisions (2026-12-03)
+
+Nathan reviewed mockups of a restructured page on 2026-12-03 and ruled on
+them. Each of the six decisions replaces part of what stands in this note.
+The sections that describe the three levels (*The object is a path*, *The
+three levels*, *Mechanism panels (v1.1)*, *Encodings*) still describe the
+page as built, and are rewritten with the pages. The data the new pages
+read is built (*Data contract*: `page`, `flows`, `home` and `notes.json`),
+beside everything the page as built reads, which is unchanged.
+
+| Decision | Choice | Replaces |
+| --- | --- | --- |
+| 1. Counts first | State and county pages lead with the latest count and its month. Two changes are always printed with their months: from twelve months earlier, and from July 2025. No control chooses a baseline. July 2025 is a named comparison | The path as the object and July 2025 as the frame of every chart (*The object is a path*); "Move the baseline" in *What the page must never do*, of which "not a control on the page" stands |
+| 2. A state page is a reference and an index | A reference for the state's own series and an index to its counties, in this order: headline, comparison sentence, chart, county table, map, the state's month-by-month table with a source file per month. The application and closure charts (Louisiana, California, North Carolina) move to a page of their own. Flag months, fetch dates and long notes move to the state's section of a notes page | The reading order of *Level 1: a state*; the panels on the state page (*Mechanism panels (v1.1)*, *Where and what*), whose rules for what a panel draws stand |
+| 3. FNA's count is on every state chart and out of the headline | One headline number, the state's count. The comparison with FNA is a sentence | "The headline number" of 2026-10-23, for the headline: the ratio is no longer printed beside it. Both series are still drawn together |
+| 4. The notes page is the one full account of each state's caveats | It replaces the known-issues page. A state page keeps only what changes a number a reader would quote. A new caveat goes on the notes page; it reaches a first view only when a reader quoting the number would otherwise say something false, in 25 words or fewer | The known-issues page (2026-11-03) and the standing notes under a state's path |
+| 5. Words, not schema | A flag's code name (`fns_gap`, `month_end_count`) appears on the page only in the notes page's glossary, in parentheses, and in the downloads. Everywhere else a flag is a phrase in words | Flags printed by code name with a legend (*Encodings*, *Flags*) |
+| 6. The home page | Says what the dataset is, gives a line of coverage facts, a search box, the national chart as a count, and a table of all 51 that doubles as the coverage table. The tile map stays, below the table | The order of *Level 0: the country*: the national path as a percent change and the tile grid as the entry |
+
+Rules that follow from them, which `site/pages.py` and `site/words.py`
+hold and `tests/test_site_pages.py` tests:
+
+- **The headline month** of a series is its latest month that has a count,
+  is complete and carries none of the four one-month event flags
+  (`periods.BAD_END_FLAGS`). A county's is its own.
+- **A change** is from twelve months before the headline month, the same
+  calendar month a year earlier, and from July 2025; in July 2026 the two
+  are one. It is not printed, and a dash stands in its place, when either
+  month has no count or an incomplete one, when either is a one-month
+  event, or when a series break falls between them, and the reason is said
+  in words once.
+- **The comparison with FNA** is one sentence about the latest month both
+  have a count for that is no event in the state's series: FNA's count,
+  whether that month is FNA's latest, whether it is a first release, and
+  how far the state's count is from it. A second, hand-written sentence of
+  20 words or fewer follows where the state has one
+  (`docs/site/state-notes.yaml`, `short`), its figures checked against the
+  series at build time.
+- **Agreement** between the two counts is computed per measure and said as
+  it is: the same in every month both have published, or within the
+  largest difference rounded up to a tenth of a percent.
+- **Nothing is persons by assumption.** Every block is keyed by measure
+  and `opens_on` names the measure a page opens on, so a state that
+  publishes households and no persons needs no new field. The share of
+  residents exists for persons alone and is null elsewhere.
+- **A sentence is data.** Every label, caption and paragraph the new
+  pages print is built in Python and carried in the JSON. The build
+  refuses one that carries a flag's code name, "unit", "jurisdiction",
+  "funding lapse" or "flagged", and a flag with no phrase in
+  `site/words.py` `FLAG_PHRASES`.
+
 ## Who it is for, and what each gets
 
 Three readers, one page. The hierarchy serves them in order of how far
@@ -551,6 +602,120 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     carrying `series_break` with the segment it opens). Each state page
     links to its section (`#/known-issues?state=<st>`) and every footer to
     the page. Written by a full build only, like the manifest.
+  - For the restructured pages (*Decisions (2026-12-03)*; rules in
+    `site/pages.py`, words in `site/words.py`), beside all of the above,
+    which is unchanged:
+    - `states/<st>.json` gains `page`: `opens_on`, the measure the page
+      opens on (the first of the page's measures the state publishes;
+      persons for all 26); `measures`, each with its `key`, `label`, `noun`
+      and `clause`, the 15 words or fewer printed beside the measure
+      control where the source sets or leaves open who is an adult or a
+      child (`site/dictionary.py` `DEFINITIONS`, from which the
+      dictionary's two entries are assembled, so the two cannot disagree),
+      else null; `row_words`, the state's word for its rows (`one`,
+      `many`; `rows` in `state-notes.yaml`, county and counties without
+      it), `rows_heading`, `places`, `places_single` and `places_text`
+      ("83 counties and 2 combined rows"); `source_sentence`; `rows`, one
+      per row in the state file's order with its `name`, `is_place` and
+      `label`, what the row is in words where it is not one county
+      (hand-written in `not_places` for a row that is no place, which the
+      build requires, and "covers ..." with the Census names for a row of
+      several counties); `files`, the state's distinct archived files
+      (`path`, `name`, `fetched_on`, `fetched_text`); `band`, the shutdown's
+      dates; `notes_link` and `notes_anchor`; and `by_measure`, keyed by
+      measure:
+      - `headline`: `month`, `value`, `text`, `label`, `changes` (each with
+        `key`, `from_month`, `to_month`, `pct`, `text`, `label`, and
+        `reason` and `reason_kind` where it is not printed), `share` (the
+        count over the 2025 population of the state's places, with its
+        label; persons only, null otherwise) and `note`, the sentence that
+        says why a dash is printed.
+      - `comparison`: `sentence`, `short` (the state's hand-written second
+        sentence for the measure, or null) and `text`, the two together;
+        `month`, `fns_value`, `state_value`, `difference_pct` and
+        `first_release`. A measure FNA does not publish has a sentence
+        saying so and no month.
+      - `break_month` and `break_sentence` where the series has a break
+        (`break` in `state-notes.yaml`, 25 words or fewer, its slots filled
+        from the series and refused when the series contradicts it).
+      - `agreement`: `kind` (`same` or `within`), `pct`, and the `months`,
+        `first` and `last` it covers, the months the chart draws.
+      - `chart`: `title`, `note`, `start`, `end`, `since_2023` (whether a
+        control for "since 2023" is worth offering), `lines` and `rules`
+        (July 2025, and each break). The chart's values are the `series`
+        the state file already carries.
+      - `months`, newest first: `month`, `state_value`, `fns_value`,
+        `difference_pct` (the state's count against FNA's, where the month
+        is complete), `notes` (the month's flags in words; a flag on some
+        rows only says how many) and `files`, indexes into the page's
+        `files` of every archived file the month's rows were read from
+        (56 a month in Montana, up to 92 in Indiana). `months_note` says
+        once what holds for a long run of months (Texas's State Office row
+        has no count from September 2025); `months_caption`.
+      - `rows`, in the state file's order of units: `source_unit_id`,
+        `value` at the headline month, `change_12_pct`, `change_july_pct`,
+        `share_pct` (persons only) and `deviation_pts`, the row's change
+        less the state's, for the change the map shades by.
+        `rows_caption` names the months; `change_columns` labels the
+        change columns. No sparkline series.
+      - `map`: `drawn`, and when drawn `change_key` (the first change the
+        state's headline prints: `change_12_pct`, else `change_july_pct`),
+        `from_month`, `to_month`, `title`, `center_pct` (the state's own
+        change), `extent_pts` (the 90th percentile of the rows' distance
+        from it, rounded up, at least 1), `ticks` and `hatch_label`; when
+        not, the `sentence` saying why. `extremes`: the three places
+        at each end of that change, each group with the `label` that is
+        true of it ("Largest falls" and "Smallest falls" where every place
+        fell). `combined`: for each combined
+        map feature, the rows' counts summed and the change from the sums.
+    - `states/<st>.json` gains `flows`, null for a state with no panel:
+      `title`, `link`, `intro`, `waiver_sentence` (the waiver's end and
+      clock month, stated and never drawn), and `panels`, each with its
+      `id`, `title`, `labels` (every value it draws or tabulates, named as
+      the source names it), `note` (25 words or fewer, `panel_short` in
+      `state-notes.yaml`) with `note_anchor`, the id of the paragraph of
+      the state's notes section it shortens, `row_notes` (each period's
+      flags in words) and `not_drawn` (which periods are not drawn and
+      why). The rows stay in `mechanism`.
+    - `units/<st>/<code>.json` gains `page`: `title`, `label`, `state`,
+      `opens_on`, `measures`, `facts`, `source_sentence`, `band`,
+      `notes_link`, `notes_anchor`, and `by_measure`: `headline` (as a
+      state's, with `state_changes`, the state's changes over the same
+      months), `sentence` (the opening sentences: the count and its month,
+      the share of residents, the changes, the state's), `chart`, `index`
+      (the row and its state, each 100 at the first month both are drawn:
+      `base_month`, `title`, and `months`, `unit` and `state` as parallel
+      lists) and `month_notes` (month to the row's own flags in words).
+      The table's rows are the `months` the unit file already carries.
+    - `national.json` gains `home`, built for every panel state whichever
+      states a build names: `heading`, `opening`, `facts` and
+      `coverage_line`; `country` (FNA's national count: `headline` with
+      the two changes, `chart`); `states`, all 51 in order of name, each
+      with `whose` (`state`, the state's own count, or `fna`), `measure`
+      and `noun`, `county_data` ("67 counties", or "state total only"),
+      the months `held`, `month`, `value`, the two changes, `against_fna`
+      (over the last twelve months both have published: "the same",
+      "within 0.1 percent", "within 2 percent" or "differs, see notes")
+      and `fna`, FNA's own latest count and changes, which the tile map
+      shades by; `tile_key`; `data`, the Parquet's rows, columns and
+      measures; and the notes under the table.
+    - `notes.json` (a full build only): `title`, `intro`, `general` (the
+      entries under `notes` in `docs/site/known-issues.yaml`, the general
+      notes in the new pages' words), `glossary` (one entry per term a
+      table can print, with `text` and the `codes` it stands for, the one
+      place a code name is printed) and `states`, one section per panel
+      state in order of name: `counted`; `comparison` (per measure a
+      `lead` sentence, the `agreement`, and the `series` of the state's
+      count as a percent of FNA's with its chart's title and band; and
+      `outside`, every month in which either count is more than 2 percent
+      from FNA's, each a sentence); `standing` (the hand-written ratio and
+      series sentences, the series' flags in words and the measure
+      clauses, each with an `id` and `title`); `events` (dated: the event,
+      coverage and break flags with their months); `flows` (each panel's
+      notes as paragraphs with ids, which the chart notes link to);
+      `latest` (the months FNA has not yet published, and those before
+      its counts begin); `fetched` (first date, last date, how many); and
+      `checked`. `known-issues.json` is unchanged beside it.
   - `manifest.json`: the provenance block and every file a full `site data`
     build wrote (the TopoJSON under `geo/` is `site geo`'s and is not listed). Every file carries the same `built_from` block: the panel's
     hash, each source's vintages in the panel, FNA's data-as-of date and
