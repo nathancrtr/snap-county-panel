@@ -8,7 +8,7 @@ import { dataTable, downloadLink } from "./table.js";
 import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
 import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
-import { notesState, parse } from "./route.js";
+import { notesView, parse } from "./route.js";
 
 const DATA = "../data/site/";
 const METHODS = "../docs/methods.md";
@@ -700,7 +700,11 @@ function outsideTable(cmp, st) {
 
 function buildNotes(ctx, { notes }, main) {
   ctx.report = () => ({});
-  const n = notesState(ctx, notes);
+  // The view's own path and anchor, which render reads after this, for the scroll and the focus.
+  const view = notesView(ctx, notes);
+  const n = view.section;
+  ctx.path = view.path;
+  ctx.anchor = view.anchor;
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
   const ratioChart = (st, m, c) => {
     const table = chartTable([
@@ -728,11 +732,16 @@ function buildNotes(ctx, { notes }, main) {
   const parts = (n) => {
     const cmp = n.comparison;
     const body = {
-      comparison: () => [n.why ? h("p", { id: n.why.id }, n.why.text) : null,
-        cmp ? cmp.leads.map((t) => h("p", {}, t)) : null,
-        cmp?.outside_lead ? h("p", {}, cmp.outside_lead) : null,
-        cmp?.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
-        cmp?.outside_table ? outsideTable(cmp, n.source_id) : null],
+      // The hand-written note opens the comparison where the data says it is about the counts.
+      comparison: () => {
+        const why = n.why ? h("p", { id: n.why.id }, n.why.text) : null;
+        return [n.why?.first ? why : null,
+          cmp ? cmp.leads.map((t) => h("p", {}, t)) : null,
+          cmp?.outside_lead ? h("p", {}, cmp.outside_lead) : null,
+          cmp?.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
+          cmp?.outside_table ? outsideTable(cmp, n.source_id) : null,
+          n.why && !n.why.first ? why : null];
+      },
       counted: () => h("p", {}, n.counted),
       standing: () => n.standing.map(entry("h3")),
       events: () => n.events.map(entry("h3")),
@@ -760,17 +769,19 @@ function buildNotes(ctx, { notes }, main) {
   // The page of every state: the opening, the notes for every state, the index of the states'
   // notes and the glossary.
   const ix = notes.index;
+  // A sentence about a count other than the one the table's note names says which.
+  const shortCell = (r) => (r.short_measure ? [h("span", { class: "muted" }, `${cap(r.short_measure)}: `), r.short] : r.short);
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [h("a", { href: `#/notes/${r.anchor}` }, r.name),
         // A phone has no column for the sentence or the difference, so they ride under the name.
-        r.short ? h("span", { class: "sub narrow-only" }, r.short) : null,
+        r.short ? h("span", { class: "sub narrow-only" }, shortCell(r)) : null,
         r.difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.difference.phrase, r.difference.month)) : null] },
     { label: ix.difference_heading, num: true, cls: "wide-only", tdCls: "nowrap", sort: (r) => r.difference.pct,
       csvLabel: "Difference from FNA (percent)", csv: (r) => r.difference.pct ?? "",
       cell: (r) => [r.difference.text, r.difference.month_label ? h("span", { class: "sub" }, shortMonths(r.difference.month_label, r.difference.month)) : null] },
     { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.difference.month ?? "" },
-    { label: ix.short_heading, cls: "wide-only", tdCls: "short", cell: (r) => r.short },
+    { label: ix.short_heading, cls: "wide-only", tdCls: "short", cell: shortCell, csv: (r) => (r.short_measure ? `${cap(r.short_measure)}: ${r.short}` : r.short ?? "") },
   ];
   ctx.ui.index ??= {};
   // The table is named by its heading and described by the note under it, which says what the difference is.

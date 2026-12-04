@@ -69,3 +69,24 @@ def test_the_addresses_of_the_page_that_held_every_state_still_lead_to_the_notes
     assert shown("#/known-issues?state=az") == "az"
     assert shown("#/known-issues?state=ga") is None
     assert shown("#/known-issues") is None
+
+
+def view(hash: str):
+    """The notes view an address shows: its section's anchor (None for the page of every state),
+    its path and the anchor the page scrolls to."""
+    ctx = js(f"r.parse({json.dumps(hash)})")
+    v = js(f"r.notesView({json.dumps(ctx)}, {json.dumps(NOTES)})")
+    return (v["section"]["anchor"] if v["section"] else None, v["path"], v["anchor"])
+
+
+def test_a_notes_view_has_the_path_of_its_own_address():
+    # An older address of a state's notes is that state's view, at its path, so moving to the
+    # page of every state is a new view, scrolled to the top; and it opens at its own top, not at
+    # the section under the header.
+    assert view("#/notes?chart=az") == ("az", "/notes/az", None)
+    assert view("#/notes/az") == ("az", "/notes/az", None)
+    assert view("#/notes?chart=ca-ca_flows-1") == ("ca", "/notes/ca", "ca-ca_flows-1")
+    assert view("#/notes/az?chart=terms") == (None, "/notes", "terms")
+    assert view("#/known-issues?state=az") == ("az", "/notes/az", None)
+    assert view("#/known-issues?state=ga") == (None, "/notes", None)
+    assert view("#/notes") == (None, "/notes", None)

@@ -67,3 +67,14 @@ export function notesState(ctx, notes) {
   if (ctx.state) return named ?? null;
   return ctx.anchor ? sections.get(ctx.anchor) ?? sections.get(ctx.anchor.split("-")[0]) ?? null : null;
 }
+
+/** The notes view an address shows, from notes.json: its `section` (as `notesState`, null for
+ * the page of every state), the `path` that view has, which is the one its own address gives
+ * (`/notes/az` for Arizona's notes reached at `#/notes?chart=az`), so moving between the page of
+ * every state and a state's notes always counts as a new view, and the `anchor` to scroll to:
+ * none where the anchor names the view itself (`#/notes?chart=az`), which opens at its top. */
+export function notesView(ctx, notes) {
+  const section = notesState(ctx, notes);
+  return { section, path: section ? `/notes/${section.anchor}` : "/notes",
+    anchor: section && ctx.anchor === section.anchor ? null : ctx.anchor };
+}
