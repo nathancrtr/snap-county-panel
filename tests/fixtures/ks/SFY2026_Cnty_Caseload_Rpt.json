@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ks/2026-12-04/SFY2026_Cnty_Caseload_Rpt.pdf",
+  "url": "https://www.dcf.ks.gov/services/ees/Documents/Reports/SFY2026_Cnty_Caseload_Rpt.pdf",
+  "raw_sha256": "416165284cad7ce6cc32c21599024e88d530094ddfc28eedae77bb784c830f4e",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the label layout (SFY2024 on): no title lines, the month on the program line, cover, region charts and Monthly Averages first; a cover that says SFY2025; and July 2025, the baseline month, whose rows carry unexplained_spike"
+}

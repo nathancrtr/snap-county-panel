@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ks/2026-12-04/EESpolicies.html",
+  "url": "https://www.dcf.ks.gov/services/ees/Pages/EESpolicies.aspx",
+  "raw_sha256": "ba8dcd5a7b4077d9e9ce22112b2ba826a52a77a1ed039ee82a2721e63950a9d3",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the page the fetcher reads, linking the Caseload Detail Report of SFY2012 to SFY2027 under three address patterns, beside the PAR and caseload reduction reports it leaves alone"
+}
