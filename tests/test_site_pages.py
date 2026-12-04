@@ -614,6 +614,23 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
     assert pages.said_once(three, "Connecticut's") is None and three == [[derived]] * 3
 
 
+def test_what_a_tables_note_says_once_stays_on_each_month_for_the_csv(site):
+    # Every one of Arkansas's 14 months of adults is computed (two thirds of each count), so the
+    # table's note says so once and no cell does; each month still carries the phrase for the
+    # table's CSV, which has no note. A month whose cell prints all its notes carries no copy.
+    adults = site["states/yd.json"]["page"]["by_measure"]["persons_adults"]
+    phrase = "Computed from figures the source prints"
+    assert adults["months_note"] == "In every month here: computed from figures the source prints."
+    assert len(adults["months"]) == 14 and all(phrase not in r["notes"] and r["notes_csv"][0] == phrase for r in adults["months"])
+    assert _table_month(adults, "2024-10") == {**_table_month(adults, "2024-10"), "notes": ["Marked as a disaster period"],
+                                               "notes_csv": [phrase, "Marked as a disaster period"]}
+    assert all("notes_csv" not in r for r in _persons(site, "yd")["months"])
+    # The county's own table: the phrase the note says once, for every month the county has a count.
+    county = site["units/yd/001.json"]["page"]["by_measure"]
+    assert county["persons_adults"]["months_once"] == [phrase] and phrase not in str(county["persons_adults"]["month_notes"])
+    assert county["persons"]["months_once"] == [] and county["persons"]["months_note"] is None
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
     # 850 / 840 - 1 = 1.190476 percent.
@@ -813,7 +830,7 @@ def test_the_compared_view_never_joins_a_count_to_one_across_a_break(site):
     # October; from September 2024 = 100 it would run 100, ..., 100, 120, 108, a 20 percent rise
     # that is the break and no change in who was counted.
     ix = site["units/yc/001.json"]["page"]["by_measure"]["persons"]["index"]
-    assert (ix["base_month"], ix["segment"], ix["months"]) == ("2025-09", "after_series_break", ["2025-09", "2025-10"])
+    assert (ix["base_month"], ix["months"]) == ("2025-09", ["2025-09", "2025-10"])
     assert ix["unit"] == [100.0, pytest.approx(90.0)] and ix["state"] == [100.0, pytest.approx(90.0)]
     assert ix["title"] == "People receiving SNAP in Delta County and across Arizona, September 2025 = 100"
     # On rows built by hand: the row breaks in March and the state does not. The index starts at
@@ -1312,7 +1329,7 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
             if not ix:
                 continue
             segment = {p["month"]: p["segment"] for p in d["paths"][measure]}
-            assert {segment[m] for m, v in zip(ix["months"], ix["unit"]) if v is not None} == {ix["segment"]}, (rel, measure)
+            assert len({segment[m] for m, v in zip(ix["months"], ix["unit"]) if v is not None}) == 1, (rel, measure)
             if rel[6:8] in ("al", "il"):
                 assert ix["base_month"] == {"al": "2026-05", "il": "2025-07"}[rel[6:8]], (rel, measure)
                 spans += 1
@@ -1327,6 +1344,10 @@ def test_massachusetts_says_once_that_its_counts_leave_out_what_the_source_withh
         assert not any("withheld" in n for r in bm["months"] for n in r["notes"]), measure
     suffolk = real_site["units/ma/25025.json"]["page"]["by_measure"]["persons"]
     assert suffolk["months_note"] == "Each of Suffolk County's counts here leaves out counts the source withheld."
+    # The table's CSV has no note, so every month with a count still carries the phrase for it.
+    for measure, bm in real_site["states/ma.json"]["page"]["by_measure"].items():
+        assert all("Leaves out counts the source withheld" in r["notes_csv"] for r in bm["months"] if r["state_value"] is not None), measure
+    assert suffolk["months_once"] == ["Leaves out counts the source withheld"]
     assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
 
 

@@ -657,9 +657,15 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
             "rows_counted": counted.get(m, 0), "rows": n_rows.get(m, 0),
             "fns_files": fns_files if r["fns_value"] is not None else [],
         })
+    whole = [list(t["notes"]) for t in table]
     once = said_once([t["notes"] for t in table if t["state_value"] is not None], f"{name}'s")
     if once:
         note = f"{note} {once}" if note else once
+    # What the table's note says once is still true of each month, and a reader of the table's CSV
+    # has no note: a month whose cell prints less than its notes carries them all for the download.
+    for t, notes in zip(table, whole):
+        if notes != t["notes"]:
+            t["notes_csv"] = notes
     return table, note
 
 
@@ -1323,7 +1329,7 @@ def compared_index(own: dict[str, Row], srows: dict[str, Row], drawn: list[str])
         r = srows.get(m)
         return 100.0 * r.value / srows[base].value if r and r.usable and r.value is not None and r.segment == state_segment else None
 
-    return {"base_month": base, "segment": segment, "months": months, "unit": [unit(m) for m in months], "state": [state(m) for m in months]}
+    return {"base_month": base, "months": months, "unit": [unit(m) for m in months], "state": [state(m) for m in months]}
 
 
 def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int) -> dict:
@@ -1357,13 +1363,18 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                 phrase = flag_phrase(f, **words)
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
-        months_note = said_once([month_notes[m] for m, r in own.items() if r.value is not None and m in month_notes]
-                                if all(m in month_notes for m, r in own.items() if r.value is not None) else [], f"{title}'s")
+        counted = [m for m, r in own.items() if r.value is not None]
+        before = list(month_notes[counted[0]]) if counted and counted[0] in month_notes else []
+        months_note = said_once([month_notes[m] for m in counted] if all(m in month_notes for m in counted) else [], f"{title}'s")
+        # The phrases the note says once, each true of every month with a count: the table's CSV
+        # puts them back on those months.
+        months_once = [p for p in before if p not in month_notes[counted[0]]] if months_note else []
         month_notes = {m: v for m, v in month_notes.items() if v}
         hm = headline_month(own)
         if hm is None:
             by_measure[measure] = {"headline": None, "sentence": f"{title} has no month with a complete count of {mw['noun']}.",
-                                   "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note}
+                                   "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note,
+                                   "months_once": months_once}
             continue
         chs = changes(own, hm)
         s_chs = changes(srows, hm)
@@ -1388,6 +1399,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
             "index": index,
             "month_notes": month_notes,
             "months_note": months_note,
+            "months_once": months_once,
         }
 
     facts = []
