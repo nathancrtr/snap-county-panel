@@ -1406,7 +1406,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
         "title": title,
         "link": f"{title} ({n} chart{'s' if n != 1 else ''})",
         "intro": (f"{'These charts are' if n != 1 else 'This chart is'} for {name} as a whole, as the state counts "
-                  f"{'them' if n != 1 else 'it'}. FNA publishes {'none of these series' if n != 1 else 'no such series'}, "
+                  f"{'them' if n != 1 else 'it'}. {FNA_FULL} publishes {'none of these series' if n != 1 else 'no such series'}, "
                   f"so {'no chart has an' if n != 1 else 'the chart has no'} FNA line."),
         "waiver_sentence": waiver_sentence(name, doc["waiver"]),
         "panels": out,

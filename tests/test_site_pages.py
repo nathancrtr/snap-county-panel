@@ -1364,6 +1364,9 @@ def test_the_flows_block_links_the_chart_note_to_its_paragraph_and_says_the_waiv
     assert (panel["note"], panel["note_anchor"], panel["not_drawn"]) == ("Each week is placed at its last day.", "nc-nc_timeliness-2", None)
     # The waiver ended August 31, 2025; September, October and December count, November does
     # not, so January 2026 is the first month a case could close.
+    # The page's first mention of the agency gives its name in full.
+    assert flows["intro"] == ("This chart is for North Carolina as a whole, as the state counts it. USDA's Food and Nutrition Administration (FNA) "
+                              "publishes no such series, so the chart has no FNA line.")
     assert flows["waiver_sentence"] == ("A waiver of SNAP's three-month time limit ended in North Carolina counties on August 31, 2025. "
                                         "Under that limit's clock, January 2026 is the first month a case could close.")
     # A row with no count from June 2025 to the latest month is said once, in the state's notes,
