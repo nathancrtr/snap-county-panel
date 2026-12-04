@@ -68,7 +68,7 @@ hold and `tests/test_site_pages.py` tests:
   difference that rounds to 0.0 percent is given as a count ("a difference
   of 4 people"), and equal counts are said once ("and FNA the same"). The
   sentence is the page's first mention of the agency and names it in full
-  (decided 2026-12-04; so do the home page's opening, the notes page's and
+  (2026-12-04; so do the home page's opening, the notes page's and
   the applications page's). A second, hand-written sentence of
   20 words or fewer follows where the state has one
   (`docs/site/state-notes.yaml`, `short`), its figures checked against the
@@ -148,7 +148,7 @@ is the latest count, with its month.
   `break_sentence` when a series break is the reason).
 - **The chart** draws counts from zero: FNA's line in orange, wide and
   light, and the state's in blue, thin, over it, so both show where the
-  two counts are the same (decided 2026-12-04; the key draws each at its
+  two counts are the same (2026-12-04; the key draws each at its
   weight, and no note says the lines overlap). Months with no usable count
   are gaps, FNA's first-release months hollow points. It carries one band,
   the government shutdown, and a rule at July 2025, each labeled, and a
@@ -179,7 +179,7 @@ nothing a reader could quote.
 
 The header on every page carries the site's name, three links (States,
 Notes on the numbers, Get the data) and the search box, which is left off
-the home page, where the large one is in view (decided 2026-12-04). The
+the home page, where the large one is in view (2026-12-04). The
 footer carries the citation, the license, the report link, the panel's
 hash and FNA's as-of date, and the theme control; *Get the data* does not
 repeat the first two.
@@ -231,7 +231,7 @@ July 2025; Ohio's October 2025). The map is shaded by each county's
 difference from the state's change on the diverging scale; a county with
 no change to show is hatched, and the key says so in words. Where no
 change can shade the map (Alabama) there is no map and nothing in its
-place (decided 2026-12-04; the table's note has said why). A state with no
+place (2026-12-04; the table's note has said why). A state with no
 county data has no page, and neither does Georgia, whose source counts
 households only (`site/data.py` `NO_PAGE`).
 
@@ -264,7 +264,7 @@ A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
 row has it; the breadcrumb carries it back.
 
-The compared view covers one series only, the latest (*proposed*,
+The compared view covers one series only, the latest (proposed,
 2026-12-04): the index starts at the first month, after any break, in
 which the row and the state are both drawn, so "May 2026 = 100" is true of
 every point and no line crosses a break. The chart runs over the index's
@@ -303,7 +303,7 @@ a state or unit page scrolls to the section that now holds that chart; a
 mechanism panel's id leads to the applications and closures page. A
 state's address with anything after its code, and a row's with anything
 after its id (`#/state/oh/extra`), open the page as they did. Any other
-address shows Not found (decided 2026-12-04): an unknown state or county,
+address shows Not found (2026-12-04): an unknown state or county,
 a state with no page (asked of `national.json`, so no file is requested
 that is not there), and an address that names no view (`#/garbage`,
 `#/state/OH`, `#/report/x`), which the earlier router answered with the
