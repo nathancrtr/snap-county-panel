@@ -15,7 +15,7 @@ from snap_panel.fetch.archive import read_log, sha256_of
 from snap_panel.fetch.ut import INFO_URL, LANDING_URL, WORKBOOK_URL, LinkMoved, extract_bytes, fetch_ut
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.ut import EXPECTED_COLUMNS, EXTRACT_MEMBER, READ_COLUMNS, STATE_UNIT_ID, parse_records, parse_workbook, read_extract, revisions
+from snap_panel.parse.ut import EXPECTED_COLUMNS, EXTRACT_MEMBER, READ_COLUMNS, STATE_UNIT_ID, parse_records, parse_workbook, read_extract, revisions, withdrawn
 
 FIX = Path(__file__).parent / "fixtures"
 WORKBOOK = FIX / "ut" / "PublicAssist_extended.twbx"
@@ -220,6 +220,14 @@ def test_no_rows_in_the_window_rejected(records):
         _parse(records, first_month="2030-01")
 
 
+def test_children_equal_to_individuals_is_read_with_no_adults(records):
+    # Children are a subset of individuals, so a county-month whose every recipient is a child
+    # (Daggett, July 2025, 29 individuals) is a possible count; only more children than that is not.
+    out = _parse(_edit(records, 202507, "Daggett", NUM_CHILDREN=29))
+    assert _one(out, "ut:49009", "2025-07", "persons_children").value == 29
+    assert _one(out, "ut:49009", "2025-07", "persons_adults").value == 0
+
+
 def test_a_zero_is_read_as_zero(records):
     out = _parse(_edit(records, 202507, "Daggett", NUM_CHILDREN=0))
     assert _one(out, "ut:49009", "2025-07", "persons_children").value == 0
@@ -326,6 +334,21 @@ def test_revisions_name_each_printed_cell_that_differs(records):
     assert revisions(older, older) == []
     # A month only the newer vintage holds is not a revision.
     assert revisions([r for r in older if r.month < "2026-10"], older) == []
+
+
+def _short(records):
+    """The records with every SNAP row from July 2026 on removed: a republication four months shorter."""
+    return [r for r in records if not (r[1] >= 202607 and r[4].casefold() == SNAP.casefold())]
+
+
+def test_a_shorter_republication_shows_no_revision_but_withdrawn_names_its_cells(records):
+    older, newer = _parse(records), _parse(_short(records))
+    assert max(r.month for r in newer) == "2026-06"
+    assert revisions(older, newer) == []
+    gone = withdrawn(older, newer)
+    assert len(gone) == 4 * 30 * 4
+    assert sorted({m for _, m, _ in gone}) == ["2026-07", "2026-08", "2026-09", "2026-10"]
+    assert withdrawn(older, older) == [] and withdrawn(newer, older) == []
 
 
 # ---- The fetcher
@@ -479,3 +502,47 @@ def test_the_vintage_before_is_the_last_stored_workbook_of_an_earlier_date(tmp_p
     first, second = [r for r in read_log(raw / "fetch_log.jsonl") if r.url == WORKBOOK_URL]
     assert command.vintage_before(first) is None
     assert command.vintage_before(second) == first
+
+
+def _run_parse(tmp_path, monkeypatch, extracts: list[tuple[dt.date, bytes, list]], allow_fewer: bool = False):
+    """`parse ut` over workbooks archived on the given dates, each read as the given rows; the rows it would write, or the refusal."""
+    import argparse
+
+    from snap_panel.commands import _util
+    from snap_panel.commands import ut as command
+    from snap_panel.parse import ut as parser
+
+    raw = tmp_path / "data" / "raw"
+    for date, extract, _ in extracts:
+        _fetch(raw, date, extract=extract, info=_info(1))
+    as_read = {extract: rows for _, extract, rows in extracts}
+    monkeypatch.setattr(command, "RAW_DIR", raw)
+    monkeypatch.setattr(_util, "RAW_DIR", raw)
+    monkeypatch.setattr(command, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(parser, "parse_workbook", lambda data, **kw: as_read[extract_bytes(data)])
+    written = []
+    monkeypatch.setattr(command, "report", lambda source_id, rows: written.append(rows) or 0)
+    assert command.parse(argparse.Namespace(vintage=None, allow_fewer=allow_fewer)) == 0
+    return written[0]
+
+
+def test_parse_refuses_a_workbook_that_lacks_months_an_earlier_one_holds(tmp_path, monkeypatch, records):
+    full, short = _parse(records), _parse(_short(records))
+    archived = [(dt.date(2026, 12, 4), EXTRACT_A, full), (dt.date(2027, 1, 4), EXTRACT_B, short)]
+    with pytest.raises(ParseError, match=r"archived 2027-01-04 lacks 480 cells in 4 months that the one archived 2026-12-04 holds: "
+                                         r"2026-07, 2026-08, 2026-09, 2026-10\. .*--allow-fewer"):
+        _run_parse(tmp_path / "refused", monkeypatch, archived)
+    assert _run_parse(tmp_path / "allowed", monkeypatch, archived, allow_fewer=True) is short
+
+
+def test_parse_measures_against_every_earlier_workbook_not_only_the_last(tmp_path, monkeypatch, records):
+    # A short copy that was refused and never replaced does not become the measure of the next one.
+    full, short = _parse(records), _parse(_short(records))
+    archived = [(dt.date(2026, 12, 4), EXTRACT_A, full), (dt.date(2027, 1, 4), EXTRACT_B, short), (dt.date(2027, 2, 1), b"third", short)]
+    with pytest.raises(ParseError, match="archived 2027-02-01 lacks 480 cells .* archived 2026-12-04 holds"):
+        _run_parse(tmp_path, monkeypatch, archived)
+
+
+def test_parse_reads_a_workbook_that_holds_every_earlier_cell(tmp_path, monkeypatch, records):
+    full, short = _parse(records), _parse(_short(records))
+    assert _run_parse(tmp_path, monkeypatch, [(dt.date(2026, 12, 4), EXTRACT_A, short), (dt.date(2027, 1, 4), EXTRACT_B, full)]) is full

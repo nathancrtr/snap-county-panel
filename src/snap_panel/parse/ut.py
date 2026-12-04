@@ -47,7 +47,14 @@ MONTH_CAPTION disagrees with it; a county name that is not one of the 29 or
 `State of Utah`; a repeated county-month; a month without all 30 rows; a
 count that is null, negative or not a whole number; more children than
 individuals; and a window that does not begin in January 2023 or skips a
-month.
+month. A county-month whose individuals are all children is read, with
+adults 0: children are a subset of individuals, so equal counts are possible
+(a county whose every SNAP recipient is on a child-only case), and only more
+children than individuals cannot be. A null or impossible cell in any one
+county-month stops the whole parse rather than nulling that cell.
+
+`parse ut` (commands/ut.py) also refuses a workbook that lacks a cell an
+earlier archived copy holds (`withdrawn`), unless given --allow-fewer.
 """
 
 from __future__ import annotations
@@ -234,3 +241,13 @@ def revisions(older: list[StateRow], newer: list[StateRow]) -> list[tuple[str, s
         for r in newer
         if r.measure != ADULTS and (k := (r.source_unit_id, r.month, r.measure)) in old and old[k] != r.value
     )
+
+
+def withdrawn(older: list[StateRow], newer: list[StateRow]) -> list[tuple[str, str, str]]:
+    """(unit, month, measure) for every cell the older vintage holds and the newer one does not.
+
+    `revisions` compares only the cells both hold, so a republication that ends
+    earlier than the copy before it (the last months cut off) would show no
+    revision at all, and the panel would lose those months with nothing said."""
+    new = {(r.source_unit_id, r.month, r.measure) for r in newer}
+    return sorted({(r.source_unit_id, r.month, r.measure) for r in older} - new)
