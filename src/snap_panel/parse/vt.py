@@ -202,20 +202,24 @@ def ranks(copies: list[Copy]) -> dict[Copy, tuple]:
     file when it was fetched, and a capture when the Wayback Machine took it, so each holds the
     version created last before then: it ranks above every version created by then and below
     every version created after, whatever day either was archived. Of two such copies, the later
-    ranks higher."""
+    ranks higher.
+
+    Ties, to the second: a version and a capture or the live file at the same instant rank the
+    version higher, the site's own record of the file over a copy taken of it; a capture and the
+    live file at the same instant rank alike, so where they differ the parse stops."""
     out = {}
     for c in copies:
         label = f"{c.fetch_date}/{c.name}"
         if _VERSION_NAME.match(c.name):
             if not c.created:
                 raise ParseError(f"{label}: a version with no created time")
-            out[c] = (_instant(c.created, label), 0)
+            out[c] = (_instant(c.created, label), 1)
         elif _CAPTURE_NAME.match(c.name):
-            out[c] = (dt.datetime.strptime(c.name[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc), 1)
+            out[c] = (dt.datetime.strptime(c.name[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc), 0)
         elif c.name == LIVE_NAME:
             if not c.fetched_at:
                 raise ParseError(f"{label}: the live file with no fetch time")
-            out[c] = (_instant(c.fetched_at, label), 1)
+            out[c] = (_instant(c.fetched_at, label), 0)
         else:
             raise ParseError(f"{c.name}: neither the live file, a version nor a Wayback capture of the county report")
     return out

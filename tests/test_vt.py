@@ -542,6 +542,24 @@ def test_two_copies_that_rank_alike_and_differ_are_refused(monkeypatch):
     assert _parse([a, _copy(b"c", "version-44.1_3SqVT-County.pdf", "2026-12-04", "2026-03-10T18:49:31Z")])[1] == []
 
 
+def test_a_version_and_a_capture_of_the_same_second_rank_the_version_higher(monkeypatch):
+    # The site's own record of the file over a copy taken of it, whichever is listed first.
+    _fake_reads(monkeypatch, {b"cap": ("2025-07", 36606), b"ver": ("2025-07", 36613)})
+    capture = _copy(b"cap", "20270105100000_3SqVT-County.pdf", "2027-01-05")
+    version = _copy(b"ver", "version-53.0_3SqVT-County.pdf", "2027-01-05", "2027-01-05T10:00:00Z")
+    for copies in ([capture, version], [version, capture]):
+        rows, revised = _parse(copies)
+        assert _addison(rows, "2025-07") == 36613 and revised == ["2025-07"]
+
+
+def test_a_live_file_and_a_capture_of_the_same_second_that_differ_are_refused(monkeypatch):
+    _fake_reads(monkeypatch, {b"cap": ("2025-07", 36606), b"live": ("2025-07", 36613), b"same": ("2025-07", 36606)})
+    capture = _copy(b"cap", "20261204045010_3SqVT-County.pdf", "2026-12-04")
+    with pytest.raises(ParseError, match="2025-07: .* rank alike and print it differently"):
+        _parse([capture, _copy(b"live", "3SqVT-County.pdf", "2026-12-04", "2026-12-04T04:50:10+00:00")])
+    assert _parse([capture, _copy(b"same", "3SqVT-County.pdf", "2026-12-04", "2026-12-04T04:50:10+00:00")])[1] == []
+
+
 def test_a_copy_with_no_time_to_rank_it_by_is_refused(monkeypatch):
     _fake_reads(monkeypatch, {b"a": ("2025-07", 1)})
     for copy, message in [
