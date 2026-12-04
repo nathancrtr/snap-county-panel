@@ -9,10 +9,14 @@ those shapes (`parse.common.printed_int`). The metadata endpoint
 (`/api/views/<id>.json`) is archived beside it as `<id>.meta.json`.
 
 Until 2026-12-03 this fetched `/api/views/<id>/rows.csv?accessType=DOWNLOAD`,
-which printed bare integers. The vendor deprecated that address on 2026-10-07
-and removes it on 2026-12-16; it answered 410 on 2026-12-03. The vendor's
-notice ("Using the SODA3 API", read 2026-12-03) names the export above as its
-replacement. Its machine-format endpoint, `query.csv`, needs an app token.
+which printed bare integers. The vendor deprecated that address on 2026-10-07,
+and its notice ("Using the SODA3 API", read 2026-12-03) gives 2026-12-16 for
+its removal and names the export above as its replacement. The date differs by
+portal: data.ny.gov and data.pa.gov answered 410 at the old address on
+2026-12-03, while data.ct.gov still served it on 2026-12-04 under a `Sunset`
+header naming 2026-12-22 (seen that day and not kept; the fetch log records no
+such header). The vendor's machine-format endpoint, `query.csv`, needs an app
+token.
 """
 
 from __future__ import annotations

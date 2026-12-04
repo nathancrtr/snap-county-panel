@@ -12,8 +12,10 @@ needs no credentials. It is the whole file, every program, about 23.5 MB,
 and it is stored gzipped (`archive.gzip_bytes`, as Kentucky's captures and
 the LAUS file are; decided 2026-12-03): the log line's sha256 and size
 describe the .gz, and its note says so. Two requests a few seconds apart
-returned the same bytes (2026-12-04), so the archiver's dedupe holds and a
-weekly run that finds the same file stores nothing.
+returned the same bytes (2026-12-04), and the gzip writes no time into its
+header, so the archiver's dedupe holds and a rerun that finds the same file
+stores nothing. Adding `fetch ct` to the weekly scheduled fetch was decided
+on 2026-12-03 and is not yet done; issue #7 tracks it.
 
 The dataset's metadata JSON, which carries the publisher's last-updated time
 and its account of the counts, is archived beside each new copy of the CSV

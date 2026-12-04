@@ -255,8 +255,9 @@ equivalents for Connecticut are nine planning regions, so the panel sums the
 169 towns to those nine, using the Census Bureau's own list of the towns in
 each, and flags every region's row `derived`. The town figures are in the
 archived file. Recipients the state lists as out of state (355 in July 2025)
-are a unit with no county, and so is its Unknown row, which is empty in
-every month. The sum runs up to 1.7 percent above FNA, and in three months
+are a unit with no county, and so is its Unknown row, which has no
+figure in any month: it prints 0 (a count under five) in 29 months and is
+absent in the other 17. The sum runs up to 1.7 percent above FNA, and in three months
 of 2024 falls just below it, by under 0.1 percent; no month is flagged. The
 state counts recipients "who received benefits" in the month, and the cause
 of the difference is unconfirmed. The state refreshes its newest three

@@ -851,8 +851,11 @@ file and no archive path. Nothing needs a database in the browser.
    Georgia's June 2026 persons were revised up 13 percent, and the
    preliminary/initial labels are a follow-up.
 2. **Multi-county polygons.** Done 2026-10-23 (`site geo`, above): every
-   county in a panel state is drawn exactly once. Connecticut's planning
-   regions and Alaska's 2020 split are LAUS hazards, not panel ones.
+   county in a panel state is drawn exactly once. Alaska's 2020 split is
+   a LAUS hazard, not a panel one. Connecticut's planning regions were one
+   too until Connecticut joined the panel (2026-12-03); `site geo` draws
+   them from the 2025 boundary file, and `site data` names them from the
+   Census town file.
 3. **Texas.** Done 2026-10-23: the dashboard months September 2025 to
    September 2026 are in the panel. The series from September
    2025 is drawn as its own segment, from that month, with no July 2025
