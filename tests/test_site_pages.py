@@ -2310,8 +2310,12 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     # county with a mislabeled month: each kept for the table's download.
     oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
     assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
+    # Connecticut's Unknown row is withheld in 29 months: one row's fact, in no cell and not in the
+    # table's note. The note under the month table says only what most rows share in every month.
     ct = states["ct"]["by_measure"]["persons"]
-    assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    assert sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    assert not [n for r in ct["months"] for n in r["notes"] if n.startswith("Withheld by the source")]
+    assert ct["months_note"] == "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld."
     # Texas's State Office row is said in its notes section, not under its month table.
     assert states["tx"]["by_measure"]["persons"]["months_note"] is None
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
