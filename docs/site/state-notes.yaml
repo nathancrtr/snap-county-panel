@@ -41,9 +41,11 @@
 # `side`, `beyond`, `outside`, over the months both counts have, narrowed by
 # `from`, `to`, `months` and `except`; `share: most` asks for more than half.
 # A range's bounds are checked at the places the sentence prints them: the
-# series' own smallest and largest difference, rounded so, must equal them
-# (a bound printed with a trailing zero is written as a string, "4.10").
-# Thresholds are exact. Under `ratio_check`, `both` holds the claims the
+# series' own smallest and largest difference, rounded so (half away from
+# zero), must equal them (a bound printed with a trailing zero is written as a
+# string, "4.10"). Thresholds are exact, and so is the side of FNA a range
+# names: "0 to 0.3 below" holds no month above. A threshold is written as one
+# ("under 0.1 percent" is `upto: 0.1`), never as a range from 0. Under `ratio_check`, `both` holds the claims the
 # sentence makes of persons and households together, one range for the two.
 # A measure with no entry prints no second sentence.
 # `break`: for a state whose series has a break, the sentence that says so, 25
@@ -178,7 +180,7 @@ ct:
   rows: {one: planning region, many: planning regions}
   ratio_words: "Connecticut's count is of recipients who received benefits in the month. It is above FNA's in all but three months of 2024, when it is below by under 0.1 percent. The dataset has no household count."
   ratio_check:
-    persons: [{beyond: 0, side: above, except: ["2024-03", "2024-05", "2024-09"]}, {between: [0, 0.1], side: below, months: ["2024-03", "2024-05", "2024-09"]}]
+    persons: [{beyond: 0, side: above, except: ["2024-03", "2024-05", "2024-09"]}, {beyond: 0, side: below, months: ["2024-03", "2024-05", "2024-09"]}, {upto: 0.1, months: ["2024-03", "2024-05", "2024-09"]}]
   notes_omit: [derived]
   not_places:
     "ct:out_of_state": "not a planning region; the dataset's Out of State row"
@@ -287,14 +289,14 @@ ks:
       - {between: [-0.4, 3.1], side: above, from: "2021-01", except: &ks_below ["2023-06", "2024-12", "2025-01", "2025-02", "2025-03", "2025-05", "2025-07", "2026-08"]}
       - {between: [2, 7], side: below, months: *ks_below}
   short:
-    # The sentence prints no figure; each measure's checks hold its months below FNA to their
-    # own range, and the other months from January 2021 to theirs.
+    # The sentence prints no figure. It says the count is below FNA's in those months, by
+    # more than the 2 percent the page calls a gap, and in no other month by as much.
     persons:
       text: &ks_short "Kansas's count fell below FNA's in June 2023, December 2024 to March 2025, May and July 2025, and August 2026."
-      check: [{between: [2, 7], side: below, months: *ks_below}, {between: [-0.2, 3.1], side: above, from: "2021-01", except: *ks_below}]
+      check: &ks_short_check [{beyond: 2, side: below, months: *ks_below}, {beyond: -2, side: above, except: *ks_below}]
     households:
       text: *ks_short
-      check: [{between: [3, 7], side: below, months: *ks_below}, {between: [-0.4, 2.3], side: above, from: "2021-01", except: *ks_below}]
+      check: *ks_short_check
 la:
   checked: 2026-12-01
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."
