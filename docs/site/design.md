@@ -444,7 +444,9 @@ anchor or a paragraph's in it (`#/notes?chart=az`,
 `#/notes?chart=ca-ca_flows-1`) opens that state's notes, an anchor on
 `#/notes` (`#/notes/az?chart=terms`) opens `#/notes` there, and
 `#/known-issues?state=<st>` opens the state's notes, or `#/notes` for a
-state with none (`site/route.js` `notesState`).
+state with none (`site/route.js` `notesState`). Each opens at its own top
+with the path of its own address, so moving from one to `#/notes` is a
+new view (`notesView`).
 
 ### Older addresses
 
