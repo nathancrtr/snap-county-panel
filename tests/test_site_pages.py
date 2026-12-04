@@ -563,9 +563,9 @@ def test_a_chart_names_the_one_month_events_it_draws(site):
     # Colorado's October 2025 is an unexplained spike, drawn: the state chart's note and each
     # office's say so first, in a sentence. Arkansas's October 2024 disaster month is said the
     # same way. A chart with no such month says nothing of the kind.
-    spike = "October 2025 is a one-month jump the source does not explain."
+    spike = "October 2025 is a one-month jump or dip the source does not explain."
     assert _persons(site, "ye")["chart"]["note"].startswith(spike)
-    assert _table_month(_persons(site, "ye"), "2025-10")["notes"][0].startswith("A one-month jump the source does not explain")
+    assert _table_month(_persons(site, "ye"), "2025-10")["notes"][0].startswith("A one-month jump or dip the source does not explain")
     assert site["units/ye/a.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == spike
     assert _persons(site, "yd")["chart"]["note"].startswith("October 2024 is marked as a disaster period.")
     assert site["units/yd/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == "October 2024 is marked as a disaster period."
@@ -584,8 +584,8 @@ def test_a_charts_event_sentence_names_only_the_months_the_chart_draws():
     words = {"one": "county", "many": "counties"}
     rows = {"2025-01": _row(10), "2025-03": _row(30, "unexplained_spike"), "2025-06": _row(10), "2025-09": _row(40, "unexplained_spike"),
             "2025-10": _row(10), "2025-11": _row(None, "unexplained_spike", usable=False), "2025-12": _row(9, "issuance_delayed", usable=False)}
-    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025 is a one-month jump the source does not explain."
-    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025 are one-month jumps the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025 is a one-month jump or dip the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025 are one-month jumps or dips the source does not explain."
     assert pages.event_note(rows, "2025-10", "2025-12", words) is None
 
 
@@ -699,7 +699,7 @@ def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_le
     ye = _persons(site, "ye")["comparison"]
     assert (ye["month"], ye["state_value"], ye["fns_value"]) == ("2025-09", 10113, 10000)
     assert ye["difference_pct"] == pytest.approx(1.13)
-    assert ye["sentence"] == (f"In September 2025, the month before a one-month jump in Colorado's count, Colorado counted 10,113 people and "
+    assert ye["sentence"] == (f"In September 2025, the month before a one-month jump or dip in Colorado's count, Colorado counted 10,113 people and "
                               f"{FNA_FULL} 10,000, a difference of 1.1 percent.")
     # A measure FNA does not publish by state.
     assert site["states/yd.json"]["page"]["by_measure"]["persons_adults"]["comparison"]["sentence"] == (
@@ -817,7 +817,7 @@ def test_no_file_prints_a_change_from_a_baseline_month_that_is_a_one_month_event
     # and each month of each row's path carry no number measured from July 2025, and say why.
     jump = {uid: (county, {**months, "2025-07": (months["2025-07"], ("unexplained_spike",))}) for uid, (county, months) in YA.items()}
     site = _build(_inputs(ya=jump), ["ya"])
-    why = "July 2025 has a one-month jump the source does not explain"
+    why = "July 2025 has a one-month jump or dip the source does not explain"
     doc = site["states/ya.json"]
     # The data builder (site/data.py).
     h = doc["headline"]
@@ -1266,7 +1266,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     # disaster gloss is Florida's, so Arkansas's month says only what the flag marks.
     assert [e["id"] for e in ar["standing"]] == ["yd-persons-adults", "yd-persons-children"]
     assert [e["text"] for e in ar["events"]] == ["Marked as a disaster period in October 2024."]
-    assert [e["text"] for e in co["events"]] == ["A one-month jump the source does not explain in October 2025."]
+    assert [e["text"] for e in co["events"]] == ["A one-month jump or dip the source does not explain in October 2025."]
     # Arizona's break is a dated event, in the break sentence's words.
     assert [e["text"] for e in az["events"] if e["months"] == ["2025-09"]] == [
         "In September 2025 Arizona's total rose 20.0 percent, so changes across that month are not printed."]

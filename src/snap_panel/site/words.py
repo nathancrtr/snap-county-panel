@@ -133,19 +133,19 @@ MEASURE_WORDS: dict[str, dict[str, str]] = {
 EVENT_SENTENCES = {
     "issuance_delayed": ("Benefits for {months} were issued late, so that month's count is a fraction of a normal month.",
                          "Benefits for {months} were issued late, so those months' counts are a fraction of a normal month."),
-    "unexplained_spike": ("{months} is a one-month jump the source does not explain.",
-                          "{months} are one-month jumps the source does not explain."),
+    "unexplained_spike": ("{months} is a one-month jump or dip the source does not explain.",
+                          "{months} are one-month jumps or dips the source does not explain."),
     "disaster_period": ("{months} is marked as a disaster period.", "{months} are marked as a disaster period."),
 }
 # The same events after a month's name and a comma, where a chart of the state's count against
 # FNA's leaves the month out of its line.
 EVENT_ASIDES = {
     "issuance_delayed": "when benefits were issued late",
-    "unexplained_spike": "a one-month jump the source does not explain",
+    "unexplained_spike": "a one-month jump or dip the source does not explain",
     "disaster_period": "marked as a disaster period",
 }
 # And as the label beside the point, where the count is under half or over twice the month before.
-EVENT_LABELS = {"issuance_delayed": "Benefits issued late", "unexplained_spike": "One-month jump", "disaster_period": "Disaster period"}
+EVENT_LABELS = {"issuance_delayed": "Benefits issued late", "unexplained_spike": "One-month jump or dip", "disaster_period": "Disaster period"}
 # The federal agency at its first mention on a page; FNA after that (AGENTS.md, decided 2026-10-28).
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 FNA_GLOSS = ("USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
@@ -155,7 +155,7 @@ FNA_GLOSS = ("USDA's Food and Nutrition Administration, called the Food and Nutr
 COMPARED_BEFORE = {
     "shutdown_nov2025": "the government shutdown month",
     "issuance_delayed": "a month in which {name} issued benefits late",
-    "unexplained_spike": "a one-month jump in {name}'s count",
+    "unexplained_spike": "a one-month jump or dip in {name}'s count",
     "disaster_period": "a disaster period in {name}",
 }
 
@@ -167,7 +167,7 @@ COMPARED_BEFORE = {
 EVENT_WORDS: dict[str, str] = {
     "shutdown_nov2025": "{month} is the government shutdown month",
     "issuance_delayed": "benefits for {month} were issued late",
-    "unexplained_spike": "{month} has a one-month jump the source does not explain",
+    "unexplained_spike": "{month} has a one-month jump or dip the source does not explain",
     "disaster_period": "{month} is marked as a disaster period",
 }
 
@@ -188,7 +188,7 @@ FLAG_PHRASES: dict[str, str | None] = {
     "after_series_break": None,  # the break month's own row says a new series begins
     # event
     "issuance_delayed": "Benefits were issued late, so the count is a fraction of a normal month",
-    "unexplained_spike": "A one-month jump the source does not explain",
+    "unexplained_spike": "A one-month jump or dip the source does not explain",
     "disaster_period": "Marked as a disaster period",
     "source_defect": "The source's own figure is wrong",
     "series_break": "A new series begins this month",
@@ -249,7 +249,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "before_series_break": ("Earlier series", "The month falls before a break in the series that comes at or before July 2025, so it belongs to an earlier series and is not drawn."),
     "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
     "issuance_delayed": ("Benefits issued late", None),
-    "unexplained_spike": ("A one-month jump the source does not explain", None),
+    "unexplained_spike": ("A one-month jump or dip the source does not explain", None),
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
     "series_break": ("A new series begins", None),
