@@ -21,12 +21,22 @@ The dataset's metadata JSON, which carries the publisher's last-updated time
 and its account of the counts, is archived beside each new copy of the CSV
 and not otherwise: it also carries view and download counters, so its bytes
 change with no change to the data.
+
+The same run archives a second dataset of the Department's, sx77-vjbh, "DSS
+Program Participation by Month": one row per month and program, statewide,
+from January 2012. Its "SNAP" figure is the state's own statewide count, which
+`parse ct` emits as `ct:state` and checks the town file against
+(parse/ct.py). It is small (about 3,400 rows) and stored as served, with its
+metadata under the same rule. Both datasets are fetched in one run because
+the parser compares them month by month, and the Department refreshes them
+together.
 """
 
 from __future__ import annotations
 
 import csv
 import datetime as dt
+import json
 from pathlib import Path
 
 import httpx
@@ -42,6 +52,9 @@ DATASET_ID = "g7bd-zbqw"
 CSV_FILENAME = f"{DATASET_ID}.csv.gz"
 META_FILENAME = f"{DATASET_ID}.meta.json"
 REQUIRED_COLUMNS = ("township", "count")
+STATEWIDE_ID = "sx77-vjbh"  # DSS Program Participation by Month, statewide
+STATEWIDE_FILENAME = f"{STATEWIDE_ID}.csv"
+STATEWIDE_META_FILENAME = f"{STATEWIDE_ID}.meta.json"
 GZIP_NOTE = "gzip of the CSV as served (archive.gzip_bytes); sha256 and bytes describe the .gz"
 
 
@@ -58,37 +71,72 @@ def require_export(data: bytes) -> None:
         raise RefusedBytes(f"not the dataset's CSV export; first line {first[:120]!r}")
 
 
+def require_statewide_export(meta: bytes):
+    """The `check` for the statewide export, built from its metadata: the export's first line is a
+    CSV header of at least two of the columns the metadata names. An error page is refused; the
+    parser refuses a header other than the one it reads."""
+    try:
+        names = {c["name"] for c in json.loads(meta)["columns"]}
+    except (ValueError, KeyError, TypeError) as e:
+        raise RefusedBytes(f"{STATEWIDE_ID} metadata lists no columns: {e}") from e
+
+    def check(data: bytes) -> None:
+        first = data.split(b"\n", 1)[0].decode("utf-8-sig", errors="replace").strip()
+        try:
+            fields = next(csv.reader([first]))
+        except (csv.Error, StopIteration):
+            fields = []
+        if len(fields) < 2 or not set(fields) <= names:
+            raise RefusedBytes(f"not the {STATEWIDE_ID} CSV export; first line {first[:120]!r}, metadata columns {sorted(names)}")
+
+    return check
+
+
 def _get(client: httpx.Client, url: str) -> tuple[httpx.Response, str]:
     resp, agent = download(url, client=client)
     resp.raise_for_status()
     return resp, agent
 
 
-def _store(url: str, data: bytes, resp: httpx.Response, agent: str, *, raw_dir: Path, fetch_date: dt.date, filename: str, note: str | None = None) -> FetchRecord:
+def _store(url: str, data: bytes, resp: httpx.Response, agent: str, *, raw_dir: Path, fetch_date: dt.date, filename: str, note: str | None = None, check=None) -> FetchRecord:
     return archive_bytes(
         SOURCE_ID, url, data, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename, status=resp.status_code,
         content_type=resp.headers.get("content-type"), etag=resp.headers.get("etag"), last_modified=resp.headers.get("last-modified"),
-        user_agent=agent, note=note,
+        user_agent=agent, note=note, check=check,
     )
 
 
-def fetch_ct(*, raw_dir: Path = RAW_DIR, fetch_date: dt.date | None = None, client: httpx.Client | None = None) -> list[FetchRecord]:
-    """Archive the CSV export, gzipped, and the metadata when the CSV is a new copy (or none is on file).
+def _store_with_meta(rows: FetchRecord, meta_url: str, meta: httpx.Response, meta_agent: str, *, raw_dir: Path, fetch_date: dt.date, filename: str) -> list[FetchRecord]:
+    """The metadata goes in only beside a new copy of its CSV, or when none of it is on file."""
+    have_meta = any(r.source_id == SOURCE_ID and r.url == meta_url and r.path for r in read_log(raw_dir / "fetch_log.jsonl"))
+    if rows.stored or not have_meta:
+        return [_store(meta_url, meta.content, meta, meta_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename), rows]
+    return [rows]
 
-    Both are downloaded before either is stored, so a failed request leaves nothing behind."""
+
+def fetch_ct(*, raw_dir: Path = RAW_DIR, fetch_date: dt.date | None = None, client: httpx.Client | None = None) -> list[FetchRecord]:
+    """Archive the town CSV export, gzipped, and the statewide CSV export as served, each with its
+    metadata when the CSV is a new copy (or none is on file).
+
+    All four are downloaded and both CSVs checked before anything is stored, so a failed request
+    or a refused page leaves nothing behind."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
     meta_url, rows_url = metadata_url(DOMAIN, DATASET_ID), csv_export_url(DOMAIN, DATASET_ID)
+    st_meta_url, st_rows_url = metadata_url(DOMAIN, STATEWIDE_ID), csv_export_url(DOMAIN, STATEWIDE_ID)
     try:
         meta, meta_agent = _get(client, meta_url)
         rows, rows_agent = _get(client, rows_url)
+        st_meta, st_meta_agent = _get(client, st_meta_url)
+        st_rows, st_rows_agent = _get(client, st_rows_url)
     finally:
         if own:
             client.close()
     require_export(rows.content)
-    out = [_store(rows_url, gzip_bytes(rows.content), rows, rows_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=CSV_FILENAME, note=GZIP_NOTE)]
-    have_meta = any(r.source_id == SOURCE_ID and r.url == meta_url and r.path for r in read_log(raw_dir / "fetch_log.jsonl"))
-    if out[0].stored or not have_meta:
-        out.insert(0, _store(meta_url, meta.content, meta, meta_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=META_FILENAME))
-    return out
+    statewide_check = require_statewide_export(st_meta.content)
+    statewide_check(st_rows.content)
+    town = _store(rows_url, gzip_bytes(rows.content), rows, rows_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=CSV_FILENAME, note=GZIP_NOTE)
+    out = _store_with_meta(town, meta_url, meta, meta_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=META_FILENAME)
+    state = _store(st_rows_url, st_rows.content, st_rows, st_rows_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=STATEWIDE_FILENAME)
+    return out + _store_with_meta(state, st_meta_url, st_meta, st_meta_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=STATEWIDE_META_FILENAME)

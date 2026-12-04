@@ -9,11 +9,15 @@ import httpx
 import pytest
 
 from snap_panel.fetch.archive import read_log
-from snap_panel.fetch.ct import CSV_FILENAME, DATASET_ID, DOMAIN, GZIP_NOTE, META_FILENAME, fetch_ct
+from snap_panel.fetch.ct import (
+    CSV_FILENAME, DATASET_ID, DOMAIN, GZIP_NOTE, META_FILENAME, STATEWIDE_FILENAME, STATEWIDE_ID, STATEWIDE_META_FILENAME, fetch_ct,
+)
 from snap_panel.fetch.socrata import csv_export_url, metadata_url
 from snap_panel.fetch.wayback import RefusedBytes
 
 META_URL, ROWS_URL = metadata_url(DOMAIN, DATASET_ID), csv_export_url(DOMAIN, DATASET_ID)
+ST_META_URL, ST_ROWS_URL = metadata_url(DOMAIN, STATEWIDE_ID), csv_export_url(DOMAIN, STATEWIDE_ID)
+ST_CSV = b'"year_month","program","active_recipients"\n"2025-07","SNAP","359,811"\n'
 CSV = b'"year","month","toa","township","description","count"\n"2025","7","TP09","Hartford","SNAP - Supplemental Nutritional Assistance Program - Federal","37,825"\n'
 
 
@@ -22,12 +26,21 @@ def _meta(views: int) -> bytes:
     return json.dumps({"id": DATASET_ID, "rowsUpdatedAt": 1794320953, "viewCount": views}).encode()
 
 
-def _client(csv=CSV, views=1, rows_status=200):
+def _st_meta(views: int) -> bytes:
+    cols = [{"name": n, "fieldName": n} for n in ("year_month", "program", "active_recipients")]
+    return json.dumps({"id": STATEWIDE_ID, "columns": cols, "viewCount": views}).encode()
+
+
+def _client(csv=CSV, views=1, rows_status=200, st_csv=ST_CSV, st_views=1, st_status=200):
     def handler(req: httpx.Request) -> httpx.Response:
         if str(req.url) == META_URL:
             return httpx.Response(200, content=_meta(views), headers={"content-type": "application/json"})
         if str(req.url) == ROWS_URL:
             return httpx.Response(rows_status, content=csv, headers={"content-type": "text/csv; charset=utf-8"})
+        if str(req.url) == ST_META_URL:
+            return httpx.Response(200, content=_st_meta(st_views), headers={"content-type": "application/json"})
+        if str(req.url) == ST_ROWS_URL:
+            return httpx.Response(st_status, content=st_csv, headers={"content-type": "text/csv; charset=utf-8"})
         return httpx.Response(404)
 
     return httpx.Client(transport=httpx.MockTransport(handler))
@@ -36,7 +49,10 @@ def _client(csv=CSV, views=1, rows_status=200):
 def test_first_fetch_stores_the_csv_gzipped_and_the_metadata(tmp_path):
     raw = tmp_path / "data" / "raw"
     recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client())
-    assert [(r.url, r.stored) for r in recs] == [(META_URL, True), (ROWS_URL, True)]
+    assert [(r.url, r.stored) for r in recs] == [(META_URL, True), (ROWS_URL, True), (ST_META_URL, True), (ST_ROWS_URL, True)]
+    # The statewide file is small and stored as served.
+    assert (raw / "ct" / "2026-12-04" / STATEWIDE_FILENAME).read_bytes() == ST_CSV and recs[3].note is None
+    assert (raw / "ct" / "2026-12-04" / STATEWIDE_META_FILENAME).read_bytes() == _st_meta(1)
     stored = raw / "ct" / "2026-12-04" / CSV_FILENAME
     assert gzip.decompress(stored.read_bytes()) == CSV
     rows = recs[1]
@@ -53,17 +69,19 @@ def test_a_refetch_of_the_same_csv_stores_nothing_though_the_metadata_moved(tmp_
     # header would make new bytes from the same CSV, and the dedupe would store a second copy.
     later = time.time() + 3 * 86400
     monkeypatch.setattr(time, "time", lambda: later)
-    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=_client(views=2))
-    assert [(r.url, r.stored, r.same_as) for r in recs] == [(ROWS_URL, False, f"data/raw/ct/2026-12-04/{CSV_FILENAME}")]
+    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=_client(views=2, st_views=2))
+    assert [(r.url, r.stored, r.same_as) for r in recs] == [(ROWS_URL, False, f"data/raw/ct/2026-12-04/{CSV_FILENAME}"),
+                                                            (ST_ROWS_URL, False, f"data/raw/ct/2026-12-04/{STATEWIDE_FILENAME}")]
     assert not (raw / "ct" / "2026-12-07").exists()
-    assert len(read_log(raw / "fetch_log.jsonl")) == 3
+    assert len(read_log(raw / "fetch_log.jsonl")) == 6
 
 
 def test_a_changed_csv_is_a_new_vintage_with_its_metadata(tmp_path):
     raw = tmp_path / "data" / "raw"
     fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client())
-    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(csv=CSV.replace(b"37,825", b"37,830"), views=9))
-    assert [(r.url, r.stored) for r in recs] == [(META_URL, True), (ROWS_URL, True)]
+    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(csv=CSV.replace(b"37,825", b"37,830"), views=9, st_views=9))
+    # The town file changed and the statewide one did not: each dataset's metadata follows its own CSV.
+    assert [(r.url, r.stored) for r in recs] == [(META_URL, True), (ROWS_URL, True), (ST_ROWS_URL, False)]
     assert (raw / "ct" / "2026-12-04" / CSV_FILENAME).exists() and (raw / "ct" / "2026-12-14" / CSV_FILENAME).exists()
     assert (raw / "ct" / "2026-12-14" / META_FILENAME).read_bytes() == _meta(9)
 
@@ -79,4 +97,21 @@ def test_a_failed_export_leaves_nothing_behind(tmp_path):
     raw = tmp_path / "data" / "raw"
     with pytest.raises(httpx.HTTPStatusError):
         fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(rows_status=410))
+    assert not raw.exists()
+
+
+def test_a_statewide_page_that_is_not_the_export_is_refused_and_nothing_is_written(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(RefusedBytes, match="not the sx77-vjbh CSV export"):
+        fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(st_csv=b"<!DOCTYPE html><html><body>Sign in</body></html>"))
+    # A header the metadata does not name is refused too, though it is a CSV.
+    with pytest.raises(RefusedBytes, match="not the sx77-vjbh CSV export"):
+        fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(st_csv=b'"year","month","toa","township","description","count"\n'))
+    assert not raw.exists()
+
+
+def test_a_failed_statewide_export_leaves_nothing_behind(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(st_status=410))
     assert not raw.exists()
