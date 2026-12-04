@@ -1714,7 +1714,7 @@ def _yaml(path):
 
 def test_every_panel_state_has_a_short_sentence_within_its_limits():
     notes = _yaml(commands.NOTES_PATH)
-    assert len(notes) == 31
+    assert len(notes) == 32
     for st, n in notes.items():
         short = n.get("short") or {}
         assert "persons" in short and set(short) <= {"persons", "households"}, st
@@ -1791,7 +1791,7 @@ def real_site():
 @real
 def test_the_real_build_covers_every_state_and_unit(real_site):
     states = {rel[7:9]: d for rel, d in real_site.items() if rel.startswith("states/")}
-    assert len(states) == 31 and all(d["page"]["opens_on"] == "persons" for d in states.values())
+    assert len(states) == 32 and all(d["page"]["opens_on"] == "persons" for d in states.values())
     assert sorted(st for st, d in states.items() if d["flows"]) == ["ca", "la", "nc"]
     assert [len(states[st]["flows"]["panels"]) for st in ("ca", "la", "nc")] == [4, 2, 1]
     for d in states.values():
@@ -1799,26 +1799,26 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
             assert p["note"] and len(p["note"].split()) <= 25 and p["note_anchor"]
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
-    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 31
+    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 32
     # A state with no county data has FNA's count; so has Georgia, whose counties are in the download
     # and which has no page.
     fna = {r["name"]: r for r in home["states"] if r["whose"] == "fna"}
     assert all(r["county_data"] == "state total only" and r["value"] is not None for n, r in fna.items() if n != "Georgia")
     assert fna["Georgia"]["county_data"] == "159 counties' households in the download; no page yet" and fna["Georgia"]["value"]
-    # The coverage line counts the 32 states in the download, says 31 have a page, and gives the 32's
-    # share of FNA's July 2025 persons, recomputed here from the panel's FNA rows (88.1 percent with
-    # Georgia, 84.5 without).
+    # The coverage line counts the 33 states in the download, says 32 have a page, and gives the 33's
+    # share of FNA's July 2025 persons, recomputed here from the panel's FNA rows (88.5 percent with
+    # Georgia, 84.9 without).
     panel = pl.read_parquet(PANEL_DIR / "panel.parquet")
     fips = set(panel.filter((pl.col("source_id") != FNS) & pl.col("county_fips").is_not_null())["state_fips"].unique().to_list())
     july = panel.filter((pl.col("source_id") == FNS) & (pl.col("measure") == "persons") & (pl.col("month") == "2025-07"))
     share = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips)))["value"].sum() / july["value"].sum()
     paged = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips - {"13"})))["value"].sum() / july["value"].sum()
-    assert len(fips) == 32 and f"{share:.0f}" != f"{paged:.0f}"
-    assert home["facts"][0] == {"value": "32", "text": "states with county data, 31 of them with a page here"}
+    assert len(fips) == 33 and f"{share:.0f}" != f"{paged:.0f}"
+    assert home["facts"][0] == {"value": "33", "text": "states with county data, 32 of them with a page here"}
     assert home["facts"][-1]["value"] == f"{share:.0f} percent"
-    assert "for 31 of the 32 states with county data, in each county or local office" in home["opening"]
+    assert "for 32 of the 33 states with county data, in each county or local office" in home["opening"]
     notes = real_site["notes.json"]
-    assert len(notes["states"]) == 31 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
+    assert len(notes["states"]) == 32 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.
     for s in notes["states"]:
         anchors = {p["id"] for f in s["flows"] for p in f["paragraphs"]}
@@ -1832,6 +1832,8 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])
     nyc = next(r for r in states["ny"]["page"]["rows"] if r["name"] == "New York City")
     assert nyc["label"] == "covers Bronx County, Kings County, New York County, Queens County and Richmond County"
+    maui = next(r for r in states["hi"]["page"]["rows"] if r["name"] == "Maui Branch")
+    assert maui["label"] == "covers Kalawao County and Maui County" and maui["is_place"]
     # Alabama breaks in May 2026 and Illinois in July 2025; Montana reads a file per county.
     assert states["al"]["page"]["by_measure"]["households"]["break_month"] == "2026-05"
     assert states["il"]["page"]["by_measure"]["persons"]["break_month"] == "2025-07"
