@@ -336,14 +336,18 @@ January 2011.
 
 **Kansas** publishes one report per state fiscal year (July to June) and
 adds each month to it, so the archive keeps each edition. It equals FNA
-within 0.2 percent to December 2020. From January 2021 it runs up to 3
-percent above FNA on persons and 2 percent on households, and in eight
-months it falls below FNA for one month and comes back, by up to 7 percent
-(June 2023). July 2025 is one of those months: the state's count is 3.6
-percent below FNA's, every county of 1,000 or more people fell into July and
-rose again in August, and FNA's count rose. Its rows carry
-`unexplained_spike`, so no change from July 2025 is printed for Kansas or its
-counties. Persons are more than 2 percent from FNA in 20 of 75 months and
+within 0.2 percent to December 2020. From January 2021 it runs up to 3.1
+percent above FNA on persons and 2.3 percent on households, except in eight
+months when it is 2 to 7 percent below. June 2023, May 2025 and July 2025
+are single months, each back near FNA the next month; December 2024 to March
+2025 are four months in a row; and August 2026 is the latest month FNA has,
+a first release, after which the state's own count has fallen every month.
+In July 2025 the state's count is 3.6 percent below FNA's, every county of
+1,000 or more people fell into July and rose again in August, and FNA's
+count rose. Its rows carry `unexplained_spike`, so no change from July 2025
+is printed for Kansas or its counties; June 2023 and May 2025 look the same
+county by county and carry no flag, and which months should is an open
+question. Persons are more than 2 percent from FNA in 20 of 75 months and
 households in 14; the causes are unconfirmed. The report gives households,
 adults, children and persons for the 105 counties and no dollars. Its files
 for state fiscal years 2021 and 2024 stop early, so April to June 2021 and

@@ -9,27 +9,44 @@ the eight files from SFY2020 to SFY2027, each opened, and the Wayback captures o
 Kansas (DCF's Caseload Detail Report, one cumulative PDF per state fiscal year; 86 months in
 the panel, 2019-10 to 2026-11, 78 of them with counts) equals FNA within 0.2 percent from
 October 2019 to December 2020 (persons 0.9986 to 1.0005, households 0.9997 to 1.0000). From
-January 2021 it runs up to 3.1 percent above FNA on persons and 2.3 percent on households,
-and in eight months it falls below FNA for one month and comes back: June 2023 (persons
-0.931, households 0.934), December 2024 to March 2025 (0.958, 0.939, 0.976, 0.948 on
-persons), May 2025 (0.976), July 2025 (0.964 and 0.963) and August 2026 (0.969 and 0.968,
-FNA's first release of the month). Persons carry `fns_gap` in 20 of the 75 months compared
-and households in 14; August 2025 to July 2026 are within 2 percent (persons 0.998 to 1.019,
-households 0.996 to 1.015). FNA has no figure yet for September to November 2026
-(`fns_missing`). The causes of the step in January 2021 and of the dips are unconfirmed.
+January 2021 it runs from 0.2 percent below to 3.1 percent above FNA on persons and from 0.4
+percent below to 2.3 percent above on households, except in eight months when it is 2 to 7
+percent below FNA on both:
+
+- June 2023 (persons 0.931, households 0.934), May 2025 (0.976 and 0.974) and July 2025
+  (0.964 and 0.963) are single months, each back within that range the next month.
+- December 2024 to March 2025 are four months in a row (persons 0.958, 0.939, 0.976 and
+  0.948; households 0.957, 0.941, 0.974 and 0.948). The state's persons go 190,313 in
+  November 2024, then 180,686, 175,805, 181,518 and 176,112, then 187,170 in April 2025.
+- August 2026 (0.968 on both) is the latest month FNA has, and FNA has published it only as
+  a first release (`fns_initial`). The state's own count has fallen in every month since:
+  persons 154,492 in July, 140,911 in August, then 138,742, 130,826 and 128,123 in November.
+
+Persons carry `fns_gap` in 20 of the 75 months compared (12 above FNA, 8 below) and
+households in 14 (6 above, 8 below); August 2025 to July 2026 are within 2 percent (persons
+0.998 to 1.019, households 0.996 to 1.015). FNA has no figure yet for September to November
+2026 (`fns_missing`). The causes of the step in January 2021 and of the months below FNA are
+unconfirmed.
 The region charts date each month on its first day ("7/1/2025"), so the report may be a
 count taken on one day, against FNA's count of the month; and DCF's statewide PAR counts
 more people than this report (188,016 against 180,687 in July 2025). Neither is confirmed
 as the reason. The report has no benefit dollars.
 
-**July 2025** (ruling KS-1, 2026-12-04). The baseline month is one of the dips: 180,687
-persons and 90,218 households against FNA's 187,384 and 93,715. Every county with 1,000 or
-more persons fell from June to July (by 0.7 to 7.6 percent, median 3.9) and rose from July
-to August (by 2.1 to 14.1 percent, median 5.3; Sedgwick 47,980 to 50,218), while FNA's
-statewide count rose 0.4 percent. Every Kansas July 2025 row, counties and `ks:state`,
-carries `unexplained_spike`, the one-month event flag Wisconsin's August 2026 has, whose
-words now cover a dip as well as a jump. The page prints no change from July 2025 for Kansas
-or its counties. The other dips carry `fns_gap` only.
+**July 2025** (ruling KS-1, 2026-12-04). The baseline month is one of the single months
+below FNA: 180,687 persons and 90,218 households against FNA's 187,384 and 93,715. All 32
+counties with 1,000 or more persons fell from June to July (by 0.7 to 7.6 percent, median
+3.9) and rose from July to August (by 2.1 to 14.1 percent, median 5.3; Sedgwick 47,980 to
+50,218), while FNA's statewide count rose 0.4 percent. Every Kansas July 2025 row, counties
+and `ks:state`, carries `unexplained_spike`, the one-month event flag Wisconsin's August 2026
+has, whose words now cover a dip as well as a jump. The page prints no change from July 2025
+for Kansas or its counties.
+
+June 2023 and May 2025 show the same county pattern and carry no flag. In June 2023, 31 of
+the 32 counties with 1,000 or more persons fell from May and all 32 rose into July (the
+state's persons 188,298, 177,161, 193,565), while FNA's count rose 1.7 percent. In May 2025,
+31 of 32 fell from April and 31 rose into June (187,170, 181,571, 187,472), while FNA's count
+was flat. Which months should carry the flag (July 2025 alone, as now, every such month, or
+none) is open; the other seven months below FNA carry `fns_gap` only.
 
 **Months not published by county.** SFY2021's file ends with March 2021 (its last table is
 "MONTHLY AVERAGES (JULY 2020 - MARCH 2021)", `Last-Modified` 2021-04-21), and SFY2024's with
@@ -54,8 +71,9 @@ Decisions (2026-12-03 and 2026-12-04):
   are checked and not emitted.
 - **`fetch ks` is safe to run weekly.** Every run downloads each year's file from SFY2020
   on; the archiver stores a file again only when its bytes change. Because DCF overwrites
-  the year in progress, an edition not fetched before the next one replaces it is lost;
-  the weekly job (`docs/BUILD.md`) does not run it yet. The Reports & Policies
+  the year in progress, an edition not fetched before the next one replaces it is lost, so
+  Kansas is to join the weekly scheduled fetch (decided 2026-12-03). That is pending: the
+  job does not run it yet, and issue #7 tracks it. The Reports & Policies
   page changes its bytes on every request (SharePoint draws new style sheet ids), so it is
   stored only when the report links on it change (Massachusetts's rule).
 - **Every archived edition is read**, the newest copy of each month kept (Maryland's rule).
@@ -66,11 +84,14 @@ Decisions (2026-12-03 and 2026-12-04):
   2023 (`SHORT_STATE_TOTALS`); the region table's STATE TOTALS is complete in both and is the
   one the panel takes.
 
-There is no `series_break`. `scripts/check_series_continuity.py ks 2021-01 --first 2019-10`
-finds the step of January 2021 the same in every county (no county far from its own usual
-change; the median ratio of persons to FNA moves from 1.000 over the 12 months before to
-1.022 over the 9 from it), so it shows only in the ratio to FNA, and it comes before the
-baseline.
+There is no `series_break` in January 2021, and that records an open question, not a
+finding that the count's definition is unchanged. AGENTS.md puts a break on the month the
+count's definition changed, and nothing in the report says it changed: SFY2021's file prints
+its tables and charts and no notes. `scripts/check_series_continuity.py ks 2021-01 --first
+2019-10` finds the step the same in every county (persons rose 2.4 percent statewide, and no
+county moved far from its own usual change), so it shows only in the ratio to FNA: the
+median ratio of persons moves from 1.000 over the 12 months before to 1.022 over the 9 from
+it, and of households from 1.000 to 1.018. The cause of the step is unknown.
 
 ## 1. Index and file discovery
 
@@ -125,7 +146,7 @@ PDF only. The text layer is real; pdfplumber extracts one line per county.
 - 105 rows per month, "County of Residence". All 105 Kansas counties appear, Allen … Wyandotte, title case; McPherson is written "Mcpherson".
 - Each row also carries a "DCF Mgmt Region": KANSAS CITY, EAST, WEST or WICHITA. The region is an attribute of the county; the region totals sit in a separate table.
 - Counties map one to one onto Census counties. No row spans counties, and there are no sub-county offices.
-- Each month ends with a "State Totals" row. In every month checked (2023-01 to 2023-06, 2023-07 to 2024-01, 2024-07 to 2026-09), the 105 county rows sum exactly to State Totals for SNAP households, adults, children and persons. Example, July 2025: 90,218 households and 180,687 persons. The "Monthly Averages" pages do not sum exactly (SFY2026: county sum 176,726 persons against a total of 176,723), presumably because of rounding.
+- Each month ends with a "State Totals" row. In every month checked on 2026-10-15 (2023-01 to 2023-06, 2023-07 to 2024-01, 2024-07 to 2026-09; every month read since, *In brief*), the 105 county rows sum exactly to State Totals for SNAP households, adults, children and persons. Example, July 2025: 90,218 households and 180,687 persons. The "Monthly Averages" pages do not sum exactly (SFY2026: county sum 176,726 persons against a total of 176,723), presumably because of rounding.
 
 ## 4. Measures
 
@@ -141,16 +162,16 @@ PDF only. The text layer is real; pdfplumber extracts one line per county.
 
 ## 5. Months
 
-- Live coverage: July 2022 (SFY2023) to September 2026 (SFY2027). The SFY2012–SFY2022 files are linked but were not opened.
-- 2026-12-04: SFY2020 to SFY2027 opened. SFY2020 holds July 2019 to June 2020; SFY2021 holds
+- Linked from the page: SFY2012 to SFY2027. SFY2012 to SFY2019 have not been opened.
+- 2026-12-04: SFY2020 to SFY2027 opened and parsed. SFY2020 holds July 2019 to June 2020; SFY2021 holds
   July 2020 to **March 2021** only (23 pages, `Last-Modified` 2021-04-21; see *In brief*);
   SFY2022 holds July 2021 to June 2022; SFY2027 holds July to November 2026 (15 pages,
   `Last-Modified` 2026-12-01, ETag version 5; November 2026: 64,665 households, 128,123
   persons). From October 2019, 78 months are printed and 8 are not.
 - **Gap: February–June 2024.** The live SFY2024 file (19 pages, `Last-Modified: Thu, 22 Feb 2024`) stops at January 2024. The Wayback CDX holds six captures of that URL (20250208085840 … 20260106000725), all with digest `X4RAWQCCV7UVIXXKUHEUZE63ZC5IIQST`. That is the same SHA-1 as the live file, so no fuller version was ever captured. No 2024 capture exists. The statewide PAR SFY2024 (https://www.dcf.ks.gov/services/ees/Documents/Reports/PAR_SFY2024.pdf, downloaded, 671,739 bytes) is the only public source for those five months, and it has no counties.
-- In the window: January 2023 to January 2024, then July 2024 to September 2026. 13 + 27 = 40 months, all with 105 counties.
+- In the window, October 2019 to November 2026 (86 months): 78 months printed, each with all 105 counties; April to June 2021 and February to June 2024 not printed.
 - July 2025: present (SFY2026 pages 6–7). State Totals SNAP: 90,218 households, 99,025 adults, 81,662 children, 180,687 persons.
-- 2026: January through September present. June 2026: 82,406 households and 163,381 persons. July 2026 ("Jul-26"): 77,934 and 154,492. September 2026: 69,724 and 138,742.
+- 2026: January through November present (2026-12-04). June 2026: 82,406 households and 163,381 persons. July 2026 ("Jul-26"): 77,934 and 154,492. September 2026: 69,724 and 138,742.
 
 ## 6. Hazards
 
@@ -158,7 +179,7 @@ PDF only. The text layer is real; pdfplumber extracts one line per county.
   - No blocking: every request returned 200 with the project user agent, so a browser user agent was not needed.
   - No Cloudflare.
 - Updates:
-  - One file per fiscal year, **overwritten in place** as months are added. Last-Modified dates: SFY2027 2026-10-08, SFY2026 2026-07-17, SFY2025 2025-07-14.
+  - One file per fiscal year, **overwritten in place** as months are added. Last-Modified on 2026-10-15: SFY2027 2026-10-08, SFY2026 2026-07-17, SFY2025 2025-07-14.
   - Last-Modified on 2026-12-04: SFY2027 2026-12-01, SFY2026 2026-07-17, SFY2025 2025-07-14,
     SFY2024 2024-02-22, SFY2023 2023-07-10, SFY2022 2022-07-13, SFY2021 2021-04-21, SFY2020
     2020-07-17.
@@ -184,11 +205,12 @@ PDF only. The text layer is real; pdfplumber extracts one line per county.
 - Definitional difference from the PAR:
   - The county report's July 2025 statewide SNAP is 90,218 households and 180,687 persons. PAR SFY2026 has 93,753 cases and 188,016 persons for July (about 3.8% higher).
   - The region chart labels each month "7/1/2025", "8/1/2025", … which may mean a point-in-time count against the PAR's whole-month count. Unconfirmed.
-  - ~~Expect the county series to run a few percent below FNA persons.~~ Corrected 2026-12-04: that rested on July 2025 alone, one of the report's one-month dips. Against FNA's table (as of 2026-11-13) the county sum equals FNA to December 2020 and runs up to 3 percent above it from January 2021, apart from the dips (*In brief*).
 
 ## 7. Download check
 
-- Files downloaded with curl and the project user agent:
+- Files downloaded with curl and the project user agent on 2026-10-15 (the copy of SFY2027
+  archived on 2026-12-04 is a later edition, 694,005 bytes and 15 pages, through November
+  2026):
 
   | file | bytes | pages |
   |---|---|---|
@@ -208,7 +230,7 @@ PDF only. The text layer is real; pdfplumber extracts one line per county.
   - "Wyandotte KANSAS CITY 248 202 431 633 8531 8844 9260 18104 515 860";
   - "State Totals 2,616 1,824 4,369 6,193 90,218 99,025 81,662 180,687 8,758 15,128";
   - then the region table ending "STATE TOTALS 2,616 1,824 4,369 6,193 90,218 99,025 81,662 180,687 8,758 15,128".
-- SFY2027, page 10: "September 2026 Temporary Assistance for Needy Families (TANF) Food Assistance (SNAP) Child Care Assistance (CC)", "Allen EAST 14 11 22 33 543 625 470 1095 57 96". Page 11 ends with "State Totals 2,093 1,380 3,492 4,872 69,724 74,940 63,802 138,742 8,603 14,822".
+- SFY2027 as downloaded on 2026-10-15, page 10: "September 2026 Temporary Assistance for Needy Families (TANF) Food Assistance (SNAP) Child Care Assistance (CC)", "Allen EAST 14 11 22 33 543 625 470 1095 57 96". Page 11 ends with "State Totals 2,093 1,380 3,492 4,872 69,724 74,940 63,802 138,742 8,603 14,822".
 
 ## Parser brief
 
