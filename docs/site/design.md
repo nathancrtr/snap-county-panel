@@ -871,7 +871,8 @@ are drawn, event months among them, and marked (`index.note`,
       and `noun`, `county_data` ("67 counties", "state total only", or
       for a panel state with no page "159 counties' households in the
       download; no page yet"),
-      the months `held`, `month`, `value`, the two changes, `against_fna`
+      the months `held` (with `held_count`, "18 of 43 months", where
+      some months of the span have no state count, else null), `month`, `value`, the two changes, `against_fna`
       (over the last twelve months both have published: "the same",
       "within 0.1 percent", "within 2 percent" or "differs, see notes")
       and `fna`, FNA's own latest count and changes, which the tile map

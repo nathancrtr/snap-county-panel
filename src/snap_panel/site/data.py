@@ -83,7 +83,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Collection
 
 import polars as pl
 
@@ -412,10 +412,11 @@ def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
     return out
 
 
-def _state_rows(months: dict[str, _Month]) -> dict[str, pages.Row]:
+def _state_rows(months: dict[str, _Month], unfiled: Collection[str] = frozenset()) -> dict[str, pages.Row]:
     """A state's months as the rows the page's rule for a change reads (`pages.change`). A
-    partial month's sum is of the units present, so it has no value here."""
-    return {m: pages.Row(x.value if "partial_month" not in x.flags else None, frozenset(x.flags), x.segment, x.usable)
+    partial month's sum is of the units present, so it has no value here. unfiled: the months
+    no archived file holds (`pages.state_unfiled`)."""
+    return {m: pages.Row(x.value if "partial_month" not in x.flags else None, frozenset(x.flags), x.segment, x.usable, m in unfiled)
             for m, x in months.items()}
 
 
@@ -458,7 +459,7 @@ def no_fna_series(measure: str) -> str:
 
 def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,
             rec: dict[str, dict] | None, national: dict[str, float | None],
-            fns_flags: dict[str, list[str]] | None = None, partly: set[str] = frozenset()) -> dict:
+            fns_flags: dict[str, list[str]] | None = None, partly: set[str] = frozenset(), unfiled: Collection[str] = frozenset()) -> dict:
     """`fns_flags` carries FNA's own flags for the month (fns_preliminary, fns_initial) onto the
     row as `fns_flags`, so the page can mark a figure FNA will revise on every measure's view, not
     only persons. partly: the months only some rows carry a jump or dip (`pages.partly_months`),
@@ -469,7 +470,7 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
         all_months = sorted(set(months) | {m for m in fns if m >= first})
     else:
         all_months = sorted(months)
-    own = _state_rows(months)
+    own = _state_rows(months, unfiled)
     fna = _fns_page_rows(fns, fns_flags) if fns is not None else {}
     rows = []
     for m in all_months:
@@ -503,7 +504,7 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
 
 
 def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: dict[str, list[str]], notes: dict,
-              partly: set[str] = frozenset()) -> dict:
+              partly: set[str] = frozenset(), unfiled: Collection[str] = frozenset()) -> dict:
     usable = sorted(m for m, x in months.items() if x.usable)
     if not usable:
         raise SiteDataError("no usable persons month")
@@ -519,7 +520,7 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
     fixed = base == BASELINE_MONTH
     # The page's rule for a change, from July 2025 to the latest month: null, with the reason,
     # where the current series has no July 2025 or either month is a one-month event.
-    own = _state_rows(months)
+    own = _state_rows(months, unfiled)
     state_change, reason = (pages.change_or_reason(own, BASELINE_MONTH, latest, pages.state_direction(own, partly)) if latest
                             else (None, pages.NO_SHARED_MONTH))
     # FNA's change is given only beside the state's own, so where the state's is refused its reason is FNA's too.
@@ -568,11 +569,13 @@ def _unit_usable(cell: tuple[int | None, list[str]] | None) -> bool:
     return cell is not None and cell[0] is not None and not any(f in UNIT_UNUSABLE for f in cell[1])
 
 
-def _unit_page_rows(own: dict[str, tuple[int | None, list[str]]], state: dict[str, _Month]) -> dict[str, pages.Row]:
+def _unit_page_rows(own: dict[str, tuple[int | None, list[str]]], state: dict[str, _Month],
+                    unfiled: Collection[str] = frozenset()) -> dict[str, pages.Row]:
     """A unit's months of one measure as the rows the page's rule for a change reads: its own
-    value and flags, its state's segment, and usable as its path is."""
+    value and flags, its state's segment, and usable as its path is. unfiled: the unit's months
+    no archived file holds (`pages.unfiled_months`)."""
     return {m: pages.Row(cell[0], frozenset(cell[1]), state[m].segment if m in state else None,
-                         bool(m in state and state[m].usable and _unit_usable(cell))) for m, cell in own.items()}
+                         bool(m in state and state[m].usable and _unit_usable(cell)), m in unfiled) for m, cell in own.items()}
 
 
 def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
@@ -600,6 +603,11 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     fns_flags_of = dict(zip(fp["month"], fp["flags"].to_list()))  # FNA's own flags by month (the same on every measure's row)
 
     cells = _unit_rows(units)
+    # Each row's panel rows, for the months no archived file holds (`pages.unfiled_months`), which
+    # the reason beside a dash says apart from a month the source did not publish.
+    raw_of = {uid: g.to_dicts() for (uid,), g in units.select("source_unit_id", "measure", "month", "value", "flags", "raw_sha256")
+              .partition_by("source_unit_id", as_dict=True).items()}
+    unfiled_of = pages.state_unfiled(raw_of.values())
     series, months_of, partly_of = {}, {}, {}
     for measure in PAGE_MEASURES:
         months = _state_months(units, measure)
@@ -614,14 +622,15 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             fm = fns_rows.filter(pl.col("measure") == measure)
             fns = dict(zip(fm["month"], fm["value"]))
             by_month = _check_reconciliation(st, measure, months, rec, fns)
-            series[measure] = _series(measure, months, fns, by_month, nat, fns_flags_of, partly)
+            series[measure] = _series(measure, months, fns, by_month, nat, fns_flags_of, partly, unfiled_of.get(measure, ()))
         else:
-            series[measure] = _series(measure, months, None, None, nat, partly=partly)
+            series[measure] = _series(measure, months, None, None, nat, partly=partly, unfiled=unfiled_of.get(measure, ()))
     if "persons" not in months_of:
         raise SiteDataError(f"[{st}] no persons rows")
     persons = months_of["persons"]
     try:
-        headline = _headline(persons, dict(zip(fp["month"], fp["value"])), fns_flags_of, inp.notes[st], partly_of["persons"])
+        headline = _headline(persons, dict(zip(fp["month"], fp["value"])), fns_flags_of, inp.notes[st], partly_of["persons"],
+                             unfiled_of.get("persons", ()))
     except SiteDataError as e:
         raise SiteDataError(f"[{st}] {e}") from None
     base, latest = headline["baseline_month"], headline["latest_month"]
@@ -652,7 +661,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         at_latest = c.get(("persons", latest)) if latest else None
         p_base = at_base[0] if at_base else None
         p_latest = at_latest[0] if at_latest else None
-        ends = _unit_page_rows({m: cell for m, cell in ((base, at_base), (latest, at_latest)) if cell is not None}, persons)
+        ends = _unit_page_rows({m: cell for m, cell in ((base, at_base), (latest, at_latest)) if cell is not None}, persons,
+                               pages.unfiled_months(raw_of.get(uid, []), "persons"))
         # No change for a row where the state's own is not printed, and the state's reason for it.
         change, why = (pages.change_or_reason(ends, base, latest) if headline["state_change_pct"] is not None
                        else (None, headline["state_change_reason"]))
@@ -686,7 +696,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         if "/" in key or key in ("", ".", ".."):
             raise SiteDataError(f"[{st}] unit id {uid} cannot name a file")
         unit_docs[key] = _unit_doc(inp, st, fips, rec_u, rows_of.get((uid,), units.clear()), c, months_of, bases_of, state_paths, nat, base,
-                                   wide)
+                                   wide, unfiled_of)
 
     try:
         mechanism = build_mechanism(st, inp.panel, inp.mechanism_tables, national["axis"], inp.notes[st].get("panels"))
@@ -784,10 +794,12 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
 
 def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, cells: dict, months_of: dict[str, dict[str, _Month]],
               bases_of: dict[str, dict[str, str | None]], state_paths: dict[str, dict[str, float | None]],
-              nat: dict[str, float | None], base: str | None, wide: dict[str, set[str]]) -> dict:
+              nat: dict[str, float | None], base: str | None, wide: dict[str, set[str]],
+              state_unfiled: dict[str, set[str]] | None = None) -> dict:
     """The unit's panel rows for the page's measures with their archive paths, and a path for each
     page measure it has, beside its state's and (for persons) the nation's. wide: per measure,
-    the months whose jump or dip every row of the state carries."""
+    the months whose jump or dip every row of the state carries; state_unfiled: per measure, the
+    state's months no archived file holds."""
     months = []
     for r in raw.iter_rows(named=True):
         path = archive_path(inp.archive_paths.get(r["raw_sha256"]), st, r["vintage"])
@@ -803,8 +815,9 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
         if not own:
             continue
         rows = []
-        mine = _unit_page_rows(own, state or {})
-        direction = pages.unit_direction(mine, _state_rows(state or {}), wide.get(measure, set()), NAME_OF[fips])
+        mine = _unit_page_rows(own, state or {}, pages.unfiled_months(months, measure))
+        direction = pages.unit_direction(mine, _state_rows(state or {}, (state_unfiled or {}).get(measure, ())), wide.get(measure, set()),
+                                         NAME_OF[fips])
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
             here = own.get(m)
@@ -1028,9 +1041,10 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
         doc["page"] = pages.checked(page, f"[{st}] page")
         doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
-        wide, partly = pages.source_wide(unit_docs), pages.source_partly(unit_docs)
+        wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unfiled(unit_docs)
         for u in unit_docs.values():
-            u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly),
+            u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly,
+                                                            unfiled),
                                       f"[{st}] {u['source_unit_id']} page")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None

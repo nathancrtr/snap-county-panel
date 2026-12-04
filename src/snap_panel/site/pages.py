@@ -36,7 +36,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Collection, Iterable
 
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import BASELINE_MONTH
@@ -73,14 +73,51 @@ class Row:
     flags: frozenset[str]
     segment: str | None
     usable: bool
+    unfiled: bool = False  # no count, and no archived file holds the month (`unfiled_months`)
 
 
-def state_rows(series_months: list[dict]) -> dict[str, Row]:
-    return {r["month"]: Row(r["state_value"], frozenset(r["flags"]), r["segment"], r["usable"]) for r in series_months}
+def state_rows(series_months: list[dict], unfiled: Collection[str] = frozenset()) -> dict[str, Row]:
+    """unfiled: the state's months no archived file holds (`source_unfiled`)."""
+    return {r["month"]: Row(r["state_value"], frozenset(r["flags"]), r["segment"], r["usable"], r["month"] in unfiled) for r in series_months}
 
 
-def path_rows(path: list[dict]) -> dict[str, Row]:
-    return {r["month"]: Row(r["value"], frozenset(r["flags"]), r["segment"], r["usable"]) for r in path}
+def path_rows(path: list[dict], unfiled: Collection[str] = frozenset()) -> dict[str, Row]:
+    """unfiled: the row's months no archived file holds (`unfiled_months`)."""
+    return {r["month"]: Row(r["value"], frozenset(r["flags"]), r["segment"], r["usable"], r["month"] in unfiled) for r in path}
+
+
+# A row with no count (`not_reported`) is of one of two kinds, told apart by the file it cites.
+# Where it cites one, that archived file does not print the month (Kansas's and Hawaii's reports
+# that stop short): no count was published. Where it cites none (`raw_sha256` null), the source
+# published the month and no archived copy holds it (Vermont's report and Indiana's county
+# reports, overwritten before a copy was kept), and the page says so in these words.
+NO_FILE = "No file in the archive has {whose} count for this month"
+
+
+def unfiled_months(raw_months: Iterable[dict], measure: str) -> set[str]:
+    """The months of a measure in which a row has no count and cites no archived file. raw_months:
+    a unit file's `months`, the row's panel rows."""
+    return {r["month"] for r in raw_months
+            if r["measure"] == measure and r["value"] is None and r["raw_sha256"] is None and "not_reported" in r["flags"]}
+
+
+def state_unfiled(raw_by_unit: Iterable[Iterable[dict]]) -> dict[str, set[str]]:
+    """Per measure, the state's months no archived file holds: some row has no count and cites no
+    file, and no row of the month cites one. raw_by_unit: each row's panel rows."""
+    none: dict[str, set[str]] = defaultdict(set)
+    cited: dict[str, set[str]] = defaultdict(set)
+    for raw in raw_by_unit:
+        for r in raw:
+            if r["raw_sha256"] is not None:
+                cited[r["measure"]].add(r["month"])
+            elif r["value"] is None and "not_reported" in r["flags"]:
+                none[r["measure"]].add(r["month"])
+    return {m: none[m] - cited[m] for m in none}
+
+
+def source_unfiled(unit_docs: dict[str, dict]) -> dict[str, set[str]]:
+    """`state_unfiled` over a state's unit files."""
+    return state_unfiled(d["months"] for d in unit_docs.values())
 
 
 def fns_rows(months: list[dict]) -> dict[str, Row]:
@@ -130,6 +167,8 @@ def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction
     if kind == "break":
         return f"the two months are on either side of the {month_name(m)} break" if m else "the two months are in different series"
     if kind == "missing":
+        if m in rows and rows[m].unfiled:
+            return f"no file in the archive has the count for {month_name(m)}"
         return f"there is no count for {month_name(m)}"
     if kind in ("partial", "incomplete"):
         return f"the count for {month_name(m)} is incomplete"
@@ -658,7 +697,7 @@ def partial_phrase(st: str, notes: dict, words: dict[str, str], counted: int, ow
 
 def _month_table(st: str, name: str, measure: str, words: dict[str, str], series_months: list[dict], unit_rows: dict[str, dict[str, Row]],
                  unit_names: dict[str, str], files_of: dict[tuple[str, str], list[int]], all_places: bool, notes_yaml: dict,
-                 fns_files: list[int]) -> tuple[list[dict], str | None]:
+                 fns_files: list[int], unfiled: Collection[str] = frozenset()) -> tuple[list[dict], str | None]:
     """The state's series as a table, newest month first: the two counts, the difference in
     percent, the row's notes in words, how many of the state's rows have a count, and the files
     the month was read from. A month with no count on either side has no row.
@@ -699,7 +738,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
         unprinted: list[str] = []  # true of the month, said elsewhere: in the download only
         if r["state_value"] is None and "partial_month" not in r["flags"]:
             if state_held and m > state_held[-1]:
-                notes.append(f"No file in the archive has {name}'s count for this month")
+                notes.append(NO_FILE.format(whose=f"{name}'s"))
             elif not r["flags"]:
                 notes.append(f"No count from {name} for this month")
         for f in r["flags"]:
@@ -714,7 +753,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 if since and r["state_value"] is not None:
                     unprinted.append(f"No count for {words_list(since)}")
                 if r["state_value"] is None:
-                    phrase = flag_phrase(f, **words)
+                    phrase = NO_FILE.format(whose=f"{name}'s") if m in unfiled else flag_phrase(f, **words)
                 elif not who:
                     continue
                 else:
@@ -947,19 +986,39 @@ def point_labels(rows: dict, start: str, end: str, direction=None) -> list[dict]
     return sorted(out, key=lambda r: r["month"])
 
 
-def partial_gap_note(name: str, rows: dict, words: dict) -> str | None:
-    """The sentence that says why a state's line has gaps inside its own span: the months in
-    which not every row has a count are not drawn (Indiana, whose reports come county by
-    county). None where the line has no such gap."""
+def gap_note(name: str, rows: dict, words: dict) -> str | None:
+    """The sentence that says why a line has gaps inside its own span: the months with no count,
+    of either kind (`NO_FILE`), and the months in which not every row has a count (Indiana, whose
+    reports come county by county), are not drawn. None where the line has no such gap."""
     drawn = sorted(m for m, r in rows.items() if r.usable and r.value is not None)
     if not drawn:
         return None
-    gaps = [m for m, r in rows.items() if drawn[0] < m < drawn[-1] and not r.usable and "partial_month" in r.flags]
-    if not gaps:
+    unfiled, unpublished, partial = [], [], []
+    for m, r in rows.items():
+        if not drawn[0] < m < drawn[-1] or r.usable:
+            continue
+        if r.value is None and r.unfiled:
+            unfiled.append(m)
+        elif "partial_month" in r.flags:
+            partial.append(m)
+        elif r.value is None and "not_reported" in r.flags:
+            unpublished.append(m)
+
+    kinds = [(months, said) for months, said in ((unfiled, "with no archived report"), (unpublished, "with no published count"),
+                                                 (partial, f"in which not every {words['one']} has a count")) if months]
+    if not kinds:
         return None
-    n = len(gaps)
-    which = f"the {number_word(n)} months" if n > 1 else "the month"
-    return f"{name}'s line is not drawn in {which} in which not every {words['one']} has a count."
+    if len(kinds) == 1:
+        (months, said), = kinds
+        parts = [f"the {number_word(len(months))} months {said}" if len(months) > 1 else f"the month {said}"]
+    else:
+        # Shorter, to stay within the limit: "13 months with no archived report and five in which ..."
+        parts = [f"{number_word(len(months))}{' month' if len(months) == 1 else ' months'} {said}" if i == 0
+                 else f"{number_word(len(months))} {said}" for i, (months, said) in enumerate(kinds)]
+    sentence = f"{name}'s line is not drawn in {words_list(parts)}."
+    if word_count(sentence) > EVENT_NOTE_WORDS:
+        raise PageError(f"a chart's sentence about its gaps is over {EVENT_NOTE_WORDS} words: {sentence}")
+    return sentence
 
 
 def chart_rules(breaks: list[str]) -> list[dict]:
@@ -1055,11 +1114,13 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     any_break = False
     rows_of: dict[str, dict[str, Row]] = {}
     unit_rows_of: dict[str, dict[str, dict[str, Row]]] = {}
+    unfiled_of = source_unfiled(unit_docs)
     for measure in measures:
         mw = MEASURE_WORDS[measure]
         series_months = doc["series"][measure]["months"]
-        rows = state_rows(series_months)
-        unit_rows = {uid: path_rows(d["paths"][measure]) for uid, d in docs_by_id.items() if measure in d["paths"]}
+        rows = state_rows(series_months, unfiled_of.get(measure, ()))
+        unit_rows = {uid: path_rows(d["paths"][measure], unfiled_months(d["months"], measure)) for uid, d in docs_by_id.items()
+                     if measure in d["paths"]}
         rows_of[measure], unit_rows_of[measure] = rows, unit_rows
         _gather(facts, measure, unit_rows)
         hm = headline_month(rows)
@@ -1114,7 +1175,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         event = event_note(rows, start, end, words, direction)
         if event:
             note_bits.insert(0, event)
-        gap = partial_gap_note(name, rows, words)
+        gap = gap_note(name, rows, words)
         if gap:
             note_bits.insert(0, gap)
         chart = {
@@ -1126,7 +1187,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         }
 
         months, months_note, gone = _month_table(st, name, measure, words, series_months, unit_rows, unit_names, files_of,
-                                                 all(is_place.values()), notes, [])
+                                                 all(is_place.values()), notes, [], unfiled_of.get(measure, ()))
         facts.gone += [g for g in gone if g not in facts.gone]
         for r in months:
             r["fns_files"] = (fna_file_of or {}).get(r["month"], []) if r["fns_value"] is not None else []
@@ -1586,11 +1647,13 @@ def compared_marks(own: dict[str, Row], index: dict, labels: list[dict], words: 
 
 
 def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int,
-                    wide: dict[str, set[str]] | None = None, partly: dict[str, set[str]] | None = None) -> dict:
+                    wide: dict[str, set[str]] | None = None, partly: dict[str, set[str]] | None = None,
+                    unfiled: dict[str, set[str]] | None = None) -> dict:
     """The `page` block of units/<st>/<code>.json. wide: per measure, the months whose jump or
     dip every row of the state carries (`source_wide`), which the row's page says of the state's
     count, naming the state; partly: per measure, the months only some rows carry one
-    (`source_partly`), in which the state's own changes keep both words."""
+    (`source_partly`), in which the state's own changes keep both words; unfiled: per measure,
+    the state's months no archived file holds (`source_unfiled`)."""
     st, state_name = state_doc["source_id"], state_doc["name"]
     words = state_page["row_words"]
     # A row that shares its county with another row is titled by its own name, never the
@@ -1611,14 +1674,14 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     by_measure = {}
     for measure in measures:
         mw = MEASURE_WORDS[measure]
-        own = path_rows(unit_doc["paths"][measure])
-        srows = state_rows(state_doc["series"][measure]["months"])
+        own = path_rows(unit_doc["paths"][measure], unfiled_months(unit_doc["months"], measure))
+        srows = state_rows(state_doc["series"][measure]["months"], (unfiled or {}).get(measure, ()))
         # The notes of the every-month table, by month: the flags of the row's own rows, in words.
         month_notes: dict[str, list[str]] = {}
         direction = unit_direction(own, srows, (wide or {}).get(measure, set()), state_name)
         for m, r in sorted(own.items()):
             for f in sorted(r.flags):
-                phrase = flag_phrase(f, **words)
+                phrase = NO_FILE.format(whose=f"{title}'s") if f == "not_reported" and r.unfiled else flag_phrase(f, **words)
                 phrase = directed(phrase, [m], direction) if phrase else phrase
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
@@ -1654,7 +1717,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                          "state_changes": s_chs},
             "sentence": sentence,
             "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
-                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words, direction),
+                      "rules": [r for r in rules if start <= r["month"] <= end],
+                      "note": " ".join(n for n in (gap_note(title, own, words), event_note(own, start, end, words, direction)) if n) or None,
                       "point_labels": point_labels(own, start, end, direction)},
             "index": index,
             "month_notes": month_notes,
@@ -1828,6 +1892,14 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"], "against_fna": None,
             }
         row["held"] = f"{month_name(row['first'])} to {month_name(row['last'])}"
+        # Where some months of a state's span have no state count, how many have one, printed
+        # under the span ("18 of 43 months").
+        row["held_count"] = None
+        if s is not None:
+            y0, m0, y1, m1 = int(row["first"][:4]), int(row["first"][5:]), int(row["last"][:4]), int(row["last"][5:])
+            span = 12 * (y1 - y0) + m1 - m0 + 1
+            if len(o_held) < span:
+                row["held_count"] = f"{len(o_held)} of {span} months"
         rows.append({"name": j["name"], "state_fips": j["state_fips"], "source_id": s["source_id"] if s else None, **row, "fna": fna})
 
     # The coverage facts count every state with county data in the download, those with a page

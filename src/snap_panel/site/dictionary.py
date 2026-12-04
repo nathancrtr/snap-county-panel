@@ -96,7 +96,7 @@ FIELDS: dict[str, str] = {
 FLAGS: dict[str, tuple[str, str]] = {
     # coverage
     "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA."),
-    "not_reported": ("coverage", "The source printed no figure for this cell; the value is null, not zero."),
+    "not_reported": ("coverage", "The cell has no figure, so the value is null, not zero: the file the row cites does not print one, or, where the row cites no file (raw_sha256 is null), the source published the month and no archived copy holds it."),
     "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
     "before_series_break": ("coverage", "The month falls before a series break that precedes the July 2025 baseline, so it is not comparable with the baseline."),
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
