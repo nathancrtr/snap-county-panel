@@ -178,24 +178,53 @@ JUMP_OR_DIP = "jump or dip"
 JUMPS_OR_DIPS = "jumps or dips"
 
 
+class Whose(dict):
+    """A series that says whether an event month is a jump or a dip (month -> count) and is not
+    the page's own, with the name of whose count it is: a state's, on the page of one of its
+    rows. `directed` names it beside the word, so a row whose own count went the other way is
+    not said to have jumped or dipped."""
+
+    def __init__(self, values: dict[str, int | None], name: str):
+        super().__init__(values)
+        self.name = name
+
+
+def _whose(phrase: str, word: str, name: str) -> str:
+    """The phrase with its jump or dip said as `name`'s: "a one-month dip in Kansas's count
+    that the source does not explain", "One-month dip in Kansas's count". A phrase that already
+    names whose count it is ("a one-month jump or dip in Kansas's count") takes the word alone."""
+    for both, said in ((JUMPS_OR_DIPS, f"{word}s"), (JUMP_OR_DIP, word)):
+        if f"{both} in " in phrase:
+            return phrase.replace(both, said)
+        if both in phrase:
+            return phrase.replace(both, f"{said} in {name}'s count").replace("count the source does not explain",
+                                                                                "count that the source does not explain")
+    return phrase
+
+
 def directed(phrase: str, months: list[str], values: dict[str, int | None] | Callable[[str], dict[str, int | None]]) -> str:
     """The phrase with "jump or dip" ("jumps or dips") said as "jump" ("jumps") where every
     month it names has a count above both months beside it in the series that decides (values:
     month -> count, or a function giving that series for a month), or "dip" ("dips") where every
     one is below both. Where a month beside one has no count, or the count lies between them, or
-    the months differ, both words stay."""
+    the months differ, both words stay. Where the series that decides is another's (`Whose`),
+    the same for every month, the phrase says whose count jumped or dipped; where some months
+    are decided by one series and some by another, both words stay."""
     if JUMP_OR_DIP not in phrase and JUMPS_OR_DIPS not in phrase:
         return phrase
-    said = set()
+    said, names = set(), set()
     for m in months:
         series = values(m) if callable(values) else values
+        names.add(series.name if isinstance(series, Whose) else None)
         before, at, after = series.get(add_months(m, -1)), series.get(m), series.get(add_months(m, 1))
         if before is None or at is None or after is None:
             return phrase
         said.add("jump" if at > max(before, after) else "dip" if at < min(before, after) else JUMP_OR_DIP)
-    if len(said) != 1 or JUMP_OR_DIP in said:
+    if len(said) != 1 or JUMP_OR_DIP in said or len(names) != 1:
         return phrase
-    word = said.pop()
+    word, (name,) = said.pop(), names
+    if name is not None:
+        return _whose(phrase, word, name)
     return phrase.replace(JUMPS_OR_DIPS, f"{word}s").replace(JUMP_OR_DIP, word)
 
 

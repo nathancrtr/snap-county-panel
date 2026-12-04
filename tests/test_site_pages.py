@@ -663,6 +663,103 @@ def test_a_rows_jump_or_dip_is_the_states_where_every_row_carries_the_event_and_
         assert pages.change_or_reason(own, "2025-07", "2025-08", direction)[1] == f"July 2025 has {said[0].lower()}{said[1:]}"
 
 
+def test_a_jump_or_dip_said_from_the_states_count_on_a_rows_page_names_the_state():
+    # Every phrase that says "jump or dip" reads with the state's name: the chart's sentence, the
+    # month table's note, the reason for a dash, the point label, and the comparison's "the month
+    # before", which already names whose count it is.
+    ks = words.Whose({"2025-06": 187_472, "2025-07": 180_687, "2025-08": 189_588}, "Kansas")
+    said = {
+        words.EVENT_SENTENCES["unexplained_spike"][0].format(months="July 2025"):
+            "July 2025 is a one-month dip in Kansas's count that the source does not explain.",
+        words.FLAG_PHRASES["unexplained_spike"]: "A one-month dip in Kansas's count that the source does not explain",
+        words.EVENT_WORDS["unexplained_spike"].format(month="July 2025"):
+            "July 2025 has a one-month dip in Kansas's count that the source does not explain",
+        words.EVENT_ASIDES["unexplained_spike"]: "a one-month dip in Kansas's count that the source does not explain",
+        f"{words.EVENT_LABELS['unexplained_spike']}, July 2025": "One-month dip in Kansas's count, July 2025",
+        words.COMPARED_BEFORE["unexplained_spike"].format(name="Kansas"): "a one-month dip in Kansas's count",
+    }
+    for phrase, expected in said.items():
+        assert words.directed(phrase, ["2025-07"], ks) == expected
+    # Where the state's count cannot say (no month after), both words stay and no name is added.
+    assert words.directed(words.FLAG_PHRASES["unexplained_spike"], ["2025-07"], words.Whose({"2025-06": 1, "2025-07": 0}, "Kansas")) == (
+        words.FLAG_PHRASES["unexplained_spike"])
+
+
+# Alabama (ya) with July 2025 a one-month event: county One falls from 600 to 500 and county
+# Three rises from 300 to 330, so the state goes 1,000, 930, 940, a dip, while county Three's own
+# count jumps. `every` puts the flag on all three rows of persons; `one` on county Three alone.
+def _ya_july(flagged: set[str]) -> dict:
+    ya = {uid: (c, dict(ms)) for uid, (c, ms) in YA.items()}
+    ya["ya:001"][1]["2025-07"] = 500
+    ya["ya:003"][1]["2025-07"] = 330
+    for uid in flagged:
+        ya[uid][1]["2025-07"] = (ya[uid][1]["2025-07"], ("unexplained_spike",))
+    notes = {**P_NOTES, "ya": {k: v for k, v in P_NOTES["ya"].items() if k != "short"}}  # its sentence checks July 2025
+    return _build(_inputs(notes=notes, ya=ya), ALL)
+
+
+_YA_JULY: dict[str, dict] = {}
+
+
+def _ya_july_site(which: str) -> dict:
+    if which not in _YA_JULY:
+        _YA_JULY[which] = _ya_july({"ya:001", "ya:003", "ya:900"} if which == "every" else {"ya:003"})
+    return _YA_JULY[which]
+
+
+def test_on_a_rows_page_a_jump_or_dip_every_row_carries_is_the_states_and_names_it():
+    # County Three rose in July 2025 and the state dipped. Every phrase on its page that says the
+    # month says the state's dip, as Alabama's: its month note, its chart's note and the compared
+    # view's, the reasons for a dash beside its headline and the sentence that says them, and
+    # every null change in its file, which equals what the page prints.
+    built = _ya_july_site("every")
+    dip = "a one-month dip in Alabama's count that the source does not explain"
+    unit = built["units/ya/003.json"]
+    bm = unit["page"]["by_measure"]["persons"]
+    assert bm["month_notes"]["2025-07"] == [f"A{dip[1:]}"]
+    assert bm["chart"]["note"] == f"July 2025 is {dip}."
+    assert bm["index"]["note"] == f"July 2025 is {dip}." and bm["index"]["month_notes"]["2025-07"] == [f"A{dip[1:]}"]
+    (july,) = [c for c in bm["headline"]["changes"] if c["from_month"] == "2025-07"]
+    assert july["reason"] == f"July 2025 has {dip}"
+    assert f"No change from July 2025 is printed because July 2025 has {dip}." in bm["sentence"]
+    path = {r["month"]: r for r in unit["paths"]["persons"]}
+    assert path["2025-10"]["change_reason"] == july["reason"]
+    assert {r["change_reason"] for r in path.values() if "one-month" in (r["change_reason"] or "")} == {july["reason"]}
+    # The state's own page says the dip without its name, and so does its table of rows, for
+    # county Three as for the others: one reason, said once.
+    page = built["states/ya.json"]["page"]["by_measure"]["persons"]
+    assert page["chart"]["note"].startswith("July 2025 is a one-month dip the source does not explain.")
+    assert _table_month(page, "2025-07")["notes"][0] == "A one-month dip the source does not explain"
+    assert "No change from July 2025 is printed because July 2025 has a one-month dip the source does not explain." in page["rows_caption"]
+    assert {u["change_reason"] for u in built["states/ya.json"]["units"]} == {"July 2025 has a one-month dip the source does not explain"}
+    # The notes page says the state's word.
+    (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
+    assert event["title"] == "A one-month dip the source does not explain, July 2025"
+    assert event["text"].startswith("A one-month dip the source does not explain in July 2025.")
+    assert _undirected_events(built) == []
+
+
+def test_where_only_some_rows_carry_a_jump_or_dip_the_rows_page_says_its_own_and_the_state_keeps_both_words():
+    # County Three alone carries July 2025 and jumped; the state's sum dipped. County Three's page
+    # says its own jump, naming no state. Everything the state says of the month keeps both words:
+    # its month table (with how many rows carry it), its chart, its reasons, its file's records,
+    # and the notes page.
+    built = _ya_july_site("one")
+    bm = built["units/ya/003.json"]["page"]["by_measure"]["persons"]
+    assert bm["month_notes"]["2025-07"] == ["A one-month jump the source does not explain"]
+    assert bm["chart"]["note"] == "July 2025 is a one-month jump the source does not explain."
+    page = built["states/ya.json"]["page"]["by_measure"]["persons"]
+    assert _table_month(page, "2025-07")["notes"][0] == "A one-month jump or dip the source does not explain (1 of 3 rows)"
+    assert page["chart"]["note"].startswith("July 2025 is a one-month jump or dip the source does not explain.")
+    doc = built["states/ya.json"]
+    assert doc["headline"]["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
+    july = {r["month"]: r for r in doc["series"]["persons"]["months"]}["2025-10"]
+    assert july["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
+    assert {u["change_reason"] for u in doc["units"]} == {"July 2025 has a one-month jump or dip the source does not explain"}
+    (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
+    assert "jump or dip" in event["title"] and "jump or dip" in event["text"]
+
+
 def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
     # Indiana's line is drawn in the months every county's report is on file: two gaps inside
     # its span, three months, are said; a partial month after its last drawn month is not.
@@ -1884,6 +1981,34 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     assert real_site["units/az/04013.json"]["page"]["source_sentence"] == states["az"]["row_source"]
 
 
+def _undirected_events(built: dict) -> list[tuple[str, str]]:
+    """The notes page's event entries that say "jump or dip" in a month the state's series
+    decides: the flag is on every row of the state that month in each measure that carries it,
+    and each such measure's state count is above both months beside it, or each below both."""
+    out = []
+    for section in built["notes.json"]["states"]:
+        st = section["source_id"]
+        units = [d for rel, d in built.items() if rel.startswith(f"units/{st}/")]
+        series = built[f"states/{st}.json"]["series"]
+        for e in section["events"]:
+            if "jump or dip" not in e["title"] + e["text"]:
+                continue
+            for m in e["months"]:
+                said = set()
+                for measure, ser in series.items():
+                    rows = [r for d in units for r in d["paths"].get(measure, []) if r["month"] == m and (r["value"] is not None or r["flags"])]
+                    carry = [r for r in rows if "unexplained_spike" in r["flags"]]
+                    if not carry:
+                        continue
+                    if len(carry) < len(rows):
+                        said.add(words.JUMP_OR_DIP)
+                        continue
+                    said.add(words.directed(words.JUMP_OR_DIP, [m], {r["month"]: r["state_value"] for r in ser["months"]}))
+                if len(said) == 1 and words.JUMP_OR_DIP not in said:
+                    out.append((st, e["id"]))
+    return out
+
+
 @real
 def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(real_site):
     # Wisconsin's August 2026 is above the months beside it in every measure and Kansas's July
@@ -1895,19 +2020,30 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
             spike = [s for s in said if "one-month" in s]
             assert spike and all(f"one-month {word} the source" in s for s in spike), (st, measure, said)
             assert not any(other in s for s in spike), (st, measure, spike)
-    # Both months are on every row of their state, so every county's page says the state's word:
-    # no Kansas county's page calls July 2025 a jump, though some counties rose that month.
-    for st, month, word, other in (("wi", "2026-08", "jump", "dip"), ("ks", "2025-07", "dip", "jump")):
+    # Both months are on every row of their state, so every county's page says the state's word
+    # and names the state, since some counties went the other way (Lane County, Kansas rose in
+    # July 2025): the chart notes, the compared view's, the month notes, the reasons for a dash.
+    for st, name, month, word, other in (("wi", "Wisconsin", "2026-08", "jump", "dip"), ("ks", "Kansas", "2025-07", "dip", "jump")):
         units = [d["page"] for rel, d in real_site.items() if rel.startswith(f"units/{st}/")]
         said = [s for u in units for bm in u["by_measure"].values()
-                for s in [(bm["chart"] or {}).get("note") or "", *bm["month_notes"].get(month, []),
+                for s in [(bm["chart"] or {}).get("note") or "", (bm["index"] or {}).get("note") or "",
+                          *bm["month_notes"].get(month, []), *(bm["index"] or {}).get("month_notes", {}).get(month, []),
                           *(c["reason"] or "" for c in (bm["headline"] or {}).get("changes", []))] if "one-month" in s]
-        assert len(units) > 70 and said and all(f"one-month {word} the source" in s for s in said), st
+        assert len(units) > 70 and said and all(f"one-month {word} in {name}'s count that the source" in s for s in said), st
         assert not any(other in s for s in said), st
         # And each row's file gives the same reason beside a null change (site/data.py).
         reasons = {r["change_reason"] for rel, d in real_site.items() if rel.startswith(f"units/{st}/")
                    for path in d["paths"].values() for r in path if "one-month" in (r["change_reason"] or "")}
-        assert reasons and all(f"one-month {word} the source" in r for r in reasons), (st, reasons)
+        assert reasons and all(f"one-month {word} in {name}'s count that the source" in r for r in reasons), (st, reasons)
+    lane = real_site["units/ks/20101.json"]["page"]["by_measure"]["persons"]
+    assert lane["chart"]["note"] == "July 2025 is a one-month dip in Kansas's count that the source does not explain."
+    # The notes page says each state's word too, in the entry's text and its title.
+    notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
+    for st, word in (("wi", "jump"), ("ks", "dip")):
+        (event,) = [e for e in notes[st]["events"] if e["id"] == f"{st}-unexplained-spike"]
+        assert event["text"].startswith(f"A one-month {word} the source does not explain in "), event
+        assert event["title"].startswith(f"A one-month {word} the source does not explain, "), event
+    assert _undirected_events(real_site) == []
     assert real_site["dictionary.json"]["flags"]["unexplained_spike"]["gloss"].startswith("A one-month jump or dip")
 
 
