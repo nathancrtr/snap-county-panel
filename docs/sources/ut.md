@@ -32,7 +32,7 @@ window except persons in April 2025, where the state row prints 181,446 and the 
 add to 181,466; that row and its derived adults carry `component_mismatch`. The panel's
 state sum is the counties'.
 
-Decisions (2026-12-03):
+Decisions (2026-12-03, and 2026-12-04 for the workbook's record):
 
 - `tableauhyperapi` is a core dependency. The extract is a Hyper database, which nothing
   else in the project can read, and the package ships the `hyperd` binary that reads it
@@ -41,6 +41,12 @@ Decisions (2026-12-03):
   rule): the zip is packaged anew on every request, so the fetcher compares the sha256 of
   the extract inside it with the newest archived copy's and stores nothing when they are
   equal. This replaces the brief's "archive the `.hyper` member".
+- Tableau Public's record of the workbook (`single_workbook.json`) is archived beside each
+  stored workbook, though no parser reads it: its `lastPublishDate` is when DWS published
+  that vintage, and Tableau Public replaces the record with each publication, so no other
+  copy of it is kept anywhere. AGENTS.md's rule that `data/raw/` holds pipeline inputs only
+  admits a record that dates an input and exists nowhere else, and this is the case it
+  names (decided 2026-12-04).
 - `persons_adults` is derived as above, as Missouri and Oregon do.
 - The window starts in January 2023. The archived workbook holds every month from July
   2012; before the window the state row and the counties part by thousands of cases in
