@@ -42,14 +42,14 @@ the workbook's layout changes, and at June 2023, where the smallest printed SNAP
 goes from 12 to 11, shows no county far from its own history and a step in the ratio to
 FNA inside its usual monthly movement.
 
-Decisions (2026-12-03):
+Decisions (2026-12-03, and 2026-12-04 where marked):
 
 - The unit is the county. The parser sums the rows below it, and the sums are not flagged
   `derived`, because every row names its county.
 - A county sum that leaves out blanked rows keeps its value and carries `omits_withheld`
   (`src/snap_panel/site/dictionary.py`).
 - The window starts in January 2023. The list page links 62 earlier months, November 2017
-  to December 2022, which are not fetched (§5).
+  to December 2022, which are not fetched (§5); they stay out (decided 2026-12-04).
 - Only the sheet `Reported Month Caseload Data ` is read, never a pivot (§6).
 - `fetch ma` is to join the weekly scheduled fetch. This is pending: the job changes after
   the pull requests adding states merge, and issue #7 tracks it. It downloads every month
@@ -58,8 +58,8 @@ Decisions (2026-12-03):
   run downloads every workbook in the window, 45 on 2026-12-04 (41,453,273 bytes, with a
   276,037-byte page, about 42 MB), and adds a line to `fetch_log.jsonl` for each workbook,
   stored or not, and one for the page when it is stored: 46 lines on 2026-12-04. DTA keeps
-  every month back to November 2017 on the page. Whether the source runs weekly or monthly
-  waits on the maintainer.
+  every month back to November 2017 on the page. The fetch stays weekly (decided
+  2026-12-04).
 
 The parser emits the two totals only. The ACTIVE and CLOSED parts (July 2025: 639,083 and
 19,182 cases) stay in the archived workbooks and are not panel measures; the workbook

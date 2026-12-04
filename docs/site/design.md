@@ -163,7 +163,7 @@ is the latest count, with its month.
   2023" and "All months". The key lists the lines only.
 - **Months.** A series is drawn over its usable months: not
   `partial_month`, not `not_reported` in every unit. A one-month event is
-  drawn and marked. A series break ends one segment and starts the next;
+  drawn and marked (decided 2026-12-04). A series break ends one segment and starts the next;
   nothing is joined across it. Illinois's months before July 2025 are in
   its month table as an earlier series and not on its chart.
 - **Measure.** `opens_on` names the measure a page opens on; the others
@@ -581,7 +581,8 @@ is worth showing one day), not v1.
 The page reads static JSON the pipeline writes. Python owns every number;
 the page computes nothing but pixel positions. Built 2026-10-23:
 
-The files refuse a change wherever the page does. Every `change_pct`,
+The files refuse a change wherever the page does, to or from the shutdown
+month among them (decided 2026-12-04). Every `change_pct`,
 `state_change_pct`, `fns_change_pct` and `national_change_pct` below comes
 from the function the pages' own changes come from (`site/pages.py`
 `change_or_reason`), and the page's rule is the one stated in this note's

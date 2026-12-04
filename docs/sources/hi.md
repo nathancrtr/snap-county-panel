@@ -48,7 +48,10 @@ Honolulu, Hawaii and Kauai counties by island, and `hi:maui_branch`, the Maui Br
 "consists of Maui, Molokai and Lanai" (the files' acronym key) and so spans Maui County and
 Kalawao County, on Molokai, which has no row: `county_fips` null, its two counties listed in
 `crosswalk/hi.py` and `crosswalk/members.py` as New York City's are. The map draws it as the
-two counties merged and its population is theirs summed. The island rows (Maui, Molokai,
+two counties merged and its population is theirs summed. The map's drawn extent is cut at
+161 degrees west, leaving out the Northwestern Hawaiian Islands, part of Honolulu County; the
+Oahu Branch's count and population stay the whole county's (`site/geo.py` `DRAWN_EXTENT`;
+decided 2026-12-04). The island rows (Maui, Molokai,
 Lanai) are checked to sum to the Maui Branch and are not units. The STATE row is `hi:state`
 (`state_total`); the four branches sum to it in every month and measure.
 
@@ -71,7 +74,9 @@ household size (persons per household) changed by branch, in percent:
 | April to May 2020 | -4.1 | -3.1 | -5.9 | -5.8 | -4.1 |
 | March to April 2023 | +4.0 | +3.9 | +5.5 | +5.3 | +4.2 |
 
-The same direction in every branch, and larger in the two small branches both times.
+The same direction in every branch, and larger in the two small branches both times. That
+does not make it a series break: households from May 2020 to March 2023 carry none (decided
+2026-12-04).
 
 Decisions (2026-12-04):
 
