@@ -31,6 +31,7 @@ uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Fa
 uv run snap-panel fetch ma && uv run snap-panel parse ma   # Massachusetts: the DTA list page, stored only when its list of reports changed, then each month's caseload-by-ZIP-code workbook from January 2023; parse reads every archived month, the newest copy of each
 uv run snap-panel fetch md && uv run snap-panel parse md   # Maryland: the DHS folder listing, then each fiscal year's report (the year in progress is reissued monthly under a new name); parse reads every archived edition, the newest copy of each month
 uv run snap-panel fetch ct && uv run snap-panel parse ct   # Connecticut: the DSS town-by-month dataset on data.ct.gov, every program, stored gzipped and only when it changed; parse sums the 169 towns to the nine planning regions with the Census town file (`fetch census-ct`, once) and refuses unless that file, the boundary file and the population file name the same nine
+uv run snap-panel fetch ga && uv run snap-panel parse ga   # Georgia: the DHS Power BI report's whole county table (households and dollars, no persons), stored only when it changed; no page (`site data` skips it by name)
 uv run snap-panel parse in    # Indiana: whole archive; `fetch in` runs weekly
 uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback captures)
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
