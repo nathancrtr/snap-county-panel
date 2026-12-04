@@ -858,7 +858,7 @@ def test_known_issues_on_the_real_panel():
     assert october["persons"] is None and october["flags"] == ["source_defect"] and not october["usable"]
     assert next(p for p in site["national.json"]["path"] if p["month"] == "2025-10")["persons"] is None
     by = {s["source_id"]: s for s in ki["states"]}
-    assert len(by) == 28 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
+    assert len(by) == 29 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
     assert "issuance_month" in by["oh"]["series_flags"] and "includes_state_funded" in by["mn"]["series_flags"]
     assert by["il"]["segment"]["breaks"] == [{"month": "2025-07", "segment": "series"}]
     for st in ("tx", "la"):
@@ -900,7 +900,7 @@ def test_a_source_line_counts_what_the_state_file_holds():
         unnamed = [u["name"] for u in doc["off_map"] if u["name"].lower() not in n["source"].lower()]
         assert not unnamed, (st, n["source"], unnamed)
         checked += 1
-    assert checked == 28  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04)
+    assert checked == 29  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-03)
 
 
 def test_the_reconciliation_fns_value_must_be_the_panels():
