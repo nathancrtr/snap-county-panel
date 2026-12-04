@@ -15,7 +15,7 @@ from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.ma import INDEX_URL, MissingMonths, UnreadLinks, discover_reports, fetch_ma, links, months_through, served_name
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.ma import BASE_HEADER, county_lookup, parse_files, parse_workbook
+from snap_panel.parse.ma import BASE_HEADER, blank_below, county_lookup, parse_files, parse_workbook
 from snap_panel.site.dictionary import FLAGS
 
 FIX = Path(__file__).parent / "fixtures" / "ma"
@@ -424,6 +424,28 @@ def test_a_stray_blank_cell_beside_the_table_is_read_past_and_a_filled_one_is_re
 def test_a_cell_the_parser_does_not_know_is_refused(rows, message):
     with pytest.raises(ParseError, match=message):
         _parse(rows)
+
+
+@pytest.mark.parametrize("month, floor", [("2023-01", 12), ("2023-05", 12), ("2023-06", 11), ("2025-07", 11), ("2026-09", 11)])
+def test_the_blanking_threshold_is_the_one_each_months_workbook_states(month, floor):
+    # The text boxes of all 45 archived workbooks: "counts fewer than 12 appear as "Blank"" in
+    # January to May 2023, "fewer than 11" from June 2023. The smallest printed count agrees.
+    assert blank_below(month) == floor
+
+
+def test_a_printed_11_is_refused_through_may_2023_and_read_from_june_2023():
+    def rows_for(month: dt.date, cases: int) -> list[list]:
+        rows = [[dt.datetime(month.year, month.month, 1), *r[1:8]] for r in _base_rows()]  # layout A: no LOCAL_OFFICE
+        rows[3][6] = cases
+        return rows
+
+    with pytest.raises(ParseError, match=r"2023-05: Reported Month Caseload Data row 5 CASES: 11 is under 12"):
+        _parse(rows_for(dt.date(2023, 5, 1), 11), month="2023-05", header=BASE_HEADER)
+    assert _parse(rows_for(dt.date(2023, 5, 1), 12), month="2023-05", header=BASE_HEADER)[0].value == 100
+    june = {(r.source_unit_name.upper(), r.measure): r.value for r in _parse(rows_for(dt.date(2023, 6, 1), 11), month="2023-06", header=BASE_HEADER)}
+    assert june[NAMES[3], "households"] == 11
+    with pytest.raises(ParseError, match=r"before 2023-01"):
+        blank_below("2022-12")
 
 
 def test_a_repeated_row_is_refused():

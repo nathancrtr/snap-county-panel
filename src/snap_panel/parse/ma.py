@@ -21,11 +21,13 @@ names, into two measures for each of the 14 counties:
 
 The report blanks a ZIP-code row's count when it is under 11 ("total
 aggregated cases and clients counts fewer than 11 appear as "Blank" to protect
-privacy"), and each count on its own: a row can print its clients beside
-blank cases. A blank cell is left out of the sum, not counted as zero, and the
-county's value for that measure then carries `omits_withheld`: it is the sum
-of the rows the report prints and understates the county by what the blank
-rows hold, at most 10 each. Every county has blank rows in every month from
+privacy"), or under 12 from January to May 2023, whose workbooks say "fewer
+than 12" (`BLANK_BELOW`), and each count on its own: a row can print its
+clients beside blank cases. A blank cell is left out of the sum, not counted
+as zero, and the county's value for that measure then carries
+`omits_withheld`: it is the sum of the rows the report prints and understates
+the county by what the blank rows hold, at most 10 each, or 11 through May
+2023. Every county has blank rows in every month from
 January 2023 to September 2026. The report gives the withheld counts only as
 statewide totals in a text box (July 2025: 1,406 SNAP cases and 1,105 SNAP
 clients, beside county sums of 658,265 and 1,072,984), and that box is not
@@ -43,8 +45,8 @@ Refused: no raw-data sheet or two of them, a header other than the two known
 ones, a filled cell beside the table, a data row after a blank one, a
 CYCLE_MONTH that is not the first day of the file's month, a program or
 member status not listed here, a county that is not one of the 14, a ZIP code
-that is not five digits, a count that is not a whole number or is under 11
-(which the report says it blanks), a program, city, status and ZIP code that
+that is not five digits, a count that is not a whole number or is under the
+month's threshold (which the report says it blanks), a program, city, status and ZIP code that
 repeat, and a county with no SNAP row.
 """
 
@@ -73,7 +75,9 @@ PROGRAM = "SNAP"
 PROGRAMS = frozenset({"SNAP", "TAFDC", "EAEDC"})
 STATUSES = frozenset({"ACTIVE", "CLOSED"})
 MEASURES = {"CASES": "households", "CLIENTS": "persons"}
-BLANK_BELOW = 11  # "counts fewer than 11 appear as "Blank""
+# The smallest count the report prints, from the month given on: "counts fewer than 12 appear
+# as "Blank"" in the text boxes of January to May 2023, "fewer than 11" from June 2023 on.
+BLANK_BELOW = (("2023-01", 12), ("2023-06", 11))
 OMITS_FLAG = "omits_withheld"
 ALL_BLANK_FLAG = "suppressed"
 
@@ -88,14 +92,22 @@ def _text(cell: object, where: str) -> str:
     return cell.strip()
 
 
-def _count(cell: object, where: str) -> int | None:
+def blank_below(month: str) -> int:
+    """The month's threshold: the report blanks a count under it."""
+    floors = [n for first, n in BLANK_BELOW if first <= month]
+    if not floors:
+        raise ParseError(f"{month}: before {BLANK_BELOW[0][0]}, where no blanking rule was read")
+    return floors[-1]
+
+
+def _count(cell: object, where: str, floor: int) -> int | None:
     """A printed count, or None for a blank (withheld) cell."""
     if cell is None:
         return None
     if isinstance(cell, bool) or not isinstance(cell, int):
         raise ParseError(f"{where}: not a whole number: {cell!r}")
-    if cell < BLANK_BELOW:
-        raise ParseError(f"{where}: {cell} is under {BLANK_BELOW}, which the report says it blanks")
+    if cell < floor:
+        raise ParseError(f"{where}: {cell} is under {floor}, which the report says it blanks")
     return cell
 
 
@@ -153,6 +165,7 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     except ParseError as e:
         raise ParseError(f"{month}: {e}") from e
     first_day = dt.date(int(month[:4]), int(month[5:]), 1)
+    floor = blank_below(month)
     counties = county_lookup(county_codes_path)
     printed: dict[str, dict[str, int]] = {name: {m: 0 for m in MEASURES} for name in counties}  # county -> column -> sum of the printed cells
     n_printed: dict[str, dict[str, int]] = {name: {m: 0 for m in MEASURES} for name in counties}
@@ -179,7 +192,7 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
         if key in seen:
             raise ParseError(f"{where}: {' '.join(key)} repeats")
         seen.add(key)
-        values = {col: _count(r[col], f"{where} {col}") for col in MEASURES}  # every program's cells are checked
+        values = {col: _count(r[col], f"{where} {col}", floor) for col in MEASURES}  # every program's cells are checked
         if program != PROGRAM:
             continue
         for col, value in values.items():
