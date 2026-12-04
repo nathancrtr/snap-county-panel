@@ -25,11 +25,15 @@ figures stay in the archived file. Two more units have no county:
                       it prints no such row
 
 The source prints 0 for a count under five ("a count of zero is used for
-counts less than five"), so a 0 is a withheld count, never a zero: a 0 on
-`Out of State` or `Unknown` is null with `suppressed`. A 0 on a town would
-leave its region's sum short by one to four people with nothing on the row
-to say so, and is refused; no town has printed one (the smallest is Union, 5
-in July 2026).
+counts less than five"), so a 0 is a withheld count: a 0 on `Out of State`
+or `Unknown` is null with `suppressed`. A town printed as 0 is left out of
+its region's sum, and the region keeps the sum of the towns printed and
+carries `omits_withheld` as well as `derived`, as Massachusetts's counties
+do (flag and keep, decided 2026-12-03): the region is short by up to four
+people for each such town. The file has no other column and no other mark,
+so a town with no recipients at all cannot be told from one with one to
+four; both are 0 and both are treated as withheld. No town has printed 0 so
+far (the smallest is Union, 5 in July 2026 and 6 since).
 
 The file is replaced whole each month, and the Department refreshes the
 newest three months as it goes. Those months carry no flag (decided
@@ -48,8 +52,8 @@ Refused: a changed header; a `toa` or description that names SNAP and is not
 one of the two known pairs; a TP09 row whose year, month or count is not a
 whole number of the expected shape; a repeated town-month; a name that is
 neither a town in the Census file, `Out of State` nor `Unknown`; a month
-missing a town or `Out of State`; a 0 on a town; a file that does not start
-in January 2023 or skips a month.
+missing a town or `Out of State`; a file that does not start in January
+2023 or skips a month.
 """
 
 from __future__ import annotations
@@ -76,6 +80,7 @@ SNAP_TYPES = {
 OUT_OF_STATE = "Out of State"
 UNKNOWN = "Unknown"
 # printed name -> unit id, for the rows that are no town
+OMITS_FLAG = "omits_withheld"  # a region one of whose towns is printed as 0, a count under five withheld
 NO_PLACE_UNITS = {OUT_OF_STATE: "ct:out_of_state", UNKNOWN: "ct:unknown"}
 
 _YEAR = re.compile(r"[0-9]{4}")
@@ -102,6 +107,7 @@ def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, crosswalk_path: Pat
         raise ParseError(f"the Census file has a town named {clash}")
 
     by_month: dict[str, dict[str, int]] = defaultdict(dict)  # month -> printed name -> count
+    withheld: dict[str, set[str]] = defaultdict(set)  # month -> the towns printed as 0, a count under five
     for i, r in enumerate(reader, start=2):
         where = f"line {i}"
         toa, description = r["toa"], r["description"]
@@ -124,10 +130,7 @@ def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, crosswalk_path: Pat
         if name in by_month[month]:
             raise ParseError(f"{where}: duplicate town-month ({name}, {month})")
         if count == 0 and name in towns:
-            raise ParseError(
-                f"{where} {month}: {name} prints 0, a count under five withheld; its region's sum would be short of it "
-                f"with nothing on the row to say so"
-            )
+            withheld[month].add(name)
         by_month[month][name] = count
 
     if not by_month:
@@ -160,8 +163,10 @@ def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, crosswalk_path: Pat
         sums: dict[str, int] = defaultdict(int)
         for town, region in towns.items():
             sums[region.county_fips] += printed[town]
+        short = {towns[t].county_fips for t in withheld.get(month, ())}
         for fips in sorted(region_names):
-            emit(month, f"{SOURCE_ID}:{fips}", region_names[fips], fips, sums[fips], ("derived",))
+            emit(month, f"{SOURCE_ID}:{fips}", region_names[fips], fips, sums[fips],
+                 ("derived", OMITS_FLAG) if fips in short else ("derived",))
         for name, unit_id in NO_PLACE_UNITS.items():
             if name not in printed:
                 emit(month, unit_id, name, None, None, ("not_reported",))

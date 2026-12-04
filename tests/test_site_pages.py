@@ -1040,7 +1040,7 @@ def _yaml(path):
 
 def test_every_panel_state_has_a_short_sentence_within_its_limits():
     notes = _yaml(commands.NOTES_PATH)
-    assert len(notes) == 29
+    assert len(notes) == 30
     for st, n in notes.items():
         short = n.get("short") or {}
         assert "persons" in short and set(short) <= {"persons", "households"}, st
@@ -1070,14 +1070,15 @@ def test_every_panel_state_has_a_short_sentence_within_its_limits():
 
 def test_a_states_word_for_its_rows_is_the_registrys():
     # docs/snap_county_data_inventory.csv's `geography` begins with the word. Maryland's is
-    # "jurisdiction", a word the pages do not use; its 24 are county equivalents.
+    # "jurisdiction", a word the pages do not use; its 24 are county equivalents. Connecticut's
+    # is two words, "planning region".
     from snap_panel.registry import load_registry
 
     geography = {source_id: s.geography for source_id, s in load_registry().items()}
     for st, n in _yaml(commands.NOTES_PATH).items():
         one = pages.row_words(n)["one"]
         first = geography[st].split()[0]
-        expected = {"service": "office", "jurisdiction": "county"}.get(first, first)
+        expected = {"service": "office", "jurisdiction": "county", "planning": "planning region"}.get(first, first)
         assert one == expected, (st, geography[st])
 
 
@@ -1106,7 +1107,7 @@ def real_site():
 @real
 def test_the_real_build_covers_every_state_and_unit(real_site):
     states = {rel[7:9]: d for rel, d in real_site.items() if rel.startswith("states/")}
-    assert len(states) == 29 and all(d["page"]["opens_on"] == "persons" for d in states.values())
+    assert len(states) == 30 and all(d["page"]["opens_on"] == "persons" for d in states.values())
     assert sorted(st for st, d in states.items() if d["flows"]) == ["ca", "la", "nc"]
     assert [len(states[st]["flows"]["panels"]) for st in ("ca", "la", "nc")] == [4, 2, 1]
     for d in states.values():
@@ -1114,10 +1115,10 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
             assert p["note"] and len(p["note"].split()) <= 25 and p["note_anchor"]
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
-    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 29
+    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 30
     assert all(r["county_data"] == "state total only" and r["value"] is not None for r in home["states"] if r["whose"] == "fna")
     notes = real_site["notes.json"]
-    assert len(notes["states"]) == 29 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
+    assert len(notes["states"]) == 30 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.
     for s in notes["states"]:
         anchors = {p["id"] for f in s["flows"] for p in f["paragraphs"]}
@@ -1126,8 +1127,8 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     # Facts from the source notes, not from a build. The rows that are no place, by state:
     off = {st: sorted(r["name"] for r in d["page"]["rows"] if not r["is_place"]) for st, d in states.items()}
     assert off["tx"] == ["CALL CENTER", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
-    assert off["ia"] == ["DHS"]
-    assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 10
+    assert off["ia"] == ["DHS"] and off["ct"] == ["Out of State", "Unknown"]
+    assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 11
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])
     nyc = next(r for r in states["ny"]["page"]["rows"] if r["name"] == "New York City")
     assert nyc["label"] == "covers Bronx County, Kings County, New York County, Queens County and Richmond County"

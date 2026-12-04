@@ -624,7 +624,7 @@ the page computes nothing but pixel positions. Built 2026-10-23:
     which is unchanged:
     - `states/<st>.json` gains `page`: `opens_on`, the measure the page
       opens on (the first of the page's measures the state publishes;
-      persons for all 29); `measures`, each with its `key`, `label`, `noun`
+      persons for all 30); `measures`, each with its `key`, `label`, `noun`
       and `clause`, the 15 words or fewer printed beside the measure
       control where the source sets or leaves open who is an adult or a
       child (`site/dictionary.py` `DEFINITIONS`, from which the

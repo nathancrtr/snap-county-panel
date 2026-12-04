@@ -17,9 +17,12 @@ recipients who received benefits" in the month; why that runs above FNA is uncon
 There are no households and no dollars. The Department refreshes the newest three months
 each time it publishes, and those months carry no flag (decided 2026-12-03): September 2026
 was 296,792 in the copy read on 2026-10-15 and is 301,196 in the copy archived 2026-12-04,
-1.5 percent higher. A town count under five is printed as 0; no town has one yet, and the
-parser refuses one rather than sum a region without it (Union, the smallest, has printed 5
-or 6 since July 2026).
+1.5 percent higher. A town count under five is printed as 0; no town has one yet (Union, the
+smallest, has printed 5 or 6 since July 2026). A region with a town printed as 0 keeps the
+sum of the towns printed and carries `omits_withheld` beside `derived` (flag and keep, the
+ruling for Massachusetts, decided 2026-12-03). The dataset gives no way to tell a town with
+no recipients from one with one to four: it has no flag column and no other mark, and both
+print 0.
 
 ## 1. Index and file discovery
 
@@ -70,7 +73,7 @@ CSV (the export of 2026-12-04: 23,502,042 bytes, 299,112 lines including the hea
 
 - Fetch: no blocking. The project agent got 200 from the catalog API, the metadata, the SODA endpoint, the landing page and the CSV. No browser agent was needed. The server is nginx, with no Cloudflare challenge seen.
 - **Revisions.** The metadata says: "DSS will continue to refresh the monthly enrollment data for three months, after which time it will remain static … In the event of a significant change in enrollment data, the Department may republish reports". The single CSV is overwritten in place, so the archive keeps a dated copy of every pull whose bytes differ. One revision has been seen: September 2026, the newest month on 2026-10-15, rose from 296,792 to 301,196 (New Haven from 25,512 to 25,817) by 2026-12-04, while July 2025, March 2026, April 2026 and June 2026 are unchanged from the figures recorded here in October. The newest three months carry no flag (decided 2026-12-03).
-- **Suppression.** "a count of zero is used for counts less than five". No town's TP09 cell is 0 in any month. The smallest is Union, 5 in July 2026 and 6 in each of August to October 2026. Suppression therefore affects only `Unknown` and the TBA rows so far. A town printed as 0 would leave its region's sum short by one to four persons; the parser refuses it, and what the region's row should then carry is undecided.
+- **Suppression.** "a count of zero is used for counts less than five". No town's TP09 cell is 0 in any month. The smallest is Union, 5 in July 2026 and 6 in each of August to October 2026. Suppression therefore affects only `Unknown` and the TBA rows so far. A town printed as 0 leaves its region's sum short by up to four persons. The parser leaves the town out, keeps the region's sum and flags it `omits_withheld` as well as `derived` (decided 2026-12-03, the ruling for Massachusetts: flag and keep). Nothing in the file tells a true zero from a withheld count: its six columns carry no flag, the metadata's only word on it is the sentence quoted, and every town has a row in every month whether or not anyone there receives SNAP, so a 0 is treated as withheld in every case.
 - **Count basis.** Persons who "received benefits … in that calendar year and month", not a month-end count. The series runs up to 1.7% above FNA (see §5). The statewide program series `sx77-vjbh` gives 359,811 for July 2025, close to the town sum but not equal to it.
 - **Address method.** The metadata reports two changes in how a recipient's town is assigned (October 2016 and March 2017). Both are before the window.
 - **Geography.** Towns, not counties (§3); the Census county equivalent has also changed.
@@ -121,7 +124,7 @@ What `parse/ct.py` does, with `crosswalk/ct.py`.
 1. `fetch ct` archives the full CSV export gzipped, a new copy whenever its bytes differ, because the file is overwritten in place and the newest three months are revised. `fetch census-ct` archives the Census town file once.
 2. Keep `toa == 'TP09'` as `persons`. `TBA` is not read: 20 of its 33 town cells in July 2025 are withheld, so it cannot be summed to regions, and its overlap with TP09 is unconfirmed. A `toa` or description that names SNAP and is neither of the two stops the parse.
 3. Expect 169 towns plus `Out of State` in every month, and optionally `Unknown`. Raise on any other name, on a missing town, on a repeated town-month, on a file that does not start in January 2023 or skips a month.
-4. Sum the towns to the nine planning regions with the Census file, never a list in code: units `ct:09110` to `ct:09190`, `county_fips` the region's code, name the region's Census name, every row flagged `derived`. Raise on a town printed as 0.
+4. Sum the towns to the nine planning regions with the Census file, never a list in code: units `ct:09110` to `ct:09190`, `county_fips` the region's code, name the region's Census name, every row flagged `derived`. A town printed as 0 is left out of the sum and its region's row also carries `omits_withheld`.
 5. `Out of State` is `ct:out_of_state` and `Unknown` is `ct:unknown`, both with no county. A 0 on either is null with `suppressed`; a month with no `Unknown` row gets a null `not_reported` row.
 6. Reconcile against FNA persons. Households and benefits are not available.
 7. Re-check the catalog for a successor dataset when the "CY 2023-2026" id stops updating.

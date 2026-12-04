@@ -262,7 +262,10 @@ state counts recipients "who received benefits" in the month, and the cause
 of the difference is unconfirmed. The state refreshes its newest three
 months each time it publishes, so the latest months will change: September
 2026 rose 1.5 percent between the copies of October and December 2026. The
-source prints a count under five as 0; no town's has been.
+source prints a count under five as 0; no town's has been. A region with
+such a town would keep the sum of the others and carry `omits_withheld`,
+as Massachusetts's counties do; the source does not tell a true zero from
+a withheld count.
 
 **Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
 after Hurricanes Helene and Milton, fall below FNA and carry

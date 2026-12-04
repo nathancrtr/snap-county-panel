@@ -152,18 +152,24 @@ def test_a_printed_unknown_count_is_kept():
     assert (_one(out, "ct:unknown", "2025-07").value, _one(out, "ct:unknown", "2025-07").flags) == (7, ())
 
 
+def test_a_zero_on_a_town_keeps_its_regions_sum_and_says_it_leaves_some_out(rows):
+    # Union (Northeastern Connecticut, 09150) printed 25 in July 2025. Printed as 0, the source's
+    # mark for a count under five, it is left out: the region keeps the sum of the towns printed
+    # and carries omits_withheld beside derived (flag and keep, decided 2026-12-03 for
+    # Massachusetts). Nothing else changes.
+    out = _parse(_swap(2025, 7, "Union", "25", _line(2025, 7, "Union", "0")))
+    region = _one(out, "ct:09150", "2025-07")
+    assert (region.value, region.flags) == (_one(rows, "ct:09150", "2025-07").value - 25, ("derived", "omits_withheld"))
+    assert [(r.source_unit_id, r.month) for r, was in zip(out, rows) if (r.value, r.flags) != (was.value, was.flags)] == [("ct:09150", "2025-07")]
+    assert not any("omits_withheld" in r.flags for r in rows)  # no town has printed 0 so far
+
+
 # Refusals.
 
 
 def test_header_drift_rejected():
     with pytest.raises(ParseError, match="header changed"):
         _parse(_text().replace('"township"', '"town"', 1).encode())
-
-
-def test_a_zero_on_a_town_is_refused():
-    # Union printed 25 in July 2025; a 0 there would be a count of one to four withheld.
-    with pytest.raises(ParseError, match="2025-07: Union prints 0"):
-        _parse(_swap(2025, 7, "Union", "25", _line(2025, 7, "Union", "0")))
 
 
 def test_a_name_the_census_file_does_not_have_is_refused():
