@@ -167,6 +167,11 @@ fl:
   ratio_check:
     persons: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}, {is: 1.2, side: below, months: ["2023-01"]}]
     households: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}, {is: 0.4, side: below, months: ["2023-01"]}]
+ia:
+  checked: 2026-12-04
+  source: "99 counties and one row, DHS, which names no county, from the Department of Health and Human Services' monthly Food Assistance table on the state's data hub."
+  ratio: "Iowa's table runs 0.4 to 3.6 percent above FNA in every month but September 2020, when FNA's figure jumps for a month and falls back; the cause is unconfirmed."
+  series: null
 il:
   checked: 2026-10-23
   source: "53 Department of Human Services offices and Cook County, plus a Specialty Offices row the map does not draw, from the department's monthly pages by servicing office."

@@ -163,6 +163,7 @@ quirk the parser handles.
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
+| Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
 | Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
@@ -262,6 +263,22 @@ Many county values come from a later report's prior-month or year-ago
 column, flagged `from_prior_month_column` or `from_year_ago_column`, and
 every overlapping copy agrees. The 16 complete
 months match FNA to within 0.5 percent; the other 18 are partial.
+
+**Iowa** publishes one table on the state's data hub and replaces the whole
+of it each month, so each fetch that finds a change archives the whole series
+again. Its count runs above FNA's in every month but one: persons 0.8 to 3.6
+percent above and households 0.4 to 3.1, with persons more than 2 percent
+above in 63 of 83 months. The table's description says the state has run its
+report on the 17th of the month, not the 1st, since January 2017; the cause
+of the difference is unconfirmed. The one month below is September 2020,
+when FNA's figure is 25 percent above its own August and back down in
+October while the state's rises 2 percent; that cause is unconfirmed too.
+Dollars are within about 3 percent of FNA's apart from six months in which
+FNA's figure moves for a month and the state's does not; September 2020, May
+2022 and June 2022 carry `fns_benefits_diverge`. Its 100 units are 99
+counties and a row named DHS that has no county. The panel reads the table
+from October 2019, where FNA's series begins; the archived file starts in
+January 2011.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
 virtual office that has no parish. The program moved to the state's
