@@ -147,13 +147,21 @@ def test_a_claim_the_series_contradicts_stops_the_build(check, match):
         check_claims("xx", [check], PAIRS)
 
 
-def test_a_claim_is_compared_as_written_and_never_rounded_toward_passing():
+def test_a_threshold_is_compared_as_written_and_never_rounded_toward_passing():
     # 10,204 against 10,000 is 2.04 percent: not "up to 2 percent", though it prints as 2.0.
     pairs = {"2025-01": (10204, 10000), "2025-02": (10000, 10000)}
     with pytest.raises(PageError, match="no longer match"):
         check_claims("xx", [{"upto": 2}], pairs)
     with pytest.raises(PageError, match="no longer match"):
-        check_claims("xx", [{"between": [0, 2], "side": "above"}], pairs)
+        check_claims("xx", [{"within": 2}], pairs)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"beyond": 2.04, "side": "above", "months": ["2025-01"]}], pairs)
+    # Nor is a count of months outside 2 percent, though January prints as 2.0.
+    with pytest.raises(PageError, match="more than 2 percent"):
+        check_claims("xx", [{"outside": []}], pairs)
+    # A range that says where most months lie is a threshold too.
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [0, 2], "side": "above", "share": "most", "months": ["2025-01"]}], pairs)
     check_claims("xx", [{"upto": 2.1}], pairs)
     # "is" is a figure the sentence prints, to the places it prints it.
     check_claims("xx", [{"is": 2.0, "side": "above", "months": ["2025-01"]}, {"is": 2, "side": "above", "months": ["2025-01"]}], pairs)
@@ -161,6 +169,47 @@ def test_a_claim_is_compared_as_written_and_never_rounded_toward_passing():
         check_claims("xx", [{"is": 2.1, "side": "above", "months": ["2025-01"]}], pairs)
     with pytest.raises(PageError, match="side"):
         check_claims("xx", [{"is": 2.0}], pairs)
+
+
+def test_a_ranges_bounds_are_checked_at_the_places_the_sentence_prints():
+    # Iowa's households (decided 2026-12-04): the largest difference is 3.14 percent above and the
+    # smallest 0.4, so the sentence says "0.4 to 3.1". Each bound must equal the series' own,
+    # rounded to the places printed: 3.14 is "3.1", and neither "3.2" nor "3.0" (one place off).
+    pairs = {"2025-01": (10314, 10000), "2025-02": (10040, 10000), "2025-03": (10200, 10000)}
+    check_claims("xx", [{"between": [0.4, 3.1], "side": "above"}], pairs)
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], pairs)  # whole percents: 0.4 is 0, 3.14 is 3
+    for lo, hi in ((0.4, 3.2), (0.4, 3.0), (0.3, 3.1), (0.5, 3.1), (0, 4)):
+        with pytest.raises(PageError, match="no longer match|the sentence's range"):
+            check_claims("xx", [{"between": [lo, hi], "side": "above"}], pairs)
+    # A bound printed with a trailing zero is written as a string and checked to its two places.
+    utah = {"2025-01": (10196, 10000), "2025-02": (10410, 10000)}
+    check_claims("xx", [{"between": [1.96, "4.10"], "side": "above"}], utah)
+    # 4.14 is "4.1" at one place but not "4.10" at two.
+    with pytest.raises(PageError, match="no longer match|the sentence's range"):
+        check_claims("xx", [{"between": [1.96, "4.10"], "side": "above"}], {**utah, "2025-02": (10414, 10000)})
+    # Below FNA the bounds are distances below: 0.04 below prints as 0.0, so "0 to 0.3 below"
+    # holds at one place, with no minus sign on the zero.
+    below = {"2025-01": (9996, 10000), "2025-02": (9970, 10000)}
+    check_claims("xx", [{"between": [0.0, 0.3], "side": "below"}], below)
+
+
+def test_one_range_said_of_two_measures_is_read_over_both():
+    # Iowa's notes sentence gives one range for both counts: persons run 0.8 to 3.6 percent
+    # above FNA's and households 0.4 to 3.1, so the two together run 0.4 to 3.6. Neither
+    # measure alone ends at both bounds; together they do, and a claim must hold in each.
+    persons = {"2025-01": (10084, 10000), "2025-02": (10360, 10000)}
+    households = {"2025-01": (10040, 10000), "2025-02": (10314, 10000)}
+    check_claims("xx", [{"between": [0.4, 3.6], "side": "above"}], [persons, households])
+    check_claims("xx", [{"upto": 3.6}], [persons, households])
+    for one in (persons, households):
+        with pytest.raises(PageError, match="the sentence's range"):
+            check_claims("xx", [{"between": [0.4, 3.6], "side": "above"}], one)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [0.4, 3.5], "side": "above"}], [persons, households])  # persons reach 3.6
+    with pytest.raises(PageError, match="the sentence's range"):
+        check_claims("xx", [{"between": [0.3, 3.6], "side": "above"}], [persons, households])  # the two start at 0.4
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"upto": 3.2}], [persons, households])  # households alone hold
 
 
 def test_a_sentence_on_the_months_held_is_checked_against_the_series():

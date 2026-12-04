@@ -40,6 +40,11 @@
 # (site/pages.py `check_claims`): `same`, `within`, `upto`, `between` with
 # `side`, `beyond`, `outside`, over the months both counts have, narrowed by
 # `from`, `to`, `months` and `except`; `share: most` asks for more than half.
+# A range's bounds are checked at the places the sentence prints them: the
+# series' own smallest and largest difference, rounded so, must equal them
+# (a bound printed with a trailing zero is written as a string, "4.10").
+# Thresholds are exact. Under `ratio_check`, `both` holds the claims the
+# sentence makes of persons and households together, one range for the two.
 # A measure with no entry prints no second sentence.
 # `break`: for a state whose series has a break, the sentence that says so, 25
 # words at most. {noun} is the measure's noun, {fell} the percent the state's
@@ -101,14 +106,13 @@ az:
   source: "15 counties, from the Department of Economic Security's monthly statistical bulletin."
   ratio: "Arizona's DES count ran 2 to 3 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline reads smaller on DES's count than on FNA's; the cause is unconfirmed."
   series: null
-  ratio_words: "Arizona's DES count ran 2.1 to 3.4 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline is smaller on DES's count than on FNA's. FNA's March 2026 count of households is its own outlier. The cause of the gap is unconfirmed."
+  ratio_words: "Arizona's DES count ran 2.2 to 3.3 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline is smaller on DES's count than on FNA's. FNA's March 2026 count of households is its own outlier. The cause of the gap is unconfirmed."
   ratio_check:
-    persons: [{between: [2.1, 3.4], side: above, to: "2025-08"}]
-    households: [{between: [2.1, 3.4], side: above, to: "2025-08"}]
+    both: [{between: [2.2, 3.3], side: above, to: "2025-08"}]
   short:
     persons:
-      text: "The gap was 2.2 to 3.4 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
-      check: [{between: [2.2, 3.4], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
+      text: "The gap was 2.2 to 3.3 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
+      check: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
 ca:
   checked: 2026-11-07
   source: "58 counties, from the Department of Social Services' monthly CalFresh report, the CF 256."
@@ -124,18 +128,17 @@ ca:
       - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, and Alpine's for October 2025 as a copy of Amador's. The state's total adds them in, so those four cohorts are not drawn."
     ca_timeliness:
       - "Published by the state on its CalFresh dashboard; FNA publishes no timeliness figure to compare it with."
-  ratio_words: "California's CF 256 county counts run 0.4 to 1.2 percent above FNA's in every month but July 2024. The state counts people on the California Food Assistance Program, which it pays for itself and FNA does not count."
+  ratio_words: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA's in every month but July 2024. The state counts people on the California Food Assistance Program, which it pays for itself and FNA does not count."
   ratio_check:
-    persons: [{between: [0.4, 1.2], side: above, except: ["2024-07"]}]
-    households: [{between: [0.4, 1.2], side: above, except: ["2024-07"]}]
+    both: [{between: [0.5, 1.2], side: above, except: ["2024-07"]}]
   notes_omit: [includes-state-funded]
   short:
     persons:
-      text: "California's county counts run 0.4 to 1.2 percent above FNA's, except July 2024 at 2.1 percent."
-      check: [{between: [0.4, 1.2], side: above, except: ["2024-07"]}, {is: 2.1, side: above, months: ["2024-07"]}]
+      text: "California's county counts run 0.5 to 1.2 percent above FNA's, except July 2024 at 2.1 percent."
+      check: [{between: [0.5, 1.2], side: above, except: ["2024-07"]}, {is: 2.1, side: above, months: ["2024-07"]}]
     households:
-      text: "California's county counts run 0.4 to 1.0 percent above FNA's, except July 2024 at 1.8 percent."
-      check: [{between: [0.4, 1.0], side: above, except: ["2024-07"]}, {is: 1.8, side: above, months: ["2024-07"]}]
+      text: "California's county counts run 0.5 to 1.0 percent above FNA's, except July 2024 at 1.8 percent."
+      check: [{between: [0.5, 1.0], side: above, except: ["2024-07"]}, {is: 1.8, side: above, months: ["2024-07"]}]
   panel_short:
     ca_applications:
       text: "From the CF 296, the counties' monthly report of applications and caseload movement."
@@ -191,14 +194,17 @@ fl:
   ratio: "Florida's count runs 0.1 to 1.5 percent above FNA in all but four months: January 2023 is 1.2 percent below on persons, the two months after Hurricanes Helene and Milton (November and December 2024) are 5 to 10 percent below and marked as a disaster period, and June 2026 is 3 to 5 percent below, on a figure FNA has not revised since first publishing it."
   series: null
   short:
-    persons: &fl_short
-      text: "Florida's count runs 0.1 to 1.5 percent above FNA's in all but four months, each named in the notes."
-      check: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}]
-    households: *fl_short
+    persons:
+      text: "Florida's count runs 0.1 to 1.4 percent above FNA's in all but four months, each named in the notes."
+      check: [{between: [0.1, 1.4], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}]
+    households:
+      text: "Florida's count runs 0.3 to 1.5 percent above FNA's in all but four months, each named in the notes."
+      check: [{between: [0.3, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}]
   ratio_words: "Florida's count runs 0.1 to 1.5 percent above FNA's in all but four months. Three of them, listed in this section, are over 2 percent from FNA's. The fourth is January 2023, when Florida's count of people was 1.2 percent below FNA's and its count of households 0.4 percent below. FNA has not revised its June 2026 figure since first publishing it."
   ratio_check:
-    persons: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}, {is: 1.2, side: below, months: ["2023-01"]}]
-    households: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}, {is: 0.4, side: below, months: ["2023-01"]}]
+    both: [{between: [0.1, 1.5], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}]
+    persons: [{is: 1.2, side: below, months: ["2023-01"]}]
+    households: [{is: 0.4, side: below, months: ["2023-01"]}]
 hi:
   checked: 2026-12-04
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."
@@ -225,15 +231,14 @@ ia:
   not_places:
     "ia:dhs": "not a county; the table's DHS row, which names no county"
   ratio_check:
-    persons: [{between: [0.4, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
-    households: [{between: [0.4, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
+    both: [{between: [0.4, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
   short:
     persons:
       text: "Iowa's count runs 0.8 to 3.6 percent above FNA's except in September 2020, when FNA's count jumps for one month."
       check: [{between: [0.8, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
     households:
-      text: "Iowa's count runs 0.4 to 3.2 percent above FNA's except in September 2020, when FNA's count jumps for one month."
-      check: [{between: [0.4, 3.2], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
+      text: "Iowa's count runs 0.4 to 3.1 percent above FNA's except in September 2020, when FNA's count jumps for one month."
+      check: [{between: [0.4, 3.1], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
 il:
   checked: 2026-10-23
   source: "53 Department of Human Services offices and Cook County, plus a Specialty Offices row the map does not draw, from the department's monthly pages by servicing office."
@@ -277,18 +282,19 @@ ks:
   ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
   ratio_check:
-    persons: &ks_ratio_check
+    both:
       - {upto: 0.2, to: "2020-12"}
       - {between: [-0.4, 3.1], side: above, from: "2021-01", except: &ks_below ["2023-06", "2024-12", "2025-01", "2025-02", "2025-03", "2025-05", "2025-07", "2026-08"]}
-      - {between: [2, 7], side: below, months: ["2023-06", "2025-05", "2025-07"]}
-      - {between: [2, 7], side: below, months: ["2024-12", "2025-01", "2025-02", "2025-03"]}
-      - {between: [2, 7], side: below, months: ["2026-08"]}
-    households: *ks_ratio_check
+      - {between: [2, 7], side: below, months: *ks_below}
   short:
-    persons: &ks_short
-      text: "Kansas's count fell below FNA's in June 2023, December 2024 to March 2025, May and July 2025, and August 2026."
-      check: [{between: [2, 7], side: below, months: *ks_below}, {between: [-0.4, 3.1], side: above, from: "2021-01", except: *ks_below}]
-    households: *ks_short
+    # The sentence prints no figure; each measure's checks hold its months below FNA to their
+    # own range, and the other months from January 2021 to theirs.
+    persons:
+      text: &ks_short "Kansas's count fell below FNA's in June 2023, December 2024 to March 2025, May and July 2025, and August 2026."
+      check: [{between: [2, 7], side: below, months: *ks_below}, {between: [-0.2, 3.1], side: above, from: "2021-01", except: *ks_below}]
+    households:
+      text: *ks_short
+      check: [{between: [3, 7], side: below, months: *ks_below}, {between: [-0.4, 2.3], side: above, from: "2021-01", except: *ks_below}]
 la:
   checked: 2026-12-01
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."
@@ -354,16 +360,16 @@ mi:
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
   ratio: "Michigan's Green Book counts those eligible to receive benefits for the month and runs 2 to 8 percent below FNA, widest each July when FNA's figure jumps and falls back; the cause is unconfirmed. The July 2025 jump (FNA up 3.4 percent into July and down 2.8 out of it, the Green Book flat) is why the two headline changes differ by 2 points: measured from August 2025 instead, they agree within 0.6."
   series: null
-  ratio_words: "Michigan's Green Book counts those eligible to receive benefits for the month. Its count of people runs 2.6 to 8.2 percent below FNA's in every month, and its count of households 1.1 to 7.6 percent below. FNA's count of people for Michigan rose 4.0 percent in July 2024 and 3.4 percent in July 2025, and fell 3.0 and 2.8 percent the month after. The cause of the difference is unconfirmed."
+  ratio_words: "Michigan's Green Book counts those eligible to receive benefits for the month. Its count of people runs 2.6 to 8.1 percent below FNA's in every month, and its count of households 1.1 to 7.5 percent below. FNA's count of people for Michigan rose 4.0 percent in July 2024 and 3.4 percent in July 2025, and fell 3.0 and 2.8 percent the month after. The cause of the difference is unconfirmed."
   ratio_check:
-    persons: [{between: [2.6, 8.2], side: below}]
-    households: [{between: [1.1, 7.6], side: below}]
+    persons: [{between: [2.6, 8.1], side: below}]
+    households: [{between: [1.1, 7.5], side: below}]
   not_places:
     "mi:unassigned": "not a county; cases with no county"
   short:
     persons:
-      text: "Michigan's Green Book runs 2.6 to 8.2 percent below FNA's count in every month; the cause is unconfirmed."
-      check: [{between: [2.6, 8.2], side: below}]
+      text: "Michigan's Green Book runs 2.6 to 8.1 percent below FNA's count in every month; the cause is unconfirmed."
+      check: [{between: [2.6, 8.1], side: below}]
     households:
       text: "Michigan's Green Book runs 1 to 8 percent below FNA's count in every month; the cause is unconfirmed."
       check: [{between: [1, 8], side: below}]
@@ -375,10 +381,10 @@ mn:
   source_words: "82 counties and two joint county agencies, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
   subtitle: "82 counties and two joint county agencies, plus three tribes and an Other row, from the Department of Human Services' monthly county workbooks."
   series_words: "Two joint agencies and three tribes are reported in rows without a county."
-  ratio_words: "Minnesota's count includes state-funded food assistance (MFAP, and food through MFIP), which FNA does not count, yet it sits 1.5 to 3.7 percent below FNA's on persons and 1.2 to 3.1 percent below on households in every month. Its benefit dollars swing against FNA's in 2023 and agree with them within 2.6 percent from September 2023 on, apart from April 2024, an FNA-side dip. The cause of the difference in people and households is unconfirmed."
+  ratio_words: "Minnesota's count includes state-funded food assistance (MFAP, and food through MFIP), which FNA does not count, yet it sits 1.6 to 3.6 percent below FNA's on persons and 1.2 to 3.0 percent below on households in every month. Its benefit dollars swing against FNA's in 2023 and agree with them within 2.6 percent from September 2023 on, apart from April 2024, an FNA-side dip. The cause of the difference in people and households is unconfirmed."
   ratio_check:
-    persons: [{between: [1.5, 3.7], side: below}]
-    households: [{between: [1.2, 3.1], side: below}]
+    persons: [{between: [1.6, 3.6], side: below}]
+    households: [{between: [1.2, "3.0"], side: below}]
   notes_omit: [series, includes-state-funded]
   not_places:
     "mn:88": "not a county; a caseload a tribe administers, which overlaps county lines"
@@ -387,11 +393,11 @@ mn:
     "mn:other": "not a county; the report's Other row"
   short:
     persons:
-      text: "Minnesota's count includes state-funded food yet sits 1.5 to 3.7 percent below FNA's; the cause is unconfirmed."
-      check: [{between: [1.5, 3.7], side: below}]
+      text: "Minnesota's count includes state-funded food yet sits 1.6 to 3.6 percent below FNA's; the cause is unconfirmed."
+      check: [{between: [1.6, 3.6], side: below}]
     households:
-      text: "Minnesota's count includes state-funded food yet sits 1.2 to 3.1 percent below FNA's; the cause is unconfirmed."
-      check: [{between: [1.2, 3.1], side: below}]
+      text: "Minnesota's count includes state-funded food yet sits 1.2 to 3.0 percent below FNA's; the cause is unconfirmed."
+      check: [{between: [1.2, "3.0"], side: below}]
 mo:
   checked: 2026-10-23
   source: "114 counties and the City of St. Louis, plus a Not Available row for cases with no county, from the Family Support Division's monthly management report."
@@ -492,20 +498,20 @@ oh:
   ratio: "Ohio counts active members at issuance and runs 3 to 6 percent below FNA on persons (3 to 5 on households) while issuance dollars match; the cause is unconfirmed. The exceptions are May 2025 (3 percent below), October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
   series: "Ohio's report month is the issuance month, which may be one month before the benefit month."
   source_words: "83 counties and two rows that each combine several counties, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio_words: "Ohio counts active members at issuance. Its count runs 2.7 to 5.9 percent below FNA's on persons and 2.7 to 5.3 percent below on households in every month but October and November 2025, while its issuance dollars match FNA's. The cause is unconfirmed."
+  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025, while its issuance dollars match FNA's. The cause is unconfirmed."
   ratio_check:
-    persons: [{between: [2.7, 5.9], side: below, except: ["2025-10", "2025-11"]}]
-    households: [{between: [2.7, 5.3], side: below, except: ["2025-10", "2025-11"]}]
+    persons: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
+    households: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]
   notes_omit: [series]
   not_places:
     "oh:no_caseworker_assigned": "not a county; cases with no county caseworker"
   short:
     persons:
-      text: "Ohio's count runs 2.7 to 5.9 percent below FNA's except in October and November 2025; the cause is unconfirmed."
-      check: [{between: [2.7, 5.9], side: below, except: ["2025-10", "2025-11"]}]
+      text: "Ohio's count runs 2.8 to 5.9 percent below FNA's except in October and November 2025; the cause is unconfirmed."
+      check: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
     households:
-      text: "Ohio's count runs 2.7 to 5.3 percent below FNA's except in October and November 2025; the cause is unconfirmed."
-      check: [{between: [2.7, 5.3], side: below, except: ["2025-10", "2025-11"]}]
+      text: "Ohio's count runs 2.7 to 5.2 percent below FNA's except in October and November 2025; the cause is unconfirmed."
+      check: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]
 or:
   checked: 2026-10-23
   source: "36 counties, from the Department of Human Services' SNAP data page."
@@ -569,8 +575,7 @@ tn:
   series: null
   ratio_words: "Tennessee's count is within 0.1 percent of FNA's in most months. It runs above FNA's by up to 10.2 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
   ratio_check:
-    persons: [{upto: 0.1, share: most}, {beyond: 2, side: above, months: ["2023-06", "2023-07", "2024-11", "2024-12", "2025-01", "2025-02", "2025-10"]}, {upto: 10.2}, {between: [1.5, 2.8], side: below, from: "2024-03", to: "2024-10"}]
-    households: [{upto: 0.1, share: most}, {beyond: 2, side: above, months: ["2023-06", "2023-07", "2024-11", "2024-12", "2025-01", "2025-02", "2025-10"]}, {upto: 10.2}, {between: [1.5, 2.8], side: below, from: "2024-03", to: "2024-10"}]
+    both: [{upto: 0.1, share: most}, {beyond: 2, side: above, months: ["2023-06", "2023-07", "2024-11", "2024-12", "2025-01", "2025-02", "2025-10"]}, {upto: 10.2}, {between: [1.5, 2.8], side: below, from: "2024-03", to: "2024-10"}]
   short:
     persons: &tn_short
       text: "Tennessee's count is within 0.1 percent of FNA's in most months and up to 10.2 percent away in episodes."
@@ -581,10 +586,9 @@ tx:
   source: "254 counties, plus Call Center and State Office rows for cases with no county, from the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
   ratio: "Texas counts cases and people eligible at month end and runs 0.5 to 5 percent above FNA, 2 to 4 percent in most months; July 2023, 12 percent above, is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard; no county's count jumps between the two."
   series: null
-  ratio_words: "Texas's count runs 0.4 to 4.9 percent above FNA's in every month but July 2023, and 2 to 4 percent above in most months. July 2023 is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard, and no county's count jumps between the two."
+  ratio_words: "Texas's count runs 0.5 to 4.8 percent above FNA's in every month but July 2023, and 2 to 4 percent above in most months. July 2023 is an FNA-side outlier. The months to August 2025 are from the state's workbooks and the months from September 2025 from its dashboard, and no county's count jumps between the two."
   ratio_check:
-    persons: [{between: [0.4, 4.9], side: above, except: ["2023-07"]}, {between: [2, 4], side: above, share: most}]
-    households: [{between: [0.4, 4.9], side: above, except: ["2023-07"]}, {between: [2, 4], side: above, share: most}]
+    both: [{between: [0.5, 4.8], side: above, except: ["2023-07"]}, {between: [2, 4], side: above, share: most}]
   not_places:
     "tx:call-centers": "not a county; cases assigned to no county"
     "tx:state-office": "not a county; the state office, with no count since September 2025"
@@ -603,12 +607,12 @@ ut:
   ratio_words: "Utah's count of people runs 1.96 to 4.10 percent above FNA's, while its households are within 2 percent of FNA's in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
   notes_omit: [series]
   ratio_check:
-    persons: [{between: [1.96, 4.10], side: above}]
+    persons: [{between: [1.96, "4.10"], side: above}]
     households: [{within: 2, share: most}, {beyond: 0, side: below, share: most}]
   short:
     persons:
       text: "Utah's count runs 1.96 to 4.10 percent above FNA's in every month, and the state does not say why."
-      check: [{between: [1.96, 4.10], side: above}]
+      check: [{between: [1.96, "4.10"], side: above}]
     households:
       text: "Utah's count is usually below FNA's, and within 2 percent of it in most months."
       check: [{beyond: 0, side: below, share: most}, {within: 2, share: most}]
@@ -620,14 +624,15 @@ va:
   series: null
   ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike. Benefit dollars run up to 6.2 percent above FNA's and never more than 0.1 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first figures for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and its first figure for August 2026 is 2.1 percent below the state's."
   ratio_check:
-    persons: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08"]}]
-    households: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08"]}]
+    both: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08"]}]
   rows: {one: locality, many: localities}
   short:
-    persons: &va_short
-      text: "Virginia's count ran 4.7 to 10.1 percent above FNA's through May 2026, except in November 2025, and closer since."
-      check: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
-    households: *va_short
+    persons:
+      text: "Virginia's count ran 4.9 to 10.1 percent above FNA's through May 2026, except in November 2025, and closer since."
+      check: [{between: [4.9, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
+    households:
+      text: "Virginia's count ran 4.7 to 9.0 percent above FNA's through May 2026, except in November 2025, and closer since."
+      check: [{between: [4.7, "9.0"], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
 vt:
   checked: 2026-12-04
   source: "14 counties and one row, Unknown County, which names no county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."

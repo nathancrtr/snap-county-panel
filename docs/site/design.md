@@ -96,7 +96,11 @@ hold and `tests/test_site_pages.py` tests:
 - **Claims are checked as written.** A figure in a hand-written sentence
   (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
   percent" fails at 2.04, and a sentence that says "every month" must hold
-  in every month the two counts share, but the months it names.
+  in every month the two counts share, but the months it names. A range's
+  bounds and a point figure are rounded figures, so each is compared at the
+  places the sentence prints it: a range must end where the series does,
+  rounded so, and a largest difference of 3.14 percent is "to 3.1", not "to
+  3.2" (decided 2026-12-04).
 - **A sentence is data.** Every label, caption and paragraph the new
   pages print is built in Python and carried in the JSON. The build
   refuses one that carries a flag's code name, "unit", "jurisdiction",
