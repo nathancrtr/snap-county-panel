@@ -17,7 +17,8 @@ from snap_panel.fetch.wayback import RefusedBytes
 
 META_URL, ROWS_URL = metadata_url(DOMAIN, DATASET_ID), csv_export_url(DOMAIN, DATASET_ID)
 ST_META_URL, ST_ROWS_URL = metadata_url(DOMAIN, STATEWIDE_ID), csv_export_url(DOMAIN, STATEWIDE_ID)
-ST_CSV = b'"year_month","program","active_recipients"\n"2025-07","SNAP","359,811"\n'
+# The statewide figure equals the town file's one printed count, so the pair passes the parser's check.
+ST_CSV = b'"year_month","program","active_recipients"\n"2025-07","SNAP","37,825"\n'
 CSV = b'"year","month","toa","township","description","count"\n"2025","7","TP09","Hartford","SNAP - Supplemental Nutritional Assistance Program - Federal","37,825"\n'
 
 
@@ -79,7 +80,9 @@ def test_a_refetch_of_the_same_csv_stores_nothing_though_the_metadata_moved(tmp_
 def test_a_changed_csv_is_a_new_vintage_with_its_metadata(tmp_path):
     raw = tmp_path / "data" / "raw"
     fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client())
-    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(csv=CSV.replace(b"37,825", b"37,830"), views=9, st_views=9))
+    # Hartford revised down by 2 and a TBA cell printed 0 beside it: still 1 to 4 short of the statewide figure.
+    changed = CSV.replace(b"37,825", b"37,823") + b'"2025","7","TBA","Hartford","SNAP TBA - Transitional Benefits Alternative","0"\n'
+    recs = fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(csv=changed, views=9, st_views=9))
     # The town file changed and the statewide one did not: each dataset's metadata follows its own CSV.
     assert [(r.url, r.stored) for r in recs] == [(META_URL, True), (ROWS_URL, True), (ST_ROWS_URL, False)]
     assert (raw / "ct" / "2026-12-04" / CSV_FILENAME).exists() and (raw / "ct" / "2026-12-14" / CSV_FILENAME).exists()
@@ -115,3 +118,20 @@ def test_a_failed_statewide_export_leaves_nothing_behind(tmp_path):
     with pytest.raises(httpx.HTTPStatusError):
         fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(st_status=410))
     assert not raw.exists()
+
+
+def test_a_pair_that_fails_the_statewide_check_is_refused_and_nothing_is_written(tmp_path):
+    # A town file one refresh newer than the statewide file: Hartford revised up by 5, the statewide
+    # figure not. Neither file is stored, the log gains no line, and the pair archived before stays the newest.
+    raw = tmp_path / "data" / "raw"
+    fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client())
+    lines = (raw / "fetch_log.jsonl").read_text()
+    with pytest.raises(RefusedBytes, match=r"the town and statewide exports disagree, so neither is stored; refetch later: "
+                                           r"2025-07: sx77-vjbh's SNAP figure 37,825 less the printed TP09 and TBA counts \(37,830\) is -5, outside 0 to 0"):
+        fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(csv=CSV.replace(b"37,825", b"37,830"), views=9, st_views=9))
+    assert not (raw / "ct" / "2026-12-14").exists()
+    assert (raw / "fetch_log.jsonl").read_text() == lines
+    # A statewide file with no row for a month the town file has is refused the same way.
+    with pytest.raises(RefusedBytes, match="2025-07: sx77-vjbh has no SNAP figure for the month"):
+        fetch_ct(raw_dir=raw, fetch_date=dt.date(2026, 12, 14), client=_client(st_csv=ST_CSV.replace(b"2025-07", b"2025-06")))
+    assert not (raw / "ct" / "2026-12-14").exists()

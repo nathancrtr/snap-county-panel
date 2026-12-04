@@ -12,11 +12,15 @@ is small (88 to 577 persons printed a month statewide) and has a row only for
 a town with some. No households and no dollars are published by town
 (docs/sources/ct.md section 4).
 
-TBA is added to TP09 because it is beside it, not inside it (the ruling,
-decided 2026-12-04: add TBA only if it is beside the main count). The
-evidence is the statewide file's "SNAP" figure, which the town file's TP09
-counts fall short of by an amount inside TBA's bounds in every month; this
-parser checks that in every month and stops when it fails (below).
+TBA is added to TP09. The ruling (decided 2026-12-04) adds TBA only if it is
+beside the main count and not inside it; the Department's documentation
+defines neither code. The evidence, in docs/sources/ct.md section 4: the
+statewide file's "SNAP" figure equals the printed TP09 and TBA counts plus
+what the withheld cells hold, in every month (the check below, run every
+time); the Department's annual datasets show its program count counts each
+person once, not a sum of its codes' cells; and so, if the monthly series
+counts as the annual one does, no one is under both codes in a month. That
+last step is an assumption nothing published confirms.
 
 The source's unit is the town: 169 of them in every month, plus `Out of
 State` in every month and `Unknown` in some. It prints no county and no
@@ -43,15 +47,18 @@ printed 0 adds nothing to its unit's sum, and the unit keeps the sum of the
 cells printed and carries `omits_withheld` (beside `derived` on a region), as
 Massachusetts's counties do (flag and keep, decided 2026-12-03): it is short
 by up to four people for each such cell. A no-place unit every one of whose
-cells prints 0 is null with `suppressed`. The file has no other column and no
-other mark, so a town with no recipients cannot be told from one with one to
-four; both are 0 and both are treated as withheld. No town's TP09 has printed
+cells prints 0 is null with `suppressed`. A 0 is read as one to four people,
+not none: the file has a row only where someone received the code (below),
+and in the seven single-code programs of the statewide file the statewide
+figure exceeds the printed cells by 1.08 to 2.87 per cell printed 0, never
+under one, in every month. No town's TP09 has printed
 0 so far (the smallest is Union, 5 in July 2026 and 6 since); TBA prints 0 in
 12 to 31 cells a month.
 
 The state's own row. The statewide file prints "SNAP" by month, the
 Department's count of active recipients statewide, with no TBA program
-beside it. It becomes `ct:state`, flagged `state_total`, which
+beside it and no geography column. It becomes `ct:state`, named
+"Statewide", flagged `state_total`, which
 reconciliation skips. For every month of the town file it must satisfy
 
     z <= statewide - (every printed TP09 and TBA count) <= 4 z
@@ -60,12 +67,14 @@ where z is the number of TP09 and TBA cells printed 0 that month, every
 township row counted, `Unknown` and `Out of State` included: each withheld
 cell is one to four people. (A 0 cell is read as at least one because the
 file has a row only where there are recipients: TBA's rows come and go by
-town, and `Unknown` has a TP09 row in only 29 of the 46 months.) If TBA were
-inside TP09, the statewide figure would sit at or below the TP09 sum and the
-check would fail by TBA's size. A month that fails stops the parse with the
-month named, and so does a month of the town file the statewide file does
-not have. The two files are refreshed together; a month revised in one and
-not yet in the other would fail too, and is to be refetched, not admitted.
+town, and `Unknown` has a TP09 row in only 29 of the 46 months.) If the statewide
+figure counts each person once and TBA were inside TP09, it would sit at or
+below the TP09 sum and the check would fail by TBA's size. A month that fails
+stops the parse with the month named, and so does a month of the town file
+the statewide file does not have. The two files are refreshed together; a
+pair from different refreshes fails in the months revised between them, and
+`fetch ct` refuses to store such a pair (fetch/ct.py), so the archive holds
+none.
 
 The town file is replaced whole each month, and the Department refreshes the
 newest three months as it goes. Those months carry no flag (decided
@@ -123,6 +132,9 @@ STATEWIDE_FILE = "sx77-vjbh"
 STATEWIDE_HEADER = ["year_month", "program", "active_recipients"]
 STATEWIDE_PROGRAM = "SNAP"
 STATE_UNIT_ID = "ct:state"
+# The statewide file has no geography column and labels the row only by its program, "SNAP";
+# the row is named as most of the repo's state rows are.
+STATE_NAME = "Statewide"
 WITHHELD_MIN, WITHHELD_MAX = 1, 4  # what a cell printed 0 can hold
 
 _YEAR = re.compile(r"[0-9]{4}")
@@ -339,6 +351,6 @@ def parse_csv(data: bytes, *, vintage: str, raw_sha256: str, statewide: Statewid
                 emit(month, unit_id, name, None, None, ("suppressed",))
             else:
                 emit(month, unit_id, name, None, sum(printed), (OMITS_FLAG,) if 0 in printed else ())
-        emit(month, STATE_UNIT_ID, STATEWIDE_PROGRAM, None, checks[month].statewide, ("state_total",),
+        emit(month, STATE_UNIT_ID, STATE_NAME, None, checks[month].statewide, ("state_total",),
              of=(statewide.vintage, statewide.raw_sha256))
     return rows

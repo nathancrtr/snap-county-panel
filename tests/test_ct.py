@@ -122,7 +122,7 @@ def test_the_units_sum_to_the_files_tp09_and_tba_and_the_state_row_is_the_statew
     # The statewide file prints "2025-07","SNAP","359,811": 57 more, the 21 cells printed 0 holding 21 to 84.
     state = _one(rows, "ct:state", "2025-07")
     meta = json.loads(ST_CSV.with_suffix(".json").read_text())
-    assert (state.value, state.flags, state.county_fips, state.source_unit_name) == (359811, ("state_total",), None, "SNAP")
+    assert (state.value, state.flags, state.county_fips, state.source_unit_name) == (359811, ("state_total",), None, "Statewide")
     assert (state.vintage, state.raw_sha256) == ("2026-12-04", meta["raw_sha256"])
     assert _one(rows, "ct:state", "2026-10").value == 296067 and _one(rows, "ct:state", "2023-01").value == 393029
 
@@ -696,6 +696,22 @@ def test_parse_command_refuses_a_copy_that_ends_earlier_than_the_copy_before_it(
     assert {r.vintage for r in written["ct"] if r.source_unit_id != "ct:state"} == {"2026-12-21"}
     # The statewide copy of December 4 is the newest by December 21, and the state's row names it.
     assert {r.vintage for r in written["ct"] if r.source_unit_id == "ct:state"} == {"2026-12-04"}
+
+
+def test_parse_command_takes_the_newest_statewide_copy_by_the_town_copys_date(tmp_path, monkeypatch):
+    # Two statewide copies, of December 4 and 5 (the second revises a month of 2012, outside the
+    # window, so both pass the check), and a town copy of December 6: the state row is read from the 5th's.
+    from snap_panel.fetch.archive import gzip_bytes
+
+    cmd, store, written = _command_archive(tmp_path, monkeypatch)
+    _store_census(store)
+    later = _st_text().replace('"2012-01","SNAP","416,660"', '"2012-01","SNAP","416,661"', 1).encode()
+    assert later != ST_CSV.read_bytes()
+    store("ct", "sx77-vjbh.csv", later, 5)
+    store("ct", "g7bd-zbqw.csv.gz", gzip_bytes(CT_CSV.read_bytes()), 6)
+    assert cmd.parse(argparse.Namespace()) == 0
+    state = {(r.vintage, r.raw_sha256) for r in written["ct"] if r.source_unit_id == "ct:state"}
+    assert state == {("2026-12-05", hashlib.sha256(later).hexdigest())}
 
 
 def test_parse_command_takes_no_statewide_copy_fetched_after_the_town_copy(tmp_path, monkeypatch):

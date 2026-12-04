@@ -29,7 +29,10 @@ from January 2012. Its "SNAP" figure is the state's own statewide count, which
 (parse/ct.py). It is small (about 3,400 rows) and stored as served, with its
 metadata under the same rule. Both datasets are fetched in one run because
 the parser compares them month by month, and the Department refreshes them
-together.
+together. The fetch runs that comparison on the pair it has just downloaded and
+stores both or neither (`require_agreement`): a pair from two different
+refreshes is refused with the failing month named, so it never enters the
+archive, and a scheduled run reports a failed fetch.
 """
 
 from __future__ import annotations
@@ -92,6 +95,21 @@ def require_statewide_export(meta: bytes):
     return check
 
 
+def require_agreement(town: bytes, statewide: bytes) -> None:
+    """The pair just downloaded must pass the parser's statewide check in every month
+    (parse/ct.py), or neither file is stored. Two copies from different refreshes of the
+    Department's data would fail it in the months revised between them, and an archived
+    pair that fails stops `parse ct` and with it the site refresh for every state; refused
+    here, the fetch fails instead and the archive keeps the last pair that agreed."""
+    from snap_panel.parse.common import ParseError
+    from snap_panel.parse.ct import statewide_checks
+
+    try:
+        statewide_checks(town, statewide)
+    except ParseError as e:
+        raise RefusedBytes(f"the town and statewide exports disagree, so neither is stored; refetch later: {e}") from e
+
+
 def _get(client: httpx.Client, url: str) -> tuple[httpx.Response, str]:
     resp, agent = download(url, client=client)
     resp.raise_for_status()
@@ -118,8 +136,9 @@ def fetch_ct(*, raw_dir: Path = RAW_DIR, fetch_date: dt.date | None = None, clie
     """Archive the town CSV export, gzipped, and the statewide CSV export as served, each with its
     metadata when the CSV is a new copy (or none is on file).
 
-    All four are downloaded and both CSVs checked before anything is stored, so a failed request
-    or a refused page leaves nothing behind."""
+    All four are downloaded and both CSVs checked, each alone and against the other, before
+    anything is stored, so a failed request, a refused page or a pair that disagrees leaves
+    nothing behind."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
@@ -136,6 +155,7 @@ def fetch_ct(*, raw_dir: Path = RAW_DIR, fetch_date: dt.date | None = None, clie
     require_export(rows.content)
     statewide_check = require_statewide_export(st_meta.content)
     statewide_check(st_rows.content)
+    require_agreement(rows.content, st_rows.content)
     town = _store(rows_url, gzip_bytes(rows.content), rows, rows_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=CSV_FILENAME, note=GZIP_NOTE)
     out = _store_with_meta(town, meta_url, meta, meta_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=META_FILENAME)
     state = _store(st_rows_url, st_rows.content, st_rows, st_rows_agent, raw_dir=raw_dir, fetch_date=fetch_date, filename=STATEWIDE_FILENAME)
