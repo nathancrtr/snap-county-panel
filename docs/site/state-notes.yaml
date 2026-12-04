@@ -251,6 +251,11 @@ la:
     la_applications:
       text: "Applications include LaCAP, the combined application for people who receive SSI."
       about: 1
+ma:
+  checked: 2026-12-03
+  source: "14 counties, summed from the ZIP-code rows of the Department of Transitional Assistance's monthly caseload report."
+  ratio: "Massachusetts's sums of persons are within 1.4 percent of FNA's count in every month, and its households within 1.6 percent in every month but May 2025, which is 3.4 percent below FNA and flagged. FNA's household figure for that month stands above the months on either side of it, and the cause is unconfirmed."
+  series: "The state counts every case and client active at any point in the month. It blanks a ZIP-code row's count when the count is under 11, so each county's figure is the sum of the rows the report prints and leaves out the blanked ones. Statewide the blanked rows held 1,406 households in July 2025, about 0.2 percent of those counted."
 md:
   checked: 2026-12-02
   source: "24 jurisdictions, the 23 counties and Baltimore City, from the Department of Human Services' monthly statistical report."

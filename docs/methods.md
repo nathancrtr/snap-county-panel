@@ -167,6 +167,7 @@ quirk the parser handles.
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
+| Massachusetts | 14 counties | 2023-01 to 2026-09 | 0.996 | 0 of 44 |
 | Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
@@ -304,6 +305,19 @@ months. November 2025's include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
 carries `component_mismatch`.
+
+**Massachusetts** publishes a workbook each month with SNAP cases and
+clients by ZIP code, and the panel sums the ZIP-code rows to the county.
+The report counts cases active at any point in the month, closed ones
+included. It leaves blank any count under 11, which happens in every county
+in every month, so every county's sum leaves some rows out and carries
+`omits_withheld`. The report prints the withheld counts for the state only,
+0.17 to 0.27 percent of the households summed and 0.08 to 0.14 percent of
+the persons, and the panel does not add them. Persons run 0.987 to 1.014 of
+FNA's figure and households 0.985 to 1.010, apart from May 2025, when FNA's
+households are about 3 percent above its own April and June and the month
+carries `fns_gap`. The cause is unconfirmed. The report has no benefit
+dollars.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to
