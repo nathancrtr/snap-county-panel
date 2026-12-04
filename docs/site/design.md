@@ -737,7 +737,9 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       (over the last twelve months both have published: "the same",
       "within 0.1 percent", "within 2 percent" or "differs, see notes")
       and `fna`, FNA's own latest count and changes, which the tile map
-      shades by, with `files`, indexes into `fna_files`; `tile_key`;
+      shades by, with `files`, indexes into `fna_files`; `tile_key` (with
+      `title`, the tile map's heading, and `spark_from`, the month each
+      tile's sparkline starts);
       `data`, the Parquet's rows, columns and measures, and how many of its
       rows are FNA's (`fna_rows`), states' own statewide figures
       (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of

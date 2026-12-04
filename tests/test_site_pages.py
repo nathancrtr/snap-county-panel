@@ -772,6 +772,8 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
         "The whole dataset is one file, panel.parquet, of 1,904 rows in 10 columns, each row one month of one of 4 measures. "
         "Of those rows, 1,632 are FNA's figures by state and 14 are states' own statewide figures. The other 258 are what the "
         "states publish for their counties, offices and other rows, 7 of them without a value.")
+    # The tile map's key names its heading and the month its sparklines start.
+    assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
