@@ -925,8 +925,10 @@ are drawn, event months among them, and marked (`index.note`,
       - `map`: `drawn`, and when drawn `change_key` (the first change the
         state's headline prints: `change_12_pct`, else `change_july_pct`),
         `from_month`, `to_month`, `title`, `low_pct` and `high_pct` (the
-        key's ends: the lowest and highest shaded change, and the state's
-        own, rounded out to a whole percent, 0 where none falls or rises),
+        key's ends: the lowest and highest change of the places the map
+        shades, a combined feature's own, and the state's, rounded out to a
+        whole percent, 0 where none falls or rises; a row that is no place,
+        such as Vermont's Unknown County, sets neither end),
         `state_pct` and `mark` (the state's own change and its label on
         the key), `ticks`, `hatch_label`, `description` (what the colors
         say, in words) and `table_note` with `table_link`, the words of it

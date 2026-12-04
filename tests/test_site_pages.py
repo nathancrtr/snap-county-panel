@@ -346,6 +346,18 @@ def test_the_map_shades_each_places_own_change_and_marks_the_states():
         ("Rose most", ["304 people, +5.6%", "31 people, +3.3%", "286 people, +1.8%"])]
 
 
+def test_the_maps_scale_is_measured_from_places_only():
+    # Vermont's Unknown County fell 38.2 percent while its counties fell 14 at most; a row with
+    # no county, like Massachusetts's +7.2 against a state that fell 18.5, is no place on the
+    # map, so it sets neither end of the key and stays out of the lists.
+    rows = MT_ROWS + _map_rows(("mt:unknown", 40, -90.0), ("mt:other", 20, 50.0))
+    place = {**MT_PLACE, "mt:unknown": False, "mt:other": False}
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, rows, place)
+    assert (info["low_pct"], info["high_pct"]) == (-65.0, 6.0)
+    assert "from −65.0% to +5.6%" in info["description"]
+    assert not {"mt:unknown", "mt:other"} & {x["source_unit_id"] for e in ends for x in e["entries"]}
+
+
 def test_a_map_where_every_place_fell_is_one_hue_and_says_so():
     rows = _map_rows(*((f"tx:{i}", 100 + i, -8.0 - 5 * i) for i in range(7)))
     info, ends = pages._map("Texas", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -20.8},
