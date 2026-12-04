@@ -663,6 +663,9 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     return table, note
 
 
+EVERY_MONTH_AT_LEAST = 4  # a note in every month of a table this long is said once, above it
+
+
 def said_once(notes: list[list[str]], whose: str) -> str | None:
     """Where a SAID_ONCE flag's phrase is among the notes of every month that has a count, it is
     taken out of each (the lists are changed in place) and returned as one sentence for the
@@ -675,6 +678,16 @@ def said_once(notes: list[list[str]], whose: str) -> str | None:
             for n in notes:
                 n.remove(phrase)
             out.append(f"Each of {whose} counts here {phrase[0].lower()}{phrase[1:]}.")
+    # Any other note every one of four or more months carries, word for word, is said once too
+    # (Connecticut: its regions are computed from its towns and its Unknown row is withheld, in
+    # every month).
+    if len(notes) >= EVERY_MONTH_AT_LEAST:
+        common = [p for p in notes[0] if all(p in n for n in notes[1:])]
+        for n in notes:
+            for p in common:
+                n.remove(p)
+        if common:
+            out.append("In every month here: " + "; ".join(p[0].lower() + p[1:] for p in common) + ".")
     return " ".join(out) or None
 
 

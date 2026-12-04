@@ -576,6 +576,13 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
     some = [[withheld], []]
     assert pages.said_once(some, "Massachusetts's") is None and some == [[withheld], []]
     assert pages.said_once([], "Massachusetts's") is None
+    # Any other note in every one of four or more months is said once, word for word.
+    derived = "Computed from figures the source prints (9 of 11 rows)"
+    ct = [[derived, "FNA has not yet published this month"], [derived], [derived], [derived, "Government shutdown month"]]
+    assert pages.said_once(ct, "Connecticut's") == "In every month here: computed from figures the source prints (9 of 11 rows)."
+    assert ct == [["FNA has not yet published this month"], [], [], ["Government shutdown month"]]
+    three = [[derived], [derived], [derived]]
+    assert pages.said_once(three, "Connecticut's") is None and three == [[derived]] * 3
 
 
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):

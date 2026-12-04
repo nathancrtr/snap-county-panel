@@ -687,7 +687,10 @@ the page computes nothing but pixel positions. Built 2026-10-23:
         has no count from September 2025), and what a flag listed in
         `words.SAID_ONCE` says of every month, taken out of the rows
         (Massachusetts: "Each of Massachusetts's counts here leaves out
-        counts the source withheld."); `months_caption`.
+        counts the source withheld."), and any other note every one of
+        four or more months carries word for word ("In every month here:
+        computed from figures the source prints (9 of 11 rows); ...",
+        Connecticut); `months_caption`.
       - `rows`, in the state file's order of units: `source_unit_id`,
         `value` at the headline month, `change_12_pct`, `change_july_pct`,
         `share_pct` (persons only, and null for a row that shares a
