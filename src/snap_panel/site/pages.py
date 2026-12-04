@@ -33,6 +33,7 @@ The rules, each with a test in tests/test_site_pages.py:
 from __future__ import annotations
 
 import math
+from decimal import ROUND_HALF_UP, Decimal
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -278,9 +279,23 @@ def _decimals(x: Any) -> int:
     return len(text.split(".")[1]) if isinstance(x, (float, str)) and "." in text else 0
 
 
-def _printed(x: float, places: int) -> str:
-    """x as a sentence prints it to `places` decimals, with no minus sign on a zero."""
-    return f"{round(x, places) + 0.0:.{places}f}"
+def _figure(x: Any) -> Decimal:
+    """A figure as written in a check: a string as printed ("4.10"), a number as YAML read it."""
+    return Decimal(x) if isinstance(x, str) else Decimal(repr(x))
+
+
+def _rounded(x: float, places: int) -> Decimal:
+    """x as a reader rounds it to `places` decimals: on its decimal value, half away from zero
+    (0.25 is 0.3, 0.45 is 0.5, -0.25 is -0.3). A zero compares equal whatever its sign."""
+    return Decimal(repr(x)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+
+
+def _on_side(value: float, lo: Any, hi: Any) -> bool:
+    """Whether a difference is on the side of FNA its range names, compared exactly: a range
+    that starts at or above 0 holds no month below it, and one that ends at or below 0 none
+    above it, however near 0 the month rounds ("0 to 3 percent above" is false of a month 0.4
+    below)."""
+    return not (_figure(lo) >= 0 and value < 0) and not (_figure(hi) <= 0 and value > 0)
 
 
 def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int]] | list[dict[str, tuple[int, int]]]) -> None:
@@ -297,16 +312,20 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
     - `beyond: x`, with or without `side`: the difference is more than x;
     - `outside: [months]`: the months more than 2 percent apart are exactly these.
 
-    A threshold is compared exactly as written: 2.4 percent is not "up to 2", and 0.04
-    above is not "0 to 0.3 below". A point figure (`is`) and the two bounds of a range
-    (`between`) are rounded figures, so each is checked at the places the sentence prints
-    it: the series' smallest and largest difference over the months, rounded to those
-    places, must equal the printed bounds (3.14 is "to 3.1", and neither "to 3.2" nor "to
-    3.0"; decided 2026-12-04). Write a bound with a trailing zero as a string ("4.10"). A
-    range under `share: most` says where most months lie, not where the series ends, so it
-    is a threshold and compared exactly. `share: most` asks for more than half of the months
-    instead of all of them. A month under `except` that satisfies the claim is refused too,
-    so an exception that has stopped being one does not stay in a sentence.
+    A threshold is compared exactly as written: 2.4 percent is not "up to 2", and 2.04 is
+    "more than 2 percent" from FNA's though it prints as 2.0. So is the side of FNA a range
+    names: a point figure, or a range that starts at 0 or more, holds no month on the other
+    side of FNA's from the one it names, and a range that ends at 0 or less holds none on the
+    side it names, however near 0 the month rounds. Only sizes are rounded, as a
+    reader rounds them (half away from zero, on the decimal value), to the places the
+    sentence prints. A point figure (`is`) is the month's difference so rounded. A range's
+    two bounds (`between`) are the smallest and largest difference over its months so
+    rounded (3.14 is "to 3.1", and neither "to 3.2" nor "to 3.0"; decided 2026-12-04).
+    Write a figure with a trailing zero as a string ("4.10"). A range under `share: most`
+    says where most months lie, not where the series ends, so it is a threshold and compared
+    exactly. `share: most` asks for more than half of the months instead of all of them. A
+    month under `except` that satisfies the claim is refused too, so an exception that has
+    stopped being one does not stay in a sentence.
 
     pairs is one measure's month -> (state's count, FNA's), or a list of them, one per
     measure, for a sentence that gives one figure for several measures (`both` under
@@ -324,8 +343,8 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
             ranged += _check_one(where, c, kind, one)
         if kind == "between" and c.get("share") != "most":
             lo, hi = c["between"]
-            ends = (_printed(min(ranged), _decimals(lo)), _printed(max(ranged), _decimals(hi)))
-            if ends != (_printed(float(lo), _decimals(lo)), _printed(float(hi), _decimals(hi))):
+            ends = (_rounded(min(ranged), _decimals(lo)), _rounded(max(ranged), _decimals(hi)))
+            if ends != (_figure(lo), _figure(hi)):
                 raise PageError(f"{where}: the sentence's range is {lo} to {hi} ({c}); at the places it prints, the series runs "
                                 f"from {ends[0]} to {ends[1]}")
 
@@ -360,10 +379,11 @@ def _check_one(where: str, c: dict, kind: str, pairs: dict[str, tuple[int, int]]
             lo, hi = c["between"]
             if c.get("share") == "most":
                 return float(lo) <= side * diff[m] <= float(hi)
-            return float(_printed(side * diff[m], _decimals(lo))) >= float(lo) and float(_printed(side * diff[m], _decimals(hi))) <= float(hi)
+            v = side * diff[m]
+            return _on_side(v, lo, hi) and _rounded(v, _decimals(lo)) >= _figure(lo) and _rounded(v, _decimals(hi)) <= _figure(hi)
         if kind == "is":
-            places = _decimals(c["is"])
-            return f"{side * diff[m]:.{places}f}" == f"{float(c['is']):.{places}f}"
+            v = side * diff[m]
+            return _on_side(v, c["is"], "inf") and _rounded(v, _decimals(c["is"])) == _figure(c["is"])
         return (abs(diff[m]) if side is None else side * diff[m]) > float(c["beyond"])
 
     months = [m for m in window if m not in excepted]

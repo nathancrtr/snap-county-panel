@@ -119,7 +119,8 @@ PAIRS = {"2025-06": (1030, 1000), "2025-07": (1025, 1000), "2025-08": (1000, 100
     {"same": True, "except": ["2025-06", "2025-07", "2025-09", "2025-10"]},
     {"within": 4, "except": ["2025-10"]},
     {"upto": 10},
-    {"between": [2, 3], "side": "above", "to": "2025-07"},  # 3.0 and 2.5, which rounds to 2
+    {"between": [2.5, "3.0"], "side": "above", "to": "2025-07"},  # 3.0 and 2.5
+    {"between": [3, 3], "side": "above", "to": "2025-07"},  # 2.5 is 3 to a reader, who rounds half away from zero
     {"between": [4, 4], "side": "below", "months": ["2025-09"]},
     {"beyond": 9, "side": "above", "from": "2025-10"},
     {"beyond": 2, "except": ["2025-08"]},
@@ -187,10 +188,62 @@ def test_a_ranges_bounds_are_checked_at_the_places_the_sentence_prints():
     # 4.14 is "4.1" at one place but not "4.10" at two.
     with pytest.raises(PageError, match="no longer match|the sentence's range"):
         check_claims("xx", [{"between": [1.96, "4.10"], "side": "above"}], {**utah, "2025-02": (10414, 10000)})
-    # Below FNA the bounds are distances below: 0.04 below prints as 0.0, so "0 to 0.3 below"
-    # holds at one place, with no minus sign on the zero.
+    # Below FNA the bounds are distances below: 0.04 below prints as 0.0, so "0.0 to 0.3 below"
+    # holds at one place.
     below = {"2025-01": (9996, 10000), "2025-02": (9970, 10000)}
     check_claims("xx", [{"between": [0.0, 0.3], "side": "below"}], below)
+    # A range that ends at 0 from the other side: "0.4 below to 0.0 above" over months 0.4 and
+    # 0.03 below. The largest, -0.03, rounds to a zero with a minus sign, which is still 0.0.
+    crossing = {"2025-01": (9960, 10000), "2025-02": (9997, 10000)}
+    check_claims("xx", [{"between": [-0.4, "0.0"], "side": "above"}], crossing)
+
+
+def test_the_side_of_fna_a_range_names_is_exact_and_only_its_size_is_rounded():
+    # "0 to 3 percent above" is false of a month 0.49 below FNA's, though -0.49 rounds to 0.
+    above = {"2025-01": (10300, 10000), "2025-02": (10000, 10000)}
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], above)
+    for lo in (0, "0.0"):
+        for under in (9951, 9996):  # 0.49 and 0.04 below
+            with pytest.raises(PageError, match="no longer match"):
+                check_claims("xx", [{"between": [lo, 3], "side": "above"}], {**above, "2025-02": (under, 10000)})
+    # The same below FNA: "0.0 to 0.3 below" is false of a month 0.04 above.
+    below = {"2025-01": (9970, 10000), "2025-02": (10000, 10000)}
+    check_claims("xx", [{"between": ["0.0", 0.3], "side": "below"}], below)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": ["0.0", 0.3], "side": "below"}], {**below, "2025-02": (10004, 10000)})
+    # A range that ends at 0 holds no month on the far side of it either.
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [-0.4, "0.0"], "side": "above"}], {"2025-01": (9960, 10000), "2025-02": (10003, 10000)})
+    # So is a point figure: "0.0 percent above" is false of a month 0.03 below.
+    check_claims("xx", [{"is": "0.0", "side": "above"}], {"2025-01": (10003, 10000)})
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"is": "0.0", "side": "above"}], {"2025-01": (9997, 10000)})
+    # A bound that is not 0 but rounds to it is a size on the named side: 0.3 above prints as
+    # "0", so "0 to 3 percent above" holds of it.
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], {**above, "2025-02": (10030, 10000)})
+
+
+def test_a_figure_is_rounded_as_a_reader_rounds_it():
+    # Half away from zero on the decimal value: 0.25 is 0.3, 0.45 is 0.5 (where a binary float
+    # gives 0.2 and 0.5), 0.35 is 0.4, and 0.25 below FNA is 0.3 below.
+    for state, printed in ((10025, 0.3), (10045, 0.5), (10035, 0.4)):
+        check_claims("xx", [{"is": printed, "side": "above"}], {"2025-01": (state, 10000)})
+        with pytest.raises(PageError, match="no longer match"):
+            check_claims("xx", [{"is": round(printed - 0.1, 1), "side": "above"}], {"2025-01": (state, 10000)})
+    check_claims("xx", [{"is": 0.3, "side": "below"}], {"2025-01": (9975, 10000)})
+    check_claims("xx", [{"between": [-0.3, 1.0], "side": "above"}], {"2025-01": (9975, 10000), "2025-02": (10100, 10000)})
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [-0.2, 1.0], "side": "above"}], {"2025-01": (9975, 10000), "2025-02": (10100, 10000)})
+
+
+def test_a_ranges_bounds_leave_out_its_excepted_months_and_a_share_of_most_is_no_bound():
+    # March is excepted at 9 percent above: the range of the rest is 2 to 3.
+    pairs = {"2025-01": (10200, 10000), "2025-02": (10300, 10000), "2025-03": (10900, 10000)}
+    check_claims("xx", [{"between": [2, 3], "side": "above", "except": ["2025-03"]}], pairs)
+    # "2 to 4 percent above in most months" says where most months lie: three of four are, and
+    # the series runs 0 to 3.5, which is no reason to refuse it.
+    most = {"2025-01": (10250, 10000), "2025-02": (10300, 10000), "2025-03": (10350, 10000), "2025-04": (10000, 10000)}
+    check_claims("xx", [{"between": [2, 4], "side": "above", "share": "most"}], most)
 
 
 def test_one_range_said_of_two_measures_is_read_over_both():
@@ -210,6 +263,17 @@ def test_one_range_said_of_two_measures_is_read_over_both():
         check_claims("xx", [{"between": [0.3, 3.6], "side": "above"}], [persons, households])  # the two start at 0.4
     with pytest.raises(PageError, match="no longer match"):
         check_claims("xx", [{"upto": 3.2}], [persons, households])  # households alone hold
+
+
+def test_a_built_notes_section_reads_a_both_check_over_persons_and_households():
+    # Alabama's June 2025: persons equal FNA's and households are 4 percent above (520 against
+    # 500). A sentence giving one range for the two, "0 to 4 percent above", is checked over
+    # both, and "the same as FNA's" fails on households though persons bear it out.
+    def notes(checks):
+        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio_check": {"both": checks}}}
+    _build(_inputs(notes=notes([{"between": [0, 4], "side": "above", "months": ["2025-06"]}])), ALL)
+    with pytest.raises(SiteDataError, match="ratio_check.both"):
+        _build(_inputs(notes=notes([{"same": True, "months": ["2025-06"]}])), ALL)
 
 
 def test_a_sentence_on_the_months_held_is_checked_against_the_series():
