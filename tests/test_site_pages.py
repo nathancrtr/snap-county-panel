@@ -2173,6 +2173,81 @@ def test_the_notes_pages_ratio_line_leaves_out_a_one_month_event():
     assert pages._compared("Alabama", plain, ["persons"])["by_measure"]["persons"]["chart"]["note"] == "The shaded band is 98 to 102 percent."
 
 
+def test_a_ratio_chart_is_drawn_only_where_some_month_is_outside_the_band():
+    # Decided 2026-12-04: where the state's count is the same as FNA's in every month, or inside
+    # the 98 to 102 percent band in every month, the lead says it all and no chart is drawn; one
+    # month outside the band, a one-month event among them, keeps the chart.
+    def compared(*values, flags=None):
+        months = [{"month": f"2025-{i:02d}", "state_value": v, "fns_value": 1000, "ratio": v / 1000, "flags": (flags or {}).get(i, [])}
+                  for i, v in enumerate(values, start=1)]
+        return pages._compared("Alabama", {"series": {"persons": {"months": months}}}, ["persons"])["by_measure"]["persons"]
+
+    same = compared(1000, 1000, 1000)
+    assert same["lead"].startswith("Alabama's count of people is the same as FNA's in every one")
+    assert (same["chart"]["drawn"], same["chart"]["note"]) == (False, None)
+    # 98.0 and 102.0 percent are on the band's edges, inside it.
+    inside = compared(1000, 980, 1020)
+    assert inside["lead"].startswith("Alabama's count of people is within 2.0 percent of FNA's in every one")
+    assert (inside["chart"]["drawn"], inside["chart"]["note"]) == (False, None)
+    outside = compared(1000, 1021, 1000)
+    assert (outside["chart"]["drawn"], outside["chart"]["note"]) == (True, "The shaded band is 98 to 102 percent.")
+    # A one-month event outside the band is a month outside it, though the line leaves it out.
+    event = compared(1000, 100, 1000, flags={2: ["issuance_delayed"]})
+    assert event["chart"]["drawn"] and event["chart"]["note"].endswith("The line leaves out February 2025, when benefits were issued late.")
+    # The months stay whether or not the chart is drawn: every month both have, for the table.
+    assert [r["pct"] for r in same["series"]] == [100.0, 100.0, 100.0]
+    assert [r["pct"] for r in inside["series"]] == [100.0, 98.0, 102.0]
+    assert pages.ratio_chart_drawn({"2025-01": 0.0, "2025-02": -2.0, "2025-03": 2.0}) is False
+    assert pages.ratio_chart_drawn({"2025-01": 0.0, "2025-02": -2.04}) is True
+    # In a built section: Alabama's people are within 1.2 percent in every month, its households 4
+    # percent above in June 2025.
+    charts = _section(site_all()["notes.json"], "ya")["comparison"]["by_measure"]
+    assert {m: charts[m]["chart"]["drawn"] for m in charts} == {"persons": False, "households": True}
+
+
+def test_a_states_notes_answer_the_comparison_first_and_end_on_the_months():
+    # Decided 2026-12-04: how the count compares with FNA's and the hand-written why, then the
+    # rest of the notes, then the months, charted or not. A part with nothing to say is left out.
+    notes = site_all()["notes.json"]
+    ya, nc = _section(notes, "ya"), _section(notes, "nc")
+    assert [(p["key"], p["heading"]) for p in ya["parts"]] == [
+        ("comparison", "How it compares with FNA's count"), ("counted", "What is counted and where it comes from"),
+        ("standing", "Standing notes"), ("events", "Dated events"), ("latest", "The latest months"),
+        ("fetched", "When the files were fetched"), ("months", "Month by month")]
+    # The why is printed with the comparison, and is no longer a standing note.
+    assert ya["why"] == {"id": "ya-ratio", "title": "How Alabama's count and FNA's differ", "text": "ya ratio sentence"}
+    assert "ya-ratio" not in {e["id"] for e in ya["standing"]}
+    # North Carolina's applications and closures notes come before the latest months, under the
+    # title of their page.
+    assert [p["key"] for p in nc["parts"]] == ["comparison", "counted", "standing", "flows", "latest", "fetched", "months"]
+    assert nc["parts"][3]["heading"] == nc["links"]["flows"]
+    assert ya["title"] == "Notes on Alabama's numbers" == site_all()["states/ya.json"]["page"]["notes_link"]
+
+
+def test_the_index_of_states_prints_the_state_pages_short_sentence_and_the_home_tables_difference():
+    # Decided 2026-12-04: each state's name links to its notes, beside the sentence its page
+    # prints after the comparison and the difference the home table prints, the same objects.
+    site = site_all()
+    ix = site["notes.json"]["index"]
+    home = site["national.json"]["home"]
+    rows = {r["source_id"]: r for r in home["states"] if r["source_id"]}
+    assert [r["anchor"] for r in ix["rows"]] == [s["anchor"] for s in site["notes.json"]["states"]]
+    for r in ix["rows"]:
+        page = site[f"states/{r['source_id']}.json"]["page"]
+        assert r["name"] == page["notes_link"].removeprefix("Notes on ").removesuffix("'s numbers")
+        assert r["short"] == page["by_measure"][page["opens_on"]]["comparison"]["short"]
+        assert r["difference"] == rows[r["source_id"]]["fna_difference"]
+    alabama = ix["rows"][0]
+    assert (alabama["difference"]["text"], alabama["short"]) == ("+1.2%", "Alabama's count matches FNA's in every month but October 2025.")
+    # Alaska is compared in September 2025, and its cell names its month as the home table's does.
+    assert ix["rows"][1]["difference"]["month_label"] == "September 2025"
+    assert (ix["difference_heading"], ix["difference_note"]) == (home["difference_heading"], home["difference_note"])
+    # A state with no section has no row: Georgia's notes would be its page's, and it has none.
+    with pytest.raises(PageError, match="no row on the home table"):
+        pages.notes_index(site["notes.json"]["states"], [site[f"states/{st}.json"] for st in ALL],
+                          {**home, "states": [r for r in home["states"] if r["source_id"] != "yb"]})
+
+
 def _notes_with(st, **fields):
     notes = {**P_NOTES, st: {**P_NOTES[st], **fields}}
     return _build(_inputs(notes=notes), ALL)["notes.json"]
@@ -2193,13 +2268,17 @@ def test_the_notes_pages_hand_written_figures_are_checked_against_the_series():
                     ratio_check={"persons": [{"within": 2, "share": "most"}]})
     notes = _notes_with("ya", ratio_words="Alabama's count is within 1.2 percent of FNA's in every month.",
                         ratio_check={"persons": [{"upto": 1.2}]})
-    assert _section(notes, "ya")["standing"][0]["text"] == "Alabama's count is within 1.2 percent of FNA's in every month."
+    # The note on why the counts differ is printed with the comparison, not among the standing notes.
+    assert _section(notes, "ya")["why"] == {"id": "ya-ratio", "title": "How Alabama's count and FNA's differ",
+                                            "text": "Alabama's count is within 1.2 percent of FNA's in every month."}
+    assert "ya-ratio" not in {e["id"] for e in _section(notes, "ya")["standing"]}
     with pytest.raises(SiteDataError, match="draws no persons_adults"):
         _notes_with("ya", ratio_check={"persons_adults": [{"upto": 1}]})
 
 
 def test_a_note_another_part_of_the_section_says_can_be_left_out_and_only_one_it_has():
-    assert "ya-ratio" not in {e["id"] for e in _section(_notes_with("ya", notes_omit=["ratio"]), "ya")["standing"]}
+    left_out = _section(_notes_with("ya", notes_omit=["ratio"]), "ya")
+    assert left_out["why"] is None and "ya-ratio" not in {e["id"] for e in left_out["standing"]}
     with pytest.raises(SiteDataError, match="notes_omit names notes the section does not have"):
         _notes_with("ya", notes_omit=["series"])
 

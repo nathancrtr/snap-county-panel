@@ -2447,6 +2447,16 @@ def _notes_direction(doc: dict, measures: list[str], facts: StateFacts, flag: st
     return values
 
 
+def ratio_chart_drawn(diff: dict[str, float]) -> bool:
+    """Whether a state's notes draw its count of a measure as a percent of FNA's (decided
+    2026-12-04): only where some month both have published, a one-month event included, is
+    more than TOLERANCE_PCT from FNA's, outside the 98 to 102 percent band the chart shades.
+    Where every month is the same as FNA's or inside the band, the lead sentence says so of
+    every month and is complete, and the months stay in the table. diff: month -> the state's
+    count against FNA's, in percent (`_off`)."""
+    return any(abs(d) > TOLERANCE_PCT for d in diff.values())
+
+
 def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | None = None) -> dict | None:
     """How the state's count compares with FNA's, measure by measure: the state's count as a
     percent of FNA's by month, a lead sentence, and every month more than 2 percent away,
@@ -2493,9 +2503,11 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         values = state_direction({r["month"]: r["state_value"] for r in months}, _facts_partly(facts, measure))
         note = "The shaded band is 98 to 102 percent." + "".join(
             f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f][len(ms) > 1], ms, values)}." for f, ms in events.items() if ms)
+        # A chart only where the lead cannot say it; the note is the chart's and goes with it.
+        drawn = ratio_chart_drawn(diff)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
-            "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
+            "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "drawn": drawn, "note": note if drawn else None,
                       "band": [100.0 - TOLERANCE_PCT, 100.0 + TOLERANCE_PCT], "start": shared[0], "end": shared[-1]},
             "series": [{"month": r["month"], "pct": 100.0 * r["ratio"] if r["ratio"] is not None else None,
                         "drawn": r["ratio"] is not None and r["month"] not in left_out}
@@ -2803,11 +2815,17 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         if loose:
             raise PageError(f"[{st}] chart notes link to paragraphs the notes section does not have: {loose}")
 
-    return {
+    # The hand-written note on why the two counts differ answers the comparison, and is printed
+    # with it, first in the section, under its own title.
+    why = next((s for s in standing if s["id"] == f"{st}-ratio"), None)
+    standing = [s for s in standing if s is not why]
+    section = {
         "source_id": st, "name": name, "anchor": st,
+        "title": page["notes_link"],
         "opens_on": opens,
         "counted": counted,
         "comparison": _compared(name, doc, measures, facts),
+        "why": why,
         "standing": standing,
         "events": events,
         "flows": flows,
@@ -2816,12 +2834,69 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         "checked": f"The hand-written notes in this section were last checked on {date_name(checked)}.",
         "links": {"state": f"{name}'s page", "flows": doc["flows"]["title"] if doc.get("flows") else None},
     }
+    section["parts"] = section_parts(section)
+    return section
+
+
+# The parts of a state's notes, in the order a reader who followed "Notes on <state>'s numbers"
+# needs them (decided 2026-12-04): how the state's count compares with FNA's and why, then
+# everything else the notes say, then the months, charted where a sentence cannot say them.
+# key -> its heading; the flows part is headed by the flows page's title.
+SECTION_PARTS = (
+    ("comparison", "How it compares with FNA's count"),
+    ("counted", "What is counted and where it comes from"),
+    ("standing", "Standing notes"),
+    ("events", "Dated events"),
+    ("flows", None),
+    ("latest", "The latest months"),
+    ("fetched", "When the files were fetched"),
+    ("months", "Month by month"),
+)
+
+
+def section_parts(section: dict) -> list[dict]:
+    """The parts a state's section prints, in SECTION_PARTS's order, each with its heading;
+    a part with nothing to say is left out."""
+    has = {
+        "comparison": bool(section["comparison"] or section["why"]),
+        "counted": True,
+        "standing": bool(section["standing"]),
+        "events": bool(section["events"]),
+        "flows": bool(section["flows"]),
+        "latest": bool(section["latest"]),
+        "fetched": True,
+        "months": bool(section["comparison"]),
+    }
+    return [{"key": k, "heading": heading if k != "flows" else section["links"]["flows"]} for k, heading in SECTION_PARTS if has[k]]
+
+
+def notes_index(sections: list[dict], state_docs: list[dict], home: dict) -> dict:
+    """The table of states on `#/notes`: each state's name, linking to its notes, beside the
+    state page's short comparison sentence and the home table's difference from FNA, each taken
+    as those were built (the page's `comparison.short`, the home row's `fna_difference`), so the
+    three places cannot disagree."""
+    docs = {d["source_id"]: d for d in state_docs}
+    home_rows = {r["source_id"]: r for r in home["states"] if r["source_id"]}
+    rows = []
+    for s in sections:
+        st = s["source_id"]
+        page = docs[st]["page"]
+        if st not in home_rows:
+            raise PageError(f"[{st}] has a notes section and no row on the home table")
+        rows.append({"source_id": st, "name": s["name"], "anchor": s["anchor"],
+                     "difference": home_rows[st]["fna_difference"],
+                     "short": page["by_measure"][page["opens_on"]]["comparison"]["short"]})
+    return {"heading": "Notes by state",
+            "difference_heading": home["difference_heading"], "difference_note": home["difference_note"],
+            "short_heading": "How the counts compare", "rows": rows}
 
 
 def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fetches: dict[str, list[dict]],
-                dictionary_flags: list[str], built_from: dict, facts: dict[str, StateFacts]) -> dict:
+                dictionary_flags: list[str], built_from: dict, facts: dict[str, StateFacts], home: dict) -> dict:
     """notes.json: the notes that apply to every state, a section per state with county data
-    in order of name, and one glossary of the terms the tables use."""
+    in order of name, each at an address of its own (`#/notes/<st>`), the index of those
+    sections (`notes_index`, beside the home block's difference from FNA), and one glossary of
+    the terms the tables use."""
     entries = general_notes(general)
     states = [build_notes_state(d, notes[d["source_id"]], fetches.get(d["source_id"], []), str(notes[d["source_id"]]["checked"]),
                                 facts[d["source_id"]])
@@ -2831,9 +2906,15 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
         "title": "Notes on the numbers",
         "intro": ("This page is the full account of what qualifies the numbers on this site. A state's page says the one thing a "
                   f"reader needs beside its chart and links here for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
-                  f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has a section. Each state's count is "
-                  f"compared with the state totals published by {FNA_FULL}."),
+                  f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has notes of its own, listed below. "
+                  f"Each state's count is compared with the state totals published by {FNA_FULL}."),
         "general": entries,
+        "index": notes_index(states, state_docs, home),
+        # What a state's own notes say of the rest of the page, in one line: the parts with an
+        # `anchor` link to that place on it ("" for its top).
+        "elsewhere": [{"text": "Notes on the numbers", "anchor": ""},
+                      {"text": " has the notes that apply to every state, the notes for each other state and "},
+                      {"text": "the terms the month tables use", "anchor": "terms"}, {"text": "."}],
         "states": states,
         "glossary": glossary(dictionary_flags),
         "glossary_intro": "The terms the month tables use, with the name each has in the download in parentheses.",
