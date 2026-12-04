@@ -265,14 +265,17 @@ each, and flags every region's row `derived`. The town figures are in the
 archived file. SNAP is two codes there: the main one and the Transitional
 Benefits Alternative (TBA), a federal option under which a household leaving
 cash assistance keeps a frozen SNAP benefit for up to five months, 88 to 577
-people a month. The panel adds them, because TBA is added only if it is
-beside the main count and not inside it (decided 2026-12-04), and the
-state's documentation does not say which. The evidence is the Department's
-own statewide SNAP figure, from a second dataset archived beside the town
-file: in every month it is above the main code's sum by about TBA's size, and
-`parse ct` checks every month that what is left over, once the printed TBA
-counts are added, is within what the counts withheld can hold. That figure is
-the state's own row. Recipients the state lists as out of state (355 in July 2025) are a unit
+people a month. The panel adds them. The ruling is that TBA is added only if
+it is beside the main count and not inside it (decided 2026-12-04), and the
+state's documentation defines neither code. The evidence has two parts. The
+Department's own statewide SNAP figure, from a second dataset archived beside
+the town file, equals the two codes' printed counts plus what the withheld
+counts hold, in every month, and `parse ct` checks that every time it runs.
+And the Department's annual by-town datasets of people by program and by
+code, read once and not archived, show that its program count counts each
+person once rather than adding its codes. So if the monthly figure is counted
+the same way, which nothing published confirms, no one is under both codes in
+a month. The statewide figure is the state's own row. Recipients the state lists as out of state (355 in July 2025) are a unit
 with no county, and so is its Unknown row, which has no figure in any month:
 it prints 0 (a count under five) in 29 months and is absent in the other 17.
 The sum runs 0.02 to 1.8 percent above FNA in every month; no month is
@@ -284,8 +287,10 @@ latest months will change: September 2026 rose 1.5 percent between the
 copies of October and December 2026. The source prints a count under five
 as 0. No town's main count has been, but 12 to 31 of its TBA counts are each
 month; a region with such a count keeps the sum of the others and carries
-`omits_withheld`, as Massachusetts's counties do, and the source does not
-tell a true zero from a withheld count.
+`omits_withheld`, as Massachusetts's counties do. A 0 is read as one to four
+people, not none: the file has a row only where someone received the code,
+and where the statewide file has a program of one code, its figure exceeds
+the printed counts by more than one for each 0 in every month.
 
 **Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
 after Hurricanes Helene and Milton, fall below FNA and carry
