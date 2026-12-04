@@ -45,7 +45,7 @@ from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
     COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
-    JUMP_OR_DIP, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
+    JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
 
@@ -485,12 +485,22 @@ def comparison(name: str, measure: str, rows: dict[str, Row], series_months: lis
     if a == b:
         versus = f"and {fna} the same" + (", in a first release" if first else "")
     else:
-        apart = abs(a - b)
-        size = f"{abs(d):.1f} percent" if round(abs(d), 1) > 0 else f"{apart:,} {words['one'] if apart == 1 else noun}"
-        versus = f"and {fna} {count(b)}" + (" in a first release" if first else "") + f", a difference of {size}"
+        versus = f"and {fna} {count(b)}" + (" in a first release" if first else "") + f", a difference of {difference_size(a, b, measure)}"
     sentence = f"In {month_name(m)}, {aside}, {name} counted {count(a)} {noun} {versus}."
     return {"month": m, "fns_value": b, "state_value": a, "difference_pct": d, "difference": a - b, "first_release": first,
             "sentence": sentence}
+
+
+def difference_size(a: int, b: int, measure: str, signed: bool = False) -> str:
+    """How far a state's count a is from FNA's b, as the comparison sentence says it and the home
+    table prints it: in percent to a tenth ("9.8 percent", or "+9.8%" signed), and as a count
+    where the percent rounds to 0.0 ("4 people", or "−4 people" signed)."""
+    d = _off(a, b)
+    if round(abs(d), 1) > 0:
+        return signed_pct(d) if signed else f"{abs(d):.1f} percent"
+    apart = abs(a - b)
+    size = f"{apart:,} {MEASURE_WORDS[measure]['one'] if apart == 1 else MEASURE_WORDS[measure]['noun']}"
+    return f"{'+' if a > b else MINUS}{size}" if signed else size
 
 
 # --- a state's page -----------------------------------------------------------------------
@@ -1903,19 +1913,29 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
 # --- the home page -------------------------------------------------------------------------
 
 
-def against_fna(pairs: dict[str, tuple[int, int]], last: int = 12) -> str | None:
-    """How a state's count has compared with FNA's over the last twelve months both have."""
-    recent = dict(sorted(pairs.items())[-last:])
-    if not recent:
-        return None
-    if all(a == b for a, b in recent.values()):
-        return "the same"
-    worst = max(abs(_off(a, b)) for a, b in recent.values())
-    if worst <= 0.1:
-        return "within 0.1 percent"
-    if worst <= TOLERANCE_PCT:
-        return "within 2 percent"
-    return "differs, see notes"
+# Where the home table's difference from FNA cannot be printed, its cell says why: the row is
+# FNA's own count (a state with no page), or the state's count and FNA's share no month that is
+# no one-month event in the state's series (the comparison sentence's own reason).
+DIFFERENCE_IS_FNA = "FNA's count"
+
+
+def fna_difference(name: str, measure: str, months: list[dict]) -> dict:
+    """A panel state's difference from FNA on the home table: the number and the month the state
+    page's comparison sentence gives (`comparison`, over the same series), signed, the state
+    against FNA. `text` is the cell, `phrase` the words a phone prints under the state's name,
+    and `reason` where no month can be compared."""
+    cmp = comparison(name, measure, state_rows(months), months)
+    m = cmp["month"]
+    if m is None:
+        why = NO_SHARED_MONTH[0].upper() + NO_SHARED_MONTH[1:]
+        return {"pct": None, "month": None, "difference": None, "text": why, "phrase": f"{why}.", "reason": why}
+    a, b = cmp["state_value"], cmp["fns_value"]
+    if a == b:
+        text, phrase = "the same", f"The same as FNA's in {month_name(m)}"
+    else:
+        size = difference_size(a, b, measure, signed=True)
+        text, phrase = size, f"{size[1:]} {'above' if a > b else 'below'} FNA's in {month_name(m)}"
+    return {"pct": cmp["difference_pct"], "month": m, "difference": cmp["difference"], "text": text, "phrase": phrase, "reason": None}
 
 
 def national_rows(national: dict) -> dict[str, Row]:
@@ -2012,7 +2032,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "month": o_hm, "month_label": month_name(o_hm), "value": own[o_hm].value,
                 "change_12_pct": o_chs[0]["pct"],
                 "change_july_pct": next((c["pct"] for c in o_chs if c["from_month"] == BASELINE_MONTH), None),
-                "against_fna": against_fna(differences(s["months"])),
+                "fna_difference": fna_difference(j["name"], s["measure"], s["months"]),
             }
         else:
             if f_hm is None:
@@ -2021,7 +2041,9 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "county_data": no_page[j["state_fips"]]["county_data"] if j["state_fips"] in no_page else "state total only", "places": 0,
                 "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"], "first": f_held[0], "last": f_held[-1],
                 "month": f_hm, "month_label": f"{month_name(f_hm)} (FNA)", "value": fna["value"],
-                "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"], "against_fna": None,
+                "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"],
+                "fna_difference": {"pct": None, "month": None, "difference": None, "text": DIFFERENCE_IS_FNA, "phrase": None,
+                                   "reason": DIFFERENCE_IS_FNA},
             }
         row["held"] = f"{month_name(row['first'])} to {month_name(row['last'])}"
         # Where some months of a state's span have no state count, how many have one, printed
@@ -2037,6 +2059,15 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 some = any("partial_month" in r.flags for m, r in own.items() if row["first"] <= m <= row["last"])
                 row["held_count"] = f"every {words['one']} in {len(o_held)} of {span}" if some else f"{len(o_held)} of {span} months"
         rows.append({"name": j["name"], "state_fips": j["state_fips"], "source_id": s["source_id"] if s else None, **row, "fna": fna})
+
+    # The difference from FNA is for the month the state page compares, the same for most states:
+    # the column's heading names the month most of its cells are for, and a cell for another month
+    # names its own (`month_label`), so no column repeats a date.
+    compared = Counter(r["fna_difference"]["month"] for r in rows if r["fna_difference"]["month"])
+    diff_month = compared.most_common(1)[0][0] if compared else None
+    for r in rows:
+        diff = r["fna_difference"]
+        diff["month_label"] = month_name(diff["month"]) if diff["month"] and diff["month"] != diff_month else None
 
     # The coverage facts count every state with county data in the download, those with a page
     # and those without one (Georgia), and say how many have a page; the share of participants is
@@ -2103,8 +2134,10 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "states_caption": ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
                            "and the change to that month."),
         "dash_note": "A dash means one of the change's two months is missing or a one-month event, or a series break falls between them.",
-        "against_note": ("Against FNA covers the last twelve months both have published. The same means equal in each of them, "
-                         "and within 0.1 or 2 percent means in each of them."),
+        "difference_heading": f"Difference from FNA, {month_name(diff_month)}" if diff_month else "Difference from FNA",
+        "difference_month": diff_month,
+        "difference_note": ("Difference from FNA is the state's count against FNA's in the latest month both have published that is "
+                            "not a one-month event."),
         "tile_key": tile_key,
         "data": {**panel_shape, "rows_text": f"{panel_shape['rows']:,}",
                  "sentence": (f"The whole dataset is one file, panel.parquet, of {panel_shape['rows']:,} rows in {panel_shape['columns']} "

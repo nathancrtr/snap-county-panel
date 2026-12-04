@@ -201,7 +201,9 @@ function buildHome(ctx, { nat, manifest }, main) {
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
-        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`)] },
+        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`),
+        // A phone has no column for the difference from FNA, so it rides under the name in words.
+        r.fna_difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.fna_difference.phrase, r.fna_difference.month)) : null] },
     { label: "County data", cls: "wide-only", tdCls: "county-data", sort: (r) => r.places, cell: (r) => r.county_data },
     { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, csv: (r) => (r.held_count ? `${r.held}, ${r.held_count}` : r.held),
       cell: (r) => [shortMonths(r.held, r.first, r.last), r.held_count ? h("span", { class: "sub" }, r.held_count) : null] },
@@ -210,8 +212,11 @@ function buildHome(ctx, { nat, manifest }, main) {
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
     { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
-    { label: "Against FNA", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.against_fna, csv: (r) => r.against_fna ?? "",
-      cell: (r) => (r.against_fna === "differs, see notes" ? ["differs, ", h("a", { href: `#/notes/${r.source_id}` }, "see notes")] : r.against_fna ?? "") },
+    // The month most cells are for is in the heading; a cell for another month names its own.
+    { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
+      csvLabel: "Difference from FNA (percent)", csv: (r) => r.fna_difference.pct ?? "",
+      cell: (r) => [r.fna_difference.text, r.fna_difference.month_label ? h("span", { class: "sub" }, shortMonths(r.fna_difference.month_label, r.fna_difference.month)) : null] },
+    { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.fna_difference.month ?? "" },
   ];
   ui.states ??= {};
   const tb = tableBits("Every state", home.states_caption);
@@ -219,7 +224,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   table.classList.add("states-table");
   const states = h("section", { class: "sec", id: "states" },
     secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
-    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.against_note}`)),
+    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.difference_note}`)),
     home.fna_source ? h("p", { class: "table-note" }, namingFiles(home.fna_source, fnaFiles)) : null);
 
   // The tile map, below the table at desktop width and absent on a phone.

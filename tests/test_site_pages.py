@@ -1280,12 +1280,61 @@ def test_agreement_with_fna_is_computed_for_each_state(site):
     # Colorado's widest month is 1.13 percent, so the counts are within 1.2 percent: rounded up,
     # never to the nearest tenth, which would claim 1.1.
     assert _persons(site, "ye")["agreement"] == {"kind": "within", "pct": 1.2, "months": 14, "first": "2024-09", "last": "2025-10"}
-    home = {r["name"]: r for r in site["national.json"]["home"]["states"]}
-    # Over the last twelve shared months: Arizona the same; Alabama and Colorado within 2
-    # percent; Alaska 5 percent off in August; Arkansas 10 percent off throughout; North
-    # Carolina 2.9 percent off in March 2025.
-    assert [home[n]["against_fna"] for n in ("Arizona", "Alabama", "Colorado", "Alaska", "Arkansas", "North Carolina")] == [
-        "the same", "within 2 percent", "within 2 percent", "differs, see notes", "differs, see notes", "differs, see notes"]
+
+
+def test_the_home_tables_difference_from_fna_is_the_state_pages_comparison(site):
+    # Each state's cell is the number its page's comparison sentence gives, for the same month,
+    # signed, the state against FNA: Alabama 850 against 840 in October 2025 (+1.2%), Alaska 900
+    # against 1,000 in September 2025, Arizona and North Carolina the same, Arkansas 810 against
+    # 1,000, and Colorado 10,113 against 10,000 in September, the month before its jump or dip.
+    home = site["national.json"]["home"]
+    by = {r["name"]: r["fna_difference"] for r in home["states"]}
+    assert [(n, by[n]["text"], by[n]["month"]) for n in ("Alabama", "Alaska", "Arizona", "Arkansas", "Colorado", "North Carolina")] == [
+        ("Alabama", "+1.2%", "2025-10"), ("Alaska", "−10.0%", "2025-09"), ("Arizona", "the same", "2025-10"),
+        ("Arkansas", "−19.0%", "2025-10"), ("Colorado", "+1.1%", "2025-09"), ("North Carolina", "the same", "2025-10")]
+    for r in home["states"]:
+        d = r["fna_difference"]
+        if r["source_id"] is None:
+            # A state with no page: its row is FNA's own count, and the cell says so.
+            assert (d["pct"], d["month"], d["text"], d["phrase"]) == (None, None, "FNA's count", None)
+            continue
+        page = site[f"states/{r['source_id']}.json"]["page"]
+        cmp = page["by_measure"][page["opens_on"]]["comparison"]
+        assert (d["month"], d["pct"], d["difference"]) == (cmp["month"], cmp["difference_pct"], cmp["difference"]), r["name"]
+        _the_sentence_says_the_cell(d, cmp)
+    # The heading names the month most cells are for; a cell for another month names its own.
+    assert (home["difference_heading"], home["difference_month"]) == ("Difference from FNA, October 2025", "2025-10")
+    assert [(n, by[n]["month_label"]) for n in ("Alabama", "Alaska", "Colorado")] == [
+        ("Alabama", None), ("Alaska", "September 2025"), ("Colorado", "September 2025")]
+    # A phone has no column for it, so the words under the state's name say it whole.
+    assert [by[n]["phrase"] for n in ("Alaska", "Arizona")] == ["10.0% below FNA's in September 2025", "The same as FNA's in October 2025"]
+    assert home["difference_note"] == ("Difference from FNA is the state's count against FNA's in the latest month both have "
+                                       "published that is not a one-month event.")
+
+
+def _the_sentence_says_the_cell(d: dict, cmp: dict) -> None:
+    """The comparison sentence prints the size the home cell prints, and the cell's sign is the
+    state's count against FNA's."""
+    if d["text"] == "the same":
+        assert cmp["difference"] == 0 and "the same" in cmp["sentence"]
+        return
+    sign, size = d["text"][0], d["text"][1:]
+    assert sign == ("+" if cmp["difference"] > 0 else "−")
+    said = size.replace("%", " percent") if size.endswith("%") else size
+    assert f"a difference of {said}." in cmp["sentence"], (d, cmp["sentence"])
+
+
+def test_a_difference_that_rounds_to_zero_is_a_count_on_the_home_table_as_in_the_sentence():
+    assert pages.difference_size(100_004, 100_000, "persons", signed=True) == "+4 people"
+    assert pages.difference_size(99_999, 100_000, "households", signed=True) == "−1 household"
+    assert pages.difference_size(99_999, 100_000, "households") == "1 household"
+    assert pages.difference_size(1098, 1000, "persons", signed=True) == "+9.8%"
+    assert pages.difference_size(902, 1000, "persons") == "9.8 percent"
+    # With no month both have a count for, the cell gives the reason the page already gives.
+    months = [{"month": "2025-10", "state_value": 900, "fns_value": None, "flags": [], "fns_flags": [], "segment": "series",
+               "usable": True, "ratio": None}]
+    d = pages.fna_difference("Alaska", "persons", months)
+    assert (d["pct"], d["month"], d["text"]) == (None, None, "No month has both the state's count and FNA's")
 
 
 def test_a_change_that_is_not_printed_says_why_once(site):
@@ -1671,8 +1720,8 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
     # A state with no county data: FNA's count, its months and its two changes.
     wy = by["Wyoming"]
-    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["against_fna"]) == (
-        "fna", None, "state total only", "October 2025 (FNA)", 1000, None)
+    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["fna_difference"]["text"]) == (
+        "fna", None, "state total only", "October 2025 (FNA)", 1000, "FNA's count")
     assert (wy["change_12_pct"], wy["change_july_pct"], wy["held"]) == (0.0, 0.0, "September 2024 to October 2025")
     assert (by["Alaska"]["change_12_pct"], by["Alaska"]["change_july_pct"]) == (None, pytest.approx(-10.0))
     # The country: 46 x 1000 + 840 + 990 + 540 + 10,000 + 700 = 59,070 in October 2025, a first
@@ -2188,6 +2237,19 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_every_real_states_home_difference_is_its_pages_comparison(real_site):
+    home = real_site["national.json"]["home"]
+    paged = [r for r in home["states"] if r["source_id"]]
+    assert len(paged) == 33
+    for r in paged:
+        page = real_site[f"states/{r['source_id']}.json"]["page"]
+        cmp = page["by_measure"][page["opens_on"]]["comparison"]
+        d = r["fna_difference"]
+        assert (d["month"], d["pct"], d["difference"]) == (cmp["month"], cmp["difference_pct"], cmp["difference"]), r["name"]
+        _the_sentence_says_the_cell(d, cmp)
 
 
 @real
