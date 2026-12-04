@@ -814,6 +814,9 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
         "states publish for their counties, offices and other rows, 7 of them without a value.")
     # The tile map's key names its heading and the month its sparklines start.
     assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
+    # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
+    # only in the download has county data and no bold tile.
+    assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):

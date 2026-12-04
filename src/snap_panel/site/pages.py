@@ -1535,7 +1535,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                       else "Change in FNA's count over the twelve months to each state's latest month"),
             "domain": [lo, hi],
             "ticks": [{"at": v, "label": signed_pct(v, 0)} for v in sorted({lo, lo / 2, 0.0})],
-            "bold": "Bold: states with county data",
+            # A state whose counties are only in the download (no_page: Georgia) is not bold.
+            "bold": "Bold: states with county data and a page of their own",
             # Each tile's sparkline is FNA's count over these months, the country chart's opening view.
             "title": f"FNA's count in each state since {month_name(SINCE)}",
             "spark_from": SINCE,
