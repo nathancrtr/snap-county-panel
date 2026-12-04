@@ -728,11 +728,11 @@ function buildNotes(ctx, { notes }, main) {
   const parts = (n) => {
     const cmp = n.comparison;
     const body = {
-      comparison: () => [cmp ? cmp.measures.map((m) => h("p", {}, cmp.by_measure[m].lead)) : null,
+      comparison: () => [n.why ? h("p", { id: n.why.id }, n.why.text) : null,
+        cmp ? cmp.leads.map((t) => h("p", {}, t)) : null,
         cmp?.outside_lead ? h("p", {}, cmp.outside_lead) : null,
         cmp?.outside.length && !cmp.outside_table ? h("ul", {}, cmp.outside.map((o) => h("li", {}, o.text))) : null,
-        cmp?.outside_table ? outsideTable(cmp, n.source_id) : null,
-        n.why ? entry("h3")(n.why) : null],
+        cmp?.outside_table ? outsideTable(cmp, n.source_id) : null],
       counted: () => h("p", {}, n.counted),
       standing: () => n.standing.map(entry("h3")),
       events: () => n.events.map(entry("h3")),

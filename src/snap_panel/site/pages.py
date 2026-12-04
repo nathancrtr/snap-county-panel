@@ -2457,6 +2457,35 @@ def ratio_chart_drawn(diff: dict[str, float]) -> bool:
     return any(abs(d) > TOLERANCE_PCT for d in diff.values())
 
 
+def lead_claim(agree: dict, shared: int, out: int, span: str) -> str:
+    """What a measure's lead says of the state's count against FNA's, after "is": the same in
+    every month, within the largest difference in every month, or, where some months are more
+    than 2 percent from FNA's, the side of the band most months are on, with how many of them
+    (decided 2026-12-04): "more than 2 percent from FNA's in 42 of the 44 months ..." where
+    most are outside, "within 2 percent of FNA's in 55 of the 75 months ..." where most are
+    inside or half are. shared: the months both have published; out: those outside the band;
+    span: those months in words."""
+    every = f"in {span}" if shared == 1 else f"in every one of {span}"
+    if agree["kind"] == "same":
+        return f"the same as FNA's {every}"
+    if not out:
+        return f"within {agree['pct']:.1f} percent of FNA's {every}"
+    if out == shared:
+        return f"more than 2 percent from FNA's {every}"
+    if 2 * out > shared:
+        return f"more than 2 percent from FNA's in {out:,} of {span}"
+    return f"within 2 percent of FNA's in {shared - out:,} of {span}"
+
+
+def leads(name: str, measures: list[str], claims: dict[str, str]) -> list[str]:
+    """The comparison's opening sentences: one per measure, or, where every measure's says the
+    same, one of them all ("Arizona's counts of people and of households are each ...")."""
+    if len(measures) > 1 and len({claims[m] for m in measures}) == 1:
+        nouns = " and of ".join(MEASURE_WORDS[m]["noun"] for m in measures)
+        return [f"{name}'s counts of {nouns} are each {claims[measures[0]]}."]
+    return [f"{name}'s count of {MEASURE_WORDS[m]['noun']} is {claims[m]}." for m in measures]
+
+
 def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | None = None) -> dict | None:
     """How the state's count compares with FNA's, measure by measure: the state's count as a
     percent of FNA's by month, a lead sentence, and every month more than 2 percent away,
@@ -2464,7 +2493,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
     fns_measures = [m for m in measures if m in FNS_MEASURES and differences(doc["series"][m]["months"])]
     if not fns_measures:
         return None
-    by_measure, outside_months, diffs = {}, set(), {}
+    by_measure, outside_months, diffs, claims = {}, set(), {}, {}
     event_months_of: dict[str, set[str]] = {}
     for measure in fns_measures:
         months = doc["series"][measure]["months"]
@@ -2484,17 +2513,9 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
             span = f"the {len(shared):,} months both have published, {month_name(shared[0])} to {month_name(shared[-1])}"
         else:
             span = (f"the {len(shared):,} months from {month_name(shared[0])} to {month_name(shared[-1])} in which the two can be compared")
-        every = "in that month" if len(shared) == 1 else f"in every one of {span}"
-        if agree["kind"] == "same":
-            lead = f"{name}'s count of {noun} is the same as FNA's {every}."
-        elif not out:
-            lead = f"{name}'s count of {noun} is within {agree['pct']:.1f} percent of FNA's {every}."
-        elif len(out) == len(shared):
-            lead = f"{name}'s count of {noun} is more than 2 percent from FNA's {every}."
-        else:
-            lead = f"{name}'s count of {noun} is within 2 percent of FNA's in {len(shared) - len(out):,} of {span}."
-        if len(shared) == 1:
-            lead = lead.replace("in that month", f"in {span}")
+        claim = lead_claim(agree, len(shared), len(out), span)
+        claims[measure] = claim
+        lead = f"{name}'s count of {noun} is {claim}."
         # A one-month event is no measure of how the two counts compare: the line leaves it out,
         # the chart's note says so, and the month keeps its figure in the table under the chart.
         events = {f: [m for m in shared if f in flags_of[m]] for f in NOTED_EVENTS}
@@ -2531,7 +2552,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
     else:
         # A long list is a table; the sentence gives how many months and how far apart.
         first, last = outside[0]["month"], outside[-1]["month"]
-        lead = f"Either count is more than 2 percent from FNA's in {len(outside):,} months from {month_name(first)} to {month_name(last)}."
+        said = f"Either count is more than 2 percent from FNA's in {len(outside):,} months from {month_name(first)} to {month_name(last)}."
         # The ranges are of ordinary months: a one-month event is named and left out of them.
         events = sorted({r["month"] for r in outside for k in fns_measures if r["month"] in event_months_of[k]})
         ranges = []
@@ -2543,11 +2564,17 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         for i, (noun, lo, hi) in enumerate(ranges):
             whose, of = (f"{name}'s count", "FNA's") if i == 0 else ("its count", "it")
             parts.append(f"{whose} of {noun} ran from {_side(lo, of)} to {_side(hi, 'it')}")
+        # The leads above have said how many months are outside the band; this says only how far
+        # they ran, and names the months the table under it lists. With no range to give (every
+        # such month an event), it says how many months there are.
+        lead = said
         if parts:
-            lead += (" In those months" + (f", apart from {month_list(events)}," if events else "") + " "
-                     + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + ".")
+            which = "either count is" if len(fns_measures) > 1 else "it is"
+            lead = (f"In the months {which} more than 2 percent from FNA's" + (f", apart from {month_list(events)}," if events else ",")
+                    + " " + (", and ".join(parts) if len(parts) == 2 else ", ".join(parts)) + ".")
     n = len(outside)
-    return {"measures": fns_measures, "by_measure": by_measure, "outside": outside, "outside_lead": lead,
+    return {"measures": fns_measures, "by_measure": by_measure, "leads": leads(name, fns_measures, claims),
+            "outside": outside, "outside_lead": lead,
             "outside_table": [{"key": k, "label": f"{MEASURE_WORDS[k]['noun'].capitalize()}, from FNA's"} for k in fns_measures] if table else None,
             # The table's disclosure and its name, which a screen reader reads before its rows.
             "outside_summary": f"Show the {n:,} months" if table else None,
@@ -2815,8 +2842,9 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         if loose:
             raise PageError(f"[{st}] chart notes link to paragraphs the notes section does not have: {loose}")
 
-    # The hand-written note on why the two counts differ answers the comparison, and is printed
-    # with it, first in the section, under its own title.
+    # The hand-written note on why the two counts differ is the answer a reader of the
+    # comparison came for: it opens the section, under the comparison's heading, which says
+    # what its own title did.
     why = next((s for s in standing if s["id"] == f"{st}-ratio"), None)
     standing = [s for s in standing if s is not why]
     section = {
@@ -2825,13 +2853,13 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         "opens_on": opens,
         "counted": counted,
         "comparison": _compared(name, doc, measures, facts),
-        "why": why,
+        "why": {"id": why["id"], "text": why["text"]} if why else None,
         "standing": standing,
         "events": events,
         "flows": flows,
         "latest": _latest_sentence(name, doc, opens) if opens in FNS_MEASURES else None,
         "fetched": _fetched_sentence(name, fetches),
-        "checked": f"The hand-written notes in this section were last checked on {date_name(checked)}.",
+        "checked": f"The hand-written notes on this page were last checked on {date_name(checked)}.",
         "links": {"state": f"{name}'s page", "flows": doc["flows"]["title"] if doc.get("flows") else None},
     }
     section["parts"] = section_parts(section)
@@ -2904,8 +2932,8 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
     n = len(entries)
     doc = {
         "title": "Notes on the numbers",
-        "intro": ("This page is the full account of what qualifies the numbers on this site. A state's page says the one thing a "
-                  f"reader needs beside its chart and links here for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
+        "intro": ("These notes are the full account of what qualifies the numbers on this site. A state's page says the one thing a "
+                  f"reader needs beside its chart and links to its own notes for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
                   f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has notes of its own, listed below. "
                   f"Each state's count is compared with the state totals published by {FNA_FULL}."),
         "general": entries,
