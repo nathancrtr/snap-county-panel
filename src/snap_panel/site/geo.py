@@ -51,6 +51,14 @@ from shapely.geometry.base import BaseGeometry
 # The TopoJSON grid: a million steps across the state's longest extent.
 QUANTIZE = 1_000_000
 
+# state FIPS -> (west, south, east, north) in degrees: the part of the state the map draws.
+# Honolulu County includes the Northwestern Hawaiian Islands, specks of land reaching 1,900 km
+# northwest of Kauai to longitude 178 W, with no resident population. Drawn whole they set the
+# map's extent and shrink the eight main islands to a few pixels, so Hawaii's map is cut at
+# 161 W (decided 2026-12-04). The cut changes only what is drawn: the Oahu Branch's count and
+# population are Honolulu County's whole.
+DRAWN_EXTENT = {"15": (-161.0, 18.0, -154.0, 23.0)}
+
 
 class GeoError(ValueError):
     pass
@@ -155,6 +163,10 @@ def unit_features(
         uids = sorted(uids)
         fips = sorted({f for u in uids for f in covers[u]})
         geom = counties_geom[fips[0]] if len(fips) == 1 else shapely.unary_union([counties_geom[f] for f in fips])
+        if state_fips in DRAWN_EXTENT:
+            geom = geom.intersection(shapely.box(*DRAWN_EXTENT[state_fips]))
+            if geom.is_empty or geom.geom_type not in ("Polygon", "MultiPolygon"):
+                raise GeoError(f"units {uids}: nothing but {geom.geom_type} left inside the drawn extent {DRAWN_EXTENT[state_fips]}")
         if len(uids) == 1:
             features.append(_feature(geom, units=uids, name=names[uids[0]], county_fips=fips[0] if len(fips) == 1 else None,
                                      member_county_fips=fips if len(fips) > 1 else []))

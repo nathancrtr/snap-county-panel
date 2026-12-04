@@ -207,6 +207,27 @@ def test_every_ring_keeps_d3s_winding(state_fips):
     assert len(decoded) == len(counties)
 
 
+@pytest.mark.skipif(not BOUNDARY_ZIP.exists(), reason="archived Census county boundary file not present")
+def test_hawaii_draws_the_maui_branch_merged_and_only_the_main_islands():
+    from snap_panel.crosswalk.hi import MAUI_BRANCH_UNIT
+
+    counties = {f: g for f, g in load_counties(BOUNDARY_ZIP.read_bytes()).items() if f.startswith("15")}
+    assert counties["15003"].bounds[0] < -178  # Honolulu County reaches past 178 W in the Census file
+    units = [Unit("hi:15001", "Hawaii Branch", "15001"), Unit("hi:15003", "Oahu Branch", "15003"),
+             Unit("hi:15007", "Kauai Branch", "15007"), Unit(MAUI_BRANCH_UNIT, "Maui Branch", None), Unit("hi:state", "STATE", None)]
+    geo = unit_features("15", counties, units, unit_members())
+    by = _by_units(geo)
+    maui = by[(MAUI_BRANCH_UNIT,)]["properties"]
+    assert maui["member_county_fips"] == ["15005", "15009"] and maui["county_fips"] is None and geo.dissolved == 1
+    assert shape(by[(MAUI_BRANCH_UNIT,)]["geometry"]).contains(counties["15005"])  # Kalawao is inside the branch's area
+    assert geo.off_map == [{"source_unit_id": "hi:state", "name": "STATE"}] and geo.uncovered_counties == []
+    # The map stops at 161 W, so Oahu is Honolulu County's largest polygon, whole.
+    assert min(shape(f["geometry"]).bounds[0] for f in geo.features) >= -161
+    oahu = shape(by[("hi:15003",)]["geometry"])
+    assert max(p.area for p in counties["15003"].geoms) == pytest.approx(max(p.area for p in getattr(oahu, "geoms", [oahu])))
+    assert len(_decode(to_topojson(geo.features, "hi"), "hi")) == 4
+
+
 def test_a_unit_with_two_county_codes_is_refused():
     # M18: panel_units raises on a unit the panel gives two county codes.
     import polars as pl
