@@ -171,6 +171,32 @@ EVENT_WORDS: dict[str, str] = {
     "disaster_period": "{month} is marked as a disaster period",
 }
 
+# unexplained_spike's words, above (a chart's sentence, aside and point label, the comparison's
+# "the month before") and in FLAG_PHRASES, say "jump or dip", as the dictionary and the glossary
+# do. A page's sentence about one series says which (`directed`).
+JUMP_OR_DIP = "jump or dip"
+JUMPS_OR_DIPS = "jumps or dips"
+
+
+def directed(phrase: str, months: list[str], values: dict[str, int | None]) -> str:
+    """The phrase with "jump or dip" ("jumps or dips") said as "jump" ("jumps") where every
+    month it names has a count above both months beside it in this series (values: month ->
+    count), or "dip" ("dips") where every one is below both. Where a month beside one has no
+    count, or the count lies between them, or the months differ, both words stay."""
+    if JUMP_OR_DIP not in phrase and JUMPS_OR_DIPS not in phrase:
+        return phrase
+    said = set()
+    for m in months:
+        before, at, after = values.get(add_months(m, -1)), values.get(m), values.get(add_months(m, 1))
+        if before is None or at is None or after is None:
+            return phrase
+        said.add("jump" if at > max(before, after) else "dip" if at < min(before, after) else JUMP_OR_DIP)
+    if len(said) != 1 or JUMP_OR_DIP in said:
+        return phrase
+    word = said.pop()
+    return phrase.replace(JUMPS_OR_DIPS, f"{word}s").replace(JUMP_OR_DIP, word)
+
+
 FIRST_RELEASE = "FNA's count is a first release"
 FNA_NOT_YET = "FNA has not yet published this month"
 FNA_BEFORE = "Earlier than the FNA counts held here"

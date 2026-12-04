@@ -44,7 +44,7 @@ from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
     COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
-    check_words, count, date_name, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
+    check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     signed_pct, word_count, words_list,
 )
 
@@ -136,7 +136,7 @@ def reason_words(reason: tuple[str, str | None], rows: dict[str, Row]) -> str:
     if kind == "zero":
         return f"the count for {month_name(m)} is zero"
     flag = next(f for f in BAD_END_FLAGS if f in rows[m].flags)
-    return EVENT_WORDS[flag].format(month=month_name(m))
+    return directed(EVENT_WORDS[flag].format(month=month_name(m)), [m], {k: r.value for k, r in rows.items()})
 
 
 NO_BASE = "there is no month to measure the change from"
@@ -350,7 +350,7 @@ def comparison(name: str, measure: str, rows: dict[str, Row], series_months: lis
             aside = "the latest month both have published"
         elif len(later) == 1 and None not in kinds:
             (flag,) = kinds
-            event = COMPARED_BEFORE[flag].format(name=name)
+            event = directed(COMPARED_BEFORE[flag].format(name=name), later, {k: r.value for k, r in rows.items()})
             aside = f"the month before {event}" if later == [add_months(m, 1)] else f"the latest month before {event} in {month_name(later[0])}"
         else:
             aside = "the latest month in which the two can be compared"
@@ -666,6 +666,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     note = None
     rows_word = words["many"] if all_places else "rows"
 
+    state_values = {r["month"]: r["state_value"] for r in series_months}
     table, whole = [], []
     for r in sorted(series_months, key=lambda r: r["month"], reverse=True):
         m = r["month"]
@@ -700,13 +701,15 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                     continue
                 phrase = FNA_NOT_YET if not fns_held or m > fns_held[-1] else FNA_BEFORE if m < fns_held[0] else FNA_NONE
             elif phrase is not None and 0 < carriers[m][f] < n_rows[m]:
-                phrase = f"{phrase} ({carriers[m][f]:,} of {n_rows[m]:,} {rows_word})"
+                phrase = directed(f"{phrase} ({carriers[m][f]:,} of {n_rows[m]:,} {rows_word})", [m], state_values)
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
                 # state's month is then treated as one.
                 if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f == "derived"):
                     unprinted.append(phrase)
                     continue
+            if phrase is not None:
+                phrase = directed(phrase, [m], state_values)
             if phrase is not None and phrase not in notes:
                 notes.append(phrase)
         if set(r["fns_flags"]) & FIRST_RELEASE_FLAGS and r["fns_value"] is not None:
@@ -837,7 +840,9 @@ def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
     by_flag = event_months(rows, start, end)
     if not by_flag:
         return None
-    sentence = " ".join(EVENT_SENTENCES[f][len(by_flag[f]) > 1].format(months=month_list(by_flag[f])) for f in NOTED_EVENTS if f in by_flag)
+    values = {k: r.value for k, r in rows.items()}
+    sentence = " ".join(directed(EVENT_SENTENCES[f][len(by_flag[f]) > 1].format(months=month_list(by_flag[f])), by_flag[f], values)
+                        for f in NOTED_EVENTS if f in by_flag)
     if word_count(sentence) > EVENT_NOTE_WORDS:
         raise PageError(f"a chart's event sentence is over {EVENT_NOTE_WORDS} words: {sentence}")
     return sentence
@@ -852,12 +857,13 @@ def point_labels(rows: dict, start: str, end: str) -> list[dict]:
     error (Ohio's October 2025, a tenth of September)."""
     drawn = [m for m, r in sorted(rows.items()) if r.usable and r.value is not None]
     before = dict(zip(drawn[1:], drawn))
+    values = {k: r.value for k, r in rows.items()}
     out = []
     for flag, months in event_months(rows, start, end).items():
         for m in months:
             prev = rows[before[m]].value if m in before else None
             if prev and not (prev / POINT_LABEL_FACTOR <= rows[m].value <= prev * POINT_LABEL_FACTOR):
-                out.append({"month": m, "label": f"{EVENT_LABELS[flag]}, {month_name(m)}"})
+                out.append({"month": m, "label": directed(f"{EVENT_LABELS[flag]}, {month_name(m)}", [m], values)})
     return sorted(out, key=lambda r: r["month"])
 
 
@@ -1519,9 +1525,11 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         srows = state_rows(state_doc["series"][measure]["months"])
         # The notes of the every-month table, by month: the flags of the row's own rows, in words.
         month_notes: dict[str, list[str]] = {}
+        own_values = {k: r.value for k, r in own.items()}
         for m, r in sorted(own.items()):
             for f in sorted(r.flags):
                 phrase = flag_phrase(f, **words)
+                phrase = directed(phrase, [m], own_values) if phrase else phrase
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
         counted = [m for m, r in own.items() if r.value is not None]
@@ -1892,8 +1900,9 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
         events = {f: [m for m in shared if f in flags_of[m]] for f in NOTED_EVENTS}
         left_out = {m for ms in events.values() for m in ms}
         event_months_of[measure] = left_out
+        values = {r["month"]: r["state_value"] for r in months}
         note = "The shaded band is 98 to 102 percent." + "".join(
-            f" The line leaves out {month_list(ms)}, {EVENT_ASIDES[f]}." for f, ms in events.items() if ms)
+            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f], ms, values)}." for f, ms in events.items() if ms)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
             "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
