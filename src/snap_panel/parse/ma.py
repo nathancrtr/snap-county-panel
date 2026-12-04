@@ -28,18 +28,33 @@ as zero, and the county's value for that measure then carries
 `omits_withheld`: it is the sum of the rows the report prints and understates
 the county by what the blank rows hold, at most 10 each, or 11 through May
 2023. Every county has blank rows in every month from
-January 2023 to September 2026. The report gives the withheld counts only as
-statewide totals in a text box (July 2025: 1,406 SNAP cases and 1,105 SNAP
-clients, beside county sums of 658,265 and 1,072,984), and that box is not
-read here. A county all of whose cells for a measure are blank is null with
-`suppressed`; none is.
+January 2023 to September 2026. A county all of whose cells for a measure
+are blank is null with `suppressed`; none is.
+
+The report gives the withheld counts only as statewide totals, in a text box
+headed "Suppressed Counts" (July 2025: "SNAP Cases: 1,406" and "SNAP Clients:
+1,105", beside county sums of 658,265 and 1,072,984), and its Metadata sheet
+says they "should be added to the total cases and clients count per program".
+They become one row with no county, `ma:suppressed`, named "Suppressed
+Counts" as the box is headed, so the state's sum is the 14 counties plus the
+withheld counts. The row is printed, not built, and leaves nothing out, so it
+carries no flag; the counties keep `omits_withheld`, since each still leaves
+out its own share, which the report does not give. The box is a drawing, not
+cells: the copy read is the one on the raw-data sheet itself (`read_withheld`).
+The same box is drawn on four or five other sheets, and in April 2024 and
+August 2025 one of those copies still holds the month before, so the raw
+sheet's figures must be those of more than half the copies. Each figure must
+also be one the blank cells can hold: at least one for each blank cell of its
+measure (a ZIP code with no count is not listed) and at most the threshold
+less one for each. All 45 workbooks archived on 2026-12-04 meet both.
 
 Each county is named as the Census file names it, less " County"
 ("Barnstable"), not in the report's capitals ("BARNSTABLE"): the name is the
 county the rows' COUNTY column names, one to one, and the page prints it.
 
 The source prints no statewide SNAP row outside the pivots, so there is no
-`ma:state` unit.
+`ma:state` unit. The pivots' Grand Totals are sums of the printed cells, the
+county sums without the withheld counts.
 
 Refused: no raw-data sheet or two of them, a header other than the two known
 ones, a filled cell beside the table, a data row after a blank one, a
@@ -47,17 +62,23 @@ CYCLE_MONTH that is not the first day of the file's month, a program or
 member status not listed here, a county that is not one of the 14, a ZIP code
 that is not five digits, a count that is not a whole number or is under the
 month's threshold (which the report says it blanks), a program, city, status and ZIP code that
-repeat, and a county with no SNAP row.
+repeat, and a county with no SNAP row. On the box: none on the raw-data sheet
+or two of them, a SNAP line missing or printed twice, a figure that is not a
+whole number, a figure most copies do not print, and a figure outside what
+the blank cells can hold.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import io
+import posixpath
 import re
 import warnings
 import zipfile
+from collections import Counter
 from pathlib import Path
+from xml.etree import ElementTree
 
 import openpyxl
 
@@ -80,6 +101,18 @@ MEASURES = {"CASES": "households", "CLIENTS": "persons"}
 BLANK_BELOW = (("2023-01", 12), ("2023-06", 11))
 OMITS_FLAG = "omits_withheld"
 ALL_BLANK_FLAG = "suppressed"
+# The statewide withheld counts: a row with no county, named as the text box is headed.
+WITHHELD_UNIT_ID = "ma:suppressed"
+WITHHELD_ROW_NAME = "Suppressed Counts"
+WITHHELD_LINES = {"CASES": "SNAP Cases:", "CLIENTS": "SNAP Clients:"}  # the box's line for each column's figure
+
+_NS = {
+    "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+    "xdr": "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
+    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+}
+_DRAWING_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing"
 
 
 def _blank(cell: object) -> bool:
@@ -158,10 +191,78 @@ def read_rows(data: bytes) -> list[tuple[int, dict[str, object]]]:
     return out
 
 
+def _resolve(base: str, target: str) -> str:
+    """A relationship's target as a path in the package, from the part that names it."""
+    return target.lstrip("/") if target.startswith("/") else posixpath.normpath(posixpath.join(posixpath.dirname(base), target))
+
+
+def _withheld_boxes(z: zipfile.ZipFile) -> list[tuple[str, list[str]]]:
+    """Every text box with a paragraph reading "Suppressed Counts", as (the name of the sheet it
+    is drawn on, its paragraphs, each stripped)."""
+    names = set(z.namelist())
+    book = ElementTree.fromstring(z.read("xl/workbook.xml"))
+    target = {r.get("Id"): r.get("Target") for r in ElementTree.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+    out = []
+    for s in book.iterfind("main:sheets/main:sheet", _NS):
+        sheet = _resolve("xl/workbook.xml", target[s.get(f"{{{_NS['r']}}}id")])
+        rels = posixpath.join(posixpath.dirname(sheet), "_rels", posixpath.basename(sheet) + ".rels")
+        if rels not in names:
+            continue
+        for rel in ElementTree.fromstring(z.read(rels)):
+            if rel.get("Type") != _DRAWING_REL:
+                continue
+            drawing = ElementTree.fromstring(z.read(_resolve(sheet, rel.get("Target"))))
+            for shape in drawing.iter(f"{{{_NS['xdr']}}}sp"):
+                paras = ["".join(t.text or "" for t in p.iter(f"{{{_NS['a']}}}t")).strip() for p in shape.iter(f"{{{_NS['a']}}}p")]
+                if "Suppressed Counts" in paras:
+                    out.append((s.get("name"), paras))
+    return out
+
+
+def _box_figures(paras: list[str], where: str) -> dict[str, int]:
+    """CASES and CLIENTS from a box's "SNAP Cases:" and "SNAP Clients:" lines."""
+    out = {}
+    for col, label in WITHHELD_LINES.items():
+        lines = [p for p in paras if p.startswith(label)]
+        if len(lines) != 1:
+            raise ParseError(f"{where}: {len(lines)} lines start {label!r}")
+        figure = lines[0][len(label):].strip()
+        if not re.fullmatch(r"[0-9]+|[0-9]{1,3}(,[0-9]{3})+", figure):  # "1,406", "989", "1406"
+            raise ParseError(f"{where}: {label} {figure!r} is not a whole number")
+        out[col] = int(figure.replace(",", ""))
+    return out
+
+
+def read_withheld(data: bytes) -> dict[str, int]:
+    """The statewide SNAP counts the report withheld, CASES and CLIENTS, from the "Suppressed
+    Counts" text box drawn on the raw-data sheet, checked against the box's other copies."""
+    try:
+        boxes = _withheld_boxes(zipfile.ZipFile(io.BytesIO(data)))
+    except (zipfile.BadZipFile, KeyError, ElementTree.ParseError) as e:
+        raise ParseError(f"drawings not readable: {e}") from e
+    own = [paras for sheet, paras in boxes if sheet.strip() == RAW_SHEET]
+    if len(own) != 1:
+        raise ParseError(f"{RAW_SHEET}: {len(own)} text boxes headed 'Suppressed Counts' on the sheet; "
+                         f"sheets with one: {sorted({s.strip() for s, _ in boxes})}")
+    where = f"{RAW_SHEET}: the 'Suppressed Counts' box"
+    figures = _box_figures(own[0], where)
+    agree = 0
+    for sheet, paras in boxes:
+        try:
+            agree += _box_figures(paras, sheet) == figures
+        except ParseError:
+            pass
+    if 2 * agree <= len(boxes):
+        raise ParseError(f"{where}: SNAP {figures} is in {agree} of the workbook's {len(boxes)} copies of the box, not most")
+    return figures
+
+
 def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
-    """One month's workbook -> a households row and a persons row for each of the 14 counties."""
+    """One month's workbook -> a households row and a persons row for each of the 14 counties and
+    for the statewide withheld counts."""
     try:
         rows = read_rows(data)
+        withheld = read_withheld(data)
     except ParseError as e:
         raise ParseError(f"{month}: {e}") from e
     first_day = dt.date(int(month[:4]), int(month[5:]), 1)
@@ -204,6 +305,11 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     missing = sorted(name for name in counties if not any(n_printed[name][c] + n_blank[name][c] for c in MEASURES))
     if missing:
         raise ParseError(f"{month}: no {PROGRAM} row for {missing}")
+    for col, label in WITHHELD_LINES.items():
+        blanks = sum(n_blank[name][col] for name in counties)
+        if not blanks <= withheld[col] <= blanks * (floor - 1):
+            raise ParseError(f"{month}: {RAW_SHEET}: the 'Suppressed Counts' box's {label} {withheld[col]:,} is not what its "
+                             f"{blanks} blank {PROGRAM} {col} cells can hold, 1 to {floor - 1} each")
 
     out: list[StateRow] = []
     for name, (fips, census_name) in sorted(counties.items(), key=lambda kv: kv[1][0]):
@@ -217,6 +323,12 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
                 month=month, measure=measure, value=value, flags=flags,
                 source_id=SOURCE_ID, vintage=vintage, raw_sha256=raw_sha256,
             ))
+    for col, measure in MEASURES.items():
+        out.append(StateRow(
+            state_fips=STATE_FIPS, county_fips=None, source_unit_id=WITHHELD_UNIT_ID, source_unit_name=WITHHELD_ROW_NAME,
+            month=month, measure=measure, value=withheld[col], flags=(),
+            source_id=SOURCE_ID, vintage=vintage, raw_sha256=raw_sha256,
+        ))
     return out
 
 
