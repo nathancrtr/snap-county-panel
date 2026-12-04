@@ -138,12 +138,16 @@ EVENT_SENTENCES = {
     "disaster_period": ("{months} is marked as a disaster period.", "{months} are marked as a disaster period."),
 }
 # The same events after a month's name and a comma, where a chart of the state's count against
-# FNA's leaves the month out of its line.
+# FNA's leaves the month out of its line: for one month and for several ("June 2023, May 2025
+# and July 2025, one-month dips the source does not explain").
 EVENT_ASIDES = {
-    "issuance_delayed": "when benefits were issued late",
-    "unexplained_spike": "a one-month jump or dip the source does not explain",
-    "disaster_period": "marked as a disaster period",
+    "issuance_delayed": ("when benefits were issued late", "when benefits were issued late"),
+    "unexplained_spike": ("a one-month jump or dip the source does not explain", "one-month jumps or dips the source does not explain"),
+    "disaster_period": ("marked as a disaster period", "marked as a disaster period"),
 }
+# The notes page's title for an event in several months, where the glossary's term is singular
+# ("One-month dips the source does not explain, June 2023, May 2025 and July 2025").
+EVENT_TERMS_MANY = {"unexplained_spike": "One-month jumps or dips the source does not explain"}
 # And as the label beside the point, where the count is under half or over twice the month before.
 EVENT_LABELS = {"issuance_delayed": "Benefits issued late", "unexplained_spike": "One-month jump or dip", "disaster_period": "Disaster period"}
 # The federal agency at its first mention on a page; FNA after that (AGENTS.md, decided 2026-10-28).

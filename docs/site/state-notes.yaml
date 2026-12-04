@@ -274,7 +274,7 @@ in:
 ks:
   checked: 2026-12-04
   source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
-  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since. The page marks July 2025."
+  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
   ratio_check:
     persons: &ks_ratio_check

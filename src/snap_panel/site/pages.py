@@ -43,7 +43,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
     JUMP_OR_DIP, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
@@ -2127,7 +2127,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         event_months_of[measure] = left_out
         values = state_direction({r["month"]: r["state_value"] for r in months}, _facts_partly(facts, measure))
         note = "The shaded band is 98 to 102 percent." + "".join(
-            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f], ms, values)}." for f, ms in events.items() if ms)
+            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f][len(ms) > 1], ms, values)}." for f, ms in events.items() if ms)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
             "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
@@ -2404,10 +2404,15 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         elif _names_another_state(text, name):
             # The glossary's words are another state's facts (Florida's hurricanes); say only
             # what the flag marks.
-            text = f"{flag_phrase(f, **words)} in {month_list(months)}." + _scope(f, measures, facts, words, all_places, say_months=False)
+            # Several months take the chart's plural sentence ("June 2023, May 2025 and July 2025
+            # are one-month dips ..."), where the row's phrase would leave a list after a singular.
+            said = (EVENT_SENTENCES[f][1].format(months=month_list(months)) if len(months) > 1 and f in EVENT_SENTENCES
+                    else f"{flag_phrase(f, **words)} in {month_list(months)}.")
+            text = said + _scope(f, measures, facts, words, all_places, say_months=False)
         else:
             text += _scope(f, measures, facts, words, all_places, say_months=not few)
-        title = f"{e['term']}, {month_list(months)}" if few else e["term"]
+        term = EVENT_TERMS_MANY.get(f, e["term"]) if len(months) > 1 else e["term"]
+        title = f"{term}, {month_list(months)}" if few else term
         if f in DIRECTED:
             # Said from the state's count, as its pages say it: the glossary's term keeps both words.
             direction = _notes_direction(doc, measures, facts, f)

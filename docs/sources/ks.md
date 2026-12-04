@@ -32,21 +32,20 @@ count taken on one day, against FNA's count of the month; and DCF's statewide PA
 more people than this report (188,016 against 180,687 in July 2025). Neither is confirmed
 as the reason. The report has no benefit dollars.
 
-**July 2025** (decided 2026-12-04). The baseline month is one of the single months
-below FNA: 180,687 persons and 90,218 households against FNA's 187,384 and 93,715. All 32
-counties with 1,000 or more persons fell from June to July (by 0.7 to 7.6 percent, median
-3.9) and rose from July to August (by 2.1 to 14.1 percent, median 5.3; Sedgwick 47,980 to
-50,218), while FNA's statewide count rose 0.4 percent. Every Kansas July 2025 row, counties
-and `ks:state`, carries `unexplained_spike`, the one-month event flag Wisconsin's August 2026
-has, whose words now cover a dip as well as a jump. The page prints no change from July 2025
-for Kansas or its counties.
-
-June 2023 and May 2025 show the same county pattern and carry no flag. In June 2023, 31 of
-the 32 counties with 1,000 or more persons fell from May and all 32 rose into July (the
-state's persons 188,298, 177,161, 193,565), while FNA's count rose 1.7 percent. In May 2025,
-31 of 32 fell from April and 31 rose into June (187,170, 181,571, 187,472), while FNA's count
-was flat. Which months should carry the flag (July 2025 alone, as now, every such month, or
-none) is open; the other seven months below FNA carry `fns_gap` only.
+**June 2023, May 2025 and July 2025** (decided 2026-12-04). The three single months below
+FNA show one county pattern, a fall into the month and a rise out of it, while FNA's count did
+not fall, and every Kansas row of all three, counties and `ks:state`, carries
+`unexplained_spike`, the one-month event flag Wisconsin's August 2026 has, whose words cover a
+dip as well as a jump. July 2025 is the baseline month: 180,687 persons and 90,218 households
+against FNA's 187,384 and 93,715. All 32 counties with 1,000 or more persons fell from June to
+July (by 0.7 to 7.6 percent, median 3.9) and rose from July to August (by 2.1 to 14.1 percent,
+median 5.3; Sedgwick 47,980 to 50,218), while FNA's statewide count rose 0.4 percent. In June
+2023, 31 of the 32 fell from May and all 32 rose into July (the state's persons 188,298,
+177,161, 193,565), while FNA's count rose 1.7 percent. In May 2025, 31 of 32 fell from April
+and 31 rose into June (187,170, 181,571, 187,472), while FNA's count was flat. The page prints
+no change from July 2025 for Kansas or its counties. The other five months below FNA, the four
+in a row from December 2024 and August 2026, are not one-month events and carry `fns_gap`
+only.
 
 **Months not published by county.** SFY2021's file ends with March 2021 (its last table is
 "MONTHLY AVERAGES (JULY 2020 - MARCH 2021)", `Last-Modified` 2021-04-21), and SFY2024's with
