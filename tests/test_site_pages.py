@@ -1546,7 +1546,7 @@ def _yaml(path):
 
 def test_every_panel_state_has_a_short_sentence_within_its_limits():
     notes = _yaml(commands.NOTES_PATH)
-    assert len(notes) == 30
+    assert len(notes) == 31
     for st, n in notes.items():
         short = n.get("short") or {}
         assert "persons" in short and set(short) <= {"persons", "households"}, st
@@ -1623,7 +1623,7 @@ def real_site():
 @real
 def test_the_real_build_covers_every_state_and_unit(real_site):
     states = {rel[7:9]: d for rel, d in real_site.items() if rel.startswith("states/")}
-    assert len(states) == 30 and all(d["page"]["opens_on"] == "persons" for d in states.values())
+    assert len(states) == 31 and all(d["page"]["opens_on"] == "persons" for d in states.values())
     assert sorted(st for st, d in states.items() if d["flows"]) == ["ca", "la", "nc"]
     assert [len(states[st]["flows"]["panels"]) for st in ("ca", "la", "nc")] == [4, 2, 1]
     for d in states.values():
@@ -1631,26 +1631,26 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
             assert p["note"] and len(p["note"].split()) <= 25 and p["note_anchor"]
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
-    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 30
+    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 31
     # A state with no county data has FNA's count; so has Georgia, whose counties are in the download
     # and which has no page.
     fna = {r["name"]: r for r in home["states"] if r["whose"] == "fna"}
     assert all(r["county_data"] == "state total only" and r["value"] is not None for n, r in fna.items() if n != "Georgia")
     assert fna["Georgia"]["county_data"] == "159 counties' households in the download; no page yet" and fna["Georgia"]["value"]
-    # The coverage line counts the 31 states in the download, says 30 have a page, and gives the 31's
-    # share of FNA's July 2025 persons, recomputed here from the panel's FNA rows (87.7 percent with
-    # Georgia, 84.1 without).
+    # The coverage line counts the 32 states in the download, says 31 have a page, and gives the 32's
+    # share of FNA's July 2025 persons, recomputed here from the panel's FNA rows (88.1 percent with
+    # Georgia, 84.5 without).
     panel = pl.read_parquet(PANEL_DIR / "panel.parquet")
     fips = set(panel.filter((pl.col("source_id") != FNS) & pl.col("county_fips").is_not_null())["state_fips"].unique().to_list())
     july = panel.filter((pl.col("source_id") == FNS) & (pl.col("measure") == "persons") & (pl.col("month") == "2025-07"))
     share = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips)))["value"].sum() / july["value"].sum()
     paged = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips - {"13"})))["value"].sum() / july["value"].sum()
-    assert len(fips) == 31 and f"{share:.0f}" != f"{paged:.0f}"
-    assert home["facts"][0] == {"value": "31", "text": "states with county data, 30 of them with a page here"}
+    assert len(fips) == 32 and f"{share:.0f}" != f"{paged:.0f}"
+    assert home["facts"][0] == {"value": "32", "text": "states with county data, 31 of them with a page here"}
     assert home["facts"][-1]["value"] == f"{share:.0f} percent"
-    assert "for 30 of the 31 states with county data, in each county or local office" in home["opening"]
+    assert "for 31 of the 32 states with county data, in each county or local office" in home["opening"]
     notes = real_site["notes.json"]
-    assert len(notes["states"]) == 30 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
+    assert len(notes["states"]) == 31 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.
     for s in notes["states"]:
         anchors = {p["id"] for f in s["flows"] for p in f["paragraphs"]}
@@ -1697,9 +1697,10 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 @real
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
-    # November and December 2024, and Wisconsin's 160 draw August 2026. Each has the count
-    # chart's sentence over its own months, each event month is named on its row of the view's
-    # table, the shutdown month included, and a point the count chart labels is labeled here.
+    # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
+    # four measures) draw July 2025. Each has the count chart's sentence over its own months,
+    # each event month is named on its row of the view's table, the shutdown month included,
+    # and a point the count chart labels is labeled here.
     noted, labeled = {}, {}
     for rel, d in real_site.items():
         if not rel.startswith("units/"):
@@ -1716,7 +1717,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
     at = cuyahoga["months"].index("2025-10")
