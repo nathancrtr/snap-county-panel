@@ -1,0 +1,47 @@
+"""Connecticut: the Department of Social Services' town-by-month dataset on data.ct.gov."""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import sys
+
+from snap_panel.commands._util import print_records, report, stored_date, with_vintage
+from snap_panel.fetch.archive import read_log
+from snap_panel.paths import RAW_DIR, REPO_ROOT
+
+
+def fetch(args: argparse.Namespace) -> int:
+    from snap_panel.fetch.ct import fetch_ct
+
+    print_records(fetch_ct())
+    return 0
+
+
+def parse(args: argparse.Namespace) -> int:
+    from snap_panel.crosswalk.ct import check_against_archived_census, latest_crosswalk_path, load_ct_crosswalk
+    from snap_panel.fetch.ct import CSV_FILENAME
+    from snap_panel.parse.ct import SOURCE_ID, parse_csv
+
+    vintage = getattr(args, "vintage", None)
+    recs = [r for r in read_log(RAW_DIR / "fetch_log.jsonl")
+            if r.source_id == SOURCE_ID and r.path and r.path.endswith(CSV_FILENAME) and (vintage is None or r.fetch_date == vintage)]
+    if not recs:
+        print("no archived ct CSV; run `snap-panel fetch ct`", file=sys.stderr)
+        return 1
+    rec = recs[-1]
+    try:
+        crosswalk = latest_crosswalk_path(RAW_DIR)
+    except FileNotFoundError as e:
+        print(e, file=sys.stderr)
+        return 1
+    # The regions the towns are summed to must be the ones the map draws and the population
+    # file counts; a CrosswalkError here stops the parse, as a ParseError does.
+    check_against_archived_census(load_ct_crosswalk(crosswalk), RAW_DIR)
+    rows = parse_csv(gzip.decompress((REPO_ROOT / rec.path).read_bytes()), vintage=stored_date(rec), raw_sha256=rec.sha256, crosswalk_path=crosswalk)
+    return report(SOURCE_ID, rows)
+
+
+def register(fetch_sub, parse_sub) -> None:
+    fetch_sub.add_parser("ct", help="Connecticut data.ct.gov people served by town and type of assistance (stored gzipped)").set_defaults(func=fetch)
+    with_vintage(parse_sub.add_parser("ct", help="Connecticut town CSV, summed to the nine planning regions")).set_defaults(func=parse)
