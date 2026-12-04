@@ -38,6 +38,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Any
 
+from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
@@ -213,18 +214,21 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
     the months both have, narrowed by `from`, `to` or `months`, less the months in `except`:
 
     - `same: true`: the two counts are equal;
-    - `within: x`: the difference is x percent or less;
-    - `upto: x`: the difference, rounded as x is written, is x or less;
-    - `between: [lo, hi]` with `side: above|below`: the difference on that side, rounded as
-      the bounds are written, is from lo to hi;
+    - `within: x` or `upto: x`: the difference is x percent or less;
+    - `between: [lo, hi]` with `side: above|below`: the difference on that side is from lo
+      to hi;
+    - `is: x` with `side`: the difference on that side, rounded as x is written, is x (a
+      point figure, "7 percent below");
     - `beyond: x`, with or without `side`: the difference is more than x;
     - `outside: [months]`: the months more than 2 percent apart are exactly these.
 
+    A bound is compared exactly as written: 2.4 percent is not "up to 2", and 0.04 above
+    is not "0 to 0.3 below". Only `is` rounds, because a point figure is a rounded value.
     `share: most` asks for more than half of the months instead of all of them. A month
     under `except` that satisfies the claim is refused too, so an exception that has stopped
     being one does not stay in a sentence."""
     diff = {m: _off(a, b) for m, (a, b) in pairs.items()}
-    known = {"same", "within", "upto", "between", "beyond", "outside"}
+    known = {"same", "within", "upto", "between", "is", "beyond", "outside"}
     for c in checks:
         kinds = sorted(known & set(c))
         extra = sorted(set(c) - known - {"side", "from", "to", "months", "except", "share"})
@@ -245,19 +249,20 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
                                 f"the series has {sorted(found)}")
             continue
         side = {"above": 1.0, "below": -1.0, None: None}.get(c.get("side"), 0.0)
-        if side == 0.0 or (kind == "between" and side is None):
+        if side == 0.0 or (kind in ("between", "is") and side is None):
             raise PageError(f"{where}: the check {c} needs side: above or below")
 
         def holds(m: str) -> bool:
             if kind == "same":
                 return pairs[m][0] == pairs[m][1]
-            if kind == "within":
-                return abs(diff[m]) <= float(c["within"])
-            if kind == "upto":
-                return round(abs(diff[m]), _decimals(c["upto"])) <= float(c["upto"])
+            if kind in ("within", "upto"):
+                return abs(diff[m]) <= float(c[kind])
             if kind == "between":
                 lo, hi = c["between"]
-                return float(lo) <= round(side * diff[m], max(_decimals(lo), _decimals(hi))) <= float(hi)
+                return float(lo) <= side * diff[m] <= float(hi)
+            if kind == "is":
+                places = _decimals(c["is"])
+                return f"{side * diff[m]:.{places}f}" == f"{float(c['is']):.{places}f}"
             return (abs(diff[m]) if side is None else side * diff[m]) > float(c["beyond"])
 
         months = [m for m in window if m not in excepted]
@@ -280,8 +285,25 @@ def short_sentence(st: str, measure: str, notes: dict, pairs: dict[str, tuple[in
         raise PageError(f"[{st}] state-notes.yaml short.{measure} has no text")
     if word_count(text) > SHORT_WORDS:
         raise PageError(f"[{st}] state-notes.yaml short.{measure} runs to {word_count(text)} words, past {SHORT_WORDS}")
-    check_claims(f"[{st}] state-notes.yaml short.{measure}", checks, pairs)
+    where = f"[{st}] state-notes.yaml short.{measure}"
+    every_month(where, text, checks)
+    check_claims(where, checks, pairs)
     return text
+
+
+def every_month(where: str, text: str, checks: list[dict]) -> None:
+    """A sentence that says "every month" is checked over every month the two counts share:
+    one of its checks has no `share` and no `months`, and every month its `from`, `to` and
+    `except` name is named in the sentence too."""
+    if not re.search(r"\bevery month\b", text):
+        return
+    named = set(months_named(text))
+    for c in checks:
+        bounds = [str(c[k]) for k in ("from", "to") if k in c] + [str(m) for m in c.get("except", [])]
+        if "share" not in c and "months" not in c and "outside" not in c and set(bounds) <= named:
+            return
+    raise PageError(f"{where} says \"every month\", and no check covers every month the two counts share "
+                    f"except the months the sentence names")
 
 
 def comparison(name: str, measure: str, rows: dict[str, Row], series_months: list[dict]) -> dict:
@@ -332,26 +354,92 @@ def row_words(notes: dict) -> dict[str, str]:
     return dict(words)
 
 
-def places_text(places: int, single: int, words: dict[str, str]) -> str:
-    """How many places a state has, in its own word: "67 counties", "54 offices", and "83
-    counties and 2 combined rows" where some rows of a state of counties cover several."""
-    if words != DEFAULT_ROWS or single == places:
+def places_text(places: int, single: int, words: dict[str, str], cities: list[str] | tuple[str, ...] = ()) -> str:
+    """How many places a state has, in its own word: "67 counties", "54 offices", "83
+    counties and 2 combined rows" where some rows of a state of counties cover several, and
+    "23 counties and Baltimore City" where some of its rows are independent cities."""
+    if words != DEFAULT_ROWS:
         return f"{places:,} {words['one'] if places == 1 else words['many']}"
+    counties = single - len(cities)
+    parts = [f"{counties:,} {'county' if counties == 1 else 'counties'}", *cities]
     multi = places - single
-    return f"{single:,} {'county' if single == 1 else 'counties'} and {multi:,} combined row{'s' if multi != 1 else ''}"
+    if multi:
+        parts.append(f"{multi:,} combined row{'s' if multi != 1 else ''}")
+    return words_list(parts)
 
 
-def row_label(st: str, unit: dict, notes: dict, words: dict[str, str]) -> str | None:
+def rows_heading(n_places: int, single: int, words: dict[str, str], cities: list[str] | tuple[str, ...] = ()) -> str:
+    """The heading of a state's table of rows: "Counties (67)", "Counties and Baltimore City
+    (24)", "Counties and combined rows (85)", "Offices (54)"."""
+    parts = [words["many"].capitalize()]
+    if words == DEFAULT_ROWS:
+        parts += list(cities)
+        if single != n_places:
+            parts.append("combined rows")
+    return f"{words_list(parts)} ({n_places:,})"
+
+
+def independent_cities(units: list[dict], notes: dict, words: dict[str, str]) -> list[str]:
+    """The rows of a state of counties that are independent cities (the Census names a county
+    equivalent "... city"), in words: `city_words` in state-notes.yaml where the state's own
+    source names it otherwise ("the City of St. Louis"), else the Census name ("Baltimore City")."""
+    if words != DEFAULT_ROWS:
+        return []
+    said = notes.get("city_words") or {}
+    out = []
+    for u in units:
+        name = u.get("county_name") or ""
+        if u["is_place"] and u["county_fips"] and name.endswith(" city"):
+            out.append(said.get(u["source_unit_id"]) or f"{name[:-5]} City")
+    stray = sorted(set(said) - {u["source_unit_id"] for u in units if (u.get("county_name") or "").endswith(" city")})
+    if stray:
+        raise PageError(f"state-notes.yaml city_words names rows that are not independent cities: {stray}")
+    return out
+
+
+def counties_of(unit: dict) -> list[str]:
+    return ([unit["county_fips"]] if unit["county_fips"] else []) + list(unit["member_county_fips"])
+
+
+def sharing(units: list[dict]) -> dict[str, dict[str, list[str]]]:
+    """row -> {county -> the other rows that also cover it}, for the place rows that share a
+    county with another row (Illinois's two offices in Kane County and two in Madison)."""
+    cover: dict[str, list[str]] = defaultdict(list)
+    for u in units:
+        if u["is_place"]:
+            for c in counties_of(u):
+                cover[c].append(u["source_unit_id"])
+    out: dict[str, dict[str, list[str]]] = {}
+    for u in units:
+        if u["is_place"]:
+            shared = {c: [o for o in cover[c] if o != u["source_unit_id"]] for c in counties_of(u) if len(cover[c]) > 1}
+            if shared:
+                out[u["source_unit_id"]] = shared
+    return out
+
+
+def row_label(st: str, unit: dict, notes: dict, words: dict[str, str], shared: dict[str, list[str]] | None = None,
+              names: dict[str, str] | None = None) -> str | None:
     """What a row is, in words, where it is not one county: the hand-written words of
-    `not_places` for a row that is no place, and the counties it covers for one that spans
-    several. None for a row that is one county."""
+    `not_places` for a row that is no place, the counties it covers for one that spans
+    several, and the county it shares with another row where it does. None for a row that is
+    one county and the only row that covers it."""
     if not unit["is_place"]:
         label = (notes.get("not_places") or {}).get(unit["source_unit_id"])
         if not label:
             raise PageError(f"[{st}] {unit['source_unit_id']} is not a place and has no words in state-notes.yaml not_places")
         return label
+    county = {c["fips"]: c["name"] for c in unit["member_counties"]}
+    if unit["county_fips"]:
+        county[unit["county_fips"]] = unit["county_name"]
+    if shared and unit["county_fips"] and not unit["member_counties"]:
+        (others,) = shared.values()
+        return f"one of {number_word(len(others) + 1)} {words['many']} serving {unit['county_name']}"
     if unit["member_counties"]:
-        return "covers " + words_list([c["name"] for c in unit["member_counties"]])
+        label = "covers " + words_list([c["name"] for c in unit["member_counties"]])
+        for c, others in sorted((shared or {}).items()):
+            label += f"; {words_list([(names or {}).get(o, o) for o in others])} also serve{'s' if len(others) == 1 else ''} {county[c]}"
+        return label
     return None
 
 
@@ -402,7 +490,43 @@ def _break_sentence(st: str, name: str, measure: str, notes: dict, rows: dict[st
     return b, text
 
 
-def _files_index(st: str, unit_docs: dict[str, dict]) -> tuple[list[dict], dict[tuple[str, str], list[int]]]:
+WAYBACK = "web.archive.org/web/"
+
+
+def fetch_days(rec: dict) -> tuple[str, str | None]:
+    """(the day this project fetched a fetch-log line's file, the day the Wayback Machine
+    captured it or None). A capture's `fetch_date`, and the date of the directory it is stored
+    in, is the capture's; the day it was fetched is `fetched_at`'s. Any other line's
+    `fetch_date` is the day of the fetch: it is `fetched_at`'s day on every line but those
+    rewritten later in place (North Carolina's redacted workbook of 2026-10-28), whose
+    `fetched_at` is the day of the rewrite."""
+    if WAYBACK in rec["url"]:
+        return rec["fetched_at"][:10], rec["fetch_date"]
+    return rec["fetch_date"], None
+
+
+def file_facts(fetches: list[dict]) -> dict[str, tuple[str, str | None]]:
+    """path -> (fetched on, captured on) for each file a source's fetch-log lines stored, from
+    the first line that stored it."""
+    out: dict[str, tuple[str, str | None]] = {}
+    for rec in fetches:
+        if rec["stored"] and rec["path"] and rec["path"] not in out:
+            out[rec["path"]] = fetch_days(rec)
+    return out
+
+
+def file_entry(where: str, path: str, facts: dict[str, tuple[str, str | None]]) -> dict:
+    """An archived file as the pages list it: its path, name, the day it was fetched, the day
+    the Wayback Machine captured it where it is a capture, and the two in words."""
+    if path not in facts:
+        raise PageError(f"{where} no fetch-log line stored {path}")
+    fetched, captured = facts[path]
+    text = (f"Captured by the Wayback Machine on {date_name(captured)}, fetched on {date_name(fetched)}" if captured
+            else f"Fetched on {date_name(fetched)}")
+    return {"path": path, "name": path.rsplit("/", 1)[-1], "fetched_on": fetched, "captured_on": captured, "fetched_text": text}
+
+
+def _files_index(st: str, unit_docs: dict[str, dict], facts: dict[str, tuple[str, str | None]]) -> tuple[list[dict], dict[tuple[str, str], list[int]]]:
     """The state's distinct archived files, and for each measure and month the indexes of the
     files its rows were read from."""
     seen: dict[str, str] = {}
@@ -415,38 +539,65 @@ def _files_index(st: str, unit_docs: dict[str, dict]) -> tuple[list[dict], dict[
                 by_cell[(r["measure"], r["month"])].add(r["archive_path"])
     paths = sorted(seen)
     index = {p: i for i, p in enumerate(paths)}
-    files = [{"path": p, "name": p.rsplit("/", 1)[-1], "fetched_on": seen[p], "fetched_text": f"Fetched on {date_name(seen[p])}"}
-             for p in paths]
+    files = [file_entry(f"[{st}]", p, facts) for p in paths]
     return files, {cell: sorted(index[p] for p in ps) for cell, ps in by_cell.items()}
 
 
-def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dict[str, Counter], dict[str, list[str]]]:
-    """Per month over a measure's rows: how many rows there are, how many carry each flag, and
-    which rows have no count after they first reported one."""
+# A count read from a later report than the month's own.
+LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
+
+
+def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dict[str, Counter], dict[str, list[str]], dict[str, int], dict[str, int]]:
+    """Per month over a measure's rows: how many rows there are, how many carry each flag,
+    which rows have no count after they first reported one, how many have a count, and how
+    many have a count read from the month's own report."""
     n: dict[str, int] = Counter()
     flags: dict[str, Counter] = defaultdict(Counter)
     gaps: dict[str, list[str]] = defaultdict(list)
+    counted: dict[str, int] = Counter()
+    own: dict[str, int] = Counter()
     for uid, rows in unit_rows.items():
         first = min((m for m, r in rows.items() if r.value is not None), default=None)
         for m, r in rows.items():
             if r.value is None and not r.flags:
                 continue  # no row of its own this month
             n[m] += 1
+            counted[m] += r.value is not None
+            own[m] += r.value is not None and not (r.flags & LATER_REPORT)
             flags[m].update(r.flags)
             if r.value is None and "not_reported" in r.flags and first is not None and m > first:
                 gaps[m].append(uid)
-    return n, flags, gaps
+    return n, flags, gaps, counted, own
+
+
+# How a state's month table says an incomplete month: how many of its rows have a count, and
+# what it says when none has. `partial` in state-notes.yaml replaces these where the state's
+# rows are reports on file (Indiana's county reports, overwritten before some were archived);
+# its `count: own` counts only the rows read from the month's own report, since a count read
+# from a later report's earlier column is said in a note of its own.
+PARTIAL_WORDS = {"some": "{n} of {total} {many} have a count this month", "none": "No {one} has a count this month"}
+
+
+def partial_phrase(st: str, notes: dict, words: dict[str, str], counted: int, own: int, total: int) -> str:
+    said = {**PARTIAL_WORDS, **(notes.get("partial") or {})}
+    how = said.pop("count", "any")
+    if set(said) != {"some", "none"} or how not in ("any", "own"):
+        raise PageError(f"[{st}] state-notes.yaml partial gives {sorted(said)}, count {how}; it takes some, none and count any or own")
+    n = own if how == "own" else counted
+    return said["some" if n else "none"].format(n=f"{n:,}", total=f"{total:,}", are="is" if n == 1 else "are", **words)
 
 
 def _month_table(st: str, name: str, measure: str, words: dict[str, str], series_months: list[dict], unit_rows: dict[str, dict[str, Row]],
-                 unit_names: dict[str, str], files_of: dict[tuple[str, str], list[int]], all_places: bool) -> tuple[list[dict], str | None]:
+                 unit_names: dict[str, str], files_of: dict[tuple[str, str], list[int]], all_places: bool, notes_yaml: dict,
+                 fns_files: list[int]) -> tuple[list[dict], str | None]:
     """The state's series as a table, newest month first: the two counts, the difference in
-    percent, the row's notes in words and the files the month was read from. A row with no
-    count in every month from some month to the latest is said once, in the returned note."""
+    percent, the row's notes in words, how many of the state's rows have a count, and the files
+    the month was read from. A row with no count in every month from some month to the latest
+    is said once, in the returned note. A month with no count on either side has no row."""
     has_fns = measure in FNS_MEASURES and any(r["fns_value"] is not None for r in series_months)
     fns_held = sorted(r["month"] for r in series_months if r["fns_value"] is not None)
     state_held = sorted(r["month"] for r in series_months if r["state_value"] is not None)
-    n_rows, carriers, gaps = _carriers(unit_rows)
+    n_rows, carriers, gaps, counted, own = _carriers(unit_rows)
     standing: dict[str, str] = {}
     for uid in sorted({u for us in gaps.values() for u in us}):
         run = []
@@ -462,15 +613,19 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     table = []
     for r in sorted(series_months, key=lambda r: r["month"], reverse=True):
         m = r["month"]
+        if r["state_value"] is None and r["fns_value"] is None:
+            continue
         notes: list[str] = []
         if r["state_value"] is None and "partial_month" not in r["flags"]:
             if state_held and m > state_held[-1]:
-                notes.append(f"{name} has not yet published this month")
+                notes.append(f"No file in the archive has {name}'s count for this month")
             elif not r["flags"]:
                 notes.append(f"No count from {name} for this month")
         for f in r["flags"]:
             phrase = flag_phrase(f, **words)
-            if f == "not_reported":
+            if f == "partial_month":
+                phrase = partial_phrase(st, notes_yaml, words, counted[m], own[m], n_rows[m])
+            elif f == "not_reported":
                 if "partial_month" in r["flags"]:
                     continue
                 who = [unit_names[u] for u in sorted(gaps.get(m, ())) if not (u in standing and m >= standing[u])]
@@ -498,6 +653,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
             "month": m, "state_value": r["state_value"], "fns_value": r["fns_value"],
             "difference_pct": 100.0 * (r["ratio"] - 1.0) if r["ratio"] is not None else None,
             "notes": notes, "files": files_of.get((measure, m), []),
+            "rows_counted": counted.get(m, 0), "rows": n_rows.get(m, 0),
+            "fns_files": fns_files if r["fns_value"] is not None else [],
         })
     return table, note
 
@@ -534,12 +691,22 @@ def _map(name: str, words: dict[str, str], hm: str, state_change: dict | None, w
     extremes = None
     if len(ranked) >= 6:
         low, high = ranked[:3], ranked[-3:][::-1]
-        extremes = [
-            {"label": "Largest falls" if all(v < 0 for _, v in low) else "Largest falls and smallest rises", "units": [u for u, _ in low]},
-            {"label": ("Largest rises" if all(v > 0 for _, v in high) else "Smallest falls" if all(v < 0 for _, v in high)
-                       else "Largest rises and smallest falls"), "units": [u for u, _ in high]},
-        ]
+        extremes = [{"label": extremes_label([v for _, v in low], "low"), "units": [u for u, _ in low]},
+                    {"label": extremes_label([v for _, v in high], "high"), "units": [u for u, _ in high]}]
     return info, extremes
+
+
+def extremes_label(values: list[float], end: str) -> str:
+    """The heading of one end of the map's three largest and smallest changes, true of every
+    change in it as the page prints it (to a tenth): "Largest falls", "Largest rises and no
+    change", "Smallest falls"."""
+    kinds = {"fall" if round(v, 1) < 0 else "rise" if round(v, 1) > 0 else "none" for v in values}
+    order = ("fall", "none", "rise") if end == "low" else ("rise", "none", "fall")
+    big = {"low": "fall", "high": "rise"}[end]
+    said = {"fall": f"{'largest' if big == 'fall' else 'smallest'} falls", "rise": f"{'largest' if big == 'rise' else 'smallest'} rises",
+            "none": "no change"}
+    text = words_list([said[k] for k in order if k in kinds])
+    return text[0].upper() + text[1:]
 
 
 def chart_rules(breaks: list[str]) -> list[dict]:
@@ -555,8 +722,36 @@ def opening_measure(measures: list[str]) -> str:
     return measures[0]
 
 
-def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_measures: tuple[str, ...], population_year: int) -> dict:
-    """The `page` block of states/<st>.json, from the state file's own series and unit rows."""
+@dataclass
+class StateFacts:
+    """What the notes page says of a state that is not in its state file: per measure, which
+    rows carry each flag in each month and how many rows there are, the months any row has a
+    count and the fewest and most months a row has one; and the break note's text."""
+    carriers: dict[str, dict[str, dict[str, set[str]]]]  # measure -> flag -> month -> rows
+    rows: dict[str, dict[str, int]]  # measure -> month -> rows
+    held: dict[str, dict]  # measure -> {"months", "first", "last", "row_min", "row_max"}
+    names: dict[str, str]
+    break_note: str | None
+
+
+def state_population(st: str, units: list[dict], county_population: dict[str, int | None]) -> int | None:
+    """The residents of the counties a state's place rows cover, each county once (two
+    Illinois offices cover Kane County, and its residents are counted once); None where a
+    county has no figure."""
+    counties = {c for u in units if u["is_place"] for c in counties_of(u)}
+    pops = [county_population.get(c) for c in sorted(counties)]
+    return sum(pops) if pops and all(p is not None for p in pops) else None
+
+
+def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_measures: tuple[str, ...], population_year: int,
+                     *, county_population: dict[str, int | None], statewide: dict[str, dict[str, int | None]],
+                     fetches: list[dict], fna_files: list[dict] | None = None,
+                     fna_file_of: dict[str, list[int]] | None = None) -> tuple[dict, StateFacts]:
+    """The `page` block of states/<st>.json, from the state file's own series and unit rows,
+    and what the notes page needs of the state beside it. `statewide`: measure -> month ->
+    the state's own statewide figure (its `state_total` row). `fna_files`: FNA's archived
+    files, and `fna_file_of` month -> the indexes of those the state's FNA counts were read
+    from."""
     st, name = doc["source_id"], doc["name"]
     words = row_words(notes)
     measures = [m for m in page_measures if m in doc["series"]]
@@ -564,20 +759,29 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     is_place = {u["source_unit_id"]: u["is_place"] for u in units}
     unit_names = {u["source_unit_id"]: u["name"] for u in units}
     docs_by_id = {d["source_unit_id"]: d for d in unit_docs.values()}
-    files, files_of = _files_index(st, unit_docs)
-    place_pops = [u["population_2025"] for u in units if u["is_place"]]
-    population = sum(place_pops) if place_pops and all(p is not None for p in place_pops) else None
+    files, files_of = _files_index(st, unit_docs, file_facts(fetches))
+    population = state_population(st, units, county_population)
+    shares = sharing(units)
+    try:
+        cities = independent_cities(units, notes, words)
+    except PageError as e:
+        raise PageError(f"[{st}] {e}") from None
+    facts = StateFacts(carriers={}, rows={}, held={}, names=unit_names, break_note=None)
     stray = sorted(set(notes.get("not_places") or {}) - {u for u, place in is_place.items() if not place})
     if stray:
         raise PageError(f"[{st}] state-notes.yaml not_places names rows that are places or absent: {stray}")
 
     by_measure: dict[str, dict] = {}
     any_break = False
+    rows_of: dict[str, dict[str, Row]] = {}
+    unit_rows_of: dict[str, dict[str, dict[str, Row]]] = {}
     for measure in measures:
         mw = MEASURE_WORDS[measure]
         series_months = doc["series"][measure]["months"]
         rows = state_rows(series_months)
         unit_rows = {uid: path_rows(d["paths"][measure]) for uid, d in docs_by_id.items() if measure in d["paths"]}
+        rows_of[measure], unit_rows_of[measure] = rows, unit_rows
+        _gather(facts, measure, unit_rows)
         hm = headline_month(rows)
         if hm is None:
             raise PageError(f"[{st}] {measure}: no month a headline can sit on")
@@ -597,10 +801,16 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         note = dash_note(chs)
         if break_text and all(c["reason_kind"] in (None, "break") for c in chs):
             note = None  # the break sentence says it
+        # The state's own statewide figure for the month, where it prints one: the headline is
+        # the sum of the state's rows, which is what is compared with FNA's.
+        own_total = statewide.get(measure, {}).get(hm)
         headline = {
             "month": hm, "value": value, "text": count(value),
             "label": f"{mw['title']}, {month_name(hm)}, {name}'s count",
             "changes": chs, "share": share, "note": note,
+            "statewide_value": own_total, "statewide_text": count(own_total) if own_total is not None else None,
+            "sum_less_statewide": value - own_total if own_total is not None else None,
+            "sum_vs_statewide_pct": _off(value, own_total) if own_total else None,
         }
 
         cmp = comparison(name, measure, rows, series_months)
@@ -629,7 +839,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         }
 
         months, months_note = _month_table(st, name, measure, words, series_months, unit_rows, unit_names, files_of,
-                                           all(is_place.values()))
+                                           all(is_place.values()), notes, [])
+        for r in months:
+            r["fns_files"] = (fna_file_of or {}).get(r["month"], []) if r["fns_value"] is not None else []
 
         # The table of the state's rows, in this measure, at the headline month.
         table, kinds = [], Counter()
@@ -650,7 +862,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             shaded = {"change_12_pct": u12, "change_july_pct": ujul}.get(shade_key)
             table.append({
                 "source_unit_id": uid, "value": latest, "change_12_pct": u12, "change_july_pct": ujul,
-                "share_pct": 100.0 * latest / pop if measure == "persons" and latest is not None and pop else None,
+                "share_pct": 100.0 * latest / pop if measure == "persons" and latest is not None and pop and uid not in shares else None,
                 "deviation_pts": shaded - shade["pct"] if shaded is not None else None,
             })
         dash_words = []
@@ -696,6 +908,10 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         }
     if notes.get("break") and not any_break:
         raise PageError(f"[{st}] state-notes.yaml has a break sentence and the series has no break")
+    if notes.get("break_notes"):
+        if not any_break:
+            raise PageError(f"[{st}] state-notes.yaml has a break note and the series has no break")
+        facts.break_note = _break_note(st, notes["break_notes"], rows_of, unit_rows_of)
 
     clauses = {}
     for measure in measures:
@@ -708,26 +924,88 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         clauses[measure] = clause
     n_places = sum(1 for u in units if u["is_place"])
     n_single = sum(1 for u in units if u["is_place"] and u["county_fips"])
-    whole = words != DEFAULT_ROWS or n_single == n_places
     source = notes.get("source_words") or notes.get("source")
     page = {
         "opens_on": opening_measure(measures),
         "row_words": words,
-        "rows_heading": f"{words['many'].capitalize()}{'' if whole else ' and combined rows'} ({n_places:,})",
+        "rows_heading": rows_heading(n_places, n_single, words, cities),
         "places": n_places,
         "places_single": n_single,
-        "places_text": places_text(n_places, n_single, words),
+        "places_text": places_text(n_places, n_single, words, cities),
         "source_sentence": source,
         "measures": [{"key": m, "label": MEASURE_WORDS[m]["label"], "noun": MEASURE_WORDS[m]["noun"], "clause": clauses[m]} for m in measures],
         "rows": [{"source_unit_id": u["source_unit_id"], "name": u["name"], "is_place": u["is_place"],
-                  "label": row_label(st, u, notes, words)} for u in units],
+                  "label": row_label(st, u, notes, words, shares.get(u["source_unit_id"]), unit_names),
+                  "shares": sorted({o for others in shares.get(u["source_unit_id"], {}).values() for o in others})} for u in units],
         "files": files,
+        "fna_files": list(fna_files or []),
         "by_measure": by_measure,
         "band": dict(SHUTDOWN),
         "notes_link": f"Notes on {name}'s numbers",
         "notes_anchor": st,
     }
-    return page
+    return page, facts
+
+
+def _gather(facts: StateFacts, measure: str, unit_rows: dict[str, dict[str, Row]]) -> None:
+    """Record, for a measure, which rows carry each flag in each month, how many rows each
+    month has, and the months the rows have a count."""
+    carriers: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    n: dict[str, int] = Counter()
+    any_count: set[str] = set()
+    per_row = []
+    for uid, rows in unit_rows.items():
+        mine = 0
+        for m, r in rows.items():
+            if r.value is None and not r.flags:
+                continue
+            n[m] += 1
+            for f in r.flags:
+                carriers[f][m].add(uid)
+            if r.value is not None:
+                any_count.add(m)
+                mine += 1
+        per_row.append(mine)
+    facts.carriers[measure] = {f: dict(by_m) for f, by_m in carriers.items()}
+    facts.rows[measure] = dict(n)
+    held = sorted(any_count)
+    facts.held[measure] = {"months": len(held), "first": held[0] if held else None, "last": held[-1] if held else None,
+                           "row_min": min(per_row, default=0), "row_max": max(per_row, default=0)}
+
+
+def _break_note(st: str, template: str, rows_of: dict[str, dict[str, Row]], unit_rows_of: dict[str, dict[str, dict[str, Row]]]) -> str:
+    """The notes page's sentence on a state's break (`break_notes` in state-notes.yaml), for
+    every measure at once: {left:<row>:<measure>} the count a row lost into the break month,
+    {fell:<measure>} and {rose:<measure>} the percent the state's total moved, each refused
+    where the series moved the other way."""
+    def fill(match: re.Match) -> str:
+        kind, _, rest = match.group(1).partition(":")
+        if kind == "left":
+            row, _, measure = rest.rpartition(":")
+        else:
+            row, measure = None, rest
+        rows = rows_of.get(measure)
+        if rows is None or kind not in ("left", "fell", "rose"):
+            raise PageError(f"[{st}] the break note has an unknown slot {{{match.group(1)}}}")
+        breaks = sorted(m for m, r in rows.items() if "series_break" in r.flags)
+        if len(breaks) != 1:
+            raise PageError(f"[{st}] the break note names {measure}, whose series has {len(breaks)} breaks")
+        b = breaks[0]
+        prev = add_months(b, -1)
+        if month_name(b) not in template:
+            raise PageError(f"[{st}] the break note does not name {month_name(b)}, the month of the break")
+        if kind == "left":
+            own = unit_rows_of[measure].get(row)
+            before, after = (own or {}).get(prev), (own or {}).get(b)
+            if before is None or after is None or before.value is None or after.value is None or after.value >= before.value:
+                raise PageError(f"[{st}] the break note says {row} lost {measure} in {b}, and it did not")
+            return count(before.value - after.value)
+        d = _pct(rows[b].value if b in rows else None, rows[prev].value if prev in rows else None)
+        if d is None or (d >= 0 if kind == "fell" else d <= 0):
+            raise PageError(f"[{st}] the break note says the total of {measure} {kind} in {b}, and it did not")
+        return f"{abs(d):.1f}"
+
+    return re.sub(r"\{([^{}]+)\}", fill, template)
 
 
 # --- applications and closures --------------------------------------------------------------
@@ -783,8 +1061,15 @@ def _period_month(panel: dict, row: dict) -> str:
     return (row["period_end"] or row["period"])[:7] if panel["period"] == "week" else row["period"]
 
 
-def not_drawn_sentence(panel: dict, unit_names: dict[str, str]) -> str | None:
-    """Which of a panel's periods are not drawn and why, from its rows."""
+def explained(texts: list[str]) -> set[str]:
+    """The months a hand-written note already says are not drawn: every month a note that
+    says "not drawn" names."""
+    return {m for t in texts if "not drawn" in t for m in months_named(t)}
+
+
+def not_drawn_sentence(panel: dict, unit_names: dict[str, str], said: set[str] = frozenset()) -> str | None:
+    """Which of a panel's periods are not drawn and why, from its rows, less a reason whose
+    months a note beside it already says are not drawn (`said`), so the reason is given once."""
     by_reason: dict[str, dict] = {}
     for r in panel["rows"]:
         if r["drawn"]:
@@ -795,6 +1080,8 @@ def not_drawn_sentence(panel: dict, unit_names: dict[str, str]) -> str | None:
         entry["units"].update(r["missing_units"])
     parts = []
     for reason, e in by_reason.items():
+        if set(e["months"]) <= set(said):
+            continue
         months = month_list(sorted(set(e["months"])))
         plural = len(set(e["months"])) > 1
         if reason == "partial_month":
@@ -870,7 +1157,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
             stray = sorted(set(months_named(note)) - marked)
             if stray:
                 raise PageError(f"[{st}] state-notes.yaml panel_short.{pid} names {stray}, which the panel's rows do not mark")
-        missing = not_drawn_sentence(p, unit_names)
+        missing = not_drawn_sentence(p, unit_names, explained([note] if note else []))
         if short is not None and short.get("about") == "not_drawn" and missing is None:
             raise PageError(f"[{st}] state-notes.yaml panel_short.{pid} points at the months not drawn, and every month is drawn")
         out.append({
@@ -926,7 +1213,10 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     """The `page` block of units/<st>/<code>.json."""
     st, state_name = state_doc["source_id"], state_doc["name"]
     words = state_page["row_words"]
-    title = unit_doc["county_name"] or unit_doc["name"]
+    # A row that shares its county with another row is titled by its own name, never the
+    # county's: its count is not the county's count.
+    shared = bool(row["shares"])
+    title = unit_doc["name"] if shared else (unit_doc["county_name"] or unit_doc["name"])
     if not unit_doc["is_place"]:
         where, at = f"were in {state_name}'s {unit_doc['name']} row", f"in {state_name}'s {unit_doc['name']} row"
     elif words["one"] == "office":
@@ -936,7 +1226,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     measures = [m["key"] for m in state_page["measures"] if m["key"] in unit_doc["paths"]]
     if not measures:
         raise PageError(f"[{st}] {unit_doc['source_unit_id']} has no measure the page draws")
-    pop = unit_doc["population_2025"]
+    # Its residents are no share's denominator where another row serves the same county.
+    pop = None if shared else unit_doc["population_2025"]
     by_measure = {}
     for measure in measures:
         mw = MEASURE_WORDS[measure]
@@ -995,6 +1286,13 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         facts.append({"label": "County FIPS code", "text": unit_doc["county_fips"]})
     elif unit_doc["member_counties"]:
         facts.append({"label": "Counties", "text": words_list([c["name"] for c in unit_doc["member_counties"]])})
+    if shared:
+        by_id = {u["source_unit_id"]: u for u in state_doc["units"]}
+        county = {c["fips"]: c["name"] for u in state_doc["units"] for c in u["member_counties"]}
+        county.update({u["county_fips"]: u["county_name"] for u in state_doc["units"] if u["county_fips"]})
+        common = sorted(set(counties_of(by_id[unit_doc["source_unit_id"]])) & {c for o in row["shares"] for c in counties_of(by_id[o])})
+        facts.append({"label": f"Also serving {words_list([county[c] for c in common])}",
+                      "text": words_list([by_id[o]["name"] for o in row["shares"]])})
     if pop:
         facts.append({"label": f"Population, {population_year}", "text": count(pop)})
     return {
@@ -1030,12 +1328,27 @@ def against_fna(pairs: dict[str, tuple[int, int]], last: int = 12) -> str | None
     return "differs, see notes"
 
 
-def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict) -> dict:
+def national_rows(national: dict) -> dict[str, Row]:
+    """FNA's national count as rows, each month carrying every flag any state's FNA row
+    carries that month, so the country's headline and changes obey the one-month events
+    (the shutdown month) as every state's do."""
+    flags: dict[str, set[str]] = defaultdict(set)
+    for j in national["jurisdictions"]:
+        for r in j["months"]:
+            flags[r["month"]].update(r["flags"])
+    return {p["month"]: Row(p["persons"], frozenset(flags[p["month"]]), "series", p["persons"] is not None) for p in national["path"]}
+
+
+def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict, fna_files: list[dict] | None = None,
+               fna_file_of: dict[tuple[str, str], list[int]] | None = None) -> dict:
     """The `home` block of national.json. panel_states: state FIPS -> what the home table
     needs of a state with county data (source_id, name, measure, series months, places and
     the state's row words), built by `site/data.py` from the same series function the state
-    files use. panel_shape: the Parquet's rows, columns and measures."""
-    path = {p["month"]: Row(p["persons"], frozenset(), "series", p["persons"] is not None) for p in national["path"]}
+    files use. panel_shape: the Parquet's rows, columns and measures, and how many of its rows
+    are FNA's, states' own statewide figures and the rest. fna_files: FNA's archived files,
+    and fna_file_of (state FIPS, month) -> the indexes of those its count was read from."""
+    of = fna_file_of or {}
+    path = national_rows(national)
     first_release = {p["month"] for p in national["path"] if p["preliminary"] or p["initial"]}
     hm = headline_month(path)
     if hm is None:
@@ -1053,7 +1366,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict)
         "title": "People receiving SNAP in all states and D.C., FNA's count",
         "measure": "persons",
         "headline": {"month": hm, "value": path[hm].value, "text": count(path[hm].value),
-                     "label": month_name(hm) + (", first release" if hm in first_release else ""), "changes": chs, "note": dash_note(chs)},
+                     "label": month_name(hm) + (", first release" if hm in first_release else ""), "changes": chs, "note": dash_note(chs),
+                     "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
         "chart": {"note": " ".join(note_bits) or None, "start": held[0], "end": held[-1], "since_2023": held[0] < SINCE,
                   "rules": [{"month": BASELINE_MONTH, "label": month_name(BASELINE_MONTH)}]},
     }
@@ -1067,7 +1381,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict)
         fna = {"measure": "persons", "month": f_hm, "value": fns[f_hm].value if f_hm else None,
                "change_12_pct": f_chs[0]["pct"] if f_chs else None,
                "change_july_pct": next((c["pct"] for c in f_chs if c["from_month"] == BASELINE_MONTH), None),
-               "first_release": bool(f_hm and fns[f_hm].flags & FIRST_RELEASE_FLAGS)}
+               "first_release": bool(f_hm and fns[f_hm].flags & FIRST_RELEASE_FLAGS),
+               "files": of.get((j["state_fips"], f_hm), []) if f_hm else []}
         s = panel_states.get(j["state_fips"])
         if s is not None:
             own = state_rows(s["months"])
@@ -1080,7 +1395,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict)
             places_total += s["places"]
             firsts[s["source_id"]] = (o_held[0], j["name"])
             row = {
-                "county_data": places_text(s["places"], s["places_single"], words), "places": s["places"],
+                "county_data": s["places_text"], "places": s["places"],
                 "whose": "state", "measure": s["measure"], "noun": MEASURE_WORDS[s["measure"]]["noun"], "first": o_held[0], "last": o_held[-1],
                 "month": o_hm, "month_label": month_name(o_hm), "value": own[o_hm].value,
                 "change_12_pct": o_chs[0]["pct"],
@@ -1150,8 +1465,12 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict)
                          "and within 0.1 or 2 percent means in each of them."),
         "tile_key": tile_key,
         "data": {**panel_shape, "rows_text": f"{panel_shape['rows']:,}",
-                 "sentence": (f"The whole dataset is one file, panel.parquet: {panel_shape['rows']:,} rows, one for each county or office, "
-                              f"month and measure, in {panel_shape['columns']} columns and {panel_shape['measures']} measures.")},
+                 "sentence": (f"The whole dataset is one file, panel.parquet, of {panel_shape['rows']:,} rows in {panel_shape['columns']} "
+                              f"columns, each row one month of one of {panel_shape['measures']} measures. Of those rows, "
+                              f"{panel_shape['fna_rows']:,} are FNA's figures by state and {panel_shape['statewide_rows']:,} are states' "
+                              f"own statewide figures. The other {panel_shape['unit_rows']:,} are what the states publish for their "
+                              f"counties, offices and other rows, {panel_shape['unit_rows_empty']:,} of them without a value.")},
+        "fna_files": list(fna_files or []),
         "band": dict(SHUTDOWN),
     }
 
@@ -1177,8 +1496,12 @@ def general_notes(entries: Any) -> list[dict]:
     return [{k: e[k] for k in NOTE_FIELDS} for e in entries]
 
 
-def _side(d: float) -> str:
-    return f"{abs(d):.1f} percent {'below' if d < 0 else 'above'}"
+def _side(d: float, of: str) -> str:
+    """How far a count is from FNA's, ending in `of` ("FNA's", "it"): "3.0 percent below
+    FNA's", "within 0.05 percent of it"."""
+    if round(abs(d), 1) == 0:
+        return f"within 0.05 percent of {of}"
+    return f"{abs(d):.1f} percent {'below' if d < 0 else 'above'}" + (f" {of}" if of == "FNA's" else "")
 
 
 def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
@@ -1227,9 +1550,10 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
     outside = []
     for m in sorted(outside_months):
         here = [k for k in fns_measures if m in diffs[k]]
-        text = f"In {month_name(m)} {name}'s count of {MEASURE_WORDS[here[0]]['noun']} was {_side(diffs[here[0]][m])} FNA's"
+        fna = "FNA's"
+        text = f"In {month_name(m)} {name}'s count of {MEASURE_WORDS[here[0]]['noun']} was {_side(diffs[here[0]][m], fna)}"
         for k in here[1:]:
-            text += f" and its count of {MEASURE_WORDS[k]['noun']} {_side(diffs[k][m])}"
+            text += f" and its count of {MEASURE_WORDS[k]['noun']} {_side(diffs[k][m], 'it')}"
         outside.append({"month": m, "text": text + "."})
     return {"measures": fns_measures, "by_measure": by_measure, "outside": outside,
             "outside_lead": (f"The {number_word(len(outside))} month{'s' if len(outside) != 1 else ''} in which either count is more than "
@@ -1260,86 +1584,207 @@ def _latest_sentence(name: str, doc: dict, measure: str) -> str | None:
 
 
 def _fetched_sentence(name: str, fetches: list[dict]) -> str | None:
-    """When the state's files were fetched: the first and last dates and how many."""
+    """When the state's files were fetched (the days this project fetched them, first, last
+    and how many), and how many of the files are Wayback Machine captures and when those were
+    captured."""
     if not fetches:
         return None
-    dates = sorted({f["date"] for f in fetches})
+    days = sorted({fetch_days(f)[0] for f in fetches})
     total, stored = len(fetches), sum(1 for f in fetches if f["stored"])
-    when = (f"on {number_word(len(dates))} dates, first on {date_name(dates[0])} and last on {date_name(dates[-1])}" if len(dates) > 1
-            else f"on {date_name(dates[0])}")
+    when = (f"on {number_word(len(days))} dates, first on {date_name(days[0])} and last on {date_name(days[-1])}" if len(days) > 1
+            else f"on {date_name(days[0])}")
     text = f"{name}'s files were fetched {when}. {total:,} download{'s' if total != 1 else ''} stored {stored:,} file{'s' if stored != 1 else ''}"
     rest = total - stored
     if rest:
         text += f"; {rest:,} found a file unchanged since the last fetch"
-    return text + "."
+    text += "."
+    captured = sorted(c for f in fetches if f["stored"] for c in [fetch_days(f)[1]] if c)
+    if captured:
+        n = len(captured)
+        span = (f"on {date_name(captured[0])}" if captured[0] == captured[-1]
+                else f"between {date_name(captured[0])} and {date_name(captured[-1])}")
+        text += (f" {n:,} of the stored files {'are copies' if n != 1 else 'is a copy'} of the state's files that the Wayback "
+                 f"Machine captured {span}.")
+    return text
 
 
-def _applies_to(doc: dict, measures: list[str], flag: str) -> str:
-    """Which of a state's counts and months a flag is on, as a sentence; empty when it is on
-    every month of every measure the page draws."""
-    carried = {m: sorted(r["month"] for r in doc["series"][m]["months"] if flag in r["flags"]) for m in measures}
-    held = {m: sorted(r["month"] for r in doc["series"][m]["months"] if r["state_value"] is not None or r["flags"]) for m in measures}
-    on = [m for m in measures if carried[m]]
-    every_month = all(carried[m] == held[m] for m in on)
-    if every_month and on == measures:
+def _scope(flag: str, measures: list[str], facts: StateFacts, words: dict[str, str], all_places: bool, say_months: bool = True) -> str:
+    """Which of a state's counts, rows and months a flag is on, as a sentence: empty when it
+    is on every row of every month of every measure the page draws. A flag on a few rows names
+    them; on more, says how many of the state's rows carry it."""
+    on = [m for m in measures if facts.carriers.get(m, {}).get(flag)]
+    if not on:
         return ""
-    months = sorted({x for m in on for x in carried[m]})
-    which = (f"the count{'s' if len(on) > 1 else ''} of {words_list([MEASURE_WORDS[m]['noun'] for m in on])}" if on != measures else None)
-    if every_month:
-        return f" This applies to {which}."
-    return f" This applies to {which + ', ' if which else ''}{month_list(months)}."
+    months = sorted({x for m in on for x in facts.carriers[m][flag]})
+    who = {x: set().union(*(facts.carriers[m][flag].get(x, set()) for m in on)) for x in months}
+    total = {x: max(facts.rows[m].get(x, 0) for m in on) for x in months}
+    every_month = all(sorted(facts.carriers[m][flag]) == sorted(facts.rows[m]) for m in on)
+    which = (f"the count{'s' if len(on) > 1 else ''} of {words_list([MEASURE_WORDS[m]['noun'] for m in on])}"
+             if on != measures else None)
+    when = None if every_month or not say_months else month_list(months)
+    parts = []
+    if any(len(who[x]) < total[x] for x in months):
+        rows = sorted(set().union(*who.values()))
+        if len(rows) <= 3:
+            parts.append(f"the {words_list([facts.names[u] for u in rows])} row{'s' if len(rows) > 1 else ''}")
+        else:
+            lo, hi = min(len(v) for v in who.values()), max(len(v) for v in who.values())
+            many = words["many"] if all_places else "rows"
+            parts.append(f"{lo:,}{'' if lo == hi else f' to {hi:,}'} of {max(total.values()):,} {many}"
+                         + (" in each month" if when and len(months) > 1 else ""))
+        if which:
+            parts.append(f"in {which}")
+        if when:
+            parts.append(f"in {when}")
+        return " This applies to " + ", ".join(parts) + "."
+    if which:
+        parts.append(which)
+    if when:
+        parts.append(when)
+    return f" This applies to {', '.join(parts)}." if parts else ""
 
 
-def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str) -> dict:
+def _statewide_sentence(name: str, page: dict, all_places: bool) -> str | None:
+    """Where a state prints its own statewide figure and the sum of its rows differs from it
+    in the headline month, both figures and how far apart they are, in one sentence."""
+    said = []
+    for m in page["measures"]:
+        h = page["by_measure"][m["key"]]["headline"]
+        if h["statewide_value"] is not None and h["sum_less_statewide"]:
+            said.append((h, m["noun"]))
+    if not said:
+        return None
+    rows = f"its {page['row_words']['many']}" if all_places else "its rows"
+
+    def pct(h: dict) -> str:
+        p = abs(h["sum_vs_statewide_pct"])
+        return f"{p:.2f}" if p < 1 else f"{p:.1f}"
+
+    def way(h: dict) -> tuple[str, str]:
+        return ("more", "above") if h["sum_less_statewide"] > 0 else ("fewer", "below")
+
+    months = {h["month"] for h, _ in said}
+    if len(said) == 1 or len(months) > 1 or len({way(h) for h, _ in said}) > 1:
+        return " ".join(
+            f"{name}'s own statewide figure for {month_name(h['month'])} is {h['statewide_text']} {noun}, and the sum of {rows}, "
+            f"which these pages print as {name}'s count, is {count(abs(h['sum_less_statewide']))} {way(h)[0]}, {pct(h)} percent "
+            f"{way(h)[1]} it." for h, noun in said)
+    month = month_name(said[0][0]["month"])
+    more, above = way(said[0][0])
+    return (f"{name}'s own statewide figures for {month} are {words_list([h['statewide_text'] + ' ' + noun for h, noun in said])}, "
+            f"and the sums of {rows}, which these pages print as {name}'s counts, are "
+            f"{words_list([count(abs(h['sum_less_statewide'])) for h, _ in said])} {more}, "
+            + (f"each {pct(said[0][0])} percent {above} them." if len({pct(h) for h, _ in said}) == 1
+               else f"{words_list([pct(h) for h, _ in said])} percent {above} them."))
+
+
+def _held_sentence(name: str, page: dict, doc: dict, facts: StateFacts) -> str:
+    """The months the site holds for the state: the months with a state total, or where some
+    months have only some rows' counts, the months any row has a count and how many each row has."""
+    opens = page["opens_on"]
+    nouns = words_list([MEASURE_WORDS[m["key"]]["noun"] for m in page["measures"]])
+    held = sorted(r["month"] for r in doc["series"][opens]["months"] if r["state_value"] is not None)
+    any_row = facts.held[opens]
+    if any_row["months"] == len(held):
+        return f"The site holds {nouns} for each, {month_name(held[0])} to {month_name(held[-1])} ({len(held):,} months)."
+    one = page["row_words"]["one"] if all(r["is_place"] for r in page["rows"]) else "row"
+    lo, hi = any_row["row_min"], any_row["row_max"]
+    return (f"The site holds {nouns} for each {one} in {any_row['months']:,} months from {month_name(any_row['first'])} to "
+            f"{month_name(any_row['last'])}, and each {one} has a count in {lo:,}{'' if lo == hi else f' to {hi:,}'} of them. "
+            f"{len(held):,} of those months have a count from every {one}.")
+
+
+def _names_another_state(text: str, name: str) -> bool:
+    return any(re.search(rf"\b{re.escape(other)}\b", text) for other in STATE_FIPS if other != name and other not in name)
+
+
+# Flags the notes page does not list under a state: the break's own entry says what the
+# periods around it are, a row with no count is named in the month table, and the shutdown
+# month is one of the notes for every state.
+NOT_LISTED = frozenset({"after_series_break", "not_reported", "shutdown_nov2025", "state_total"})
+
+
+def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str, facts: StateFacts) -> dict:
     """One state's section of notes.json: what is counted, how it compares with FNA's count,
     its standing notes and dated events, the months FNA has not published and when its files
     were fetched. Read from the state file `site data` built, its `page` and `flows` blocks
-    included, so the notes page says what the state's pages say."""
+    included, so the notes page says what the state's pages say, and from what the build
+    gathered of its rows (`StateFacts`)."""
     st, name = doc["source_id"], doc["name"]
     page = doc["page"]
     measures = [m["key"] for m in page["measures"]]
     opens = page["opens_on"]
-    held = sorted(r["month"] for r in doc["series"][opens]["months"] if r["state_value"] is not None)
-    nouns = words_list([MEASURE_WORDS[m]["noun"] for m in measures])
-    counted = (f"{page['source_sentence']} The site holds {nouns} for each, {month_name(held[0])} to {month_name(held[-1])} "
-               f"({len(held):,} months).")
+    words = page["row_words"]
+    all_places = all(r["is_place"] for r in page["rows"])
+    counted = f"{page['source_sentence']} {_held_sentence(name, page, doc, facts)}"
     if doc.get("flows"):
-        counted += f" {doc['flows']['title']} are published for the state as a whole and are on a page of their own."
+        kind = FLOWS_TITLE[st]
+        many = len(doc["flows"]["panels"]) > 1
+        counted += (f" {name} also publishes {kind[0].lower()}{kind[1:]} for the state as a whole, drawn on a page of "
+                    f"{'their' if many else 'its'} own.")
 
     standing = []
     for key, title in (("ratio", f"How {name}'s count and FNA's differ"), ("series", f"About {name}'s series")):
         text = notes.get(f"{key}_words") or notes.get(key)
         if text:
             standing.append({"id": f"{st}-{key}", "title": title, "text": text})
+    for measure, checks in (notes.get("ratio_check") or {}).items():
+        where = f"[{st}] state-notes.yaml ratio_check.{measure}"
+        if measure not in measures:
+            raise PageError(f"{where}: the state's page draws no {measure}")
+        text = notes.get("ratio_words") or notes.get("ratio")
+        every_month(where, text, checks)
+        check_claims(where, checks, differences(doc["series"][measure]["months"]))
+    statewide = _statewide_sentence(name, page, all_places)
+    if statewide:
+        reason = notes.get("statewide_reason")
+        standing.append({"id": f"{st}-statewide", "title": f"{name}'s own statewide figure",
+                         "text": statewide + (f" {reason}" if reason else "")})
+    elif notes.get("statewide_reason"):
+        raise PageError(f"[{st}] state-notes.yaml gives a reason the sum of the rows differs from the statewide figure, and it does not")
     seen: dict[str, set[str]] = defaultdict(set)  # flag -> the months of the state's series that carry it
     for m in measures:
         for r in doc["series"][m]["months"]:
             for f in r["flags"]:
                 seen[f].add(r["month"])
     by_code = {c: e for e in glossary(sorted(seen)) for c in e["codes"]}
+    clauses = {m["key"]: m["clause"] for m in page["measures"]}
     # A flag of the whole series is a standing note, said once in the glossary's words.
-    for f in (f for f in FLAGS if f in seen and FLAGS[f][0] == "series" and f != "state_total"):
+    for f in (f for f in FLAGS if f in seen and FLAGS[f][0] == "series" and f not in NOT_LISTED):
+        on = [m for m in measures if facts.carriers.get(m, {}).get(f)]
+        if f == "derived" and on and all("prints no count of" in (clauses.get(m) or "") for m in on) \
+                and not _scope(f, measures, facts, words, all_places).count(" row"):
+            continue  # the measure's own clause says the state prints no such count
         e = by_code[f]
-        standing.append({"id": f"{st}-{f.replace('_', '-')}", "title": e["term"], "text": e["text"] + _applies_to(doc, measures, f)})
+        standing.append({"id": f"{st}-{f.replace('_', '-')}", "title": e["term"],
+                         "text": e["text"] + _scope(f, measures, facts, words, all_places)})
     for m in page["measures"]:
         if m["clause"]:
             standing.append({"id": f"{st}-{m['key'].replace('_', '-')}", "title": f"Who is counted as {m['noun']}", "text": m["clause"]})
+    omit = set(notes.get("notes_omit") or [])
+    unknown = sorted(omit - {s["id"][len(st) + 1:] for s in standing})
+    if unknown:
+        raise PageError(f"[{st}] state-notes.yaml notes_omit names notes the section does not have: {unknown}")
+    standing = [s for s in standing if s["id"][len(st) + 1:] not in omit]
 
     events = []
+    breaks = "series_break" in seen
     for f in (f for f in FLAGS if f in seen and FLAGS[f][0] in ("event", "band", "coverage", "note")):
-        if f in ("after_series_break", "not_reported"):
-            continue  # the break's own entry says it; a row with no count is named in the month table
+        if f in NOT_LISTED or (f == "before_series_break" and breaks):
+            continue  # the break's own entry says which months are not drawn
         e = by_code[f]
         months = sorted(seen[f])
         few = len(months) <= 3
         text = e["text"]
         if f == "series_break":
             said = [page["by_measure"][m]["break_sentence"] for m in measures if page["by_measure"][m]["break_sentence"]]
-            text = " ".join(dict.fromkeys(said)) or text
-        elif f == "shutdown_nov2025":
-            text = f"{text} No change on these pages starts or ends on that month."
-        elif not few:
-            text = f"{text} This applies to {month_list(months)}."
+            text = facts.break_note or " ".join(dict.fromkeys(said)) or text
+        elif _names_another_state(text, name):
+            # The glossary's words are another state's facts (Florida's hurricanes); say only
+            # what the flag marks.
+            text = f"{flag_phrase(f, **words)} in {month_list(months)}." + _scope(f, measures, facts, words, all_places, say_months=False)
+        else:
+            text += _scope(f, measures, facts, words, all_places, say_months=not few)
         events.append({"id": f"{st}-{f.replace('_', '-')}", "title": f"{e['term']}, {month_list(months)}" if few else e["term"],
                        "months": months, "text": text})
     events.sort(key=lambda e: (e["months"][0], e["id"]))
@@ -1347,10 +1792,13 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str)
     flows = []
     if doc.get("flows"):
         mech = {p["id"]: p for p in doc["mechanism"]}
+        unit_names = {u["source_unit_id"]: (u["county_name"] or u["name"]) for u in doc["units"]}
         for p in doc["flows"]["panels"]:
-            paras = [{"id": f"{st}-{p['id']}-{i}", "text": t} for i, t in enumerate(mech[p["id"]]["notes"], start=1)]
-            if p["not_drawn"]:
-                paras.append({"id": f"{st}-{p['id']}-not-drawn", "text": p["not_drawn"]})
+            hand = mech[p["id"]]["notes"]
+            paras = [{"id": f"{st}-{p['id']}-{i}", "text": t} for i, t in enumerate(hand, start=1)]
+            missing = not_drawn_sentence(mech[p["id"]], unit_names, explained(hand))
+            if missing:
+                paras.append({"id": f"{st}-{p['id']}-not-drawn", "text": missing})
             flows.append({"panel": p["id"], "title": p["title"], "paragraphs": paras})
         anchors = {para["id"] for f in flows for para in f["paragraphs"]}
         loose = [p["note_anchor"] for p in doc["flows"]["panels"] if p["note_anchor"] and p["note_anchor"] not in anchors]
@@ -1373,11 +1821,12 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str)
 
 
 def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fetches: dict[str, list[dict]],
-                dictionary_flags: list[str], built_from: dict) -> dict:
+                dictionary_flags: list[str], built_from: dict, facts: dict[str, StateFacts]) -> dict:
     """notes.json: the notes that apply to every state, a section per state with county data
     in order of name, and one glossary of the terms the tables use."""
     entries = general_notes(general)
-    states = [build_notes_state(d, notes[d["source_id"]], fetches.get(d["source_id"], []), str(notes[d["source_id"]]["checked"]))
+    states = [build_notes_state(d, notes[d["source_id"]], fetches.get(d["source_id"], []), str(notes[d["source_id"]]["checked"]),
+                                facts[d["source_id"]])
               for d in sorted(state_docs, key=lambda d: d["name"])]
     n = len(entries)
     doc = {

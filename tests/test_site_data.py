@@ -115,6 +115,8 @@ def _inputs(extra=(), notes=NOTES, xa=XA, fns_flags=None, other_measures=None, c
         popest=POPEST, members=XD_MEMBERS, county_names=county_names, combined=combined or {}, notes=notes,
         archive_paths={"sha-xa-2025-07": ["data/raw/xa/2026-10-01/report.pdf"]},
         built_from={"panel_sha256": "test"},
+        fetches={"xa": [{"url": "https://xa.example/report.pdf", "fetched_at": f"{d}T12:00:00+00:00", "fetch_date": d,
+                         "path": f"data/raw/xa/{d}/report.pdf", "stored": True} for d in ("2026-09-15", "2026-10-01")]},
     )
 
 

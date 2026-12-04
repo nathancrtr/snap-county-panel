@@ -151,7 +151,7 @@ FNA_NONE = "No FNA count for this month"
 # In a state's table a phrase that holds for only some of its rows is followed by how many.
 FLAG_PHRASES: dict[str, str | None] = {
     # coverage
-    "partial_month": "Not every {one} reported",
+    "partial_month": "Not every {one} has a count this month",  # a state's table says how many have (site/pages.py)
     "not_reported": "No count published",  # a state's table names the rows instead (site/pages.py)
     "suppressed": "Withheld by the source",
     "before_series_break": "Earlier series",
@@ -279,7 +279,7 @@ BANNED = re.compile(
 NOT_SENTENCES = frozenset({
     "id", "key", "anchor", "about", "codes", "code", "source_id", "source_unit_id", "state_fips", "measure", "kind",
     "month", "from_month", "to_month", "base_month", "start", "end", "first", "last", "from", "to", "whose",
-    "path", "name", "fetched_on", "panel", "units", "segment", "county_fips",
+    "path", "name", "fetched_on", "captured_on", "panel", "units", "segment", "county_fips", "shares",
 })
 
 

@@ -103,7 +103,8 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     for rec in read_log(RAW_DIR / "fetch_log.jsonl"):
         if rec.path and rec.path not in archive_paths.setdefault(rec.sha256, []):
             archive_paths[rec.sha256].append(rec.path)
-        fetches.setdefault(rec.source_id, []).append({"date": rec.fetch_date, "stored": bool(rec.stored)})
+        fetches.setdefault(rec.source_id, []).append({"url": rec.url, "fetched_at": rec.fetched_at, "fetch_date": rec.fetch_date,
+                                                      "path": rec.path, "stored": bool(rec.stored)})
     notes = yaml.safe_load(NOTES_PATH.read_text())
     known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}
     combined = {}
@@ -129,7 +130,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         waiver_ends=waiver_ends(pl.read_parquet(interim_dir / "abawd_waivers.parquet"), BASELINE_MONTH, HEADLINE_END),
         known_issues=known.get("general"),
         notes_general=known.get("notes"),
-        fetches={st: fetches.get(st, []) for st in present},
+        fetches={st: fetches.get(st, []) for st in [*present, "fns_state_monthly"]},
         built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
     )
 

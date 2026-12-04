@@ -128,8 +128,9 @@ class Inputs:
     known_issues: list[dict] = field(default_factory=list)
     # docs/site/known-issues.yaml's `notes` entries: the notes page's notes for every state.
     notes_general: list[dict] = field(default_factory=list)
-    # source_id -> one {"date", "stored"} per line of the fetch log, for the notes page's
-    # sentence on when a state's files were fetched.
+    # source_id -> one {"url", "fetched_at", "fetch_date", "path", "stored"} per line of the fetch
+    # log, for the day each archived file was fetched (and captured, where it is a Wayback
+    # Machine capture) and the notes page's sentence on when a state's files were fetched.
     fetches: dict[str, list[dict]] = field(default_factory=dict)
 
 
@@ -848,13 +849,54 @@ def _panel_units(inp: Inputs, st: str) -> pl.DataFrame:
     return src.filter(~pl.col("source_unit_id").is_in(list(total_units)))
 
 
-def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict]) -> None:
-    """Add `page` and `flows` to a state file and `page` to each of its unit files, each
-    refused if a sentence in it carries a word the pages do not use."""
-    notes = inp.notes[st]
+def county_population(inp: Inputs) -> dict[str, int | None]:
+    """county FIPS -> its Census population in POPULATION_YEAR."""
+    pop = inp.popest.filter((pl.col("year") == POPULATION_YEAR) & (pl.col("measure") == "population"))
+    return dict(zip(pop["county_fips"], pop["value"]))
+
+
+def statewide_figures(inp: Inputs, st: str) -> dict[str, dict[str, int | None]]:
+    """measure -> month -> the state's own statewide figure (its `state_total` row)."""
+    rows = inp.panel.filter((pl.col("source_id") == st) & pl.col("flags").list.contains(STATE_TOTAL))
+    out: dict[str, dict[str, int | None]] = {}
+    for measure, month, value in rows.select("measure", "month", "value").iter_rows():
+        out.setdefault(measure, {})[month] = value
+    return out
+
+
+def fna_files(inp: Inputs) -> tuple[list[dict], dict[tuple[str, str], list[int]]]:
+    """FNA's archived files, and (state FIPS, month) -> the indexes of those its persons and
+    households for the month were read from."""
+    rows = inp.panel.filter((pl.col("source_id") == FNS) & pl.col("measure").is_in(list(FNS_MEASURES)) & pl.col("value").is_not_null())
+    facts = pages.file_facts(inp.fetches.get(FNS, []))
+    by_cell: dict[tuple[str, str], set[str]] = {}
+    for fips, month, sha, vintage in rows.select("state_fips", "month", "raw_sha256", "vintage").iter_rows():
+        path = archive_path(inp.archive_paths.get(sha), FNS, vintage)
+        if path:
+            by_cell.setdefault((fips, month), set()).add(path)
+    paths = sorted({p for ps in by_cell.values() for p in ps})
+    index = {p: i for i, p in enumerate(paths)}
     try:
-        page = pages.checked(pages.build_state_page(doc, unit_docs, notes, PAGE_MEASURES, POPULATION_YEAR), f"[{st}] page")
-        doc["page"] = page
+        files = [pages.file_entry("[fns_state_monthly]", p, facts) for p in paths]
+    except pages.PageError as e:
+        raise SiteDataError(str(e)) from None
+    return files, {cell: sorted(index[p] for p in ps) for cell, ps in by_cell.items()}
+
+
+def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
+              fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> pages.StateFacts:
+    """Add `page` and `flows` to a state file and `page` to each of its unit files, each
+    refused if a sentence in it carries a word the pages do not use; return what the notes
+    page needs of the state beside them."""
+    notes = inp.notes[st]
+    files, of = fna if fna is not None else fna_files(inp)
+    fips = inp.state_fips[st]
+    try:
+        page, facts = pages.build_state_page(
+            doc, unit_docs, notes, PAGE_MEASURES, POPULATION_YEAR, county_population=county_population(inp),
+            statewide=statewide_figures(inp, st), fetches=inp.fetches.get(st, []), fna_files=files,
+            fna_file_of={m: ix for (f, m), ix in of.items() if f == fips})
+        doc["page"] = pages.checked(page, f"[{st}] page")
         doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
         for u in unit_docs.values():
@@ -862,6 +904,7 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict]) -> No
                                       f"[{st}] {u['source_unit_id']} page")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None
+    return facts
 
 
 def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) -> dict:
@@ -879,7 +922,8 @@ def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) ->
     if doc is not None:
         measure = doc["page"]["opens_on"]
         return {"source_id": st, "measure": measure, "months": doc["series"][measure]["months"],
-                "places": doc["page"]["places"], "places_single": doc["page"]["places_single"], "row_words": words}
+                "places": doc["page"]["places"], "places_single": doc["page"]["places_single"], "row_words": words,
+                "places_text": doc["page"]["places_text"]}
     fips = inp.state_fips[st]
     units = _panel_units(inp, st)
     present = [m for m in PAGE_MEASURES if units.filter(pl.col("measure") == m).height]
@@ -895,16 +939,31 @@ def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) ->
     ids = units.filter(pl.col("measure").is_in(PAGE_MEASURES)).select("source_unit_id", "county_fips").unique()
     places = sum(1 for uid, county in ids.iter_rows() if county is not None or inp.members.get(uid))
     single = sum(1 for _, county in ids.iter_rows() if county is not None)
+    rows = [{"source_unit_id": uid, "county_fips": county, "is_place": True, "county_name": inp.county_names.get(county)}
+            for uid, county in sorted(ids.iter_rows()) if county is not None]
+    try:
+        cities = pages.independent_cities(rows, notes, words)
+    except pages.PageError as e:
+        raise SiteDataError(f"[{st}] {e}") from None
     return {"source_id": st, "measure": measure, "months": series["months"], "places": places, "places_single": single,
-            "row_words": words}
+            "row_words": words, "places_text": pages.places_text(places, single, words, cities)}
 
 
-def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict]) -> dict:
+def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
+               fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
     try:
         states = {inp.state_fips[st]: home_state(inp, st, national, state_docs.get(st)) for st in sorted(inp.state_fips)}
-        shape = {"rows": inp.panel.height, "columns": inp.panel.width, "measures": inp.panel["measure"].n_unique()}
-        return pages.checked(pages.build_home(national, states, shape), "national.json home")
+        fna_rows = inp.panel.filter(pl.col("source_id") == FNS).height
+        statewide = inp.panel.filter(pl.col("flags").list.contains(STATE_TOTAL)).height
+        rest = inp.panel.filter((pl.col("source_id") != FNS) & ~pl.col("flags").list.contains(STATE_TOTAL))
+        shape = {"rows": inp.panel.height, "columns": inp.panel.width, "measures": inp.panel["measure"].n_unique(),
+                 "fna_rows": fna_rows, "statewide_rows": statewide, "unit_rows": rest.height,
+                 "unit_rows_empty": rest.filter(pl.col("value").is_null()).height}
+        if fna_rows + statewide + rest.height != inp.panel.height:
+            raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
+        files, of = fna if fna is not None else fna_files(inp)
+        return pages.checked(pages.build_home(national, states, shape, files, of), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 
@@ -940,20 +999,22 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
             flag_phrase(f)  # a flag the panel uses and site/words.py has no phrase for stops the build
     except WordsError as e:
         raise SiteDataError(str(e)) from None
+    fna = fna_files(inp)
+    facts = {}
     for st in states:
         doc, units = build_state(inp, st, national)
-        add_pages(inp, st, doc, units)
+        facts[st] = add_pages(inp, st, doc, units, fna)
         files[f"states/{st}.json"] = doc
         for key, u in units.items():
             files[f"units/{st}/{key}.json"] = u
-    national["home"] = build_home(inp, national, {st: files[f"states/{st}.json"] for st in states})
+    national["home"] = build_home(inp, national, {st: files[f"states/{st}.json"] for st in states}, fna)
     if set(states) == set(inp.state_fips):
         docs = [files[f"states/{st}.json"] for st in states]
         files["search.json"] = build_search(national, docs, inp.built_from)
         files["known-issues.json"] = build_known_issues(docs, files["dictionary.json"], inp.notes, inp.known_issues, inp.built_from)
         try:
             flags = flags_on_the_pages(docs, [d for rel, d in files.items() if rel.startswith("units/")])
-            files["notes.json"] = pages.build_notes(docs, inp.notes, inp.notes_general, inp.fetches, flags, inp.built_from)
+            files["notes.json"] = pages.build_notes(docs, inp.notes, inp.notes_general, inp.fetches, flags, inp.built_from, facts)
         except (pages.PageError, WordsError) as e:
             raise SiteDataError(str(e)) from None
     return files
