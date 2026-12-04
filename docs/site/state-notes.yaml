@@ -524,6 +524,11 @@ tx:
     households:
       text: "Texas counts cases at month end and runs 2 to 4 percent above FNA in most months."
       check: [{between: [2, 4], side: above, share: most}]
+ut:
+  checked: 2026-12-03
+  source: "29 counties, from the Department of Workforce Services' Public Assistance Recipients workbook."
+  ratio: "Utah's persons run 2 to 4 percent above FNA while its households are within 2 percent in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
+  series: "Utah prints children and no adults, so adults here are persons less children; the state does not say at what age it stops counting a recipient as a child."
 va:
   checked: 2026-12-03
   source: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks; Roanoke County's count includes Salem."

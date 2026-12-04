@@ -1,0 +1,10 @@
+{
+  "from_archive": "data/raw/ut/2026-12-04/PublicAssist_extended.twbx",
+  "url": "https://public.tableau.com/workbooks/PublicAssist_extended.twb",
+  "raw_sha256": "929cd93e56c36985d15ab72d3ee3e48dd416afc0e1002d703ecab4e34204fdf9",
+  "fetch_date": "2026-12-04",
+  "extract_member": "Data/Public Assistance/Public Assistance (TableauLegislative).hyper",
+  "extract_sha256": "79acc4e8fcf042f184838e8383b6c9130d94e2a1ae3680772b7b6606f667f42a",
+  "filter": "none; the packaged workbook whole, as served",
+  "why_this_file": "The only file the source publishes, and the first archived copy (published 2026-12-01, July 2012 to October 2026). It holds the one state row that disagrees with its counties inside the window (April 2025 persons), and the rows whose program label is typed with a lower-case first letter (`sNAP (Food Stamps)` on the state row of April 2018, `child Care` on seven rows of 2017 and 2018)."
+}

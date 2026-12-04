@@ -183,6 +183,7 @@ quirk the parser handles.
 | South Dakota | 66 counties | 2021-07 to 2026-10 | 1.001 | 0 of 62 |
 | Tennessee | 95 counties | 2023-01 to 2026-10 | 1.000 | 10 of 44 |
 | Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 36 of 44 |
+| Utah | 29 counties | 2023-01 to 2026-10 | 1.032 | 43 of 44 |
 | Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 41 of 44 |
 | Wisconsin | 80 units | 2023-01 to 2026-10 | 0.997 | 0 of 44 |
 
@@ -429,6 +430,20 @@ source: no county's count jumps between August and September, and the ratio to F
 runs straight through (1.023 in August 2025, 1.028 in September). The two
 sources share no month, so this rests on that continuity. The call centers
 and the state office have no county.
+
+**Utah** publishes one Tableau workbook that holds every month since July
+2012 and replaces it each month, so the panel archives each new copy.
+Its persons run 2.0 to 4.1 percent above FNA in every month, and its
+households are below FNA in 40 of 44 months, within 2 percent in 37. The
+state does not say what its cases and individuals count, and the cause is
+unconfirmed. Seven months are off by more than 2 percent on households; in
+five of them (March, April and October 2023, February and October 2024)
+FNA's figure sits 3 to 5 percent from the month before or the month after
+while the state's moves 1.3 percent or less. The workbook prints children and no adults,
+so adults are persons less children, flagged `derived`, and it gives no age
+for a child. It prints no benefit dollars. The counties sum to the state's
+own row in every month except persons in April 2025, where the row is 20
+short.
 
 **Virginia** runs 5 to 10 percent above FNA on persons and households in
 every month to May 2026 but November 2025. FNA's figures for June and July
