@@ -452,7 +452,8 @@ function changeColor(info, t) {
   const most = Math.max(-info.low_pct, info.high_pct) || 1;
   // Interpolated as the tile map's scale is (d3's default, in RGB), so one depth is one color on both.
   const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
-  return (v) => (v < 0 ? fall(Math.min(1, -v / most)) : rise(Math.min(1, v / most)));
+  // A place beyond an end of the scale takes the end's color (the key says "or lower", "or higher").
+  return (x) => { const v = Math.max(info.low_pct, Math.min(info.high_pct, x)); return v < 0 ? fall(-v / most) : rise(v / most); };
 }
 
 function monthsSection(s, bm, ui) {

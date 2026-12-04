@@ -358,6 +358,35 @@ def test_the_maps_scale_is_measured_from_places_only():
     assert not {"mt:unknown", "mt:other"} & {x["source_unit_id"] for e in ends for x in e["entries"]}
 
 
+def test_one_small_extreme_place_does_not_wash_out_the_rest_of_the_map():
+    # Forty counties fell 5 to 21 percent and one of 14 people fell 65 (Montana's McCone). The
+    # low end is the 5th percentile rounded out, so the forty span most of the purple instead
+    # of a quarter of it; McCone takes the end's color, and the key says so. Three rises are
+    # too few to clamp, so the gold end is the largest of them, and the sentence keeps the
+    # true range.
+    rows = _map_rows(("mt:mccone", 14, -65.0), *((f"mt:{i}", 500, -5.0 - 0.4 * i) for i in range(40)),
+                     ("mt:r1", 300, 2.0), ("mt:r2", 300, 3.0), ("mt:r3", 300, 5.6))
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, rows,
+                            {r["source_unit_id"]: True for r in rows})
+    assert (info["low_pct"], info["high_pct"]) == (-21.0, 6.0)
+    assert (info["low_clamped"], info["high_clamped"]) == (True, False)
+    assert [t["label"] for t in info["ticks"]] == ["−21% or lower", "0%", "+6%"]
+    rest = [-5.0 - 0.4 * i for i in range(40)]
+    assert (max(rest) - min(rest)) / -info["low_pct"] > 0.7
+    assert "The changes run from −65.0% to +5.6%" in info["description"]
+    assert ends[0]["entries"][0]["text"] == "14 people, −65.0%"
+
+
+def test_a_map_of_few_places_ends_at_its_true_extremes():
+    # Connecticut has nine regions: one far from the rest is still a ninth of the map, and a
+    # percentile between two places says nothing about either, so nothing is clamped.
+    rows = _map_rows(("ct:a", 300, -41.8), *((f"ct:{i}", 1000, -10.0 - i) for i in range(8)))
+    info, _ = pages._map("Connecticut", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -15.7},
+                         rows, {r["source_unit_id"]: True for r in rows})
+    assert (info["low_pct"], info["high_pct"], info["low_clamped"]) == (-42.0, 0.0, False)
+    assert [t["label"] for t in info["ticks"]] == ["−42%", "0%"]
+
+
 def test_a_map_where_every_place_fell_is_one_hue_and_says_so():
     rows = _map_rows(*((f"tx:{i}", 100 + i, -8.0 - 5 * i) for i in range(7)))
     info, ends = pages._map("Texas", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -20.8},

@@ -286,9 +286,13 @@ July 2025; Ohio's October 2025). The map is shaded by each county's own
 change over the months of the first change the headline prints (twelve
 months for 29 maps; from July 2025 for Ohio and Vermont, where the
 twelve-month change cannot be printed), as its title says (decided
-2026-12-04; *Encodings*, *Change*). The key's ends are the state's own
-largest fall and rise, rounded out to a whole percent, and a triangle on
-it marks the state's own change. The map's description, which is its
+2026-12-04; *Encodings*, *Change*). The key's ends are the 5th and 95th
+percentiles of the places' changes, rounded out to a whole percent; an end
+whose side (falls or rises) has fewer than 20 places, and an end the
+percentile would put across zero, is instead that side's true extreme, and a
+place beyond an end takes its color while the key's label there reads
+"−33% or lower" or "+9% or higher". A triangle on the key marks the state's
+own change. The map's description, which is its
 label for a screen reader and is printed under the key, says what is
 shaded, what the colors mean ("Every county fell, and the stronger the
 purple, the larger the fall." where none rose), the range, the state's own
@@ -576,8 +580,8 @@ those rows one.
   (each county's own change). On the map a rise is gold, from the same
   pale end to `--rise-hi`, and the depth is one scale for both hues: a
   change as large as the larger of the state's two ends is the deepest of
-  either, so a rise of 5.6 percent in Montana, whose falls reach 65
-  percent, is pale. The map interpolates as the tile map does (d3's
+  either, so a rise of 5.6 percent in Montana, whose key's fall end is
+  "−33% or lower", is pale. The map interpolates as the tile map does (d3's
   default, in RGB). Gold was chosen against the purple: it is not green and
   does not read as good news, it stays apart from the purple for readers
   with red-green color blindness (simulated, their color difference is
@@ -925,10 +929,13 @@ are drawn, event months among them, and marked (`index.note`,
       - `map`: `drawn`, and when drawn `change_key` (the first change the
         state's headline prints: `change_12_pct`, else `change_july_pct`),
         `from_month`, `to_month`, `title`, `low_pct` and `high_pct` (the
-        key's ends: the lowest and highest change of the places the map
-        shades, a combined feature's own, and the state's, rounded out to a
-        whole percent, 0 where none falls or rises; a row that is no place,
-        such as Vermont's Unknown County, sets neither end),
+        key's ends, from the changes of the places the map shades and
+        each combined feature's own: the 5th and 95th percentiles rounded
+        out to a whole percent, or the true extreme on a side with fewer
+        than 20 places, widened to hold the state's own, 0 where none falls
+        or rises; a row that is no place, such as Vermont's Unknown County,
+        sets neither end), `low_clamped` and `high_clamped` (a place lies
+        beyond that end and takes its color),
         `state_pct` and `mark` (the state's own change and its label on
         the key), `ticks`, `hatch_label`, `description` (what the colors
         say, in words) and `table_note` with `table_link`, the words of it

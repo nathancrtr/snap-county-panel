@@ -1001,6 +1001,47 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
     return " ".join(out) or None
 
 
+SCALE_PERCENTILE = 5.0  # the map's color scale ends at the 5th and 95th percentiles of the places' changes
+SCALE_MIN_PLACES = 20  # an end is clamped only where its side (falls or rises) has this many places
+
+
+def _percentile(values: list[float], q: float) -> float:
+    """The q-th percentile of values, interpolated between the two nearest (numpy's default)."""
+    xs = sorted(values)
+    at = (len(xs) - 1) * q / 100.0
+    i = int(math.floor(at))
+    return xs[i] if i + 1 >= len(xs) else xs[i] + (xs[i + 1] - xs[i]) * (at - i)
+
+
+def scale_ends(changes_: list[float], state_pct: float) -> tuple[float, float, bool, bool]:
+    """The ends of a state map's color scale, (low, high, low clamped, high clamped), in whole
+    percents. Each end is the 5th or 95th percentile of the places' changes rounded out, so one
+    small place far from the rest (Montana's McCone, 14 people, −65 percent) does not wash out
+    the others; a place beyond an end takes the end's color, and the key says "or lower" or "or
+    higher" there. An end is never past the true extreme, and it is the true extreme where the
+    percentile is on the other side of zero, so a state with any rise has a gold end and one
+    with none has none. An end is clamped only where its side has SCALE_MIN_PLACES places or
+    more (falls for the low end, rises for the high): with fewer, the percentile lies between
+    the side's two most extreme places and a clamp would set one place apart on no evidence
+    (Hawaii's four branches, Connecticut's nine regions), and a side of a few small rises
+    (Montana's three) would be clamped to a sliver and drawn paler than they are. Both ends
+    reach the state's own change, which the key marks."""
+    least, most = min(changes_), max(changes_)
+    out_lo = -float(math.ceil(-least)) if least < 0 else 0.0
+    out_hi = float(math.ceil(most)) if most > 0 else 0.0
+    lo, hi = out_lo, out_hi
+    p_lo, p_hi = _percentile(changes_, SCALE_PERCENTILE), _percentile(changes_, 100.0 - SCALE_PERCENTILE)
+    if p_lo < 0 and sum(1 for v in changes_ if v < 0) >= SCALE_MIN_PLACES:
+        lo = max(out_lo, float(math.floor(p_lo)))
+    if p_hi > 0 and sum(1 for v in changes_ if v > 0) >= SCALE_MIN_PLACES:
+        hi = min(out_hi, float(math.ceil(p_hi)))
+    lo = min(lo, -float(math.ceil(-state_pct))) if state_pct < 0 else lo
+    hi = max(hi, float(math.ceil(state_pct))) if state_pct > 0 else hi
+    if lo == hi == 0.0:
+        lo, hi = -1.0, 1.0
+    return lo, hi, least < lo, most > hi
+
+
 def _map(name: str, words: dict[str, str], measure: str, hm: str, state_change: dict | None, table: list[dict],
          is_place: dict[str, bool], combined: list[dict] | None = None) -> tuple[dict, list[dict] | None]:
     """The map's key and words, and the three places at each end of the change it shades.
@@ -1023,19 +1064,14 @@ def _map(name: str, words: dict[str, str], measure: str, hm: str, state_change: 
     if not changes_:
         return {"drawn": False, "change_key": None}, None
     span = f"{month_name(state_change['from_month'])} to {month_name(hm)}"
-    # The key's ends hold every shaded change and the state's own, which it marks.
-    least, most = min(*changes_, state_change["pct"]), max(*changes_, state_change["pct"])
-    lo = -float(math.ceil(-least)) if least < 0 else 0.0
-    hi = float(math.ceil(most)) if most > 0 else 0.0
-    if lo == hi == 0.0:
-        lo, hi = -1.0, 1.0
+    lo, hi, low_clamped, high_clamped = scale_ends(changes_, state_change["pct"])
     kinds = {"fall" if round(v, 1) < 0 else "rise" if round(v, 1) > 0 else "none" for v in changes_}
     one, many = words["one"], words["many"]
     hatched = any(v is None for v in shaded)
-    ticks = [{"at": lo, "label": signed_pct(lo, 0)}] if lo < 0 else []
+    ticks = [{"at": lo, "label": signed_pct(lo, 0) + (" or lower" if low_clamped else "")}] if lo < 0 else []
     ticks.append({"at": 0.0, "label": signed_pct(0.0, 0)})
     if hi > 0:
-        ticks.append({"at": hi, "label": signed_pct(hi, 0)})
+        ticks.append({"at": hi, "label": signed_pct(hi, 0) + (" or higher" if high_clamped else "")})
     column = f"From {month_name(state_change['from_month'])}"
     if kinds == {"none"}:
         how = ""  # the range says it: every change is 0.0%
@@ -1052,7 +1088,7 @@ def _map(name: str, words: dict[str, str], measure: str, hm: str, state_change: 
         "drawn": True, "change_key": key, "from_month": state_change["from_month"], "to_month": hm,
         "title": f"Change in each {one}, {span}",
         # The key: its ends, the state's own change marked on it, and the hatch.
-        "low_pct": lo, "high_pct": hi, "state_pct": state_change["pct"],
+        "low_pct": lo, "high_pct": hi, "low_clamped": low_clamped, "high_clamped": high_clamped, "state_pct": state_change["pct"],
         "ticks": ticks,
         "mark": {"at": state_change["pct"], "label": f"{name}, {signed_pct(state_change['pct'])}"},
         "hatch_label": "No change printed" if hatched else None,
