@@ -741,6 +741,9 @@ def test_on_a_rows_page_a_jump_or_dip_every_row_carries_is_the_states_and_names_
     assert bm["index"]["note"] == f"July 2025 is {dip}." and bm["index"]["month_notes"]["2025-07"] == [f"A{dip[1:]}"]
     (july,) = [c for c in bm["headline"]["changes"] if c["from_month"] == "2025-07"]
     assert july["reason"] == f"July 2025 has {dip}"
+    # The state's own changes beside the row's say the same of the state's count.
+    (state_july,) = [c for c in bm["headline"]["state_changes"] if c["from_month"] == "2025-07"]
+    assert state_july["reason"] == f"July 2025 has {dip}"
     assert f"No change from July 2025 is printed because July 2025 has {dip}." in bm["sentence"]
     path = {r["month"]: r for r in unit["paths"]["persons"]}
     assert path["2025-10"]["change_reason"] == july["reason"]
@@ -2048,7 +2051,8 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
         said = [s for u in units for bm in u["by_measure"].values()
                 for s in [(bm["chart"] or {}).get("note") or "", (bm["index"] or {}).get("note") or "",
                           *bm["month_notes"].get(month, []), *(bm["index"] or {}).get("month_notes", {}).get(month, []),
-                          *(c["reason"] or "" for c in (bm["headline"] or {}).get("changes", []))] if "one-month" in s]
+                          *(c["reason"] or "" for c in (bm["headline"] or {}).get("changes", [])),
+                          *(c["reason"] or "" for c in (bm["headline"] or {}).get("state_changes", []))] if "one-month" in s]
         assert len(units) > 70 and said and all(f"one-month {word} in {name}'s count that the source" in s for s in said), st
         assert not any(other in s for s in said), st
         # And each row's file gives the same reason beside a null change (site/data.py).

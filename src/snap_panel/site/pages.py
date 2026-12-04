@@ -870,12 +870,14 @@ def unit_direction(own: dict[str, Row], state: dict[str, Row], wide: set[str], n
     return lambda m: state_values if m in wide else own_values
 
 
-def state_direction(values: dict[str, int | None] | dict[str, Row], partly: set[str]):
+def state_direction(values: dict[str, int | None] | dict[str, Row], partly: set[str], name: str | None = None):
     """The series that says whether the state's own event month is a jump or a dip: the state's
     count, except in a month only some rows carry the event (`partly_months`), where no series
     decides and both words stay, since the state's count can have gone the other way from the
-    rows that carry it."""
+    rows that carry it. name: the state's, where the phrase is on a row's page (`words.Whose`)."""
     state_values = {k: (r.value if isinstance(r, Row) else r) for k, r in values.items()}
+    if name:
+        state_values = Whose(state_values, name)
     return lambda m: {} if m in partly else state_values
 
 
@@ -1615,7 +1617,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    "months_once": months_once}
             continue
         chs = changes(own, hm, direction)
-        s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set())))
+        s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
         share = 100.0 * value / pop if measure == "persons" and pop else None
         sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
