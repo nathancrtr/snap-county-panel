@@ -1242,7 +1242,7 @@ def test_no_row_of_the_real_build_is_named_in_capitals(real_site):
         ("il", "il:cook"): "Cook County",            # COOK COUNTY
     }
     caps = sorted(n for n in named.values() if n and re.search(r"[A-Z]{2,}[a-z]*\s+[A-Z]{2,}|^[A-Z]{3,}$", n))
-    assert caps == ["AESAP", "WPHS"]
+    assert caps == ["AESAP", "DHS", "WPHS"]  # acronyms: Alabama's project, Iowa's department row, Minnesota's agency
     search = {e["source_unit_id"]: e["name"] for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
     assert search["co:08001"] == "Adams County" and search["mn:88"] == "Mille-Lacs-Band Tribe"
     assert real_site["units/co/08001.json"]["page"]["title"] == "Adams County"
