@@ -8,14 +8,18 @@ Changes are cumulative percent changes, 100 * (value / base - 1). Units are
 read from the panel; a state's `state_total` row is not a unit and is never
 summed.
 
-One rule for every change (decided 2026-12-04). A change in any file here is
-a number only where the page would print one: `pages.change_or_reason`, the
-function the pages' own changes come from, gives every change in
-national.json, a state's file and a unit's file. Where either month has no
-complete count or is a one-month event (`periods.BAD_END_FLAGS`: the
-shutdown month, a late issuance, an unexplained spike, a disaster period),
-or the two are in different series, the change is null and `change_reason`
-(`state_change_reason` for a state's own) says why in the page's words.
+One rule for every change. The files refuse a change wherever the page
+does: `pages.change_or_reason`, the function the pages' own changes come
+from, gives every change in national.json, a state's file and a unit's
+file. The page's rule is the one in the design note's decisions (*A
+change*): a dash where either month has no complete count or is a one-month
+event (`periods.BAD_END_FLAGS`: the shutdown month, a late issuance, an
+unexplained spike, a disaster period), or where a series break falls
+between the two. There the change is null, and `change_reason`
+(`state_change_reason` for a state's own, `fns_change_reason` for FNA's)
+says why in the page's words. A unit file's copies of its state's change
+and the country's carry no reason of their own; `dictionary.json` says
+where each one's is.
 
 Usable months (the design's *Months*). A state month is usable for a
 measure when none of its unit rows carries `partial_month` or
@@ -447,6 +451,11 @@ def _check_reconciliation(st: str, measure: str, months: dict[str, _Month], rec:
     return by_month
 
 
+def no_fna_series(measure: str) -> str:
+    """Why a measure FNA does not publish by state has no FNA change, for `fns_change_reason`."""
+    return f"FNA publishes no count of {pages.MEASURE_WORDS[measure]['noun']} by state"
+
+
 def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,
             rec: dict[str, dict] | None, national: dict[str, float | None],
             fns_flags: dict[str, list[str]] | None = None) -> dict:
@@ -470,13 +479,15 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
         # From the base of the month's own segment; a month in a segment with no base (one before
         # a break) is measured from the series' base, which the rule refuses, saying why.
         state_change, why = pages.change_or_reason(own, (bases.get(x.segment) if x else None) or bases.get(SERIES), m)
+        fns_change, fns_why = pages.change_or_reason(fna, BASELINE_MONTH, m) if fns is not None else (None, no_fna_series(measure))
         rows.append({
             "month": m,
             "state_value": state_value,
             "state_change_pct": state_change,
             "state_change_reason": why,
             "fns_value": fns_value,
-            "fns_change_pct": pages.change_or_reason(fna, BASELINE_MONTH, m)[0] if fns is not None else None,
+            "fns_change_pct": fns_change,
+            "fns_change_reason": fns_why,
             "national_change_pct": national.get(m),
             "ratio": ratio(state_value, fns_value) if x and x.complete and fns is not None else None,
             "gap_flag": (rec or {}).get(m, {}).get("gap_flag"),
@@ -506,7 +517,9 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
     # The page's rule for a change, from July 2025 to the latest month: null, with the reason,
     # where the current series has no July 2025 or either month is a one-month event.
     state_change, reason = pages.change_or_reason(_state_rows(months), BASELINE_MONTH, latest) if latest else (None, pages.NO_SHARED_MONTH)
-    fns_change = pages.change_or_reason(_fns_page_rows(fns, fns_flags), BASELINE_MONTH, latest)[0] if state_change is not None else None
+    # FNA's change is given only beside the state's own, so where the state's is refused its reason is FNA's too.
+    fns_change, fns_reason = (pages.change_or_reason(_fns_page_rows(fns, fns_flags), BASELINE_MONTH, latest) if state_change is not None
+                              else (None, reason))
     # The usable months after the headline month, and why each is not it: FNA has no figure yet
     # (fns_missing), or a flag HEADLINE_SKIP_FLAGS names on either series; the page's note under the
     # units table says which.
@@ -527,6 +540,7 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
         "state_change_pct": state_change,
         "state_change_reason": reason,
         "fns_change_pct": fns_change,
+        "fns_change_reason": fns_reason,
         "ratio_at_latest": ratio(months[latest].value, fns[latest]) if latest else None,
         # FNA's revision status of the headline month itself, not of FNA's latest month for the
         # state, which moves past the headline when FNA publishes a month the state has not.

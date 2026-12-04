@@ -1720,6 +1720,80 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
     at = cuyahoga["months"].index("2025-10")
     assert cuyahoga["unit"][at] == pytest.approx(11.6, abs=0.05) and cuyahoga["point_labels"][0]["month"] == "2025-10"
+
+
+@real
+def test_no_change_in_the_real_files_is_null_without_a_stated_reason(real_site):
+    # A row's own change, the state's and FNA's each have a reason field beside them. A unit
+    # file's copy of its state's change has its reason on that month of the state's file, and
+    # the country's change, in a state's or a unit's file, on that month of national.json's
+    # path, as dictionary.json says of each.
+    fields = real_site["dictionary.json"]["fields"]
+    assert "`series.<measure>.months`" in fields["state_change_reason"] and "national.json's `path`" in fields["national_change_pct"]
+    assert {"fns_change_pct", "fns_change_reason"} <= set(fields)
+    country = {r["month"]: r for r in real_site["national.json"]["path"]}
+    assert all((r["change_pct"] is None) == (r["change_reason"] is not None) for r in country.values())
+    nulls = dict.fromkeys(("state", "fns", "fns_unpublished", "own", "state_copy", "national"), 0)
+
+    def national(row, where, unit_measure=None):
+        # The country's change in persons: null in a unit file's other measures, and where the
+        # country's path has no such month or gives a reason for it.
+        if unit_measure not in (None, "persons"):
+            assert row["national_change_pct"] is None, where
+        elif row["national_change_pct"] is None:
+            assert row["month"] not in country or country[row["month"]]["change_reason"], where
+            nulls["national"] += 1
+
+    for rel, d in real_site.items():
+        if rel.startswith("states/"):
+            h = d["headline"]
+            assert (h["state_change_pct"] is None) == (h["state_change_reason"] is not None), rel
+            assert (h["fns_change_pct"] is None) == (h["fns_change_reason"] is not None), rel
+            for measure, series in d["series"].items():
+                for r in series["months"]:
+                    where = (rel, measure, r["month"])
+                    assert (r["state_change_pct"] is None) == (r["state_change_reason"] is not None), where
+                    assert (r["fns_change_pct"] is None) == (r["fns_change_reason"] is not None), where
+                    nulls["state"] += r["state_change_pct"] is None
+                    nulls["fns"] += r["fns_change_pct"] is None
+                    nulls["fns_unpublished"] += r["fns_change_reason"] == f"FNA publishes no count of {words.MEASURE_WORDS[measure]['noun']} by state"
+                    national(r, where)
+        elif rel.startswith("units/"):
+            series = real_site[f"states/{rel[6:8]}.json"]["series"]
+            for measure, path in d["paths"].items():
+                state = {r["month"]: r for r in series[measure]["months"]}
+                for p in path:
+                    where = (rel, measure, p["month"])
+                    assert (p["change_pct"] is None) == (p["change_reason"] is not None), where
+                    if p["state_change_pct"] is None:
+                        assert state[p["month"]]["state_change_reason"], where
+                        nulls["state_copy"] += 1
+                    nulls["own"] += p["change_pct"] is None
+                    national(p, where, measure)
+    # Illinois's 30 months before July 2025 are measured from July 2025, the later month, and
+    # the reason names the break between them.
+    earlier = [r for r in real_site["states/il.json"]["series"]["persons"]["months"] if r["month"] < "2025-07"]
+    assert len(earlier) == 30 and all("July 2025" in r["state_change_reason"] for r in earlier)
+    # Every kind is met in the build, and a measure FNA does not publish says so in every month.
+    assert all(nulls.values()), nulls
+    assert nulls["fns_unpublished"] == sum(len(d["series"][m]["months"]) for rel, d in real_site.items() if rel.startswith("states/")
+                                          for m in d["series"] if m not in ("persons", "households"))
+
+
+@real
+def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the_first_view(real_site):
+    states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
+    # No month's cell says a thing about one row of several, and none says how some rows are computed.
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            said = [n for r in bm["months"] for n in r["notes"]] + [bm["months_note"] or ""]
+            assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
+    # Ohio's rebuilt Defiance and Paulding row, Connecticut's Unknown row and North Carolina's one
+    # county with a mislabeled month: each kept for the table's download.
+    oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
+    assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
+    ct = states["ct"]["by_measure"]["persons"]
+    assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
     # Texas's State Office row is said in its notes section, not under its month table.
     assert states["tx"]["by_measure"]["persons"]["months_note"] is None
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
