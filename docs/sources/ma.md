@@ -37,9 +37,16 @@ clients a month (July 2025: 1,406 and 1,105), which is 0.17 to 0.27 percent of t
 households summed and 0.08 to 0.14 percent of the persons. The workbook's Metadata sheet
 says these "should be added to the total cases and clients count per program". The panel
 adds them as a row with no county, `ma:suppressed`, named Suppressed Counts as the box is
-headed, so the state's sum is the counties' and the withheld counts together. The row is
-printed, not built, and leaves nothing out, so it carries no flag; the counties keep
-`omits_withheld`, since the report does not say how much of the total is each county's.
+headed, so the state's sum is the counties' and the withheld counts together. The name is
+the workbook's heading; the row is not the panel's `suppressed` flag, which marks a null.
+The row is printed, not built, and leaves nothing out, so it carries no flag; the counties
+keep `omits_withheld`, since the report does not say how much of the total is each county's.
+The row adds up withheld cells, not people. A ZIP code's count of cases can be blanked
+while its count of clients is printed (76 SNAP rows in July 2025, and never the other way
+round), so the row's households run above its persons in every month, and it rises and
+falls with how many cells are blanked: its change over time says nothing about
+participation. Its page says both, in its label, and still prints its changes, since the
+page has no rule for withholding a row's change.
 Adding the row raised the ratios to FNA by 0.18 to 0.26 percentage points on households and
 0.08 to 0.14 on persons, and changed no flag.
 
@@ -61,11 +68,18 @@ Decisions (2026-12-03, and 2026-12-04 where marked):
   `derived`, because every row names its county.
 - A county sum that leaves out blanked rows keeps its value and carries `omits_withheld`
   (`src/snap_panel/site/dictionary.py`).
-- The statewide withheld counts are a row with no county, so that the state's sum is the
-  department's own total: the printed counts plus the withheld ones its Metadata sheet says
-  to add (decided 2026-12-04). The row is `ma:suppressed`, named "Suppressed Counts" as the
-  box is headed, as Connecticut's `ct:out_of_state` and Vermont's `vt:unknown` are named as
-  their sources print them; it has no flag, and the counties keep `omits_withheld`.
+- Ruled 2026-12-04: the statewide withheld totals are added as a row with no county, so the
+  state's sum equals the department's own total.
+- Found on 2026-12-04, in all 45 workbooks: the workbook prints no total that includes the
+  withheld counts (every SNAP Grand Total is the sum of the printed cells, and no cell equals
+  that sum plus the box). Its Metadata sheet says of them: "These counts were included in the
+  special information box and should be added to the total cases and clients count per
+  program." The state's sum here is that addition, not a figure the workbook prints.
+- The row is `ma:suppressed`, named "Suppressed Counts" as the box is headed, as
+  Connecticut's `ct:out_of_state` and Vermont's `vt:unknown` are named as their sources print
+  them; it has no flag, and the counties keep `omits_withheld`. `state-notes.yaml` names it
+  as Massachusetts's `withheld_row`, so the state's month table leaves the counties' note
+  that they leave out withheld counts to their own pages.
 - The window starts in January 2023. The list page links 62 earlier months, November 2017
   to December 2022, which are not fetched (§5); they stay out (decided 2026-12-04).
 - Only the sheet `Reported Month Caseload Data ` is read, never a pivot (§6).
@@ -155,7 +169,7 @@ but May 2025's households; the sum's ratio to FNA rises with CLOSED's share of t
   - Each count is blanked on its own (2026-12-04): 57 to 88 SNAP rows a month print `CLIENTS` beside blank `CASES` (76 in July 2025), and no row prints `CASES` beside blank `CLIENTS`. Every one of the 14 counties has at least one blank SNAP cell in each measure in each of the 45 months. The smallest printed SNAP count is 12 in January to May 2023 and 11 from June 2023 on, as the text boxes say; the same holds for TAFDC and EAEDC.
   - The statewide suppressed totals appear only in a text box, e.g. July 2025: "Suppressed Counts SNAP Cases: 1,406 SNAP Clients: 1,105 TAFDC Cases: 1,513 …". They are not broken down by county, so county sums are understated by an unknown share of that.
   - The box is in all 45 files (2026-12-04), repeated in the workbook's drawings: five times in each file of layout A (on `Dashboard`, `County Caseload Summary`, `Cases & Clients by ZIP Code`, `Cases & Clients by City-Town` and `Reported Month Caseload Data `) and six times in each of layout B (`Report Dashboard`, `City-Town Summary`, `Postal ZIP Codes Summary`, `County Summary`, `DTA Local Offices Summary` and `Reported Month Caseload Data `). The copy on `Reported Month Caseload Data ` is the one read, and in every file it agrees with most of the others. In two months one copy still holds the month before: April 2024's `City-Town Summary` has 1,433 and 1,119 (March's) beside 1,354 and 1,132 in the other five, and August 2025's `County Summary` has 1,406 and 1,105 (July's) beside 1,350 and 1,128 in the other five. Each copy prints "SNAP Cases:" and "SNAP Clients:" on lines of their own, the figure with a thousands comma from 1,000, padded with spaces and in some months a tab.
-  - In every file the box's figure for each measure lies between the number of blank SNAP cells of that measure and that number times the threshold less one (July 2025: 323 blank CASES cells, at most 3,230, beside 1,406; 247 blank CLIENTS cells, at most 2,470, beside 1,105), as it must if a blank cell holds 1 to 10 (1 to 11 through May 2023). The Metadata sheet's entry `SUPPRESSED COUNTS` reads: "Disclosed counts suppressed where the total aggregated counts for each ZIP Code were fewer than 11 counts. These counts were included in the special information box and should be added to the total cases and clients count per program. These counts were suppressed to protect privacy and confidentiality." January to June 2023 say "fewer than 12 counts" there; June's Metadata sheet still says 12 while its text boxes say 11 and it prints counts of 11. The parser reads the box into the row `ma:suppressed` (*In brief*).
+  - In every file the box's figure for each measure lies between the number of blank SNAP cells of that measure and that number times the threshold less one (July 2025: 323 blank CASES cells, at most 3,230, beside 1,406; 247 blank CLIENTS cells, at most 2,470, beside 1,105), as it must if a blank cell holds 1 to 10 (1 to 11 through May 2023). The parser refuses a figure outside that bound, but the bound is loose: the box averages 4.05 to 4.71 a blank CASES cell and 4.02 to 5.05 a blank CLIENTS cell, so the bound is two to two and a half times wider than the figures on either side and catches only a misread of about an order of magnitude. A stale figure passes it (April 2024's stale 1,433 lies in 334 to 3,340), and so do the two figures swapped (July 2025's 1,105 and 1,406 fit either way round). What protects the figure is the rule that the raw sheet's copy must be the one most copies print. Nothing in the workbook tells cases from clients in the box beyond its labels, so there is no refusal for a swapped pair. The Metadata sheet's entry `SUPPRESSED COUNTS` reads: "Disclosed counts suppressed where the total aggregated counts for each ZIP Code were fewer than 11 counts. These counts were included in the special information box and should be added to the total cases and clients count per program. These counts were suppressed to protect privacy and confidentiality." January to June 2023 say "fewer than 12 counts" there; June's Metadata sheet still says 12 while its text boxes say 11 and it prints counts of 11. The parser reads the box into the row `ma:suppressed` (*In brief*).
   - The `County Summary` excludes the suppressed counts: it equals the sum of the non-blank cells.
 - **Files are replaced in place.** The January and February 2023 server file names carry `.v2`, the later 2023 to 2025-01 names `.v1`, and from 2025-02 there is no version tag. So DTA has re-uploaded corrected files under the same `/doc/` slug at least once. No change log was found. Archive by content hash.
 - Fetching was fine: 200 for the list page and all 44 files with the project agent. No browser agent was needed and no challenge appeared. A missing doc slug returns a 404 HTML page (87,420 bytes), so check the content type before parsing.

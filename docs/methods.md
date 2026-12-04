@@ -415,7 +415,10 @@ carries `fns_gap`. The cause is unconfirmed. The report has no benefit
 dollars.
 
 The panel takes the report's active and closed cases together, as the
-report's own total does. Read against FNA, active cases alone are within 2
+report's own total does. The withheld counts are not split by status, so
+the figures for active cases alone in this paragraph are sums of the
+printed cells without them, while the ratios for the sum are of the state's
+sum with them. Read against FNA, active cases alone are within 2
 percent of FNA's figure in none of the 44 months (0.950 to 0.973 of its
 households, May 2025 apart, and 0.946 to 0.975 of its persons), and active
 plus closed in all of them but May 2025's households. Closed cases are 1.7
