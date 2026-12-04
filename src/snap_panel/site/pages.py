@@ -2474,8 +2474,8 @@ def side_clause(diff: dict[str, float]) -> str:
     if not above or not below:
         return f", and never {'below' if above else 'above'} it"
     if above == below:
-        return f", above it in {above:,} of them and below it in {below:,}"
-    return f", and {'above' if above > below else 'below'} it in {max(above, below):,} of them"
+        return f", above it in {number_word(above)} of them and below it in {number_word(below)}"
+    return f", and {'above' if above > below else 'below'} it in {number_word(max(above, below))} of them"
 
 
 def lead_claim(agree: dict, shared: int, out: int, span: str, side: str = "") -> str:
@@ -2494,8 +2494,8 @@ def lead_claim(agree: dict, shared: int, out: int, span: str, side: str = "") ->
     if out == shared:
         return f"more than 2 percent from FNA's {every}"
     if 2 * out > shared:
-        return f"more than 2 percent from FNA's in {out:,} of {span}"
-    return f"within 2 percent of FNA's in {shared - out:,} of {span}"
+        return f"more than 2 percent from FNA's in {number_word(out)} of {span}"
+    return f"within 2 percent of FNA's in {number_word(shared - out)} of {span}"
 
 
 def leads(name: str, measures: list[str], claims: dict[str, str]) -> list[str]:
@@ -2516,7 +2516,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
     fns_measures = [m for m in measures if m in FNS_MEASURES and differences(doc["series"][m]["months"])]
     if not fns_measures:
         return None
-    by_measure, outside_months, diffs, claims = {}, set(), {}, {}
+    by_measure, outside_months, diffs, claims, every_out = {}, set(), {}, {}, []
     event_months_of: dict[str, set[str]] = {}
     for measure in fns_measures:
         months = doc["series"][measure]["months"]
@@ -2528,14 +2528,16 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         shared = sorted(pairs)
         out = [m for m in shared if abs(diff[m]) > TOLERANCE_PCT]
         outside_months |= set(out)
+        if len(out) == len(shared):
+            every_out.append(set(shared))
         agree = agreement(pairs)
         whole = add_months(shared[0], len(shared) - 1) == shared[-1]  # no month between them is missing
         if len(shared) == 1:
             span = f"the one month both have published, {month_name(shared[0])}"
         elif whole:
-            span = f"the {len(shared):,} months both have published, {month_name(shared[0])} to {month_name(shared[-1])}"
+            span = f"the {number_word(len(shared))} months both have published, {month_name(shared[0])} to {month_name(shared[-1])}"
         else:
-            span = (f"the {len(shared):,} months from {month_name(shared[0])} to {month_name(shared[-1])} in which the two can be compared")
+            span = (f"the {number_word(len(shared))} months from {month_name(shared[0])} to {month_name(shared[-1])} in which the two can be compared")
         # A one-month event is no measure of how the two counts compare: the line leaves it out,
         # the chart's note says so, and the month keeps its figure in the table under the chart.
         events = {f: [m for m in shared if f in flags_of[m]] for f in NOTED_EVENTS}
@@ -2577,7 +2579,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
     else:
         # A long list is a table; the sentence gives how many months and how far apart.
         first, last = outside[0]["month"], outside[-1]["month"]
-        said = f"Either count is more than 2 percent from FNA's in {len(outside):,} months from {month_name(first)} to {month_name(last)}."
+        said = f"Either count is more than 2 percent from FNA's in {number_word(len(outside))} months from {month_name(first)} to {month_name(last)}."
         # The ranges are of ordinary months: a one-month event is named and left out of them.
         events = sorted({r["month"] for r in outside for k in fns_measures if r["month"] in event_months_of[k]})
         ranges = []
@@ -2594,7 +2596,10 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         # The leads above have said how many months each count has outside the band; this gives
         # how many either has, from when to when, and how far they ran, leaving out a range the
         # hand-written note above gives. With no range to give, it says how many months there are.
-        lead = said
+        # Where the months apart are every month a lead has called apart, and that lead has said
+        # so of every one of them, the count and the span are the lead's own: no sentence repeats
+        # them, and the table keeps the months.
+        lead = None if any(set(outside_months) == e for e in every_out) else said
         if parts:
             which = "either count is" if len(fns_measures) > 1 else "it is"
             lead = (f"In the {number_word(len(outside))} months {which} more than 2 percent from FNA's, {month_name(first)} to "
