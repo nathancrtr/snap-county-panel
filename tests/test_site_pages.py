@@ -536,6 +536,21 @@ def test_a_county_two_rows_serve_is_counted_once_and_neither_row_has_a_share(sit
     assert south["title"] == "South Office" and "residents" not in south["by_measure"]["persons"]["sentence"]
 
 
+def test_a_chart_names_the_one_month_events_it_draws(site):
+    # Colorado's October 2025 is an unexplained spike, drawn: the state chart's note and each
+    # office's say so first, in the month table's words. Arkansas's October 2024 disaster month
+    # is said the same way. A chart with no such month says nothing of the kind.
+    spike = "October 2025: a one-month jump the source does not explain."
+    assert _persons(site, "ye")["chart"]["note"].startswith(spike)
+    assert _table_month(_persons(site, "ye"), "2025-10")["notes"][0].startswith("A one-month jump the source does not explain")
+    assert site["units/ye/a.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == spike
+    assert _persons(site, "yd")["chart"]["note"].startswith("October 2024: marked as a disaster period.")
+    assert site["units/yd/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == "October 2024: marked as a disaster period."
+    assert site["units/ya/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] is None
+    # The shutdown month is the chart's band, already labeled: no sentence.
+    assert "shutdown" not in (_persons(site, "ya")["chart"]["note"] or "")
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
     # 850 / 840 - 1 = 1.190476 percent.
@@ -568,7 +583,8 @@ def test_a_first_release_is_said_only_of_a_month_that_is_one(site):
     assert _table_month(ya, "2025-10")["notes"] == ["FNA's count is a first release"]
     assert _table_month(ya, "2025-09")["notes"] == [] and _table_month(yd, "2025-10")["notes"] == []
     assert ya["chart"]["note"] == "Hollow points are FNA's first release and will be revised."
-    assert yd["chart"]["note"] is None
+    # Arkansas's chart says only why its disaster month looks as it does: nothing of first releases.
+    assert yd["chart"]["note"] == "October 2024: marked as a disaster period."
 
 
 def test_agreement_with_fna_is_computed_for_each_state(site):

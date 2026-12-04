@@ -710,6 +710,37 @@ def extremes_label(values: list[float], end: str) -> str:
     return text[0].upper() + text[1:]
 
 
+# The one-month events a chart's note names: every event but the shutdown month, which the
+# chart's band already labels.
+NOTED_EVENTS = tuple(f for f in BAD_END_FLAGS if f != "shutdown_nov2025")
+EVENT_NOTE_WORDS = 25  # the longest a chart's sentence about its event months may be
+
+
+def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
+    """One sentence naming the event months a chart draws between start and end and what each
+    flag means, in the words of the month table's notes ("October 2025: benefits were issued
+    late, so the count is a fraction of a normal month."). The points stay drawn; this says why
+    they look as they do. None where the chart draws no such month."""
+    by_flag: dict[str, list[str]] = {}
+    for m, r in sorted(rows.items()):
+        if start <= m <= end and r.usable and r.value is not None:
+            for f in NOTED_EVENTS:
+                if f in r.flags:
+                    by_flag.setdefault(f, []).append(m)
+    if not by_flag:
+        return None
+    parts = []
+    for f in NOTED_EVENTS:
+        if f in by_flag:
+            phrase = flag_phrase(f, **words)
+            parts.append(f"{month_list(by_flag[f])}: {phrase[0].lower()}{phrase[1:]}")
+    sentence = "; ".join(parts) + "."
+    sentence = sentence[0].upper() + sentence[1:]
+    if word_count(sentence) > EVENT_NOTE_WORDS:
+        raise PageError(f"a chart's event sentence is over {EVENT_NOTE_WORDS} words: {sentence}")
+    return sentence
+
+
 def chart_rules(breaks: list[str]) -> list[dict]:
     """The vertical rules a chart of counts draws: July 2025, and each break in the series.
     A break in July 2025 itself is one rule."""
@@ -832,6 +863,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             note_bits.append(f"The two lines overlap. The counts are {agreement_words(agree, since)}.")
         rules = chart_rules([break_month] if break_month else [])
         start, end = drawn[0], max(drawn[-1], *fns_drawn) if fns_drawn else drawn[-1]
+        event = event_note(rows, start, end, words)
+        if event:
+            note_bits.insert(0, event)
         chart = {
             "title": f"{mw['title']} in {name}, by month", "note": " ".join(note_bits) or None,
             "start": start, "end": end, "since_2023": start < SINCE,
@@ -1277,7 +1311,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                          "state_changes": s_chs},
             "sentence": sentence,
             "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
-                      "rules": [r for r in rules if start <= r["month"] <= end]},
+                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words)},
             "index": index,
             "month_notes": month_notes,
         }

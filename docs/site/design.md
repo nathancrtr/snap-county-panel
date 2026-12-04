@@ -658,7 +658,11 @@ the page computes nothing but pixel positions. Built 2026-10-23:
         from the series and refused when the series contradicts it).
       - `agreement`: `kind` (`same` or `within`), `pct`, and the `months`,
         `first` and `last` it covers, the months the chart draws.
-      - `chart`: `title`, `note`, `start`, `end`, `since_2023` (whether a
+      - `chart`: `title`, `note` (first, one sentence of 25 words or fewer
+        naming each one-month event the chart draws and what it means, in
+        the month table's words, as "October 2025: benefits were issued
+        late, so the count is a fraction of a normal month."; the shutdown
+        month is the band and is not named), `start`, `end`, `since_2023` (whether a
         control for "since 2023" is worth offering), `lines` and `rules`
         (July 2025, and each break). The chart's values are the `series`
         the state file already carries.
@@ -707,7 +711,8 @@ the page computes nothing but pixel positions. Built 2026-10-23:
       `notes_link`, `notes_anchor`, and `by_measure`: `headline` (as a
       state's, with `state_changes`, the state's changes over the same
       months), `sentence` (the opening sentences: the count and its month,
-      the share of residents, the changes, the state's), `chart`, `index`
+      the share of residents, the changes, the state's), `chart` (with
+      `note`, the same sentence for the row's own event months, or null), `index`
       (the row and its state, each 100 at the first month both are drawn:
       `base_month`, `title`, and `months`, `unit` and `state` as parallel
       lists) and `month_notes` (month to the row's own flags in words).
@@ -874,11 +879,6 @@ Items 1 to 6 were closed by 2026-10-29 and are kept as history.
 6. **Going public.** Decided 2026-10-28 and built 2026-10-29: the
    repository goes public with its README, dictionary and licenses, and
    the downloads sit beside the JSON.
-7. **The page's open items** (2026-12-03). A chart's note names no
-   one-month event drawn on it, so Ohio's October 2025, issued late, is a
-   plunge the chart does not explain (the month table and the headline
-   note do). The FNA column of a state's month table does not link FNA's
-   file, as the home page's FNA counts do.
 
 ## Not in v1, recorded so it is not folded in
 
