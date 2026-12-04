@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ma/2026-12-04/2023-01_DTA_ZIPCODE_Report_JAN_2023.v2.xlsx",
+  "url": "https://www.mass.gov/doc/caseload-by-zip-code-report-january-2023/download",
+  "raw_sha256": "b2ca3ec2431ff48c9d011f0e6b8809a4598e4a7902edd40b370bf76dfd32a63c",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "January 2023, the first month of the window, in the earlier layout (no LOCAL_OFFICE column); its County Caseload Summary pivot totals SNAP, TAFDC and EAEDC together, the hazard the parser avoids by reading the raw table; a served name with a version tag (.v2); a Nantucket ZIP code in Dukes County"
+}
