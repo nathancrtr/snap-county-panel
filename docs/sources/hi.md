@@ -15,17 +15,20 @@ and Kalawao County, which has no row. Status `confirmed`.
 
 ## In brief
 
-Hawaii (49 summaries, one or more editions of each state fiscal year from SFY 2020 to SFY
+Hawaii (48 summaries, one or more editions of each state fiscal year from SFY 2020 to SFY
 2027, in PDF, xls and xlsx; 84 months in the panel, 2019-10 to 2026-09, 81 with figures)
 equals FNA's persons in 70 of the 80 months both have and households in 69, and is within
 0.1 percent in all but three months for persons and four for households. July 2025: 165,536
 persons and 84,847 households, equal to FNA. September 2023 carries `fns_gap` on both:
 164,975 persons and 88,431 households against FNA's 173,570 and 91,581 (ratios 0.950 and
-0.966), while Hawaii's benefits that month are 14 percent above FNA's. It is the month after
-the Maui wildfires of August 2023; neither file says whether either count includes disaster
-benefits, and the cause is unconfirmed. The other months over 0.1 percent apart are January
-2024 (persons 1.016, households 1.014), July 2024 (0.992 and 0.992) and, for households,
-September 2021 (0.998). September 2026 is `fns_missing`.
+0.966), the month the two counts are furthest apart on either measure, while Hawaii's
+benefits that month are 14 percent above FNA's. Hawaii's count rose into September 2023 in
+every branch (persons from August: Oahu 4.2 percent, Hawaii 3.5, Kauai 4.0, Maui Branch 10.4;
+households 4.1, 3.7, 4.5 and 10.9), and FNA's September figures are close to Hawaii's for
+October (172,031 persons and 92,286 households). Neither file says why, and no cause is
+claimed. The other months over 0.1 percent apart are January 2024 (persons 1.016,
+households 1.014), July 2024 (0.992 and 0.992) and, for households, September 2021 (0.998).
+September 2026 is `fns_missing`.
 
 Benefits are the summaries' "COUPON ISSUANCE", whole dollars, gross; they run 0.4 to 1.9
 percent above FNA's net cost in most months. August 2021 is 0.740 (FNA $111,129,861 against
@@ -54,27 +57,45 @@ July 2021, and come back in April 2023 (3,105 and 12,422). Households rose 8.0 p
 May 2020 while persons rose 3.6, and fell 4.4 percent into April 2023 while persons fell 0.4,
 so the average household was about 4 percent smaller for the stretch. Persons were not
 affected. FNA's file prints the same households, so the ratio to FNA is 1 on both sides.
-There is no `series_break`: the stretch ends before the July 2025 baseline, and
-`scripts/check_series_continuity.py hi 2023-04 --first 2019-10` (and at 2020-05) finds no
-branch far from its own history. By branch, average household size moved -4.1, -3.1, -5.9
-and -5.8 percent into May 2020 (Oahu, Hawaii, Kauai, Maui) and +4.0, +3.9, +5.5 and +5.3
-into April 2023: the same direction everywhere, larger in the two small branches both times.
+There is no `series_break`: the stretch ends before the July 2025 baseline. The evidence for
+the stretch is the household-size arithmetic alone. `scripts/check_series_continuity.py hi
+2023-04 --first 2019-10` (and at 2020-05) cannot judge it: its output says that fewer than 10
+units with 500 or more at 2025-07 have a value in both months, so it has no usable state
+sum, and its ratio to FNA steps by +0.0000 because FNA prints the same households. Average
+household size (persons per household) changed by branch, in percent:
+
+| | Oahu | Hawaii | Kauai | Maui Branch | State |
+|---|---|---|---|---|---|
+| April to May 2020 | -4.1 | -3.1 | -5.9 | -5.8 | -4.1 |
+| March to April 2023 | +4.0 | +3.9 | +5.5 | +5.3 | +4.2 |
+
+The same direction in every branch, and larger in the two small branches both times.
 
 Decisions (2026-12-04):
 
 - **The window starts in October 2019**, so the SFY 2020 to 2022 PDFs are read too.
-- **Every upload the media listings offer from SFY 2020 is archived** and the newest copy of
+- **Every summary the media listings offer from SFY 2020 is archived** and the newest copy of
   each month is read: the edition posted last, by the listing's `modified` date, then the
-  archive date. April 2020 is the one month two editions print differently.
+  archive date. April 2020 is the one month two readable editions print differently.
 - **The category columns are not parsed**; they are read only to check each table.
-- **The source joins the weekly fetch**: a refetch of unchanged files stores nothing.
+- **The source is to join the weekly scheduled fetch** (decided 2026-12-03; pending, tracked
+  in issue #7). A fetch downloads a summary only when its address is new to the fetch log or
+  the listing dates its last modification after its last fetch, and names each one it passes
+  over.
 
 What the parser names (`parse/hi.py`), each stopping the parse if it changes:
 
 - `NOT_A_SUMMARY`: `wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf` is DHS's financial
   and compliance audit for the year to June 30, 2022, 126 pages; December 2022 is in the BESSD
-  site's file of the same name. It was archived before this was known; the fetch still asks
-  for it weekly, in case the address is ever given the summary.
+  site's file of the same name. The copy archived on 2026-12-04, before this was known, stays
+  in the archive and is not read. The fetch names the address in its output and does not
+  download it (`fetch/hi.py` `NOT_SUMMARIES`).
+- `REVISED`: April 2020, whose Kauai Branch GA issuance the SFY 2020 summary of June 2020
+  prints as 474,410 and that of July 2020 as 47,410 (section 6). An edition that prints any
+  other month differently from the edition posted before it stops the parse, because the year
+  comes from the file's name and a file posted under another year's name would otherwise
+  replace that year's months. A cumulative edition that does not report a month an earlier
+  edition of its year reports stops it too, unless `NOT_READ` names the page.
 - `OUT_OF_ORDER`: the SFY 2025 summary posted in March 2025 prints January's pages first.
 - `NOT_READ`: February 2020's issuance table in the SFY 2020 summary of June 2020 (rows of
   four or five figures; the July 2020 edition prints it whole), and August 2020 in the SFY
@@ -123,10 +144,13 @@ What the parser names (`parse/hi.py`), each stopping the parse if it changes:
 - On 2026-12-04 the landing page linked SFY 2027 (`bessd/files/2026/10/SFY-2027-SUMMARY-1.xls`)
   back to SFY 2020 (`wp-content/uploads/2020/07/SFY-2020-PART-SUMMARY.pdf`), SFY 2021
   (`2021/05/SFY-2021-SUMMARY.pdf`) and SFY 2022 (`2022/12/SFY-2022-SUMMARY.pdf`), and the two
-  listings named 49 summaries from SFY 2020 on (37 on the main site, 12 on the BESSD site),
-  every one answering 200. `fetch hi` archives the two listings and all 49; it reads the
-  landing page without storing it, because Cloudflare's per-request tokens change its bytes
-  on every request, and stops if the page links a summary the listings do not name.
+  listings named 49 files as summaries from SFY 2020 on (37 on the main site, 12 on the BESSD
+  site), every one answering 200: 48 summaries and DHS's 2022 audit, posted on the main site
+  as `SFY-2023-SUMMARY-dec.pdf`. `fetch hi` archived the two listings and all 49 that day. It
+  now passes over the audit and downloads a summary only when its address is new or the
+  listing dates it after its last fetch. It reads the landing page without storing it,
+  because Cloudflare's per-request tokens change its bytes on every request, and stops if the
+  page links a summary the listings do not name.
 
 ## 2. Format
 
@@ -171,7 +195,7 @@ branch subtotal, and the state.
 | `Maui` | `Maui Island` | part of Maui County |
 | `Molokai` | `Molokai Island` | part of Maui County |
 | `Lanai` | `Lanai Island` | part of Maui County |
-| `MB` | `Maui Branch` | Maui County, 15009 |
+| `MB` | `Maui Branch` | Maui County (15009) and Kalawao County (15005), no single code |
 | `STATE` | `STATE` | state total |
 
 - The acronym key defines `MB` as "Maui Branch (consists of Maui, Molokai and
@@ -252,10 +276,18 @@ assistance category.
   `ccc1ddf2bf5eb075`), holding July to September 2026. So the same URL can
   serve different months over time. Elsewhere the agency uploads a new path
   each time. Archive every vintage by content hash.
-- **Revisions:** the two SFY 2026 vintages compared (xls 2026/03, xlsx
-  2026/06) agree for July 2025 to January 2026 on state and branch persons and
-  households; the two SFY 2027 vintages are identical. No revision seen, but
-  only these were compared.
+- **Revisions:** April 2020 is the one month two readable editions print differently. The
+  Kauai Branch's GA issuance is 474,410 on page 92 of the SFY 2020 summary posted 2020-06-24
+  (`SFY-2020-july-may-SUMMARY.pdf`) and 47,410 on page 92 of the one posted 2020-07-17
+  (`SFY-2020-PART-SUMMARY.pdf`), so KB's TOTAL goes from 2,694,032 to 2,267,032 and STATE's
+  from 41,674,753 to 41,247,753; persons and households are the same in both. February 2020
+  prints differently too: on page 72 of the June 2020 edition the issuance table is
+  incomplete (only TANF, TAONF and GA in most rows, a STATE TOTAL of 5,072,932 against
+  36,121,493 in the July 2020 edition), and two figures it does print differ (OB's SSI
+  2,000,537 against 2,022,537, KB's TANF 64,699 against 67,699); its persons and households
+  are the same. That page is not read (`NOT_READ`). Every other month that two or more
+  archived editions report prints alike in all of them (compared 2026-12-04 over every
+  archived file).
 - **Year is not in the xls sheets.** Sheet names are `JUL` … `JUN` and rows 1
   and 2 are empty; the year comes only from the SFY in the file name or link
   text (SFY 2027 = July 2026 to June 2027). The xlsx titles carry month and

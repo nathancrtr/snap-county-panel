@@ -53,7 +53,7 @@ QUANTIZE = 1_000_000
 
 # state FIPS -> (west, south, east, north) in degrees: the part of the state the map draws.
 # Honolulu County includes the Northwestern Hawaiian Islands, specks of land reaching 1,900 km
-# northwest of Kauai to longitude 178 W, with no resident population. Drawn whole they set the
+# northwest of Kauai to longitude 178 W. Drawn whole they set the
 # map's extent and shrink the eight main islands to a few pixels, so Hawaii's map is cut at
 # 161 W (decided 2026-12-04). The cut changes only what is drawn: the Oahu Branch's count and
 # population are Honolulu County's whole.

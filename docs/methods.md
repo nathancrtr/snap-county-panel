@@ -306,15 +306,18 @@ compared.
 county each, and the Maui Branch covers Maui County and Kalawao County, which
 has no row of its own, so the page draws the two as one area. Each state
 fiscal year's summary is reposted as months are added, and every copy is
-archived. Persons and households equal FNA's in about 70 of 80 months and are
-within 0.1 percent in all but three. September 2023, the month after the Maui
-wildfires, is 5.0 percent below FNA on persons and 3.4 percent on households,
-and the cause is unconfirmed. From May 2020 to March 2023 the summaries count
-households on another basis, which makes the average household about 4
-percent smaller; persons are not affected, and FNA prints the same
-households. May and June 2021 and June 2026 are published nowhere and are
-null. Dollars run 0.4 to 1.9 percent above FNA's in most months; August 2021,
-26 percent below, carries `fns_benefits_diverge`.
+archived. Persons equal FNA's in 70 of the 80 months compared and households
+in 69, and they are within 0.1 percent in all but three months for persons
+and four for households. September 2023, the month the two counts are
+furthest apart, is 5.0 percent below FNA on persons and 3.4 percent on
+households. Hawaii's count rose that month in every branch, and FNA's
+September figures are close to Hawaii's for October; no cause is claimed.
+From May 2020 to March 2023 the summaries count households on another basis,
+which makes the average household about 4 percent smaller; persons are not
+affected, and FNA prints the same households. May and June 2021 and June 2026
+are published nowhere and are null. Dollars run 0.4 to 1.9 percent above
+FNA's in most months; August 2021, 26 percent below, carries
+`fns_benefits_diverge`.
 
 **Illinois** reports by office. Twenty-one offices serve one county, 32
 serve several, and Cook County is one row. Its series breaks in July 2025,
