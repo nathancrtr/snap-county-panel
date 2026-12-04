@@ -242,6 +242,24 @@ def citation_block(cff: dict, built_from: dict | None = None, today: datetime.da
     return {"text": text, "url": url, "doi": doi, "version": None if version is None else str(version)}
 
 
+# The licenses CITATION.cff lists, as the footer names them.
+LICENSE_NAMES = {"CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), "MIT": ("the MIT License", None)}
+
+
+def license_block(cff: dict) -> dict:
+    """The license sentence every page's footer prints, and the link in it: the data and
+    the documentation under CC BY 4.0, the code under the MIT License, as CITATION.cff lists
+    them. A license listed there that the sentence does not name stops the build, so the
+    footer cannot go on saying less than the file."""
+    listed = set(cff.get("license") or [])
+    if listed != set(LICENSE_NAMES):
+        raise SiteDataError(f"CITATION.cff lists the licenses {sorted(listed)} and the footer's sentence names {sorted(LICENSE_NAMES)}")
+    name, url = LICENSE_NAMES["CC-BY-4.0"]
+    text = (f"The data and the documentation are under {name}, free to use for anything with attribution. "
+            f"The code is under {LICENSE_NAMES['MIT'][0]}, and the archived state files are as the agencies published them.")
+    return {"text": text, "link": name, "url": url}
+
+
 def axis(panel: pl.DataFrame) -> dict:
     """The x axis every chart shares: January 2025 to the latest month any persons series holds a value."""
     end = panel.filter((pl.col("measure") == "persons") & pl.col("value").is_not_null())["month"].max()

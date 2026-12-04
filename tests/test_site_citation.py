@@ -2,10 +2,11 @@
 
 import datetime
 
+import pytest
 import yaml
 
 from snap_panel.paths import REPO_ROOT
-from snap_panel.site.data import citation_block
+from snap_panel.site.data import SiteDataError, citation_block, license_block
 
 ONE = {
     "authors": [{"family-names": "Carter", "given-names": "Nathan"}],
@@ -50,3 +51,20 @@ def test_the_repository_file_parses():
     assert c["url"].startswith("https://")
     # Before the first release the file has no version; the release PR adds it with the date.
     assert ("version" in cff) == ("date-released" in cff)
+
+
+def test_the_footers_license_sentence_names_the_licenses_citation_cff_lists():
+    # The sentence is the footer's, with the one link in it; the page prints it as it is.
+    block = license_block({"license": ["MIT", "CC-BY-4.0"]})
+    assert block == {
+        "text": ("The data and the documentation are under CC BY 4.0, free to use for anything with attribution. "
+                 "The code is under the MIT License, and the archived state files are as the agencies published them."),
+        "link": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}
+    assert block["text"].count(block["link"]) == 1
+    # A license added to CITATION.cff, or dropped from it, stops the build until the sentence says so.
+    for listed in (["MIT"], ["MIT", "CC-BY-4.0", "ODbL-1.0"], None):
+        with pytest.raises(SiteDataError, match="CITATION.cff lists the licenses"):
+            license_block({"license": listed})
+    # The repository's own file passes.
+    cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert license_block(cff) == block
