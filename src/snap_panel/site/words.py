@@ -1,0 +1,299 @@
+"""The page's words (docs/site/design.md, *Decisions (2026-12-03)*, decision 5):
+how a number, a month and a flag are said, in one place, so every sentence
+`site data` builds says them the same way and pytest can read them.
+
+- Counts carry thousands separators, percent changes one decimal and a true
+  minus sign, months are "October 2026" and dates "December 2, 2026".
+- `FLAG_PHRASES` maps every flag in `site/dictionary.py` to the phrase a
+  month table's notes column prints for it, or to None, explicitly, where the
+  flag says nothing a reader needs in a row. A flag with no entry stops the
+  build (`flag_phrase`), so a new parser flag cannot reach a table as a code
+  name or vanish from it unnoticed.
+- `GLOSSARY` gives each flag the term and the explanation the notes page's
+  glossary prints, the code name beside it in parentheses. An explanation is
+  the dictionary's gloss unless that gloss uses a word the pages do not.
+- `check_words` is the build's own refusal of a flag code name, "unit",
+  "jurisdiction", "funding lapse", "flagged" or a backtick in any sentence
+  this module's callers emit.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from snap_panel.site.dictionary import FLAGS
+
+MINUS = "−"
+DASH = "—"
+MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August",
+               "September", "October", "November", "December")
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+
+
+class WordsError(ValueError):
+    pass
+
+
+# --- numbers, months, lists ---------------------------------------------------------
+
+
+def month_name(month: str) -> str:
+    """2026-10 -> October 2026."""
+    return f"{MONTH_NAMES[int(month[5:7]) - 1]} {month[:4]}"
+
+
+def month_only(month: str) -> str:
+    return MONTH_NAMES[int(month[5:7]) - 1]
+
+
+def date_name(day: str) -> str:
+    """2026-12-02 -> December 2, 2026."""
+    return f"{MONTH_NAMES[int(day[5:7]) - 1]} {int(day[8:10])}, {day[:4]}"
+
+
+def add_months(month: str, k: int) -> str:
+    i = int(month[:4]) * 12 + int(month[5:7]) - 1 + k
+    return f"{i // 12:04d}-{i % 12 + 1:02d}"
+
+
+def count(value: int | None) -> str:
+    return DASH if value is None else f"{value:,}"
+
+
+def signed_pct(value: float | None, digits: int = 1) -> str:
+    """A change as the page prints it beside a count: −33.1%, +2.0%, 0.0%, or a dash for none."""
+    if value is None:
+        return DASH
+    r = round(value, digits)
+    if r == 0:
+        return f"{0:.{digits}f}%"
+    return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}%"
+
+
+def signed_number(value: float, digits: int = 1) -> str:
+    """A change inside a sentence that ends in "percent": −33.1."""
+    r = round(value, digits)
+    if r == 0:
+        return f"{0:.{digits}f}"
+    return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}"
+
+
+def number_word(n: int) -> str:
+    return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else f"{n:,}"
+
+
+def words_list(items: list[str], conj: str = "and") -> str:
+    if len(items) <= 1:
+        return "".join(items)
+    if len(items) == 2:
+        return f"{items[0]} {conj} {items[1]}"
+    return ", ".join(items[:-1]) + f" {conj} {items[-1]}"
+
+
+def month_list(months: list[str], conj: str = "and") -> str:
+    """Months in words, a run of consecutive months as a range and a year said once where
+    every month shares it: "September and October 2026", "January to June 2025",
+    "November 2025 and March 2026"."""
+    months = sorted(months)
+    if not months:
+        return ""
+    runs: list[list[str]] = []
+    for m in months:
+        if runs and add_months(runs[-1][-1], 1) == m:
+            runs[-1].append(m)
+        else:
+            runs.append([m])
+    one_year = len({m[:4] for m in months}) == 1
+    name = month_only if one_year else month_name
+    parts = []
+    for run in runs:
+        if len(run) >= 3:
+            parts.append(f"{name(run[0])} to {name(run[-1])}")
+        else:
+            parts.extend(name(m) for m in run)
+    return words_list(parts, conj) + (f" {months[0][:4]}" if one_year else "")
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+# --- measures -------------------------------------------------------------------------
+
+# The page's measures in words: the control's label, the noun in a sentence, a chart's title.
+MEASURE_WORDS: dict[str, dict[str, str]] = {
+    "persons": {"label": "People", "noun": "people", "title": "People receiving SNAP"},
+    "households": {"label": "Households", "noun": "households", "title": "Households receiving SNAP"},
+    "persons_adults": {"label": "Adults", "noun": "adults", "title": "Adults receiving SNAP"},
+    "persons_children": {"label": "Children", "noun": "children", "title": "Children receiving SNAP"},
+}
+
+# --- flags ----------------------------------------------------------------------------
+
+# The four flags that mark one month as an event: a headline never sits on such a month and
+# no change starts or ends on one (`periods.BAD_END_FLAGS`, which `site/pages.py` checks this
+# against). Each with its words inside "no change is printed because ...".
+EVENT_WORDS: dict[str, str] = {
+    "shutdown_nov2025": "{month} is the government shutdown month",
+    "issuance_delayed": "benefits for {month} were issued late",
+    "unexplained_spike": "{month} has a one-month jump the source does not explain",
+    "disaster_period": "{month} is marked as a disaster period",
+}
+
+FIRST_RELEASE = "FNA's count is a first release"
+FNA_NOT_YET = "FNA has not yet published this month"
+FNA_BEFORE = "Earlier than the FNA counts held here"
+FNA_NONE = "No FNA count for this month"
+
+# flag -> the phrase a month table's notes column prints, or None where the flag says
+# nothing a reader needs in a row. {one} and {many} are the state's word for its rows.
+# In a state's table a phrase that holds for only some of its rows is followed by how many.
+FLAG_PHRASES: dict[str, str | None] = {
+    # coverage
+    "partial_month": "Not every {one} reported",
+    "not_reported": "No count published",  # a state's table names the rows instead (site/pages.py)
+    "suppressed": "Withheld by the source",
+    "before_series_break": "Earlier series",
+    "after_series_break": None,  # the break month's own row says a new series begins
+    # event
+    "issuance_delayed": "Benefits were issued late, so the count is a fraction of a normal month",
+    "unexplained_spike": "A one-month jump the source does not explain",
+    "disaster_period": "Marked as a disaster period",
+    "source_defect": "The source's own figure is wrong",
+    "series_break": "A new series begins this month",
+    "component_mismatch": "The printed total differs from the sum of its parts",
+    "state_funds_in_benefits": None,  # benefit dollars, which no page prints
+    "redets_extended_storm": "Renewals extended a month for Tropical Storm Arthur",
+    "effective_month_disputed": "The two departments date this page a month apart",
+    # pair
+    "fns_gap": None,  # the difference column prints the percent
+    "fns_partial": None,  # the incomplete month says it
+    "fns_missing": FNA_NOT_YET,  # a state's table says which of three it is (site/pages.py)
+    "fns_benefits_diverge": None,  # benefit dollars
+    # series: true of every row of a series, so said once, in the state's notes
+    "includes_state_funded": None,
+    "month_end_count": None,
+    "issuance_month": None,
+    "state_total": None,
+    "cohort_month": None,
+    "closure_effective_month": None,
+    # series, but true of some rows only
+    "pdf_series": "From the state's earlier PDF reports",
+    "derived": "Computed from figures the source prints",
+    "from_prior_month_column": "Read from a later report's prior-month column",
+    "from_year_ago_column": "Read from a later report's year-ago column",
+    # band
+    "shutdown_nov2025": "Government shutdown month",
+    # revision
+    "fns_preliminary": FIRST_RELEASE,
+    "fns_initial": FIRST_RELEASE,
+    # note
+    "cents_rounded": None,  # benefit dollars
+    "reportmonth_mismatch": "The source's own month column names the month before; the sheet's month is kept",
+}
+
+
+def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
+    """The flag's phrase for a table row, None where it has none on purpose. A flag with no
+    entry is refused."""
+    if flag not in FLAG_PHRASES:
+        raise WordsError(f"no phrase for the flag {flag} in site/words.py FLAG_PHRASES")
+    phrase = FLAG_PHRASES[flag]
+    return None if phrase is None else phrase.format(one=one, many=many)
+
+
+# flag -> (the glossary's term, its explanation or None for the dictionary's gloss). Flags that
+# share a term are one entry with both code names.
+GLOSSARY: dict[str, tuple[str, str | None]] = {
+    "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
+    "not_reported": ("No count published", None),
+    "suppressed": ("Withheld by the source", None),
+    "before_series_break": ("Earlier series", "The month falls before a break in the series that comes at or before July 2025, so it belongs to an earlier series and is not drawn."),
+    "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
+    "issuance_delayed": ("Benefits issued late", None),
+    "unexplained_spike": ("A one-month jump the source does not explain", None),
+    "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
+    "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
+    "series_break": ("A new series begins", None),
+    "component_mismatch": ("The printed total differs from the sum of its parts", None),
+    "state_funds_in_benefits": ("State money in the benefit dollars", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the government shutdown. The report does not say how much of it is in each county."),
+    "redets_extended_storm": ("Renewals extended for a storm", None),
+    "effective_month_disputed": ("The two departments date this page a month apart", None),
+    "fns_gap": ("More than 2 percent from FNA", "Persons or households differ from FNA's state figure by more than 2 percent this month."),
+    "fns_partial": ("Incomplete, so not compared with FNA", None),
+    "fns_missing": ("No FNA count for this month", "The state has reported the month and FNA has no count for it: FNA has not yet published the month, or the month is earlier than the FNA counts held here, which start in October 2019."),
+    "fns_benefits_diverge": ("Benefit dollars far from FNA's", None),
+    "includes_state_funded": ("Includes state-funded food assistance", None),
+    "month_end_count": ("Counted at the end of the month", None),
+    "issuance_month": ("Dated by the month benefits were issued", None),
+    "pdf_series": ("From the state's earlier PDF reports", None),
+    "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, or a combined row as the sum of its counties' rows)."),
+    "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in."),
+    "from_prior_month_column": ("Read from a later report's prior-month column", None),
+    "from_year_ago_column": ("Read from a later report's year-ago column", None),
+    "cohort_month": ("Dated by the month a report or renewal fell due", None),
+    "closure_effective_month": ("Dated by the month a closure took effect", None),
+    "shutdown_nov2025": ("Government shutdown month", "November 2025. The federal government was shut down from October 1 to November 12, 2025."),
+    "fns_preliminary": ("First release", "FNA calls the month's figure preliminary or initial and will revise it."),
+    "fns_initial": ("First release", "FNA calls the month's figure preliminary or initial and will revise it."),
+    "cents_rounded": ("Cents rounded", None),
+    "reportmonth_mismatch": ("The source's month column names the month before", None),
+}
+
+
+def glossary(flags: list[str]) -> list[dict]:
+    """The notes page's glossary for the flags the panel uses, in the dictionary's order, one
+    entry per term: the term, its explanation in words, and the code names it stands for."""
+    out: list[dict] = []
+    by_term: dict[str, dict] = {}
+    for flag in (f for f in FLAGS if f in set(flags)):
+        if flag not in GLOSSARY:
+            raise WordsError(f"no glossary entry for the flag {flag} in site/words.py GLOSSARY")
+        term, text = GLOSSARY[flag]
+        text = text or FLAGS[flag][1]
+        if term in by_term:
+            if by_term[term]["text"] != text:
+                raise WordsError(f"the glossary term {term!r} has two explanations")
+            by_term[term]["codes"].append(flag)
+            continue
+        by_term[term] = {"term": term, "text": text, "codes": [flag]}
+        out.append(by_term[term])
+    unknown = sorted(set(flags) - set(FLAGS))
+    if unknown:
+        raise WordsError(f"flags with no entry in site/dictionary.py: {unknown}")
+    return out
+
+
+# --- the refusal ----------------------------------------------------------------------
+
+# Words no sentence these pages print may carry. Code names are the dictionary's flags that
+# cannot be mistaken for a word (those with an underscore).
+_CODE_NAMES = sorted(f for f in FLAGS if "_" in f)
+BANNED = re.compile(
+    r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|\b(?:" + "|".join(map(re.escape, _CODE_NAMES)) + r")\b",
+    re.IGNORECASE,
+)
+# Keys whose strings are identifiers, names as a source prints them, paths or code names kept
+# for the download, never sentences.
+NOT_SENTENCES = frozenset({
+    "id", "key", "anchor", "about", "codes", "code", "source_id", "source_unit_id", "state_fips", "measure", "kind",
+    "month", "from_month", "to_month", "base_month", "start", "end", "first", "last", "from", "to", "whose",
+    "path", "name", "fetched_on", "panel", "units", "segment", "county_fips",
+})
+
+
+def check_words(obj: Any, where: str) -> None:
+    """Refuse a banned word in any string of obj, a nest of dicts and lists, except under
+    the keys of NOT_SENTENCES."""
+    if isinstance(obj, str):
+        hit = BANNED.search(obj)
+        if hit:
+            raise WordsError(f"{where}: {hit.group(0)!r} in a sentence the page prints: {obj!r}")
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k not in NOT_SENTENCES:
+                check_words(v, f"{where}.{k}")
+    elif isinstance(obj, (list, tuple)):
+        for i, v in enumerate(obj):
+            check_words(v, f"{where}[{i}]")
