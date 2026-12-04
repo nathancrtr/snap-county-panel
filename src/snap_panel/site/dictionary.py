@@ -132,12 +132,61 @@ FLAGS: dict[str, tuple[str, str]] = {
     "reportmonth_mismatch": ("note", "The row's report-month column names the month before its sheet; the sheet's month is kept, and the state's summary totals agree with it."),
 }
 
+# Who each source counts as an adult or a child, one group per answer (decided 2026-12-03).
+# A group is (its words in the measure's dictionary entry, source_id -> the clause the page
+# prints beside the measure control when that measure is chosen). The entry in MEASURES is
+# assembled from the groups' words, so the dictionary and the clauses cannot disagree
+# silently: tests/test_site_pages.py checks that each group's words name exactly its states
+# and that the assembled entries are the wording ruled on in October 2026. A clause is 15
+# words or fewer and is written from docs/sources/<st>.md.
+_UNDEFINED = "{state}'s report does not say who it counts as {who}."
+DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
+    "persons_adults": (
+        ("18 and over where it says so (Louisiana, South Dakota, and Oregon's persons less those under 18)", {
+            "la": "Louisiana counts people 18 and over as adults.",
+            "sd": "South Dakota counts people 18 and over as adults.",
+            "or": "Oregon prints no count of adults; this is its people less those under 18.",
+        }),
+        ("over 22 in Ohio", {"oh": "Ohio counts people over 22 as adults."}),
+        ("undefined in Arizona, Florida, Michigan and New Jersey",
+         {st: _UNDEFINED.format(state=name, who="an adult") for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
+        ("Missouri's is persons less children", {"mo": "Missouri prints no count of adults; this is its people less its children."}),
+    ),
+    "persons_children": (
+        ("under 18 where it says so (Louisiana, Oregon, South Dakota)", {
+            "la": "Louisiana counts people under 18 as children.",
+            "or": "Oregon counts people under 18 as children.",
+            "sd": "South Dakota counts people under 18 as children.",
+        }),
+        ("under 22 and living with a parent in Ohio", {"oh": "Ohio counts people under 22 who live with a parent as children."}),
+        ("undefined in Arizona, Florida, Michigan and New Jersey",
+         {st: _UNDEFINED.format(state=name, who="a child") for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
+        ("Missouri's probably excludes disabled children (docs/sources/mo.md)", {"mo": "Missouri's children column probably leaves out disabled children."}),
+    ),
+}
+
+
+def _defined(frame: str, measure: str) -> str:
+    return frame.format(*(words for words, _ in DEFINITIONS[measure]))
+
+
+def measure_clause(measure: str, source_id: str) -> str | None:
+    """The clause the page prints beside the measure control for a measure whose definition
+    the source leaves open or sets itself; None for a measure with no DEFINITIONS entry."""
+    if measure not in DEFINITIONS:
+        return None
+    for _, clauses in DEFINITIONS[measure]:
+        if source_id in clauses:
+            return clauses[source_id]
+    raise KeyError(f"{measure}: no clause for {source_id} in site/dictionary.py DEFINITIONS")
+
+
 MEASURES: dict[str, str] = {
     # the page's series
     "persons": "People receiving SNAP in the month (the source's recipients, participants, clients or eligible individuals).",
     "households": "Households, or cases, receiving SNAP in the month.",
-    "persons_adults": "Recipients the source counts as adults: 18 and over where it says so (Louisiana, South Dakota, and Oregon's persons less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's is persons less children.",
-    "persons_children": "Recipients the source counts as children: under 18 where it says so (Louisiana, Oregon, South Dakota), under 22 and living with a parent in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's probably excludes disabled children (docs/sources/mo.md).",
+    "persons_adults": _defined("Recipients the source counts as adults: {}, {}, {}; {}.", "persons_adults"),
+    "persons_children": _defined("Recipients the source counts as children: {}, {}, {}; {}.", "persons_children"),
     "benefits_usd": "Benefits issued for the month, in whole dollars; the states publish gross issuance and FNA a net cost, so the two differ by about 1 percent.",
     # components and subsets
     "persons_age_0_4": "Recipients aged 0 to 4.",
