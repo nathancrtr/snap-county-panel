@@ -304,9 +304,12 @@ flagged. Adding TBA raised it by 0.02 to 0.15 percent; before, three months
 of 2024 fell just below FNA. The state counts recipients "who received
 benefits" in the month, and the cause of the difference is unconfirmed. The
 state refreshes its newest three months each time it publishes, so the
-latest months will change: September 2026 rose 1.5 percent between a copy
-read on October 15, 2026, which was not archived, and the archived copy of
-December 4. The source prints a count under five
+latest months will change, and a month's first figure ran 1.5 to 1.7
+percent low both times one was seen: July 2026 rose 1.7 percent between the
+Wayback Machine's capture of August 23, 2026 and the archived copy of
+December 4, and September 2026 rose 1.5 percent between a copy read on
+October 15, which was not archived, and the same December copy. The series
+starts in January 2023 because the dataset does. The source prints a count under five
 as 0. No town's main count has been, but 12 to 31 of its TBA counts are each
 month; a region with such a count keeps the sum of the others and carries
 `omits_withheld`, as Massachusetts's counties do. A 0 is read as one to four
@@ -320,6 +323,12 @@ below on persons and 0.4 percent on households. November and December 2024,
 after Hurricanes Helene and Milton, fall 4.5 to 10 percent below FNA and carry
 `disaster_period`. June 2026 is 3.1 percent below on persons and 4.6 percent
 on households, on a figure FNA has not revised since first publishing it.
+FNA's dollars dip in July 2023, April 2024, June 2024 and February 2026
+while Florida's do not; July 2023 and November and December 2024 carry
+`fns_benefits_diverge`. Nine counties' counts step up or down in October or
+November 2023 and stay at the new level, which nothing from the state
+explains (issue #22); the state's total rises 1.4 percent in October and
+falls 1.0 percent in November.
 
 **Georgia** publishes households and benefit dollars and no count of
 persons, the one state in the panel without one. They come from a Power BI
@@ -574,7 +583,8 @@ children are carried for their months, flagged `pdf_series`.
 
 **Tennessee** diverges from FNA in episodes, by up to 10 percent in
 persons: June and July 2023, November 2024 to February 2025, and October
-2025, with FNA 1.5 to 2.8 percent above it from March to October 2024. June
+2025, all above FNA; from March to October 2024 it runs 1.5 to 2.8 percent
+below. June
 2023's excess is in nineteen counties of the state's own report.
 
 **Texas** counts cases (the panel's households) and people eligible at the

@@ -75,8 +75,9 @@ letters. The FNA pages say every available letter is posted; some are missing
      but no letter resolves the areas (see below).
    - The state-level row (`county_fips` null) carries the state reading:
      `statewide`, `none`, `partial_covered` when the state had any waived
-     area, with a note giving "N of M county-equivalents wholly waived" and
-     every waiver's areas as written.
+     area, with a note giving "N of M county-equivalents wholly waived",
+     every waiver's areas as written, and for each waiver the areas not
+     mapped to counties ("<waiver> not mapped to counties: ...").
 5. `waiver_start` and `waiver_end` are the letter's implementation and
    expiration dates for the waiver(s) covering the row; null when the row has
    no waiver. `source_file` is the letter(s) the fact came from, or the status
@@ -293,10 +294,9 @@ Island).
 - Reservations were not mapped to counties, except four mapped by hand
   (Tuscarora to Niagara and Poospatuck to Suffolk in New York, Muckleshoot
   to King in Washington, Eklutna to Anchorage in Alaska). The others, among
-  them one that spans counties (Navajo Nation), are named in no county row:
-  the state-level note gives each waiver's areas as its letter writes them,
-  often only their number, and the names are in `unmapped_areas` in the
-  facts file.
+  them one that spans counties (Navajo Nation), are named in no county row,
+  which gives only how many there are. The state-level row's note names
+  them for each waiver, as `unmapped_areas` in the facts file does.
 - The USVI's waiver covering October to December 2024 (FY2023 letter) was
   not archived; the territory has no county data in the panel.
 - The status PDFs are FNS's snapshot; state agencies "have the authority to
