@@ -441,8 +441,12 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     rows = {r["name"]: r for r in build_site(inp, sorted(inp.state_fips))["national.json"]["home"]["states"]}
     georgia, wyoming = rows["Georgia"], rows["Wyoming"]
     assert georgia["county_data"] == "2 counties' households in the download; no page yet"
-    keys = ("whose", "source_id", "places", "measure", "noun", "against_fna")
-    assert [georgia[k] for k in keys] == [wyoming[k] for k in keys] == ["fna", None, 0, "persons", "people", None]
+    keys = ("whose", "source_id", "places", "measure", "noun")
+    assert [georgia[k] for k in keys] == [wyoming[k] for k in keys] == ["fna", None, 0, "persons", "people"]
+    # Its difference from FNA is no number: the row is FNA's own count, and the cell says so.
+    assert georgia["fna_difference"] == wyoming["fna_difference"] == {
+        "pct": None, "month": None, "difference": None, "text": "FNA's count", "phrase": None, "reason": "FNA's count", "first_release": False,
+        "month_label": None}
     assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
     assert wyoming["county_data"] == "state total only"
     # Georgia's counties are not the page's: four states with county data, as before.

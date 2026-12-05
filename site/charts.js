@@ -16,7 +16,7 @@ export function tokens() {
   return {
     bg: v("bg"), fg: v("fg"), muted: v("muted"), rule: v("rule"), surface: v("surface"),
     blue: v("blue"), blueAlt: v("blue-alt"), orange: v("orange"), gray: v("gray"), band: v("band"),
-    seqLo: v("seq-lo"), seqHi: v("seq-hi"), divNeg: v("div-neg"), divMid: v("div-mid"), divPos: v("div-pos"),
+    seqLo: v("seq-lo"), seqHi: v("seq-hi"), riseHi: v("rise-hi"),
     hatch: v("hatch"), font: v("font"), stack: [1, 2, 3, 4, 5].map((i) => v(`stack-${i}`)), under: parseFloat(v("under")) || 0.42,
   };
 }
@@ -251,29 +251,56 @@ function hatchPattern(defs, id, t) {
   p.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).attr("stroke", t.hatch).attr("stroke-width", 1.6);
 }
 
-/** A color ramp on one line with the ticks the data names, and the hatch's meaning beside it. */
-export function ramp({ color, domain, ticks, width = 300, hatchLabel, label }) {
+/**
+ * A color ramp on one line with the ticks the data names, and the hatch's meaning beside it. Its
+ * colors are `color(v)` sampled along the domain, or the gradient `stops` given ({offset, color}).
+ */
+export function ramp({ color, stops, domain, ticks, mark, width = 300, hatchLabel, label }) {
   const t = tokens();
   const pad = 4, hw = hatchLabel ? textWidth(hatchLabel, 11) + 60 : 0;
   const total = width + hw;
+  // A mark above the bar (the state's own change) takes a row of its own, so it meets no tick label.
+  const top = mark ? 16 : 0, height = 34 + top;
   const x = d3.scaleLinear(domain, [pad, width - pad]);
-  const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", total).attr("height", 34).attr("viewBox", [0, 0, total, 34])
+  const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", total).attr("height", height).attr("viewBox", [0, 0, total, height])
     .attr("font-family", t.font).attr("font-size", 11).attr("fill", t.fg).attr("role", "img").attr("aria-label", label ?? null)
     .style("max-width", "100%").style("height", "auto");
   const gid = `ramp-${Math.random().toString(36).slice(2, 8)}`;
   const defs = svg.append("defs");
   const grad = defs.append("linearGradient").attr("id", gid);
-  d3.range(0, 1.0001, 0.05).forEach((s) => grad.append("stop").attr("offset", s).attr("stop-color", color(domain[0] + s * (domain[1] - domain[0]))));
-  svg.append("rect").attr("x", pad).attr("y", 2).attr("width", width - 2 * pad).attr("height", 10).attr("fill", `url(#${gid})`).attr("stroke", t.rule).attr("stroke-width", 0.5);
-  ticks.forEach((k, i) => {
-    svg.append("line").attr("x1", x(k.at)).attr("x2", x(k.at)).attr("y1", 12).attr("y2", 16).attr("stroke", t.fg);
-    svg.append("text").attr("x", x(k.at)).attr("y", 28).attr("text-anchor", i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle").text(k.label);
+  (stops ?? d3.range(0, 1.0001, 0.02).map((s) => ({ offset: s, color: color(domain[0] + s * (domain[1] - domain[0])) })))
+    .forEach((s) => grad.append("stop").attr("offset", s.offset).attr("stop-color", s.color));
+  svg.append("rect").attr("x", pad).attr("y", top + 2).attr("width", width - 2 * pad).attr("height", 10).attr("fill", `url(#${gid})`).attr("stroke", t.rule).attr("stroke-width", 0.5);
+  // The ends' labels are placed first. A label between them is centered on its tick, or, where
+  // that would meet a label already placed, set to one side of it ("0%" beside "−15% or lower"),
+  // and is left out, its tick kept, only where neither side fits; the key's words (`label`) say every one.
+  const placed = [];
+  const order = ticks.map((k, i) => i).sort((a, b) => (a === 0 || a === ticks.length - 1 ? 0 : 1) - (b === 0 || b === ticks.length - 1 ? 0 : 1));
+  order.forEach((i) => {
+    const k = ticks[i];
+    const w = textWidth(k.label, 11), at = x(k.at);
+    const spanOf = (anchor) => (anchor === "start" ? [at, at + w] : anchor === "end" ? [at - w, at] : [at - w / 2, at + w / 2]);
+    const tries = i === 0 ? ["start"] : i === ticks.length - 1 ? ["end"] : ["middle", "start", "end"];
+    svg.append("line").attr("x1", at).attr("x2", at).attr("y1", top + 12).attr("y2", top + 16).attr("stroke", t.fg);
+    const anchor = tries.find((a) => {
+      const [l, r] = spanOf(a);
+      return l >= 0 && r <= width && !placed.some(([p, q]) => l < q + 6 && r > p - 6);
+    });
+    if (!anchor) return;
+    placed.push(spanOf(anchor));
+    svg.append("text").attr("x", at).attr("y", top + 28).attr("text-anchor", anchor).text(k.label);
   });
+  if (mark) {
+    const at = x(mark.at), w = textWidth(mark.label, 11);
+    const left = Math.max(0, Math.min(width - w, at - w / 2));
+    svg.append("path").attr("d", `M${at - 4},${top - 3}L${at + 4},${top - 3}L${at},${top + 2}Z`).attr("fill", t.fg);
+    svg.append("text").attr("x", left).attr("y", top - 5).text(mark.label);
+  }
   if (hatchLabel) {
     const pid = `${gid}-h`;
     hatchPattern(defs, pid, t);
-    svg.append("rect").attr("x", width + 22).attr("y", 1).attr("width", 22).attr("height", 12).attr("fill", `url(#${pid})`).attr("stroke", t.muted).attr("stroke-width", 0.7);
-    svg.append("text").attr("x", width + 50).attr("y", 11).text(hatchLabel);
+    svg.append("rect").attr("x", width + 22).attr("y", top + 1).attr("width", 22).attr("height", 12).attr("fill", `url(#${pid})`).attr("stroke", t.muted).attr("stroke-width", 0.7);
+    svg.append("text").attr("x", width + 50).attr("y", top + 11).text(hatchLabel);
   }
   return svg.node();
 }

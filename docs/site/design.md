@@ -1,7 +1,8 @@
 # The public page (design)
 
 Drafted 2026-10-23, from a design discussion that fixed the four decisions
-below, and restructured on 2026-12-03 by the six decisions after them. The
+below, restructured on 2026-12-03 by the six decisions after them, and
+changed in three places on 2026-12-04 (*Decisions (2026-12-04)*). The
 page is how the panel is read without code: a static site a journalist, a
 researcher or a curious reader can open to see what the panel holds, by
 place and by month. Its data is built (*Data contract*), and so is the
@@ -41,8 +42,21 @@ page read are still built.
 | 5. Words, not schema | A flag's code name (`fns_gap`, `month_end_count`) appears on the page only in the notes page's glossary, in parentheses, and in the downloads. Everywhere else a flag is a phrase in words | Flags printed by code name with a legend (*Encodings*, *Flags*) |
 | 6. The home page | Says what the dataset is, gives a line of coverage facts, a search box, the national chart as a count, and a table of all 51 that doubles as the coverage table. The tile map stays, below the table | The order of *Level 0: the country*: the national path as a percent change and the tile grid as the entry |
 
-Rules that follow from them, which `site/pages.py` and `site/words.py`
-hold and `tests/test_site_pages.py` tests:
+## Decisions (2026-12-04)
+
+Nathan ruled on three findings of a design read of the rebuilt page on
+2026-12-04. Each replaces part of what the decisions of 2026-12-03 built,
+and the sections below are rewritten to them.
+
+| Decision | Choice | Replaces |
+| --- | --- | --- |
+| 1. The home table prints a number | The column "Against FNA" becomes the signed difference between the state's count and FNA's in the month the state page's comparison sentence is about, the state against FNA ("+9.8%"; "the same" where the counts are equal), the number that sentence prints. Its heading names the month most states are compared in, and a cell for another month names its own. A cell that has no number says why in words. At phone width it is said under the state's name | A category over the last twelve months ("the same", "within 0.1 percent", "within 2 percent", "differs, see notes"), and its note defining them; no comparison at phone width |
+| 2. County rows are named one way | Where a list of a state's rows prints a whole county, it prints the bare name under a heading that says what the rows are ("Marion" under "County"), keeping the Census's word only where another row of the state would otherwise read the same. Cities, offices, combined rows and rows that are no place keep their names; a row's own page, the search, a table's download and the Parquet keep the full name | Each source's spelling: "Cuyahoga" in 21 states, "Marion County" in eight |
+| 3. The state map shades the change itself | A fall in the home tile map's purple, a rise in one other hue, each stronger the larger the change; the key's ends are the state's own range, and it marks the state's own change. The lists beside the map print the count with each change, under plain headings | Each row's change less the state's, on a magenta-to-green scale centered on the state's change, so green meant "fell less than the state" |
+
+Rules that follow from the decisions of 2026-12-03 and 2026-12-04, which
+`site/pages.py` and `site/words.py` hold and `tests/test_site_pages.py`
+tests:
 
 - **The headline month** of a series is its latest month that has a count,
   is complete and carries none of the four one-month event flags
@@ -73,17 +87,31 @@ hold and `tests/test_site_pages.py` tests:
   20 words or fewer follows where the state has one
   (`docs/site/state-notes.yaml`, `short`), its figures checked against the
   series at build time.
+- **The difference from FNA on the home table** is the comparison
+  sentence's, computed by the same function over the same series
+  (`pages.fna_difference`): the same month, and the same size, signed, the
+  state against FNA ("+9.8%", "−4 people", "the same"; decided 2026-12-04).
+  The column's heading names the month most of its cells are for, and a
+  cell for another month names its own under the number (Minnesota's March
+  2026, Missouri's May, Alabama's and Wisconsin's July), so no column
+  repeats a date. A state with no page says "FNA's count", which its row
+  is; a state whose count shares no month with FNA's would give the page's
+  reason. The column sorts by the number, and the table's CSV carries the
+  percent and the month in columns of their own. At phone width, where the
+  column is dropped, the words under the state's name say it ("9.8% above
+  FNA's in Aug 2026").
 - **Agreement** between the two counts is computed per measure and said as
   it is: the same in every month both have published, or within the
   largest difference rounded up to a tenth of a percent. It is stated over
-  three windows, each named where it prints. A state page's
+  two windows, each named where it prints. A state page's
   `page.by_measure.<m>.agreement` covers the months its chart draws (the
   series the headline belongs to); the notes page's
   `notes.json states[].comparison.by_measure.<m>.agreement` covers every
-  month both have published; the home table's `against_fna` covers the last
-  twelve of them. Where two of them differ for one state (Illinois, whose
-  chart draws from July 2025 and whose notes cover its earlier series too),
-  each sentence names its months.
+  month both have published. Where the two differ for one state (Illinois,
+  whose chart draws from July 2025 and whose notes cover its earlier series
+  too), each sentence names its months. The home table's category over the
+  last twelve months (`against_fna`) was replaced on 2026-12-04 by the
+  difference in one month (above).
 - **Nothing is persons by assumption** in the page blocks: every block is
   keyed by measure and `opens_on` names the measure a page opens on. The
   state file underneath is not there yet. `build_state` stops on a state
@@ -200,7 +228,18 @@ FNA's sum of the 51, with its two changes and a chart; a table of every
 state and D.C., which is also the coverage table; the tile map; and *Get
 the data*. A state with a page links to it; a state with FNA's total only
 says "state total only", and Georgia, whose counties are in the download
-with no page yet (households only), says so; neither links anywhere. One line under the
+with no page yet (households only), says so; neither links anywhere. The
+table's last column is each state's difference from FNA (*The difference
+from FNA on the home table*, above). Its note, at every width, says what
+it is ("Difference from FNA is the state's count against FNA's in the
+latest month both have published that is not a one-month event."), that a
+difference which rounds to 0.0 percent is given in people, or as "the
+same" where the counts are equal, and which cells compare with a first
+release of FNA's count, which FNA will revise: "Every difference but
+Minnesota's and Missouri's ..." where most do, naming the ones that do
+where fewer do (`pages.difference_note`). The table's CSV carries the
+difference, its month and, for a row with no difference, the cell's
+reason ("FNA's count"). One line under the
 country's chart and one under the table link the archived FNA file their
 counts were read from (`home.fna_files`). The tile
 map is filled by the change in FNA's count over twelve months and carries
@@ -225,6 +264,33 @@ the state's JSON beside its heading; the footer. A month read from many
 files (Indiana's up to 92) shows "N files", which opens to the list in
 place.
 
+A whole county is listed by its bare name under a heading that says what
+the rows are ("County", "Parish", "Planning region", "Locality"), in the
+county table, the map's lists and its labels (`page.rows[].list_name`,
+`pages.list_names`; decided 2026-12-04). It keeps the Census's word where
+another row of the state, less its own such word, would read the same:
+Virginia's Fairfax, Franklin and Richmond counties beside the cities of
+those names, Maryland's Baltimore County (the source's "Baltimore Co")
+beside Baltimore City, and Missouri's St. Louis County beside St. Louis
+city. It keeps the word too where the bare name would be confused with
+another kind of place, ending in a word for a municipality
+(`pages.KIND_WORDS`: city, town, township, village): Virginia's James
+City County and Charles City County, which bare would read as two of its
+38 independent cities. A city, a combined row and a row that is no place
+keep their names. The row's own page, the search ("Marion County" finds
+Indiana's Marion), the table's CSV, the report form and the Parquet keep
+the full name. The build stops where two rows of a state would be listed
+under one name.
+
+Every row of a state whose rows are offices or branches keeps its name
+(`pages.OFFICE_WORDS`): Illinois, whose table is headed "Office" and
+whose Cook County row, a whole county, sits among its offices, and
+Hawaii. Under "Office" a county's bare name would read as an office's, so
+the table prints "Cook County" there, where Minnesota's table of counties
+prints "Cook". The words for offices are not among the kind-of-place
+words: Michigan's Branch County is printed "Branch", as its source prints
+it, in a table of counties.
+
 The county table shows the first 20 rows, with "Show all N" for the rest;
 its columns are the latest count, the two changes and the share of
 residents. Its heading counts the table's rows and says what they are
@@ -234,9 +300,35 @@ Wisconsin's tribal caseloads) carries its label under its name. A change
 no row can print, for one reason, is no column: the table's note says why
 in one sentence ("No change from July 2025 is printed because the two
 months are on either side of the May 2026 break." for Alabama; Oregon's
-July 2025; Ohio's October 2025). The map is shaded by each county's
-difference from the state's change on the diverging scale; a county with
-no change to show is hatched, and the key says so in words. Where no
+July 2025; Ohio's October 2025). The map is shaded by each county's own
+change over the months of the first change the headline prints (twelve
+months for 29 maps; from July 2025 for Ohio and Vermont, where the
+twelve-month change cannot be printed), as its title says (decided
+2026-12-04; *Encodings*, *Change*). The key's ends are the 5th and 95th
+percentiles of the places' changes, rounded out to a whole percent; an end
+whose side (falls or rises) has fewer than 20 places, and an end the
+percentile would put across zero, is instead that side's true extreme,
+capped at the size of the other end where that end is clamped (Missouri's
+ten rises, one of them +49.3 percent, end at "+15% or higher" beside
+"−15% or lower", so its falls are not drawn at a third of the purple); a
+place beyond an end takes its color while the key's label there reads
+"−33% or lower" or "+9% or higher". The builder gives each place its
+shade (a side and a depth from 0 to 1) and the key its three gradient
+stops, and the page only maps them to colors. A triangle on the key marks
+the state's own change. The map's description, which is its
+label for a screen reader and is printed under the key, says what is
+shaded, what the colors mean ("Every county fell, and the stronger the
+purple, the larger the fall." where none rose), the range, the state's own
+change and the table column that lists every change, linked. A county
+with no change to show is hatched, and the key and the description say
+so in words. The two lists beside it are the three places at each end,
+each with its count and its change ("McCone, 14 people, −65.0%"), under a
+heading true of every change in it: "Fell most" and "Fell least" where
+all fell, "Rose most" where all rose, and, where an end mixes kinds, the
+rises or falls it holds unqualified, since it then holds every one the
+state has ("Fell least or rose"); a state with no rise never says "or
+rose". The lists have no floor on a county's size: the count beside each
+change says how small it is. Where no
 change can shade the map (Alabama) there is no map and nothing in its
 place (2026-12-04; the table's note has said why). A state with no
 county data has no page, and neither does Georgia, whose source counts
@@ -504,14 +596,36 @@ those rows one.
   (`#eb6834`) on every page and in both themes; context is gray
   (`#8a8984`), and the shutdown band a light neutral. A county's chart
   compared with its state draws the county blue and the state gray.
-- **Change.** A sequential scale fills the home page's tiles (the change
-  in FNA's count over twelve months: deeper decline, deeper ink); a
-  diverging scale centered on the state's own change shades a state's map.
-  Color carries a true quantity and nothing decorative; the two scales are
-  never used for each other's quantity. Terracotta-and-cream and
-  teal-and-white are not the palette.
-- **Color is never alone.** The map's key names its ends and center in
-  words and its hatching ("no change to show"); the tile map's bold
+- **Change.** A change in a count has one encoding across the site
+  (decided 2026-12-04). A fall is purple, from the pale end at no change
+  (`--seq-lo`) to `--seq-hi` at the scale's largest fall: the home page's
+  tiles (the change in FNA's count over twelve months) and a state's map
+  (each county's own change). On the map a rise is gold, from the same
+  pale end to `--rise-hi`, and the depth is one scale for both hues: a
+  change as large as the larger of the state's two ends is the deepest of
+  either, so a rise of 5.6 percent in Montana, whose key's fall end is
+  "−33% or lower", is pale. The map interpolates as the tile map does (d3's
+  default, in RGB). Gold was chosen against the purple: it is not green and
+  does not read as good news, it stays apart from the purple for readers
+  with red-green color blindness (simulated, their color difference is
+  within 1 to 7 units, or 93 to 102 percent, of what full color vision
+  sees at depths of a quarter to the full; for the rare tritan reader it is
+  33 to 40 percent of it, from 8 units at a quarter's depth to 39 at the
+  full, in the light theme, and 11 to 36 in the dark; CIE76 difference,
+  Machado's full-severity simulations in linear RGB), and the deep ends match in
+  lightness in the dark theme. Contrast against the page's ground: light,
+  `--rise-hi` `#7a5300` 6.85:1 and `--seq-hi` `#3f1d7a` 12.6:1, with
+  `--seq-lo` `#f1eff7` at 1.14:1; dark, `--rise-hi` `#e8b64c` 9.85:1 and
+  `--seq-hi` `#cdb6ff` 10.3:1, with `--seq-lo` raised on 2026-12-04 from
+  `#2a2733` to the neutral `#393840`, 1.59:1, so a county that barely
+  changed is not drawn in the ground (the tile map takes the same pale
+  end). The light theme's pale end is the tile map's as it was, and every
+  county keeps its hairline border. Color carries a true quantity and
+  nothing decorative. Terracotta-and-cream, teal-and-white and green are
+  not the palette.
+- **Color is never alone.** The map's key labels its ends and marks the
+  state's own change, its description says what the colors mean in
+  words, and its hatching is labeled ("No change printed"); the tile map's bold
   abbreviation marks a state with a page of its own and the key says so; every
   chart's months are also a table (the month tables on state and county
   pages, a disclosure under every other chart).
@@ -739,7 +853,8 @@ are drawn, event months among them, and marked (`index.note`,
       state's name (the source sentence, or the shorter `subtitle` of
       `state-notes.yaml`); `row_source`, the sentence a row's page says of
       its source; `rows`, one
-      per row in the state file's order with its `name`, `is_place` and
+      per row in the state file's order with its `name`, `list_name` (the
+      name a list of the state's rows prints, *A state* above), `is_place` and
       `label`, what the row is in words where it is not one county
       (hand-written in `not_places` for a row that is no place, which the
       build requires, and "covers ..." with the Census names for a row of
@@ -826,10 +941,19 @@ are drawn, event months among them, and marked (`index.note`,
         files, each with its fetch date, or counting more) and their
         `paths`; else null.
       - `rows`, in the state file's order of units: `source_unit_id`,
-        `value` at the headline month, `change_12_pct`, `change_july_pct`,
-        `share_pct` (persons only, and null for a row that shares a
-        county with another) and `deviation_pts`, the row's change
-        less the state's, for the change the map shades by.
+        `value` at the headline month, `change_12_pct`, `change_july_pct`
+        and `share_pct` (persons only, and null for a row that shares a
+        county with another), and `shade`, how the map draws the row:
+        its `side` ("fall", "rise", or "none" at no change) and `depth`,
+        0 at no change to 1 at the deeper end of the key, on one scale for
+        both hues and at the end for a change beyond it; null for a row
+        that is no place, a row a combined feature draws, a row with no
+        change and every row of a map not drawn. The map shades by the
+        first of the two changes the table prints. The rows here do not
+        carry `deviation_pts`, the change less the state's, which no part
+        of the page uses since the map stopped shading by it; the state
+        file's `units` and `combined` still carry it, as the dictionary
+        glosses it, for a reader of the file.
         `rows_heading` counts the table's rows and says what they are, and
         `rows_noun` is what "Show all" counts by (the state's word where
         every row is one, else "rows"). `rows_caption` names the months,
@@ -838,14 +962,29 @@ are drawn, event months among them, and marked (`index.note`,
         leave that change out. No sparkline series.
       - `map`: `drawn`, and when drawn `change_key` (the first change the
         state's headline prints: `change_12_pct`, else `change_july_pct`),
-        `from_month`, `to_month`, `title`, `center_pct` (the state's own
-        change), `extent_pts` (the 90th percentile of the rows' distance
-        from it, rounded up, at least 1), `ticks` and `hatch_label`; when
-        not, nothing more. `extremes`: the three places
-        at each end of that change, each group with the `label` that is
-        true of every change in it as printed ("Largest falls", "Smallest
-        falls" where every place fell, "Largest rises and no change"). `combined`: for each combined
-        map feature, the rows' counts summed and the change from the sums.
+        `from_month`, `to_month`, `title`, `low_pct` and `high_pct` (the
+        key's ends, from the changes of the places the map shades and
+        each combined feature's own: the 5th and 95th percentiles rounded
+        out to a whole percent, or the true extreme on a side with fewer
+        than 20 places, widened to hold the state's own, 0 where none falls
+        or rises; a row that is no place, such as Vermont's Unknown County,
+        sets neither end; a side with fewer than 20 places is capped at
+        the other end's size where that end is clamped), `low_clamped`
+        and `high_clamped` (a place lies beyond that end and takes its
+        color), `key_stops` (the key's bar: `offset` from 0 to 1 along it,
+        with `side` and `depth` as a row's `shade`, at the low end, no
+        change and the high end),
+        `state_pct` and `mark` (the state's own change and its label on
+        the key), `ticks`, `hatch_label`, `description` (what the colors
+        say, in words) and `table_note` with `table_link`, the words of it
+        that link the table of rows; when not, nothing more. `extremes`:
+        the three places at each end of that change, each group with the
+        `label` that is true of every change in it as printed ("Fell
+        most", "Fell least or rose") and `entries`, each place's
+        `source_unit_id`, `value`, `pct` and `text` ("14 people,
+        −65.0%"). `combined`: for each combined map feature, the rows'
+        counts summed and the change from the sums, which shades it, with
+        its `shade`.
     - `states/<st>.json` gains `flows`, null for a state with no panel:
       `title`, `link`, `intro`, `waiver_sentence` (the waiver's end and
       clock month, stated and never drawn), and `panels`, each with its
@@ -895,14 +1034,19 @@ are drawn, event months among them, and marked (`index.note`,
       the months `held` (with `held_count`, "18 of 43 months", where
       some months of the span have no state count, or "every county in
       16 of 34" where some of those months have a count for some
-      rows only, else null), `month`, `value`, the two changes, `against_fna`
-      (over the last twelve months both have published: "the same",
-      "within 0.1 percent", "within 2 percent" or "differs, see notes")
-      and `fna`, FNA's own latest count and changes, which the tile map
+      rows only, else null), `month`, `value`, the two changes,
+      `fna_difference` (decided 2026-12-04; `pct`, `difference`, `month`
+      and `month_label`, the month in words where it is not the column's,
+      as the state page's `comparison` gives them; `text`, the cell;
+      `phrase`, the words under the state's name at phone width; and
+      `reason`, the cell's words where there is no number, "FNA's count"
+      for a state with no page; `first_release`, whether FNA's count for
+      that month is a first release) and `fna`, FNA's own latest count and changes, which the tile map
       shades by, with `change_12_label`, the months that change runs
       between, for a tile's label, and `files`, indexes into `fna_files`; `tile_key` (with
       `title`, the tile map's heading, and `spark_from`, the month each
-      tile's sparkline starts);
+      tile's sparkline starts); `difference_heading`, `difference_month`
+      (the month most states' differences are for) and `difference_note`;
       `data`, the Parquet's rows, columns and measures, and how many of its
       rows are FNA's (`fna_rows`), states' own statewide figures
       (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of

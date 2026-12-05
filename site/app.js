@@ -201,7 +201,9 @@ function buildHome(ctx, { nat, manifest }, main) {
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
-        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`)] },
+        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`),
+        // A phone has no column for the difference from FNA, so it rides under the name in words.
+        r.fna_difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.fna_difference.phrase, r.fna_difference.month)) : null] },
     { label: "County data", cls: "wide-only", tdCls: "county-data", sort: (r) => r.places, cell: (r) => r.county_data },
     { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, csv: (r) => (r.held_count ? `${r.held}, ${r.held_count}` : r.held),
       cell: (r) => [shortMonths(r.held, r.first, r.last), r.held_count ? h("span", { class: "sub" }, r.held_count) : null] },
@@ -210,8 +212,13 @@ function buildHome(ctx, { nat, manifest }, main) {
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
     { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
-    { label: "Against FNA", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.against_fna, csv: (r) => r.against_fna ?? "",
-      cell: (r) => (r.against_fna === "differs, see notes" ? ["differs, ", h("a", { href: `#/notes/${r.source_id}` }, "see notes")] : r.against_fna ?? "") },
+    // The month most cells are for is in the heading; a cell for another month names its own.
+    { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
+      csvLabel: "Difference from FNA (percent)", csv: (r) => r.fna_difference.pct ?? "",
+      cell: (r) => [r.fna_difference.text, r.fna_difference.month_label ? h("span", { class: "sub" }, shortMonths(r.fna_difference.month_label, r.fna_difference.month)) : null] },
+    { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.fna_difference.month ?? "" },
+    // Where no difference is printed, the reason the cell gives ("FNA's count").
+    { label: "Difference from FNA, why none", csvOnly: true, csv: (r) => r.fna_difference.reason ?? "" },
   ];
   ui.states ??= {};
   const tb = tableBits("Every state", home.states_caption);
@@ -219,7 +226,8 @@ function buildHome(ctx, { nat, manifest }, main) {
   table.classList.add("states-table");
   const states = h("section", { class: "sec", id: "states" },
     secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
-    h("p", { class: "table-note under" }, home.dash_note, h("span", { class: "wide-only" }, ` ${home.against_note}`)),
+    // The difference's note at every width: a phone prints the difference under each name.
+    h("p", { class: "table-note under" }, home.dash_note, ` ${home.difference_note}`),
     home.fna_source ? h("p", { class: "table-note" }, namingFiles(home.fna_source, fnaFiles)) : null);
 
   // The tile map, below the table at desktop width and absent on a phone.
@@ -370,7 +378,7 @@ function buildState(ctx, { s, geo }, main) {
     h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
     bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
     chartSec, others,
-    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry), monthsSection(s, bm, ui));
+    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry, jump), monthsSection(s, bm, ui));
   return s.name;
 }
 
@@ -380,8 +388,10 @@ function rowsSection(ctx, s, bm, ui, carry) {
   const rows = bm.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
   const hasShare = rows.some((r) => r.share_pct != null);
   const columns = [
-    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.name, csv: (r) => r.name,
-      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.name), r.label ? h("span", { class: "mark" }, r.label) : null] },
+    // A county's bare name under a heading that says what the rows are (the data's `list_name`);
+    // the CSV, which outlives the heading, keeps the full name.
+    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.list_name, csv: (r) => r.name,
+      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.list_name), r.label ? h("span", { class: "mark" }, r.label) : null] },
     { label: fmtMonth(bm.headline.month), num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
     ...bm.change_columns.map((c, i) => ({ label: c.label, num: true, cls: i ? "wide-only" : null, sort: (r) => r[c.key], cell: (r) => fmtPct(r[c.key]), csv: (r) => r[c.key] ?? "" })),
     hasShare ? { label: "Share of residents", num: true, cls: "wide-only", sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
@@ -389,7 +399,7 @@ function rowsSection(ctx, s, bm, ui, carry) {
   ui.rows ??= {};
   // The heading's number and the "Show all" count are the same rows, named by the data.
   const tb = tableBits(bm.rows_heading, bm.rows_caption);
-  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => r.name, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => `${r.list_name} ${r.name}`, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
   const filter = h("input", { class: "filter", type: "search", placeholder: `Filter ${page.row_words.many}`, "aria-label": `Filter ${page.row_words.many}`,
     value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
   return h("section", { class: "sec", id: "rows" },
@@ -397,39 +407,55 @@ function rowsSection(ctx, s, bm, ui, carry) {
     tb.note, table);
 }
 
-function mapSection(s, bm, geo, carry) {
+function mapSection(s, bm, geo, carry, jump) {
   const info = bm.map;
   // No map where no change can shade it: the table's note has said why, and that is enough.
   if (!info.drawn || !geo) return null;
-  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.name]));
+  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.list_name]));
   const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
   const combinedOf = (f) => (f.properties.combined
     ? bm.combined.find((c) => c.units.length === f.properties.units.length && c.units.every((u) => f.properties.units.includes(u))) : null);
-  const valueOf = (f) => {
+  const changeOf = (f) => {
     const c = combinedOf(f);
-    if (c) return { change: c.change_pct, dev: c.deviation_pts };
-    const r = byId.get(f.properties.units[0]);
-    return { change: r?.[info.change_key], dev: r?.deviation_pts };
+    return c ? c.change_pct : byId.get(f.properties.units[0])?.[info.change_key];
   };
+  const shadeOf = (f) => { const c = combinedOf(f); return c ? c.shade : byId.get(f.properties.units[0])?.shade; };
   const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
+  // Each end's places with their counts and changes, as the data says them.
   const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
     h("h3", {}, e.label),
-    h("ul", { class: "find-list" }, e.units.map((id) => h("li", {}, h("a", { href: unitHash(id, carry) }, names.get(id)), h("span", {}, fmtPct(byId.get(id)?.[info.change_key])))))));
+    h("ul", { class: "find-list" }, e.entries.map((x) => h("li", {}, h("a", { href: unitHash(x.source_unit_id, carry) }, names.get(x.source_unit_id)),
+      h("span", {}, x.text))))));
   const keySlot = h("div", { class: "keyline" });
   const slot = h("div", { class: "map-wrap" });
   drawn(slot, (el) => {
     const t = tokens();
-    const color = d3.scaleLinear([-info.extent_pts, 0, info.extent_pts], [t.divNeg, t.divMid, t.divPos]).clamp(true);
-    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: info.title,
-      fillOf: (f) => { const v = valueOf(f).dev; return v == null ? null : color(v); },
-      tipOf: (f) => `${nameOf(f)}: ${fmtPct(valueOf(f).change)}`,
+    const color = shadeColor(t);
+    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: `${info.title}. ${info.description}`,
+      fillOf: (f) => { const sh = shadeOf(f); return sh == null ? null : color(sh); },
+      tipOf: (f) => { const v = changeOf(f); return `${nameOf(f)}: ${v == null ? info.hatch_label : fmtPct(v)}`; },
       hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0], carry) : null) }));
-    keySlot.replaceChildren(ramp({ color, domain: [-info.extent_pts, info.extent_pts], ticks: info.ticks, width: Math.min(340, widthOf(keySlot)),
-      hatchLabel: info.hatch_label, label: info.ticks.map((k) => k.label).join(", ") }));
+    keySlot.replaceChildren(ramp({ stops: info.key_stops.map((k) => ({ offset: k.offset, color: color(k) })), domain: [info.low_pct, info.high_pct], ticks: info.ticks, mark: info.mark,
+      width: Math.min(340, widthOf(keySlot)), hatchLabel: info.hatch_label, label: info.description }));
   });
+  const [before, after] = info.table_note.split(info.table_link);
   return h("section", { class: "sec", id: "map" },
     h("h2", {}, info.title),
-    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot, lists)));
+    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot,
+      h("p", { class: "chart-note" }, info.description, " ", before,
+        jump("rows", info.table_link), after),
+      lists)));
+}
+
+/**
+ * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
+ * `pages.shade`), as a color, a fall in the home tile map's purple and a rise in gold from the
+ * pale end at no change (docs/site/design.md, *Encodings*). No arithmetic on the change is done here.
+ */
+function shadeColor(t) {
+  // Interpolated as the tile map's scale is (d3's default, in RGB), so one depth is one color on both.
+  const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
+  return (sh) => (sh.side === "fall" ? fall(sh.depth) : sh.side === "rise" ? rise(sh.depth) : t.seqLo);
 }
 
 function monthsSection(s, bm, ui) {

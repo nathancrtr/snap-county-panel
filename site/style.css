@@ -1,6 +1,7 @@
 /* Tokens (docs/site/design.md, *Encodings*): blue is always the state's own count and
-   orange always FNA's, in both themes; the sequential scale fills the home page's tiles
-   and the diverging one shades a state's map, and neither stands in for the other. */
+   orange always FNA's, in both themes. A change is one encoding across the site: a fall in
+   purple, from --seq-lo at no change to --seq-hi, on the home page's tiles and a state's map
+   alike, and on the map a rise in gold, from the same pale end to --rise-hi. */
 
 /* IBM Plex Sans (SIL Open Font License, fonts/OFL.txt), self-hosted: the
    variable latin file from @fontsource-variable/ibm-plex-sans 5.3.0, Plex 3.201, the
@@ -39,9 +40,7 @@
   --band: #ececea;
   --seq-lo: #f1eff7;
   --seq-hi: #3f1d7a;
-  --div-neg: #b0287a;
-  --div-mid: #f0f0f0;
-  --div-pos: #2f7d32;
+  --rise-hi: #7a5300;
   --hatch: #5d5f63;
   --tile-edge: rgb(0 0 0 / 0.10);
   /* Louisiana's closures stack (design, *Applications and closures*): procedural in the
@@ -66,11 +65,9 @@
     --blue-alt: #9cc6f7;
     --under: 0.62;
     --band: #2b2c2f;
-    --seq-lo: #2a2733;
+    --seq-lo: #393840;
     --seq-hi: #cdb6ff;
-    --div-neg: #e866ad;
-    --div-mid: #34363a;
-    --div-pos: #7fcf76;
+    --rise-hi: #e8b64c;
     --hatch: #b5b8be;
     --tile-edge: rgb(255 255 255 / 0.12);
     --stack-1: #c4c3be;
@@ -92,11 +89,9 @@
   --blue-alt: #9cc6f7;
   --under: 0.62;
   --band: #2b2c2f;
-  --seq-lo: #2a2733;
+  --seq-lo: #393840;
   --seq-hi: #cdb6ff;
-  --div-neg: #e866ad;
-  --div-mid: #34363a;
-  --div-pos: #7fcf76;
+  --rise-hi: #e8b64c;
   --hatch: #b5b8be;
   --tile-edge: rgb(255 255 255 / 0.12);
   --stack-1: #c4c3be;
@@ -276,6 +271,7 @@ details.files li { margin: 1px 0; }
 .extreme h3 { font-size: 0.88rem; font-weight: 600; margin: 0 0 4px; }
 .find-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--fg); font-variant-numeric: tabular-nums; }
 .find-list li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 2px; border-bottom: 1px solid var(--rule-soft); font-size: 0.92rem; }
+.find-list li > span { white-space: nowrap; text-align: right; }
 .tip { position: fixed; z-index: 10; max-width: 320px; padding: 6px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.82rem; line-height: 1.35; pointer-events: none; font-variant-numeric: tabular-nums; }
 
 /* Home. */

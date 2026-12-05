@@ -304,30 +304,167 @@ def test_a_sentence_that_says_every_month_is_checked_over_every_month():
     pages.every_month("xx", "Within 2 percent in most months.", [{"within": 2, "share": "most"}])
 
 
-def test_the_heading_of_each_end_of_the_map_is_true_of_every_change_in_it():
-    assert pages.extremes_label([-5.0, -3.2, -1.0], "low") == "Largest falls"
-    assert pages.extremes_label([-2.0, 0.04, 1.0], "low") == "Largest falls, no change and smallest rises"
-    assert pages.extremes_label([5.0, 3.0, 1.0], "high") == "Largest rises"
-    assert pages.extremes_label([-1.0, -2.0, -3.0], "high") == "Smallest falls"
-    assert pages.extremes_label([0.04, -0.5], "high") == "No change and smallest falls"
+def test_the_heading_of_each_end_of_the_map_is_plain_and_true_of_every_change_in_it():
+    assert pages.extremes_label([-5.0, -3.2, -1.0], "low") == "Fell most"
+    assert pages.extremes_label([-1.0, -2.0, -3.0], "high") == "Fell least"
+    assert pages.extremes_label([5.0, 3.0, 1.0], "high") == "Rose most"
+    assert pages.extremes_label([1.0, 3.0, 5.0], "low") == "Rose least"
+    # An end that mixes kinds holds every rise (or fall) the state has, so it says "rose" plainly,
+    # and a state with no rise never says "or rose".
+    assert pages.extremes_label([1.0, -0.5, -1.0], "high") == "Fell least or rose"
+    assert pages.extremes_label([-2.0, 0.04, 1.0], "low") == "Fell, did not change or rose least"
+    assert pages.extremes_label([0.04, -0.5], "high") == "Fell least or did not change"
 
 
-def test_the_maps_key_is_set_by_the_places_alone():
-    # Ten counties within 2 points of the state's -18 percent and one row that is no place, 25
-    # points off it (Massachusetts's Suppressed Counts). The 90th percentile of the ten counties'
-    # distances is 2, so the key is +-2 points; with the row in it would be 25.
-    table = [{"source_unit_id": f"xx:{i}", "deviation_pts": d, "change_12_pct": -18.0 + d}
-             for i, d in enumerate([-2.0, -1.5, -1.0, -0.5, 0.0, 0.3, 0.6, 1.0, 1.4, 1.8])]
-    table.append({"source_unit_id": "xx:other", "deviation_pts": 25.0, "change_12_pct": 7.0})
-    is_place = {r["source_unit_id"]: r["source_unit_id"] != "xx:other" for r in table}
-    state_change = {"key": "twelve_months", "from_month": "2025-09", "pct": -18.0}
-    info, extremes = pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table, is_place)
-    assert info["extent_pts"] == 2.0
-    assert [t["label"] for t in info["ticks"]] == ["−20% or lower", "−18.0%, Massachusetts", "−16% or higher"]
-    assert "xx:other" not in {u for e in extremes for u in e["units"]}
+def _map_rows(*rows):
+    return [{"source_unit_id": u, "value": v, "change_12_pct": c, "change_july_pct": None} for u, v, c in rows]
+
+
+MT_ROWS = _map_rows(("mt:a", 14, -65.0), ("mt:b", 9, -47.1), ("mt:c", 56, -33.3), ("mt:d", 1000, -10.0),
+                    ("mt:e", 304, 5.6), ("mt:f", 31, 3.3), ("mt:g", 286, 1.8), ("mt:h", 500, None), ("mt:x", 1, 0.0))
+MT_PLACE = {r["source_unit_id"]: r["source_unit_id"] != "mt:x" for r in MT_ROWS}
+MT_CHANGE = {"key": "twelve_months", "from_month": "2025-10", "pct": -9.076578}
+
+
+def test_the_map_shades_each_places_own_change_and_marks_the_states():
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, MT_ROWS, MT_PLACE)
+    # The key runs over the state's own range, rounded out to a whole percent, with no change
+    # between a fall and a rise, and marks the state's own change; a place with none is hatched.
+    assert (info["low_pct"], info["high_pct"], info["state_pct"]) == (-65.0, 6.0, -9.076578)
+    assert [t["label"] for t in info["ticks"]] == ["−65%", "0%", "+6%"]
+    assert info["mark"] == {"at": -9.076578, "label": "Montana, −9.1%"}
+    assert info["hatch_label"] == "No change printed"
+    # Its words say what the colors do, the range and the table that lists every change.
+    assert info["description"] == (
+        "Each county is shaded by its change from October 2025 to October 2026. Purple is a fall and gold a rise, each stronger "
+        "the larger the change. The changes run from −65.0% to +5.6%, and Montana's own is −9.1%. A hatched county has no change printed.")
+    assert info["table_note"] == "Each county's change is in the table of counties, in the column “From October 2025”."
+    assert "center_pct" not in info and "extent_pts" not in info
+    # Each list prints the count beside the change, and its heading is plain.
+    assert [(e["label"], [x["text"] for x in e["entries"]]) for e in ends] == [
+        ("Fell most", ["14 people, −65.0%", "9 people, −47.1%", "56 people, −33.3%"]),
+        ("Rose most", ["304 people, +5.6%", "31 people, +3.3%", "286 people, +1.8%"])]
+
+
+def test_the_maps_scale_is_measured_from_places_only():
+    # Vermont's Unknown County fell 38.2 percent while its counties fell 14 at most; a row with
+    # no county, like Massachusetts's +7.2 against a state that fell 18.5, is no place on the
+    # map, so it sets neither end of the key and stays out of the lists.
+    rows = MT_ROWS + _map_rows(("mt:unknown", 40, -90.0), ("mt:other", 20, 50.0))
+    place = {**MT_PLACE, "mt:unknown": False, "mt:other": False}
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, rows, place)
+    assert (info["low_pct"], info["high_pct"]) == (-65.0, 6.0)
+    assert "from −65.0% to +5.6%" in info["description"]
+    assert not {"mt:unknown", "mt:other"} & {x["source_unit_id"] for e in ends for x in e["entries"]}
     # A state whose only change is a row that is no place draws no map.
-    assert pages._map("Massachusetts", {"one": "county", "many": "counties"}, "2026-09", state_change, table[-1:],
-                      {"xx:other": False}) == ({"drawn": False, "change_key": None}, None)
+    assert pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, _map_rows(("mt:other", 20, 50.0)),
+                      {"mt:other": False}) == ({"drawn": False, "change_key": None}, None)
+
+
+def test_one_small_extreme_place_does_not_wash_out_the_rest_of_the_map():
+    # Forty counties fell 5 to 21 percent and one of 14 people fell 65 (Montana's McCone). The
+    # low end is the 5th percentile rounded out, so the forty span most of the purple instead
+    # of a quarter of it; McCone takes the end's color, and the key says so. Three rises are
+    # too few to clamp, so the gold end is the largest of them, and the sentence keeps the
+    # true range.
+    rows = _map_rows(("mt:mccone", 14, -65.0), *((f"mt:{i}", 500, -5.0 - 0.4 * i) for i in range(40)),
+                     ("mt:r1", 300, 2.0), ("mt:r2", 300, 3.0), ("mt:r3", 300, 5.6))
+    info, ends = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, rows,
+                            {r["source_unit_id"]: True for r in rows})
+    assert (info["low_pct"], info["high_pct"]) == (-21.0, 6.0)
+    assert (info["low_clamped"], info["high_clamped"]) == (True, False)
+    assert [t["label"] for t in info["ticks"]] == ["−21% or lower", "0%", "+6%"]
+    rest = [-5.0 - 0.4 * i for i in range(40)]
+    assert (max(rest) - min(rest)) / -info["low_pct"] > 0.7
+    assert "The changes run from −65.0% to +5.6%" in info["description"]
+    assert ends[0]["entries"][0]["text"] == "14 people, −65.0%"
+
+
+def test_a_map_of_few_places_ends_at_its_true_extremes():
+    # Connecticut has nine regions: one far from the rest is still a ninth of the map, and a
+    # percentile between two places says nothing about either, so nothing is clamped.
+    rows = _map_rows(("ct:a", 300, -41.8), *((f"ct:{i}", 1000, -10.0 - i) for i in range(8)))
+    info, _ = pages._map("Connecticut", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -15.7},
+                         rows, {r["source_unit_id"]: True for r in rows})
+    assert (info["low_pct"], info["high_pct"], info["low_clamped"]) == (-42.0, 0.0, False)
+    assert [t["label"] for t in info["ticks"]] == ["−42%", "0%"]
+
+
+def _ends(rows, state_pct=-6.3):
+    info, _ = pages._map("Missouri", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": state_pct},
+                         rows, {r["source_unit_id"]: True for r in rows})
+    return info
+
+
+def test_a_side_too_small_to_clamp_is_capped_at_the_other_ends_size():
+    # Missouri's shape: a hundred falls, the deepest −30, and ten rises, one of them Jefferson's
+    # +49.3. The falls are clamped at their 5th percentile; ten rises are too few for a
+    # percentile, and their true end, +50, would put every fall at under a third of the purple
+    # on the one depth scale both hues share. So the rise end is capped at the fall end's size.
+    rows = _map_rows(*((f"mo:f{i}", 500, -(2 + 0.1 * i)) for i in range(100)), ("mo:deep", 50, -30.0),
+                     *((f"mo:r{i}", 500, float(i)) for i in range(1, 10)), ("mo:jefferson", 24600, 49.3))
+    info = _ends(rows)
+    assert (info["low_pct"], info["high_pct"], info["low_clamped"], info["high_clamped"]) == (-12.0, 12.0, True, True)
+    assert [t["label"] for t in info["ticks"]] == ["−12% or lower", "0%", "+12% or higher"]
+    shades = {r["source_unit_id"]: r["shade"] for r in rows}
+    # Jefferson takes the full gold; a fall and a rise of the same size are equally deep.
+    assert shades["mo:jefferson"] == {"side": "rise", "depth": 1.0}
+    assert shades["mo:deep"] == {"side": "fall", "depth": 1.0}
+    assert shades["mo:f40"] == {"side": "fall", "depth": 0.5} and shades["mo:r6"] == {"side": "rise", "depth": 0.5}
+    # The key's bar is the same three depths: the fall end, no change, the rise end.
+    assert info["key_stops"] == [{"offset": 0.0, "side": "fall", "depth": 1.0}, {"offset": 0.5, "side": "none", "depth": 0.0},
+                                 {"offset": 1.0, "side": "rise", "depth": 1.0}]
+    # One depth scale, not one per hue: on a key from −20 to +10, a rise of 5 is a quarter deep,
+    # as a fall of 5 is, not half.
+    assert pages.shade(5.0, -20.0, 10.0) == {"side": "rise", "depth": 0.25} and pages.shade(-5.0, -20.0, 10.0)["depth"] == 0.25
+    assert pages.shade(-30.0, -20.0, 10.0) == {"side": "fall", "depth": 1.0} and pages.shade(0.0, -20.0, 10.0)["side"] == "none"
+    # Where the other end is not clamped, a small side keeps its true extreme (the fall end here
+    # reaches the state's own −6.3).
+    few = _map_rows(*((f"mo:f{i}", 500, -(2 + 0.1 * i)) for i in range(5)), ("mo:jefferson", 24600, 49.3))
+    assert (_ends(few)["low_pct"], _ends(few)["high_pct"], _ends(few)["high_clamped"]) == (-7.0, 50.0, False)
+
+
+def test_a_small_fall_side_is_counted_on_its_own_and_capped_at_the_rise_end():
+    # Five falls, one of them −40, beside thirty rises: the rises are clamped at their 95th
+    # percentile; the falls are counted alone (5, not 35), so take no percentile of their own,
+    # and their end is capped at the rise end's size.
+    rows = _map_rows(*((f"x:f{i}", 500, -float(i)) for i in range(1, 5)), ("x:deep", 40, -40.0),
+                     *((f"x:r{i}", 500, float(i)) for i in range(1, 31)))
+    info = _ends(rows, state_pct=8.0)
+    assert (info["low_pct"], info["high_pct"]) == (-29.0, 29.0)
+    assert [t["label"] for t in info["ticks"]] == ["−29% or lower", "0%", "+29% or higher"]
+
+
+def test_twenty_places_on_a_side_are_enough_to_clamp_it_and_nineteen_are_not():
+    # South Dakota's shape: forty-one falls, the deepest −45, and rises of 1 to 19 percent beside
+    # one county of 8 households against 5 the year before (Sully, +60.0). With twenty rises the
+    # rise end is their 95th percentile; with nineteen it is capped at the fall end's size.
+    sully = (8 / 5 - 1) * 100  # 60.00000000000001
+    falls = [*((f"sd:f{i}", 500, -(1 + 0.5 * i)) for i in range(40)), ("sd:deep", 30, -45.0)]
+    twenty = _map_rows(*falls, *((f"sd:r{i}", 500, float(i)) for i in range(1, 20)), ("sd:sully", 8, sully))
+    info = _ends(twenty, state_pct=-4.9)
+    assert (info["low_pct"], info["high_pct"]) == (-20.0, 17.0)
+    assert [t["label"] for t in info["ticks"]] == ["−20% or lower", "0%", "+17% or higher"]
+    nineteen = _map_rows(*falls, *((f"sd:r{i}", 500, float(i)) for i in range(2, 20)), ("sd:sully", 8, sully))
+    info = _ends(nineteen, state_pct=-4.9)
+    assert (info["low_pct"], info["high_pct"]) == (-20.0, 20.0)
+    assert [t["label"] for t in info["ticks"]] == ["−20% or lower", "0%", "+20% or higher"]
+    # +60.0 in floating point is a hair over 60; the end it sets is +60, not +61.
+    assert pages.scale_ends([-5.0, sully], -1.0) == (-5.0, 60.0, False, False)
+
+
+def test_a_map_where_every_place_fell_is_one_hue_and_says_so():
+    rows = _map_rows(*((f"tx:{i}", 100 + i, -8.0 - 5 * i) for i in range(7)))
+    info, ends = pages._map("Texas", pages.DEFAULT_ROWS, "persons", "2026-10", {"key": "twelve_months", "from_month": "2025-10", "pct": -20.8},
+                            rows, {r["source_unit_id"]: True for r in rows})
+    # No rise: the key ends at no change, and nothing says "or rose".
+    assert (info["low_pct"], info["high_pct"], [t["label"] for t in info["ticks"]]) == (-38.0, 0.0, ["−38%", "0%"])
+    assert "Every county fell, and the stronger the purple, the larger the fall." in info["description"]
+    assert [e["label"] for e in ends] == ["Fell most", "Fell least"]
+    # A combined feature is shaded by its own change, and its rows' changes leave the key's range.
+    combined = [{"units": ["mt:a", "mt:b"], "change_pct": -20.0}]
+    info, _ = pages._map("Montana", pages.DEFAULT_ROWS, "persons", "2026-10", MT_CHANGE, MT_ROWS, MT_PLACE, combined)
+    assert (info["low_pct"], info["high_pct"]) == (-34.0, 6.0)
 
 
 def test_an_incomplete_month_says_how_many_rows_or_reports_it_has():
@@ -1280,12 +1417,100 @@ def test_agreement_with_fna_is_computed_for_each_state(site):
     # Colorado's widest month is 1.13 percent, so the counts are within 1.2 percent: rounded up,
     # never to the nearest tenth, which would claim 1.1.
     assert _persons(site, "ye")["agreement"] == {"kind": "within", "pct": 1.2, "months": 14, "first": "2024-09", "last": "2025-10"}
-    home = {r["name"]: r for r in site["national.json"]["home"]["states"]}
-    # Over the last twelve shared months: Arizona the same; Alabama and Colorado within 2
-    # percent; Alaska 5 percent off in August; Arkansas 10 percent off throughout; North
-    # Carolina 2.9 percent off in March 2025.
-    assert [home[n]["against_fna"] for n in ("Arizona", "Alabama", "Colorado", "Alaska", "Arkansas", "North Carolina")] == [
-        "the same", "within 2 percent", "within 2 percent", "differs, see notes", "differs, see notes", "differs, see notes"]
+
+
+def test_the_home_tables_difference_from_fna_is_the_state_pages_comparison(site):
+    # Each state's cell is the number its page's comparison sentence gives, for the same month,
+    # signed, the state against FNA: Alabama 850 against 840 in October 2025 (+1.2%), Alaska 900
+    # against 1,000 in September 2025, Arizona and North Carolina the same, Arkansas 810 against
+    # 1,000, and Colorado 10,113 against 10,000 in September, the month before its jump or dip.
+    home = site["national.json"]["home"]
+    by = {r["name"]: r["fna_difference"] for r in home["states"]}
+    assert [(n, by[n]["text"], by[n]["month"]) for n in ("Alabama", "Alaska", "Arizona", "Arkansas", "Colorado", "North Carolina")] == [
+        ("Alabama", "+1.2%", "2025-10"), ("Alaska", "−10.0%", "2025-09"), ("Arizona", "the same", "2025-10"),
+        ("Arkansas", "−19.0%", "2025-10"), ("Colorado", "+1.1%", "2025-09"), ("North Carolina", "the same", "2025-10")]
+    for r in home["states"]:
+        d = r["fna_difference"]
+        if r["source_id"] is None:
+            # A state with no page: its row is FNA's own count, and the cell says so.
+            assert (d["pct"], d["month"], d["text"], d["phrase"]) == (None, None, "FNA's count", None)
+            continue
+        page = site[f"states/{r['source_id']}.json"]["page"]
+        cmp = page["by_measure"][page["opens_on"]]["comparison"]
+        assert (d["month"], d["pct"], d["difference"]) == (cmp["month"], cmp["difference_pct"], cmp["difference"]), r["name"]
+        _the_sentence_says_the_cell(d, cmp)
+    # The heading names the month most cells are for; a cell for another month names its own.
+    assert (home["difference_heading"], home["difference_month"]) == ("Difference from FNA, October 2025", "2025-10")
+    assert [(n, by[n]["month_label"]) for n in ("Alabama", "Alaska", "Colorado")] == [
+        ("Alabama", None), ("Alaska", "September 2025"), ("Colorado", "September 2025")]
+    # A phone has no column for it, so the words under the state's name say it whole.
+    assert [by[n]["phrase"] for n in ("Alaska", "Arizona")] == ["10.0% below FNA's in September 2025", "The same as FNA's in October 2025"]
+    # The note says what the cells do not: the count where the percent rounds to 0.0, and which
+    # cells compare with a first release (Alabama's October 2025 alone here).
+    assert home["difference_note"] == (
+        "Difference from FNA is the state's count against FNA's in the latest month both have published that is not a "
+        "one-month event. A difference that rounds to 0.0 percent is given in people, or as “the same” where the two counts "
+        "are equal. The difference for Alabama is against a first release of FNA's count, which FNA will revise.")
+
+
+def _the_sentence_says_the_cell(d: dict, cmp: dict) -> None:
+    """The comparison sentence prints the size the home cell prints, and the cell's sign is the
+    state's count against FNA's."""
+    if d["text"] == "the same":
+        assert cmp["difference"] == 0 and "the same" in cmp["sentence"]
+        return
+    sign, size = d["text"][0], d["text"][1:]
+    assert sign == ("+" if cmp["difference"] > 0 else "−")
+    said = size.replace("%", " percent") if size.endswith("%") else size
+    assert f"a difference of {said}." in cmp["sentence"], (d, cmp["sentence"])
+
+
+def test_a_difference_that_rounds_to_zero_is_a_count_on_the_home_table_as_in_the_sentence():
+    assert pages.difference_size(100_004, 100_000, "persons", signed=True) == "+4 people"
+    assert pages.difference_size(99_999, 100_000, "households", signed=True) == "−1 household"
+    assert pages.difference_size(99_999, 100_000, "households") == "1 household"
+    assert pages.difference_size(1098, 1000, "persons", signed=True) == "+9.8%"
+    assert pages.difference_size(902, 1000, "persons") == "9.8 percent"
+    # With no month both have a count for, the cell gives the reason the page already gives.
+    months = [{"month": "2025-10", "state_value": 900, "fns_value": None, "flags": [], "fns_flags": [], "segment": "series",
+               "usable": True, "ratio": None}]
+    d = pages.fna_difference("Alaska", "persons", months)
+    assert (d["pct"], d["month"], d["text"]) == (None, None, "No month has both the state's count and FNA's")
+
+
+def _diff_months(state, fna, flags=()):
+    return [{"month": "2026-08", "state_value": state, "fns_value": fna, "flags": [], "fns_flags": list(flags), "segment": "series",
+             "usable": True, "ratio": None}]
+
+
+def test_the_home_table_says_the_same_only_where_the_counts_are_equal():
+    # One person in a million rounds to 0.0 percent, and is printed as a count, not as "the same".
+    d = pages.fna_difference("Maryland", "persons", _diff_months(1_000_001, 1_000_000, ["fns_initial"]))
+    assert (d["text"], d["phrase"], d["first_release"]) == ("+1 person", "1 person above FNA's in August 2026", True)
+    d = pages.fna_difference("Maryland", "persons", _diff_months(1_000_000, 1_000_000))
+    assert (d["text"], d["phrase"], d["first_release"]) == ("the same", "The same as FNA's in August 2026", False)
+
+
+def test_the_home_tables_heading_names_the_month_most_cells_are_for_not_the_latest():
+    # Two states compare in July and one in August: the heading is July's, and August's cell names its month.
+    diffs = [{"month": "2026-07"}, {"month": "2026-08"}, {"month": "2026-07"}, {"month": None}]
+    assert pages.label_difference_months(diffs) == "2026-07"
+    assert [d["month_label"] for d in diffs] == [None, "August 2026", None, None]
+    # A tie goes to the later month.
+    assert pages.label_difference_months([{"month": "2026-07"}, {"month": "2026-08"}]) == "2026-08"
+
+
+def test_the_home_tables_note_names_the_first_releases_only_where_they_are():
+    def row(name, first, month="2026-08"):
+        return {"name": name, "fna_difference": {"month": month, "first_release": first}}
+    tail = "against a first release of FNA's count, which FNA will revise."
+    every = pages.difference_note([row("Iowa", True), row("Ohio", True), row("Georgia", False, None)])
+    assert every.endswith(f" Every difference is {tail}")
+    most = pages.difference_note([row("Iowa", True), row("Ohio", True), row("Utah", True), row("Minnesota", False), row("Missouri", False)])
+    assert most.endswith(f" Every difference but Minnesota's and Missouri's is {tail}")
+    few = pages.difference_note([row("Iowa", True), row("Ohio", False), row("Utah", False)])
+    assert few.endswith(f" The difference for Iowa is {tail}")
+    assert "first release" not in pages.difference_note([row("Iowa", False)])
 
 
 def test_a_change_that_is_not_printed_says_why_once(site):
@@ -1460,14 +1685,16 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     ya = _persons(site, "ya")
     rows = {r["source_unit_id"]: r for r in ya["rows"]}
     # ya:001: 500 in October 2025; 500 / 800 - 1 = -37.5; 500 / 600 - 1 = -16.666667; 500 of 10,000
-    # residents; -37.5 - (-34.615385) = -2.884615 points from the state.
+    # residents.
+    # Its map shade: Alabama's map runs from −38 percent, so a fall of 37.5 is 37.5 / 38 deep.
     assert rows["ya:001"] == {"source_unit_id": "ya:001", "value": 500, "change_12_pct": pytest.approx(-37.5),
                               "change_july_pct": pytest.approx(-16.666667, abs=1e-6), "share_pct": pytest.approx(5.0),
-                              "deviation_pts": pytest.approx(-2.884615, abs=1e-6)}
+                              "shade": {"side": "fall", "depth": 0.9868}}
+    assert rows["ya:900"]["shade"] is None  # no place, not on the map
     # The Specialty row is flat at 100 and is no place: no share, and words for its name cell.
     assert (rows["ya:900"]["change_12_pct"], rows["ya:900"]["share_pct"]) == (0.0, None)
     named = {r["source_unit_id"]: r for r in page["rows"]}
-    assert named["ya:900"] == {"source_unit_id": "ya:900", "name": "Specialty", "is_place": False, "label": "not a county; cases with no county",
+    assert named["ya:900"] == {"source_unit_id": "ya:900", "name": "Specialty", "list_name": "Specialty", "is_place": False, "label": "not a county; cases with no county",
                                "shares": []}
     assert named["ya:001"]["label"] is None
     assert ya["rows_caption"] == "Counts are for October 2025. Changes are from October 2024 and from July 2025."
@@ -1534,6 +1761,82 @@ def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source(
     assert _build(_inputs(notes=notes), ["yb"])["units/yb/013.json"]["page"]["source_sentence"] == "From the borough's report."
 
 
+def _unit(uid, name, county=None, county_name=None, members=(), place=True):
+    return {"source_unit_id": uid, "name": name, "county_fips": county, "county_name": county_name,
+            "member_county_fips": list(members), "is_place": place}
+
+
+def test_a_whole_county_is_listed_by_its_bare_name_unless_another_row_would_share_it():
+    units = [
+        _unit("va:1", "Accomack County", "51001", "Accomack County"),
+        _unit("va:2", "Richmond County", "51159", "Richmond County"),
+        _unit("va:3", "Richmond City", "51760", "Richmond city"),
+        _unit("va:4", "Roanoke County", None, None, ("51161", "51775")),  # combined: keeps its name
+        _unit("va:5", "Roanoke City", "51770", "Roanoke city"),
+        _unit("va:6", "Baltimore Co", "24005", "Baltimore County"),  # the source's abbreviation
+        _unit("va:7", "Baltimore City", "24510", "Baltimore city"),
+        _unit("va:8", "Acadia", "22001", "Acadia Parish"),  # already bare
+        _unit("va:9", "Unknown County", place=False),  # no place: keeps its name
+        _unit("va:10", "Kane County", "17089", "Kane County"),  # shares its county: keeps its name
+        _unit("va:11", "Capitol Planning Region", "09110", "Capitol Planning Region"),
+        # Bare, these would read as two of Virginia's independent cities: they keep their word,
+        # the source's or, where the source prints the name bare, the Census's.
+        _unit("va:12", "James City County", "51095", "James City County"),
+        _unit("va:13", "Charles City", "51036", "Charles City County"),
+    ]
+    assert pages.list_names("va", units, {"va:10"}) == {
+        "va:1": "Accomack", "va:2": "Richmond County", "va:3": "Richmond City", "va:4": "Roanoke County", "va:5": "Roanoke City",
+        "va:6": "Baltimore County", "va:7": "Baltimore City", "va:8": "Acadia", "va:9": "Unknown County", "va:10": "Kane County",
+        "va:11": "Capitol", "va:12": "James City County", "va:13": "Charles City County"}
+    # A state of offices heads its table "Office", so a county's row there keeps its name.
+    assert pages.list_names("il", [_unit("il:cook", "Cook County", "17031", "Cook County")], set(),
+                            {"one": "office", "many": "offices"}) == {"il:cook": "Cook County"}
+    # A row that is no place can keep a county's word too: "Adams" beside Adams County.
+    assert pages.list_names("co", [_unit("co:1", "Adams County", "08001", "Adams County"), _unit("co:2", "Adams", place=False)], set()) == {
+        "co:1": "Adams County", "co:2": "Adams"}
+    # Two rows that would be listed under one name stop the build.
+    with pytest.raises(PageError, match="both be listed as \"Other\""):
+        pages.list_names("co", [_unit("co:1", "Other", place=False), _unit("co:2", "Other", place=False)], set())
+
+
+def _listed_names_are_one_each_and_bare(site: dict) -> int:
+    """Every built state: no two of its rows are listed under one name, and a whole county is
+    listed without the Census's word for it unless another row's name, less its own such word,
+    is the same, or its bare name ends in a word for another kind of place ("James City").
+    Returns how many rows kept the word."""
+    kept = 0
+    for rel, doc in site.items():
+        if not rel.startswith("states/"):
+            continue
+        page = doc["page"]
+        listed = [r["list_name"] for r in page["rows"]]
+        assert len({n.casefold() for n in listed}) == len(listed), rel
+        units = {u["source_unit_id"]: u for u in doc["units"]}
+        shared = {r["source_unit_id"] for r in page["rows"] if r["shares"]}
+        stems = {r["source_unit_id"]: pages.STEM_SUFFIX.sub("", r["name"]).casefold() for r in page["rows"]}
+        for r in page["rows"]:
+            u = units[r["source_unit_id"]]
+            if not pages.whole_county(u, shared) or page["row_words"]["one"] in pages.OFFICE_WORDS:
+                assert r["list_name"] == r["name"], (rel, r)
+                continue
+            bare_end = pages.COUNTY_SUFFIX.sub("", r["list_name"]).split()[-1].casefold()
+            if pages.COUNTY_SUFFIX.search(r["list_name"]):
+                kept += 1
+                assert (bare_end in pages.KIND_WORDS
+                        or any(stems[o] == stems[r["source_unit_id"]] for o in stems if o != r["source_unit_id"])), (rel, r)
+            else:
+                assert bare_end not in pages.KIND_WORDS, (rel, r)
+    return kept
+
+
+def test_every_states_rows_are_listed_under_one_name_each_and_bare(site):
+    assert _listed_names_are_one_each_and_bare(site) == 0
+    # Alabama's "One County" is listed as "One"; its row page keeps a full name, the county's.
+    ya = {r["source_unit_id"]: r for r in site["states/ya.json"]["page"]["rows"]}
+    assert (ya["ya:001"]["name"], ya["ya:001"]["list_name"]) == ("One County", "One")
+    assert site["units/ya/001.json"]["page"]["title"] == "Alpha County"
+
+
 def test_a_row_that_is_no_place_needs_its_words():
     notes = {**P_NOTES, "ya": {k: v for k, v in P_NOTES["ya"].items() if k != "not_places"}}
     with pytest.raises(SiteDataError, match=r"\[ya\] ya:900 is not a place and has no words"):
@@ -1550,14 +1853,19 @@ def test_a_row_that_is_no_place_needs_its_words():
 
 
 def test_the_map_is_shaded_by_the_first_change_the_state_prints(site):
-    # Alabama: the twelve-month change, centered on the state's -34.6. The rows sit 2.884615 and
-    # 34.615385 points from it; the key's half-width is the 90th percentile rounded up, at least 1.
+    # Alabama: the twelve-month change. Its two counties fell 37.5 percent, and the state 34.6.
     m = _persons(site, "ya")["map"]
     assert (m["drawn"], m["change_key"], m["title"]) == (True, "change_12_pct", "Change in each county, October 2024 to October 2025")
-    assert m["center_pct"] == pytest.approx(-34.615385, abs=1e-6) and m["ticks"][1]["label"] == "−34.6%, Alabama"
+    assert (m["low_pct"], m["high_pct"], m["mark"]["label"]) == (-38.0, 0.0, "Alabama, −34.6%")
     # Alaska prints no twelve-month change, so its map is of the change from July 2025.
     m = _persons(site, "yb")["map"]
-    assert (m["change_key"], m["title"], m["extent_pts"]) == ("change_july_pct", "Change in each county, July 2025 to September 2025", 1.0)
+    assert (m["change_key"], m["title"], m["low_pct"]) == ("change_july_pct", "Change in each county, July 2025 to September 2025", -10.0)
+    # North Carolina's one county did not change while the state fell 6.7 percent with its
+    # Unassigned row: the key reaches the state's own change, which it marks.
+    m = _persons(site, "nc")["map"]
+    assert (m["low_pct"], m["high_pct"]) == (-7.0, 0.0)
+    assert m["description"] == ("Each county is shaded by its change from October 2024 to October 2025. Every county's change is 0.0%, "
+                                "and North Carolina's own is −6.7%.")
     # Arizona prints neither: no map and nothing in its place. The note of its table of rows has
     # said why, once, and the table has no column of dashes.
     yc = _persons(site, "yc")
@@ -1671,8 +1979,8 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
     # A state with no county data: FNA's count, its months and its two changes.
     wy = by["Wyoming"]
-    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["against_fna"]) == (
-        "fna", None, "state total only", "October 2025 (FNA)", 1000, None)
+    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["fna_difference"]["text"]) == (
+        "fna", None, "state total only", "October 2025 (FNA)", 1000, "FNA's count")
     assert (wy["change_12_pct"], wy["change_july_pct"], wy["held"]) == (0.0, 0.0, "September 2024 to October 2025")
     assert (by["Alaska"]["change_12_pct"], by["Alaska"]["change_july_pct"]) == (None, pytest.approx(-10.0))
     # The country: 46 x 1000 + 840 + 990 + 540 + 10,000 + 700 = 59,070 in October 2025, a first
@@ -2188,6 +2496,30 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_every_real_states_home_difference_is_its_pages_comparison(real_site):
+    home = real_site["national.json"]["home"]
+    paged = [r for r in home["states"] if r["source_id"]]
+    assert len(paged) == 33
+    for r in paged:
+        page = real_site[f"states/{r['source_id']}.json"]["page"]
+        cmp = page["by_measure"][page["opens_on"]]["comparison"]
+        d = r["fna_difference"]
+        assert (d["month"], d["pct"], d["difference"]) == (cmp["month"], cmp["difference_pct"], cmp["difference"]), r["name"]
+        _the_sentence_says_the_cell(d, cmp)
+
+
+@real
+def test_every_real_states_rows_are_listed_under_one_name_each_and_bare(real_site):
+    # Kept: Virginia's Fairfax, Franklin and Richmond counties, Maryland's Baltimore County and
+    # Missouri's St. Louis County, each beside a city of the same name, and Virginia's James City
+    # and Charles City counties, whose bare names would read as cities.
+    assert _listed_names_are_one_each_and_bare(real_site) == 7
+    # Search still finds a county by its full name.
+    entries = {(e.get("state"), e["name"]) for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
+    assert ("Indiana", "Marion County") in entries
 
 
 @real
