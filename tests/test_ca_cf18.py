@@ -323,3 +323,71 @@ def test_spike_guard_threshold(sheets):
     data[125][CELL1] = 5 * median + 1
     with pytest.raises(ParseError, match=r"Alameda \(ca:01\) 2026-05 renewals_due_sar7"):
         check_spikes(_parse(data, release)[0])
+
+
+# Sacramento in March 2026, a third trim of the same archived file: rows 7-65 (Statewide 7,
+# Sacramento (34) 41, Ventura (56) 63). The archive's rows are 479, 513 and 535.
+MARCH = FIX / "ca" / "CF18FY25-26_2026-03.xlsx"
+
+
+def _march_sheets():
+    wb = openpyxl.load_workbook(MARCH, read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb["Data_Internal"].iter_rows(values_only=True)], [list(r) for r in wb["Release Summary"].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+
+@pytest.fixture(scope="module")
+def march():
+    m = _meta(MARCH)
+    return parse_cf18(MARCH.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+def test_march_fixture_is_the_archived_bytes_trimmed():
+    m = _meta(MARCH)
+    assert hashlib.sha256(MARCH.read_bytes()).hexdigest() == m["fixture_sha256"]
+    assert m["from_archive"] == "data/raw/ca/2026-10-16/CF18FY25-26.xlsx"
+
+
+def test_sacramento_march_2026_is_null_in_every_cell(march):
+    counts, mech = march
+    # Sacramento row 41 equals Ventura row 63 in every cell: H 2,519, I 2,261, X 10.73, AR 3,316,
+    # BR 28.1, BW 102. Ventura is kept.
+    sac = [r for r in counts if r.source_unit_id == "ca:34"] + [r for r in mech if r.source_unit_id == "ca:34"]
+    assert len(sac) == 68
+    assert all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in sac)
+    assert _one(counts, "ca:56", "renewals_due_sar7", "2026-03").value == 2519
+    assert _one(counts, "ca:56", "renewals_due_rrr", "2026-03").value == 2261
+    assert _one(counts, "ca:56", "churn_applications_disposed", "2026-03").value == 3316
+    assert _one(counts, "ca:56", "adp_nonexpedited_approved_over_30d", "2026-03").value == 102
+    assert _mech(mech, "ca:56", "adp_nonexpedited_days_avg", "2026-03").value == pytest.approx(28.1)
+    assert _one(counts, "ca:56", "renewals_due_sar7", "2026-03").flags == ("cohort_month", "includes_state_funded")
+
+
+def test_march_2026_statewide_is_null_in_every_cell(march):
+    counts, mech = march
+    # Statewide row 7 is the sum of the county rows, Sacramento's copy in it: H7 170,163, AR7 172,379.
+    state = [r for r in counts if r.source_unit_id == "ca:state"] + [r for r in mech if r.source_unit_id == "ca:state"]
+    assert len(state) == 68
+    assert all(r.value is None and r.flags == ("state_total", "source_defect", "cohort_month", "includes_state_funded") for r in state)
+    assert not [r for r in counts + mech if "partial_month" in r.flags]
+
+
+def test_sacramento_named_row_printing_other_values_refuses():
+    data, release = _march_sheets()
+    data[40][CELL1] = 8467  # Sacramento March 2026, Cell 1, as a corrected re-release might print it
+    with pytest.raises(ParseError, match=r"row 41: Sacramento 2026-03 is named in DEFECT_ROWS with Cells 1 and 2 \(2519, 2261\), but prints \(8467, 2261\)"):
+        _parse(data, release)
+
+
+def test_copy_guard_refuses_an_unnamed_copy(monkeypatch):
+    data, release = _march_sheets()
+    monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("34", "2026-03"))
+    with pytest.raises(ParseError, match=r"Data_Internal: county rows equal to another county's in every cell; name the copy once read:\n  Sacramento \(34\) 2026-03 = Ventura \(56\) 2026-03 \(65 cells neither blank nor zero\)$"):
+        _parse(data, release)
+
+
+def test_copy_guard_passes_alpine_named_in_october_2025(defects):
+    counts, _ = defects  # Alpine row 9 equals Amador row 10; parsing at all is the test
+    assert _one(counts, "ca:03", "renewals_due_sar7", "2025-10").value == 163

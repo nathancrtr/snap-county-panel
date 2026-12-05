@@ -29,16 +29,19 @@ be is null with `source_defect`: Item 20 (denied applications after a
 restoration) holds −1 and −2 in a few county-months, and the Statewide row
 for November 2025 prints 446.63 in Cell 61.
 
-Four county rows are wrong whole, and DEFECT_ROWS names them: Merced in May
+Six county rows are wrong whole, and DEFECT_ROWS names them: Merced in May
 and December 2025 and Contra Costa in June 2026 print the churn measurement
-(Items 1 to 28) at 30 to 70 times the county's other months, and Alpine in
-October 2025 prints Amador's row cell for cell. Their cells are null with
-`source_defect`, and so are the same cells of that month's Statewide row,
-which CDSS builds from the county rows (a sum for the counts, the unweighted
-mean of the 58 counties for the averages). A named row printing other values
-raises, so a corrected re-release is taken up on purpose. `check_spikes`
-refuses any other county month of this kind; `snap-panel parse ca` runs it
-over every CF 18 file it reads.
+(Items 1 to 28) at 30 to 70 times the county's other months, Alpine in
+October 2025 prints Amador's row cell for cell, and Sacramento in March 2025
+and March 2026 (the month the file prints) prints Ventura's (decided
+2026-12-04). Their cells are null with `source_defect`, and so are the same
+cells of that month's Statewide row, which CDSS builds from the county rows
+(a sum for the counts, the unweighted mean of the 58 counties for the
+averages). A named row printing other values raises, so a corrected
+re-release is taken up on purpose. `check_spikes` refuses any other county
+month of the first kind; `snap-panel parse ca` runs it over every CF 18 file
+it reads. `ca_common.check_copied_rows` refuses any other county row equal
+to another county's in every cell.
 """
 
 from __future__ import annotations
@@ -56,6 +59,7 @@ from snap_panel.parse.ca_common import (
     Units,
     blank,
     cell_flag,
+    check_copied_rows,
     check_not_reporting,
     count_flag,
     check_units,
@@ -150,18 +154,22 @@ ALL_CELLS = frozenset(range(1, N_CELLS + 1))
 # and RRR due) as printed, and the cells nulled on the row and on that month's Statewide row.
 # The inflated rows' Items 29 to 38 are at the county's usual size and are kept; their Items 1
 # to 28 are inflated throughout, and the two averages among them (Cells 17 and 18) are taken
-# over the inflated Item 6b. CF 296 prints all four county-months at their usual size.
+# over the inflated Item 6b. CF 296 prints all six county-months at their usual size.
 DEFECT_ROWS: dict[tuple[str, str], tuple[tuple[int, int], frozenset[int]]] = {
     ("24", "2025-05"): ((155480, 115831), CHURN_CELLS),  # Merced, about 2,000 due of each in other months
     ("24", "2025-12"): ((140872, 125722), CHURN_CELLS),  # Merced
     ("07", "2026-06"): ((148968, 110057), CHURN_CELLS),  # Contra Costa, about 3,500 of each otherwise
     ("02", "2025-10"): ((163, 117), ALL_CELLS),  # Alpine, printing Amador's row (code 03) in every cell
+    ("34", "2025-03"): ((2597, 2460), ALL_CELLS),  # Sacramento, printing Ventura's row (code 56) in every cell
+    ("34", "2026-03"): ((2519, 2261), ALL_CELLS),  # Sacramento, printing Ventura's row; about 8,000 of each otherwise
 }
 
 # A county month whose renewals due or applications disposed run more than SPIKE_RATIO times
 # the county's median month is refused. Over FY 2024-25 and FY 2025-26, outside DEFECT_ROWS,
-# the largest such ratio is 2.8 (4,161 county-months; 99th percentile 1.7) and the smallest in
-# DEFECT_ROWS is 27. A county with fewer than SPIKE_MIN_MONTHS months has no median to judge by.
+# the largest such ratio is 2.8 (4,155 county-month values; 99th percentile 1.7) and the smallest
+# in Merced's, Contra Costa's and Alpine's DEFECT_ROWS is 27 (Sacramento's copies run below its
+# median, and check_copied_rows is the guard for them). A county with fewer than
+# SPIKE_MIN_MONTHS months has no median to judge by.
 SPIKE_MEASURES = ("renewals_due_sar7", "renewals_due_rrr", "churn_applications_disposed")
 SPIKE_RATIO = 5
 SPIKE_MIN_MONTHS = 3
@@ -205,6 +213,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
 
     codes_by_month: dict[str, list[str]] = defaultdict(list)
     blank_by_month: dict[str, set[str]] = defaultdict(set)
+    row_cells: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     mech: list[tuple] = []  # (code, month, measure, value, flags)
     for i, row in enumerate(data_rows[HEADER_ROW:], start=HEADER_ROW + 1):
@@ -217,6 +226,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
         code = units.check(norm(row[3]), row[1], where)
         codes_by_month[m].append(code)
         data = row[first:]
+        row_cells[(code, m)] = (row[1], tuple(data))
         row_blank = all(blank(v) for v in data)
         if row_blank:
             blank_by_month[m].add(code)
@@ -243,6 +253,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
         raise ParseError(f"{sheet}: no data rows")
     check_units(codes_by_month, sheet)
     check_not_reporting(sheet, codes_by_month, blank_by_month, not_reporting)
+    check_copied_rows(sheet, row_cells, DEFECT_ROWS)
     for r in recs:
         r["flags"] = r["flags"] + list(ROW_FLAGS) + (["partial_month"] if not_reporting[r["month"]] else [])
     absent = frozenset((m, c) for m, cs in not_reporting.items() for c in cs)

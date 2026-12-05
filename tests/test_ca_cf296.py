@@ -391,3 +391,10 @@ def test_compare_with_dashboard():
     dash = [row("ca:state", "2025-07", "applications", 100), row("ca:01", "2025-07", "denials", 6), row("ca:01", "2025-08", "denials", 7), row("ca:02", "2025-07", "denials", 1)]
     compared, bad = compare_with_dashboard(cf, dash)
     assert compared == 2 and bad == ["ca:01 2025-07 denials: CF 296 5, dashboard 6"]
+
+
+def test_county_row_copying_another_county_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[8][CELL1:] = data[7][CELL1:]  # Alpine July 2025 (row 9) printing Alameda's (row 8)
+    with pytest.raises(ParseError, match=r"Data_External: county rows equal to another county's in every cell; name the copy once read:\n  Alameda \(01\) 2025-07 = Alpine \(02\) 2025-07"):
+        _parse(data, release)

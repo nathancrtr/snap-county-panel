@@ -54,7 +54,9 @@ procedural; recertifications = continued + ineligible; open = brought
 forward + added = discontinued + carried forward) flags the total
 `component_mismatch`. A number no count can be (negative, or fractional) is
 null with `source_defect`: FY 2022-23 prints −631 other approvals for San
-Luis Obispo in April 2023.
+Luis Obispo in April 2023. A county row equal to another county's in every
+cell is refused (`ca_common.check_copied_rows`); no CF 296 file archived
+holds one.
 """
 
 from __future__ import annotations
@@ -63,7 +65,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from snap_panel.parse.ca_common import KEY_COLUMNS, RELEASE_SHEET, Units, blank, check_not_reporting, check_units, count, count_flag, get, month, norm, parse_release_summary, sheet_rows, state_rows
+from snap_panel.parse.ca_common import KEY_COLUMNS, RELEASE_SHEET, Units, blank, check_copied_rows, check_not_reporting, check_units, count, count_flag, get, month, norm, parse_release_summary, sheet_rows, state_rows
 from snap_panel.parse.common import ParseError, StateRow
 
 SHEET = "Data_External"
@@ -224,6 +226,7 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
 
     codes_by_month: dict[str, list[str]] = defaultdict(list)
     blank_by_month: dict[str, set[str]] = defaultdict(set)
+    printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     for i, row in enumerate(data_rows[layout.header_row:], start=layout.header_row + 1):
         if all(blank(v) for v in row):
@@ -235,6 +238,7 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
         code = units.check(norm(row[3]), row[1], where)
         codes_by_month[m].append(code)
         data = row[len(KEY_COLUMNS):]
+        printed[(code, m)] = (row[1], tuple(data))
         if all(blank(v) for v in data):
             blank_by_month[m].add(code)
             for measure in cols:
@@ -258,6 +262,7 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
         raise ParseError(f"{sheet}: no data rows")
     check_units(codes_by_month, sheet)
     check_not_reporting(sheet, codes_by_month, blank_by_month, not_reporting)
+    check_copied_rows(sheet, printed)
     parts_by_measure = {i.measure: i.part for i in ITEMS}
     for r in recs:
         if parts_by_measure[r["measure"]] in STATE_FUNDED_PARTS and r["measure"] not in FEDERAL_FUNDED:
