@@ -13,8 +13,8 @@ hub's back end:
 Nothing is stored unless the export agrees with the metadata fetched just
 before it (row count, first and last month). The hub's CDN keeps an export
 for four hours (`cache-control: public, max-age=14400`), so a fetch soon after
-a monthly update can be handed the table from before it; that is refused, and
-a rerun later in the day gets the new one.
+a monthly update can be handed the table from before it; that is refused, not
+skipped (decided 2026-12-04), and a rerun later in the day gets the new one.
 
 The zip is packed anew for each export with the time in its entry header, so
 its bytes differ from one export to the next while the CSV inside is the same

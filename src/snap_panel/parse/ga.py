@@ -34,16 +34,13 @@ them or shows another:
   equals the month before's to the dollar, while its households differ (in
   all 159 counties in December 2021, in 157 in May 2024). The
   report gives no way to tell which month of a pair holds the copied
-  figures, so the later month is taken as the copy by rule (decided
-  2026-12-03; whether to null both months waits on the maintainer): its
-  `benefits_usd` is null with `source_defect`, and the earlier month's is
-  kept. FNA's benefits do not settle it. In December 2021 FNA's two months
-  are within 0.02 percent of each other ($392,128,555 and $392,059,695), so
-  the repeated figure is 0.967 of either. In May 2024 the repeated figure
-  is 0.953 of FNA's April and 1.013 of FNA's May, while February, March,
-  June and July 2024 run 0.970 to 1.008: neither reading falls inside that
-  range, and April's falls further outside it, which leans, weakly, the
-  other way from the rule.
+  figures, so both months' `benefits_usd` are null with `source_defect`
+  (November and December 2021, April and May 2024; decided 2026-12-04).
+  FNA's benefits do not tell them apart either: its November and December
+  2021 are within 0.02 percent of each other, and the repeated May 2024
+  figure falls outside the months around it read either way. It is 0.953
+  of FNA's April and 1.013 of its May, where February, March, June and July
+  2024 run 0.970 to 1.008, so it is further outside read as April's.
 
 A repeat in fewer than every county is not refused and nulls nothing, but
 `parse ga` reports it: any month from FIRST_MONTH in which REPEAT_SHARE or
@@ -198,6 +195,8 @@ def parse(
                 f"{math.ceil(REPEAT_SHARE * len(counties))} or more of the {len(counties)} counties, apart from the named copies "
                 f"of dollars {list(COPIED_ISSUANCE)}")
 
+    # Both months of each copied pair: the report does not show which one holds the copy.
+    copied_pairs = {m for later in COPIED_ISSUANCE for m in (_prev(later), later)}
     out: list[StateRow] = []
     for month in calendar:
         if month < first_month:
@@ -207,8 +206,8 @@ def parse(
                 values, flags = (None, None), (("not_reported",), ("not_reported",))
             else:
                 households, usd = cells[month][name]
-                values = (households, None if month in COPIED_ISSUANCE else usd)
-                flags = ((), ("source_defect",) if month in COPIED_ISSUANCE else ())
+                values = (households, None if month in copied_pairs else usd)
+                flags = ((), ("source_defect",) if month in copied_pairs else ())
             out += [
                 StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", name, month, measure, v, f, SOURCE_ID, vintage, raw_sha256)
                 for measure, v, f in zip(MEASURES, values, flags)

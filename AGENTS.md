@@ -133,7 +133,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   flags, `fns_state_monthly`), form names (FNS-388, FNS-388A) and quotations
   keep FNS. North Carolina's own "FNS" is the state program.
 - `data/raw/` holds pipeline inputs only (decided 2026-10-23). A page or
-  file the pipeline never reads does not go there. A published file that
+  file the pipeline never reads does not go there. A record that dates a
+  pipeline input and exists nowhere else may be archived beside it: Utah's
+  Tableau Public workbook record, which holds the workbook's publication
+  date (decided 2026-12-04). A published file that
   carries record-level data is redacted at fetch time before it is stored
   (North Carolina's July 2025 weekly workbook, `fetch/nc.py` `REDACT`;
   decided 2026-10-28): the log line's `note` names the dropped sheets, and

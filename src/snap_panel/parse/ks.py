@@ -104,11 +104,18 @@ PRINTED_NAMES = {"McPherson": "Mcpherson"}
 # table is "MONTHLY AVERAGES (JULY 2020 - MARCH 2021)"; the Wayback captures hold no fuller
 # edition) and SFY2024's with January 2024 (Last-Modified 2024-02-22; docs/sources/ks.md).
 ABSENT_MONTHS = ("2021-04", "2021-05", "2021-06", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06")
-# Months whose rows carry a flag in every unit. July 2025 is a one-month dip: every county of
-# 1,000 or more persons fell into it and rose out of it while FNA's count rose (decided
-# 2026-12-04). June 2023 and May 2025 look the same and carry no flag; which months to flag is
-# open (docs/sources/ks.md, In brief).
-MONTH_FLAGS: dict[str, tuple[str, ...]] = {"2025-07": ("unexplained_spike",)}
+# Months whose rows carry a flag in every unit. June 2023, May 2025 and July 2025 are one-month
+# dips, each 2 to 7 percent below FNA and back near it the next month: nearly every county of
+# 1,000 or more persons fell into the month and rose out of it, while FNA's count of persons rose
+# into June 2023 and July 2025 and fell 0.08 percent into May 2025, where the state's fell 3.0
+# (decided 2026-12-04; docs/sources/ks.md, In brief). The four months from December 2024 to
+# March 2025 and August 2026 are below FNA too and are not one-month events, so they carry no
+# flag of this kind.
+MONTH_FLAGS: dict[str, tuple[str, ...]] = {
+    "2023-06": ("unexplained_spike",),
+    "2025-05": ("unexplained_spike",),
+    "2025-07": ("unexplained_spike",),
+}
 # Months whose county table's "State Totals" row prints only some cells, as printed. The region
 # table's STATE TOTALS is complete in both.
 SHORT_STATE_TOTALS = {"2022-03": "State Totals 7,054 11,992", "2023-03": "State Totals 7,280 12,342"}

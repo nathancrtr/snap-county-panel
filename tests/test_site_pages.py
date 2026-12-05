@@ -119,7 +119,8 @@ PAIRS = {"2025-06": (1030, 1000), "2025-07": (1025, 1000), "2025-08": (1000, 100
     {"same": True, "except": ["2025-06", "2025-07", "2025-09", "2025-10"]},
     {"within": 4, "except": ["2025-10"]},
     {"upto": 10},
-    {"between": [2, 3], "side": "above", "to": "2025-07"},  # 3.0 and 2.5, which rounds to 2
+    {"between": [2.5, "3.0"], "side": "above", "to": "2025-07"},  # 3.0 and 2.5
+    {"between": [3, 3], "side": "above", "to": "2025-07"},  # 2.5 is 3 to a reader, who rounds half away from zero
     {"between": [4, 4], "side": "below", "months": ["2025-09"]},
     {"beyond": 9, "side": "above", "from": "2025-10"},
     {"beyond": 2, "except": ["2025-08"]},
@@ -147,13 +148,21 @@ def test_a_claim_the_series_contradicts_stops_the_build(check, match):
         check_claims("xx", [check], PAIRS)
 
 
-def test_a_claim_is_compared_as_written_and_never_rounded_toward_passing():
+def test_a_threshold_is_compared_as_written_and_never_rounded_toward_passing():
     # 10,204 against 10,000 is 2.04 percent: not "up to 2 percent", though it prints as 2.0.
     pairs = {"2025-01": (10204, 10000), "2025-02": (10000, 10000)}
     with pytest.raises(PageError, match="no longer match"):
         check_claims("xx", [{"upto": 2}], pairs)
     with pytest.raises(PageError, match="no longer match"):
-        check_claims("xx", [{"between": [0, 2], "side": "above"}], pairs)
+        check_claims("xx", [{"within": 2}], pairs)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"beyond": 2.04, "side": "above", "months": ["2025-01"]}], pairs)
+    # Nor is a count of months outside 2 percent, though January prints as 2.0.
+    with pytest.raises(PageError, match="more than 2 percent"):
+        check_claims("xx", [{"outside": []}], pairs)
+    # A range that says where most months lie is a threshold too.
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [0, 2], "side": "above", "share": "most", "months": ["2025-01"]}], pairs)
     check_claims("xx", [{"upto": 2.1}], pairs)
     # "is" is a figure the sentence prints, to the places it prints it.
     check_claims("xx", [{"is": 2.0, "side": "above", "months": ["2025-01"]}, {"is": 2, "side": "above", "months": ["2025-01"]}], pairs)
@@ -161,6 +170,110 @@ def test_a_claim_is_compared_as_written_and_never_rounded_toward_passing():
         check_claims("xx", [{"is": 2.1, "side": "above", "months": ["2025-01"]}], pairs)
     with pytest.raises(PageError, match="side"):
         check_claims("xx", [{"is": 2.0}], pairs)
+
+
+def test_a_ranges_bounds_are_checked_at_the_places_the_sentence_prints():
+    # Iowa's households (decided 2026-12-04): the largest difference is 3.14 percent above and the
+    # smallest 0.4, so the sentence says "0.4 to 3.1". Each bound must equal the series' own,
+    # rounded to the places printed: 3.14 is "3.1", and neither "3.2" nor "3.0" (one place off).
+    pairs = {"2025-01": (10314, 10000), "2025-02": (10040, 10000), "2025-03": (10200, 10000)}
+    check_claims("xx", [{"between": [0.4, 3.1], "side": "above"}], pairs)
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], pairs)  # whole percents: 0.4 is 0, 3.14 is 3
+    for lo, hi in ((0.4, 3.2), (0.4, 3.0), (0.3, 3.1), (0.5, 3.1), (0, 4)):
+        with pytest.raises(PageError, match="no longer match|the sentence's range"):
+            check_claims("xx", [{"between": [lo, hi], "side": "above"}], pairs)
+    # A bound printed with a trailing zero is written as a string and checked to its two places.
+    utah = {"2025-01": (10196, 10000), "2025-02": (10410, 10000)}
+    check_claims("xx", [{"between": [1.96, "4.10"], "side": "above"}], utah)
+    # 4.14 is "4.1" at one place but not "4.10" at two.
+    with pytest.raises(PageError, match="no longer match|the sentence's range"):
+        check_claims("xx", [{"between": [1.96, "4.10"], "side": "above"}], {**utah, "2025-02": (10414, 10000)})
+    # Below FNA the bounds are distances below: 0.04 below prints as 0.0, so "0.0 to 0.3 below"
+    # holds at one place.
+    below = {"2025-01": (9996, 10000), "2025-02": (9970, 10000)}
+    check_claims("xx", [{"between": [0.0, 0.3], "side": "below"}], below)
+    # A range that ends at 0 from the other side: "0.4 below to 0.0 above" over months 0.4 and
+    # 0.03 below. The largest, -0.03, rounds to a zero with a minus sign, which is still 0.0.
+    crossing = {"2025-01": (9960, 10000), "2025-02": (9997, 10000)}
+    check_claims("xx", [{"between": [-0.4, "0.0"], "side": "above"}], crossing)
+
+
+def test_the_side_of_fna_a_range_names_is_exact_and_only_its_size_is_rounded():
+    # "0 to 3 percent above" is false of a month 0.49 below FNA's, though -0.49 rounds to 0.
+    above = {"2025-01": (10300, 10000), "2025-02": (10000, 10000)}
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], above)
+    for lo in (0, "0.0"):
+        for under in (9951, 9996):  # 0.49 and 0.04 below
+            with pytest.raises(PageError, match="no longer match"):
+                check_claims("xx", [{"between": [lo, 3], "side": "above"}], {**above, "2025-02": (under, 10000)})
+    # The same below FNA: "0.0 to 0.3 below" is false of a month 0.04 above.
+    below = {"2025-01": (9970, 10000), "2025-02": (10000, 10000)}
+    check_claims("xx", [{"between": ["0.0", 0.3], "side": "below"}], below)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": ["0.0", 0.3], "side": "below"}], {**below, "2025-02": (10004, 10000)})
+    # A range that ends at 0 holds no month on the far side of it either.
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [-0.4, "0.0"], "side": "above"}], {"2025-01": (9960, 10000), "2025-02": (10003, 10000)})
+    # So is a point figure: "0.0 percent above" is false of a month 0.03 below.
+    check_claims("xx", [{"is": "0.0", "side": "above"}], {"2025-01": (10003, 10000)})
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"is": "0.0", "side": "above"}], {"2025-01": (9997, 10000)})
+    # A bound that is not 0 but rounds to it is a size on the named side: 0.3 above prints as
+    # "0", so "0 to 3 percent above" holds of it.
+    check_claims("xx", [{"between": [0, 3], "side": "above"}], {**above, "2025-02": (10030, 10000)})
+
+
+def test_a_figure_is_rounded_as_a_reader_rounds_it():
+    # Half away from zero on the decimal value: 0.25 is 0.3, 0.45 is 0.5 (where a binary float
+    # gives 0.2 and 0.5), 0.35 is 0.4, and 0.25 below FNA is 0.3 below.
+    for state, printed in ((10025, 0.3), (10045, 0.5), (10035, 0.4)):
+        check_claims("xx", [{"is": printed, "side": "above"}], {"2025-01": (state, 10000)})
+        with pytest.raises(PageError, match="no longer match"):
+            check_claims("xx", [{"is": round(printed - 0.1, 1), "side": "above"}], {"2025-01": (state, 10000)})
+    check_claims("xx", [{"is": 0.3, "side": "below"}], {"2025-01": (9975, 10000)})
+    check_claims("xx", [{"between": [-0.3, 1.0], "side": "above"}], {"2025-01": (9975, 10000), "2025-02": (10100, 10000)})
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [-0.2, 1.0], "side": "above"}], {"2025-01": (9975, 10000), "2025-02": (10100, 10000)})
+
+
+def test_a_ranges_bounds_leave_out_its_excepted_months_and_a_share_of_most_is_no_bound():
+    # March is excepted at 9 percent above: the range of the rest is 2 to 3.
+    pairs = {"2025-01": (10200, 10000), "2025-02": (10300, 10000), "2025-03": (10900, 10000)}
+    check_claims("xx", [{"between": [2, 3], "side": "above", "except": ["2025-03"]}], pairs)
+    # "2 to 4 percent above in most months" says where most months lie: three of four are, and
+    # the series runs 0 to 3.5, which is no reason to refuse it.
+    most = {"2025-01": (10250, 10000), "2025-02": (10300, 10000), "2025-03": (10350, 10000), "2025-04": (10000, 10000)}
+    check_claims("xx", [{"between": [2, 4], "side": "above", "share": "most"}], most)
+
+
+def test_one_range_said_of_two_measures_is_read_over_both():
+    # Iowa's notes sentence gives one range for both counts: persons run 0.8 to 3.6 percent
+    # above FNA's and households 0.4 to 3.1, so the two together run 0.4 to 3.6. Neither
+    # measure alone ends at both bounds; together they do, and a claim must hold in each.
+    persons = {"2025-01": (10084, 10000), "2025-02": (10360, 10000)}
+    households = {"2025-01": (10040, 10000), "2025-02": (10314, 10000)}
+    check_claims("xx", [{"between": [0.4, 3.6], "side": "above"}], [persons, households])
+    check_claims("xx", [{"upto": 3.6}], [persons, households])
+    for one in (persons, households):
+        with pytest.raises(PageError, match="the sentence's range"):
+            check_claims("xx", [{"between": [0.4, 3.6], "side": "above"}], one)
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"between": [0.4, 3.5], "side": "above"}], [persons, households])  # persons reach 3.6
+    with pytest.raises(PageError, match="the sentence's range"):
+        check_claims("xx", [{"between": [0.3, 3.6], "side": "above"}], [persons, households])  # the two start at 0.4
+    with pytest.raises(PageError, match="no longer match"):
+        check_claims("xx", [{"upto": 3.2}], [persons, households])  # households alone hold
+
+
+def test_a_built_notes_section_reads_a_both_check_over_persons_and_households():
+    # Alabama's June 2025: persons equal FNA's and households are 4 percent above (520 against
+    # 500). A sentence giving one range for the two, "0 to 4 percent above", is checked over
+    # both, and "the same as FNA's" fails on households though persons bear it out.
+    def notes(checks):
+        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio_check": {"both": checks}}}
+    _build(_inputs(notes=notes([{"between": [0, 4], "side": "above", "months": ["2025-06"]}])), ALL)
+    with pytest.raises(SiteDataError, match="ratio_check.both"):
+        _build(_inputs(notes=notes([{"same": True, "months": ["2025-06"]}])), ALL)
 
 
 def test_a_sentence_on_the_months_held_is_checked_against_the_series():
@@ -713,7 +826,7 @@ def test_a_jump_or_dip_said_from_the_states_count_on_a_rows_page_names_the_state
         words.FLAG_PHRASES["unexplained_spike"]: "A one-month dip in Kansas's count that the source does not explain",
         words.EVENT_WORDS["unexplained_spike"].format(month="July 2025"):
             "July 2025 has a one-month dip in Kansas's count that the source does not explain",
-        words.EVENT_ASIDES["unexplained_spike"]: "a one-month dip in Kansas's count that the source does not explain",
+        words.EVENT_ASIDES["unexplained_spike"][0]: "a one-month dip in Kansas's count that the source does not explain",
         f"{words.EVENT_LABELS['unexplained_spike']}, July 2025": "One-month dip in Kansas's count, July 2025",
         words.COMPARED_BEFORE["unexplained_spike"].format(name="Kansas"): "a one-month dip in Kansas's count",
     }
@@ -778,6 +891,35 @@ def test_on_a_rows_page_a_jump_or_dip_every_row_carries_is_the_states_and_names_
     (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
     assert event["title"] == "A one-month dip the source does not explain, July 2025"
     assert event["text"].startswith("A one-month dip the source does not explain in July 2025.")
+    assert _undirected_events(built) == []
+
+
+def test_three_dips_in_one_state_are_said_in_the_plural_everywhere():
+    # Kansas carries the event in June 2023, May 2025 and July 2025 (decided 2026-12-04). Here
+    # Alabama dips in March, May and July 2025 on every row: county One falls from 600 to 500 in
+    # each, and nothing else moves. Every phrase that names the three months says them as dips,
+    # in the plural: the state's chart, a row's chart (naming the state), the notes page's
+    # comparison chart and its event entry.
+    ya = {uid: (c, dict(ms)) for uid, (c, ms) in YA.items()}
+    dips = ("2025-03", "2025-05", "2025-07")
+    for m in dips:
+        ya["ya:001"][1][m] = 500
+        for uid in ya:
+            ya[uid][1][m] = (ya[uid][1][m], ("unexplained_spike",))
+    notes = {**P_NOTES, "ya": {k: v for k, v in P_NOTES["ya"].items() if k != "short"}}
+    built = _build(_inputs(notes=notes, ya=ya), ALL)
+    said = "March, May and July 2025 are one-month dips the source does not explain."
+    assert said in built["states/ya.json"]["page"]["by_measure"]["persons"]["chart"]["note"]
+    assert built["units/ya/003.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == (
+        "March, May and July 2025 are one-month dips in Alabama's count that the source does not explain.")
+    section = _section(built["notes.json"], "ya")
+    assert section["comparison"]["by_measure"]["persons"]["chart"]["note"] == (
+        "The shaded band is 98 to 102 percent. The line leaves out March, May and July 2025, one-month dips the source does "
+        "not explain.")
+    (event,) = [e for e in section["events"] if e["id"] == "ya-unexplained-spike"]
+    assert event["title"] == "One-month dips the source does not explain, March, May and July 2025"
+    assert event["text"].startswith(said)
+    assert event["months"] == list(dips)
     assert _undirected_events(built) == []
 
 
@@ -1979,7 +2121,7 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
     # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
-    # four measures) draw July 2025. Each has the count chart's sentence over its own months,
+    # four measures) draw June 2023, May 2025 and July 2025. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
     noted, labeled = {}, {}
@@ -1998,7 +2140,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
     at = cuyahoga["months"].index("2025-10")
@@ -2147,14 +2289,15 @@ def _undirected_events(built: dict) -> list[tuple[str, str]]:
 
 @real
 def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(real_site):
-    # Wisconsin's August 2026 is above the months beside it in every measure and Kansas's July
-    # 2025 below them: each state's chart note, month table and reasons for a dash say which.
+    # Wisconsin's August 2026 is above the months beside it in every measure and Kansas's June
+    # 2023, May 2025 and July 2025 below them: each state's chart note, month table and reasons
+    # for a dash say which, the chart note in the plural for Kansas's three.
     # The dictionary and the glossary keep both words.
     for st, month, word, other in (("wi", "2026-08", "jump", "dip"), ("ks", "2025-07", "dip", "jump")):
         for measure, bm in real_site[f"states/{st}.json"]["page"]["by_measure"].items():
             said = [bm["chart"]["note"] or "", *_table_month(bm, month)["notes"], *(c["reason"] or "" for c in bm["headline"]["changes"])]
             spike = [s for s in said if "one-month" in s]
-            assert spike and all(f"one-month {word} the source" in s for s in spike), (st, measure, said)
+            assert spike and all(re.search(f"one-month {word}s? the source", s) for s in spike), (st, measure, said)
             assert not any(other in s for s in spike), (st, measure, spike)
     # Both months are on every row of their state, so every county's page says the state's word
     # and names the state, since some counties went the other way (Lane County, Kansas rose in
@@ -2166,23 +2309,29 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
                           *bm["month_notes"].get(month, []), *(bm["index"] or {}).get("month_notes", {}).get(month, []),
                           *(c["reason"] or "" for c in (bm["headline"] or {}).get("changes", [])),
                           *(c["reason"] or "" for c in (bm["headline"] or {}).get("state_changes", []))] if "one-month" in s]
-        assert len(units) > 70 and said and all(f"one-month {word} in {name}'s count that the source" in s for s in said), st
+        assert len(units) > 70 and said and all(re.search(f"one-month {word}s? in {name}'s count that the source", s) for s in said), st
         assert not any(other in s for s in said), st
         # And each row's file gives the same reason beside a null change (site/data.py).
         reasons = {r["change_reason"] for rel, d in real_site.items() if rel.startswith(f"units/{st}/")
                    for path in d["paths"].values() for r in path if "one-month" in (r["change_reason"] or "")}
         assert reasons and all(f"one-month {word} in {name}'s count that the source" in r for r in reasons), (st, reasons)
+    # Kansas's three months, June 2023, May 2025 and July 2025 (decided 2026-12-04), are said
+    # together, in the plural, in both of a chart's views.
+    dips = "June 2023, May 2025 and July 2025 are one-month dips in Kansas's count that the source does not explain."
     lane = real_site["units/ks/20101.json"]["page"]["by_measure"]["persons"]
-    assert lane["chart"]["note"] == ("Lane County's line is not drawn in the eight months with no published count. "
-                                     "July 2025 is a one-month dip in Kansas's count that the source does not explain.")
-    assert lane["chart"]["note_since_2023"] == ("Lane County's line is not drawn in the five months with no published count. "
-                                                "July 2025 is a one-month dip in Kansas's count that the source does not explain.")
+    assert lane["chart"]["note"] == f"Lane County's line is not drawn in the eight months with no published count. {dips}"
+    assert lane["chart"]["note_since_2023"] == f"Lane County's line is not drawn in the five months with no published count. {dips}"
     # The notes page says each state's word too, in the entry's text and its title.
     notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
-    for st, word in (("wi", "jump"), ("ks", "dip")):
-        (event,) = [e for e in notes[st]["events"] if e["id"] == f"{st}-unexplained-spike"]
-        assert event["text"].startswith(f"A one-month {word} the source does not explain in "), event
-        assert event["title"].startswith(f"A one-month {word} the source does not explain, "), event
+    (event,) = [e for e in notes["wi"]["events"] if e["id"] == "wi-unexplained-spike"]
+    assert event["text"].startswith("A one-month jump the source does not explain in "), event
+    assert event["title"].startswith("A one-month jump the source does not explain, "), event
+    (event,) = [e for e in notes["ks"]["events"] if e["id"] == "ks-unexplained-spike"]
+    assert event["text"].startswith("June 2023, May 2025 and July 2025 are one-month dips the source does not explain."), event
+    assert event["title"] == "One-month dips the source does not explain, June 2023, May 2025 and July 2025", event
+    assert notes["ks"]["comparison"]["by_measure"]["persons"]["chart"]["note"] == (
+        "The shaded band is 98 to 102 percent. The line leaves out June 2023, May 2025 and July 2025, one-month dips the "
+        "source does not explain.")
     assert _undirected_events(real_site) == []
     assert real_site["dictionary.json"]["flags"]["unexplained_spike"]["gloss"].startswith("A one-month jump or dip")
 

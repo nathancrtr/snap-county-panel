@@ -300,9 +300,8 @@ in the series, and the cause is unconfirmed. April 2023 is missing from the
 report and is null in every county. In December 2021 and May 2024 every
 county's dollars repeat the month before's to the dollar. The report does
 not show which month of each pair is the copy, and FNA's figures do not
-settle it, so by rule the later month's dollars are null with
-`source_defect`. Dollars are within 5 percent of FNA in 65 of the 78 months
-compared.
+settle it, so both months' dollars are null with `source_defect`.
+Dollars are within 5 percent of FNA in 63 of the 76 months compared.
 
 **Hawaii** reports by branch: the Oahu, Hawaii and Kauai branches are one
 county each, and the Maui Branch covers Maui County and Kalawao County, which
@@ -362,12 +361,13 @@ months when it is 2 to 7 percent below. June 2023, May 2025 and July 2025
 are single months, each back near FNA the next month; December 2024 to March
 2025 are four months in a row; and August 2026 is the latest month FNA has,
 a first release, after which the state's own count has fallen every month.
-In July 2025 the state's count is 3.6 percent below FNA's, every county of
-1,000 or more people fell into July and rose again in August, and FNA's
-count rose. Its rows carry `unexplained_spike`, so no change from July 2025
-is printed for Kansas or its counties; June 2023 and May 2025 look the same
-county by county and carry no flag, and which months should is an open
-question. Persons are more than 2 percent from FNA in 20 of 75 months and
+In each of the three single months nearly every county of 1,000 or more
+people fell into the month and rose again the next, while FNA's count of
+people rose into June 2023 and July 2025 and fell 0.08 percent into May
+2025, where the state's fell 3.0 percent; in July 2025 the state's count is 3.6 percent below FNA's. The
+rows of all three months carry `unexplained_spike` (decided 2026-12-04), so
+no change from July 2025 is printed for Kansas or its counties; the run of
+four months and August 2026 carry no such flag. Persons are more than 2 percent from FNA in 20 of 75 months and
 households in 14; the causes are unconfirmed. The report gives households,
 adults, children and persons for the 105 counties and no dollars. Its files
 for state fiscal years 2021 and 2024 stop early, so April to June 2021 and

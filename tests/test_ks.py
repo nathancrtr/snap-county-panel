@@ -1,3 +1,4 @@
+import dataclasses
 import datetime as dt
 import json
 from pathlib import Path
@@ -169,6 +170,24 @@ def test_units_measures_and_flags(rows26):
     assert _one(rows26, "ks:20001", "persons", "2025-07").flags == ("unexplained_spike",)
     assert not any("unexplained_spike" in r.flags for r in rows26 if r.month != "2025-07")
     assert all(r.vintage == "2026-12-04" and r.raw_sha256 == _meta(SFY2026)["raw_sha256"] for r in rows26)
+
+
+def test_the_three_one_month_dips_and_no_other_month_carry_the_event_flag(counties, lines26):
+    # June 2023, May 2025 and July 2025 (decided 2026-12-04) are single months 2 to 7 percent
+    # below FNA, back near it the next month. The four months from December 2024 to March 2025
+    # and August 2026 are below FNA too and carry no event flag. The fixture's July 2025 table,
+    # put in each month of the window in turn, says which months the parser marks.
+    _, months = _months(lines26, 2026, counties)
+    july = months[0]
+    window = [f"{y}-{m:02d}" for y in range(2019, 2027) for m in range(1, 13) if "2019-10" <= f"{y}-{m:02d}" <= "2026-11"]
+    marked = set()
+    for month in window:
+        rows = ks.month_rows(dataclasses.replace(july, month=month), counties, vintage="v", raw_sha256="h")
+        flagged = {r.source_unit_id for r in rows if "unexplained_spike" in r.flags}
+        assert flagged in (set(), {r.source_unit_id for r in rows}), month  # every row of the month, or none
+        if flagged:
+            marked.add(month)
+    assert marked == {"2023-06", "2025-05", "2025-07"}
 
 
 def test_months_before_the_window_are_checked_and_not_emitted(counties, lines21, monkeypatch):

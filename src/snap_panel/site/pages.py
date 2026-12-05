@@ -33,6 +33,7 @@ The rules, each with a test in tests/test_site_pages.py:
 from __future__ import annotations
 
 import math
+from decimal import ROUND_HALF_UP, Decimal
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -43,7 +44,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
     JUMP_OR_DIP, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
@@ -267,12 +268,37 @@ def agreement_words(agree: dict, since: str | None = None) -> str:
     return f"within {agree['pct']:.1f} percent of each other {span}"
 
 
+# The measures a `both` entry of ratio_check speaks of together.
+BOTH_MEASURES = ("persons", "households")
+
+
 def _decimals(x: Any) -> int:
-    text = repr(x)
-    return len(text.split(".")[1]) if isinstance(x, float) and "." in text else 0
+    """The places a figure is printed to: a float's as written in the YAML, or a string's,
+    where a trailing zero is printed ("4.10", which YAML would read as 4.1)."""
+    text = x if isinstance(x, str) else repr(x)
+    return len(text.split(".")[1]) if isinstance(x, (float, str)) and "." in text else 0
 
 
-def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int]]) -> None:
+def _figure(x: Any) -> Decimal:
+    """A figure as written in a check: a string as printed ("4.10"), a number as YAML read it."""
+    return Decimal(x) if isinstance(x, str) else Decimal(repr(x))
+
+
+def _rounded(x: float, places: int) -> Decimal:
+    """x as a reader rounds it to `places` decimals: on its decimal value, half away from zero
+    (0.25 is 0.3, 0.45 is 0.5, -0.25 is -0.3). A zero compares equal whatever its sign."""
+    return Decimal(repr(x)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+
+
+def _on_side(value: float, lo: Any, hi: Any) -> bool:
+    """Whether a difference is on the side of FNA its range names, compared exactly: a range
+    that starts at or above 0 holds no month below it, and one that ends at or below 0 none
+    above it, however near 0 the month rounds ("0 to 3 percent above" is false of a month 0.4
+    below)."""
+    return not (_figure(lo) >= 0 and value < 0) and not (_figure(hi) <= 0 and value > 0)
+
+
+def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int]] | list[dict[str, tuple[int, int]]]) -> None:
     """Stop the build when a figure in a hand-written sentence no longer matches the series.
     A check is one claim about the percent difference of the state's count from FNA's over
     the months both have, narrowed by `from`, `to` or `months`, less the months in `except`:
@@ -286,12 +312,25 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
     - `beyond: x`, with or without `side`: the difference is more than x;
     - `outside: [months]`: the months more than 2 percent apart are exactly these.
 
-    A bound is compared exactly as written: 2.4 percent is not "up to 2", and 0.04 above
-    is not "0 to 0.3 below". Only `is` rounds, because a point figure is a rounded value.
-    `share: most` asks for more than half of the months instead of all of them. A month
-    under `except` that satisfies the claim is refused too, so an exception that has stopped
-    being one does not stay in a sentence."""
-    diff = {m: _off(a, b) for m, (a, b) in pairs.items()}
+    A threshold is compared exactly as written: 2.4 percent is not "up to 2", and 2.04 is
+    "more than 2 percent" from FNA's though it prints as 2.0. So is the side of FNA a range
+    names: a point figure, or a range that starts at 0 or more, holds no month on the other
+    side of FNA's from the one it names, and a range that ends at 0 or less holds none on the
+    side it names, however near 0 the month rounds. Only sizes are rounded, as a
+    reader rounds them (half away from zero, on the decimal value), to the places the
+    sentence prints. A point figure (`is`) is the month's difference so rounded. A range's
+    two bounds (`between`) are the smallest and largest difference over its months so
+    rounded (3.14 is "to 3.1", and neither "to 3.2" nor "to 3.0"; decided 2026-12-04).
+    Write a figure with a trailing zero as a string ("4.10"). A range under `share: most`
+    says where most months lie, not where the series ends, so it is a threshold and compared
+    exactly. `share: most` asks for more than half of the months instead of all of them. A
+    month under `except` that satisfies the claim is refused too, so an exception that has
+    stopped being one does not stay in a sentence.
+
+    pairs is one measure's month -> (state's count, FNA's), or a list of them, one per
+    measure, for a sentence that gives one figure for several measures (`both` under
+    `ratio_check`): every claim must hold in each, and a range's bounds are the smallest and
+    largest difference over all of them."""
     known = {"same", "within", "upto", "between", "is", "beyond", "outside"}
     for c in checks:
         kinds = sorted(known & set(c))
@@ -299,43 +338,62 @@ def check_claims(where: str, checks: list[dict], pairs: dict[str, tuple[int, int
         if len(kinds) != 1 or extra:
             raise PageError(f"{where}: a check is one of {sorted(known)}: {c}")
         kind = kinds[0]
-        named = [str(m) for m in c.get("months", [])]
-        excepted = [str(m) for m in c.get("except", [])]
-        window = [m for m in sorted(diff) if (not named or m in named) and str(c.get("from", "0")) <= m <= str(c.get("to", "9"))]
-        absent = sorted(set(named + excepted) - set(diff))
-        if absent or not window:
-            raise PageError(f"{where}: the check {c} names months the two counts do not share: {absent or 'none in its window'}")
-        if kind == "outside":
-            listed = {str(m) for m in c["outside"]}
-            found = {m for m in window if abs(diff[m]) > TOLERANCE_PCT}
-            if listed != found:
-                raise PageError(f"{where}: the sentence names {sorted(listed)} as the months more than 2 percent from FNA; "
-                                f"the series has {sorted(found)}")
-            continue
-        side = {"above": 1.0, "below": -1.0, None: None}.get(c.get("side"), 0.0)
-        if side == 0.0 or (kind in ("between", "is") and side is None):
-            raise PageError(f"{where}: the check {c} needs side: above or below")
+        ranged = []  # the differences a range's bounds are read from, over every series
+        for one in pairs if isinstance(pairs, list) else [pairs]:
+            ranged += _check_one(where, c, kind, one)
+        if kind == "between" and c.get("share") != "most":
+            lo, hi = c["between"]
+            ends = (_rounded(min(ranged), _decimals(lo)), _rounded(max(ranged), _decimals(hi)))
+            if ends != (_figure(lo), _figure(hi)):
+                raise PageError(f"{where}: the sentence's range is {lo} to {hi} ({c}); at the places it prints, the series runs "
+                                f"from {ends[0]} to {ends[1]}")
 
-        def holds(m: str) -> bool:
-            if kind == "same":
-                return pairs[m][0] == pairs[m][1]
-            if kind in ("within", "upto"):
-                return abs(diff[m]) <= float(c[kind])
-            if kind == "between":
-                lo, hi = c["between"]
+
+def _check_one(where: str, c: dict, kind: str, pairs: dict[str, tuple[int, int]]) -> list[float]:
+    """One check of `check_claims` over one measure's months; for a range, the differences on its
+    side in the months it covers, for the caller to read the bounds from."""
+    diff = {m: _off(a, b) for m, (a, b) in pairs.items()}
+    named = [str(m) for m in c.get("months", [])]
+    excepted = [str(m) for m in c.get("except", [])]
+    window = [m for m in sorted(diff) if (not named or m in named) and str(c.get("from", "0")) <= m <= str(c.get("to", "9"))]
+    absent = sorted(set(named + excepted) - set(diff))
+    if absent or not window:
+        raise PageError(f"{where}: the check {c} names months the two counts do not share: {absent or 'none in its window'}")
+    if kind == "outside":
+        listed = {str(m) for m in c["outside"]}
+        found = {m for m in window if abs(diff[m]) > TOLERANCE_PCT}
+        if listed != found:
+            raise PageError(f"{where}: the sentence names {sorted(listed)} as the months more than 2 percent from FNA; "
+                            f"the series has {sorted(found)}")
+        return []
+    side = {"above": 1.0, "below": -1.0, None: None}.get(c.get("side"), 0.0)
+    if side == 0.0 or (kind in ("between", "is") and side is None):
+        raise PageError(f"{where}: the check {c} needs side: above or below")
+
+    def holds(m: str) -> bool:
+        if kind == "same":
+            return pairs[m][0] == pairs[m][1]
+        if kind in ("within", "upto"):
+            return abs(diff[m]) <= float(c[kind])
+        if kind == "between":
+            lo, hi = c["between"]
+            if c.get("share") == "most":
                 return float(lo) <= side * diff[m] <= float(hi)
-            if kind == "is":
-                places = _decimals(c["is"])
-                return f"{side * diff[m]:.{places}f}" == f"{float(c['is']):.{places}f}"
-            return (abs(diff[m]) if side is None else side * diff[m]) > float(c["beyond"])
+            v = side * diff[m]
+            return _on_side(v, lo, hi) and _rounded(v, _decimals(lo)) >= _figure(lo) and _rounded(v, _decimals(hi)) <= _figure(hi)
+        if kind == "is":
+            v = side * diff[m]
+            return _on_side(v, c["is"], "inf") and _rounded(v, _decimals(c["is"])) == _figure(c["is"])
+        return (abs(diff[m]) if side is None else side * diff[m]) > float(c["beyond"])
 
-        months = [m for m in window if m not in excepted]
-        bad = [m for m in months if not holds(m)]
-        if (len(bad) * 2 >= len(months)) if c.get("share") == "most" else bad:
-            raise PageError(f"{where}: the sentence's figures no longer match the series ({c}); months that differ: {bad[:6]}")
-        stale = [m for m in excepted if m in window and holds(m)]
-        if stale:
-            raise PageError(f"{where}: the sentence excepts {stale}, which no longer differ from the rest ({c})")
+    months = [m for m in window if m not in excepted]
+    bad = [m for m in months if not holds(m)]
+    if (len(bad) * 2 >= len(months)) if c.get("share") == "most" else bad:
+        raise PageError(f"{where}: the sentence's figures no longer match the series ({c}); months that differ: {bad[:6]}")
+    stale = [m for m in excepted if m in window and holds(m)]
+    if stale:
+        raise PageError(f"{where}: the sentence excepts {stale}, which no longer differ from the rest ({c})")
+    return [side * diff[m] for m in months] if kind == "between" else []
 
 
 def check_months_held(where: str, check: dict, series_months: list[dict]) -> None:
@@ -2127,7 +2185,7 @@ def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | Non
         event_months_of[measure] = left_out
         values = state_direction({r["month"]: r["state_value"] for r in months}, _facts_partly(facts, measure))
         note = "The shaded band is 98 to 102 percent." + "".join(
-            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f], ms, values)}." for f, ms in events.items() if ms)
+            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f][len(ms) > 1], ms, values)}." for f, ms in events.items() if ms)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
             "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
@@ -2347,11 +2405,13 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
             standing.append({"id": f"{st}-{key}", "title": title, "text": text})
     for measure, checks in (notes.get("ratio_check") or {}).items():
         where = f"[{st}] state-notes.yaml ratio_check.{measure}"
-        if measure not in measures:
-            raise PageError(f"{where}: the state's page draws no {measure}")
+        # `both`: claims the sentence makes of persons and households together, one range for the two.
+        together = BOTH_MEASURES if measure == "both" else (measure,)
+        if not set(together) <= set(measures):
+            raise PageError(f"{where}: the state's page draws no {' or '.join(m for m in together if m not in measures)}")
         text = notes.get("ratio_words") or notes.get("ratio")
         every_month(where, text, checks)
-        check_claims(where, checks, differences(doc["series"][measure]["months"]))
+        check_claims(where, checks, [differences(doc["series"][m]["months"]) for m in together])
     if notes.get("series_check") is not None:
         check_months_held(f"[{st}] state-notes.yaml series_check", notes["series_check"], doc["series"][opens]["months"])
     statewide = _statewide_sentence(name, page, all_places)
@@ -2404,10 +2464,15 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         elif _names_another_state(text, name):
             # The glossary's words are another state's facts (Florida's hurricanes); say only
             # what the flag marks.
-            text = f"{flag_phrase(f, **words)} in {month_list(months)}." + _scope(f, measures, facts, words, all_places, say_months=False)
+            # Several months take the chart's plural sentence ("June 2023, May 2025 and July 2025
+            # are one-month dips ..."), where the row's phrase would leave a list after a singular.
+            said = (EVENT_SENTENCES[f][1].format(months=month_list(months)) if len(months) > 1 and f in EVENT_SENTENCES
+                    else f"{flag_phrase(f, **words)} in {month_list(months)}.")
+            text = said + _scope(f, measures, facts, words, all_places, say_months=False)
         else:
             text += _scope(f, measures, facts, words, all_places, say_months=not few)
-        title = f"{e['term']}, {month_list(months)}" if few else e["term"]
+        term = EVENT_TERMS_MANY.get(f, e["term"]) if len(months) > 1 else e["term"]
+        title = f"{term}, {month_list(months)}" if few else term
         if f in DIRECTED:
             # Said from the state's count, as its pages say it: the glossary's term keeps both words.
             direction = _notes_direction(doc, measures, facts, f)
