@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 27 states, month by month, most of them
+panel collects those counts for 28 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -55,7 +55,7 @@ archived copy it was read from (its vintage), that copy's SHA-256, and a
 list of flags.
 
 Every state has persons, every state but Pennsylvania has households, and
-every state but Illinois, New Jersey and North Carolina has benefit dollars
+every state but Illinois, Massachusetts, New Jersey and North Carolina has benefit dollars
 (Ohio's only statewide). Some states also print adults and children,
 applications, denials, closures and renewals.
 
@@ -167,6 +167,7 @@ quirk the parser handles.
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
+| Massachusetts | 14 counties | 2023-01 to 2026-09 | 0.996 | 0 of 44 |
 | Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
@@ -304,6 +305,30 @@ months. November 2025's include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
 carries `component_mismatch`.
+
+**Massachusetts** publishes a workbook each month with SNAP cases and
+clients by ZIP code, and the panel sums the ZIP-code rows to the county.
+The report counts cases active at any point in the month, closed ones
+included. It leaves blank any count under 11 (under 12 from January to May
+2023), which happens in every county in every month, so every county's sum leaves some rows out and carries
+`omits_withheld`. The report prints the withheld counts for the state only,
+0.17 to 0.27 percent of the households summed and 0.08 to 0.14 percent of
+the persons, and the panel does not add them. Persons run 0.987 to 1.014 of
+FNA's figure and households 0.985 to 1.010, apart from May 2025, when FNA's
+households are about 3 percent above its own April and June and the month
+carries `fns_gap`. The cause is unconfirmed. The report has no benefit
+dollars.
+
+The panel takes the report's active and closed cases together, as the
+report's own total does. Read against FNA, active cases alone are within 2
+percent of FNA's figure in none of the 44 months (0.950 to 0.973 of its
+households, May 2025 apart, and 0.946 to 0.975 of its persons), and active
+plus closed in all of them but May 2025's households. Closed cases are 1.7
+to 5.9 percent of the month's households, and the ratio of the sum to FNA
+rises with that share. December 2025 has the most closed cases and the
+highest ratio, 1.010 on households and 1.014 on persons. The report does
+not say what a closed case is, and why FNA's count falls between the two is
+unconfirmed.
 
 **Michigan** publishes a monthly statistical book, the Green Book, and runs
 below FNA in every month: persons 0.919 to 0.974 and households 0.925 to
@@ -445,6 +470,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 27 states hold about four fifths of the nation's
+state are. The 28 states hold about four fifths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

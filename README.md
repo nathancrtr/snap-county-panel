@@ -1,6 +1,6 @@
 # SNAP county panel
 
-A county-by-month table of SNAP participation for 27 states, built from the
+A county-by-month table of SNAP participation for 28 states, built from the
 files each state publishes, and a website, the page, for browsing it. Every
 state's monthly sum is checked against the federal government's figure for
 the state, and every value names the copy of the file it was read from,
@@ -50,8 +50,8 @@ tightened SNAP's work requirement and the reference month for the page:
 
 | Jurisdictions | Share of participants | |
 |---|---|---|
-| 27 in the panel | 80% | Alabama, Arizona, California, Colorado, Florida, Illinois, Indiana, Iowa, Louisiana, Maryland, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Virginia, Wisconsin |
-| 8 that publish monthly county counts the panel does not read yet | 9% | Connecticut, Georgia (households, not persons), Hawaii, Kansas, Maine, Massachusetts, Utah, Vermont |
+| 28 in the panel | 83% | Alabama, Arizona, California, Colorado, Florida, Illinois, Indiana, Iowa, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Virginia, Wisconsin |
+| 7 that publish monthly county counts the panel does not read yet | 6% | Connecticut, Georgia (households, not persons), Hawaii, Kansas, Maine, Utah, Vermont |
 | 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project has archived weekly since October 2026), New Mexico (by office, and cases rather than persons) |
 | 4 with nothing below the state found | 2% | Alaska, Nebraska, Nevada, New Hampshire |

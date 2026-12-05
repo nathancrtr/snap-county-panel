@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ma/2026-12-04/2025-07_DTA_ZIPCODE_Report_JUL_2025.xlsx",
+  "url": "https://www.mass.gov/doc/caseload-by-zip-code-report-july-2025/download",
+  "raw_sha256": "7b9ebc6bebfca27541d0aed027aa92bb373f9779a413dc406b72f5a9313e4517",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "July 2025, the baseline month, in the layout used from August 2023 (a LOCAL_OFFICE column, a stray filled cell beside the table); its County Summary pivot happens to be filtered to SNAP, so the 14 county figures can be read from it by eye"
+}
