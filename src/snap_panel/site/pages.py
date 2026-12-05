@@ -862,7 +862,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
             "fns_files": fns_files if r["fns_value"] is not None else [],
         })
         whole.append([*notes, *unprinted])
-    note = said_once([t["notes"] for t in table if t["state_value"] is not None], f"{name}'s")
+    note = said_once([t["notes"] for t in table if t["state_value"] is not None], f"{name}'s",
+                     [t["rows_counted"] for t in table if t["state_value"] is not None])
     # What the table's note or another page says is still true of each month, and a reader of the
     # table's CSV has neither: a month whose cell prints less than its notes carries them all for
     # the download.
@@ -877,18 +878,46 @@ EVERY_MONTH_AT_LEAST = 4  # a note in every month of a table this long is said o
 ONCE_AFTER_IS = frozenset(flag_phrase(f) for f in ("derived", "pdf_series", "from_prior_month_column", "from_year_ago_column", "suppressed"))
 
 
-def said_once(notes: list[list[str]], whose: str) -> str | None:
+ROWS_SUFFIX = re.compile(r"^(?P<phrase>.+) \((?P<n>[\d,]+) of (?P<total>[\d,]+) (?P<rows>[^()]+)\)$")
+
+
+def _span(values: list[int]) -> str:
+    lo, hi = min(values), max(values)
+    return f"{lo:,}" if lo == hi else f"{lo:,} to {hi:,}"
+
+
+def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = None) -> str | None:
     """Where a SAID_ONCE flag's phrase is among the notes of every month that has a count, it is
     taken out of each (the lists are changed in place) and returned as one sentence for the
     table's note: "Each of Suffolk County's counts here leaves out counts the source withheld."
+    A state's table says how many of its rows carry the phrase where only some do ("... (8 of 11
+    rows)"), a count that changes from month to month; that is said once too, with the rows as
+    the verb's subject: "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave
+    out counts the source withheld." `counted` is how many of the state's rows have a count in
+    each month, and is required for that sentence.
     notes: each counted month's notes. None where no such phrase holds in every month."""
     out = []
-    for f in SAID_ONCE:
+    for f, plural in SAID_ONCE.items():
         phrase = flag_phrase(f)
-        if notes and all(phrase in n for n in notes):
-            for n in notes:
-                n.remove(phrase)
+        found = [next((p for p in n if p == phrase or ((s := ROWS_SUFFIX.match(p)) and s["phrase"] == phrase)), None) for n in notes]
+        if not notes or None in found:
+            continue
+        for n, p in zip(notes, found):
+            n.remove(p)
+        if all(p == phrase for p in found):
             out.append(f"Each of {whose} counts here {phrase[0].lower()}{phrase[1:]}.")
+            continue
+        if counted is None or len(counted) != len(notes):
+            raise PageError(f"{whose} table: '{phrase}' is carried by some rows; how many rows have a count in each month is needed to say it once")
+        # A month whose phrase has no count is one every row with a count carries.
+        carriers = [int(s["n"].replace(",", "")) if (s := ROWS_SUFFIX.match(p)) else c for p, c in zip(found, counted)]
+        if any(k > c for k, c in zip(carriers, counted)):
+            raise PageError(f"{whose} table: more rows leave out withheld counts than have a count in some month: {carriers} of {counted}")
+        rows = {s["rows"] for p in found if (s := ROWS_SUFFIX.match(p))}
+        if len(rows) != 1:
+            raise PageError(f"{whose} table: '{phrase}' counts its rows in more than one word: {sorted(rows)}")
+        verb = plural if max(carriers) > 1 else f"{phrase[0].lower()}{phrase[1:]}"
+        out.append(f"In every month here, {_span(carriers)} of {whose} {_span(counted)} {rows.pop()} with a count {verb}.")
     # Any other note every one of four or more months carries, word for word, is said once too
     # (Missouri's adults, computed in every month).
     if len(notes) >= EVERY_MONTH_AT_LEAST:

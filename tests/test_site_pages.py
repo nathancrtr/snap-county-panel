@@ -1096,6 +1096,30 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
         "In every month here, the printed total differs from the sum of its parts (2 of 36 counties).")
 
 
+def test_a_withheld_note_some_rows_carry_is_said_once_with_the_rows_as_its_subject():
+    # Connecticut's shape: in every month some of the rows with a count leave out what the source
+    # withheld, how many changing from month to month, so no two months' notes are the same words.
+    some = [[f"{WITHHELD} (5 of 11 rows)", "FNA's count is a first release"], [f"{WITHHELD} (9 of 11 rows)"],
+            [f"{WITHHELD} (8 of 11 rows)", "Government shutdown month"]]
+    assert pages.said_once(some, "Connecticut's", [10, 10, 10]) == (
+        "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld.")
+    assert some == [["FNA's count is a first release"], [], ["Government shutdown month"]]
+    # One row only: the verb agrees. A month with the bare phrase is one every row with a count carries.
+    one = [[f"{WITHHELD} (1 of 3 rows)"], [f"{WITHHELD} (1 of 3 rows)"]]
+    assert pages.said_once(one, "Oregon's", [2, 2]) == (
+        "In every month here, 1 of Oregon's 2 rows with a count leaves out counts the source withheld.")
+    assert pages.said_once([[f"{WITHHELD} (2 of 4 counties)"], [WITHHELD]], "Iowa's", [3, 3]) == (
+        "In every month here, 2 to 3 of Iowa's 3 counties with a count leave out counts the source withheld.")
+    # Where one month lacks it, every month keeps it.
+    gap = [[f"{WITHHELD} (5 of 11 rows)"], []]
+    assert pages.said_once(gap, "Connecticut's", [10, 10]) is None and gap == [[f"{WITHHELD} (5 of 11 rows)"], []]
+    # More rows carrying it than have a count, or no count of the rows with one, is refused.
+    with pytest.raises(pages.PageError, match="more rows"):
+        pages.said_once([[f"{WITHHELD} (11 of 11 rows)"]], "Connecticut's", [10])
+    with pytest.raises(pages.PageError, match="how many rows have a count"):
+        pages.said_once([[f"{WITHHELD} (5 of 11 rows)"]], "Connecticut's")
+
+
 def _withheld_table(county_flags, other_flags, notes_yaml, other_value=2):
     """A state of two counties and one row that is no place, over four months."""
     months = ["2025-07", "2025-08", "2025-09", "2025-10"]
@@ -1127,9 +1151,10 @@ def test_rows_that_leave_out_withheld_counts_beside_a_row_that_holds_them_say_so
 def test_rows_that_leave_out_withheld_counts_with_no_row_that_holds_them_keep_the_note_on_the_state_table():
     # Connecticut's shape: regions that leave out towns' withheld counts and an Out of State row,
     # and no row that holds the withheld counts, so the state's count is short too.
-    # The table prints it: here, in all four months alike, said once in the table's note.
+    # The table prints it: here, in all four months alike, said once in the table's note, as a
+    # sentence whose subject is the rows that carry it.
     rows, note, _ = _withheld_table(("omits_withheld",), (), {})
-    assert note == "In every month here, leaves out counts the source withheld (2 of 3 rows)."
+    assert note == "In every month here, 2 of Massachusetts's 3 rows with a count leave out counts the source withheld."
     assert all(r["notes"] == [] and r["notes_csv"] == [f"{WITHHELD} (2 of 3 rows)"] for r in rows)
     # A named row with no count in the month holds nothing that month, and every row there is leaves them out.
     _, note, _ = _withheld_table(("omits_withheld",), (), {"withheld_row": "xx:other"}, other_value=None)
@@ -2285,8 +2310,12 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     # county with a mislabeled month: each kept for the table's download.
     oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
     assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
+    # Connecticut's Unknown row is withheld in 29 months: one row's fact, in no cell and not in the
+    # table's note. The note under the month table says only what most rows share in every month.
     ct = states["ct"]["by_measure"]["persons"]
-    assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    assert sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    assert not [n for r in ct["months"] for n in r["notes"] if n.startswith("Withheld by the source")]
+    assert ct["months_note"] == "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld."
     # Texas's State Office row is said in its notes section, not under its month table.
     assert states["tx"]["by_measure"]["persons"]["months_note"] is None
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")

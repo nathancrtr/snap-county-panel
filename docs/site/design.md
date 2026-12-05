@@ -812,7 +812,10 @@ are drawn, event months among them, and marked (`index.note`,
         once what a flag listed in
         `words.SAID_ONCE` says of every month, taken out of the rows
         (a Massachusetts county's: "Each of Suffolk County's counts here
-        leaves out counts the source withheld."), and any other note every one of
+        leaves out counts the source withheld."), with the rows that carry it
+        as the subject where only some do, how many changing by month
+        ("In every month here, 5 to 9 of Connecticut's 10 rows with a
+        count leave out counts the source withheld."), and any other note every one of
         four or more months carries, as a sentence ("Each count here is
         computed from figures the source prints.", Missouri's adults). A
         row with no count from some month on (Texas's State Office row

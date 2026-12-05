@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/ct/2026-12-04/sx77-vjbh.csv",
+  "url": "https://data.ct.gov/api/v3/views/sx77-vjbh/export.csv",
+  "raw_sha256": "edf9114b0d53a2e86865ff4a8dae01c70062b08b3620721826b938ce2f8df398",
+  "fetch_date": "2026-12-04",
+  "rows_kept": 2566,
+  "filter": "none: the whole archived file, 77,382 bytes, byte for byte",
+  "why_this_file": "The statewide file the town file is checked against, archived in the same run. Its SNAP rows run January 2012 to October 2026; every other program is kept so the parser's program filter is tested on what the file holds, including the 14 rows with an empty program."
+}
