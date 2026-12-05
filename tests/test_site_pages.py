@@ -4,6 +4,7 @@ four states whose expected values are worked in the comments, then the hand-writ
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 
 import json
+from dataclasses import replace
 import re
 from datetime import date
 
@@ -54,6 +55,9 @@ def test_a_change_is_not_printed_across_a_break_from_a_missing_month_or_at_an_ev
     assert change(rows, "2025-09", "2025-10") == (pytest.approx(-10.0), None)
     # July 2025 and October 2025 are on either side of the September break.
     assert change(rows, "2025-07", "2025-10") == (None, ("break", "2025-09"))
+    # A month before the break measured from one after it, as Illinois's months before July
+    # 2025 are from July 2025: the break between them is named whichever month comes first.
+    assert change(rows, "2025-10", "2025-07") == (None, ("break", "2025-09"))
     # No row at all, and a row with no count.
     assert change(rows, "2024-09", "2025-07") == (None, ("missing", "2024-09"))
     assert change(rows, "2025-09", "2025-12") == (None, ("missing", "2025-12"))
@@ -199,7 +203,13 @@ def test_independent_cities_are_named_in_the_count_of_a_states_rows():
              {"source_unit_id": "md:24001", "county_fips": "24001", "county_name": "Allegany County", "is_place": True}]
     assert pages.independent_cities(units, {}, counties) == ["Baltimore City"]
     assert pages.places_text(24, 24, counties, ["Baltimore City"]) == "23 counties and Baltimore City"
-    assert pages.rows_heading(24, 24, counties, ["Baltimore City"]) == "Counties and Baltimore City (24)"
+    # The heading's number is the table's rows and its words say what they are; "Show all" counts
+    # counties only where every row is one.
+    assert pages.rows_heading(24, 24, counties, ["Baltimore City"]) == ("Counties and Baltimore City (24)", "rows")
+    assert pages.rows_heading(15, 15, counties) == ("Counties (15)", "counties")
+    assert pages.rows_heading(67, 67, counties, others=1) == ("Counties and one other row (68)", "rows")
+    assert pages.rows_heading(84, 80, counties, others=4) == ("Counties, combined rows and four other rows (88)", "rows")
+    assert pages.rows_heading(54, 54, {"one": "office", "many": "offices"}, others=1) == ("Offices and one other row (55)", "rows")
     mo = [{**units[0], "source_unit_id": "mo:29510", "county_name": "St. Louis city"}]
     assert pages.independent_cities(mo, {"city_words": {"mo:29510": "the City of St. Louis"}}, counties) == ["the City of St. Louis"]
     with pytest.raises(PageError, match="not independent cities"):
@@ -478,9 +488,19 @@ def _build(inputs, states):
         return build_site(inputs, states)
 
 
+_SITE = []
+
+
+def site_all():
+    """The synthetic site, built once: for a test that takes no fixture."""
+    if not _SITE:
+        _SITE.append(_build(_inputs(), ALL))
+    return _SITE[0]
+
+
 @pytest.fixture(scope="module")
 def site():
-    return _build(_inputs(), ALL)
+    return site_all()
 
 
 def _persons(site, st):
@@ -497,7 +517,7 @@ def test_the_state_headline_is_a_count_with_its_month_and_two_changes(site):
     h = _persons(site, "ya")["headline"]
     # October 2025, not November (the shutdown month, 820) or December (incomplete).
     assert (h["month"], h["value"], h["text"]) == ("2025-10", 850, "850")
-    assert h["label"] == "People receiving SNAP, October 2025, Alabama's count"
+    assert h["label"] == "October 2025, people receiving SNAP"
     twelve, july = h["changes"]
     # 850 / 1300 - 1 = -34.615385 from October 2024; 850 / 1000 - 1 = -15 from July 2025.
     assert (twelve["label"], twelve["text"]) == ("October 2024 to October 2025", "−34.6%")
@@ -530,34 +550,204 @@ def test_a_county_two_rows_serve_is_counted_once_and_neither_row_has_a_share(sit
     # prints no share of residents.
     north = site["units/ye/a.json"]["page"]
     assert (north["title"], north["by_measure"]["persons"]["headline"]["share"]) == ("North Office", None)
+    # Its subtitle is the table's phrase as a sentence's opening, with a capital.
+    assert north["label"] == "One of two offices serving Mu County"
     assert north["facts"] == [{"label": "County FIPS code", "text": "08001"}, {"label": "Also serving Mu County", "text": "South Office"}]
     assert north["by_measure"]["persons"]["sentence"].startswith("6,113 people received SNAP through North Office in September 2025.")
     south = site["units/ye/b.json"]["page"]
     assert south["title"] == "South Office" and "residents" not in south["by_measure"]["persons"]["sentence"]
 
 
+def test_a_chart_names_the_one_month_events_it_draws(site):
+    # Colorado's October 2025 is an unexplained spike, drawn: the state chart's note and each
+    # office's say so first, in a sentence. Arkansas's October 2024 disaster month is said the
+    # same way. A chart with no such month says nothing of the kind.
+    spike = "October 2025 is a one-month jump the source does not explain."
+    assert _persons(site, "ye")["chart"]["note"].startswith(spike)
+    assert _table_month(_persons(site, "ye"), "2025-10")["notes"][0].startswith("A one-month jump the source does not explain")
+    assert site["units/ye/a.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == spike
+    assert _persons(site, "yd")["chart"]["note"].startswith("October 2024 is marked as a disaster period.")
+    assert site["units/yd/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == "October 2024 is marked as a disaster period."
+    assert site["units/ya/001.json"]["page"]["by_measure"]["persons"]["chart"]["note"] is None
+    # The shutdown month is the chart's band, already labeled: no sentence.
+    assert "shutdown" not in (_persons(site, "ya")["chart"]["note"] or "")
+    # No point is labeled: Colorado's spike month equals the month before, and Arkansas's
+    # disaster month is 700 against 900.
+    assert all(_persons(site, st)["chart"]["point_labels"] == [] for st in ALL)
+
+
+def test_a_charts_event_sentence_names_only_the_months_the_chart_draws():
+    # A jump in March and another in September; a chart of January to June names March alone, and
+    # a chart of October on names neither. An event month with no count, or an incomplete one, is
+    # not drawn and not named.
+    words = {"one": "county", "many": "counties"}
+    rows = {"2025-01": _row(10), "2025-03": _row(30, "unexplained_spike"), "2025-06": _row(10), "2025-09": _row(40, "unexplained_spike"),
+            "2025-10": _row(10), "2025-11": _row(None, "unexplained_spike", usable=False), "2025-12": _row(9, "issuance_delayed", usable=False)}
+    assert pages.event_note(rows, "2025-01", "2025-06", words) == "March 2025 is a one-month jump the source does not explain."
+    assert pages.event_note(rows, "2025-01", "2025-12", words) == "March and September 2025 are one-month jumps the source does not explain."
+    assert pages.event_note(rows, "2025-10", "2025-12", words) is None
+
+
+def test_a_charts_event_sentence_is_refused_past_twenty_five_words():
+    # Two kinds of event in one chart come to 30 words: the build stops and prints them.
+    words = {"one": "county", "many": "counties"}
+    rows = {"2025-01": _row(10, "issuance_delayed"), "2025-03": _row(30, "unexplained_spike"), "2025-05": _row(8, "disaster_period")}
+    with pytest.raises(PageError, match="event sentence is over 25 words: Benefits for January 2025 were issued late"):
+        pages.event_note(rows, "2025-01", "2025-03", words)
+    # One kind, 18 words, passes; two months of it make the count plural.
+    assert pages.event_note(rows, "2025-01", "2025-02", words) == (
+        "Benefits for January 2025 were issued late, so that month's count is a fraction of a normal month.")
+    two = {**rows, "2025-02": _row(11, "issuance_delayed")}
+    assert pages.event_note(two, "2025-01", "2025-02", words) == (
+        "Benefits for January and February 2025 were issued late, so those months' counts are a fraction of a normal month.")
+
+
+def test_an_event_month_far_from_the_month_before_is_labeled_at_its_point():
+    # October is a tenth of September: labeled. A jump to 1.9 times the month before is not, and
+    # one to 2.5 times is. The shutdown month is the band's, never a label. The first drawn
+    # month has no month before it.
+    rows = {"2025-08": _row(1000, "disaster_period"), "2025-09": _row(1000), "2025-10": _row(100, "issuance_delayed"),
+            "2025-11": _row(20, "shutdown_nov2025"), "2025-12": _row(1000), "2026-01": _row(1900, "unexplained_spike"),
+            "2026-02": _row(1000), "2026-03": _row(2500, "unexplained_spike")}
+    assert pages.point_labels(rows, "2025-08", "2026-03") == [
+        {"month": "2025-10", "label": "Benefits issued late, October 2025"}, {"month": "2026-03", "label": "One-month jump, March 2026"}]
+    assert pages.point_labels(rows, "2025-11", "2026-02") == []
+
+
+def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
+    # Indiana's line is drawn in the months every county's report is on file: two gaps inside
+    # its span, three months, are said; a partial month after its last drawn month is not.
+    rows = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(9),
+            "2025-04": _row(None, "partial_month", usable=False), "2025-05": _row(None, "partial_month", usable=False),
+            "2025-06": _row(8), "2025-07": _row(None, "partial_month", usable=False)}
+    words = {"one": "county", "many": "counties"}
+    assert pages.partial_gap_note("Indiana", rows, words) == (
+        "Indiana's line is not drawn in the three months in which not every county has a count.")
+    assert pages.partial_gap_note("Indiana", {m: r for m, r in rows.items() if m != "2025-04" and m != "2025-05" and m != "2025-02"}, words) is None
+    one = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(9)}
+    assert pages.partial_gap_note("Indiana", one, words) == "Indiana's line is not drawn in the month in which not every county has a count."
+    # A month that is not drawn for another reason (an earlier series, no count at all) is no such
+    # gap: of three undrawn months here, the one incomplete month is counted.
+    mixed = {"2025-01": _row(10), "2025-02": _row(None, "partial_month", usable=False), "2025-03": _row(7, "before_series_break", usable=False),
+             "2025-04": _row(None, "not_reported", usable=False), "2025-05": _row(9)}
+    assert pages.partial_gap_note("Indiana", mixed, words) == "Indiana's line is not drawn in the month in which not every county has a count."
+    assert pages.partial_gap_note("Indiana", {m: r for m, r in mixed.items() if m != "2025-02"}, words) is None
+
+
+def test_a_phrase_that_holds_in_every_month_is_said_once():
+    withheld = "Leaves out counts the source withheld"
+    notes = [[withheld, "FNA's count is a first release"], [withheld]]
+    assert pages.said_once(notes, "Massachusetts's") == "Each of Massachusetts's counts here leaves out counts the source withheld."
+    assert notes == [["FNA's count is a first release"], []]
+    # Where one month lacks it, every month keeps it.
+    some = [[withheld], []]
+    assert pages.said_once(some, "Massachusetts's") is None and some == [[withheld], []]
+    assert pages.said_once([], "Massachusetts's") is None
+    # Any other note in every one of four or more months is said once, as a sentence.
+    derived = "Computed from figures the source prints"
+    mo = [[derived, "FNA has not yet published this month"], [derived], [derived], [derived, "Government shutdown month"]]
+    assert pages.said_once(mo, "Missouri's") == "Each count here is computed from figures the source prints."
+    assert mo == [["FNA has not yet published this month"], [], [], ["Government shutdown month"]]
+    three = [[derived], [derived], [derived]]
+    assert pages.said_once(three, "Missouri's") is None and three == [[derived]] * 3
+    # A phrase that is no complement of "is" follows "In every month here," with no colon.
+    parts = "The printed total differs from the sum of its parts (2 of 36 counties)"
+    assert pages.said_once([[parts] for _ in range(4)], "Oregon's") == (
+        "In every month here, the printed total differs from the sum of its parts (2 of 36 counties).")
+
+
+def test_what_a_tables_note_says_once_stays_on_each_month_for_the_csv(site):
+    # Every one of Arkansas's 14 months of adults is computed (two thirds of each count), so the
+    # table's note says so once and no cell does; each month still carries the phrase for the
+    # table's CSV, which has no note. A month whose cell prints all its notes carries no copy.
+    adults = site["states/yd.json"]["page"]["by_measure"]["persons_adults"]
+    phrase = "Computed from figures the source prints"
+    assert adults["months_note"] == "Each count here is computed from figures the source prints."
+    assert len(adults["months"]) == 14 and all(phrase not in r["notes"] and r["notes_csv"][0] == phrase for r in adults["months"])
+    assert _table_month(adults, "2024-10") == {**_table_month(adults, "2024-10"), "notes": ["Marked as a disaster period"],
+                                               "notes_csv": [phrase, "Marked as a disaster period"]}
+    assert all("notes_csv" not in r for r in _persons(site, "yd")["months"])
+    # The county's own table: the phrase the note says once, for every month the county has a count.
+    county = site["units/yd/001.json"]["page"]["by_measure"]
+    assert county["persons_adults"]["months_once"] == [phrase] and phrase not in str(county["persons_adults"]["month_notes"])
+    assert county["persons"]["months_once"] == [] and county["persons"]["months_note"] is None
+
+
+FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
+
+
 def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_level(site):
     # Ahead: Alabama has a count for November 2025 and FNA stops at October, a first release.
-    # 850 / 840 - 1 = 1.190476 percent.
+    # 850 / 840 - 1 = 1.190476 percent. FNA's first mention is its whole name.
     ya = _persons(site, "ya")["comparison"]
-    assert ya["sentence"] == ("FNA counted 840 people for October 2025, its latest month and a first release. "
-                              "Alabama's count for that month was 1.2 percent higher.")
-    assert (ya["month"], ya["first_release"]) == ("2025-10", True) and ya["difference_pct"] == pytest.approx(1.190476, abs=1e-6)
+    assert ya["sentence"] == (f"In October 2025, the latest month {FNA_FULL} has published, Alabama counted 850 people and FNA 840 "
+                              "in a first release, a difference of 1.2 percent.")
+    assert (ya["month"], ya["first_release"], ya["difference"]) == ("2025-10", True, 10) and ya["difference_pct"] == pytest.approx(1.190476, abs=1e-6)
     assert ya["text"] == ya["sentence"] + " Alabama's count matches FNA's in every month but October 2025."
     # Behind: Alaska stops at September and FNA has October. 900 / 1000 - 1 = -10. September is
     # no first release, so the sentence does not call it one.
     yb = _persons(site, "yb")["comparison"]
-    assert yb["sentence"] == ("FNA counted 1,000 people for September 2025, the latest month both have published. "
-                              "Alaska's count for that month was 10.0 percent lower.")
+    assert yb["sentence"] == (f"In September 2025, the latest month both have published, Alaska counted 900 people and {FNA_FULL} 1,000, "
+                              "a difference of 10.0 percent.")
     assert yb["first_release"] is False and yb["short"] is None and yb["text"] == yb["sentence"]
-    # Level: Arizona and FNA both end in October, equal.
+    # Level: Arizona and FNA both end in October, equal: said once, with no difference.
     yc = _persons(site, "yc")["comparison"]
-    assert yc["sentence"] == "FNA counted 540 people for October 2025. Arizona's count for that month was the same."
+    assert yc["sentence"] == f"In October 2025, the latest month {FNA_FULL} has published, Arizona counted 540 people and FNA the same."
     # Colorado's October 2025 is a one-month event, so the compared month is September, 10,113
-    # against 10,000, though October is equal.
+    # against 10,000, though October is equal, and the sentence says why it is September.
     ye = _persons(site, "ye")["comparison"]
     assert (ye["month"], ye["state_value"], ye["fns_value"]) == ("2025-09", 10113, 10000)
     assert ye["difference_pct"] == pytest.approx(1.13)
+    assert ye["sentence"] == (f"In September 2025, the month before a one-month jump in Colorado's count, Colorado counted 10,113 people and "
+                              f"{FNA_FULL} 10,000, a difference of 1.1 percent.")
+    # A measure FNA does not publish by state.
+    assert site["states/yd.json"]["page"]["by_measure"]["persons_adults"]["comparison"]["sentence"] == (
+        f"{FNA_FULL} publishes no count of adults by state, so this is Arkansas's count alone.")
+
+
+def _compare(state, fna, measure="persons", first=()):
+    rows = {m: v if isinstance(v, Row) else _row(v) for m, v in state.items()}
+    series = [{"month": m, "fns_value": v, "fns_flags": ["fns_initial"] if m in first else []} for m, v in fna.items()]
+    return pages.comparison("Alabama", measure, rows, series)["sentence"]
+
+
+def test_the_comparison_sentence_gives_a_difference_that_rounds_to_zero_as_a_count():
+    # 100,004 against 100,000 is 0.004 percent, which would print as 0.0: the sentence gives the
+    # four people. One household is one household. 0.05 percent and over is a percent.
+    lead = f"In March 2025, the latest month {FNA_FULL} has published, Alabama counted"
+    assert _compare({"2025-03": 100004}, {"2025-03": 100000}) == f"{lead} 100,004 people and FNA 100,000, a difference of 4 people."
+    assert _compare({"2025-03": 99999}, {"2025-03": 100000}, "households", first=("2025-03",)) == (
+        f"{lead} 99,999 households and FNA 100,000 in a first release, a difference of 1 household.")
+    assert _compare({"2025-03": 100050}, {"2025-03": 100000}) == f"{lead} 100,050 people and FNA 100,000, a difference of 0.1 percent."
+    # 100,030 is 0.03 percent, under the 0.05 that prints as 0.1, so it is 30 people and never "0.0 percent".
+    assert _compare({"2025-03": 100030}, {"2025-03": 100000}) == f"{lead} 100,030 people and FNA 100,000, a difference of 30 people."
+    # Equal in a first release: said once.
+    assert _compare({"2025-03": 500}, {"2025-03": 500}, first=("2025-03",)) == f"{lead} 500 people and FNA the same, in a first release."
+
+
+def test_a_month_fna_calls_preliminary_is_a_first_release():
+    # FNA heads its newest months "Preliminary" and the ones before them "Initial". Either mark
+    # alone makes the month a first release.
+    for flag in ("fns_preliminary", "fns_initial"):
+        series = [{"month": "2025-03", "fns_value": 1000, "fns_flags": [flag]}]
+        sentence = pages.comparison("Alabama", "persons", {"2025-03": _row(990)}, series)["sentence"]
+        assert sentence.endswith("Alabama counted 990 people and FNA 1,000 in a first release, a difference of 1.0 percent."), flag
+
+
+def test_the_comparison_sentence_says_which_event_keeps_later_months_out():
+    # One later month both have, a month of late benefits: "the month before" it where it is the
+    # next month, and named with its month where FNA has no count for the month between. More
+    # than one later month, or one that is no such event, gets the general words.
+    late = _row(50, "issuance_delayed")
+    fna = {"2025-03": 1000, "2025-04": 1000, "2025-05": 1000}
+    assert _compare({"2025-03": 990, "2025-04": late}, {"2025-03": 1000, "2025-04": 1000}) == (
+        "In March 2025, the month before a month in which Alabama issued benefits late, Alabama counted "
+        f"990 people and {FNA_FULL} 1,000, a difference of 1.0 percent.")
+    assert _compare({"2025-03": 990, "2025-05": late}, {"2025-03": 1000, "2025-05": 1000}).startswith(
+        "In March 2025, the latest month before a month in which Alabama issued benefits late in May 2025, Alabama counted 990 people")
+    general = "In March 2025, the latest month in which the two can be compared, Alabama counted"
+    assert _compare({"2025-03": 990, "2025-04": late, "2025-05": late}, fna).startswith(general)
+    assert _compare({"2025-03": 990, "2025-04": _row(70, usable=False)}, fna).startswith(general)
 
 
 def test_a_first_release_is_said_only_of_a_month_that_is_one(site):
@@ -568,16 +758,17 @@ def test_a_first_release_is_said_only_of_a_month_that_is_one(site):
     assert _table_month(ya, "2025-10")["notes"] == ["FNA's count is a first release"]
     assert _table_month(ya, "2025-09")["notes"] == [] and _table_month(yd, "2025-10")["notes"] == []
     assert ya["chart"]["note"] == "Hollow points are FNA's first release and will be revised."
-    assert yd["chart"]["note"] is None
+    # Arkansas's chart says only why its disaster month looks as it does: nothing of first releases.
+    assert yd["chart"]["note"] == "October 2024 is marked as a disaster period."
 
 
 def test_agreement_with_fna_is_computed_for_each_state(site):
     # Arizona equals FNA in all 14 published months; Alabama in 13, with October 2025 1.19 percent off.
     yc, ya = _persons(site, "yc"), _persons(site, "ya")
     assert yc["agreement"] == {"kind": "same", "pct": 0.0, "months": 14, "first": "2024-09", "last": "2025-10"}
-    assert yc["chart"]["note"] == "The two lines overlap. The counts are the same in every month both have published."
+    # The chart draws FNA's line under the state's, so its note says nothing of two lines that overlap.
+    assert yc["chart"]["note"] is None
     assert (ya["agreement"]["kind"], ya["agreement"]["pct"], ya["agreement"]["months"]) == ("within", 1.2, 14)
-    assert "overlap" not in ya["chart"]["note"]
     # Colorado's widest month is 1.13 percent, so the counts are within 1.2 percent: rounded up,
     # never to the nearest tenth, which would claim 1.1.
     assert _persons(site, "ye")["agreement"] == {"kind": "within", "pct": 1.2, "months": 14, "first": "2024-09", "last": "2025-10"}
@@ -605,6 +796,114 @@ def test_a_change_that_is_not_printed_says_why_once(site):
     assert yc["headline"]["note"] is None and yc["break_month"] == "2025-09"
     assert yc["break_sentence"] == "In September 2025 Arizona's total rose 20.0 percent, so changes across that month are not printed."
     assert yc["chart"]["rules"] == [{"month": "2025-07", "label": "July 2025"}, {"month": "2025-09", "label": "New series, September 2025"}]
+
+
+def _changes_from(obj, month):
+    """Every change either builder's page block states from `month`: the dicts that name it as their from_month."""
+    if isinstance(obj, dict):
+        if obj.get("from_month") == month:
+            yield obj
+        for v in obj.values():
+            yield from _changes_from(v, month)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _changes_from(v, month)
+
+
+def test_no_file_prints_a_change_from_a_baseline_month_that_is_a_one_month_event():
+    # Alabama's July 2025 is a one-month jump on every row. The page prints a dash for a change
+    # from it, and so does every file: the headline, each month of the state's series, each row
+    # and each month of each row's path carry no number measured from July 2025, and say why.
+    jump = {uid: (county, {**months, "2025-07": (months["2025-07"], ("unexplained_spike",))}) for uid, (county, months) in YA.items()}
+    site = _build(_inputs(ya=jump), ["ya"])
+    why = "July 2025 has a one-month jump the source does not explain"
+    doc = site["states/ya.json"]
+    # The data builder (site/data.py).
+    h = doc["headline"]
+    assert (h["baseline_month"], h["latest_month"]) == ("2025-07", "2025-10")
+    assert (h["state_change_pct"], h["state_change_reason"], h["fns_change_pct"]) == (None, why, None)
+    persons = doc["series"]["persons"]["months"]
+    assert len(persons) == 16 and all(r["state_change_pct"] is None for r in persons)
+    assert {r["state_change_reason"] for r in persons if r["state_value"] is not None and r["month"] not in ("2025-11", "2025-12")} == {why}
+    assert all((u["change_pct"], u["change_reason"], u["deviation_pts"]) == (None, why, None) for u in doc["units"]) and len(doc["units"]) == 3
+    for key in ("001", "003", "900"):
+        path = site[f"units/ya/{key}.json"]["paths"]["persons"]
+        assert all(r["change_pct"] is None and r["state_change_pct"] is None for r in path), key
+        assert {r["change_reason"] for r in path if r["month"] <= "2025-10"} == {why}, key
+    # Households carry no such flag in July 2025, so theirs are numbers: 250 / 300 - 1 in October for county One.
+    assert doc["series"]["households"]["months"][13]["state_change_pct"] == pytest.approx(-15.0)
+    assert site["units/ya/001.json"]["paths"]["households"][13]["change_pct"] == pytest.approx(-16.666667, abs=1e-6)
+    # The page builder (site/pages.py): every change it states from July 2025, on the state's
+    # page, the three rows' pages and the home table.
+    stated = [c for rel in site if rel.startswith(("states/", "units/")) for c in _changes_from(site[rel]["page"]["by_measure"]["persons"], "2025-07")]
+    # Once on the state's page and twice on each of three rows' pages (the row's and the state's beside it).
+    assert len(stated) == 7 and all((c["pct"], c["text"], c["reason"]) == (None, "—", why) for c in stated)
+    assert all(r["change_july_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
+    assert "than in July 2025" not in site["units/ya/001.json"]["page"]["by_measure"]["persons"]["sentence"]
+    home = {r["name"]: r for r in site["national.json"]["home"]["states"]}["Alabama"]
+    assert home["change_july_pct"] is None and home["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6)
+    # A row's index against its state takes no one-month event as its 100: with September 2024
+    # such a month for the row, the index starts in October.
+    own = {"2024-09": _row(10, "unexplained_spike"), "2024-10": _row(20), "2024-11": _row(30)}
+    state = {m: _row(100) for m in own}
+    ix = pages.compared_index(own, state, sorted(own))
+    assert (ix["base_month"], ix["unit"]) == ("2024-10", [100.0, pytest.approx(150.0)])
+
+
+def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
+    # Arkansas's October 2024 is a disaster month and its headline month is October 2025, so the
+    # twelve-month change starts on it: a dash on the pages, and in the files no number for
+    # October 2024 itself, whose change from July 2025 has the flagged month at one end.
+    why = "October 2024 is marked as a disaster period"
+    doc = site["states/yd.json"]
+    for measure in ("persons", "persons_adults", "persons_children"):
+        by_month = {r["month"]: r for r in doc["series"][measure]["months"]}
+        assert (by_month["2024-10"]["state_change_pct"], by_month["2024-10"]["state_change_reason"]) == (None, why), measure
+        assert all(r["state_change_pct"] is not None and r["state_change_reason"] is None for m, r in by_month.items() if m not in ("2024-10", "2025-11", "2025-12")), measure
+        for key in ("001", "pair"):
+            path = {r["month"]: r for r in site[f"units/yd/{key}.json"]["paths"][measure]}
+            assert (path["2024-10"]["change_pct"], path["2024-10"]["change_reason"], path["2024-10"]["state_change_pct"]) == (None, why, None), (measure, key)
+            assert path["2024-09"]["change_pct"] == 0.0 and path["2024-09"]["change_reason"] is None
+    # 810 / 900 - 1 = -10 from July 2025 to October 2025, both clean: still a number in the headline and each row.
+    assert (doc["headline"]["state_change_pct"], doc["headline"]["state_change_reason"]) == (pytest.approx(-10.0), None)
+    assert [(u["change_pct"], u["change_reason"]) for u in doc["units"]] == [(pytest.approx(-10.0), None)] * 2
+    stated = [c for rel in site if rel.startswith(("states/yd", "units/yd/")) for measure in site[rel]["page"]["by_measure"].values()
+              for c in _changes_from(measure, "2024-10")]
+    # Three measures, each stated once on the state's page and twice on each of two rows' pages (the row's and the state's).
+    assert len(stated) == 15 and all((c["pct"], c["reason"]) == (None, why) for c in stated)
+    assert all(r["change_12_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
+    assert {r["name"]: r for r in site["national.json"]["home"]["states"]}["Arkansas"]["change_12_pct"] is None
+    # The shutdown month is such a month for every state: no file measures a change to November 2025.
+    ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
+    assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
+        820, None, "November 2025 is the government shutdown month")
+    # A month after a break is measured from its own series' first month: 540 / 600 - 1 = -10.
+    yc = {r["month"]: r for r in site["states/yc.json"]["series"]["persons"]["months"]}
+    assert (yc["2025-10"]["state_change_pct"], yc["2025-10"]["state_change_reason"]) == (pytest.approx(-10.0), None)
+
+
+def test_fnas_own_changes_obey_the_rule_in_every_file():
+    # FNA's rows carry the shutdown flag in the real panel. Here every FNA row for October 2025
+    # carries it: the country's change to that month is not printed, nor any jurisdiction's, nor
+    # FNA's and the country's beside a state's own, and September's are (59,180 / 59,200 - 1 for
+    # the country, 880 / 1000 - 1 for Alabama).
+    inp = _inputs()
+    flagged = inp.panel.with_columns(flags=pl.when((pl.col("source_id") == FNS) & (pl.col("month") == "2025-10"))
+                                     .then(pl.col("flags").list.concat(pl.lit(["shutdown_nov2025"]))).otherwise(pl.col("flags")))
+    site = _build(replace(inp, panel=flagged), ["ya"])
+    why = "October 2025 is the government shutdown month"
+    path = {r["month"]: r for r in site["national.json"]["path"]}
+    assert (path["2025-10"]["persons"], path["2025-10"]["change_pct"], path["2025-10"]["change_reason"]) == (59070, None, why)
+    assert (path["2025-09"]["change_pct"], path["2025-09"]["change_reason"]) == (pytest.approx(-0.033784, abs=1e-6), None)
+    for j in site["national.json"]["jurisdictions"]:
+        months = {r["month"]: r for r in j["months"]}
+        assert (months["2025-10"]["change_pct"], months["2025-10"]["change_reason"]) == (None, why), j["name"]
+        assert months["2025-09"]["change_pct"] is not None and months["2025-11"]["change_reason"] == "there is no count for November 2025"
+    ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
+    assert (ya["2025-10"]["fns_value"], ya["2025-10"]["fns_change_pct"], ya["2025-10"]["national_change_pct"]) == (840, None, None)
+    assert ya["2025-09"]["fns_change_pct"] == pytest.approx(-12.0)
+    unit = {r["month"]: r for r in site["units/ya/001.json"]["paths"]["persons"]}
+    assert unit["2025-10"]["national_change_pct"] is None and unit["2025-09"]["national_change_pct"] is not None
 
 
 def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
@@ -635,8 +934,11 @@ def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
     november = _table_month(ya, "2025-11")
     assert november["state_value"] == 820 and november["fns_value"] is None and november["difference_pct"] is None
     assert november["notes"] == ["FNA has not yet published this month", "Government shutdown month"] and november["fns_files"] == []
-    # A flag on some of the state's rows says how many: one of Alabama's three in August.
-    assert _table_month(ya, "2025-08")["notes"] == ["Read from a later report's prior-month column (1 of 3 rows)"]
+    # A note about one of the state's rows is that row's page's to say: August's cell prints
+    # nothing of county One's count having been read from a later report, the table's download
+    # keeps it, and county One's own page says it (`month_notes`, in the county page's test).
+    august = _table_month(ya, "2025-08")
+    assert (august["notes"], august["notes_csv"]) == ([], ["Read from a later report's prior-month column (1 of 3 rows)"])
     # Alaska's months after September: FNA has October and the archive has no count of Alaska's.
     assert _table_month(_persons(site, "yb"), "2025-10")["notes"] == [
         "No file in the archive has Alaska's count for this month", "FNA's count is a first release"]
@@ -662,12 +964,66 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     assert named["ya:001"]["label"] is None
     assert ya["rows_caption"] == "Counts are for October 2025. Changes are from October 2024 and from July 2025."
     assert ya["change_columns"] == [{"key": "change_12_pct", "label": "From October 2024"}, {"key": "change_july_pct", "label": "From July 2025"}]
-    assert (page["rows_heading"], page["places"], page["places_text"], page["row_words"]) == ("Counties (2)", 2, "2 counties", {"one": "county", "many": "counties"})
+    assert (page["places"], page["places_text"], page["row_words"]) == (2, "2 counties", {"one": "county", "many": "counties"})
+    # The heading counts the table's three rows, as its "Show all" does, and says what they are.
+    assert (ya["rows_heading"], ya["rows_noun"], len(ya["rows"])) == ("Counties and one other row (3)", "rows", 3)
+    yb = _persons(site, "yb")
+    assert (yb["rows_heading"], yb["rows_noun"], len(yb["rows"])) == ("Counties (1)", "counties", 1)
     assert "sparkline" not in json.dumps(page)
     # A row that covers two counties says which; Arkansas has one county and one such row.
     yd = site["states/yd.json"]["page"]
     assert {r["source_unit_id"]: r["label"] for r in yd["rows"]} == {"yd:001": None, "yd:pair": "covers Zeta County and Eta County"}
-    assert (yd["rows_heading"], yd["places_text"]) == ("Counties and combined rows (2)", "1 county and 1 combined row")
+    assert (_persons(site, "yd")["rows_heading"], yd["places_text"]) == ("Counties and combined rows (2)", "1 county and 1 combined row")
+
+
+def test_a_change_no_row_can_print_for_one_reason_is_no_column():
+    # Alaska's series starts in February 2025, so no row has a change from September 2024: the
+    # column is left out and the note says why. Arkansas's October 2024 is a disaster month on
+    # both rows. Alabama prints both changes in every row and keeps both columns.
+    yb, yd, ya = _persons(site_all(), "yb"), _persons(site_all(), "yd"), _persons(site_all(), "ya")
+    assert yb["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+    assert yb["rows_caption"] == ("Counts are for September 2025. Changes are from July 2025. "
+                                  "No change from September 2024 is printed because there is no count for September 2024.")
+    assert yd["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+    assert yd["rows_caption"] == ("Counts are for October 2025. Changes are from July 2025. "
+                                  "No change from October 2024 is printed because October 2024 is marked as a disaster period.")
+    assert [c["key"] for c in ya["change_columns"]] == ["change_12_pct", "change_july_pct"]
+    # North Carolina's county has both changes and its Unassigned row neither: a dash in a column
+    # some rows fill stays a dash, and the note says what it means.
+    nc = _persons(site_all(), "nc")
+    assert [c["key"] for c in nc["change_columns"]] == ["change_12_pct", "change_july_pct"]
+    assert nc["rows_caption"] == ("Counts are for October 2025. Changes are from October 2024 and from July 2025. "
+                                  "A dash means the row has no complete count in one of the two months.")
+    assert [r["change_12_pct"] for r in nc["rows"]] == [0.0, None]
+    # The state's own headline keeps both changes, each with its months, a dash and its reason.
+    assert [c["text"] for c in yb["headline"]["changes"]] == ["—", "−10.0%"]
+
+
+def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source():
+    # Alabama's source sentence serves as the line under its name, and a row's page says the
+    # part after ", from". A subtitle replaces a source sentence that says more, which the notes keep.
+    page = site_all()["states/ya.json"]["page"]
+    assert page["subtitle"] == page["source_sentence"] == "Two counties and a Specialty row, from the department's report."
+    assert page["row_source"] == "From the department's report."
+    assert site_all()["units/ya/001.json"]["page"]["source_sentence"] == "From the department's report."
+    long = ("Two counties and a Specialty row, from the department's report. A third code, which the report does not explain, holds "
+            "a few applications and no count, so it is in the download and not on this page.")
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "source": long}}
+    with pytest.raises(SiteDataError, match=r"\[ya\] the line under the state's name runs to 37 words, past 30"):
+        _build(_inputs(notes=notes), ["ya"])
+    notes["ya"]["subtitle"] = "Two counties and a Specialty row, from the department's report."
+    built = _build(_inputs(notes=notes), ALL)
+    assert built["states/ya.json"]["page"]["subtitle"] == "Two counties and a Specialty row, from the department's report."
+    assert _section(built["notes.json"], "ya")["counted"].startswith(long)
+    # The sentence is read off the line's first sentence: after ", summed from" too, and by hand where it has neither.
+    assert pages.row_source("14 counties, summed from the ZIP-code rows of the department's report.") == (
+        "Summed from the ZIP-code rows of the department's report.")
+    assert pages.row_source("132 localities, from the department's workbooks; one county's count includes a city.") == "From the department's workbooks."
+    assert pages.row_source("114 counties and the City of St. Louis, plus one more row, from the division's report.") == "From the division's report."
+    assert pages.row_source("67 counties, from the department's workbook. A 68th code holds a few applications.") is None
+    assert pages.row_source("One borough.") is None and site_all()["states/yb.json"]["page"]["row_source"] is None
+    notes = {**P_NOTES, "yb": {**P_NOTES["yb"], "row_source": "From the borough's report."}}
+    assert _build(_inputs(notes=notes), ["yb"])["units/yb/013.json"]["page"]["source_sentence"] == "From the borough's report."
 
 
 def test_a_row_that_is_no_place_needs_its_words():
@@ -688,10 +1044,13 @@ def test_the_map_is_shaded_by_the_first_change_the_state_prints(site):
     # Alaska prints no twelve-month change, so its map is of the change from July 2025.
     m = _persons(site, "yb")["map"]
     assert (m["change_key"], m["title"], m["extent_pts"]) == ("change_july_pct", "Change in each county, July 2025 to September 2025", 1.0)
-    # Arizona prints neither: no map, and a sentence saying why.
-    assert _persons(site, "yc")["map"] == {
-        "drawn": False, "change_key": None,
-        "sentence": "No map is drawn. It would shade each county by its change to October 2025, and the two months are on either side of the September 2025 break."}
+    # Arizona prints neither: no map and nothing in its place. The note of its table of rows has
+    # said why, once, and the table has no column of dashes.
+    yc = _persons(site, "yc")
+    assert yc["map"] == {"drawn": False, "change_key": None}
+    assert yc["change_columns"] == [] and yc["rows_caption"] == (
+        "Counts are for October 2025. No change from October 2024 is printed because the two months are on either side of the "
+        "September 2025 break. No change from July 2025 is printed because the two months are on either side of the September 2025 break.")
 
 
 def test_the_county_page_opens_with_sentences(site):
@@ -716,7 +1075,7 @@ def test_the_county_page_opens_with_sentences(site):
     assert households["headline"]["share"] is None and households["sentence"].startswith("250 households in Alpha County received SNAP in October 2025. ")
     # A row that is no place has no share and says what it is.
     off = site["units/ya/900.json"]["page"]
-    assert off["label"] == "not a county; cases with no county" and off["facts"] == []
+    assert off["label"] == "Not a county; cases with no county" and off["facts"] == []
     assert off["by_measure"]["persons"]["sentence"].startswith("100 people were in Alabama's Specialty row in October 2025. ")
     assert off["by_measure"]["persons"]["headline"]["share"] is None
     assert off["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP in Alabama's Specialty row, by month"
@@ -726,6 +1085,60 @@ def test_the_county_page_opens_with_sentences(site):
                  "That is 10.0 percent fewer than in July 2025. "
                  "No change from October 2024 is printed because October 2024 is marked as a disaster period. "
                  "Across Arkansas the change from July 2025 was −10.0 percent.")
+
+
+def test_the_compared_view_never_joins_a_count_to_one_across_a_break(site):
+    # Arizona's county One is 500 to August 2025, then a new series: 600 in September, 540 in
+    # October. Its index covers the new series only, 100 at September and 540 / 600 = 90 in
+    # October; from September 2024 = 100 it would run 100, ..., 100, 120, 108, a 20 percent rise
+    # that is the break and no change in who was counted.
+    ix = site["units/yc/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert (ix["base_month"], ix["months"]) == ("2025-09", ["2025-09", "2025-10"])
+    assert ix["unit"] == [100.0, pytest.approx(90.0)] and ix["state"] == [100.0, pytest.approx(90.0)]
+    assert ix["title"] == "People receiving SNAP in Delta County and across Arizona, September 2025 = 100"
+    # On rows built by hand: the row breaks in March and the state does not. The index starts at
+    # the break, and no month before it has a value on either line.
+    own = {"2025-01": _row(100), "2025-02": _row(110), "2025-03": _row(50, "series_break", segment="after_series_break"),
+           "2025-04": _row(55, segment="after_series_break")}
+    state = {m: _row(v) for m, v in (("2025-01", 1000), ("2025-02", 1000), ("2025-03", 900), ("2025-04", 990))}
+    ix = pages.compared_index(own, state, sorted(own))
+    assert (ix["base_month"], ix["months"]) == ("2025-03", ["2025-03", "2025-04"])
+    assert ix["unit"] == [100.0, pytest.approx(110.0)] and ix["state"] == [100.0, pytest.approx(110.0)]
+    # The state breaks in April and the row does not: the index is of the state's new series.
+    state["2025-04"] = _row(990, "series_break", segment="after_series_break")
+    flat = {m: _row(100) for m in state}
+    ix = pages.compared_index(flat, state, sorted(flat))
+    assert (ix["base_month"], ix["months"], ix["state"]) == ("2025-04", ["2025-04"], [100.0])
+    # A row with no month its state is drawn in has no index.
+    assert pages.compared_index({"2024-01": _row(5)}, state, ["2024-01"]) is None
+
+
+def test_the_compared_view_marks_the_event_months_it_draws(site):
+    # Arkansas's county is indexed from September 2024 and draws October 2024, its disaster
+    # month: the view has the count chart's sentence, and the month's row of its table says so.
+    yd = site["units/yd/001.json"]["page"]["by_measure"]["persons"]
+    assert yd["index"]["months"][:2] == ["2024-09", "2024-10"] and yd["index"]["unit"][1] is not None
+    assert yd["index"]["note"] is not None and yd["index"]["note"] == yd["chart"]["note"]
+    assert (yd["index"]["month_notes"], yd["index"]["point_labels"]) == ({"2024-10": ["Marked as a disaster period"]}, [])
+    # The shutdown month is the chart's band, so it has no sentence; the table names it.
+    ya = site["units/ya/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert (ya["note"], ya["point_labels"], ya["month_notes"]) == (None, [], {"2025-11": ["Government shutdown month"]})
+    # On rows built by hand. August is a disaster month, so the index starts in September and
+    # leaves August out: the view's sentence and labels are of the months it draws, October's
+    # late benefits (a tenth of September, labeled at the point) and not August. December has
+    # no count, so its flag is on no row of the table.
+    words = {"one": "county", "many": "counties"}
+    own = {"2025-08": _row(1000, "disaster_period"), "2025-09": _row(1000), "2025-10": _row(100, "issuance_delayed"),
+           "2025-11": _row(900, "shutdown_nov2025"), "2025-12": _row(None, "unexplained_spike", usable=False), "2026-01": _row(1000)}
+    drawn = [m for m, r in sorted(own.items()) if r.usable]
+    ix = pages.compared_index(own, own, drawn)
+    assert (ix["months"][0], ix["unit"][1], ix["unit"][3]) == ("2025-09", pytest.approx(10.0), None)
+    labels = [{"month": "2025-08", "label": "Disaster period, August 2025"}, {"month": "2025-10", "label": "Benefits issued late, October 2025"}]
+    marks = pages.compared_marks(own, ix, labels, words)
+    assert "October 2025" in marks["note"] and "August" not in marks["note"]
+    assert marks["point_labels"] == [{"month": "2025-10", "label": "Benefits issued late, October 2025"}]
+    assert marks["month_notes"] == {"2025-10": ["Benefits were issued late, so the count is a fraction of a normal month"],
+                                    "2025-11": ["Government shutdown month"]}
 
 
 def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
@@ -756,6 +1169,14 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert [(x["label"], x["text"]) for x in c["changes"]] == [("October 2024 to October 2025", "−0.8%"), ("July 2025 to October 2025", "−0.2%")]
     assert home["fna_files"] == [{"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None,
                                   "fetched_text": "Fetched on October 9, 2026"}]
+    # The one place each view links FNA's file: under the country's chart and under the table.
+    assert home["country"]["chart"]["source"] == "These counts were read from snap.zip, fetched on October 9, 2026."
+    assert home["fna_source"] == "FNA's counts in this table were read from snap.zip, fetched on October 9, 2026."
+    assert site["states/ya.json"]["page"]["fna_source"] == home["fna_source"]
+    two = [{"name": "a.zip", "fetched_text": "Fetched on October 2, 2026"}, {"name": "b.zip", "fetched_text": "Fetched on October 5, 2026"}]
+    assert pages.fna_source(two, "These counts") == (
+        "These counts were read from a.zip (fetched on October 2, 2026) and b.zip (fetched on October 5, 2026).")
+    assert pages.fna_source([], "These counts") is None
     # Coverage: six states; 2 + 1 + 1 + 2 + 2 + 1 places; five series start in September 2024; the
     # latest count is Alabama's November; the six states' FNA counts in July 2025 are 1,000 +
     # 1,000 + 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
@@ -772,6 +1193,25 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
         "The whole dataset is one file, panel.parquet, of 1,904 rows in 10 columns, each row one month of one of 4 measures. "
         "Of those rows, 1,632 are FNA's figures by state and 14 are states' own statewide figures. The other 258 are what the "
         "states publish for their counties, offices and other rows, 7 of them without a value.")
+    # The rest of "Get the data" is the data's too: the download's words and three sentences,
+    # each opening with its link.
+    assert home["data"]["download"] == "Download panel.parquet"
+    assert [(g["file"], g["link"], g["rest"]) for g in home["data"]["guide"]] == [
+        ("dictionary.json", "The dictionary", "defines every column, measure and flag."),
+        ("methods", "The methods note", "says how the dataset is built."),
+        ("fetch_log.jsonl", "The fetch log", "lists every archived file with its address and SHA-256 hash.")]
+    # A tile's label prints its change with the change's months.
+    assert (al["fna"]["change_12_label"], wy["fna"]["change_12_label"]) == ("October 2024 to October 2025",) * 2
+    # The opening names the agency in full before any "FNA", and claims a link only where one is.
+    assert home["opening"].endswith("Each state's and county's month table links the archived files its counts were read from, and every "
+                                    f"state's total is checked against the count of {FNA_FULL}.")
+    assert home["states_caption"] == ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
+                                      "and the change to that month.")
+    # The tile map's key names its heading and the month its sparklines start.
+    assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
+    # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
+    # only in the download has county data and no bold tile.
+    assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
@@ -796,7 +1236,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     # The state's count as a percent of FNA's: 100 where equal, 850 / 840 = 101.190476 in October.
     assert [r["pct"] for r in cmp["series"]][-2:] == [100.0, pytest.approx(101.190476, abs=1e-6)]
     # June 2025 is listed for its households (520 against 500), though its persons are equal.
-    assert al["comparison"]["outside"] == [{"month": "2025-06", "text": (
+    assert [{k: r[k] for k in ("month", "text")} for r in al["comparison"]["outside"]] == [{"month": "2025-06", "text": (
         "In June 2025 Alabama's count of people was within 0.05 percent of FNA's and its count of households 4.0 percent above.")}]
     assert al["latest"] == ("FNA's latest month for Alabama is October 2025. It has not yet published November 2025, "
                             "so that month has Alabama's count and nothing to compare it with.")
@@ -820,7 +1260,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     assert ar["comparison"]["by_measure"]["persons"]["lead"] == (
         "Arkansas's count of people is more than 2 percent from FNA's in every one of the 14 months both have published, September 2024 to October 2025.")
     assert len(ar["comparison"]["outside"]) == 14
-    assert ar["comparison"]["outside"][1] == {"month": "2024-10", "text": "In October 2024 Arkansas's count of people was 30.0 percent below FNA's."}
+    assert ar["comparison"]["outside"][1]["text"] == "In October 2024 Arkansas's count of people was 30.0 percent below FNA's."
     # Arkansas's adults are derived, and the measure's clause says so: no second note. The
     # disaster gloss is Florida's, so Arkansas's month says only what the flag marks.
     assert [e["id"] for e in ar["standing"]] == ["yd-persons-adults", "yd-persons-children"]
@@ -833,6 +1273,13 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     assert nc["counted"].endswith("North Carolina also publishes application timeliness for the state as a whole, drawn on a page of its own.")
     assert nc["flows"] == [{"panel": "nc_timeliness", "title": "Applications processed on time in North Carolina, by week", "paragraphs": [
         {"id": "nc-nc_timeliness-1", "text": "Published each week."}, {"id": "nc-nc_timeliness-2", "text": "Each week is placed at its last day."}]}]
+    # The page's first mention of the agency is its whole name, and the glossary's first entry says
+    # what it is and what it was called, with no code name.
+    assert notes["intro"].endswith(f"Each state's count is compared with the state totals published by {FNA_FULL}.")
+    assert notes["intro"].index("FNA") == notes["intro"].index(FNA_FULL) + len(FNA_FULL) - 4
+    assert notes["glossary"][0] == {"term": "FNA", "codes": [], "text": (
+        "USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
+        "each state's total for each month, which every state's count here is compared with.")}
     # One glossary, in words, the code names beside each term and nowhere else.
     terms = {e["term"]: e["codes"] for e in notes["glossary"]}
     assert terms["First release"] == ["fns_initial"] and terms["Government shutdown month"] == ["shutdown_nov2025"]
@@ -849,10 +1296,59 @@ def test_the_notes_page_lists_a_month_over_2_percent_in_either_measure():
 
     doc = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1000, 1000)),
                       "households": series(("2025-01", 500, 500), ("2025-02", 530, 500))}}
-    out = pages._compared("Alabama", doc, ["persons", "households"])["outside"]
+    out = [{k: r[k] for k in ("month", "text")} for r in pages._compared("Alabama", doc, ["persons", "households"])["outside"]]
     assert out == [
         {"month": "2025-01", "text": "In January 2025 Alabama's count of people was 3.0 percent above FNA's and its count of households within 0.05 percent of it."},
         {"month": "2025-02", "text": "In February 2025 Alabama's count of people was within 0.05 percent of FNA's and its count of households 6.0 percent above."}]
+
+
+def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
+    # Four months apart from FNA's: the sentence says how many and how far, and each month
+    # carries both measures' differences for the table.
+    def series(*rows):
+        return {"months": [{"month": m, "state_value": a, "fns_value": b, "ratio": a / b} for m, a, b in rows]}
+
+    doc = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1000, 1000), ("2025-03", 1050, 1000), ("2025-04", 960, 1000)),
+                      "households": series(("2025-01", 500, 500), ("2025-02", 530, 500), ("2025-03", 500, 500), ("2025-04", 500, 500))}}
+    c = pages._compared("Alabama", doc, ["persons", "households"])
+    assert c["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in 4 months from January 2025 to April 2025. In those months Alabama's "
+        "count of people ran from 4.0 percent below FNA's to 5.0 percent above, and its count of households ran from within "
+        "0.05 percent of it to 6.0 percent above.")
+    assert c["outside_table"] == [{"key": "persons", "label": "People, from FNA's"}, {"key": "households", "label": "Households, from FNA's"}]
+    assert (c["outside_summary"], c["outside_caption"]) == (
+        "Show the 4 months", "The 4 months in which Alabama's count is more than 2 percent from FNA's")
+    assert [(r["month"], r["pct"]) for r in c["outside"]] == [
+        ("2025-01", {"persons": 3.0, "households": 0.0}), ("2025-02", {"persons": 0.0, "households": 6.0}),
+        ("2025-03", {"persons": 5.0, "households": 0.0}), ("2025-04", {"persons": -4.0, "households": 0.0})]
+    # Three months stay sentences, with no table.
+    three = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1030, 1000), ("2025-03", 1030, 1000))}}
+    c = pages._compared("Alabama", three, ["persons"])
+    assert c["outside_table"] is None and c["outside_lead"].startswith("The three months")
+    assert c["outside_summary"] is None and c["outside_caption"] is None
+
+
+def test_the_notes_pages_ratio_line_leaves_out_a_one_month_event():
+    # March is a month of late benefits, 90 percent below FNA's, among five months apart: the
+    # line leaves it out and the chart's note says so, the table keeps it, and the range of the
+    # other four months (3 to 5 percent above) does not run to 90 below. The shutdown month,
+    # which every chart bands, stays on the line.
+    months = [("2025-01", 1030, []), ("2025-02", 1040, []), ("2025-03", 100, ["issuance_delayed"]), ("2025-04", 1050, []),
+              ("2025-05", 1030, ["shutdown_nov2025"]), ("2025-06", 1000, [])]
+    doc = {"series": {"persons": {"months": [{"month": m, "state_value": a, "fns_value": 1000, "ratio": a / 1000, "flags": f} for m, a, f in months]}}}
+    c = pages._compared("Alabama", doc, ["persons"])
+    chart = c["by_measure"]["persons"]
+    assert chart["chart"]["note"] == "The shaded band is 98 to 102 percent. The line leaves out March 2025, when benefits were issued late."
+    assert [(r["month"], r["drawn"]) for r in chart["series"]] == [
+        ("2025-01", True), ("2025-02", True), ("2025-03", False), ("2025-04", True), ("2025-05", True), ("2025-06", True)]
+    assert chart["series"][2]["pct"] == pytest.approx(10.0)
+    assert c["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in 5 months from January 2025 to May 2025. In those months, apart from "
+        "March 2025, Alabama's count of people ran from 3.0 percent above FNA's to 5.0 percent above.")
+    assert [r["month"] for r in c["outside"]] == ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05"]
+    # With no such month the note is the band's alone.
+    plain = {"series": {"persons": {"months": [r for r in doc["series"]["persons"]["months"] if r["month"] != "2025-03"]}}}
+    assert pages._compared("Alabama", plain, ["persons"])["by_measure"]["persons"]["chart"]["note"] == "The shaded band is 98 to 102 percent."
 
 
 def _notes_with(st, **fields):
@@ -910,14 +1406,23 @@ def test_the_flows_block_links_the_chart_note_to_its_paragraph_and_says_the_waiv
     assert (panel["note"], panel["note_anchor"], panel["not_drawn"]) == ("Each week is placed at its last day.", "nc-nc_timeliness-2", None)
     # The waiver ended August 31, 2025; September, October and December count, November does
     # not, so January 2026 is the first month a case could close.
+    # The page's first mention of the agency gives its name in full.
+    assert flows["intro"] == ("This chart is for North Carolina as a whole, as the state counts it. USDA's Food and Nutrition Administration (FNA) "
+                              "publishes no such series, so the chart has no FNA line.")
     assert flows["waiver_sentence"] == ("A waiver of SNAP's three-month time limit ended in North Carolina counties on August 31, 2025. "
                                         "Under that limit's clock, January 2026 is the first month a case could close.")
-    # A row with no count from June 2025 to the latest month is said once, under the table.
-    assert _persons(site, "nc")["months_note"] == "From June 2025 the Unassigned row has no count."
+    # A row with no count from June 2025 to the latest month is said once, in the state's notes,
+    # not under its month table; each of those months carries it for the table's download.
+    nc = _persons(site, "nc")
+    assert nc["months_note"] is None and _table_month(nc, "2025-07")["notes"] == []
+    assert _table_month(nc, "2025-07")["notes_csv"] == ["No count for Unassigned"]
+    standing = {e["id"]: e for e in _section(site["notes.json"], "nc")["standing"]}
+    assert (standing["nc-no-count"]["title"], standing["nc-no-count"]["text"]) == (
+        "A row with no count", "From June 2025 the Unassigned row has no count.")
 
 
 CODE_NAMES = sorted(f for f in FLAGS if "_" in f)
-NOT_SAID = re.compile(r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|" + "|".join(CODE_NAMES), re.IGNORECASE)
+NOT_SAID = re.compile(r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|\bnull\b|`|" + "|".join(CODE_NAMES), re.IGNORECASE)
 
 
 def _strings(obj, path=""):
@@ -1060,6 +1565,16 @@ def test_every_panel_state_has_a_short_sentence_within_its_limits():
         for field in ("source", "ratio", "series"):
             if n.get(f"{field}_words") and not (field == "ratio" and n.get("ratio_check")):
                 assert set(re.findall(r"\d+(?:\.\d+)?", n[f"{field}_words"])) <= figures, (st, field)
+        # The line under the state's name, where it is shorter than the source sentence, opens with
+        # the same count, has no figure the source sentence lacks, and keeps the pages' words; so
+        # does the sentence a row's page says of its source.
+        if n.get("subtitle"):
+            assert n["subtitle"].split()[0] == n["source"].split()[0] and len(n["subtitle"].split()) <= 30, st
+            assert set(re.findall(r"\d+(?:\.\d+)?", n["subtitle"])) <= figures, st
+        for field in ("subtitle", "row_source"):
+            if n.get(field):
+                words.check_words(n[field], f"{st}.{field}")
+                assert n[field].endswith(".") and ";" not in n[field], (st, field)
     # The new pages print these in place of a sentence that uses a word they do not.
     for st, n in notes.items():
         for field in ("source", "ratio", "series"):
@@ -1142,7 +1657,7 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
         assert linked <= anchors, s["source_id"]
     # Facts from the source notes, not from a build. The rows that are no place, by state:
     off = {st: sorted(r["name"] for r in d["page"]["rows"] if not r["is_place"]) for st, d in states.items()}
-    assert off["tx"] == ["CALL CENTER", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
+    assert off["tx"] == ["Call Center", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
     assert off["ia"] == ["DHS"] and off["ct"] == ["Out of State", "Unknown"]
     assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 11
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])
@@ -1156,6 +1671,233 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
+    # Alabama breaks in May 2026 and Illinois in July 2025: every one of their rows is indexed
+    # from the break month, and no index anywhere holds a value from two series.
+    spans = 0
+    for rel, d in real_site.items():
+        if not rel.startswith("units/"):
+            continue
+        for measure, bm in d["page"]["by_measure"].items():
+            ix = bm["index"]
+            if not ix:
+                continue
+            segment = {p["month"]: p["segment"] for p in d["paths"][measure]}
+            assert len({segment[m] for m, v in zip(ix["months"], ix["unit"]) if v is not None}) == 1, (rel, measure)
+            if rel[6:8] in ("al", "il"):
+                assert ix["base_month"] == {"al": "2026-05", "il": "2025-07"}[rel[6:8]], (rel, measure)
+                spans += 1
+    assert spans == 68 * 2 + 55 * 2  # Alabama's 68 rows and Illinois's 55, people and households
+
+
+@real
+def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
+    # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
+    # November and December 2024, and Wisconsin's 160 draw August 2026. Each has the count
+    # chart's sentence over its own months, each event month is named on its row of the view's
+    # table, the shutdown month included, and a point the count chart labels is labeled here.
+    noted, labeled = {}, {}
+    for rel, d in real_site.items():
+        if not rel.startswith("units/"):
+            continue
+        for measure, bm in d["page"]["by_measure"].items():
+            ix = bm["index"]
+            if not ix:
+                continue
+            events = {p["month"]: set(p["flags"]) & set(pages.BAD_END_FLAGS) for p in d["paths"][measure]}
+            drawn = [m for m, v in zip(ix["months"], ix["unit"]) if v is not None]
+            assert sorted(ix["month_notes"]) == [m for m in drawn if events[m]], (rel, measure)
+            said = [m for m in drawn if events[m] - {"shutdown_nov2025"}]
+            assert bool(ix["note"]) == bool(said), (rel, measure)
+            assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
+            noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
+            labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160}
+    assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
+    cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
+    at = cuyahoga["months"].index("2025-10")
+    assert cuyahoga["unit"][at] == pytest.approx(11.6, abs=0.05) and cuyahoga["point_labels"][0]["month"] == "2025-10"
+
+
+@real
+def test_no_change_in_the_real_files_is_null_without_a_stated_reason(real_site):
+    # A row's own change, the state's and FNA's each have a reason field beside them. A unit
+    # file's copy of its state's change has its reason on that month of the state's file, and
+    # the country's change, in a state's or a unit's file, on that month of national.json's
+    # path, as dictionary.json says of each.
+    fields = real_site["dictionary.json"]["fields"]
+    assert "`series.<measure>.months`" in fields["state_change_reason"] and "national.json's `path`" in fields["national_change_pct"]
+    assert {"fns_change_pct", "fns_change_reason"} <= set(fields)
+    country = {r["month"]: r for r in real_site["national.json"]["path"]}
+    assert all((r["change_pct"] is None) == (r["change_reason"] is not None) for r in country.values())
+    nulls = dict.fromkeys(("state", "fns", "fns_unpublished", "own", "state_copy", "national"), 0)
+
+    def national(row, where, unit_measure=None):
+        # The country's change in persons: null in a unit file's other measures, and where the
+        # country's path has no such month or gives a reason for it.
+        if unit_measure not in (None, "persons"):
+            assert row["national_change_pct"] is None, where
+        elif row["national_change_pct"] is None:
+            assert row["month"] not in country or country[row["month"]]["change_reason"], where
+            nulls["national"] += 1
+
+    for rel, d in real_site.items():
+        if rel.startswith("states/"):
+            h = d["headline"]
+            assert (h["state_change_pct"] is None) == (h["state_change_reason"] is not None), rel
+            assert (h["fns_change_pct"] is None) == (h["fns_change_reason"] is not None), rel
+            for measure, series in d["series"].items():
+                for r in series["months"]:
+                    where = (rel, measure, r["month"])
+                    assert (r["state_change_pct"] is None) == (r["state_change_reason"] is not None), where
+                    assert (r["fns_change_pct"] is None) == (r["fns_change_reason"] is not None), where
+                    nulls["state"] += r["state_change_pct"] is None
+                    nulls["fns"] += r["fns_change_pct"] is None
+                    nulls["fns_unpublished"] += r["fns_change_reason"] == f"FNA publishes no count of {words.MEASURE_WORDS[measure]['noun']} by state"
+                    national(r, where)
+        elif rel.startswith("units/"):
+            series = real_site[f"states/{rel[6:8]}.json"]["series"]
+            for measure, path in d["paths"].items():
+                state = {r["month"]: r for r in series[measure]["months"]}
+                for p in path:
+                    where = (rel, measure, p["month"])
+                    assert (p["change_pct"] is None) == (p["change_reason"] is not None), where
+                    if p["state_change_pct"] is None:
+                        assert state[p["month"]]["state_change_reason"], where
+                        nulls["state_copy"] += 1
+                    nulls["own"] += p["change_pct"] is None
+                    national(p, where, measure)
+    # Illinois's 30 months before July 2025 are measured from July 2025, the later month, and
+    # the reason names the break between them.
+    earlier = [r for r in real_site["states/il.json"]["series"]["persons"]["months"] if r["month"] < "2025-07"]
+    assert len(earlier) == 30 and all("July 2025" in r["state_change_reason"] for r in earlier)
+    # Every kind is met in the build, and a measure FNA does not publish says so in every month.
+    assert all(nulls.values()), nulls
+    assert nulls["fns_unpublished"] == sum(len(d["series"][m]["months"]) for rel, d in real_site.items() if rel.startswith("states/")
+                                          for m in d["series"] if m not in ("persons", "households"))
+
+
+@real
+def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the_first_view(real_site):
+    states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
+    # No month's cell says a thing about one row of several, and none says how some rows are computed.
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            said = [n for r in bm["months"] for n in r["notes"]] + [bm["months_note"] or ""]
+            assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
+    # Ohio's rebuilt Defiance and Paulding row, Connecticut's Unknown row and North Carolina's one
+    # county with a mislabeled month: each kept for the table's download.
+    oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
+    assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
+    ct = states["ct"]["by_measure"]["persons"]
+    assert ct["months_note"] is None and sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    # Texas's State Office row is said in its notes section, not under its month table.
+    assert states["tx"]["by_measure"]["persons"]["months_note"] is None
+    tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
+    assert {e["id"]: e["text"] for e in tx["standing"]}["tx-no-count"] == "From September 2025 the State Office row has no count."
+    # A change no row can print is no column. Alabama: every row's July 2025 is on the far side of
+    # its May 2026 break. Oregon's series starts in August 2025. Ohio's October 2025 is the month
+    # of late benefits. No map stands in for Alabama's, and no sentence.
+    al, orr, oh = (states[st]["by_measure"]["persons"] for st in ("al", "or", "oh"))
+    assert al["change_columns"] == [] and al["map"] == {"drawn": False, "change_key": None}
+    assert al["rows_caption"] == ("Counts are for July 2026. No change from July 2025 is printed because the two months are on either "
+                                  "side of the May 2026 break.")
+    assert orr["change_columns"] == [{"key": "change_12_pct", "label": "From October 2025"}]
+    assert orr["rows_caption"] == ("Counts are for October 2026. Changes are from October 2025, twelve months earlier. "
+                                   "No change from July 2025 is printed because there is no count for July 2025.")
+    assert oh["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+    assert oh["rows_caption"] == ("Counts are for October 2026. Changes are from July 2025. "
+                                  "No change from October 2025 is printed because benefits for October 2025 were issued late.")
+    # No table of rows in any state has a column in which every cell is a dash.
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            for c in bm["change_columns"]:
+                assert any(r[c["key"]] is not None for r in bm["rows"]), (st, measure, c)
+    # The line under a state's name is 30 words at most and says nothing of a map; six states' is
+    # shorter than their source sentence, which the notes keep.
+    assert all(len(p["subtitle"].split()) <= 30 and "map" not in p["subtitle"] for p in states.values())
+    assert sorted(st for st, p in states.items() if p["subtitle"] != p["source_sentence"]) == ["ct", "fl", "il", "mn", "va", "wi"]
+    assert states["fl"]["subtitle"] == "67 counties, from the Department of Children and Families' monthly caseload workbook."
+    assert states["wi"]["subtitle"] == "72 counties and eight tribes, from the Department of Health Services' FoodShare workbooks."
+    fl = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "fl")
+    assert "A 68th code, 99, which the source does not explain" in fl["counted"]
+    # Every row's page says its source in one sentence, read here from four states' pages.
+    assert all(p["row_source"] for p in states.values())
+    assert states["az"]["row_source"] == "From the Department of Economic Security's monthly statistical bulletin."
+    assert states["ma"]["row_source"] == "Summed from the ZIP-code rows of the Department of Transitional Assistance's monthly caseload report."
+    assert states["il"]["row_source"] == "From the Department of Human Services' monthly pages by servicing office."
+    assert states["tx"]["row_source"] == "From the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
+    assert states["mo"]["row_source"] == "From the Family Support Division's monthly management report."
+    assert real_site["units/az/04013.json"]["page"]["source_sentence"] == states["az"]["row_source"]
+
+
+@real
+def test_massachusetts_says_once_that_its_counts_leave_out_what_the_source_withheld(real_site):
+    once = "Each of Massachusetts's counts here leaves out counts the source withheld."
+    for measure, bm in real_site["states/ma.json"]["page"]["by_measure"].items():
+        assert once in bm["months_note"], measure
+        assert not any("withheld" in n for r in bm["months"] for n in r["notes"]), measure
+    suffolk = real_site["units/ma/25025.json"]["page"]["by_measure"]["persons"]
+    assert suffolk["months_note"] == "Each of Suffolk County's counts here leaves out counts the source withheld."
+    # The table's CSV has no note, so every month with a count still carries the phrase for it.
+    for measure, bm in real_site["states/ma.json"]["page"]["by_measure"].items():
+        assert all("Leaves out counts the source withheld" in r["notes_csv"] for r in bm["months"] if r["state_value"] is not None), measure
+    assert suffolk["months_once"] == ["Leaves out counts the source withheld"]
+    assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
+
+
+@real
+def test_no_row_of_the_real_build_is_named_in_capitals(real_site):
+    # Five sources spell their rows in capitals. A row that is one whole county is named by the
+    # Census; any other is put in title case. The search entry and the row's own page agree.
+    named = {(st, r["source_unit_id"]): r["name"] for rel, d in real_site.items() if rel.startswith("states/")
+             for st in [rel[7:9]] for r in d["page"]["rows"]}
+    assert {k: named[k] for k in [("co", "co:08001"), ("mn", "mn:37"), ("mn", "mn:88"), ("mn", "mn:74"), ("mo", "mo:29001"),
+                                  ("mo", "mo:not_available"), ("nj", "nj:34003"), ("ms", "ms:10"), ("il", "il:cook")]} == {
+        ("co", "co:08001"): "Adams County",          # ADAMS
+        ("mn", "mn:37"): "Lac qui Parle County",     # LAC QUI PARLE
+        ("mn", "mn:88"): "Mille-Lacs-Band Tribe",    # MILLE-LACS-BAND TRIBE, no county
+        ("mn", "mn:74"): "MNPrairie",                # MNPRAIRIE, three counties
+        ("mo", "mo:29001"): "Adair County",          # ADAIR
+        ("mo", "mo:not_available"): "Not Available",  # NOT AVAILABLE
+        ("nj", "nj:34003"): "Bergen County",         # BERGEN
+        ("ms", "ms:10"): "Adams County",             # ADAMS COUNTY DHS
+        ("il", "il:cook"): "Cook County",            # COOK COUNTY
+    }
+    caps = sorted(n for n in named.values() if n and re.search(r"[A-Z]{2,}[a-z]*\s+[A-Z]{2,}|^[A-Z]{3,}$", n))
+    assert caps == ["AESAP", "DHS", "WPHS"]  # acronyms: Alabama's project, Iowa's department row, Minnesota's agency
+    search = {e["source_unit_id"]: e["name"] for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
+    assert search["co:08001"] == "Adams County" and search["mn:88"] == "Mille-Lacs-Band Tribe"
+    assert real_site["units/co/08001.json"]["page"]["title"] == "Adams County"
+
+
+def test_a_row_in_capitals_that_shares_its_county_keeps_its_own_name():
+    # Colorado's NORTH OFFICE has Mu County as its county, and the South office serves Mu County
+    # too: the county's name is not the North office's, whose count is part of the county's. Alpha
+    # County's one row, printed ONE COUNTY, takes the county's name.
+    names = {"ye:a": "NORTH OFFICE", "ye:b": "SOUTH OFFICE", "ya:001": "ONE COUNTY", "ya:003": "Three County", "ya:900": "SPECIALTY",
+             "ya:state": "Alabama total"}
+    inp = _inputs()
+    site = _build(_inputs(unit_names={**inp.unit_names, **names}), ["ya", "ye"])
+    assert {r["source_unit_id"]: r["name"] for r in site["states/ye.json"]["page"]["rows"]} == {"ye:a": "North Office", "ye:b": "South Office"}
+    assert {r["source_unit_id"]: r["name"] for r in site["states/ya.json"]["page"]["rows"]} == {
+        "ya:001": "Alpha County", "ya:003": "Three County", "ya:900": "Specialty"}
+
+
+def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
+    from snap_panel.site.words import page_name
+    assert page_name("ADAMS", "Adams County") == "Adams County"
+    assert page_name("HINDS COUNTY DHS 250+251+252", "Hinds County") == "Hinds County"
+    assert page_name("LAKE OF THE WOODS", None) == "Lake of the Woods"
+    assert page_name("DISTRICT II OFFICE", None) == "District II Office"
+    assert page_name("MILLE-LACS-BAND TRIBE", None) == "Mille-Lacs-Band Tribe"
+    assert page_name("AESAP", None) == "AESAP"
+    # A name the source prints in mixed case is its own, whatever the county is called.
+    assert page_name("New York City", None) == "New York City" and page_name("St. Louis City", "St. Louis city") == "St. Louis City"
+    assert page_name(None, "Adams County") is None and page_name("061", None) == "061"
 
 
 @real
@@ -1189,6 +1931,62 @@ def test_a_states_residents_count_each_county_once_and_match_the_census_where_it
     # Illinois's offices share Kane and Madison counties: each is counted once.
     il = real_site["states/il.json"]["page"]
     assert {r["source_unit_id"] for r in il["rows"] if r["shares"]} == {"il:053", "il:114", "il:065", "il:115"}
+
+
+def test_a_table_read_from_the_same_file_in_every_month_says_so_once():
+    # Colorado's two offices are read from one file in every month: the table's note names it once,
+    # with its fetch date, on the state's page and on each office's, and the page prints no column
+    # that would repeat the link on every row.
+    one = "data/raw/ye/2026-10-05/all.csv"
+    base = _inputs()
+    fetches = {**P_FETCHES, "ye": [{"url": "https://ye.example/all.csv", "fetched_at": "2026-10-05T12:00:00+00:00",
+                                    "fetch_date": "2026-10-05", "path": one, "stored": True}]}
+    archive = {**base.archive_paths, **{f"sha-{u}-{m}": [one] for u in ("ye:a", "ye:b") for m in MONTHS}}
+    built = _build(_inputs(archive_paths=archive, fetches=fetches), ["ye"])
+    said = {"text": "Every month's counts in this table were read from all.csv, fetched on October 5, 2026.", "paths": [one]}
+    assert built["states/ye.json"]["page"]["by_measure"]["persons"]["files_once"] == said
+    assert built["units/ye/a.json"]["page"]["files_once"] == said
+    # One month of the South Office with no file in the archive: its own table cannot say "every
+    # month", and keeps its column.
+    del archive["sha-ye:b-2025-08"]
+    built = _build(_inputs(archive_paths=archive, fetches=fetches), ["ye"])
+    assert built["units/ye/b.json"]["page"]["files_once"] is None and built["units/ye/a.json"]["page"]["files_once"] == said
+    # Alabama's months come from different files, and some from none.
+    assert _persons(site_all(), "ya")["files_once"] is None and site_all()["units/ya/001.json"]["page"]["files_once"] is None
+    # Up to three files are named; more are counted, and the page lists them behind the count.
+    f = [{"path": f"data/raw/mt/2026-12-03/{i}.json", "name": f"{i}.json", "fetched_text": "Fetched on December 3, 2026"} for i in range(4)]
+    assert pages.files_once([f[:2], f[:2]])["text"] == ("Every month's counts in this table were read from 0.json (fetched on December 3, 2026) "
+                                                       "and 1.json (fetched on December 3, 2026).")
+    assert pages.files_once([f, f, f]) == {"text": "Every month's counts in this table were read from the same 4 files.", "paths": [x["path"] for x in f]}
+    assert pages.files_once([f[:1], f[:2]]) is None and pages.files_once([f[:1], []]) is None and pages.files_once([f[:1]]) is None
+
+
+@real
+def test_the_states_of_one_file_say_so_once_and_the_headings_count_their_tables(real_site):
+    states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
+    once = sorted(st for st, p in states.items() if p["by_measure"][p["opens_on"]]["files_once"])
+    assert once == ["ca", "ct", "fl", "ia", "mt", "nc", "ny", "or", "pa", "ut"]
+    ny = states["ny"]["by_measure"]["persons"]
+    assert ny["files_once"]["text"].startswith("Every month's counts in this table were read from dq6j-8u8z.csv, fetched on ")
+    assert states["mt"]["by_measure"]["persons"]["files_once"]["text"] == "Every month's counts in this table were read from the same 56 files."
+    # What the sentence says is true of the table: every month with a count lists exactly those files.
+    for st in once:
+        for measure, bm in states[st]["by_measure"].items():
+            listed = [states[st]["files"][i]["path"] for i in next(r["files"] for r in bm["months"] if r["state_value"] is not None)]
+            assert bm["files_once"]["paths"] == listed, (st, measure)
+            assert all([states[st]["files"][i]["path"] for i in r["files"]] == listed for r in bm["months"] if r["state_value"] is not None), (st, measure)
+    # The heading's number is the number of rows under it, in every state and measure.
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            assert bm["rows_heading"].endswith(f"({len(bm['rows']):,})"), (st, measure)
+            assert bm["rows_noun"] == (page["row_words"]["many"] if bm["rows_heading"].split(" (")[0].lower() == page["row_words"]["many"] else "rows")
+    got = {st: states[st]["by_measure"][states[st]["opens_on"]]["rows_heading"] for st in ("al", "az", "il", "mn", "wi", "tx", "md")}
+    assert got == {"al": "Counties and one other row (68)", "az": "Counties (15)", "il": "Offices and one other row (55)",
+                   "mn": "Counties, combined rows and four other rows (88)", "wi": "Counties and eight other rows (80)",
+                   "tx": "Counties and two other rows (256)", "md": "Counties and Baltimore City (24)"}
+    # The headline's label opens with its month.
+    assert states["mn"]["by_measure"]["persons"]["headline"]["label"] == "March 2026, people receiving SNAP"
+    assert states["ut"]["by_measure"]["persons_adults"]["headline"]["label"].startswith("October 2026, adults")
 
 
 @real

@@ -163,7 +163,9 @@ def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[
 def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
-    from snap_panel.site.data import SiteDataError, build_site, check_geo, citation_block, dumps, missing_archive_paths, no_page_sources
+    from snap_panel.site.data import (
+        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, missing_archive_paths, no_page_sources,
+    )
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -234,7 +236,7 @@ def cmd_data(args: argparse.Namespace) -> int:
                     # The panel states with no page (Georgia): in panel.parquet and in no file above.
                     # scripts/release.sh counts and names them beside the states with a page.
                     "no_page": skipped,
-                    "citation": citation_block(cff, inp.built_from)}
+                    "citation": citation_block(cff, inp.built_from), "license": license_block(cff)}
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):

@@ -1,22 +1,25 @@
-// Formatting only. Every number the page prints is a field from data/site/;
-// these functions turn it into text and do no arithmetic on it beyond rounding
-// for display (docs/site/design.md, *Data contract*: the page computes nothing
-// but pixel positions).
+// Formatting only. Every number and sentence the page prints is a field of a file under
+// data/site/ (docs/site/design.md, *Data contract*); these functions turn a value into
+// text, rounding for display and nothing more.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
-const signed1 = d3.format("+.1f");
 const int = d3.format(",d");
-const ratio3 = d3.format(".3f");
-const share1 = d3.format(".1%");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
 
-export const fmtPct = (v) => (v == null ? "" : `${signed1(v)}%`);
-export const fmtPts = (v) => (v == null ? "" : `${signed1(v)} pts`);
-export const fmtInt = (v) => (v == null ? "" : int(v));
-export const fmtRatio = (v) => (v == null ? "" : ratio3(v));
-export const fmtShare = (v) => (v == null ? "" : share1(v));
-export const fmtTick = (v) => (v === 0 ? "0%" : `${d3.format("+")(v)}%`);
+/** A count with thousands separators; a dash for no count. */
+export const fmtInt = (v) => (v == null ? "—" : int(v));
+
+/** A change as a signed percent to one decimal, with a true minus sign; a dash for none. */
+export function fmtPct(v, digits = 1) {
+  if (v == null) return "—";
+  const r = +v.toFixed(digits);
+  if (r === 0) return `${(0).toFixed(digits)}%`;
+  return `${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(digits)}%`;
+}
+
+/** A share of residents, already in percent. */
+export const fmtShare = (v) => (v == null ? "—" : `${v.toFixed(1)}%`);
 
 /** "2025-07" -> "July 2025". */
 export const fmtMonth = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}` : "");
@@ -24,20 +27,10 @@ export const fmtMonth = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 
 export const fmtMonthShort = (m) => (m ? `${MONTHS[+m.slice(5, 7) - 1].slice(0, 3)} ${m.slice(0, 4)}` : "");
 /** "2026-10-23" -> "October 23, 2026". */
 export const fmtDate = (d) => (d ? `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}` : "");
+/** A file size in bytes, as "2.3 MB". */
+export const fmtBytes = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
+
 /** "2025-07" -> the first instant of the month, UTC, for a time scale. */
 export const monthDate = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1));
-export const inAxis = (m, axis) => m >= axis.start && m <= axis.end;
-
-const index = (m) => +m.slice(0, 4) * 12 + +m.slice(5, 7);
-
-/** Months as runs: ["2025-01","2025-02","2025-04"] -> "Jan 2025 to Feb 2025, Apr 2025". */
-export function fmtRuns(months) {
-  const sorted = [...new Set(months)].sort();
-  const runs = [];
-  for (const m of sorted) {
-    const last = runs[runs.length - 1];
-    if (last && index(m) === index(last[1]) + 1) last[1] = m;
-    else runs.push([m, m]);
-  }
-  return runs.map(([a, b]) => (a === b ? fmtMonthShort(a) : `${fmtMonthShort(a)} to ${fmtMonthShort(b)}`)).join(", ");
-}
+/** Months counted from year zero, so two months can be compared or stepped. */
+export const monthIndex = (m) => +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1;

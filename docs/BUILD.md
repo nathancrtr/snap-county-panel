@@ -67,9 +67,14 @@ Then open <http://localhost:8765/site/>. Serve from the repo root, not from
 downloads (`panel.parquet`, `fetch_log.jsonl`). It loads D3 and Observable
 Plot from jsDelivr, so the browser needs a connection.
 
-Routes: `#/` is the country, `#/state/<st>` a state (`#/state/az`) and
-`#/unit/<st>/<id>` a unit (`#/unit/il/053`). Adding `?chart=<id>` to a
-route scrolls to that chart.
+Routes: `#/` is the home page, `#/state/<st>` a state (`#/state/az`),
+`#/state/<st>/flows` its applications and closures (Louisiana, California,
+North Carolina), `#/unit/<st>/<id>` a county or office (`#/unit/il/053`),
+`#/notes` the notes on the numbers (`#/notes/<st>` a state's section) and
+`#/report` the report form. `?measure=households` opens a state or county
+page on that measure, and `?chart=<id>` scrolls to a section (`chart`,
+`rows`, `map`, `months`); the older chart ids and `#/known-issues` lead to
+where those now are.
 
 After a new month is parsed, rerun `build` and both `site` commands.
 `site data --state az` rebuilds one state's files.

@@ -90,6 +90,14 @@ notes:
       of its two months has no count or an incomplete one, when either is a
       one-month event such as the shutdown month, or when a break in the
       series falls between them. The page says which.
+  # Why July 2025 is the month every change is also measured from is the
+  # maintainer's to write (round four of the page's review, 2026-12-04, left it
+  # unwritten on purpose). It goes here, as an entry of its own after `changes`:
+  #
+  # - id: baseline
+  #   title: "Why July 2025"
+  #   text: >-
+  #     ...
   - id: definitions
     title: "A state's count and FNA's can count different things"
     text: >-

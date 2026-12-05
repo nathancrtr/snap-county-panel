@@ -123,10 +123,40 @@ def word_count(text: str) -> int:
 
 # The page's measures in words: the control's label, the noun in a sentence, a chart's title.
 MEASURE_WORDS: dict[str, dict[str, str]] = {
-    "persons": {"label": "People", "noun": "people", "title": "People receiving SNAP"},
-    "households": {"label": "Households", "noun": "households", "title": "Households receiving SNAP"},
-    "persons_adults": {"label": "Adults", "noun": "adults", "title": "Adults receiving SNAP"},
-    "persons_children": {"label": "Children", "noun": "children", "title": "Children receiving SNAP"},
+    "persons": {"label": "People", "noun": "people", "one": "person", "title": "People receiving SNAP"},
+    "households": {"label": "Households", "noun": "households", "one": "household", "title": "Households receiving SNAP"},
+    "persons_adults": {"label": "Adults", "noun": "adults", "one": "adult", "title": "Adults receiving SNAP"},
+    "persons_children": {"label": "Children", "noun": "children", "one": "child", "title": "Children receiving SNAP"},
+}
+# A one-month event a chart draws, as the chart's sentence about it: for one month and for
+# several. {months} is the months in words ("October 2025", "November and December 2024").
+EVENT_SENTENCES = {
+    "issuance_delayed": ("Benefits for {months} were issued late, so that month's count is a fraction of a normal month.",
+                         "Benefits for {months} were issued late, so those months' counts are a fraction of a normal month."),
+    "unexplained_spike": ("{months} is a one-month jump the source does not explain.",
+                          "{months} are one-month jumps the source does not explain."),
+    "disaster_period": ("{months} is marked as a disaster period.", "{months} are marked as a disaster period."),
+}
+# The same events after a month's name and a comma, where a chart of the state's count against
+# FNA's leaves the month out of its line.
+EVENT_ASIDES = {
+    "issuance_delayed": "when benefits were issued late",
+    "unexplained_spike": "a one-month jump the source does not explain",
+    "disaster_period": "marked as a disaster period",
+}
+# And as the label beside the point, where the count is under half or over twice the month before.
+EVENT_LABELS = {"issuance_delayed": "Benefits issued late", "unexplained_spike": "One-month jump", "disaster_period": "Disaster period"}
+# The federal agency at its first mention on a page; FNA after that (AGENTS.md, decided 2026-10-28).
+FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
+FNA_GLOSS = ("USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
+             "each state's total for each month, which every state's count here is compared with.")
+# A one-month event that keeps a month out of the comparison with FNA, as the words after
+# "the month before" or "the latest month before" in the comparison sentence.
+COMPARED_BEFORE = {
+    "shutdown_nov2025": "the government shutdown month",
+    "issuance_delayed": "a month in which {name} issued benefits late",
+    "unexplained_spike": "a one-month jump in {name}'s count",
+    "disaster_period": "a disaster period in {name}",
 }
 
 # --- flags ----------------------------------------------------------------------------
@@ -195,6 +225,12 @@ FLAG_PHRASES: dict[str, str | None] = {
 }
 
 
+# Flags whose phrase, where it holds in every month of a table, is said once in the table's
+# note instead of in each row (Massachusetts: every county in every month leaves out the counts
+# the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here".
+SAID_ONCE = ("omits_withheld",)
+
+
 def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
     """The flag's phrase for a table row, None where it has none on purpose. A flag with no
     entry is refused."""
@@ -208,8 +244,8 @@ def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str |
 # share a term are one entry with both code names.
 GLOSSARY: dict[str, tuple[str, str | None]] = {
     "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
-    "not_reported": ("No count published", None),
-    "suppressed": ("Withheld by the source", None),
+    "not_reported": ("No count published", "The source printed no figure for this cell, so the page shows none, and never a zero."),
+    "suppressed": ("Withheld by the source", "The source withheld the cell or left it blank, so the page shows no figure for it."),
     "before_series_break": ("Earlier series", "The month falls before a break in the series that comes at or before July 2025, so it belongs to an earlier series and is not drawn."),
     "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
     "issuance_delayed": ("Benefits issued late", None),
@@ -247,7 +283,8 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
 def glossary(flags: list[str]) -> list[dict]:
     """The notes page's glossary for the flags the panel uses, in the dictionary's order, one
     entry per term: the term, its explanation in words, and the code names it stands for."""
-    out: list[dict] = []
+    # The agency first: a term of every page, with no code name in the download.
+    out: list[dict] = [{"term": "FNA", "text": FNA_GLOSS, "codes": []}]
     by_term: dict[str, dict] = {}
     for flag in (f for f in FLAGS if f in set(flags)):
         if flag not in GLOSSARY:
@@ -299,3 +336,35 @@ def check_words(obj: Any, where: str) -> None:
     elif isinstance(obj, (list, tuple)):
         for i, v in enumerate(obj):
             check_words(v, f"{where}[{i}]")
+
+
+# --- row names -----------------------------------------------------------------------------
+
+# Words a name in capitals keeps as printed, being acronyms or a name's own spelling.
+NAME_AS_PRINTED = {"AESAP": "AESAP", "WPHS": "WPHS", "DHS": "DHS", "MNPRAIRIE": "MNPrairie"}
+NAME_SMALL_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to"})
+ROMAN = re.compile(r"^(?=[IVXLC]+$)C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
+
+
+def _title_word(word: str, first: bool) -> str:
+    if word in NAME_AS_PRINTED:
+        return NAME_AS_PRINTED[word]
+    if ROMAN.match(word):
+        return word
+    if not first and word.lower() in NAME_SMALL_WORDS:
+        return word.lower()
+    return "-".join(part[:1].upper() + part[1:].lower() for part in word.split("-"))
+
+
+def page_name(source: str | None, county_name: str | None) -> str | None:
+    """The name the page prints for a row. A source that spells its rows in capitals (Colorado,
+    Minnesota, Missouri, Mississippi, New Jersey) is not printed in capitals: a row that is one
+    whole county takes the county's Census name ("ADAMS" -> "Adams County", "HINDS COUNTY DHS
+    250+251+252" -> "Hinds County"), and any other row is put in title case, its small words in
+    lower case and Roman numerals and acronyms as printed ("MILLE-LACS-BAND TRIBE" ->
+    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed."""
+    if not source or not any(c.isalpha() for c in source) or source != source.upper():
+        return source
+    if county_name:
+        return county_name
+    return " ".join(_title_word(w, i == 0) for i, w in enumerate(source.split()))

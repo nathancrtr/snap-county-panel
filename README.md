@@ -72,8 +72,8 @@ inventory CSV has the evidence for each row.
   Texas counts people eligible at the end of the month, Minnesota includes
   state-funded food assistance, and Illinois reports by office. So a count
   in one state is not comparable with a count in another, but the change in
-  a state's count over time is. The page prints each state's series beside FNA's with the ratio
-  between them.
+  a state's count over time is. The page draws each state's count beside FNA's
+  and says in a sentence how far apart they are.
 - **A missing value is empty, with a flag.** Nothing is filled in as zero.
   A month in which some units are missing is flagged `partial_month`. A
   change in what a state counts is flagged `series_break` on the first month

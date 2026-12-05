@@ -8,6 +8,19 @@ Changes are cumulative percent changes, 100 * (value / base - 1). Units are
 read from the panel; a state's `state_total` row is not a unit and is never
 summed.
 
+One rule for every change. The files refuse a change wherever the page
+does: `pages.change_or_reason`, the function the pages' own changes come
+from, gives every change in national.json, a state's file and a unit's
+file. The page's rule is the one in the design note's decisions (*A
+change*): a dash where either month has no complete count or is a one-month
+event (`periods.BAD_END_FLAGS`: the shutdown month, a late issuance, an
+unexplained spike, a disaster period), or where a series break falls
+between the two. There the change is null, and `change_reason`
+(`state_change_reason` for a state's own, `fns_change_reason` for FNA's)
+says why in the page's words. A unit file's copies of its state's change
+and the country's carry no reason of their own; `dictionary.json` says
+where each one's is.
+
 Usable months (the design's *Months*). A state month is usable for a
 measure when none of its unit rows carries `partial_month` or
 `before_series_break`, not every one is `not_reported`, and their sum is not
@@ -68,6 +81,7 @@ import datetime
 import json
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -81,7 +95,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase
+from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -232,6 +246,24 @@ def citation_block(cff: dict, built_from: dict | None = None, today: datetime.da
     return {"text": text, "url": url, "doi": doi, "version": None if version is None else str(version)}
 
 
+# The licenses CITATION.cff lists, as the footer names them.
+LICENSE_NAMES = {"CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), "MIT": ("the MIT License", None)}
+
+
+def license_block(cff: dict) -> dict:
+    """The license sentence every page's footer prints, and the link in it: the data and
+    the documentation under CC BY 4.0, the code under the MIT License, as CITATION.cff lists
+    them. A license listed there that the sentence does not name stops the build, so the
+    footer cannot go on saying less than the file."""
+    listed = set(cff.get("license") or [])
+    if listed != set(LICENSE_NAMES):
+        raise SiteDataError(f"CITATION.cff lists the licenses {sorted(listed)} and the footer's sentence names {sorted(LICENSE_NAMES)}")
+    name, url = LICENSE_NAMES["CC-BY-4.0"]
+    text = (f"The data and the documentation are under {name}, free to use for anything with attribution. "
+            f"The code is under {LICENSE_NAMES['MIT'][0]}, and the archived state files are as the agencies published them.")
+    return {"text": text, "link": name, "url": url}
+
+
 def axis(panel: pl.DataFrame) -> dict:
     """The x axis every chart shares: January 2025 to the latest month any persons series holds a value."""
     end = panel.filter((pl.col("measure") == "persons") & pl.col("value").is_not_null())["month"].max()
@@ -295,21 +327,26 @@ def build_national(inp: Inputs) -> dict:
     for m in months:
         vals = [cell.get((s, m), (None, []))[0] for s in jurisdictions]
         totals[m] = None if any(v is None for v in vals) else sum(vals)
-    base = totals.get(BASELINE_MONTH)
+    # Every change is the page's rule for one (`pages.change_or_reason`): null, with the reason,
+    # where either month has no count or is a one-month event. The country's month carries every
+    # flag any jurisdiction's does, as the page's own rows for it do (`pages.national_rows`).
+    flags_of = {m: frozenset(f for s in jurisdictions for f in cell.get((s, m), (None, []))[1]) for m in months}
+    whole = {m: pages.Row(totals[m], flags_of[m], SERIES, totals[m] is not None) for m in months}
     path = []
     for m in months:
-        flags = {f for s in jurisdictions for f in cell.get((s, m), (None, []))[1]}
-        path.append({"month": m, "persons": totals[m], "change_pct": pct(totals[m], base),
-                     "preliminary": "fns_preliminary" in flags, "initial": "fns_initial" in flags})
+        change, why = pages.change_or_reason(whole, BASELINE_MONTH, m)
+        path.append({"month": m, "persons": totals[m], "change_pct": change, "change_reason": why,
+                     "preliminary": "fns_preliminary" in flags_of[m], "initial": "fns_initial" in flags_of[m]})
 
     panel_source = {fips: sid for sid, fips in inp.state_fips.items()}
     records = []
     for s in jurisdictions:
-        s_base = cell.get((s, BASELINE_MONTH), (None, []))[0]
+        own = {m: pages.Row(v, frozenset(f), SERIES, v is not None) for m in months for v, f in (cell.get((s, m), (None, [])),)}
         rows = []
         for m in months:
             v, f = cell.get((s, m), (None, []))
-            rows.append({"month": m, "persons": v, "flags": f, "change_pct": pct(v, s_base), "usable": v is not None})
+            change, why = pages.change_or_reason(own, BASELINE_MONTH, m)
+            rows.append({"month": m, "persons": v, "flags": f, "change_pct": change, "change_reason": why, "usable": v is not None})
         usable = [r for r in rows if r["usable"]]
         latest = usable[-1] if usable else None
         records.append({
@@ -375,6 +412,17 @@ def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
     return out
 
 
+def _state_rows(months: dict[str, _Month]) -> dict[str, pages.Row]:
+    """A state's months as the rows the page's rule for a change reads (`pages.change`). A
+    partial month's sum is of the units present, so it has no value here."""
+    return {m: pages.Row(x.value if "partial_month" not in x.flags else None, frozenset(x.flags), x.segment, x.usable)
+            for m, x in months.items()}
+
+
+def _fns_page_rows(fns: dict[str, int | None], fns_flags: dict[str, list[str]] | None) -> dict[str, pages.Row]:
+    return {m: pages.Row(v, frozenset((fns_flags or {}).get(m, ())), SERIES, v is not None) for m, v in fns.items()}
+
+
 def _segment_bases(months: dict[str, _Month]) -> dict[str, str | None]:
     """segment -> the month its changes are from."""
     bases: dict[str, str | None] = {BEFORE: None}
@@ -403,6 +451,11 @@ def _check_reconciliation(st: str, measure: str, months: dict[str, _Month], rec:
     return by_month
 
 
+def no_fna_series(measure: str) -> str:
+    """Why a measure FNA does not publish by state has no FNA change, for `fns_change_reason`."""
+    return f"FNA publishes no count of {pages.MEASURE_WORDS[measure]['noun']} by state"
+
+
 def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,
             rec: dict[str, dict] | None, national: dict[str, float | None],
             fns_flags: dict[str, list[str]] | None = None) -> dict:
@@ -415,20 +468,26 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
         all_months = sorted(set(months) | {m for m in fns if m >= first})
     else:
         all_months = sorted(months)
-    fns_base = fns.get(BASELINE_MONTH) if fns is not None else None
+    own = _state_rows(months)
+    fna = _fns_page_rows(fns, fns_flags) if fns is not None else {}
     rows = []
     for m in all_months:
         x = months.get(m)
-        base = bases.get(x.segment) if x else None
         # A partial month's sum is of the units present, not the state: null is empty (the design's *Months*).
         state_value = x.value if x and "partial_month" not in x.flags else None
         fns_value = fns.get(m) if fns is not None else None
+        # From the base of the month's own segment; a month in a segment with no base (one before
+        # a break) is measured from the series' base, which the rule refuses, saying why.
+        state_change, why = pages.change_or_reason(own, (bases.get(x.segment) if x else None) or bases.get(SERIES), m)
+        fns_change, fns_why = pages.change_or_reason(fna, BASELINE_MONTH, m) if fns is not None else (None, no_fna_series(measure))
         rows.append({
             "month": m,
             "state_value": state_value,
-            "state_change_pct": pct(state_value, months[base].value) if x and x.usable and base else None,
+            "state_change_pct": state_change,
+            "state_change_reason": why,
             "fns_value": fns_value,
-            "fns_change_pct": pct(fns_value, fns_base) if fns is not None else None,
+            "fns_change_pct": fns_change,
+            "fns_change_reason": fns_why,
             "national_change_pct": national.get(m),
             "ratio": ratio(state_value, fns_value) if x and x.complete and fns is not None else None,
             "gap_flag": (rec or {}).get(m, {}).get("gap_flag"),
@@ -455,7 +514,12 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
             and m >= base and clean(m)]
     latest = both[-1] if both else None
     fixed = base == BASELINE_MONTH
-    printed = fixed and latest is not None
+    # The page's rule for a change, from July 2025 to the latest month: null, with the reason,
+    # where the current series has no July 2025 or either month is a one-month event.
+    state_change, reason = pages.change_or_reason(_state_rows(months), BASELINE_MONTH, latest) if latest else (None, pages.NO_SHARED_MONTH)
+    # FNA's change is given only beside the state's own, so where the state's is refused its reason is FNA's too.
+    fns_change, fns_reason = (pages.change_or_reason(_fns_page_rows(fns, fns_flags), BASELINE_MONTH, latest) if state_change is not None
+                              else (None, reason))
     # The usable months after the headline month, and why each is not it: FNA has no figure yet
     # (fns_missing), or a flag HEADLINE_SKIP_FLAGS names on either series; the page's note under the
     # units table says which.
@@ -473,8 +537,10 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
         "baseline_is_2025_07": fixed,
         "segment": segment,
         "latest_month": latest,
-        "state_change_pct": pct(months[latest].value, months[base].value) if printed else None,
-        "fns_change_pct": pct(fns[latest], fns.get(BASELINE_MONTH)) if printed else None,
+        "state_change_pct": state_change,
+        "state_change_reason": reason,
+        "fns_change_pct": fns_change,
+        "fns_change_reason": fns_reason,
         "ratio_at_latest": ratio(months[latest].value, fns[latest]) if latest else None,
         # FNA's revision status of the headline month itself, not of FNA's latest month for the
         # state, which moves past the headline when FNA publishes a month the state has not.
@@ -495,6 +561,13 @@ def _unit_rows(units: pl.DataFrame) -> dict[str, dict[tuple[str, str], tuple[int
 
 def _unit_usable(cell: tuple[int | None, list[str]] | None) -> bool:
     return cell is not None and cell[0] is not None and not any(f in UNIT_UNUSABLE for f in cell[1])
+
+
+def _unit_page_rows(own: dict[str, tuple[int | None, list[str]]], state: dict[str, _Month]) -> dict[str, pages.Row]:
+    """A unit's months of one measure as the rows the page's rule for a change reads: its own
+    value and flags, its state's segment, and usable as its path is."""
+    return {m: pages.Row(cell[0], frozenset(cell[1]), state[m].segment if m in state else None,
+                         bool(m in state and state[m].usable and _unit_usable(cell))) for m, cell in own.items()}
 
 
 def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
@@ -549,6 +622,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     rows_of = units.filter(pl.col("measure").is_in(PAGE_MEASURES)).sort("month", "measure").partition_by("source_unit_id", as_dict=True)
     population = _population(inp, units)
     county_of = dict(units.select("source_unit_id", "county_fips").unique().iter_rows())
+    # How many rows cover each county: a row is one whole county where it alone covers its county.
+    covering = Counter(c for uid in county_of for c in ((county_of[uid],) if county_of[uid] else inp.members.get(uid, ())))
     unit_records, off_map, unit_docs, usable_ends = [], [], {}, {}
     for uid in sorted(cells):
         if (uid,) not in rows_of:
@@ -563,12 +638,16 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         at_latest = c.get(("persons", latest)) if latest else None
         p_base = at_base[0] if at_base else None
         p_latest = at_latest[0] if at_latest else None
-        change = (pct(p_latest, p_base)
-                  if headline["state_change_pct"] is not None and _unit_usable(at_base) and _unit_usable(at_latest) else None)
+        ends = _unit_page_rows({m: cell for m, cell in ((base, at_base), (latest, at_latest)) if cell is not None}, persons)
+        # No change for a row where the state's own is not printed, and the state's reason for it.
+        change, why = (pages.change_or_reason(ends, base, latest) if headline["state_change_pct"] is not None
+                       else (None, headline["state_change_reason"]))
         pop = population.get(uid) if is_place else None
         rec_u = {
             "source_unit_id": uid,
-            "name": inp.unit_names.get(uid),
+            # The page's name for the row: a source's capitals are not printed (words.page_name).
+            "name": page_name(inp.unit_names.get(uid),
+                              _county_name(inp, st, county) if county and covering[county] == 1 else None),
             "county_fips": county,
             "county_name": _county_name(inp, st, county) if county else None,
             "member_county_fips": members,
@@ -578,6 +657,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "persons_base": p_base,
             "persons_latest": p_latest,
             "change_pct": change,
+            "change_reason": why,
             "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
             "population_2025": pop,
             "rate_base": ratio(p_base, pop),
@@ -585,7 +665,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "flags_latest": at_latest[1] if at_latest else None,
         }
         unit_records.append(rec_u)
-        usable_ends[uid] = _unit_usable(at_base) and _unit_usable(at_latest)
+        usable_ends[uid] = why
         if not is_place:
             off_map.append({"source_unit_id": uid, "name": rec_u["name"], "persons_base": p_base})
         key = uid.split(":", 1)[1]
@@ -647,9 +727,11 @@ def _county_name(inp: Inputs, st: str, fips: str) -> str:
     return name
 
 
-def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[str, bool], headline: dict) -> list[dict]:
+def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[str, str | None], headline: dict) -> list[dict]:
     """One record per geo feature that draws several units as one polygon, the figures from the sums
-    of its units' persons at the headline's base and latest months. A figure a unit lacks is null for the whole."""
+    of its units' persons at the headline's base and latest months. A figure a unit lacks is null for
+    the whole, and so is the change where any unit's own is not printed (`usable_ends`: each unit's
+    reason, None where its change is a number)."""
     by_id = {u["source_unit_id"]: u for u in unit_records}
     out = []
     for feature in inp.combined.get(st, ()):
@@ -664,18 +746,20 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
             return None if any(v is None for v in vals) else sum(vals)
 
         p_base, p_latest = total("persons_base"), total("persons_latest")
-        change = pct(p_latest, p_base) if headline["state_change_pct"] is not None and all(usable_ends[i] for i in ids) else None
+        why = next((usable_ends[i] for i in ids if usable_ends[i]), None)
+        change = pct(p_latest, p_base) if why is None else None
         flags = [u["flags_latest"] for u in us]
         members = sorted(feature["member_county_fips"])
         out.append({
             "units": ids,
-            "name": feature["name"],
+            "name": page_name(feature["name"], None),
             "member_county_fips": members,
             "member_counties": [{"fips": f, "name": _county_name(inp, st, f)} for f in members],
             "base_month": headline["baseline_month"],
             "persons_base": p_base,
             "persons_latest": p_latest,
             "change_pct": change,
+            "change_reason": why,
             "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
             "flags_latest": sorted({x for f in flags if f for x in f}),
@@ -703,16 +787,18 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
         if not own:
             continue
         rows = []
+        mine = _unit_page_rows(own, state or {})
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
-            seg_base = bases_of[measure].get(x.segment) if x else None
             here = own.get(m)
             usable = bool(x and x.usable and _unit_usable(here))
-            at_base = cells.get((measure, seg_base)) if seg_base else None
+            # The page's rule, from the base of the month's own segment, as the state's series is.
+            change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m)
             rows.append({
                 "month": m,
                 "value": here[0] if here else None,
-                "change_pct": pct(here[0], at_base[0]) if usable and _unit_usable(at_base) else None,
+                "change_pct": change,
+                "change_reason": why,
                 "state_change_pct": state_paths[measure].get(m),
                 "national_change_pct": nat.get(m) if measure == "persons" else None,
                 "segment": x.segment if x else None,

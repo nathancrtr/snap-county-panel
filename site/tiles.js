@@ -1,9 +1,10 @@
-// The level 0 tile cartogram and its ranked-list alternative (docs/site/design.md,
-// *Level 0*, item 2): one sparkline per jurisdiction on shared axes, FNA's series
-// with the national path in gray behind it, the tile filled by the change to the
-// latest FNA month on the sequential scale.
+// The home page's tile map of the 51 (docs/site/design.md, *The home page*): each state a
+// tile in the familiar grid, carrying its abbreviation and a sparkline of FNA's count,
+// filled by the change in FNA's count over twelve months; a state with county data is in
+// bold and opens its page.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
-import { fmtMonth, fmtPct, inAxis, monthDate } from "./format.js";
+import { sparkline } from "./charts.js";
+import { fmtPct } from "./format.js";
 
 export const POSTAL = {
   "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT", "10": "DE", "11": "DC",
@@ -15,7 +16,7 @@ export const POSTAL = {
 };
 
 // [row, column] in the familiar state grid.
-export const TILE = {
+const TILE = {
   AK: [0, 0], ME: [0, 10],
   VT: [1, 9], NH: [1, 10],
   WA: [2, 0], ID: [2, 1], MT: [2, 2], ND: [2, 3], MN: [2, 4], IL: [2, 5], WI: [2, 6], MI: [2, 7], NY: [2, 8], RI: [2, 9], MA: [2, 10],
@@ -26,129 +27,49 @@ export const TILE = {
   HI: [7, 0], TX: [7, 3], FL: [7, 8],
 };
 
-/**
- * A sparkline: the jurisdiction's FNA path over the national path, on the shared
- * scales. On a tile it is drawn straight onto the tile's fill, so the national
- * line and the two rules take the tile's text color at reduced opacity (the
- * neutral the fill allows) rather than a fixed gray that the deepest fills
- * would swallow; the jurisdiction's line keeps FNA's orange on every fill.
- */
-export function sparkline({ j, national, axis, yDomain, width, height, tokens, onFill = false }) {
-  const x = d3.scaleUtc([monthDate(axis.start), monthDate(axis.end)], [1, width - 1]);
-  const y = d3.scaleLinear(yDomain, [height - 1, 1]);
-  const line = d3.line().defined((d) => d.y != null).x((d) => x(monthDate(d.month))).y((d) => y(d.y));
-  const svg = d3.create("svg").attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height])
-    .attr("aria-hidden", "true");
-  const ruleStroke = onFill ? "currentColor" : tokens.rule;
-  const ruleOpacity = onFill ? 0.3 : 1;
-  svg.append("line").attr("x1", x(monthDate(axis.baseline))).attr("x2", x(monthDate(axis.baseline)))
-    .attr("y1", 0).attr("y2", height).attr("stroke", ruleStroke).attr("stroke-opacity", ruleOpacity);
-  svg.append("line").attr("x1", 0).attr("x2", width).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", ruleStroke).attr("stroke-opacity", ruleOpacity);
-  svg.append("path").attr("d", line(national)).attr("fill", "none")
-    .attr("stroke", onFill ? "currentColor" : tokens.gray).attr("stroke-opacity", onFill ? 0.55 : 1).attr("stroke-width", 1.2);
-  const own = j.months.filter((r) => inAxis(r.month, axis)).map((r) => ({ month: r.month, y: r.usable ? r.change_pct : null }));
-  svg.append("path").attr("d", line(own)).attr("fill", "none").attr("stroke", tokens.orange).attr("stroke-width", 1.6)
-    .attr("stroke-linejoin", "round").attr("stroke-linecap", "round");
-  return svg.node();
-}
-
-/**
- * The tile's marks (design, *Level 0*): one for a preliminary or initial latest
- * figure, one for a panel series. When every jurisdiction's latest figure carries
- * the same status the first mark says nothing tile by tile, so the legend says it
- * once instead and no tile carries it (`uniformStatus`).
- */
-function marks(j, uniformStatus) {
-  const span = document.createElement("span");
-  span.className = "tile-marks";
-  if (j.latest_status && !uniformStatus) {
-    const m = document.createElement("span");
-    m.className = "mark-status";
-    m.title = `Latest FNA figure ${j.latest_status}`;
-    m.style.borderColor = "currentColor";
-    span.append(m);
-  }
-  if (j.has_panel_series) {
-    const m = document.createElement("span");
-    m.className = "mark-panel";
-    m.title = "County or office series on this page";
-    span.append(m);
-  }
-  return span;
-}
-
+/** Ink that reads on a fill: white or black, whichever has the higher contrast with it (WCAG's
+ * ratio), which is 4.58 to 1 or more on any fill. */
 function textOn(fill) {
-  return d3.lab(fill).l < 58 ? "#ffffff" : "#111111";
+  const { r, g, b } = d3.rgb(fill);
+  const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? "#ffffff" : "#000000";
 }
 
-function tileElement(j, axis, { onPick, tipHtml, onTip, offTip }) {
-  const isLink = j.has_panel_series;
-  const el = document.createElement(isLink ? "a" : "button");
-  if (isLink) el.href = `#/state/${j.panel_source_id}`;
-  else el.type = "button";
-  el.className = isLink ? "tile" : "tile no-page";
-  el.addEventListener("click", (e) => { if (!isLink) { e.preventDefault(); onPick(j); } });
-  el.addEventListener("pointermove", (e) => onTip(tipHtml(j), e));
-  el.addEventListener("pointerleave", offTip);
-  el.setAttribute("aria-label", `${j.name}, FNA persons ${fmtPct(j.change_pct)} from ${fmtMonth(axis.baseline)} to ${fmtMonth(j.latest_month)}`
-    + (isLink ? "; opens the state's page" : "; FNA state totals only"));
-  return el;
-}
-
-export function tileGrid({ jurisdictions, national, axis, yDomain, fill, tokens, onPick, tipHtml, onTip, offTip, uniformStatus }) {
+/**
+ * states: the home table's rows. sparks: state FIPS -> FNA's counts over the sparkline's months.
+ * fill: the change's color scale. hrefOf(row): the state's page, or null for a state with no page.
+ */
+export function tileGrid({ states, sparks, fill, tokens, hrefOf }) {
   const grid = document.createElement("div");
   grid.className = "tiles";
-  for (const j of jurisdictions) {
-    const abbr = POSTAL[j.state_fips];
+  for (const s of states) {
+    const abbr = POSTAL[s.state_fips];
     const [row, col] = TILE[abbr];
-    const el = tileElement(j, axis, { onPick, tipHtml, onTip, offTip });
-    const bg = fill(j.change_pct);
+    const href = hrefOf(s);
+    const el = document.createElement(href ? "a" : "div");
+    if (href) el.href = href;
+    el.className = `tile${s.source_id ? " has-county" : ""}`;
+    const c12 = s.fna.change_12_pct;
+    const bg = c12 == null ? tokens.surface : fill(c12);
     el.style.gridRow = String(row + 1);
     el.style.gridColumn = String(col + 1);
     el.style.background = bg;
     el.style.color = textOn(bg);
+    // The change and the months it runs between, as the data labels them.
+    const said = [fmtPct(c12), c12 == null ? null : s.fna.change_12_label].filter(Boolean).join(", ");
+    el.setAttribute("aria-label", `${s.name}, ${said}`);
+    el.title = `${s.name}: ${said}`;
     const head = document.createElement("span");
     head.className = "tile-head";
     const name = document.createElement("strong");
     name.textContent = abbr;
-    head.append(name, marks(j, uniformStatus));
-    const val = document.createElement("span");
-    val.className = "tile-value";
-    val.textContent = fmtPct(j.change_pct);
+    head.append(name);
     const spark = document.createElement("span");
     spark.className = "tile-spark";
-    spark.append(sparkline({ j, national, axis, yDomain, width: 64, height: 26, tokens, onFill: true }));
-    el.append(head, val, spark);
+    spark.append(sparkline(sparks.get(s.state_fips) ?? [], { width: 64, height: 26, color: tokens.orange }));
+    el.append(head, spark);
     grid.append(el);
   }
   return grid;
-}
-
-/** The same sparklines as a list, sorted by the change to the latest month. */
-export function rankedList({ jurisdictions, national, axis, yDomain, fill, tokens, onPick, tipHtml, onTip, offTip, uniformStatus }) {
-  const list = document.createElement("ol");
-  list.className = "ranked";
-  const sorted = [...jurisdictions].sort((a, b) => d3.ascending(a.change_pct, b.change_pct));
-  for (const j of sorted) {
-    const li = document.createElement("li");
-    const el = tileElement(j, axis, { onPick, tipHtml, onTip, offTip });
-    el.className = j.has_panel_series ? "rank-row" : "rank-row no-page";
-    const sw = document.createElement("span");
-    sw.className = "rank-swatch";
-    sw.style.background = fill(j.change_pct);
-    const name = document.createElement("span");
-    name.className = "rank-name";
-    name.textContent = j.name;
-    const spark = document.createElement("span");
-    spark.className = "rank-spark";
-    spark.append(sparkline({ j, national, axis, yDomain, width: 120, height: 24, tokens }));
-    const val = document.createElement("span");
-    val.className = "rank-value";
-    val.textContent = fmtPct(j.change_pct);
-    const m = marks(j, uniformStatus);
-    el.append(sw, name, spark, val, m);
-    li.append(el);
-    list.append(li);
-  }
-  return list;
 }

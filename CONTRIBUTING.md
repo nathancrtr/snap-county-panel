@@ -25,8 +25,10 @@ office that does, open an issue and say where it can be read.
 
 ## The page
 
-A number the page shows wrongly is a wrong value, and a report is welcome.
-Requests about the page's design are not tracked here.
+A number the page shows wrongly is a wrong value, and a report is welcome:
+the form linked from every page's footer opens an email, or open an issue
+with the page's address. Requests about the page's design are not tracked
+here; the design is `docs/site/design.md`.
 
 ## A state the inventory misses
 
