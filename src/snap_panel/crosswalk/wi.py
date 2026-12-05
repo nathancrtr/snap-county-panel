@@ -4,9 +4,12 @@ DHS reports 80 units: 71 counties by name, then nine tribal units. Menominee
 is a tribal unit that is also a county: the Menominee Tribe administers
 FoodShare for Menominee County, which DHS does not list as a county, so the
 unit maps to 55078 and is the 72nd county. The other eight tribal units are
-not counties. They overlap several counties, so their `county_fips` is None
-and they are listed here without allocation; an analyst who wants them in a
-county must choose how.
+not counties. Each is a tribal agency's caseload: DHS's yearly unduplicated
+file heads its rows AGENCY and counts tribal members where services are
+administered "regardless of their county of residence"; the files give no
+county of residence for them. So their `county_fips` is None and they are
+listed here without allocation; an analyst who wants them in a county must
+choose how.
 
 A tribal unit's recipients may also be counted in a county unit: DHS says
 movers are counted in each county or tribe they received benefits in, so the
@@ -29,7 +32,8 @@ TRIBES = (
     "Bad River", "Sokaogon Tribe", "Oneida Nation", "Lac Courte Oreilles",
 )
 # Counties a tribal unit's area is known to span, where a source names them.
-# DHS names none; the one fact on file is from docs/sources/wi.md section 3.
+# DHS names none; Oneida's two are its reservation's counties in the Census
+# Bureau's 2020 reservation-to-county file (docs/sources/wi.md section 3).
 # Empty means not established, not none.
 TRIBE_MEMBER_COUNTY_NAMES = {"Oneida Nation": ("Brown", "Outagamie")}
 

@@ -3,8 +3,10 @@
 The SNAP Participation Reports page links one workbook per month under
 /media/vdss/benefit-programs/documents/snap/participation-reports/: the
 current and previous years in folders by year, and the year before those under
-archived-participation-reports-3yr-only/, so a month stays on the page for
-about three years and then goes (docs/sources/va.md). The month comes from the
+archived-participation-reports-3yr-only/, which suggests a month stays on
+the page for about three years. None has been seen to leave it, and VDSS's
+own archive page listed every month of 2021 to 2023 on 2026-12-04
+(docs/sources/va.md). The month comes from the
 file name, which spells it inconsistently (Jan, June, July, Sept) and once
 joins the year with a hyphen (Dec_2024-Participation_Report.xls). Each
 workbook is archived as `<YYYY-MM>_<original name>`; a parser should check

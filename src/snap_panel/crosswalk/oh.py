@@ -4,13 +4,15 @@ The Caseload Summary Report lists 85 geographic units for Ohio's 88 counties:
 83 single counties plus two combined units. "South Central" is South Central
 Ohio Job and Family Services, the joint agency for Hocking, Ross and Vinton
 (the ODJFS local agencies directory names it on each of those counties'
-pages). "Def/Paulding" is Defiance and Paulding, which have separate county
-offices but are reported together; the SNAP table misprints it "Def/Paudling"
-in some months. A combined unit gets county_fips None and its members listed
+pages). "Def/Paulding" is Defiance and Paulding, which shared one agency, the
+Defiance/Paulding Consolidated Department of Job and Family Services, from
+2013 until the two separated on July 1, 2026; the SNAP table misprints it
+"Def/Paudling" in some months. A combined unit gets county_fips None and its members listed
 in COMBINED_UNITS so a consumer can allocate or aggregate explicitly.
 
 From the September 2026 report the SNAP table prints Defiance and Paulding as
-two rows and no "Def/Paulding" row, with no note. The panel keeps the combined
+two rows and no "Def/Paulding" row, with no note (the two agencies had
+separated on July 1, 2026). The panel keeps the combined
 unit (decided 2026-12-03): the parser adds the two rows back into
 "Def/Paulding" from the month `SPLIT_FROM` names, so the unit keeps its
 series from January 2025 and its change from July 2025. The two counties'
