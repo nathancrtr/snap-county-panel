@@ -87,6 +87,10 @@ XD = {
 }
 XD_MEMBERS = {"xd:pair": ("05003", "05005")}
 NOTES = {s: {"checked": date(2026, 10, 23), "source": f"{s} source sentence", "ratio": f"{s} ratio sentence", "series": None} for s in ("xa", "xb", "xc", "xd")}
+# What the restructured pages need of the notes (site/pages.py; tests/test_site_pages.py): words
+# for xa's row that is no place, and the sentence for xc's break.
+NOTES["xa"]["not_places"] = {"xa:900": "not a county; cases with no county"}
+NOTES["xc"]["break"] = "In September 2025 xc's total rose {rose} percent, so changes across that month are not printed."
 POPEST = pl.DataFrame({"county_fips": ["01001", "01003", "01001", "05001", "05003", "05005"], "year": [2025, 2025, 2024, 2025, 2025, 2025],
                        "measure": ["population"] * 6, "value": [10000, 8000, 1, 3000, 2000, 4000]})
 
@@ -111,6 +115,8 @@ def _inputs(extra=(), notes=NOTES, xa=XA, fns_flags=None, other_measures=None, c
         popest=POPEST, members=XD_MEMBERS, county_names=county_names, combined=combined or {}, notes=notes,
         archive_paths={"sha-xa-2025-07": ["data/raw/xa/2026-10-01/report.pdf"]},
         built_from={"panel_sha256": "test"},
+        fetches={"xa": [{"url": "https://xa.example/report.pdf", "fetched_at": f"{d}T12:00:00+00:00", "fetch_date": d,
+                         "path": f"data/raw/xa/{d}/report.pdf", "stored": True} for d in ("2026-09-15", "2026-10-01")]},
     )
 
 
@@ -354,9 +360,15 @@ def test_notes_describe_the_series_not_the_headline():
     for st, n in notes.items():
         texts += [(st, key, n.get(key)) for key in ("source", "ratio", "series")]
         texts += [(st, f"panels.{pid}", t) for pid, ts in (n.get("panels") or {}).items() for t in ts]
-    general = yaml.safe_load(KNOWN_ISSUES_PATH.read_text())["general"]
+        # The restructured pages' fields (docs/site/design.md, *Decisions (2026-12-03)*) keep the rule.
+        texts += [(st, key, n.get(key)) for key in ("source_words", "ratio_words", "series_words", "break")]
+        texts += [(st, f"short.{m}", e["text"]) for m, e in (n.get("short") or {}).items()]
+        texts += [(st, f"panel_short.{pid}", e["text"]) for pid, e in (n.get("panel_short") or {}).items()]
+    known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text())
+    general = known["general"]
     assert len(general) == 4
     texts += [("known-issues", f"{e['id']}.{key}", e[key]) for e in general for key in ("title", "text")]
+    texts += [("known-issues notes", f"{e['id']}.{key}", e[key]) for e in known["notes"] for key in ("title", "text")]
     for st, key, text in texts:
         if text is None:
             continue

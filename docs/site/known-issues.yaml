@@ -57,3 +57,56 @@ general:
       leaves the two counts empty and marks them `source_defect`, so North
       Dakota's line, and the national line, which sums every state, have no
       October 2025 point. They will return when FNA corrects the counts.
+
+# The same notes for the restructured pages' "Notes on the numbers"
+# (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
+# those pages' words: a flag is said in words and never by its code name, and
+# the anchor is `<id>`. Same three fields, same rules. The current page prints
+# `general` above and none of these.
+notes:
+  - id: fna-revisions
+    title: "FNA revises its latest months"
+    text: >-
+      FNA publishes a first figure for each month and revises it in later
+      releases. The month tables mark the newest months as a first release,
+      and the charts draw them as hollow points. A revision can be large.
+      Between the two FNA files the panel archived on October 2 and October
+      23, 2026, Georgia's count of persons for June 2026 was revised up about
+      13 percent. Treat a first release as a figure that will move.
+  - id: shutdown
+    title: "November 2025 and the government shutdown"
+    text: >-
+      The federal government was shut down from October 1 to November 12,
+      2025. Every chart shades those weeks, and every month table marks
+      November 2025 as the shutdown month. No change these pages print starts
+      or ends on that month. In Ohio the shutdown also delayed the benefits
+      counted in October 2025, and Ohio's section says how.
+  - id: changes
+    title: "When a change is not printed"
+    text: >-
+      Every count is printed with its change from the same month a year
+      earlier, and, when that earlier month is not July 2025, with its change
+      from July 2025 as well. A dash stands in place of a change when either
+      of its two months has no count or an incomplete one, when either is a
+      one-month event such as the shutdown month, or when a break in the
+      series falls between them. The page says which.
+  - id: definitions
+    title: "A state's count and FNA's can count different things"
+    text: >-
+      Each state page draws the state's own count beside FNA's. In many states
+      the two are close. A state may count at another point in the month than
+      FNA does, or count people whose benefits the state pays for itself,
+      whom FNA does not count. Each state's section below says what its source
+      counts and lists every month in which the two counts are over 2
+      percent apart. For several states the cause of a difference is
+      unconfirmed.
+  - id: fna-defects
+    title: "Where FNA's own figure is wrong"
+    text: >-
+      FNA's file prints North Dakota's October 2025 persons and households at
+      about a seventh of the months on either side, while its benefits for that
+      month are in line with them. An earlier FNA file printed the benefits low
+      too, and FNA has since corrected them, but not the two counts. The panel
+      leaves the two counts empty, so North Dakota's line, and the national
+      line, which sums every state, have no October 2025 point. They will
+      return when FNA corrects the counts.

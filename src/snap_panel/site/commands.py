@@ -6,7 +6,7 @@ members and the archived Census boundary file (`fetch census-cb`).
 
 `data [--state st ...]` writes the JSON the page reads under data/site/:
 national.json, dictionary.json, states/<st>.json, units/<st>/<unit>.json,
-search.json, known-issues.json and manifest.json (the last three on a full build only), from the panel, its reconciliation tables, the interim tables'
+search.json, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
 unit names, the Census population, the crosswalk members,
 docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism tables
 (`ca_mechanism`, `nc_mechanism`, for the timeliness panels). `site/data.py` and
@@ -99,10 +99,14 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         interim = pl.read_parquet(interim_path, columns=["source_unit_id", "source_unit_name", "month"]) if interim_path.exists() else None
         names.update({u.unit_id: u.name for u in panel_units(panel, st, interim)})
     archive_paths: dict[str, list[str]] = {}
+    fetches: dict[str, list[dict]] = {}
     for rec in read_log(RAW_DIR / "fetch_log.jsonl"):
         if rec.path and rec.path not in archive_paths.setdefault(rec.sha256, []):
             archive_paths[rec.sha256].append(rec.path)
+        fetches.setdefault(rec.source_id, []).append({"url": rec.url, "fetched_at": rec.fetched_at, "fetch_date": rec.fetch_date,
+                                                      "path": rec.path, "stored": bool(rec.stored)})
     notes = yaml.safe_load(NOTES_PATH.read_text())
+    known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}
     combined = {}
     for st in present:
         topo = GEO_DIR / f"{st}.topojson"
@@ -124,7 +128,9 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         mechanism_tables={name: pl.read_parquet(interim_dir / f"{name}.parquet")
                           for name in ("ca_mechanism", "nc_mechanism") if (interim_dir / f"{name}.parquet").exists()},
         waiver_ends=waiver_ends(pl.read_parquet(interim_dir / "abawd_waivers.parquet"), BASELINE_MONTH, HEADLINE_END),
-        known_issues=(yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}).get("general"),
+        known_issues=known.get("general"),
+        notes_general=known.get("notes"),
+        fetches={st: fetches.get(st, []) for st in [*present, "fns_state_monthly"]},
         built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
     )
 
@@ -183,7 +189,7 @@ def cmd_data(args: argparse.Namespace) -> int:
 
     # A full build replaces states/ and units/ whole, so the manifest is the directory;
     # --state replaces only its states' files and leaves the manifest, search.json and
-    # known-issues.json alone.
+    # known-issues.json and notes.json alone.
     if args.state:
         for st in states:
             shutil.rmtree(SITE_DIR / "units" / st, ignore_errors=True)
@@ -224,7 +230,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     g = p.add_parser("geo", help="one TopoJSON of the units per panel state -> data/site/geo/<st>.topojson and <st>.json")
     g.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     g.set_defaults(func=cmd_geo)
-    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
+    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,notes,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
                                   "and the downloads beside them, panel.parquet and fetch_log.jsonl (full build only)")
     d.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     d.set_defaults(func=cmd_data)
