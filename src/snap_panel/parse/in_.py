@@ -44,6 +44,10 @@ flagged `not_reported`, and every county row of such a month also carries
 compare" (`fns_partial`). A null row's vintage is the archive's latest fetch
 date, the date as of which the county was absent, and it has no raw_sha256.
 The statewide row is complete in itself and is never marked partial.
+
+Which report a file is comes from its name, by `unit_from_file_name`, and the
+cover must then print that unit. The fetcher and `parse in` both use it, so
+they cannot disagree about a file.
 """
 
 from __future__ import annotations
@@ -53,6 +57,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 import pdfplumber
 
@@ -132,6 +137,36 @@ def _shift(month: str, months: int) -> str:
 
 def _int(text: str) -> int:
     return int(text.lstrip("$").replace(",", ""))
+
+
+# File names (decided 2026-12-04). A county report is always MMR-<County>-en-us.pdf.
+# Statewide reports are named irregularly; every one archived, and every one in
+# the Wayback listing, says "statewide" in some case, and the July 2026 report is
+# linked as MMR_SW_Jul2026.pdf, so "SW" as a whole part of the name counts too.
+# The statewide test comes first: the bare MMR-STATEWIDE-en-us.pdf (a Wayback
+# capture) is county-shaped. fetch.wayback names a capture <YYYYMMDDhhmmss>_<name>.
+_WAYBACK_PREFIX = re.compile(r"^\d{14}_")
+_COUNTY_FILE = re.compile(r"MMR-(.+)-en-us\.pdf")
+_STATEWIDE_FILE = re.compile(r"statewide|(?:^|[-_ ])sw(?=[-_ .])", re.IGNORECASE)
+
+
+def unit_from_file_name(name: str) -> str:
+    """The cover name a report's file name implies: "<County> County" or "Statewide".
+
+    `name` may be a bare file name, an archive path or a URL (an href or a
+    Wayback original); only its last part is read, unquoted, without a Wayback
+    timestamp. A name of neither kind raises ParseError."""
+    base = _WAYBACK_PREFIX.sub("", unquote(name.rsplit("/", 1)[-1]))
+    if _STATEWIDE_FILE.search(base):
+        return STATE_NAME
+    if m := _COUNTY_FILE.fullmatch(base):
+        return f"{m.group(1)} County"
+    raise ParseError(
+        f"{name}: neither a county report name (MMR-<County>-en-us.pdf) nor a statewide one "
+        "('statewide' or 'SW' in the name). Open the PDF: if its cover reads '<Name> County' or "
+        f"'Statewide' over {TITLE!r}, add the name to unit_from_file_name in parse/in_.py and its "
+        "test, and note it in docs/sources/in.md, section 1."
+    )
 
 
 def read_report(data: bytes, *, vintage: str, raw_sha256: str, where: str, expected_unit: str | None = None) -> Report:
