@@ -58,7 +58,8 @@ that sheet before the file is stored (decided 2026-10-28; section 6).
   `sept01-sept07` style months in September 2025, and older reports under
   `/documents/files/dss/statistics/`. Take hrefs from the index; do not construct them.
 - Monthly recertification timeliness: `.../fns-recertification-timeliness-monthly-reports`,
-  one PDF per month (the link list runs back to at least January 2025), county rows
+  one report per month in year panels back to 2017 (September 2017 on; August 2024 has no
+  link); the files from January 2025 have county rows
   (`County Name | Number of Timely Recerts | Percent of Timely Recerts | Number of
   Untimely Recerts | Percent of Untimely Recerts | Total Number of Recerts`).
 - Not data: "Food and Nutrition Services Participation Reports" stops at FFY 2013. The
@@ -179,12 +180,14 @@ sheet has the same title, header and rows in cells (row 7 `Alamance, 82, 96.47, 
 
 ## On the page: weekly application timeliness
 
-The North Carolina page draws one statewide panel (`site/mechanism.py`; `docs/site/design.md`,
-*Mechanism panels (v1.1)*) from the weekly timeliness reports described in sections 1, 4,
+North Carolina's applications page (`#/state/nc/flows`, linked from the state page) draws one
+statewide panel (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`, *Applications and
+closures*, *Timeliness*) from the weekly timeliness reports described in sections 1, 4,
 5 and 6: for each week, the share of approved applications that were approved on time,
 computed from the `All Counties` timely and untimely counts, which equals the percentage
-the report prints. The table beside it gives the counts and the same share for expedited
-and not-expedited applications. The series is weekly, is kept out of the panel in
+the report prints. The table under the chart, behind "Show the weeks as a table", gives the timely
+and untimely counts for all approved applications and the on-time share for expedited and
+for other applications; it has no counts by group. The series is weekly, is kept out of the panel in
 `nc_mechanism.parquet`, and is not reconciled against anything.
 
 What a reader of that panel should know:
@@ -198,7 +201,10 @@ What a reader of that panel should know:
   section 5).
 - Published and not read: "FNS Recertification Timeliness Monthly Reports", one file per
   month by county, giving timely, untimely and total recertifications for the households
-  whose certification ends in that month, from January 2025 (checked 2026-10-15). Its
+  whose certification ends in that month. The page links a report for every month from
+  September 2017 except August 2024 (109 links on 2026-12-04). The files from January 2025
+  were opened on 2026-10-15; whether the earlier ones have the same columns has not been
+  checked (issue #8). Its
   format drifts from month to month (one month is a workbook, the total row has four
   spellings, and in two months the text layer puts a county's numbers and its name on
   separate lines).
@@ -298,27 +304,37 @@ What the workbook counts:
   workbook. No data dictionary, administrative letter or Dear County
   Director letter mentioning the report was found. Both definitions are
   unconfirmed.
-- The NC Food and Nutrition Services manual, section FNS 260, has two
-  definitions of "ABAWD" in the period. The September 20, 2021 version
-  (Change #18-2021, still the file at
-  `https://policies.ncdhhs.gov/wp-content/uploads/fns-260-able-bodied-adults-without-dependents-abawd.pdf`):
+- The NC Food and Nutrition Services manual, section FNS 260, had three
+  versions in the period. The September 20, 2021 version (Change #18-2021,
+  still served at its old address,
+  `https://policies.ncdhhs.gov/wp-content/uploads/fns-260-able-bodied-adults-without-dependents-abawd.pdf`,
+  though it stopped being the manual on March 1, 2024):
   "an Able-Bodied Adult between ages 18 and 49 without child/ren in the FNS
   household". A person meeting an exemption in 260.01 "is not subject to
   the ABAWD time-limit"; the text does not say whether they remain an
-  ABAWD. The December 1, 2025 version (Change
+  ABAWD. The March 1, 2024 version (Change #01-2024,
+  `https://policies.ncdhhs.gov/wp-content/uploads/FNS-260-Able-Bodied-Adults-without-Dependents-ABAWD-3.1.2024.pdf`),
+  in force until December 1, 2025 (EFS-FNSEP-20-2025), has no one-sentence
+  definition. Its 260.00 gives the age range by date, 18 to 50 from
+  September 1, 2023, 18 to 52 from October 1, 2023 and 18 to 54 from
+  October 1, 2024. Its countable-month test is the 2021 one. The December 1,
+  2025 version (Change
   #02-2025, `https://policies.ncdhhs.gov/wp-content/uploads/FNS-CN-02-2025a1-1.pdf`,
   change notice `.../FNS-CN-02-2025.pdf`): "a FNS applicant or recipient,
   aged 18 to 64, who does not meet the criteria for an exemption from the
   general SNAP work registration requirements ... or the exceptions from the
   ABAWD time limit". Under the 2025 text an ABAWD is by definition subject
-  to the time limit. The age limit between them was 49, then 54 under the
-  Fiscal Responsibility Act phase-in (EFS-FNSEP-20-2025, below).
+  to the time limit.
+  Rechecked 2026-12-04: a fourth revision (Change Notice FNS-CN-06-2026, sent
+  with EFS-FNSEP-19-2026 of November 9, 2026) took effect November 1, 2026. It
+  has not been read against the series.
 - Countable month, 2025 manual 260.03 B: "a month during which an
   individual receives FNS benefits for the full benefit month while not
   fulfilling the ABAWD work requirements, without good cause, and without
   otherwise being exempt". 260.04 A restates it as three conditions: a full
   (not prorated) month of benefits, not exempt, work requirement not met.
-  The 2021 manual (260.03 A) lists the first two and makes a month in
+  The 2021 manual (260.03 A), whose test the March 2024 version keeps, lists
+  the first two and makes a month in
   which the work requirement is met non-countable (260.03 B).
 - Fixed clock. NC measures the 36 months on a fixed calendar clock: January
   2019 to December 2021 (2021 manual 260.02 A), January 2022 to December
@@ -326,12 +342,13 @@ What the workbook counts:
   Answer", April 2023, question 17,
   `https://www.ncdhhs.gov/fns-cqi-training-lifting-federal-phe-qa/open`),
   January 2025 to December 2027 (2025 manual 260.03).
-- Separate tracking. Neither manual names a count of "ABAWDs subject to
-  the time limit" apart from all ABAWDs. Both say NC FAST tracks, for each
+- Separate tracking. None of the three versions names a count of "ABAWDs
+  subject to the time limit" apart from all ABAWDs. All three say NC FAST
+  tracks, for each
   ABAWD member, the 36-month period, countable months, bonus months,
   compliant and non-compliant months, exemption status and good cause
-  (260.06 B in 2021, 260.07 B in 2025). The 2021 list also has "months
-  county operates under a waiver"; the 2025 list drops it. Exemptions are
+  (260.06 B in 2021 and 2024, 260.07 B in 2025). The 2021 and 2024 lists
+  also have "months county operates under a waiver"; the 2025 list drops it. Exemptions are
   recorded in NC FAST as "work non-participation evidence" with a reason.
   The PHE question and answer names one county report, "ABAWD Ineligibles
   Without Work Non-Participation", published monthly in FAST Help (question
@@ -373,6 +390,11 @@ Timeline, each step matched against the series:
   archived `timelimit-index.html` (not archived themselves), and
   `docs/abawd/waiver_facts.yaml` has it without one from FY2025 Q1 to FY2026
   Q3. No waiver explains any part of the series.
+- Age steps, 2023 and 2024. The range widened to 50 on September 1, 2023,
+  to 52 on October 1, 2023 and to 54 on October 1, 2024 (2024 manual
+  260.00). Active rose from 17,177 in September 2024 to 20,251 in October
+  2024; the 2023 steps fall inside the restart. Nothing beyond the timing
+  was tested.
 - November 2025. FNS told states on November 13, 2025 not to assign
   countable months for November 2025 (Kansas DCF, "FedGov Shutdown Ends",
   `https://www.dcf.ks.gov/Newsroom/Pages/FedGov-Shutdown-Ends.aspx`, and
