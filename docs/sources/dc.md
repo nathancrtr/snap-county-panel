@@ -99,8 +99,9 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 
 ## 3. Geography
 
-- The District is one county (11001). For the county panel, DC is a single
-  row whatever the source.
+- The District is one county (11001). The panel holds it only as FNA's
+  state row (`fns:11`, `county_fips` null), which is also the county figure,
+  though the panel does not label it 11001.
 - The only sub-District unit is the **ward** (Ward 1 to Ward 8). Wards do not
   match counties or any other Census unit.
 - KIDS COUNT says DHS assigns wards by geocoding addresses. That leaves
@@ -169,7 +170,12 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 ## 6. Hazards
 
 - **No monthly source from the state agency.** DC's monthly series is FNA's.
-  A public records request to DHS is the remaining route. DHS clearly has
+  No request has been made as of 2026-12-04. Three routes exist: a public records request to
+  DHS, a data request of the kind DC Action makes for KIDS COUNT (its data
+  source is "DC Department of Human Services responses to data requests and
+  performance oversight responses"), or a Council oversight question.
+  Any of them could bring ward detail or a second count of the District; the
+  panel's District figure would not change. DHS clearly has
   monthly ward data: the KIDS COUNT ward "Families" values are twelfths
   (6,369.41667 for Ward 1 in 2025), that is, averages of 12 monthly counts.
 - DHS site: `page/data-and-reports` and the site search are 403 even with a
@@ -215,8 +221,8 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 
 ## Parser brief
 
-There is no monthly source to parse. DC's monthly row comes from FNA. If the
-ward tables are wanted as a once-a-year cross-check:
+There is no monthly source to parse. The panel's District rows are FNA's state
+totals (`fns:11`). If the ward tables are wanted as a once-a-year cross-check:
 
 1. Discover the year's file through the Council media API (`search=DHS
    responses`, `search=DHS pre-hearing`). Find the SNAP question by its text

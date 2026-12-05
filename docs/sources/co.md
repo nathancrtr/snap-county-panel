@@ -127,8 +127,9 @@ verification downloads. The fetch log does not keep the Content-Disposition name
 field for it). `snap-panel parse co` writes `data/interim/co.parquet`: units `co:<fips>`
 for the 64 counties and `co:state` for STATEWIDE TOTAL (flag `state_total`), measures
 `benefits_usd`, `households`, `persons`, `households_pa`, `persons_pa`,
-`households_non_pa`, `persons_non_pa` and `applications`. 2024-01 to 2026-08 caseload,
-2024-01 to 2026-07 applications.
+`households_non_pa`, `persons_non_pa` and `applications`. As of the 2026-12-03
+vintage: 2024-01 to 2026-10 caseload (34 months), 2024-01 to 2026-09 applications
+(33 months).
 
 Found while building, beyond sections 1-7:
 
@@ -141,11 +142,13 @@ Found while building, beyond sections 1-7:
 - The statewide issuance cell is a typed whole-dollar figure in some months. June 2025:
   `123043091.0` against a county sum of $123,043,091.09. The parser checks issuance
   against the county sum at whole-dollar precision and every count exactly; a mismatch
-  raises. All 32 months pass.
+  raises. All 34 caseload months to October 2026 pass.
 - `-` appears in the public assistance cases and clients columns for San Juan (2025-01,
-  2025-09, 2025-12, 2026-01) and Hinsdale (2025-01). The county's total equals its
+  2025-09, 2025-12, 2026-01, 2026-09) and Hinsdale (2025-01). The county's total equals its
   non-PA figure each time, so it reads as zero, but it is stored as null with flag
-  `not_reported`, as FNA `--` is. A dash in any other column raises.
+  `not_reported`, as FNA `--` is. The same two counties print `0` in those columns in
+  22 other county-months (San Juan 19, Hinsdale 3), so the dash is a second way the
+  file writes an empty public assistance group. A dash in any other column raises.
 - PA plus non-PA equals the total for every county-month and every statewide row.
 - The 2024 and 2025 caseload sheets are 26 columns wide and 266 or 1000 rows long; all
   cells past the eight columns and the STATEWIDE TOTAL row are blank. The June
@@ -180,5 +183,6 @@ yet (2026-07 and 2026-08).
 
 Persons and households otherwise match exactly or within 0.1%. Issuance runs about 1.1% above FNA
 every month (median ratio 1.0113, 2024-01 to 2026-06). November 2025 is the shutdown
-month. In April 2024 the CDHS issuance is flat on March while the FNA figure drops by a
-tenth.
+month. In December 2025 households differ by exactly 10,000 (322,126 against FNA's
+332,126) while persons are equal (590,753). In April 2024 the CDHS issuance is flat on
+March while the FNA figure drops by a tenth.

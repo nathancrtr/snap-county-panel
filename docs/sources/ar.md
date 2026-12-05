@@ -36,14 +36,15 @@ Checked 2026-10-15 UTC (evening of 2026-10-14 US).
 
 - SFY 2024 header, verbatim: "SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM" / "PARTICIPATION" / "SFY 2024" / "Unduplicated Unduplicated Coupons" / "County Cases Persons* Issued**". Footnotes: "*Based on household size, which could include household members not eligible for the SNAP Program."; "**Does not include adjustments due to cancellations"; "Sources: ANSRPT Database (for coupon info) & ARIES Database".
 - Unduplicated Cases means households served at any point in the SFY, Unduplicated Persons means persons served in the SFY, and Coupons Issued is benefit dollars for the SFY. None of these is a monthly or average-monthly count, so they are not comparable with FNA monthly participation.
-- SFY 2024 State Total: 192,853 cases, 377,312 persons, $525,649,705. SFY 2023 (page 160): 200,962 cases, 402,521 persons, "$ 533,190,249".
+- SFY 2024 State Total: 192,853 cases, 377,312 persons, $525,649,705. SFY 2023 (page 160): 200,962 cases, 402,521 persons, "$ 533,190,249". Cases and coupons are the sum of the 75 counties in both years; SFY 2024 persons are not (the counties sum to 378,574, 1,262 more).
 - The next page (SFY 2024 page 120) is "SNAP RECIPIENTS BREAKDOWN BY AGE" by county, with columns `0 - 6 7 -18 19 - 30 31 - 45 46 - 64 65 & Over Recipients`.
 - August 2019 COOR header, for reference: "SNAP" / "Participation" / "August 2019" / "County Cases Persons Coupons".
 
 ## 5. Months
 
 - No monthly county series exists in the window. The COOR is monthly from January 2008 to August 2019 only.
-- Annual county tables were confirmed for SFY 2023 and SFY 2024. The SFY 2022 report is listed but was not opened. SFY 2025 is not posted. July 2025 falls in SFY 2026. The last three reports were posted about 12 to 18 months after their SFY ended (07/10/2023, 09/04/2024, 12/16/2025), so a report covering July 2025 should not be expected before late 2027.
+- Annual county tables were confirmed for SFY 2023 and SFY 2024. The SFY 2022 report is listed but was not opened.
+  Rechecked 2026-12-04: the SFY 2022 report has the same table on page 159 (State Total 236,854 cases, 462,877 persons, $585,107,157), and its counties sum to all three. SFY 2025 is not posted. July 2025 falls in SFY 2026. The last three reports were posted about 12 to 18 months after their SFY ended (07/10/2023, 09/04/2024, 12/16/2025), so a report covering July 2025 should not be expected before late 2027.
 - July 2025: absent. 2026 months: absent.
 
 ## 6. Hazards
@@ -68,6 +69,6 @@ Not a panel source: no monthly county counts in 2023 to 2026, no July 2025, and 
 
 1. Get the archive table through `get_wdtable&table_id=81` (nonce from the archive page) and take rows titled "Annual Statistical Reports <YYYY>".
 2. Find the page whose text contains "SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM", "PARTICIPATION" and "SFY <YYYY>". Apply `([A-Z][A-Z\. ]+?) ([\d,]+) ([\d,]+) \$ ?([\d,]+(?:\.\d\d)?)` to each line, allowing for two counties per line, the "$ " with a space and the `.00` cents in SFY 2023.
-3. Expect 75 counties and assert their sum equals `State Total`. Measures: `cases_unduplicated_sfy`, `persons_unduplicated_sfy`, `benefits_usd_sfy`. Do not mix these with the monthly measures.
+3. Expect 75 counties. Assert that cases and coupons sum to `State Total`. Do not assert it for persons: in SFY 2024 the 75 counties sum to 378,574 and the report prints 377,312 (1,262 fewer), while SFY 2023 and SFY 2022 sum exactly. Page 121 prints each year's statewide "SNAP Unduplicated Persons" (462,856 for SFY 2022, 400,862 for 2023, 377,312 for 2024, with the note "The total count of clients served each year was unduplicated within this program."). The SFY 2022 and 2023 tables print the county sums as their State Totals (462,877 and 402,521), and the SFY 2024 table prints the statewide unduplicated figure, which counts once a person served in two counties. Measures: `cases_unduplicated_sfy`, `persons_unduplicated_sfy`, `benefits_usd_sfy`. Do not mix these with the monthly measures.
 
 Arkansas needs a public records request to DHS/DCO for monthly SNAP cases and persons by county, January 2023 onward. That would be the continuation of the COOR "SNAP Participation" table if DCO still produces it internally, which is unconfirmed.
