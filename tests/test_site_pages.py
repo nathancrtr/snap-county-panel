@@ -248,17 +248,19 @@ def test_identifiers_and_ordinary_words_pass_the_refusal():
 
 
 def test_the_adults_and_children_clauses_and_the_dictionary_say_the_same():
-    # The dictionary's two entries, as ruled on in docs/site/dictionary-review-2026-10.md, are
-    # assembled from the groups the clauses are keyed by.
+    # The dictionary's two entries, as ruled on in docs/site/dictionary-review-2026-10.md and with
+    # Utah added (its adults are its persons less its children, and its report does not say who
+    # is a child: docs/sources/ut.md), are assembled from the groups the clauses are keyed by.
     assert MEASURES["persons_adults"] == (
         "Recipients the source counts as adults: 18 and over where it says so (Louisiana, South Dakota, and Oregon's persons "
-        "less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's is persons less children.")
+        "less those under 18), over 22 in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's and Utah's "
+        "are persons less children.")
     assert MEASURES["persons_children"] == (
         "Recipients the source counts as children: under 18 where it says so (Louisiana, Oregon, South Dakota), under 22 and "
-        "living with a parent in Ohio, undefined in Arizona, Florida, Michigan and New Jersey; Missouri's probably excludes "
+        "living with a parent in Ohio, undefined in Arizona, Florida, Michigan, New Jersey and Utah; Missouri's probably excludes "
         "disabled children (docs/sources/mo.md).")
     name = {"az": "Arizona", "fl": "Florida", "la": "Louisiana", "mi": "Michigan", "mo": "Missouri", "nj": "New Jersey",
-            "oh": "Ohio", "or": "Oregon", "sd": "South Dakota"}
+            "oh": "Ohio", "or": "Oregon", "sd": "South Dakota", "ut": "Utah"}
     for measure, groups in DEFINITIONS.items():
         seen = set()
         for said, clauses in groups:
@@ -1038,7 +1040,7 @@ def _yaml(path):
 
 def test_every_panel_state_has_a_short_sentence_within_its_limits():
     notes = _yaml(commands.NOTES_PATH)
-    assert len(notes) == 28
+    assert len(notes) == 29
     for st, n in notes.items():
         short = n.get("short") or {}
         assert "persons" in short and set(short) <= {"persons", "households"}, st
@@ -1104,7 +1106,7 @@ def real_site():
 @real
 def test_the_real_build_covers_every_state_and_unit(real_site):
     states = {rel[7:9]: d for rel, d in real_site.items() if rel.startswith("states/")}
-    assert len(states) == 28 and all(d["page"]["opens_on"] == "persons" for d in states.values())
+    assert len(states) == 29 and all(d["page"]["opens_on"] == "persons" for d in states.values())
     assert sorted(st for st, d in states.items() if d["flows"]) == ["ca", "la", "nc"]
     assert [len(states[st]["flows"]["panels"]) for st in ("ca", "la", "nc")] == [4, 2, 1]
     for d in states.values():
@@ -1112,10 +1114,10 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
             assert p["note"] and len(p["note"].split()) <= 25 and p["note_anchor"]
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
-    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 28
+    assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 29
     assert all(r["county_data"] == "state total only" and r["value"] is not None for r in home["states"] if r["whose"] == "fna")
     notes = real_site["notes.json"]
-    assert len(notes["states"]) == 28 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
+    assert len(notes["states"]) == 29 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.
     for s in notes["states"]:
         anchors = {p["id"] for f in s["flows"] for p in f["paragraphs"]}

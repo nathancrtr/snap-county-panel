@@ -151,7 +151,10 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
         ("over 22 in Ohio", {"oh": "Ohio counts people over 22 as adults."}),
         ("undefined in Arizona, Florida, Michigan and New Jersey",
          {st: _UNDEFINED.format(state=name, who="an adult") for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
-        ("Missouri's is persons less children", {"mo": "Missouri prints no count of adults; this is its people less its children."}),
+        ("Missouri's and Utah's are persons less children", {
+            "mo": "Missouri prints no count of adults; this is its people less its children.",
+            "ut": "Utah prints no count of adults; this is its people less its children.",
+        }),
     ),
     "persons_children": (
         ("under 18 where it says so (Louisiana, Oregon, South Dakota)", {
@@ -160,8 +163,9 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
             "sd": "South Dakota counts people under 18 as children.",
         }),
         ("under 22 and living with a parent in Ohio", {"oh": "Ohio counts people under 22 who live with a parent as children."}),
-        ("undefined in Arizona, Florida, Michigan and New Jersey",
-         {st: _UNDEFINED.format(state=name, who="a child") for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
+        ("undefined in Arizona, Florida, Michigan, New Jersey and Utah",
+         {st: _UNDEFINED.format(state=name, who="a child")
+          for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"), ("ut", "Utah"))}),
         ("Missouri's probably excludes disabled children (docs/sources/mo.md)", {"mo": "Missouri's children column probably leaves out disabled children."}),
     ),
 }
