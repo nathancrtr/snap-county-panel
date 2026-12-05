@@ -6,10 +6,16 @@ workbook (Public Assistance Caseload Report).
 
 ## In brief
 
-Reconciled 2026-10-07; the facts below were decided 2026-10-12. Florida runs 0.4 to 1.5%
-above FNA; November and December 2024 (after Helene and Milton) are below FNA and carry
-`disaster_period`, and FNA benefits dip in several months while Florida's series is smooth.
-Florida's `persons_fa_only` stays, undocumented.
+Reconciled against FNA's file of 2026-12-03. Florida's persons run 0.1 to 1.4% above FNA
+and its households 0.3 to 1.5% above in 40 of the 44 months compared. The other four are
+below FNA: January 2023 (persons 1.2% below, households 0.4%; no flag); November and
+December 2024, after Helene and Milton (4.5 to 10% below; `disaster_period`, decided
+2026-10-12, and `fns_gap`); and June 2026 (persons 3.1% below, households 4.6%; `fns_gap`),
+on an FNA figure unchanged since it was first published. Benefit dollars never set
+`fns_gap`. FNA's dollars dip in July 2023, April 2024, June 2024 and February 2026 while
+Florida's do not, and July 2023 and November and December 2024 carry `fns_benefits_diverge`.
+Florida's `persons_fa_only` stays; neither the workbook nor the page that links it defines
+it (DCF's policy manual not searched).
 
 ## 1. Index and file URLs
 
@@ -44,7 +50,9 @@ extra row coded `99` (not in the Lookup county list; presumably unassigned).
 month dates): `TANF Families`, `TANF Clients`, `TANF Issuance`, `Medicaid Clients (Jan
 93 - Jun 98 data includes Federal SSI recipients; Jul 98 to date excludes Federal SSI
 recipients)`, `Food Assistance Households`, `Food Assistance Clients`, `Food Assistance
-Issuance`, `RFAs Received` (requests for assistance, i.e. applications), `Food
+Issuance`, `RFAs Received` (requests for assistance; nothing in the workbook or on its page
+limits them to food assistance, and the page describes the workbook as covering cash, Food
+Assistance and Medicaid), `Food
 Assistance Adults`, `Food Assistance Children`, `Unemployment Compensation Claims`
 (ends 2009-07), `Food Assistance "Only" Clients`, `Total Clients (Unduplicated)`, `TANF
 Adults`, and a `Miscellaneous` block of approvals. Units: households, clients
@@ -58,6 +66,9 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
   2025 = 26,648 clients; August 2026 = 19,934). Header columns run on to 2028-05 but are
   empty after the latest month.
 - July 2025 present. Latest: August 2026 (checked 2026-10-02). Lag about one month.
+  Rechecked 2026-12-04: the latest month is still August 2026; the fetch of 2026-12-03
+  returned the bytes archived 2026-10-07. September 2026 is unpublished more than two
+  months after it ended, so the lag is not a steady month.
 
 ## 6. Hazards
 
@@ -136,7 +147,8 @@ header runs on to 2028 with empty cells. 67 counties, equal to the Census 2020
 list, plus `fl:state` and `fl:99`. Measures: households, persons (Clients),
 benefits_usd (Issuance, cents rounded half up), applications (RFAs Received),
 persons_adults, persons_children, persons_fa_only (`Food Assistance "Only"
-Clients`; definition not documented, always at or below Clients). Adults plus
+Clients`; not defined in the workbook or on the page that links it, always at or below
+Clients). Adults plus
 children exceed Clients by 1 to 25 persons in 290 of the 2,948 county-months
 (67 counties, January 2023 to August 2026), between 2 and 24 counties in each
 month, so the State row differs in all 43 months that have a children figure. No
@@ -165,7 +177,8 @@ FNA has no Florida figure yet for July and August 2026):
 | households | 0.930-1.015 | 2024-11, 2024-12, 2026-06 |
 | benefits_usd | 0.864-1.879 | 2023-07, 2023-08, 2023-09, 2024-04, 2024-06, 2024-11, 2024-12, 2025-10, 2026-02 |
 
-In ordinary months DCF's persons and households run 0.4 to 1.5% above FNA.
+In the months within tolerance DCF's persons run 0.1 to 1.4% above FNA and its households
+0.3 to 1.5% above, except January 2023, when DCF is below FNA (persons 1.2%, households 0.4%).
 July 2025: persons 2,886,838 vs FNA 2,849,238 (1.0132); households 1,627,312
 vs 1,605,158 (1.0138); benefits $527,008,012 vs $520,945,659 (1.0116).
 
@@ -179,6 +192,17 @@ it, unconfirmed. Every row of those two months carries `disaster_period`
 (decided 2026-10-12). June 2026 FNA households jump 4.5% and persons 3.0% over May while
 DCF's fall; FNA's June figure may be preliminary. The October 2025 shutdown
 leaves no mark in DCF's issuance (2.4% above FNA; November 0.1% below).
+Rechecked 2026-12-04: FNA's June 2026 figure was its first when this was written (headed
+Initial in the 2026-10-02 file). It has passed both revisions with persons and households
+unchanged (2,358,796 and 1,355,536) and carries no mark in the 2026-12-03 file. The gap
+stands at 3.1% on persons and 4.6% on households with `fns_gap`; the cause is unknown.
+
+Nine counties' counts step in October or November 2023 and stay at the new level, with
+no flag and nothing from DCF to explain it (issue #22). In October Alachua falls 10.9%
+(31,781 to 28,312 persons) while Gilchrist rises 48.3%, Levy 17.8%, Columbia 10.5% and
+Lafayette 9.5%. In November Hernando falls 14.7% and Baker 21.8% while Citrus rises
+21.6%, Jefferson 59.7% and Levy another 12.8%. The state's total rises 1.4% and falls
+1.0% in those two months.
 
 **Open questions.** What code 99 is in RFAs Received. What "Food Assistance
 Only" clients excludes (the measure stays in the panel; decided 2026-10-12). Whether DCF's issuance month is the benefit month (it
