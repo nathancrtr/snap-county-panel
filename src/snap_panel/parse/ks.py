@@ -55,8 +55,9 @@ print only the child care cells). Numbers the text layer runs together
 spacing tolerance than pdfplumber's default.
 
 The statewide row is unit `ks:state` with county_fips None and the flag
-`state_total`, from STATE TOTALS. Counties are `ks:<FIPS>`; the report prints
-McPherson as "Mcpherson".
+`state_total`, from STATE TOTALS. Counties are `ks:<FIPS>`, named as Census
+names them; the report prints McPherson as "Mcpherson", which is read only to
+match its rows.
 
 `parse_editions` reads every archived edition of every year: a year's file is
 overwritten in place as months are added, so the archive holds several
@@ -97,8 +98,10 @@ REGIONS = ("KANSAS CITY", "EAST", "WEST", "WICHITA")
 # The four SNAP columns of the ten, by position.
 SNAP_COLUMNS = {4: "households", 5: "persons_adults", 6: "persons_children", 7: "persons"}
 MEASURES = ("households", "persons_adults", "persons_children", "persons")
-# Census name (without " County") -> the name the report prints, where they differ.
+# Census name (without " County") -> the name the report prints, where they differ. The
+# printed name matches the report's rows; the rows carry the Census name.
 PRINTED_NAMES = {"McPherson": "Mcpherson"}
+CENSUS_NAMES = {printed: census for census, printed in PRINTED_NAMES.items()}
 
 # Months from FIRST_MONTH that no file prints. SFY2021's file ends with March 2021 (its last
 # table is "MONTHLY AVERAGES (JULY 2020 - MARCH 2021)"; the Wayback captures hold no fuller
@@ -382,7 +385,7 @@ def month_rows(m: Month, counties: dict[str, str], *, vintage: str, raw_sha256: 
     for name, v in sorted(m.counties.items()):
         fips = counties[name]
         for k, measure in SNAP_COLUMNS.items():
-            rows.append(StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", name, m.month, measure, v[k], extra, SOURCE_ID, vintage, raw_sha256))
+            rows.append(StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", CENSUS_NAMES.get(name, name), m.month, measure, v[k], extra, SOURCE_ID, vintage, raw_sha256))
     for k, measure in SNAP_COLUMNS.items():
         rows.append(StateRow(STATE_FIPS, None, STATE_UNIT_ID, REGION_TOTAL_NAME, m.month, measure, m.state[k], ("state_total", *extra), SOURCE_ID, vintage, raw_sha256))
     return rows

@@ -106,6 +106,8 @@ def test_known_cells_label_layout(rows26):
     # Page 7: Mcpherson, printed so, and Wyandotte, the last row; State Totals and the region
     # table's STATE TOTALS both print 90,218 99,025 81,662 180,687.
     assert _snap(rows26, "ks:20113", "2025-07") == (601, 671, 445, 1116)
+    # The unit takes the Census spelling; the report's is only for matching its row.
+    assert {r.source_unit_name for r in rows26 if r.source_unit_id == "ks:20113"} == {"McPherson"}
     assert _snap(rows26, "ks:20209", "2025-07") == (8531, 8844, 9260, 18104)
     assert _snap(rows26, STATE_UNIT_ID, "2025-07") == (90218, 99025, 81662, 180687)
     # Page 29, June 2026, the last month: Sedgwick 21119 22721 20499 43220; Wyandotte 7436
