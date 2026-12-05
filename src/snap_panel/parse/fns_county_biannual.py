@@ -20,8 +20,9 @@ part that is not a Census county: tribal areas, FNA-only numbers, and FIPS
 codes since retired (Dade 12025, Shannon 46113, Bedford city 51515). Those get
 county_fips None and the flag "unmatched_county". Delaware's county parts are
 not FIPS: FNA numbers its three counties 1 to 3 in alphabetical order, so
-RECODED_COUNTIES gives each its Census code, and a row of those codes printing
-another name raises. Any other code that matches a Census county is taken at
+RECODED_COUNTIES gives each its Census code. A row of those codes printing
+another name raises, and so does any other Delaware code, rather than be read
+as FIPS. Any other code that matches a Census county is taken at
 face value, though a few are not that county; see the fns_county_biannual
 notes in docs/snap_county_data_inventory.csv.
 
@@ -94,12 +95,14 @@ FNS_STATE_CODES = {"14": "66", "52": "78"}
 # Codes whose county part is not the county's FIPS code: code -> (the name printed beside it,
 # the Census county). FNA numbers Delaware's counties 1, 2, 3 (Kent, New Castle, Sussex), where
 # FIPS numbers them 001, 003, 005; read as FIPS, Sussex's rows would land on New Castle's code
-# and New Castle's on none. Every month from January 2015 prints these three names.
+# and New Castle's on none. Every file from January 2015 prints these three names, and no
+# other Delaware code; another stops the parse (RECODED_STATES).
 RECODED_COUNTIES: dict[str, tuple[str, str]] = {
     "1000112": ("DE EBT KENT", "10001"),
     "1000235": ("DE EBT NEW CASTLE", "10003"),
     "1000316": ("DE EBT SUSSEX CO.", "10005"),
 }
+RECODED_STATES = frozenset(code[:2] for code in RECODED_COUNTIES)
 
 
 # Rows that print another project area's whole row, by month and code: (persons as printed,
@@ -317,6 +320,8 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             printed, fips = RECODED_COUNTIES[fns_code]
             if fns_name != printed:
                 raise ParseError(f"{sheet} row {i}: {fns_code} prints {fns_name!r}, RECODED_COUNTIES names {printed!r}")
+        elif st in RECODED_STATES:
+            raise ParseError(f"{sheet} row {i}: {fns_code} {fns_name!r} is not in RECODED_COUNTIES, and its county part is not FIPS")
         elif co == "000":
             fips = None
         elif state_fips + co in county_fips:
