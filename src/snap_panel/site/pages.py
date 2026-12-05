@@ -1752,7 +1752,7 @@ PANEL_TITLE = {
     "ca_timeliness": "Applications decided on time in {name}, by month",
     "nc_timeliness": "Applications processed on time in {name}, by week",
 }
-# Each value a panel draws or tabulates, named as the source names it (design.md, *Mechanism panels*).
+# Each value a panel draws or tabulates, named as the source names it (design.md, *Applications and closures*).
 PANEL_LABEL = {
     "closures_procedural_total": "Procedural Reasons", "closures_earned_income_total": "Earned Income",
     "closures_unearned_income_total": "Unearned Income", "closures_other_eligibility_total": "Other Eligibility",

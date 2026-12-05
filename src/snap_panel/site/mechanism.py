@@ -1,5 +1,5 @@
-"""The v1.1 mechanism panels' data (docs/site/design.md, *Mechanism panels
-(v1.1)*): one block per panel in the state file of Louisiana, California and
+"""The v1.1 mechanism panels' data (docs/site/design.md, *Applications
+and closures*): one block per panel in the state file of Louisiana, California and
 North Carolina, statewide only. Python computes every share, rate and net; the
 page draws the rows.
 

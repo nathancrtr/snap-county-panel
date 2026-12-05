@@ -54,12 +54,12 @@ FIELDS: dict[str, str] = {
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
     "county_name": "The name of the unit's county as Census prints it (\"Kane County\"); null where the unit is not one county.",
     "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit that is one county or none.",
-    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the map shades by these and the strip and tables keep the units apart.",
+    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
     "deviation_pts": "The change less the state's change, in percentage points.",
     "small": "True when persons at the base are under 500, the analysis design's dispersion threshold.",
-    # The mechanism panels (docs/site/design.md, *Mechanism panels (v1.1)*; site/mechanism.py).
+    # The mechanism panels (docs/site/design.md, *Applications and closures*; site/mechanism.py).
     "mechanism": "A state file's mechanism panels, in the order the page draws them; empty for a state with none (only Louisiana, California and North Carolina have them).",
     "rows": "A mechanism panel's periods, oldest first, from its axis start to the page's axis end wherever the source has the period.",
     "period": "A mechanism row's month (YYYY-MM) or, for a weekly panel, the first day of its week (YYYY-MM-DD).",
@@ -114,7 +114,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
     "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),
     "fns_missing": ("pair", "The state has reported the month and FNA has not yet."),
-    "fns_benefits_diverge": ("pair", "Benefit dollars fall outside 0.95 to 1.60 of FNA's figure, the guard for a dropped or doubled county; FNA's cost is net of returns and the states publish gross issuance, so about 1.00 to 1.02 is normal."),
+    "fns_benefits_diverge": ("pair", "Benefit dollars fall outside 0.95 to 1.60 of FNA's figure. The guard reads the state's sum: where the sum runs 1.00 to 1.02 of FNA's, a missing county trips it only if it holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent. Most states run a little above FNA's figure, which fits FNA's cost being net of returns and expungements and the state's figure being what it issued; FNA does not say which figure it prints, and five of the 26 states compared run below it in most months."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
     "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
@@ -198,7 +198,7 @@ MEASURES: dict[str, str] = {
     "households": "Households, or cases, receiving SNAP in the month.",
     "persons_adults": _defined("Recipients the source counts as adults: {}, {}, {}; {}.", "persons_adults"),
     "persons_children": _defined("Recipients the source counts as children: {}, {}, {}; {}.", "persons_children"),
-    "benefits_usd": "Benefits issued for the month, in whole dollars; the states publish gross issuance and FNA a net cost, so the two differ by about 1 percent.",
+    "benefits_usd": "Benefits issued for the month, in whole dollars. Most states' figures run 0 to 2 percent above FNA's cost figure, which appears to be a net one; FNA does not say which figure it prints.",
     # components and subsets
     "persons_age_0_4": "Recipients aged 0 to 4.",
     "persons_age_lt5": "Recipients under 5.",
@@ -215,12 +215,14 @@ MEASURES: dict[str, str] = {
     "persons_non_pa": "Recipients in households that do not receive public (cash) assistance.",
     "households_pa": "Households that also receive public (cash) assistance.",
     "households_non_pa": "Households that do not receive public (cash) assistance.",
-    "persons_ta": "Recipients in households that also receive Temporary Assistance.",
-    "persons_non_ta": "Recipients in households that do not receive Temporary Assistance.",
-    "households_ta": "Households that also receive Temporary Assistance.",
-    "households_non_ta": "Households that do not receive Temporary Assistance.",
-    "benefits_usd_ta": "Benefits issued to households that also receive Temporary Assistance, in whole dollars.",
-    "benefits_usd_non_ta": "Benefits issued to households that do not receive Temporary Assistance, in whole dollars.",
+    # New York's Temporary Assistance (TA, its cash assistance) columns, as OTDA's overview of the
+    # dataset defines them (NYSOTDA_SNAPCaseload_Overview.pdf, page 2, attached to the dataset).
+    "persons_ta": "New York recipients in the cases the state labels Temporary Assistance (its cash assistance); the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "persons_non_ta": "New York recipients in the cases the state does not label Temporary Assistance.",
+    "households_ta": "New York households the state labels Temporary Assistance (its cash assistance); the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "households_non_ta": "New York households the state does not label Temporary Assistance.",
+    "benefits_usd_ta": "Benefits issued to the New York households the state labels Temporary Assistance (its cash assistance), in whole dollars; the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "benefits_usd_non_ta": "Benefits issued to the New York households the state does not label Temporary Assistance, in whole dollars.",
     "households_tanf": "Households also on Work First New Jersey (WFNJ), the state's TANF cash assistance.",
     "households_snap": "Louisiana households on regular SNAP, outside the Combined Application Project.",
     "households_lacap": "Louisiana households in the Louisiana Combined Application Project (LaCAP), a simplified SNAP for one-person households aged 60 or over who receive SSI.",
@@ -298,8 +300,8 @@ MEASURES: dict[str, str] = {
     "churn_applications_disposed": "Applications decided in the cohort month.",
     "churn_applications_recent_participant": "Applications decided in the cohort month from households that took part in the prior four full months.",
     # North Carolina's ABAWD counts
-    "abawd_active": "North Carolina's ACTIVE COUNT of able-bodied adults without dependents by county, which the source does not define (issue #2).",
-    "abawd_closed": "North Carolina's CLOSED COUNT of able-bodied adults without dependents by county, which the source does not define (issue #2).",
+    "abawd_active": "North Carolina's ACTIVE COUNT of able-bodied adults without dependents by county, which the source does not define.",
+    "abawd_closed": "North Carolina's CLOSED COUNT of able-bodied adults without dependents by county, which the source does not define.",
     # Louisiana's closures by reason, on the state row only
     "closures_total": "Louisiana cases closed, every reason.",
     "closures_earned_income_total": "Louisiana cases closed for earned income.",
