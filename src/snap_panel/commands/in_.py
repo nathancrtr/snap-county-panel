@@ -3,17 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import re
 import sys
-from pathlib import Path
 
 from snap_panel.commands._util import print_records, report, stored_date
 from snap_panel.fetch.archive import read_log
 from snap_panel.paths import RAW_DIR, REPO_ROOT
-
-# fetch.wayback names a capture <YYYYMMDDhhmmss>_<original name>; live files keep the original name.
-_WAYBACK_PREFIX = re.compile(r"^\d{14}_")
-_COUNTY_FILE = re.compile(r"^MMR-(.+)-en-us\.pdf$")
 
 
 def fetch(args: argparse.Namespace) -> int:
@@ -24,14 +18,11 @@ def fetch(args: argparse.Namespace) -> int:
 
 
 def expected_unit(path: str) -> str:
-    """The cover name an archived file's name implies: "<County> County" or "Statewide"."""
-    name = _WAYBACK_PREFIX.sub("", Path(path).name)
-    if "statewide" in name.lower():
-        return "Statewide"
-    m = _COUNTY_FILE.match(name)
-    if not m:
-        raise ValueError(f"{path}: neither a county nor a statewide report name")
-    return f"{m.group(1)} County"
+    """The cover name an archived file's name implies: "<County> County" or "Statewide".
+    The rule is the fetcher's too (parse/in_.py, unit_from_file_name)."""
+    from snap_panel.parse.in_ import unit_from_file_name
+
+    return unit_from_file_name(path)
 
 
 def archived_reports(source_id: str) -> list:

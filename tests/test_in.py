@@ -9,9 +9,11 @@ import pytest
 
 from snap_panel.commands.in_ import expected_unit
 from snap_panel.crosswalk.in_ import N_COUNTIES, in_counties
+from snap_panel.fetch.archive import read_log
 from snap_panel.fetch.in_ import discover
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.in_ import MEASURES, STATE_UNIT_ID, Report, read_report, select_rows
+from snap_panel.parse.in_ import MEASURES, STATE_UNIT_ID, Report, read_report, select_rows, unit_from_file_name
+from snap_panel.paths import RAW_DIR
 
 FIX = Path(__file__).parent / "fixtures"
 NOV = FIX / "in" / "20250111005701_MMR-Shelby-en-us.pdf"  # Shelby County, November 2024
@@ -290,6 +292,93 @@ def test_expected_unit_from_archive_names():
     assert expected_unit("data/raw/in/2026-10-03/May2026MMR-Statewide.pdf") == "Statewide"
     with pytest.raises(ValueError):
         expected_unit("data/raw/in/2026-10-03/index.pdf")
+
+
+# Every statewide file name in the fetch log as of 2026-11-16, as archived.
+ARCHIVED_STATEWIDE = (
+    "August2026MMR-STATEWIDE-en-us.pdf", "DEC2025MMR-STATEWIDE-en-us.pdf", "JAN2026-MMR-STATEWIDE-en-us.pdf",
+    "June2026MMR-Statewide.pdf", "MMR-STATEWIDE-en-us-Apr-2024.pdf", "MMR-STATEWIDE-en-us-Feb-2024.pdf",
+    "MMR-STATEWIDE-en-us-Jan-24.pdf", "MMR-STATEWIDE-en-us-July-24.pdf", "MMR-STATEWIDE-en-us-June-24.pdf",
+    "MMR-STATEWIDE-en-us-May-24.pdf", "MMR-STATEWIDE-en-us1-2025.pdf", "MMR-STATEWIDE-en-usAPR2025.pdf",
+    "MMR-STATEWIDE-en-usAug2025.pdf", "MMR-STATEWIDE-en-usAugust2024.pdf", "MMR-STATEWIDE-en-usDEC2024.pdf",
+    "MMR-STATEWIDE-en-usFeb2026.pdf", "MMR-STATEWIDE-en-usFeb25.pdf", "MMR-STATEWIDE-en-usJuly2025.pdf",
+    "MMR-STATEWIDE-en-usJune2025.pdf", "MMR-STATEWIDE-en-usMARCH2025.pdf", "MMR-STATEWIDE-en-usMar2026.pdf",
+    "MMR-STATEWIDE-en-usMay2025.pdf", "MMR-STATEWIDE-en-usNOV2024.pdf", "MMR-STATEWIDE-en-usSept2024.pdf",
+    "MMR-STATEWIDE-en-usSept2025.pdf", "MMR-STATEWIDE-en-us_MAR_2024.pdf", "MMR-STATEWIDE-en-us_Oct2024.pdf",
+    "MMRApr2026Statewide.pdf", "May2026MMR-Statewide.pdf", "NOV2025MMR-STATEWIDE-en-us.pdf",
+    "OCT2025MMR-STATEWIDE-en-us.pdf", "Sept2026MMR-STATEWIDE-en-us.pdf",
+)
+# Shapes from the Wayback listing; the bare one is also county-shaped.
+WAYBACK_STATEWIDE = ("MMR-STATEWIDE-en-us.pdf", "mmr-statewide-en-us_feb16.pdf", "MMR-STATEWIDE-en-us_April_2018.pdf")
+# Linked on the statistics page on 2026-12-04, not yet archived.
+JULY_2026 = "MMR_SW_Jul2026.pdf"
+
+
+def _old_rule(name: str) -> str:
+    """expected_unit as it was before 2026-12-04, the oracle for names archived until then."""
+    name = re.sub(r"^\d{14}_", "", Path(name).name)
+    if "statewide" in name.lower():
+        return "Statewide"
+    county = re.fullmatch(r"MMR-(.+)-en-us\.pdf", name).group(1)
+    return f"{county} County"
+
+
+def test_statewide_names_archived_and_new():
+    assert len(ARCHIVED_STATEWIDE) == 32
+    for name in (*ARCHIVED_STATEWIDE, *WAYBACK_STATEWIDE, JULY_2026):
+        for path in (f"data/raw/in/2026-12-07/{name}", f"data/raw/in/2025-02-18/20250218000000_{name}"):
+            assert expected_unit(path) == "Statewide", path
+    # The forms an href or a Wayback original takes.
+    assert unit_from_file_name(f"https://www.in.gov/fssa/dfr/files/statewide-mmr/{JULY_2026}") == "Statewide"
+    assert unit_from_file_name("SW-MMR-Aug2026.pdf") == unit_from_file_name("MMR-SW.pdf") == "Statewide"
+
+
+def test_county_names_stay_counties():
+    assert expected_unit("data/raw/in/2026-10-03/MMR-Switzerland-en-us.pdf") == "Switzerland County"
+    assert expected_unit("data/raw/in/2025-10-30/20251030231211_MMR-Swiss-en-us.pdf") == "Swiss County"
+    assert unit_from_file_name("https://www.in.gov/fssa/dfr/files/MMR-Saint%20Joseph-en-us.pdf") == "Saint Joseph County"
+    assert unit_from_file_name("/fssa/dfr/files/statewide-mmr/MMR-Shelby-en-us.pdf") == "Shelby County"  # the folder is not read
+    county_urls, _ = discover(IN_INDEX.read_text(encoding="utf-8"))
+    assert [unit_from_file_name(u) for u in county_urls] == [_old_rule(unquote(u)) for u in county_urls]
+
+
+@pytest.mark.parametrize("name", ["index.pdf", "MMRJul2026SW.pdf", "MMR-Shelby-2026.pdf", "SWMMR-Jul2026.pdf", "Report.pdf"])
+def test_a_name_of_neither_kind_is_refused_with_what_to_do(name):
+    with pytest.raises(ParseError, match=r"neither a county report name .* add the name to unit_from_file_name in parse/in_\.py"):
+        expected_unit(f"data/raw/in/2026-12-07/{name}")
+
+
+@pytest.mark.skipif(not (RAW_DIR / "fetch_log.jsonl").exists(), reason="data/raw submodule not checked out")
+def test_every_archived_name_keeps_its_class():
+    # The real archive; test_statewide_names_archived_and_new is its twin for CI.
+    paths = [r.path for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == "in" and r.path and r.path.endswith(".pdf")]
+    statewide = {Path(p).name for p in paths if expected_unit(p) == "Statewide"}
+    assert all(expected_unit(p) == _old_rule(p) for p in paths)
+    assert statewide == set(ARCHIVED_STATEWIDE)
+    assert len({_old_rule(p) for p in paths} - {"Statewide"}) == N_COUNTIES
+
+
+def test_a_july_2026_statewide_report_replaces_the_august_prior_month_column():
+    aug_vals = {m: (200, 100, 0) for m in MEASURES}
+    jul_vals = {m: (101, 90, 0) for m in MEASURES}
+    aug = Report("Statewide", "2026-08", ("2026-08", "2026-07", "2025-08"), aug_vals, "2026-10-24", "sha-aug", "aug")
+    # Archived after the August report, as it will be.
+    jul = Report("Statewide", "2026-07", ("2026-07", "2026-06", "2025-07"), jul_vals, "2026-12-07", "sha-jul", f"data/raw/in/2026-12-07/{JULY_2026}")
+    rows, disagreements = select_rows([aug], county_codes_path=COUNTIES)
+    assert _one(rows, STATE_UNIT_ID, "2026-07", "persons").flags == ("from_prior_month_column", "state_total")
+    rows, disagreements = select_rows([aug, jul], county_codes_path=COUNTIES)
+    r = _one(rows, STATE_UNIT_ID, "2026-07", "persons")
+    assert (r.value, r.flags, r.raw_sha256, r.vintage) == (101, ("state_total",), "sha-jul", "2026-12-07")
+    assert [(d.month, d.kept, d.other, d.other_from) for d in disagreements if d.measure == "persons"] == [
+        ("2026-07", 101, 100, "2026-08 report, prior month")
+    ]
+
+
+def test_a_statewide_report_under_the_new_name_reaches_the_cover_check():
+    # The October 2024 statewide fixture, as though stored under the July 2026 name.
+    assert _read(STATE_OCT, expected_unit=expected_unit(f"data/raw/in/2026-12-07/{JULY_2026}")).unit_name == "Statewide"
+    with pytest.raises(ParseError, match="cover names 'Statewide', the file name 'Shelby County'"):
+        _read(STATE_OCT, expected_unit=expected_unit("data/raw/in/2026-12-07/MMR-Shelby-en-us.pdf"))
 
 
 def test_every_linked_county_maps_to_its_own_census_county():

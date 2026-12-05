@@ -1,14 +1,17 @@
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import httpx
 import pytest
 
 from snap_panel.fetch.archive import archive, read_log
-from snap_panel.fetch.in_ import INDEX_URL, FetchIncomplete, discover, fetch_in
+from snap_panel.fetch.in_ import INDEX_URL, FetchIncomplete, discover, fetch_in, is_county_capture
 from snap_panel.fetch.tx import DASHBOARD_CSV_URL, fetch_tx
-from snap_panel.fetch.wayback import CDX_FIELDS, PDF, RefusedBytes, archive_captures, parse_cdx
+from snap_panel.fetch.wayback import CDX_FIELDS, PDF, Capture, RefusedBytes, archive_captures, parse_cdx
+from snap_panel.parse.common import ParseError
+from snap_panel.paths import RAW_DIR
 
 FIX = Path(__file__).parent / "fixtures"
 IN_INDEX = FIX / "in" / "index.html"
@@ -39,6 +42,105 @@ def test_discover_refuses_an_unrecognised_pdf():
     html = IN_INDEX.read_text(encoding="utf-8") + '<a href="/fssa/dfr/files/MMR-Shelby-2026.pdf">x</a>'
     with pytest.raises(RuntimeError, match="neither county nor statewide"):
         discover(html)
+
+
+def _link(html: str, href: str) -> str:
+    return html + f'<a href="{href}">x</a>'
+
+
+def test_discover_takes_the_july_2026_statewide_name_in_or_out_of_the_folder():
+    html = IN_INDEX.read_text(encoding="utf-8")
+    # As linked on 2026-12-04, and as the newest report sometimes is, outside the folder.
+    html = _link(_link(html, "/fssa/dfr/files/statewide-mmr/MMR_SW_Jul2026.pdf"), "/fssa/dfr/files/MMR_SW_Aug2026.pdf")
+    county, statewide = discover(html)
+    assert len(county) == 92 and len(statewide) == 32
+    assert "https://www.in.gov/fssa/dfr/files/statewide-mmr/MMR_SW_Jul2026.pdf" in statewide
+    assert "https://www.in.gov/fssa/dfr/files/MMR_SW_Aug2026.pdf" in statewide
+
+
+@pytest.mark.parametrize("href", [
+    # A county-shaped name in the statewide folder: the name says county, but it is
+    # not at the county address and would be stored beside that county's own file.
+    "/fssa/dfr/files/statewide-mmr/MMR-Shelby-en-us.pdf",
+    # The folder alone does not make a statewide report.
+    "/fssa/dfr/files/statewide-mmr/MMR_XY_Jul2026.pdf",
+])
+def test_discover_refuses_a_name_the_folder_alone_would_make_statewide(href):
+    with pytest.raises(RuntimeError, match="neither county nor statewide"):
+        discover(_link(IN_INDEX.read_text(encoding="utf-8"), href))
+
+
+def test_fetch_in_archives_the_reports_it_knows_then_fails_on_one_it_does_not(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    unknown = "/fssa/dfr/files/statewide-mmr/MMR_XY_Jul2026.pdf"
+
+    def handler(req):
+        url = str(req.url)
+        if url == INDEX_URL:
+            return httpx.Response(200, content=_link(IN_INDEX.read_text(encoding="utf-8"), unknown).encode())
+        return httpx.Response(200, content=PDF_BYTES + url.encode())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(FetchIncomplete, match=r"1 linked PDFs not archived.*MMR_XY_Jul2026\.pdf.*unit_from_file_name"):
+        fetch_in(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=client, pause=0)
+    day = raw / "in" / "2026-12-07"
+    assert len(list(day.glob("MMR-*-en-us.pdf"))) == 92 and (day / "June2026MMR-Statewide.pdf").exists()
+    assert not (day / "MMR_XY_Jul2026.pdf").exists()
+
+
+def test_fetch_in_leaves_out_a_capture_of_unknown_name_and_archives_the_rest(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    odd = "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us (1).pdf"
+    dead = "https://www.in.gov/fssa/dfr/files/MMR-Jay-en-us.pdf"
+    listing = _cdx(
+        ("20250831033037", "https://www.in.gov/fssa/dfr/files/MMR-Shelby-en-us.pdf", "AAA"),
+        ("20250901000000", odd, "BBB"),
+        ("20251015000000", "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us.pdf", "CCC"),
+    )
+    requested = []
+
+    def handler(req):
+        url = str(req.url)
+        requested.append(url)
+        if url == INDEX_URL:
+            return httpx.Response(200, content=IN_INDEX.read_bytes())
+        if "cdx/search" in url:
+            return httpx.Response(200, text=listing)
+        if url == dead:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.", request=req)
+        return httpx.Response(200, content=PDF_BYTES + url.encode())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(FetchIncomplete) as e:
+        fetch_in(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=client, wayback=True, pause=0)
+    # Both problems in one message: the dead county link and the capture never fetched.
+    assert "1 reports not archived" in str(e.value) and "MMR-Jay-en-us.pdf" in str(e.value)
+    assert re.search(r"1 Wayback captures listed but not fetched.*MMR-Adams-en-us \(1\)\.pdf.*unit_from_file_name", str(e.value))
+    assert (raw / "in" / "2025-08-31" / "20250831033037_MMR-Shelby-en-us.pdf").exists()
+    assert (raw / "in" / "2025-10-15" / "20251015000000_MMR-Adams-en-us.pdf").exists()
+    assert not (raw / "in" / "2025-09-01").exists() and not [u for u in requested if "20250901000000" in u]
+
+
+def _capture(name: str) -> Capture:
+    return Capture("20251201000000", f"https://www.in.gov/fssa/dfr/files/{name}", "AAA")
+
+
+def test_wayback_captures_are_classed_by_the_same_rule():
+    assert is_county_capture(_capture("MMR-Switzerland-en-us.pdf"))
+    assert not is_county_capture(_capture("MMR-STATEWIDE-en-us.pdf"))
+    assert not is_county_capture(_capture("MMR_SW_Jul2026.pdf"))
+    with pytest.raises(ParseError, match="neither a county report name"):
+        is_county_capture(_capture("MMR-Shelby-2026.pdf"))
+
+
+CDX_LISTINGS = sorted(RAW_DIR.glob("in/*/wayback-cdx-in.json"))
+
+
+@pytest.mark.skipif(not CDX_LISTINGS, reason="data/raw submodule not checked out")
+def test_every_listed_wayback_capture_keeps_its_class():
+    caps = [c for f in CDX_LISTINGS for c in parse_cdx(f.read_text(encoding="utf-8"))]
+    assert caps
+    assert all(is_county_capture(c) == ("statewide" not in c.name.lower()) for c in caps)
 
 
 def test_parse_cdx_one_capture_per_file_and_bytes():

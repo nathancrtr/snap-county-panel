@@ -26,9 +26,16 @@ flagged `from_prior_month_column` / `from_year_ago_column`; every overlapping co
   had Last-Modified Tue, 14 Apr 2026 and reported March 2026.
 - Statewide archive: irregular names under `/fssa/dfr/files/statewide-mmr/` (e.g.
   `MMR-STATEWIDE-en-usJuly2025.pdf`, `JAN2026-MMR-STATEWIDE-en-us.pdf`,
-  `MMRApr2026Statewide.pdf`, `May2026MMR-Statewide.pdf`) and the newest at
-  `/fssa/dfr/files/June2026MMR-Statewide.pdf` (published September 2026). Take hrefs
-  from the index; do not synthesize.
+  `MMRApr2026Statewide.pdf`, `May2026MMR-Statewide.pdf`), one outside the folder
+  (`/fssa/dfr/files/June2026MMR-Statewide.pdf`, published September 2026). The
+  newest archived is `statewide-mmr/Sept2026MMR-STATEWIDE-en-us.pdf` (first fetched
+  2026-11-09); the page archived on 2026-11-16 linked none for July 2026. Take hrefs
+  from the index; do not synthesize. On 2026-12-04 the page linked July 2026 as
+  `statewide-mmr/MMR_SW_Jul2026.pdf`, the first name without the word "statewide".
+  The file name, not the folder, says which report a file is (`parse/in_.py`,
+  `unit_from_file_name`, used by the fetch and by `parse in`): statewide when it
+  contains "statewide" in any case or has "SW" as a whole part, county when it is
+  `MMR-<County>-en-us.pdf` (and, at fetch, linked from `/fssa/dfr/files/`).
 - Example for July 2025 county data: not on the live site. The Wayback Machine captured
   111 county MMR files on 2025-08-31 (93 distinct names, all 92 counties), e.g.
   `http://web.archive.org/web/20250831033037id_/https://www.in.gov/fssa/dfr/files/MMR-Shelby-en-us.pdf`,
@@ -196,7 +203,10 @@ Checks:
 - The cover name, the `Location:` on the table page and the file name agree in
   every report.
 
-What the parser refuses (`ParseError` naming the file and page): a cover that is
+What the parser refuses (`ParseError` naming the file and page): a file name
+that is neither a county nor a statewide report name (the message says where to
+add a new one; the fetch leaves such a link unarchived and fails after archiving
+the rest); a cover that is
 not `<unit>` / `Monthly Management Report` / `<Month YYYY>`; a file whose name
 implies another county; no SNAP table, or more than one (the chart page also
 carries the SNAP heading, so the table page is the one followed by the column

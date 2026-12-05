@@ -43,23 +43,50 @@ class FetchIncomplete(RuntimeError):
     """Some files were archived and some were not."""
 
 
-def discover(index_html: str, base: str = INDEX_URL) -> tuple[list[str], list[str]]:
-    """(county report URLs, statewide report URLs) linked from the statistics page."""
-    hrefs = sorted(set(_PDF_HREF.findall(index_html)))
-    statewide = [h for h in hrefs if "statewide" in h.lower()]
-    county = [h for h in hrefs if h not in statewide and _COUNTY.fullmatch(h)]
-    other = [h for h in hrefs if h not in statewide and h not in county]
-    if other:
-        raise RuntimeError(f"IN statistics page links PDFs that are neither county nor statewide reports: {other}")
+def sort_links(index_html: str, base: str = INDEX_URL) -> tuple[list[str], list[str], list[str]]:
+    """(county, statewide, unrecognized) report URLs linked from the statistics page.
+
+    The file name decides, by the rule `parse in` uses (parse/in_.py,
+    unit_from_file_name); a folder name does not. A county report is taken only
+    from the county folder: a county-shaped name anywhere else would be stored
+    beside the county's own file of the same name, so it is unrecognized."""
+    from snap_panel.parse.common import ParseError
+    from snap_panel.parse.in_ import STATE_NAME, unit_from_file_name
+
+    county, statewide, other = [], [], []
+    for h in sorted(set(_PDF_HREF.findall(index_html))):
+        try:
+            unit = unit_from_file_name(h)
+        except ParseError:
+            other.append(h)
+            continue
+        if unit == STATE_NAME:
+            statewide.append(h)
+        elif _COUNTY.fullmatch(h):
+            county.append(h)
+        else:
+            other.append(h)
     if len(county) != N_COUNTIES:
         raise RuntimeError(f"IN statistics page links {len(county)} county reports, expected {N_COUNTIES}")
     if not statewide:
         raise RuntimeError("IN statistics page links no statewide reports")
-    return [urljoin(base, h) for h in county], [urljoin(base, h) for h in statewide]
+    return [urljoin(base, h) for h in county], [urljoin(base, h) for h in statewide], [urljoin(base, h) for h in other]
+
+
+def discover(index_html: str, base: str = INDEX_URL) -> tuple[list[str], list[str]]:
+    """(county report URLs, statewide report URLs); a link of neither kind raises."""
+    county, statewide, other = sort_links(index_html, base)
+    if other:
+        raise RuntimeError(f"IN statistics page links PDFs that are neither county nor statewide reports: {other}")
+    return county, statewide
 
 
 def is_county_capture(c: Capture) -> bool:
-    return "statewide" not in c.name.lower()
+    """A Wayback capture of a county report; statewide captures are left out (module
+    docstring), and a name of neither kind raises, as it would in `parse in`."""
+    from snap_panel.parse.in_ import STATE_NAME, unit_from_file_name
+
+    return unit_from_file_name(c.name) != STATE_NAME
 
 
 def fetch_in(
@@ -80,7 +107,7 @@ def fetch_in(
     repo_root = raw_dir.parents[1]
     try:
         page = archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
-        county, statewide = discover((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), base=index_url)
+        county, statewide, unrecognized = sort_links((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), base=index_url)
         records = [page]
         # in.gov dropped the connection after 38 back-to-back requests (2026-10-05).
         # A report that still fails after retries is passed over so the rest are
@@ -98,19 +125,47 @@ def fetch_in(
                 failed.append(url)
                 log(f"{SOURCE_ID}: {url} failed: {e}")
         log(f"{SOURCE_ID}: {len(county)} county and {len(statewide)} statewide reports, {len(failed)} failed")
+        odd_captures = []
         if wayback:
+            from snap_panel.parse.common import ParseError
+
+            def keep(c: Capture) -> bool:
+                try:
+                    return is_county_capture(c)
+                except ParseError:
+                    odd_captures.append(c.original)
+                    return False
+
             # Wayback's CDX index answers 503 now and then (2026-10-26). Its captures are
             # history, not this week's reports, so a listing that cannot be read is logged
-            # and left for the next run rather than failing the fetch.
+            # and left for the next run rather than failing the fetch. A capture whose name
+            # the rule does not know is left out, the rest archived, and the run fails below.
             try:
                 records += archive_captures(
-                    SOURCE_ID, WAYBACK_PREFIX, since=WAYBACK_SINCE, keep=is_county_capture, check=PDF,
+                    SOURCE_ID, WAYBACK_PREFIX, since=WAYBACK_SINCE, keep=keep, check=PDF,
                     raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,
                 )
             except (httpx.HTTPStatusError, httpx.TransportError) as e:
                 log(f"{SOURCE_ID}: Wayback captures skipped this run: {e}")
+        # A link the rule does not know is not archived, since `parse in` would refuse it,
+        # but the county reports, overwritten in place, are still archived first.
+        problems = []
         if failed:
-            raise FetchIncomplete(f"{SOURCE_ID}: {len(failed)} reports not archived: {failed}")
+            problems.append(f"{len(failed)} reports not archived: {failed}")
+        if unrecognized:
+            problems.append(
+                f"{len(unrecognized)} linked PDFs not archived, neither a county nor a statewide report name: "
+                f"{unrecognized}; if one is a Monthly Management Report, add its name to "
+                "unit_from_file_name in parse/in_.py and fetch again"
+            )
+        if odd_captures:
+            problems.append(
+                f"{len(odd_captures)} Wayback captures listed but not fetched, neither a county nor a statewide "
+                f"report name: {sorted(set(odd_captures))}; look at one on web.archive.org, and if it is a Monthly "
+                "Management Report, add its name to unit_from_file_name in parse/in_.py and fetch again with --wayback"
+            )
+        if problems:
+            raise FetchIncomplete(f"{SOURCE_ID}: " + "; ".join(problems))
         return records
     finally:
         if own:
