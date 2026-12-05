@@ -34,8 +34,8 @@ unit and the grid stays complete, as AGENTS.md requires), and `tx:state`
 counts exactly and dollars within a dollar per row: August 2022, before the
 window). Every row carries `month_end_count`: HHSC
 counts cases and individuals eligible at month end, where FNA counts
-participation during the month. The workbooks and the dashboard count the
-same thing, so both shapes give their rows the same FLAGS and no row carries
+participation during the month. Nothing shows the workbooks and the dashboard
+counting different things, so both shapes give their rows the same FLAGS and no row carries
 `series_break`: no county, household count or age band shifts between the
 last workbook month and the first dashboard month (docs/sources/tx.md, "The
 September 2025 change of source").

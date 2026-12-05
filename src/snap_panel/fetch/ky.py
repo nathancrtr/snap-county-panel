@@ -12,8 +12,10 @@ guest session per view and archives every response of it, in order:
   each county the County parameter lists, each answer carrying that county's
   12-month persons trend and the latest month's age tiles.
 
-A response's data dictionary adds to the ones sent earlier in its session, so
-a later response cannot be read without the ones before it. That is why a
+Most responses add a numbered segment to the session's data dictionary, and
+from time to time one replaces a segment or clears the rest and starts again
+(docs/sources/ky.md, section 1), so a later response cannot be read without
+the ones before it. That is why a
 view is archived only after its whole session has succeeded, and why any
 failure restarts the session rather than retrying one request: a retried
 request whose first answer was lost would leave a gap in the dictionary.

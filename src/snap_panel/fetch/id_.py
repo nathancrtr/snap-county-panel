@@ -4,11 +4,15 @@ DHW posts one month of SNAP participants by county in a single Laserfiche
 document, docid 8491, overwritten in place; nothing earlier is kept on the
 site or in Wayback (docs/sources/id.md). Each fetch archives the reports page
 that links it and the PDF; the archiver stores the PDF again only when its
-bytes change, so a weekly run keeps every month DHW posts and nothing twice.
+bytes change. The page is stored again on nearly every run, because the
+addresses of its scripts and stylesheets carry tokens that change (issue #35),
+and a month posted and replaced between two weekly runs is missed.
 
 When a new PDF is stored, the repository's metadata for the document is
-archived beside it (or on the next run, if that request failed): its "Revision Date/#" names the posting month ("July 2026
-Report", holding June 2026) and its modified date the upload. The metadata is
+archived beside it (or on the next run, if that request failed): its modified
+date dates the upload. Its "Revision Date/#" dates nothing: it read "July 2026
+Report" for the June 2026 file and was left so for the August 2026 file posted
+in November. The metadata is
 not fetched otherwise, because every response carries a fresh `__breach`
 token and would be stored on every run.
 """

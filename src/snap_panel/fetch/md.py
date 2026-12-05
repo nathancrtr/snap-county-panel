@@ -11,7 +11,7 @@ dedupes. The parser reads every archived edition and keeps the newest copy of
 each month.
 
 The listing is a static directory page whose links are relative to
-/documents/. The calendar-year files before SFY 2023 and the two archive
+/documents/. The year-named files before SFY 2023 and the two archive
 subfolders are left alone (docs/sources/md.md). A PDF whose name starts with
 2023 or a later year in any other form than the fiscal-year files' stops the
 fetch, so a renamed file is not passed over.
@@ -32,13 +32,13 @@ from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "md"
 LISTING_URL = "https://dhs.maryland.gov/documents/?dir=Data+and+Reports/FIA/Statistical+Reports"
-FIRST_SFY = 2023  # July 2022 to June 2023, the first fiscal-year file and the one holding January 2023
+FIRST_SFY = 2023  # July 2022 to June 2023, the first file named SFY and the one holding January 2023
 
 # href="Data%20and%20Reports/FIA/Statistical%20Reports/SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf"
 _PDF_LINK = re.compile(r'href="([^"]*\.pdf)"', re.IGNORECASE)
 _FILE_NAME = re.compile(r"^SFY-(\d{4})-All-Prg-MoStat-Public-Web-w-Charts-.*\.pdf$")
 # A year at the start of a file name, after "SFY" or "FY" or neither and followed by a hyphen or a space,
-# which is where both the fiscal-year files (SFY-2024-All-...) and the calendar-year files
+# which is where both the SFY files (SFY-2024-All-...) and the year-named files
 # before them (2022-All-..., 2017%20-%20All%20Prg...) carry it.
 _YEAR_FIRST = re.compile(r"^(?:S?FY(?:-|_|%20| )?)?(\d{4})(?:-|%20| )", re.IGNORECASE)
 _MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -74,7 +74,7 @@ def discover_reports(listing_html: str, base_url: str = LISTING_URL, first_sfy: 
     A PDF whose name starts with a year from first_sfy on (`_YEAR_FIRST`) and does not fit the
     fiscal-year files' name raises, because a renamed file would otherwise be passed over while
     the fetch succeeds. Two files for one fiscal year raise too. The folder has put two files of
-    one year side by side before (the calendar-year files of 2018, 2019 and 2020 each have a
+    one year side by side before (the year-named files of 2018, 2019 and 2020 each have a
     FINAL and a PRELIMINARY edition), and nothing here says which of two is the edition to read."""
     found: dict[int, str] = {}
     for href in _PDF_LINK.findall(listing_html):

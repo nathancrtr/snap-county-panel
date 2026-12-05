@@ -23,10 +23,10 @@ Blocks read, and the measure each becomes:
     Food Assistance Households      households
     Food Assistance Clients         persons
     Food Assistance Issuance        benefits_usd (cents, rounded half up to dollars)
-    RFAs Received                   applications (requests for assistance)
+    RFAs Received                   applications (requests for assistance; not limited to food assistance by the source)
     Food Assistance Adults          persons_adults
     Food Assistance Children        persons_children
-    Food Assistance "Only" Clients  persons_fa_only (definition not documented)
+    Food Assistance "Only" Clients  persons_fa_only (not defined in the workbook or on its index page; DCF's policy manual not searched)
 
 Adults plus children differ from clients by a few persons in about one
 county-month in ten, so no component check is made between them.
@@ -46,8 +46,8 @@ or with an Excel error such as the `#REF!` in Food Assistance Children for July
 emitted.
 
 November and December 2024, the months after Hurricanes Helene and Milton,
-are the only months in which FNA is above DCF on all three measures (persons
-by 11% and 8%); disaster SNAP counted by FNA and not in DCF's caseload would
+are two of the three months in which FNA is above DCF on all three measures
+(persons by 11% and 8%; January 2023 is the third, by 1.2% on persons); disaster SNAP counted by FNA and not in DCF's caseload would
 explain it, unconfirmed (docs/sources/fl.md). Every row of those months
 carries `disaster_period` (decided 2026-10-12).
 """

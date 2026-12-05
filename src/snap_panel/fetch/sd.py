@@ -10,9 +10,9 @@ Two routes (docs/sources/sd.md):
   query endpoint, since the report's own export is switched off. A fetch
   archives the report definition (it carries the model's `LastRefreshTime`
   and the county page's filters), one statewide query grouped by benefit
-  month, which lists the months, then one county query per month. The
-  dashboard recomputes past months on every refresh, so each fetch is a new
-  vintage of the whole series.
+  month, which lists the months, then one county query per month. Each
+  fetch stores the whole series again as a new vintage (below); no past
+  month has been seen to change between pulls.
 
 The query endpoint takes a POST, so a response is archived with
 `archive_bytes` and logged against the endpoint's URL with a fragment naming
