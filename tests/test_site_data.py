@@ -158,8 +158,6 @@ def test_headline_is_the_latest_month_both_series_hold():
     assert h["state_change_pct"] == pytest.approx(-26.666667, abs=1e-6)
     assert h["fns_change_pct"] == pytest.approx(-33.333333, abs=1e-6)
     assert h["ratio_at_latest"] == pytest.approx(1.1)
-    assert h["ratio_sentence"] == "xa ratio sentence"
-    assert h["source_sentence"] == "xa source sentence"
     # The state's own total row is not summed: July is 1500, not 3000.
     assert _month(doc["series"]["persons"], "2025-07")["state_value"] == 1500
 
@@ -783,6 +781,19 @@ def test_the_search_index_names_every_jurisdiction_and_unit():
 GENERAL = [{"id": "fna-revisions", "title": "FNA revises", "text": "Its newest months carry `fns_preliminary`."}]
 
 
+def test_a_sentence_the_notes_replace_with_new_words_is_in_no_file():
+    # state-notes.yaml's `source`, `ratio` and `series` were the earlier page's. Where a
+    # `source_words`, `ratio_words` or `series_words` replaces one, the page prints the new words
+    # and the build checks their figures, so the old sentence goes into no file the build writes.
+    notes = {**NOTES, "xa": {**NOTES["xa"], "series": "xa series sentence", "source_words": "xa source in new words.",
+                             "ratio_words": "xa ratio in new words", "series_words": "xa series in new words"}}
+    files = json.dumps(build_site(_inputs(notes=notes), ["xa", "xb", "xc", "xd"]))
+    for old in ("xa source sentence", "xa ratio sentence", "xa series sentence"):
+        assert old not in files, old
+    for new in ("xa source in new words.", "xa ratio in new words", "xa series in new words"):
+        assert new in files, new
+
+
 def test_known_issues_says_what_each_state_file_says():
     # xa: fns_gap (pair) on persons in August and September 2025 and on households in
     # September; fns_missing (pair) on persons in October; month_end_count (series) on
@@ -801,7 +812,6 @@ def test_known_issues_says_what_each_state_file_says():
     assert [s["source_id"] for s in ki["states"]] == ["xa", "xb", "xc", "xd"]  # Alabama, Alaska, Arizona, Arkansas
     a, b, c, _ = ki["states"]
     assert a["name"] == "Alabama" and a["checked"] == "2026-10-23"
-    assert (a["source_sentence"], a["ratio_sentence"], a["series_sentence"]) == ("xa source sentence", "xa ratio sentence", None)
     assert a["pair_flags"] == {"persons": {"fns_gap": ["2025-08", "2025-09"], "fns_missing": ["2025-10"]},
                                "households": {"fns_gap": ["2025-09"]}}
     assert a["series_flags"] == ["month_end_count"]
