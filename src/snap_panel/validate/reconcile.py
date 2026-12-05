@@ -32,9 +32,9 @@ Only the three measures FNA publishes are reconciled: persons, households,
 benefits_usd. Component measures (ta_, non_ta_) are left alone. Rows flagged
 `state_total` (a state's own statewide row, emitted by parsers so the county
 sum can be checked against it) are excluded from the sum, except for a measure
-that no other row of the state carries a value for in any month: there the
-statewide row is compared with FNA in place of the sum (its `units` is 1), so
-the measure is not left unchecked (decided 2026-12-04). In the build of
+for which the state has no other row in any month: there the statewide row
+is compared with FNA in place of the sum (its `units` is 1), so the measure
+is not left unchecked (decided 2026-12-04). In the build of
 2026-12-04 the one such measure is Ohio's benefit dollars, which Ohio prints
 on its statewide row only.
 """
@@ -76,6 +76,17 @@ class Reconciliation:
         return "\n".join(lines)
 
 
+def statewide_measures(state_rows: pl.DataFrame) -> list[str]:
+    """The FNA measures reconciliation compares from the state's statewide row: those the state
+    has a `state_total` row for and no other row for, in any month. Unit rows that are all null
+    are not absent: their months stay fns_partial, so a parser that nulls every county shows in
+    the build instead of passing on the statewide figure."""
+    is_total = pl.col("flags").list.contains("state_total")
+    measures = state_rows.filter(pl.col("measure").is_in(FNS_MEASURES))
+    from_units = set(measures.filter(~is_total)["measure"].unique())
+    return sorted(set(measures.filter(is_total)["measure"].unique()) - from_units)
+
+
 def reconcile(state_rows: pl.DataFrame, fns_rows: pl.DataFrame, state_fips: str, *, tolerance: float = DEFAULT_TOLERANCE) -> Reconciliation:
     """state_rows: long rows for one source (month, measure, value, source_unit_id, flags).
     fns_rows: fns_state_monthly rows (state_fips, month, measure, value)."""
@@ -86,9 +97,7 @@ def reconcile(state_rows: pl.DataFrame, fns_rows: pl.DataFrame, state_fips: str,
         raise ValueError(f"{state_fips}: unit {r['source_unit_id']} {r['month']} {r['measure']} has a null flags list; a parser writes [] for no flags")
     is_total = pl.col("flags").list.contains("state_total")
     measures = state_rows.filter(pl.col("measure").is_in(FNS_MEASURES))
-    # A measure no unit carries a value for, in any month, is compared from the statewide row.
-    from_units = set(measures.filter(~is_total & pl.col("value").is_not_null())["measure"].unique())
-    stand_in = sorted(set(measures.filter(is_total)["measure"].unique()) - from_units)
+    stand_in = statewide_measures(state_rows)
     if stand_in:
         twice = measures.filter(is_total & pl.col("measure").is_in(stand_in)).group_by("month", "measure").len().filter(pl.col("len") > 1)
         if twice.height:

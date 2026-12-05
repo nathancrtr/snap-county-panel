@@ -5,7 +5,8 @@ import pytest
 
 from snap_panel.panel import SCHEMA, SERIES_BREAKS, build_panel
 from snap_panel.parse import al, il, or_
-from snap_panel.validate.reconcile import reconcile
+from snap_panel.paths import PANEL_DIR
+from snap_panel.validate.reconcile import reconcile, statewide_measures
 
 
 def _fns(values: dict[tuple[str, str], int], state="36", level="state", name="New York"):
@@ -73,11 +74,12 @@ def test_reconcile_compares_the_statewide_row_for_a_measure_no_unit_carries():
     assert [t[(m, "benefits_usd")]["gap_flag"] for m in ("2025-10", "2025-11", "2025-12", "2026-01")] == [
         "fns_benefits_diverge", "fns_benefits_diverge", None, "fns_missing"]
     assert round(t[("2025-10", "benefits_usd")]["ratio"], 3) == 0.088 and round(t[("2025-11", "benefits_usd")]["ratio"], 3) == 1.857
-    # A unit row with no value carries nothing: the statewide row still stands in.
+    # Unit rows with no value are still unit rows: the measure is summed from the units, and a
+    # month whose units are all null is fns_partial, never compared from the statewide row.
     units["a"][("2025-12", "benefits_usd")] = None
     rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
-    assert rec.table.filter(pl.col("measure") == "benefits_usd")["state_sum"].to_list() == [22_831_540, 490_187_655, 245_131_352, 249_241_004]
-    assert rec.table.filter(pl.col("month") == "2025-12", pl.col("measure") == "benefits_usd").select("units", "null_units").row(0) == (1, 0)
+    b = rec.table.filter(pl.col("measure") == "benefits_usd")
+    assert b["month"].to_list() == ["2025-12"] and b["gap_flag"].to_list() == ["fns_partial"] and b["state_sum"].to_list() == [None]
     # A measure a unit carries in any month is summed from the units, never from the statewide row.
     units["a"][("2025-12", "benefits_usd")] = 1
     rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
@@ -252,3 +254,36 @@ def test_reconcile_refuses_a_null_flags_list_and_a_duplicate_fna_row():
     state = _state({"a": {("2025-07", "persons"): 600}, "b": {("2025-07", "persons"): 400}})
     with pytest.raises(ValueError, match="FNA has 2 rows for 2025-07 persons"):
         reconcile(state, fns2, "36")
+
+
+# --- the real panel -------------------------------------------------------------------
+
+REAL = PANEL_DIR / "panel.parquet"
+real = pytest.mark.skipif(not REAL.exists(), reason="data/panel/panel.parquet not built")
+
+# Compared from the statewide row (decided 2026-12-04): Ohio prints benefit dollars on its Statewide
+# row only. Written here, not read from the build, so a change in the set fails by name.
+STATEWIDE_COMPARED = {("oh", "benefits_usd")}
+
+
+def check_statewide_compared(panel: pl.DataFrame) -> None:
+    states = panel.filter(~pl.col("source_id").str.starts_with("fns"))
+    found = {(sid, m) for (sid,), rows in states.partition_by("source_id", as_dict=True).items() for m in statewide_measures(rows)}
+    assert found == STATEWIDE_COMPARED, (f"compared from a statewide row, newly: {sorted(found - STATEWIDE_COMPARED)}; "
+                                         f"no longer: {sorted(STATEWIDE_COMPARED - found)}")
+
+
+@real
+def test_ohio_dollars_alone_are_compared_from_the_statewide_row():
+    panel = pl.read_parquet(REAL)
+    check_statewide_compared(panel)
+    oh = panel.filter((pl.col("source_unit_id") == "oh:state") & (pl.col("measure") == "benefits_usd"))
+    flags = dict(zip(oh["month"], oh["flags"].to_list()))
+    # October 2025 is 0.088 of FNA's dollars and November 1.857, read from Ohio's reports and FNA's FY26 workbook.
+    assert "fns_benefits_diverge" in flags["2025-10"] and "fns_benefits_diverge" in flags["2025-11"]
+    assert not any("fns_benefits_diverge" in f for m, f in flags.items() if m not in ("2025-10", "2025-11"))
+    rec = pl.read_parquet(PANEL_DIR / "reconciliation_oh.parquet").filter(pl.col("measure") == "benefits_usd")
+    assert rec["units"].unique().to_list() == [1]
+    assert dict(zip(rec["month"], rec["state_sum"])) == dict(zip(oh["month"], oh["value"]))
+    assert dict(zip(rec["month"], rec["state_sum"]))["2025-10"] == 22_831_540
+
