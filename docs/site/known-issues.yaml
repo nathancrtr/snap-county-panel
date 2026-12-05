@@ -1,6 +1,6 @@
 # The notes that apply to every state. `notes`, below, is what the page prints:
-# the notes page's "Every state" (`#/notes`). `general` holds the same caveats
-# in the words of the earlier known-issues page, flags by code name, and goes
+# the notes page's "Every state" (`#/notes`). `general` holds all of them but
+# `changes`, in the words of the earlier known-issues page, flags by code name, and goes
 # into known-issues.json only, which no page reads since 2026-12-03 (the
 # address `#/known-issues` opens the notes; docs/site/design.md, *Data
 # contract*). A state's own caveats live in docs/site/state-notes.yaml and its
@@ -60,13 +60,17 @@ general:
       Dakota's line, and the national line, which sums every state, have no
       October 2025 point. They will return when FNA corrects the counts.
   - id: fna-repeated-month
-    title: "Where FNA's figure repeats the month before"
+    title: "Where FNA's figure repeats an earlier month"
     text: >-
-      FNA's file of December 3, 2026 prints Virginia's January 2026 persons and
-      households, 721,486 and 376,387, equal to its December 2025 figures. Its
-      two earlier files, of October 2 and October 23, 2026, printed 715,674 and
-      373,508 for January. The panel keeps the figures FNA's latest file
-      prints.
+      From October 2019 on, the FNA file the panel archived on December 3,
+      2026 prints a state's counts of people and of households equal to the
+      month before's in Wyoming's January 2021, Maine's July 2022, South
+      Dakota's December 2025, Virginia's January 2026 and Arkansas's April
+      2026, and Hawaii's July 2024 equal to its July 2023. Only Virginia's
+      came with a revision; the files archived on October 2 and October 23,
+      2026 printed 715,674 people and 373,508 households for that January,
+      and the latest prints December's 721,486 and 376,387, which the panel
+      keeps as printed.
 
 # The same notes for the restructured pages' "Notes on the numbers"
 # (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
@@ -128,10 +132,14 @@ notes:
       line, which sums every state, have no October 2025 point. They will
       return when FNA corrects the counts.
   - id: fna-repeated-month
-    title: "Where FNA's figure repeats the month before"
+    title: "Where FNA's figure repeats an earlier month"
     text: >-
-      FNA's file of December 3, 2026 prints Virginia's January 2026 count of
-      people and of households, 721,486 and 376,387, equal to its December
-      2025 figures. Its two earlier files, of October 2 and October 23, 2026,
-      printed 715,674 and 373,508 for January. The panel keeps the figures
-      FNA's latest file prints.
+      From October 2019 on, the FNA file the panel archived on December 3,
+      2026 prints a state's counts of people and of households equal to the
+      month before's in Wyoming's January 2021, Maine's July 2022, South
+      Dakota's December 2025, Virginia's January 2026 and Arkansas's April
+      2026, and Hawaii's July 2024 equal to its July 2023. Only Virginia's
+      came with a revision; the files archived on October 2 and October 23,
+      2026 printed 715,674 people and 373,508 households for that January,
+      and the latest prints December's 721,486 and 376,387, which the panel
+      keeps as printed.
