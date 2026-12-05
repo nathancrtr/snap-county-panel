@@ -31,7 +31,12 @@ doubled file). It cannot see a small county dropped or doubled.
 Only the three measures FNA publishes are reconciled: persons, households,
 benefits_usd. Component measures (ta_, non_ta_) are left alone. Rows flagged
 `state_total` (a state's own statewide row, emitted by parsers so the county
-sum can be checked against it) are excluded from the sum.
+sum can be checked against it) are excluded from the sum, except for a measure
+that no other row of the state carries a value for in any month: there the
+statewide row is compared with FNA in place of the sum (its `units` is 1), so
+the measure is not left unchecked (decided 2026-12-04). In the build of
+2026-12-04 the one such measure is Ohio's benefit dollars, which Ohio prints
+on its statewide row only.
 """
 
 from __future__ import annotations
@@ -79,8 +84,18 @@ def reconcile(state_rows: pl.DataFrame, fns_rows: pl.DataFrame, state_fips: str,
     if state_rows["flags"].is_null().any():
         r = state_rows.filter(pl.col("flags").is_null()).row(0, named=True)
         raise ValueError(f"{state_fips}: unit {r['source_unit_id']} {r['month']} {r['measure']} has a null flags list; a parser writes [] for no flags")
+    is_total = pl.col("flags").list.contains("state_total")
+    measures = state_rows.filter(pl.col("measure").is_in(FNS_MEASURES))
+    # A measure no unit carries a value for, in any month, is compared from the statewide row.
+    from_units = set(measures.filter(~is_total & pl.col("value").is_not_null())["measure"].unique())
+    stand_in = sorted(set(measures.filter(is_total)["measure"].unique()) - from_units)
+    if stand_in:
+        twice = measures.filter(is_total & pl.col("measure").is_in(stand_in)).group_by("month", "measure").len().filter(pl.col("len") > 1)
+        if twice.height:
+            r = twice.row(0, named=True)
+            raise ValueError(f"{state_fips}: {r['len']} statewide rows for {r['month']} {r['measure']}, which no unit carries; one is expected")
     sums = (
-        state_rows.filter(pl.col("measure").is_in(FNS_MEASURES) & ~pl.col("flags").list.contains("state_total"))
+        measures.filter(pl.when(pl.col("measure").is_in(stand_in)).then(is_total).otherwise(~is_total))
         .group_by("month", "measure")
         .agg(
             pl.col("value").sum().alias("state_sum"),

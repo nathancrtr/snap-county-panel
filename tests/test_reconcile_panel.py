@@ -52,6 +52,58 @@ def test_reconcile_excludes_state_total_rows():
     assert row["state_sum"] == 1000 and row["units"] == 2 and row["gap_flag"] is None
 
 
+def test_reconcile_compares_the_statewide_row_for_a_measure_no_unit_carries():
+    # Ohio prints benefit dollars on its Statewide row only. Its October and November 2025
+    # dollars, read from the reports' summary pages, against FNA's FY26 workbook (Ohio, MWRO);
+    # December is within the guard. Persons still come from the units: the statewide row's
+    # persons (1,000 off) are not compared.
+    fns = _fns({("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 260_543_892,
+                ("2025-11", "persons"): 1000, ("2025-11", "benefits_usd"): 264_027_711,
+                ("2025-12", "persons"): 1000, ("2025-12", "benefits_usd"): 254_744_189}, state="39")
+    units = {"a": {(m, "persons"): 600 for m in ("2025-10", "2025-11", "2025-12", "2026-01")},
+             "b": {(m, "persons"): 400 for m in ("2025-10", "2025-11", "2025-12", "2026-01")},
+             "oh:state": {("2025-10", "persons"): 2000, ("2025-10", "benefits_usd"): 22_831_540,
+                          ("2025-11", "persons"): 2000, ("2025-11", "benefits_usd"): 490_187_655,
+                          ("2025-12", "persons"): 2000, ("2025-12", "benefits_usd"): 245_131_352,
+                          ("2026-01", "persons"): 2000, ("2026-01", "benefits_usd"): 249_241_004}}
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    t = {(r["month"], r["measure"]): r for r in rec.table.iter_rows(named=True)}
+    assert t[("2025-10", "persons")]["state_sum"] == 1000 and t[("2025-10", "persons")]["units"] == 2
+    assert t[("2025-10", "benefits_usd")]["state_sum"] == 22_831_540 and t[("2025-10", "benefits_usd")]["units"] == 1
+    assert [t[(m, "benefits_usd")]["gap_flag"] for m in ("2025-10", "2025-11", "2025-12", "2026-01")] == [
+        "fns_benefits_diverge", "fns_benefits_diverge", None, "fns_missing"]
+    assert round(t[("2025-10", "benefits_usd")]["ratio"], 3) == 0.088 and round(t[("2025-11", "benefits_usd")]["ratio"], 3) == 1.857
+    # A unit row with no value carries nothing: the statewide row still stands in.
+    units["a"][("2025-12", "benefits_usd")] = None
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    assert rec.table.filter(pl.col("measure") == "benefits_usd")["state_sum"].to_list() == [22_831_540, 490_187_655, 245_131_352, 249_241_004]
+    assert rec.table.filter(pl.col("month") == "2025-12", pl.col("measure") == "benefits_usd").select("units", "null_units").row(0) == (1, 0)
+    # A measure a unit carries in any month is summed from the units, never from the statewide row.
+    units["a"][("2025-12", "benefits_usd")] = 1
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    assert rec.table.filter(pl.col("measure") == "benefits_usd")["month"].to_list() == ["2025-12"]
+    # Two statewide rows for a month of such a measure are refused, not added together.
+    del units["a"][("2025-12", "benefits_usd")]
+    units["oh:state2"] = {("2025-12", "benefits_usd"): 1}
+    with pytest.raises(ValueError, match="2 statewide rows for 2025-12 benefits_usd"):
+        reconcile(_state(units, flags={"oh:state": ["state_total"], "oh:state2": ["state_total"]}), fns, "39")
+
+
+def test_build_panel_puts_the_statewide_comparison_on_the_statewide_row(tmp_path: Path):
+    interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
+    interim.mkdir()
+    _fns({("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 1000}).write_parquet(interim / "fns_state_monthly.parquet")
+    _state({"a": {("2025-10", "persons"): 1000}, "ny:state": {("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 88}},
+           flags={"ny:state": ["state_total"]}).write_parquet(interim / "ny.parquet")
+    panel, recs = build_panel({"ny": "36"}, interim_dir=interim, panel_dir=panel_dir)
+    f = {(r["source_unit_id"], r["measure"]): r["flags"] for r in panel.iter_rows(named=True)}
+    assert f[("ny:state", "benefits_usd")] == ["state_total", "fns_benefits_diverge"]
+    assert f[("ny:state", "persons")] == ["state_total"] and f[("a", "persons")] == []
+    assert f[("fns:36", "benefits_usd")] == []
+    rec = pl.read_parquet(panel_dir / "reconciliation_ny.parquet").filter(pl.col("measure") == "benefits_usd")
+    assert rec["gap_flag"].to_list() == ["fns_benefits_diverge"] and rec["state_sum"].to_list() == [88]
+
+
 def test_build_panel_schema_and_flags(tmp_path: Path):
     interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
     interim.mkdir()
