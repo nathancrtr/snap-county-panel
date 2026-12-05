@@ -170,7 +170,12 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 ## 6. Hazards
 
 - **No monthly source from the state agency.** DC's monthly series is FNA's.
-  A public records request to DHS is the remaining route. DHS clearly has
+  No request has been made. Three routes exist: a public records request to
+  DHS, a data request of the kind DC Action makes for KIDS COUNT (its data
+  source is "DC Department of Human Services responses to data requests and
+  performance oversight responses"), or a Council oversight question.
+  Any of them would bring ward detail or a second count of the District; the
+  panel's District figure would not change. DHS clearly has
   monthly ward data: the KIDS COUNT ward "Families" values are twelfths
   (6,369.41667 for Ward 1 in 2025), that is, averages of 12 monthly counts.
 - DHS site: `page/data-and-reports` and the site search are 403 even with a
