@@ -25,7 +25,7 @@ def test_inventory_loads_with_expected_sources():
     assert len(confirmed) == 36
     assert all(reg[s].monthly_county_confirmed for s in ("tx", "mi", "mo", "pa", "hi", "ma", "me", "sd", "ct", "ia", "ks", "ut", "vt", "ky", "mt", "va", "md", "al", "ga"))
     assert not any(reg[s].monthly_county_confirmed for s in ("de", "nh", "nv", "dc", "ri", "nm", "id", "ak", "nd", "ok", "ar", "ne", "wv", "wy", "wa"))
-    assert len(reg) == 62  # 10 federal and supporting inputs (the State Options Report and the county boundary file added 2026-10-23) plus 50 states and DC
+    assert len(reg) == 63  # the federal and supporting inputs (the State Options Report and the county boundary file added 2026-10-23, Census's file of Connecticut's towns by planning region 2026-12-04) plus 50 states and DC
 
 
 def _write(tmp_path: Path, rows: list[str]) -> Path:

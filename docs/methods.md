@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 29 states, month by month, most of them
+panel collects those counts for 30 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -54,8 +54,8 @@ id, the month, the measure and its value, the source, the date of the
 archived copy it was read from (its vintage), that copy's SHA-256, and a
 list of flags.
 
-Every state has persons, every state but Pennsylvania has households, and
-every state but Illinois, Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
+Every state has persons, every state but Connecticut and Pennsylvania has households, and
+every state but Connecticut, Illinois, Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
 (Ohio's only statewide). Some states also print adults and children,
 applications, denials, closures and renewals.
 
@@ -161,6 +161,7 @@ quirk the parser handles.
 | Arizona | 15 counties | 2023-01 to 2026-10 | 1.030 | 42 of 44 |
 | California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 28 |
 | Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
+| Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
@@ -189,8 +190,9 @@ quirk the parser handles.
 
 "Units" counts every unit with a row, including units with no county:
 Florida's 68 are its 67 counties and an undocumented code that appears only
-in its applications table, and Ohio's 86 are 83 counties, two joint units
-and a row of cases with no caseworker. "Persons against FNA" is the sum of
+in its applications table, Ohio's 86 are 83 counties, two joint units
+and a row of cases with no caseworker, and Connecticut's 11 are its nine
+planning regions and two rows with no region. "Persons against FNA" is the sum of
 the state's units divided by FNA's figure for the state, so 1.030 means the
 state's count is 3 percent above FNA's. The last column counts the months
 compared on persons, which leaves out partial months and months FNA has not
@@ -246,6 +248,25 @@ application counts do not say whether they do, and carry none.
 month of the federal funding lapse, when the county sum is 7 percent below on
 persons and 12 percent below on households, and December 2025, 3 percent below
 on households.
+
+**Connecticut** publishes persons by town on the state's open-data portal,
+with no county, no households and no dollars. The Census Bureau's county
+equivalents for Connecticut are nine planning regions, so the panel sums the
+169 towns to those nine, using the Census Bureau's own list of the towns in
+each, and flags every region's row `derived`. The town figures are in the
+archived file. Recipients the state lists as out of state (355 in July 2025)
+are a unit with no county, and so is its Unknown row, which has no
+figure in any month: it prints 0 (a count under five) in 29 months and is
+absent in the other 17. The sum runs up to 1.7 percent above FNA, and in three months
+of 2024 falls just below it, by under 0.1 percent; no month is flagged. The
+state counts recipients "who received benefits" in the month, and the cause
+of the difference is unconfirmed. The state refreshes its newest three
+months each time it publishes, so the latest months will change: September
+2026 rose 1.5 percent between the copies of October and December 2026. The
+source prints a count under five as 0; no town's has been. A region with
+such a town would keep the sum of the others and carry `omits_withheld`,
+as Massachusetts's counties do; the source does not tell a true zero from
+a withheld count.
 
 **Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
 after Hurricanes Helene and Milton, fall below FNA and carry
@@ -485,6 +506,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 29 states hold about four fifths of the nation's
+state are. The 30 states hold about four fifths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

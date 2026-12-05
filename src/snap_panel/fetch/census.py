@@ -1,5 +1,5 @@
 """Census Bureau files: county codes for the crosswalk, county population estimates for rates,
-county boundaries for the site's maps."""
+county boundaries for the site's maps, Connecticut's towns by planning region."""
 
 from __future__ import annotations
 
@@ -42,3 +42,16 @@ CB_COUNTY_URL = "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_count
 
 def fetch_cb_county(**kwargs):
     return archive(CB_COUNTY_SOURCE_ID, CB_COUNTY_URL, **kwargs)
+
+
+# Connecticut's county subdivisions (its 169 towns) by old county and new
+# county equivalent, the planning region: the file Census published for the
+# change of Connecticut's county-level geography (directory ct_change,
+# last-modified 2023-09-11, 22,091 bytes). crosswalk/ct.py reads it; the town
+# figures Connecticut publishes are summed to the regions with it.
+CT_COUSUB_SOURCE_ID = "census_ct_cousub_crosswalk"
+CT_COUSUB_URL = "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt"
+
+
+def fetch_ct_cousub(**kwargs):
+    return archive(CT_COUSUB_SOURCE_ID, CT_COUSUB_URL, **kwargs)

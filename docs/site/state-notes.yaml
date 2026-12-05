@@ -153,6 +153,23 @@ co:
     households:
       text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 below."
       check: [{upto: 0.1, except: ["2025-11", "2025-12"]}, {is: 12, side: below, months: ["2025-11"]}, {is: 3, side: below, months: ["2025-12"]}]
+ct:
+  checked: 2026-12-03
+  source: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov, plus an Out of State row and an Unknown row, which have no region."
+  ratio: "Connecticut's count is of recipients who received benefits in the month and runs up to 1.7 percent above FNA, with no month flagged; the dataset has no household count."
+  series: "The Department refreshes its newest three months each time it publishes, so the latest months here can still change."
+  rows: {one: planning region, many: planning regions}
+  ratio_words: "Connecticut's count is of recipients who received benefits in the month. It is above FNA's in all but three months of 2024, when it is below by under 0.1 percent. The dataset has no household count."
+  ratio_check:
+    persons: [{beyond: 0, side: above, except: ["2024-03", "2024-05", "2024-09"]}, {between: [0, 0.1], side: below, months: ["2024-03", "2024-05", "2024-09"]}]
+  notes_omit: [derived]
+  not_places:
+    "ct:out_of_state": "not a planning region; the dataset's Out of State row"
+    "ct:unknown": "not a planning region; the dataset's Unknown row, printed as 0 (under five) or absent in every month"
+  short:
+    persons:
+      text: "Connecticut's count is within 1.8 percent of FNA's in every month, and above it in most."
+      check: [{within: 1.8}, {beyond: 0, side: above, share: most}]
 fl:
   checked: 2026-12-03
   source: "67 counties, from the Department of Children and Families' monthly caseload workbook. A 68th code, 99, which the source does not explain, holds a few applications and no participation count, so it is in the download and not on this page."

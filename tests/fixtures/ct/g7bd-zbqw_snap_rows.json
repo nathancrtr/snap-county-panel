@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/ct/2026-12-04/g7bd-zbqw.csv.gz",
+  "url": "https://data.ct.gov/api/v3/views/g7bd-zbqw/export.csv",
+  "raw_sha256": "428f5d7d494ee2e2dad5e8f3d7fcee4abbcb96cf7c4c028d2f4d5a8a0e1fc0da",
+  "fetch_date": "2026-12-04",
+  "rows_kept": 8029,
+  "filter": "from the archived file unzipped (23,502,042 bytes, 299,111 rows): the header, every row whose toa is TP09 (7,849, all 46 months), and the July 2025 rows of TBA (33) and TP01 (147), in the export's own order, lines byte for byte as served",
+  "why_this_file": "The first archived copy, from the portal's export address, every field quoted and counts grouped in threes. The parser refuses a file that does not start in January 2023 or skips a month, so every SNAP row is kept. July 2025 is the baseline; January 2023 has no Unknown row and July 2025 prints Unknown as 0; July 2026 holds the smallest town count, Union's 5; the TBA rows are the second SNAP code the parser does not read, and the TP01 rows another program's."
+}

@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/census_ct_cousub_crosswalk/2026-12-04/ct_cou_to_cousub_crosswalk.txt",
+  "url": "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt",
+  "raw_sha256": "13ad002564e30e6dcd1df112fdaa985f2cd0cdb908f7f3017cd2723db294cff8",
+  "fetch_date": "2026-12-04",
+  "filter": "the whole file, bytes unchanged",
+  "why_this_file": "The only file: Connecticut's 169 towns by old county and planning region, with the five rows named County subdivisions not defined and the glossary after the table."
+}
