@@ -82,7 +82,7 @@ def cmd_double_read(args: argparse.Namespace) -> int:
 
 def add_validate(sub: argparse._SubParsersAction) -> None:
     validate = sub.add_parser("validate", help="checks on the parsed data beyond FNA reconciliation").add_subparsers(dest="check", required=True)
-    dr = validate.add_parser("double-read", help="an independent model read of every PDF page the parsers used").add_subparsers(dest="verb", required=True)
+    dr = validate.add_parser("double-read", help="an independent model read of the county-table pages of the PDFs the parsers used").add_subparsers(dest="verb", required=True)
     plan = dr.add_parser("plan", help="list every page, mark the candidates, write the manifest, print the estimate (free)")
     plan.add_argument("--source", action="append", help="a state source id; repeat for more; default every state source")
     plan.add_argument("--all-pages", action="store_true", help="estimate for every page, not only the candidates")
