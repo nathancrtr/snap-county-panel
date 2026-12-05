@@ -208,7 +208,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   flag (decided 2026-10-12). Neither does a source that changes agency or
   format while its count stays the same (decided 2026-12-01 for Louisiana's
   October 2025 and Texas's September 2025; `docs/sources/la.md`, section 11;
-  `docs/sources/tx.md`). Run `scripts/check_series_continuity.py` before
+  `docs/sources/tx.md`). A new form puts the break only on the measures
+  whose count changes level with it (decided 2026-12-04 for California's
+  CF 296 of July 2025, which breaks its recertifications and two
+  expedited-service measures and not its caseload; `docs/sources/ca.md`,
+  *Flags and refusals*). Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
 - A panel state's reconciliation against FNA, its named source defects and

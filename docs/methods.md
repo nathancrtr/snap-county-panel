@@ -128,11 +128,12 @@ every unit has a row in every month.
 Where a state changed what it counts, the first month of the new count is
 flagged `series_break`. The months on either side are kept. Two states'
 participation counts have a break: Illinois in July 2025 and Alabama in May
-2026. California's caseload-movement and recertification measures break in
-July 2025, when the state changed its reporting form; its application counts
-run through. A change of agency or of file format that leaves the count
-alone is not a break: Louisiana's program changed departments in October
-2025 and Texas's series moves from workbooks to a dashboard in September
+2026. California's recertifications and two of its expedited-service
+application counts break in July 2025, when the state's new reporting form
+changed what they count; its caseload movement and other application counts
+run through the new form (decided 2026-12-04). A change of agency or of
+file format that leaves the count alone is not a break: Louisiana's program
+changed departments in October 2025 and Texas's series moves from workbooks to a dashboard in September
 2025, and in neither does any county's count jump or the ratio to FNA change
 level (their notes in `docs/sources/` have the comparison and what it cannot
 show).

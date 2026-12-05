@@ -30,9 +30,11 @@ funding sub-columns; CF 296 owns `applications`, `denials` and `denials_procedur
 dashboard's three counts are read only to check it. Cells are found by label text and must
 land on the documented cell number. The CF 296 flow identities (open = brought forward +
 added = discontinued + end of month; disposed = approved + denied + withdrawn) hold in every
-row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 on the
-Part C and D measures only (the caseload is re-based and recertifications recounted;
-applications run through). A county the `Release Summary` names as not reporting is
+row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 goes on
+the measures whose count changes level with the new form and stays there, Part D's
+recertifications and two Part B measures, `applications_expedited` and
+`applications_expedited_not_entitled` (decided 2026-12-04). The caseload (Part C) and the
+other application measures carry through. A county the `Release Summary` names as not reporting is
 `not_reported` and its month `partial_month`, with Statewide checked as the sum of the rest.
 A negative or fractional count is `source_defect`, and so are four CF 18 county rows CDSS
 printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
@@ -406,7 +408,7 @@ FY 2024-25 file's last items are `9A`, `9B` and
 
 ### Hazards
 
-- **Series break at July 2025 in CF 296.** The form changed (`CF296v2025_07.xls` replaced
+- **New form at July 2025 in CF 296.** The form changed (`CF296v2025_07.xls` replaced
   `CF296v2016_07.xls`). The July 2025 file has 135 cells; FY 2024-25 has 123, with the
   header in row 5 not row 6 and labels `1`, `2` rather than `Cell 1`. Items were
   renumbered (for example discontinuances are Cell 100 now, cell `93` in FY 2024-25), and
@@ -591,13 +593,29 @@ panel (`site/mechanism.py`).
 
 #### Flags and refusals
 
-- **`series_break` at 2025-07 on the Part C and D measures only.** The July
-  2025 form re-bases the caseload (Item 4.b adjusts by 469,760 statewide) and
-  changes what Part D counts: recertifications disposed of go from 110,164 in
-  June 2025 to 146,406 in July, those found ineligible from 885 to 4,109, overdue
-  from 4,999 to 2,053, far beyond Alameda's return (below). Parts A and B run
-  continuously (applications 180,818 to 177,783, denials 72,826 to 73,700). The
-  panel's `SERIES_BREAKS` is per source and so is not used for California.
+- **`series_break` at 2025-07 on Part D and two Part B measures** (decided
+  2026-12-04). The flag goes on the measures whose count changes level with the
+  new form and stays there. The figures here are over the 57 counties that filed
+  both June and July 2025 (Alameda did not file in June; below). Part D:
+  recertifications disposed of go from 110,164 to 141,170, those found ineligible
+  from 885 to 3,984 and overdue from 4,999 to 1,890. Part B: applications
+  processed under expedited service (Item 3) fall from 176,780 to 65,895 and those
+  found not entitled (3.b) from 125,273 to 8,167. Statewide, Item 3 is 81 to 100
+  percent of Item 2, the applications disposed of, in every month read from the
+  2016 form (July 2020 to June 2025) and 35 to 45 percent in every month of the
+  new one; 3.b is Item 3 less 3.a in both. Part A runs continuously
+  (applications 180,818 to 171,610, denials 72,826 to 70,616), and so do the
+  other four Part B measures.
+  The caseload (Part C) carries through, so it has no flag. July's cases brought
+  forward (Item 4) are June's cases at month end (Item 8) within 0.13 percent
+  (3,001,110 against 3,004,915). By county the difference is under 1 percent
+  everywhere but Sacramento (1.5 percent); an ordinary pair of months, August to
+  September 2025, differs by 0.02 percent. Item 4.b's adjustment of 469,760
+  statewide in July 2025 is where Alameda (106,138) and 16 counties that printed
+  0 in Item 4.a (363,622) entered the caseload brought forward; Item 4 is 4.a plus
+  4.b, and neither sub-item is carried. No row carries `before_series_break`,
+  because the panel's `SERIES_BREAKS` is per source and so is not used for
+  California (issue #14).
 - **Not reporting.** The `Release Summary` names the counties missing from a
   month ("Not reporting: Alameda"; CF 18 joins two with "and"). The parser
   requires the counties whose every cell is blank to be exactly those, gives
@@ -698,7 +716,7 @@ statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/sit
 | Panel | Source | Measures |
 |---|---|---|
 | Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
-| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form. Both count CFAP cases and carry `includes_state_funded` |
+| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, because Alameda did not report the months before it. Both count CFAP cases and carry `includes_state_funded` |
 | Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
 | Timeliness | Dashboard `Monthly` sheet | CDSS's two printed rates: approvals not over 30 days, and expedited applications with benefits issued in 1 to 3 days (the arithmetic under *CF 296: applications, denials and timeliness*) |
 
