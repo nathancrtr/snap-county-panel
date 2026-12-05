@@ -64,7 +64,7 @@ From `metrics` (label | tip): `hh` "Total Number of Households" ("SNAP household
 
 ## Pipeline notes (2026-10-07)
 
-Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the archived page; the dashboard is archived as served. The repository's git history is not fetched (not fetched, decided 2026-10-07), so there is one vintage.
+Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the archived page; the dashboard is archived as served. The repository's git history is not fetched (the maintainer declined revision-history fetching for earlier states), so there is one vintage.
 
 **Coverage.** 2025-08 to 2026-08, 13 months, 36 counties plus `or:state`, 37 units. Ten StateRow measures: `households`, `persons`, `benefits_usd`, `persons_age_0_4`, `persons_age_5_17`, `persons_age_18_59`, `persons_age_60plus`, `persons_students`, `persons_homeless`, `persons_disabled`. The age bands differ from `persons` by 0 to 18 in a county and month; they are carried as published. Students, homeless and disabled overlap the age bands and each other.
 
@@ -84,7 +84,7 @@ Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (
 | households | 0.991 to 1.004 | none |
 | benefits_usd | 0.9998 to 1.0105 | none |
 
-July 2025 (FNA only; Oregon has no value): persons 767,566, households 451,563, benefits $140,140,746. Oregon's August 2025 is persons 726,627 (FNA 763,773), households 447,382 (449,774), benefits $140,277,772 (139,457,100). Statewide `sw` equals the county sum in every month. The dashboard says its statewide figures "are built up from the 36 county records", so the equality is not a separate check. The cause of the persons gap is not established (see Open questions). The worst months are April to June 2026 (0.934 to 0.937).
+July 2025 (FNA only; Oregon has no value): persons 767,566, households 451,563, benefits $140,140,746. Oregon's August 2025 is persons 726,627 (FNA 763,773), households 447,382 (449,774), benefits $140,277,772 (139,457,100). Statewide `sw` equals the county sum in every month. The dashboard says its statewide figures "are built up from the 36 county records", so the equality is not a separate check. The cause of the persons gap is not established (see Open questions). The lowest month is August 2026 (0.929, against FNA's initial figure); before it, April to July 2026 ran 0.934 to 0.937.
 
 Rechecked 2026-12-04: the shortfall has widened from 4.9 percent in August 2025 to 7.1 percent in August 2026 (against FNA's initial figure), while households stay within 1.5 percent.
 

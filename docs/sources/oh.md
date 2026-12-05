@@ -43,8 +43,10 @@ The report has 85 places for Ohio's 88 counties: 83 single counties and two
 combined units.
 "South Central" is the joint agency for Hocking, Ross and Vinton counties.
 "Def/Paulding" is Defiance and Paulding, which were one agency from 2013, the
-Defiance/Paulding Consolidated Department of Job and Family Services, with an
-office in each county, until the two separated on July 1, 2026; the table misprints it "Def/Paudling" in some months.
+Defiance/Paulding Consolidated Department of Job and Family Services, until
+the two separated on July 1, 2026. Each county's office stayed at its address
+through the separation, in Defiance and in Paulding (Crescent-News, July 6,
+2026). The table misprints the unit "Def/Paudling" in some months.
 The combined units have no county FIPS code; `crosswalk/oh.py` lists their
 counties. Two more rows are not places. "No Caseworker Assigned" holds cases with no
 county caseworker, counted in the statewide total; it is unit
@@ -90,9 +92,10 @@ to say so. Benefits issued in one month may pay for the next: the October
 2025 report says November's benefits are normally issued in October. If
 that holds every month, each Ohio month is one month earlier than the month
 its benefits pay for. A study comparing Ohio with FNA or with another state
-could try shifting it by one; the FNS-388 does not say which month an early
-issuance is counted in, and only some state sources say they count by
-benefit month (Texas and Colorado among them). The comparison with FNA fits either reading
+could try shifting it by one. The FNS-388's instructions do not say which
+month an early issuance is counted in. Texas's workbooks name their month a
+benefit month; Colorado's, which equal FNA's figures in most months, do
+not say. The comparison with FNA fits either reading
 about equally well, so the panel keeps the months as printed.
 
 ## 5. Months

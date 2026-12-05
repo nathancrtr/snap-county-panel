@@ -4,11 +4,14 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 
 ## In brief
 
-Reconciled 2026-10-07. Persons and households are within 2% of FNA in every month FNA has
-published, and no row carries `fns_gap`. Benefit dollars are more than 2% above FNA in
-March, April and September 2023 (1.034, 1.027, 1.026); dollars do not set `fns_gap`
-(decided 2026-10-12), so those months carry no flag. August 2026 is a one-month spike in
-every measure, unexplained, and its rows carry `unexplained_spike` (decided 2026-10-12).
+Reconciled 2026-10-07; the facts below were decided 2026-10-12. Wisconsin is within 2%
+except three 2023 benefits months; August 2026 is a one-month spike in every measure,
+unexplained, and its rows carry `unexplained_spike`.
+
+In the panel as of 2026-12-04, persons and households are within 2% of FNA in every month
+FNA has published, and no row carries `fns_gap`. The three benefits months are March, April
+and September 2023 (1.034, 1.027, 1.026). Dollars do not set `fns_gap`, so those months
+carry no flag.
 
 Wisconsin's eight tribal units other than Menominee have null `county_fips`; Menominee is
 county 55078.
@@ -95,7 +98,7 @@ FNA state monthly runs to 2026-06, so 2026-07 to 2026-09 are `fns_missing` (9 mo
 
 Rechecked 2026-12-04: the three ratios are unchanged, but the months are not flagged. Since the 2026-10-12 decision benefit dollars never set `fns_gap`, and all three ratios are inside the 0.95 to 1.60 guard for `fns_benefits_diverge`. No Wisconsin row carries either flag.
 
-The State Total row alone against FNA: persons 0.9958 to 1.0085, households 1.0000 to 1.0146, benefits 1.0000 to 1.0344 (same three months). July 2025 State Total: 674,250 persons, 361,464 households, $109,818,243. Benefits run above FNA in the same direction as New York and South Carolina, the direction expected if FNA's "Cost" is net of returns and expungements and the state's figure is not; the three months more than 2% above FNA follow the end of the emergency allotments in February 2023 and are probably the same definitional difference, unconfirmed. The county sum does not equal the State Total for persons and households (that is the movers footnote), so there is no exact internal check as for SC; the only check the parser makes is the sign (a persons or households unit sum below the total is refused). The benefits unit sum is not compared with the State Total; by hand it is within $50 of it through September 2026 and $66 under it in October 2026.
+The State Total row alone against FNA: persons 0.9958 to 1.0085, households 1.0000 to 1.0146, benefits 1.0000 to 1.0344 (same three months). July 2025 State Total: 674,250 persons, 361,464 households, $109,818,243. Benefits run above FNA in the same direction as New York and South Carolina, the direction expected if FNA's "Cost" is net and the state's figure is not. The reading the evidence best supports is that FNA's figure is net of returns and expungements and leaves out some replacements (`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. The three months more than 2% above FNA follow the end of the emergency allotments in February 2023 and are probably the same definitional difference, unconfirmed. The county sum does not equal the State Total for persons and households (that is the movers footnote), so there is no exact internal check as for SC; the only check the parser makes is the sign (a persons or households unit sum below the total is refused). The benefits unit sum is not compared with the State Total; by hand it is within $50 of it through September 2026 and $66 under it in October 2026.
 
 ### Flags and refusals
 

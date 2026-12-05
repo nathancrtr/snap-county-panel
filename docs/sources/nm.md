@@ -52,7 +52,7 @@ PDF only, 68 pages (69 in January 2024): the agency-wide *Monthly Statistical Re
 
 ## 6. Hazards
 
-- Fetch: no blocking. 200 with the project agent for the landing page, the API, the PDFs and Wayback, so the browser agent was not needed. On 2026-10-15 the file lists came from a third-party AWS API Gateway endpoint, keyed by folder ids embedded in the page. The three folders without a widget id (2021 to 2023) list with the folder id alone. What broke was the page. By 2026-12-04 the agency had replaced it with a page of plain links at a new address, and a fetch built on the widget markup would have found nothing.
+- Fetch: no blocking. 200 with the project agent for the landing page, the API, the PDFs and Wayback, so the browser agent was not needed. On 2026-10-15 the file lists came from a third-party AWS API Gateway endpoint, keyed by folder ids embedded in the page. The three folders without a widget id (2021 to 2023) list with the folder id alone. By 2026-12-04 the agency had replaced the page with a page of plain links at a new address, and a fetch built on the widget markup would have found nothing.
 - Upload timestamps suggest late posting or replacement in place. April, May and June 2026 all show 2026-08-26 14:23, and October 2024 shows 2025-03-26, after November and December 2024. Whether a replacement keeps its `fileId` is unknown. Archive by content hash.
 - Revisions: the August 2025 value in the August 2026 report matches the August 2025 report (statewide 249,815; Northeast Bernalillo 23,380; Santa Fe 13,962). That is one comparison only.
 - Office reassignments (see §3) make office series discontinuous. Zeros appear in active offices (Jan-23: Guadalupe 0, Roosevelt 0, Sierra 0).

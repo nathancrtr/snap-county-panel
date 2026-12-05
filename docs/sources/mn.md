@@ -135,7 +135,9 @@ November 2025 on households.
 Benefits match within 0.5% in most months (July 2025: $72,517,992 against
 FNA $72,185,948, 1.0046) and are 10 to 32% above FNA in February, April, May and July 2023
 and April 2024 (12.1, 28.0, 10.0, 31.6 and 16.3%), months where FNA's figure dips
-while Minnesota's series is smooth (as for Florida and Indiana). In June and August
+(as for Florida and Indiana). In four of them Minnesota's figure moves less than 2% from
+the month before. April 2023 is the exception, when Minnesota's dollars fall 42% from
+March and FNA's fall 54%. In June and August
 2023 FNA's figure is the higher one. Minnesota is 4.0% and 8.6% below, and August
 2023 is the one `fns_benefits_diverge` month. July
 2025: 231,053 households (FNA 237,003), 436,518 persons (FNA 451,007). The

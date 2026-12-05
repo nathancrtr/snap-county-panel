@@ -93,6 +93,7 @@ confirms that the two files hold one count.
 Benefit dollars run about 1 percent above FNA's (median 1.014), and by more
 than 2 percent in 25 of 82 months, almost all from 2021 to early 2024. No month falls outside the
 0.95 to 1.60 guard. OTDA's figure is every non-canceled issuance in the
-month, and FNA's reads as net of returns and expungements (FNA does not say
-which line of its form it publishes); `docs/notes/ny-benefits-gap.md`
-traces the difference month by month.
+month. The reading the evidence best supports is that FNA's figure is net of
+returns and expungements and leaves out some replacements; neither FNA nor
+most states document it. `docs/notes/ny-benefits-gap.md` traces the
+difference month by month.

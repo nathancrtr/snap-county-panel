@@ -198,11 +198,18 @@ lowest dashboard month but inside the guard. August and September 2026 are
 `fns_missing`. The series has 69 `fns_gap` and 10 `fns_benefits_diverge`
 month-measures.
 
+Rechecked 2026-12-04 (FNA's file of 2026-12-03, where August 2026 is FNA's
+initial figure): August 2026 is persons 1.040 (2,832,758 against
+2,724,902), households 1.034 (1,329,745 against 1,285,510), both `fns_gap`,
+and benefits 0.964 ($475,002,087 against $492,799,169), inside the guard.
+September and October 2026 are `fns_missing`. The series has 71 `fns_gap`
+and 10 `fns_benefits_diverge` month-measures.
+
 **Still open.** Why Tableau labels the month "Fiscal Month" when the
 figures are benefit months. The June 2026 ratio (1.040) is the widest
 since February 2024 (1.048, the widest month apart from July 2023) and the widest of the
-dashboard months, and July's (1.039) holds level; whether the gap widens as
-the caseload falls is worth another look when FNA publishes August and
+dashboard months, and July and August (1.039 and 1.040) hold level. Whether
+the gap widens as the caseload falls is worth another look when FNA publishes
 September 2026.
 
 ## The September 2025 change of source (2026-12-01)
