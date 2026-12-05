@@ -83,6 +83,10 @@ $82,948,889.
   posted 02/28/2023). Web search surfaces a December 2019 bulletin URL of the same
   pattern, but that URL now returns an HTML page, not a PDF; nothing before 2023 is
   confirmed retrievable.
+  Rechecked 2026-12-04: the Wayback Machine's copy of the Documents Center from
+  2025-10-16 offers Statistical Bulletin years from 2006 to 2025, and its copy from
+  2026-10-22 offers only 2023 to 2026. The Wayback Machine holds the bulletins from May
+  2015 to December 2022 as PDFs, 92 months; none is archived here.
 - Latest: August 2026 (posted 09/21/2026). July 2025 exists. All months Jan 2026 to Aug
   2026 exist. Publication lag is roughly 3 to 7 weeks after month end.
 
@@ -94,6 +98,11 @@ $82,948,889.
   PDFs. The Wayback Machine has no captures of the index or the July 2025 and June 2026
   PDFs (availability API checked 2026-10-02). Archiving needs a browser-driven fetch
   (Playwright with a persistent profile, or a manual download), not httpx.
+  Rechecked 2026-12-04: the Wayback Machine held the July 2025 bulletin from
+  2025-10-19, the same bytes as the archived copy, and the June 2026 one from
+  2026-09-11 under its `?time=` address. It holds 39 of the 46 archived months.
+  October and November 2025, May 2026 and July to October 2026 have no capture, so
+  each new bulletin still needs a browser-driven fetch.
 - File naming changed in Jan 2026 (padding dropped) and Jun 2026 (camel case).
 - Page layout changed: the county detail sat on page 6 in July 2025 (after a "rolling
   10 year view" chart) and on page 5 in August 2026 ("rolling 5 year view"). Locate the

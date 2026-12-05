@@ -36,8 +36,9 @@ of the old DPA site. Status `unverified`.
   answered 200 with `numberMatched` 0. A request to the same path on
   `gis.data.alaska.gov` was answered with a 301 that was not followed, so
   that portal was not searched.
-- One URL holds the dashboard. It is a single file name that is overwritten
-  each month (see §6), so there is no per-month URL pattern.
+- One URL holds the dashboard. It is a single file name that is replaced in
+  place, at uneven intervals (see §6), so there is no per-month URL pattern and
+  no assurance that every month is posted.
 
 ## 2. Format
 
@@ -115,6 +116,13 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   survive only as long as the file isn't replaced (the project keeps no copy,
   because nothing in the pipeline reads it), and Wayback has a single
   capture since the 2025 move to `/media/`.
+  Rechecked 2026-12-04: replacement is not monthly. Wayback's seven captures from
+  2025-11-16 to 2026-04-23 are all the edition of 2025-11-04 (September and July
+  2025), so no edition was posted for more than five months. The later editions
+  known are those of 2026-10-14 and 2026-11-07 (July and September 2026). At the old
+  address one edition (September 2024 Preliminary, July 2024 Final) was served
+  unchanged from 2024-11-12 to 2025-03-09. The months in between may never have been
+  posted.
 - **Revisions:** each month first appears as "Preliminary", which excludes
   Child Care ("Preliminary version does not include Child Care"), and later as
   "Final". The SNAP count can change between the two (not compared here).
@@ -126,8 +134,13 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   the August 2026 values. The cause was not investigated.
 - The only sub-state SNAP counts seen in searches were Census SAIPE annual
   borough/census-area series republished on FRED (e.g.
-  https://fred.stlouisfed.org/data/CBR02110AKA647NCEN). They are federal model
-  inputs, annual and outside the state agency, so they were not opened. A
+  https://fred.stlouisfed.org/data/CBR02110AKA647NCEN). They were not opened on
+  2026-10-15. They are Census's inputs to its SAIPE model, for most states a July
+  count of SNAP recipients by county, here by borough or census area. Census's SAIPE
+  documentation says the counts come from USDA where it has them and otherwise
+  directly from state offices, and FNA's county file has a single statewide row for
+  Alaska, so these very likely come from DPA. The newest year was not checked (a
+  Wayback copy of the Juneau series runs to 2021). A
   2023 SNAP-Ed needs assessment PDF
   (https://health.alaska.gov/dpa/Documents/dpa/programs/Nutrition/SNAP-ED/Alaska-2023-SNAP-Ed-Needs-Assessment.pdf)
   was described in a search snippet as having an FY2022 enrollment figure by
