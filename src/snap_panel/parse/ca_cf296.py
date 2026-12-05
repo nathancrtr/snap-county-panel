@@ -28,15 +28,17 @@ go from 110,164 to 141,170 and those found ineligible from 885 to 3,984.
 In Part B, applications processed under expedited service go from 176,780
 to 65,895 and those found not entitled from 125,273 to 8,167. Statewide,
 Item 3 is 81 to 100 percent of Item 2, the applications disposed of, in
-every month read from the 2016 form (July 2020 to June 2025; June 2025:
-176,780 of 176,831) and 35 to 45 percent in every month of the new one;
-3.b is Item 3 less 3.a in both.
-Part A, the other four Part B measures and the Part C caseload carry
-through. July's cases brought forward (Item 4) are June's cases at month
+the 44 of the 60 months read from the 2016 form (July 2020 to June 2025)
+whose Statewide row prints both (June 2025: 176,780 of 176,831), and 35 to
+45 percent in every month of the new one; 3.b is Item 3 less 3.a in both.
+The labels are worded the same in both forms, and what the change comes
+from is not known. Part A, the other four Part B measures and the Part C
+caseload carry through. July's cases brought forward (Item 4) are June's cases at month
 end (Item 8) within 0.13 percent over those 57 counties (3,001,110 against
 3,004,915). Item 4.b's adjustment of 469,760 statewide in July 2025 is the
-caseload Alameda and 16 counties entered there instead of in 4.a (each
-printed 0 in 4.a), and neither sub-item is carried.
+caseload Alameda (106,138) and 16 counties that printed 0 in 4.a (367,414)
+entered there, net of the other 41 counties' adjustments (−3,792); neither
+sub-item is carried.
 
 Parts C and D count CalFresh cases and cases of the state-funded California
 Food Assistance Program (CFAP) together, so their rows carry

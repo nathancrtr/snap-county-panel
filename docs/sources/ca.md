@@ -601,19 +601,22 @@ panel (`site/mechanism.py`).
   from 885 to 3,984 and overdue from 4,999 to 1,890. Part B: applications
   processed under expedited service (Item 3) fall from 176,780 to 65,895 and those
   found not entitled (3.b) from 125,273 to 8,167. Statewide, Item 3 is 81 to 100
-  percent of Item 2, the applications disposed of, in every month read from the
-  2016 form (July 2020 to June 2025) and 35 to 45 percent in every month of the
-  new one; 3.b is Item 3 less 3.a in both. Part A runs continuously
-  (applications 180,818 to 171,610, denials 72,826 to 70,616), and so do the
-  other four Part B measures.
+  percent of Item 2, the applications disposed of, in the 44 of the 60 months
+  read from the 2016 form (July 2020 to June 2025) whose Statewide row prints
+  both, and 35 to 45 percent in every month of the new one; 3.b is Item 3 less
+  3.a in both. The items' labels are worded the same in both forms, and no
+  instructions for either form are archived, so what the change of level comes
+  from is not known. Part A runs continuously (applications 180,818 to 171,610,
+  denials 72,826 to 70,616), and so do the other four Part B measures.
   The caseload (Part C) carries through, so it has no flag. July's cases brought
   forward (Item 4) are June's cases at month end (Item 8) within 0.13 percent
   (3,001,110 against 3,004,915). By county the difference is under 1 percent
   everywhere but Sacramento (1.5 percent); an ordinary pair of months, August to
   September 2025, differs by 0.02 percent. Item 4.b's adjustment of 469,760
   statewide in July 2025 is where Alameda (106,138) and 16 counties that printed
-  0 in Item 4.a (363,622) entered the caseload brought forward; Item 4 is 4.a plus
-  4.b, and neither sub-item is carried. No row carries `before_series_break`,
+  0 in Item 4.a (367,414) entered the caseload brought forward, less the other 41
+  counties' adjustments, which net to −3,792. Item 4 is 4.a plus 4.b in every
+  July 2025 row, and neither sub-item is carried. No row carries `before_series_break`,
   because the panel's `SERIES_BREAKS` is per source and so is not used for
   California (issue #14).
 - **Not reporting.** The `Release Summary` names the counties missing from a
