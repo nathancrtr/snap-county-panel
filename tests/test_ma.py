@@ -4,7 +4,10 @@
 import datetime as dt
 import io
 import json
+import re
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import httpx
 import openpyxl
@@ -15,7 +18,7 @@ from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.ma import INDEX_URL, MissingMonths, UnreadLinks, discover_reports, fetch_ma, links, months_through, served_name
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.ma import BASE_HEADER, blank_below, county_lookup, parse_files, parse_workbook
+from snap_panel.parse.ma import BASE_HEADER, blank_below, county_lookup, parse_files, parse_workbook, read_withheld
 from snap_panel.site.dictionary import FLAGS
 
 FIX = Path(__file__).parent / "fixtures" / "ma"
@@ -277,9 +280,10 @@ def test_july_2025_counties_read_by_eye(july):
         assert (hh.value, p.value) == (cases, clients), name
         # Named as the Census file names the county, less " County", not in the report's capitals.
         assert hh.source_unit_name == p.source_unit_name == name.title() and hh.county_fips == fips and hh.state_fips == "25"
-    assert sum(r.value for r in july if r.measure == "households") == JULY_2025_GRAND_TOTAL[0]
-    assert sum(r.value for r in july if r.measure == "persons") == JULY_2025_GRAND_TOTAL[1]
-    assert len(july) == 28 and {r.measure for r in july} == {"households", "persons"}
+    counties = [r for r in july if r.county_fips]
+    assert sum(r.value for r in counties if r.measure == "households") == JULY_2025_GRAND_TOTAL[0]
+    assert sum(r.value for r in counties if r.measure == "persons") == JULY_2025_GRAND_TOTAL[1]
+    assert len(july) == 30 and {r.measure for r in july} == {"households", "persons"}
     assert {r.month for r in july} == {"2025-07"} and {r.source_id for r in july} == {"ma"}
     check_unique(july)
 
@@ -300,8 +304,67 @@ def test_july_2025_nantucket_and_dukes_from_the_raw_rows(july):
 
 
 def test_every_county_omits_withheld_rows_in_both_fixtures(july, january):
-    assert all(r.flags == ("omits_withheld",) and r.value is not None for r in [*july, *january])
+    counties = [r for r in [*july, *january] if r.county_fips]
+    assert len(counties) == 56
+    assert all(r.flags == ("omits_withheld",) and r.value is not None for r in counties)
     assert "suppressed" not in {f for r in [*july, *january] for f in r.flags}
+
+
+# The "Suppressed Counts" text box, read by eye from each fixture (Excel's view of the sheet
+# `Reported Month Caseload Data `): its "SNAP Cases:" and "SNAP Clients:" lines.
+#   July 2025:     "SNAP Cases:     1,406"  "SNAP Clients:   1,105"
+#   January 2023:  "SNAP Cases:     1,595"  "SNAP Clients:   1,242"
+WITHHELD = {"2025-07": (1406, 1105), "2023-01": (1595, 1242)}
+
+
+@pytest.mark.parametrize("month", ["2025-07", "2023-01"])
+def test_the_withheld_counts_are_a_row_with_no_county(july, january, month):
+    rows = {"2025-07": july, "2023-01": january}[month]
+    hh, p = _one(rows, "ma:suppressed", "households"), _one(rows, "ma:suppressed", "persons")
+    assert (hh.value, p.value) == WITHHELD[month]
+    assert hh.county_fips is None and hh.state_fips == "25" and hh.source_unit_name == p.source_unit_name == "Suppressed Counts"
+    # Printed, not built, and leaving nothing out: no flag.
+    assert hh.flags == p.flags == ()
+    assert len([r for r in rows if r.county_fips is None]) == 2
+
+
+def test_july_2025_state_sum_is_the_counties_and_the_withheld_counts(july):
+    # The workbook's Grand Total (County Summary, filtered to SNAP that month) is 658,265 cases and
+    # 1,072,984 clients, the printed cells alone; the Metadata sheet says the box's counts "should be
+    # added to the total cases and clients count per program".
+    assert sum(r.value for r in july if r.measure == "households") == 658265 + 1406 == 659671
+    assert sum(r.value for r in july if r.measure == "persons") == 1072984 + 1105 == 1074089
+
+
+def _redrawn(path: Path, edit) -> bytes:
+    """The fixture's bytes with edit(name, text) applied to each drawing part and sheet relationship part."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(path) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            data = src.read(item)
+            if item.filename.startswith(("xl/drawings/drawing", "xl/worksheets/_rels/")):
+                data = edit(item.filename, data.decode("utf-8")).encode("utf-8")
+            dst.writestr(item, data)
+    return out.getvalue()
+
+
+def test_july_2025_box_moved_off_the_raw_sheet_is_refused():
+    # In the fixture the raw-data sheet is sheet9.xml and its drawing drawing8.xml (read by eye from
+    # the package). Taking the drawing's relationship away leaves the box on five other sheets only.
+    rels = "xl/worksheets/_rels/sheet9.xml.rels"
+    with zipfile.ZipFile(JUL25) as z:
+        assert "../drawings/drawing8.xml" in z.read(rels).decode()
+    moved = _redrawn(JUL25, lambda name, text: re.sub(r'<Relationship [^>]*drawing8\.xml"/>', "", text) if name == rels else text)
+    with pytest.raises(ParseError, match=r"2025-07: Reported Month Caseload Data: 0 text boxes headed 'Suppressed Counts' on the sheet; sheets with one: \['City-Town Summary'"):
+        parse_workbook(moved, month="2025-07", vintage="v", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_july_2025_a_figure_changed_on_the_raw_sheet_alone_is_refused():
+    changed = _redrawn(JUL25, lambda name, text: text.replace("1,406", "1,416") if name == "xl/drawings/drawing8.xml" else text)
+    with pytest.raises(ParseError, match=r"SNAP \{'CASES': 1416, 'CLIENTS': 1105\} is in 1 of the workbook's 6 copies"):
+        read_withheld(changed)
+    # Changed in every copy, it is read.
+    assert read_withheld(_redrawn(JUL25, lambda name, text: text.replace("1,406", "1,416"))) == {"CASES": 1416, "CLIENTS": 1105}
 
 
 def test_january_2023_is_summed_from_the_snap_rows_alone(january):
@@ -316,9 +379,11 @@ def test_january_2023_is_summed_from_the_snap_rows_alone(january):
     assert _one(january, "ma:25019", "households").value == 249
     assert _one(january, "ma:25019", "persons").value == 419 + 12
     # The workbook's `Program-Breakdown` sheet prints SNAP 646,656 cases and 1,068,558 clients.
-    assert sum(r.value for r in january if r.measure == "households") == 646656
-    assert sum(r.value for r in january if r.measure == "persons") == 1068558
-    assert len(january) == 28 and {r.source_unit_id for r in january} == {f"ma:{fips}" for _, fips, _, _ in JULY_2025_COUNTY_SUMMARY}
+    counties = [r for r in january if r.county_fips]
+    assert sum(r.value for r in counties if r.measure == "households") == 646656
+    assert sum(r.value for r in counties if r.measure == "persons") == 1068558
+    assert len(january) == 30
+    assert {r.source_unit_id for r in counties} == {f"ma:{fips}" for _, fips, _, _ in JULY_2025_COUNTY_SUMMARY}
 
 
 def test_a_workbook_under_the_wrong_month_is_refused():
@@ -344,7 +409,40 @@ def _base_rows() -> list[list]:
     return rows
 
 
-def _book(rows: list[list], header=BASE_HEADER + ("LOCAL_OFFICE",), sheets=("Reported Month Caseload Data ",), beside=None) -> bytes:
+def _box(cases: str = "0", clients: str = "0") -> list[str]:
+    """A "Suppressed Counts" box's paragraphs, in the order and spacing the archived ones print."""
+    return ["Special Information: JULY25.CASELOAD", "", "Please note that aggregated cases and clients counts fewer than 11 appear as "
+            '"Blank" to protect privacy.', "", "Suppressed Counts", "", f"SNAP Cases:     {cases}", f"SNAP Clients:   {clients}", "",
+            "TAFDC Cases:   1,513", "TAFDC Clients: 1,342   ", "", "EAEDC Cases:   1,603", "EAEDC Clients: 1,618"]
+
+
+_XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+
+
+def _drawn(book: bytes, boxes: dict[int, list[list[str]]]) -> bytes:
+    """An openpyxl workbook with text boxes drawn on its sheets: sheet number (1 for the first) ->
+    each box's paragraphs. Each sheet gets a drawing part and a relationship to it, as Excel writes them."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(book)) as src, zipfile.ZipFile(out, "w") as dst:
+        for item in src.infolist():
+            dst.writestr(item, src.read(item))
+        for n, shapes in boxes.items():
+            assert f"xl/worksheets/_rels/sheet{n}.xml.rels" not in src.namelist()
+            dst.writestr(f"xl/worksheets/_rels/sheet{n}.xml.rels",
+                         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" '
+                         f'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing{n}.xml"/></Relationships>')
+            sps = "".join("<xdr:twoCellAnchor><xdr:sp><xdr:txBody>"
+                          + "".join(f"<a:p><a:r><a:t>{escape(p)}</a:t></a:r></a:p>" if p else "<a:p/>" for p in paras)
+                          + "</xdr:txBody></xdr:sp></xdr:twoCellAnchor>" for paras in shapes)
+            dst.writestr(f"xl/drawings/drawing{n}.xml", f'<xdr:wsDr xmlns:xdr="{_XDR}" xmlns:a="{_A}">{sps}</xdr:wsDr>')
+    return out.getvalue()
+
+
+def _book(rows: list[list], header=BASE_HEADER + ("LOCAL_OFFICE",), sheets=("Reported Month Caseload Data ",), beside=None,
+          boxes: dict[int, list[list[str]]] | None = None) -> bytes:
+    """A workbook of a cover sheet (sheet 1) and the given sheets (2 on). boxes: the text boxes drawn
+    on each sheet by number; by default one box on each of the given sheets, with no count withheld."""
     wb = openpyxl.Workbook()
     wb.active.title = "Report Cover"
     for title in sheets:
@@ -356,7 +454,7 @@ def _book(rows: list[list], header=BASE_HEADER + ("LOCAL_OFFICE",), sheets=("Rep
             ws.cell(row=11, column=16, value=beside)
     buf = io.BytesIO()
     wb.save(buf)
-    return buf.getvalue()
+    return _drawn(buf.getvalue(), boxes if boxes is not None else {n: [_box()] for n in range(2, len(sheets) + 2)})
 
 
 def _parse(rows: list[list], month: str = "2025-07", **kw):
@@ -371,7 +469,8 @@ def _with(index: int, column: int, value) -> list[list]:
 
 def test_the_built_workbook_parses_and_other_programs_are_not_counted():
     rows = _parse(_base_rows())
-    assert len(rows) == 28
+    assert len(rows) == 30
+    assert [(r.measure, r.value, r.county_fips) for r in rows if r.source_unit_id == "ma:suppressed"] == [("households", 0, None), ("persons", 0, None)]
     barnstable = [r for r in rows if r.source_unit_name == "Barnstable"]
     assert [(r.measure, r.value, r.flags) for r in barnstable] == [("households", 100, ()), ("persons", 150, ())]  # not 140 and 240
     # The layout before August 2023, without LOCAL_OFFICE, reads the same.
@@ -382,23 +481,25 @@ def test_a_blank_count_is_left_out_and_flagged_on_its_own_measure():
     rows = _base_rows()
     rows.append([JULY_1, "SNAP", "TOWN 0", "CLOSED", "01000", NAMES[0], None, 12, "Some TAO - DTA"])  # cases withheld, clients printed
     rows.append([JULY_1, "SNAP", "TOWN 1", "CLOSED", "01001", NAMES[1], None, None, "Some TAO - DTA"])
-    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(rows)}
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(rows, boxes={2: [_box("15", "4")]})}
     assert (out[NAMES[0], "households"].value, out[NAMES[0], "households"].flags) == (100, ("omits_withheld",))
     assert (out[NAMES[0], "persons"].value, out[NAMES[0], "persons"].flags) == (162, ())  # ACTIVE plus CLOSED, nothing withheld
     assert (out[NAMES[1], "households"].value, out[NAMES[1], "persons"].value) == (101, 151)
     assert out[NAMES[1], "households"].flags == out[NAMES[1], "persons"].flags == ("omits_withheld",)
     assert out[NAMES[2], "persons"].flags == ()
     assert FLAGS["omits_withheld"][0] == "series" and "suppressed" not in out[NAMES[1], "persons"].flags
+    assert (out["SUPPRESSED COUNTS", "households"].value, out["SUPPRESSED COUNTS", "persons"].value) == (15, 4)
+    assert out["SUPPRESSED COUNTS", "households"].flags == ()
 
 
 def test_a_county_with_every_cell_blank_is_null_not_zero():
-    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(_with(13, 6, None))}  # WORCESTER's only CASES cell
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(_with(13, 6, None), boxes={2: [_box("7")]})}  # WORCESTER's only CASES cell
     assert (out["WORCESTER", "households"].value, out["WORCESTER", "households"].flags) == (None, ("suppressed",))
     assert (out["WORCESTER", "persons"].value, out["WORCESTER", "persons"].flags) == (163, ())
 
 
 def test_a_stray_blank_cell_beside_the_table_is_read_past_and_a_filled_one_is_refused():
-    assert len(_parse(_base_rows(), beside=" ")) == 28  # every workbook from January 2024 has a single space in P11
+    assert len(_parse(_base_rows(), beside=" ")) == 30  # every workbook from January 2024 has a single space in P11
     with pytest.raises(ParseError, match=r"row 11: filled cells beside the table: \['note'\]"):
         _parse(_base_rows(), beside="note")
 
@@ -464,7 +565,7 @@ def test_a_county_with_no_snap_row_is_refused():
 
 def test_a_data_row_after_a_blank_row_is_refused():
     rows = _base_rows()
-    assert len(_parse([*rows, [None] * 9, [None] * 9])) == 28  # the sheets end in hundreds of blank rows
+    assert len(_parse([*rows, [None] * 9, [None] * 9])) == 30  # the sheets end in hundreds of blank rows
     with pytest.raises(ParseError, match=r"row 18: a data row after the blank row 17"):
         _parse([*rows, [None] * 9, [JULY_1, "SNAP", "TOWN 99", "ACTIVE", "01099", NAMES[0], 50, 60, "Some TAO - DTA"]])
 
@@ -484,7 +585,89 @@ def test_a_missing_or_doubled_raw_sheet_is_refused():
         _parse(_base_rows(), sheets=("County Summary",))
     with pytest.raises(ParseError, match="2 sheets named"):
         _parse(_base_rows(), sheets=("Reported Month Caseload Data ", "Reported Month Caseload Data"))
-    assert len(_parse(_base_rows(), sheets=("Reported Month Caseload Data",))) == 28  # with or without the trailing space
+    assert len(_parse(_base_rows(), sheets=("Reported Month Caseload Data",))) == 30  # with or without the trailing space
+
+
+def _blank_rows() -> list[list]:
+    """The base rows and two CLOSED rows: three blank CASES cells and two blank CLIENTS cells."""
+    rows = _base_rows()
+    rows.append([JULY_1, "SNAP", "TOWN 0", "CLOSED", "01000", NAMES[0], None, None, "Some TAO - DTA"])
+    rows.append([JULY_1, "SNAP", "TOWN 1", "CLOSED", "01001", NAMES[1], None, None, "Some TAO - DTA"])
+    rows.append([JULY_1, "SNAP", "TOWN 2", "CLOSED", "01002", NAMES[2], None, 14, "Some TAO - DTA"])
+    return rows
+
+
+@pytest.mark.parametrize("cases, clients, month", [("3", "2", "2025-07"), ("30", "20", "2025-07"), ("33", "22", "2023-05")])
+def test_the_withheld_figures_lie_within_what_the_blank_cells_hold(cases, clients, month):
+    # At least 1 a blank cell, and at most 10, or 11 through May 2023.
+    rows = _blank_rows() if month == "2025-07" else [[dt.datetime(2023, 5, 1), *r[1:8]] for r in _blank_rows()]
+    kw = {} if month == "2025-07" else {"header": BASE_HEADER}
+    out = _parse(rows, month=month, boxes={2: [_box(cases, clients)]}, **kw)
+    assert [r.value for r in out if r.source_unit_id == "ma:suppressed"] == [int(cases), int(clients)]
+
+
+@pytest.mark.parametrize("cases, clients, message", [
+    ("2", "2", r"box's SNAP Cases: 2 is not what its 3 blank SNAP CASES cells can hold, 1 to 10 each"),
+    ("31", "2", r"box's SNAP Cases: 31 is not what its 3 blank SNAP CASES cells can hold"),
+    ("3", "21", r"box's SNAP Clients: 21 is not what its 2 blank SNAP CLIENTS cells can hold"),
+    ("3", "1", r"box's SNAP Clients: 1 is not"),
+])
+def test_withheld_figures_the_blank_cells_cannot_hold_are_refused(cases, clients, message):
+    with pytest.raises(ParseError, match=r"2025-07: Reported Month Caseload Data: the 'Suppressed Counts' " + message):
+        _parse(_blank_rows(), boxes={2: [_box(cases, clients)]})
+
+
+@pytest.mark.parametrize("figure", ["1,4O6", "1.406", "1 406", "", "-3", "about 10", "14,06"])
+def test_a_withheld_figure_that_is_not_a_whole_number_is_refused(figure):
+    with pytest.raises(ParseError, match=r"2025-07: Reported Month Caseload Data: the 'Suppressed Counts' box: SNAP Cases: .* is not a whole number"):
+        _parse(_base_rows(), boxes={2: [_box(cases=figure)]})
+
+
+def test_a_withheld_figure_with_or_without_thousands_commas_is_read():
+    assert read_withheld(_book(_base_rows(), boxes={2: [_box("1,406", "989")]})) == {"CASES": 1406, "CLIENTS": 989}
+    assert read_withheld(_book(_base_rows(), boxes={2: [_box("1406", "989")]})) == {"CASES": 1406, "CLIENTS": 989}
+
+
+def test_a_box_missing_or_doubled_on_the_raw_sheet_is_refused():
+    with pytest.raises(ParseError, match=r"2025-07: Reported Month Caseload Data: 0 text boxes headed 'Suppressed Counts' on the sheet; sheets with one: \['Report Cover'\]"):
+        _parse(_base_rows(), boxes={1: [_box()]})  # on the cover alone
+    with pytest.raises(ParseError, match=r"0 text boxes headed 'Suppressed Counts' on the sheet; sheets with one: \[\]"):
+        _parse(_base_rows(), boxes={2: [[p for p in _box() if p != "Suppressed Counts"]]})  # the heading gone
+    with pytest.raises(ParseError, match=r"2 text boxes headed 'Suppressed Counts' on the sheet"):
+        _parse(_base_rows(), boxes={2: [_box(), _box()]})
+    # Another text box on the sheet, without the heading, is not read; nor is one whose paragraph
+    # only contains the words (the cover's "The suppressed total counts ... are included").
+    assert len(_parse(_base_rows(), boxes={2: [["Special Information:", "SNAP Cases: 5"], _box()]})) == 30
+    mention = ["Suppressed Counts are listed in the box below.", "SNAP Cases:     5", "SNAP Clients:   5"]
+    assert [r.value for r in _parse(_base_rows(), boxes={2: [mention, _box()]}) if r.source_unit_id == "ma:suppressed"] == [0, 0]
+
+
+@pytest.mark.parametrize("paras, message", [
+    ([p for p in _box() if not p.startswith("SNAP Clients:")], r"0 lines start 'SNAP Clients:'"),
+    ([*_box(), "SNAP Cases:     0"], r"2 lines start 'SNAP Cases:'"),
+])
+def test_a_box_without_one_line_for_each_figure_is_refused(paras, message):
+    with pytest.raises(ParseError, match=r"Reported Month Caseload Data: the 'Suppressed Counts' box: " + message):
+        _parse(_base_rows(), boxes={2: [paras]})
+
+
+def test_the_raw_sheets_box_must_print_what_most_copies_print():
+    # April 2024: one of six copies (City-Town Summary's) still printed March's 1,433 and 1,119.
+    stale, current = _box("1,433", "1,119"), _box("1,354", "1,132")
+    rows = _base_rows()
+    sheets = ("Report Dashboard", "City-Town Summary", "County Summary", "Reported Month Caseload Data ")
+
+    def withheld(*boxes):
+        return read_withheld(_book(rows, sheets=sheets, boxes={n: [b] for n, b in zip(range(2, 6), boxes)}))
+
+    assert withheld(current, stale, current, current) == {"CASES": 1354, "CLIENTS": 1132}
+    with pytest.raises(ParseError, match=r"Reported Month Caseload Data: the 'Suppressed Counts' box: SNAP \{'CASES': 1433, 'CLIENTS': 1119\} is in 1 of the workbook's 4 copies of the box, not most"):
+        withheld(current, current, current, stale)
+    with pytest.raises(ParseError, match=r"is in 2 of the workbook's 4 copies"):
+        withheld(current, current, stale, stale)  # half is not most
+    # A copy whose figures cannot be read counts against the raw sheet's.
+    with pytest.raises(ParseError, match=r"is in 2 of the workbook's 4 copies"):
+        withheld(current, _box("n/a", "n/a"), stale, stale)
 
 
 def test_the_census_list_must_hold_the_fourteen_counties(tmp_path):

@@ -716,6 +716,14 @@ LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
 # The flags a state's month table says even where one row alone carries them: the state's month
 # is then a one-month event or the first of a new series, and its changes are not printed.
 ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
+# How a row's figure is built from what the source prints, which some of a state's rows carry and
+# others not: each row's page says it, not the state's month table.
+ROW_COMPUTATION = frozenset({"derived"})
+# Rows that leave out counts the source withheld are the same only in a month where another row
+# holds those counts, so that the state's count leaves out none of them: the row state-notes.yaml
+# names as `withheld_row` (Massachusetts's Suppressed Counts). Where no row holds them
+# (Connecticut), the state's count is short too, and its month table says so.
+WITHHELD_FLAG = "omits_withheld"
 
 
 def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dict[str, Counter], dict[str, list[str]], dict[str, int], dict[str, int]]:
@@ -776,6 +784,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     fns_held = sorted(r["month"] for r in series_months if r["fns_value"] is not None)
     state_held = sorted(r["month"] for r in series_months if r["state_value"] is not None)
     n_rows, carriers, gaps, counted, own = _carriers(unit_rows)
+    holder = unit_rows.get(notes_yaml.get("withheld_row") or "", {})
+    held = {m for m, r in holder.items() if r.value is not None and WITHHELD_FLAG not in r.flags}  # months the row holds them
     standing: dict[str, str] = {}
     for uid in sorted({u for us in gaps.values() for u in us}):
         run = []
@@ -832,7 +842,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
                 # state's month is then treated as one.
-                if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f == "derived"):
+                if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f in ROW_COMPUTATION or (f == WITHHELD_FLAG and m in held)):
                     unprinted.append(phrase)
                     continue
             if phrase is not None:
@@ -870,7 +880,7 @@ ONCE_AFTER_IS = frozenset(flag_phrase(f) for f in ("derived", "pdf_series", "fro
 def said_once(notes: list[list[str]], whose: str) -> str | None:
     """Where a SAID_ONCE flag's phrase is among the notes of every month that has a count, it is
     taken out of each (the lists are changed in place) and returned as one sentence for the
-    table's note: "Each of Massachusetts's counts here leaves out counts the source withheld."
+    table's note: "Each of Suffolk County's counts here leaves out counts the source withheld."
     notes: each counted month's notes. None where no such phrase holds in every month."""
     out = []
     for f in SAID_ONCE:
@@ -899,12 +909,14 @@ def _map(name: str, words: dict[str, str], hm: str, state_change: dict | None, t
     prints (from twelve months earlier, or from July 2025 when that one is not printed); the
     table's `deviation_pts` are from it. Where the state prints no change there is no map and
     nothing in its place: the note of the table of rows has said why no change is printed."""
-    devs = sorted(abs(r["deviation_pts"]) for r in table if r["deviation_pts"] is not None)
+    # Only places: a row that is no place is not drawn, and its change (Massachusetts's
+    # Suppressed Counts, a count of blanked cells) is no county's to set the key by.
+    devs = sorted(abs(r["deviation_pts"]) for r in table if r["deviation_pts"] is not None and is_place[r["source_unit_id"]])
     if state_change is None or not devs:
         return {"drawn": False, "change_key": None}, None
     key = "change_12_pct" if state_change["key"] == "twelve_months" else "change_july_pct"
     span = f"{month_name(state_change['from_month'])} to {month_name(hm)}"
-    # The key's half-width: the 90th percentile of the rows' distance from the state's change,
+    # The key's half-width: the 90th percentile of the places' distance from the state's change,
     # so one small county does not flatten the rest; colors beyond it are clamped.
     q = devs[min(len(devs) - 1, int(round(0.9 * (len(devs) - 1))))]
     extent = max(1.0, float(math.ceil(q)))
@@ -1202,6 +1214,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     stray = sorted(set(notes.get("not_places") or {}) - {u for u, place in is_place.items() if not place})
     if stray:
         raise PageError(f"[{st}] state-notes.yaml not_places names rows that are places or absent: {stray}")
+    if notes.get("withheld_row") and is_place.get(notes["withheld_row"]) is not False:
+        raise PageError(f"[{st}] state-notes.yaml withheld_row names {notes['withheld_row']}, which is not a row of the state that is no place")
 
     by_measure: dict[str, dict] = {}
     any_break = False

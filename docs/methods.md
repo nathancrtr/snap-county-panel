@@ -173,7 +173,7 @@ quirk the parser handles.
 | Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 75 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
-| Massachusetts | 14 counties | 2023-01 to 2026-09 | 0.996 | 0 of 44 |
+| Massachusetts | 15 units | 2023-01 to 2026-09 | 0.997 | 0 of 44 |
 | Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
@@ -197,8 +197,9 @@ quirk the parser handles.
 "Units" counts every unit with a row, including units with no county:
 Florida's 68 are its 67 counties and an undocumented code that appears only
 in its applications table, Ohio's 86 are 83 counties, two joint units
-and a row of cases with no caseworker, and Connecticut's 11 are its nine
-planning regions and two rows with no region. "Persons against FNA" is the sum of
+and a row of cases with no caseworker, Connecticut's 11 are its nine
+planning regions and two rows with no region, and Massachusetts's 15 are its
+14 counties and a row of the counts its report withholds statewide. "Persons against FNA" is the sum of
 the state's units divided by FNA's figure for the state, so 1.030 means the
 state's count is 3 percent above FNA's. The last column counts the months
 compared on persons, which leaves out partial months and months FNA has not
@@ -403,21 +404,27 @@ The report counts cases active at any point in the month, closed ones
 included. It leaves blank any count under 11 (under 12 from January to May
 2023), which happens in every county in every month, so every county's sum leaves some rows out and carries
 `omits_withheld`. The report prints the withheld counts for the state only,
-0.17 to 0.27 percent of the households summed and 0.08 to 0.14 percent of
-the persons, and the panel does not add them. Persons run 0.987 to 1.014 of
-FNA's figure and households 0.985 to 1.010, apart from May 2025, when FNA's
+in a text box headed Suppressed Counts, 0.17 to 0.27 percent of the
+households summed and 0.08 to 0.14 percent of the persons. The panel carries
+them as a unit with no county, `ma:suppressed`, which has no flag, so the
+state's sum is the counties' and the withheld counts together, the total the
+workbook's own Metadata sheet describes. Persons run 0.989 to 1.015 of FNA's
+figure and households 0.987 to 1.012, apart from May 2025, when FNA's
 households are about 3 percent above its own April and June and the month
 carries `fns_gap`. The cause is unconfirmed. The report has no benefit
 dollars.
 
 The panel takes the report's active and closed cases together, as the
-report's own total does. Read against FNA, active cases alone are within 2
+report's own total does. The withheld counts are not split by status, so
+the figures for active cases alone in this paragraph are sums of the
+printed cells without them, while the ratios for the sum are of the state's
+sum with them. Read against FNA, active cases alone are within 2
 percent of FNA's figure in none of the 44 months (0.950 to 0.973 of its
 households, May 2025 apart, and 0.946 to 0.975 of its persons), and active
 plus closed in all of them but May 2025's households. Closed cases are 1.7
 to 5.9 percent of the month's households, and the ratio of the sum to FNA
 rises with that share. December 2025 has the most closed cases and the
-highest ratio, 1.010 on households and 1.014 on persons. The report does
+highest ratio, 1.012 on households and 1.015 on persons. The report does
 not say what a closed case is, and why FNA's count falls between the two is
 unconfirmed.
 
