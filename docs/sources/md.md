@@ -12,14 +12,17 @@ months carry `fns_gap` on both counts: July 2023 (persons 1.034, households 1.03
 July 2023 was revised when the August report was published, and November 2025 is the month
 of the federal funding lapse; the cause of each gap is unconfirmed. July 2025: 663,803
 persons and 369,307 households, equal to FNA. September and October 2026 are `fns_missing`.
+Maryland is fetched by hand and is in no scheduled run. Each in-year edition is removed when
+the next is posted, so an edition not fetched while it is listed is lost, and with it the
+record of what the next edition revised (issue #7).
 
 Benefits are what the report calls "Net Expenditures" ("Net Issuances" from SFY 2027). It
 puts that label on every program's dollar table and does not define it for SNAP; its one
 gloss, on the burial and emergency assistance pages, is that the amount "may include
 recoupments that were resolved". The ratio to FNA is 0.99 to 1.02 in 34 of 44 months,
-eleven of them below 1, with a median of 1.0005. Missouri's and Indiana's medians are
-1.0006 and 1.0009, so the ratio does not show whether Maryland's dollars are net of
-returns as FNA's cost is, and the panel treats them as it does every state's. May and June
+eleven of them below 1, with a median of 1.0005. Missouri's median is 1.0006 and
+Indiana's, over its 16 months with every county reported, is 1.0053, so the ratio does
+not show whether Maryland's dollars are net of returns as FNA's cost is, and the panel treats them as it does every state's. May and June
 2023 are at 1.20 and April and May 2024 at 1.08; no month is outside 0.95 to 1.60.
 November 2025 (1.028) includes $2,685,524 of state funds, by the report's footnote, and
 would be at 1.006 without them; its 25 dollar rows carry `state_funds_in_benefits`. The
@@ -33,6 +36,10 @@ The 24 jurisdictions sum to State Totals (`md:state`) in every month and measure
 cent, except participants in September 2023, where the SFY 2024 report prints 681,825 under
 rows that sum to 681,830. That total is kept as printed with `component_mismatch`, and the
 parser stops if the cell ever prints anything else.
+
+The series starts in January 2023. July to December 2022 are in the SFY 2023 report and are
+read and checked but not emitted; the folder also holds older year-named files, which are
+not read.
 
 Decisions (2026-12-02):
 
@@ -81,7 +88,7 @@ Decisions (2026-12-02):
   | `SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf` | 11-30-2026 | 1,942,993 | 61 | 2026-07 to 2026-10 |
 
 - **The current year's file name carries its latest month, and the previous name disappears.** `SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-October-2025.pdf`, which a search engine still listed, was 404 on 2026-12-01; the folder holds only the June 2026 edition of that year. File names cannot be guessed (compare "data-through-June-2025" with "June-2026"), so each fetch must read the listing.
-- Also in the folder, not opened: calendar-year files for 2014 to 2022 (`2022-All-Prg-MoStat-Public-Web-w-Charts-Final.pdf` and earlier, some in both PRELIMINARY and FINAL editions), and two subfolders, "COUNTIES (1996 - 2005)" and "State Totals Archive" (yearly "Statistical Reports" PDFs, 2006 to 2014). The series changed from calendar-year to fiscal-year files with SFY 2023.
+- Also in the folder, not opened: year-named files for 2015 to 2022 and `Statistical-Reports-2014.pdf` (`2022-All-Prg-MoStat-Public-Web-w-Charts-Final.pdf` and earlier; 2018, 2019 and 2020 in both PRELIMINARY and FINAL editions), and two subfolders, "COUNTIES (1996 - 2005)" and "State Totals Archive" (yearly "Statistical Reports" PDFs, 2006 to 2014). Whether the year-named files run by calendar or fiscal year was not checked. The file names gained the "SFY" prefix with SFY 2023.
 - Not opened: an "H.R. 1 Data Dashboard" from DHS, which a web search result describes as giving monthly metrics by county. Neither the dashboard nor the press release naming it was opened, so what it holds is unconfirmed.
 
 ## 2. Format
@@ -133,7 +140,7 @@ Decisions (2026-12-02):
   - August to October 2026 have no FNA figure yet.
 - Suppression: none seen. In all five files every row on the SNAP pages has a whole number for each published month, and no cell on pages 15 to 27 of SFY 2026 or SFY 2027 is dashed or starred.
 - Row labels are abbreviated or spelled out differently from Census names ("Baltimore Co", "Saint Mary's").
-- The 2022 calendar-year file and the SFY 2023 file overlap for July to December 2022. Only the SFY files were opened.
+- The file named `2022-All-Prg-MoStat-Public-Web-w-Charts-Final.pdf` was not opened, so whether it covers any of July to December 2022, the months the SFY 2023 file starts with, is not known. Only the SFY files were opened.
 
 ## 7. Download check
 
@@ -161,5 +168,5 @@ All five files were downloaded with curl and a browser user agent on 2026-12-01;
 4. Row regex: a name, then cells of `\$?[\d,]+(\.\d\d)?`. Expect exactly the 24 names in §3 and "State Totals"; map the names to FIPS with a fixed table.
 5. Emit "State Totals" as `md:state` with `state_total`. Assert the 24 rows sum to it for every month, naming participants in September 2023 (681,830 against a printed 681,825) as the one known exception.
 6. Each edition restates its whole year. Read every archived edition and keep the newest copy of each month, as Virginia and Arizona do.
-7. Drop July to December 2022 or keep them; the panel's other states start in January 2023.
+7. July to December 2022 are read and checked but not emitted. The series starts in January 2023 (`FIRST_MONTH`), as Virginia's and Missouri's do.
 8. Net expenditures for January and February 2023 include emergency allotments, and November 2025 includes $2,685,524 of state funds. Neither changes what the counts mean, so neither is a `series_break`.

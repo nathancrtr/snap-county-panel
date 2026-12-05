@@ -191,8 +191,9 @@ fetched 2026-10-04 (4,784,657 bytes: two index pages, eight PDFs).
   (8,868, 98 and 14,876 together). Procedural closures are 24,126, the most since April
   2026, and the State Total 30,899. The caseload moves the other way: households rise from
   311,341 in August to 324,244 in September and persons from 620,176 to 651,543, the
-  month the closures were put off; October's participation is not yet published. The
-  parser puts no flag on October, because the flag means the source printed the footnote;
+  month the closures were put off, and fall back in October, when the deferred closures took
+  effect, to 311,072 households and 620,937 persons (LDH posted October on 2026-11-17;
+  archived 2026-12-03). The parser puts no flag on October, because the flag means the source printed the footnote;
   the closures panel's note in `docs/site/state-notes.yaml` says to read September and
   October together (decided 2026-11-21).
 - The SFY 2026 closures file prints the November Report (effective December 2025,
@@ -242,8 +243,9 @@ October 2026 the same day. The 2021-2024 index pages are still unopened.
 
 ## 10. Closures by reason and applications: what the page draws (2026-10-15)
 
-The Louisiana page draws two statewide panels (`site/mechanism.py`; `docs/site/design.md`,
-*Mechanism panels (v1.1)*): cases closed by reason, from `Closures`, and applications
+Louisiana's applications page (`#/state/la/flows`, linked from the state page) draws two
+statewide panels (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`, *Applications and
+closures*): cases closed by reason, from `Closures`, and applications
 certified and rejected, from `Apps`. This section holds what a reader of those panels
 needs beyond sections 4, 8 and 9.
 
@@ -395,15 +397,18 @@ unchanged report, so the applications rows lose the flag with the rest, and the 
 rows lose `series_break` and take the flag described above.
 
 The level of the ratio does not move either: over the 12 months before October 2025 its
-median is 1.0062 on persons and 1.0067 on households, and over the 10 months from it 1.0056
-and 1.0053.
+median is 1.0062 on persons and 1.0067 on households, and over the 11 months from it 1.0063
+and 1.0060.
 
 What this can and cannot show. The spread and the count of parishes far from their own
 history find a change that differs from parish to parish. A change that moved every parish
 by the same proportion would show only in the ratio to FNA, and the ratio's level differs
-by about a tenth of a percent across the move, so a lasting shift of that kind would have
-to be smaller than that. Nothing in the files or on either agency's page describes a
-change in how cases are counted.
+by a tenth of a percent or less across the move (+0.0001 on persons and -0.0007 on
+households, the 11 months from October 2025 against the 12 before), so it did not move by
+anything like a percent. The check cannot see a uniform change under about 1 percent, and it
+cannot see one at all if the change also reached the monthly report Louisiana sends FNA,
+which is where FNA's figure comes from. Nothing in the files or on either agency's page
+describes a change in how cases are counted.
 
 One other month in the window does stand out on this check, and it is before the baseline:
 from December 2024 to January 2025 the state's households fell 4.74 percent, 15 parishes

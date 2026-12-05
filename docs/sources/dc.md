@@ -99,8 +99,9 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 
 ## 3. Geography
 
-- The District is one county (11001). For the county panel, DC is a single
-  row whatever the source.
+- The District is one county (11001). The panel holds it only as FNA's
+  state row (`fns:11`, `county_fips` null), which is also the county figure,
+  though the panel does not label it 11001.
 - The only sub-District unit is the **ward** (Ward 1 to Ward 8). Wards do not
   match counties or any other Census unit.
 - KIDS COUNT says DHS assigns wards by geocoding addresses. That leaves
@@ -215,8 +216,8 @@ Performance Accountability Report gives a District-wide "Average SNAP Caseload
 
 ## Parser brief
 
-There is no monthly source to parse. DC's monthly row comes from FNA. If the
-ward tables are wanted as a once-a-year cross-check:
+There is no monthly source to parse. The panel's District rows are FNA's state
+totals (`fns:11`). If the ward tables are wanted as a once-a-year cross-check:
 
 1. Discover the year's file through the Council media API (`search=DHS
    responses`, `search=DHS pre-hearing`). Find the SNAP question by its text

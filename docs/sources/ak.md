@@ -112,7 +112,8 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
 - **Overwritten in place:** the dashboard is one URL. On 2026-10-15 it had
   `last-modified: Wed, 14 Oct 2026 23:22:52 GMT` and PDF `CreationDate`
   2026-10-13. The 2025-11 capture held different months. Each month's figures
-  survive only as long as the file isn't replaced, and Wayback has a single
+  survive only as long as the file isn't replaced (the project keeps no copy,
+  because nothing in the pipeline reads it), and Wayback has a single
   capture since the 2025 move to `/media/`.
 - **Revisions:** each month first appears as "Preliminary", which excludes
   Child Care ("Preliminary version does not include Child Care"), and later as

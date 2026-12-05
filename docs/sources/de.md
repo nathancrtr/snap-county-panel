@@ -5,9 +5,14 @@ Checked 2026-10-15 UTC (evening of 2026-10-14 US).
 **Result: Delaware's SNAP agency publishes no monthly county counts.** The
 Division of Social Services (DSS, within DHSS) publishes no sub-state SNAP
 counts on its current site, and none were found in the Wayback Machine's copy
-of its old site. The only sub-state series found is a third-party annual
-table: KIDS COUNT in Delaware's SNAP participation by **ZIP code**, labeled
-"November <YYYY>", for 2017 to 2025, with DHSS as its data source. Status
+of its old site. The only sub-state series found from the state or a third party
+is an annual table: KIDS COUNT in Delaware's SNAP participation by **ZIP code**, labeled
+"November <YYYY>", for 2017 to 2025, with DHSS as its data source. FNA's own
+county file (form FNS-388A, source `fns_county_biannual`, archived 2026-10-02)
+prints Delaware's three counties for every January and July from January 2015
+to July 2025: persons, households and benefits. It covers two months a year and
+stops at July 2025, so it does not make Delaware a panel state; it does give the
+July 2025 baseline by county (section 5). Status
 `annual_only`.
 
 ## 1. Index and file discovery
@@ -46,8 +51,8 @@ table: KIDS COUNT in Delaware's SNAP participation by **ZIP code**, labeled
   `https://api.us.socrata.com/api/catalog/v1?domains=data.delaware.gov&q=SNAP`
   returns 0 results. Searches for "food" and "social services" return Food
   Bank of Delaware datasets and Medicaid enrollment, but no SNAP dataset.
-- **Third-party, sourced from DHSS (the only sub-state series found).** KIDS
-  COUNT Data Center table 7485, "Child and adult participation in
+- **Third-party, sourced from DHSS (the only sub-state series found from the
+  state or a third party).** KIDS COUNT Data Center table 7485, "Child and adult participation in
   Supplemental Nutrition Assistance Program":
   https://datacenter.aecf.org/data/tables/7485-child-and-adult-participation-in-supplemental-nutrition-assistance-program?loc=9&loct=2 .
   Its raw-data link is `https://datacenter.aecf.org/rawdata.axd?ind=7485&loc=9`.
@@ -100,8 +105,18 @@ say. There are no benefit dollars.
   2025` (nine years). Delaware `Total Population`: November 2024 128,942;
   November 2025 120,051. Whether a "November" value is a count for the whole
   month or a point-in-time count is not stated.
-- **July 2025: not present** in any source found. **No 2026 month** in any
-  source found.
+- **July 2025: not present** in any state or third-party source found. FNA's
+  county file has it (`JUL 2025.xlsx` in
+  `data/raw/fns_county_biannual/2026-10-02/snap-zip-fns388a-2.zip`, sheet `Page`,
+  rows 289 to 291; FNA dates the data 2026-02-12): persons Kent 29,561, New Castle
+  70,180, Sussex 19,826, which sum to 119,567, FNA's state figure for the month;
+  households 15,288, 35,640 and 9,740, which sum to 60,668, also FNA's figure.
+  Read those rows by name. The parsed table (`data/interim/fns_county_biannual.parquet`)
+  puts Sussex's figures under New Castle's county code (10003) and leaves New
+  Castle with no county code and the flag `unmatched_county`, because FNA numbers
+  Delaware's counties 1 to 3 (issue #3). **No 2026 month** in any source found.
+  The newest month in FNA's county file is July 2025 (refetched 2026-12-03,
+  unchanged).
 - DSS: none.
 
 ## 6. Hazards

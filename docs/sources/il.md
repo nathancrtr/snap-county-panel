@@ -93,8 +93,10 @@ same first two tables (58 and 32 rows) and no third.
 
 ## Parser brief
 
-1. Discover: fetch item 56952, follow "SNAP Data YYYY" links for 2020+, then each
-   "<Month> YYYY - SNAP Data by Servicing Office" link; parse month from link text.
+1. Discover: fetch item 56952, follow "SNAP Data YYYY" links from 2023 (`FIRST_YEAR` in
+   `fetch/il.py`), then each "<Month> YYYY - SNAP Data by Servicing Office" link; the month
+   comes from the link text. The 2020 to 2022 year pages and their 36 month pages are not
+   fetched.
 2. Parse the table whose `summary` starts "SNAP Cases and Persons"; require header
    `Office Number, Office, Households, Persons`.
 3. Rows with a three-digit office number → `source_unit_id` = number; rows DOWNSTATE,
