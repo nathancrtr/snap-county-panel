@@ -107,10 +107,11 @@ def test_code_decoding(jul2025):
     autauga = _one(jul2025, "0100101", "persons")
     assert (autauga.state_fips, autauga.county_fips, autauga.fns_name) == ("01", "01001", "AL EBT AUTAUGA CO FS OFF")
     assert autauga.flags == ()
-    # Two Delaware rows show the county part is not always FIPS: Kent is 001
-    # (FIPS 10001), but New Castle is 002 (FIPS is 10003), so it does not resolve.
-    new_castle = _one(jul2025, "1000235", "persons")
-    assert new_castle.county_fips is None and new_castle.flags == ("unmatched_county",)
+    # FNA numbers Delaware's counties 1 to 3 where FIPS has 001, 003, 005. The rows read
+    # "1000112 DE EBT KENT" 29561 persons, "1000235 DE EBT NEW CASTLE" 70180 and
+    # "1000316 DE EBT SUSSEX CO." 19826; each lands on its own county.
+    de = {r.fns_name: (r.county_fips, r.value, r.flags) for r in jul2025 if r.state_fips == "10" and r.measure == "persons"}
+    assert de == {"DE EBT KENT": ("10001", 29561, ()), "DE EBT NEW CASTLE": ("10003", 70180, ()), "DE EBT SUSSEX CO.": ("10005", 19826, ())}
     # Dade's code still carries the pre-1997 FIPS 12025; Census 2020 has Miami-Dade as 12086.
     dade = _one(jul2025, "1202501", "persons")
     assert dade.county_fips is None and "unmatched_county" in dade.flags
@@ -177,6 +178,14 @@ def test_relabeled_rows_null_with_source_defect(jul2025):
     # North Carolina: "3711101 NC EBT MCDOWELL CO DSS" prints 3492, Macon's size.
     assert _one(jul2025, "3711101", "households").value is None
     assert {r.fns_code for r in jul2025 if "source_defect" in r.flags} == set(RELABELED_ROWS["2025-07"])
+
+
+def test_a_recoded_delaware_row_printing_another_name_stops_the_parse(counties):
+    def rename(ws):
+        ws.cell(_row_of(ws, "1000316 "), 1).value = "1000316 DE EBT SOMEWHERE ELSE"
+
+    with pytest.raises(ParseError, match="1000316 prints 'DE EBT SOMEWHERE ELSE', RECODED_COUNTIES names 'DE EBT SUSSEX CO.'"):
+        _parse(JUL2025, counties, _edited(rename))
 
 
 def test_relabeled_rows_in_xls(jan2017):
