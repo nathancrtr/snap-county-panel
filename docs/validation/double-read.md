@@ -1,9 +1,14 @@
 # The double read
 
-An independent second reading of every archived PDF page the state parsers
-use, by a language model that never sees the parsers' output. It gives the
-panel a county-month agreement rate between the deterministic parsers and an
-independent reader.
+A second reading of the county SNAP tables in the archived PDFs the state
+parsers use, by a language model that never sees the parsers' output. It gives
+the panel a county-month agreement rate between the deterministic parsers and
+an independent reader. It reads candidate pages only (*Running it*), in the
+six measures of its schema. As of 2026-12-04 it has read the 1,106 files the
+parsers cited on 2026-11-03, in ten sources (Arizona, Indiana, Louisiana,
+Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina and South
+Dakota), in reports to September 2026; five states read from PDFs since then
+and 11 newer files have not been read (*Limits*, issue #42).
 
 The panel's other checks do not catch the error it is for. Fixture tests
 cover a few cells per source, and FNA reconciliation compares state sums. A
@@ -189,7 +194,7 @@ reading of it.
 
 **No cell the model and the parser both read disagrees**: 75,626 agree, 0
 disagree, so `adjudicate` had nothing to send. The rest of the table, each
-item opened:
+item accounted for from the rows of `diff.parquet`:
 
 - *Missouri, 2 model_conflict.* Phelps and STATEWIDE persons, April 2025:
   the model read Table 9 (4,754 and 652,427, the parser's values) and also
@@ -206,8 +211,9 @@ item opened:
   model declined: its note says a statewide table with one row per measure
   "does not qualify" as a table with one row per county, a reading the
   instruction's wording invited. Its eight cells (November 2024 and the
-  year-ago November 2023 columns) were read by eye on 2026-10-15 and equal
-  the parser's. The ninth is Howard County, July 2025 benefits, where the
+  year-ago November 2023 columns) were accounted for on 2026-10-15 and equal
+  the parser's (rechecked 2026-12-04 by text extraction: the archived PDF
+  prints the parser's values). The ninth is Howard County, July 2025 benefits, where the
   model put the year-ago column's dollars (2,052,430, July 2024) under July
   2025 beside the right value (2,019,034): a month-label slip in one cell of
   640 reports. The 1,536 model_only rows are the prior-month and year-ago
@@ -215,15 +221,21 @@ item opened:
 - *Ohio, 17 parser_only.* Statewide `benefits_usd`, one per report: the
   parser reads it from a statewide line, not from the county table, which
   prints no dollars. Out of the double read's scope by design.
-- *Louisiana, 2,002 model_only.* Measures the schema names (applications,
-  adults, children) on pages whose parser rows carry them under other
-  names, and the LACAP and SNAP component columns; none is a parser cell
-  unread.
+- *Louisiana, 2,002 model_only.* 924 are rows the parser does not emit one by
+  one: the nine region totals and the Other and Virtual 1 rows, 154 in each of
+  the six measures. 1,078 are persons read from the age report's total column,
+  for every unit and month; the parser takes persons from the participation
+  report instead. Applications, adults and children are parser measures under
+  the schema's own names and were compared, 924 cells each, all agreeing. None
+  is a parser cell unread. (Rechecked 2026-12-04: the run of 2026-11-03 has the
+  same shape, 297 cells in each measure on the same eleven rows over 27 months
+  and 2,079 more persons on 77 units; the summary of 2026-10-15 is not kept.)
 
 The adjudication rule (reread a `parser_only` cell on a page where the model
 read the same file, month and measure for another unit) found no page for
 any of the 26, because each sits on a one-unit page; the two Indiana cases
-were checked by eye instead. Three follow-ups came out of the run: the instruction should say a one-unit
+were checked against the page instead (rechecked 2026-12-04 by text
+extraction of the archived PDFs). Three follow-ups came out of the run: the instruction should say a one-unit
 statewide table qualifies; `adjudicate` should reread a `parser_only` cell's
 own page when no other page has it; and a repeated label like Arizona's
 regional `Total` would be worth a hint.
@@ -270,15 +282,17 @@ Defiance and Paulding apart (`SUMMED_UNITS`). The model's reads of the two
 rows are added the same way before the comparison, so a misread addend or a
 wrong sum shows as a disagreement. Where the model missed one of the two,
 or read one with two values, the rows are left as read and the unit shows
-as `parser_only`. No report from September 2026 on has been read yet. A file whose footers carry the
+as `parser_only`. No Ohio report from September 2026 on has been read yet. A file whose footers carry the
 wrong month reads under that month on the model's side: every footer of
 Ohio's August 2026 report prints "July 2026" under an August title
 (`parse/oh.py`), so the model keys its 348 cells to July and the parser to
-August; re-keyed on the file, all 348 agree. The 4 `parser_null` cells are
-that file's July 2026 Statewide row, which the parser nulls as a
-`source_defect` (the table prints May's row) and the model read as printed.
+August; re-keyed on the file, all 348 agree. The 4 `parser_null` cells are in another file: the Statewide row of the
+July 2026 report, whose SNAP table prints May 2026's row (667,154
+households, 1,281,674 persons). The parser nulls it as a `source_defect`
+and the model read it as printed. The August 2026 report's Statewide row is
+its own; its defect is the footers.
 
-The `parser_only` cells, 379, each opened: Ohio's 20 Statewide
+The `parser_only` cells, 379, each accounted for from the rows of `diff.parquet`: Ohio's 20 Statewide
 `benefits_usd` cells (one per report, as under 2026-10-15); Ohio's 348
 August 2026 cells above; Indiana's 8 Statewide cells of November 2023 and
 2024 (the declined statewide report) and Howard County's July 2024 dollars
@@ -304,12 +318,17 @@ parsers read; `collect` names them when it runs.
   layout, so a row shift is less likely there, but it is not measured.
 - Only files the interim rows cite are read. A report the parser skipped
   entirely is not.
-- Maryland's five reports and Alabama's 43, in the panel from 2026-12-02,
-  Kansas's eight, from 2026-12-04 (202 candidate pages of 253 in
-  `plan --source ks`), and Vermont's 18 archived copies, from 2026-12-04
-  (18 candidate pages of 18 in `plan --source vt`, the program word
-  "3SquaresVT"), have not been read. The manifest and the summary are from
-  before them.
+- Not yet read (the manifest and the summary are from 2026-11-03; one run over
+  all of these is planned, issue #42): Maryland's five reports and Alabama's
+  43, in the panel from 2026-12-02; Kansas's eight, from 2026-12-04 (202
+  candidate pages of 253 in `plan --source ks`); Vermont's 18 archived copies,
+  from 2026-12-04 (18 candidate pages of 18, the program word "3SquaresVT");
+  Hawaii's five PDF summaries, from 2026-12-04; and 11 newer files of sources
+  already read: Louisiana's four newest, Ohio's September and October 2026
+  reports, and one each for Arizona (October 2026), Indiana (the September
+  2026 statewide report), Michigan (October 2026), New Jersey (August 2026)
+  and South Carolina (October 2026). Together 90 files, behind 62,735 of the
+  panel's 211,742 rows that come from a PDF.
 - The model's read is the noisier side. Most disagreements will be model
   errors, which is why each one is reread by Opus before a person looks, and
   why a disagreement is never a parser defect until someone has opened the
