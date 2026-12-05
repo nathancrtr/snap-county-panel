@@ -1186,7 +1186,8 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
         files["known-issues.json"] = build_known_issues(docs, files["dictionary.json"], inp.notes, inp.known_issues, inp.built_from)
         try:
             flags = flags_on_the_pages(docs, [d for rel, d in files.items() if rel.startswith("units/")])
-            files["notes.json"] = pages.build_notes(docs, inp.notes, inp.notes_general, inp.fetches, flags, inp.built_from, facts)
+            files["notes.json"] = pages.build_notes(docs, inp.notes, inp.notes_general, inp.fetches, flags, inp.built_from, facts,
+                                                     national["home"])
         except (pages.PageError, WordsError) as e:
             raise SiteDataError(str(e)) from None
     return files

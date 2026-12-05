@@ -656,7 +656,7 @@ NC = {
 }
 P_NOTES = {
     "ya": {"checked": date(2026, 10, 23), "source": "Two counties and a Specialty row, from the department's report.",
-           "ratio": "ya ratio sentence", "series": None, "not_places": {"ya:900": "not a county; cases with no county"},
+           "ratio": "ya ratio sentence", "ratio_leads": True, "series": None, "not_places": {"ya:900": "not a county; cases with no county"},
            "short": {"persons": {"text": "Alabama's count matches FNA's in every month but October 2025.",
                                  "check": [{"same": True, "except": ["2025-10"]}]}}},
     "yb": {"checked": date(2026, 10, 23), "source": "One borough.", "ratio": None, "series": None},
@@ -1068,9 +1068,9 @@ def test_three_dips_in_one_state_are_said_in_the_plural_everywhere():
     assert built["units/ya/003.json"]["page"]["by_measure"]["persons"]["chart"]["note"] == (
         "March, May and July 2025 are one-month dips in Alabama's count that the source does not explain.")
     section = _section(built["notes.json"], "ya")
-    assert section["comparison"]["by_measure"]["persons"]["chart"]["note"] == (
-        "The shaded band is 98 to 102 percent. The line leaves out March, May and July 2025, one-month dips the source does "
-        "not explain.")
+    # The three dips are the only months of Alabama's people outside the band, and the line leaves
+    # them out, so no chart is drawn and the dated events say them.
+    assert not section["comparison"]["by_measure"]["persons"]["chart"]["drawn"]
     (event,) = [e for e in section["events"] if e["id"] == "ya-unexplained-spike"]
     assert event["title"] == "One-month dips the source does not explain, March, May and July 2025"
     assert event["text"].startswith(said)
@@ -2054,7 +2054,9 @@ def test_the_notes_page_has_a_section_for_every_state(site):
         "in 16 months from September 2024 to December 2025, and each row has a count in 15 to 16 of them. 15 of those months "
         "have a count from every row.")
     cmp = al["comparison"]["by_measure"]["persons"]
-    assert cmp["lead"] == "Alabama's count of people is within 1.2 percent of FNA's in every one of the 14 months both have published, September 2024 to October 2025."
+    # No chart is drawn for it, so the lead says the side: equal but in October, when it is above.
+    assert cmp["lead"] == ("Alabama's count of people is within 1.2 percent of FNA's in every one of the 14 months both have published, "
+                           "September 2024 to October 2025, and never below it.")
     # The state's count as a percent of FNA's: 100 where equal, 850 / 840 = 101.190476 in October.
     assert [r["pct"] for r in cmp["series"]][-2:] == [100.0, pytest.approx(101.190476, abs=1e-6)]
     # June 2025 is listed for its households (520 against 500), though its persons are equal.
@@ -2066,7 +2068,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     assert al["fetched"] == ("Alabama's files were fetched on four dates, first on October 1, 2026 and last on October 9, 2026. "
                              "4 downloads stored 3 files; 1 found a file unchanged since the last fetch. 1 of the stored files is a "
                              "copy of the state's files that the Wayback Machine captured on July 27, 2023.")
-    assert al["checked"] == "The hand-written notes in this section were last checked on October 23, 2026."
+    assert al["checked"] == "The hand-written notes on this page were last checked on October 23, 2026."
     # The shutdown month is one of the general notes, said once there, not under each state.
     assert [(e["title"], e["months"]) for e in al["events"]] == [("Incomplete month, December 2025", ["2025-12"])]
     standing = {e["id"]: e["text"] for e in al["standing"]}
@@ -2133,8 +2135,9 @@ def test_the_notes_page_puts_more_than_three_months_apart_in_a_table():
     doc = {"series": {"persons": series(("2025-01", 1030, 1000), ("2025-02", 1000, 1000), ("2025-03", 1050, 1000), ("2025-04", 960, 1000)),
                       "households": series(("2025-01", 500, 500), ("2025-02", 530, 500), ("2025-03", 500, 500), ("2025-04", 500, 500))}}
     c = pages._compared("Alabama", doc, ["persons", "households"])
+    # The leads have said how many months are apart; the sentence over the table says how far.
     assert c["outside_lead"] == (
-        "Either count is more than 2 percent from FNA's in 4 months from January 2025 to April 2025. In those months Alabama's "
+        "In the four months either count is more than 2 percent from FNA's, January 2025 to April 2025, Alabama's "
         "count of people ran from 4.0 percent below FNA's to 5.0 percent above, and its count of households ran from within "
         "0.05 percent of it to 6.0 percent above.")
     assert c["outside_table"] == [{"key": "persons", "label": "People, from FNA's"}, {"key": "households", "label": "Households, from FNA's"}]
@@ -2165,12 +2168,289 @@ def test_the_notes_pages_ratio_line_leaves_out_a_one_month_event():
         ("2025-01", True), ("2025-02", True), ("2025-03", False), ("2025-04", True), ("2025-05", True), ("2025-06", True)]
     assert chart["series"][2]["pct"] == pytest.approx(10.0)
     assert c["outside_lead"] == (
-        "Either count is more than 2 percent from FNA's in 5 months from January 2025 to May 2025. In those months, apart from "
+        "In the five months it is more than 2 percent from FNA's, January 2025 to May 2025, apart from "
         "March 2025, Alabama's count of people ran from 3.0 percent above FNA's to 5.0 percent above.")
+    # Five of six months are apart: the lead says so, where it had said one was within 2 percent.
+    assert c["leads"] == ["Alabama's count of people is more than 2 percent from FNA's in five of the six months both have published, "
+                          "January 2025 to June 2025."]
+    # Every month apart an event, there is no range, and the sentence says how many months there are.
+    lone = {"series": {"persons": {"months": [dict(r, flags=["issuance_delayed"]) if r["month"] < "2025-06" else r
+                                              for r in doc["series"]["persons"]["months"]]}}}
+    assert pages._compared("Alabama", lone, ["persons"])["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in five months from January 2025 to May 2025.")
     assert [r["month"] for r in c["outside"]] == ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05"]
     # With no such month the note is the band's alone.
     plain = {"series": {"persons": {"months": [r for r in doc["series"]["persons"]["months"] if r["month"] != "2025-03"]}}}
     assert pages._compared("Alabama", plain, ["persons"])["by_measure"]["persons"]["chart"]["note"] == "The shaded band is 98 to 102 percent."
+
+
+def test_the_comparison_leads_say_the_side_of_the_band_most_months_are_on():
+    # Where most months are outside the band the lead says how many are, where most are inside
+    # (or half are) how many are inside, and where the two measures come out the same it is said
+    # once of both.
+    def compared(people, households):
+        def months(values):
+            return {"months": [{"month": f"2025-{i:02d}", "state_value": v, "fns_value": 1000, "ratio": v / 1000, "flags": []}
+                               for i, v in enumerate(values, start=1)]}
+        return pages._compared("Arizona", {"series": {"persons": months(people), "households": months(households)}},
+                               ["persons", "households"])
+
+    span = "the four months both have published, January 2025 to April 2025"
+    mostly_out = compared([1050, 1060, 1070, 1000], [1050, 1060, 1070, 1000])
+    assert mostly_out["leads"] == [f"Arizona's counts of people and of households are each more than 2 percent from FNA's in three of {span}."]
+    mostly_in = compared([1050, 1000, 1000, 1000], [1050, 1000, 1000, 1000])
+    assert mostly_in["leads"] == [f"Arizona's counts of people and of households are each within 2 percent of FNA's in three of {span}."]
+    # Half and half is said from inside the band, as before.
+    half = compared([1050, 1050, 1000, 1000], [1000, 1000, 1000, 1000])
+    assert half["leads"][0] == f"Arizona's count of people is within 2 percent of FNA's in two of {span}."
+    # Inside the band in every month there is no chart, so the side is said: above in one month
+    # and the same in the rest is never below.
+    every_in = compared([1010, 1000, 1000, 1000], [1010, 1000, 1000, 1000])
+    assert every_in["leads"] == [f"Arizona's counts of people and of households are each within 1.0 percent of FNA's in every one of {span}, "
+                                 "and never below it."]
+    every_out = compared([1050, 1050, 1050, 1050], [1000, 1000, 1000, 1000])
+    # The two measures differ: a sentence for each, people mostly outside, households the same.
+    differ = compared([1050, 1060, 1070, 1000], [1000, 1000, 1000, 1000])
+    assert differ["leads"] == [f"Arizona's count of people is more than 2 percent from FNA's in three of {span}.",
+                               f"Arizona's count of households is the same as FNA's in every one of {span}."]
+    assert every_out["leads"] == [f"Arizona's count of people is more than 2 percent from FNA's in every one of {span}.",
+                                  f"Arizona's count of households is the same as FNA's in every one of {span}."]
+    # Each measure keeps its own sentence beside the shared one.
+    assert mostly_out["by_measure"]["households"]["lead"] == (
+        f"Arizona's count of households is more than 2 percent from FNA's in three of {span}.")
+    # The figures are the comparison's own: 3 months outside of 4, the largest difference 7 percent.
+    assert (len(mostly_out["outside"]), mostly_out["by_measure"]["persons"]["agreement"]["pct"]) == (3, 7.0)
+
+
+def _measure_months(*values, flags=None):
+    return {"months": [{"month": f"2025-{i:02d}", "state_value": v, "fns_value": 1000, "ratio": v / 1000, "flags": (flags or {}).get(i, [])}
+                       for i, v in enumerate(values, start=1)]}
+
+
+def test_a_lead_with_no_chart_says_which_side_of_fnas_count_the_state_is_on():
+    # The chart a lead stands in for showed the side; the lead says it: every month on one side,
+    # no month on one side, or the count on the larger side where they are mixed.
+    def lead(*values):
+        return pages._compared("Indiana", {"series": {"persons": _measure_months(*values)}}, ["persons"])["leads"][0]
+
+    span = "the four months both have published, January 2025 to April 2025"
+    assert lead(995, 996, 997, 999) == f"Indiana's count of people is within 0.5 percent of FNA's in every one of {span}, and below it in each."
+    assert lead(1005, 1001, 1002, 1003) == f"Indiana's count of people is within 0.5 percent of FNA's in every one of {span}, and above it in each."
+    assert lead(1005, 1000, 1000, 1003) == f"Indiana's count of people is within 0.5 percent of FNA's in every one of {span}, and never below it."
+    assert lead(1005, 999, 1002, 1003) == f"Indiana's count of people is within 0.5 percent of FNA's in every one of {span}, and above it in three of them."
+    assert lead(1005, 999, 998, 1003) == (f"Indiana's count of people is within 0.5 percent of FNA's in every one of {span}, above it in two of them "
+                                          "and below it in two.")
+    # The same in every month needs no side, and a chart, which shows it, takes none.
+    assert lead(1000, 1000, 1000, 1000) == f"Indiana's count of people is the same as FNA's in every one of {span}."
+    assert lead(1050, 1000, 1000, 1000) == f"Indiana's count of people is within 2 percent of FNA's in three of {span}."
+    # One month: "in each" would be wrong.
+    assert lead(995) == "Indiana's count of people is within 0.5 percent of FNA's in the one month both have published, January 2025, and below it."
+    assert pages.side_clause({"2025-01": -0.3}) == ", and below it"
+
+
+def test_a_lead_over_one_month_names_it_and_says_no_every():
+    claim = pages.lead_claim({"kind": "within", "pct": 0.5}, 1, 0, "the one month both have published, January 2025")
+    assert claim == "within 0.5 percent of FNA's in the one month both have published, January 2025"
+    same = pages.lead_claim({"kind": "same", "pct": 0.0}, 1, 0, "the one month both have published, January 2025")
+    assert same == "the same as FNA's in the one month both have published, January 2025"
+
+
+def test_the_sentence_over_a_table_of_months_leaves_out_a_range_the_hand_written_note_gives():
+    # Michigan's note gives each count's range over every month: the sentence over the table says
+    # how many months and when, and no range the note has given.
+    doc = {"series": {"persons": _measure_months(970, 960, 950, 940), "households": _measure_months(990, 960, 950, 940)}}
+    both = pages._compared("Michigan", doc, ["persons", "households"])
+    assert both["outside_lead"].startswith("In the four months either count is more than 2 percent from FNA's, January 2025 to April 2025, "
+                                           "Michigan's count of people ran from 6.0 percent below FNA's to 3.0 percent below")
+    one = pages._compared("Michigan", doc, ["persons", "households"], ranges_said={"persons"})
+    assert one["outside_lead"] == ("In the four months either count is more than 2 percent from FNA's, January 2025 to April 2025, "
+                                   "Michigan's count of households ran from 6.0 percent below FNA's to 1.0 percent below.")
+    # Where the note gives the people's range and the households never leave the band, the
+    # households' range alone would read as the count outside it, and is not said.
+    # (May is inside the band, so the months apart are not every month and the sentence stays.)
+    inside = {"series": {"persons": _measure_months(970, 960, 950, 940, 1000), "households": _measure_months(990, 995, 1005, 1010, 1000)}}
+    assert pages._compared("Oregon", inside, ["persons", "households"], ranges_said={"persons"})["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in four months from January 2025 to April 2025.")
+    assert "households ran from 1.0 percent below" in pages._compared("Oregon", inside, ["persons", "households"])["outside_lead"]
+    none = pages._compared("Oregon", inside, ["persons", "households"], ranges_said={"persons", "households"})
+    assert none["outside_lead"] == "Either count is more than 2 percent from FNA's in four months from January 2025 to April 2025."
+    assert none["outside_summary"] == "Show the 4 months"
+
+
+def test_no_sentence_over_the_months_apart_repeats_the_lead():
+    # Every month compared is apart, and the lead says so of every one: the count and the span are
+    # the lead's, so the sentence over the table is left out and the table keeps the months.
+    every = {"series": {"persons": _measure_months(970, 960, 950, 940), "households": _measure_months(990, 995, 1005, 1010)}}
+    c = pages._compared("Michigan", every, ["persons", "households"], ranges_said={"persons"})
+    assert c["leads"][0] == ("Michigan's count of people is more than 2 percent from FNA's in every one of the four months both have "
+                             "published, January 2025 to April 2025.")
+    assert c["outside_lead"] is None and c["outside_summary"] == "Show the 4 months" and len(c["outside"]) == 4
+    # A month inside the band, or months apart that no lead calls every month, keep the sentence:
+    # its count or its span is not the lead's.
+    some = {"series": {"persons": _measure_months(970, 960, 950, 940, 1000)}}
+    assert pages._compared("Iowa", some, ["persons"], ranges_said={"persons"})["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in four months from January 2025 to April 2025.")
+    split = {"series": {"persons": _measure_months(970, 960, 1000, 1000), "households": _measure_months(1000, 1000, 950, 940)}}
+    assert pages._compared("Ohio", split, ["persons", "households"], ranges_said={"persons", "households"})["outside_lead"] == (
+        "Either count is more than 2 percent from FNA's in four months from January 2025 to April 2025.")
+    # A range is more than the lead says, and stays.
+    assert pages._compared("Michigan", every, ["persons", "households"])["outside_lead"].startswith("In the four months")
+
+
+def test_the_comparison_writes_counts_up_to_twelve_in_words_as_the_other_sentences_do():
+    assert pages.side_clause({"2025-01": 0.5, "2025-02": -0.5}) == ", above it in one of them and below it in one"
+    assert pages.side_clause({f"2025-{i:02d}": 0.1 for i in range(1, 13)} | {"2026-01": -0.1}) == ", and above it in twelve of them"
+    assert pages.side_clause({f"2025-{i:02d}": 0.1 for i in range(1, 14)} | {"2026-01": -0.1}) == ", and above it in 13 of them"
+    assert pages.lead_claim({"kind": "within", "pct": 3.0}, 9, 5, "SPAN") == "more than 2 percent from FNA's in five of SPAN"
+    assert pages.lead_claim({"kind": "within", "pct": 3.0}, 20, 7, "SPAN") == "within 2 percent of FNA's in 13 of SPAN"
+    # Which ranges a note gives is read from its checks: a range over every month, but the months
+    # it names as exceptions, and "both" for the two counts at once.
+    assert pages.ranges_in_note({"ratio_check": {"persons": [{"between": [2.6, 8.1], "side": "below"}],
+                                                 "households": [{"upto": 1.5}]}}) == {"persons"}
+    assert pages.ranges_in_note({"ratio_check": {"both": [{"between": [0.4, 3.6], "side": "above", "except": ["2020-09"]}]}}) == {
+        "persons", "households"}
+    for narrowed in ("from", "to", "months", "share"):
+        assert pages.ranges_in_note({"ratio_check": {"persons": [{"between": [1, 2], "side": "above", narrowed: "2025-01"}]}}) == set()
+    assert pages.ranges_in_note({}) == set()
+
+
+def test_the_hand_written_note_opens_the_comparison_only_where_it_is_about_the_counts():
+    # `ratio_leads` says so, from a person's reading of the note; the build refuses a printed
+    # note without it, and a note set to follow keeps its ranges in the sentence over the table.
+    no_key = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
+    with pytest.raises(SiteDataError, match=r"\[ya\] state-notes.yaml needs ratio_leads"):
+        _build(_inputs(notes={**P_NOTES, "ya": no_key}), ALL)
+    follows = _notes_with("ya", ratio_leads=False, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    assert _section(follows, "ya")["why"]["first"] is False
+    leads = _notes_with("ya", ratio_leads=True, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    assert _section(leads, "ya")["why"]["first"] is True
+
+
+def test_a_range_is_left_out_only_for_a_note_that_opens_the_comparison(monkeypatch):
+    # A note that follows the computed sentences has not yet been read where the range would be
+    # said, so the sentence over the table keeps it.
+    seen = {}
+    compared = pages._compared
+
+    def spy(name, doc, measures, facts=None, ranges_said=frozenset()):
+        seen[name] = set(ranges_said)
+        return compared(name, doc, measures, facts, ranges_said)
+
+    monkeypatch.setattr(pages, "_compared", spy)
+    check = {"households": [{"between": [0, 4], "side": "above"}]}
+    _notes_with("ya", ratio_leads=True, ratio_check=check)
+    assert seen["Alabama"] == {"households"}
+    _notes_with("ya", ratio_leads=False, ratio_check=check)
+    assert seen["Alabama"] == set()
+    # Left out of the section, the note needs no key.
+    omitted = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
+    assert _section(_build(_inputs(notes={**P_NOTES, "ya": {**omitted, "notes_omit": ["ratio"]}}), ALL)["notes.json"], "ya")["why"] is None
+
+
+def test_a_why_note_with_no_comparison_still_has_its_part():
+    section = {"comparison": None, "why": {"id": "xx-ratio", "text": "t", "first": True}, "standing": [], "events": [], "flows": [],
+               "latest": None, "links": {"flows": None}}
+    assert [p["key"] for p in pages.section_parts(section)] == ["comparison", "counted", "fetched"]
+
+
+def test_the_index_takes_the_sentence_for_the_measure_a_state_page_opens_on():
+    def doc(st, opens):
+        by = {m: {"comparison": {"short": f"{st} {m} sentence"}} for m in ("persons", "households")}
+        return {"source_id": st, "page": {"opens_on": opens, "by_measure": by}}
+
+    home = {"states": [{"source_id": st, "name": st, "fna_difference": {"month": None, "first_release": False}} for st in ("xa", "xb", "xc")],
+            "difference_heading": "Difference from FNA"}
+    sections = [{"source_id": st, "name": st, "anchor": st} for st in ("xa", "xb", "xc")]
+    ix = pages.notes_index(sections, [doc("xa", "persons"), doc("xb", "households"), doc("xc", "persons")], home)
+    assert [(r["short"], r["short_measure"]) for r in ix["rows"]] == [
+        ("xa persons sentence", None), ("xb households sentence", "households"), ("xc persons sentence", None)]
+    assert ix["difference_note"].endswith("comparing the state's count of people with FNA's, or names the count it is about.")
+
+
+def test_a_ratio_chart_is_drawn_only_where_some_month_is_outside_the_band():
+    # Decided 2026-12-04: where the state's count is the same as FNA's in every month, or inside
+    # the 98 to 102 percent band in every month the line draws, the lead says it all and no chart
+    # is drawn; one month the line draws outside the band keeps the chart.
+    def compared(*values, flags=None):
+        months = [{"month": f"2025-{i:02d}", "state_value": v, "fns_value": 1000, "ratio": v / 1000, "flags": (flags or {}).get(i, [])}
+                  for i, v in enumerate(values, start=1)]
+        return pages._compared("Alabama", {"series": {"persons": {"months": months}}}, ["persons"])["by_measure"]["persons"]
+
+    same = compared(1000, 1000, 1000)
+    assert same["lead"].startswith("Alabama's count of people is the same as FNA's in every one")
+    assert (same["chart"]["drawn"], same["chart"]["note"]) == (False, None)
+    # 98.0 and 102.0 percent are on the band's edges, inside it.
+    inside = compared(1000, 980, 1020)
+    assert inside["lead"].startswith("Alabama's count of people is within 2.0 percent of FNA's in every one")
+    assert (inside["chart"]["drawn"], inside["chart"]["note"]) == (False, None)
+    outside = compared(1000, 1021, 1000)
+    assert (outside["chart"]["drawn"], outside["chart"]["note"]) == (True, "The shaded band is 98 to 102 percent.")
+    # A one-month event outside the band is left out of the line, which then lies inside the band:
+    # no chart. Beside a month the line draws outside the band, the chart stays, its note naming it.
+    event = compared(1000, 100, 1000, flags={2: ["issuance_delayed"]})
+    assert (event["chart"]["drawn"], event["chart"]["note"]) == (False, None)
+    both = compared(1000, 100, 1030, flags={2: ["issuance_delayed"]})
+    assert both["chart"]["drawn"] and both["chart"]["note"].endswith("The line leaves out February 2025, when benefits were issued late.")
+    assert pages.ratio_chart_drawn({"2025-01": 0.0, "2025-02": -90.0}, {"2025-02"}) is False
+    # The months stay whether or not the chart is drawn: every month both have, for the table.
+    assert [r["pct"] for r in same["series"]] == [100.0, 100.0, 100.0]
+    assert [r["pct"] for r in inside["series"]] == [100.0, 98.0, 102.0]
+    assert pages.ratio_chart_drawn({"2025-01": 0.0, "2025-02": -2.0, "2025-03": 2.0}) is False
+    assert pages.ratio_chart_drawn({"2025-01": 0.0, "2025-02": -2.04}) is True
+    # In a built section: Alabama's people are within 1.2 percent in every month, its households 4
+    # percent above in June 2025.
+    charts = _section(site_all()["notes.json"], "ya")["comparison"]["by_measure"]
+    assert {m: charts[m]["chart"]["drawn"] for m in charts} == {"persons": False, "households": True}
+
+
+def test_a_states_notes_answer_the_comparison_first_and_end_on_the_months():
+    # Decided 2026-12-04: how the count compares with FNA's, then the rest of the notes, then the
+    # months, charted or not. A part with nothing to say is left out.
+    notes = site_all()["notes.json"]
+    ya, nc = _section(notes, "ya"), _section(notes, "nc")
+    assert [(p["key"], p["heading"]) for p in ya["parts"]] == [
+        ("comparison", "How it compares with FNA's count"), ("counted", "What is counted and where it comes from"),
+        ("standing", "Standing notes"), ("events", "Dated events"), ("latest", "The latest months"),
+        ("fetched", "When the files were fetched"), ("months", "Month by month")]
+    # The why is printed with the comparison, and is no longer a standing note.
+    assert ya["why"] == {"id": "ya-ratio", "text": "ya ratio sentence", "first": True}
+    assert "ya-ratio" not in {e["id"] for e in ya["standing"]}
+    # North Carolina's applications and closures notes come before the latest months, under the
+    # title of their page.
+    assert [p["key"] for p in nc["parts"]] == ["comparison", "counted", "standing", "flows", "latest", "fetched", "months"]
+    assert nc["parts"][3]["heading"] == nc["links"]["flows"]
+    assert ya["title"] == "Notes on Alabama's numbers" == site_all()["states/ya.json"]["page"]["notes_link"]
+
+
+def test_the_index_of_states_prints_the_state_pages_short_sentence_and_the_home_tables_difference():
+    # Decided 2026-12-04: each state's name links to its notes, beside the sentence its page
+    # prints after the comparison and the difference the home table prints, the same objects.
+    site = site_all()
+    ix = site["notes.json"]["index"]
+    home = site["national.json"]["home"]
+    rows = {r["source_id"]: r for r in home["states"] if r["source_id"]}
+    assert [r["anchor"] for r in ix["rows"]] == [s["anchor"] for s in site["notes.json"]["states"]]
+    for r in ix["rows"]:
+        page = site[f"states/{r['source_id']}.json"]["page"]
+        assert r["name"] == page["notes_link"].removeprefix("Notes on ").removesuffix("'s numbers")
+        assert r["short"] == page["by_measure"][page["opens_on"]]["comparison"]["short"]
+        assert r["difference"] == rows[r["source_id"]]["fna_difference"]
+    alabama = ix["rows"][0]
+    assert (alabama["difference"]["text"], alabama["short"]) == ("+1.2%", "Alabama's count matches FNA's in every month but October 2025.")
+    # Alaska is compared in September 2025, and its cell names its month as the home table's does.
+    assert ix["rows"][1]["difference"]["month_label"] == "September 2025"
+    # The note under the table is the home table's, but for the first-release point, which the
+    # general note above it makes, and says which count the sentences are about.
+    assert ix["difference_heading"] == home["difference_heading"]
+    assert home["difference_note"].startswith(ix["difference_note"][:200]) and "first release" in home["difference_note"]
+    assert "first release" not in ix["difference_note"]
+    assert ix["difference_note"].endswith(
+        "Each sentence is the one its state's page prints after comparing the state's count of people with FNA's.")
+    assert all(r["short_measure"] is None for r in ix["rows"])
+    # A state with no section has no row: Georgia's notes would be its page's, and it has none.
+    with pytest.raises(PageError, match="no row on the home table"):
+        pages.notes_index(site["notes.json"]["states"], [site[f"states/{st}.json"] for st in ALL],
+                          {**home, "states": [r for r in home["states"] if r["source_id"] != "yb"]})
 
 
 def _notes_with(st, **fields):
@@ -2193,13 +2473,17 @@ def test_the_notes_pages_hand_written_figures_are_checked_against_the_series():
                     ratio_check={"persons": [{"within": 2, "share": "most"}]})
     notes = _notes_with("ya", ratio_words="Alabama's count is within 1.2 percent of FNA's in every month.",
                         ratio_check={"persons": [{"upto": 1.2}]})
-    assert _section(notes, "ya")["standing"][0]["text"] == "Alabama's count is within 1.2 percent of FNA's in every month."
+    # The note on why the counts differ is printed with the comparison, not among the standing notes.
+    assert _section(notes, "ya")["why"] == {"id": "ya-ratio", "first": True,
+                                            "text": "Alabama's count is within 1.2 percent of FNA's in every month."}
+    assert "ya-ratio" not in {e["id"] for e in _section(notes, "ya")["standing"]}
     with pytest.raises(SiteDataError, match="draws no persons_adults"):
         _notes_with("ya", ratio_check={"persons_adults": [{"upto": 1}]})
 
 
 def test_a_note_another_part_of_the_section_says_can_be_left_out_and_only_one_it_has():
-    assert "ya-ratio" not in {e["id"] for e in _section(_notes_with("ya", notes_omit=["ratio"]), "ya")["standing"]}
+    left_out = _section(_notes_with("ya", notes_omit=["ratio"]), "ya")
+    assert left_out["why"] is None and "ya-ratio" not in {e["id"] for e in left_out["standing"]}
     with pytest.raises(SiteDataError, match="notes_omit names notes the section does not have"):
         _notes_with("ya", notes_omit=["series"])
 

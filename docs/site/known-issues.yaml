@@ -80,7 +80,7 @@ notes:
       2025. Every chart shades those weeks, and every month table marks
       November 2025 as the shutdown month. No change these pages print starts
       or ends on that month. In Ohio the shutdown also delayed the benefits
-      counted in October 2025, and Ohio's section says how.
+      counted in October 2025, and Ohio's notes say how.
   - id: changes
     title: "When a change is not printed"
     text: >-
@@ -104,8 +104,8 @@ notes:
       Each state page draws the state's own count beside FNA's. In many states
       the two are close. A state may count at another point in the month than
       FNA does, or count people whose benefits the state pays for itself,
-      whom FNA does not count. Each state's section below says what its source
-      counts and lists every month in which the two counts are over 2
+      whom FNA does not count. Each state's notes say what its source
+      counts and list every month in which the two counts are over 2
       percent apart. For several states the cause of a difference is
       unconfirmed.
   - id: fna-defects

@@ -2,7 +2,7 @@
 
 Drafted 2026-10-23, from a design discussion that fixed the four decisions
 below, restructured on 2026-12-03 by the six decisions after them, and
-changed in three places on 2026-12-04 (*Decisions (2026-12-04)*). The
+changed in six places on 2026-12-04 (*Decisions (2026-12-04)*). The
 page is how the panel is read without code: a static site a journalist, a
 researcher or a curious reader can open to see what the panel holds, by
 place and by month. Its data is built (*Data contract*), and so is the
@@ -44,15 +44,19 @@ page read are still built.
 
 ## Decisions (2026-12-04)
 
-Nathan ruled on three findings of a design read of the rebuilt page on
-2026-12-04. Each replaces part of what the decisions of 2026-12-03 built,
-and the sections below are rewritten to them.
+Nathan ruled on four findings of a design read of the rebuilt page on
+2026-12-04, the fourth, on the notes page, in three parts (4 to 6). Each
+replaces part of what the decisions of 2026-12-03 built, and the sections
+below are rewritten to them.
 
 | Decision | Choice | Replaces |
 | --- | --- | --- |
 | 1. The home table prints a number | The column "Against FNA" becomes the signed difference between the state's count and FNA's in the month the state page's comparison sentence is about, the state against FNA ("+9.8%"; "the same" where the counts are equal), the number that sentence prints. Its heading names the month most states are compared in, and a cell for another month names its own. A cell that has no number says why in words. At phone width it is said under the state's name | A category over the last twelve months ("the same", "within 0.1 percent", "within 2 percent", "differs, see notes"), and its note defining them; no comparison at phone width |
 | 2. County rows are named one way | Where a list of a state's rows prints a whole county, it prints the bare name under a heading that says what the rows are ("Marion" under "County"), keeping the Census's word only where another row of the state would otherwise read the same. Cities, offices, combined rows and rows that are no place keep their names; a row's own page, the search, a table's download and the Parquet keep the full name | Each source's spelling: "Cuyahoga" in 21 states, "Marion County" in eight |
 | 3. The state map shades the change itself | A fall in the home tile map's purple, a rise in one other hue, each stronger the larger the change; the key's ends are the state's own range, and it marks the state's own change. The lists beside the map print the count with each change, under plain headings | Each row's change less the state's, on a magenta-to-green scale centered on the state's change, so green meant "fell less than the state" |
+| 4. A state's notes answer first | In a state's notes the written notes come before the chart: how the state's count compares with FNA's and why, then everything else the notes say, then the months, charted and tabled | The builder's order: what is counted, the computed comparison with its charts, then the written notes |
+| 5. A ratio chart only where a sentence cannot say it | A state's count as a percent of FNA's is charted, per measure, only where some month both have published is outside the 98 to 102 percent band; where every month is the same as FNA's or inside the band, the sentence is complete and the months are a table alone | Two charts for every state, whatever they showed (22 of the 64 were a line inside the band) |
+| 6. One state per address | `#/notes/<st>` shows that state's notes alone. `#/notes` holds the opening, the notes for every state, an index of the states (each name linking to its notes, beside the state page's short sentence and the home table's difference from FNA) and the glossary | One page of about 60 screens holding every state's section, scrolled to the state's |
 
 Rules that follow from the decisions of 2026-12-03 and 2026-12-04, which
 `site/pages.py` and `site/words.py` hold and `tests/test_site_pages.py`
@@ -386,14 +390,63 @@ closures* below.
 
 ### Notes on the numbers (`#/notes`, `#/notes/<st>`)
 
-The one full account of each state's caveats (decision 4), replacing the
-known-issues page; `#/known-issues` and its `?state=` address lead here.
-In order: the notes that hold for every state, then one section per panel
-state (what is counted, how it compares with FNA with the ratio charted
-against the 98 to 102 percent band, standing notes, dated events, the
-applications and closures notes, the latest months, when the files were
-fetched), then the glossary of the terms the month tables use. The
-glossary is the one place on the site a flag's code name appears.
+The one full account of each state's caveats (decision 4 of 2026-12-03),
+replacing the known-issues page, with one address per state (decided
+2026-12-04).
+
+`#/notes`, in order: the opening; the notes that hold for every state; the
+index of the states, a table of each panel state's name linking to its
+notes, its difference from FNA as the home table prints it (the same
+object, under the same heading, with the same note under the table) and
+the short sentence its page prints after the comparison
+(`notes.json` `index`, `pages.notes_index`); and the glossary of the
+terms the month tables use, the one place on the site a flag's code name
+appears. Georgia, with county data and no page, and the states with FNA's
+total only are not in the index, which lists the states with notes, and
+their addresses (`#/notes/ga`, `#/notes/ak`) show Not found, as their state
+pages' do.
+
+`#/notes/<st>` shows that state's notes alone, under the breadcrumb and a
+title that name the state ("Notes on Arizona's numbers"), then the link to
+the state's page and its applications and closures page. The parts are in
+the reader's order (decided 2026-12-04; `pages.SECTION_PARTS`): how the
+count compares with FNA's, what is counted, standing notes, dated events,
+the applications and closures notes, the latest months, when the files
+were fetched, and last the months: per measure, the state's count as a
+percent of FNA's, charted against the 98 to 102 percent band where some
+month the line draws (a one-month event is left out of it) is outside
+it, and otherwise a table alone under a disclosure named by what the
+chart's title would say (decided 2026-12-04; `pages.ratio_chart_drawn`).
+The table under a chart, and the table alone, carry every month both
+have published.
+
+As built, the comparison opens on the hand-written note on why the two
+counts differ where `state-notes.yaml` sets the note's `ratio_leads`,
+which a person sets by reading it: true where the note is about how the
+counts compare, false where it is about something else (New York's and
+Wisconsin's benefit dollars, Louisiana's change of agency), and then it
+comes last in the part. Then the computed leads, per measure: the side
+of the band most months are on, with how many, and, for a measure with
+no chart, the side of FNA's count it is on ("and below it in each").
+Then the months more than 2 percent from FNA's: up to three as
+sentences, more as a table under a sentence giving how many, from when
+to when, and how far each count ran, leaving out a measure whose range
+the leading note already gives (`pages.ranges_in_note`). One
+line at the end links `#/notes` and its glossary. Of the 64 measures
+compared in December 2026, 42 keep a chart; the 22 drawn no more are
+Alabama's, Indiana's, Mississippi's, Missouri's, New York's, South
+Carolina's, South Dakota's, Vermont's and Wisconsin's people and
+households, Connecticut's and Massachusetts's people, and California's
+and Oregon's households.
+
+An address of the page that once held every state still lands: a state's
+anchor or a paragraph's in it (`#/notes?chart=az`,
+`#/notes?chart=ca-ca_flows-1`) opens that state's notes, an anchor on
+`#/notes` (`#/notes/az?chart=terms`) opens `#/notes` there, and
+`#/known-issues?state=<st>` opens the state's notes, or `#/notes` for a
+state with none (`site/route.js` `notesState`). Each opens at its own top
+with the path of its own address, so moving from one to `#/notes` is a
+new view (`notesView`).
 
 ### Older addresses
 
@@ -1089,7 +1142,34 @@ are drawn, event months among them, and marked (`index.note`,
       its counts begin); `fetched` (the days this project fetched the
       state's files, first, last and how many, and in a sentence of its
       own how many are Wayback Machine captures and when they were
-      captured); and `checked`. `known-issues.json` is unchanged beside it.
+      captured); and `checked`. Beside those, each state's `title` (its page's
+      `notes_link`), `why` (the hand-written ratio note, taken out of
+      `standing` and printed with the comparison, and `first`, its
+      `ratio_leads`: whether it opens the comparison) and `parts` (each part's
+      `key` and `heading`, in the order the page prints them, leaving out
+      a part with nothing to say); `comparison.leads`, the sentences that
+      open the comparison: per measure, the side of the band most months
+      are on with how many ("more than 2 percent from FNA's in 42 of the 44
+      months ..." where most are outside, "within 2 percent ... in 55 of the
+      75" where most or half are inside), or the same or within the largest
+      difference in every month, with the side of FNA's count where no
+      chart is drawn, said once of both measures where the two read the
+      same (`pages.lead_claim`, `pages.side_clause`, `pages.leads`);
+      `outside_lead` over more than three months then says how many,
+      from when to when and how far they ran; each measure's `chart`
+      carries `drawn`,
+      and a chart not drawn has no `note`. `index` (decided 2026-12-04):
+      its `heading`, the home block's `difference_heading` and
+      `difference_note` (without its first-release sentence, which the
+      general note above the table makes, and with one saying which count
+      the sentences are about), `short_heading`, and `rows`, one per state
+      with notes in order of name, each its `source_id`, `name`, `anchor`,
+      `difference` (the home row's `fna_difference`, the same object),
+      `opens_on`, `short` (the state page's `comparison.short` for the
+      measure it opens on) and `short_measure` (that measure's noun where
+      it is not the one the note names, else null). `elsewhere`: the line at the end of a state's notes, as parts
+      with an `anchor` where they link (`""` for the top of `#/notes`).
+      `known-issues.json` is unchanged beside it.
   - `manifest.json`: the provenance block and every file a full `site data`
     build wrote (the TopoJSON under `geo/` is `site geo`'s and is not listed). Every file carries the same `built_from` block: the panel's
     hash, each source's vintages in the panel, FNA's data-as-of date and
@@ -1167,8 +1247,10 @@ file and no archive path. Nothing needs a database in the browser.
 - **Rendering.** A static site under `site/`: plain HTML, CSS and ES
   modules, no build step. Observable Plot 0.6.17 for the charts, D3 7.9.0
   for scales, the Albers projections of the state maps and CSV, and
-  topojson-client 3.1.0, all pinned from jsDelivr. `app.js` routes and
-  builds the pages, `charts.js` draws the charts, keys and maps,
+  topojson-client 3.1.0, all pinned from jsDelivr. `route.js` reads an
+  address (which view, and on the notes page which state's notes), and
+  `tests/test_site_route.py` runs it under Node; `app.js` builds the
+  pages, `charts.js` draws the charts, keys and maps,
   `table.js` the tables, `tiles.js` the home page's tile map, `format.js`
   formats numbers and months, and `report.js` writes the report email.
 - **Not used.** Observable Framework, proposed on 2026-10-23, was not

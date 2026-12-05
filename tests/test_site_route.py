@@ -1,0 +1,92 @@
+"""The page's addresses (site/route.js), run under Node, since the module is the browser's:
+which view an address names, and which state's notes a notes address shows. The notes here
+are a hand-made stand-in for notes.json with two states, so the test needs no built panel."""
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from snap_panel.paths import REPO_ROOT
+
+ROUTE_JS = REPO_ROOT / "site" / "route.js"
+
+pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/route.js")
+
+NOTES = {"general": [{"id": "fna-revisions"}], "states": [{"anchor": "az", "name": "Arizona"}, {"anchor": "ca", "name": "California"}]}
+
+
+def js(expr: str):
+    """The value of a JavaScript expression over the module, imported as `r`; a thrown error is
+    {"throws": its message}."""
+    script = (f"import * as r from {json.dumps(ROUTE_JS.as_uri())};\n"
+              f"let v; try {{ v = {expr}; }} catch (e) {{ v = {{ throws: e.message }}; }}\n"
+              "process.stdout.write(JSON.stringify(v ?? null));")
+    out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def shown(hash: str):
+    """The state whose notes an address shows ("index" for the page of every state), or what it throws."""
+    ctx = js(f"r.parse({json.dumps(hash)})")
+    if "throws" in ctx:
+        return ctx
+    assert ctx["view"] == "notes"
+    n = js(f"r.notesState({json.dumps(ctx)}, {json.dumps(NOTES)})")
+    return n if n is None or "throws" in n else n["anchor"]
+
+
+def test_a_state_has_its_notes_at_an_address_of_its_own():
+    assert js('r.parse("#/notes/az")') == {"view": "notes", "path": "/notes/az", "state": "az", "anchor": None}
+    assert js('r.parse("#/notes")')["path"] == "/notes"
+    assert shown("#/notes/az") == "az"
+    assert shown("#/notes") is None
+    # A chart's note links a paragraph of the state's notes.
+    assert shown("#/notes/ca?chart=ca-ca_applications-1") == "ca"
+
+
+def test_an_unknown_or_malformed_states_notes_are_not_found():
+    # A state with no notes (Georgia, Alaska, a code no state has) is Not found once notes.json
+    # says so; a code the router does not take is Not found before any file is asked for.
+    for st in ("ga", "ak", "zz"):
+        assert shown(f"#/notes/{st}") == {"throws": f"no notes for the state {st}"}
+        assert shown(f"#/notes/{st}?chart=terms") == {"throws": f"no notes for the state {st}"}
+    for bad in ("#/notes/AZ", "#/notes/a1", "#/notes/az/extra", "#/notes/%E0"):
+        assert "throws" in js(f"r.parse({json.dumps(bad)})")
+
+
+def test_the_addresses_of_the_page_that_held_every_state_still_lead_to_the_notes():
+    # Every state was once one page: its anchors now open the state's own notes, and the
+    # page's own anchors the page of every state.
+    assert shown("#/notes?chart=az") == "az"
+    assert shown("#/notes?chart=ca-ca_flows-1") == "ca"
+    assert shown("#/notes?chart=terms") is None
+    assert shown("#/notes?chart=fna-revisions") is None
+    assert shown("#/notes/az?chart=every-state") is None
+    # The known-issues page leads to a state's notes, and for a state with none to the page of
+    # every state, as it did.
+    assert shown("#/known-issues?state=az") == "az"
+    assert shown("#/known-issues?state=ga") is None
+    assert shown("#/known-issues") is None
+
+
+def view(hash: str):
+    """The notes view an address shows: its section's anchor (None for the page of every state),
+    its path and the anchor the page scrolls to."""
+    ctx = js(f"r.parse({json.dumps(hash)})")
+    v = js(f"r.notesView({json.dumps(ctx)}, {json.dumps(NOTES)})")
+    return (v["section"]["anchor"] if v["section"] else None, v["path"], v["anchor"])
+
+
+def test_a_notes_view_has_the_path_of_its_own_address():
+    # An older address of a state's notes is that state's view, at its path, so moving to the
+    # page of every state is a new view, scrolled to the top; and it opens at its own top, not at
+    # the section under the header.
+    assert view("#/notes?chart=az") == ("az", "/notes/az", None)
+    assert view("#/notes/az") == ("az", "/notes/az", None)
+    assert view("#/notes?chart=ca-ca_flows-1") == ("ca", "/notes/ca", "ca-ca_flows-1")
+    assert view("#/notes/az?chart=terms") == (None, "/notes", "terms")
+    assert view("#/known-issues?state=az") == ("az", "/notes/az", None)
+    assert view("#/known-issues?state=ga") == (None, "/notes", None)
+    assert view("#/notes") == (None, "/notes", None)
