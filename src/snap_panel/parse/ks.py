@@ -453,6 +453,6 @@ def parse_editions(files: list[tuple[int, bytes, str, str]], *, county_codes_pat
         # Stamped with the newest edition of the fiscal year that does not print the month.
         _, vintage, sha = newest_of_year[int(month[:4]) + (1 if int(month[5:]) >= 7 else 0)]
         for name, fips in sorted(counties.items()):
-            rows += [StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", name, month, measure, None, ("not_reported",), SOURCE_ID, vintage, sha)
+            rows += [StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", CENSUS_NAMES.get(name, name), month, measure, None, ("not_reported",), SOURCE_ID, vintage, sha)
                      for measure in MEASURES]
     return rows, revised, layouts

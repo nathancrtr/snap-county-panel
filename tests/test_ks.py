@@ -412,6 +412,13 @@ def test_editions_fill_absent_months_with_not_reported_rows(monkeypatch):
     # Stamped with the file of the year that stops short of them.
     assert {r.raw_sha256 for r in absent} == {_meta(SFY2021)["raw_sha256"]}
     assert not any(r.source_unit_id == STATE_UNIT_ID for r in absent)
+    # Printed months and absent ones name a unit alike: McPherson by its Census name, never the
+    # report's "Mcpherson", and no unit under two names.
+    assert {r.source_unit_name for r in rows if r.source_unit_id == "ks:20113"} == {"McPherson"}
+    names: dict[str, set[str]] = {}
+    for r in rows:
+        names.setdefault(r.source_unit_id, set()).add(r.source_unit_name)
+    assert {u: n for u, n in names.items() if len(n) > 1} == {}
     # With two editions of SFY2021, the absent months carry the one that prints more months,
     # listed first or last.
     short = _edition(SFY2021, 2021, vintage="2021-01-01", data=b"short")
