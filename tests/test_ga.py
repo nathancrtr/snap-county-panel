@@ -2,6 +2,7 @@ import base64
 import copy
 import datetime as dt
 import json
+from fractions import Fraction
 from pathlib import Path
 
 import httpx
@@ -136,25 +137,128 @@ def test_april_2023_is_null_and_not_reported(rows):
     assert sum("not_reported" in r.flags for r in rows) == 159 * 2
 
 
-def test_copied_issuance_is_null_with_source_defect_in_both_months_of_each_pair(rows):
-    # Fulton, April 2024: {"C":[26,6,202410,66694,24496609,381,...]}; May 2024:
-    # {"C":[8,202411,67369,24496609,383,...]}. The same dollars beside different households, and
-    # nothing says which month they belong to, so both months' dollars are null (decided
-    # 2026-12-04) and both months' households are kept.
+def test_only_the_copy_of_each_pair_is_null_with_source_defect(rows):
+    # Read by eye from the fixture's JSON. Both months of each pair print the same dollars in every county;
+    # the per-household figure (the cell after issuance) says which of the two they belong to.
+    #
+    # November 2021 keeps its dollars. Its rows carry them from the December row above (bit 7 of
+    # R 32911): Appling December {"C":[16,0,202206,1781,883587,495,...]}, November {"C":[1,202205,1738,497,...]};
+    # Dekalb December {"C":[16,0,202206,64046,30919381,495,...]}, November {"C":[1,202205,62720,497,...]};
+    # Fulton December {"C":[16,0,202206,88145,40198912,495,...]}, November {"C":[1,202205,85947,497,...]}.
+    assert _pair(rows, APPLING, "2021-11") == [1738, 883587]
+    assert _pair(rows, DEKALB, "2021-11") == [62720, 30919381]
+    assert _pair(rows, FULTON, "2021-11") == [85947, 40198912]
+    # December 2021 is the copy: its households are kept and its dollars are null.
+    assert _pair(rows, APPLING, "2021-12") == [1781, None]
+    assert _pair(rows, FULTON, "2021-12") == [88145, None]
+    # May 2024 keeps its dollars: Fulton {"C":[8,202411,67369,24496609,383,...]}, Dekalb
+    # {"C":[8,202411,49638,19768181,383,...]}, Worth {"C":[8,202411,1919,655284,383,...]}.
+    assert _pair(rows, FULTON, "2024-05") == [67369, 24496609]
+    assert _pair(rows, DEKALB, "2024-05") == [49638, 19768181]
+    assert _pair(rows, WORTH, "2024-05") == [1919, 655284]
+    # April 2024 is the copy: Fulton {"C":[26,6,202410,66694,24496609,381,...]}.
     assert _pair(rows, FULTON, "2024-04") == [66694, None]
-    assert _pair(rows, FULTON, "2024-05") == [67369, None]
-    for month in ("2024-04", "2024-05"):
+    assert _pair(rows, WORTH, "2024-04") == [1903, None]
+    for month in ("2021-12", "2024-04"):
         assert _one(rows, FULTON, "benefits_usd", month).flags == ("source_defect",)
         assert _one(rows, FULTON, "households", month).flags == ()
-    # Appling, December 2021: {"C":[16,0,202206,1781,883587,495,...]}; November 2021:
-    # {"C":[1,202205,1738,497,...],"R":32911}, where bit 7 says the issuance repeats the row above.
-    assert _pair(rows, APPLING, "2021-11") == [1738, None]
-    assert _pair(rows, APPLING, "2021-12") == [1781, None]
+    for month in ("2021-11", "2024-05"):
+        assert _one(rows, FULTON, "benefits_usd", month).flags == ()
     # The months beside the pairs keep their dollars.
     assert all(_one(rows, c, "benefits_usd", m).value is not None for c in (FULTON, APPLING) for m in ("2021-10", "2022-01", "2024-03", "2024-06"))
     defects = {(r.month, r.measure) for r in rows if "source_defect" in r.flags}
-    assert defects == {(m, "benefits_usd") for m in ("2021-11", "2021-12", "2024-04", "2024-05")}
-    assert sum("source_defect" in r.flags for r in rows) == 159 * 4
+    assert defects == {("2021-12", "benefits_usd"), ("2024-04", "benefits_usd")}
+    assert sum("source_defect" in r.flags for r in rows) == 159 * 2
+    assert all(r.value is None for r in rows if "source_defect" in r.flags)
+
+
+def test_a_whole_figure_fits_within_half_a_dollar_and_an_unrounded_one_within_a_cent():
+    fits = parse_ga_module.fits
+    # $382,500 over 1,000 households is $382.50 exactly: both neighboring dollars fit.
+    assert fits(1000, 382500, Fraction(382)) and fits(1000, 382500, Fraction(383))
+    # One dollar more is $382.501: 383 fits and 382 is past the half.
+    assert fits(1000, 382501, Fraction(383)) and not fits(1000, 382501, Fraction(382))
+    # One dollar less is $382.499: 382 fits and 383 does not.
+    assert fits(1000, 382499, Fraction(382)) and not fits(1000, 382499, Fraction(383))
+    # An unrounded figure, as the response gives it from October 2019 to March 2020: October 2019's
+    # statewide $164,274,543 over 613,409 households against its "267.80588970817189".
+    assert fits(613409, 164274543, Fraction("267.80588970817189"))
+    # An unrounded figure fits within a cent: against $382.50 exactly, 382.51 and 382.49 fit and
+    # 382.5101 and 382.4899 do not, nor does 382.6, which a whole-dollar figure's half would let in.
+    assert fits(1000, 382500, Fraction("382.51")) and fits(1000, 382500, Fraction("382.49"))
+    assert not fits(1000, 382500, Fraction("382.5101")) and not fits(1000, 382500, Fraction("382.4899"))
+    assert not fits(1000, 382500, Fraction("382.6"))
+    # April 2025, the unrounded month furthest from its ratio: $264,851,837 over 701,994 households is
+    # $0.00054 from its "377.28450629990243", inside the cent.
+    assert fits(701994, 264851837, Fraction("377.28450629990243"))
+    # The two copies: December 2021 ($379,227,750 over 779,283) against 495, April 2024 ($250,892,968
+    # over 646,189) against 381, beside the months they were copied from.
+    assert not fits(779283, 379227750, Fraction(495)) and fits(762758, 379227750, Fraction(497))
+    assert not fits(646189, 250892968, Fraction(381)) and fits(655741, 250892968, Fraction(383))
+
+
+def _with_rows(monkeypatch, edit, **kw):
+    """Parse the fixture with `edit(rows)` applied to its decoded rows, as a table printing them would give."""
+    decode = parse_ga_module.decode_dsr
+
+    def decoded(doc, label, names):
+        rows = decode(doc, label, names)
+        edit(rows)
+        return rows
+
+    with monkeypatch.context() as m:
+        m.setattr(parse_ga_module, "decode_dsr", decoded)
+        return _parse(TABLE_FILE.read_bytes(), **kw)
+
+
+def _set_figure(month: tuple[int, str], value, county: str | None = None):
+    def edit(rows):
+        for r in rows:
+            if (r["year"], r["month"]) == month and county in (None, r["county"]):
+                r["per_household"] = value
+    return edit
+
+
+def test_refuses_a_month_whose_rows_carry_different_figures(monkeypatch):
+    with pytest.raises(ParseError, match=r"2024-05: the per-household figure differs between counties: \[383.0, 384.0\]"):
+        _with_rows(monkeypatch, _set_figure((2024, "May"), 384, "Fulton"))
+
+
+@pytest.mark.parametrize("value", ["n/a", None, True, "383.0.1", float("nan"), [383]])
+def test_refuses_a_figure_that_is_not_a_number(monkeypatch, value):
+    with pytest.raises(ParseError, match=r"2024-05 Fulton: per_household is not a number"):
+        _with_rows(monkeypatch, _set_figure((2024, "May"), value, "Fulton"))
+
+
+def test_a_figure_given_as_text_or_a_float_is_read(monkeypatch, rows):
+    # December 2021's 495 given as "495" and May 2024's 383 as 383.0 read as the same figures.
+    assert _with_rows(monkeypatch, lambda r: (_set_figure((2021, "December"), "495")(r), _set_figure((2024, "May"), 383.0)(r))) == rows
+
+
+def test_refuses_a_pair_in_which_both_months_fit(monkeypatch):
+    # December 2021 printing 487, its own dollars over its households rounded, fits as well as November.
+    with pytest.raises(ParseError, match=r"of the copied pair \['2021-11', '2021-12'\], the months whose dollars do not fit the "
+                                         r"per-household figure are \[\], expected \['2021-12'\]") as e:
+        _with_rows(monkeypatch, _set_figure((2021, "December"), 487))
+    assert str(e.value).endswith("2021-11 fits its figure (497.18 against 497); 2021-12 fits its figure (486.64 against 487)")
+
+
+def test_refuses_a_pair_in_which_neither_month_fits(monkeypatch):
+    # November 2021 printing 495, December's figure, fits neither.
+    with pytest.raises(ParseError, match=r"of the copied pair \['2021-11', '2021-12'\], .* are \['2021-11', '2021-12'\], expected \['2021-12'\]"):
+        _with_rows(monkeypatch, _set_figure((2021, "November"), 495))
+
+
+def test_refuses_a_pair_in_which_the_month_that_fits_is_the_named_copy(monkeypatch):
+    # Named the other way round, April 2024 as the original and May as the copy: May fits, so it cannot be the copy.
+    monkeypatch.setattr(parse_ga_module, "COPIED_ISSUANCE", {("2021-11", "2021-12"): "2021-12", ("2024-04", "2024-05"): "2024-05"})
+    with pytest.raises(ParseError, match=r"of the copied pair \['2024-04', '2024-05'\], .* are \['2024-04'\], expected \['2024-05'\]"):
+        _parse(TABLE_FILE.read_bytes())
+    # The same when the table's figures turn round: April printing 388 fits and May printing 381 does not.
+    monkeypatch.setattr(parse_ga_module, "COPIED_ISSUANCE", {("2021-11", "2021-12"): "2021-12", ("2024-04", "2024-05"): "2024-04"})
+    swap = lambda r: (_set_figure((2024, "April"), 388)(r), _set_figure((2024, "May"), 381)(r))
+    with pytest.raises(ParseError, match=r"are \['2024-05'\], expected \['2024-04'\]"):
+        _with_rows(monkeypatch, swap)
 
 
 def test_refuses_a_county_month_built_from_two_rows(table_doc):
@@ -227,10 +331,14 @@ def test_refuses_a_repeat_of_issuance_not_named_and_a_named_one_that_no_longer_r
         assert dm[FULTON_MAY_2024]["C"][3] == 24496609
         dm[FULTON_MAY_2024]["C"][3] += 1
 
-    with pytest.raises(ParseError, match=r"in every county are \['2021-12'\], expected \['2021-12', '2024-05'\]"):
+    both = r"\[\('2021-11', '2021-12'\), \('2024-04', '2024-05'\)\]"
+    with pytest.raises(ParseError, match=r"same issuance in every county are \[\('2021-11', '2021-12'\)\], expected " + both) as e:
         _parse(_changed(table_doc, differ))
-    monkeypatch.setattr(parse_ga_module, "COPIED_ISSUANCE", ("2024-05",))
-    with pytest.raises(ParseError, match=r"in every county are \['2021-12', '2024-05'\], expected \['2024-05'\]"):
+    # The refusal says how each named month stands against its per-household figure.
+    assert "2024-04 does not fit its figure (388.27 against 381); 2024-05 fits its figure (382.61 against 383)" in str(e.value)
+    assert "2021-11 fits its figure (497.18 against 497); 2021-12 does not fit its figure (486.64 against 495)" in str(e.value)
+    monkeypatch.setattr(parse_ga_module, "COPIED_ISSUANCE", {("2024-04", "2024-05"): "2024-04"})
+    with pytest.raises(ParseError, match=r"same issuance in every county are " + both + r", expected \[\('2024-04', '2024-05'\)\]"):
         _parse(TABLE_FILE.read_bytes())
 
 
@@ -261,15 +369,46 @@ def test_parse_reports_repeats_and_nulls_nothing_for_them(monkeypatch, rows):
     # Dec 2025), so at the rule's quarter the parse says there is none.
     said = []
     assert _parse(TABLE_FILE.read_bytes(), log=said.append) == rows
-    assert len(said) == 1 and "no month from 2019-10 repeats the month before's households or dollars in 40 or more of the 159 counties" in said[0]
+    repeat_lines = [line for line in said if "per-household" not in line]
+    assert len(repeat_lines) == 1 and "no month from 2019-10 repeats the month before's households or dollars in 40 or more of the 159 counties" in repeat_lines[0]
     # Lowered to 8.5 of 159, the two months are reported, and the rows are the same: nothing is nulled.
     monkeypatch.setattr(parse_ga_module, "REPEAT_SHARE", 8.5 / 159)
     said = []
     assert _parse(TABLE_FILE.read_bytes(), log=said.append) == rows
-    assert [line.split("; not named")[0] for line in said] == [
+    repeat_lines = [line for line in said if "per-household" not in line]
+    assert [line.split("; not named")[0] for line in repeat_lines] == [
         "ga querydata 2025-08: 9 of 159 counties' households equal the month before's exactly",
         "ga querydata 2025-12: 9 of 159 counties' households equal the month before's exactly"]
-    assert all("nothing nulled" in line for line in said)
+    assert all("nothing nulled" in line for line in repeat_lines)
+
+
+def test_parse_reports_a_month_outside_the_pairs_whose_figure_does_not_fit_and_nulls_nothing(monkeypatch, rows):
+    # December 2024: $288,170,000 over 729,564 households is $394.99, and the figure is 394
+    # ({"C":[...,394,...]} on its rows). It is reported and keeps its dollars.
+    said = []
+    assert _parse(TABLE_FILE.read_bytes(), log=said.append) == rows
+    assert [line for line in said if "per-household" in line] == [
+        "ga querydata 2024-12: the statewide dollars over households, 394.99, do not fit the table's per-household figure, 394; "
+        "not named in the parser, nothing nulled; open the report before trusting the month's dollars"]
+    assert _one(rows, FULTON, "benefits_usd", "2024-12").value == 28858351 and _one(rows, FULTON, "benefits_usd", "2024-12").flags == ()
+    # Printing 395 instead, it fits, and the parse says every month does.
+    said = []
+    assert _with_rows(monkeypatch, _set_figure((2024, "December"), 395), log=said.append) == rows
+    assert [line for line in said if "per-household" in line] == [
+        "ga querydata: every month from 2019-10 outside the named pairs fits the per-household figure"]
+    # Another month that misses, June 2025 printing 300, is reported beside it, and nothing is nulled.
+    said = []
+    assert _with_rows(monkeypatch, _set_figure((2025, "June"), 300), log=said.append) == rows
+    assert [line.split(":")[0] for line in said if "per-household" in line] == ["ga querydata 2024-12", "ga querydata 2025-06"]
+    # An unrounded month just over a cent off, June 2025's "380.64462925837506" printed as "380.65463",
+    # is reported; half a dollar would have let it pass.
+    said = []
+    assert _with_rows(monkeypatch, _set_figure((2025, "June"), "380.65463"), log=said.append) == rows
+    assert [line.split(":")[0] for line in said if "per-household" in line] == ["ga querydata 2024-12", "ga querydata 2025-06"]
+    # A month before the first month is not checked: September 2019 printing 1 adds nothing.
+    said = []
+    assert _with_rows(monkeypatch, _set_figure((2019, "September"), 1), log=said.append) == rows
+    assert [line.split(":")[0] for line in said if "per-household" in line] == ["ga querydata 2024-12"]
 
 
 def test_refuses_an_incomplete_result_and_columns_other_than_the_querys(table_doc):

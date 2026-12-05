@@ -314,11 +314,17 @@ percent. In October 2024, 51 counties report 61 to 75 percent more
 households than the month before and fall back in November. FNA's total
 rises further that month, to 12.6 percent above the state's, the widest gap
 in the series, and the cause is unconfirmed. April 2023 is missing from the
-report and is null in every county. In December 2021 and May 2024 every
-county's dollars repeat the month before's to the dollar. The report does
-not show which month of each pair is the copy, and FNA's figures do not
-settle it, so both months' dollars are null with `source_defect`.
-Dollars are within 5 percent of FNA in 63 of the 76 months compared.
+report and is null in every county. In November and December 2021, and
+again in April and May 2024, every county prints the same dollars in both
+months. The report's statewide dollars-per-household figure, which in 77
+of the 80 months is the month's dollars over its households to the
+rounding, fits November 2021 and May 2024 and misses December 2021 by $8.36
+and April 2024 by $7.27, so the copies are taken to be December 2021 and
+April 2024, on the reading that the
+figure was computed from the dollars the agency meant to print. Their
+dollars are null with `source_defect`; November 2021 and May 2024 keep
+theirs.
+Dollars are within 5 percent of FNA in 65 of the 78 months compared.
 
 **Hawaii** reports by branch: the Oahu, Hawaii and Kauai branches are one
 county each, and the Maui Branch covers Maui County and Kalawao County, which
