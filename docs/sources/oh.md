@@ -81,7 +81,9 @@ The SNAP table is by "Issuance County", the county that issued the benefit.
 | Children (under 22 and living with a parent) | `persons_children` |
 
 Counties have no dollar figure. The statewide row gets the SNAP total
-issuance from the summary page as its `benefits_usd`.
+issuance from the summary page as its `benefits_usd`, and with no county
+sum to compare, the build compares that row with FNA's dollars (Against
+FNA).
 
 July 2025, statewide: 711,828 households, 1,389,247 persons (806,903 adults
 and 582,344 children), $263,361,260 issued.
@@ -107,8 +109,9 @@ January 2025 to August 2026 in the build of 2026-11-14.
 - **October 2025.** The federal funding lapse (the government shutdown of
   October 1 to November 12, 2025) delayed issuance, and the report says so. Because it counts issuances made in the month, its counts
   are about a tenth of a normal month, and November 2025's are high. Every
-  row of the October report carries `issuance_delayed`. Any other note on the
-  summary page stops the parser.
+  row of the October report carries `issuance_delayed`. Its dollars and
+  November's carry `fns_benefits_diverge` (Against FNA). Any other note on
+  the summary page stops the parser.
 - **July 2026.** The SNAP table's Statewide row repeats May 2026's (667,154
   households, 1,281,674 persons). The county rows are July's. That Statewide
   row is empty (null) and flagged `source_defect`.
@@ -127,8 +130,18 @@ January 2025 to August 2026 in the build of 2026-11-14.
 Persons and households run 3 to 6 percent below FNA's figures in every
 normal month (July 2025: persons 0.961, households 0.964), so every month
 carries `fns_gap`. October 2025 is about a tenth of FNA's figure and
-November 2025 is 4 percent above. Statewide issuance is within about 2
-percent of FNA's dollars apart from October to December 2025, around the
-delayed issuance. FNA's figure is Ohio's own report to FNA (the FNS-388),
-which counts participants in the month; this report counts "Active Members"
-at issuance. Why Ohio's two counts differ is unconfirmed.
+November 2025 is 4 percent above. FNA's figure is Ohio's own report to
+FNA (the FNS-388), which counts participants in the month; this report
+counts "Active Members" at issuance. Why Ohio's two counts differ is unconfirmed.
+
+Benefit dollars are on the statewide row only, so the build compares that
+row with FNA's dollars in place of a county sum (decided 2026-12-04). The
+October 2025 report says November's benefits, due to be issued in October,
+were issued in November. October's $22,831,540 is 0.088 of FNA's
+$260,543,892 and November's $490,187,655 is 1.857 of FNA's $264,027,711,
+so both months carry `fns_benefits_diverge`. Together they are 0.978 of
+FNA's two months. From January 2025 to August 2026 the other months run
+from 0.962 of FNA's dollars (December 2025) to 1.016 (September 2025); the
+lowest apart from December is 0.978. FNA has not published September and October
+2026, so those months carry `fns_missing`. The dollars are a diagnostic and
+never set `fns_gap`.

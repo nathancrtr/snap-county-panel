@@ -52,7 +52,9 @@ a choice for an analysis to make.
 
 A state's own statewide row, where it prints one, is kept as a unit of its
 own, flagged `state_total`, so the sum of the other units can be checked
-against it. It is never added into a sum.
+against it. It is never added into a sum. Where no other unit carries a
+measure, as with Ohio's benefit dollars, the statewide row is compared with
+FNA in place of the sum.
 
 ## What a row holds
 
@@ -107,17 +109,17 @@ far off, such as a missing large county or a file counted twice. They never
 set `fns_gap`. A month whose dollars fall outside 0.95 to 1.60 of FNA's
 figure is flagged `fns_benefits_diverge`. The range is wide above because
 FNA's own figure sometimes dips for a month, which raises the ratio with
-nothing wrong in the state's file. Ohio prints its dollars only statewide,
-and they are not compared.
+nothing wrong in the state's file. Ohio prints its dollars only on its
+statewide row, and that row is compared.
 
-In 21 of the 26 states with dollars, the state's figure runs up to about 2
+In 21 of the 27 states with dollars, the state's figure runs up to about 2
 percent above FNA's. The likeliest reason is that states publish what they
 issued, while FNA's figure leaves out benefits returned, benefits removed
 from cards after long disuse, and some replaced benefits. FNA does not say
 which figure it publishes; `docs/notes/ny-benefits-gap.md` traces the
 difference in New York. Texas, Georgia and Michigan run about 2 percent
-below FNA, and Montana and Tennessee about half a percent below. Why is not
-known.
+below FNA, and Montana, Tennessee and Ohio about half a percent below. Why
+is not known.
 
 The guard reads the state's sum, so a missing county trips it only when the
 sum falls below 0.95 of FNA's figure. In the states that run a little above
@@ -540,22 +542,23 @@ figure is lower.
 1.5 percent above the state's: it rises by about 20,000 persons from July
 while the state's count and both household counts fall.
 
-**Ohio** counts "Active Members" in the month benefits were issued, and runs
-2.8 to 5.9 percent below FNA on persons in every month but October and
-November 2025, so every month carries `fns_gap`. In October 2025, when the
-funding lapse delayed issuance, its count is a tenth of a normal month's; in
-November it is 4 percent above FNA.
-Statewide dollars are within about 2 percent of FNA's apart from October to
-December 2025. October 2025 is a tenth of
-a normal month, because the funding lapse delayed that month's issuance, and
-its rows carry `issuance_delayed`; November 2025 is above FNA. Two of its
-reports are wrong in print. July 2026's SNAP table repeats May 2026's
-statewide row, so that row is empty and flagged `source_defect`. August
-2026's footers say "July 2026" under an August title, and its values are
-August's. From September 2026 the report prints Defiance and Paulding as two
-rows where it printed one combined unit. The panel keeps the combined unit,
-adding the two rows together, and flags those months `derived`. Counties
-have no dollar figure.
+**Ohio** counts "Active Members" in the month benefits were issued. Its
+persons run 2.8 to 5.9 percent below FNA's in every month but October and
+November 2025, and every month FNA has published carries `fns_gap`. The
+funding lapse held back the benefits Ohio would have issued in October 2025
+until November. October's report counts 0.095 of FNA's persons, and its rows
+carry `issuance_delayed`; November's counts 1.042. Ohio prints benefit
+dollars only on its statewide row, which the build compares with FNA's.
+October 2025's dollars are 0.088 of FNA's and November's are 1.857, and
+both months carry `fns_benefits_diverge`; together they are 0.978 of FNA's
+two months. From January 2025 to August 2026 the other months run from
+0.962 (December 2025) to 1.016. Two of its reports are wrong in print.
+July 2026's SNAP table repeats May 2026's statewide row, so that row is
+empty and flagged `source_defect`. August 2026's footers say "July 2026"
+under an August title, and its values are August's. From September 2026
+the report prints Defiance and Paulding as two rows where it printed one
+combined unit. The panel keeps the combined unit,
+adding the two rows together, and flags those months `derived`.
 
 **Oregon** publishes a dashboard from August 2025. Its persons run 5 to 7
 percent below FNA while its households are within 1.5 percent and its dollars
