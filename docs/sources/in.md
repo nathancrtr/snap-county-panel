@@ -6,8 +6,10 @@ Checked 2026-10-02 (UTC). Agency: Indiana Family and Social Services Administrat
 
 ## In brief
 
-Indiana matches FNA within 0.5% in its 15 complete months (as of 2026-11-14); its other 18
-months are `partial_month` and reconcile as `fns_partial`.
+Indiana matches FNA within 0.5% in its 16 complete months (as of 2026-12-04); its other 18
+months are `partial_month` and reconcile as `fns_partial`. The build sets `fns_partial` on every
+Indiana row of such a month, the statewide row `in:state` included, although FSSA's
+statewide figure for the month is complete; a user who drops `fns_partial` rows drops it too.
 
 Indiana county values often come from a later report's prior-month or year-ago column,
 flagged `from_prior_month_column` / `from_year_ago_column`; every overlapping copy agrees.
@@ -42,12 +44,14 @@ flagged `from_prior_month_column` / `from_year_ago_column`; every overlapping co
   which is the July 2025 report (cover "Monthly Management Report July 2025"). Captures
   also exist for 2025-10 (280 files), 2025-11 (87) and 2025-12 (19).
 - Example for the latest county month: the live file (March 2026).
+  Rechecked 2026-12-04: the county files are the August 2026 reports (archived 2026-10-24, unchanged at every weekly fetch to 2026-11-30).
 
 ## 2. Format
 
 PDF, 10 pages per county report, text layer good (pdfplumber `extract_text` returns clean
-label-value lines). No Excel or CSV. The statewide MMR has the same layout at state level
-and no county table.
+label-value lines). No Excel or CSV. The statewide MMR has the same sections at state level,
+without the two by-ZIP tables and with no county table. It runs 9 pages (8 for the January
+to August 2024 reports), with the SNAP table on page 6 (page 5 in the 8-page reports).
 
 ## 3. Geography
 
@@ -73,6 +77,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
 
 - Live county files: one month only (March 2026 as of 2026-10-02, with February 2026
   and March 2025 as comparison columns inside).
+  Rechecked 2026-12-04: still one month per file; it is August 2026, with July 2026 and August 2025 as the comparison columns.
 - Statewide archive: January 2024 to June 2026 (no county detail).
 - July 2025 county data: recoverable from the Wayback 2025-08-31 captures (92 counties),
   and each later report's "same month last year" column gives July 2025 again in the
@@ -80,6 +85,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
 - Months since March 2026 at county level: not published as of 2026-10-02. The statewide
   June 2026 report was published in September 2026, so county reports may have stopped
   or may be lagging by six months. Unconfirmed either way.
+  Rechecked 2026-12-04: county reports were lagging, not stopped. FSSA replaced all 92 files with the August 2026 reports (Last-Modified 2026-10-09 to 2026-10-21; archived 2026-10-24). No county report for April, May, June or July 2026 is in the archive or among the Wayback captures listed on 2026-10-24. The project made no fetch between 2026-10-04 and 2026-10-24, so whether any of them was posted in between is not known. July 2026 is read from the August reports' prior-month column; April to June 2026 have no county figure.
 
 ## 6. Hazards
 
@@ -89,6 +95,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
   the "prior month" column of the following report fills them.
 - Staleness: county files have not changed since 2026-04-14. March 2026 is still the latest;
   nothing newer at county level.
+  Rechecked 2026-12-04: the county files changed between 2026-10-09 and 2026-10-21, to the August 2026 reports, and have not changed since (weekly fetches to 2026-11-30). August 2026 is the latest county month.
 - Name quirks: `Dekalb`, `Laporte`, `Saint Joseph` (space), `Vermillion`; URL encoding
   of the space.
 - Each report embeds three months; the same (county, month, measure) will be observed up
@@ -96,7 +103,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
   the earliest "current month" value or flag disagreements.
 - Fetch: 200 for both user agents on `www.in.gov` and `secure.in.gov`. Wayback `id_`
   URLs returned the original bytes (208,373 bytes for Shelby July 2025).
-- The statewide report gives SNAP households and recipients by ZIP.
+- The statewide report has no ZIP table. SNAP households and recipients by ZIP are printed only in each county report (page 7).
 
 ## 7. Retrieval and structure check
 
@@ -152,6 +159,8 @@ for the statewide report (flag `state_total`), measures `benefits_usd`,
 (state) and 2023-11 to 2026-03 (counties). It takes about two minutes, most of
 it pdfplumber reading the chart pages.
 
+Rechecked 2026-12-04: 2023-01 to 2026-09 (state) and 2023-11 to 2026-08 (counties).
+
 Which column a value comes from. Each report prints its own month, the month
 before and the same month a year earlier. A county-month is taken from the
 report whose own month it is; else from a report where it is the prior month
@@ -187,16 +196,21 @@ County-months available (all four measures):
 | 2026-02 | 92 | prior-month column |
 | 2026-03 | 92 | report month |
 
+Rechecked 2026-12-04, rows that changed: 2024-09, 88 counties, year-ago column (no Jackson, Knox, Parke, Putnam); 2025-08, 92 counties, 88 prior-month and 4 year-ago column; 2025-09, 90 counties, 88 report month and 2 prior month (no Parke, Putnam); new rows 2026-07, 92, prior-month column, and 2026-08, 92, report month. The other rows stand.
+
 No county figures exist in the archive for 2023-01 to 2023-10, 2024-05, 2024-06,
 2024-08, 2025-05, 2025-11 or 2026-04 on. Gaps are not filled and absent counties
 get no rows. The statewide rows cover every month from 2023-01 to 2026-06
 (2023-01 to 2023-11 from year-ago columns, 2023-12 from the January 2024
 report's prior month).
 
+Rechecked 2026-12-04: no county figures for 2023-01 to 2023-10, 2024-05, 2024-06, 2024-08, 2025-05, 2025-11, 2026-04 to 2026-06, or after 2026-08. The statewide rows run to 2026-09. Absent counties do get rows, since the decision of 2026-10-12 (Open questions, below): a null `not_reported` row for each measure in every month from November 2023 to August 2026 (1,239 per measure), with `partial_month` on every county row of such a month.
+
 Checks:
 
 - The county sum equals the statewide report exactly, for all four measures, in
   each of the 13 months with all 92 counties. No `component_mismatch`.
+  Rechecked 2026-12-04: 16 months now have all 92 counties (the 13, and 2025-08, 2026-07 and 2026-08); the county sum equals the statewide report in all 16, for all four measures.
 - The ZIP table Totals line equals the report month's households and recipients
   in all 610 distinct county reports. Large counties print the ZIP table in two
   columns, so Totals can sit mid-line.
@@ -243,6 +257,7 @@ Open questions:
   the month `fns_partial` instead of comparing it. 13 months are complete; the
   other 16 are partial, including February 2024 and 2025, which the 2% test
   used to pass with three counties missing.
+  Rechecked 2026-12-04: 16 months are complete and 18 partial, of the 34 from November 2023 to August 2026.
 - The two averages, the TANF pages, HIP 2.0 members on SNAP and "HIP Members
   SNAP ABAWDs" (page 9) and the IMPACT employment and training counts (page 10)
   are not parsed. The ABAWD count covers only HIP members, so it is not a
