@@ -60,11 +60,14 @@ letters. The FNA pages say every available letter is posted; some are missing
      partial waiver (a "balance of county", Pennsylvania's Cumberland and
      Butler less one township each, counts as covered at confidence medium).
    - `partial_not_covered`: the state had a partial waiver but this county is
-     not wholly inside it. If a city, town or reservation inside the county
-     was waived, `note` names it. A county with only a reservation or a city
-     waived is therefore *not covered* here; the note carries the detail so
-     an analysis can treat Wayne County (Detroit city) or Menominee County
-     (coterminous with its reservation) differently.
+     not wholly inside it. If a city or town inside the county was waived and was mapped to
+     it, `note` names it. A county with only a city or a reservation waived
+     is therefore *not covered* here; the note carries the city so an
+     analysis can treat Wayne County (Detroit city, from FY26 Q3)
+     differently. A reservation is named in a county's note only where it
+     was mapped by hand (Tuscarora, Poospatuck, Muckleshoot, Eklutna); for
+     the rest the note gives a count, and the names are in the facts file's
+     `unmapped_areas`.
    - `none`: the state had no waiver.
    - `unknown`: Puerto Rico, American Samoa, the Northern Mariana Islands and
      the Minor Outlying Islands, which run NAP block grants and never appear
@@ -81,15 +84,22 @@ letters. The FNA pages say every available letter is posted; some are missing
    call below lowered it.
 
 Waivers that straddle a quarter boundary are read at the quarter's first day
-only. The dates on each row let an analysis move to a monthly variable; the
-starts and ends that fall mid-quarter are: Alaska 2024-10-31/11-01 and
-2025-10-31/11-01, California 2024-10-31/11-01 and 2025-10-31/11-01 (partial)
-and 2026-01-31, Illinois 2024-10-31/11-01 and 2026-01-31, Nevada 2026-01-31/
-02-01, Connecticut 2024-11-30/12-01 and 2025-11-30, Kentucky 2024-11-30/12-01
-and 2025-11-30/12-01, DC 2024-11-30/12-01 and 2025-12-31, Minnesota and
-Oregon 2025-12-01, Michigan 2025-11-01 and 2026-02-28, New Jersey 2026-01-31/
-02-01, New Mexico 2024-12-31, Oregon 2025-12-31, Washington 2026-01-31, Rhode
-Island and New York 2026-02-28/03-01, Arizona 2026-03-01, Guam 2026-02-28.
+only. The dates on each row let an analysis move to a monthly variable, and
+they are the source to use. The starts and ends that fall inside a quarter,
+through September 2026, are: Alaska 2024-10-31/11-01 and 2025-10-31/11-01;
+Arizona 2026-03-01; California 2024-10-31/11-01, 2025-01-31/02-01 (statewide
+replaced by statewide), 2025-11-01 (the seven-county waiver starts while the
+statewide one runs) and 2026-01-31; Connecticut 2024-11-30/12-01 and
+2025-11-30; DC 2024-11-30/12-01; Guam 2026-02-28; Illinois 2024-10-31/11-01,
+2025-01-31/02-01 (statewide replaced by statewide) and 2026-01-31; Kentucky
+2024-11-30/12-01 and 2025-11-30/12-01; Michigan 2025-02-28/03-01, 2025-11-01
+and 2026-02-28; Minnesota 2025-12-01; Nevada 2025-01-31/02-01 (statewide
+replaced by statewide) and 2026-01-31/02-01; New Jersey 2025-01-31/02-01 and
+2026-01-31/02-01; New York 2025-02-28/03-01 and 2026-02-28/03-01; Pennsylvania
+2025-08-31; Rhode Island 2025-02-28/03-01 and 2026-02-28; Washington
+2025-01-31/02-01 and 2026-01-31. Inside FY27 Q1, after the last reading date:
+Alaska, California and Michigan 2026-10-31 (California's FY2027 waiver starts
+11-01), Kentucky and Minnesota 2026-11-30.
 
 ## The effective-date finding
 
@@ -231,10 +241,13 @@ once at the end.
 Never waived in the window: AL, AR, FL, GA, ID, IN, IA, KS, LA, MS, MO, NE,
 NC, OH, OK, SC, TN, TX, UT, VT, WV, WY.
 
-Of the three panel states, New York is the only one with any waiver: statewide
-to 2025-02-28, 61 of 62 counties (all but Saratoga) to 2026-02-28, then two
-reservations. Ohio and South Carolina had none in any quarter. Ohio's last
-waiver (18 counties) expired 2024-09-30.
+Of the panel's 34 states, 18 had a waiver in at least one quarter: Arizona,
+California, Colorado, Connecticut, Hawaii, Illinois, Maryland, Massachusetts,
+Michigan, Minnesota, Montana, New Jersey, New York, Oregon, Pennsylvania,
+South Dakota, Virginia and Wisconsin. The other 16 had none in any quarter.
+New York was statewide to 2025-02-28, 61 of 62 counties (all but Saratoga) to
+2026-02-28, then two reservations. Ohio's last waiver (18 counties) expired
+2024-09-30.
 
 Totals: 27 states or territories were partial in at least one quarter (the 25
 in the table that show a P, plus California and Nevada from FY26 Q3); 163
@@ -274,11 +287,16 @@ Island).
 - Town-level areas in Connecticut (137 towns FY2024, 68 FY2025), Maine (213
   towns) and Massachusetts (about 95 towns and two NECTAs) were not mapped to
   counties. Some of those counties may be wholly covered; their rows are
-  `partial_not_covered` at confidence low. None of these states is in the
-  panel plan.
-- Reservations were not mapped to counties anywhere. A reservation that
-  spans counties (Navajo Nation) or coincides with one (Menominee) is only
-  in the state-level row's note.
+  `partial_not_covered` at confidence low. Connecticut and Massachusetts are panel states (Connecticut by
+  planning region, which the eight 2020 counties here do not match), and
+  Maine is a confirmed source with no parser yet.
+- Reservations were not mapped to counties, except four mapped by hand
+  (Tuscarora to Niagara and Poospatuck to Suffolk in New York, Muckleshoot
+  to King in Washington, Eklutna to Anchorage in Alaska). The others, among
+  them one that spans counties (Navajo Nation), are named in no county row:
+  the state-level note gives each waiver's areas as its letter writes them,
+  often only their number, and the names are in `unmapped_areas` in the
+  facts file.
 - The USVI's waiver covering October to December 2024 (FY2023 letter) was
   not archived; the territory has no county data in the panel.
 - The status PDFs are FNS's snapshot; state agencies "have the authority to

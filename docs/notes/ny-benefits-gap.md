@@ -1,6 +1,6 @@
 # Why New York's SNAP benefit dollars do not match FNA
 
-Written 2026-10-02 on branch `ny-gap-note`. Data: `data/panel/reconciliation_ny.parquet`
+Written 2026-10-02. Data: `data/panel/reconciliation_ny.parquet`
 built from the 2026-10-02 archives of the FNA fiscal-year workbooks (data as of
 2026-09-11 for FY24 onward) and the data.ny.gov caseload CSV (rows updated
 2026-09-29). Scripts that produced the tables are inline in the session, not in
@@ -14,18 +14,26 @@ side, not OTDA's.
 
 OTDA's "Total SNAP Benefits" is the dollar value of every non-cancelled SNAP
 issuance its two issuance systems made in the month. It is the same number OTDA
-prints as "Expenditures" in its monthly statistics report, and it agrees to the
-dollar, or within 0.15 percent, with what New York itself reports to FNA as
-regular issuance on the FNS-388A county report.
+prints as "Expenditures" in its monthly statistics report. New York's row in
+FNA's FNS-388A county file is within 0.15 percent of it in the five FNS-388A
+months after emergency allotments ended (July 2023 to July 2025). Before the
+allotments the same row sits with FNA's monthly figure. It is 0.04 to 2.1
+percent below OTDA's in nine of the eleven months from January 2015 to January
+2020 (July 2017 matches OTDA to the dollar, and January 2019 is 703,444,905
+against OTDA's 379,097,079), and in July 2019 and January 2020 it equals FNA's
+monthly Cost to the dollar.
 
 FNA's monthly "Cost" column is the National Data Bank's issuance total, which
-also feeds the annual State Activity Report. That total is a net federal
-obligation figure. It includes regular benefits and emergency allotments (EA,
+also feeds the annual State Activity Report. The evidence points to a net federal
+obligation figure. FNA says states report issuance on the FNS-46, whose last
+line is net issuance (total issuance less returns), and the series behaves like
+one. FNA does not say which line of the form the column carries, and no FNS-46
+was seen. On that reading it includes regular benefits and emergency allotments (EA,
 the pandemic supplements paid April 2020 to February 2023), but excludes
 Pandemic EBT, disaster SNAP (D-SNAP) and benefit replacements, and it is
 reduced by benefits returned or expunged from EBT accounts, booked in the month
 the state processes them rather than the month the benefits were issued. Three
-observations pin this down:
+observations support this reading:
 
 1. FNA is never materially above OTDA. In 80 of 81 months FNA is lower; the one
    exception is 0.5 percent. The gaps never reverse in a later month, and the
@@ -44,7 +52,7 @@ observations pin this down:
    reports (7 CFR 274.2(j)(2)). Nine states show a similar one-month dip in each
    of August and September 2022.
 
-The ordinary gap of about 1 percent is the same mechanism at its steady-state
+On that reading, the ordinary gap of about 1 percent is the same mechanism at its steady-state
 level (returns, cancellations after month end, routine expungements, and
 replacement benefits that OTDA issues and FNA excludes). South Carolina shows
 the same sign with a smaller size, median 0.3 percent, and both states match
@@ -134,7 +142,9 @@ totals to comply with monthly issuance reporting requirements prescribed under
 §274.4." Expunged benefits therefore come off the state's reported issuance in
 the month the state expunges them, not the month they were issued.
 
-Timing of the two reports explains the exact match in the newest month. The
+Timing of the two reports would explain the exact match in the newest month,
+if the Cost column carries the FNS-388 estimate first and the FNS-46 net line
+later; FNA does not say which it carries. The
 FY26 workbook is dated 2026-09-11. June 2026's FNS-46 was not due until late
 September, so June still carries the FNS-388 figure and matches OTDA to
 $57,595 (0.01 percent). May 2026's FNS-46 was due by the end of August; May is
@@ -144,7 +154,28 @@ has one vintage, so this is consistent with the mechanism rather than proof of
 it; the next FNA release should show June 2026 for New York drop by about 1
 percent, which would confirm it.
 
-What is and is not in each column:
+Rechecked 2026-12-04: the check has run. FNA's next file (data as of
+2026-10-09) left New York's June 2026 at 597,885,150. The one after
+(2026-11-13) lowered it to 590,699,648, which is $7,243,097 (1.2 percent)
+below OTDA's unchanged 597,942,745: ratio 1.0123, $217.09 per person. New
+York's May 2026 is the same in all three files. South Carolina's May 2026 fell
+to 90,644,569 in the October file (ratio 1.0011) and its June 2026 to
+90,368,606 in the November file (1.0072). Each figure moved the way this
+paragraph predicts, New York's one release later than predicted, and South
+Carolina's to its usual 0.1 to 0.7 percent, not to 1 percent. The newest
+months now are July 2026, which FNA labels preliminary (`fns_preliminary`),
+and August 2026, labeled initial (`fns_initial`). New York's are close to
+OTDA's and not equal (1.0011 and 1.0036). South Carolina's July matched
+exactly when first published and is now 1.0040, and its August matches
+exactly. In the period table of section 3, June 2026 now belongs with the
+ordinary months (24 months, median 1.0121). What the files show is a first
+figure at or near the state's and a later, lower one. That the first is the
+FNS-388 estimate and the second the FNS-46 is still inferred from the forms'
+due dates.
+
+What is and is not in each column. The FNA column is read from the State
+Activity Report's note and the layout of the FNS-46; FNA does not say which line
+of the form it publishes.
 
 | Component | OTDA Total SNAP Benefits | FNA Cost |
 |---|---|---|
@@ -157,6 +188,10 @@ What is and is not in each column:
 | Cancellations after month end, returns | not removed | removed (FNS-46 returns) |
 | Expunged benefits | not removed | removed in the month expunged (274.2(j)(2)) |
 | Basis | issuance month | issuance month, then net of later adjustments |
+
+The OTDA column is read off the one sentence of the overview quoted above. OTDA
+publishes no breakdown of the figure, and whether replacement issuances are in
+it was not confirmed.
 
 ## 2. Do the large gaps line up with events?
 
@@ -205,6 +240,7 @@ Issuance"):
 
 | Month | FNS-388A as of | FNS-388A NY issuance (regular only) | OTDA | FNA monthly | OTDA minus FNS-388A | FNA monthly minus FNS-388A |
 |---|---|---:|---:|---:|---:|---:|
+| 2020-01 | 11/07/2022 | 349,257,951 | 356,606,380 | 349,257,951 | 7,348,429 | 0 |
 | 2021-07 | 09/06/2022 | 464,447,179 | 696,279,187 | 604,681,881 | 231,832,008 | 140,234,702 |
 | 2022-01 | 12/06/2022 | 517,500,881 | 749,239,287 | 739,297,031 | 231,738,406 | 221,796,150 |
 | 2022-07 | 7/17/2023 | 527,220,572 | 789,631,182 | 756,957,208 | 262,410,610 | 229,736,636 |
@@ -225,7 +261,11 @@ supplements and replacements, which do not change who is on the caseload.
 
 After EA ended, FNS-388A and OTDA agree within $1 million (0.15 percent) in all
 five months, while the FNA monthly figure runs $4 to $40 million below both.
-That is why the discrepancy is on the FNA monthly series, not on OTDA.
+For July 2023 to July 2025 that puts the discrepancy on the FNA monthly series,
+not on OTDA. The same file does not show it for earlier years. In January 2020,
+a flagged month before EA, the FNS-388A row is 349,257,951, equal to FNA's
+monthly Cost and $7,348,429 (2.1 percent) below OTDA. Before 2021 the row
+behaves like FNA's monthly figure, not like a second state-side one.
 
 ### Does the gap reverse the next month? No
 
@@ -323,7 +363,7 @@ EA and after it, which is what a steady flow of returns, post-month
 cancellations, routine expungements and excluded replacements looks like. It is
 not constant to the dollar because those flows vary month to month.
 
-South Carolina, parsed from branch `sc-pipeline` (county sums of the DSS Tab 13
+South Carolina, parsed before its pipeline was merged (county sums of the DSS Tab 13
 PDFs, state-total row excluded; for benefits the county sum equals the state's own
 total row in every month):
 
@@ -383,8 +423,10 @@ Recommendation:
 2. For `benefits_usd`, keep computing the ratio into `reconciliation_<state>`
    but do not set `fns_gap` from it. Replace it with a coarse parser guard: flag
    `fns_benefits_diverge` when the ratio is below 0.95 or above 1.60 (a bound
-   wide enough to pass every known definitional month and narrow enough to
-   catch a dropped or doubled district). Record in AGENTS.md that the expected
+   wide enough to pass every known definitional month; it catches a missing or
+   doubled unit only when the unit holds more than about 5 percent of the
+   state's dollars if missing, or more than about 58 percent if doubled, which
+   in New York means New York City alone). Record in AGENTS.md that the expected
    ratio for a finalized month is about 1.00 to 1.02 and that an exact match
    means FNA has not yet reconciled the month.
 3. Say in the data documentation that the panel's benefit dollars are state
@@ -395,6 +437,8 @@ Recommendation:
 4. When the next FNA release is archived, check that New York's June 2026
    falls to about 1.01 and that South Carolina's May and June do the same. That
    is the cheap confirmation of the FNS-388 versus FNS-46 vintage story.
+   Rechecked 2026-12-04: done; see the recheck line at the end of section 1's
+   timing paragraph.
 
 This is a note, not a code change; the reconcile module is untouched on this
 branch.
@@ -431,6 +475,13 @@ branch.
 
 <details>
 <summary>Full New York benefits series, October 2019 to June 2026</summary>
+
+Rechecked 2026-12-04: the panel now compares 83 months. July 2026 is
+586,612,902 against FNA's 585,977,296 (1.0011) and August 2026 580,012,539
+against 577,947,955 (1.0036). FNA has revised June 2026 to 590,699,648, so
+that row is now a difference of 7,243,097, ratio 1.0123, $217.09 per person
+on FNA's side. The Flag column shows the rule this note started from: no
+benefits row carries `fns_gap` or `fns_benefits_diverge` in the panel now.
 
 | Month | OTDA district sum | FNA | OTDA minus FNA | Ratio | FNA $ per person | OTDA $ per person | Flag |
 |---|---:|---:|---:|---:|---:|---:|---|
