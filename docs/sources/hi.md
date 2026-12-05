@@ -28,10 +28,15 @@ households 4.1, 3.7, 4.5 and 10.9), and FNA's September figures are close to Haw
 October (172,031 persons and 92,286 households). Neither file says why, and no cause is
 claimed. The other months over 0.1 percent apart are January 2024 (persons 1.016,
 households 1.014), July 2024 (0.992 and 0.992) and, for households, September 2021 (0.998).
+The July 2024 difference is on FNA's side. Its persons and households for the month, 156,352
+and 83,772, are its own July 2023 figures to the unit, while its dollars differ; Hawaii's July 2024 is
+155,035 and 83,126.
 September 2026 is `fns_missing`.
 
-Benefits are the summaries' "COUPON ISSUANCE", whole dollars, gross; they run 0 to 2 percent
-above FNA's net cost in 62 of the 80 months compared (median 0.7 percent above), 2.5 to 5.2
+Benefits are the summaries' "COUPON ISSUANCE", whole dollars, which no file defines; read as
+gross (the project's convention for state issuance, and the dollars sit above FNA's cost
+in most months), they run 0 to 2 percent above FNA's cost in 62 of the 80 months
+compared (median 0.7 percent above), 2.5 to 5.2
 percent above from February to June 2022 and 3.5 in March 2024, and less than 1 percent below
 in six months (2020-02, 2020-05, 2020-07, 2020-08, 2026-03, 2026-04). August 2021 is 0.740 (FNA $111,129,861 against
 the state's $82,247,744) and carries `fns_benefits_diverge`; February 2023 (0.950), January
@@ -56,7 +61,8 @@ Lanai) are checked to sum to the Maui Branch and are not units. The STATE row is
 (`state_total`); the four branches sum to it in every month and measure.
 
 Households before April 2023 (decided 2026-12-04). From May 2020 to March 2023 the
-summaries count households on another basis: the GA and SSI categories, about 4,300 and
+summaries appear to count households on another basis; no file says so. What they print:
+the GA and SSI categories, about 4,300 and
 13,200 households in April 2020, fall to 1,275 and 528 in May 2020 and to a few dozen from
 July 2021, and come back in April 2023 (3,105 and 12,422). Households rose 8.0 percent into
 May 2020 while persons rose 3.6, and fell 4.4 percent into April 2023 while persons fell 0.4,
@@ -210,10 +216,12 @@ branch subtotal, and the state.
   Lanai)". `MB` is a subtotal: in all 78 table blocks checked (persons,
   households, issuance; SFY 2025, SFY 2026 xlsx, SFY 2027 to date)
   Maui + Molokai + Lanai = MB and OB + HB + KB + MB = STATE exactly.
-- **Kalawao County (15005) has no row.** It lies on Molokai; whether any
-  recipients there are counted under Molokai/MB is not stated in the files.
-  The branch-to-county mapping above (Oahu Branch = Honolulu County, and so on)
-  is by island and is not stated in the files either.
+- **Kalawao County (15005) has no row.** It lies on Molokai; no file mentions Kalawao,
+  so whether recipients there are counted under Molokai and MB is not stated. The files
+  name no county for the Oahu, Hawaii and Kauai branches; that mapping is by island. For
+  the Maui Branch some files do. The xls workbooks have a sheet named "MAUI COUNTY
+  TOTALS", and some of the PDF summaries (SFY 2024 and SFY 2025 among them) have pages
+  headed "(MAUI COUNTY TOTALS)", holding the MB row's figures (July 2026 persons 17,242).
 - The 388A sheets aggregate to four rows, `OAHU`, `HAWAII`, `KAUAI`, `MAUI`,
   plus `TOTAL`.
 - So the panel gets three county units and the Maui Branch, one unit spanning Maui and
