@@ -11,7 +11,7 @@ license:
   - CC-BY-4.0
 abstract: >-
   A county-by-month panel of SNAP participation (persons, households, benefit
-  dollars) built from the files 31 states publish, each state's series
+  dollars) built from the files 32 states publish, each state's series
   reconciled against the federal state totals, with the archived file behind
   every value and a static page for browsing it.
 keywords:

@@ -44,8 +44,8 @@ from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
     COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
-    check_words, count, date_name, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
-    signed_pct, word_count, words_list,
+    JUMP_OR_DIP, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
+    Whose, signed_pct, word_count, words_list,
 )
 
 EVENT = frozenset(BAD_END_FLAGS)
@@ -125,7 +125,7 @@ def change(rows: dict[str, Row], a: str, b: str) -> tuple[float | None, tuple[st
     return 100.0 * (rb.value / ra.value - 1.0), None
 
 
-def reason_words(reason: tuple[str, str | None], rows: dict[str, Row]) -> str:
+def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None) -> str:
     kind, m = reason
     if kind == "break":
         return f"the two months are on either side of the {month_name(m)} break" if m else "the two months are in different series"
@@ -136,28 +136,30 @@ def reason_words(reason: tuple[str, str | None], rows: dict[str, Row]) -> str:
     if kind == "zero":
         return f"the count for {month_name(m)} is zero"
     flag = next(f for f in BAD_END_FLAGS if f in rows[m].flags)
-    return EVENT_WORDS[flag].format(month=month_name(m))
+    return directed(EVENT_WORDS[flag].format(month=month_name(m)), [m], direction or {k: r.value for k, r in rows.items()})
 
 
 NO_BASE = "there is no month to measure the change from"
 NO_SHARED_MONTH = "no month has both the state's count and FNA's"
 
 
-def change_or_reason(rows: dict[str, Row], a: str | None, b: str) -> tuple[float | None, str | None]:
+def change_or_reason(rows: dict[str, Row], a: str | None, b: str, direction=None) -> tuple[float | None, str | None]:
     """The one rule for every change this site writes, on a page or in a data file
     (`site/data.py` calls it for each change in a state's and a unit's file): the percent
     change from month a to month b, or None and the reason in the words the page prints beside
     a dash. A change is a number only where both months have a complete count in one series
-    and neither is a one-month event (`change`)."""
+    and neither is a one-month event (`change`). direction: the series that says whether an
+    event month is a jump or a dip (`unit_direction`), where it is not rows'."""
     if a is None:
         return None, NO_BASE
     pct, why = change(rows, a, b)
-    return pct, reason_words(why, rows) if why else None
+    return pct, reason_words(why, rows, direction) if why else None
 
 
-def changes(rows: dict[str, Row], hm: str) -> list[dict]:
+def changes(rows: dict[str, Row], hm: str, direction=None) -> list[dict]:
     """The changes printed beside a count for month hm: from twelve months earlier and, where
-    that is another month and hm is after it, from July 2025."""
+    that is another month and hm is after it, from July 2025. direction: the series that says
+    whether an event month is a jump or a dip (`unit_direction`), where it is not rows'."""
     y12 = add_months(hm, -12)
     spans = [("twelve_months", y12)]
     if y12 != BASELINE_MONTH and hm > BASELINE_MONTH:
@@ -168,7 +170,7 @@ def changes(rows: dict[str, Row], hm: str) -> list[dict]:
         out.append({
             "key": key, "from_month": a, "to_month": hm, "pct": pct, "text": signed_pct(pct),
             "label": f"{month_name(a)} to {month_name(hm)}",
-            "reason": reason_words(why, rows) if why else None,
+            "reason": reason_words(why, rows, direction) if why else None,
             "reason_kind": why[0] if why else None,
         })
     return out
@@ -324,12 +326,13 @@ def every_month(where: str, text: str, checks: list[dict]) -> None:
                     f"except the months the sentence names")
 
 
-def comparison(name: str, measure: str, rows: dict[str, Row], series_months: list[dict]) -> dict:
+def comparison(name: str, measure: str, rows: dict[str, Row], series_months: list[dict], direction=None) -> dict:
     """One sentence comparing the state's count with FNA's for the latest month both have a
     count for that is no event in the state's series, to one pattern: the month and why it is
     the month, the two counts, and the difference in percent. FNA's first mention is its whole
     name. Where the difference rounds to 0.0 percent it is given as a count, and where the two
-    counts are equal the sentence says so and gives no difference."""
+    counts are equal the sentence says so and gives no difference. direction: the series that
+    says whether an event month is a jump or a dip (`state_direction`), where it is not rows'."""
     words = MEASURE_WORDS[measure]
     noun = words["noun"]
     fns = {r["month"]: r for r in series_months if r["fns_value"] is not None}
@@ -350,7 +353,7 @@ def comparison(name: str, measure: str, rows: dict[str, Row], series_months: lis
             aside = "the latest month both have published"
         elif len(later) == 1 and None not in kinds:
             (flag,) = kinds
-            event = COMPARED_BEFORE[flag].format(name=name)
+            event = directed(COMPARED_BEFORE[flag].format(name=name), later, direction or {k: r.value for k, r in rows.items()})
             aside = f"the month before {event}" if later == [add_months(m, 1)] else f"the latest month before {event} in {month_name(later[0])}"
         else:
             aside = "the latest month in which the two can be compared"
@@ -666,6 +669,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     note = None
     rows_word = words["many"] if all_places else "rows"
 
+    state_values = {r["month"]: r["state_value"] for r in series_months}
+    partly = partly_months(unit_rows)
     table, whole = [], []
     for r in sorted(series_months, key=lambda r: r["month"], reverse=True):
         m = r["month"]
@@ -700,6 +705,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                     continue
                 phrase = FNA_NOT_YET if not fns_held or m > fns_held[-1] else FNA_BEFORE if m < fns_held[0] else FNA_NONE
             elif phrase is not None and 0 < carriers[m][f] < n_rows[m]:
+                # A jump or dip some rows carry keeps both words: the state's count need not have
+                # gone the way the rows that carry it did (`state_direction`).
                 phrase = f"{phrase} ({carriers[m][f]:,} of {n_rows[m]:,} {rows_word})"
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
@@ -707,6 +714,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f == "derived"):
                     unprinted.append(phrase)
                     continue
+            if phrase is not None:
+                phrase = directed(phrase, [m], state_direction(state_values, partly))
             if phrase is not None and phrase not in notes:
                 notes.append(phrase)
         if set(r["fns_flags"]) & FIRST_RELEASE_FLAGS and r["fns_value"] is not None:
@@ -817,6 +826,61 @@ NOTED_EVENTS = tuple(f for f in BAD_END_FLAGS if f != "shutdown_nov2025")
 EVENT_NOTE_WORDS = 25  # the longest a chart's sentence about its event months may be
 
 
+# The event flags whose words say "jump or dip" (unexplained_spike).
+DIRECTED = tuple(f for f in BAD_END_FLAGS if JUMP_OR_DIP in EVENT_WORDS[f])
+
+
+def wide_months(unit_rows: dict[str, dict[str, Row]]) -> set[str]:
+    """The months in which every row of the state that has a row of its own carries a DIRECTED
+    flag: an event of the source's, not of some rows (Kansas, July 2025). unit_rows: one
+    measure's rows, by unit."""
+    n, flags, *_ = _carriers(unit_rows)
+    return {m for m, c in flags.items() if any(0 < c[f] == n[m] for f in DIRECTED)}
+
+
+def source_wide(unit_docs: dict[str, dict]) -> dict[str, set[str]]:
+    """Per measure, `wide_months` over the state's unit files."""
+    return {measure: wide_months({uid: path_rows(d["paths"][measure]) for uid, d in unit_docs.items() if measure in d["paths"]})
+            for measure in sorted({m for d in unit_docs.values() for m in d["paths"]})}
+
+
+def partly_months(unit_rows: dict[str, dict[str, Row]]) -> set[str]:
+    """The months in which some rows of the state carry a DIRECTED flag and some do not: an
+    event of some rows, which the state's count need not share. unit_rows: one measure's rows,
+    by unit."""
+    n, flags, *_ = _carriers(unit_rows)
+    return {m for m, c in flags.items() if any(0 < c[f] < n[m] for f in DIRECTED)}
+
+
+def source_partly(unit_docs: dict[str, dict]) -> dict[str, set[str]]:
+    """Per measure, `partly_months` over the state's unit files."""
+    return {measure: partly_months({uid: path_rows(d["paths"][measure]) for uid, d in unit_docs.items() if measure in d["paths"]})
+            for measure in sorted({m for d in unit_docs.values() for m in d["paths"]})}
+
+
+def unit_direction(own: dict[str, Row], state: dict[str, Row], wide: set[str], name: str | None = None):
+    """The series that says whether a row's event month is a jump or a dip: the state's where
+    the event is on every row of the state (wide), the row's own where only some rows carry it.
+    name: the state's, where the phrase is on the row's own page and says whose count it was
+    (`words.Whose`); None on the state's page."""
+    own_values = {k: r.value for k, r in own.items()}
+    state_values = {k: r.value for k, r in state.items()}
+    if name:
+        state_values = Whose(state_values, name)
+    return lambda m: state_values if m in wide else own_values
+
+
+def state_direction(values: dict[str, int | None] | dict[str, Row], partly: set[str], name: str | None = None):
+    """The series that says whether the state's own event month is a jump or a dip: the state's
+    count, except in a month only some rows carry the event (`partly_months`), where no series
+    decides and both words stay, since the state's count can have gone the other way from the
+    rows that carry it. name: the state's, where the phrase is on a row's page (`words.Whose`)."""
+    state_values = {k: (r.value if isinstance(r, Row) else r) for k, r in values.items()}
+    if name:
+        state_values = Whose(state_values, name)
+    return lambda m: {} if m in partly else state_values
+
+
 def event_months(rows: dict, start: str, end: str) -> dict[str, list[str]]:
     """flag -> the months between start and end a chart draws that carry it, for the one-month
     events a chart says something about (every one but the shutdown month, which is its band)."""
@@ -829,15 +893,17 @@ def event_months(rows: dict, start: str, end: str) -> dict[str, list[str]]:
     return by_flag
 
 
-def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
+def event_note(rows: dict, start: str, end: str, words: dict, direction=None) -> str | None:
     """What a chart says of the event months it draws between start and end, a sentence for
     each kind ("Benefits for October 2025 were issued late, so that month's count is a fraction
     of a normal month."). The points stay drawn; this says why they look as they do. None where
-    the chart draws no such month."""
+    the chart draws no such month. direction: as in `changes`."""
     by_flag = event_months(rows, start, end)
     if not by_flag:
         return None
-    sentence = " ".join(EVENT_SENTENCES[f][len(by_flag[f]) > 1].format(months=month_list(by_flag[f])) for f in NOTED_EVENTS if f in by_flag)
+    values = direction or {k: r.value for k, r in rows.items()}
+    sentence = " ".join(directed(EVENT_SENTENCES[f][len(by_flag[f]) > 1].format(months=month_list(by_flag[f])), by_flag[f], values)
+                        for f in NOTED_EVENTS if f in by_flag)
     if word_count(sentence) > EVENT_NOTE_WORDS:
         raise PageError(f"a chart's event sentence is over {EVENT_NOTE_WORDS} words: {sentence}")
     return sentence
@@ -846,18 +912,19 @@ def event_note(rows: dict, start: str, end: str, words: dict) -> str | None:
 POINT_LABEL_FACTOR = 2.0  # an event month is labeled at its point where its count is under half or over twice the month before
 
 
-def point_labels(rows: dict, start: str, end: str) -> list[dict]:
+def point_labels(rows: dict, start: str, end: str, direction=None) -> list[dict]:
     """The event months a chart labels at the point itself: the ones whose count is under half
     or over twice the drawn month before, where a reader would otherwise take the point for an
-    error (Ohio's October 2025, a tenth of September)."""
+    error (Ohio's October 2025, a tenth of September). direction: as in `changes`."""
     drawn = [m for m, r in sorted(rows.items()) if r.usable and r.value is not None]
     before = dict(zip(drawn[1:], drawn))
+    values = direction or {k: r.value for k, r in rows.items()}
     out = []
     for flag, months in event_months(rows, start, end).items():
         for m in months:
             prev = rows[before[m]].value if m in before else None
             if prev and not (prev / POINT_LABEL_FACTOR <= rows[m].value <= prev * POINT_LABEL_FACTOR):
-                out.append({"month": m, "label": f"{EVENT_LABELS[flag]}, {month_name(m)}"})
+                out.append({"month": m, "label": directed(f"{EVENT_LABELS[flag]}, {month_name(m)}", [m], values)})
     return sorted(out, key=lambda r: r["month"])
 
 
@@ -979,7 +1046,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         hm = headline_month(rows)
         if hm is None:
             raise PageError(f"[{st}] {measure}: no month a headline can sit on")
-        chs = changes(rows, hm)
+        # The state's own jump or dip is said from its count, except in a month only some rows carry it.
+        direction = state_direction(rows, partly_months(unit_rows))
+        chs = changes(rows, hm, direction)
         c12 = chs[0]
         shade = next((c for c in chs if c["pct"] is not None), None)  # the change the map shades by
         shade_key = None if shade is None else "change_12_pct" if shade["key"] == "twelve_months" else "change_july_pct"
@@ -1008,7 +1077,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             "sum_vs_statewide_pct": _off(value, own_total) if own_total else None,
         }
 
-        cmp = comparison(name, measure, rows, series_months)
+        cmp = comparison(name, measure, rows, series_months, direction)
         short = short_sentence(st, measure, notes, pairs)
         cmp["short"] = short
         cmp["text"] = cmp["sentence"] + (f" {short}" if short else "")
@@ -1023,7 +1092,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             note_bits.append("Hollow points are FNA's first release and will be revised.")
         rules = chart_rules([break_month] if break_month else [])
         start, end = drawn[0], max(drawn[-1], *fns_drawn) if fns_drawn else drawn[-1]
-        event = event_note(rows, start, end, words)
+        event = event_note(rows, start, end, words, direction)
         if event:
             note_bits.insert(0, event)
         gap = partial_gap_note(name, rows, words)
@@ -1034,7 +1103,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             "start": start, "end": end, "since_2023": start < SINCE,
             "lines": ([f"{name}'s count", "FNA's count"] if fns_drawn else [f"{name}'s count"]),
             "rules": [r for r in rules if start <= r["month"] <= end],
-            "point_labels": point_labels(rows, start, end),
+            "point_labels": point_labels(rows, start, end, direction),
         }
 
         months, months_note, gone = _month_table(st, name, measure, words, series_months, unit_rows, unit_names, files_of,
@@ -1046,6 +1115,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         # The table of the state's rows, in this measure, at the headline month.
         table, kinds = [], Counter()
         why_of: dict[str, list[tuple[str | None, str | None]]] = defaultdict(list)  # a change's key -> each row's (kind, reason)
+        # A jump or dip every row carries is said from the state's count on each row, as each
+        # row's own page says it (`unit_direction`), so the rows give one reason for it.
+        wide = wide_months(unit_rows)
         for u in units:
             uid = u["source_unit_id"]
             own = unit_rows.get(uid)
@@ -1053,7 +1125,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                 continue
             at = own.get(hm)
             latest = at.value if at else None
-            u_chs = changes(own, hm)
+            u_chs = changes(own, hm, unit_direction(own, rows, wide))
             u12 = u_chs[0]["pct"]
             ujul = u_chs[1]["pct"] if len(u_chs) > 1 else (u12 if u_chs[0]["from_month"] == BASELINE_MONTH else None)
             for c in u_chs:
@@ -1479,22 +1551,27 @@ def compared_index(own: dict[str, Row], srows: dict[str, Row], drawn: list[str])
     return {"base_month": base, "months": months, "unit": [unit(m) for m in months], "state": [state(m) for m in months]}
 
 
-def compared_marks(own: dict[str, Row], index: dict, labels: list[dict], words: dict) -> dict:
+def compared_marks(own: dict[str, Row], index: dict, labels: list[dict], words: dict, direction=None) -> dict:
     """How the compared view marks the one-month events it draws. A chart draws what was counted
     and marks it, and the rule against printing a change governs numbers and sentences, so the
     index keeps its event months and says of them what the count chart says: `note`, the chart's
     sentence over the index's own months; `point_labels`, the count chart's labels (`labels`)
     that fall on a month the index draws; and `month_notes`, month to each event of the row's
-    in words, the shutdown month included, for the view's table."""
+    in words, the shutdown month included, for the view's table. direction: as in `changes`."""
     drawn = [m for m, v in zip(index["months"], index["unit"]) if v is not None]
-    notes = {m: [flag_phrase(f, **words) for f in BAD_END_FLAGS if f in own[m].flags] for m in drawn}
-    return {"note": event_note(own, index["months"][0], index["months"][-1], words),
+    values = direction or {k: r.value for k, r in own.items()}
+    notes = {m: [directed(flag_phrase(f, **words), [m], values) for f in BAD_END_FLAGS if f in own[m].flags] for m in drawn}
+    return {"note": event_note(own, index["months"][0], index["months"][-1], words, direction),
             "point_labels": [label for label in labels if label["month"] in drawn],
             "month_notes": {m: said for m, said in notes.items() if said}}
 
 
-def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int) -> dict:
-    """The `page` block of units/<st>/<code>.json."""
+def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int,
+                    wide: dict[str, set[str]] | None = None, partly: dict[str, set[str]] | None = None) -> dict:
+    """The `page` block of units/<st>/<code>.json. wide: per measure, the months whose jump or
+    dip every row of the state carries (`source_wide`), which the row's page says of the state's
+    count, naming the state; partly: per measure, the months only some rows carry one
+    (`source_partly`), in which the state's own changes keep both words."""
     st, state_name = state_doc["source_id"], state_doc["name"]
     words = state_page["row_words"]
     # A row that shares its county with another row is titled by its own name, never the
@@ -1519,9 +1596,11 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         srows = state_rows(state_doc["series"][measure]["months"])
         # The notes of the every-month table, by month: the flags of the row's own rows, in words.
         month_notes: dict[str, list[str]] = {}
+        direction = unit_direction(own, srows, (wide or {}).get(measure, set()), state_name)
         for m, r in sorted(own.items()):
             for f in sorted(r.flags):
                 phrase = flag_phrase(f, **words)
+                phrase = directed(phrase, [m], direction) if phrase else phrase
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
         counted = [m for m, r in own.items() if r.value is not None]
@@ -1537,8 +1616,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note,
                                    "months_once": months_once}
             continue
-        chs = changes(own, hm)
-        s_chs = changes(srows, hm)
+        chs = changes(own, hm, direction)
+        s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
         share = 100.0 * value / pop if measure == "persons" and pop else None
         sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
@@ -1556,15 +1635,15 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                          "state_changes": s_chs},
             "sentence": sentence,
             "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
-                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words),
-                      "point_labels": point_labels(own, start, end)},
+                      "rules": [r for r in rules if start <= r["month"] <= end], "note": event_note(own, start, end, words, direction),
+                      "point_labels": point_labels(own, start, end, direction)},
             "index": index,
             "month_notes": month_notes,
             "months_note": months_note,
             "months_once": months_once,
         }
         if index:
-            index.update(compared_marks(own, index, by_measure[measure]["chart"]["point_labels"], words))
+            index.update(compared_marks(own, index, by_measure[measure]["chart"]["point_labels"], words, direction))
 
     facts = []
     if unit_doc["county_fips"]:
@@ -1849,7 +1928,35 @@ def _side(d: float, of: str) -> str:
     return f"{abs(d):.1f} percent {'below' if d < 0 else 'above'}" + (f" {of}" if of == "FNA's" else "")
 
 
-def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
+def _facts_partly(facts: StateFacts | None, measure: str) -> set[str]:
+    """`partly_months` from what the build gathered of a state's rows (`StateFacts`)."""
+    if facts is None:
+        return set()
+    carriers, rows = facts.carriers.get(measure, {}), facts.rows.get(measure, {})
+    return {m for f in DIRECTED for m, on in carriers.get(f, {}).items() if 0 < len(on) < rows.get(m, 0)}
+
+
+def _notes_direction(doc: dict, measures: list[str], facts: StateFacts, flag: str):
+    """The series that says whether a notes entry's month is a jump or a dip: the state's count
+    in a measure that carries the flag on every row that month, where every such measure says
+    the same; none (both words stay) where the measures disagree or some carry it on only some
+    rows."""
+    def values(m: str) -> dict[str, int | None]:
+        said, chosen = set(), {}
+        for measure in measures:
+            on = facts.carriers.get(measure, {}).get(flag, {}).get(m)
+            if not on:
+                continue
+            if m in _facts_partly(facts, measure):
+                return {}
+            series = {r["month"]: r["state_value"] for r in doc["series"][measure]["months"]}
+            said.add(directed(JUMP_OR_DIP, [m], series))
+            chosen = series
+        return chosen if len(said) == 1 and JUMP_OR_DIP not in said else {}
+    return values
+
+
+def _compared(name: str, doc: dict, measures: list[str], facts: StateFacts | None = None) -> dict | None:
     """How the state's count compares with FNA's, measure by measure: the state's count as a
     percent of FNA's by month, a lead sentence, and every month more than 2 percent away,
     each said in a sentence."""
@@ -1892,8 +1999,9 @@ def _compared(name: str, doc: dict, measures: list[str]) -> dict | None:
         events = {f: [m for m in shared if f in flags_of[m]] for f in NOTED_EVENTS}
         left_out = {m for ms in events.values() for m in ms}
         event_months_of[measure] = left_out
+        values = state_direction({r["month"]: r["state_value"] for r in months}, _facts_partly(facts, measure))
         note = "The shaded band is 98 to 102 percent." + "".join(
-            f" The line leaves out {month_list(ms)}, {EVENT_ASIDES[f]}." for f, ms in events.items() if ms)
+            f" The line leaves out {month_list(ms)}, {directed(EVENT_ASIDES[f], ms, values)}." for f, ms in events.items() if ms)
         by_measure[measure] = {
             "lead": lead, "agreement": agree,
             "chart": {"title": f"{name}'s count of {noun} as a percent of FNA's, by month", "note": note,
@@ -2171,8 +2279,12 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
             text = f"{flag_phrase(f, **words)} in {month_list(months)}." + _scope(f, measures, facts, words, all_places, say_months=False)
         else:
             text += _scope(f, measures, facts, words, all_places, say_months=not few)
-        events.append({"id": f"{st}-{f.replace('_', '-')}", "title": f"{e['term']}, {month_list(months)}" if few else e["term"],
-                       "months": months, "text": text})
+        title = f"{e['term']}, {month_list(months)}" if few else e["term"]
+        if f in DIRECTED:
+            # Said from the state's count, as its pages say it: the glossary's term keeps both words.
+            direction = _notes_direction(doc, measures, facts, f)
+            text, title = directed(text, months, direction), directed(title, months, direction)
+        events.append({"id": f"{st}-{f.replace('_', '-')}", "title": title, "months": months, "text": text})
     events.sort(key=lambda e: (e["months"][0], e["id"]))
 
     flows = []
@@ -2195,7 +2307,7 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         "source_id": st, "name": name, "anchor": st,
         "opens_on": opens,
         "counted": counted,
-        "comparison": _compared(name, doc, measures),
+        "comparison": _compared(name, doc, measures, facts),
         "standing": standing,
         "events": events,
         "flows": flows,

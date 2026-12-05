@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ks/2026-12-04/SFY2022_CntyCaseload_Rpt.pdf",
+  "url": "https://www.dcf.ks.gov/services/ees/Documents/SFY2022_CntyCaseload_Rpt.pdf",
+  "raw_sha256": "8e2f81159858acb64378bf6dab00a3ea76045943fe12e4932d7187135958f6ad",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the title-label layout (SFY2022 and SFY2023): the month on its own line and again on the program line, 'Column1' to 'Column8' in three months' program lines, charts and Monthly Averages between months, totals the text layer runs together at the default spacing ('97,661111,997'), and March 2022's county-table State Totals row with only its child care cells"
+}

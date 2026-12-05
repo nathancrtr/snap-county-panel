@@ -102,7 +102,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
-    "unexplained_spike": ("event", "A one-month jump in every measure that the source does not explain (Wisconsin, August 2026)."),
+    "unexplained_spike": ("event", "A one-month jump or dip in every measure that the source does not explain (a jump in Wisconsin, August 2026; a dip in Kansas, July 2025)."),
     "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
@@ -153,8 +153,9 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
             "or": "Oregon prints no count of adults; this is its people less those under 18.",
         }),
         ("over 22 in Ohio", {"oh": "Ohio counts people over 22 as adults."}),
-        ("undefined in Arizona, Florida, Michigan and New Jersey",
-         {st: _UNDEFINED.format(state=name, who="an adult") for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
+        ("undefined in Arizona, Florida, Kansas, Michigan and New Jersey",
+         {st: _UNDEFINED.format(state=name, who="an adult")
+          for st, name in (("az", "Arizona"), ("fl", "Florida"), ("ks", "Kansas"), ("mi", "Michigan"), ("nj", "New Jersey"))}),
         ("Missouri's and Utah's are persons less children", {
             "mo": "Missouri prints no count of adults; this is its people less its children.",
             "ut": "Utah prints no count of adults; this is its people less its children.",
@@ -167,9 +168,9 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
             "sd": "South Dakota counts people under 18 as children.",
         }),
         ("under 22 and living with a parent in Ohio", {"oh": "Ohio counts people under 22 who live with a parent as children."}),
-        ("undefined in Arizona, Florida, Michigan, New Jersey and Utah",
+        ("undefined in Arizona, Florida, Kansas, Michigan, New Jersey and Utah",
          {st: _UNDEFINED.format(state=name, who="a child")
-          for st, name in (("az", "Arizona"), ("fl", "Florida"), ("mi", "Michigan"), ("nj", "New Jersey"), ("ut", "Utah"))}),
+          for st, name in (("az", "Arizona"), ("fl", "Florida"), ("ks", "Kansas"), ("mi", "Michigan"), ("nj", "New Jersey"), ("ut", "Utah"))}),
         ("Missouri's probably excludes disabled children (docs/sources/mo.md)", {"mo": "Missouri's children column probably leaves out disabled children."}),
     ),
 }

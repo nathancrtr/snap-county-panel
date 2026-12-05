@@ -181,6 +181,14 @@ PAGE_HINTS: dict[str, Hint] = {
         "In Mississippi's FS300A report CASES are households, INDIVIDUALS persons and ISSUANCES dollars, and each "
         "office line begins with its office code, which is part of the printed label."
     ),
+    "ks": Hint(
+        "In Kansas's Caseload Detail Report each month's county table prints three column groups, Temporary "
+        "Assistance for Needy Families (TANF), Food Assistance (SNAP) and Child Care Assistance (CC); only the Food "
+        "Assistance (SNAP) group is wanted, its Households, Adults, Children and Total Persons as households, "
+        "persons_adults, persons_children and persons. The DCF Mgmt Region printed after each county name is not "
+        "part of the name. Of the region table after it, only the STATE TOTALS row is a row; the region charts' "
+        "tables and the Monthly Averages tables are not rows."
+    ),
     "la": Hint(
         "In Louisiana's reports, where SNAP, LACAP and TOTAL columns are printed the TOTAL is the measure (TOTAL HH "
         "is households, total applications received is applications); RECIPIENTS is persons, BENEFITS is "

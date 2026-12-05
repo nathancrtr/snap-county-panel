@@ -583,7 +583,7 @@ from the function the pages' own changes come from (`site/pages.py`
 `change_or_reason`), and the page's rule is the one stated in this note's
 decisions (*A change*, above): a dash where either month has no complete
 count or is a one-month event (the shutdown month, a late issuance, an
-unexplained jump, a disaster period), or where a series break falls
+unexplained jump or dip, a disaster period), or where a series break falls
 between the two. There the change is null, and a field beside it gives the
 reason in the words the page prints beside a dash, null where the change
 is a number: `change_reason` (in national.json, a state's unit and
@@ -863,7 +863,7 @@ are drawn, event months among them, and marked (`index.note`,
       states a build names: `heading`, `opening`, `facts` and
       `coverage_line` (the facts count every state with county data in
       the download, say how many of them have a page, and give the share
-      of participants for all of them: "31 states with county data, 30 of
+      of participants for all of them: "32 states with county data, 31 of
       them with a page here"); `country` (FNA's national count: `headline` with
       the two changes, on a month no state's FNA row marks as a one-month
       event, and `files`, `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each

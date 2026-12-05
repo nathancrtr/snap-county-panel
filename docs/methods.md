@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 31 states, month by month, most of them
+panel collects those counts for 32 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -56,7 +56,7 @@ list of flags.
 
 Every state but Georgia has persons, every state but Connecticut and
 Pennsylvania has households, and every state but Connecticut, Illinois,
-Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
+Kansas, Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
 (Ohio's only statewide). Some states also print adults and children,
 applications, denials, closures and renewals.
 
@@ -168,6 +168,7 @@ quirk the parser handles.
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
+| Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 75 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
 | Massachusetts | 14 counties | 2023-01 to 2026-09 | 0.996 | 0 of 44 |
@@ -332,6 +333,26 @@ September 2020, May 2022 and June 2022 carry `fns_benefits_diverge`. Its
 100 units are 99 counties and a row named DHS that has no county. The panel reads the table
 from October 2019, where FNA's series begins; the archived file starts in
 January 2011.
+
+**Kansas** publishes one report per state fiscal year (July to June) and
+adds each month to it, so the archive keeps each edition. It equals FNA
+within 0.2 percent to December 2020. From January 2021 it runs up to 3.1
+percent above FNA on persons and 2.3 percent on households, except in eight
+months when it is 2 to 7 percent below. June 2023, May 2025 and July 2025
+are single months, each back near FNA the next month; December 2024 to March
+2025 are four months in a row; and August 2026 is the latest month FNA has,
+a first release, after which the state's own count has fallen every month.
+In July 2025 the state's count is 3.6 percent below FNA's, every county of
+1,000 or more people fell into July and rose again in August, and FNA's
+count rose. Its rows carry `unexplained_spike`, so no change from July 2025
+is printed for Kansas or its counties; June 2023 and May 2025 look the same
+county by county and carry no flag, and which months should is an open
+question. Persons are more than 2 percent from FNA in 20 of 75 months and
+households in 14; the causes are unconfirmed. The report gives households,
+adults, children and persons for the 105 counties and no dollars. Its files
+for state fiscal years 2021 and 2024 stop early, so April to June 2021 and
+February to June 2024 have no county counts. The panel reads the reports
+from October 2019, where FNA's series begins.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
 virtual office that has no parish. The program moved to the state's
@@ -534,6 +555,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 31 states hold about seven eighths of the nation's
+state are. The 32 states hold about seven eighths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

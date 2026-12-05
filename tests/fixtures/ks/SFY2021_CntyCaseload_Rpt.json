@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/ks/2026-12-04/SFY2021_CntyCaseload_Rpt.pdf",
+  "url": "https://www.dcf.ks.gov/services/ees/Documents/SFY2021_CntyCaseload_Rpt.pdf",
+  "raw_sha256": "659d254b54bda255898790bc76ffb3fa1a414af04bee5defc6a8314671ffb83e",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the title-month layout (SFY2020 and SFY2021): a title line and the month alone in capitals above each table, no label on the program line, and 'DCF Mgmt' on a line of its own; printed from Excel where SFY2020 is from Word; and a year the file stops partway, at March 2021, so April to June 2021 are among the months no file prints"
+}
