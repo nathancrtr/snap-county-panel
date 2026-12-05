@@ -2,9 +2,14 @@
 
 Written 2026-10-23, the day the second vintage was archived. The site
 design (`docs/site/design.md`) needs a vintage rule, and FRAC's tracker
-had said USDA revised its figures on 22 September 2026, so the question was
+had said USDA revised its figures in September 2026, so the question was
 whether the panel's only FNS archive (fetched 2 October, "data as of
-2026-09-11") predated that revision. `snap-panel fetch fns` on 23 October
+2026-09-11") predated that revision.
+Rechecked 2026-12-04: it did not. September 22 is the day FRAC revised its
+own graphs and table "to reflect those adjustments", not the date of USDA's
+change. FRAC gives the national July 2025 figure as revised from 42,012,830
+to 41,599,407, and the 2 October zip (served with a Last-Modified of
+15 September 2026) already prints 41,599,407. `snap-panel fetch fns` on 23 October
 stored a new zip (`snap-zip-fy69tocurrent-10.zip`, data as of 2026-10-09,
 page updated 2026-10-20) beside the old one (`-9.zip`). Both were parsed
 with `parse fns --vintage` and the state-level cells compared.

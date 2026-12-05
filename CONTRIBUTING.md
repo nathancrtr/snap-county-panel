@@ -8,7 +8,7 @@ code.
 
 Open an issue with the state, the unit (county or office), the month and
 the measure, the value the panel has, and the value you think is right
-with where you read it. Every row of the panel names the archived file it
+with where you read it. Every value in the panel names the archived file it
 came from (`raw_sha256`, and `fetch_log.jsonl` in the archive), so say
 which file you compared against if you can.
 
@@ -54,7 +54,8 @@ uv run pytest      # runs from committed fixtures, with no network
 
 A state goes from the inventory to the panel in this order. Each step is
 its own check, and the existing states are the examples to copy; Missouri
-(`mo`) is a plain one, Indiana (`in`) one with partial months.
+(`mo`) is a plain one, Indiana (`in`, whose modules are named `in_.py`
+because `in` is a Python keyword) one with partial months.
 
 1. **The inventory row.** Add or correct the state's row in
    `docs/snap_county_data_inventory.csv`. Its `source_id` (the state's
@@ -96,13 +97,25 @@ its own check, and the existing states are the examples to copy; Missouri
    `tests/fixtures/<st>/` with a `.json` sidecar naming its archive path,
    URL, hash, fetch date and why this file was chosen. `tests/test_<st>.py`
    asserts values a person read from the file by eye, not values the parser
-   produced. Pick the file with the most hazards.
+   produced. Pick the file with the most hazards. Some older sidecars
+   predate the URL and the reason; a new one gives all five.
 8. **The build.** Add the state to the loop in `docs/BUILD.md` (a test
    checks the list), run `snap-panel build`, and read the reconciliation
    against FNA. Record how the state compares in its note, under *In
    brief*, and in the table in `docs/methods.md`. A gap over 2 percent is a
    finding to explain, not a bug to fix: say what you know of its cause, and
    say when it is unconfirmed.
+9. **The page.** Give the state an entry in `docs/site/state-notes.yaml`.
+   `snap-panel site data` refuses the entry without `checked`, the date its
+   sentences were checked. If any of the state's rows is no place (a row of
+   cases with no county, say), it also needs `not_places`, words for each
+   such row. A state whose series has a break also
+   needs `break`, the sentence the page prints for it. Give every new
+   measure, flag or column a one-sentence definition in
+   `src/snap_panel/site/dictionary.py`, which `site data` also requires. Run
+   `snap-panel site geo` first so the state has a map; `site data` checks
+   the map against the state's rows. A state left off the page is listed,
+   with its reason, in `NO_PAGE` in `src/snap_panel/site/data.py`.
 
 A new flag gets a one-sentence definition in `src/snap_panel/site/dictionary.py`
 in the same pull request.

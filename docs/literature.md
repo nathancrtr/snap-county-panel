@@ -22,7 +22,7 @@ Program COVID-19 Policy and Enrollment Data, United States, 1987-2024.*
 Version 1. Ann Arbor: ICPSR. doi:10.3886/ICPSR39331.v1. Code:
 https://github.com/kpukelis/snap_data (CC BY-NC-SA 4.0).
 
-- *Gives:* The closest prior work to this panel. Three files: a monthly
+- *Gives:* The closest prior work to this panel found so far. Three files: a monthly
   file of every state's COVID-era policy waivers (March 2020 to June 2023);
   a county-month file with households, individuals, adults, children,
   benefits, applications and their outcomes, recertifications and more; and
@@ -100,8 +100,7 @@ Also on FRED by county.
   and state offices otherwise, controlled to the state's 12-month average,
   with outliers smoothed and disaster issuance removed. It is one statewide
   scale applied to FNA's July county shares, so it can check which county a
-  count belongs to and cannot check the counts. It is the public county
-  series a reader is most likely to have met.
+  count belongs to and cannot check the counts.
 - *Used:* `docs/sources/ar.md`, `docs/sources/ak.md`.
 
 **`frac-tracker`** Food Research & Action Center. *SNAP participation data,
@@ -109,9 +108,15 @@ January 2025 to present*,
 https://frac.org/snap-participation-data-january-2025-present (revised
 2026-09-22 "to reflect USDA's adjustments").
 
-- *Gives:* FNA's state series, republished with FRAC's own record of FNA's
-  revisions. It agrees exactly with the panel's `fns_state_monthly` rows.
-  Its note of FNA's September 2026 revisions (July 2025 up 3,641, June 2026
-  up 168,890, May 2026 up 41,268) is a public record of the revising that
-  the panel keeps every vintage for.
+- *Gives:* FNA's state series, republished with FRAC's notes on each FNA
+  release, a public record of the revising that the panel keeps every
+  vintage for. Its note of FNA's revisions gives June 2026 up 168,890, May
+  2026 up 41,268 and July 2025 up 3,641. Rechecked 2026-12-04 against the
+  archive: the first two are the difference between the panel's 2026-10-02
+  and 2026-10-23 vintages, FNA's October 2026 release. July 2025 has not
+  moved in the fiscal-year workbook the panel reads (41,599,407 in every
+  archived vintage); 3,641 is how far the same release's latest-month
+  workbook prints July 2025 above it (41,603,048; Georgia 1,483,061 against
+  1,479,437, six other states by 1 to 6). So FRAC's July 2025 figures need
+  not equal the panel's `fns_state_monthly` rows.
 - *Used:* `docs/notes/fns-vintage-2026-10-23.md`, `docs/site/design.md`.
