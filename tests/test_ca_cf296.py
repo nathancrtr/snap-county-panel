@@ -4,7 +4,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from snap_panel.parse.ca_cf296 import BREAK_PARTS, FEDERAL_FUNDED, ITEMS, MEASURES, NEW, OLD, compare_with_dashboard, detect_layout, parse_cf296, parse_cf296_sheets, resolve_cells
+from snap_panel.parse.ca_cf296 import FEDERAL_FUNDED, ITEMS, MEASURES, NEW, OLD, compare_with_dashboard, detect_layout, parse_cf296, parse_cf296_sheets, resolve_cells
 from snap_panel.parse.common import ParseError, StateRow, check_unique
 
 FIX = Path(__file__).parent / "fixtures"
@@ -136,6 +136,17 @@ def test_rolling_counties_and_zero_is_a_value(rolling):
     assert _one(rolling, "ca:state", "closures", "2026-07").value == 179112
 
 
+# The measures whose count changes level at the July 2025 form and stays there (decided
+# 2026-12-04): Part D, and two of Part B. The Part C caseload carries through and has no break.
+BROKEN_IN_JULY_2025 = {
+    "applications_expedited", "applications_expedited_not_entitled",
+    "recertifications", "recertifications_continued", "recertifications_continued_overdue_federal",
+    "recertifications_continued_overdue_1_30d", "recertifications_continued_overdue_31_60d",
+    "recertifications_continued_overdue_61_90d", "recertifications_continued_overdue_91d_plus",
+    "recertifications_ineligible", "recertifications_overdue",
+}
+
+
 def test_rolling_shape_and_flags(rolling):
     check_unique(rolling)
     assert {r.month for r in rolling} == {"2025-07", "2026-07"}
@@ -147,7 +158,7 @@ def test_rolling_shape_and_flags(rolling):
     for r in rolling:
         own = tuple(f for f in r.flags if f != "state_total")
         funded = ("includes_state_funded",) if parts[r.measure] in ("C", "D") and r.measure not in FEDERAL_FUNDED else ()
-        if r.month == "2025-07" and parts[r.measure] in BREAK_PARTS:
+        if r.month == "2025-07" and r.measure in BROKEN_IN_JULY_2025:
             assert own == (*funded, "series_break"), r
         else:
             assert own == funded, r
@@ -188,10 +199,12 @@ def test_caseload_counts_carry_state_funded(rolling, fy2425):
     for rows in (rolling, fy2425):
         for r in rows:
             assert ("includes_state_funded" in r.flags) == (r.measure in including), r
-    assert _one(rolling, "ca:state", "cases_open", "2025-07").flags == ("state_total", "includes_state_funded", "series_break")
+    assert _one(rolling, "ca:state", "cases_open", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert _one(rolling, "ca:state", "recertifications", "2025-07").flags == ("state_total", "includes_state_funded", "series_break")
     assert _one(rolling, "ca:state", "closures", "2026-07").flags == ("state_total", "includes_state_funded")
     assert _one(rolling, "ca:19", "cases_added", "2026-07").flags == ("includes_state_funded",)
-    assert _one(rolling, "ca:state", "cases_open_federal", "2025-07").flags == ("state_total", "series_break")
+    assert _one(rolling, "ca:state", "cases_open_federal", "2025-07").flags == ("state_total",)
+    assert _one(rolling, "ca:state", "recertifications_continued_overdue_federal", "2025-07").flags == ("state_total", "series_break")
     assert _one(rolling, "ca:19", "applications", "2026-07").flags == ()
     # The 2016-07 form counts the same way. Statewide September 2024, row 6: CE6 3,164,095 is
     # CH6 3,117,201 + CN6 27,557 + CS6 19,337.
@@ -258,6 +271,32 @@ def test_fy2425_not_reporting_county_and_partial_months(fy2425):
     assert _one(fy2425, "ca:21", "applications", "2024-09").value == 678
     assert _one(fy2425, "ca:21", "closures", "2024-09").value == 626
     assert not any("series_break" in r.flags for r in fy2425)
+
+
+def test_july_2025_break_is_where_the_counts_change(rolling, fy2425):
+    # The caseload carries through the new form. Los Angeles: June 2025 Item 8, DB84 in FY 2024-25,
+    # 941,148; July 2025 Item 4, AZ26 in the rolling file, 940,633. Statewide June 2025 DB65
+    # 3,004,915 leaves out Alameda, which did not report; July's AZ7 3,107,248 includes Alameda's
+    # AZ8 106,138, and without it is 3,001,110.
+    assert _one(fy2425, "ca:19", "cases_end_of_month", "2025-06").value == 941148
+    assert _one(rolling, "ca:19", "cases_brought_forward", "2025-07").value == 940633
+    assert _one(fy2425, "ca:state", "cases_end_of_month", "2025-06").value == 3004915
+    assert _one(rolling, "ca:state", "cases_brought_forward", "2025-07").value - _one(rolling, "ca:01", "cases_brought_forward", "2025-07").value == 3001110
+    # Expedited service does not. Statewide June 2025: Item 2 J65 176,831 disposed of, Item 3 AF65
+    # 176,780 processed under ES, 3.a AI65 51,507 entitled, 3.b AU65 125,273 not entitled. July 2025:
+    # Item 3 AH7 67,913, 3.b AW7 8,279.
+    assert _one(fy2425, "ca:state", "applications_expedited", "2025-06").value == 176780
+    assert _one(fy2425, "ca:state", "applications_expedited_not_entitled", "2025-06").value == 125273
+    assert _one(rolling, "ca:state", "applications_expedited", "2025-07").value == 67913
+    assert _one(rolling, "ca:state", "applications_expedited_not_entitled", "2025-07").value == 8279
+    for unit in ("ca:state", "ca:19", "ca:02"):
+        assert "series_break" in _one(rolling, unit, "applications_expedited", "2025-07").flags
+        assert "series_break" in _one(rolling, unit, "applications_expedited_not_entitled", "2025-07").flags
+        assert "series_break" in _one(rolling, unit, "recertifications", "2025-07").flags
+        for measure in ("cases_brought_forward", "cases_added", "closures", "cases_open", "cases_end_of_month",
+                        "applications", "applications_expedited_entitled"):
+            assert "series_break" not in _one(rolling, unit, measure, "2025-07").flags, (unit, measure)
+    assert not any("series_break" in r.flags for r in rolling if r.month == "2026-07")
 
 
 # ---- refusals and null handling, by mutating the fixture rows

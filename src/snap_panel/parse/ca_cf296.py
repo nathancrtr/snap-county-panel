@@ -20,12 +20,23 @@ Federal / Fed-State / State sub-columns and the signed bookkeeping items
 (4.a, 4.b, 5.b, 5.c) are not carried. All counts are cases (households),
 except `persons_federal_cases` (Item 6.a.1).
 
-The July 2025 form is a new series for Parts C and D: the July 2025
-caseload is re-based (Item 4.b adjusts by 469,760 statewide) and
-recertifications disposed of jump from 110,164 in June 2025 to 146,406,
-those found ineligible from 885 to 4,109. Parts A and B run continuously
-across the boundary. So `series_break` goes on the Part C and D measures
-in BREAK_MONTH and nowhere else.
+`series_break` goes on BREAK_MEASURES in BREAK_MONTH, the first month of
+the July 2025 form, and nowhere else (decided 2026-12-04). These are the
+measures whose count changes level there and stays. Over the 57 counties
+that filed both June and July 2025, Part D's recertifications disposed of
+go from 110,164 to 141,170 and those found ineligible from 885 to 3,984.
+In Part B, applications processed under expedited service go from 176,780
+to 65,895 and those found not entitled from 125,273 to 8,167. Statewide,
+Item 3 is 81 to 100 percent of Item 2, the applications disposed of, in
+every month read from the 2016 form (July 2020 to June 2025; June 2025:
+176,780 of 176,831) and 35 to 45 percent in every month of the new one;
+3.b is Item 3 less 3.a in both.
+Part A, the other four Part B measures and the Part C caseload carry
+through. July's cases brought forward (Item 4) are June's cases at month
+end (Item 8) within 0.13 percent over those 57 counties (3,001,110 against
+3,004,915). Item 4.b's adjustment of 469,760 statewide in July 2025 is the
+caseload Alameda and 16 counties entered there instead of in 4.a (each
+printed 0 in 4.a), and neither sub-item is carried.
 
 Parts C and D count CalFresh cases and cases of the state-funded California
 Food Assistance Program (CFAP) together, so their rows carry
@@ -141,7 +152,7 @@ ITEMS: tuple[Item, ...] = (
     Item("recertifications_overdue", "D", ("10. Overdue recertifications (CWD caused) during the month", 135), ("10. Overdue recertifications (CWD caused) during the month", 123)),
 )
 MEASURES = tuple(i.measure for i in ITEMS)
-BREAK_PARTS = ("C", "D")
+BREAK_MEASURES = (*(i.measure for i in ITEMS if i.part == "D"), "applications_expedited", "applications_expedited_not_entitled")
 # Parts C and D count pure state (CFAP) cases with the federal ones, so every measure of those
 # parts carries STATE_FUNDED but the ones the form limits to cases with federal funding.
 STATE_FUNDED = "includes_state_funded"
@@ -262,7 +273,7 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
     for r in recs:
         if parts_by_measure[r["measure"]] in STATE_FUNDED_PARTS and r["measure"] not in FEDERAL_FUNDED:
             r["flags"] = r["flags"] + [STATE_FUNDED]
-        if r["month"] == BREAK_MONTH and parts_by_measure[r["measure"]] in BREAK_PARTS and layout is NEW:
+        if r["month"] == BREAK_MONTH and r["measure"] in BREAK_MEASURES and layout is NEW:
             r["flags"] = r["flags"] + ["series_break"]
         if not_reporting[r["month"]]:
             r["flags"] = r["flags"] + ["partial_month"]
