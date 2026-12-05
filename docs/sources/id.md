@@ -79,7 +79,7 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 
 ## Parser brief
 
-1. Fetch `ElectronicFile.aspx?docid=8491&dbid=0&repo=PUBLIC-DOCUMENTS` on a schedule (at least monthly). Also record `GetBasicDocumentInfo` (modified date, "Revision Date/#"); the modified date, not "Revision Date/#", dates a posting. Archive only when the content hash changes.
+1. Fetch `ElectronicFile.aspx?docid=8491&dbid=0&repo=PUBLIC-DOCUMENTS` on a schedule (at least monthly). Also record `GetBasicDocumentInfo` (modified date, "Revision Date/#"); the modified date dates a posting, and "Revision Date/#" does not. Archive only when the content hash changes.
 2. Month: the line after "SNAP Participants for:" on page 1 ("June 2026"). Cross-check it against the last row of the page-2 statewide table and require the two to match.
 3. Page 1: crop to the table (x about 30–300, below the header, above the footer) and filter to `upright` characters. Regex per line: `^([A-Z][A-Z ]+?) ([\d,]+) ([\d.]+%) ([\d,]+) ([\d.]+%)`. Expect exactly 44 Idaho county names. Locate the crop box from the header words rather than fixed coordinates, since a Tableau re-layout would move it.
 4. Assert that the county sum of Participants equals the page-2 figure for the same month. Emit a `persons` measure only. Ignore the Population and both % columns (Population is wrong for Blaine and Minidoka).
@@ -101,9 +101,9 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 
 The archiver keeps one copy per distinct PDF, so a weekly run stores the PDF,
 and the metadata with it, only when DHW posts a new file. The reports page is
-different: the addresses of its scripts and stylesheets carry tokens that change,
-so nearly every weekly run stores a new copy of it, and the weekly job opens a pull
-request even when that page is all that changed (issue #35). By 2026-11-30 the
+stored far more often, because the addresses of its scripts and stylesheets carry
+tokens that change. Nearly every weekly run stores a new copy of it, and the weekly
+job opens a pull request even when that page is all that changed (issue #35). By 2026-11-30 the
 archive held six copies of the page and two of the PDF. If the page stops linking
 docid 8491, the PDF is still archived and the run then fails (`LinkMoved`), so a re-filed
 document is noticed without losing the month the old one holds. The first

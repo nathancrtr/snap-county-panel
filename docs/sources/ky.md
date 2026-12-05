@@ -12,7 +12,7 @@ no data export, but its Tableau session API returns exact integers to the
 project agent.
 
 FNA's twice-yearly county file (FNS-388A, `parse fns-county`) is the other county
-series for Kentucky: all 120 counties for July 2025 (593,703 persons, 284,529
+series for Kentucky. It has all 120 counties for July 2025 (593,703 persons, 284,529
 households, no nulls) and for each January and July from January 2015 to July 2024. It
 is on FNA's basis. The dashboard runs 6 to 10 percent above FNA's state households in
 the months both cover, so the two do not join into one series.
@@ -250,8 +250,8 @@ issuances."
    `formattedValues` (12 months) from the bootstrap. For each month, call
    `set-parameter-value` and decode the `Map` worksheet: `County1` names
    against `AGG(2Filters SUM Active Households)`. Replay the responses in file
-   order and keep the data dictionary by segment number: a segment sent again replaces the old one
-   and a segment sent as null is deleted (§1). `parse/mt.py`'s `Session` already
+   order and keep the data dictionary by segment number. A segment sent again replaces
+   the old one, and a segment sent as null is deleted (§1). `parse/mt.py`'s `Session` already
    does this for Montana's dashboard. Resolve value indices against the segments
    held after each response. Appending segments in arrival order misreads every
    response after one that starts the dictionary again (January and May 2026 in the

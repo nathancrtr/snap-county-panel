@@ -86,7 +86,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
 - Months since March 2026 at county level: not published as of 2026-10-02. The statewide
   June 2026 report was published in September 2026, so county reports may have stopped
   or may be lagging by six months. Unconfirmed either way.
-  Rechecked 2026-12-04: county reports were lagging, not stopped. FSSA replaced all 92 files with the August 2026 reports (Last-Modified 2026-10-09 to 2026-10-21; archived 2026-10-24). No county report for April, May, June or July 2026 is in the archive or among the Wayback captures listed on 2026-10-24. The project made no fetch between 2026-10-04 and 2026-10-24, so whether any of them was posted in between is not known. July 2026 is read from the August reports' prior-month column; April to June 2026 have no county figure.
+  Rechecked 2026-12-04: county reports were lagging and had not stopped. FSSA replaced all 92 files with the August 2026 reports (Last-Modified 2026-10-09 to 2026-10-21; archived 2026-10-24). No county report for April, May, June or July 2026 is in the archive or among the Wayback captures listed on 2026-10-24. The project made no fetch between 2026-10-04 and 2026-10-24, so whether any of them was posted in between is not known. July 2026 is read from the August reports' prior-month column; April to June 2026 have no county figure.
 
 ## 6. Hazards
 
