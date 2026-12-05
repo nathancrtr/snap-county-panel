@@ -22,6 +22,7 @@ federal county fallback either. Status: `unverified` (nothing found).
 - `https://dhhs.ne.gov/Pages/Public-Data.aspx` (200) has no main-content data links.
 - Nebraska GIS/open data hub search API `https://www.nebraskamap.gov/api/search/v1/collections/all/items?q=…`: "SNAP" 0 results, "food assistance" 0, "economic assistance" 2 (both "Good Life Districts").
 - **Reports to the Legislature.** The Legislature's filed-report index, queried through `POST https://nebraskalegislature.gov/agencies/list_agency_reports.php` (`AgencyID=56`, DHHS), lists 103 DHHS PDFs for 2023, 117 for 2024, 63 for 2025 and 15 for 2026. The SNAP-related ones are the annual "SNAP Options Report" (Neb. Rev. Stat. § 68-1017.02; filings dated 2024-01-08, 2024-11-25, 2024-12-23, 2025-12-01) and the "TANF-Funded SNAP Policy Report" (2023-01-27, 2024-01-22). The latest Options Report was opened: https://www.nebraskalegislature.gov/FloorDocs/109/PDF/Agencies/Health_and_Human_Services__Department_of/111_20251201-094031.pdf. It is statewide policy text with point-in-time statewide counts and no county table (see §4 and §7).
+  - Rechecked 2026-12-04: 24 DHHS PDFs are filed for 2026, and a newer Options Report was filed 2026-11-30, https://www.nebraskalegislature.gov/FloorDocs/109/PDF/Agencies/Health_and_Human_Services__Department_of/111_20261130-095634.pdf (460,797 bytes, 13 pages, dated December 1, 2026). It is again statewide policy text with no county table. Page 8: "As of September 30, 2026, 52,157 SNAP households or 102,530 individuals were receiving SNAP in Nebraska." It still says Nebraska does not use the ABAWD time-limit waiver (pages 4 and 11) and repeats the Thurston County sentence (page 5).
 
 ## 2. Format
 
@@ -37,7 +38,7 @@ FNA's twice-yearly county file confirms Nebraska has no sub-state reporting. In 
 
 No county measures. For reference only, the statewide figures that do exist:
 
-- Options Report, December 2025, PDF page 5: "As of October 31, 2025, 72,552 SNAP households were receiving SNAP in Nebraska. Of these, 72,336 households are assigned to Simplified Reporting, and 216 are assigned to Transitional Benefits." It is a point-in-time statewide count, not a monthly series. It is the only FNA-independent statewide number found, and it is not a panel source.
+- Options Report, December 2025, PDF page 5: "As of October 31, 2025, 72,552 SNAP households were receiving SNAP in Nebraska. Of these, 72,336 households are assigned to Simplified Reporting, and 216 are assigned to Transitional Benefits." It is a point-in-time statewide count, not a monthly series. It is not a panel source. Three other statewide counts from DHHS were found, none monthly and none by county: the TANF-Funded SNAP Policy Report filed 2024-01-22 (73,590 households in June 2021 and 75,899 as of October 2023), the Options Report filed 2026-11-30 (52,157 households and 102,530 individuals as of September 30, 2026), and KIDS COUNT's count of children 18 and under on SNAP, measured in June, from DHHS figures (2007 to 2016 and 2020 to 2024; 67,569 in 2024). FNA's households figure for October 2025 is 72,853, which is 301 above the Options Report's count for October 31.
 - FNA county file, `JUL 2025.xlsx`, row `3100001 NE EBT FOOD STAMP PROGRAM`: persons PA 31,379, non-PA 118,044, total 149,423; households PA 15,566, non-PA 58,560, total 74,126; issuance 26,935,661. Header verbatim: "Substate/Region", "SNAP All Persons Public Assistance Participation", "SNAP All Persons Non-Public Assistance Participation", "Calc: SNAP Total PA and Non-PA People", "SNAP All Households Public Assistance Participation", "SNAP All Households Non-Public Assistance Participation", "Calc: SNAP Total PA and Non-PA Households", "SNAP All Total Actual PA & Non-PA Issuance". This is federal data and statewide only.
 
 ## 5. Months
@@ -55,6 +56,7 @@ No county measures. For reference only, the statewide figures that do exist:
 - The DHHS reports library is invisible to a static scrape: rows load only through the SharePoint `inplview.aspx` group-expand POST (§1). A future check should use that call, not the page HTML.
 - **Policy, not data**: DHHS withholds county SNAP figures for privacy reasons, per KIDS COUNT (§3). A public records request might get monthly county counts but could meet the same objection. Not tried.
 - **The ABAWD time limit** (State Options Report, December 2025, PDF pages 8–9): "Nebraska does not utilize the ABAWD time-limit waiver." But "Nebraska uses ABAWD discretionary exemptions for ABAWDs residing in Thurston County or on reservations due to a lack of sufficient jobs." If county data were ever obtained, Thurston County and counties with reservation land would differ from the rest of the state on the time limit.
+  - Rechecked 2026-12-04: the report filed 2026-11-30 says the same (pages 5 and 11).
 
 ## 7. Download check
 
