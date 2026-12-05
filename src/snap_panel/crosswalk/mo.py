@@ -8,7 +8,8 @@ exceptions in NAME_ALIASES: the report spells DeKalb `DE KALB`, and St. Louis
 County needs the word `COUNTY` to tell it from the city (Census: `St. Louis
 County` and `St. Louis city`). A bare `ST LOUIS` is refused as ambiguous.
 
-`NOT AVAILABLE` (cases with no county on file) is a unit with no county,
+`NOT AVAILABLE` (undefined by the report; read here as cases with no county on
+file) is a unit with no county,
 `mo:not_available`, inside the STATEWIDE total.
 """
 

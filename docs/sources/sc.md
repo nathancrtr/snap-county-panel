@@ -47,9 +47,17 @@ July.
 July 2025, statewide: 270,106 households, 564,900 persons, $116,871,627.
 
 The fiscal-year-to-date columns are the state's own arithmetic and are wrong
-in some issues: the averages for August and December 2025 are near double
-the monthly figures, and June 2026's year-to-date benefits repeat May's.
-They are carried as printed and never compared with anything.
+in two of the issues the panel reads that can be checked (July 2025 on).
+August 2025's averages are near double the month's figures (536,700
+households against 268,158), because every county but Abbeville prints the
+sum of July and August. December 2025's are a fifth too high, because each
+is the six-month sum divided by five (315,038 households against a true
+July-to-December average of 262,532, and 657,501 persons against 547,917). The first June 2026 file repeated May's
+year-to-date benefits in every row. DSS replaced it at the same address with
+the column corrected ($1,187,032,352 statewide; the server dates the
+replacement 2026-10-05), and the panel reads the replacement, archived
+2026-10-24. The first copy is kept in the archive under 2026-10-03. The
+columns are carried as printed and never compared with anything.
 
 ## 5. Months
 
@@ -72,4 +80,7 @@ Persons and households equal FNA's figures to the person from April 2025,
 and January to March 2025 differ by under 0.03 percent. FNA's figure is the
 state's own report, so the match confirms that the two files hold one count.
 Benefit dollars run 0 to 1.1 percent above FNA's (median 1.003), the
-direction expected of gross issuance against FNA's net figure.
+direction expected if FNA's figure is net and the state's is not. The reading
+the evidence best supports is that FNA's figure is net of returns and
+expungements and leaves out some replacements (`docs/notes/ny-benefits-gap.md`);
+neither FNA nor most states document it.

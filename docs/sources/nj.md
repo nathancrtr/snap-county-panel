@@ -111,10 +111,12 @@ Table 7 header verbatim: "NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, A
   Shifting NJ a month either way against FNA leaves 7 to 14 gap months, so a
   one-month offset does not explain it.
 - **Open questions.**
-  1. What does a CPS month count? It could be cases active at any point in
-     the month, a point-in-time count, or a count as of the 1st (the hidden
-     date). The fact that the gap changes sign suggests a different count
-     basis from FNA, not a constant definitional offset. Unresolved.
+  1. What does a CPS month count? Table 5's footnote, in all 44 archived
+     issues, says "This Table is based on those Households & Persons that
+     recived SNAP issuances (benefits) during the month", which is FNA's
+     participation concept, and its row for the month equals Table 7's NJ
+     TOTAL in every issue. The cause of the gap, which changes sign, is
+     unknown.
   2. Measure names follow this note (`adults`, `children`); Ohio uses
      `persons_adults` and `persons_children` for the same split.
   3. 2021 and 2022 are on the index (and 2007 to 2020 on the archive page)

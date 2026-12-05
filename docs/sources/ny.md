@@ -30,9 +30,16 @@ not require reading the code.
 
 One CSV, one row per district and month, from January 2002. The columns are
 the year, month name, month number, district code, district name, and nine
-counts: households, persons and benefit dollars, each in total, for cases on
-Temporary Assistance (TA, the state's cash assistance) and for cases not on
-it. District codes are not consistently zero-padded.
+counts: households, persons and benefit dollars, each in total, for the cases
+OTDA labels "Temporary Assistance" and for the rest. Temporary Assistance (TA)
+is the state's cash assistance, and the labeled columns hold more than that.
+The dataset's overview says they "include cases where all the recipients in the
+case are either recipients of Temporary Assistance or Supplemental Security
+Income" (`NYSOTDA_SNAPCaseload_Overview.pdf`, page 2, attached to the dataset
+on data.ny.gov; read 2026-12-04). A case whose members all receive SSI and no
+cash assistance is in the TA columns, and the non-TA columns leave it out. The
+overview does not say where a case with some members on TA and others on
+neither falls. District codes are not consistently zero-padded.
 
 ## 3. Geography
 
@@ -48,6 +55,9 @@ the five. The CSV has no statewide row.
 | Total SNAP Households, Persons, Benefits | `households`, `persons`, `benefits_usd` |
 | Temporary Assistance SNAP Households, Persons, Benefits | `households_ta`, `persons_ta`, `benefits_usd_ta` |
 | Non-Temporary Assistance SNAP Households, Persons, Benefits | `households_non_ta`, `persons_non_ta`, `benefits_usd_non_ta` |
+
+The TA and non-TA measures follow OTDA's labels (section 2); `households_ta` is
+not a count of households on cash assistance.
 
 The parser checks each total against TA plus non-TA and flags a row
 `component_mismatch` where they differ; one row does (New York City's
@@ -82,6 +92,8 @@ confirms that the two files hold one count.
 
 Benefit dollars run about 1 percent above FNA's (median 1.014), and by more
 than 2 percent in 25 of 82 months, almost all from 2021 to early 2024. No month falls outside the
-0.95 to 1.60 guard. OTDA's figure is gross issuance and FNA's is net of
-returns, expungements and replacements; `docs/notes/ny-benefits-gap.md`
-traces the difference month by month.
+0.95 to 1.60 guard. OTDA's figure is every non-canceled issuance in the
+month. The reading the evidence best supports is that FNA's figure is net of
+returns and expungements and leaves out some replacements; neither FNA nor
+most states document it. `docs/notes/ny-benefits-gap.md` traces the
+difference month by month.

@@ -91,7 +91,8 @@ There are two layout eras, plus variants:
 ## 3. Geography
 
 - **County summary:** 17 rows, the 16 Maine counties (Androscoggin …
-  York) plus `County Unknown`. These are then totalled as "Final Totals" and,
+  York) plus `County Unknown`. These are then totalled as "Final Totals" ("Grand Total" in February and
+  March 2024) and,
   in era B, a `Maine` state row. The 16 counties map one to one onto the 16
   Census counties. `County Unknown` is small (July 2025: 25 SNAP cases, 32
   individuals, $6,476.00) and belongs to no county; it must be kept so the
@@ -163,6 +164,12 @@ There are two layout eras, plus variants:
 
 - **Fetch:** no blocking. The index, the 45 PDFs and the xlsx all returned
   200 with the project agent, so a browser agent was not needed (not tried).
+  Rechecked 2026-12-04: maine.gov answered HTTP 403 ("Request blocked", from
+  CloudFront) to a generic non-browser agent on the index, the archive page,
+  both example PDFs, the children workbook and the DHHS notice. The project
+  agent and a browser agent were not tried that day. No Maine file is in
+  `data/raw/`. The Wayback Machine holds 33 of the 45 reports (January 2023 to
+  September 2025) and none of October 2025 to September 2026.
 - **The month is not printed in May 2024 to May 2026 files.** Take it from
   the index (Year cell plus month link text), and cross-check that the run
   date is in the following month.
@@ -212,6 +219,14 @@ There are two layout eras, plus variants:
 - **Issuance is not FNA benefits:**
   - Some months spike well above FNA: June 2025 $34,206,150 against FNA
     $28,417,134 (1.204); June 2026 1.176; July 2026 $33,609,195.
+  - Rechecked 2026-12-04 against FNA's file of 2026-12-03: June 2025 is still
+    1.204. June 2026 is 1.191, because FNA revised its figure down to
+    $25,943,786. July 2026 is no spike against FNA. FNA now prints
+    $33,339,574 (preliminary), 0.8 percent below the state's figure, so that
+    month's jump is in both series. The 2023 and 2024 reports, read from
+    Wayback Machine copies the same day, add July 2023 at 1.611 and June 2024
+    at 1.670, where FNA's own figure dips, and August and September 2023 at
+    1.247 and 1.223.
   - January and February 2023, at $48.6M and $48.5M, are consistent with
     emergency allotments: FNA has $47.3M and $47.4M, then $27.6M in March
     2023.
@@ -269,9 +284,11 @@ There are two layout eras, plus variants:
    of Programs and Benefits" table. Take the Year cell and the month link
    text; use the first PDF link per row, not the "Overflow" one. Label the
    file `<YYYY-MM>` from the index.
-2. **Find the county summary page.** It is the page containing "Final Totals"
-   whose rows start with the 16 county names: page 1 in era B, the last page
-   in era A.
+2. **Find the county summary page.** It is the one page whose lines start
+   with all 16 county names: page 1 in era B, the last page in era A. Do not
+   search for "Final Totals". The February and March 2024 files label the
+   total row "Grand Total", head the first column "County" where the others
+   have "County Name", and have "Final Totals" on no page.
 3. **Read cells by position.** Group characters by `top`, split cells on x
    gaps over about 4 pt, and strip spaces inside a cell. Era A headers span
    three lines; locate columns by the "FS"/"SNAP" header words, not by
@@ -281,8 +298,9 @@ There are two layout eras, plus variants:
    Individuals` → `persons`, `Total FS|SNAP Issuance` → `benefits_usd`.
    Issuance may carry "$", spaces and commas, or be bare digits.
 5. **Assert.** Expect 17 rows: 16 counties plus `County Unknown`, the latter
-   as an unallocated unit. Assert the rows sum to Final Totals, and to the
-   `Maine` row where present. If a month line is printed, assert it equals
+   as an unallocated unit. Assert the rows sum to the total row ("Final
+   Totals", or "Grand Total" in February and March 2024), and to the `Maine`
+   row where present. If a month line is printed, assert it equals
    the index month; otherwise check that the run date is the following month.
 6. **Optional.** Town rows (about 560 per month) for sub-county work. They
    need a town-to-MCD crosswalk, not built.

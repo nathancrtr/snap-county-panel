@@ -485,7 +485,7 @@ def test_discover_reports_from_archived_listing():
     assert reports[2024] == FOLDER + "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf"
     assert reports[2026] == FOLDER + "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf"
     assert reports[2027] == FOLDER + "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf"
-    # The calendar-year files of 2014 to 2022 are in the listing under names of every shape, and
+    # The year-named files of 2014 to 2022 are in the listing under names of every shape, and
     # are passed over without stopping the discovery.
     for older in ("Statistical-Reports-2014.pdf", "2015-All-Program-Monthly-Statistical-Report.pdf",
                   "2017%20-%20All%20Prg%20MoStat%20Public%20Web%20w%20Charts%20final.pdf",
@@ -506,7 +506,7 @@ def test_a_renamed_report_stops_the_discovery(name):
     link = f'<a href="Data%20and%20Reports/FIA/Statistical%20Reports/{name}">x</a>'
     with pytest.raises(RuntimeError, match="whose name does not fit"):
         discover_reports(LISTING.read_text(encoding="utf-8") + link)
-    # A year before first_sfy in the same position is a calendar-year file and is passed over.
+    # A year before first_sfy in the same position is an older year-named file and is passed over.
     assert list(discover_reports(LISTING.read_text(encoding="utf-8") + link, first_sfy=2028)) == []
 
 

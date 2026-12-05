@@ -42,8 +42,11 @@ parser places each value by its center.
 The report has 85 places for Ohio's 88 counties: 83 single counties and two
 combined units.
 "South Central" is the joint agency for Hocking, Ross and Vinton counties.
-"Def/Paulding" is Defiance and Paulding, which have separate offices but are
-reported together; the table misprints it "Def/Paudling" in some months.
+"Def/Paulding" is Defiance and Paulding, which were one agency from 2013, the
+Defiance/Paulding Consolidated Department of Job and Family Services, until
+the two separated on July 1, 2026. Each county's office stayed at its address
+through the separation, in Defiance and in Paulding (Crescent-News, July 6,
+2026). The table misprints the unit "Def/Paudling" in some months.
 The combined units have no county FIPS code; `crosswalk/oh.py` lists their
 counties. Two more rows are not places. "No Caseworker Assigned" holds cases with no
 county caseworker, counted in the statewide total; it is unit
@@ -54,7 +57,10 @@ county caseworker, counted in the statewide total; it is unit
 From the September 2026 report the SNAP table prints Defiance and Paulding
 as two rows and no "Def/Paulding" row, with no note saying why (September:
 Defiance 3,720 persons and Paulding 1,551, together 5,271; the combined row
-had 5,340 in August). The panel keeps the combined unit, so that it keeps
+had 5,340 in August). The consolidated agency's joint board announced the
+separation in March 2026, and it took effect July 1, 2026 (The Crescent-News,
+Defiance, 2026-03-09 and 2026-07-06). The July and August 2026 reports still
+print one row. The panel keeps the combined unit, so that it keeps
 its series and its change from July 2025 (decided 2026-12-03): from
 September 2026 the parser adds the two rows together, measure by measure,
 into `oh:def_paulding` and flags those rows `derived`. The two counties'
@@ -84,9 +90,12 @@ The panel's `month` for Ohio is the month printed on the report, which is
 the month the benefits were issued. Every Ohio row carries `issuance_month`
 to say so. Benefits issued in one month may pay for the next: the October
 2025 report says November's benefits are normally issued in October. If
-that holds every month, each Ohio month is one month earlier than the
-benefit month other states and FNA count, and a study comparing Ohio with
-them could shift it by one. The comparison with FNA fits either reading
+that holds every month, each Ohio month is one month earlier than the month
+its benefits pay for. A study comparing Ohio with FNA or with another state
+could try shifting it by one. The FNS-388's instructions do not say which
+month an early issuance is counted in. Texas's workbooks name their month a
+benefit month; Colorado's, which equal FNA's figures in most months, do
+not say. The comparison with FNA fits either reading
 about equally well, so the panel keeps the months as printed.
 
 ## 5. Months

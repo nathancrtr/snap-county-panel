@@ -3,5 +3,5 @@
   "url": "https://dhs.maryland.gov/documents/?dir=Data+and+Reports/FIA/Statistical+Reports",
   "raw_sha256": "60723f77c6ef00de8225c859f9c08a348d414a94c62d3f096cead8ec17058ece",
   "fetch_date": "2026-12-02",
-  "why_this_file": "the folder listing the fetcher reads, with the five fiscal-year reports among the calendar-year files and subfolders it leaves alone"
+  "why_this_file": "the folder listing the fetcher reads, with the five fiscal-year reports among the year-named files and subfolders it leaves alone"
 }

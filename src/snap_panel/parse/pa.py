@@ -26,7 +26,7 @@ county's and the state's `benefits_usd` that month is null with the flag
 `source_defect` (decided 2026-10-13). The dataset has $165,131,072 statewide,
 where December 2023 has $365.7 million, February 2024 $359.5 million, DHS's
 own historical workbook $367.3 million for January 2024 and FNA $363.6
-million; 55 of 67 counties are low, Warren at a twentieth of its usual
+million; 54 of 67 counties are low, Warren at a twentieth of its usual
 figure. Persons that month are sound and are kept. So that a repeat is caught
 rather than reconciled away, the parser raises if any other month's statewide
 dollars fall below half of the month before; and if January 2024 itself no
