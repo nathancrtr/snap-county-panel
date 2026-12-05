@@ -30,10 +30,11 @@ unconfirmed.
 A month's table has been posted while the month was still under way (January 2025 in the
 edition of SFY 2025 made 2025-01-16 and March 2025 in the one made 2025-03-11, both read in
 the Wayback Machine, their SNAP cells unchanged since), and the region charts date each
-month on its first day ("7/1/2025"), so the report counts early in the month, not everyone
-served in it, against FNA's count of the month; and DCF's statewide PAR counts
-more people than this report (188,016 against 180,687 in July 2025). Neither is confirmed
-as the reason. The report has no benefit dollars.
+month on its first day ("7/1/2025"). From those editions the count is taken by the middle
+of the month at the latest and so cannot include cases opened later in it, while FNA's
+covers the whole month; the report does not say when it counts. And DCF's statewide PAR
+counts more people than this report (188,016 against 180,687 in July 2025). Neither is
+confirmed as the reason. The report has no benefit dollars.
 
 **June 2023, May 2025 and July 2025** (decided 2026-12-04). The three single months below
 FNA show one county pattern, a fall into the month and a rise out of it, while FNA's count of

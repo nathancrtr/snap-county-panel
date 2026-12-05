@@ -9,7 +9,8 @@ Facts and Figures page) sums to FNA persons exactly in all 43 months and to FNA 
 in 42; February 2025 is 373,805 against FNA's 373,508. No month carries `fns_gap`. July
 2025: 730,758 persons and 366,546 households, equal to FNA. Benefits are the report's
 "benefits issued", which it does not define; read as gross, they run 1.003 to 1.019 of FNA
-in 36 months; seven are outside 2 percent, and March 2023 (0.687) carries `fns_benefits_diverge`, the month the state's dollars fall and FNA's do not yet.
+in 36 months; seven are outside 2 percent, and March 2023 (0.687) carries
+`fns_benefits_diverge`, the month the state's dollars fall and FNA's do not yet.
 
 The 68 units are the 67 counties and `al:aesap`, the Alabama Elderly Simplified
 Application Project, whose cases Table 19 assigns to no county (`county_fips` null, no
@@ -109,7 +110,7 @@ Decisions (2026-12-02):
 - Against FNA (`fns_state_monthly`, vintage 2026-10-23), January 2023 to July 2026, 43 months, using the printed TOTAL (counties plus AESAP):
   - Persons: equal in all 43 months.
   - Households: equal in 42; February 2025 is 373,805 against FNA's 373,508.
-  - Benefits: 1.003 to 1.019 in 36 months, the ratio most states show against FNA, which is why the column is read as gross. Seven months are outside 2%: March 2023 at 0.687, May 2023 at 1.322, May 2024 at 1.149, August 2023 at 1.084, and three between 1.02 and 1.04. March 2023 is the only one outside 0.95 to 1.60: the state's figure falls from $217.8M in February to $148.5M in March, and FNA's stays at $216.1M in March and falls to $143.1M in April.
+  - Benefits: 1.003 to 1.019 in 36 months, the ratio most states show against FNA, which is why the column is read as gross. FNA's figure reads as net of returns and expungements and leaves out some replacements (`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. Seven months are outside 2%: March 2023 at 0.687, May 2023 at 1.322, May 2024 at 1.149, August 2023 at 1.084, and three between 1.02 and 1.04. March 2023 is the only one outside 0.95 to 1.60: the state's figure falls from $217.8M in February to $148.5M in March, and FNA's stays at $216.1M in March and falls to $143.1M in April.
 - Old files were re-uploaded in April 2026: the media API dates every file for January 2023 to July 2025 at 2026-04-17 or 2026-04-20, and `STAT0725.pdf` has `Last-Modified: Mon, 20 Apr 2026`, although it sits in the `2025/09` folder. Posting dates are reliable only from August 2025 on. Whether the contents changed in the re-upload is unknown.
 - Duplicate uploads: the media library holds `STAT1024.pdf`, `STAT1024-1.pdf` and `STAT1024-2.pdf` for October 2024, and the same three for November and December. The copies the page does not link differ in bytes from the linked ones, and their Table 19 is identical row for row. January 2023 also has an older upload under `2023/06/` (not opened); the page links the `2023/08/` copy.
 - Suppression: none seen. Every county row has five whole numbers in all 43 files; the smallest is 137 (Coosa's recipients in public assistance households, November 2025), so a floor, if there is one, is never reached.

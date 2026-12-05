@@ -22,7 +22,10 @@ gloss, on the burial and emergency assistance pages, is that the amount "may inc
 recoupments that were resolved". The ratio to FNA is 0.99 to 1.02 in 34 of 44 months,
 eleven of them below 1, with a median of 1.0005. Missouri's median is 1.0006 and
 Indiana's, over its 16 months with every county reported, is 1.0053, so the ratio does
-not show whether Maryland's dollars are net of returns as FNA's cost is, and the panel treats them as it does every state's. May and June
+not show whether Maryland's dollars are net of returns. FNA's figure reads as net of
+returns and expungements and leaves out some replacements
+(`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. The panel
+treats Maryland's dollars as it does every state's. May and June
 2023 are at 1.20 and April and May 2024 at 1.08; no month is outside 0.95 to 1.60.
 November 2025 (1.028) includes $2,685,524 of state funds, by the report's footnote, and
 would be at 1.006 without them; its 25 dollar rows carry `state_funds_in_benefits`. The

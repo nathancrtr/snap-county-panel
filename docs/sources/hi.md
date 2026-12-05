@@ -33,9 +33,11 @@ and 83,772, are its own July 2023 figures to the unit, while its dollars differ;
 155,035 and 83,126.
 September 2026 is `fns_missing`.
 
-Benefits are the summaries' "COUPON ISSUANCE", whole dollars, which no file defines; read as
-gross (the project's convention for state issuance, and the dollars sit above FNA's cost
-in most months), they run 0 to 2 percent above FNA's cost in 62 of the 80 months
+FNA's figure reads as net of returns and expungements and leaves out some replacements
+(`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. Hawaii's
+benefits are the summaries' "COUPON ISSUANCE", whole dollars, which no file defines; read as
+gross (the project's convention for state issuance, and the dollars sit above FNA's figure
+in most months), they run 0 to 2 percent above FNA's figure in 62 of the 80 months
 compared (median 0.7 percent above), 2.5 to 5.2
 percent above from February to June 2022 and 3.5 in March 2024, and less than 1 percent below
 in six months (2020-02, 2020-05, 2020-07, 2020-08, 2026-03, 2026-04). August 2021 is 0.740 (FNA $111,129,861 against
@@ -61,10 +63,9 @@ Lanai) are checked to sum to the Maui Branch and are not units. The STATE row is
 (`state_total`); the four branches sum to it in every month and measure.
 
 Households before April 2023 (decided 2026-12-04). From May 2020 to March 2023 the
-summaries appear to count households on another basis; no file says so. What they print:
-the GA and SSI categories, about 4,300 and
-13,200 households in April 2020, fall to 1,275 and 528 in May 2020 and to a few dozen from
-July 2021, and come back in April 2023 (3,105 and 12,422). Households rose 8.0 percent into
+summaries count households on another basis, and no file says why. The GA and SSI
+categories, about 4,300 and 13,200 households in April 2020, fall to 1,275 and 528 in May
+2020 and to a few dozen from July 2021, and come back in April 2023 (3,105 and 12,422). Households rose 8.0 percent into
 May 2020 while persons rose 3.6, and fell 4.4 percent into April 2023 while persons fell 0.4,
 so the average household was about 4 percent smaller for the stretch. Persons were not
 affected. FNA's file prints the same households, so the ratio to FNA is 1 on both sides.
