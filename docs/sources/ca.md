@@ -16,7 +16,10 @@ program for some non-citizens, which FNA does not count. So every CF 256 row car
 `persons_federal` and `benefits_usd_federal`, the federal parts FNA counts (issue #1).
 Households count CFAP as well: 17,979 of July 2025's 3,266,277 statewide households
 are state-only. Persons run about 1 percent above FNA because of CFAP, inside the 2
-percent tolerance; federal persons equal FNA exactly in 17 of 28 months.
+percent tolerance in 27 of the 28 months compared. July 2024 is 2.07 percent above
+(5,503,471 against 5,391,640) and its persons rows carry `fns_gap`. FNA's figure that
+month equals CF 256's federal persons less Imperial County's 50,152. Federal persons
+equal FNA exactly in 17 of 28 months.
 
 California's data on applications, caseload movement and renewals (decided 2026-10-15;
 *Parser brief and pipeline findings (built 2026-10-15)*, below): CF 296 gives applications and their disposal, expedited service, the certified
@@ -120,15 +123,24 @@ found as a column.
   de-identification guidelines", and the page warns "County data may be missing for some
   variables or months due to data validation concerns, please see the Updates tab". Treat
   `*` and blank as null with a `suppressed` flag.
-- Revisions: the dashboard `Updates` sheet logs each refresh, which repeatedly labels
-  months "Final" one or two months after first posting (e.g. "Final CF Persons data
-  (August 2022)" posted 2022-10-26), so first releases are preliminary. The CF 256 file
+- Revisions: the dashboard `Updates` sheet logs each refresh. A month's first posting
+  is labeled "Final" for February 2022 to December 2023 and April 2024 (for example
+  "Final CF Persons data (August 2022)" posted 2022-10-26) and "Preliminary" for January
+  to March 2024 and every month from May 2024. No month is posted as preliminary and
+  later relabeled final, so by the log every dashboard month from May 2024 on is still
+  preliminary. The CF 256 file
   is re-released whole (all 27 months on one release date), so vintages must be kept.
 - Series break at May 2024: DFA 256 → CF 256 with renumbered items. Within the study
   window (July 2025 on) only CF 256 applies.
 - The emergency-allotment note on the DFA 256 page: April to July 2020 issuance is
   inconsistent; irrelevant to the window but applies to any pre-period.
-- Households total differs by a few units between CF 256 and the dashboard.
+- Households total differs by 2 to 76 between CF 256 and the dashboard in 24 of the
+  29 months both hold in the copies archived 2026-12-03 (4 in July 2025). In five months
+  it differs by more: 25,650 in July 2024, where the dashboard prints Imperial as 0;
+  20,200 in December 2024, where every county's households differ; 861 in April 2025
+  (Solano); 62,656 in November 2025, where the dashboard prints Tulare as 0; and 9,929
+  in September 2026, where CF 256's Statewide row leaves Mendocino out. CF 256 is the
+  series the panel uses.
 - Fetch: both hosts returned 200 to the project agent and the browser agent; no block.
 - Some county-month rows may be absent rather than starred; the parser should count rows
   per month (expect 59).
@@ -163,8 +175,8 @@ Statewide and the 58 counties repeated for each month from 2014-01.
 6. From the dashboard `Monthly` sheet take `Applications Received`, `Procedural_Denials`,
    `Applications_Denied`, `Timeliness 30 day Percentage`; from `Quarterly` the churn
    percentages (quarterly, not monthly).
-7. Reconcile persons against FNA California; note households differ slightly between
-   the two CDSS files and pick CF 256 as canonical.
+7. Reconcile persons against FNA California; note that households differ between
+   the two CDSS files (section 6, *Hazards*) and pick CF 256 as canonical.
 8. Flag `includes_state_funded` on every row of a measure that counts CFAP: all of
    them but federal persons (Cells 22 + 24 + 32 + 34) and federal dollars (Cell 39),
    Statewide and suppressed rows included (added 2026-11-21, issue #1).
@@ -211,6 +223,11 @@ What the source note did not say, or said differently:
   appears in the PA sub-items and in Part B.
 - The 58 counties sum exactly to the Statewide row in every cell where no
   county is `*`, in all 27 months.
+  Rechecked 2026-12-04: in the release of 2026-11-04 (29 months) the September 2026
+  Statewide row leaves Mendocino out. The 58 counties sum to more than Statewide by
+  exactly Mendocino's value in 15 cells (9,923 households, 15,527 persons, $2,919,051),
+  though the Release Summary says "All reporting"; the parser flags that month's
+  Statewide rows `component_mismatch`. The other 28 months sum exactly.
 - `Release Summary` lists June 2025 twice (28 rows for 27 months).
   `Data_Internal` holds 27 months × 59 rows with no gaps.
 - **Churn ends in 2020.** The dashboard `Quarterly` sheet runs 2014 Q1 to 2020
@@ -286,6 +303,12 @@ Statewide, "01" Alameda … "58" Yuba).
   `Release Summary` and `Data_External`. The header is in row 6 (`Cell 1` … `Cell 135`),
   data start at row 7, and the sheet runs 2025-07 to 2026-07 (13 months × 59 rows; all
   released 2026-08-24).
+  Rechecked 2026-12-04: the current file is
+  `…/Tables/CF296%20July%202025%20and%20Ongoing.xlsx` (no space after CF; 950,191
+  bytes, archived 2026-12-03; 2025-07 to 2026-09, 15 months × 59 rows, every month
+  released 2026-10-26). The address above gave the August copy (863,451 bytes, to
+  2026-07) at the fetches of 2026-10-16 and 2026-10-24. The curl line under *Download
+  check* uses the old address.
 - Earlier: `…/Tables/CF296FY24-25.xlsx` (2024-07 to 2025-06). It is laid out
   differently: the header is in row 5, data start at row 6, and cells are labeled bare
   `1` … `123` rather than `Cell N`. File names follow `CF296FY<YY>-<YY>.xlsx` back to
@@ -618,9 +641,10 @@ panel (`site/mechanism.py`).
   them in 6a), against about 400 in other months, and its SAR 7 outcomes then
   exceed the 2,112 due by 1,205. In every other county-month the outcomes are
   at most the households due, and Item 6 is 6a plus 6b in every one. CF 296
-  Kings January 2023 prints 11,090 applications received against 885 and 1,002
-  in the months around it, with applications disposed and online applications
-  at their usual size; Statewide carries it. Neither is the whole-row kind the
+  Madera January 2023 prints 11,090 applications received against 885 and 1,002
+  in the months around it, with applications disposed (1,002) at its usual size and
+  online applications (506, against 315 and 408) up but nowhere near tenfold;
+  Statewide carries it. Neither is the whole-row kind the
   guard looks for.
 - **Files that refuse, and why.** CF 296 FY 2016-17 to FY 2019-20 keep their
   data in a `FinalData` sheet of another shape. CF 18 FY 2020-21's Release
@@ -667,8 +691,9 @@ cells read from the workbook, not parser output.
 
 ### On the page
 
-The California page draws four statewide panels from these files (`site/mechanism.py`;
-`docs/site/design.md`, *Mechanism panels (v1.1)*):
+California's applications page (`#/state/ca/flows`, linked from the state page) draws four
+statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`,
+*Applications and closures*):
 
 | Panel | Source | Measures |
 |---|---|---|

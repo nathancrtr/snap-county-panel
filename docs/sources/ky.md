@@ -2,14 +2,20 @@
 
 Checked 2026-10-15 UTC.
 
-Kentucky's only sub-state SNAP series is a pair of Tableau dashboards
-published by the Cabinet for Health and Family Services (CHFS), Department
+The only sub-state SNAP series Kentucky itself is known to publish is a pair
+of Tableau dashboards published by the Cabinet for Health and Family Services (CHFS), Department
 for Community Based Services (DCBS). They give households (all 120 counties at
 once, on a map) and persons (one county at a time) for a **rolling 12 months**:
 October 2025 to September 2026 on the check date. July 2025 has already
 rolled off, and the Wayback Machine holds no data for it. The dashboard has
 no data export, but its Tableau session API returns exact integers to the
 project agent.
+
+FNA's twice-yearly county file (FNS-388A, `parse fns-county`) is the other county
+series for Kentucky. It has all 120 counties for July 2025 (593,703 persons, 284,529
+households, no nulls) and for each January and July from January 2015 to July 2024. It
+is on FNA's basis. The dashboard runs 6 to 10 percent above FNA's state households in
+the months both cover, so the two do not join into one series.
 
 ## 1. Index and file discovery
 
@@ -42,7 +48,12 @@ project agent.
   3. `POST …/vizql/w/<workbook>/v/<view>/sessions/<session id>/commands/tabdoc/set-parameter-value`,
      multipart fields `globalFieldName`, `valueString` and `useUsLocale=true`,
      returned 200 and the new mark values for the chosen month or county. Its
-     data dictionary segments add to the ones already sent in the session.
+     data dictionary arrives in numbered segments. Most responses add one; a
+     response that sends a segment number again replaces that segment, and a
+     segment sent as null is deleted. In the capture of 2026-10-24 the household
+     session's January and May 2026 responses, and 40 of the 120 county
+     responses, send a new segment 0 with the others null, which starts the
+     dictionary again; the first county response (Adair) also resends segment 0.
 - Wayback: CDX for `dashboard.chfs.ky.gov/views/SNAP` (prefix) holds 4
   captures, all HTML shells with no data: the two view URLs at 20250831083021
   and 20250831100122 (status 302), and embed URLs at 20260318000821 and
@@ -182,11 +193,25 @@ issuances."
   issuance and excluding supplementals, restorations and replacements. The
   dashboard does not say whether a count is month-end or ever-in-month. No
   reconciliation against FNA was done here.
+  Rechecked 2026-12-04: against FNA's state figures (`fns_state_monthly`, the file
+  archived 2026-12-03), the dashboard's statewide households in §5 are 1.061 to 1.096
+  of FNA's and its persons 1.035 to 1.066 in the 11 months both cover, October 2025 to
+  August 2026 (October 2025: 307,115 households against FNA's 285,568). Under the 2
+  percent rule every month would carry `fns_gap`. The cause is not known.
 - No small-cell suppression was seen. The demographic total's field is named
   `SNAP_Recepients_Label_Threshold (copy)…`, so a display threshold may exist,
   but the smallest county (Robertson) showed 288 persons. Gender, race or
   ethnicity filters could hit a threshold; they were not tested.
-- No other sub-state source was found. A web search
+  Rechecked 2026-12-04: the capture of 2026-10-24 answers this. The demographic view
+  carries the footnote "* Some values in this dashboard are hidden to protect sensitive
+  information, maintain confidentiality, and prevent the identification of individuals
+  where small populations exist." In the county responses the race and ethnicity charts
+  print `Small Population*` in place of some counts, with the bar's value set to 0; no
+  other chart in the capture carries the label. A parser that reads the breakdowns
+  should store a hidden count as null with a flag, never as 0.
+- No other state-published sub-state source was found on the three CHFS pages in
+  §1. FNA's county file (see the top of this note) has Kentucky's counties twice a
+  year, July 2025 included. A web search
   ("Kentucky SNAP recipients by county monthly report CHFS DCBS") surfaced
   only these dashboards and FRED/Census series that were not opened.
 
@@ -224,8 +249,13 @@ issuances."
    `sheet_id=SNAP Household Dashboard`. Read the month parameter's
    `formattedValues` (12 months) from the bootstrap. For each month, call
    `set-parameter-value` and decode the `Map` worksheet: `County1` names
-   against `AGG(2Filters SUM Active Households)`. Resolve value indices against
-   the cumulative data dictionary for the session. Assert 120 counties and that
+   against `AGG(2Filters SUM Active Households)`. Replay the responses in file
+   order and keep the data dictionary by segment number. A segment sent again replaces
+   the old one, and a segment sent as null is deleted (§1). `parse/mt.py`'s `Session` already
+   does this for Montana's dashboard. Resolve value indices against the segments
+   held after each response. Appending segments in arrival order misreads every
+   response after one that starts the dictionary again (January and May 2026 in the
+   household capture of 2026-10-24). Assert 120 counties and that
    their sum equals `Total Active SNAP HH`.
 3. Demographic view: same bootstrap with `sheet_id=SNAP Demographics Dashboard`.
    For each of the 120 County parameter values, call `set-parameter-value` once
@@ -278,9 +308,12 @@ How it works, and why:
 - The workbook and view are read from each page's `<tableau-viz>` embed
   (falling back to the ids above if a page cannot be read) and the
   parameters from the bootstrap, by caption.
-- A response's data dictionary adds to the ones sent earlier in its session,
-  so a view is archived only once its whole session has succeeded, and a
-  dropped request begins the session again rather than retrying one call.
+- Most responses add one numbered segment to their session's data dictionary,
+  and from time to time one starts it again (2 of the household session's 11
+  month responses, 40 of the demographic session's 120 county responses; §1), so
+  most responses cannot be read without the ones before them. That is why a view
+  is archived only once its whole session has succeeded, and a dropped request
+  begins the session again rather than retrying one call.
   The first run needed that: the demographic session's server disconnected
   partway and the second session completed.
 - Size and cadence. The responses are 0.7 to 2.3 MB each and differ byte for
