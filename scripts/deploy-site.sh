@@ -21,6 +21,8 @@
 #   - site/ has no change against HEAD, and HEAD is on origin;
 #   - data/site/built-from.json names HEAD, so the data is what the code at
 #     HEAD builds (scripts/refresh-site-data.sh writes it);
+#   - data/site/manifest.json's links name GitHub at HEAD and at the archive
+#     commit HEAD pins, where the page's source-file and methods links go;
 #   - --production only: HEAD is origin/main.
 # --dry-run assembles the upload directory, prints its path and size, and
 # stops. Needs `npx wrangler login` once on the Mac.
@@ -73,6 +75,16 @@ config="$(cd "$(dirname "$0")/.." && pwd)/deploy/wrangler.jsonc"
 built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$REPO/data/site/built-from.json")" \
   || die "no data/site/built-from.json in $REPO"
 [ "$built" = "$head" ] || die "data/site is built from $built, not HEAD $head"
+# The deploy holds no data/raw and no docs, so the page's source-file and methods links go to
+# GitHub at the commits manifest.json names (docs/site/design.md, *Links out of the page*).
+# Without both, or at other commits, they would print with no link or lead elsewhere.
+pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive commit at data/raw"
+python3 -c '
+import json, sys
+links = json.load(open(sys.argv[1])).get("links") or {}
+ok = (links.get("code") or "").endswith(f"/blob/{sys.argv[2]}/") and (links.get("archive") or "").endswith(f"/blob/{sys.argv[3]}/")
+sys.exit(0 if ok else 1)' "$REPO/data/site/manifest.json" "$head" "$pinned" \
+  || die "data/site/manifest.json's links do not name GitHub at HEAD $head and the archive commit it pins, $pinned"
 
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
 pub="$out/public"
