@@ -18,7 +18,8 @@ skipped without it.
 
 The archive, every file the parsers read, is its own repository,
 [snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive),
-mounted at `data/raw/` as a git submodule and about half a gigabyte. The
+mounted at `data/raw/` as a git submodule, about 1.2 GB of files (about
+600 MB to clone). The
 code and docs need nothing from it, the suite skips the few tests that
 read it, and a rebuild needs it. Clone with it,
 or add it to a clone you already have:
@@ -40,7 +41,10 @@ submodule update` after a pull moves `data/raw/` to it.
 
 Nothing under `data/interim/`, `data/panel/` or `data/site/` is
 committed. Everything the page needs is rebuilt from the
-archive, without the network:
+archive, without the network. Start from empty `data/interim/`,
+`data/panel/` and `data/site/`, as the refresh script does: `build` takes
+every interim table it finds, so one left from an earlier run enters the
+panel.
 
 ```bash
 # 1. FNA's state totals, then each state's archived files -> data/interim/
@@ -102,8 +106,9 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 ## Keeping sources current
 
 Each source has a `fetch` command, which archives what the state has
-published, and a `parse` command, which reads the archive into
-`data/interim/<st>.parquet`:
+published, and each panel state a `parse` command, which reads the archive
+into `data/interim/<st>.parquet` (Kentucky and Idaho are archived for a
+parser not yet written and have `fetch` only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
@@ -118,7 +123,9 @@ Minnesota's landing page, download the files in a browser into
 `mn`), which moves them into the archive.
 
 A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
-Indiana, Texas, Kentucky, Idaho and Virginia, the sources whose files disappear,
+Indiana, Texas, Kentucky, Idaho and Virginia, five of the sources whose pages drop
+or overwrite files (others that overwrite, Vermont's and Montana's among them,
+are fetched by hand; issue #7),
 and opens a `scheduled-fetch/<date>` PR when one of them publishes something
 new; a failure opens or comments on a "Scheduled fetch failing" issue.
 
@@ -128,8 +135,10 @@ new; a failure opens or comments on a "Scheduled fetch failing" issue.
   a gap over 2 percent on persons or households (`fns_gap`). It flags and
   never drops. Each `docs/sources/<st>.md` says how that state compares.
 - **The double read** (`docs/validation/double-read.md`). A language model
-  reads each PDF page the parsers use without seeing their output, and the
-  two readings are compared cell by cell. `snap-panel validate double-read
+  reads the pages of the PDFs the parsers use that hold a county table,
+  without seeing their output, and the two readings are compared cell by
+  cell. It has read ten states' reports, to September 2026; the states
+  added since and the newest reports are not read yet (issue #42). `snap-panel validate double-read
   plan` is free; `submit` bills the API and refuses without `--confirm`.
 
 ## Releases
@@ -173,7 +182,7 @@ to the latest version. It needs the repository public.
 - **The data: a Dataset record, uploaded by us.** Because the integration
   leaves the attachments out, each release's files (`panel.parquet`,
   `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
-  `SHA256SUMS`, about 110 MB) go up as a new version of one Dataset record,
+  `SHA256SUMS`, about 31 MB) go up as a new version of one Dataset record,
   by hand or through Zenodo's REST API, with the release's version and date,
   CC BY 4.0, and a related identifier pointing to the GitHub release. A
   record holds up to 50 GB and 100 files
@@ -194,7 +203,7 @@ Open before then: whether the code record gets a `.zenodo.json` (a title of
 its own and a link to the data, at the cost of `CITATION.cff` being ignored
 there); whether the data upload is scripted (it needs a Zenodo API token in
 `.env`) or done by hand each release; and whether the archive of source
-files (about 940 MB) is deposited too, once or with each release.
+files (about 1.2 GB) is deposited too, once or with each release.
 
 ## Deploying the page
 
@@ -223,8 +232,8 @@ for the preview hostname alone lets everyone through, so every other
 hostname of the Worker (each uploaded version's own address, any other
 alias) redirects a request without his login to the Access sign-in.
 Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
-`workers_dev` is off while the repository is private, and the custom domain
-goes in its `routes` when the page goes public. Cloudflare serves requests for static assets without
+`workers_dev` is off until the page goes public, and the custom domain
+goes in its `routes` then. Cloudflare serves requests for static assets without
 billing them, and a Worker's assets may hold 20,000 files of up to 25 MiB
 each on the Free plan (Cloudflare, Workers limits and static-assets
 billing, read 2026-11-07); the script checks both.
