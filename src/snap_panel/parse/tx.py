@@ -40,11 +40,13 @@ counting different things, so both shapes give their rows the same FLAGS and no 
 last workbook month and the first dashboard month (docs/sources/tx.md, "The
 September 2025 change of source").
 
-The month a workbook's title names must be the month its file name implies,
-except for files in TITLE_TYPOS: the November 2022 capture is titled
-"November 2023" and its figures sit between October and December 2022.
+The month a workbook's title names must be the month its file name implies
+(`workbook_file_month`, which `parse tx` passes to `parse_workbook`), except
+for files in TITLE_TYPOS: the November 2022 capture is titled "November 2023"
+and its figures sit between October and December 2022.
 
-Refused: a title without "<Month> <Year> Benefit Month"; a header whose
+Refused: a workbook file name that does not end in a month and year; a title
+without "<Month> <Year> Benefit Month"; a header whose
 normalized columns differ; a county missing, repeated or unknown; a
 non-integer count; a dashboard CSV without the four columns, a crosstab
 without the eleven, either with more than one month, or with a unit or
@@ -94,6 +96,22 @@ def _squash(text) -> str:
 
 def _month_of(name: str, year: str) -> str:
     return f"{int(year):04d}-{MONTHS.index(name.capitalize()) + 1:02d}"
+
+
+# A workbook's file name ends in its month and year, the month spelled out, cut to three letters
+# or as "sept": "20230727153436_snap-cases-eligible-ind-by-county-sept-2022.xls",
+# "...-eligable-ind-county-jan-2024.xls", "...-by=county-june-2025.xls", "...-july-2025.xlsx".
+_FILE_MONTHS = {**{m[:3].lower(): i for i, m in enumerate(MONTHS, 1)}, **{m.lower(): i for i, m in enumerate(MONTHS, 1)}, "sept": 9}
+_FILE_NAME_MONTH = re.compile(r"-([a-z]+)-(\d{4})\.xlsx?$", re.IGNORECASE)
+
+
+def workbook_file_month(name: str) -> str:
+    """The month ("YYYY-MM") a workbook's file name implies. Raises on a name that does not end
+    in a month and year, so a renamed capture stops the parse rather than going unchecked."""
+    m = _FILE_NAME_MONTH.search(name)
+    if not m or m.group(1).lower() not in _FILE_MONTHS:
+        raise ParseError(f"{name}: the file name does not end in a month and year (-<month>-<YYYY>.xls)")
+    return f"{int(m.group(2)):04d}-{_FILE_MONTHS[m.group(1).lower()]:02d}"
 
 
 def _count(cell, where: str) -> int:
