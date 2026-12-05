@@ -51,7 +51,7 @@ def archived_files(source_id: str) -> list:
 def parse(args: argparse.Namespace) -> int:
     """Every archived month, the newest archived file for each (a Wayback capture date, or the fetch date, is the vintage)."""
     from snap_panel.parse.common import ParseError
-    from snap_panel.parse.tx import FIRST_MONTH, SOURCE_ID, decode_dashboard_text, is_crosstab, parse_crosstab_csv, parse_dashboard_csv, parse_workbook
+    from snap_panel.parse.tx import FIRST_MONTH, SOURCE_ID, decode_dashboard_text, is_crosstab, parse_crosstab_csv, parse_dashboard_csv, parse_workbook, workbook_file_month
 
     recs = archived_files(SOURCE_ID)
     if not recs:
@@ -69,7 +69,9 @@ def parse(args: argparse.Namespace) -> int:
                 read_csv = parse_crosstab_csv if is_crosstab(text) else parse_dashboard_csv
                 rows = read_csv(text, vintage=stored_date(rec), raw_sha256=rec.sha256, label=rec.path)
             else:
-                rows = parse_workbook(data, vintage=stored_date(rec), raw_sha256=rec.sha256, label=rec.path)
+                # The title's month must be the one the file name gives, so a capture filed under
+                # the wrong name stops here rather than landing in the month its title names.
+                rows = parse_workbook(data, vintage=stored_date(rec), raw_sha256=rec.sha256, expected_month=workbook_file_month(name), label=rec.path)
         except ParseError as e:
             raise ParseError(f"{rec.path}: {e}") from e
         month = rows[0].month

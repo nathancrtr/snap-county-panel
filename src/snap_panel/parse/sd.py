@@ -3,8 +3,8 @@
 The dashboard is the panel series (decided 2026-10-15): one live vintage
 under one definition, July 2021 to the latest month, so it reaches the
 headline months the PDFs stop short of. The PDFs (January 2023 to March
-2026, Wayback only) are the archived check: the same count computed when
-each month was published. They run about 0.1% below the dashboard
+2026, Wayback only) are the archived check: the state's count as published
+each month. They run about 0.1% below the dashboard
 (docs/sources/sd.md), so the two are compared cell by cell and never
 spliced, and there is no `series_break`.
 

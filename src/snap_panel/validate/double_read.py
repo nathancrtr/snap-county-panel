@@ -1,4 +1,4 @@
-"""An independent double read of every archived PDF page the state parsers use.
+"""An independent double read of the county-table pages of the archived PDFs the state parsers use.
 
 The panel's other checks are fixture tests on a few cells and reconciliation
 of state sums against FNA. Neither catches a row shift that gives county A

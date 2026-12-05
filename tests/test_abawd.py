@@ -103,6 +103,8 @@ def test_expansion_statewide_partial_and_window(tmp_path):
     assert "Gamma city" in g["note"] and "not mapped" in g["note"]
     s = _one(df, "39", None, "2025-10")
     assert s["waiver_status"] == "partial_covered" and "2 of 3" in s["note"]
+    # the areas no county row can carry are named on the state's row
+    assert "oh-p not mapped to counties: Some Reservation" in s["note"]
     # the oh waiver is not old-criterion, so the window does not touch it
     assert _one(df, "39", "39001", "2026-01")["confidence"] == "high"
 
@@ -217,6 +219,12 @@ def test_real_known_facts(real):
     # Arizona FY26 Q1: status PDF says partial, no letter -> every county not covered, low
     az = real.filter((pl.col("state_fips") == "04") & (pl.col("quarter_start") == "2025-10") & pl.col("county_fips").is_not_null())
     assert set(az["waiver_status"]) == {"partial_not_covered"} and set(az["confidence"]) == {"low"}
+    # Arizona FY25 Q1: the letter's reservations, Navajo Nation among them, are named on the
+    # state's row; the county rows give only their number.
+    az25 = status("04", None, "2024-10")
+    assert "az-fy2025 not mapped to counties: Cocopah Reservation, " in az25["note"]
+    assert "Navajo Nation Reservation and Off-Reservation Trust Land" in az25["note"]
+    assert "Navajo" not in status("04", "04001", "2024-10")["note"]
     # Delaware FY25 Q1: letters win over the status PDF (Kent, Sussex covered; New Castle not)
     assert status("10", "10001", "2024-10")["waiver_status"] == "partial_covered"
     assert status("10", "10003", "2024-10")["waiver_status"] == "partial_not_covered"

@@ -408,6 +408,8 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
             state_notes.append(f"{len(whole)} of {len(names)} county-equivalents wholly waived; waivers in effect: " + ", ".join(w.id for w in partial))
             for w in partial:
                 state_notes.append(f"{w.id}: {w.areas_as_written}")
+                if w.unmapped_areas:
+                    state_notes.append(f"{w.id} not mapped to counties: {', '.join(w.unmapped_areas)}")
                 if w.note:
                     state_notes.append(w.note)
             if in_gap:

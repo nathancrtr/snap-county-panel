@@ -20,7 +20,8 @@ thousands commas; dollars a `$`.
 
 Measures: households, persons, persons_adults, persons_children,
 benefits_usd (TotalIssuance, whole dollars; the footnote says P-EBT and
-Summer EBT dollars are excluded while their families are counted). The two
+Summer EBT dollars are excluded, and counts those families only when they
+also receive SNAP). The two
 averages are derivable and dropped. GrandTotal becomes unit `az:state` with
 `state_total`, and `component_mismatch` where it differs from the county sum.
 
