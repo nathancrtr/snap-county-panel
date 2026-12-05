@@ -246,6 +246,25 @@ def test_a_ranges_bounds_leave_out_its_excepted_months_and_a_share_of_most_is_no
     check_claims("xx", [{"between": [2, 4], "side": "above", "share": "most"}], most)
 
 
+def test_a_sentence_prints_the_range_and_point_its_checks_read():
+    # The check reads the series and the sentence is what a reader sees, so a sentence that
+    # prints another range than its check's passes the check unless the two are compared.
+    pa = [{"between": [0.3, 2.2], "side": "above"}]
+    pages.figures_said("xx", "Pennsylvania's count of people runs 0.3 to 2.2 percent above FNA's.", pa)
+    with pytest.raises(PageError, match="reads 2.2"):
+        pages.figures_said("xx", "Pennsylvania's count of people runs 0.3 to 2.3 percent above FNA's.", pa)
+    # A figure inside a longer one is not the figure ("12.2" does not print 2.2).
+    with pytest.raises(PageError, match="reads 2.2"):
+        pages.figures_said("xx", "It runs 0.3 to 12.2 percent above FNA's.", pa)
+    # A bound below FNA's is printed as a size, a trailing zero as written, and a point figure too.
+    pages.figures_said("xx", "From 0.4 percent below to 3.1 percent above.", [{"between": [-0.4, 3.1], "side": "above"}])
+    pages.figures_said("xx", "It runs 4.7 to 9.0 percent above.", [{"between": [4.7, "9.0"], "side": "above"}])
+    with pytest.raises(PageError, match="reads 10.1"):
+        pages.figures_said("xx", "Up to 12.9 percent away.", [{"upto": 10.2}, {"is": 10.1, "side": "above", "months": ["2023-07"]}])
+    # A 0 bound says a side, and a threshold may be looser than the figure printed: neither is read.
+    pages.figures_said("xx", "Above FNA's in every month, by up to 10.1 percent.", [{"beyond": 0, "side": "above"}, {"upto": 10.2}])
+
+
 def test_one_range_said_of_two_measures_is_read_over_both():
     # Iowa's notes sentence gives one range for both counts: persons run 0.8 to 3.6 percent
     # above FNA's and households 0.4 to 3.1, so the two together run 0.4 to 3.6. Neither

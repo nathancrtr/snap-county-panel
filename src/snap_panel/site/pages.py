@@ -428,8 +428,23 @@ def short_sentence(st: str, measure: str, notes: dict, pairs: dict[str, tuple[in
         raise PageError(f"[{st}] state-notes.yaml short.{measure} runs to {word_count(text)} words, past {SHORT_WORDS}")
     where = f"[{st}] state-notes.yaml short.{measure}"
     every_month(where, text, checks)
+    figures_said(where, text, checks)
     check_claims(where, checks, pairs)
     return text
+
+
+def figures_said(where: str, text: str, checks: list[dict]) -> None:
+    """Stop the build when a check's range or point figure is not in the sentence it guards: the
+    check reads the series, and the sentence must print what the check reads ("0.3 to 2.2"
+    checked as `between: [0.3, 2.2]`). A bound of 0 says a side, which a sentence says in words,
+    and a threshold (`upto`, `within`, `beyond`) may be looser than the figure a sentence prints
+    ("up to 10.1", the largest month 10.13), so neither is read."""
+    for c in checks:
+        figures = list(c.get("between", [])) + ([c["is"]] if "is" in c else [])
+        for f in figures:
+            said = str(f).lstrip("-") if isinstance(f, str) else repr(abs(f))
+            if _figure(said) != 0 and not re.search(rf"(?<![\d.]){re.escape(said)}(?!\.?\d)", text):
+                raise PageError(f"{where}: the check {c} reads {said}, which the sentence does not print")
 
 
 def every_month(where: str, text: str, checks: list[dict]) -> None:
@@ -2790,6 +2805,7 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
             raise PageError(f"{where}: the state's page draws no {' or '.join(m for m in together if m not in measures)}")
         text = notes.get("ratio_words") or notes.get("ratio")
         every_month(where, text, checks)
+        figures_said(where, text, checks)
         check_claims(where, checks, [differences(doc["series"][m]["months"]) for m in together])
     if notes.get("series_check") is not None:
         check_months_held(f"[{st}] state-notes.yaml series_check", notes["series_check"], doc["series"][opens]["months"])
