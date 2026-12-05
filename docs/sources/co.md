@@ -144,7 +144,7 @@ Found while building, beyond sections 1-7:
   against the county sum at whole-dollar precision and every count exactly; a mismatch
   raises. All 32 months pass.
 - `-` appears in the public assistance cases and clients columns for San Juan (2025-01,
-  2025-09, 2025-12, 2026-01) and Hinsdale (2025-01). The county's total equals its
+  2025-09, 2025-12, 2026-01, 2026-09) and Hinsdale (2025-01). The county's total equals its
   non-PA figure each time, so it reads as zero, but it is stored as null with flag
   `not_reported`, as FNA `--` is. The same two counties print `0` in those columns in
   22 other county-months (San Juan 19, Hinsdale 3), so the dash is a second way the

@@ -111,10 +111,7 @@ say. There are no benefit dollars.
   rows 289 to 291; FNA dates the data 2026-02-12): persons Kent 29,561, New Castle
   70,180, Sussex 19,826, which sum to 119,567, FNA's state figure for the month;
   households 15,288, 35,640 and 9,740, which sum to 60,668, also FNA's figure.
-  Read those rows by name. The parsed table (`data/interim/fns_county_biannual.parquet`)
-  puts Sussex's figures under New Castle's county code (10003) and leaves New
-  Castle with no county code and the flag `unmatched_county`, because FNA numbers
-  Delaware's counties 1 to 3 (issue #3). **No 2026 month** in any source found.
+  **No 2026 month** in any source found.
   The newest month in FNA's county file is July 2025 (refetched 2026-12-03,
   unchanged).
 - DSS: none.

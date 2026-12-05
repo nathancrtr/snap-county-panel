@@ -79,6 +79,7 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
   and March 2025 as comparison columns inside).
   Rechecked 2026-12-04: still one month per file; it is August 2026, with July 2026 and August 2025 as the comparison columns.
 - Statewide archive: January 2024 to June 2026 (no county detail).
+  Rechecked 2026-12-04: the project's archive holds the statewide reports for January 2024 to September 2026, 32 of the 33 months; July 2026 is not among them.
 - July 2025 county data: recoverable from the Wayback 2025-08-31 captures (92 counties),
   and each later report's "same month last year" column gives July 2025 again in the
   July 2026 report, if that report is ever published.
