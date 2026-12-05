@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/media-main.json",
+  "url": "https://humanservices.hawaii.gov/wp-json/wp/v2/media?search=SFY&per_page=100",
+  "raw_sha256": "620191cd066fd418ee5efde311bcd7dfab8a907207c3c42b977caa3650e85653",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the main DHS site media listing (search=SFY), read by fetch.hi"
+}

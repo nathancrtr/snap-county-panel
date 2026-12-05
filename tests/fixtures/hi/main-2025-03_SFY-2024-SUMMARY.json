@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/hi/2026-12-04/main-2025-03_SFY-2024-SUMMARY.pdf",
+  "url": "https://humanservices.hawaii.gov/wp-content/uploads/2025/03/SFY-2024-SUMMARY.pdf",
+  "raw_sha256": "943fde523979f5025cb491de880dc65d5d57be5d55e8fa09d51f2e821d4e3681",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "layout B: three pages a month with the acronym key printed beside the rows; the final SFY 2024 summary"
+}

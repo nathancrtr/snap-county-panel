@@ -126,12 +126,14 @@ class DoubleReadError(ValueError):
 
 @dataclass(frozen=True)
 class Hint:
-    """What the model is told about one source, and pages the county-name test misses.
+    """What the model is told about one source, pages the county-name test misses, and a word
+    for the program that PROGRAM does not know.
 
     `text` is about which table and which columns are wanted, never about values."""
 
     text: str
     page: re.Pattern | None = None
+    program: re.Pattern | None = None
 
 
 PAGE_HINTS: dict[str, Hint] = {
@@ -180,6 +182,21 @@ PAGE_HINTS: dict[str, Hint] = {
     "ms": Hint(
         "In Mississippi's FS300A report CASES are households, INDIVIDUALS persons and ISSUANCES dollars, and each "
         "office line begins with its office code, which is part of the printed label."
+    ),
+    # Hawaii has five counties and a branch row names none, so the page hint finds the month
+    # pages: the month in brackets with no year, under the fiscal year's title. Only a page
+    # titled "SFY nnnn SUMMARY" is admitted, since the read needs the year and SFY 2020's
+    # file prints a temporary file name in its place (parse/hi.py takes the year from the
+    # file's name). The pages name the program only as "FSP MONTHLY SUMMARY".
+    "hi": Hint(
+        "Hawaii's summary prints three tables for the month in brackets under the title: NUMBER OF PERSONS is "
+        "persons, NUMBER OF HOUSEHOLDS households and COUPON ISSUANCE benefits_usd, each in its TOTAL column (the "
+        "TANF, TAONF, GA, SSI, ABD and NPA columns are categories and are not rows). The title names the state "
+        "fiscal year, which runs July to June: SFY 2023's July is 2022-07 and its June 2023-06. Write each unit's "
+        "name out: OB is Oahu Branch, HB Hawaii Branch, KB Kauai Branch, MB Maui Branch and STATE is STATE; the "
+        "Maui, Molokai and Lanai rows are islands within MB and are not rows.",
+        re.compile(r"^SFY \d{4} SUMMARY\s*\n\((?:JUL|AUG|SEP|OCT|NOV|DEC|JAN|FEB|MAR|APR|MAY|JUN)\)\s*\nNUMBER OF PERSONS", re.M),
+        re.compile(r"\bFSP\b"),
     ),
     "ks": Hint(
         "In Kansas's Caseload Detail Report each month's county table prints three column groups, Temporary "
@@ -465,7 +482,10 @@ def manifest_entries(f: SourceFile, data: bytes, counties: re.Pattern, hint: Hin
     n = page_count(data)
     pages = list(iter_pages(data))
     classes = [classify_page(text, counties, hint) for _, _, text in pages]
-    carried = carry_candidacy([(county, PROGRAM.search(text) is not None) for (county, _), (_, _, text) in zip(classes, pages)])
+    def names_program(text: str) -> bool:
+        return PROGRAM.search(text) is not None or (hint is not None and hint.program is not None and hint.program.search(text) is not None)
+
+    carried = carry_candidacy([(county, names_program(text)) for (county, _), (_, _, text) in zip(classes, pages)])
     for (page, one, _), (county, reason), (candidate, why) in zip(pages, classes, carried):
         if county:
             reason = f"{reason}, {why}"

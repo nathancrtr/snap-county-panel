@@ -863,7 +863,7 @@ are drawn, event months among them, and marked (`index.note`,
       states a build names: `heading`, `opening`, `facts` and
       `coverage_line` (the facts count every state with county data in
       the download, say how many of them have a page, and give the share
-      of participants for all of them: "32 states with county data, 31 of
+      of participants for all of them: "33 states with county data, 32 of
       them with a page here"); `country` (FNA's national count: `headline` with
       the two changes, on a month no state's FNA row marks as a one-month
       event, and `files`, `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each

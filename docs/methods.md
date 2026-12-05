@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 32 states, month by month, most of them
+panel collects those counts for 33 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -165,6 +165,7 @@ quirk the parser handles.
 | Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
 | Georgia | 159 counties | 2019-10 to 2026-06 | none (households 0.989) | 33 of 80, on households |
+| Hawaii | 4 branches | 2019-10 to 2026-09 | 1.000 | 1 of 80 |
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
@@ -300,6 +301,23 @@ not show which month of each pair is the copy, and FNA's figures do not
 settle it, so by rule the later month's dollars are null with
 `source_defect`. Dollars are within 5 percent of FNA in 65 of the 78 months
 compared.
+
+**Hawaii** reports by branch: the Oahu, Hawaii and Kauai branches are one
+county each, and the Maui Branch covers Maui County and Kalawao County, which
+has no row of its own, so the page draws the two as one area. Each state
+fiscal year's summary is reposted as months are added, and every copy is
+archived. Persons equal FNA's in 70 of the 80 months compared and households
+in 69, and they are within 0.1 percent in all but three months for persons
+and four for households. September 2023, the month the two counts are
+furthest apart, is 5.0 percent below FNA on persons and 3.4 percent on
+households. Hawaii's count rose that month in every branch, and FNA's
+September figures are close to Hawaii's for October; no cause is claimed.
+From May 2020 to March 2023 the summaries count households on another basis,
+which makes the average household about 4 percent smaller; persons are not
+affected, and FNA prints the same households. May and June 2021 and June 2026
+are published nowhere and are null. Dollars run 0 to 2 percent above FNA's
+in 62 of the 80 months compared; August 2021, 26 percent below, carries
+`fns_benefits_diverge`.
 
 **Illinois** reports by office. Twenty-one offices serve one county, 32
 serve several, and Cook County is one row. Its series breaks in July 2025,
@@ -555,6 +573,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 32 states hold about seven eighths of the nation's
+state are. The 33 states hold about seven eighths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

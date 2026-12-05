@@ -107,6 +107,20 @@ def test_indiana_snap_page_is_found_by_its_label():
     assert list(_candidates(IN_STATE, "in", "18", "in")) == [6]
 
 
+def test_hawaii_month_pages_are_found_by_the_hint_and_named_by_fsp():
+    # A branch row names no county and the page says SNAP nowhere, only "FSP MONTHLY SUMMARY".
+    got = _candidates(FIX / "hi" / "main-2023-10_SFY-2023-SUMMARY.pdf", "hi", "15", "hi")
+    assert list(got) == list(range(2, 113, 10)) and all(r.startswith("page hint") for r in got.values())
+    assert len(_candidates(FIX / "hi" / "main-2025-03_SFY-2024-SUMMARY.pdf", "hi", "15", "hi")) == 12
+    pattern = dr.county_pattern(dr.county_names("15", CENSUS / "national_county2020_hi.txt"))
+    hint = dr.PAGE_HINTS["hi"]
+    page = "SFY 2023 SUMMARY\r\n(OCT)\r\nNUMBER OF PERSONS\r\nOB 1 2\r\nHAWI REPORT KHQA3C2R (FSP MONTHLY SUMMARY)"
+    assert dr.classify_page(page, pattern, hint)[0]
+    # SFY 2020's pages print no year, so the read could not date them.
+    assert not dr.classify_page(page.replace("SFY 2023 SUMMARY", "a22c2e7b-a6d4-4f5d-8556-484c571a89b0.xls"), pattern, hint)[0]
+    assert dr.PROGRAM.search(page) is None and hint.program.search(page)
+
+
 def test_county_names_drop_the_census_suffix():
     mo = dr.county_names("29", CENSUS / "national_county2020_mo.txt")
     # 114 counties and St. Louis city; "St. Louis County" and "St. Louis city" are one name once the suffix goes.

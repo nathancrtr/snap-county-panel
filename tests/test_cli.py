@@ -7,9 +7,9 @@ import pytest
 from snap_panel import cli, commands
 
 FETCH = ["fns", "ny", "census", "census-cb", "sc", "popest", "oh", "abawd", "in", "tx", "ca", "co", "nc", "la",
-         "fl", "il", "tn", "nj", "wi", "ms", "or", "mn", "pa", "mi", "mo", "sd", "ky", "id", "mt", "va", "md", "al", "ia", "ma", "ut", "ct", "census-ct", "ga", "ks"]
+         "fl", "il", "tn", "nj", "wi", "ms", "or", "mn", "pa", "mi", "mo", "sd", "ky", "id", "mt", "va", "md", "al", "ia", "ma", "ut", "ct", "census-ct", "ga", "ks", "hi"]
 PARSE = ["fns", "ny", "sc", "popest", "fns-county", "oh", "abawd", "ca", "co", "nc", "la",
-         "fl", "il", "tn", "nj", "wi", "in", "ms", "or", "mn", "az", "tx", "pa", "mi", "mo", "sd", "mt", "va", "md", "al", "ia", "ma", "ut", "ct", "ga", "ks"]
+         "fl", "il", "tn", "nj", "wi", "in", "ms", "or", "mn", "az", "tx", "pa", "mi", "mo", "sd", "mt", "va", "md", "al", "ia", "ma", "ut", "ct", "ga", "ks", "hi"]
 IMPORT = ["az", "mn", "tx"]
 
 
