@@ -139,10 +139,11 @@ def _int(text: str) -> int:
     return int(text.lstrip("$").replace(",", ""))
 
 
-# File names (decided 2026-12-04). A county report is always MMR-<County>-en-us.pdf.
-# Statewide reports are named irregularly; every one archived, and every one in
-# the Wayback listing, says "statewide" in some case, and the July 2026 report is
-# linked as MMR_SW_Jul2026.pdf, so "SW" as a whole part of the name counts too.
+# File names. A county report is always MMR-<County>-en-us.pdf. Statewide
+# reports are named irregularly; every one archived, and every one in the Wayback
+# listing, says "statewide" in some case. The statistics page linked the July 2026
+# report as MMR_SW_Jul2026.pdf (seen 2026-12-04), so "SW" as a whole part of the
+# name counts too.
 # The statewide test comes first: the bare MMR-STATEWIDE-en-us.pdf (a Wayback
 # capture) is county-shaped. fetch.wayback names a capture <YYYYMMDDhhmmss>_<name>.
 _WAYBACK_PREFIX = re.compile(r"^\d{14}_")

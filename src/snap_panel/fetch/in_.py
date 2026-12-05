@@ -125,13 +125,24 @@ def fetch_in(
                 failed.append(url)
                 log(f"{SOURCE_ID}: {url} failed: {e}")
         log(f"{SOURCE_ID}: {len(county)} county and {len(statewide)} statewide reports, {len(failed)} failed")
+        odd_captures = []
         if wayback:
+            from snap_panel.parse.common import ParseError
+
+            def keep(c: Capture) -> bool:
+                try:
+                    return is_county_capture(c)
+                except ParseError:
+                    odd_captures.append(c.original)
+                    return False
+
             # Wayback's CDX index answers 503 now and then (2026-10-26). Its captures are
             # history, not this week's reports, so a listing that cannot be read is logged
-            # and left for the next run rather than failing the fetch.
+            # and left for the next run rather than failing the fetch. A capture whose name
+            # the rule does not know is left out, the rest archived, and the run fails below.
             try:
                 records += archive_captures(
-                    SOURCE_ID, WAYBACK_PREFIX, since=WAYBACK_SINCE, keep=is_county_capture, check=PDF,
+                    SOURCE_ID, WAYBACK_PREFIX, since=WAYBACK_SINCE, keep=keep, check=PDF,
                     raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,
                 )
             except (httpx.HTTPStatusError, httpx.TransportError) as e:
@@ -146,6 +157,12 @@ def fetch_in(
                 f"{len(unrecognized)} linked PDFs not archived, neither a county nor a statewide report name: "
                 f"{unrecognized}; if one is a Monthly Management Report, add its name to "
                 "unit_from_file_name in parse/in_.py and fetch again"
+            )
+        if odd_captures:
+            problems.append(
+                f"{len(odd_captures)} Wayback captures listed but not fetched, neither a county nor a statewide "
+                f"report name: {sorted(set(odd_captures))}; look at one on web.archive.org, and if it is a Monthly "
+                "Management Report, add its name to unit_from_file_name in parse/in_.py and fetch again with --wayback"
             )
         if problems:
             raise FetchIncomplete(f"{SOURCE_ID}: " + "; ".join(problems))

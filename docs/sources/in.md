@@ -26,8 +26,10 @@ flagged `from_prior_month_column` / `from_year_ago_column`; every overlapping co
   had Last-Modified Tue, 14 Apr 2026 and reported March 2026.
 - Statewide archive: irregular names under `/fssa/dfr/files/statewide-mmr/` (e.g.
   `MMR-STATEWIDE-en-usJuly2025.pdf`, `JAN2026-MMR-STATEWIDE-en-us.pdf`,
-  `MMRApr2026Statewide.pdf`, `May2026MMR-Statewide.pdf`) and the newest at
-  `/fssa/dfr/files/June2026MMR-Statewide.pdf` (published September 2026). Take hrefs
+  `MMRApr2026Statewide.pdf`, `May2026MMR-Statewide.pdf`), one outside the folder
+  (`/fssa/dfr/files/June2026MMR-Statewide.pdf`, published September 2026). The
+  newest archived is `statewide-mmr/Sept2026MMR-STATEWIDE-en-us.pdf` (first fetched
+  2026-11-09); the page archived on 2026-11-16 linked none for July 2026. Take hrefs
   from the index; do not synthesize. On 2026-12-04 the page linked July 2026 as
   `statewide-mmr/MMR_SW_Jul2026.pdf`, the first name without the word "statewide".
   The file name, not the folder, says which report a file is (`parse/in_.py`,

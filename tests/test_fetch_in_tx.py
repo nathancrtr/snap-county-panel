@@ -1,5 +1,6 @@
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -85,6 +86,39 @@ def test_fetch_in_archives_the_reports_it_knows_then_fails_on_one_it_does_not(tm
     day = raw / "in" / "2026-12-07"
     assert len(list(day.glob("MMR-*-en-us.pdf"))) == 92 and (day / "June2026MMR-Statewide.pdf").exists()
     assert not (day / "MMR_XY_Jul2026.pdf").exists()
+
+
+def test_fetch_in_leaves_out_a_capture_of_unknown_name_and_archives_the_rest(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    odd = "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us (1).pdf"
+    dead = "https://www.in.gov/fssa/dfr/files/MMR-Jay-en-us.pdf"
+    listing = _cdx(
+        ("20250831033037", "https://www.in.gov/fssa/dfr/files/MMR-Shelby-en-us.pdf", "AAA"),
+        ("20250901000000", odd, "BBB"),
+        ("20251015000000", "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us.pdf", "CCC"),
+    )
+    requested = []
+
+    def handler(req):
+        url = str(req.url)
+        requested.append(url)
+        if url == INDEX_URL:
+            return httpx.Response(200, content=IN_INDEX.read_bytes())
+        if "cdx/search" in url:
+            return httpx.Response(200, text=listing)
+        if url == dead:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.", request=req)
+        return httpx.Response(200, content=PDF_BYTES + url.encode())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(FetchIncomplete) as e:
+        fetch_in(raw_dir=raw, fetch_date=dt.date(2026, 12, 7), client=client, wayback=True, pause=0)
+    # Both problems in one message: the dead county link and the capture never fetched.
+    assert "1 reports not archived" in str(e.value) and "MMR-Jay-en-us.pdf" in str(e.value)
+    assert re.search(r"1 Wayback captures listed but not fetched.*MMR-Adams-en-us \(1\)\.pdf.*unit_from_file_name", str(e.value))
+    assert (raw / "in" / "2025-08-31" / "20250831033037_MMR-Shelby-en-us.pdf").exists()
+    assert (raw / "in" / "2025-10-15" / "20251015000000_MMR-Adams-en-us.pdf").exists()
+    assert not (raw / "in" / "2025-09-01").exists() and not [u for u in requested if "20250901000000" in u]
 
 
 def _capture(name: str) -> Capture:
