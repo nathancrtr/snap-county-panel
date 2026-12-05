@@ -1,4 +1,5 @@
-# ABAWD time-limit waiver facts, FY2025 Q1 through FY2026 Q3, read by eye from
+# ABAWD time-limit waiver facts, FY2025 Q1 through FY2027 Q1, transcribed (not
+# extracted by code) from
 # the archived FNA quarterly status PDFs and per-state FNA response letters.
 # This file is the judgment artifact; src/snap_panel/parse/abawd.py expands it
 # deterministically to one row per (state, county, quarter). README.md in this
