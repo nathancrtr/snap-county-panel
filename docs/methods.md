@@ -36,7 +36,7 @@ Missouri, New Jersey, Ohio, South Carolina and South Dakota), in reports to
 September 2026. Alabama, Hawaii, Kansas, Maryland and Vermont, added since,
 and the newest reports of seven of the ten have not been read yet. Where
 both read a cell, the two agreed in every one of 88,923 cells. The 379
-cells only the parser read are listed, each opened, and the cells only the
+cells only the parser read are listed, each accounted for, and the cells only the
 model read are explained, in `docs/validation/double-read.md`.
 
 ## Units
@@ -618,7 +618,10 @@ below FNA's to 1.8 percent above. A row the report calls UNKNOWN COUNTY,
 children.
 
 **Virginia** runs 5 to 10 percent above FNA on persons and households in
-every month to May 2026 but November 2025. FNA's figures for June and July
+every month to May 2026 but November 2025. FNA's file of December 3, 2026
+prints Virginia's January 2026 persons and households, 721,486 and 376,387,
+equal to its December 2025 figures; its two earlier files printed 715,674
+and 373,508 for that month. The panel keeps FNA's value as printed. FNA's figures for June and July
 2026 equal the state's to within 0.2 percent. Both are still FNA's first
 figures: June's has not changed since FNA published it as preliminary,
 though it no longer carries that mark. Whether FNA will revise them down is not

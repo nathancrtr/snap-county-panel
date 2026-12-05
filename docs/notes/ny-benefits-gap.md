@@ -428,7 +428,11 @@ Recommendation:
    state's dollars if missing, or more than about 58 percent if doubled, which
    in New York means New York City alone). Record in AGENTS.md that the expected
    ratio for a finalized month is about 1.00 to 1.02 and that an exact match
-   means FNA has not yet reconciled the month.
+   means FNA has not yet reconciled the month. Rechecked 2026-12-04: AGENTS.md
+   now records what the panel shows instead. Of 26 states with dollars, 21
+   have a median ratio of 1.001 to 1.022 and five run below FNA (0.978 to
+   0.995), and the one exact match is South Carolina's August 2026, FNA's
+   initial month.
 3. Say in the data documentation that the panel's benefit dollars are state
    gross issuance by issuance month, which is the quantity the research
    question needs (what reached households in a county), while FNA's figure is

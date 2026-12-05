@@ -196,14 +196,23 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   files do not hold: months FNA has not yet published, and months before its
   series begins in October 2019.
 - Persons and households are the reconciliation gate; benefit dollars are a
-  diagnostic (decided 2026-10-12). Every state publishes gross issuance and
-  FNA's "Cost" is net of returns, expungements and replacements
-  (`docs/notes/ny-benefits-gap.md`), so a benefits ratio of about 1.00 to 1.02
-  is the expected steady state, an exact match means FNA has not reconciled
-  the month yet, and the ratio never sets `fns_gap`. It sets
-  `fns_benefits_diverge` outside 0.95 to 1.60, the guard for a dropped or
-  doubled county; the two known FNA-side spikes (Florida July 2023, Indiana
-  April 2023) trip it, and that is the flag telling the truth.
+  diagnostic: the ratio never sets `fns_gap`, and it sets
+  `fns_benefits_diverge` outside 0.95 to 1.60 (decided 2026-10-12). Reworded
+  2026-12-04: that most states publish gross issuance and that FNA's "Cost"
+  is net of returns and expungements and leaves out some replacements is the
+  reading the evidence best supports (`docs/notes/ny-benefits-gap.md`, from
+  New York); neither FNA nor most states document it. In the panel, 21 of the
+  26 states with dollars have a median ratio of 1.001 to 1.022, and five run
+  below FNA (Georgia, Michigan, Montana, Tennessee and Texas, medians 0.978 to
+  0.995). One state-month matches exactly, South Carolina's August 2026,
+  FNA's initial month. The guard reads the state's sum, so it catches a
+  state total that is far off: a missing unit trips it only when it holds
+  more than about 5 to 7 percent of the state's dollars, and a doubled one
+  only above about 57 to 60 percent. It is set on 35 state-months in 13
+  states, 30 of them below 0.95. Florida's July 2023, an FNA-side spike
+  (ratio 1.88), trips it, and that is the flag telling the truth. Indiana's
+  April 2023, where FNA prints less than half the state's figure, is not
+  compared, because Indiana's county series starts in November 2023.
 - A month some of whose units the source does not cover is `partial_month` on
   every one of its unit rows, set by the parser, which knows its geography.
   Reconciliation sums what is there and flags the month `fns_partial` instead

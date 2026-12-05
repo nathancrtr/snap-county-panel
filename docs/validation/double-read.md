@@ -194,7 +194,7 @@ reading of it.
 
 **No cell the model and the parser both read disagrees**: 75,626 agree, 0
 disagree, so `adjudicate` had nothing to send. The rest of the table, each
-item opened:
+item accounted for from the rows of `diff.parquet`:
 
 - *Missouri, 2 model_conflict.* Phelps and STATEWIDE persons, April 2025:
   the model read Table 9 (4,754 and 652,427, the parser's values) and also
@@ -211,8 +211,9 @@ item opened:
   model declined: its note says a statewide table with one row per measure
   "does not qualify" as a table with one row per county, a reading the
   instruction's wording invited. Its eight cells (November 2024 and the
-  year-ago November 2023 columns) were read by eye on 2026-10-15 and equal
-  the parser's. The ninth is Howard County, July 2025 benefits, where the
+  year-ago November 2023 columns) were accounted for on 2026-10-15 and equal
+  the parser's (rechecked 2026-12-04 by text extraction: the archived PDF
+  prints the parser's values). The ninth is Howard County, July 2025 benefits, where the
   model put the year-ago column's dollars (2,052,430, July 2024) under July
   2025 beside the right value (2,019,034): a month-label slip in one cell of
   640 reports. The 1,536 model_only rows are the prior-month and year-ago
@@ -233,7 +234,8 @@ item opened:
 The adjudication rule (reread a `parser_only` cell on a page where the model
 read the same file, month and measure for another unit) found no page for
 any of the 26, because each sits on a one-unit page; the two Indiana cases
-were checked by eye instead. Three follow-ups came out of the run: the instruction should say a one-unit
+were checked against the page instead (rechecked 2026-12-04 by text
+extraction of the archived PDFs). Three follow-ups came out of the run: the instruction should say a one-unit
 statewide table qualifies; `adjudicate` should reread a `parser_only` cell's
 own page when no other page has it; and a repeated label like Arizona's
 regional `Total` would be worth a hint.
@@ -290,7 +292,7 @@ households, 1,281,674 persons). The parser nulls it as a `source_defect`
 and the model read it as printed. The August 2026 report's Statewide row is
 its own; its defect is the footers.
 
-The `parser_only` cells, 379, each opened: Ohio's 20 Statewide
+The `parser_only` cells, 379, each accounted for from the rows of `diff.parquet`: Ohio's 20 Statewide
 `benefits_usd` cells (one per report, as under 2026-10-15); Ohio's 348
 August 2026 cells above; Indiana's 8 Statewide cells of November 2023 and
 2024 (the declined statewide report) and Howard County's July 2024 dollars
