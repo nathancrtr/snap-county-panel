@@ -336,12 +336,37 @@ Statewide, "01" Alameda … "58" Yuba).
   2.b.2). Statewide in July 2025: 73,700 denied = 21,130 ineligible + 52,570 procedural;
   10,025 withdrawn.
 - Timeliness: approvals over 30 days caused by the county (Item 2.a.1) and expedited
-  issuance in 1-3, 4-7 and over 7 days (Item 3.a.1-3). The dashboard's rates, which the page draws, come from these cells. For July 2025 statewide, `Timeliness 30 day Percentage`
+  issuance in 1-3, 4-7 and over 7 days (Item 3.a.1-3). The dashboard's two rates are
+  ratios of these cells. For July 2025 statewide, `Timeliness 30 day Percentage`
   0.98471 = 1 − Cell 9 / Cell 6 (1,694 / 110,809), and
   `Timeliness Expedited Services Percentage  Monthly` 0.95969 = Cell 33 / Cell 30
-  (57,230 / 59,634). Both equalities are arithmetic on the cells; the workbook does not state them.
+  (57,230 / 59,634). Both equalities are arithmetic on the cells; neither the workbook
+  nor the dashboard's page states them. So the 30-day rate counts as late only the approvals
+  the county caused to take over 30 days. A delay the household caused counts as on time,
+  and denials are not in it. The expedited rate is benefits issued in 1 to 3 days over
+  the applications found entitled to expedited service.
   The dashboard's `Applications Received`, `Applications_Approved`,
   `Applications_Denied` and `Procedural_Denials` equal Cells 1, 6, 12 and 18.
+- The page computes both rates from these cells in the panel, with the panel's flags, and
+  no longer reads the dashboard's (decided 2026-12-04). The dashboard's copy of the CF
+  296 is not always the report's. Over the 15 months from July 2025 to September 2026
+  (dashboard and CF 296 both of 2026-12-03), its Statewide 30-day rate equals the cell
+  ratio (to ten decimal places of a percent) in every month but June 2026, and its
+  expedited rate in every month but February, April, May and June 2026.
+  - June 2025 and June 2026 print January's 30-day rate in June's rows, in every county
+    with a value (56 of 59 rows in 2025, 59 of 59 in 2026). Statewide June 2025 prints
+    0.97056 where the cells give 0.98550, and June 2026 0.98585 where they give 0.98599.
+  - February 2026's expedited rate (0.95841 against 0.95972) uses Siskiyou's 146
+    applications found entitled from the CF 296 of 2026-10-16, which the copy of
+    2026-12-03 revises to 73. April 2026's (0.96292 against 0.96623) matches 180 more
+    found entitled in Yolo than the report has (566 against 386). May and June 2026's
+    differ by 0.00002, one fewer issued in 1 to 3 days in Trinity in each month.
+  - Before July 2025 every month is partial. The dashboard's Statewide rows there leave
+    out counties the CF 296 counts (Imperial, Lake and San Diego are blank on the
+    dashboard in July 2024, Siskiyou and Trinity in January and June 2025), and its
+    30-day rate for Santa Barbara is below the report's from October to December 2024.
+    One Statewide rate or both differ in seven of those 14 months. The page draws none
+    of them.
 - Statewide monthly series from this file (Cells 1 / 12 / 15 / 18 / 100), received /
   denied / ineligible / procedural / discontinued: 2025-07 177,783 / 73,700 / 21,130 /
   52,570 / 196,527; 2025-11 123,791 / 52,178 / 13,235 / 38,943 / 197,808; 2026-07
@@ -700,6 +725,6 @@ statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/sit
 | Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
 | Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form. Both count CFAP cases and carry `includes_state_funded` |
 | Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
-| Timeliness | Dashboard `Monthly` sheet | CDSS's two printed rates: approvals not over 30 days, and expedited applications with benefits issued in 1 to 3 days (the arithmetic under *CF 296: applications, denials and timeliness*) |
+| Timeliness | CF 296 Parts A and B | Applications approved less those the county caused to take over 30 days, over applications approved; and applications found entitled to expedited service whose benefits were issued in 1 to 3 days, over those found entitled. The two rates CDSS's dashboard prints, computed from the cells (*CF 296: applications, denials and timeliness*; decided 2026-12-04). Drawn from July 2025 |
 
 A month in which a county did not report is not drawn, and the panel names the county.
