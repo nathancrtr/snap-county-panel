@@ -105,9 +105,17 @@ DHS RI Bridges database. Status `annual_only`.
   (https://dhs.ri.gov/programs-and-services/supplemental-nutrition-assistance-program-snap/supplemental-nutrition-3)
   and its 2026-07-29 notice (https://dhs.ri.gov/sites/g/files/xkgbur426/files/2026-07/abawd%20update%202026.final_.pdf)
   name no waived areas for 2025 or 2026. Only that a new 36-month clock
-  began 2026-09-01 is stated. **Which towns the partial waiver through
-  2026-01-01 covered was not confirmed here.** A county panel would mix
-  waived and unwaived towns within Providence County.
+  began 2026-09-01 is stated. FNA's approval letters name the towns (`data/raw/fns_abawd_waivers/2026-10-03/`;
+  `docs/abawd/waiver_facts.yaml`, `ri-fy2024` and `ri-fy2025`). The last partial
+  waiver ran from 2025-03-01 through 2026-02-28 and covered New Shoreham and one
+  combined area of eight towns: Central Falls, Charlestown, Foster, Johnston,
+  Pawtucket, Providence, West Warwick and Woonsocket. The one before it, from
+  2024-06-01, covered New Shoreham and a combined area of Central Falls,
+  Charlestown, Providence and Woonsocket, until the new approval replaced it.
+  FNA's status list as of 2026-01-01 still shows Rhode Island with a partial
+  waiver, and the list as of 2026-03-01 shows none. No county was wholly waived,
+  so a county panel would mix waived and unwaived towns in Providence,
+  Washington and Kent counties.
 
 ## 4. Measures
 

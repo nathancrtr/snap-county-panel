@@ -44,7 +44,7 @@ PDF, one report per month, 77 pages, generated from Word ("Microsoft® Office Wo
 
 ## 3. Geography
 
-116 rows below `STATEWIDE` in Table 9, in both files read: 114 counties, `ST LOUIS CITY`, and `NOT AVAILABLE` (cases with no county). Names are upper case without punctuation (`ST CHARLES`, `ST LOUIS COUNTY`, `STE GENEVIEVE`, `MCDONALD`). No combined units or sub-county offices. `NOT AVAILABLE` is inside `STATEWIDE`: July 2025 178 households, 479 persons, $93,468; May 2026 184, 464, $97,069.
+116 rows below `STATEWIDE` in Table 9, in both files read: 114 counties, `ST LOUIS CITY`, and `NOT AVAILABLE` (the report does not define the row; read here as cases with no county on file). Names are upper case without punctuation (`ST CHARLES`, `ST LOUIS COUNTY`, `STE GENEVIEVE`, `MCDONALD`). No combined units or sub-county offices. `NOT AVAILABLE` is inside `STATEWIDE`: July 2025 178 households, 479 persons, $93,468; May 2026 184, 464, $97,069.
 
 ## 4. Measures
 

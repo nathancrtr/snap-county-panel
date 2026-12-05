@@ -1,8 +1,8 @@
 # Oklahoma (ok) — source verification
 
-Checked 2026-10-15 UTC.
+Checked 2026-10-15 UTC. Rechecked 2026-12-04.
 
-**Result: `annual_only`.** Oklahoma Human Services (OKDHS) publishes SNAP cases and persons by county only once a year, as Table 3 of its annual report statistical tables, covering the state fiscal year (July to June). The values are fiscal-year totals and monthly averages, not one row per month. No monthly county series was found: no report, no dashboard and no open-data set, on the live site or in the Wayback Machine. The latest table is SFY 2025 (July 2024 to June 2025). It ends the month before the July 2025 baseline. No table covering any month from July 2025 onward is online.
+**Result: `annual_only`.** Oklahoma Human Services (OKDHS) publishes SNAP cases and persons by county only once a year, as Table 3 of its annual report statistical tables, covering the state fiscal year (July to June). The printed values are fiscal-year totals and monthly averages, not one row per month. No monthly county series was found: no report, no dashboard and no open-data set, on the live site or in the Wayback Machine. The latest table is SFY 2026 (July 2025 to June 2026), posted 2026-10-28 (`T3_Table_SNAP_SFY26.xlsx`). The July 2025 baseline month is inside its averages and is not printed on its own. The file also stores the monthly county counts its averages are computed from, as cached values of links to an internal OKDHS workbook. They cover cases for all 77 counties and persons for 76 (not Adair), July 2025 to June 2026 (section 5). The project has not archived the file and does not read those cells.
 
 ## 1. Index and file discovery
 
@@ -39,12 +39,15 @@ The SFY 2024 file has the identical header.
 - No monthly data. Each file covers one state fiscal year. "FY 2025" is taken to be OKDHS's state fiscal year, July 2024 to June 2025, because the page and file names say SFY. The table itself does not state the months.
 - SFY 2021 through SFY 2025 are live (Last-Modified headers: `T3_sfy21` 2021-11-04, `T3_SFY22` 2023-10-04, `T3_SFY23` 2023-10-17, `T3_SFY24` 2024-10-30, `T3_SFY25` 2025-09-17). The Wayback CDX for `oklahoma.gov/content/dam/ok/en/okdhs/documents/` (3,394 URLs) also holds `T3_sfy20.xlsx`.
 - July 2025: not present as a month. It falls in SFY 2026 (July 2025 to June 2026). No SFY 2026 table was online on 2026-10-15, although SFY 2025 was posted in mid-September 2025.
+  - Rechecked 2026-12-04: an SFY 2026 table has been online since 2026-10-28, 13 days after this check: `T3_Table_SNAP_SFY26.xlsx` (40,990 bytes, sha256 `672ecd1bc0ab23404c76745d072123424f00a10bec7249b2747d62d8bdc071a1`), linked from https://oklahoma.gov/okdhs/about-us/ar2026/stats.html . State Total: 415,401 unduplicated cases, 849,946 unduplicated persons, monthly averages 305,687.75 cases and 627,104.17 persons.
 - 2026 months: none.
+  - Rechecked 2026-12-04: no 2026 month is printed, but the SFY 2026 file stores them. Its monthly averages are formulas over twelve sheets (July to June) of an internal OKDHS workbook, and the file keeps the cached value of each cell the formulas point at: cases for all 77 counties and persons for 76 (Adair's persons average is typed, so its months are not stored), July 2025 to June 2026, 1,836 cells. Their 12-month means equal all 153 formula results. County sums of cases by month, July 2025 to June 2026: 339,496; 339,148; 335,792; 330,062; 310,925; 310,422; 302,963; 295,209; 286,662; 277,497; 272,187; 267,890. FNA's households for the same months: 338,450; 337,906; 334,138; 329,746; 318,361; 308,612; 299,928; 292,319; 284,623; 277,326; 272,386; 267,762. The sums are within 1.1 percent of FNA in eleven months and 2.3 percent below it in November 2025. The project has not archived the file and does not read these cells.
 
 ## 6. Hazards
 
 - No fetch blocking. Every request returned 200 or a clean 404 with the project user agent (server `Apache`), so the browser agent was not needed.
 - The format is annual only, which rules it out for the monthly panel. At best, a future `T3_SFY26.xlsx` would give one July 2025 to June 2026 average per county. That is not the July 2025 baseline and not monthly.
+  - Rechecked 2026-12-04: the SFY 2026 file exists, under another name, and holds more than the average (section 5).
 - The landing page moves each year (`ar` → `ar24` → `ar26`), and the "2025 Statistical Tables" sit under `ar26`. The page was last modified 2026-03-31 according to its embedded data layer.
 - "Monthly Average Persons" is a fiscal-year mean of OKDHS counts, not a reconstruction of FNA's monthly figures. No comparison with FNA was made.
 - No suppression: small counties carry real values (Cimarron 107.17 monthly average cases in SFY 2025).

@@ -4,19 +4,24 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 
 ## In brief
 
-Reconciled 2026-10-07; the facts below were decided 2026-10-12. Tennessee diverges in
-episodes (June to July 2023, November 2024 to February 2025, October and November 2025), up
-to 10% in persons.
+Reconciled 2026-10-07; the figures below are the panel's as of 2026-12-04. Tennessee's persons are within
+0.1% of FNA in 24 of the 44 months compared and diverge in episodes: 5.8 and 10.1% above
+FNA in June and July 2023, 6.3 to 8.0% above from November 2024 to February 2025, and 4.3%
+above in October 2025; from March to October 2024 they run 1.5 to 2.8% below. Ten persons
+months and nine households months are outside the 2% tolerance and carry `fns_gap`, those
+seven and April, May and July 2024 (households: not May). November 2025 is not among them.
+Persons and households agree with FNA to 0.02% and only benefit dollars differ (ratio
+1.377), and dollars never set `fns_gap` (decided 2026-10-12).
 
 ## 1. Index and file discovery
 
-- Index: https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/snap-statistical-information.html , an HTML page listing one "SNAP Participation Report" per month with PDF and (from October 2023) XLSX links.
+- Index: https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/snap-statistical-information.html , an HTML page listing one "SNAP Participation Report" per month with PDF and (from January 2022) XLSX links.
 - Pattern from 2024: `https://www.tn.gov/content/dam/tn/human-services/documents/<YYYY>-<MM>%20SNAP%20Participation%20Report%20<Month>%20<YYYY>.pdf|.xlsx`. Examples: latest https://www.tn.gov/content/dam/tn/human-services/documents/2026-08%20SNAP%20Participation%20Report%20August%202026.xlsx ; July 2025 https://www.tn.gov/content/dam/tn/human-services/documents/2025-07%20SNAP%20Participation%20Report%20July%202025.xlsx .
 - Older names are irregular: `2023%2010%20SNAP%20Participation%20Report%202023%20October.xlsx`, `2023-12%20...%20December%202023.xlsx`, `2022%20-01%20SNAP%20Participation%20Report.pdf` (stray space), `2019_06%20Snap...`, and `SNAP_Participation_<Month>_<YYYY>.pdf` for 2016–2018. Scrape the index; do not generate names.
 
 ## 2. Format
 
-XLSX (machine-readable) from October 2023 onward, PDF for every month. One sheet per workbook; the sheet name varies (`Sheet1` in July 2025, `Table 1` in August 2026).
+XLSX (machine-readable) from January 2022 onward, PDF for every month. One sheet per workbook; the sheet name varies (`Sheet1` in July 2025, `Table 1` in August 2026).
 
 ## 3. Geography
 
@@ -28,18 +33,19 @@ Each file holds three months (the report month and the two before it), three col
 
 ## 5. Months
 
-- Index links run from 2010/2011 (two items each), 2015–2019 (PDF), 2020 (106 links, apparently including other documents), and monthly through August 2026. XLSX from October 2023.
+- Index links run monthly from January 2011 (nothing for 2010), twelve a year: PDF only for 2011 to 2021, PDF and XLSX for every month from January 2022 (January 2023's PDF link is the workbook), through August 2026.
 - Latest: August 2026 (PDF and XLSX). July 2025: present (XLSX). All 2026 months January–August present.
 - The latest month has advanced by one since July 2026, the latest when the source was first listed.
 
 ## 6. Hazards
 
 - Fetch: no blocking (200 with both agents; Adobe AEM `/content/dam/` paths).
+  Rechecked 2026-12-04: tn.gov now refuses the project agent. All 182 requests of the 2026-10-24 and 2026-12-03 fetches were served (200) to the archiver's browser agent, which it tries only after a 403 or 404, and a link-check agent got 403 on the index and on both report URLs on 2026-12-04. The files are still served to a browser agent.
 - Each month appears in three consecutive files; values for the same month can differ between files (revisions). Take each file as a vintage of its three months and compare.
 - Sheet name and the row-1 label cell position differ between files (A1 in 2026-08, B1 in 2025-07). Locate the `COUNTY` header row by content.
 - Month labels sit in merged header cells (`'June 2026', None, None`), so month assignment is by column position relative to the label.
 - Two total rows; use the first (`Total`) and check the second matches.
-- 2020 index entries are noisy (106 links) — filter on "Participation Report".
+- The 2020 line holds twelve links like every other year. The 106 was about the number of times the string `2020` occurs in the page source (108 in the copy of 2026-10-07), mostly `%2020` in encoded file names. Filtering on "Participation Report" keeps every report from 2020 on and seven of 2019's, and drops the older names, which the pipeline does not fetch.
 
 ## 7. Download check
 
@@ -47,10 +53,10 @@ Each file holds three months (the report month and the two before it), three col
 
 ## Parser brief
 
-1. Scrape the index for hrefs containing "Participation Report" and ending `.xlsx`; archive each; derive the report month from the `YYYY-MM` prefix and confirm it against the third month label in row 2.
+1. Scrape the index for hrefs containing "Participation Report" and ending `.pdf` or `.xlsx`. Read the report month from the file name by one of two patterns (`YYYY-MM SNAP Participation Report ...`, with a hyphen, a space or ` -` between year and month, and `SNAP Participation Report YYYY <Month>`; the 2023 names use both patterns and all three separators). Skip names from before 2023, raise on any other name neither pattern reads, and archive each file as `<YYYY-MM>.<pdf|xlsx>`. The parser confirms the month against the third month label in row 2.
 2. Find the row whose first cell is `COUNTY`; read the three month labels at columns B, E, H; the next row gives the measure order.
-3. Read county rows until the first cell equals `Total`; expect 95 rows.
-4. Emit `persons`, `households`, `benefits_usd` for each of the three months; tag the vintage with the file's report month.
+3. Read county rows until the first cell, stripped of spaces, equals `Total`; expect 95 rows.
+4. Emit `persons`, `households`, `benefits_usd` once per month, from the newest report that prints the month; the older copies are compared with it and not emitted. A row's `vintage` is the fetch date that names the archive directory of the workbook it was read from (2026-10-07, 2026-10-24 or 2026-12-03 so far), not the report month; `raw_sha256` identifies the report.
 5. Assert county sums equal the `Total` row for every column; raise if the two total rows disagree.
 
 ## Pipeline notes (2026-10-07)
@@ -71,7 +77,9 @@ Fetched 2026-10-07 into `data/raw/tn/2026-10-07/` (10 MB: the index page, 44 wor
 | households | 0.9744 to 1.1008 | 9: the same minus 2024-05 |
 | benefits_usd | 0.9322 to 1.3774 | 10: 2023-06, 2024-09, 2025-01, 2025-02, 2025-09, 2025-10, 2025-11, 2025-12, 2026-01, 2026-06 |
 
-July 2025: 696,791 persons (FNA 696,762), 345,568 households (FNA 345,562), $145,513,480 (FNA $143,500,483, ratio 1.0140). These are the figures in the note's section 4. Persons match FNA to within 0.1% in 22 of the 42 months (exactly in 2) and households in 21 (exactly in 3); the rest fall outside it, 10 persons months and 12 households months by less than 2% and the gap months by more. The persons gaps are two episodes where TN and FNA disagree about the shape of the series, not a steady definitional offset: June and July 2023 (TN 795,059 and 721,295, FNA 751,375 and 654,939, the months around the end of the emergency allotments and the start of unwinding), and November 2024 to February 2025 (TN 740,000 against FNA 680,000 to 695,000, ratio about 1.07), with FNA about 2% above TN from March to October 2024. TN's own series is smooth through both. October 2025 is TN 660,488 against FNA 632,975 and November agrees to 0.01%, which fits the shutdown month. Benefits swing in both directions by several percent from month to month (0.93 to 1.38) rather than running at a stable ratio, unlike New York and South Carolina; November 2025 is 1.377 and the adjacent October and December are 0.969 and 0.955, which looks like issuance timing across the shutdown. The cause of any of these is unconfirmed.
+Rechecked 2026-12-04 (FNA's file of 2026-12-03): benefit dollars no longer set `fns_gap` (decided 2026-10-12), so the benefits row lists months more than 2% from FNA, not flagged months. The ten stand and October 2024 (0.926) and August 2026 (1.033) join them. The range is 0.9259 to 1.3774; FNA's October 2024 dollars rose in a later file, to $157,878,122. `fns_benefits_diverge` (outside 0.95 to 1.60) is on two months, 2024-10 and 2026-01. The persons and households rows stand as printed.
+
+July 2025: 696,791 persons (FNA 696,762), 345,568 households (FNA 345,562), $145,513,480 (FNA $143,500,483, ratio 1.0140). These are the figures in the note's section 4. Persons match FNA to within 0.1% in 24 of the 44 months (exactly in 2) and households in 23 (exactly in 3); the rest fall outside it, 10 persons months and 12 households months by less than 2% and the gap months by more. The persons gaps are two episodes where TN and FNA disagree about the shape of the series, not a steady definitional offset: June and July 2023 (TN 795,059 and 721,295, FNA 751,375 and 654,939), and November 2024 to February 2025 (TN 740,000 against FNA 680,000 to 695,000, ratio about 1.07), with FNA about 2% above TN from March to October 2024. Neither series is smooth through the episodes. June 2023 is in TN's own file: nineteen counties rise 46 to 56% from May (78,675 to 119,264 persons together) and return in July (82,959), while the other 76 fall 3.5%, as FNA's state figure does (issue #22). In July 2023 the nineteen are back and TN (721,295) is near its August level (714,507), while FNA prints 654,939 between 751,375 and 713,783. From November 2024 to February 2025 TN is flat while FNA's count falls 9.1% in November 2024; TN then falls 7.4% in March 2025 (743,940 to 688,670), in every county, to FNA's level. October 2025 is TN 660,488 against FNA 632,975, and November agrees to 0.01%. FNA's Tennessee count falls 8.3% in October and rises 11.7% in November, and no other state's falls and recovers by as much (the median of the 50 states with an October figure falls 0.7%); TN's own count dips 4.4% and recovers 7.0%. October lay inside the federal shutdown (October 1 to November 12, 2025); the cause of the gap is unconfirmed. Benefits swing in both directions by several percent from month to month (0.93 to 1.38) rather than running at a stable ratio, unlike New York and South Carolina; November 2025 is 1.377 and the adjacent October and December are 0.969 and 0.955, which looks like issuance timing across the shutdown. The cause of any of these is unconfirmed.
 
 **Flags.** Only `state_total` (on `tn:state`). Nothing is suppressed or missing in any file: every cell in every report is a number. No new flag.
 
