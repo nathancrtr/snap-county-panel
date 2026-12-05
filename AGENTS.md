@@ -26,6 +26,7 @@ uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
 uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo
+uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on
 uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Facts and Figures page, then each month's statistical report (Table 19)
 uv run snap-panel fetch md && uv run snap-panel parse md   # Maryland: the DHS folder listing, then each fiscal year's report (the year in progress is reissued monthly under a new name); parse reads every archived edition, the newest copy of each month
 uv run snap-panel parse in    # Indiana: whole archive; `fetch in` runs weekly

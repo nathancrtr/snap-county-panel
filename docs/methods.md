@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 26 states, month by month, most of them
+panel collects those counts for 27 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -149,8 +149,9 @@ baseline month should select on `series_break` and ignore them.
 ## State by state
 
 The table and notes below are from the panel as built on December 3,
-2026, when FNA's latest month was August 2026. Each release has later months
-than the last. Each state's note in `docs/sources/`
+2026 (Iowa's row and note on December 4), when FNA's latest month was
+August 2026. Each release has later months than the last. Each state's
+note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
 quirk the parser handles.
 
@@ -163,6 +164,7 @@ quirk the parser handles.
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
+| Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
 | Louisiana | 65 units | 2024-07 to 2026-10 | 1.007 | 2 of 26 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 44 |
 | Michigan | 84 units | 2023-01 to 2026-10 | 0.919 | 44 of 44 |
@@ -262,6 +264,23 @@ Many county values come from a later report's prior-month or year-ago
 column, flagged `from_prior_month_column` or `from_year_ago_column`, and
 every overlapping copy agrees. The 16 complete
 months match FNA to within 0.5 percent; the other 18 are partial.
+
+**Iowa** publishes one table on the state's data hub and replaces the whole
+of it each month, so each fetch that finds a change archives the whole series
+again. Its count runs above FNA's in every month but one: persons 0.8 to 3.6
+percent above and households 0.4 to 3.1, with persons more than 2 percent
+above in 63 of 83 months. The table's description says the state has run its
+report on the 17th of the month, not the 1st, since January 2017; the cause
+of the difference is unconfirmed. The one month below is September 2020,
+when FNA's figure is 25 percent above its own August and back down in
+October while the state's rises 2 percent; that cause is unconfirmed too.
+Dollars are within about 3 percent of FNA's apart from six months in which
+FNA's figure moves for a month. In five the state's changes by less than 1
+percent; in September 2020 it falls 4 percent while FNA's rises 23.
+September 2020, May 2022 and June 2022 carry `fns_benefits_diverge`. Its
+100 units are 99 counties and a row named DHS that has no county. The panel reads the table
+from October 2019, where FNA's series begins; the archived file starts in
+January 2011.
 
 **Louisiana** reports by parish (Louisiana's counties), with one
 virtual office that has no parish. The program moved to the state's
@@ -426,6 +445,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 26 states hold about four fifths of the nation's
+state are. The 27 states hold about four fifths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.
