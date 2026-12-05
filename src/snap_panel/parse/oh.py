@@ -22,9 +22,9 @@ The units are 83 counties, two combined units, "No Caseworker Assigned" and
 "oh:state" with county_fips None and the flag `state_total`, plus the SNAP
 total issuance from the summary page as its benefits_usd; counties have no
 benefit figure, so reconciliation compares that statewide figure with FNA's
-dollars (validate/reconcile.py). Its measures get `component_mismatch` when they differ from
-the sum of the other units, and any unit's persons gets it when adults plus
-children differ from persons.
+dollars (validate/reconcile.py). Its measures get `component_mismatch` when
+they differ from the sum of the other units, and any unit's persons gets it
+when adults plus children differ from persons.
 
 From September 2026 the table prints Defiance and Paulding as rows of their
 own where it printed "Def/Paulding" (crosswalk.oh `SPLIT_FROM`). The panel

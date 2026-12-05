@@ -102,7 +102,7 @@ about equally well, so the panel keeps the months as printed.
 
 ## 5. Months
 
-January 2025 to August 2026 in the build of 2026-11-14.
+January 2025 to October 2026 in the build of 2026-12-04.
 
 ## 6. Hazards
 
@@ -128,11 +128,12 @@ January 2025 to August 2026 in the build of 2026-11-14.
 ## Against FNA
 
 Persons and households run 3 to 6 percent below FNA's figures in every
-normal month (July 2025: persons 0.961, households 0.964), so every month
-carries `fns_gap`. October 2025 is about a tenth of FNA's figure and
-November 2025 is 4 percent above. FNA's figure is Ohio's own report to
-FNA (the FNS-388), which counts participants in the month; this report
-counts "Active Members" at issuance. Why Ohio's two counts differ is unconfirmed.
+normal month (July 2025: persons 0.961, households 0.964), and every month
+FNA has published carries `fns_gap`. October 2025 is about a tenth of
+FNA's figure and November 2025 is 4 percent above. FNA's figure is Ohio's
+own report to FNA (the FNS-388), which counts participants in the month;
+this report counts "Active Members" at issuance. Why Ohio's two counts
+differ is unconfirmed.
 
 Benefit dollars are on the statewide row only, so the build compares that
 row with FNA's dollars in place of a county sum (decided 2026-12-04). The
@@ -142,6 +143,6 @@ $260,543,892 and November's $490,187,655 is 1.857 of FNA's $264,027,711,
 so both months carry `fns_benefits_diverge`. Together they are 0.978 of
 FNA's two months. From January 2025 to August 2026 the other months run
 from 0.962 of FNA's dollars (December 2025) to 1.016 (September 2025); the
-lowest apart from December is 0.978. FNA has not published September and October
-2026, so those months carry `fns_missing`. The dollars are a diagnostic and
+lowest apart from December is 0.978. FNA has not published September and
+October 2026, so those months carry `fns_missing`. The dollars are a diagnostic and
 never set `fns_gap`.

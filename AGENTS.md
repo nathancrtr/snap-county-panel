@@ -215,7 +215,8 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   share of the state's dollars that takes depends on where the state runs:
   about 5 to 7 percent in the 21 states a little above FNA, about 3 percent
   in Texas, Georgia and Michigan, and about 4.5 percent in Montana and
-  Tennessee. A doubled unit trips it only above about 57 to 64 percent.
+  Tennessee; Ohio's guard reads its printed statewide figure, which a
+  missing county does not move. A doubled unit trips it only above about 57 to 64 percent.
   Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
   the flag telling the truth. Indiana's April 2023, where FNA prints less
   than half the state's figure, is not compared, because Indiana's county
@@ -276,8 +277,8 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - A parser may emit the state's own statewide row as `<source_id>:state`
   with `county_fips` null and the flag `state_total`. It exists so the
   county sum can be checked against the state's figure, and reconciliation
-  leaves it out of the sum. For a measure no other unit of the state carries
-  in any month, reconciliation compares the statewide row with FNA in place
+  leaves it out of the sum. For a measure the state has no unit row for in
+  any month, reconciliation compares the statewide row with FNA in place
   of the sum (decided 2026-12-04; Ohio's benefit dollars).
 - A measure the source does not print, built by the parser from ones it
   does (Missouri's and Oregon's `persons_adults`, Oregon's

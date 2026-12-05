@@ -52,7 +52,7 @@ a choice for an analysis to make.
 
 A state's own statewide row, where it prints one, is kept as a unit of its
 own, flagged `state_total`, so the sum of the other units can be checked
-against it. It is never added into a sum. Where no other unit carries a
+against it. It is never added into a sum. Where no unit carries a
 measure, as with Ohio's benefit dollars, the statewide row is compared with
 FNA in place of the sum.
 
@@ -124,7 +124,8 @@ is not known.
 The guard reads the state's sum, so a missing county trips it only when the
 sum falls below 0.95 of FNA's figure. In the states that run a little above
 FNA, that takes a county holding about 5 to 7 percent of the state's
-dollars. In Texas it takes about 3 percent.
+dollars. In Texas it takes about 3 percent. Ohio's guard reads its printed
+statewide figure, which a missing county does not move.
 
 The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
