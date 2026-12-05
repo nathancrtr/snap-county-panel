@@ -159,8 +159,10 @@ checks.
   Benefits in turn a `set-parameter-value` where the session is not already on
   the type, one `categorical-filter` per Census county name in alphabetical
   order, then "State Totals", then `filter-all`. That is 178 responses, 43 MB
-  on disk (one response gzips from about 240 KB to 35 KB), and every monthly
-  fetch adds about as much again. The session's URLs carry its id, so each
+  on disk (one response gzips from about 240 KB to 35 KB), and each fetch adds
+  about as much again. Montana is fetched by hand and is in no scheduled run;
+  the dashboard overwrites itself at each monthly refresh, so a refresh nobody
+  fetches is lost (issue #7). The session's URLs carry its id, so each
   response is logged against `.../PublicAssistance/commands/<command>` with a
   fragment naming the step, type and unit (`#step=004&type=Recipients&unit=Big+Horn`),
   and named `<HHMMSS>_<step>_<command>_<type>_<unit>`.
