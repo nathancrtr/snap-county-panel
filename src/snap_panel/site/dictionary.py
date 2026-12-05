@@ -114,7 +114,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
     "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),
     "fns_missing": ("pair", "The state has reported the month and FNA has not yet."),
-    "fns_benefits_diverge": ("pair", "Benefit dollars fall outside 0.95 to 1.60 of FNA's figure. The guard reads the state's sum: where the sum runs 1.00 to 1.02 of FNA's, a missing county trips it only if it holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent. Most states run a little above FNA's figure, which fits FNA's cost being net of returns and expungements and the state's figure being what it issued; FNA does not say which figure it prints, and five of the 26 states compared run below it in most months."),
+    "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows, are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
     "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
@@ -198,7 +198,7 @@ MEASURES: dict[str, str] = {
     "households": "Households, or cases, receiving SNAP in the month.",
     "persons_adults": _defined("Recipients the source counts as adults: {}, {}, {}; {}.", "persons_adults"),
     "persons_children": _defined("Recipients the source counts as children: {}, {}, {}; {}.", "persons_children"),
-    "benefits_usd": "Benefits issued for the month, in whole dollars. Most states' figures run 0 to 2 percent above FNA's cost figure, which appears to be a net one; FNA does not say which figure it prints.",
+    "benefits_usd": "Benefits issued for the month, in whole dollars. Most states' figures run a little above FNA's cost figure, which appears to be net of benefits returned or expunged; FNA's file does not define it.",
     # components and subsets
     "persons_age_0_4": "Recipients aged 0 to 4.",
     "persons_age_lt5": "Recipients under 5.",
@@ -217,11 +217,11 @@ MEASURES: dict[str, str] = {
     "households_non_pa": "Households that do not receive public (cash) assistance.",
     # New York's Temporary Assistance (TA, its cash assistance) columns, as OTDA's overview of the
     # dataset defines them (NYSOTDA_SNAPCaseload_Overview.pdf, page 2, attached to the dataset).
-    "persons_ta": "New York recipients in the cases the state labels Temporary Assistance (its cash assistance); the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "persons_ta": "Recipients in the New York cases the state labels Temporary Assistance (its cash assistance), which by the state's definition include cases in which every recipient receives Temporary Assistance or Supplemental Security Income.",
     "persons_non_ta": "New York recipients in the cases the state does not label Temporary Assistance.",
-    "households_ta": "New York households the state labels Temporary Assistance (its cash assistance); the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "households_ta": "New York households the state labels Temporary Assistance (its cash assistance), which by the state's definition include cases in which every recipient receives Temporary Assistance or Supplemental Security Income.",
     "households_non_ta": "New York households the state does not label Temporary Assistance.",
-    "benefits_usd_ta": "Benefits issued to the New York households the state labels Temporary Assistance (its cash assistance), in whole dollars; the state says those cases \"include cases where all the recipients in the case are either recipients of Temporary Assistance or Supplemental Security Income\".",
+    "benefits_usd_ta": "Benefits issued, in whole dollars, to the New York households the state labels Temporary Assistance (its cash assistance), which by the state's definition include cases in which every recipient receives Temporary Assistance or Supplemental Security Income.",
     "benefits_usd_non_ta": "Benefits issued to the New York households the state does not label Temporary Assistance, in whole dollars.",
     "households_tanf": "Households also on Work First New Jersey (WFNJ), the state's TANF cash assistance.",
     "households_snap": "Louisiana households on regular SNAP, outside the Combined Application Project.",
