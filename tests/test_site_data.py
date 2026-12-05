@@ -9,6 +9,7 @@ import hashlib
 import json
 import shutil
 import re
+import subprocess
 from datetime import date
 
 import polars as pl
@@ -19,6 +20,7 @@ from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
 from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
+from snap_panel.site.data import github_blob, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -847,6 +849,60 @@ def test_a_repeated_general_id_is_refused():
         build_site(inp, ["xa", "xb", "xc", "xd"])
 
 
+# --- links out of the page ----------------------------------------------------------------
+
+ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+CODE_SHA = "1ab7181c79f00bbbdb23b78e10419adb838c3f1b"
+
+
+def _links(**kw):
+    args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel", "code_commit": CODE_SHA,
+            "archive_repository": "https://github.com/nathancrtr/snap-county-panel-archive.git", "archive_commit": ARCHIVE_SHA,
+            "archive_files": {"ny/2026-12-03/dq6j-8u8z.csv", "ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
+            "linked": {"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
+            "archive_note": "The archive opens with the first release."}
+    return links_block(**{**args, **kw})
+
+
+def test_the_links_name_each_repository_on_github_at_the_commit_the_build_read():
+    block, missing = _links()
+    assert block == {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+                     "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{CODE_SHA}/",
+                     "archive_note": "The archive opens with the first release."}
+    assert missing == []
+    # The commit is the one given, not a branch: another archive commit, another address.
+    other = "0" * 40
+    assert _links(archive_commit=other)[0]["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{other}/"
+
+
+def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_address():
+    # A file fetched but not yet committed to the archive, or changed since: a link at that
+    # commit would answer "not found" for good, so the build gives none and says which.
+    block, missing = _links(linked={"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ny/2026-12-10/new.csv"})
+    assert block["archive"] is None and block["archive_note"] is None and missing == ["data/raw/ny/2026-12-10/new.csv"]
+    assert block["code"].endswith(f"/blob/{CODE_SHA}/")
+    # Outside git: no commits, no addresses.
+    block, _ = _links(archive_commit=None, archive_files=None, code_commit=None)
+    assert block == {"archive": None, "code": None, "archive_note": None}
+
+
+def test_only_a_github_repository_and_a_full_commit_make_an_address():
+    assert github_blob("https://github.com/o/r/", CODE_SHA) == f"https://github.com/o/r/blob/{CODE_SHA}/"
+    assert github_blob("git@github.com:o/r.git", CODE_SHA) is None
+    assert github_blob("https://gitlab.com/o/r", CODE_SHA) is None
+    assert github_blob("https://github.com/o/r", "1ab7181") is None
+    assert github_blob(None, CODE_SHA) is None
+
+
+def test_the_linked_archive_paths_are_every_path_under_data_raw_in_the_json():
+    docs = {"states/x.json": {"page": {"files": [{"path": "data/raw/x/2026-01-01/a b.pdf", "name": "a b.pdf"}],
+                                       "files_once": {"paths": ["data/raw/x/2026-01-01/c.pdf"]}}},
+            "units/x/1.json": {"months": [{"archive_path": "data/raw/x/2026-01-01/d.csv"}, {"archive_path": None}]},
+            "national.json": {"home": {"fna_files": [{"path": "data/raw/fns/2026-12-03/z.zip"}], "source": "data/site/panel.parquet"}}}
+    assert linked_archive_paths(docs) == {"data/raw/x/2026-01-01/a b.pdf", "data/raw/x/2026-01-01/c.pdf",
+                                          "data/raw/x/2026-01-01/d.csv", "data/raw/fns/2026-12-03/z.zip"}
+
+
 def test_dumps_is_sorted_and_rounded():
     assert dumps({"b": 1 / 3, "a": [2.0000004, None]}) == '{"a":[2.0,null],"b":0.333333}\n'
 
@@ -885,6 +941,15 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkey
     assert manifest_doc["downloads"]["panel.parquet"] == {"bytes": len(panel_bytes), "sha256": manifest_doc["built_from"]["panel_sha256"]}
     assert (full / "fetch_log.jsonl").read_bytes() == (commands.RAW_DIR / "fetch_log.jsonl").read_bytes()
     assert not (one / "panel.parquet").exists() and not (one / "fetch_log.jsonl").exists()
+    # The links name the archive at the commit checked out under data/raw, which holds every
+    # file the JSON links, and this repository at its HEAD.
+    git = lambda d, *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True, check=True).stdout.strip()
+    links = manifest_doc["links"]
+    assert links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{git(commands.RAW_DIR, 'rev-parse', 'HEAD')}/"
+    assert links["code"] == f"https://github.com/nathancrtr/snap-county-panel/blob/{git(commands.REPO_ROOT, 'rev-parse', 'HEAD')}/"
+    held = set(git(commands.RAW_DIR, "ls-tree", "-r", "--name-only", "HEAD").splitlines())
+    linked = linked_archive_paths({k: json.loads(v) for k, v in a.items()})
+    assert linked and all(p.removeprefix("data/raw/") in held for p in linked)
     # And against the repository's own build, when it was made from this panel.
     manifest = REPO_SITE / "manifest.json"
     if manifest.exists() and json.loads(manifest.read_text())["built_from"]["panel_sha256"] == json.loads(a["manifest.json"])["built_from"]["panel_sha256"]:

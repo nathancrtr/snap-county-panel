@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -147,6 +148,35 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     )
 
 
+def _git(path: Path, *args: str) -> str | None:
+    """`git -C path args`, stripped, or None where git fails or path is not the top of its own
+    work tree (a scratch root inside some other checkout reads as no repository)."""
+    try:
+        run = lambda *a: subprocess.run(["git", "-C", str(path), *a], capture_output=True, text=True, check=True).stdout.strip()
+        if Path(run("rev-parse", "--show-toplevel")).resolve() != path.resolve():
+            return None
+        return run(*args)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def link_facts(repo_root: Path, raw_dir: Path) -> dict:
+    """What `links_block` needs from git: this checkout's commit, the archive's (the commit
+    checked out at data/raw, which is what the build read), the archive's address from
+    .gitmodules, and the archive commit's files less those changed in its working tree."""
+    archive_commit = _git(raw_dir, "rev-parse", "HEAD")
+    files = None
+    if archive_commit:
+        tree = _git(raw_dir, "ls-tree", "-r", "-z", "--name-only", archive_commit)
+        changed = _git(raw_dir, "diff", "-z", "--name-only", archive_commit)
+        if tree is not None and changed is not None:
+            files = set(tree.split("\0")) - set(changed.split("\0"))
+    rel = raw_dir.resolve().relative_to(repo_root.resolve()).as_posix() if raw_dir.resolve().is_relative_to(repo_root.resolve()) else None
+    url = _git(repo_root, "config", "-f", ".gitmodules", "--get", f"submodule.{rel}.url") if rel else None
+    return {"code_commit": _git(repo_root, "rev-parse", "HEAD"), "archive_commit": archive_commit,
+            "archive_repository": url, "archive_files": files}
+
+
 def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
     """Copy the panel and the fetch log beside the page's JSON, so a deploy of `site/` and
     `data/site/` alone serves every download the page offers (decided 2026-10-29). Returns
@@ -164,8 +194,10 @@ def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
     from snap_panel.site.data import (
-        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, missing_archive_paths, no_page_sources,
+        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, linked_archive_paths, links_block,
+        missing_archive_paths, no_page_sources,
     )
+    from snap_panel.site.words import ARCHIVE_NOTE
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -237,6 +269,14 @@ def cmd_data(args: argparse.Namespace) -> int:
                     # scripts/release.sh counts and names them beside the states with a page.
                     "no_page": skipped,
                     "citation": citation_block(cff, inp.built_from), "license": license_block(cff)}
+        # Where the page's links to archived files and to docs/methods.md go when no local copy
+        # answers beside it: GitHub, at the commits this build read (decided 2026-12-04).
+        manifest["links"], unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
+                                                archive_note=ARCHIVE_NOTE, **link_facts(REPO_ROOT, RAW_DIR))
+        if unheld:
+            print(f"{len(unheld)} archived files the page links are not in the archive commit as committed "
+                  f"(first {unheld[0]}); manifest.json gives no GitHub address for the archive, and the page "
+                  "links those files only where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):

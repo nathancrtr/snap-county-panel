@@ -377,6 +377,13 @@ BANNED = re.compile(
     r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|\b(?:" + "|".join(map(re.escape, _CODE_NAMES)) + r")\b",
     re.IGNORECASE,
 )
+# The line a page prints beside its first links to archived files while those links go to an
+# archive repository that is still private (decided 2026-12-04). It goes into manifest.json as
+# `links.archive_note`. Set it to None when the archive opens with the first release
+# (docs/BUILD.md, *Releases*); the page then prints nothing in its place.
+ARCHIVE_NOTE: str | None = ("The source files this page links to are kept in an archive that opens with the first release, "
+                            "and until then GitHub answers their links with “not found”.")
+
 # Keys whose strings are identifiers, names as a source prints them, paths or code names kept
 # for the download, never sentences.
 NOT_SENTENCES = frozenset({
