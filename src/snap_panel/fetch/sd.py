@@ -12,7 +12,7 @@ Two routes (docs/sources/sd.md):
   and the county page's filters), one statewide query grouped by benefit
   month, which lists the months, then one county query per month. Each
   fetch stores the whole series again as a new vintage (below); no past
-  month has been seen to change between pulls.
+  month has been seen to change (docs/sources/sd.md, In brief).
 
 The query endpoint takes a POST, so a response is archived with
 `archive_bytes` and logged against the endpoint's URL with a fragment naming

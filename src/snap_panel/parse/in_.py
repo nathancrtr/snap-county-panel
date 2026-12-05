@@ -44,8 +44,8 @@ flagged `not_reported`, and every county row of such a month also carries
 compare" (`fns_partial`). A null row's vintage is the archive's latest fetch
 date, the date as of which the county was absent, and it has no raw_sha256.
 The statewide row is complete in itself and is never marked `partial_month`;
-`build` still flags it `fns_partial` in a partial month, with every row of the
-state.
+`build` still flags it `fns_partial` in a partial month, with every persons,
+households and benefits row of the state.
 
 Which report a file is comes from its name, by `unit_from_file_name`, and the
 cover must then print that unit. The fetcher and `parse in` both use it, so
