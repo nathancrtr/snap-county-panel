@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/vt/2026-12-04/versions.xml",
+  "url": "https://outside.vermont.gov/dept/DCF/_api/web/GetFileByServerRelativeUrl('/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf')/Versions",
+  "raw_sha256": "e92466260d09476ae3bc70cd66425c467110afe8dd70783000e14ffc017d25f0",
+  "fetch_date": "2026-12-04",
+  "why_this_file": "the REST Versions feed as archived on the first fetch: versions 43.0 (ID 22016, created 2026-01-20T15:58:44Z, 192650 bytes) to 52.0 (ID 26624, created 2026-11-03T13:13:09Z, 188988 bytes)"
+}
