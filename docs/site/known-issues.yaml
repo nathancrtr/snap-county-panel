@@ -1,8 +1,10 @@
-# The general entries of the page's known issues (`#/known-issues`): caveats that
-# apply to every state, printed above the one section per panel state that
-# `site data` builds from the state files (docs/site/design.md, *Data contract*,
-# known-issues.json). A state's own caveats live in docs/site/state-notes.yaml
-# and its flags, never here.
+# The notes that apply to every state. `notes`, below, is what the page prints:
+# the notes page's "Every state" (`#/notes`). `general` holds the same caveats
+# in the words of the earlier known-issues page, flags by code name, and goes
+# into known-issues.json only, which no page reads since 2026-12-03 (the
+# address `#/known-issues` opens the notes; docs/site/design.md, *Data
+# contract*). A state's own caveats live in docs/site/state-notes.yaml and its
+# flags, never here.
 #
 # Each entry has exactly `id` (a lower-case slug, the anchor `ki-<id>`), `title`
 # and `text`; `site data` refuses an entry missing one, an unknown field, or a
@@ -29,8 +31,8 @@ general:
     title: "November 2025 and the federal funding lapse"
     text: >-
       Federal funding lapsed, and the government was shut down, from October 1
-      to November 12, 2025. Every chart shades October to December 2025 to mark
-      it, and every row for November 2025 carries the flag `shutdown_nov2025`.
+      to November 12, 2025. Every chart shades those weeks to mark it, and
+      every row for November 2025 carries the flag `shutdown_nov2025`.
       A headline change never ends on that month. In Ohio the lapse also delayed
       the benefits counted in October 2025, and Ohio's section says how.
   - id: definitions
@@ -51,18 +53,25 @@ general:
     title: "Where FNA's own figure is wrong"
     text: >-
       FNA's file prints North Dakota's October 2025 persons and households at
-      about a seventh of the months on either side, while its benefits for that
+      about an eighth of the months on either side, while its benefits for that
       month are in line with them. An earlier FNA file printed the benefits low
       too, and FNA has since corrected them, but not the two counts. The panel
       leaves the two counts empty and marks them `source_defect`, so North
       Dakota's line, and the national line, which sums every state, have no
       October 2025 point. They will return when FNA corrects the counts.
+  - id: fna-repeated-month
+    title: "Where FNA's figure repeats the month before"
+    text: >-
+      FNA's file of December 3, 2026 prints Virginia's January 2026 persons and
+      households, 721,486 and 376,387, equal to its December 2025 figures. Its
+      two earlier files, of October 2 and October 23, 2026, printed 715,674 and
+      373,508 for January. The panel keeps the figures FNA's latest file
+      prints.
 
 # The same notes for the restructured pages' "Notes on the numbers"
 # (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
 # those pages' words: a flag is said in words and never by its code name, and
-# the anchor is `<id>`. Same three fields, same rules. The current page prints
-# `general` above and none of these.
+# the anchor is `<id>`. Same three fields, same rules. The page prints these.
 notes:
   - id: fna-revisions
     title: "FNA revises its latest months"
@@ -112,9 +121,17 @@ notes:
     title: "Where FNA's own figure is wrong"
     text: >-
       FNA's file prints North Dakota's October 2025 persons and households at
-      about a seventh of the months on either side, while its benefits for that
+      about an eighth of the months on either side, while its benefits for that
       month are in line with them. An earlier FNA file printed the benefits low
       too, and FNA has since corrected them, but not the two counts. The panel
       leaves the two counts empty, so North Dakota's line, and the national
       line, which sums every state, have no October 2025 point. They will
       return when FNA corrects the counts.
+  - id: fna-repeated-month
+    title: "Where FNA's figure repeats the month before"
+    text: >-
+      FNA's file of December 3, 2026 prints Virginia's January 2026 count of
+      people and of households, 721,486 and 376,387, equal to its December
+      2025 figures. Its two earlier files, of October 2 and October 23, 2026,
+      printed 715,674 and 373,508 for January. The panel keeps the figures
+      FNA's latest file prints.

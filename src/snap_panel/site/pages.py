@@ -3012,10 +3012,13 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
                   f"Each state's count is compared with the state totals published by {FNA_FULL}."),
         "general": entries,
         "index": notes_index(states, state_docs, home),
-        # What a state's own notes say of the rest of the page, in one line: the parts with an
+        # What a state's own notes say of the page of every state, in one line: its general notes,
+        # the index of the states and the glossary (site/app.js buildNotes). The parts with an
         # `anchor` link to that place on it ("" for its top).
         "elsewhere": [{"text": "Notes on the numbers", "anchor": ""},
-                      {"text": " has the notes that apply to every state, the notes for each other state and "},
+                      {"text": " has the notes that apply to every state, "},
+                      {"text": "a table of the states", "anchor": "notes-index"},
+                      {"text": " that links to each one's notes, and "},
                       {"text": "the terms the month tables use", "anchor": "terms"}, {"text": "."}],
         "states": states,
         "glossary": glossary(dictionary_flags),

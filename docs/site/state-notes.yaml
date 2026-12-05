@@ -1,14 +1,14 @@
 # One sentence per panel state for the page's headline block: why the state's
 # own count and FNA's differ where they do, in the words of AGENTS.md's
 # reconciliation decisions and docs/sources/<st>.md. Editorial content the
-# data contract carries (docs/site/design.md, Level 1, item 1); `site data`
-# copies each sentence into states/<st>.json and refuses a panel state with
+# data contract carries (docs/site/design.md, *Data contract*); `site data`
+# builds the state's pages and notes from it and refuses a panel state with
 # no entry. Keys are source ids. Dates are when the sentence was last checked
 # against the source note.
 #
 # `panels` (Louisiana, California and North Carolina only): notes printed under a
 # mechanism panel, keyed by the panel's id in site/mechanism.py, explaining what
-# the rows' flags cannot (docs/site/design.md, *Mechanism panels (v1.1)*). The page
+# the rows' flags cannot (docs/site/design.md, *Applications and closures*). The page
 # itself lists the months a panel does not draw and the units missing from a
 # partial month.
 #
@@ -26,7 +26,10 @@
 # named month. tests/test_site_data.py lints this cheaply.
 #
 # The fields below are for the restructured pages (docs/site/design.md,
-# *Decisions (2026-12-03)*); the current page prints none of them. Their words
+# *Decisions (2026-12-03)*), which the page prints. Where `source_words`,
+# `ratio_words` or `series_words` replaces `source`, `ratio` or `series`, the
+# page prints the new words and `site data` writes the old sentence to no
+# file; the old one stays here as the source of the new one's figures. Their words
 # follow decision 5: no flag's code name, and never "unit", "jurisdiction",
 # "funding lapse" or "flagged". `site data` refuses a sentence that carries one.
 #
@@ -119,9 +122,9 @@ az:
   source: "15 counties, from the Department of Economic Security's monthly statistical bulletin."
   ratio: "Arizona's DES count ran 2 to 3 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline reads smaller on DES's count than on FNA's; the cause is unconfirmed."
   series: null
-  ratio_words: "Arizona's DES count ran 2.2 to 3.3 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline is smaller on DES's count than on FNA's. FNA's March 2026 count of households is its own outlier. The cause of the gap is unconfirmed."
+  ratio_words: "Arizona's DES count ran 2.2 to 3.3 percent above FNA's through August 2025, came within 2 percent of it in September and October 2025, and has run further above it since, so the state's decline is smaller on DES's count than on FNA's. FNA's March 2026 count of households is its own outlier. The cause of the gap is unconfirmed."
   ratio_check:
-    both: [{between: [2.2, 3.3], side: above, to: "2025-08"}]
+    both: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {upto: 2, months: ["2025-09", "2025-10"]}]
   short:
     persons:
       text: "The gap was 2.2 to 3.3 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
@@ -170,7 +173,7 @@ co:
   checked: 2026-11-03
   ratio_leads: true
   source: "64 counties, from the Department of Human Services' yearly caseload workbooks."
-  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 below on households, and December 2025 is 3 percent below on households, each flagged. Application counts under 30 are suppressed in the source."
+  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 below on households, and December 2025 is 3 percent below on households, each flagged; that month the two household counts differ by exactly 10,000 and persons are equal. Application counts under 30 are suppressed in the source."
   series: null
   ratio_words: "Colorado's county workbooks match FNA's count within 0.1 percent in every month but November and December 2025. Application counts under 30 are suppressed in the source."
   ratio_check:
@@ -228,13 +231,13 @@ hi:
   ratio_leads: true
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."
   ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, and January and July 2024."
-  series: "The Maui Branch covers Maui and Kalawao counties and is drawn as one area. Households from May 2020 to March 2023 were counted on another basis, the average household about 4 percent smaller. May and June 2021 and June 2026 have no count."
+  series: "The Maui Branch covers Maui and Kalawao counties and is drawn as one area. From May 2020 to March 2023 the average household is about 4 percent smaller and two household categories are nearly empty, which looks like a change in how households were counted; no file says so. May and June 2021 and June 2026 have no count."
   rows: {one: branch, many: branches}
   ratio_words: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent of it except in September 2023 and January and July 2024. In September 2023, the month the two counts are furthest apart, its count of people is 5.0 percent below FNA's and its count of households 3.4 percent below. Its count rose that month in every branch, and FNA's figures for September are close to Hawaii's for October; neither source says why."
   ratio_check:
     persons: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07"]}, {is: 5.0, side: below, months: ["2023-09"]}]
     households: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07"]}, {is: 3.4, side: below, months: ["2023-09"]}]
-  series_words: "The Maui Branch covers Maui, Molokai and Lanai, which make up Maui County and Kalawao County, a county with no row of its own, so the two are drawn as one area. From May 2020 to March 2023 the summaries count households on another basis, which makes the average household about 4 percent smaller; persons are not affected, and FNA's figures are the same. May and June 2021 and June 2026 are in none of the summaries and have no count. The map does not draw the Northwestern Hawaiian Islands, which are part of Honolulu County."
+  series_words: "The Maui Branch covers Maui, Molokai and Lanai, which make up Maui County and Kalawao County, a county with no row of its own, so the two are drawn as one area. From May 2020 to March 2023 two of the summaries' household categories are nearly empty and the average household is about 4 percent smaller, which looks like a change in how households were counted; no file says so. The count of people shows no such step, and FNA's figures are the same. May and June 2021 and June 2026 are in none of the summaries and have no count. The map does not draw the Northwestern Hawaiian Islands, which are part of Honolulu County."
   short:
     persons:
       text: "Hawaii's count is within 0.1 percent of FNA's except in September 2023, 5 percent below, and January and July 2024."
@@ -388,7 +391,7 @@ mi:
   checked: 2026-11-03
   ratio_leads: true
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
-  ratio: "Michigan's Green Book counts those eligible to receive benefits for the month and runs 2 to 8 percent below FNA, widest each July when FNA's figure jumps and falls back; the cause is unconfirmed. The July 2025 jump (FNA up 3.4 percent into July and down 2.8 out of it, the Green Book flat) is why the two headline changes differ by 2 points: measured from August 2025 instead, they agree within 0.6."
+  ratio: "Michigan's Green Book counts those eligible to receive benefits for the month and runs 2 to 8 percent below FNA, widest in July 2024 and July 2025, when FNA's figure jumped and fell back; the cause is unconfirmed. The July 2025 jump (FNA up 3.4 percent into July and down 2.8 out of it, the Green Book flat) is why the two headline changes differ by 2 points: measured from August 2025 instead, they agree within 0.6."
   series: null
   ratio_words: "Michigan's Green Book counts those eligible to receive benefits for the month. Its count of people runs 2.6 to 8.1 percent below FNA's in every month, and its count of households 1.1 to 7.5 percent below. FNA's count of people for Michigan rose 4.0 percent in July 2024 and 3.4 percent in July 2025, and fell 3.0 and 2.8 percent the month after. The cause of the difference is unconfirmed."
   ratio_check:
@@ -407,7 +410,7 @@ mn:
   checked: 2026-11-03
   ratio_leads: true
   source: "82 counties and two joint county agencies, plus three tribal units (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
-  ratio: "Minnesota's count includes state-funded food (MFAP, and food through MFIP), which FNA does not count, yet sits 1.6 to 3.6 percent below FNA on persons and 1.2 to 3.0 on households, while benefits agree within 2.5 percent from September 2023 on (apart from April 2024, an FNA-side dip) and swing in 2023; the cause is unconfirmed."
+  ratio: "Minnesota's count includes state-funded food (MFAP, and food through MFIP), which FNA does not count, yet sits 1.6 to 3.6 percent below FNA on persons and 1.2 to 3.0 on households, while benefits agree within 2.6 percent from September 2023 on (apart from April 2024, an FNA-side dip) and swing in 2023; the cause is unconfirmed."
   series: "Two joint agencies and three tribal units are reported as units without a county."
   source_words: "82 counties and two joint county agencies, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
   subtitle: "82 counties and two joint county agencies, plus three tribes and an Other row, from the Department of Human Services' monthly county workbooks."
@@ -518,11 +521,11 @@ ny:
   checked: 2026-10-23
   ratio_leads: false
   source: "57 counties and New York City, from the Office of Temporary and Disability Assistance's caseload data on data.ny.gov."
-  ratio: "New York's persons and households match FNA exactly in every month from October 2019; benefits run about 1 percent above because FNA's cost figure is net of expungements and replacements while the state publishes gross issuance."
+  ratio: "New York's persons and households match FNA exactly in every month from October 2019; benefits run about 1 percent above, which fits FNA's cost figure being net of returns and expungements while the state publishes what it issued."
   series: "New York City is one district of five counties and is drawn as one unit."
   rows: {one: district, many: districts}
   series_words: "New York City is one district of five counties and is drawn as one area."
-  ratio_words: "New York's benefit dollars run about 1 percent above FNA's in an ordinary month. The state publishes gross issuance, and FNA's cost figure is net of expungements and replacements, which account for part of the gap."
+  ratio_words: "New York's benefit dollars run about 1 percent above FNA's in an ordinary month. The state publishes what it issued. FNA's cost figure appears to be net of returns and expungements, which would account for part of the gap; FNA does not say which figure it prints."
   short:
     persons: &ny_short
       text: "New York's count matches FNA's in every month from October 2019."
@@ -532,7 +535,7 @@ oh:
   checked: 2026-11-03
   ratio_leads: true
   source: "83 counties and two combined units, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio: "Ohio counts active members at issuance and runs 3 to 6 percent below FNA on persons (3 to 5 on households) while issuance dollars match; the cause is unconfirmed. The exceptions are May 2025 (3 percent below), October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
+  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars match; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
   series: "Ohio's report month is the issuance month, which may be one month before the benefit month."
   source_words: "83 counties and two rows that each combine several counties, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
   ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025, while its issuance dollars match FNA's. The cause is unconfirmed."
@@ -553,7 +556,7 @@ or:
   checked: 2026-10-23
   ratio_leads: true
   source: "36 counties, from the Department of Human Services' SNAP data page."
-  ratio: "Oregon's persons run 5 to 7 percent below FNA while households and benefits match; the series starts in August 2025, so it has no July 2025 baseline."
+  ratio: "Oregon's persons run 4.6 to 7.1 percent below FNA while its households are within 1.5 percent and its benefits match; the series starts in August 2025, so it has no July 2025 baseline."
   series: null
   ratio_words: "Oregon's count of people runs 4.6 to 7.1 percent below FNA's in every month, while its households are within 1.5 percent of FNA's and its benefit dollars match. The series starts in August 2025, so no change from July 2025 is printed."
   ratio_check:
@@ -570,13 +573,13 @@ pa:
   checked: 2026-10-23
   ratio_leads: true
   source: "67 counties, from the Department of Human Services' monthly data on data.pa.gov."
-  ratio: "Pennsylvania's open-data count of persons deemed eligible runs 0.3 to 2.2 percent above FNA; the state publishes no household count."
+  ratio: "Pennsylvania's open-data count of persons runs 0.3 to 2.2 percent above FNA, for a reason the state does not give; the state publishes no household count."
   series: null
   ratio_check:
     persons: [{between: [0.3, 2.2], side: above}]
   short:
     persons:
-      text: "Pennsylvania counts persons deemed eligible and runs 0.3 to 2.2 percent above FNA's count."
+      text: "Pennsylvania's count of persons runs 0.3 to 2.2 percent above FNA's, for a reason the state does not give."
       check: [{between: [0.3, 2.2], side: above}]
 sc:
   checked: 2026-10-23
@@ -596,9 +599,9 @@ sd:
   checked: 2026-11-03
   ratio_leads: true
   source: "66 counties, from the Department of Social Services' SNAP dashboard."
-  ratio: "South Dakota's dashboard recounts every month on each refresh and runs 0.1 to 0.4 percent above FNA, which publishes the figure from the state's earlier PDF; December 2025, where FNA repeats November's figure, is the one month below on persons."
+  ratio: "South Dakota's dashboard runs 0.1 to 0.4 percent above FNA, which publishes the figure from the state's earlier PDF; December 2025, where FNA repeats November's figure, is the one month below on persons."
   series: null
-  ratio_words: "South Dakota's dashboard recounts every month on each refresh and runs up to 0.4 percent above FNA's count, which FNA takes from the state's earlier PDF. December 2025, where FNA repeats November's figure, is the one month the state's count of people is below FNA's."
+  ratio_words: "South Dakota's dashboard runs up to 0.4 percent above FNA's count, which FNA takes from the state's earlier PDF. December 2025, where FNA repeats November's figure, is the one month the state's count of people is below FNA's."
   ratio_check:
     persons: [{beyond: 0, side: above, except: ["2025-12"]}, {upto: 0.4}]
     households: [{beyond: 0, side: above}, {upto: 0.4}]
@@ -613,7 +616,7 @@ tn:
   checked: 2026-10-23
   ratio_leads: true
   source: "95 counties, from the Department of Human Services' monthly SNAP Participation Report."
-  ratio: "Tennessee's count diverges from FNA in episodes (mid-2023, late 2024 to early 2025, late 2025), by up to 10 percent in persons."
+  ratio: "Tennessee's count diverges from FNA in episodes: above it by up to 10.2 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
   series: null
   ratio_words: "Tennessee's count is within 0.1 percent of FNA's in most months. It runs above FNA's by up to 10.2 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
   ratio_check:
@@ -667,7 +670,7 @@ va:
   subtitle: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks."
   ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike that puts the state 1 percent below. Benefit dollars run 0 to 2.6 percent above FNA except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figures for June and July 2026 match the state's count and have not been revised; its first figure for August 2026 is 2 percent below."
   series: null
-  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike. Benefit dollars run up to 6.2 percent above FNA's and never more than 0.1 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first figures for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and its first figure for August 2026 is 2.1 percent below the state's."
+  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike. Benefit dollars run up to 6.2 percent above FNA's and never more than 0.1 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first figures for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and the state's count for August 2026 is 2.1 percent above FNA's first figure."
   ratio_check:
     both: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08"]}]
   rows: {one: locality, many: localities}
@@ -700,7 +703,7 @@ vt:
 wi:
   checked: 2026-10-23
   ratio_leads: false
-  source: "72 counties and eight tribal units (Menominee, on the map, and Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
+  source: "72 counties, Menominee among them, and eight tribal units (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
   ratio: "Wisconsin matches FNA within 2 percent except in three 2023 benefits months; August 2026 is a one-month spike in every measure, unexplained, and is marked."
   series: "Eight tribal units other than Menominee are reported without a county."
   source_words: "72 counties, one of them Menominee, where the tribe administers the program, and eight tribes reported in rows without a county (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."

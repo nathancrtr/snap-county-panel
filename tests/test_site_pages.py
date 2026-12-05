@@ -14,7 +14,7 @@ import pytest
 
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
-from snap_panel.paths import PANEL_DIR
+from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import commands, pages, words
 from snap_panel.site.data import Inputs, SiteDataError, build_national, build_site, build_state
 from snap_panel.site.dictionary import DEFINITIONS, FLAGS, MEASURES, measure_clause
@@ -2703,10 +2703,25 @@ def test_a_states_word_for_its_rows_is_the_registrys():
         assert one == expected, (st, geography[st])
 
 
+def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
+    # `#/notes` holds the general notes, a table of the states linking to each one's notes, and
+    # the glossary (site/app.js buildNotes, sections every-state, notes-index and terms). The line
+    # that closes a state's notes says so, and links the table and the glossary to their places.
+    bits = site["notes.json"]["elsewhere"]
+    assert "".join(b["text"] for b in bits) == (
+        "Notes on the numbers has the notes that apply to every state, a table of the states that links to each one's "
+        "notes, and the terms the month tables use.")
+    anchors = [b["anchor"] for b in bits if b.get("anchor")]
+    assert anchors == ["notes-index", "terms"]
+    app = (REPO_ROOT / "site" / "app.js").read_text()
+    for a in anchors:
+        assert f'{{ id: "{a}" }}' in app, a
+
+
 def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
     doc = _yaml(commands.KNOWN_ISSUES_PATH)
     entries = pages.general_notes(doc["notes"])
-    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects"]
+    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month"]
     words.check_words(entries, "known-issues.yaml notes")
     with pytest.raises(PageError, match="exactly"):
         pages.general_notes([{"id": "abc", "title": "T", "text": "Text.", "link": "#"}])
