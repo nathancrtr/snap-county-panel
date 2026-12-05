@@ -84,8 +84,8 @@ website, the page, prints the two series side by side with the ratio
 between them.
 
 A month whose sum would be meaningless is not compared. If some of the
-state's units are missing, the month's rows carry `partial_month` and
-`fns_partial`. If FNA has no figure for the month, because FNA's series
+state's units are missing, or one is empty because the source printed it
+wrong, the month's rows carry `partial_month` and `fns_partial`. If FNA has no figure for the month, because FNA's series
 starts in October 2019 or because it publishes a month or two after the
 states, the month's rows carry `fns_missing`.
 
@@ -151,7 +151,7 @@ baseline month should select on `series_break` and ignore them.
 ## State by state
 
 The table and notes below are from the panel as built on December 3,
-2026 (Iowa's and Connecticut's rows and notes on December 4), when FNA's
+2026 (Iowa's, Connecticut's and California's rows and notes on December 4), when FNA's
 latest month was August 2026. Each release has later months than the last. Each state's
 note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
@@ -161,7 +161,7 @@ quirk the parser handles.
 | --- | --- | --- | --- | --- |
 | Alabama | 68 units | 2023-01 to 2026-07 | 1.000 | 0 of 43 |
 | Arizona | 15 counties | 2023-01 to 2026-10 | 1.030 | 42 of 44 |
-| California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 28 |
+| California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 27 |
 | Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
 | Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
@@ -250,7 +250,13 @@ and dollars include CFAP too, and every row of the three carries
 dollars separately, without the flag, but those cells are withheld for some
 small counties. The CF 296's caseload counts (cases open, added and closed)
 and its recertifications include CFAP cases and carry the flag as well; its
-application counts do not say whether they do, and carry none.
+application counts do not say whether they do, and carry none. Two of the
+state's county rows repeat other rows and are empty, flagged `source_defect`,
+with the state's own row built from them. Tehama's June 2025 participation
+row is its July row with the dollars multiplied by 100, which put the state's
+June dollars about $205 million high; June 2025 is therefore a partial month
+and is not compared with FNA. Sacramento's renewals in the March 2025 and
+March 2026 reports print Ventura's.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
 month of the federal funding lapse, when the county sum is 7 percent below on

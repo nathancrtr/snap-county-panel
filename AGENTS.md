@@ -191,7 +191,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   Reconciliation sums what is there and flags the month `fns_partial` instead
   of comparing it; `fns_gap` always means a disagreement. Absent units get a
   null `not_reported` row so the county-month grid is complete. Indiana is
-  the first source to use it.
+  the first source to use it. A month in which the parser nulls one unit's
+  persons, households or dollars as a `source_defect` is partial the same
+  way, since the units' sum would be short (California's June 2025, where
+  Tehama's row is a copy of its July row; decided 2026-12-04).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count's definition changed. The panel adds the period
   (`panel.SERIES_BREAKS`): `before_series_break` or `after_series_break` on
