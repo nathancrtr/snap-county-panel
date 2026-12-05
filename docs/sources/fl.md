@@ -12,8 +12,9 @@ below FNA: January 2023 (persons 1.2% below, households 0.4%; no flag); November
 December 2024, after Helene and Milton (4.5 to 10% below; `disaster_period`, decided
 2026-10-12, and `fns_gap`); and June 2026 (persons 3.1% below, households 4.6%; `fns_gap`),
 on an FNA figure unchanged since it was first published. Benefit dollars never set
-`fns_gap`. FNA's dollars dip in July 2023, April 2024, June 2024 and February 2026 while
-Florida's do not, and July 2023 and November and December 2024 carry `fns_benefits_diverge`.
+`fns_gap`. FNA's dollars dip furthest in July and August 2023, April and June 2024 and
+February 2026, when Florida's run 5 to 88 percent above them, and July 2023 and November
+and December 2024 carry `fns_benefits_diverge`.
 Florida's `persons_fa_only` stays; neither the workbook nor the page that links it defines
 it (DCF's policy manual not searched).
 
@@ -168,14 +169,14 @@ filled, or a filled month after an empty one; a county cell that is text,
 negative, non-integer, or (issuance) finer than cents; Lookup codes other than
 1-67 or a name that is not a Florida county.
 
-**Reconciliation against FNA** (`snap-panel build`, FNA vintage 2026-10-02;
-FNA has no Florida figure yet for July and August 2026):
+**Reconciliation against FNA** (`snap-panel build`, FNA vintage 2026-12-03; 44 months,
+January 2023 to August 2026):
 
-| measure | ratio range | fns_gap months |
+| measure | ratio range | months outside 2% (`fns_gap` on persons and households only) |
 |---|---|---|
 | persons | 0.901-1.014 | 2024-11, 2024-12, 2026-06 |
 | households | 0.930-1.015 | 2024-11, 2024-12, 2026-06 |
-| benefits_usd | 0.864-1.879 | 2023-07, 2023-08, 2023-09, 2024-04, 2024-06, 2024-11, 2024-12, 2025-10, 2026-02 |
+| benefits_usd | 0.864-1.879 | 2023-07, 2023-08, 2023-09, 2024-04, 2024-06, 2024-11, 2024-12, 2025-10, 2026-02, 2026-07, 2026-08 |
 
 In the months within tolerance DCF's persons run 0.1 to 1.4% above FNA and its households
 0.3 to 1.5% above, except January 2023, when DCF is below FNA (persons 1.2%, households 0.4%).

@@ -142,7 +142,7 @@ Found while building, beyond sections 1-7:
 - The statewide issuance cell is a typed whole-dollar figure in some months. June 2025:
   `123043091.0` against a county sum of $123,043,091.09. The parser checks issuance
   against the county sum at whole-dollar precision and every count exactly; a mismatch
-  raises. All 32 months pass.
+  raises. All 34 caseload months to October 2026 pass.
 - `-` appears in the public assistance cases and clients columns for San Juan (2025-01,
   2025-09, 2025-12, 2026-01, 2026-09) and Hinsdale (2025-01). The county's total equals its
   non-PA figure each time, so it reads as zero, but it is stored as null with flag

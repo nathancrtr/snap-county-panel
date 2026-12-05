@@ -94,7 +94,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   1,098,247 bytes): "2025 September Preliminary" (SNAP 65,022) and **"2025 July
   Preliminary" (SNAP 67,313; Anchorage/Mat-Su 131,601, Gulf Coast 26,699,
   Interior 27,074, Northern 11,075, Southeast 20,358, Southwest 24,577 for all
-  programs)**. That is the only Wayback capture of this URL
+  programs)**. That is the only edition the Wayback Machine holds at this URL
   (`http://web.archive.org/cdx/search/cdx?url=health.alaska.gov/media/b54gx4ic/dpa-dashboard.pdf&collapse=digest&output=json`).
 - The older URL `https://health.alaska.gov/dpa/Documents/dpa/Dashboard/DPA-Dashboard.pdf`
   has 13 distinct captures from 2022-07-21 to 2024-11-12, then a 301
@@ -115,11 +115,13 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   2026-10-13. The 2025-11 capture held different months. Each month's figures
   survive only as long as the file isn't replaced (the project keeps no copy,
   because nothing in the pipeline reads it), and Wayback has a single
-  capture since the 2025 move to `/media/`.
+  edition since the 2025 move to `/media/`.
   Rechecked 2026-12-04: replacement is not monthly. Wayback's seven captures from
-  2025-11-16 to 2026-04-23 are all the edition of 2025-11-04 (September and July
-  2025), so no edition was posted for more than five months. The later editions
-  known are those of 2026-10-14 and 2026-11-07 (July and September 2026). At the old
+  2025-11-16 to 2026-04-23 all have one digest, the edition last modified 2025-11-04
+  (September 2025 Preliminary and July 2025 Preliminary), so no edition was posted for
+  more than five months. The later editions known, dated the same way by their
+  Last-Modified header, are those of 2026-10-14 (August 2026 Preliminary and June 2026
+  Final) and 2026-11-07 (September 2026 Preliminary and July 2026 Final). At the old
   address one edition (September 2024 Preliminary, July 2024 Final) was served
   unchanged from 2024-11-12 to 2025-03-09. The months in between may never have been
   posted.
@@ -135,11 +137,14 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
 - The only sub-state SNAP counts seen in searches were Census SAIPE annual
   borough/census-area series republished on FRED (e.g.
   https://fred.stlouisfed.org/data/CBR02110AKA647NCEN). They were not opened on
-  2026-10-15. They are Census's inputs to its SAIPE model, for most states a July
-  count of SNAP recipients by county, here by borough or census area. Census's SAIPE
-  documentation says the counts come from USDA where it has them and otherwise
-  directly from state offices, and FNA's county file has a single statewide row for
-  Alaska, so these very likely come from DPA. The newest year was not checked (a
+  2026-10-15. They are Census's inputs to its SAIPE model, by borough or census area.
+  Census's SAIPE documentation says it takes county counts of SNAP participants, for
+  most states in July, from USDA where it has them and otherwise directly from state
+  offices. It then scales the county values to the state's 12-month average, and in
+  Alaska and Hawaii it removes the recipients made eligible by those states' more
+  lenient rules. The published borough figures are therefore adjusted model inputs,
+  not DPA's counts. FNA's county file has a single statewide row for Alaska, so the
+  counts behind them very likely come from DPA. The newest year was not checked (a
   Wayback copy of the Juneau series runs to 2021). A
   2023 SNAP-Ed needs assessment PDF
   (https://health.alaska.gov/dpa/Documents/dpa/programs/Nutrition/SNAP-ED/Alaska-2023-SNAP-Ed-Needs-Assessment.pdf)
