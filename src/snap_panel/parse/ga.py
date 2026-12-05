@@ -32,37 +32,38 @@ them or shows another:
 
 - ABSENT_MONTHS. April 2023 has no row for any county. Every county gets a
   null row flagged `not_reported` for each measure.
-- COPIED_ISSUANCE. In December 2021 and May 2024 every county's issuance
-  equals the month before's to the dollar, while its households differ (in
-  all 159 counties in December 2021, in 157 in May 2024). The table's
-  per-household figure tells the two months of a pair apart. It is one
-  statewide figure, the same on every county's row of a month, and in 77 of
-  the 80 months from October 2019 it equals the month's statewide dollars
-  over its statewide households, to the rounding. In each pair one month
-  fits and the other does not: November 2021 fits (the dollars give $497.18
-  a household, the figure is 497) and December 2021 does not ($486.64
-  against 495); May 2024 fits ($382.61 against 383) and April 2024 does not
-  ($388.27 against 381). So December 2021 holds November's dollars and
-  April 2024 holds May's, read on the inference that the figure was
-  computed from the dollars the agency meant to print. A month's dollars
-  fit the figure of the month beside it by chance in 3 of 144 tries. Only
-  the copy is null with `source_defect`, `benefits_usd` in December 2021
-  and April 2024 in every county; November 2021 and May 2024 keep the
-  dollars the table prints (decided 2026-12-04). FNA's dollars do not
-  settle either pair: the state's run 0.884 to 1.101 of FNA's from October
-  2021 to January 2022, and FNA's April 2024 is itself high per household
-  ($393 against $357 in March and $367 in May). Read this way November
-  2021 is 0.967 of FNA's dollars and May 2024 is 1.013.
+- COPIED_ISSUANCE. In November and December 2021, and again in April and
+  May 2024, every county prints the same dollars in both months, while its
+  households differ (in all 159 counties in 2021, in 157 in 2024). The
+  table's per-household figure tells which month of a pair the dollars
+  belong to. It is one statewide figure, the same on every county's row of
+  a month, and in 77 of the 80 months from October 2019 it fits the month's
+  statewide dollars over its statewide households (below). In each pair one
+  month fits and the other does not: November 2021 fits (the dollars give
+  $497.18 a household, the figure is 497) and December 2021 does not
+  ($486.64 against 495); May 2024 fits ($382.61 against 383) and April 2024
+  does not ($388.27 against 381). So December 2021 holds November's dollars
+  and April 2024 holds May's. That is inferred, on the reading that the
+  figure was computed from the dollars the agency meant to print; the two
+  copies' figures are not their neighbors' (495 beside 497 and 493, 381
+  beside 379 and 383), so they were computed from dollars the table does
+  not print. A month's dollars fit the figure of the month beside it by
+  chance in 1 of 144 tries. Only the copy is null with `source_defect`,
+  `benefits_usd` in December 2021 and April 2024 in every county; November
+  2021 and May 2024 keep the dollars the table prints (decided 2026-12-04).
+  FNA's dollars are silent on both pairs (docs/sources/ga.md).
 
-"Fits" means the figure is within half a dollar of the month's statewide
-dollars divided by its statewide households, computed exactly. From October
-2019 the table prints the figure in one of two forms: a whole number of
-dollars in 68 months, each the ratio rounded to the nearest dollar, and
-unrounded in 12 (October 2019 to March 2020, January to March 2023, April to
-June 2025), each within a tenth of a cent of the ratio. Within half a dollar
-takes in both. At an exact half both neighboring dollars fit, since no month
-shows which way the report rounds a half. The copies miss by $8.36
-(December 2021) and $7.27 (April 2024).
+"Fits" depends on the figure's form. From October 2019 the table prints it
+as a whole number of dollars in 68 months, 65 of them the ratio rounded to
+the nearest dollar (the other three are the misses), and unrounded in 12
+(October 2019 to March 2020, January to March 2023, April to June 2025),
+each within $0.00054 of the ratio. The parser tells the forms apart by
+value: a figure with no fractional part is taken as rounded to the dollar
+and fits when it is within half a dollar of the ratio, computed exactly; at
+an exact half both neighboring dollars fit, since no month shows which way
+the report rounds a half. Any other figure is taken as unrounded and fits
+when it is within a cent. The copies miss by $8.36 (December 2021) and
+$7.27 (April 2024).
 
 For each named pair exactly one month must fit, and the one that does not
 must be the one named as the copy: the parse is refused when both fit, when
@@ -73,21 +74,20 @@ not a number.
 A month outside the named pairs whose figure does not fit is not refused
 and nulls nothing, but `parse ga` reports it (`misfits`). In the capture of
 2026-12-04 that is December 2024 alone, by $0.99 or 0.25 percent ($394.99
-against 394, November's figure too), and no county's dollars repeat
-November's. A miss of that size
-has no copy behind it, and a statewide figure that misses does not say
-which county's dollars are wrong, or whether the dollars are wrong at all
-rather than the figure. The parser would have nothing to null, and a
-refusal would stop every later parse over a figure the panel does not
-publish. The named pairs differ: there every county's dollars repeat the
-month before's to the dollar, and the figure says only which month of the
-pair they belong to.
+against 394, which is November's figure too), and no county's dollars
+repeat November's. A statewide figure that misses does not say which
+county's dollars are wrong, or whether the dollars are wrong at all rather
+than the figure, which the table has carried unchanged from month to month
+before. The parser would have nothing to null, and a refusal would stop
+every later parse over a figure the panel does not publish. The named pairs
+differ: there every county prints the same dollars in two months, and the
+figure says only which of the two they belong to.
 
 A repeat in fewer than every county is not refused and nulls nothing, but
 `parse ga` reports it: any month from FIRST_MONTH in which REPEAT_SHARE or
 more of the counties (40 of 159) print the month before's households, or
 its dollars, exactly (`repeats`). In the capture of 2026-12-04 no month
-from October 2019 comes near it: outside the two named copies at most 9
+from October 2019 comes near it: outside the two named pairs at most 9
 counties repeat their households, and one county its dollars. In May 2024,
 beside the copied dollars, 2 counties' households repeat too.
 
@@ -97,8 +97,8 @@ twice; a name that is not a Georgia county; a month name or year that is
 not one; calendar fields that disagree with the month; a count that is not
 a whole number; a month with a county missing; a month absent that is not
 named, or a named one that is present; a table that starts after
-FIRST_MONTH; a repeat of issuance that is not named, or a named one that
-no longer repeats; a per-household figure that differs between a
+FIRST_MONTH; a pair of months with the same issuance in every county that
+is not named, or a named one that no longer has it; a per-household figure that differs between a
 month's rows or is not a number; and a named pair in which the month that
 does not fit the figure is not the named copy alone.
 """
@@ -124,14 +124,16 @@ MEASURES = ("households", "benefits_usd")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 PRINTED_AS = {"Dekalb": "DeKalb"}  # the table's spelling -> the Census name
 ABSENT_MONTHS = ("2023-04",)  # in no county's rows
-# Each pair of months in which every county's issuance is the same, and the one of the two that holds
-# the copy: the month whose dollars do not fit its own per-household figure (`fits`).
+# Each pair of months in which every county prints the same issuance in both, and the one of the two
+# that holds the copy: the month whose dollars do not fit its own per-household figure (`fits`).
 COPIED_ISSUANCE = {("2021-11", "2021-12"): "2021-12", ("2024-04", "2024-05"): "2024-04"}
-# A per-household figure fits a month when it is within this of the statewide dollars over households.
-FIT = Fraction(1, 2)
+# How far a per-household figure may be from the statewide dollars over households and fit: half a
+# dollar for a figure rounded to the dollar (a whole number), a cent for an unrounded one.
+FIT_ROUNDED = Fraction(1, 2)
+FIT_UNROUNDED = Fraction(1, 100)
 # A month in which this share of the counties or more repeat the month before's households or
 # dollars exactly is reported by `parse ga` (`repeats`). A quarter, 40 of 159: at most 9 counties
-# repeat either in any month of the 2026-12-04 capture outside the two named copies.
+# repeat either in any month of the 2026-12-04 capture outside the two named pairs.
 REPEAT_SHARE = 0.25
 
 
@@ -170,9 +172,9 @@ def _month(r: dict[str, object], where: str) -> str:
     return f"{year:04d}-{m:02d}"
 
 
-def _repeating() -> list[str]:
-    """The later month of each named pair: the month whose issuance repeats the month before's."""
-    return sorted(later for _, later in COPIED_ISSUANCE)
+def _later_months() -> set[str]:
+    """The later month of each named pair, where `repeats` would see the pair's dollars as a repeat."""
+    return {later for _, later in COPIED_ISSUANCE}
 
 
 def _figure(v: object, where: str) -> Fraction:
@@ -187,8 +189,9 @@ def _figure(v: object, where: str) -> Fraction:
 
 
 def fits(households: int, dollars: int, figure: Fraction) -> bool:
-    """Whether a month's per-household figure is within FIT (half a dollar) of its dollars over its households."""
-    return abs(figure - Fraction(dollars, households)) <= FIT
+    """Whether a month's per-household figure fits its dollars over its households: within half a dollar when
+    the figure is a whole number (rounded to the dollar), within a cent when it is not (unrounded)."""
+    return abs(figure - Fraction(dollars, households)) <= (FIT_ROUNDED if figure.denominator == 1 else FIT_UNROUNDED)
 
 
 def misfits(sums: dict[str, tuple[int, int, Fraction]], first_month: str = FIRST_MONTH) -> list[tuple[str, Fraction, Fraction]]:
@@ -203,8 +206,8 @@ def misfits(sums: dict[str, tuple[int, int, Fraction]], first_month: str = FIRST
 
 def repeats(cells: dict[str, dict[str, tuple[int, int]]], first_month: str = FIRST_MONTH) -> list[tuple[str, str, int, int]]:
     """(month, measure, counties repeating, counties) for each month from `first_month` in which REPEAT_SHARE
-    or more of the counties print exactly the month before's figure. The named copies' dollars are left out:
-    the parser already nulls them."""
+    or more of the counties print exactly the month before's figure. The named pairs' dollars are left out:
+    the parser already checks them."""
     out = []
     for month in sorted(cells):
         prev = _prev(month)
@@ -212,7 +215,7 @@ def repeats(cells: dict[str, dict[str, tuple[int, int]]], first_month: str = FIR
             continue
         shared = sorted(set(cells[month]) & set(cells[prev]))
         for i, measure in enumerate(MEASURES):
-            if measure == "benefits_usd" and month in _repeating():
+            if measure == "benefits_usd" and month in _later_months():
                 continue
             n = sum(cells[month][c][i] == cells[prev][c][i] for c in shared)
             if shared and n >= REPEAT_SHARE * len(shared):
@@ -262,13 +265,6 @@ def parse(
         missing = sorted(set(counties) - set(by_county))
         if missing:
             raise ParseError(f"{label} {month}: counties missing: {missing}")
-    copied = [
-        m for prev, m in zip(calendar, calendar[1:])
-        if prev in cells and m in cells and all(cells[m][c][1] == cells[prev][c][1] for c in counties)
-    ]
-    if copied != _repeating():
-        raise ParseError(f"{label}: months whose issuance repeats the month before's in every county are {copied}, expected {_repeating()}")
-
     # The per-household figure: one per month, checked against the month's statewide dollars over households.
     sums: dict[str, tuple[int, int, Fraction]] = {}
     for month, by_county in sorted(figures.items()):
@@ -276,13 +272,25 @@ def parse(
         if len(distinct) != 1:
             raise ParseError(f"{label} {month}: the per-household figure differs between counties: {[float(f) for f in distinct]}")
         sums[month] = (sum(hh for hh, _ in cells[month].values()), sum(usd for _, usd in cells[month].values()), distinct[0])
-    for pair, copy in COPIED_ISSUANCE.items():  # both months have rows: the repeat check above found the pair
+
+    def said(month: str) -> str:
+        hh, usd, fig = sums[month]
+        return f"{month} {'fits' if fits(hh, usd, fig) else 'does not fit'} its figure ({float(Fraction(usd, hh)):.2f} against {float(fig):g})"
+
+    copied = [
+        (prev, m) for prev, m in zip(calendar, calendar[1:])
+        if prev in cells and m in cells and all(cells[m][c][1] == cells[prev][c][1] for c in counties)
+    ]
+    if copied != sorted(COPIED_ISSUANCE):
+        raise ParseError(
+            f"{label}: pairs of months printing the same issuance in every county are {copied}, expected {sorted(COPIED_ISSUANCE)}; "
+            + "; ".join(said(m) for pair in sorted(COPIED_ISSUANCE) for m in pair if m in sums))
+    for pair, copy in COPIED_ISSUANCE.items():  # both months have rows: the check above found the pair
         misfit = [m for m in pair if not fits(*sums[m])]
         if misfit != [copy]:
-            read = "; ".join(f"{m}: {float(Fraction(usd, hh)):.2f} against {float(fig):g}" for m in pair for hh, usd, fig in [sums[m]])
             raise ParseError(
                 f"{label}: of the copied pair {list(pair)}, the months whose dollars do not fit the per-household figure are "
-                f"{misfit}, expected ['{copy}'], the month named as the copy ({read})")
+                f"{misfit}, expected ['{copy}'], the month named as the copy: " + "; ".join(said(m) for m in pair))
 
     if log is not None:
         found = repeats(cells, first_month)
@@ -292,7 +300,7 @@ def parse(
         if not found:
             log(f"{label}: no month from {first_month} repeats the month before's households or dollars in "
                 f"{math.ceil(REPEAT_SHARE * len(counties))} or more of the {len(counties)} counties, apart from the dollars of "
-                f"the named pairs, which repeat in {_repeating()}")
+                f"the named pairs {sorted(COPIED_ISSUANCE)}")
         off = misfits(sums, first_month)
         for month, ratio, figure in off:
             log(f"{label} {month}: the statewide dollars over households, {float(ratio):.2f}, do not fit the table's per-household "
