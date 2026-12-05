@@ -25,8 +25,9 @@ county or tribe they received benefits in but once statewide. It is emitted as
 unit `wi:state` with flag `state_total`, never derived from the units, and a
 persons or households unit sum below it raises (the footnote only allows the
 sum to be greater). `mover_excess` reports the difference. Benefits have no
-such duplication; the unit sum differs from the total by under $50, which is
-not checked.
+such duplication; the unit sum equals the total to the cent through November
+2025 and is up to $66 below it from December 2025, where DHS typed the total
+instead of summing it. The difference is not checked.
 
 Benefit cells are dollars with cents in places (and float noise in the total),
 stored as whole dollars rounded half up, as every other source's benefits_usd.

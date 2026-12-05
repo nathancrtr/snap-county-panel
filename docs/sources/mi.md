@@ -88,7 +88,7 @@ Page 77 runs to Gratiot, page 78 Hillsdale to Montcalm, page 79 Montmorency to W
 
 ## Pipeline notes (2026-10-13)
 
-Built on branch `mi-pipeline`: `fetch/mi.py`, `crosswalk/mi.py`,
+Built: `fetch/mi.py`, `crosswalk/mi.py`,
 `parse/mi.py`, `commands/mi.py`, `tests/test_mi.py`.
 
 **Archive.** All 44 Green Books from January 2023 to August 2026 were

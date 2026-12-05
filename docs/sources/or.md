@@ -5,7 +5,9 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 ## In brief
 
 Reconciled 2026-10-07; the facts below were decided 2026-10-12. Oregon persons run 5 to 7%
-below FNA while households and benefits match.
+below FNA while households and benefits match. Oregon is fetched by hand with
+`snap-panel fetch or`, not by the weekly job, and the state replaces its file
+in place more often than monthly, so a build between two fetches is not archived.
 
 The dashboard build of 2026-11-13 (archived 2026-12-03, months August 2025 to October 2026)
 adds a column, `unemp`, to `cty`, `sw` and `metrics`: the monthly unemployment rate "from
@@ -43,7 +45,8 @@ From `metrics` (label | tip): `hh` "Total Number of Households" ("SNAP household
 - Fetch: fine. 200 with the project agent on oregon.gov (SharePoint) and on github.io; the GitHub API also answers unauthenticated.
 - One file, replaced monthly, URL carries a build number (`snap_2071_`) that may change. Archive the HTML each run and read the iframe `src` from the landing page rather than hard-coding it.
 - Dashboard text: "Figures come from administrative case records and may be revised." Keep vintages.
-- August 2026 showed a small month-over-month increase after twelve declines ("slight increase between July and August of 2026" on the page) — not an error, but watch it.
+- The landing page's sentences about the latest month disagree with the file it embeds. On 2026-10-07 the page read "Participation increased 0.45% from previous month" and "There was a slight increase between July and August of 2026"; in the file statewide persons fall from 646,910 to 639,261 (1.18 percent), households and benefits fall too, and all twelve month-to-month steps are falls. Read the file, not the page's sentences.
+  - Rechecked 2026-12-04: the sentence is gone from the landing page. The page archived 2026-10-24 printed "increased 1.08%" for September beside a fall of 1.08 percent in the file; the page archived 2026-12-03 prints "decreased 0.374 %" for October beside a fall of 0.53 percent.
 - The page is SharePoint and the iframe is GitHub Pages maintained by one ODHS staff account (`bglass-odhs`); continuity depends on that account.
 
 ## 7. Download check
@@ -61,7 +64,7 @@ From `metrics` (label | tip): `hh` "Total Number of Households" ("SNAP household
 
 ## Pipeline notes (2026-10-07)
 
-Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the archived page; the dashboard is archived as served. The repository's git history is not fetched (Nathan declined revision-history fetching for earlier states), so there is one vintage.
+Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the archived page; the dashboard is archived as served. The repository's git history is not fetched (the maintainer declined revision-history fetching for earlier states), so there is one vintage.
 
 **Coverage.** 2025-08 to 2026-08, 13 months, 36 counties plus `or:state`, 37 units. Ten StateRow measures: `households`, `persons`, `benefits_usd`, `persons_age_0_4`, `persons_age_5_17`, `persons_age_18_59`, `persons_age_60plus`, `persons_students`, `persons_homeless`, `persons_disabled`. The age bands differ from `persons` by 0 to 18 in a county and month; they are carried as published. Students, homeless and disabled overlap the age bands and each other.
 
@@ -81,9 +84,11 @@ Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (
 | households | 0.991 to 1.004 | none |
 | benefits_usd | 0.9998 to 1.0105 | none |
 
-July 2025 (FNA only; Oregon has no value): persons 767,566, households 451,563, benefits $140,140,746. Oregon's August 2025 is persons 726,627 (FNA 763,773), households 447,382 (449,774), benefits $140,277,772 (139,457,100). Statewide `sw` equals the county sum in every month, so there is no internal discrepancy; the persons gap is a definition difference. The worst months are April to June 2026 (0.934 to 0.937).
+July 2025 (FNA only; Oregon has no value): persons 767,566, households 451,563, benefits $140,140,746. Oregon's August 2025 is persons 726,627 (FNA 763,773), households 447,382 (449,774), benefits $140,277,772 (139,457,100). Statewide `sw` equals the county sum in every month. The dashboard says its statewide figures "are built up from the 36 county records", so the equality is not a separate check. The cause of the persons gap is not established (see Open questions). The lowest month is August 2026 (0.929, against FNA's initial figure); before it, April to July 2026 ran 0.934 to 0.937.
 
-**Open questions.** Why `ind` runs 5 to 7% below FNA persons while households match (Oregon says "everyone included on a SNAP case during the month, counted once"; FNA may count by a different date or include persons on cases that do not receive benefits). The August 2026 uptick after twelve declines matches the landing page text. Continuity depends on one GitHub account (`bglass-odhs`); the build number in the file name may change.
+Rechecked 2026-12-04: the shortfall has widened from 4.9 percent in August 2025 to 7.1 percent in August 2026 (against FNA's initial figure), while households stay within 1.5 percent.
+
+**Open questions.** Why `ind` runs 5 to 7% below FNA persons while households match (Oregon says "everyone included on a SNAP case during the month, counted once"; FNA may count by a different date or include persons on cases that do not receive benefits). The landing page's "slight increase between July and August of 2026" is not in the file: August 2026 is the twelfth fall in twelve steps (section 6). Continuity depends on one GitHub account (`bglass-odhs`); the build number in the file name may change.
 
 ## Flag change, 2026-10-12
 

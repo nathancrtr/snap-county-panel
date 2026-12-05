@@ -39,7 +39,7 @@ XLSX (machine-readable) and a 25-page PDF of the same tables. The XLSX has 13 sh
 
 ## 4. Measures
 
-Per unit per month: `Nbr_of_Cases` (cases, i.e. households), `Nbr_of_People` (persons), `Net Expenditure` (USD; integers except Dakota and Hennepin which carry cents). The sheet title says the data "includes stand-alone food issued through SNAP (federally-funded) and MFAP (state-funded), and SNAP and state-funded food issued through MFIP" (MFIP is Minnesota's TANF program; MFAP is the state-funded food program for people ineligible for federal SNAP). So the counts are SNAP plus state-funded food, which will run above FNA.
+Per unit per month: `Nbr_of_Cases` (cases, i.e. households), `Nbr_of_People` (persons), `Net Expenditure` (USD; integers except Dakota and Hennepin which carry cents). The sheet title says the data "includes stand-alone food issued through SNAP (federally-funded) and MFAP (state-funded), and SNAP and state-funded food issued through MFIP" (MFIP is Minnesota's TANF program; MFAP is the state-funded food program for people ineligible for federal SNAP). So the counts are SNAP plus state-funded food. On 2026-10-03 that was expected to put them above FNA; they run below it in every month (*In brief*).
 
 ## 5. Months
 
@@ -52,7 +52,7 @@ Per unit per month: `Nbr_of_Cases` (cases, i.e. households), `Nbr_of_People` (pe
 
 - Bot manager: every HTML page on mn.gov and dcyf.mn.gov redirects curl (project agent, browser agent, and full browser headers) and WebFetch to `validate.perfdrive.com` (Radware). Asset files under `/dhs/assets/` download fine with curl once the URL is known (200, application/pdf and application/vnd.openxmlformats). A real browser was needed to read the landing page.
 - The whole-year file is replaced on every monthly update and the URL changes; `v2`/`v3` suffixes on older years show whole-year revisions. Archive every issue; treat each issue as a vintage of all months it contains.
-- Counts include state-funded food (see §4) — expect a persistent gap above FNA SNAP persons.
+- Counts include state-funded food (see §4). The gap this was expected to open above FNA's persons did not appear. Persons run 1.6 to 3.6% below FNA in every month (*In brief*).
 - `OTHER` row exists (zeros so far); `TOTAL` row has `None` in column A.
 - Tribal units overlap counties; MNPrairie and WPHS are many-to-one.
 - The Internet Archive was offline on 2026-10-03, so no Wayback fallback was checked for the dead URLs.
@@ -133,12 +133,18 @@ every month, with no trend. Persons carry `fns_gap` in 36 of the 39 months and
 households in 35; January to March 2023 are inside the tolerance on both, and
 November 2025 on households.
 Benefits match within 0.5% in most months (July 2025: $72,517,992 against
-FNA $72,185,948, 1.0046) and are 16 to 32% above FNA in April to July 2023
-and April 2024, where FNA's figure dips (as for Florida and Indiana). July
+FNA $72,185,948, 1.0046) and are 10 to 32% above FNA in February, April, May and July 2023
+and April 2024 (12.1, 28.0, 10.0, 31.6 and 16.3%), months where FNA's figure dips
+(as for Florida and Indiana). In four of them Minnesota's figure moves less than 2% from
+the month before. April 2023 is the exception, when Minnesota's dollars fall 42% from
+March and FNA's fall 54%. In June and August
+2023 FNA's figure is the higher one. Minnesota is 4.0% and 8.6% below, and August
+2023 is the one `fns_benefits_diverge` month. July
 2025: 231,053 households (FNA 237,003), 436,518 persons (FNA 451,007). The
 cause of the shortfall is unconfirmed.
 
-**Open questions.** Why persons and households sit 2.5 to 3.5% below FNA
+**Open questions.** Why persons and households sit below FNA (persons 1.6 to 3.6% and households 1.2 to
+3.0% below in each of the 39 months compared, January 2023 to March 2026)
 when the counts include food FNA does not. Whether the three tribal units'
 people also appear in county rows. What the negative OTHER expenditures
 adjust.

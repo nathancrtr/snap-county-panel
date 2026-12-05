@@ -51,16 +51,24 @@ built by hand from office names plus that table. Cook County is one unit.
 
 Households and Persons only (SNAP cases and persons in the month), formatted with
 thousands commas. No benefits, demographics, applications or timeliness on these pages.
-Pre-2020 year pages (2011-2019) instead carry one annual table per year by county with
-`TOTAL` and `NA-SNAP` (non-assistance SNAP) columns for each month, for households and
-for persons.
+Pre-2020 year pages carry annual tables and no month links. 2011 to 2017: two tables a
+year, one for households and one for persons, with a row per county office (a county
+whose office had closed prints "office closed and consolidated with ..." in place of
+counts, 50 rows by 2017); the 2011 and 2012 tables split each month into `TOTAL` and
+`NA-SNAP` (`NA SNAP` in 2012; the pages do not expand the abbreviation). 2018 and 2019:
+one table by office number, the same 53 offices plus `DOWNSTATE`, `COOK COUNTY` and
+`TOTAL STATE` as the monthly pages, with Households and Persons for each month, and a
+list of consolidated offices.
 
 ## 5. Months available
 
 - Monthly "by Servicing Office" pages: January 2020 to August 2026 (checked 2026-10-02;
   August 2026 posted). July 2025 present (TOTAL STATE 1,040,717 households, 1,887,917
   persons; August 2026: 787,374 and 1,435,561).
-- 2011-2019: annual county tables by month (different format and geography).
+- 2011-2017: annual tables by county office and month (another format; a closed office's
+  county carries no counts). 2018-2019: annual tables by servicing office and month, on the
+  same 53 office numbers and summary rows as the monthly pages. None of these is archived
+  or parsed.
 
 ## 6. Hazards
 
@@ -93,8 +101,10 @@ same first two tables (58 and 32 rows) and no third.
 
 ## Parser brief
 
-1. Discover: fetch item 56952, follow "SNAP Data YYYY" links for 2020+, then each
-   "<Month> YYYY - SNAP Data by Servicing Office" link; parse month from link text.
+1. Discover: fetch item 56952, follow "SNAP Data YYYY" links from 2023 (`FIRST_YEAR` in
+   `fetch/il.py`), then each "<Month> YYYY - SNAP Data by Servicing Office" link; the month
+   comes from the link text. The 2020 to 2022 year pages and their 36 month pages are not
+   fetched.
 2. Parse the table whose `summary` starts "SNAP Cases and Persons"; require header
    `Office Number, Office, Households, Persons`.
 3. Rows with a three-digit office number → `source_unit_id` = number; rows DOWNSTATE,
@@ -229,5 +239,8 @@ with `CONSOLIDATED`; a month heading that disagrees with the year page's label.
 - Pope County: decided 2026-10-12, the consolidation table (Massac) stands; the
   locator's answer stays recorded in `LOCATOR_DISAGREES`.
 - The locator map is current. Whether any of the 19 locator-only counties
-  moved between offices since January 2023 is unknown; Wayback captures of the
-  locator could settle it.
+  moved between offices since January 2023 is unknown. The Wayback Machine holds a
+  county page from 2023 on for two of them: Wayne (six captures from 2023-01-27; the
+  first lists the Jefferson County office, as the crosswalk does) and Grundy (one,
+  2025-04-09, not read). It holds none for the other 17 or for Pope (checked
+  2026-12-04; issue #17).

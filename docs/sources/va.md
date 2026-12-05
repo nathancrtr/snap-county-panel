@@ -34,8 +34,13 @@ They were FNA's preliminary and initial months in its file of 2026-10-23; in the
 2026-12-03 those marks are on July and August, and June's figure (750,364 persons) is
 unchanged and unmarked. So June and July are still FNA's first figures, and whether its
 revisions are what bring Virginia down 5 to 10% waits on FNA revising them. August 2026
-does not fit that reading: FNA's initial figure is already 2.1% below the state's
-(`fns_gap`). Benefits run 0.9995 to 1.061
+does not fit that reading: the state's count is already 2.1% above FNA's initial figure
+(`fns_gap`). FNA's file of 2026-12-03 prints January 2026's persons and households
+(721,486 and 376,387) equal to December 2025's, where its files of 2026-10-02 and
+2026-10-23 printed 715,674 and 373,508; January's dollars are the same in all three.
+Virginia's own count does not repeat (794,346 persons in December, 777,246 in January).
+The panel keeps FNA's figures as printed (decided 2026-12-04), which puts the state 7.7% above FNA on persons
+and 6.8% on households, where the earlier figures gave 8.6% and 7.7%. Benefits run 0.9995 to 1.061
 except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.214) and
 August 2026, which is the state's: that month's workbook (run date 09/02/2026, one copy
 archived, 2026-11-16) prints issuance at 2.2 to 3.6 times July's in every locality,
@@ -61,8 +66,13 @@ Statewide NPA issuance cell is $100,000,000 short; both are named in `parse/va.p
   `/media/vdss/benefit-programs/documents/snap/participation-reports/`:
   - `2026/` and `2025/` for the current and previous years;
   - `archived-participation-reports-3yr-only/2024/` for the year before.
-  The folder name says what the page does: a month stays about three years
-  and then leaves, so January 2024 should go when 2027's reports begin.
+  The folder name suggests a three-year limit, and the page holds three
+  calendar years (2024 to 2026 now), so a month would stay two to three
+  years. No month has been seen to leave it. The page also links a "SNAP
+  Participation Reports Archive"
+  (https://www.dss.virginia.gov/archives/benefit-programs-archives/), which
+  on 2026-12-04 linked 36 workbooks, every month of 2021, 2022 and 2023
+  (the 2021 and 2022 files renamed `ARC2026_<name>`).
 - File names give the month, spelled inconsistently: `Jan`, `Feb`, `Mar`,
   `Apr`, `May`, `June`, `July`, `Aug`, `Sept`, `Oct`, `Nov`, `Dec`, then
   `_<YYYY>_Participation_Report.xls`. December 2024 has a hyphen,
@@ -159,8 +169,20 @@ months. The layout is the same in every workbook from January 2023 to July
     carries `fns_gap`.
   - **FNA's two flagged months:** June 2026 (`fns_preliminary`) and July
     2026 (`fns_initial`) are within 0.2%: persons 0.998, households 1.000.
-    So FNA's first figures for Virginia are the state's own count, and its
-    revisions bring persons down 5 to 10%.
+    One reading is that FNA's first figures are the state's own count and
+    its revisions bring persons down 5 to 10%. No archived FNA file shows
+    such a revision. In FNA's file of 2026-10-02, May 2026 was the
+    Preliminary month at 704,588 persons and 367,519 households, already
+    6.3% and 5.9% below the state's, and it has not changed since. June
+    2026 was Initial in that file at the 750,364 persons it still prints.
+    The question is open (issue #6).
+    Rechecked 2026-12-04 against FNA's file of 2026-12-03: June 2026 is
+    unmarked and unchanged, July is Preliminary and unchanged, and August is
+    Initial at 736,146 persons and 381,314 households, 2.0% below the
+    state's (`fns_gap`). The ranges for January 2023 to May 2026 are
+    unchanged. The one Virginia figure that differs between the three
+    archived FNA files is January 2026, which rose from 715,674 persons and
+    373,508 households to exactly December 2025's 721,486 and 376,387.
   - **November 2025:** persons 0.990. FNA's November figure (834,680) is a
     one-month spike above its October (768,115) and December (721,486).
   - **Issuance:** 0.9995 to 1.061 of FNA benefits in every month except two
@@ -199,9 +221,14 @@ months. The layout is the same in every workbook from January 2023 to July
 
 ## 6. Hazards
 
-- **Rolling window.** A month leaves the page about three years after it is
-  posted. The weekly job fetches the page, so each month is archived while it
-  is there.
+- **Rolling window.** The page holds three calendar years. The folder name
+  (`archived-participation-reports-3yr-only`) suggests a month leaves it
+  after that, though none has been seen to. A month that leaves the page
+  stays on VDSS's site: the archive page (section 1) lists 2021 to 2023,
+  and its January 2023 workbook is byte-identical to the Wayback capture
+  the panel reads (the other 35 were not downloaded). `fetch va` does
+  not read the archive page. The weekly job fetches the participation
+  page, so each month is archived while it is there.
 - **November and December 2025 are a different build** (run late, after the
   shutdown months):
   - There is no "For the Month of" line. The month rests on the file name

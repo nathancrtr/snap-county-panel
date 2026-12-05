@@ -10,7 +10,7 @@ from snap_panel import cli
 from snap_panel.crosswalk.tx import build_tx_crosswalk, name_key
 from snap_panel.fetch.tx import filename_for_import, url_for_import
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.tx import MEASURES, STATE_UNIT_ID, csv_month, decode_dashboard_text, is_crosstab, parse_crosstab_csv, parse_dashboard_csv, parse_workbook, read_rows
+from snap_panel.parse.tx import MEASURES, STATE_UNIT_ID, csv_month, decode_dashboard_text, is_crosstab, parse_crosstab_csv, parse_dashboard_csv, parse_workbook, read_rows, workbook_file_month
 
 FIX = Path(__file__).parent / "fixtures" / "tx"
 COUNTIES = Path(__file__).parent / "fixtures" / "census" / "national_county2020_tx.txt"
@@ -218,6 +218,63 @@ def test_workbook_refusals():
         parse_workbook(data, vintage="x", raw_sha256="x", expected_month="2025-06", county_codes_path=COUNTIES)
     with pytest.raises(ParseError, match="neither an .xls nor an .xlsx"):
         parse_workbook(b"not a workbook", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_workbook_file_month_reads_every_archived_name_shape():
+    # Names as archived: a Wayback timestamp, then HHSC's own name with the month cut to three
+    # letters, spelled out, or "sept"; "eligable" in two months of 2024; "by=county" once.
+    assert workbook_file_month("20230727153436_snap-cases-eligible-ind-by-county-sept-2022.xls") == "2022-09"
+    assert workbook_file_month("20250221160433_snap-cases-eligable-ind-county-jan-2024.xls") == "2024-01"
+    assert workbook_file_month("20250901213146_snap-cases-eligible-ind-by=county-june-2025.xls") == "2025-06"
+    assert workbook_file_month("20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx") == "2025-07"
+    assert workbook_file_month("20230727132616_snap-cases-eligible-ind-by-county-march-2023.xls") == "2023-03"
+    assert workbook_file_month("20251028011416_snap-cases-eligible-ind-by-county-aug-2025.xls") == "2025-08"
+    for bad in ("snap-cases-eligible-ind-by-county.xls", "snap-cases-eligible-ind-by-county-fall-2025.xls", "snap-cases-2025-08.xls"):
+        with pytest.raises(ParseError, match="does not end in a month and year"):
+            workbook_file_month(bad)
+
+
+def _command_archive(tmp_path, monkeypatch):
+    """The parse command pointed at an archive under tmp_path, with the Census fixture for the
+    counties: (cmd, store, written)."""
+    import datetime as dt
+
+    from snap_panel.commands import tx as cmd
+    from snap_panel.fetch.archive import archive_bytes
+    from snap_panel.parse import tx as parser
+
+    raw = tmp_path / "data" / "raw"
+    monkeypatch.setattr(cmd, "RAW_DIR", raw)
+    monkeypatch.setattr(cmd, "REPO_ROOT", tmp_path)
+    crosswalk = parser.build_tx_crosswalk
+    monkeypatch.setattr(parser, "build_tx_crosswalk", lambda path=None: crosswalk(COUNTIES))
+    written = {}
+    monkeypatch.setattr(cmd, "report", lambda source_id, rows: written.setdefault(source_id, rows) and 0)
+
+    def store(name: str, data: bytes):
+        return archive_bytes("tx", f"https://example.org/{name}", data, raw_dir=raw, fetch_date=dt.date(2025, 10, 28), filename=name)
+
+    return cmd, store, written
+
+
+def test_parse_command_refuses_a_workbook_whose_title_and_file_name_disagree(tmp_path, monkeypatch):
+    import argparse
+
+    # The August 2025 workbook (title "... August 2025 Benefit Month") archived under July's name.
+    cmd, store, written = _command_archive(tmp_path, monkeypatch)
+    store("20251028011416_snap-cases-eligible-ind-by-county-july-2025.xls", AUG25.read_bytes())
+    with pytest.raises(ParseError, match="july-2025.xls: .*title says 2025-08, the file name says 2025-07"):
+        cmd.parse(argparse.Namespace())
+    assert not written
+
+
+def test_parse_command_reads_a_workbook_whose_title_and_file_name_agree(tmp_path, monkeypatch):
+    import argparse
+
+    cmd, store, written = _command_archive(tmp_path, monkeypatch)
+    store(AUG25.name, AUG25.read_bytes())
+    assert cmd.parse(argparse.Namespace()) == 0
+    assert {r.month for r in written["tx"]} == {"2025-08"}
 
 
 def test_name_keys_join_the_spellings():

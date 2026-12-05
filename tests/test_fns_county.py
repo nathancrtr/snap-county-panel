@@ -107,10 +107,7 @@ def test_code_decoding(jul2025):
     autauga = _one(jul2025, "0100101", "persons")
     assert (autauga.state_fips, autauga.county_fips, autauga.fns_name) == ("01", "01001", "AL EBT AUTAUGA CO FS OFF")
     assert autauga.flags == ()
-    # Two Delaware rows show the county part is not always FIPS: Kent is 001
-    # (FIPS 10001), but New Castle is 002 (FIPS is 10003), so it does not resolve.
-    new_castle = _one(jul2025, "1000235", "persons")
-    assert new_castle.county_fips is None and new_castle.flags == ("unmatched_county",)
+    # Delaware's codes are not FIPS; tests/test_fns_county_delaware.py reads them.
     # Dade's code still carries the pre-1997 FIPS 12025; Census 2020 has Miami-Dade as 12086.
     dade = _one(jul2025, "1202501", "persons")
     assert dade.county_fips is None and "unmatched_county" in dade.flags

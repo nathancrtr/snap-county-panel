@@ -8,6 +8,11 @@ Reconciled 2026-10-07; the facts below were decided 2026-10-12. Wisconsin is wit
 except three 2023 benefits months; August 2026 is a one-month spike in every measure,
 unexplained, and its rows carry `unexplained_spike`.
 
+In the panel as of 2026-12-04, persons and households are within 2% of FNA in every month
+FNA has published, and no row carries `fns_gap`. The three benefits months are March, April
+and September 2023 (1.034, 1.027, 1.026). Dollars do not set `fns_gap`, so those months
+carry no flag.
+
 Wisconsin's eight tribal units other than Menominee have null `county_fips`; Menominee is
 county 55078.
 
@@ -24,7 +29,7 @@ XLSX/XLS (machine-readable) for persons, cases and benefits. Tableau dashboards 
 
 ## 3. Geography
 
-80 units per file plus `State Total*`: 71 counties listed alphabetically (Adams … Wood; `St.Croix` without a space) and 9 tribal units listed after Wood: `Menominee` (the Menominee Tribe administers FoodShare for Menominee County, which is otherwise absent), `Red Cliff`, `Stockbridge-Munsee`, `Potawatomi`, `Lac du Flambeau`, `Bad River`, `Sokaogon Tribe`, `Oneida Nation`, `Lac Courte Oreilles`. Tribal units overlap several counties (Oneida Nation spans Brown and Outagamie), so only Menominee maps to a single FIPS.
+80 units per file plus `State Total*`: 71 counties listed alphabetically (Adams … Wood; `St.Croix` without a space) and 9 tribal units listed after Wood: `Menominee` (the Menominee Tribe administers FoodShare for Menominee County, which is otherwise absent), `Red Cliff`, `Stockbridge-Munsee`, `Potawatomi`, `Lac du Flambeau`, `Bad River`, `Sokaogon Tribe`, `Oneida Nation`, `Lac Courte Oreilles`. Each tribal unit other than Menominee is the caseload of a tribe's own agency, and DHS does not publish where its members live. Its yearly unduplicated file (`https://www.dhs.wisconsin.gov/foodshare/fs-unduplicated-recipients-cy25.xlsx`, read 2026-12-04) heads the same list of units "AGENCY" and says "Tribal members are counted in the county that administers services regardless of their county of residence". So only Menominee, which is also a county, maps to a FIPS code. By Census 2020 reservation land, Oneida spans Brown and Outagamie, and Red Cliff (Bayfield), Sokaogon (Forest) and Stockbridge-Munsee (Shawano) each lie in one county.
 
 Movers: the file's footnote is "* The State Total is an unduplicated count of recipients. Recipients that move within the month may be counted as receiving benefits in more than one county or tribe, but are only counted once statewide. Because of this, the sum of all counties and tribes may be greater than the State Total." Measured: July 2025 units sum 674,463 vs State Total 674,250 (213 over); August 2026 units sum 682,097 vs 674,442 (7,655 over, 1.1%). The index page adds, for the monthly cases and recipients reports, "We count some caseloads in more than one month."
 
@@ -69,7 +74,7 @@ Built: `fetch/wi.py`, `parse/wi.py`, `crosswalk/wi.py`, `commands/wi.py`, `tests
 - The three `fs-*-cy24.xls` files are `.xlsx` packages with an `.xls` name. The parser sniffs the bytes (xlrd for OLE2, openpyxl for zip) and ignores the extension. 2023 is a true `.xls`; `xlrd` was already in `pyproject.toml`.
 - cy26 was extended on 2026-10-07: September 2026 is present (the 2026-10-03 check saw January to August). October to December are None in every row.
 - Widths: assistance 14 columns, recipients 16 (two empty trailing headers), benefits 15 (YTD average and YTD total). Row 3 is `BENEFITS*` in 2023 and `BENEFITS` after. The benefits State Total row is `State Total` (no star), and its cells are formulas in the xlsx files (the cached value is read; a copy saved by openpyxl without `data_only` loses them).
-- Benefit cells: whole dollars mostly, cents in some unit cells, float noise in totals (`193217213.38000003`). Stored as whole dollars, half up. Sum of unit benefits differs from the State Total by $0 to -$50 in every month (the total is the larger by up to $50 from February 2026); not checked.
+- Benefit cells: whole dollars mostly, cents in some unit cells, float noise in totals (`193217213.38000003`). Stored as whole dollars, half up. The unit cells sum to the State Total to the cent in every month through November 2025. From December 2025 the total is a typed number, not a formula; it equals the unit sum in January 2026 and is the larger by $24.00 in December 2025 and by $23.80 to $48.15 in February to September 2026. The parser does not compare them. Rechecked 2026-12-04: in October 2026 (fetched 2026-12-03) the unit sum is $66.00 under the total, so the difference is no longer within $50.
 - The footnote for 2023 and 2024 says "Beginning in July 2021, the State Total is an unduplicated count"; the 2025 on text drops that clause.
 - No unit prints 0 in any month; no cell is text.
 
@@ -91,11 +96,13 @@ FNA state monthly runs to 2026-06, so 2026-07 to 2026-09 are `fns_missing` (9 mo
 | households | 1.0001 to 1.0170 | none | 361,541 / 361,438 (1.0003) |
 | benefits_usd | 1.0000 to 1.0344 | 2023-03 (1.0344), 2023-04 (1.0267), 2023-09 (1.0265) | $109,818,244 / $109,185,052 (1.0058) |
 
-The State Total row alone against FNA: persons 0.9958 to 1.0085, households 1.0000 to 1.0146, benefits 1.0000 to 1.0344 (same three months). July 2025 State Total: 674,250 persons, 361,464 households, $109,818,243. Benefits run above FNA in the same direction as New York and South Carolina (FNA "Cost" is net issuance); the three gap months follow the end of the emergency allotments in February 2023 and are probably the same definitional difference, unconfirmed. The county sum does not equal the State Total for persons and households (that is the movers footnote), so there is no exact internal check as for SC; the check is the sign (unit sum is never below the total) and the benefits sum within $50.
+Rechecked 2026-12-04: the three ratios are unchanged, but the months are not flagged. Since the 2026-10-12 decision benefit dollars never set `fns_gap`, and all three ratios are inside the 0.95 to 1.60 guard for `fns_benefits_diverge`. No Wisconsin row carries either flag.
+
+The State Total row alone against FNA: persons 0.9958 to 1.0085, households 1.0000 to 1.0146, benefits 1.0000 to 1.0344 (same three months). July 2025 State Total: 674,250 persons, 361,464 households, $109,818,243. Benefits run above FNA in the same direction as New York and South Carolina, the direction expected if FNA's "Cost" is net and the state's figure is not. The reading the evidence best supports is that FNA's figure is net of returns and expungements and leaves out some replacements (`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. The three months more than 2% above FNA follow the end of the emergency allotments in February 2023 and are probably the same definitional difference, unconfirmed. The county sum does not equal the State Total for persons and households (that is the movers footnote), so there is no exact internal check as for SC; the only check the parser makes is the sign (a persons or households unit sum below the total is refused). The benefits unit sum is not compared with the State Total; by hand it is within $50 of it through September 2026 and $66 under it in October 2026.
 
 ### Flags and refusals
 
-Flags: only `state_total` (on `wi:state`). No new flag. The parser brief's `unduplicated` was not used, because `state_total` already carries the fact that the row is not a unit sum and the brief for this build named `state_total`. Nothing is `suppressed`, `not_reported` or `preliminary`.
+The parser sets `state_total` on `wi:state` and `unexplained_spike` on every August 2026 row, the 80 units and `wi:state` (decided 2026-10-12). The build adds `shutdown_nov2025` to every November 2025 row and `fns_missing` to the months FNA has not published (September and October 2026 in the build of 2026-12-04). No row carries `fns_gap` or `fns_benefits_diverge`. The parser brief's `unduplicated` was not used, because `state_total` already carries the fact that the row is not a unit sum and the brief for this build named `state_total`. Nothing is `suppressed`, `not_reported` or `preliminary`.
 
 The parser raises `ParseError` naming the file, sheet and cell for: bytes that are neither xlsx nor xls; more than one sheet or a sheet not named `fs-<series>-cy<YYYY>`; moved title rows; no or several `County/Tribe` header rows; a month header that is not the first of the expected month; changed YTD headers or stray header cells; a unit name that is unknown, duplicated or missing, or a unit count other than 80; a row with no name; content below the State Total row other than blanks and a `*` footnote; a non-count, negative or non-integer count; a benefit not in dollars and cents; an empty cell in a published month; values after an unpublished month; a persons or households unit sum below the State Total.
 

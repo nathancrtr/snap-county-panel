@@ -15,7 +15,8 @@ Measures: Nbr_of_Cases -> households, Nbr_of_People -> persons, Net
 Expenditure -> benefits_usd (dollars and cents, stored as whole dollars
 rounded half up). The counts include state-funded food (MFAP, and
 state-funded food through MFIP), which FNA does not count, so every row
-carries `includes_state_funded` and the series is expected to sit above FNA.
+carries `includes_state_funded`. Even so its persons and households sit below
+FNA in every month (docs/sources/mn.md, In brief).
 
 An unpublished month has every unit cell empty and a TOTAL of zeros; it is
 skipped, and must come after every published month. A month with some cells

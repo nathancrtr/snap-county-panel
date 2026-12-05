@@ -16,14 +16,17 @@ gets a ratio and at most one flag, the first of these that applies.
 
 Persons and households are the gate (decided 2026-10-12). They are what the
 panel is for, and in every state that publishes them cleanly they match FNA to
-the person. Benefit dollars are not comparable the same way: every state
-publishes gross issuance by issuance month, while FNA's "Cost" is a net federal
-obligation after returns and expungements, and excludes replacements
-(docs/notes/ny-benefits-gap.md). The steady state is about 1% above FNA, an
-exact match means FNA has not reconciled the month yet, and one-month FNA-side
-dips reach twice the state figure. So benefits keep their ratio in the table,
+the person. Benefit dollars are not comparable the same way: the states
+publish what they issued by issuance month, while FNA's "Cost" reads as a net
+federal obligation after returns and expungements, without replacements; FNA
+does not say which line of its form it publishes (docs/notes/ny-benefits-gap.md).
+In most states the steady state is about 1% above FNA, an exact match means FNA
+has not reconciled the month yet, and one-month FNA-side dips reach twice the
+state figure. So benefits keep their ratio in the table,
 and only a ratio outside BENEFITS_GUARD sets a flag: wide enough to pass every
-known definitional month, narrow enough to catch a dropped or doubled county.
+known definitional month, narrow enough to catch a state total that is far off
+(a missing unit holding more than about 5 percent of the state's dollars, or a
+doubled file). It cannot see a small county dropped or doubled.
 
 Only the three measures FNA publishes are reconciled: persons, households,
 benefits_usd. Component measures (ta_, non_ta_) are left alone. Rows flagged

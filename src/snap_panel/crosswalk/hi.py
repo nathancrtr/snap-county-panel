@@ -2,8 +2,10 @@
 
 BESSD reports four branches. Three are one county each, by island: the Oahu
 Branch is Honolulu County, the Hawaii Branch Hawaii County, the Kauai Branch
-Kauai County. The files say which islands a branch covers, not which counties;
-the mapping is by island and is the panel's.
+Kauai County. The files say which islands a branch covers and name no county
+for these three; the mapping is by island and is the panel's. The workbooks
+and some of the PDFs title the Maui Branch's totals "MAUI COUNTY TOTALS", and
+no file names Kalawao.
 
 The Maui Branch "consists of Maui, Molokai and Lanai" (the files' acronym
 key). Those islands make up Maui County and Kalawao County, which lies on

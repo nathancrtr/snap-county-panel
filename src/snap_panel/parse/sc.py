@@ -10,8 +10,9 @@ benefits. They become six measures:
     households_fytd_avg, persons_fytd_avg, benefits_usd_fytd  fiscal year to date
 
 The FYTD columns are the state's own arithmetic and are wrong in some issues
-(August and December 2025 averages are near double the monthly figures), so
-they are carried as published and never reconciled.
+(August 2025's averages are near double the monthly figures; December
+2025's divide six months' sums by five, a quarter above the monthly figures),
+so they are carried as published and never reconciled.
 
 The state-total row is emitted as unit "sc:state" with county_fips None and
 the flag `state_total`. Its benefit-month measures get `component_mismatch`

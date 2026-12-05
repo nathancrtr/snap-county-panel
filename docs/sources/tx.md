@@ -12,7 +12,7 @@ above FNA on persons and households, 2 to 4% in most months (eight months under 
 2023 the lowest at 1.005; July 2025: 3,521,957 persons against FNA 3,446,051, 1.022; June
 2026 1.040; the state note gives the same range). The ratio runs straight through
 September 2025, the first dashboard month (1.023 in August, 1.028 in September), and no
-county shifts there, so the dashboard's count is the workbooks' and the month is not a
+county shifts there, so nothing shows the count changing with the source and the month is not a
 `series_break` (decided 2026-12-01, issue #15; it was one until then; *The September 2025
 change of source*, below). Benefits run below FNA and far below in January and February 2023, because HHSC
 excludes supplemental issuance and FNA's figure holds the emergency allotments that ended
@@ -198,16 +198,24 @@ lowest dashboard month but inside the guard. August and September 2026 are
 `fns_missing`. The series has 69 `fns_gap` and 10 `fns_benefits_diverge`
 month-measures.
 
+Rechecked 2026-12-04 (FNA's file of 2026-12-03, where August 2026 is FNA's
+initial figure): August 2026 is persons 1.040 (2,832,758 against
+2,724,902), households 1.034 (1,329,745 against 1,285,510), both `fns_gap`,
+and benefits 0.964 ($475,002,087 against $492,799,169), inside the guard.
+September and October 2026 are `fns_missing`. The series has 71 `fns_gap`
+and 10 `fns_benefits_diverge` month-measures.
+
 **Still open.** Why Tableau labels the month "Fiscal Month" when the
 figures are benefit months. The June 2026 ratio (1.040) is the widest
-ordinary month and July's (1.039) holds level; whether the gap widens as
-the caseload falls is worth another look when FNA publishes August and
+since February 2024 (1.048, the widest month apart from July 2023) and the widest of the
+dashboard months, and July and August (1.039 and 1.040) hold level. Whether
+the gap widens as the caseload falls is worth another look when FNA publishes
 September 2026.
 
 ## The September 2025 change of source (2026-12-01)
 
 HHSC published a workbook a month through August 2025 and a dashboard from September
-2025, and the two share no month, so there is no month to match. The parser flagged
+2025, and the two share no published month, so there is no published month to match. The parser flagged
 September 2025 `series_break` on that ground. Issue #15 asked whether any county shifts
 between the last workbook month and the first dashboard month. No county's count jumps.
 
@@ -240,7 +248,7 @@ SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - August 2025 Benefi
 and the dashboard "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by County",
 each with the columns `Number of Cases` and `Number of Eligible Individuals`.
 
-So the source changes that month and nothing shows the count changing with it, and the
+So the source changes that month and none of these checks shows the count changing with it, and the
 month carries no flag (decided 2026-12-01). What rests on it: Texas's and its counties'
 change from July 2025, which compares a workbook month with dashboard months.
 

@@ -3,7 +3,6 @@
 Checked 2026-10-02 (UTC). Agency: Arizona Department of Economic Security (DES),
 Division of Benefits and Medical Eligibility (DBME), Family Assistance Administration.
 Publication: the monthly "Family Assistance Administration Statistical Bulletin" PDF.
-The inventory CSV pointed at Overstreet's Substack post; the DES source is below.
 
 ## In brief
 
@@ -66,8 +65,12 @@ The statewide "SNAP Summary" page (page 3) adds month-over-month and year-over-y
 changes, and from 2026 a "SNAP Timeliness" block (dispositions, timely dispositions,
 timeliness %, expedited dispositions, timely expedited, expedited timeliness %; August
 2026: 51,576 dispositions, 69.7% timely, 93.7% expedited timely). That block is state
-level only. Bulletin footnotes say P-EBT and S-EBT (Summer EBT) dollars are excluded from
-issuance but their families are included in the counts.
+level only. The SNAP Summary page's footnote says P-EBT and S-EBT (Summer EBT) benefits
+"are not SNAP benefits and are excluded", and that "P-EBT/S-EBT families also receiving
+SNAP are included in families, persons, and children, but benefits issued are excluded."
+A family is counted because it receives SNAP; the footnote does not say a family with
+Summer EBT and no SNAP is counted. From June 2024 the same page prints each month's S-EBT
+dollars, families and children; before that the footnote names P-EBT only.
 
 Checks: July 2025 GrandTotal 455,652 households, 908,989 persons, 534,918 adults,
 374,071 children, $162,481,089 issuance (matches Overstreet's 908,989). August 2026
@@ -80,6 +83,10 @@ $82,948,889.
   posted 02/28/2023). Web search surfaces a December 2019 bulletin URL of the same
   pattern, but that URL now returns an HTML page, not a PDF; nothing before 2023 is
   confirmed retrievable.
+  Rechecked 2026-12-04: the Wayback Machine's copy of the Documents Center from
+  2025-10-16 offers Statistical Bulletin years from 2006 to 2025, and its copy from
+  2026-10-22 offers only 2023 to 2026. The Wayback Machine holds the bulletins from May
+  2015 to December 2022 as PDFs, 92 months; none is archived here.
 - Latest: August 2026 (posted 09/21/2026). July 2025 exists. All months Jan 2026 to Aug
   2026 exist. Publication lag is roughly 3 to 7 weeks after month end.
 
@@ -91,6 +98,11 @@ $82,948,889.
   PDFs. The Wayback Machine has no captures of the index or the July 2025 and June 2026
   PDFs (availability API checked 2026-10-02). Archiving needs a browser-driven fetch
   (Playwright with a persistent profile, or a manual download), not httpx.
+  Rechecked 2026-12-04: the Wayback Machine held the July 2025 bulletin from
+  2025-10-19, the same bytes as the archived copy, and the June 2026 one from
+  2026-09-11 under its `?time=` address. It holds 39 of the 46 archived months.
+  October and November 2025, May 2026 and July to October 2026 have no capture, so
+  each new bulletin still needs a browser-driven fetch.
 - File naming changed in Jan 2026 (padding dropped) and Jun 2026 (camel case).
 - Page layout changed: the county detail sat on page 6 in July 2025 (after a "rolling
   10 year view" chart) and on page 5 in August 2026 ("rolling 5 year view"). Locate the
@@ -102,7 +114,8 @@ $82,948,889.
   differ from a first-day download.
 - No revision log. Whether earlier months are restated in later bulletins is unknown;
   each bulletin reports one month plus a chart, so only the vintage archive can tell.
-- The "Issuance" excludes S-EBT; the counts include S-EBT families (footnote). No cell
+- The "Issuance" excludes P-EBT and S-EBT dollars; S-EBT families are in the counts only
+  when they also receive SNAP (footnote, section 4). No cell
   suppression seen (smallest county, Greenlee, prints 203 households in August 2026).
 
 ## 7. Retrieval and structure check
@@ -183,8 +196,9 @@ set). Fixtures: the July 2025 and August 2026 bulletins under
 **Coverage.** 2023-01 to 2026-08, 44 months, no gaps. 15 counties
 (`az:<fips>`) and `az:state` (Grand Total, `state_total`). Measures
 `households`, `persons`, `persons_adults`, `persons_children`,
-`benefits_usd` (TotalIssuance; P-EBT and Summer EBT dollars excluded by
-DES's footnote, their families included in the counts). No other flags.
+`benefits_usd` (Total Issuance; P-EBT and Summer EBT dollars excluded by
+DES's footnote, which counts those families only when they also receive SNAP).
+No other flags.
 
 **Reconciliation against FNA** (`build`, 2023-01 to 2026-06; July 2026
 added below from FNA's vintage of 2026-10-23; August 2026 `fns_missing`).
@@ -210,19 +224,26 @@ on DES's count and 50.8% on FNA's. Which series a reader
 uses matters here more than in any other state; the cause is unconfirmed.
 By county, DES persons fall 33.7% (Apache) to 48.1% (Greenlee) from July
 2025 to August 2026, Maricopa 47.9%: the same roughly uniform pattern the
-Polimetrics Arizona analysis reported, which is the project's starting
-observation.
+PoliMetrics Arizona analysis reported (`overstreet2026` in `docs/literature.md`, which gives
+his range as 38 to 50 percent in all fifteen counties; the range here runs to August 2026),
+which is the project's starting observation.
 Benefits are 0.4 to 1.7% above FNA, rising through 2026, with FNA-side
 dips in August and September 2023 (ratio 1.17, 1.05) and May and June 2024
 (1.05, 1.06), as in Florida and Indiana.
 
 **Open questions.** Why DES and FNA diverge from late 2025, and whether
-the DES count includes a population FNA's does not (the footnote's Summer
-EBT families are one candidate, a state-funded group another). The dollars
-favor the first: from September 2025 to July 2026 DES persons rise from 1.4%
-to 15.9% above FNA's while DES benefits stay 0.6 to 1.7% above, so the people
-DES counts and FNA does not carry almost no SNAP dollars, as families counted
-for Summer EBT would, since the bulletin leaves their dollars out of issuance. What FNA's
+the DES count includes a population FNA's does not. Summer EBT does not
+explain it. The footnote counts only S-EBT families "also receiving SNAP",
+who are SNAP households in FNA's count too, and the bulletins' own S-EBT line
+prints 0 families in each of January to May 2026, when DES persons ran 4.5 to
+10.3% above FNA. The summers of 2024 and 2025 (250,695 and 51,074 S-EBT
+families in July) left the ratio at 1.031 and 1.030. A state-funded group is
+a guess with no source behind it. From September 2025 to July 2026 DES persons
+rise from 1.4% to 15.9% above FNA's while DES benefits stay 0.8 to 1.7% above;
+the difference in persons grew by 57,068 and the difference in dollars by
+$119,673. Either DES counts people with little or no SNAP benefit that FNA
+does not, or FNA's person count is low while its dollars are complete; neither
+file says which. What FNA's
 March 2026 households figure is. The statewide SNAP Summary page (§4) is not
 parsed; it would give a second internal check and, from 2026, the
 timeliness block.

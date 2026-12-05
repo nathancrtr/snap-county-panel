@@ -14,14 +14,17 @@ counties.
 ## In brief
 
 South Dakota (dashboard, 64 months, 2021-07 to 2026-10; 39 Wayback PDFs, 2023-01 to 2026-03,
-as the check) takes the Power BI dashboard as its series (decided 2026-10-15): one live
-vintage, recomputed on every refresh, so each `fetch sd` is a new vintage of the whole
-series. It runs above FNA in every month but one: households 1.0007 to 1.0035 and persons
+as the check) takes the Power BI dashboard as its series (decided 2026-10-15). The dashboard serves one live
+version of the whole series, so each `fetch sd` stores every month again and the panel's
+rows carry the date of the latest pull. No past month has been seen to change. The three
+archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,
+which added October 2026 and left the 63 earlier months identical in every county and
+measure. Whether DSS revises past months is not known. The dashboard runs above FNA in every month but one: households 1.0007 to 1.0035 and persons
 1.0008 to 1.0039, so no month carries `fns_gap` (July 2025: 75,056 persons and 37,591
 households against FNA 74,956 and 37,543, ratio 1.0013). The PDFs equal FNA persons in 38 of
-39 months and households in 37: FNA publishes the PDF's count, and the dashboard's later
-recount is 0.1 to 0.3% higher statewide and differs by county in both directions
-(`docs/sources/sd.md`). December 2025 is FNA-side: FNA repeats November's figures (persons
+39 months and households in 37: FNA publishes the PDF's count, and the dashboard's count for the
+same month is 0.1 to 0.3% higher statewide and differs by county in both directions
+(Pipeline, below); the cause is not documented. December 2025 is FNA-side: FNA repeats November's figures (persons
 ratio 0.998). Benefits, from the dashboard's per-case payment measure, run 0.994 to 1.041 of
 FNA except July 2021 (0.703, `fns_benefits_diverge`: FNA has $16.2 million against $11.4
 million and falls to $10.9 million in August, probably emergency allotments, which the
@@ -73,7 +76,8 @@ August: persons 1.0029). The PDF's adults and children are carried for its month
 ## 6. Hazards
 
 - **Retention and removal.** All SNAP PDFs were removed from dss.sd.gov in mid-2026 (404 for every year tried), and the index block is commented out. Months before April 2026 exist only in the Wayback Machine. April 2026 exists nowhere as PDF.
-- **Dashboard values are live and revised.** The model is refreshed (last 2026-10-14T21:37:49 UTC) and recomputes past months. Its counts run slightly above the PDFs for the same month: July 2025 +48 households / +100 persons (0.13%); January 2023 34,564 / 71,504 against the PDF's 34,507 / 71,390; March 2026 35,643 / 70,070 against 35,595 / 69,955. County cells differ by a few units (Beadle July 2025: dashboard 1,093 / 2,304, PDF 1,096 / 2,309). The cause (later extract, retroactive benefits, filter definitions) is not documented. Treat the two as separate vintages and do not splice them without a reconciliation step. Each dashboard pull is a new vintage.
+- **Dashboard values are live.** The model is refreshed (last 2026-10-14T21:37:49 UTC) and recomputes past months. Its counts run slightly above the PDFs for the same month: July 2025 +48 households / +100 persons (0.13%); January 2023 34,564 / 71,504 against the PDF's 34,507 / 71,390; March 2026 35,643 / 70,070 against 35,595 / 69,955. County cells differ by a few units (Beadle July 2025: dashboard 1,093 / 2,304, PDF 1,096 / 2,309). The cause (later extract, retroactive benefits, filter definitions) is not documented. Treat the two as separate vintages and do not splice them without a reconciliation step. Each dashboard pull is a new vintage.
+  Rechecked 2026-12-04: the model was refreshed again on 2026-11-16, which added October 2026. No past month changed. The pulls of 2026-10-15, 2026-10-24 and 2026-12-03 agree in every county and measure for the 63 months July 2021 to September 2026 (4,158 county-months, three measures). That the dashboard recomputes past months was inferred from the gap to the PDFs and has not been observed.
 - **No sanctioned export.** `exportDataMode: None`. The querydata endpoint is undocumented, can change without notice, and needs the resource key in a header. It answered the project agent without challenge. The `-redirect` cluster host returns 403; use the `-api` host.
 - No user-agent or Cloudflare blocking on dss.sd.gov, web.archive.org or the Power BI hosts (project agent throughout).
 - PDF text layer: pdfplumber splits the dollar column with stray spaces ("$ 1 4,864,904", "$ 4 18,407" in July 2025; "$ 9 ,283", "$ 3 ,196,359" in March 2026; none in January 2023 "$13,882,437"). Strip spaces after `$` before parsing. The count columns were not split in the three files checked.
