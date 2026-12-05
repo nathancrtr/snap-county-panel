@@ -137,9 +137,7 @@ tests:
   above" fails at a month 0.4 below. Figures are rounded as a reader
   rounds them, half away from zero.
 - **A sentence is data.** Every label, caption and paragraph the new
-  pages print about the data is built in Python and carried in the JSON;
-  the page's fixed wording (its navigation, the report form, Not found) is
-  in `site/app.js`. The build
+  pages print is built in Python and carried in the JSON. The build
   refuses one that carries a flag's code name, "unit", "jurisdiction",
   "funding lapse" or "flagged", and a flag with no phrase in
   `site/words.py` `FLAG_PHRASES`.
@@ -214,9 +212,10 @@ is the latest count, with its month.
 
 *Replaced 2026-12-03.* The three levels of 2026-10-23 (the national path,
 the tile grid, the state's path and strip, the unit's path against its
-state and the nation) are replaced by the pages below. Every sentence
-about the data they print is a field of the JSON (*Data contract*); the
-page formats numbers and composes nothing a reader could quote.
+state and the nation) are replaced by the pages below. Every sentence,
+label and caption they print is a field of the JSON (*Data contract*);
+the page formats numbers and indexes a county to 100, and composes
+nothing a reader could quote.
 
 The header on every page carries the site's name, three links (States,
 Notes on the numbers, Get the data) and the search box, which is left off
