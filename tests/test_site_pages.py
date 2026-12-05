@@ -289,7 +289,7 @@ def test_a_built_notes_section_reads_a_both_check_over_persons_and_households():
     # 500). A sentence giving one range for the two, "0 to 4 percent above", is checked over
     # both, and "the same as FNA's" fails on households though persons bear it out.
     def notes(checks):
-        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio_check": {"both": checks}}}
+        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio": "Alabama's count runs 0 to 4 percent above FNA's.", "ratio_check": {"both": checks}}}
     _build(_inputs(notes=notes([{"between": [0, 4], "side": "above", "months": ["2025-06"]}])), ALL)
     with pytest.raises(SiteDataError, match="ratio_check.both"):
         _build(_inputs(notes=notes([{"same": True, "months": ["2025-06"]}])), ALL)
@@ -2339,9 +2339,9 @@ def test_the_hand_written_note_opens_the_comparison_only_where_it_is_about_the_c
     no_key = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
     with pytest.raises(SiteDataError, match=r"\[ya\] state-notes.yaml needs ratio_leads"):
         _build(_inputs(notes={**P_NOTES, "ya": no_key}), ALL)
-    follows = _notes_with("ya", ratio_leads=False, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    follows = _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=False, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
     assert _section(follows, "ya")["why"]["first"] is False
-    leads = _notes_with("ya", ratio_leads=True, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    leads = _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=True, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
     assert _section(leads, "ya")["why"]["first"] is True
 
 
@@ -2357,9 +2357,9 @@ def test_a_range_is_left_out_only_for_a_note_that_opens_the_comparison(monkeypat
 
     monkeypatch.setattr(pages, "_compared", spy)
     check = {"households": [{"between": [0, 4], "side": "above"}]}
-    _notes_with("ya", ratio_leads=True, ratio_check=check)
+    _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=True, ratio_check=check)
     assert seen["Alabama"] == {"households"}
-    _notes_with("ya", ratio_leads=False, ratio_check=check)
+    _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=False, ratio_check=check)
     assert seen["Alabama"] == set()
     # Left out of the section, the note needs no key.
     omitted = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
