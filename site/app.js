@@ -9,9 +9,9 @@ import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
 import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
 import { notesView, parse } from "./route.js";
+import { METHODS, archiveNote, localCopies, repoHref } from "./links.js";
 
 const DATA = "../data/site/";
-const METHODS = "../docs/methods.md";
 // The report form's labels for the page's measures, as the measure control names them.
 const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
 const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
@@ -48,8 +48,17 @@ const put = (el, ...kids) => el.append(...kids.flat(Infinity).filter((k) => k !=
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A row's page; `measure` where the page it is reached from shows a measure other than its first. */
 const unitHash = (uid, measure) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}${measure ? `?measure=${measure}` : ""}`;
-/** An archived file's address, each part escaped (file names carry spaces). */
-const archived = (path) => `../${path.split("/").map(encodeURIComponent).join("/")}`;
+/** Where links to files of the checkout go: the manifest's GitHub addresses, and which local
+ * copies answer beside the page, asked once per load (site/links.js). Set before each view is built. */
+const LOCAL = localCopies();
+const linking = { links: null, local: null };
+/** An archived file's address: the local copy, the file on GitHub, or null for no link. */
+const archived = (path) => repoHref(path, linking.links, linking.local);
+/** The archive's line, as a note, where this page's archive links go to GitHub. */
+const archiveLine = () => {
+  const note = archiveNote(linking.links, linking.local);
+  return note ? h("p", { class: "table-note" }, note) : null;
+};
 const widthOf = (el) => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 640));
 
 function crumbs(...parts) {
@@ -190,6 +199,7 @@ function buildHome(ctx, { nat, manifest }, main) {
     drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: window.innerWidth > 700 ? 200 : 220, band: home.band, range: ui.range }))),
     c.chart.note || c.chart.source ? h("p", { class: "chart-note" }, c.chart.note, c.chart.note && c.chart.source ? " " : null,
       c.chart.source ? namingFiles(c.chart.source, fnaFiles) : null) : null,
+    c.chart.source && fnaFiles.length ? archiveLine() : null,
     chartTable([
       { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
       { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
@@ -243,7 +253,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   // Getting the data.
   // The sentences are the data's (`home.data`); the citation and the license are the footer's.
   const dl = manifest?.downloads ?? {};
-  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: METHODS, "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
+  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: repoHref(METHODS, linking.links, linking.local), "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
   const data = h("section", { class: "sec getdata", id: "data" },
     h("h2", {}, "Get the data"),
     h("p", {}, home.data.sentence, " ",
@@ -480,7 +490,7 @@ function monthsSection(s, bm, ui) {
   return h("section", { class: "sec", id: "months" },
     secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`),
       h("a", { href: `${DATA}states/${s.source_id}.json`, download: `snap-${s.source_id}.json` }, "Download this state's data (JSON)")),
-    tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), table,
+    tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), page.files.length || page.fna_files?.length ? archiveLine() : null, table,
     withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null);
 }
 
@@ -656,7 +666,7 @@ function buildUnit(ctx, { s, u }, main) {
       spec.note ? h("p", { class: "chart-note" }, spec.note) : null,
       ui.view === "index" ? comparedTable() : null),
     h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
-      filesOnce(once, (p) => fetched.get(p)), table),
+      filesOnce(once, (p) => fetched.get(p)), months.some((r) => r.files.length) ? archiveLine() : null, table),
     page.facts.length ? h("section", { class: "sec", id: "facts" },
       h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text))))) : null);
   return page.title;
@@ -1122,9 +1132,11 @@ async function render({ keepScroll = false } = {}) {
     document.documentElement.dataset.view = ctx.view;
     ctx.ui = uiFor(ctx);
     const [loadFn, build] = VIEWS[ctx.view];
-    const [data, manifest] = await Promise.all([loadFn(ctx), load("manifest.json").catch(() => null)]);
+    const [data, manifest, local] = await Promise.all([loadFn(ctx), load("manifest.json").catch(() => null), LOCAL]);
     if (seq !== renderSeq) return;
     current = { ctx, manifest };
+    linking.links = manifest?.links ?? null;
+    linking.local = local;
     redraws.clear();
     pending.forEach((slot) => lazy?.unobserve(slot));
     pending.length = 0;
