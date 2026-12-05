@@ -68,4 +68,4 @@ No county file exists to download. Files actually fetched and inspected (all und
 
 ## Parser brief
 
-None. There is nothing to parse for the panel. Nebraska could only enter through a public records request to DHHS's Office of Economic Assistance for monthly SNAP households and persons by county from January 2023. Ask whether small cells would be suppressed, given the privacy reason DHHS gave KIDS COUNT. Until then Nebraska contributes no control counties.
+None. There is nothing to parse for the panel. No published route was found. What is left is a request to DHHS's Office of Economic Assistance for monthly SNAP households and persons by county from January 2023, as a public records request or as a data request like the one behind KIDS COUNT's figures, which Voices for Children in Nebraska publishes from DHHS data. Not tried as of 2026-12-04. Ask whether small cells would be suppressed, given the privacy reason DHHS gave KIDS COUNT. Until then Nebraska contributes no control counties.

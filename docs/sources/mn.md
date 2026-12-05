@@ -141,7 +141,8 @@ while Minnesota's series is smooth (as for Florida and Indiana). In June and Aug
 2025: 231,053 households (FNA 237,003), 436,518 persons (FNA 451,007). The
 cause of the shortfall is unconfirmed.
 
-**Open questions.** Why persons and households sit 2.5 to 3.5% below FNA
+**Open questions.** Why persons and households sit below FNA (persons 1.6 to 3.6% and households 1.2 to
+3.0% below in each of the 39 months compared, January 2023 to March 2026)
 when the counts include food FNA does not. Whether the three tribal units'
 people also appear in county rows. What the negative OTHER expenditures
 adjust.
