@@ -105,11 +105,17 @@ because `in` is a Python keyword) one with partial months.
    brief*, and in the table in `docs/methods.md`. A gap over 2 percent is a
    finding to explain, not a bug to fix: say what you know of its cause, and
    say when it is unconfirmed.
-9. **The page.** Give the state an entry in `docs/site/state-notes.yaml`
-   and every new measure, flag or column a one-sentence definition in
-   `src/snap_panel/site/dictionary.py`; `snap-panel site data` refuses
-   without them. A state left off the page is listed, with its reason, in
-   `NO_PAGE` in `src/snap_panel/site/data.py`.
+9. **The page.** Give the state an entry in `docs/site/state-notes.yaml`.
+   `snap-panel site data` refuses the entry without `checked`, the date its
+   sentences were checked. If any of the state's rows is no place (a row of
+   cases with no county, say), it also needs `not_places`, words for each
+   such row. A state whose series has a break also
+   needs `break`, the sentence the page prints for it. Give every new
+   measure, flag or column a one-sentence definition in
+   `src/snap_panel/site/dictionary.py`, which `site data` also requires. Run
+   `snap-panel site geo` first so the state has a map; `site data` checks
+   the map against the state's rows. A state left off the page is listed,
+   with its reason, in `NO_PAGE` in `src/snap_panel/site/data.py`.
 
 A new flag gets a one-sentence definition in `src/snap_panel/site/dictionary.py`
 in the same pull request.

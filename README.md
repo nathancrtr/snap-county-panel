@@ -26,7 +26,7 @@ checks each state's sum against FNA's figure and stacks them into one table.
 | File | What it is |
 |---|---|
 | `panel.parquet` | The panel: one row per unit (county or office, below), month and measure, with its flags (labels marking a caveat on the value), its source, and the SHA-256 (a fingerprint of the exact bytes) of the archived file it was read from. About 3 MB, attached to each release and offered on the page. |
-| `dictionary.json` | Every column, measure and flag defined in one sentence each. Each measure's definition is written from its source; a review on October 28, 2026 read 137 of the 192 against their sources. Attached to each release. |
+| `dictionary.json` | Every column, measure and flag defined in one sentence each. Each measure's definition is written from its source; a review on October 28, 2026 read all 192 against their sources, as 167 entries. Attached to each release. |
 | [snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive) | The archive: every file the project's code reads, as the agency served it (one North Carolina workbook is stored with its record-level sheets removed), and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About 1.2 GB of files (about 600 MB to clone), in its own repository. It is not public yet and opens after this repository; until then the link returns a 404, and `fetch_log.jsonl` is attached to each release. |
 | `docs/methods.md` | How the panel is built and checked, and a section on each state. |
 | `docs/sources/<st>.md` | One note per state, `<st>` being its two-letter postal code: where the files are, what the counts mean, and how the state's monthly count compares with FNA's. |
@@ -37,17 +37,19 @@ state's own unit: an office (Illinois), a district (New York City), a joint
 agency serving several counties (Minnesota, Ohio), a tribal agency
 (Minnesota, Wisconsin) or a branch (Hawaii's Maui Branch covers two
 counties). Some states also print rows that are no place, such as cases
-assigned to no county or counts withheld statewide; they count toward the
-state's total and have no county code. Alabama's is large: its AESAP row
-held 27 percent of the state's households in July 2025. Each state's note, and the crosswalk files in
-`src/snap_panel/crosswalk/`, list the counties each one covers. The panel never splits a unit's count across counties.
+assigned to no county or counts withheld statewide. These rows count toward
+the state's total and have no county code. One can be large. Alabama's row
+for its Elderly Simplified Application Project held 27 percent of the
+state's households in July 2025. Each state's note, and the crosswalk files
+in `src/snap_panel/crosswalk/`, list the counties each unit covers. The
+panel never splits a unit's count across counties.
 
 The measures are persons, households and benefit dollars, plus adults,
 children, applications, denials, closures and renewals where a state prints
-them. Nineteen of the 34 series start in January 2023. New York's runs from
-2002, Montana's from 2017, and four from October 2019; seven start later,
-Oregon's last, in August 2025. `docs/methods.md` has
-each state's months.
+them. Eighteen of the 34 states' series start in January 2023. Seven start
+earlier. New York's starts in 2002, Montana's in 2017, four in October 2019
+and South Dakota's in July 2021. Nine start later, the last of them Oregon's, in
+August 2025. `docs/methods.md` has each state's months.
 
 ## Coverage
 
@@ -85,14 +87,15 @@ inventory CSV has the evidence for each row.
   A month in which some units are missing is flagged `partial_month`. A
   change in what a state counts is flagged `series_break` on the first month
   of the new count.
-- **Every reading is checked.** The code that reads each state's files is
-  tested against values a person read from an archived file. A language
-  model (an AI system) read the county tables of the PDFs the code used as of
-  2026-11-03 without seeing its output, and the two readings agree in every
-  cell both read (`docs/validation/double-read.md`). That covers ten states'
-  reports, to September 2026; Alabama, Hawaii, Kansas, Maryland and Vermont,
-  added since, and the newest reports of seven of the ten have not been read
-  yet. Kelsey
+- **How the readings are checked.** The code that reads each state's files
+  is tested against values a person read from an archived file. As a second
+  check, a language model (an AI system) read the county tables of the PDFs
+  the code used as of November 3, 2026, without seeing the code's output.
+  That covers ten states' reports, to September 2026. In every cell both
+  read, the two readings agree (`docs/validation/double-read.md`). The PDFs
+  of five states added since (Alabama, Hawaii, Kansas, Maryland and Vermont)
+  have not been read this way yet, and neither have the newest reports of
+  seven of the ten. Kelsey
   Pukelis's county-month file (ICPSR 39331), read independently from many of the
   same state publications, agrees with the panel exactly in 14 of the 18
   states the two share, and the differences in the other four are explained

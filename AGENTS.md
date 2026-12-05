@@ -135,9 +135,7 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   flags, `fns_state_monthly`), form names (FNS-388, FNS-388A) and quotations
   keep FNS. North Carolina's own "FNS" is the state program.
 - `data/raw/` holds pipeline inputs only (decided 2026-10-23). A page or
-  file the pipeline never reads does not go there. Kentucky's and Idaho's
-  files, whose sites overwrite them, are archived for a parser not yet
-  written. A record that dates a
+  file the pipeline never reads does not go there. A record that dates a
   pipeline input and exists nowhere else may be archived beside it: Utah's
   Tableau Public workbook record, which holds the workbook's publication
   date (decided 2026-12-04). A published file that
@@ -146,6 +144,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   decided 2026-10-28): the log line's `note` names the dropped sheets, and
   the redaction is deterministic so a refetch dedupes. The file as served is
   kept off git.
+- Kentucky's dashboard captures and Idaho's county PDF are archived with no
+  parser today. Both sites overwrite what they publish. Kentucky's parser is
+  issue #18.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never
@@ -154,10 +155,13 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   `same_as`, not stored again; the same bytes served at two URLs are stored
   once per URL, each a provenance fact of its own (28 such pairs as of
   2026-11-03, most of them Virginia's workbooks at their old and new
-  addresses; decided 2026-11-03). A source whose bytes change on every
-  request (Kentucky, Utah, Iowa, Georgia) compares its content instead, and
-  an unchanged fetch of it stores and logs nothing; Hawaii does not download
-  a file its listing shows unmodified.
+  addresses; decided 2026-11-03). A file whose bytes change on every
+  request compares its content instead and is not stored when that is
+  unchanged: Kentucky's captures, Utah's workbook, Iowa's and Georgia's
+  tables, and Kansas's and Massachusetts's pages, which are stored only when
+  the reports they link change. Connecticut stores its datasets' metadata
+  only beside a new copy of the data. Hawaii does not download a file its
+  listing shows unmodified.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
   registers its own `fetch` and `parse` subcommands. Do not edit `cli.py`
   to add a source.
@@ -183,8 +187,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   California, Hawaii, Indiana, Kansas, Maryland, Massachusetts, Texas,
   Virginia, Vermont) is read from the whole archive, the newest copy of each
   month. A source of one file or one pull (Connecticut, Florida, Georgia,
-  Iowa, Montana, New York, Oregon, Pennsylvania, South Dakota, Utah) reads
-  its newest copy. The
+  Iowa, Montana, New York, Oregon, Pennsylvania) reads its newest copy.
+  South Dakota reads its newest dashboard pull and every archived PDF. Utah
+  reads its newest workbook and refuses, unless `--allow-fewer`, one that
+  lacks a month the workbook before it holds. The
   `vintage` a row carries is the date naming its archived copy's directory,
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
@@ -195,24 +201,25 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   never rejects. `fns_missing` marks months the state has reported and FNA's
   files do not hold: months FNA has not yet published, and months before its
   series begins in October 2019.
-- Persons and households are the reconciliation gate; benefit dollars are a
-  diagnostic: the ratio never sets `fns_gap`, and it sets
+- Persons and households are the reconciliation gate, and benefit dollars
+  are a diagnostic. The dollars ratio never sets `fns_gap`, and it sets
   `fns_benefits_diverge` outside 0.95 to 1.60 (decided 2026-10-12). Reworded
   2026-12-04: that most states publish gross issuance and that FNA's "Cost"
   is net of returns and expungements and leaves out some replacements is the
   reading the evidence best supports (`docs/notes/ny-benefits-gap.md`, from
-  New York); neither FNA nor most states document it. In the panel, 21 of the
-  26 states with dollars have a median ratio of 1.001 to 1.022, and five run
-  below FNA (Georgia, Michigan, Montana, Tennessee and Texas, medians 0.978 to
-  0.995). One state-month matches exactly, South Carolina's August 2026,
-  FNA's initial month. The guard reads the state's sum, so it catches a
-  state total that is far off: a missing unit trips it only when it holds
-  more than about 5 to 7 percent of the state's dollars, and a doubled one
-  only above about 57 to 60 percent. It is set on 35 state-months in 13
-  states, 30 of them below 0.95. Florida's July 2023, an FNA-side spike
-  (ratio 1.88), trips it, and that is the flag telling the truth. Indiana's
-  April 2023, where FNA prints less than half the state's figure, is not
-  compared, because Indiana's county series starts in November 2023.
+  New York); neither FNA nor most states document it. As of 2026-12-04, 21
+  of the 26 states with dollars have a median ratio of 1.001 to 1.022, and
+  five run below FNA (Georgia, Michigan, Montana, Tennessee and Texas,
+  medians 0.978 to 0.995). The guard reads the state's sum, so a missing
+  unit trips it only when the sum falls below 0.95 of FNA's figure. The
+  share of the state's dollars that takes depends on where the state runs:
+  about 5 to 7 percent in the 21 states a little above FNA, about 3 percent
+  in Texas, Georgia and Michigan, and about 4.5 percent in Montana and
+  Tennessee. A doubled unit trips it only above about 57 to 64 percent.
+  Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
+  the flag telling the truth. Indiana's April 2023, where FNA prints less
+  than half the state's figure, is not compared, because Indiana's county
+  series starts in November 2023.
 - A month some of whose units the source does not cover is `partial_month` on
   every one of its unit rows, set by the parser, which knows its geography.
   Reconciliation sums what is there and flags the month `fns_partial` instead

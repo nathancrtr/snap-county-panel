@@ -3,14 +3,15 @@
 Written 2026-10-02. Data: `data/panel/reconciliation_ny.parquet`
 built from the 2026-10-02 archives of the FNA fiscal-year workbooks (data as of
 2026-09-11 for FY24 onward) and the data.ny.gov caseload CSV (rows updated
-2026-09-29). Scripts that produced the tables are inline in the session, not in
-the repo; every number here can be recomputed from the two archived raw files
+2026-09-29). The scripts that produced the tables were not kept in the
+repo; every number here can be recomputed from the two archived raw files
 plus the FNA State Activity Reports and FNS-388A county file cited below.
 
 ## Short answer
 
-The two sides measure different things, and the difference sits on the FNA
-side, not OTDA's.
+The two sides measure different things. From July 2023 the difference sits
+on the FNA side. For earlier months the case for that reading rests on the
+pattern of the gaps, set out below.
 
 OTDA's "Total SNAP Benefits" is the dollar value of every non-cancelled SNAP
 issuance its two issuance systems made in the month. It is the same number OTDA
@@ -423,10 +424,10 @@ Recommendation:
 2. For `benefits_usd`, keep computing the ratio into `reconciliation_<state>`
    but do not set `fns_gap` from it. Replace it with a coarse parser guard: flag
    `fns_benefits_diverge` when the ratio is below 0.95 or above 1.60 (a bound
-   wide enough to pass every known definitional month; it catches a missing or
-   doubled unit only when the unit holds more than about 5 percent of the
-   state's dollars if missing, or more than about 58 percent if doubled, which
-   in New York means New York City alone). Record in AGENTS.md that the expected
+   wide enough to pass every known definitional month; in New York it
+   catches a missing unit only when the unit holds more than about 6 percent
+   of the state's dollars, and a doubled one only above about 58 percent,
+   which means New York City alone). Record in AGENTS.md that the expected
    ratio for a finalized month is about 1.00 to 1.02 and that an exact match
    means FNA has not yet reconciled the month. Rechecked 2026-12-04: AGENTS.md
    now records what the panel shows instead. Of 26 states with dollars, 21
@@ -444,8 +445,7 @@ Recommendation:
    Rechecked 2026-12-04: done; see the recheck line at the end of section 1's
    timing paragraph.
 
-This is a note, not a code change; the reconcile module is untouched on this
-branch.
+This note changes no code.
 
 ## Sources
 
