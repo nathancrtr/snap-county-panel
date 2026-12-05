@@ -6,8 +6,8 @@ Ohio Job and Family Services, the joint agency for Hocking, Ross and Vinton
 (the ODJFS local agencies directory names it on each of those counties'
 pages). "Def/Paulding" is Defiance and Paulding, which were one agency from
 2013, the Defiance/Paulding Consolidated Department of Job and Family
-Services, with an office in each county, until the two separated on July 1,
-2026; the SNAP table misprints it "Def/Paudling" in some months. A combined
+Services, until the two separated on July 1, 2026; the SNAP table misprints
+it "Def/Paudling" in some months. A combined
 unit gets county_fips None and its members listed in COMBINED_UNITS so a
 consumer can allocate or aggregate explicitly.
 
