@@ -153,7 +153,10 @@ the current build; a release does not move.
 ```bash
 # 1. in a small PR: CITATION.cff's version to today, YYYY.MM.DD, and
 #    date-released to today, and CHANGELOG.md's Unreleased heading renamed
-#    to that version; merge it and let the post-merge hook rebuild
+#    to that version; on the first release, with the archive repository
+#    made public, also ARCHIVE_NOTE in src/snap_panel/site/words.py set to
+#    None, so the page stops saying its source-file links answer "not
+#    found"; merge it and let the post-merge hook rebuild
 # 2. from the main checkout, clean, on main, built from HEAD
 scripts/release.sh            # tag v<version>, assets, generated notes
 scripts/release.sh --draft    # the same as a draft, to look at first

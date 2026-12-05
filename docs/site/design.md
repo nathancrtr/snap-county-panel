@@ -1195,7 +1195,9 @@ are drawn, event months among them, and marked (`index.note`,
     months, which the release notes count and list (2026-12-04). Its
     `license` is the footer's license sentence (`text`, with the `link`
     text in it and its `url`), refused when `CITATION.cff` lists a license
-    the sentence does not name. The footer also gives the contact address,
+    the sentence does not name. Its `links` give where the page's links to
+    source files and the methods go on GitHub (*Links out of the page*,
+    below). The footer also gives the contact address,
     `hi@nthncrtr.com`, and the link to the report form (*Reporting a
     number*). The citation and the license are printed there only, on the
     home page too.
@@ -1245,6 +1247,52 @@ are drawn, event months among them, and marked (`index.note`,
   (the footer's hash is the link), so a deploy is `site/` and `data/site/`
   and nothing else (decided 2026-10-29). A release (`scripts/release.sh`,
   `docs/BUILD.md`) is a dated snapshot of the same files under a tag.
+- **Links out of the page.** Two kinds of link lead out of `site/` and
+  `data/site/`, to an archived source file (the month tables' Source file
+  column, a table's note naming its one file, and the sentences naming
+  FNA's file under the home page's chart and table and a state's month
+  table) and to `docs/methods.md` (the home page's *Get the data*). A deploy
+  holds neither, so each goes to GitHub at the commit the build read:
+  a source file to
+  `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`
+  and the methods to
+  `https://github.com/nathancrtr/snap-county-panel/blob/<commit>/docs/methods.md`
+  (decided 2026-12-04). Served from a checkout, they open the local copy,
+  as before. `/blob/` is GitHub's page for the file, which shows a PDF or
+  a CSV, gives a workbook's download button and names the commit and the
+  path; `/raw/` would hand over the bytes with none of that. Each part of
+  a path is escaped (California's file names carry spaces and one Texas
+  name an "="). A row with no archive path has no link, as before.
+  - *Where the addresses come from.* A full `site data` writes them to
+    `manifest.json` as `links`: `archive`, the address a path under
+    `data/raw/` is added to (the commit checked out at `data/raw`, which is
+    what the build read, and the repository `.gitmodules` names), `code`,
+    the one a path of this repository is added to (HEAD, and
+    `CITATION.cff`'s `repository-code`), and `archive_note`. Where the
+    archive commit does not hold, as committed, every file the JSON links
+    (a fetch not yet committed to the archive), `archive` is null, the
+    build says how many files and names the first, and the page links
+    those files only where it is served from a checkout. Outside git both
+    are null. `scripts/deploy-site.sh` refuses a build whose `links` do not
+    name HEAD and the archive commit HEAD pins.
+  - *How the page knows where it is.* `site/links.js` asks once per page
+    load whether a local copy answers beside the page, with a HEAD request
+    for `../data/raw/fetch_log.jsonl` and one for `../docs/methods.md`. A
+    copy that answers is linked; otherwise the manifest's address is;
+    with neither the file's name is printed without a link. The page
+    reads no hostname and the deploy writes no marker, so a checkout
+    served without its archive links the archive on GitHub, and a copy of
+    `data/site/` served anywhere else does too. On the deploy the two
+    requests answer 404 on every load, which a browser's console lists.
+  - *The archive's line.* While the archive repository is private a link
+    to it answers GitHub's "not found", so where a page's archive links go
+    to GitHub it prints `archive_note`, one sentence, once: under the
+    country chart's source on the home page and above a state's or a
+    county's month table, where a reader meets the first
+    source link. The sentence is `ARCHIVE_NOTE` in
+    `src/snap_panel/site/words.py`; at the first release it is set to None
+    (`docs/BUILD.md`, *Releases*), and the page prints nothing in its
+    place.
 
 Size, as built on 4 December 2026: 2,256 units. The state files are
 5.2 MB together (New York's, from January 2002, is the largest at 364 KB)
@@ -1268,7 +1316,9 @@ file and no archive path. Nothing needs a database in the browser.
   `tests/test_site_route.py` runs it under Node; `app.js` builds the
   pages, `charts.js` draws the charts, keys and maps,
   `table.js` the tables, `tiles.js` the home page's tile map, `format.js`
-  formats numbers and months, and `report.js` writes the report email.
+  formats numbers and months, `report.js` writes the report email, and
+  `links.js` decides where a link to a source file or the methods goes
+  (`tests/test_site_links.py` runs it under Node).
 - **Not used.** Observable Framework, proposed on 2026-10-23, was not
   adopted: the site needs no build. Nor DuckDB-WASM or Mosaic in the
   browser: the reader does not run queries, and the researcher has the
