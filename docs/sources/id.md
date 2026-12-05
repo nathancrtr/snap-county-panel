@@ -7,8 +7,11 @@ SNAP participants (persons) for **one month at a time**: a single PDF, "SNAP by
 County", that is overwritten in place. On 2026-10-15 it held June 2026. No
 earlier month is kept on the site. The Wayback Machine has none in the panel
 window either: it captured the viewer page but never the PDF, and the old-site
-files it holds end in September 2020. July and August 2026 have not appeared at
-county level, although DHW has published statewide figures for both. Status:
+files it holds end in September 2020. DHW replaced the PDF with August 2026 on
+2026-11-13, and the weekly fetch archived that file on 2026-11-16, so the archive holds
+two county months, June and August 2026. July 2026 was never seen at county level. The
+file went from June straight to August, and DHW has published only statewide figures for
+July. Status:
 `partial`. The county measure is monthly persons, but only the latest posted
 month can be had, posting skips months, and there is no July 2025 baseline.
 
@@ -21,6 +24,7 @@ month can be had, posting skips months, and there is no July 2025 baseline.
   - name "SNAP By County"; created "10/15/2020 7:17:57 PM"; modified "7/21/2026 12:02:02 AM";
   - path `\Services & Programs\Food Assistance\Supplemental Nutrition Assistance Program (SNAP)\SNAP by County\SNAP By County`;
   - field "Revision Date/#" = "July 2026 Report". This is the month it was posted, not the data month: the PDF holds June 2026.
+  - Rechecked 2026-12-04: DHW replaced the file on 2026-11-13. `modified` now reads "11/13/2026 8:57:59 PM" and "Revision Date/#" still reads "July 2026 Report", for a file posted in November that holds August 2026. The field matched the posting month for the June file only. DHW did not update it, so it dates nothing. The `modified` date and the ETag date a posting, and the map title gives the data month.
 - Folder listing: a POST to `FolderListingService.aspx/GetFolderListing2` with `folderId` 2865 ("SNAP by County") returns **one entry**, document 8491 (`totalEntries: 1`). So there is no monthly archive in the repository. The parent folder 1689 (SNAP) has four subfolders: "Flyers and Brochures", "P-EBT", "SNAP by County" and "Stolen Food Stamps Form". Folder browsing in the web UI is switched off (`"showBrowseLink":false`), but the listing service answers.
 - Statewide only: the "Monthly Budget Transparency Reports" folder (https://publicdocuments.dhw.idaho.gov/WebLink/Browse.aspx?id=30519&dbid=0&repo=PUBLIC-DOCUMENTS) has a "Self-Reliance Budget Reports" folder (30521) of monthly *Self-Reliance Program Report* PDFs (subfolders 2024 and 2025, plus "2026-07 June …", "2026-08 July …" and "2026-09 August SR Benefits Programs Report"). The August 2026 issue (docid 37702, 197,100 bytes, 2 pages) gives statewide SNAP only: "Total number of individuals on the program 119,960", benefits $21,414,023. It has no county breakdown, so it is not a panel source.
 
@@ -47,8 +51,10 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 ## 5. Months
 
 - Live: **June 2026 only** at county level (the PDF fetched 2026-10-15). It was posted 2026-07-20 or 21 (ETag and repository `modified` dates) and has not changed since. By 2026-10-15 DHW had published statewide figures for July and August 2026 (the Self-Reliance reports above), but no county table for those months.
+  Rechecked 2026-12-04: DHW replaced the PDF with August 2026 on 2026-11-13 (ETag and repository `modified`; the PDF's own CreationDate is 2026-09-11), and the weekly fetch archived it on 2026-11-16 (`data/raw/id/2026-11-16/`, 428,883 bytes, sha256 `4f4e0a560c99149b91d6e2577b5b83bbb5e663c67558bdcd243e0be68a844a5d`). Since the file is overwritten in place, June 2026 is now kept only in the archive (`data/raw/id/2026-10-24/`). No July 2026 county table has been seen. The ETag was the same at every weekly fetch through 2026-11-09, so a July file could only have been up between then and 2026-11-13.
 - July 2025: **not present** at county level. The page-2 statewide table has it: "July 2025 131,649 7.00%" (FNA: 131,191 persons, ratio 1.0035).
 - 2026: county-level June 2026 only. The statewide table on page 2 runs January to June 2026.
+  Rechecked 2026-12-04: at county level the archive holds June and August 2026. The statewide table on page 2 of the August issue runs April 2025 to August 2026 and includes July 2026 (120,849).
 - Wayback CDX:
   - `http://web.archive.org/cdx/search/cdx?url=publicdocuments.dhw.idaho.gov&matchType=domain&collapse=urlkey&output=json&filter=original:.*(8491|ElectronicFile|edoc|SNAP|Snap).*` finds **no capture of `ElectronicFile.aspx?docid=8491`**. The availability API (`http://archive.org/wayback/available?url=…ElectronicFile.aspx?docid=8491…&timestamp=20250815`) returns `"archived_snapshots": {}`.
   - The DocView page (`DocView.aspx?id=8491…`) was captured many times from 2020-10-29 to 2026-06-17, but those captures are 2 KB viewer shells with no data.
@@ -58,7 +64,9 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 ## 6. Hazards
 
 - **Overwritten in place, one month at a time**: the same docid and filename hold whatever month is current. Only archiving the file each time it changes, keyed on content hash and the month printed in it, can build a series. Any month DHW skips (as July and August 2026 appear to be) is lost.
+  Rechecked 2026-12-04: August 2026 was not skipped. DHW posted it on 2026-11-13 and it is archived. July 2026 is the month that appears lost at county level. The file went from June to August.
 - **Irregular updates**: the file was stale by three months on 2026-10-15 while the statewide reports kept up. The Laserfiche "Revision Date/#" names the posting month ("July 2026 Report"), not the data month (June 2026). Take the month from the "SNAP Participants for:" map title.
+  Rechecked 2026-12-04: the field was left at "July 2026 Report" when August 2026 was posted in November; it names neither month.
 - **Text layer**: the map's rotated county names and counts leak into the table text. `extract_text()` on the whole page garbles the LEWIS, LINCOLN, MADISON and MINIDOKA rows (for example "L L E IN W C I O S LN 3 3 3 3 8 5 0 0 . . 2 2 8 7 % % …"). Cropping to x 30–300 and y 58–432 and keeping only upright characters gives 44 clean rows.
 - **Wrong population cells** (Blaine and Minidoka; see §4).
 - Fetch: the project agent got 200 on the landing page, the PDF and the WebLink services. A browser agent also got 200 with an identical PDF (433,733 bytes). There is no Cloudflare. WebLink sits behind an F5-style firewall (cookie `TS01…`). One badly formed POST (`FolderListingService.aspx/GetDocumentInfo`) was answered "Request Rejected", and one `GetBreadCrumbs` call gave `curl: (56) Recv failure: Connection reset by peer`; it succeeded on retry. Pause between calls.
@@ -71,7 +79,7 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 
 ## Parser brief
 
-1. Fetch `ElectronicFile.aspx?docid=8491&dbid=0&repo=PUBLIC-DOCUMENTS` on a schedule (at least monthly). Also record `GetBasicDocumentInfo` (modified date, "Revision Date/#"). Archive only when the content hash changes.
+1. Fetch `ElectronicFile.aspx?docid=8491&dbid=0&repo=PUBLIC-DOCUMENTS` on a schedule (at least monthly). Also record `GetBasicDocumentInfo` (modified date, "Revision Date/#"); the modified date, not "Revision Date/#", dates a posting. Archive only when the content hash changes.
 2. Month: the line after "SNAP Participants for:" on page 1 ("June 2026"). Cross-check it against the last row of the page-2 statewide table and require the two to match.
 3. Page 1: crop to the table (x about 30–300, below the header, above the footer) and filter to `upright` characters. Regex per line: `^([A-Z][A-Z ]+?) ([\d,]+) ([\d.]+%) ([\d,]+) ([\d.]+%)`. Expect exactly 44 Idaho county names. Locate the crop box from the header words rather than fixed coordinates, since a Tableau re-layout would move it.
 4. Assert that the county sum of Participants equals the page-2 figure for the same month. Emit a `persons` measure only. Ignore the Population and both % columns (Population is wrong for Blaine and Minidoka).
@@ -91,9 +99,13 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
   archived for the current PDF. Every answer carries a fresh `__breach`
   token, so fetching it each run would store it each run.
 
-The archiver keeps one copy per distinct PDF, so a weekly run stores a file
-only when DHW posts a new month. If the page stops linking docid 8491, the
-PDF is still archived and the run then fails (`LinkMoved`), so a re-filed
+The archiver keeps one copy per distinct PDF, so a weekly run stores the PDF,
+and the metadata with it, only when DHW posts a new file. The reports page is
+different: the addresses of its scripts and stylesheets carry tokens that change,
+so nearly every weekly run stores a new copy of it, and the weekly job opens a pull
+request even when that page is all that changed (issue #35). By 2026-11-30 the
+archive held six copies of the page and two of the PDF. If the page stops linking
+docid 8491, the PDF is still archived and the run then fails (`LinkMoved`), so a re-filed
 document is noticed without losing the month the old one holds. The first
 run, 2026-10-24, stored the page (217,259 bytes), the PDF (433,733 bytes,
 sha256 `c0c346d7…3a67`, the same file as the check in §7: June 2026, posted
