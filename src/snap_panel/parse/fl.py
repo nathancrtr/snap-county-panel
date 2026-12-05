@@ -47,8 +47,9 @@ emitted.
 
 November and December 2024, the months after Hurricanes Helene and Milton,
 are two of the three months in which FNA is above DCF on all three measures
-(persons by 11% and 8%; January 2023 is the third, by 1.2% on persons); disaster SNAP counted by FNA and not in DCF's caseload would
-explain it, unconfirmed (docs/sources/fl.md). Every row of those months
+(persons by 11% and 8%; January 2023 is the third, by 1.2% on persons);
+disaster SNAP counted by FNA and not in DCF's caseload would explain the two,
+unconfirmed (docs/sources/fl.md). Every row of November and December 2024
 carries `disaster_period` (decided 2026-10-12).
 """
 
