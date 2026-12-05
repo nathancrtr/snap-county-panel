@@ -94,7 +94,7 @@ hold and `tests/test_site_pages.py` tests:
   map would need the same. The share of residents exists for persons alone
   and is null elsewhere.
 - **Claims are checked as written.** A figure in a hand-written sentence
-  (`short`, `ratio_check`) is compared with the series exactly: "up to 2
+  (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
   percent" fails at 2.04, and a sentence that says "every month" must hold
   in every month the two counts share, but the months it names.
 - **A sentence is data.** Every label, caption and paragraph the new
@@ -767,9 +767,13 @@ are drawn, event months among them, and marked (`index.note`,
         from the series and refused when the series contradicts it).
       - `agreement`: `kind` (`same` or `within`), `pct`, and the `months`,
         `first` and `last` it covers, the months the chart draws.
-      - `chart`: `title`, `note` (first, where the state's line has gaps
-        inside its span because not every row has a count, a sentence
-        saying how many months are not drawn; then one sentence of 25 words or fewer
+      - `chart`: `title`, `note` (first, where the state's line leaves out
+        months between the first and the last it draws, the gap note
+        (`pages.gap_note`): how many months are not drawn, and of which
+        kinds, the months no archived file holds (rows citing no file),
+        the months the source printed no count for, and the months in
+        which not every row has a count, in one sentence for one kind and
+        two for several, each 25 words or fewer; then one sentence of 25 words or fewer
         for each one-month event the chart draws, as "Benefits for October
         2025 were issued late, so that month's count is a fraction of a
         normal month."; the shutdown month is the band and is not named),
@@ -777,7 +781,9 @@ are drawn, event months among them, and marked (`index.note`,
         the months beside it, the `month` and the `label` drawn at its
         point: "Benefits issued late, October 2025"), `start`, `end`,
         `since_2023` (whether a control for "since 2023" is worth
-        offering), `lines` and `rules` (July 2025, and each break). The
+        offering), `note_since_2023` where it is (the note under that view,
+        whose gap note counts only the months from January 2023, and null
+        where it has nothing to say), `lines` and `rules` (July 2025, and each break). The
         chart's values are the `series` the state file already carries.
       - `months`, newest first: `month`, `state_value`, `fns_value`,
         `difference_pct` (the state's count against FNA's, where the month
@@ -845,7 +851,8 @@ are drawn, event months among them, and marked (`index.note`,
       state's, with `state_changes`, the state's changes over the same
       months), `sentence` (the opening sentences: the count and its month,
       the share of residents, the changes, the state's), `chart` (with
-      `note`, the same sentence for the row's own event months, or null, and `point_labels`), `index`
+      `note`, the gap note and the event sentences for the row's own line, or null,
+      `note_since_2023` as a state's, and `point_labels`), `index`
       (the row and its state over the latest series only, each 100 at the
       first month of it both are drawn:
       `base_month`, `title`, `months`, `unit` and `state` as parallel
@@ -863,7 +870,7 @@ are drawn, event months among them, and marked (`index.note`,
       states a build names: `heading`, `opening`, `facts` and
       `coverage_line` (the facts count every state with county data in
       the download, say how many of them have a page, and give the share
-      of participants for all of them: "33 states with county data, 32 of
+      of participants for all of them: "34 states with county data, 33 of
       them with a page here"); `country` (FNA's national count: `headline` with
       the two changes, on a month no state's FNA row marks as a one-month
       event, and `files`, `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each
@@ -871,7 +878,10 @@ are drawn, event months among them, and marked (`index.note`,
       and `noun`, `county_data` ("67 counties", "state total only", or
       for a panel state with no page "159 counties' households in the
       download; no page yet"),
-      the months `held`, `month`, `value`, the two changes, `against_fna`
+      the months `held` (with `held_count`, "18 of 43 months", where
+      some months of the span have no state count, or "every county in
+      16 of 34" where some of those months have a count for some
+      rows only, else null), `month`, `value`, the two changes, `against_fna`
       (over the last twelve months both have published: "the same",
       "within 0.1 percent", "within 2 percent" or "differs, see notes")
       and `fna`, FNA's own latest count and changes, which the tile map

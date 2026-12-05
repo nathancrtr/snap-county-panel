@@ -77,6 +77,12 @@ function drawn(slot, draw) {
 }
 
 /** "Since 2023 / All months", only where the series starts before 2023. */
+/** A chart's note under the months it shows: "Since 2023" has its own, which counts only the
+ * gaps in its line that view draws. */
+function chartNote(chart, ui) {
+  return chart.since_2023 && ui.range === "since2023" ? chart.note_since_2023 : chart.note;
+}
+
 function rangeToggle(show, ui, redraw) {
   return show ? toggle([["since2023", "Since 2023"], ["all", "All months"]], ui.range, (v) => { ui.range = v; redraw(); }, "Months shown") : null;
 }
@@ -197,7 +203,8 @@ function buildHome(ctx, { nat, manifest }, main) {
       cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
         h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`)] },
     { label: "County data", cls: "wide-only", tdCls: "county-data", sort: (r) => r.places, cell: (r) => r.county_data },
-    { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, cell: (r) => shortMonths(r.held, r.first, r.last), csv: (r) => r.held },
+    { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, csv: (r) => (r.held_count ? `${r.held}, ${r.held_count}` : r.held),
+      cell: (r) => [shortMonths(r.held, r.first, r.last), r.held_count ? h("span", { class: "sub" }, r.held_count) : null] },
     { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
@@ -343,7 +350,7 @@ function buildState(ctx, { s, geo }, main) {
     secHead(h("h2", { class: "chart-title" }, bm.chart.title), rangeToggle(bm.chart.since_2023, ui, redraw)),
     drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
     lines.length > 1 ? key(lines.map((l) => ({ color: l.color, label: l.label, weight: l.weight }))) : null,
-    bm.chart.note ? h("p", { class: "chart-note" }, bm.chart.note) : null);
+    chartNote(bm.chart, ui) ? h("p", { class: "chart-note" }, chartNote(bm.chart, ui)) : null);
 
   // The line under the chart: the way to each part of the page below it, and to the state's other page.
   const carry = ui.measure !== page.opens_on ? ui.measure : null;
@@ -568,7 +575,7 @@ function buildUnit(ctx, { s, u }, main) {
     pointLabels: ix.point_labels, note: ix.note,
     lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
       { label: page.title, color: "blue", labeled: true, points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
-  const spec = ui.view === "index" ? compared : { ...count, note: bm.chart.note };
+  const spec = ui.view === "index" ? compared : { ...count, note: chartNote(bm.chart, ui) };
   const fmtIndex = (v) => (v == null ? "—" : v.toFixed(1));
   const comparedTable = () => chartTable([
     { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, []), csv: (r) => r.month },

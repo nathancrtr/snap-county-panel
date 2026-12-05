@@ -1,6 +1,6 @@
 # SNAP county panel
 
-A county-by-month table of SNAP participation for 33 states, built from the
+A county-by-month table of SNAP participation for 34 states, built from the
 files each state publishes, and a website, the page, for browsing it. Every
 state's monthly sum is checked against the federal government's figure for
 the state, and every value names the copy of the file it was read from,
@@ -50,8 +50,8 @@ tightened SNAP's work requirement and the reference month for the page:
 
 | Jurisdictions | Share of participants | |
 |---|---|---|
-| 33 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Virginia, Wisconsin |
-| 2 that publish monthly county counts the panel does not read yet | 1% | Maine, Vermont |
+| 34 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, Wisconsin |
+| 1 that publishes monthly county counts the panel does not read yet | under 1% | Maine |
 | 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project has archived weekly since October 2026), New Mexico (by office, and cases rather than persons) |
 | 4 with nothing below the state found | 2% | Alaska, Nebraska, Nevada, New Hampshire |

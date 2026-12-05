@@ -45,8 +45,8 @@ archive, without the network:
 ```bash
 # 1. FNA's state totals, then each state's archived files -> data/interim/
 uv run snap-panel parse fns
-for st in al az ca co ct fl ga hi ia il in ks la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va wi; do
-  uv run snap-panel parse $st     # the 33 panel states; tests/test_build_doc.py checks this list
+for st in al az ca co ct fl ga hi ia il in ks la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va vt wi; do
+  uv run snap-panel parse $st     # the 34 panel states; tests/test_build_doc.py checks this list
 done
 uv run snap-panel parse popest     # Census county population, for each unit's share
 uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)

@@ -121,6 +121,15 @@ def test_hawaii_month_pages_are_found_by_the_hint_and_named_by_fsp():
     assert dr.PROGRAM.search(page) is None and hint.program.search(page)
 
 
+def test_vermont_pages_are_named_by_3squaresvt():
+    # The page names its 14 counties and calls the program only 3SquaresVT, never SNAP.
+    for name in ("version-43.0_3SqVT-County.pdf", "20250902005414_3SqVT-County.pdf"):
+        got = _candidates(FIX / "vt" / name, "vt", "50", "vt")
+        assert got == {1: "14 county names, names the program"}
+    text = "3SquaresVT\nHouseholds, Recipients and Benefits\nBy Vermont County for July 2025"
+    assert dr.PROGRAM.search(text) is None and dr.PAGE_HINTS["vt"].program.search(text)
+
+
 def test_county_names_drop_the_census_suffix():
     mo = dr.county_names("29", CENSUS / "national_county2020_mo.txt")
     # 114 counties and St. Louis city; "St. Louis County" and "St. Louis city" are one name once the suffix goes.

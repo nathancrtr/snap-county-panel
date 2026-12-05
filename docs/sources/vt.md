@@ -1,8 +1,24 @@
 # Vermont (vt) — source verification
 
-Checked 2026-10-15 UTC (server `Date: Thu, 15 Oct 2026 06:04:28 GMT`). Rechecked on 2026-12-04 UTC, when `snap-panel fetch vt --wayback` archived every month then reachable (§5, *Archive*).
+Checked 2026-10-15 UTC (server `Date: Thu, 15 Oct 2026 06:04:28 GMT`). Rechecked on 2026-12-04 UTC, when `snap-panel fetch vt --wayback` archived every month then reachable (§5, *Archive*). In the panel from 2026-12-04, read from the archive without a new fetch.
 
 Vermont's SNAP is called 3SquaresVT, run by the Economic Services Division (ESD) of the Department for Children and Families (DCF).
+
+## In brief
+
+Vermont (DCF's 3SquaresVT report by county, one page a month at one fixed address; 18 archived copies, one for each month they report; 43 months in the panel, 2023-04 to 2026-10, 18 of them with counts) equals FNA's persons in all 16 months both have, April 2023 to August 2026 (July 2025: 63,852 on both). Its households are 3 to 11 above FNA's in every one of them (ratios 1.00008 to 1.00028; July 2025: 38,759 against 38,755), so no month carries `fns_gap`. FNA's August 2026 households, 36,419, are the figure DCF's statewide Participation Report gives for the month, where the county report prints 36,424 (section 4). September and October 2026 are `fns_missing`.
+
+Benefits are the report's Monthly Allotments, whole dollars. They are 0.5 to 1.8 percent above FNA's net cost in 13 of the 16 months compared and below it in three: September 2025 (0.996), February 2026 (by $464) and August 2026 (0.999). None is outside the `fns_benefits_diverge` guard.
+
+The window starts in April 2023, the first month any archived copy reports; FNA's series starts in October 2019, and the window starts at the source's first month where that is later, as Georgia's does. 25 of the 43 months from April 2023 to October 2026 are in no archived copy: May 2023 to August 2024, October and November 2024, and February, March, May, June, August, October and November 2025. Each is null with `not_reported` in every row, Unknown County and State Total included, and cites no file (`raw_sha256` null), as Indiana's counties with no report on file do. With no row counted, the build marks those months `fns_partial` and does not compare them. FNA has all 25. No archived file holds any of them, and whether DCF posted each is known only for three. One, August 2025, is known to have been posted and lost: it was read from the version history on 2026-10-15 and dropped from it before it was archived (section 5). Two, October and November 2025, appear never to have been posted: the version history runs from 42.0 (September 2025) to 43.0 (December 2025), and Wayback has neither (section 5; cause unconfirmed). The other 22, all before December 2025, are in no Wayback capture, and the version history no longer reaches back to them; the file is overwritten each month and SharePoint keeps only its last ten versions, but no one has seen those months posted. Nothing is interpolated.
+
+What the page prints follows. July 2025 is archived (a Wayback capture), so the change from July 2025 is printed for the state and every row. October 2025 is not, so no change over twelve months is printed for the latest month, October 2026, and none will be for November 2026; December 2026's will be, against December 2025. The chart draws the 18 months with gaps between them.
+
+The units are the 14 counties, `vt:50001` (Addison) to `vt:50027` (Windsor), one to one with Census counties; `vt:unknown`, the report's UNKNOWN COUNTY row, which names no county (`county_fips` null; 65 to 113 households and 89 to 220 persons in the 18 copies), a unit of its own as Iowa's DHS row is and not drawn on the map; and `vt:state`, the State Total row (`state_total`). The 15 rows above State Total sum to it on all four counts in all 18 copies. The measures are households, persons (Recipients), `persons_children` (Children Under 18, printed, so not `derived`) and `benefits_usd`; the Allotments Percentage column is not read.
+
+Each archived copy is the live file of its day (the copy of 2026-12-04, and the seven Wayback captures) or a version SharePoint kept (versions 43.0 to 52.0). Each month has one copy today. When DCF uploads, the month it replaces is archived again as a version, and the newer copy is read, by when each copy was the current file: a version from the time SharePoint created it (the feed's `Created`, which the fetch log's note keeps), the live file from the time it was fetched and a capture from the time it was taken (`parse/vt.py`, `ranks`). A capture therefore never outranks a version created after it was taken, even one archived the same day.
+
+`fetch vt` is to join the weekly scheduled fetch: that is decided and not yet done, and issue #7 tracks it. Until then it is run by hand. A month is lost only if no fetch runs between its upload and its eleventh successor's (section 6).
 
 ## 1. Index and file discovery
 
@@ -100,10 +116,10 @@ A rerun stores nothing until DCF uploads: the live file is deduplicated by its b
 - **Lag.** The August 2026 report is dated 9/16/2026 in its footer but was uploaded 2026-10-05. Versions are uploaded 3 to 8 weeks after the benefit month ends (September 2026 on 2026-11-03, about 5 weeks; October 2026 on 2026-11-24, about 3.5).
 - **"Not fully reconciled with accounting totals."** Compared with the FNA state file (`FY25.xlsx` / `FY26.xlsx` from `data/raw/fns_state_monthly/2026-10-02/snap-zip-fy69tocurrent-9.zip`, read without copying it):
   - **Recipients** equal FNA persons exactly in every month compared: July 2025 63,852; December 2024 65,525; December 2025 61,409; January 2026 61,272; June 2026 58,520.
-  - **Households** run 4 to 9 above FNA: July 2025 38,759 against 38,755; March 2026 36,768 against 36,760.
+  - **Households** run 3 to 11 above FNA in all 16 months compared, against the FNA file the panel reads (archived 2026-12-03): July 2025 38,759 against 38,755; March 2026 36,768 against 36,760; September 2024 38,869 against 38,858.
   - **Allotments** differ from FNA in both directions, by up to about 2%: July 2025 $12,379,870 against $12,312,247; March 2026 $11,541,914 against $11,335,980; February 2026 $11,941,052 against $11,941,516.
 - **Cash-Out is included** (§4). FNA persons equal the county total, so FNA counts Cash-Out too.
-- No small-cell suppression; every cell is filled in every file seen. `UNKNOWN COUNTY` is a non-geographic remainder (68 to 113 households in the files read).
+- No small-cell suppression; every cell is filled in every file seen. `UNKNOWN COUNTY` is a non-geographic remainder (65 to 113 households in the 18 archived copies).
 - The statewide Participation Report's text layer splits numbers ("JUL 1 9,556 … 4 0,434"), as New Jersey's does. This does not affect the county file.
 
 ## 7. Download check
@@ -132,6 +148,10 @@ Vermont Dept for Children and Families - 9/16/2026
 The July 2025 Wayback capture (https://web.archive.org/web/20250902005414id_/https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/3SqVT-County.pdf, 192,636 bytes) has the same layout. Two of its lines: "ADDISON COUNTY 1554 2505 695 $472,455 4%" and "State Total 38759 63852 18689 $12,379,870 100%". Also downloaded: the 10 `_vti_history` versions (192,650 to 239,965 bytes), the district PDF (237,620 bytes) and the 8 district captures in Wayback. On 2026-10-15 all went to `/tmp` and nothing was archived; none of those copies survives. That is how August 2025 (version 41.0) was lost (§5). The county versions 43.0 to 50.0 among them, and the county captures, were archived on 2026-12-04 from the site (§5, *Archive*); the district files were not.
 
 ## Parser brief
+
+(Written 2026-12-04, before the parser. `parse/vt.py` follows it, with these additions: a copy ranks by when it was the current file, not by its label and archive date as step 1 has it (a version by its `created` time, the live file by the time it was fetched, a capture by the time it was taken; decided 2026-12-04 after review, since a capture taken earlier on the day a fetch archives a revision of its month outranked the revision; of a version and a capture or the live file taken in the same second, the version ranks higher, as the site's own record of the file, and a capture and the live file of the same second that differ stop the parse); two copies of one month that rank alike and print it differently stop the parse; the window starts at the first month any copy reports, `FIRST_MONTH`, and the months in it that no copy reports are named in `ABSENT_MONTHS`, the parse stopping when the archive and that list disagree; and the page is refused unless it is one page whose title, header, 16 rows in printed order and footer line are as below.)
+
+When a month is skipped (DCF never posts it, or it leaves the version history before a fetch archives it), the next month archived after it makes `parse vt` stop, naming the month and saying that `ABSENT_MONTHS` gains it once someone has confirmed the copy is lost. Until someone answers it, this refusal stops the post-merge site refresh (`scripts/refresh-site-data.sh`) for every state, since the refresh stops when any parser fails. That is wanted: a month DCF published and no copy holds is lost for good, and it should not pass quietly into the panel as a null.
 
 1. Discover: done by `fetch vt` (§5, *Archive*). The archive's layout does not fit `commands/_util.py` `files_in_vintage`: the captures sit under their capture dates and the versions and live file under the fetch date, so the first vintage holds 11 of the 18 PDFs; and a weekly rerun logs one line (the live file, `stored: false`) where the first fetch logged eleven, which `files_in_vintage` refuses as a fetch that stopped partway. So `parse vt`:
    - reads the whole fetch log, as Virginia, Maryland and Indiana do (`commands/va.py`, `commands/md.py`), every `vt` line whose path ends `.pdf`;

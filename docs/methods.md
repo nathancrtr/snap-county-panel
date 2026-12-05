@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 33 states, month by month, most of them
+panel collects those counts for 34 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -62,8 +62,9 @@ applications, denials, closures and renewals.
 
 A flag is a label on a row that says something a reader needs to know about
 its value. Most say why a value is missing or unusual: `suppressed` (the
-source withheld it, usually because it is small), `not_reported` (the
-source printed nothing for that unit and month) and `source_defect` (the
+source withheld it, usually because it is small), `not_reported` (no figure
+for that unit and month: the file the row cites prints none, or no archived
+file holds the month, which the source may or may not have published) and `source_defect` (the
 source printed a figure that is wrong). Some say how the state counts:
 `month_end_count` (people eligible at the end of the month) and
 `includes_state_funded` (people on a food program the state pays for
@@ -189,6 +190,7 @@ quirk the parser handles.
 | Tennessee | 95 counties | 2023-01 to 2026-10 | 1.000 | 10 of 44 |
 | Texas | 256 units | 2023-01 to 2026-10 | 1.022 | 36 of 44 |
 | Utah | 29 counties | 2023-01 to 2026-10 | 1.032 | 43 of 44 |
+| Vermont | 15 units | 2023-04 to 2026-10 | 1.000 | 0 of 16 |
 | Virginia | 132 counties and cities | 2023-01 to 2026-10 | 1.057 | 41 of 44 |
 | Wisconsin | 80 units | 2023-01 to 2026-10 | 0.997 | 0 of 44 |
 
@@ -533,6 +535,18 @@ for a child. It prints no benefit dollars. The counties sum to the state's
 own row in every month except persons in April 2025, where the row is 20
 short.
 
+**Vermont** publishes one page a month at one address and replaces it,
+keeping only its last ten versions, so the panel holds the 18 months
+archived on December 4, 2026: the versions from December 2025, the live
+file for October 2026, and seven Wayback Machine captures from April 2023
+to September 2025, July 2025 among them. The other 25 of the 43 months from
+April 2023 to October 2026 are in no archived copy and are empty, flagged
+`not_reported`. Persons equal FNA's in all 16 months compared, and
+households are 3 to 11 above FNA's in each. Dollars run from 0.4 percent
+below FNA's to 1.8 percent above. A row the report calls UNKNOWN COUNTY,
+65 to 113 households, has no county. The report counts people under 18 as
+children.
+
 **Virginia** runs 5 to 10 percent above FNA on persons and households in
 every month to May 2026 but November 2025. FNA's figures for June and July
 2026 equal the state's to within 0.2 percent. Both are still FNA's first
@@ -573,6 +587,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 33 states hold about seven eighths of the nation's
+state are. The 34 states hold about seven eighths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

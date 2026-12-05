@@ -212,6 +212,14 @@ PAGE_HINTS: dict[str, Hint] = {
         "benefits_usd (not BENEFITS-REINSTATED or BENEFITS-MINUS-REINSTATED), CHILDREN (UNDER AGE 18) is "
         "persons_children and ADULTS persons_adults; certifications and rejections are not rows."
     ),
+    # Vermont's page names its 14 counties, so the county-name test admits it, and calls the
+    # program only by the state's own name for it, 3SquaresVT, never SNAP or Food Assistance.
+    "vt": Hint(
+        "Vermont's report is titled 3SquaresVT, Vermont's name for SNAP. Its one table prints Households as "
+        "households, Recipients as persons, Children Under 18 as persons_children and Monthly Allotments as "
+        "benefits_usd; the Allotments Percentage column is not a measure. UNKNOWN COUNTY and State Total are rows.",
+        program=re.compile(r"3SquaresVT"),
+    ),
 }
 
 READ_SYSTEM = (

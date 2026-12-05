@@ -239,7 +239,7 @@ FNA_NONE = "No FNA count for this month"
 FLAG_PHRASES: dict[str, str | None] = {
     # coverage
     "partial_month": "Not every {one} has a count this month",  # a state's table says how many have (site/pages.py)
-    "not_reported": "No count published",  # a state's table names the rows instead (site/pages.py)
+    "not_reported": "No count published",  # a state's table names the rows instead, and a month no archived file holds is said as such (site/pages.py NO_FILE)
     "suppressed": "Withheld by the source",
     "before_series_break": "Earlier series",
     "after_series_break": None,  # the break month's own row says a new series begins
@@ -301,7 +301,7 @@ def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str |
 # share a term are one entry with both code names.
 GLOSSARY: dict[str, tuple[str, str | None]] = {
     "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
-    "not_reported": ("No count published", "The source printed no figure for this cell, so the page shows none, and never a zero."),
+    "not_reported": ("No count published", "The cell has no figure, so the page shows none, and never a zero. Either the source's file prints none, or, where the page says no file in the archive has the count, no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("Withheld by the source", "The source withheld the cell or left it blank, so the page shows no figure for it."),
     "before_series_break": ("Earlier series", "The month falls before a break in the series that comes at or before July 2025, so it belongs to an earlier series and is not drawn."),
     "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),

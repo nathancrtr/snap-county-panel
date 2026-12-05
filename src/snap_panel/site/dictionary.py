@@ -96,7 +96,7 @@ FIELDS: dict[str, str] = {
 FLAGS: dict[str, tuple[str, str]] = {
     # coverage
     "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA."),
-    "not_reported": ("coverage", "The source printed no figure for this cell; the value is null, not zero."),
+    "not_reported": ("coverage", "The cell has no figure, so the value is null, not zero: the file the row cites does not print one, or, where the row cites no file (raw_sha256 is null), no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
     "before_series_break": ("coverage", "The month falls before a series break that precedes the July 2025 baseline, so it is not comparable with the baseline."),
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
@@ -162,10 +162,11 @@ DEFINITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
         }),
     ),
     "persons_children": (
-        ("under 18 where it says so (Louisiana, Oregon, South Dakota)", {
+        ("under 18 where it says so (Louisiana, Oregon, South Dakota, Vermont)", {
             "la": "Louisiana counts people under 18 as children.",
             "or": "Oregon counts people under 18 as children.",
             "sd": "South Dakota counts people under 18 as children.",
+            "vt": "Vermont counts people under 18 as children.",
         }),
         ("under 22 and living with a parent in Ohio", {"oh": "Ohio counts people under 22 who live with a parent as children."}),
         ("undefined in Arizona, Florida, Kansas, Michigan, New Jersey and Utah",
