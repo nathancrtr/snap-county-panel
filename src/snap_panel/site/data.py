@@ -81,7 +81,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import WordsError, flag_phrase
+from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -100,6 +100,13 @@ UNIT_UNUSABLE = ("partial_month", "before_series_break", "not_reported", "suppre
 BEFORE, SERIES, AFTER = "before_series_break", "series", "after_series_break"
 NAME_OF = {fips: name for name, fips in STATE_FIPS.items()}
 PAIR_FLAGS = frozenset(f for f, (channel, _) in FLAGS.items() if channel == "pair")
+# Panel sources the page leaves out, by name, each with the reason `site data` prints (decided
+# 2026-12-03). The headline, the strip, the map, each unit's share of residents and the
+# known-issues section are all of persons, and Georgia's source has no count of persons
+# (docs/sources/ga.md): its rows are in panel.parquet, the download, and it has no state file,
+# unit files, search entries or link from the tile grid. Named, never detected: any other source
+# without persons rows still stops the build in `build_state`.
+NO_PAGE = {"ga": "its source has no count of persons"}
 
 
 class SiteDataError(ValueError):
@@ -110,7 +117,7 @@ class SiteDataError(ValueError):
 class Inputs:
     panel: pl.DataFrame  # panel.SCHEMA
     reconciliation: dict[str, pl.DataFrame]  # source_id -> reconcile.Reconciliation.table
-    state_fips: dict[str, str]  # source_id -> state FIPS, every state source in the panel
+    state_fips: dict[str, str]  # source_id -> state FIPS, every state source in the panel that the page carries
     unit_names: dict[str, str | None]  # source_unit_id -> name as the source prints it
     popest: pl.DataFrame  # census_popest_county: county_fips, year, measure, value
     members: dict[str, tuple[str, ...]]  # crosswalk.members.unit_members()
@@ -132,6 +139,24 @@ class Inputs:
     # log, for the day each archived file was fetched (and captured, where it is a Wayback
     # Machine capture) and the notes page's sentence on when a state's files were fetched.
     fetches: dict[str, list[dict]] = field(default_factory=dict)
+    # The panel's state sources left out of `state_fips` and everything built from it: source_id ->
+    # the reason (`no_page`).
+    no_page: dict[str, str] = field(default_factory=dict)
+
+
+def no_page(panel: pl.DataFrame, sources: list[str]) -> dict[str, str]:
+    """The sources among `sources` that NO_PAGE names, each with its reason. One of them that has
+    a persons row in the panel is refused: its entry is out of date, and the source should get its
+    page."""
+    out = {}
+    for st in sources:
+        if st not in NO_PAGE:
+            continue
+        if panel.filter((pl.col("source_id") == st) & (pl.col("measure") == "persons")).height:
+            raise SiteDataError(f"[{st}] is left off the page because {NO_PAGE[st]}, and the panel has persons rows for it; "
+                                f"take it out of site/data.py NO_PAGE")
+        out[st] = NO_PAGE[st]
+    return out
 
 
 def own_flags(flags: list[str]) -> list[str]:
@@ -949,6 +974,32 @@ def home_state(inp: Inputs, st: str, national: dict, doc: dict | None = None) ->
             "row_words": words, "places_text": pages.places_text(places, single, words, cities)}
 
 
+def no_page_sources(inp: Inputs) -> dict[str, dict]:
+    """source_id -> what the panel holds for each source left off the page, read from its county
+    rows: its state, its name, the reason, how many counties, every measure it has in the panel,
+    its first and last month with a count on a page measure, and the home table's county-data
+    words ("159 counties' households in the download; no page yet"). The home page's coverage
+    line counts these states among those with county data, and `manifest.json` lists them as
+    `no_page`, so a release's notes can name them."""
+    out = {}
+    for st in sorted(inp.no_page):
+        mine = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null())
+        rows = mine.filter(pl.col("measure").is_in(PAGE_MEASURES))
+        fips = rows["state_fips"].unique().to_list()
+        if rows.height == 0 or len(fips) != 1:
+            raise SiteDataError(f"[{st}] is left off the page and the panel has no county rows of one state for it")
+        held = rows.filter(pl.col("value").is_not_null())["month"]
+        if held.len() == 0:
+            raise SiteDataError(f"[{st}] is left off the page and the panel has no count for it on {list(PAGE_MEASURES)}")
+        measures = [m for m in PAGE_MEASURES if m in set(rows["measure"].to_list())]
+        nouns = " and ".join(MEASURE_WORDS[m]["noun"] for m in measures)
+        counties = rows["county_fips"].n_unique()
+        out[st] = {"state_fips": fips[0], "name": NAME_OF[fips[0]], "reason": inp.no_page[st], "counties": counties,
+                   "measures": sorted(mine["measure"].unique().to_list()), "first_month": held.min(), "latest_month": held.max(),
+                   "county_data": f"{counties:,} counties' {nouns} in the download; no page yet"}
+    return out
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -963,7 +1014,9 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
-        return pages.checked(pages.build_home(national, states, shape, files, of), "national.json home")
+        no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
+                                     "last": s["latest_month"]} for s in no_page_sources(inp).values()}
+        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 

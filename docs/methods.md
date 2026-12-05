@@ -5,7 +5,7 @@ Food and Nutrition Administration (FNA, formerly the Food and Nutrition
 Service), publishes each state's monthly total. It publishes nothing below
 the state. Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 30 states, month by month, most of them
+panel collects those counts for 31 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -54,8 +54,9 @@ id, the month, the measure and its value, the source, the date of the
 archived copy it was read from (its vintage), that copy's SHA-256, and a
 list of flags.
 
-Every state has persons, every state but Connecticut and Pennsylvania has households, and
-every state but Connecticut, Illinois, Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
+Every state but Georgia has persons, every state but Connecticut and
+Pennsylvania has households, and every state but Connecticut, Illinois,
+Massachusetts, New Jersey, North Carolina and Utah has benefit dollars
 (Ohio's only statewide). Some states also print adults and children,
 applications, denials, closures and renewals.
 
@@ -163,6 +164,7 @@ quirk the parser handles.
 | Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
 | Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
+| Georgia | 159 counties | 2019-10 to 2026-06 | none (households 0.989) | 33 of 80, on households |
 | Illinois | 55 offices | 2023-01 to 2026-10 | 1.000 | 21 of 44 |
 | Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
 | Iowa | 100 units | 2019-10 to 2026-10 | 1.022 | 63 of 83 |
@@ -197,7 +199,8 @@ the state's units divided by FNA's figure for the state, so 1.030 means the
 state's count is 3 percent above FNA's. The last column counts the months
 compared on persons, which leaves out partial months and months FNA has not
 published; Indiana's other 18 months are partial. Oregon's series starts in
-August 2025, after the baseline, so it has no July 2025 ratio.
+August 2025, after the baseline, so it has no July 2025 ratio. Georgia
+publishes no count of persons, so both of its figures are of households.
 
 Several notes mention the federal funding lapse, the government shutdown of
 October 1 to November 12, 2025, which delayed November's benefits in many
@@ -271,6 +274,31 @@ a withheld count.
 **Florida** runs 0.4 to 1.5 percent above FNA. November and December 2024,
 after Hurricanes Helene and Milton, fall below FNA and carry
 `disaster_period`.
+
+**Georgia** publishes households and benefit dollars and no count of
+persons, the one state in the panel without one. They come from a Power BI
+report that the Department of Human Services overwrites about once a
+quarter, so each change is archived as a new copy of the whole series. The
+panel has it from October 2019, where FNA's series starts. The state has no
+page yet, because the page's figures are of persons; its rows are in the
+downloads. Its households are below FNA's in 78 of 80 months, by a median
+1.8 percent, and 33 months are off by over 2 percent, 16 of them in 2023 and
+2024. Since January 2025 the state is 0.7 to 2.8 percent below. The report
+does not say what its count includes and the cause is unconfirmed. Read side
+by side from July 2025 to June 2026, the state's dollars are 0.988 to 1.007
+of FNA's and its households 0.972 to 0.993; the households are the report's
+column `CountOfCase_Ct`, which it does not describe. From July
+2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8
+percent. In October 2024, 51 counties report 61 to 75 percent more
+households than the month before and fall back in November. FNA's total
+rises further that month, to 12.6 percent above the state's, the widest gap
+in the series, and the cause is unconfirmed. April 2023 is missing from the
+report and is null in every county. In December 2021 and May 2024 every
+county's dollars repeat the month before's to the dollar. The report does
+not show which month of each pair is the copy, and FNA's figures do not
+settle it, so by rule the later month's dollars are null with
+`source_defect`. Dollars are within 5 percent of FNA in 65 of the 78 months
+compared.
 
 **Illinois** reports by office. Twenty-one offices serve one county, 32
 serve several, and Cook County is one row. Its series breaks in July 2025,
@@ -506,6 +534,6 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 30 states hold about four fifths of the nation's
+state are. The 31 states hold about seven eighths of the nation's
 participants in July 2025, but they are the states that publish, not a
 random or representative sample. The months nearest the present will change as FNA revises them.

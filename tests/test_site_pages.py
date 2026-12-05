@@ -1116,7 +1116,23 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert all("page" in d for rel, d in real_site.items() if rel.startswith("units/"))
     home = real_site["national.json"]["home"]
     assert len(home["states"]) == 51 and sum(1 for r in home["states"] if r["whose"] == "state") == 30
-    assert all(r["county_data"] == "state total only" and r["value"] is not None for r in home["states"] if r["whose"] == "fna")
+    # A state with no county data has FNA's count; so has Georgia, whose counties are in the download
+    # and which has no page.
+    fna = {r["name"]: r for r in home["states"] if r["whose"] == "fna"}
+    assert all(r["county_data"] == "state total only" and r["value"] is not None for n, r in fna.items() if n != "Georgia")
+    assert fna["Georgia"]["county_data"] == "159 counties' households in the download; no page yet" and fna["Georgia"]["value"]
+    # The coverage line counts the 31 states in the download, says 30 have a page, and gives the 31's
+    # share of FNA's July 2025 persons, recomputed here from the panel's FNA rows (87.7 percent with
+    # Georgia, 84.1 without).
+    panel = pl.read_parquet(PANEL_DIR / "panel.parquet")
+    fips = set(panel.filter((pl.col("source_id") != FNS) & pl.col("county_fips").is_not_null())["state_fips"].unique().to_list())
+    july = panel.filter((pl.col("source_id") == FNS) & (pl.col("measure") == "persons") & (pl.col("month") == "2025-07"))
+    share = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips)))["value"].sum() / july["value"].sum()
+    paged = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips - {"13"})))["value"].sum() / july["value"].sum()
+    assert len(fips) == 31 and f"{share:.0f}" != f"{paged:.0f}"
+    assert home["facts"][0] == {"value": "31", "text": "states with county data, 30 of them with a page here"}
+    assert home["facts"][-1]["value"] == f"{share:.0f} percent"
+    assert "for 30 of the 31 states with county data, in each county or local office" in home["opening"]
     notes = real_site["notes.json"]
     assert len(notes["states"]) == 30 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.

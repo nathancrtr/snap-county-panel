@@ -18,7 +18,7 @@ from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
-from snap_panel.site.data import Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps
+from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -403,6 +403,100 @@ def test_a_state_with_no_notes_entry_is_refused():
     inp = _inputs(notes={k: v for k, v in NOTES.items() if k != "xb"})
     with pytest.raises(SiteDataError, match=r"\[xb\] no entry"):
         build_state(inp, "xb", build_national(inp))
+
+
+def _households_only(src, fips, county):
+    return _rows(_state(src, fips, {f"{src}:{county[2:]}": (county, {"2025-07": 400, "2025-08": 390})})).with_columns(pl.lit("households").alias("measure"))
+
+
+def test_a_source_named_as_having_no_page_is_left_out_and_any_other_without_persons_still_stops():
+    # Georgia publishes households and dollars and no persons: named in NO_PAGE, it is left off
+    # the page and stays in the panel. The name is the whole rule: a source nobody named that has
+    # no persons rows is not skipped, and `build_state` stops on it as before.
+    assert set(NO_PAGE) == {"ga"}
+    inp = _inputs()
+    panel = pl.concat([inp.panel, _households_only("ga", "13", "13001"), _households_only("xe", "06", "06001")])
+    assert no_page(panel, ["ga", "xa", "xb", "xe"]) == {"ga": NO_PAGE["ga"]}
+    assert no_page(panel, ["xa", "xb"]) == {}
+    # Named, and the panel has persons for it: the entry is out of date and the build says so.
+    with_persons = pl.concat([panel, _rows(_state("ga", "13", {"ga:001": ("13001", {"2025-07": 900})}))])
+    with pytest.raises(SiteDataError, match=r"\[ga\] is left off the page .* the panel has persons rows"):
+        no_page(with_persons, ["ga", "xa"])
+    # xa stripped to its households: no name, no skip.
+    only_hh = inp.panel.filter(pl.col("source_id") != "xa")
+    hh = _households_only("xa", "01", "01001")
+    bare = Inputs(panel=pl.concat([only_hh, hh]), reconciliation={"xa": reconcile(hh, only_hh, "01").table}, state_fips={"xa": "01"},
+                  unit_names={}, popest=POPEST, members={}, county_names=COUNTY_NAMES, combined={}, notes=NOTES, archive_paths={},
+                  built_from={"panel_sha256": "test"})
+    with pytest.raises(SiteDataError, match=r"\[xa\] no persons rows"):
+        build_state(bare, "xa", build_national(bare))
+
+
+def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_download_holds():
+    # Georgia's households for two counties: the row is FNA's count, like Wyoming's, and its
+    # county-data cell counts the counties and names the measure instead of "state total only".
+    inp = _inputs()
+    ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
+    inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
+    rows = {r["name"]: r for r in build_site(inp, sorted(inp.state_fips))["national.json"]["home"]["states"]}
+    georgia, wyoming = rows["Georgia"], rows["Wyoming"]
+    assert georgia["county_data"] == "2 counties' households in the download; no page yet"
+    keys = ("whose", "source_id", "places", "measure", "noun", "against_fna")
+    assert [georgia[k] for k in keys] == [wyoming[k] for k in keys] == ["fna", None, 0, "persons", "people", None]
+    assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
+    assert wyoming["county_data"] == "state total only"
+    # Georgia's counties are not the page's: four states with county data, as before.
+    assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
+
+
+def test_the_coverage_line_counts_the_states_in_the_download_and_says_how_many_have_a_page():
+    # The download holds five states' counties and the page four. FNA's July 2025 persons: xa (01)
+    # 1,500, xb (02) 2,000, xc (04) 1,000, xd (05) 1,000 and Georgia (13) 1,000, of 52,500 in all
+    # (01, 02, 04 and 48 states at 1,000). The five hold 6,500, 12.4 percent; the four with a page
+    # 5,500, 10.5 percent. Places: 2 + 1 + 1 + 2 on the page and Georgia's 2 counties, 8.
+    inp = _inputs()
+    ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
+    inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
+    home = build_site(inp, sorted(inp.state_fips))["national.json"]["home"]
+    assert home["facts"][0] == {"value": "5", "text": "states with county data, 4 of them with a page here"}
+    assert home["facts"][1] == {"value": "8", "text": "counties and local offices"}
+    assert home["facts"][-1]["value"] == "12 percent"
+    assert home["coverage_line"].startswith("5 states with county data, 4 of them with a page here. 8 counties and local offices. ")
+    assert home["coverage_line"].endswith(" 12 percent of the country's SNAP participants live in those states (FNA, July 2025).")
+    assert "in every state and, for 4 of the 5 states with county data, in each county or local office." in home["opening"]
+    # Without Georgia the line is the page's four, with no clause about pages.
+    plain = build_site(_inputs(), sorted(_inputs().state_fips))["national.json"]["home"]
+    assert plain["facts"][0] == {"value": "4", "text": "states with county data"} and plain["facts"][-1]["value"] == "10 percent"
+    assert "for 4 states, in each county" in plain["opening"]
+
+
+@pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
+def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    out = capsys.readouterr().out
+    assert "[ga] skipped: its source has no count of persons; its rows are in panel.parquet and it has no page" in out
+    assert not (tmp_path / "states" / "ga.json").exists() and not (tmp_path / "units" / "ga").exists()
+    georgia = next(j for j in json.loads((tmp_path / "national.json").read_text())["jurisdictions"] if j["state_fips"] == "13")
+    assert georgia["has_panel_series"] is False and georgia["panel_source_id"] is None
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
+    # The manifest names it among the panel's states with no page, with what the download holds
+    # (docs/sources/ga.md: 159 counties, October 2019 to June 2026), for the release notes.
+    assert manifest["no_page"] == {"ga": {
+        "state_fips": "13", "name": "Georgia", "reason": "its source has no count of persons", "counties": 159,
+        "measures": ["benefits_usd", "households"], "first_month": "2019-10", "latest_month": "2026-06",
+        "county_data": "159 counties' households in the download; no page yet"}}
+    downloaded = pl.read_parquet(tmp_path / "panel.parquet")
+    assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
+    # The home table's row for Georgia is FNA's count, as for any state with no page, and says
+    # in words what the download has.
+    home = next(r for r in json.loads((tmp_path / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
+    assert (home["whose"], home["source_id"], home["places"], home["county_data"]) == (
+        "fna", None, 0, "159 counties' households in the download; no page yet")
+    # Asked for by name, it is refused with the reason, not reported as missing from the panel.
+    assert commands.cmd_data(argparse.Namespace(state=["ga"])) == 1
+    assert "no page is built for: ['ga']" in capsys.readouterr().err
 
 
 def test_units_must_sum_to_the_reconciliation_state_sum():

@@ -1,10 +1,10 @@
 # SNAP county panel
 
-A county-by-month table of SNAP participation for 30 states, built from the
+A county-by-month table of SNAP participation for 31 states, built from the
 files each state publishes, and a website, the page, for browsing it. Every
 state's monthly sum is checked against the federal government's figure for
 the state, and every value names the copy of the file it was read from,
-which this project keeps. The states cover about four fifths of the
+which this project keeps. The states cover about seven eighths of the
 people on SNAP.
 
 SNAP is the federal food benefit the states administer. The Food and
@@ -50,8 +50,8 @@ tightened SNAP's work requirement and the reference month for the page:
 
 | Jurisdictions | Share of participants | |
 |---|---|---|
-| 30 in the panel | 84% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Illinois, Indiana, Iowa, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Virginia, Wisconsin |
-| 5 that publish monthly county counts the panel does not read yet | 5% | Georgia (households, not persons), Hawaii, Kansas, Maine, Vermont |
+| 31 in the panel | 88% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Illinois, Indiana, Iowa, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Virginia, Wisconsin |
+| 4 that publish monthly county counts the panel does not read yet | 1% | Hawaii, Kansas, Maine, Vermont |
 | 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota, Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project has archived weekly since October 2026), New Mexico (by office, and cases rather than persons) |
 | 4 with nothing below the state found | 2% | Alaska, Nebraska, Nevada, New Hampshire |

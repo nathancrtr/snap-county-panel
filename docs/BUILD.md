@@ -45,8 +45,8 @@ archive, without the network:
 ```bash
 # 1. FNA's state totals, then each state's archived files -> data/interim/
 uv run snap-panel parse fns
-for st in al az ca co ct fl ia il in la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va wi; do
-  uv run snap-panel parse $st     # the 30 panel states; tests/test_build_doc.py checks this list
+for st in al az ca co ct fl ga ia il in la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va wi; do
+  uv run snap-panel parse $st     # the 31 panel states; tests/test_build_doc.py checks this list
 done
 uv run snap-panel parse popest     # Census county population, for each unit's share
 uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)
@@ -148,7 +148,8 @@ fails, and refuses a version with no section in `CHANGELOG.md`; the notes
 open with that section. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
-latest month. Cut one when a month closes for most states or when a
+latest month, the states with no page (`manifest.json` `no_page`, Georgia)
+counted and listed beside those with one. Cut one when a month closes for most states or when a
 correction changes published numbers, not on the weekly fetch.
 
 ### Zenodo (planned 2026-11-03, not set up)
