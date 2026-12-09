@@ -39,23 +39,28 @@ Census names its code (see `snap_panel.crosswalk.ca`). Statewide becomes unit
 "ca:state" with the flag `state_total`, and `component_mismatch` where it
 differs from the sum of the 58 counties.
 
-One county row is wrong whole, and CF256_DEFECT_ROWS names it (decided
-2026-12-04): Tehama's June 2025 row is its July 2025 row with the three
-dollar cells (Items 10, 10a, 10b) multiplied by 100, $207,100,100 against
-July's $2,071,001; the dashboard prints other counts for Tehama's June.
-Every measure of the row is null with `source_defect`, and so is every
-measure of June 2025's Statewide row, which CDSS sums from the county rows
-and which therefore holds the copy; the check of Statewide against the
-county sum cannot see a copy for that reason. Every row of the month carries
-`partial_month`, so the state's June 2025 is not summed or compared with
-FNA. A named row printing other values raises, so a corrected re-release is
-taken up on purpose.
+Two county rows are copies of another month's, and CF256_DEFECT_ROWS names
+them. Tehama's June 2025 row is its July 2025 row with the three dollar
+cells (Items 10, 10a, 10b) multiplied by 100, $207,100,100 against July's
+$2,071,001 (decided 2026-12-04). Solano's April 2025 row is its April 2026
+row in all 50 cells (decided 2026-12-08). The dashboard prints other counts
+for both months. Every measure of a named row is null with `source_defect`,
+and so is every measure of that month's Statewide row, which CDSS sums from
+the county rows and which therefore holds the copy; the check of Statewide
+against the county sum cannot see a copy for that reason. The named row and
+the Statewide row carry `partial_month` (decided 2026-12-08), which keeps
+the state's month from being summed, compared with FNA or drawn; the other
+57 counties' rows of the month are left unmarked, since their counts are
+whole. A named row printing other values raises, so a corrected re-release
+is taken up on purpose.
 
 Each data sheet read (CF 256, the dashboard's `Monthly`) refuses a county
 row equal to another county's in every cell (`ca_common.check_copied_rows`).
 The dashboard's `Quarterly` prints five cells a row, too few to tell a copy
 from chance, and is not checked. A county row repeating its own row of
-another month, as Tehama's does, is not this check's to catch.
+another month, as Tehama's and Solano's do, is not checked: a county whose
+caseload did not change could print one (decided 2026-12-08). The others
+in the archive are described in docs/sources/ca.md and kept as printed.
 
 Dashboard ("Master data PUBLIC ACCESSIBLE.xlsx"), sheets `Monthly` and
 `Quarterly`, header in row 2, Statewide plus the 58 counties per period with
@@ -141,13 +146,17 @@ DEFECT_FLAG = "source_defect"
 PARTIAL_FLAG = "partial_month"
 # County rows printed wrong whole, by county code and month, with the cells checked as printed
 # (CF256_DEFECT_CELLS). Every measure of the row is null with DEFECT_FLAG, and so is every
-# measure of that month's Statewide row, which CDSS sums from the county rows; every row of the
-# month carries PARTIAL_FLAG. A named row printing other values raises.
+# measure of that month's Statewide row, which CDSS sums from the county rows. The named row and
+# the Statewide row carry PARTIAL_FLAG, and the other counties' rows of the month do not. A
+# named row printing other values raises.
 CF256_DEFECT_CELLS = (1, 8, 15, 16, 38, 39, 40)
 CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
     # Tehama, June 2025: July 2025's row in Cells 1 to 37 and 41 to 50, and July's Cells 38 to 40
     # (dollars) times 100. The dashboard prints 7,068 households and 12,164 persons for June.
     ("52", "2025-06"): (2151, 3977, 4857, 8044, 207100100, 206734000, 366100),
+    # Solano, April 2025: April 2026's row in all 50 cells. The dashboard prints 33,155 households
+    # and 54,212 persons for April 2025, and the CF 256's March and May have 54,325 and 54,616.
+    ("48", "2025-04"): (8954, 16380, 23343, 35708, 10102921, 10054467, 48454),
 }
 
 # ---- Dashboard
@@ -231,7 +240,7 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
                 flags.append("component_mismatch")
             if measure not in CF256_FEDERAL:
                 flags.append(STATE_FUNDED)
-            if month in defect_months:
+            if nulled:
                 flags.append(PARTIAL_FLAG)
             recs.append({"code": code, "month": month, "measure": measure, "value": v, "flags": flags})
     if not codes_by_month:

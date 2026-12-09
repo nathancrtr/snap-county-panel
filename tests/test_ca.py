@@ -279,15 +279,70 @@ def test_june_2025_statewide_is_null_and_the_month_partial(cf_june):
     # Statewide row 7 is the sum of the county rows, Tehama's copy in it: AS7 1,269,175,112.
     state = [r for r in cf_june if r.source_unit_id == "ca:state" and r.month == "2025-06"]
     assert len(state) == 11 and all(r.value is None and r.flags[:2] == ("state_total", "source_defect") and r.flags[-1] == "partial_month" for r in state)
-    # Los Angeles row 26 keeps its counts (H 412,585 + V 578,025; AS 311,655,862) and is partial.
+    # Los Angeles row 26 keeps its counts (H 412,585 + V 578,025; AS 311,655,862), unmarked: only
+    # the named row and Statewide carry partial_month.
     la = _one(cf_june, "ca:19", "households", "2025-06")
-    assert la.value == 412585 + 578025 and la.flags == ("includes_state_funded", "partial_month")
+    assert la.value == 412585 + 578025 and la.flags == ("includes_state_funded",)
     assert _one(cf_june, "ca:19", "benefits_usd", "2025-06").value == 311655862
-    assert all("partial_month" in r.flags for r in cf_june if r.month == "2025-06")
+    assert {r.source_unit_id for r in cf_june if "partial_month" in r.flags} == {"ca:52", "ca:state"}
+    assert all(r.month == "2025-06" for r in cf_june if "partial_month" in r.flags)
     # July 2025 is whole: Statewide row 66, AS66 1,059,228,306.
     assert not [r for r in cf_june if r.month == "2025-07" and ("partial_month" in r.flags or "source_defect" in r.flags)]
     assert _one(cf_june, "ca:state", "benefits_usd", "2025-07").value == 1059228306
     assert not [r for r in cf_june if "component_mismatch" in r.flags]
+
+
+# Solano in April 2025, a trim of the same release: April 2025 rows 7-65 (Statewide 7, Los Angeles 26,
+# Solano 55), April 2026 rows 66-124 (Statewide 66, Solano 114). The archive's rows are 656, 675,
+# 704, 1364 and 1412.
+CF256_APRIL = FIX / "ca" / "CF256_2025-04_2026-04.xlsx"
+
+
+@pytest.fixture(scope="module")
+def cf_april():
+    m = _meta(CF256_APRIL)
+    return parse_cf256(CF256_APRIL.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+def test_april_fixture_is_the_archived_bytes_trimmed():
+    import hashlib
+
+    m = _meta(CF256_APRIL)
+    assert hashlib.sha256(CF256_APRIL.read_bytes()).hexdigest() == m["fixture_sha256"]
+    assert m["from_archive"] == "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"
+
+
+def test_solano_april_2025_is_null_and_april_2026_kept(cf_april):
+    # Row 55 prints row 114's (April 2026's) cells: H 8,954, O 16,380, V 23,343, W 35,708,
+    # AS 10,102,921, AT 10,054,467, AU 48,454.
+    solano = [r for r in cf_april if r.source_unit_id == "ca:48" and r.month == "2025-04"]
+    assert sorted(r.measure for r in solano) == sorted(CF256_MEASURE_NAMES)
+    for r in solano:
+        state_funded = ("includes_state_funded",) if r.measure not in ("persons_federal", "benefits_usd_federal") else ()
+        assert r.value is None and r.flags == ("source_defect", *state_funded, "partial_month"), r
+    assert _one(cf_april, "ca:48", "persons", "2026-04").value == 16380 + 35708
+    assert _one(cf_april, "ca:48", "benefits_usd", "2026-04").value == 10102921
+    assert _one(cf_april, "ca:48", "persons", "2026-04").flags == ("includes_state_funded",)
+
+
+def test_april_2025_statewide_is_null_and_the_other_counties_unmarked(cf_april):
+    # Statewide row 7 is the county sum with Solano's copy in it: H7 1,080,176, AS7 1,069,333,899.
+    state = [r for r in cf_april if r.source_unit_id == "ca:state" and r.month == "2025-04"]
+    assert len(state) == 11 and all(r.value is None and r.flags[:2] == ("state_total", "source_defect") and r.flags[-1] == "partial_month" for r in state)
+    # Los Angeles row 26: H 412,991 + V 580,757 households, unmarked.
+    la = _one(cf_april, "ca:19", "households", "2025-04")
+    assert la.value == 412991 + 580757 and la.flags == ("includes_state_funded",)
+    assert {r.source_unit_id for r in cf_april if "partial_month" in r.flags} == {"ca:48", "ca:state"}
+    # April 2026 is whole: Statewide row 66, AS66 1,001,790,915.
+    assert _one(cf_april, "ca:state", "benefits_usd", "2026-04").value == 1001790915
+    assert not [r for r in cf_april if r.month == "2026-04" and ("partial_month" in r.flags or "source_defect" in r.flags)]
+
+
+def test_solano_named_row_printing_other_values_refuses():
+    rows = _sheet(CF256_APRIL, "Data_External")
+    rows[54][CF_CELL1_COL + 7] = 16726  # Solano April 2025, Cell 8 (O55), as a corrected re-release might print it
+    with pytest.raises(ParseError, match=r"row 55: Solano 2025-04 is named in CF256_DEFECT_ROWS .* but prints \(8954, 16726, 23343, 35708, 10102921, 10054467, 48454\)"):
+        parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
 
 
 def test_cf256_named_row_printing_other_values_refuses():

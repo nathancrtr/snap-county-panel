@@ -391,3 +391,27 @@ def test_copy_guard_refuses_an_unnamed_copy(monkeypatch):
 def test_copy_guard_passes_alpine_named_in_october_2025(defects):
     counts, _ = defects  # Alpine row 9 equals Amador row 10; parsing at all is the test
     assert _one(counts, "ca:03", "renewals_due_sar7", "2025-10").value == 163
+
+
+# Sacramento in March 2025, from FY 2024-25: rows 7-65 (Statewide 7, Sacramento 41, Ventura 63).
+# The archive's rows are 479, 513 and 535.
+MARCH_2025 = FIX / "ca" / "CF18FY24-25_2025-03.xlsx"
+
+
+def test_march_2025_fixture_is_the_archived_bytes_trimmed():
+    m = _meta(MARCH_2025)
+    assert hashlib.sha256(MARCH_2025.read_bytes()).hexdigest() == m["fixture_sha256"]
+    assert m["from_archive"] == "data/raw/ca/2026-10-16/CF18FY24-25.xlsx"
+
+
+def test_sacramento_march_2025_is_null_in_every_cell():
+    m = _meta(MARCH_2025)
+    counts, mech = parse_cf18(MARCH_2025.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Sacramento row 41 equals Ventura row 63 in every cell: H 2,597, I 2,460, X 9.51, AR 3,779, BW 12.
+    sac = [r for r in counts + mech if r.source_unit_id == "ca:34"]
+    assert len(sac) == 68 and all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in sac)
+    assert _one(counts, "ca:56", "renewals_due_sar7", "2025-03").value == 2597
+    assert _one(counts, "ca:56", "renewals_due_rrr", "2025-03").value == 2460
+    assert _one(counts, "ca:56", "churn_applications_disposed", "2025-03").value == 3779
+    # Statewide row 7 (H 176,656) holds the copy and is null in every cell.
+    assert all(r.value is None and "source_defect" in r.flags for r in counts + mech if r.source_unit_id == "ca:state")
