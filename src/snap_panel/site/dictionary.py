@@ -103,7 +103,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
     "unexplained_spike": ("event", "A one-month jump or dip in every measure that the source does not explain (a jump in Wisconsin, August 2026; dips in Kansas, June 2023, May 2025 and July 2025)."),
-    "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
+    "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
