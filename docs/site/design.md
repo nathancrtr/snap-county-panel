@@ -525,7 +525,7 @@ Carolina's timeliness.
 | --- | --- | --- |
 | The panels | A lean set, statewide: Louisiana's closures by category and its certifications against rejections; California's applications, approved and denied, its entries and exits, and its renewal cohorts; timeliness for California and North Carolina. The rates, shares and reasons go in each panel's table | A fuller set as separate charts (about twelve); Louisiana alone first |
 | The form | Levels: counts, and shares where the panel is about a share. Not change from July 2025 | Cumulative percent change, which means little for a share or a small category |
-| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), and the entries and exits break at July 2025, so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, complete from July 2024 except January 2026, keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
+| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, complete from July 2024 except January 2026, keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
 | Timeliness (*replaced for California*) | Read from the interim mechanism tables (`ca_mechanism`, `nc_mechanism`), statewide. This is an exception to the data contract's rule that every number is a panel value or a difference or ratio of two, made because timeliness has no panel series and no FNA counterpart to reconcile against | Leaving timeliness out until it can enter the panel; building monthly timeliness into the panel first |
 | California's timeliness (decided 2026-12-04) | Both rates computed in Python from the CF 296 rows in the panel, statewide, with the panel's flags. The 30-day rate is applications approved less those the county caused to take over 30 days, over applications approved (Items 2.a and 2.a.1); the expedited rate is benefits issued in 1 to 3 days over applications found entitled to expedited service (Items 3.a and 3.a.1). These are the ratios the dashboard prints, so California's panel is no longer an exception to the data contract | Keeping the dashboard's rates with June 2025 and June 2026 nulled as source defects and January to June 2025 marked partial; keeping its rates as printed, with notes |
 
@@ -613,10 +613,10 @@ Carolina's timeliness.
    approval rate (approved over approved plus denied) and the procedural
    share of denials.
 2. **Entries and exits** (CF 296). Cases added and cases discontinued, two
-   lines from July 2025, the first month of the July 2025 form
-   (`series_break`): the earlier form counted the caseload on another
-   basis and those months are also partial. The table adds the net,
-   entries less exits.
+   lines from July 2025. The caseload runs through the state's new form of
+   July 2025 and carries no break (decided 2026-12-08); the months before
+   are partial, as in the applications panel, and are not drawn. The table
+   adds the net, entries less exits.
 3. **Renewal cohorts** (CF 18). From July 2024, by the month the
    households' reports fell due (`cohort_month`): the share of households
    due that did not submit, and the share of those that submitted that

@@ -23,8 +23,8 @@ first drawn row (decided 2026-10-23). Each row carries:
   panel's inputs, for the note under the panel;
 - `segment`: as on the rest of the page, `series`, `before_series_break` or
   `after_series_break`. A break (`series_break` on a drawn input) at or before
-  July 2025 puts the months before it `before_series_break`, never drawn
-  (California's July 2025 form); one after July 2025 puts the months from it
+  July 2025 puts the months before it `before_series_break`, never drawn;
+  one after July 2025 puts the months from it
   `after_series_break`, drawn as a segment of their own. A panel has at most
   one break;
 - `incomplete`: true on a drawn cohort in the latest four months of a cohort
