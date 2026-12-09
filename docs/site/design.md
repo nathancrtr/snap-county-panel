@@ -164,9 +164,9 @@ one link away.
   gives the Parquet, the dictionary, the methods note and the fetch log.
 
 Provenance is what distinguishes this site from the existing trackers
-(FRAC's (`frac-tracker`) is national and state, January 2025 on, graphs and a table; KFF's (`kff-snap-indicator`)
-is FNA fiscal-year averages with table, map and trend views; FRAC's county
-map (`frac-county-map`) is household participation rates with a metro, small-town and rural
+(FRAC's, `frac-tracker`, is national and state, January 2025 on, graphs and a table; KFF's,
+`kff-snap-indicator`, is FNA fiscal-year averages with table, map and trend views; FRAC's county
+map, `frac-county-map`, is household participation rates with a metro, small-town and rural
 grouping). None is county by month, and none links the source file. A
 number that can be followed to the file it came from is the site's claim
 to be trusted.
