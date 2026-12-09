@@ -304,14 +304,23 @@ residents. Its heading counts the table's rows and says what they are
 ("Counties and one other row (68)"), and "Show all" counts the same rows.
 A row that is not a place (Alabama's AESAP row, Texas's Call Center and
 State Office rows, Wisconsin's tribal caseloads) carries its label under its name. A change
-no row can print, for one reason, is no column: the table's note says why
+no row can print is no column: the table's note says why
 in one sentence ("No change from July 2025 is printed because the two
 months are on either side of the May 2026 break." for Alabama; Oregon's
-July 2025; Ohio's October 2025). The map is shaded by each county's own
+July 2025; Ohio's October 2025; Texas's November 2025). The reason is the
+one given by the rows with a count in the latest month, since a row with
+none (Texas's State Office row) has no change to print whatever the
+reason; where those rows give two reasons or more, the one sentence says
+that each row has one of them ("because in each row there is no count for
+October 2024 or October 2024 is marked as a disaster period"). The map is shaded by each county's own
 change over the months of the first change the headline prints (twelve
-months for 29 maps; from July 2025 for Ohio and Vermont, where the
+months for 29 maps on 2026-12-04; from July 2025 for Ohio and Vermont, where the
 twelve-month change cannot be printed), as its title says (decided
-2026-12-04; *Encodings*, *Change*). The key's ends are the 5th and 95th
+2026-12-04; *Encodings*, *Change*). A state's map moves to the change from
+July 2025, where that change can be printed, when its headline month is
+November 2026, twelve months after the shutdown month, as Texas's and
+Virginia's had by 2026-12-08; Kansas, whose change from July 2025 cannot
+be printed either, has no map. The key's ends are the 5th and 95th
 percentiles of the places' changes, rounded out to a whole percent; an end
 whose side (falls or rises) has fewer than 20 places, and an end the
 percentile would put across zero, is instead that side's true extreme,
