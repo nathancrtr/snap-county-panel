@@ -76,14 +76,27 @@ def _dry_run(tmp_path: Path, repo: Path, links: dict | None):
     return subprocess.run(["bash", str(SCRIPT), "--dry-run"], capture_output=True, text=True, env=env)
 
 
-def test_a_deploy_needs_links_to_github_at_head_and_at_the_archive_commit_it_pins(tmp_path):
+def test_a_deploy_needs_the_code_repository_and_the_archive_at_the_commit_head_pins(tmp_path):
     repo, head = _checkout(tmp_path)
     right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
-             "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"}
+             "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": "x"}
     r = _dry_run(tmp_path, repo, right)
     assert r.returncode == 0 and "built from" in r.stdout, r.stderr
     for links in (None, {**right, "archive": None}, {**right, "code": None},
                   {**right, "archive": right["archive"].replace(ARCHIVE_SHA, "0" * 40)},
-                  {**right, "code": right["code"].replace(head, "0" * 40)}):
+                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, head)}):
         r = _dry_run(tmp_path, repo, links)
-        assert r.returncode == 1 and "links do not name GitHub" in r.stderr, (links, r.stderr)
+        assert r.returncode == 1 and "links do not name" in r.stderr, (links, r.stderr)
+
+
+def test_the_upload_says_it_is_the_deploy_and_the_checkout_does_not(tmp_path):
+    repo, _ = _checkout(tmp_path)
+    links = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+             "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": "x"}
+    r = _dry_run(tmp_path, repo, links)
+    assert r.returncode == 0, r.stderr
+    pub = Path(r.stdout.split("deploy-site: ", 1)[1].split(",", 1)[0])
+    uploaded = json.loads((pub / "data" / "site" / "manifest.json").read_text())
+    assert uploaded["links"] == {**links, "deployed": True}
+    # The checkout's own manifest is the build's, byte for byte.
+    assert (repo / "data" / "site" / "manifest.json").read_text() == json.dumps({"links": links})

@@ -7,7 +7,9 @@
 # The page is site/ (HTML, CSS, ES modules) reading data/site/ at
 # ../data/site/, so the upload is the two directories at those paths under
 # public/, with a redirect from / to /site/, and deploy/wrangler.jsonc beside
-# it. Where the Worker answers (workers.dev, a custom domain) is set in that
+# it. The uploaded copy of data/site/manifest.json gains `links.deployed`, so
+# the page links GitHub without asking for a local copy (the checkout's own
+# manifest is not changed). Where the Worker answers (workers.dev, a custom domain) is set in that
 # config, not here.
 #
 # Without --production the build is uploaded as a new version under the
@@ -21,8 +23,9 @@
 #   - site/ has no change against HEAD, and HEAD is on origin;
 #   - data/site/built-from.json names HEAD, so the data is what the code at
 #     HEAD builds (scripts/refresh-site-data.sh writes it);
-#   - data/site/manifest.json's links name GitHub at HEAD and at the archive
-#     commit HEAD pins, where the page's source-file and methods links go;
+#   - data/site/manifest.json's links name the archive on GitHub at the commit
+#     HEAD pins, and the code repository, where the page's source-file and
+#     methods links go;
 #   - --production only: HEAD is origin/main.
 # --dry-run assembles the upload directory, prints its path and size, and
 # stops. Needs `npx wrangler login` once on the Mac.
@@ -75,22 +78,32 @@ config="$(cd "$(dirname "$0")/.." && pwd)/deploy/wrangler.jsonc"
 built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$REPO/data/site/built-from.json")" \
   || die "no data/site/built-from.json in $REPO"
 [ "$built" = "$head" ] || die "data/site is built from $built, not HEAD $head"
-# The deploy holds no data/raw and no docs, so the page's source-file and methods links go to
-# GitHub at the commits manifest.json names (docs/site/design.md, *Links out of the page*).
-# Without both, or at other commits, they would print with no link or lead elsewhere.
+# The deploy holds no data/raw and no docs, so the page's source-file links go to the archive
+# on GitHub at the commit manifest.json names, and the methods link to the code repository
+# (docs/site/design.md, *Links out of the page*). Without both, or at another archive commit,
+# they would print with no link or lead elsewhere.
 pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive commit at data/raw"
 python3 -c '
 import json, sys
 links = json.load(open(sys.argv[1])).get("links") or {}
-ok = (links.get("code") or "").endswith(f"/blob/{sys.argv[2]}/") and (links.get("archive") or "").endswith(f"/blob/{sys.argv[3]}/")
-sys.exit(0 if ok else 1)' "$REPO/data/site/manifest.json" "$head" "$pinned" \
-  || die "data/site/manifest.json's links do not name GitHub at HEAD $head and the archive commit it pins, $pinned"
+ok = bool(links.get("code")) and (links.get("archive") or "").endswith(f"/blob/{sys.argv[2]}/")
+sys.exit(0 if ok else 1)' "$REPO/data/site/manifest.json" "$pinned" \
+  || die "data/site/manifest.json's links do not name the code repository and the archive at the commit HEAD pins, $pinned"
 
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
 pub="$out/public"
 mkdir -p "$pub/data"
 cp -R "$REPO/site" "$pub/site"
 cp -R "$REPO/data/site" "$pub/data/site"
+# The deploy says it is the deploy, in its own copy of the manifest the page already reads, so
+# the page asks for no local copy and makes no request outside site/ and data/site/.
+python3 -c '
+import json, sys
+p = sys.argv[1]
+m = json.load(open(p, encoding="utf-8"))
+m["links"]["deployed"] = True
+open(p, "w", encoding="utf-8").write(json.dumps(m, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")' \
+  "$pub/data/site/manifest.json" || die "could not mark the uploaded manifest as the deploy's"
 printf '/ /site/ 302\n' > "$pub/_redirects"
 if [ "$PRODUCTION" = 0 ]; then
   printf '/*\n  X-Robots-Tag: noindex\n' > "$pub/_headers"
