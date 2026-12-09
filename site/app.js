@@ -598,10 +598,12 @@ function buildUnit(ctx, { s, u }, main) {
   if (!bm.index) ui.view = "count";
   const redraw = () => rebuild(ctx, () => buildUnit(ctx, { s, u }, main));
   const unitKey = u.source_unit_id.split(":").slice(1).join(":");
-  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
+  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline?.month ?? null, measure: ui.measure });
 
-  const pts = (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end);
-  const count = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
+  // A row with no month that has a complete count (Connecticut's Unknown) has no chart, only
+  // its sentence and its month table.
+  const pts = bm.chart ? (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end) : [];
+  const count = bm.chart && { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
     lines: [{ label: page.title, color: "blue", labeled: true, points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
   // Compared with the state: the data's index holds one series only, the latest, so no line here
   // crosses a break. The chart runs over the index's own months, so a series that began at a
@@ -613,7 +615,7 @@ function buildUnit(ctx, { s, u }, main) {
     pointLabels: ix.point_labels, note: ix.note,
     lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
       { label: page.title, color: "blue", labeled: true, points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
-  const spec = ui.view === "index" ? compared : { ...count, note: chartNote(bm.chart, ui) };
+  const spec = ui.view === "index" ? compared : count && { ...count, note: chartNote(bm.chart, ui) };
   const fmtIndex = (v) => (v == null ? "—" : v.toFixed(1));
   const comparedTable = () => chartTable([
     { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, []), csv: (r) => r.month },
@@ -658,14 +660,14 @@ function buildUnit(ctx, { s, u }, main) {
     // Where the number comes from, in one sentence, and the way to the notes.
     h("p", { class: "words muted" }, page.source_sentence ? [page.source_sentence, " "] : null,
       h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
-    h("section", { class: "sec", id: "chart" },
+    spec ? h("section", { class: "sec", id: "chart" },
       secHead(h("h2", { class: "chart-title" }, spec.title),
         ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
         rangeToggle(bm.chart.since_2023, ui, redraw)),
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
       spec.note ? h("p", { class: "chart-note" }, spec.note) : null,
-      ui.view === "index" ? comparedTable() : null),
+      ui.view === "index" ? comparedTable() : null) : null,
     h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
       filesOnce(once, (p) => fetched.get(p)), months.some((r) => r.files.length) ? archiveLine() : null, table),
     page.facts.length ? h("section", { class: "sec", id: "facts" },
