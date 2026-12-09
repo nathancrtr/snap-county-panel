@@ -27,7 +27,9 @@ measure when none of its unit rows carries `partial_month` or
 null; a month that passes all but the break test is complete, and only a
 complete month carries a ratio to FNA. `usable` governs drawing; a
 `partial_month` month has no state value at all, since its sum is of the
-units present. An FNA month is usable when its value is not null.
+units present. A unit's month is usable when its own row is, whether or not
+its state's month is complete (`_unit_month_usable`). An FNA month is usable
+when its value is not null.
 
 A unit's `persons_base`, `rate_base` and `small` are at its state's segment
 base (`base_month`), July 2025 wherever the current segment has it.
@@ -566,13 +568,23 @@ def _unit_usable(cell: tuple[int | None, list[str]] | None) -> bool:
     return cell is not None and cell[0] is not None and not any(f in UNIT_UNUSABLE for f in cell[1])
 
 
+def _unit_month_usable(x: _Month | None, cell: tuple[int | None, list[str]] | None) -> bool:
+    """A unit's month is usable when its own row is and its state has the month (a month before a
+    break carries `before_series_break` on every row). It does not wait on the state's month
+    being complete: where a parser nulls one unit's
+    count as a copy and marks only that unit's row and the state's `partial_month` (California's
+    April and June 2025, decided 2026-12-08), the other units keep their point and their change.
+    Every other source marks every unit row of a partial month, so this is the state's rule there."""
+    return x is not None and _unit_usable(cell)
+
+
 def _unit_page_rows(own: dict[str, tuple[int | None, list[str]]], state: dict[str, _Month],
                     unfiled: Collection[str] = frozenset()) -> dict[str, pages.Row]:
     """A unit's months of one measure as the rows the page's rule for a change reads: its own
     value and flags, its state's segment, and usable as its path is. unfiled: the unit's months
     no archived file holds (`pages.unfiled_months`)."""
     return {m: pages.Row(cell[0], frozenset(cell[1]), state[m].segment if m in state else None,
-                         bool(m in state and state[m].usable and _unit_usable(cell)), m in unfiled) for m, cell in own.items()}
+                         _unit_month_usable(state.get(m), cell), m in unfiled) for m, cell in own.items()}
 
 
 def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
@@ -818,7 +830,7 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
             here = own.get(m)
-            usable = bool(x and x.usable and _unit_usable(here))
+            usable = _unit_month_usable(x, here)
             # The page's rule, from the base of the month's own segment, as the state's series is.
             change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m,
                                                  direction)
