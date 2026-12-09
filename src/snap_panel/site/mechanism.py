@@ -30,12 +30,13 @@ first drawn row (decided 2026-10-23). Each row carries:
 - `incomplete`: true on a drawn cohort in the latest four months of a cohort
   panel, whose outcomes are counted up to four months on.
 
-Timeliness is read from the interim mechanism tables (`ca_mechanism`,
-`nc_mechanism`), the one exception to the data contract's rule that every
-number is a panel value or a difference or ratio of two (decided 2026-10-23):
-California's percentages as the state publishes them, North Carolina's weekly
-share computed from its timely and untimely counts, which equals the share it
-publishes.
+North Carolina's timeliness is read from the interim mechanism table
+`nc_mechanism`, the one exception to the data contract's rule that every
+number is a panel value or a difference or ratio of two (decided
+2026-10-23): its weekly share computed from its timely and untimely counts,
+which equals the share it publishes. California's two timeliness rates are
+computed from the CF 296 rows in the panel (decided 2026-12-04); the
+dashboard that prints them is no longer read.
 """
 
 from __future__ import annotations
@@ -66,6 +67,15 @@ def _share(num: str, den: str | tuple[str, ...]) -> Callable[[dict], float | Non
     return f
 
 
+def _rest_share(part: str, whole: str) -> Callable[[dict], float | None]:
+    """100 * (whole - part) / whole: the share of the whole that is not the part."""
+    def f(v: dict) -> float | None:
+        if v.get(part) is None or v.get(whole) is None:
+            return None
+        return 100.0 * (v[whole] - v[part]) / v[whole] if v[whole] else None
+    return f
+
+
 def _sum(*keys: str) -> Callable[[dict], int | None]:
     return lambda v: None if any(v.get(k) is None for k in keys) else sum(v[k] for k in keys)
 
@@ -84,7 +94,7 @@ class Computed:
 @dataclass(frozen=True)
 class PanelSpec:
     id: str
-    source: str  # "panel", "ca_mechanism" or "nc_mechanism"
+    source: str  # "panel" or "nc_mechanism"
     kind: str  # "stacked" or "lines"
     unit: str  # "count" or "percent"
     period: str  # "month" or "week"
@@ -201,10 +211,19 @@ PANELS: dict[str, tuple[PanelSpec, ...]] = {
             axis_start="2024-07",
             incomplete_last=COHORT_INCOMPLETE,
         ),
+        # The two rates CDSS's dashboard prints, computed from the CF 296 cells they are
+        # ratios of (decided 2026-12-04), so the panel's flags hold: Item 2.a.1 over 2.a
+        # and Item 3.a.1 over 3.a.
         PanelSpec(
-            id="ca_timeliness", source="ca_mechanism", kind="lines", unit="percent", period="month", month_meaning="report",
-            series=("apps_timely_30d_pct", "apps_timely_expedited_pct"),
+            id="ca_timeliness", source="panel", kind="lines", unit="percent", period="month", month_meaning="report",
+            series=("approved_timely_30d_pct", "expedited_issued_1_3d_pct"),
             table=(),
+            computed=(
+                Computed("approved_timely_30d_pct", ("applications_approved", "applications_approved_over_30d"),
+                         _rest_share("applications_approved_over_30d", "applications_approved")),
+                Computed("expedited_issued_1_3d_pct", ("applications_expedited_issued_1_3d", "applications_expedited_entitled"),
+                         _share("applications_expedited_issued_1_3d", "applications_expedited_entitled")),
+            ),
         ),
     ),
     "nc": (
