@@ -20,9 +20,12 @@ All archived under `data/raw/fns_abawd_waivers/2026-10-03/` (source id
 PDFs, the FY2027 letters for California and Wisconsin and refreshed listing
 pages under `.../2026-10-23/`. The termination letter of 2025-10-03 and the
 status update of 2026-02-26 are Wayback Machine captures, each under the
-date it was captured (`.../2026-10-06/` and `.../2026-11-15/`). A quarter,
-waiver or event record in the facts file
-names its own `raw_dir` when it is not the 2026-10-03 one. The agency renamed itself the Food and
+date it was captured (`.../2026-10-06/` and `.../2026-11-15/`). Both are the
+files as the portal remade them on 2026-07-16, the date in their PDF metadata
+and in the Last-Modified header the portal sent, not the files as first
+issued. A quarter, waiver or event record in the facts file names its own
+`raw_dir` when it is not the 2026-10-03 one, and `parse abawd` refuses to
+build when a file the facts cite is not archived. The agency renamed itself the Food and
 Nutrition Administration (FNA) in 2026; `fns.usda.gov` redirects.
 
 | What | Where | Archived as |
@@ -32,9 +35,8 @@ Nutrition Administration (FNA) in 2026; `fns.usda.gov` redirects.
 | Quarterly "Status of State ABAWD Time Limit Waivers" PDFs, FY25 Q1 to FY27 Q1 | `fns-prod.azureedge.us/sites/default/files/resource-files/...` | `FY25-Q1-ABAWD-Waiver-Status.pdf` ... `FY27-Q1-ABAWD-Waiver-Status.pdf` |
 | 73 FNA response letters (FY2023 to FY2027) whose approval period touches the window | same host | `<st>-abawd-response-fy<year>[-x].pdf` |
 | OBBBA ABAWD-waiver implementation memorandum, 2025-10-03 | USDA guidance portal, via the Wayback Machine (the portal returns 403 to non-browser clients) | `obbb-abawd-waivers-implementation-memo-2025-10-03.pdf` |
-| FNA landing pages for that memo, the 2025-10-03 termination memo and the 2026-02-26 status update | `fna.usda.gov/snap/...` | `*-page.html` (title only; the bodies are on the guidance portal) |
-| Termination letter, 2025-10-03, and "Waiver of the Time Limit – Status Update", 2026-02-26 | USDA guidance portal (`fna.obbb-time-limit-waiver-termination.pdf`, `fna.obbb-time-limit-waivers-reinstatement.pdf`), via the Wayback Machine | `waiver-termination-letter-2025-10-03.pdf`, `waiver-status-update-2026-02-26.pdf` |
-| State waiver requests, FY 2025, the three of FNA's eight zips that hold Hawaii's, Massachusetts's and Virginia's requests for July 2025 to June 2026 | FNA file host, linked from `.../timelimit/2025-2029` | `FY2025-ABAWD-State-Requests-and-Data-{AK-HI,IL-MN,OR-WI}-7-2026.zip`, under the date of the fetch that stored them |
+| FNA landing pages for that memo, the 2025-10-03 termination letter and the 2026-02-26 status update | `fna.usda.gov/snap/...` | `*-page.html` (title only; the bodies are on the guidance portal) |
+| Termination letter, 2025-10-03, and "Waiver of the Time Limit – Status Update", 2026-02-26 | USDA guidance portal (`fna.obbb-time-limit-waiver-termination.pdf`, `fna.obbb-time-limit-waivers-reinstatement.pdf`), via the Wayback Machine | `2026-10-06/waiver-termination-letter-2025-10-03.pdf`, `2026-11-15/waiver-status-update-2026-02-26.pdf` |
 
 The quarterly status PDFs name no areas: each lists states under
 "statewide", "partial" and "without", as of the first day of the quarter (the
@@ -280,18 +282,20 @@ Island).
   termination date, which is why it is not one of the 18. The status update
   of 2026-02-26 says the waivers "will remain in effect through their
   original expiration date" "due to ongoing litigation and a order from the
-  District Court of Rhode Island", and its Appendix A lists the 18 above
-  with the dates used here, with one exception: **Guam, January 31, 2026**,
+  District Court of Rhode Island" (`waiver-status-update-2026-02-26.pdf`),
+  and its Appendix A lists the 18 above with the dates used here, with one
+  exception: **Guam, January 31, 2026**,
   where the FNA letter (`gu-abawd-response-fy2024-b.pdf`) and this table
   have 2026-02-28. Both dates fall inside FY26 Q2, so no quarterly status
   changes; the monthly reading of Guam's last month is unresolved. The
   status update as served has two pages, the second marked "Page 3 of 3";
   page 2 is missing or was blank.
 - Hawaii, Massachusetts and Virginia in FY25 Q4, and Arizona in FY26 Q1 and
-  Q2: listed partial by FNA with no letter to say where. The requests Hawaii,
-  Massachusetts and Virginia sent for July 2025 to June 2026 are archived in
-  FNA's FY 2025 request zips; a request names the areas asked for, not the
-  areas approved, and the table does not use them.
+  Q2: listed partial by FNA with no letter to say where. FNA's FY2025-2029
+  page also links zips of the states' waiver requests (as of 2026-10-23, the
+  archived page links eight: four for fiscal 2025, three for 2026, one for
+  2027). None is archived, and the table does not use them; a request names
+  the areas asked for, not the areas approved.
 - Town-level areas in Connecticut (137 towns FY2024, 68 FY2025), Maine (213
   towns) and Massachusetts (about 95 towns and two NECTAs) were not mapped to
   counties. Some of those counties may be wholly covered; their rows are

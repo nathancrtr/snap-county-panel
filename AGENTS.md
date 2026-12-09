@@ -23,7 +23,7 @@ uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload 
 uv run snap-panel fetch popest && uv run snap-panel parse popest   # Census county population, 2019-2025
 uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already archived)
 uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
-uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo
+uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
 uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo co la nc
 uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on

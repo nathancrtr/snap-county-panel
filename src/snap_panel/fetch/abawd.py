@@ -13,15 +13,14 @@ Everything goes under source_id ``fns_abawd_waivers``:
   one covering California in October 2024;
 * the OBBBA ABAWD-waiver implementation memorandum (2025-10-03), taken from the
   Wayback Machine because the USDA guidance portal that hosts it returns 403 to
-  non-browser clients, plus the FNA landing pages for that memo and for the
-  2025-10-03 termination and 2026-02-26 status-update memos. Those landing
-  pages carry only a title; the memo bodies live on the guidance portal.
+  non-browser clients, plus the FNA landing pages for that memo, the
+  2025-10-03 termination letter and the 2026-02-26 status update. Those
+  landing pages carry only a title; the documents live on the guidance portal.
 * the termination letter (2025-10-03) and the status update (2026-02-26)
-  themselves, from the same portal and so also from the Wayback Machine;
-* the three FY 2025 zips of state waiver requests that hold what Hawaii,
-  Massachusetts and Virginia asked for from July 2025, the quarter the status
-  PDF lists them partial with no posted letter. FNA posts eight such zips on
-  the FY2025-2029 page; the other five are not taken.
+  themselves, from the same portal and so also from the Wayback Machine.
+
+The FY2025-2029 page also links zips of the states' waiver requests; none is
+taken.
 
 The list is explicit rather than discovered from the page so a later re-run
 archives the same set; add new quarters here when FNA posts them.
@@ -31,11 +30,12 @@ from __future__ import annotations
 
 import datetime as dt
 from pathlib import Path
+from typing import Callable
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive
-from snap_panel.fetch.wayback import PDF, require_magic
+from snap_panel.fetch.archive import FetchRecord, archive, archive_with_retries, latest_archived, read_log, sha256_of
+from snap_panel.fetch.wayback import PDF, RefusedBytes
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "fns_abawd_waivers"
@@ -159,34 +159,33 @@ MEMO_FILENAME = "obbb-abawd-waivers-implementation-memo-2025-10-03.pdf"
 # FNA's letter terminating the old-criterion waivers (2025-10-03) and its status
 # update saying they stayed in force (2026-02-26), from the same portal as the
 # memo and so also from the Wayback Machine: (capture timestamp, file name on
-# the portal, archived filename). Each is the earliest capture; the later
-# captures of each hold the same bytes. A capture is archived under its own
-# date, as fetch/wayback.py dates every capture, so the path the facts file
-# cites does not depend on the day the fetch runs.
+# the portal, archived filename, sha256 of the capture). Each is the earliest
+# capture; as of 2026-12-08 the later captures of each hold the same bytes (the
+# Wayback index gives them one digest). Wayback answers a timestamp it holds no
+# capture for with a redirect to the nearest capture, which the client follows,
+# so the bytes are pinned and any others are refused before anything is written.
+#
+# A capture is archived under the date it was captured, so the path the facts
+# file cites does not depend on the day the fetch runs. fetch/wayback.py dates
+# its captures the same way but names each file for its timestamp; here the
+# timestamp is in the logged URL and the file keeps a descriptive name. The
+# 2025-10-03 memo above is a capture too, and sits under the date it was fetched.
 PORTAL = "https://www.usda.gov/sites/default/files/guidance-documents/"
-PORTAL_CAPTURES: list[tuple[str, str, str]] = [
-    ("20261006202728", "fna.obbb-time-limit-waiver-termination.pdf", "waiver-termination-letter-2025-10-03.pdf"),
-    ("20261115011209", "fna.obbb-time-limit-waivers-reinstatement.pdf", "waiver-status-update-2026-02-26.pdf"),
+PORTAL_CAPTURES: list[tuple[str, str, str, str]] = [
+    ("20261006202728", "fna.obbb-time-limit-waiver-termination.pdf", "waiver-termination-letter-2025-10-03.pdf",
+     "1cfb2d0ff4e53a462c0ecf7cc63b27bc92c25f07fd55578eb855b2e93560d916"),
+    ("20261115011209", "fna.obbb-time-limit-waivers-reinstatement.pdf", "waiver-status-update-2026-02-26.pdf",
+     "54cbcda281de7eb19c6b9035f507940e875f42c6693c46ac289adbc0ff6614c6"),
 ]
-
-# The state request zips holding Hawaii's, Massachusetts's and Virginia's
-# requests for July 2025 to June 2026 (in "AK-HI", "IL-MN" and "OR-WI").
-REQUEST_ZIPS: list[str] = [
-    "FY2025-ABAWD-State-Requests-and-Data-AK-HI-7-2026.zip",
-    "FY2025-ABAWD-State-Requests-and-Data-IL-MN-7-2026.zip",
-    "FY2025-ABAWD-State-Requests-and-Data-OR-WI-7-2026.zip",
-]
-
-ZIP = require_magic(b"PK\x03\x04", what="a zip")
 
 
 def capture_url(timestamp: str, name: str) -> str:
     return f"http://web.archive.org/web/{timestamp}id_/{PORTAL}{name}"
 
 
-# The vintage of each portal capture, by its URL.
-CAPTURE_DATES: dict[str, dt.date] = {
-    capture_url(ts, name): dt.datetime.strptime(ts[:8], "%Y%m%d").date() for ts, name, _ in PORTAL_CAPTURES
+# Each portal capture's URL -> (the date it was captured, the sha256 its bytes must have).
+CAPTURES: dict[str, tuple[dt.date, str]] = {
+    capture_url(ts, name): (dt.datetime.strptime(ts[:8], "%Y%m%d").date(), sha256) for ts, name, _, sha256 in PORTAL_CAPTURES
 }
 
 
@@ -195,17 +194,19 @@ def targets() -> list[tuple[str, str]]:
     out += [(FILES + src, dst) for src, dst in STATUS_PDFS]
     out += [(FILES + name, name) for name in LETTERS]
     out.append((MEMO_URL, MEMO_FILENAME))
-    out += [(capture_url(ts, name), dst) for ts, name, dst in PORTAL_CAPTURES]
-    out += [(FILES + name, name) for name in REQUEST_ZIPS]
+    out += [(capture_url(ts, name), dst) for ts, name, dst, _ in PORTAL_CAPTURES]
     return out
 
 
-def _check(filename: str):
-    if filename.lower().endswith(".pdf"):
-        return PDF
-    if filename.lower().endswith(".zip"):
-        return ZIP
-    return None
+def pinned(sha256: str) -> Callable[[bytes], None]:
+    """A `check` for archive() that refuses anything but a PDF with the given sha256."""
+
+    def check(data: bytes) -> None:
+        PDF(data)
+        if sha256_of(data) != sha256:
+            raise RefusedBytes(f"expected sha256 {sha256}, got {sha256_of(data)}")
+
+    return check
 
 
 def fetch_abawd(
@@ -215,22 +216,34 @@ def fetch_abawd(
     client: httpx.Client | None = None,
     only: set[str] | None = None,
 ) -> list[FetchRecord]:
-    """Archive every target. `only` restricts to the named archived filenames."""
+    """Archive every target. `only` restricts to the named archived filenames.
+
+    A portal capture is retried on a rate limit or gateway error, and is not
+    asked for again once the log has it stored with its pinned bytes."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
     try:
+        log = read_log(raw_dir / "fetch_log.jsonl")
         records = []
         for url, filename in targets():
             if only is not None and filename not in only:
                 continue
-            records.append(archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=CAPTURE_DATES.get(url, fetch_date), filename=filename,
-                                   client=client, check=_check(filename)))
+            if url not in CAPTURES:
+                records.append(archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename, client=client,
+                                       check=PDF if filename.lower().endswith(".pdf") else None))
+                continue
+            captured, sha256 = CAPTURES[url]
+            prior = latest_archived(log, SOURCE_ID, url)
+            if prior is not None and prior.sha256 == sha256 and (raw_dir.parents[1] / prior.path).exists():
+                continue  # already archived with the pinned bytes, so not asked for again
+            records.append(archive_with_retries(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=captured, filename=filename, client=client,
+                                                check=pinned(sha256)))
         return records
     finally:
         if own:
             client.close()
 
 
-__all__ = ["SOURCE_ID", "LISTING_URL", "PAGES", "STATUS_PDFS", "LETTERS", "MEMO_URL", "PORTAL_CAPTURES", "REQUEST_ZIPS",
-           "CAPTURE_DATES", "capture_url", "targets", "fetch_abawd"]
+__all__ = ["SOURCE_ID", "LISTING_URL", "PAGES", "STATUS_PDFS", "LETTERS", "MEMO_URL", "PORTAL_CAPTURES", "CAPTURES",
+           "capture_url", "pinned", "targets", "fetch_abawd"]
