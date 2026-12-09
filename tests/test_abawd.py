@@ -306,24 +306,38 @@ def _real_row(real, state, county, q):
     return r[0]
 
 
-def test_real_counties_whose_every_town_is_waived(real):
+def _covered(real, state, q):
+    return set(real.filter((pl.col("state_fips") == state) & (pl.col("quarter_start") == q) & (pl.col("waiver_status") == "partial_covered") & pl.col("county_fips").is_not_null())["county_fips"])
+
+
+def test_real_connecticut_counties_whose_every_town_is_waived(real):
     # Connecticut's FY2024 letter (Table 1, 137 towns, 2023-12-01 to 2024-11-30) names every town of
     # Fairfield, Hartford, New Haven, New London and Windham; 21 of Litchfield's 26, Somers alone in
     # Tolland, nothing in Middlesex. The table keeps Connecticut's eight 2020 counties.
-    for fips in ("09001", "09003", "09009", "09011", "09015"):
+    assert _covered(real, "09", "2024-10") == {"09001", "09003", "09009", "09011", "09015"}
+    for fips, towns in (("09001", 23), ("09003", 29), ("09009", 27), ("09011", 21), ("09015", 15)):
         r = _real_row(real, "09", fips, "2024-10")
-        assert r["waiver_status"] == "partial_covered" and r["confidence"] == "high", fips
-        assert r["waiver_end"] == dt.date(2024, 11, 30)
+        assert r["confidence"] == "high" and r["waiver_end"] == dt.date(2024, 11, 30) and f"county's {towns} towns" in r["note"], fips
+    # every town is mapped, so the three counties not wholly waived are not covered at confidence high
     for fips in ("09005", "09007", "09013"):
-        assert _real_row(real, "09", fips, "2024-10")["waiver_status"] == "partial_not_covered", fips
-    # Massachusetts's FY2024 letter (2024-07-01 to 2025-06-30): its 44-town area (Table 9) holds all of
-    # Bristol and all of Barnstable but Falmouth, which Table 3 waives on its own. Plymouth has 17 of
-    # its 27 towns in the letter. FY25 Q4 stays unresolved.
+        r = _real_row(real, "09", fips, "2024-10")
+        assert r["waiver_status"] == "partial_not_covered" and r["confidence"] == "high", fips
+    assert "Somers town" in _real_row(real, "09", "09013", "2024-10")["note"]
+
+
+def test_real_massachusetts_counties_whose_every_town_is_waived(real):
+    # Massachusetts's FY2024 letter (2024-07-01 to 2025-06-30) names Dukes, Nantucket, Berkshire, Hampden
+    # and Hampshire; its 44-town area (Table 9) holds all of Bristol and all of Barnstable but Falmouth,
+    # which Table 3 waives on its own. Plymouth has 17 of its 27 towns in the letter; Worcester 27 of 60.
+    seven = {"25007", "25019", "25003", "25013", "25015", "25001", "25005"}
     for q in ("2024-10", "2025-01", "2025-04"):
-        for fips in ("25001", "25005"):
+        assert _covered(real, "25", q) == seven, q
+        for fips, towns in (("25001", 15), ("25005", 20)):
             r = _real_row(real, "25", fips, q)
-            assert r["waiver_status"] == "partial_covered" and r["confidence"] == "high", (fips, q)
-        assert _real_row(real, "25", "25023", q)["waiver_status"] == "partial_not_covered"
+            assert r["confidence"] == "high" and f"county's {towns} towns" in r["note"], (fips, q)
+        # the two NECTAs are not mapped to towns, so a county not wholly waived stays low
+        r = _real_row(real, "25", "25023", q)
+        assert r["waiver_status"] == "partial_not_covered" and r["confidence"] == "low", q
     assert _real_row(real, "25", "25001", "2025-07")["confidence"] == "low"
 
 
@@ -365,12 +379,12 @@ def test_real_letters_dated_after_their_waiver_starts(real, real_facts):
         "az-fy2026": dt.date(2026, 3, 12), "ca-fy2026": dt.date(2026, 2, 10), "il-fy2025-b": dt.date(2025, 3, 14),
         "ky-fy2024": dt.date(2023, 12, 21), "ky-fy2026": dt.date(2026, 2, 9), "mi-fy2026": dt.date(2025, 11, 20),
         "nv-fy2025": dt.date(2025, 3, 14), "nv-fy2026": dt.date(2026, 2, 10), "nj-fy2026": dt.date(2026, 2, 10),
-        "ri-fy2025": dt.date(2025, 3, 12), "wi-fy2026": dt.date(2025, 11, 20),
+        "ri-fy2025": dt.date(2025, 3, 12), "wi-fy2026": dt.date(2025, 11, 20), "or-fy2026": dt.date(2026, 3, 30),
     }
     for wid, signed in late.items():
         assert str(signed) in {w.id: w.note for w in facts.waivers}[wid], wid
-    # the letters that print no date, and Oregon's, whose governing date is not decided
-    assert {w.id for w in facts.waivers if w.signed is None} == {"ca-fy2025-c", "dc-fy2025-c", "gu-fy2024", "nv-fy2024", "or-fy2026"}
+    # the letters that print no date
+    assert {w.id for w in facts.waivers if w.signed is None} == {"ca-fy2025-c", "dc-fy2025-c", "gu-fy2024", "nv-fy2024"}
     # Kentucky FY26 Q2 (2026-01-01) and Wisconsin FY26 Q1 (2025-10-01) are read before their letters
     for fips in (None, "21063", "21135", "21153", "21159", "21237"):  # state row, Elliott, Lewis, Magoffin, Martin, Wolfe
         r = _real_row(real, "21", fips, "2026-01")
@@ -380,3 +394,101 @@ def test_real_letters_dated_after_their_waiver_starts(real, real_facts):
     wi = _real_row(real, "55", None, "2025-10")
     assert wi["confidence"] == "medium" and "2025-11-20" in wi["note"]
     assert _real_row(real, "55", None, "2026-01")["confidence"] == "high"
+
+
+def test_real_an_earlier_approval_of_the_same_areas_governs(real, real_facts):
+    # Oregon's FY2026 letter is dated 2026-03-30 for a waiver from 2026-01-01; the letter of 2025-11-20
+    # approved the same five reservation areas for 2025-12-01 to 2026-11-30, so the FY26 Q2 state row
+    # rests on an approval that existed that day.
+    w = {w.id: w for w in real_facts.waivers}["or-fy2026"]
+    assert (w.signed, w.first_approved) == (dt.date(2026, 3, 30), dt.date(2025, 11, 20))
+    r = _real_row(real, "41", None, "2026-01")
+    assert r["waiver_status"] == "partial_covered" and r["confidence"] == "high" and "did not yet exist" not in r["note"]
+    # DC on 2025-01-01: the reissue prints no date, and the 2024-04-26 approval governed that day
+    dc = _real_row(real, "11", "11001", "2025-01")
+    assert dc["waiver_status"] == "statewide" and dc["confidence"] == "high" and "2024-04-26" in dc["note"]
+
+
+TWO_OHIO_WAIVERS = """
+- id: nv-sw
+  state: NV
+  kind: statewide
+  start: 2025-02-01
+  end: 2026-01-31
+  source_file: nv.pdf
+- id: oh-early
+  state: OH
+  kind: partial
+  start: 2025-07-01
+  end: 2026-06-30
+  signed: 2025-06-01
+  source_file: oh1.pdf
+  counties: [Alpha County]
+  count: 1
+- id: oh-late
+  state: OH
+  kind: partial
+  start: 2025-12-01
+  end: 2026-11-30
+  signed: 2026-02-10
+  source_file: oh2.pdf
+  counties: [Alpha County, Beta County]
+  count: 2
+"""
+
+
+def test_a_row_is_lowered_only_when_no_approval_it_rests_on_existed(tmp_path):
+    df = _build(tmp_path, facts_text(waivers=TWO_OHIO_WAIVERS))
+    # 2026-01-01: Alpha rests on oh-early (signed 2025-06-01) and oh-late (signed 2026-02-10)
+    a = _one(df, "39", "39001", "2026-01")
+    assert a["confidence"] == "high" and "did not yet exist" not in a["note"]
+    s = _one(df, "39", None, "2026-01")
+    assert s["confidence"] == "high" and "did not yet exist" not in s["note"]
+    # Beta rests on oh-late alone
+    b = _one(df, "39", "39003", "2026-01")
+    assert b["waiver_status"] == "partial_covered" and b["confidence"] == "medium" and "dated 2026-02-10" in b["note"]
+
+
+def test_a_letter_signed_on_the_quarters_first_day_is_not_late(tmp_path):
+    waivers = BASIC_WAIVERS.replace("source_file: oh.pdf", "source_file: oh.pdf\n  signed: 2025-10-01").replace("not_covered_confidence: medium", "not_covered_confidence: high")
+    df = _build(tmp_path, facts_text(waivers=waivers))
+    for county in ("39001", None):
+        r = _one(df, "39", county, "2025-10")
+        assert r["confidence"] == "high" and "did not yet exist" not in r["note"], county
+
+
+def test_notice_gap_marks_only_places_an_old_criterion_waiver_names(tmp_path):
+    # In the gap (2026-01-01): oh-old is old-criterion and names a place in Alpha only; oh-new is not and
+    # names a place in Gamma. Gamma stays unmarked.
+    waivers = """
+- id: nv-sw
+  state: NV
+  kind: statewide
+  start: 2025-02-01
+  end: 2026-01-31
+  source_file: nv.pdf
+- id: oh-old
+  state: OH
+  kind: partial
+  start: 2025-07-01
+  end: 2026-06-30
+  source_file: oh1.pdf
+  counties: [Beta County]
+  count: 1
+  subcounty: {"Alpha County": [Alpha city]}
+  old_criterion: true
+- id: oh-new
+  state: OH
+  kind: partial
+  start: 2025-07-01
+  end: 2026-06-30
+  source_file: oh2.pdf
+  counties: []
+  count: 0
+  subcounty: {"Gamma County": [Gamma city]}
+"""
+    df = _build(tmp_path, facts_text(waivers=waivers))
+    a = _one(df, "39", "39001", "2026-01")
+    assert a["confidence"] == "medium" and "2025-11-02" in a["note"]
+    g = _one(df, "39", "39005", "2026-01")
+    assert g["waiver_status"] == "partial_not_covered" and g["confidence"] == "high" and "Gamma city" in g["note"] and "2025-11-02" not in g["note"]

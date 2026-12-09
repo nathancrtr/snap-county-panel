@@ -102,14 +102,17 @@ class Waiver:
     not_covered_confidence: str
     old_criterion: bool
     note: str
-    signed: dt.date | None = None  # the date printed on the letter; None where the facts file gives none (a comment there says why)
+    signed: dt.date | None = None  # the date printed on the letter; None where the letter prints none (a comment in the facts file says why)
+    first_approved: dt.date | None = None  # an earlier letter's date that approved the same areas from `start` up to `signed`
+    whole_by_towns: dict[str, int] = field(default_factory=dict)  # county -> its town count, for a county covered because the letter names every town
 
     def covers(self, name: str) -> bool:
         return name in self.counties or name in self.balance_counties
 
     def unsigned_on(self, as_of: dt.date) -> bool:
-        """In effect on `as_of` by its own dates, but its letter was signed later."""
-        return self.signed is not None and self.start <= as_of < self.signed
+        """In effect on `as_of` by its own dates, but no letter approving it existed yet."""
+        approved = self.first_approved or self.signed
+        return approved is not None and self.start <= as_of < approved
 
 
 @dataclass(frozen=True)
@@ -231,6 +234,13 @@ def load_facts(path: Path = FACTS_PATH, counties_by_state: dict[str, dict[str, C
             if overlap:
                 raise FactsError(f"{where}: {sorted(overlap)} both whole and balance")
         subcounty = {check(str(k)): tuple(str(a) for a in v) for k, v in (w.get("subcounty") or {}).items()}
+        whole_by_towns = {check(str(k)): int(v) for k, v in (w.get("whole_by_towns") or {}).items()}
+        if set(whole_by_towns) - set(listed):
+            raise FactsError(f"{where}: whole_by_towns names {sorted(set(whole_by_towns) - set(listed))}, which are not among its whole counties")
+        signed = _date(w["signed"], where) if w.get("signed") is not None else None
+        first_approved = _date(w["first_approved"], where) if w.get("first_approved") is not None else None
+        if first_approved is not None and (signed is None or first_approved >= signed):
+            raise FactsError(f"{where}: first_approved must be earlier than signed")
         for c in subcounty:
             if c in listed or c in balance:
                 raise FactsError(f"{where}: {c!r} is both wholly covered and listed under subcounty")
@@ -251,7 +261,9 @@ def load_facts(path: Path = FACTS_PATH, counties_by_state: dict[str, dict[str, C
                 not_covered_confidence=_conf(w.get("not_covered_confidence", "high"), where),
                 old_criterion=bool(w.get("old_criterion", False)),
                 note=str(w.get("note", "")),
-                signed=_date(w["signed"], where) if w.get("signed") is not None else None,
+                signed=signed,
+                first_approved=first_approved,
+                whole_by_towns=whole_by_towns,
             )
         )
 
@@ -315,9 +327,15 @@ NOTICE_GAP_NOTE = (
 )
 
 
+def _join(notes: list[str]) -> str:
+    """The non-empty notes, each but the last without its closing period, joined by '; '."""
+    kept = [n for n in notes if n]
+    return "; ".join([n.rstrip(".") for n in kept[:-1]] + kept[-1:])
+
+
 def _unsigned_note(w: Waiver, as_of: dt.date) -> str:
     """For a row read on `as_of` from a waiver whose letter is dated later (decided 2026-12-08)."""
-    return f"{w.id}: the letter is dated {w.signed}, after this quarter's first day ({as_of}); the row counts the waiver from its {w.start} implementation date, but on {as_of} the approval did not yet exist"
+    return f"{w.id}: the first letter approving it is dated {w.first_approved or w.signed}, after this quarter's first day ({as_of}); the row counts the waiver from its {w.start} implementation date, but on {as_of} the approval did not yet exist"
 
 
 def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
@@ -383,16 +401,16 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
                     if _in_notice_gap(facts, q.as_of) and any(w.old_criterion for w in statewide):
                         conf = _min_conf(conf, "medium")
                         notes.append(NOTICE_GAP_NOTE)
-                    for w in statewide:
-                        if w.unsigned_on(q.as_of):
-                            conf = _min_conf(conf, "medium")
-                            notes.append(_unsigned_note(w, q.as_of))
+                    # Lowered only when no approval the row rests on existed that day (decided 2026-12-08).
+                    if all(w.unsigned_on(q.as_of) for w in statewide):
+                        conf = _min_conf(conf, "medium")
+                        notes.extend(_unsigned_note(w, q.as_of) for w in statewide)
                 else:
                     start = end = None
                     source = pdf
                     conf = base_conf
                     notes = [base_note]
-                note = "; ".join(n for n in notes if n)
+                note = _join(notes)
                 rows.append(row(state_fips, None, q, "statewide", start, end, source, conf, note))
                 for c in names.values():
                     rows.append(row(state_fips, c.county_fips, q, "statewide", start, end, source, conf, note))
@@ -435,7 +453,7 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
                     state_notes.append(w.note)
             if in_gap:
                 state_notes.append(NOTICE_GAP_NOTE)
-            unsigned = [w for w in partial if w.unsigned_on(q.as_of)]
+            unsigned = partial if all(w.unsigned_on(q.as_of) for w in partial) else []
             state_notes.extend(_unsigned_note(w, q.as_of) for w in unsigned)
             rows.append(
                 row(
@@ -447,7 +465,7 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
                     max(w.end for w in partial),
                     sources_all,
                     _min_conf(base_conf, *(w.confidence for w in partial), "medium" if in_gap or unsigned else "high"),
-                    "; ".join(n for n in state_notes if n),
+                    _join(state_notes),
                 )
             )
             for c in names.values():
@@ -459,14 +477,16 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
                         if c.name in w.balance_counties:
                             conf = _min_conf(conf, "medium")
                             notes.append(f"{w.id}: county waived {w.balance_counties[c.name]}")
+                        if c.name in w.whole_by_towns:
+                            notes.append(f"{w.id}: covered because the letter names every one of the county's {w.whole_by_towns[c.name]} towns")
                     if in_gap and any(w.old_criterion for w in covering):
                         conf = _min_conf(conf, "medium")
                         notes.append(NOTICE_GAP_NOTE)
-                    for w in covering:
-                        if w.unsigned_on(q.as_of):
-                            conf = _min_conf(conf, "medium")
-                            notes.append(_unsigned_note(w, q.as_of))
-                    rows.append(row(state_fips, c.county_fips, q, "partial_covered", min(w.start for w in covering), max(w.end for w in covering), "; ".join(w.source_file for w in covering), conf, "; ".join(n for n in notes if n)))
+                    # Lowered only when no approval the row rests on existed that day (decided 2026-12-08).
+                    if all(w.unsigned_on(q.as_of) for w in covering):
+                        conf = _min_conf(conf, "medium")
+                        notes.extend(_unsigned_note(w, q.as_of) for w in covering)
+                    rows.append(row(state_fips, c.county_fips, q, "partial_covered", min(w.start for w in covering), max(w.end for w in covering), "; ".join(w.source_file for w in covering), conf, _join(notes)))
                 else:
                     notes = [base_note]
                     conf = nc_conf
@@ -480,7 +500,7 @@ def expand(facts: Facts, counties: list[County]) -> list[dict[str, Any]]:
                     if in_gap and any(w.old_criterion and c.name in w.subcounty for w in partial):
                         conf = _min_conf(conf, "medium")
                         notes.append(NOTICE_GAP_NOTE)
-                    rows.append(row(state_fips, c.county_fips, q, "partial_not_covered", None, None, sources_all, conf, "; ".join(n for n in notes if n)))
+                    rows.append(row(state_fips, c.county_fips, q, "partial_not_covered", None, None, sources_all, conf, _join(notes)))
     return rows
 
 

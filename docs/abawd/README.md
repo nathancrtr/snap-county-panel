@@ -53,9 +53,10 @@ letters. The FNA pages say every available letter is posted; some are missing
 2. Read every letter into a `waivers` record: kind (statewide or partial),
    implementation and expiration dates, the areas as written, the whole
    county-equivalents (spelled as in the Census file; the parser refuses
-   unknown names and checks the count against the letter), cities, towns and
-   reservations mapped to their county where the mapping is obvious, and
-   areas left unmapped.
+   unknown names and checks the count against the letter's, or against the
+   town count where a county is whole because the letter names every one of
+   its towns), cities, towns and reservations mapped to their county where
+   the mapping is obvious, and areas left unmapped.
 3. For each quarter and state, status on the quarter's first day comes from
    the status PDF; which counties are covered comes from the letters in effect
    that day. Where the two disagree, an `overrides` entry says which wins and
@@ -203,12 +204,12 @@ Each is recorded in the facts file next to the record it affects.
 | Hawaii, Massachusetts, Virginia, FY25 Q4: the status PDF says partial as of 2025-07-01 but the only posted approvals expired 2025-06-30 and no FY2025 letters are posted. (Maryland, whose waiver expired the same day, is listed as none, so FNA probably held renewals it never posted.) | FY25 Q4 PDF, `hi-`, `ma-`, `va-abawd-response-fy2024.pdf` | every county `partial_not_covered`, confidence low |
 | Arizona, FY26 Q1 and Q2: the status PDF says partial, but the FY2025 waiver expired 2025-09-30 and the FY2026 request (submitted 2025-09-26 for 2025-10-01) was approved 2026-03-12 with implementation 2026-03-01. | FY26 Q1 and Q2 PDFs, `az-abawd-response-fy2026.pdf` | every county `partial_not_covered`, confidence low |
 | USVI, FY25 Q1: statewide per the PDF; the approval covering October to December 2024 (FY2023 letter) was not archived. | FY25 Q1 PDF | statewide, dates null, confidence medium |
-| Sub-county areas (cities, towns, townships, reservations) do not make a county covered. Cities and towns were mapped to their county by hand where obvious (Wilmington, Trenton, Camden, Detroit, Flint, Grand Rapids, Pontiac, Racine, Baltimore-area and Rhode Island places, Pennsylvania municipalities, two New Hampshire towns, Tuscarora and Poospatuck reservations in New York, Muckleshoot in Washington, Eklutna in Anchorage). Reservations elsewhere, Connecticut's fiscal 2025 towns, Maine's towns and labor market areas, and Massachusetts's NECTAs and the towns of counties not wholly waived were left as written. | all letters | not-covered rows carry the areas in `note`; confidence medium where reservations or cities are unmapped, low where towns are left as written (Connecticut, Maine, Massachusetts) |
-| A county every one of whose towns a letter waives is covered. Connecticut's and Massachusetts's fiscal 2024 letters were counted town by town against the Census town list (decided 2026-12-08): Connecticut's 137 towns are all of Fairfield, Hartford, New Haven, New London and Windham counties, 21 of Litchfield's 26 and Somers in Tolland; Massachusetts's 44-town area is all of Bristol County and all of Barnstable County but Falmouth, which the letter waives on its own. | `ct-abawd-response-fy2024.pdf` (Table 1), `ma-abawd-response-fy2024.pdf` (Tables 3 and 9) | covered, confidence high: Connecticut FY25 Q1, Massachusetts FY25 Q1 to Q3 |
+| Sub-county areas (cities, towns, townships, reservations) do not make a county covered. Cities and towns were mapped to their county by hand where obvious (Wilmington, Trenton, Camden, Detroit, Flint, Grand Rapids, Pontiac, Racine, Baltimore-area and Rhode Island places, Pennsylvania municipalities, two New Hampshire towns, Tuscarora and Poospatuck reservations in New York, Muckleshoot in Washington, Eklutna in Anchorage). Connecticut's and Massachusetts's fiscal 2024 towns were mapped to their counties by the Census town list. Reservations elsewhere, Connecticut's fiscal 2025 towns, Maine's towns and labor market areas, and Massachusetts's two NECTAs were left as written. | all letters | not-covered rows carry the areas in `note`; confidence medium where reservations or cities are unmapped, low where towns or NECTAs left as written could add up to whole counties (Connecticut FY2025, Maine, Massachusetts) |
+| A county every one of whose towns a letter waives is covered. Connecticut's and Massachusetts's fiscal 2024 letters were counted town by town against the Census town list (decided 2026-12-08): Connecticut's 137 towns are all of Fairfield, Hartford, New Haven, New London and Windham counties, 21 of Litchfield's 26 and Somers in Tolland; Massachusetts's 44-town area holds all of Bristol County, all of Barnstable County but Falmouth, which the letter waives on its own, and 10 of Plymouth County's 27 towns. With every Connecticut town mapped, no unmapped area could make Litchfield, Middlesex or Tolland whole. | `ct-abawd-response-fy2024.pdf` (Table 1), `ma-abawd-response-fy2024.pdf` (Tables 3 and 9) | covered, confidence high, with a note giving the county's town count: Connecticut FY25 Q1, Massachusetts FY25 Q1 to Q3; Connecticut's other three counties FY25 Q1 not covered, confidence high |
 | A slip in a letter's prose does not lower confidence where the letter's table and FNA's approval settle the fact (decided 2026-12-08). California FY2027: the prose says three counties and the table lists seven, all approved; taken as the seven at confidence high, where it was medium from 2026-10-23. The same holds for California's seven-county modification, Arizona, Kentucky, Michigan and Wisconsin FY2026; each record's `note` gives the slip. | `ca-abawd-response-fy2027.pdf`, `ca-abawd-response-fy2026-b.pdf`, `az-`, `ky-`, `mi-`, `wi-abawd-response-fy2026.pdf` | none (California FY2027 starts after the last reading date) |
-| A row read on a quarter's first day from a letter signed after that day rests on an approval that did not yet exist: confidence medium, with a note giving the letter's date (decided 2026-12-08). Kentucky FY26 Q2 (letter of 2026-02-09, waiver from 2025-12-01) and Wisconsin FY26 Q1 (letter of 2025-11-20, waiver from 2025-10-01). Not-covered rows do not rest on the letter and are not lowered. The other letters dated after their waiver starts span no quarter's first day: Arizona FY2026, Illinois's second FY2025 letter, Kentucky FY2024, Michigan FY2026, Nevada FY2025 and FY2026, New Jersey FY2026 and Rhode Island FY2025; California's seven-county modification (2026-02-10, from 2025-11-01) spans 2026-01-01, when the statewide waiver governs every California row. DC and Oregon are under "Not resolved". | `ky-`, `wi-abawd-response-fy2026.pdf` | Kentucky's five counties and state row, Wisconsin's state row: medium |
+| A row read on a quarter's first day when no approval it rests on existed yet: confidence medium, with a note giving the letter's date (decided 2026-12-08). An earlier letter that approved the same areas for that day counts (`first_approved`). Kentucky FY26 Q2 (letter of 2026-02-09, waiver from 2025-12-01) and Wisconsin FY26 Q1 (letter of 2025-11-20, waiver from 2025-10-01). Not-covered rows do not rest on the letter and are not lowered. The other letters dated after their waiver starts span no quarter's first day: Arizona FY2026, Illinois's second FY2025 letter, Kentucky FY2024, Michigan FY2026, Nevada FY2025 and FY2026, New Jersey FY2026 and Rhode Island FY2025; California's seven-county modification (2026-02-10, from 2025-11-01) spans 2026-01-01, when the statewide waiver governs every California row. Oregon's FY2026 letter (2026-03-30, from 2026-01-01) moved a waiver of the same five areas approved 2025-11-20 from 2025-12-01, which governed on 2026-01-01. DC's FY2025 reissue prints no date; the letter it reissues is dated 2025-01-13 for a waiver from 2025-01-01, and on that day the districtwide approval of 2024-04-26, to 2025-11-30, governed. | `ky-`, `wi-abawd-response-fy2026.pdf` | Kentucky's five counties and state row, Wisconsin's state row: medium |
 | Pennsylvania's "balance of county" areas (Cumberland less Hampden Township, Butler less Cranberry Township) count as covered. | `pa-abawd-response-fy2024.pdf` | covered, confidence medium |
-| Overlapping waivers (Michigan and Minnesota from late 2025 had an old-criterion waiver and a new one in effect at once) are unioned; California on 2026-01-01 had both a statewide and a seven-county waiver, and statewide governs. | letters | note on the row |
+| Overlapping waivers (Michigan and Minnesota from late 2025 had an old-criterion waiver and a new one in effect at once) are unioned; California on 2026-01-01 had both a statewide waiver and the three-county partial approval of 2025-10-23 (which a letter of 2026-02-10 widened to seven counties from 2025-11-01), and statewide governs. | letters | note on the row |
 | FY26 Q3 is evaluated at 2026-04-01 although the PDF is "as of March 1, 2026"; no waiver starts or ends in March 2026. | FY26 Q3 PDF | none |
 | Two-year approvals (California, DC, Illinois, Nevada, Guam, Pennsylvania 1B) were rescinded and reissued as one year in spring 2025; the reissued dates are used. | `*-c.pdf`, `*-b.pdf` letters | none |
 
@@ -311,19 +312,13 @@ Island).
   its eight counties wholly and Massachusetts's two more than the five it
   names. The towns they name make no other county whole; the nearest is
   Plymouth, with 10 of its 27 towns in Massachusetts's 44-town area and 7
-  more in its 12-town area. The rows of the counties not wholly waived keep
-  confidence low. Connecticut and Massachusetts are panel states (Connecticut by
+  more in its 12-town area. Connecticut's other three counties are not
+  covered at confidence high, since every town in its letter is mapped.
+  Massachusetts's stay at confidence low: its towns are counted, but its
+  two NECTAs (Athol and Lawrence-Methuen) are not mapped to towns.
+  Connecticut and Massachusetts are panel states (Connecticut by
   planning region, which the eight 2020 counties here do not match), and
   Maine is a confirmed source with no parser yet.
-- Two letters dated after the start of the waiver they record have no
-  signing date in the facts file yet, so their rows are not lowered. DC's
-  FY2025 reissue prints no date; the two-year approval it reissues is dated
-  2025-01-13 for a waiver from 2025-01-01 (the letter says FNA dated the
-  approval January 1, 2025), and the waiver it replaced had been approved to
-  2025-11-30. Oregon's FY2026 letter is dated 2026-03-30 and moves to
-  2026-01-01 a waiver of the same five areas approved on 2025-11-20 from
-  2025-12-01. Which date governs DC's FY25 Q2 rows and Oregon's FY26 Q2
-  state row is not decided.
 - Reservations were not mapped to counties, except four mapped by hand
   (Tuscarora to Niagara and Poospatuck to Suffolk in New York, Muckleshoot
   to King in Washington, Eklutna to Anchorage in Alaska). The others, among

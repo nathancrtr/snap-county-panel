@@ -17,25 +17,29 @@
 #   parser checks the three lists partition the 53 SNAP jurisdictions.
 # - waivers are the approval letters. County names are spelled as in the
 #   Census national_county2020.txt file; the parser refuses unknown names.
-#   `counties` are whole county-equivalents. A county every one of whose towns
-#   a letter waives is listed here too, counted town by town against the
-#   Census town list (Connecticut's and Massachusetts's fiscal 2024 letters).
-#   `all_except` is the complement
+#   `counties` are whole county-equivalents. `all_except` is the complement
 #   within the state. `count` is the number of whole counties the letter
-#   states, or that the town count gives, asserted after expansion. `balance_counties` are counties waived
-#   except one township (Pennsylvania); they count as covered, confidence
-#   medium. `subcounty` maps a city, town or reservation to its county; that
+#   states, or that its town count gives, asserted after expansion.
+#   `whole_by_towns` gives, for a county in `counties` because the letter
+#   names every one of its towns, how many towns that is; the towns were
+#   counted against the Census town list (Connecticut's and Massachusetts's
+#   fiscal 2024 letters), and the county's row says so. `balance_counties`
+#   are counties waived except one township (Pennsylvania); they count as
+#   covered, confidence medium. `subcounty` maps a city, town or reservation to its county; that
 #   county is NOT counted as covered but carries the area in its note.
 #   `unmapped_areas` are areas (towns, labor market areas, reservations) left
 #   as written. `not_covered_confidence` is the confidence that a county NOT
 #   in `counties` really had no waiver (low when unmapped towns could add up
 #   to whole counties, medium when only reservations or cities are unmapped).
-# - `signed` is the date printed on the letter. A row whose quarter's first
-#   day falls on or after the waiver's start and before `signed` is read from
-#   an approval that did not yet exist that day: the parser sets it to
-#   confidence medium and names the date in its note (decided 2026-12-08).
-#   Every record whose letter is dated after its start says so in `note`.
-#   A record with no `signed` says why in a comment.
+# - `signed` is the date printed on the letter. `first_approved` is the date
+#   of an earlier letter that approved the same areas for every day from the
+#   record's start up to `signed`; where it is given, it stands in for
+#   `signed` below. A row whose quarter's first day falls on or after the
+#   waiver's start and before that date, for every waiver the row rests on,
+#   is read from approvals that did not yet exist that day: the parser sets
+#   it to confidence medium and names the dates in its note (decided
+#   2026-12-08). Every record whose letter is dated after its start says so
+#   in `note`. A record with no `signed` says why in a comment.
 # - A slip in a letter's prose (a count or a period that disagrees with the
 #   letter's own table) does not lower a record's confidence where the table
 #   and FNA's approval settle the fact; the record's `note` gives the slip
@@ -123,7 +127,7 @@ events:
 # stayed in force to their own dates; FNA notified states on 2026-02-26.
 # Matches the 18 in Appendix A of that status update. Rows for quarters whose as_of falls
 # between the two dates (FY26 Q2) that rest on one of them carry confidence medium and a
-# note, and so does a county row, covered or not, that names a city, town or reservation
+# note, and so does a county row not wholly waived that names a city, town or reservation
 # inside it waived by one of them (decided 2026-12-08).
 notice_gap: {start: 2025-11-02, end: 2026-02-26}
 
@@ -198,7 +202,7 @@ waivers:
     unmapped_areas: [Cocopah Reservation, Hualapai Indian Reservation and Off-Reservation Trust Land, Maricopa (Ak Chin) Indian Reservation and Off-Reservation Trust Land, Salt River Reservation, San Carlos Reservation, Pascua Pueblo Yaqui Reservation and Off-Reservation Trust Land]
     confidence: high
     not_covered_confidence: medium
-    note: "Requested 2025-09-26 for October 2025 onward; approved 2026-03-12 with implementation 2026-03-01; no quarter's first day falls between the two. Section 7 says the request was 'based upon three counties' above a Table 1 that lists one, Yuma, the one county section 7 says was requested; FNA approves the request. The record follows the table."
+    note: "Requested 2025-09-26 for October 2025 onward; approved 2026-03-12 with implementation 2026-03-01. Section 7 says the request was 'based upon three counties' above a Table 1 that lists one, Yuma, the one county section 7 says was requested; FNA approves the request. The record follows the table."
 
   # ---- California -----------------------------------------------------------
   - id: ca-fy2023
@@ -244,7 +248,7 @@ waivers:
     count: 7
     confidence: high
     not_covered_confidence: high
-    note: "Letter dated 2026-02-10, after its 2025-11-01 implementation date; on 2026-01-01, the one quarter's first day between the two, California's statewide waiver governs, and the 2025-10-23 approval had named Colusa, Imperial and Tulare. The enclosure's prose says 'three counties' above Tables 2 and 3, which list two each, and calls their three-month periods a '12-month average'; section 7 says seven counties were requested, the three tables list seven, and FNA approves the request. The record follows the tables."
+    note: "Letter dated 2026-02-10 for a waiver starting 2025-11-01; the approval of 2025-10-23 had named three of the seven (Colusa, Imperial, Tulare) from the same date. The enclosure's prose says 'three counties' above Tables 2 and 3, which list two each, and calls their three-month periods a '12-month average'; section 7 says seven counties were requested, the three tables list seven, and FNA approves the request. The record follows the tables."
   - id: ca-fy2027
     state: CA
     kind: partial
@@ -258,7 +262,7 @@ waivers:
     count: 7
     confidence: high
     not_covered_confidence: high
-    note: "The enclosure's prose says 'three counties having a three-month average unemployment rate over 10 percent' for January to March 2026; Table 1 lists seven, captioned June 2024 to May 2025, section 7 says seven counties were requested, and FNA approves the request. The record follows the table, at confidence high (decided 2026-12-08; it was medium from 2026-10-23 because the letter contradicts itself). Starts after the FY2026 waiver ends (2026-10-31), so on 2026-10-01 the earlier waiver governs. Added 2026-10-23."
+    note: "Approved 2026-08-24. The enclosure's prose says 'three counties having a three-month average unemployment rate over 10 percent' for January to March 2026; Table 1 lists seven, captioned June 2024 to May 2025, section 7 says seven counties were requested, and FNA approves the request. The record follows the table, at confidence high (decided 2026-12-08; it was medium from 2026-10-23 because the letter contradicts itself). Starts after the FY2026 waiver ends (2026-10-31), so on 2026-10-01 the earlier waiver governs. Added 2026-10-23."
 
   # ---- Colorado -------------------------------------------------------------
   - id: co-fy2025
@@ -286,10 +290,11 @@ waivers:
     areas_as_written: "137 towns and cities (combined area); see letter Table 1"
     counties: [Fairfield County, Hartford County, New Haven County, New London County, Windham County]
     count: 5
-    unmapped_areas: ["the letter's other 22 towns: 21 of Litchfield County's 26 and Somers in Tolland County (not mapped to counties)"]
+    whole_by_towns: {"Fairfield County": 23, "Hartford County": 29, "New Haven County": 27, "New London County": 21, "Windham County": 15}
+    subcounty: {"Litchfield County": [Barkhamsted town, Bridgewater town, Canaan town, Colebrook town, Cornwall town, Goshen town, Harwinton town, Litchfield town, Morris town, New Hartford town, New Milford town, Norfolk town, North Canaan town, Plymouth town, Roxbury town, Thomaston town, Torrington town, Warren town, Washington town, Winchester town, Woodbury town], "Tolland County": [Somers town]}
     confidence: high
-    not_covered_confidence: low
-    note: "Table 1 lists every town of Fairfield (23), Hartford (29), New Haven (27), New London (21) and Windham (15) counties, counted against the Census town list (decided 2026-12-08); it lists 21 of Litchfield's 26 towns, 1 of Tolland's 13 and none of Middlesex's 15."
+    not_covered_confidence: high
+    note: "Table 1's 137 towns, counted against the Census town list, are every town of Fairfield, Hartford, New Haven, New London and Windham counties, 21 of Litchfield's 26, 1 of Tolland's 13 and none of Middlesex's 15 (decided 2026-12-08). With every town mapped, no unmapped area could make Litchfield, Middlesex or Tolland whole, so their rows are not covered at confidence high."
     old_criterion: true
   - id: ct-fy2025
     state: CT
@@ -369,12 +374,12 @@ waivers:
     start: 2025-01-01
     end: 2025-12-31
     # No `signed`: the reissue prints no date (FNA's listing gives 2025-05-21). The
-    # two-year approval it reissues is dated 2025-01-13, after its 2025-01-01 start, and
-    # says FNA dated the approval January 1, 2025; the waiver it replaced (dc-fy2025) was
-    # approved to 2025-11-30. Which date governs the FY25 Q2 rows is not decided.
+    # districtwide approval of 2024-04-26 (dc-fy2025, cut here at 2024-12-31 where this
+    # record takes over) ran to 2025-11-30, so no row is read before an approval existed.
     source_file: dc-abawd-response-fy2025-c.pdf
     areas_as_written: "Districtwide; the 2025-01-13 two-year approval (dc-abawd-response-fy2025-b.pdf) rescinded and reissued as one year on 2025-05-21"
     confidence: high
+    note: "The reissue prints no date; the two-year approval it reissues is dated 2025-01-13 for a waiver starting 2025-01-01 and says it replaces the District's current waiver. On 2025-01-01 that waiver, approved 2024-04-26 for 2024-12-01 to 2025-11-30, governed."
     old_criterion: true
 
   # ---- Guam -----------------------------------------------------------------
@@ -435,7 +440,7 @@ waivers:
     source_file: il-abawd-response-fy2025-b.pdf
     areas_as_written: "Statewide; 24 months requested, 12 approved"
     confidence: high
-    note: "Letter dated 2025-03-14, after its 2025-02-01 implementation date; no quarter's first day falls between the two."
+    note: "Letter dated 2025-03-14 for a waiver starting 2025-02-01."
     old_criterion: true
 
   # ---- Kentucky -------------------------------------------------------------
@@ -451,7 +456,7 @@ waivers:
     count: 98
     confidence: high
     not_covered_confidence: high
-    note: "Letter dated 2023-12-21, after its 2023-12-01 implementation date; no quarter's first day in the window falls between the two."
+    note: "Letter dated 2023-12-21 for a waiver starting 2023-12-01."
     old_criterion: true
   - id: ky-fy2025
     state: KY
@@ -478,7 +483,7 @@ waivers:
     count: 5
     confidence: high
     not_covered_confidence: high
-    note: "Letter dated 2026-02-09, after its 2025-12-01 implementation date, so the FY26 Q2 rows it covers (as of 2026-01-01) are read from an approval that did not yet exist that day, at confidence medium (decided 2026-12-08). Section 7 says the request was 'based upon one county' above a Table 1 that lists five, the five individual counties section 7 says were requested; FNA approves the request. The table's text layer runs into itself ('Lewis Countynty, KY'); the page shows Elliott, Lewis, Magoffin, Martin and Wolfe County. The record follows the table."
+    note: "Letter dated 2026-02-09 for a waiver starting 2025-12-01. Section 7 says the request was 'based upon one county' above a Table 1 that lists five, the five individual counties section 7 says were requested; FNA approves the request. The table's text layer runs into itself ('Lewis Countynty, KY'); the page shows Elliott, Lewis, Magoffin, Martin and Wolfe County. The record follows the table."
 
   # ---- Maine ----------------------------------------------------------------
   - id: me-fy2025
@@ -524,10 +529,12 @@ waivers:
     areas_as_written: "Dukes and Nantucket counties; combined area of Berkshire, Hampden and Hampshire counties; four individual towns/cities; combined areas of 4, 12, 2, 27 and 44 towns/cities; Athol micropolitan NECTA and Lawrence-Methuen Town-Salem NECTA division"
     counties: [Dukes County, Nantucket County, Berkshire County, Hampden County, Hampshire County, Barnstable County, Bristol County]
     count: 7
-    unmapped_areas: ["the letter's other 58 towns and cities and two NECTAs (not mapped to counties)"]
+    whole_by_towns: {"Barnstable County": 15, "Bristol County": 20}
+    subcounty: {"Essex County": [Gloucester city, Lynn city, Salem city, Saugus town], "Franklin County": [Bernardston town, Charlemont town, Rowe town], "Middlesex County": [Lowell city], "Norfolk County": [Avon town, Holbrook town, Randolph Town city, Stoughton town, Weymouth Town city], "Plymouth County": [Abington town, Brockton city, Carver town, Halifax town, Hanson town, Kingston town, Lakeville town, Marion town, Mattapoisett town, Middleborough town, Plymouth town, Plympton town, Rochester town, Rockland town, Wareham town, West Bridgewater town, Whitman town], "Suffolk County": [Revere city], "Worcester County": [Ashburnham town, Barre town, Brookfield town, Douglas town, Dudley town, East Brookfield town, Fitchburg city, Gardner city, Hubbardston town, Leicester town, Leominster city, New Braintree town, Oakham town, Paxton town, Phillipston town, Royalston town, Rutland town, Southbridge Town city, Spencer town, Sturbridge town, Templeton town, Warren town, Webster town, West Brookfield town, Westminster town, Winchendon town, Worcester city]}
+    unmapped_areas: ["Athol, MA Micropolitan NECTA", "Lawrence-Methuen Town-Salem, MA-NH NECTA Division"]
     confidence: high
     not_covered_confidence: low
-    note: "The 44-town combined area (Table 9) holds all 20 of Bristol County's towns and 14 of Barnstable County's 15; the fifteenth, Falmouth, is waived on its own (Table 3). Both counties are wholly waived, counted against the Census town list (decided 2026-12-08). Plymouth County has 10 of its 27 towns in the 44-town area and 7 more in the 12-town area (Table 5). Table 7 spells Worcester 'Worchester'."
+    note: "The 44-town combined area (Table 9) holds all 20 of Bristol County's towns and 14 of Barnstable County's 15; the fifteenth, Falmouth, is waived on its own (Table 3). Both counties are wholly waived, counted against the Census town list (decided 2026-12-08). Plymouth County has 10 of its 27 towns in the 44-town area and 7 more in the 12-town area (Table 5). Table 7 spells Worcester 'Worchester'. Every town the letter names is mapped to its county; the two NECTAs (Table 8) are not mapped to towns, so a county not wholly waived stays at confidence low."
     old_criterion: true
 
   # ---- Michigan -------------------------------------------------------------
@@ -574,7 +581,7 @@ waivers:
     unmapped_areas: [Bay Mills Reservation and Off-Reservation Trust Land, Grand Traverse Reservation and Off-Reservation Trust Land, Hannahville Indian Community and Off-Reservation Trust Land, Huron Potawatomi Reservation and Off-Reservation Trust Land, Little River Reservation and Off-Reservation Trust Land, Little Traverse Bay Reservation and Off-Reservation Trust Land, Pokagon Reservation and Off-Reservation Trust Land, Sault Ste. Marie Reservation and Off-Reservation Trust Land]
     confidence: high
     not_covered_confidence: medium
-    note: "Letter says requested period 2025-11-03 to 2026-11-02; approved implementation 2025-11-01 to 2026-10-31. Letter dated 2025-11-20, after its 2025-11-01 implementation date; no quarter's first day falls between the two. Table 5's caption names September 2024 to August 2025 while the prose above it names January to March 2025, and Table 2's caption names September 2024 to March 2025 while its prose names September 2024 through August 2025; the tables list the fifteen counties, six cities and eight reservation areas section 7 says were requested, and FNA approves the request. The record follows the tables."
+    note: "Letter says requested period 2025-11-03 to 2026-11-02; approved implementation 2025-11-01 to 2026-10-31. Letter dated 2025-11-20 for a waiver starting 2025-11-01. Table 5's caption names September 2024 to August 2025 while the prose above it names January to March 2025, and Table 2's caption names September 2024 to March 2025 while its prose names September 2024 through August 2025; the tables list the fifteen counties, six cities and eight reservation areas section 7 says were requested, and FNA approves the request. The record follows the tables."
 
   # ---- Minnesota ------------------------------------------------------------
   - id: mn-fy2024
@@ -670,7 +677,7 @@ waivers:
     source_file: nv-abawd-response-fy2025.pdf
     areas_as_written: "Statewide; 24 months requested, 12 approved"
     confidence: high
-    note: "Letter dated 2025-03-14, after its 2025-02-01 implementation date; no quarter's first day falls between the two."
+    note: "Letter dated 2025-03-14 for a waiver starting 2025-02-01."
     old_criterion: true
   - id: nv-fy2026
     state: NV
@@ -685,7 +692,7 @@ waivers:
     unmapped_areas: [Battle Mountain Reservation and Off-Reservation Trust Land, Campbell Ranch, Dresslerville Colony, Elko Colony, Fort McDermitt Indian Reservation, Las Vegas Indian Colony, Lovelock Indian Colony, Pyramid Lake Paiute Reservation, Reno-Sparks Indian Colony, Stewart Community, Walker River Reservation, Yerington Colony]
     confidence: high
     not_covered_confidence: medium
-    note: "Letter dated 2026-02-10, after its 2026-02-01 implementation date; no quarter's first day falls between the two."
+    note: "Letter dated 2026-02-10 for a waiver starting 2026-02-01."
 
   # ---- New Hampshire --------------------------------------------------------
   - id: nh-fy2025
@@ -744,7 +751,7 @@ waivers:
     subcounty: {"Camden County": [Camden city]}
     confidence: high
     not_covered_confidence: high
-    note: "Letter dated 2026-02-10, after its 2026-02-01 implementation date; no quarter's first day falls between the two."
+    note: "Letter dated 2026-02-10 for a waiver starting 2026-02-01."
 
   # ---- New Mexico -----------------------------------------------------------
   - id: nm-fy2024
@@ -888,9 +895,8 @@ waivers:
     kind: partial
     start: 2026-01-01
     end: 2026-12-31
-    # No `signed`: this letter is dated 2026-03-30, after the 2026-01-01 start it moved
-    # the waiver to, while the same five areas stood approved for that day under the letter
-    # of 2025-11-20. Which date governs the FY26 Q2 row is not decided.
+    signed: 2026-03-30
+    first_approved: 2025-11-20
     source_file: or-abawd-response-fy2026-b.pdf
     areas_as_written: "five reservation areas; first approved 2025-11-20 for 2025-12-01 to 2026-11-30 (or-abawd-response-fy2026-a.pdf), moved to 2026-01-01 to 2026-12-31 on 2026-03-30 after FNA's 2026-02-26 notice that the terminated FY2025 waiver had stayed in effect through 2025-12-31"
     counties: []
@@ -898,6 +904,7 @@ waivers:
     unmapped_areas: [Burns Paiute Indian Colony and Off-Reservation Trust Land, Coquille Reservation and Off-Reservation Trust Land, Cow Creek Reservation, Klamath Reservation, Siletz Reservation and Off-Reservation Trust Land]
     confidence: high
     not_covered_confidence: medium
+    note: "Letter dated 2026-03-30 for a waiver starting 2026-01-01. The letter of 2025-11-20 (or-abawd-response-fy2026-a.pdf) approved the same five areas for 2025-12-01 to 2026-11-30 and governed on 2026-01-01. This letter says FNA approved the original request 'On November 18, 2025'; the original letter is dated November 20, 2025, and the record follows it."
 
   # ---- Pennsylvania ---------------------------------------------------------
   - id: pa-fy2024
@@ -944,7 +951,7 @@ waivers:
     subcounty: {"Washington County": [New Shoreham town, Charlestown town], "Providence County": [Central Falls city, Foster town, Johnston town, Pawtucket city, Providence city, Woonsocket city], "Kent County": [West Warwick town]}
     confidence: high
     not_covered_confidence: high
-    note: "Letter dated 2025-03-12, after its 2025-03-01 implementation date; no quarter's first day falls between the two."
+    note: "Letter dated 2025-03-12 for a waiver starting 2025-03-01."
     old_criterion: true
 
   # ---- South Dakota ---------------------------------------------------------
@@ -1049,7 +1056,7 @@ waivers:
     unmapped_areas: [Forest County Potawatomi Community and Off-Reservation Trust Land, Ho-Chunk Nation Reservation and Off-Reservation Trust Land, Red Cliff Reservation and Off-Reservation Trust Land]
     confidence: high
     not_covered_confidence: medium
-    note: "Requested under the old criterion before OBBBA; FNA re-evaluated under the 10 percent standard. Letter dated 2025-11-20, after its 2025-10-01 implementation date, so the FY26 Q1 state row (as of 2025-10-01) is read from an approval that did not yet exist that day, at confidence medium (decided 2026-12-08). The cover letter approves three named reservation areas and denies 'the four individual counties and six reservation areas'; section 7 says FNA 'approves the State agency's request to waive four of the ten reservation areas' and counts 'eleven reservation areas', and the prose above Tables 2 and 3 calls them 'four' and 'six'. Table 2 lists the three approved and Table 3 the seven denied; the record follows the tables and the cover letter's three names."
+    note: "Requested under the old criterion before OBBBA; FNA re-evaluated under the 10 percent standard. Letter dated 2025-11-20 for a waiver starting 2025-10-01. The cover letter approves three named reservation areas and denies 'the four individual counties and six reservation areas'; section 7 says FNA 'approves the State agency's request to waive four of the ten reservation areas' and counts 'eleven reservation areas', and the prose above Tables 2 and 3 calls them 'four' and 'six'. Table 2 lists the three approved and Table 3 the seven denied; the record follows the tables and the cover letter's three names."
   - id: wi-fy2027
     state: WI
     kind: partial
@@ -1064,7 +1071,7 @@ waivers:
     unmapped_areas: [Forest County Potawatomi Community and Off-Reservation Trust Land, Ho-Chunk Nation Reservation and Off-Reservation Trust Land, Lac du Flambeau Reservation, Red Cliff Reservation and Off-Reservation Trust Land, St. Croix Reservation and Off-Reservation Trust Land, Sokaogon Chippewa Community and Off-Reservation Trust Land]
     confidence: high
     not_covered_confidence: medium
-    note: "Approved under the 10 percent standard; the FY2026 waiver (three reservations) expired 2026-09-30 and this one follows it without a gap. No county is wholly waived; Menominee County is not in it. Added 2026-10-23."
+    note: "Approved 2026-08-24 under the 10 percent standard; the FY2026 waiver (three reservations) expired 2026-09-30 and this one follows it without a gap. No county is wholly waived; Menominee County is not in it. Added 2026-10-23."
 
 overrides:
   - state: DE
