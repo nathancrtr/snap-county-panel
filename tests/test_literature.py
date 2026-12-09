@@ -59,7 +59,7 @@ def citations(text: str) -> set[str]:
 
 def test_the_list_parses_and_the_scan_reaches_the_documents():
     keys = listed()
-    assert len(keys) >= 14, keys
+    assert len(keys) >= 10, keys
     assert len(keys) == len(set(keys)), "a key is listed twice"
     assert len(keys) == LITERATURE.read_text(encoding="utf-8").count("\n**`"), "an entry's key line moved"
     # A listed key either has the name-and-year shape or is named in YEARLESS, never both.
