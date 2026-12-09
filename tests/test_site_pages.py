@@ -3449,7 +3449,7 @@ def test_a_state_whose_only_partial_months_are_copies_says_only_the_copies():
               "2025-04": [pages.CopiedRow("ca:48", "Solano County", "2025-04", "2026-04", None)]}
     assert pages.copies_sentence(copies) == (
         "The report prints Solano County's April 2025 row as a copy of its April 2026 row and Tehama County's June 2025 row as a "
-        "copy of its July 2025 row, with its benefit issuances excluding replacements multiplied by 100. Each is left out, so no state total is printed for those "
+        "copy of its July 2025 row, with its benefit dollars multiplied by 100. Each is left out, so no state total is printed for those "
         "months and they are not compared with FNA's count.")
 
 
@@ -3508,7 +3508,7 @@ def test_two_copies_are_two_breaks_in_the_states_line_on_every_view_and_a_change
 def test_a_copy_with_its_dollars_multiplied_says_so():
     c = pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)
     assert pages.copy_phrase(c) == ("The report prints Tehama County's row as a copy of its July 2025 row, with its benefit "
-                                    "issuances excluding replacements multiplied by 100, and the row is left out")
+                                    "dollars multiplied by 100, and the row is left out")
 
 
 def test_the_compared_view_says_nothing_where_the_state_drawn_wherever_the_row_is():

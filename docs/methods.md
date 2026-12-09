@@ -293,7 +293,7 @@ application counts do not say whether they do, and carry none. Five of the
 state's county rows are copies of other rows and are empty, flagged
 `source_defect`, as is the state's own row of each month, which is built from
 them. Tehama's June 2025 participation row is its July row with its benefit
-issuances excluding replacements multiplied by 100, which put the state's June dollars about $205 million
+dollars multiplied by 100, which put the state's June dollars about $205 million
 high, and Solano's April 2025 row is its April 2026 row. June and April 2025
 are therefore partial months, not drawn and not compared with FNA; the other
 57 counties keep their counts for both. In the renewals report Alpine's

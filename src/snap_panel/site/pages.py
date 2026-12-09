@@ -933,7 +933,7 @@ MONTH_KEY = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 def _copy_of(c: CopiedRow) -> str:
     return f"as a copy of its {month_name(c.copies)} row" + (
-        f", with its benefit issuances excluding replacements multiplied by {c.issuances_times}" if c.issuances_times else "")
+        f", with its benefit dollars multiplied by {c.issuances_times}" if c.issuances_times else "")
 
 
 def copies_sentence(copies: dict[str, list[CopiedRow]]) -> str:
