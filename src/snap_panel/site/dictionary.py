@@ -234,7 +234,7 @@ MEASURES: dict[str, str] = {
     "households_fytd_avg": "South Carolina's fiscal-year-to-date average monthly households, as the state prints it (wrong in some issues).",
     "benefits_usd_fytd": "South Carolina's fiscal-year-to-date benefits total, as the state prints it.",
     # applications
-    "applications": "Applications received in the month (California, Louisiana; Florida counts requests for assistance); Colorado counts applications processed, by the month entered and lagged a month; Indiana does not define its count.",
+    "applications": "Applications received in the month (California, Louisiana; Florida counts requests for assistance, which may cover cash assistance and Medicaid as well as food assistance); Colorado counts applications processed, by the month entered and lagged a month; Indiana does not define its count.",
     "applications_received": "Applications received in the month.",
     "applications_processed": "Applications decided in the month.",
     "applications_approved": "Applications approved in the month.",
