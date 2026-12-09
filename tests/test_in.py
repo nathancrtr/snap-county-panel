@@ -348,14 +348,31 @@ def test_a_name_of_neither_kind_is_refused_with_what_to_do(name):
         expected_unit(f"data/raw/in/2026-12-07/{name}")
 
 
+# The day the rule changed. No Indiana fetch has that date; the fetches before it end on
+# 2026-11-09 and the next is 2026-12-07, whose names are new to the old rule.
+OLD_RULE_THROUGH = "2026-12-04"
+
+
 @pytest.mark.skipif(not (RAW_DIR / "fetch_log.jsonl").exists(), reason="data/raw submodule not checked out")
 def test_every_archived_name_keeps_its_class():
-    # The real archive; test_statewide_names_archived_and_new is its twin for CI.
+    # The real archive; test_statewide_names_archived_and_new is its twin for CI. A file is
+    # dated by its directory, data/raw/in/<fetch date>/<file>. Through 2026-12-04 every name
+    # classifies as the old rule did, and the statewide names are the ones pinned above.
     paths = [r.path for r in read_log(RAW_DIR / "fetch_log.jsonl") if r.source_id == "in" and r.path and r.path.endswith(".pdf")]
-    statewide = {Path(p).name for p in paths if expected_unit(p) == "Statewide"}
-    assert all(expected_unit(p) == _old_rule(p) for p in paths)
-    assert statewide == set(ARCHIVED_STATEWIDE)
-    assert len({_old_rule(p) for p in paths} - {"Statewide"}) == N_COUNTIES
+    old = [p for p in paths if Path(p).parts[-2] <= OLD_RULE_THROUGH]
+    assert all(expected_unit(p) == _old_rule(p) for p in old)
+    assert {Path(p).name for p in old if expected_unit(p) == "Statewide"} == set(ARCHIVED_STATEWIDE)
+    assert len({_old_rule(p) for p in old} - {"Statewide"}) == N_COUNTIES
+    # Indiana names each month's statewide report anew. A later name classifies as Statewide or as
+    # a county the crosswalk knows; one of neither kind stops expected_unit, the guard
+    # test_a_name_of_neither_kind_is_refused_with_what_to_do pins. This does not say a later
+    # name has the right class of the two. The guard for that is read_report's check of the
+    # name against the report's cover at parse time
+    # (test_a_statewide_report_under_the_new_name_reaches_the_cover_check).
+    counties = set(in_counties(COUNTIES))
+    for p in paths:
+        if Path(p).parts[-2] > OLD_RULE_THROUGH:
+            assert expected_unit(p) == "Statewide" or expected_unit(p) in counties, p
 
 
 def test_a_july_2026_statewide_report_replaces_the_august_prior_month_column():
