@@ -103,9 +103,11 @@ def test_californias_timeliness_rates_are_computed_from_the_cf296_counts():
     # The 30-day rate is approved less approved over 30 days (county caused), over approved;
     # the expedited rate is benefits issued in 1-3 days over found entitled.
     rows = _by_period(build_panel(CA_TIMELINESS, "ca", _timeliness_cells({
-        "2025-07": (200, 5, 80, 76), "2025-08": (0, 0, 10, 9)}), AXIS))
+        "2025-07": (200, 5, 80, 76), "2025-08": (0, 0, 10, 9), "2025-09": (100, None, 50, 48)}), AXIS))
     assert rows["2025-07"]["values"] == {"approved_timely_30d_pct": 97.5, "expedited_issued_1_3d_pct": 95.0}
     assert rows["2025-08"]["values"] == {"approved_timely_30d_pct": None, "expedited_issued_1_3d_pct": 90.0}
+    # A missing count of late approvals is no rate, never 100 percent.
+    assert rows["2025-09"]["values"] == {"approved_timely_30d_pct": None, "expedited_issued_1_3d_pct": 96.0}
     assert CA_TIMELINESS.source == "panel" and sorted(CA_TIMELINESS.inputs()) == sorted(_T)
 
 
@@ -177,10 +179,15 @@ real = pytest.mark.skipif(not REAL.exists() or not (INTERIM_DIR / "nc_mechanism.
 
 
 @pytest.fixture(scope="module")
-def blocks():
+def inputs():
     from snap_panel.site import commands
 
-    inp = commands.load_inputs()
+    return commands.load_inputs()
+
+
+@pytest.fixture(scope="module")
+def blocks(inputs):
+    inp = inputs
     national = build_national(inp)
     build_dictionary(inp.panel)
     return {st: {p["id"]: p for p in build_state(inp, st, national)[0]["mechanism"]} for st in ("la", "ca", "nc", "sc")}
@@ -283,6 +290,17 @@ def test_california_timeliness_is_computed_from_the_cf296_cells(blocks):
         assert v["expedited_issued_1_3d_pct"] == pytest.approx(100 * issued / entitled), month
     assert rows["2026-06"]["values"]["approved_timely_30d_pct"] == pytest.approx(98.599, abs=0.001)
     assert "shutdown_nov2025" in rows["2025-11"]["flags"] and rows["2025-11"]["drawn"]
+
+
+@real
+def test_california_timeliness_labels_and_note_say_what_each_rate_counts(blocks, inputs):
+    from snap_panel.site.pages import build_flows
+
+    doc = {"source_id": "ca", "name": "California", "mechanism": list(blocks["ca"].values()), "units": [], "waiver": {}}
+    p = next(q for q in build_flows(doc, inputs.notes["ca"], {})["panels"] if q["id"] == "ca_timeliness")
+    assert p["labels"] == {"approved_timely_30d_pct": "Approved without a county delay past 30 days",
+                           "expedited_issued_1_3d_pct": "Expedited, benefits issued in 1 to 3 days"}
+    assert "found entitled to expedited service" in p["note"]
 
 
 @real

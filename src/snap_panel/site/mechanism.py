@@ -35,8 +35,8 @@ North Carolina's timeliness is read from the interim mechanism table
 number is a panel value or a difference or ratio of two (decided
 2026-10-23): its weekly share computed from its timely and untimely counts,
 which equals the share it publishes. California's two timeliness rates are
-computed from the CF 296 rows in the panel (decided 2026-12-04), not read
-from the dashboard that prints them.
+computed from the CF 296 rows in the panel (decided 2026-12-04); the
+dashboard that prints them is no longer read.
 """
 
 from __future__ import annotations
