@@ -43,6 +43,9 @@ def _refresh(tmp_path: Path, repo: Path):
     stub.mkdir(exist_ok=True)
     (stub / "osascript").write_text("#!/bin/sh\nexit 0\n")
     (stub / "osascript").chmod(0o755)
+    # A rebuild that starts must not run the real uv in the scratch clone: this one fails at once.
+    (stub / "uv").write_text("#!/bin/sh\nexit 1\n")
+    (stub / "uv").chmod(0o755)
     r = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True,
                        env={"PATH": f"{stub}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(tmp_path), "REPO": str(repo), "LOG_DIR": str(tmp_path / "logs")})
     return r, "".join(p.read_text() for p in (tmp_path / "logs").glob("*.log"))
@@ -61,12 +64,15 @@ def test_a_fresh_clone_with_a_current_build_has_nothing_to_do(tmp_path):
 def test_a_change_to_the_page_alone_is_rebuilt(tmp_path):
     # site/ is an input: otherwise built-from.json keeps naming the commit before, and
     # deploy-site.sh refuses to upload the page as changed. The rebuild itself fails in this
-    # scratch clone, which has no pipeline; what matters is that it starts.
+    # scratch clone, which has no pipeline and a uv that exits 1; what matters is that it
+    # starts, at the new commit.
     repo = _clone_with_a_build(tmp_path)
     (repo / "site" / "f").write_text("changed")
     _git(repo, "commit", "-q", "-am", "page")
+    head = _git(repo, "rev-parse", "HEAD").strip()
     r, log = _refresh(tmp_path, repo)
     assert "nothing to do" not in log, log
+    assert f"refresh {repo} at {head[:7]}" in log, log
 
 
 def test_the_refresh_parses_every_state_with_a_parser():

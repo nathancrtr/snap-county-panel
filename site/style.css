@@ -114,7 +114,7 @@ body {
   font-feature-settings: "kern";
 }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
-/* A file name with no address to link (site/links.js) reads as text, not as a link. */
+/* A file name with no address to link (site/links.js) reads as plain text. */
 a:not([href]) { color: inherit; }
 h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.012em; margin: 0.35em 0 0.3em; }
 h2 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.008em; margin: 0; }

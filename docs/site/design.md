@@ -1266,8 +1266,8 @@ are drawn, event months among them, and marked (`index.note`,
     rewrite of the archive's history would end every address published
     before it. The methods is
     `https://github.com/nathancrtr/snap-county-panel/blob/main/docs/methods.md`:
-    the branch, not a commit, so no build names a commit GitHub does not
-    yet hold. A row with no archive path has no link, as before, and a name
+    It names the branch, so no build names a commit GitHub does not yet
+    hold, and the link shows the methods as they read today. A row with no archive path has no link, as before, and a name
     with no address to link prints as text.
   - *Where the addresses come from.* A full `site data` writes them to
     `manifest.json` as `links`: `archive`, the address a path under
@@ -1283,7 +1283,9 @@ are drawn, event months among them, and marked (`index.note`,
     build whose `links` lack the code repository or name another archive
     commit than the one HEAD pins, and adds `"deployed": true` to `links`
     in the copy of `manifest.json` it uploads; the checkout's own manifest
-    is not changed, and nothing hashes it. A page whose manifest says so
+    is not changed. A release's `SHA256SUMS` is of the checkout's copy, so
+    the copy a deployed page serves differs from the released file by
+    `links.deployed`. A page whose manifest says so
     (`site/links.js`, `linkPlan`) links GitHub and makes no request
     outside `site/` and `data/site/`. Anywhere else it asks once per page
     load, after the manifest has loaded, whether a local copy answers
