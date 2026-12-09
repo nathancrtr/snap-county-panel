@@ -5,7 +5,8 @@ import pytest
 
 from snap_panel.panel import SCHEMA, SERIES_BREAKS, build_panel
 from snap_panel.parse import al, il, or_
-from snap_panel.validate.reconcile import reconcile
+from snap_panel.paths import PANEL_DIR
+from snap_panel.validate.reconcile import reconcile, statewide_measures
 
 
 def _fns(values: dict[tuple[str, str], int], state="36", level="state", name="New York"):
@@ -50,6 +51,59 @@ def test_reconcile_excludes_state_total_rows():
     rec = reconcile(state, fns, "36")
     row = rec.table.row(0, named=True)
     assert row["state_sum"] == 1000 and row["units"] == 2 and row["gap_flag"] is None
+
+
+def test_reconcile_compares_the_statewide_row_for_a_measure_no_unit_carries():
+    # Ohio prints benefit dollars on its Statewide row only. Its October and November 2025
+    # dollars, read from the reports' summary pages, against FNA's FY26 workbook (Ohio, MWRO);
+    # December is within the guard. Persons still come from the units: the statewide row's
+    # persons (1,000 off) are not compared.
+    fns = _fns({("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 260_543_892,
+                ("2025-11", "persons"): 1000, ("2025-11", "benefits_usd"): 264_027_711,
+                ("2025-12", "persons"): 1000, ("2025-12", "benefits_usd"): 254_744_189}, state="39")
+    units = {"a": {(m, "persons"): 600 for m in ("2025-10", "2025-11", "2025-12", "2026-01")},
+             "b": {(m, "persons"): 400 for m in ("2025-10", "2025-11", "2025-12", "2026-01")},
+             "oh:state": {("2025-10", "persons"): 2000, ("2025-10", "benefits_usd"): 22_831_540,
+                          ("2025-11", "persons"): 2000, ("2025-11", "benefits_usd"): 490_187_655,
+                          ("2025-12", "persons"): 2000, ("2025-12", "benefits_usd"): 245_131_352,
+                          ("2026-01", "persons"): 2000, ("2026-01", "benefits_usd"): 249_241_004}}
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    t = {(r["month"], r["measure"]): r for r in rec.table.iter_rows(named=True)}
+    assert t[("2025-10", "persons")]["state_sum"] == 1000 and t[("2025-10", "persons")]["units"] == 2
+    assert t[("2025-10", "benefits_usd")]["state_sum"] == 22_831_540 and t[("2025-10", "benefits_usd")]["units"] == 1
+    assert [t[(m, "benefits_usd")]["gap_flag"] for m in ("2025-10", "2025-11", "2025-12", "2026-01")] == [
+        "fns_benefits_diverge", "fns_benefits_diverge", None, "fns_missing"]
+    assert round(t[("2025-10", "benefits_usd")]["ratio"], 3) == 0.088 and round(t[("2025-11", "benefits_usd")]["ratio"], 3) == 1.857
+    # Unit rows with no value are still unit rows: the measure is summed from the units, and a
+    # month whose units are all null is fns_partial, never compared from the statewide row.
+    units["a"][("2025-12", "benefits_usd")] = None
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    b = rec.table.filter(pl.col("measure") == "benefits_usd")
+    assert b["month"].to_list() == ["2025-12"] and b["gap_flag"].to_list() == ["fns_partial"] and b["state_sum"].to_list() == [None]
+    # A measure a unit carries in any month is summed from the units, never from the statewide row.
+    units["a"][("2025-12", "benefits_usd")] = 1
+    rec = reconcile(_state(units, flags={"oh:state": ["state_total"]}), fns, "39")
+    assert rec.table.filter(pl.col("measure") == "benefits_usd")["month"].to_list() == ["2025-12"]
+    # Two statewide rows for a month of such a measure are refused, not added together.
+    del units["a"][("2025-12", "benefits_usd")]
+    units["oh:state2"] = {("2025-12", "benefits_usd"): 1}
+    with pytest.raises(ValueError, match="2 statewide rows for 2025-12 benefits_usd"):
+        reconcile(_state(units, flags={"oh:state": ["state_total"], "oh:state2": ["state_total"]}), fns, "39")
+
+
+def test_build_panel_puts_the_statewide_comparison_on_the_statewide_row(tmp_path: Path):
+    interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
+    interim.mkdir()
+    _fns({("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 1000}).write_parquet(interim / "fns_state_monthly.parquet")
+    _state({"a": {("2025-10", "persons"): 1000}, "ny:state": {("2025-10", "persons"): 1000, ("2025-10", "benefits_usd"): 88}},
+           flags={"ny:state": ["state_total"]}).write_parquet(interim / "ny.parquet")
+    panel, recs = build_panel({"ny": "36"}, interim_dir=interim, panel_dir=panel_dir)
+    f = {(r["source_unit_id"], r["measure"]): r["flags"] for r in panel.iter_rows(named=True)}
+    assert f[("ny:state", "benefits_usd")] == ["state_total", "fns_benefits_diverge"]
+    assert f[("ny:state", "persons")] == ["state_total"] and f[("a", "persons")] == []
+    assert f[("fns:36", "benefits_usd")] == []
+    rec = pl.read_parquet(panel_dir / "reconciliation_ny.parquet").filter(pl.col("measure") == "benefits_usd")
+    assert rec["gap_flag"].to_list() == ["fns_benefits_diverge"] and rec["state_sum"].to_list() == [88]
 
 
 def test_build_panel_schema_and_flags(tmp_path: Path):
@@ -200,3 +254,36 @@ def test_reconcile_refuses_a_null_flags_list_and_a_duplicate_fna_row():
     state = _state({"a": {("2025-07", "persons"): 600}, "b": {("2025-07", "persons"): 400}})
     with pytest.raises(ValueError, match="FNA has 2 rows for 2025-07 persons"):
         reconcile(state, fns2, "36")
+
+
+# --- the real panel -------------------------------------------------------------------
+
+REAL = PANEL_DIR / "panel.parquet"
+real = pytest.mark.skipif(not REAL.exists(), reason="data/panel/panel.parquet not built")
+
+# Compared from the statewide row (decided 2026-12-04): Ohio prints benefit dollars on its Statewide
+# row only. Written here, not read from the build, so a change in the set fails by name.
+STATEWIDE_COMPARED = {("oh", "benefits_usd")}
+
+
+def check_statewide_compared(panel: pl.DataFrame) -> None:
+    states = panel.filter(~pl.col("source_id").str.starts_with("fns"))
+    found = {(sid, m) for (sid,), rows in states.partition_by("source_id", as_dict=True).items() for m in statewide_measures(rows)}
+    assert found == STATEWIDE_COMPARED, (f"compared from a statewide row, newly: {sorted(found - STATEWIDE_COMPARED)}; "
+                                         f"no longer: {sorted(STATEWIDE_COMPARED - found)}")
+
+
+@real
+def test_ohio_dollars_alone_are_compared_from_the_statewide_row():
+    panel = pl.read_parquet(REAL)
+    check_statewide_compared(panel)
+    oh = panel.filter((pl.col("source_unit_id") == "oh:state") & (pl.col("measure") == "benefits_usd"))
+    flags = dict(zip(oh["month"], oh["flags"].to_list()))
+    # October 2025 is 0.088 of FNA's dollars and November 1.857, read from Ohio's reports and FNA's FY26 workbook.
+    assert "fns_benefits_diverge" in flags["2025-10"] and "fns_benefits_diverge" in flags["2025-11"]
+    assert not any("fns_benefits_diverge" in f for m, f in flags.items() if m not in ("2025-10", "2025-11"))
+    rec = pl.read_parquet(PANEL_DIR / "reconciliation_oh.parquet").filter(pl.col("measure") == "benefits_usd")
+    assert rec["units"].unique().to_list() == [1]
+    assert dict(zip(rec["month"], rec["state_sum"])) == dict(zip(oh["month"], oh["value"]))
+    assert dict(zip(rec["month"], rec["state_sum"]))["2025-10"] == 22_831_540
+
