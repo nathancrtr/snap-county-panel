@@ -21,24 +21,34 @@ Federal / Fed-State / State sub-columns and the signed bookkeeping items
 except `persons_federal_cases` (Item 6.a.1).
 
 `series_break` goes on BREAK_MEASURES in BREAK_MONTH, the first month of
-the July 2025 form, and nowhere else (decided 2026-12-04). These are the
-measures whose count changes level there and stays. Over the 57 counties
-that filed both June and July 2025, Part D's recertifications disposed of
-go from 110,164 to 141,170 and those found ineligible from 885 to 3,984.
-In Part B, applications processed under expedited service go from 176,780
-to 65,895 and those found not entitled from 125,273 to 8,167. Statewide,
-Item 3 is 81 to 100 percent of Item 2, the applications disposed of, in
-the 44 of the 60 months read from the 2016 form (July 2020 to June 2025)
-whose Statewide row prints both (June 2025: 176,780 of 176,831), and 35 to
-45 percent in every month of the new one; 3.b is Item 3 less 3.a in both.
-The labels are worded the same in both forms, and what the change comes
-from is not known. Part A, the other four Part B measures and the Part C
-caseload carry through. July's cases brought forward (Item 4) are June's cases at month
-end (Item 8) within 0.13 percent over those 57 counties (3,001,110 against
-3,004,915). Item 4.b's adjustment of 469,760 statewide in July 2025 is the
-caseload Alameda (106,138) and 16 counties that printed 0 in 4.a (367,414)
-entered there, net of the other 41 counties' adjustments (−3,792); neither
-sub-item is carried.
+the July 2025 form, and nowhere else (decided 2026-12-08). These are the
+four measures whose count steps there and stays. Over the 57 counties that filed both
+June and July 2025, applications processed under expedited service (Item
+3) go from 176,780 to 65,895 and those found not entitled (3.b) from
+125,273 to 8,167. Statewide, Item 3 is 81 to 100 percent of Item 2, the
+applications disposed of, in the 44 of the 60 months read from the 2016
+form (July 2020 to June 2025) whose Statewide row prints both (June 2025:
+176,780 of 176,831), and 35 to 45 percent in every month of the new one;
+3.b is Item 3 less 3.a in both. Recertifications found ineligible (9.b) go
+from 885 to 3,984 and overdue recertifications (10) from 4,999 to 1,890;
+July to December over January to June is 3.84 and 0.34 in 2025, against
+0.37 to 2.00 and 1.02 to 1.70 in 2021 to 2024, a thin comparison because
+only 12 to 29 counties print those items in every month of an earlier
+year. The labels are worded the same in both forms, and what the change
+comes from is not known.
+
+Recertifications disposed of (9) and those continued (9.a) rise every July,
+and 2025's ratio (1.16 and 1.13) is inside 2021 to 2024's (1.13 to 1.44 and
+1.12 to 1.28), so they carry no break. Nor do the five overdue age bands of
+Item 9.a.1 and the five of Item 5.a.1, which begin in July 2025 and have no
+earlier level (decided 2026-10-12 for a series that starts after the
+baseline). Part A, the other four Part B measures and the Part C caseload
+carry through. July's cases brought forward (Item 4) are June's cases at
+month end (Item 8) within 0.13 percent over those 57 counties (3,001,110
+against 3,004,915). Item 4.b's adjustment of 469,760 statewide in July
+2025 is the caseload Alameda (106,138) and 16 counties that printed 0 in
+4.a (367,414) entered there, net of the other 41 counties' adjustments
+(−3,792); neither sub-item is carried.
 
 Parts C and D count CalFresh cases and cases of the state-funded California
 Food Assistance Program (CFAP) together, so their rows carry
@@ -154,7 +164,7 @@ ITEMS: tuple[Item, ...] = (
     Item("recertifications_overdue", "D", ("10. Overdue recertifications (CWD caused) during the month", 135), ("10. Overdue recertifications (CWD caused) during the month", 123)),
 )
 MEASURES = tuple(i.measure for i in ITEMS)
-BREAK_MEASURES = (*(i.measure for i in ITEMS if i.part == "D"), "applications_expedited", "applications_expedited_not_entitled")
+BREAK_MEASURES = ("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue")
 # Parts C and D count pure state (CFAP) cases with the federal ones, so every measure of those
 # parts carries STATE_FUNDED but the ones the form limits to cases with federal funding.
 STATE_FUNDED = "includes_state_funded"

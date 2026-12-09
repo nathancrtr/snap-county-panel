@@ -136,13 +136,11 @@ def test_rolling_counties_and_zero_is_a_value(rolling):
     assert _one(rolling, "ca:state", "closures", "2026-07").value == 179112
 
 
-# The measures whose count changes level at the July 2025 form and stays there (decided
-# 2026-12-04): Part D, and two of Part B. The Part C caseload carries through and has no break.
+# The four measures whose count steps at the July 2025 form and stays there (decided
+# 2026-12-08). Recertifications disposed of and continued rise as they do every July, the
+# caseload carries through, and the measures that begin in July 2025 have no earlier level.
 BROKEN_IN_JULY_2025 = {
     "applications_expedited", "applications_expedited_not_entitled",
-    "recertifications", "recertifications_continued", "recertifications_continued_overdue_federal",
-    "recertifications_continued_overdue_1_30d", "recertifications_continued_overdue_31_60d",
-    "recertifications_continued_overdue_61_90d", "recertifications_continued_overdue_91d_plus",
     "recertifications_ineligible", "recertifications_overdue",
 }
 
@@ -200,11 +198,12 @@ def test_caseload_counts_carry_state_funded(rolling, fy2425):
         for r in rows:
             assert ("includes_state_funded" in r.flags) == (r.measure in including), r
     assert _one(rolling, "ca:state", "cases_open", "2025-07").flags == ("state_total", "includes_state_funded")
-    assert _one(rolling, "ca:state", "recertifications", "2025-07").flags == ("state_total", "includes_state_funded", "series_break")
+    assert _one(rolling, "ca:state", "recertifications", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert _one(rolling, "ca:state", "recertifications_ineligible", "2025-07").flags == ("state_total", "includes_state_funded", "series_break")
     assert _one(rolling, "ca:state", "closures", "2026-07").flags == ("state_total", "includes_state_funded")
     assert _one(rolling, "ca:19", "cases_added", "2026-07").flags == ("includes_state_funded",)
     assert _one(rolling, "ca:state", "cases_open_federal", "2025-07").flags == ("state_total",)
-    assert _one(rolling, "ca:state", "recertifications_continued_overdue_federal", "2025-07").flags == ("state_total", "series_break")
+    assert _one(rolling, "ca:state", "recertifications_continued_overdue_federal", "2025-07").flags == ("state_total",)
     assert _one(rolling, "ca:19", "applications", "2026-07").flags == ()
     # The 2016-07 form counts the same way. Statewide September 2024, row 6: CE6 3,164,095 is
     # CH6 3,117,201 + CN6 27,557 + CS6 19,337.
@@ -292,11 +291,34 @@ def test_july_2025_break_is_where_the_counts_change(rolling, fy2425):
     for unit in ("ca:state", "ca:19", "ca:02"):
         assert "series_break" in _one(rolling, unit, "applications_expedited", "2025-07").flags
         assert "series_break" in _one(rolling, unit, "applications_expedited_not_entitled", "2025-07").flags
-        assert "series_break" in _one(rolling, unit, "recertifications", "2025-07").flags
+        assert "series_break" in _one(rolling, unit, "recertifications_ineligible", "2025-07").flags
+        assert "series_break" in _one(rolling, unit, "recertifications_overdue", "2025-07").flags
         for measure in ("cases_brought_forward", "cases_added", "closures", "cases_open", "cases_end_of_month",
-                        "applications", "applications_expedited_entitled"):
+                        "applications", "applications_expedited_entitled", "denials_ineligible",
+                        "recertifications", "recertifications_continued"):
             assert "series_break" not in _one(rolling, unit, measure, "2025-07").flags, (unit, measure)
     assert not any("series_break" in r.flags for r in rolling if r.month == "2026-07")
+    # Recertifications found ineligible and overdue step. Statewide June 2025, FY 2024-25: DW65
+    # 885 (Item 9.b), DZ65 4,999 (Item 10). July 2025, rolling file: EI7 4,109, EL7 2,053.
+    assert _one(fy2425, "ca:state", "recertifications_ineligible", "2025-06").value == 885
+    assert _one(fy2425, "ca:state", "recertifications_overdue", "2025-06").value == 4999
+    assert _one(rolling, "ca:state", "recertifications_ineligible", "2025-07").value == 4109
+    assert _one(rolling, "ca:state", "recertifications_overdue", "2025-07").value == 2053
+
+
+def test_measures_that_begin_in_july_2025_carry_no_break(rolling):
+    # Items 5.a.1 and 9.a.1 and their age bands (Cells 64-68 and 119-123) exist only in the July
+    # 2025 form, so they have no earlier level to break from (decided 2026-10-12).
+    late = {
+        "cases_added_approved_overdue_federal", "cases_added_approved_overdue_1_30d", "cases_added_approved_overdue_31_60d",
+        "cases_added_approved_overdue_61_90d", "cases_added_approved_overdue_91d_plus",
+        "recertifications_continued_overdue_federal", "recertifications_continued_overdue_1_30d",
+        "recertifications_continued_overdue_31_60d", "recertifications_continued_overdue_61_90d",
+        "recertifications_continued_overdue_91d_plus",
+    }
+    rows = [r for r in rolling if r.measure in late and r.month == "2025-07"]
+    assert len(rows) == 10 * 59
+    assert not any("series_break" in r.flags for r in rows)
 
 
 # ---- refusals and null handling, by mutating the fixture rows
