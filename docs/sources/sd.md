@@ -18,9 +18,9 @@ as the check) takes the Power BI dashboard as its series (decided 2026-10-15, co
 2026-12-08). The dashboard counts under one definition from July 2021 on, so no PDF month is
 spliced into it, and its statewide persons and households are within 0.4 percent of FNA's in
 every month compared. Its inventory
-status is `confirmed` because code reaches the series through the dashboard's query
-endpoint, though the report offers no file and no export (decided 2026-12-08, the rule in
-`AGENTS.md` that Montana's status follows). The dashboard serves one live
+status is `confirmed`, though the report offers no file and no export, because code reaches
+the series through the dashboard's query endpoint. Montana's status rests on the same rule,
+which `AGENTS.md` states (decided 2026-12-08). The dashboard serves one live
 version of the whole series, so each `fetch sd` stores every month again and the panel's
 rows carry the date of the latest pull. No past month has been seen to change. The three
 archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,
