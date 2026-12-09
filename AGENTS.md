@@ -198,6 +198,15 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
+- The panel window is each source's own, from that source's first month,
+  the parser's `FIRST_MONTH` where it sets one; no one window covers every
+  state (decided 2026-12-08). Georgia, Hawaii, Iowa and Kansas start in
+  October 2019, the first month of FNA's series. Massachusetts and Utah,
+  whose sources reach further back, start in January 2023, as most sources
+  do. New York, Montana and South Dakota are read from the first month
+  their sources hold, and a source that starts after January 2023 starts
+  there. California's and North Carolina's measures start in different
+  months.
 - No state series reaches `data/panel/` without reconciling against the FNA
   state totals in `fns_state_monthly`.
 - Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
