@@ -57,8 +57,9 @@ uv run snap-panel validate double-read plan   # every parsed PDF page -> data/va
 
 Two sources cannot be fetched by code (decided 2026-10-12). Arizona's DES
 site puts a Cloudflare challenge on every PDF that headless Chromium fails
-too; Minnesota's DHS site walls its HTML pages, though its workbooks download
-once a URL is known. For both, a person downloads in a browser into
+too; Minnesota's DHS site refuses most requests for its HTML pages, though
+its workbooks download once a URL is known (reworded 2026-12-08). For
+both, a person downloads in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
