@@ -14,7 +14,7 @@ import pytest
 
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
-from snap_panel.paths import PANEL_DIR
+from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import commands, pages, words
 from snap_panel.site.data import Inputs, SiteDataError, build_national, build_site, build_state
 from snap_panel.site.dictionary import DEFINITIONS, FLAGS, MEASURES, measure_clause
@@ -246,6 +246,25 @@ def test_a_ranges_bounds_leave_out_its_excepted_months_and_a_share_of_most_is_no
     check_claims("xx", [{"between": [2, 4], "side": "above", "share": "most"}], most)
 
 
+def test_a_sentence_prints_the_range_and_point_its_checks_read():
+    # The check reads the series and the sentence is what a reader sees, so a sentence that
+    # prints another range than its check's passes the check unless the two are compared.
+    pa = [{"between": [0.3, 2.2], "side": "above"}]
+    pages.figures_said("xx", "Pennsylvania's count of people runs 0.3 to 2.2 percent above FNA's.", pa)
+    with pytest.raises(PageError, match="reads 2.2"):
+        pages.figures_said("xx", "Pennsylvania's count of people runs 0.3 to 2.3 percent above FNA's.", pa)
+    # A figure inside a longer one is not the figure ("12.2" does not print 2.2).
+    with pytest.raises(PageError, match="reads 2.2"):
+        pages.figures_said("xx", "It runs 0.3 to 12.2 percent above FNA's.", pa)
+    # A bound below FNA's is printed as a size, a trailing zero as written, and a point figure too.
+    pages.figures_said("xx", "From 0.4 percent below to 3.1 percent above.", [{"between": [-0.4, 3.1], "side": "above"}])
+    pages.figures_said("xx", "It runs 4.7 to 9.0 percent above.", [{"between": [4.7, "9.0"], "side": "above"}])
+    with pytest.raises(PageError, match="reads 10.1"):
+        pages.figures_said("xx", "Up to 12.9 percent away.", [{"upto": 10.2}, {"is": 10.1, "side": "above", "months": ["2023-07"]}])
+    # A 0 bound says a side, and a threshold may be looser than the figure printed: neither is read.
+    pages.figures_said("xx", "Above FNA's in every month, by up to 10.1 percent.", [{"beyond": 0, "side": "above"}, {"upto": 10.2}])
+
+
 def test_one_range_said_of_two_measures_is_read_over_both():
     # Iowa's notes sentence gives one range for both counts: persons run 0.8 to 3.6 percent
     # above FNA's and households 0.4 to 3.1, so the two together run 0.4 to 3.6. Neither
@@ -270,7 +289,7 @@ def test_a_built_notes_section_reads_a_both_check_over_persons_and_households():
     # 500). A sentence giving one range for the two, "0 to 4 percent above", is checked over
     # both, and "the same as FNA's" fails on households though persons bear it out.
     def notes(checks):
-        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio_check": {"both": checks}}}
+        return {**P_NOTES, "ya": {**P_NOTES["ya"], "ratio": "Alabama's count runs 0 to 4 percent above FNA's.", "ratio_check": {"both": checks}}}
     _build(_inputs(notes=notes([{"between": [0, 4], "side": "above", "months": ["2025-06"]}])), ALL)
     with pytest.raises(SiteDataError, match="ratio_check.both"):
         _build(_inputs(notes=notes([{"same": True, "months": ["2025-06"]}])), ALL)
@@ -2320,9 +2339,9 @@ def test_the_hand_written_note_opens_the_comparison_only_where_it_is_about_the_c
     no_key = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
     with pytest.raises(SiteDataError, match=r"\[ya\] state-notes.yaml needs ratio_leads"):
         _build(_inputs(notes={**P_NOTES, "ya": no_key}), ALL)
-    follows = _notes_with("ya", ratio_leads=False, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    follows = _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=False, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
     assert _section(follows, "ya")["why"]["first"] is False
-    leads = _notes_with("ya", ratio_leads=True, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
+    leads = _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=True, ratio_check={"households": [{"between": [0, 4], "side": "above"}]})
     assert _section(leads, "ya")["why"]["first"] is True
 
 
@@ -2338,9 +2357,9 @@ def test_a_range_is_left_out_only_for_a_note_that_opens_the_comparison(monkeypat
 
     monkeypatch.setattr(pages, "_compared", spy)
     check = {"households": [{"between": [0, 4], "side": "above"}]}
-    _notes_with("ya", ratio_leads=True, ratio_check=check)
+    _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=True, ratio_check=check)
     assert seen["Alabama"] == {"households"}
-    _notes_with("ya", ratio_leads=False, ratio_check=check)
+    _notes_with("ya", ratio="Alabama's households run 0 to 4 percent above FNA's.", ratio_leads=False, ratio_check=check)
     assert seen["Alabama"] == set()
     # Left out of the section, the note needs no key.
     omitted = {k: v for k, v in P_NOTES["ya"].items() if k != "ratio_leads"}
@@ -2703,10 +2722,25 @@ def test_a_states_word_for_its_rows_is_the_registrys():
         assert one == expected, (st, geography[st])
 
 
+def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
+    # `#/notes` holds the general notes, a table of the states linking to each one's notes, and
+    # the glossary (site/app.js buildNotes, sections every-state, notes-index and terms). The line
+    # that closes a state's notes says so, and links the table and the glossary to their places.
+    bits = site["notes.json"]["elsewhere"]
+    assert "".join(b["text"] for b in bits) == (
+        "Notes on the numbers has the notes that apply to every state, a table of the states that links to each one's "
+        "notes, and the terms the month tables use.")
+    anchors = [b["anchor"] for b in bits if b.get("anchor")]
+    assert anchors == ["notes-index", "terms"]
+    app = (REPO_ROOT / "site" / "app.js").read_text()
+    for a in anchors:
+        assert f'{{ id: "{a}" }}' in app, a
+
+
 def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
     doc = _yaml(commands.KNOWN_ISSUES_PATH)
     entries = pages.general_notes(doc["notes"])
-    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects"]
+    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month"]
     words.check_words(entries, "known-issues.yaml notes")
     with pytest.raises(PageError, match="exactly"):
         pages.general_notes([{"id": "abc", "title": "T", "text": "Text.", "link": "#"}])

@@ -503,7 +503,7 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
     return {"measure": measure, "bases": {k: v for k, v in bases.items() if k != BEFORE}, "months": rows}
 
 
-def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: dict[str, list[str]], notes: dict,
+def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: dict[str, list[str]],
               partly: set[str] = frozenset(), unfiled: Collection[str] = frozenset()) -> dict:
     usable = sorted(m for m, x in months.items() if x.usable)
     if not usable:
@@ -552,9 +552,6 @@ def _headline(months: dict[str, _Month], fns: dict[str, int | None], fns_flags: 
         # state, which moves past the headline when FNA publishes a month the state has not.
         "latest_status": _status(fns_flags.get(latest, [])) if latest else None,
         "after_latest": past,
-        "ratio_sentence": notes.get("ratio"),
-        "series_sentence": notes.get("series"),
-        "source_sentence": notes.get("source"),
     }
 
 
@@ -629,7 +626,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         raise SiteDataError(f"[{st}] no persons rows")
     persons = months_of["persons"]
     try:
-        headline = _headline(persons, dict(zip(fp["month"], fp["value"])), fns_flags_of, inp.notes[st], partly_of["persons"],
+        headline = _headline(persons, dict(zip(fp["month"], fp["value"])), fns_flags_of, partly_of["persons"],
                              unfiled_of.get("persons", ()))
     except SiteDataError as e:
         raise SiteDataError(f"[{st}] {e}") from None
@@ -954,9 +951,6 @@ def _known_issues_state(doc: dict, dictionary: dict, checked: str) -> dict:
         "source_id": doc["source_id"],
         "name": doc["name"],
         "checked": checked,
-        "source_sentence": h["source_sentence"],
-        "ratio_sentence": h["ratio_sentence"],
-        "series_sentence": h["series_sentence"],
         "pair_flags": pair,
         "series_flags": sorted(series_flags),
         "segment": {
