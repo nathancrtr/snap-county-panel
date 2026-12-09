@@ -352,6 +352,40 @@ def test_cf256_named_row_printing_other_values_refuses():
         parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
 
 
+def test_solano_april_2025_must_be_april_2026s_row():
+    # Cell 2 of Solano's April 2025 row (I55, 5,163, as April 2026's I114), outside the cells
+    # CF256_DEFECT_ROWS reads. Printed as 5,164, the row is no longer April 2026's, and the parse refuses.
+    rows = _sheet(CF256_APRIL, "Data_External")
+    assert rows[54][CF_CELL1_COL + 1] == 5163
+    rows[54][CF_CELL1_COL + 1] = 5164
+    with pytest.raises(ParseError, match=r"Solano 2025-04 is named in CF256_COPIES as 2026-04's row with Cells \[\] times 1, but Cells \[2\] differ"):
+        parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
+
+
+def test_tehama_june_2025_must_be_july_with_its_issuances_times_100():
+    # Tehama's July 2025 Cell 38 (AS row of July) and June's (AS59, 207,100,100): June is July's
+    # 2,071,001 times 100. A July printing 2,071,002 leaves June no longer its copy.
+    rows = _sheet(CF256_JUNE, "Data_External")
+    july = next(i for i, r in enumerate(rows) if r[1] == "Tehama" and str(r[0])[:7] == "2025-07")
+    assert rows[july][CF_CELL1_COL + 37] == 2071001 and rows[58][CF_CELL1_COL + 37] == 207100100
+    rows[july][CF_CELL1_COL + 37] = 2071002
+    with pytest.raises(ParseError, match=r"Tehama 2025-06 is named in CF256_COPIES as 2025-07's row with Cells \[38, 39, 40\] times 100, but Cells \[38\] differ"):
+        parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
+
+
+def test_the_pages_name_each_copy_as_the_parser_does():
+    # docs/site/state-notes.yaml `copied_rows` prints what each copy repeats; it must be what
+    # CF256_COPIES names, which the parse checks against the workbook (the two tests above).
+    import yaml
+    from snap_panel.parse.ca import CF256_COPIES, CF256_DEFECT_ROWS
+    said = yaml.safe_load((Path(__file__).parents[1] / "docs" / "site" / "state-notes.yaml").read_text())["ca"]["copied_rows"]
+    pages = {(unit.removeprefix("ca:"), m): (v["copies"], v.get("issuances_times") or 1) for unit, ms in said.items() for m, v in ms.items()}
+    parser = {k: (copies, times) for k, (copies, _, times) in CF256_COPIES.items()}
+    assert pages == parser
+    assert set(CF256_COPIES) == set(CF256_DEFECT_ROWS)
+    assert all(bool(cells) == (times != 1) for _, cells, times in CF256_COPIES.values())
+
+
 def test_cf256_county_row_copying_another_county_refuses(cf_rows):
     cf_rows[8][CF_CELL1_COL:] = cf_rows[7][CF_CELL1_COL:]  # Alpine July 2025 (row 9) printing Alameda's (row 8)
     with pytest.raises(ParseError, match=r"Data_Internal: county rows equal to another county's in every cell; name the copy once read:\n  Alameda \(01\) 2025-07 = Alpine \(02\) 2025-07 \(\d+ cells"):

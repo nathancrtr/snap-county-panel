@@ -93,10 +93,13 @@
 # count") would blame the rows for a gap in the archive.
 # `copied_rows`: per row, per month, a row the source printed as a copy of another
 # of its rows and the parser left out (null with `source_defect` and
-# `partial_month`): `copies`, the month of the row it repeats, and `dollars_times`
-# where its dollars were multiplied. The pages say so of the row and its month in
-# place of "not every county has a count" (site/pages.py `copied_rows`); the build
-# refuses an entry the rows do not bear out, and such a row with no entry.
+# `partial_month`): `copies`, the month of the row it repeats, and `issuances_times`
+# where its benefit issuances excluding replacements (the CF 256's Item 10 and its
+# federal and state parts) were multiplied. tests/test_ca.py holds each entry to
+# `CF256_COPIES` in parse/ca.py, which checks the copy against the workbook. The
+# pages say so of the row and its month in place of "not every county has a count"
+# (site/pages.py `copied_rows`); the build refuses an entry whose row is not null
+# with those flags, and such a row with no entry.
 # `city_words`: an independent city's name as the state's source gives it,
 # where it differs from the Census name.
 # `statewide_reason`: why the sum of the state's rows differs from its own
@@ -146,7 +149,7 @@ ca:
   ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged)."
   copied_rows:
     "ca:48": {"2025-04": {copies: "2026-04"}}
-    "ca:52": {"2025-06": {copies: "2025-07", dollars_times: 100}}
+    "ca:52": {"2025-06": {copies: "2025-07", issuances_times: 100}}
   series: "Tulare County's November 2025 row in the CF 256 repeats its October 2025 row in every cell, and its counts here are as printed; the state's dashboard prints zero for Tulare that month."
   panels:
     ca_applications:
