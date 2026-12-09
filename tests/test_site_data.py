@@ -385,7 +385,7 @@ def test_notes_describe_the_series_not_the_headline():
         texts += [(st, f"panel_short.{pid}", e["text"]) for pid, e in (n.get("panel_short") or {}).items()]
     known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text())
     general = known["general"]
-    assert len(general) == 5
+    assert len(general) == 6
     texts += [("known-issues", f"{e['id']}.{key}", e[key]) for e in general for key in ("title", "text")]
     texts += [("known-issues notes", f"{e['id']}.{key}", e[key]) for e in known["notes"] for key in ("title", "text")]
     for st, key, text in texts:
@@ -1120,7 +1120,7 @@ def test_known_issues_on_the_real_panel():
     inp = commands.load_inputs()
     site = build_site(inp, sorted(inp.state_fips))
     ki = site["known-issues.json"]
-    assert [g["id"] for g in ki["general"]] == ["fna-revisions", "funding-lapse", "definitions", "fna-defects", "fna-repeated-month"]
+    assert [g["id"] for g in ki["general"]] == ["fna-revisions", "funding-lapse", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     # FNA's North Dakota October 2025 counts are its own error (parse fns, DEFECT_CELLS): null and
     # flagged on North Dakota's line, and the national path, which sums all 51, has no point there.
     nd = next(j for j in site["national.json"]["jurisdictions"] if j["state_fips"] == "38")

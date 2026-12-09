@@ -37,6 +37,7 @@ The first public release.
 - A state month is not compared when some or all of its units have no value (`partial_month`, `fns_partial`) or FNA has no figure for it (`fns_missing`).
 - FNA marks its newest months initial or preliminary and revises them, and the panel carries the marks (`fns_initial`, `fns_preliminary`). FNA's file also prints the same persons and households as another month of the same state in eleven state-months. Those are kept as printed and listed on the notes page.
 - A state's own statewide row, flagged `state_total`, must not be added to its units.
+- A row's month is the month its source prints, with two exceptions, each marked by a flag. Louisiana's closures are dated by the month they took effect, one month after the report that counts them (`closure_effective_month`). California's renewals counts are dated by the month the households' reports fell due, which by the form's rule is four months before the month it prints (`cohort_month`). In about half of California's counties the form's rows run a month later than that rule, and `docs/sources/ca.md` lists them.
 - The notes page (`#/notes`) and `docs/methods.md` hold the full account of each state.
 
 **What it does not hold**

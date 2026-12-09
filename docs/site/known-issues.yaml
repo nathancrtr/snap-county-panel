@@ -33,8 +33,9 @@ general:
       Federal funding lapsed, and the government was shut down, from October 1
       to November 12, 2025. Every chart shades those weeks to mark it, and
       every row for November 2025 carries the flag `shutdown_nov2025`.
-      A headline change never ends on that month. In Ohio the lapse also delayed
-      the benefits counted in October 2025, and Ohio's section says how.
+      A headline change never ends on that month. Ohio counts benefits in the
+      month it issues them, so there the delay shows in October 2025, and
+      Ohio's section says how.
   - id: definitions
     title: "A state's count and FNA's can count different things"
     text: >-
@@ -77,6 +78,21 @@ general:
       households for Virginia's January 2026, and the latest prints
       December's 721,486 and 376,387. The panel keeps each figure as FNA
       prints it.
+  - id: dated-month
+    title: "Rows dated by another month than the one printed"
+    text: >-
+      A row's month is the month its source prints, except where a flag says
+      otherwise. Louisiana's closures are dated by the month they took effect,
+      one month after the report that counts them (`closure_effective_month`).
+      California's renewals counts from its CF 18 are dated by the month the
+      households' reports fell due, which by the form's rule is four months
+      before the month it prints (`cohort_month`). In about half of
+      California's counties the form's rows run one month later than that
+      rule, judging by the applications they count, so those counties'
+      renewals rows are one month after the due month and the state's row
+      mixes two neighboring cohorts. The CF 18's rows on applications and
+      days to approve keep the month printed, and in the same counties they
+      count the month before it. California's source note, docs/sources/ca.md, lists the counties.
 
 # The same notes for the restructured pages' "Notes on the numbers"
 # (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
@@ -96,10 +112,13 @@ notes:
     title: "November 2025 and the government shutdown"
     text: >-
       The federal government was shut down from October 1 to November 12,
-      2025. Every chart shades those weeks, and every month table marks
-      November 2025 as the shutdown month. No change these pages print starts
-      or ends on that month. In Ohio the shutdown also delayed the benefits
-      counted in October 2025, and Ohio's notes say how.
+      2025, and November's benefits were delayed in many states. Every chart
+      shades those weeks, and every month table marks November 2025 as the
+      shutdown month. No change these pages print starts or ends on that
+      month, so a state whose latest month is November 2026 has no change
+      from twelve months earlier. Ohio counts benefits in the month it issues
+      them, so there the delay shows in October 2025, and Ohio's notes say
+      how.
   - id: changes
     title: "When a change is not printed"
     text: >-
@@ -155,3 +174,15 @@ notes:
       households for Virginia's January 2026, and the latest prints
       December's 721,486 and 376,387. The panel keeps each figure as FNA
       prints it.
+  - id: dated-month
+    title: "Rows dated by another month than the one printed"
+    text: >-
+      A row's month is the month its source prints, with two exceptions.
+      Louisiana's closures are dated by the month they took effect, one month
+      after the report that counts them. California's renewals counts are
+      dated by the month the households' reports fell due, which by the
+      form's rule is four months before the month the form prints. In about
+      half of California's counties the form's rows run one month later than
+      that rule, judging by the applications they count, so those counties'
+      renewals rows are one month after the due month and the state's figure
+      mixes two neighboring cohorts. California's notes say more.

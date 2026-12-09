@@ -3,7 +3,7 @@ and closures*): one block per panel in the state file of Louisiana, California a
 North Carolina, statewide only. Python computes every share, rate and net; the
 page draws the rows.
 
-A panel's rows run from the page's axis start (January 2025, or July 2024
+A panel's rows run from the page's axis start (January 2025, or March 2024
 for California's renewal cohorts) to the page's axis end, wherever the
 source has the month; its chart starts at `axis_start`, the month of its
 first drawn row (decided 2026-10-23). Each row carries:
@@ -26,9 +26,13 @@ first drawn row (decided 2026-10-23). Each row carries:
   July 2025 puts the months before it `before_series_break`, never drawn;
   one after July 2025 puts the months from it
   `after_series_break`, drawn as a segment of their own. A panel has at most
-  one break;
-- `incomplete`: true on a drawn cohort in the latest four months of a cohort
-  panel, whose outcomes are counted up to four months on.
+  one break.
+
+California's renewal cohorts are dated by the month the reports fell due
+by the form's rule, four months before the CF 18's Report Month
+(parse/ca_cf18.py, which says where the rule does not hold), and a cohort's
+outcomes are counted through that Report Month, so every cohort published
+has all four months of outcomes counted.
 
 North Carolina's timeliness is read from the interim mechanism table
 `nc_mechanism`, the one exception to the data contract's rule that every
@@ -53,7 +57,6 @@ from snap_panel.panel import BASELINE_MONTH
 
 STATE_TOTAL = "state_total"
 NOT_DRAWN = ("partial_month", "source_defect", "before_series_break", "suppressed")
-COHORT_INCOMPLETE = 4  # a CF 18 cohort's outcomes reach four months on
 
 
 def _share(num: str, den: str | tuple[str, ...]) -> Callable[[dict], float | None]:
@@ -104,7 +107,6 @@ class PanelSpec:
     computed: tuple[Computed, ...] = ()
     every_row: tuple[str, ...] = (STATE_TOTAL,)
     axis_start: str | None = None  # the page's axis start when None
-    incomplete_last: int = 0
     counts: tuple[str, ...] = field(default=())  # mechanism-table measures that are whole counts
 
     def inputs(self) -> list[str]:
@@ -208,8 +210,7 @@ PANELS: dict[str, tuple[PanelSpec, ...]] = {
                          _not_submitted_share(("renewals_due_rrr",), _SUBMITTED["rrr"])),
             ),
             every_row=(STATE_TOTAL, "cohort_month", "includes_state_funded"),
-            axis_start="2024-07",
-            incomplete_last=COHORT_INCOMPLETE,
+            axis_start="2024-03",  # the cohort of the FY 2024-25 file's first Report Month, July 2024
         ),
         # The two rates CDSS's dashboard prints, computed from the CF 296 cells they are
         # ratios of (decided 2026-12-04), so the panel's flags hold: Item 2.a.1 over 2.a
@@ -334,16 +335,7 @@ def build_panel(spec: PanelSpec, st: str, cells: dict[str, dict[str, _Cell]], ax
             "drawn": drawn,
             "missing_units": missing,
             "segment": segment(p),
-            "incomplete": False,
         })
-    if spec.incomplete_last and rows:
-        # By calendar month from the file's last month, drawn or not: a cohort
-        # held out of the drawing does not push an earlier, complete one in.
-        def index(p: str) -> int:
-            return int(p[:4]) * 12 + int(p[5:7])
-        last = index(rows[-1]["period"])
-        for r in rows:
-            r["incomplete"] = r["drawn"] and last - index(r["period"]) < spec.incomplete_last
     seen_every = sorted({f for p in periods for m in inputs if m in cells[p] for f in cells[p][m].flags} & every)
     return {
         "id": spec.id,

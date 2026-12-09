@@ -72,7 +72,16 @@ tests:
   month has no count or an incomplete one, when either is a one-month
   event, or when a series break falls between them, and the reason is said
   in words once. The rule is about a change that is printed, as a number
-  or in a sentence. A chart draws what was counted, so an event month
+  or in a sentence. It holds at the shutdown month's anniversary too: in
+  the month a state's latest is November 2026, its change from twelve
+  months earlier starts on the shutdown month and is a dash, the county
+  table leaves the column out, the map and the home table's one change at
+  phone width move to the change from July 2025 where that can be printed,
+  and the reason says what the shutdown did ("November 2025 is the month of
+  the government shutdown, when November's benefits were delayed in many
+  states", as `docs/methods.md` states it, and no claim that it moved a
+  count). The anniversary was considered and the rule kept (decided
+  2026-12-09). A chart draws what was counted, so an event month
   stays a point on its line, on a count chart and in a county's compared
   view alike, and the chart marks it: the shutdown band, the chart's note,
   and a label at the point where the count is far from the month before.
@@ -245,7 +254,13 @@ release of FNA's count, which FNA will revise: "Every difference but
 Minnesota's and Missouri's ..." where most do, naming the ones that do
 where fewer do (`pages.difference_note`). The table's CSV carries the
 difference, its month and, for a row with no difference, the cell's
-reason ("FNA's count"). One line under the
+reason ("FNA's count"). At phone width the table keeps one change
+column, from twelve months earlier, and prints in it each state's first
+change that can be printed (`narrow_change`): where the change from twelve
+months earlier is a dash and the change from July 2025 is not, the July
+change, with "from Jul 2025" under it in the cell; a dash only where
+neither can be printed (decided 2026-12-09). The column still sorts by the
+change from twelve months earlier, and its CSV keeps that change. One line under the
 country's chart and one under the table link the archived FNA file their
 counts were read from (`home.fna_files`). The tile
 map is filled by the change in FNA's count over twelve months and carries
@@ -534,7 +549,7 @@ Carolina's timeliness.
 | --- | --- | --- |
 | The panels | A lean set, statewide: Louisiana's closures by category and its certifications against rejections; California's applications, approved and denied, its entries and exits, and its renewal cohorts; timeliness for California and North Carolina. The rates, shares and reasons go in each panel's table | A fuller set as separate charts (about twelve); Louisiana alone first |
 | The form | Levels: counts, and shares where the panel is about a share. Not change from July 2025 | Cumulative percent change, which means little for a share or a small category |
-| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, complete from July 2024 except January 2026, keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
+| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, from March 2024 (dated by the month the reports fell due since 2026-12-04), keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
 | Timeliness (*replaced for California*) | Read from the interim mechanism tables (`ca_mechanism`, `nc_mechanism`), statewide. This is an exception to the data contract's rule that every number is a panel value or a difference or ratio of two, made because timeliness has no panel series and no FNA counterpart to reconcile against | Leaving timeliness out until it can enter the panel; building monthly timeliness into the panel first |
 | California's timeliness (decided 2026-12-04) | Both rates computed in Python from the CF 296 rows in the panel, statewide, with the panel's flags. The 30-day rate is applications approved less those the county caused to take over 30 days, over applications approved (Items 2.a and 2.a.1); the expedited rate is benefits issued in 1 to 3 days over applications found entitled to expedited service (Items 3.a and 3.a.1). These are the ratios the dashboard prints, so California's panel is no longer an exception to the data contract | Keeping the dashboard's rates with June 2025 and June 2026 nulled as source defects and January to June 2025 marked partial; keeping its rates as printed, with notes |
 
@@ -560,7 +575,7 @@ Carolina's timeliness.
   axis from January 2025, Louisiana's and California's CF 296 panels were
   40 percent empty and their bars about 6 px wide on a phone). The months
   before a panel's first drawn month stay in its table. The renewal-cohort
-  panel starts in July 2024, so its year before is on the chart.
+  panel starts with the March 2024 cohort, so its year before is on the chart.
 - **Values.** Counts from zero. Shares on an axis from zero to a round
   number above the series' highest value, never cut off at the bottom, so
   a share near 100 percent (timeliness) and one near 8 percent (renewals
@@ -593,8 +608,7 @@ Carolina's timeliness.
   complete month.
 - **Event months** (`redets_extended_storm`, `source_defect` where a value
   survives, `shutdown_nov2025`) are drawn and said in words in the
-  panel's table; a share that will move when the file is released again is
-  drawn hollow.
+  panel's table.
 - **Words.** Categories and reasons are named as the source names them
   ("Procedural Reasons", "Failure to complete redet"). No panel says why
   participation changed. A note may state an administrative fact the
@@ -640,15 +654,23 @@ Carolina's timeliness.
    July 2025 and carries no break (decided 2026-12-08); the months before
    are partial, as in the applications panel, and are not drawn. The table
    adds the net, entries less exits.
-3. **Renewal cohorts** (CF 18). From July 2024, by the month the
-   households' reports fell due (`cohort_month`): the share of households
-   due that did not submit, and the share of those that submitted that
-   were found ineligible, SAR 7 and RRR together. Two lines on one share
-   axis. The table gives households due and both kinds separately.
-   - The latest four cohorts are drawn hollow: outcomes are counted up to
-     four months on, so those shares will move when the file is released
-     again.
-   - January 2026 is a gap: San Joaquin did not report.
+3. **Renewal cohorts** (CF 18). From March 2024 to February 2026, by the
+   month the households' reports fell due (`cohort_month`), four months
+   before the form's Report Month (decided 2026-12-04): the share of
+   households due that did not submit, and the share of those that
+   submitted that were found ineligible, SAR 7 and RRR together. Two lines
+   on one share axis. The table gives households due and both kinds
+   separately.
+   - The form counts a cohort's outcomes through its Report Month, so every
+     cohort published has all four months of outcomes counted and none is
+     drawn hollow.
+   - Four months is the form's rule and the panel applies it to every county
+     (decided 2026-12-09). In about half the counties the form's rows run a
+     month later, so their rows are a month after the due month and each
+     statewide point mixes two neighboring cohorts. The note under the chart
+     says so (`docs/sources/ca.md`, *The CF 18's month by county*).
+   - September 2025 is a gap, because San Joaquin did not report the CF 18 of
+     January 2026. The six cohorts with a faulty county row are gaps too.
 
 ### Timeliness
 
@@ -719,8 +741,7 @@ file.
 - **Flags are words.** A month's flags are a phrase in its table's notes
   column, in words (`site/words.py` `FLAG_PHRASES`); the code names
   appear only in the notes page's glossary and in the downloads. Hollow
-  points mark FNA's first releases and the renewal cohorts still counting;
-  the chart's note says what they mean.
+  points mark FNA's first releases; the chart's note says what they mean.
 - **Null is empty.** A missing cell is a gap in the line and a dash in the
   table, never zero and never interpolated.
 - **Tables.** No inner scroll box: a table runs the page's length, shows
@@ -732,7 +753,9 @@ file.
   included. A CSV carries on each row what the page says once in a note,
   and several files in one cell are separated by "; ". At phone width a
   table keeps its count and first change and moves its notes and source
-  file under the month.
+  file under the month. In the home table the first change is the row's
+  first that can be printed, as a state's map takes it, and where it is not
+  the column's own the cell says which it is ("from Jul 2025").
 - **Keyboard and motion.** Every control and link is reachable by
   keyboard with a visible focus ring. The map is one tab stop: the arrow
   keys step through the counties west to east, Enter opens one, and a
@@ -880,8 +903,7 @@ not drawn in the two months in which a county's row is a copy."
     a denominator zero), its own `flags`, `drawn`, `missing_units` for a
     partial month, `segment` (the page's labels: months before a break at
     or before July 2025 are `before_series_break` and not drawn, months
-    from a later break `after_series_break`), and `incomplete` on a
-    drawn cohort in the panel's latest four months. A row that is not drawn has every value
+    from a later break `after_series_break`). A row that is not drawn has every value
     null and keeps its flags, so the page's note can name it. Every value
     key and flag has a gloss in `dictionary.json` or the build refuses it.
   - `units/<st>/<code>.json`, the code being the id after the colon
@@ -1134,6 +1156,12 @@ not drawn in the two months in which a county's row is a copy."
       some months of the span have no state count, or "every county in
       16 of 34" where some of those months have a count for some
       rows only, else null), `month`, `value`, the two changes,
+      `narrow_change` (decided 2026-12-09; the one change the change
+      column prints at phone width, the first of the two that can be
+      printed: `pct`, `from_month`, and `label`, "from July 2025" where it
+      is the change from July 2025 standing in for a dash, null where it is
+      the column's own change from twelve months earlier; all three null
+      where neither can be printed),
       `fna_difference` (decided 2026-12-04; `pct`, `difference`, `month`
       and `month_label`, the month in words where it is not the column's,
       as the state page's `comparison` gives them; `text`, the cell;

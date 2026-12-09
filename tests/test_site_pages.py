@@ -71,6 +71,42 @@ def test_a_change_is_not_printed_across_a_break_from_a_missing_month_or_at_an_ev
     assert change({"2025-07": _row(0), "2025-10": _row(5)}, "2025-07", "2025-10") == (None, ("zero", "2025-07"))
 
 
+SHUTDOWN_WHY = "November 2025 is the government shutdown month, when November's benefits were delayed in many states"
+
+
+def test_a_change_from_the_shutdown_month_gives_what_the_shutdown_did_wherever_it_is_not_printed():
+    # A latest month of November 2026 is twelve months after the shutdown month, so its change from
+    # twelve months earlier is not printed (decided 2026-12-09: the rule kept and the reason
+    # given). The reason says what the shutdown did that methods.md documents, the delay of
+    # November's benefits, in the same words on a state's headline, its table's note, a row's
+    # page and the files. 800 / 1000 - 1 = -20 from July 2025.
+    rows = {"2025-07": _row(1000), "2025-11": _row(900, "shutdown_nov2025"), "2026-11": _row(800)}
+    chs = changes(rows, "2026-11")
+    assert [(c["key"], c["pct"], c["reason"]) for c in chs] == [
+        ("twelve_months", None, SHUTDOWN_WHY), ("july_2025", pytest.approx(-20.0), None)]
+    assert pages.change_or_reason(rows, "2025-11", "2026-11") == (None, SHUTDOWN_WHY)
+    assert pages.dash_note(chs) == f"A dash is printed because {SHUTDOWN_WHY}."
+    assert pages.unprinted_sentence("2025-11", [SHUTDOWN_WHY]) == f"No change from November 2025 is printed because {SHUTDOWN_WHY}."
+    opening = pages.opening_sentence(where="in Kane", noun="people", hm="2026-11", value=800, share_pct=None, chs=chs,
+                                     state_name="Illinois", state_chs=chs)
+    assert f"No change from November 2025 is printed because {SHUTDOWN_WHY}." in opening
+    words.check_words([pages.dash_note(chs), opening], "the shutdown's reason")
+    # A series that starts after July 2025 has a second reason, and the shutdown's, which
+    # carries a clause of its own, is said last so the clause ends the sentence.
+    late = {"2025-08": _row(950), "2025-11": _row(900, "shutdown_nov2025"), "2026-11": _row(800)}
+    assert pages.dash_note(changes(late, "2026-11")) == (
+        f"A dash is printed because there is no count for July 2025 and {SHUTDOWN_WHY}.")
+    # The glossary's entry for the flag and the notes page's note on the shutdown say the same.
+    assert dict((t, x) for t, x in words.GLOSSARY.values())["Government shutdown month"] == (
+        "November 2025. The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
+        "were delayed in many states. No change these pages print starts or ends on the month.")
+    note = {e["id"]: e for e in _yaml(commands.KNOWN_ISSUES_PATH)["notes"]}["shutdown"]["text"]
+    assert note.startswith("The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
+                           "were delayed in many states.")
+    assert ("No change these pages print starts or ends on that month, so a state whose latest month is November 2026 has no "
+            "change from twelve months earlier.") in " ".join(note.split())
+
+
 def test_the_twelve_month_base_is_the_same_calendar_month_a_year_earlier():
     # October 2025 against October 2024 (1300), not September (1000) or November (1100):
     # 850 / 1300 - 1 = -34.615385. From July 2025: 850 / 1000 - 1 = -15.
@@ -1628,7 +1664,7 @@ def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
     # The shutdown month is such a month for every state: no file measures a change to November 2025.
     ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
     assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
-        820, None, "November 2025 is the government shutdown month")
+        820, None, "November 2025 is the government shutdown month, when November's benefits were delayed in many states")
     # A month after a break is measured from its own series' first month: 540 / 600 - 1 = -10.
     yc = {r["month"]: r for r in site["states/yc.json"]["series"]["persons"]["months"]}
     assert (yc["2025-10"]["state_change_pct"], yc["2025-10"]["state_change_reason"]) == (pytest.approx(-10.0), None)
@@ -1643,7 +1679,7 @@ def test_fnas_own_changes_obey_the_rule_in_every_file():
     flagged = inp.panel.with_columns(flags=pl.when((pl.col("source_id") == FNS) & (pl.col("month") == "2025-10"))
                                      .then(pl.col("flags").list.concat(pl.lit(["shutdown_nov2025"]))).otherwise(pl.col("flags")))
     site = _build(replace(inp, panel=flagged), ["ya"])
-    why = "October 2025 is the government shutdown month"
+    why = "October 2025 is the government shutdown month, when November's benefits were delayed in many states"
     path = {r["month"]: r for r in site["national.json"]["path"]}
     assert (path["2025-10"]["persons"], path["2025-10"]["change_pct"], path["2025-10"]["change_reason"]) == (59070, None, why)
     assert (path["2025-09"]["change_pct"], path["2025-09"]["change_reason"]) == (pytest.approx(-0.033784, abs=1e-6), None)
@@ -2107,6 +2143,42 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
     # only in the download has county data and no bold tile.
     assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
+
+
+def test_the_home_tables_one_change_at_phone_width_is_the_first_that_can_be_printed_and_says_which(site):
+    # At phone width the home table keeps one change column, "From twelve months earlier", and
+    # leaves out the one from July 2025 (docs/site/design.md, *Tables*). A state whose change
+    # from twelve months earlier is a dash (every state in the month its latest is November
+    # 2026) prints there its change from July 2025, labeled in the cell; a dash only where
+    # neither can be printed. Alabama has both (850 / 1300 - 1 = -34.6 from October 2024),
+    # Alaska only the change from July 2025 (900 / 1000 - 1 = -10; no count for September
+    # 2024), Arizona neither, and Wyoming, FNA's count, both.
+    by = {r["name"]: r for r in site["national.json"]["home"]["states"]}
+    assert by["Alabama"]["narrow_change"] == {"pct": pytest.approx(-34.615385, abs=1e-6), "from_month": "2024-10", "label": None}
+    assert (by["Alaska"]["change_12_pct"], by["Alaska"]["narrow_change"]) == (
+        None, {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": "from July 2025"})
+    assert (by["Arizona"]["change_12_pct"], by["Arizona"]["change_july_pct"], by["Arizona"]["narrow_change"]) == (
+        None, None, {"pct": None, "from_month": None, "label": None})
+    assert by["Wyoming"]["narrow_change"] == {"pct": 0.0, "from_month": "2024-10", "label": None}
+    # A latest month of July 2026 has one change, from July 2025, twelve months earlier: the
+    # column's own, so no label, and a dash where it cannot be printed (Alabama's real one).
+    one = changes({"2025-07": _row(1000), "2026-07": _row(900)}, "2026-07")
+    assert pages.narrow_change(one) == {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": None}
+    broken = {"2025-07": _row(1000), "2026-05": _row(950, "series_break", segment="after_series_break"),
+              "2026-07": _row(900, segment="after_series_break")}
+    assert pages.narrow_change(changes(broken, "2026-07"))["pct"] is None
+    # The page prints the twelve-month change at desktop width, as it did, and the narrow change
+    # with its label at phone width, in the same column (site/app.js buildHome). The page needs a
+    # browser to run, so its cell is read here and checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    home = app.split("function buildHome(")[1].split("\nfunction ")[0]
+    column = home.split('label: "From twelve months earlier"')[1].split("\n    {")[0]
+    assert 'h("span", { class: "wide-only" }, fmtPct(r.change_12_pct))' in column
+    assert 'h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct)' in column
+    assert 'r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month))' in column
+    assert 'sort: (r) => r.change_12_pct' in column and 'csv: (r) => r.change_12_pct ?? ""' in column
+    july = home.split('label: "From July 2025"')[1].split("\n")[0]
+    assert 'cls: "wide-only"' in july
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
@@ -2794,7 +2866,7 @@ def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
 def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
     doc = _yaml(commands.KNOWN_ISSUES_PATH)
     entries = pages.general_notes(doc["notes"])
-    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month"]
+    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     words.check_words(entries, "known-issues.yaml notes")
     with pytest.raises(PageError, match="exactly"):
         pages.general_notes([{"id": "abc", "title": "T", "text": "Text.", "link": "#"}])
@@ -3050,7 +3122,8 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     if tx["headline"]["month"] == "2026-11":
         assert tx["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
         assert tx["rows_caption"] == ("Counts are for November 2026. Changes are from July 2025. No change from November 2025 is "
-                                      "printed because November 2025 is the government shutdown month. "
+                                      "printed because November 2025 is the government shutdown month, when November's benefits were delayed "
+                                      "in many states. "
                                       "A dash means the row has no complete count in one of the two months.")
     # No table of rows in any state has a column in which every cell is a dash.
     for st, page in states.items():

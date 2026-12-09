@@ -222,7 +222,13 @@ function buildHome(ctx, { nat, manifest }, main) {
     { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
-    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
+    // A phone has no column from July 2025, so this one prints the row's first change that can
+    // be printed (`narrow_change`): from July 2025, labeled in the cell, where the change from
+    // twelve months earlier is a dash (a latest month of November 2026, a year after the shutdown).
+    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, csv: (r) => r.change_12_pct ?? "",
+      cell: (r) => [h("span", { class: "wide-only" }, fmtPct(r.change_12_pct)),
+        h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct),
+          r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month)) : null)] },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
     // The month most cells are for is in the heading; a cell for another month names its own.
     { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
@@ -536,7 +542,7 @@ function buildFlows(ctx, { s }, main) {
       const spec = { title: p.title, start, end, rules: july, percent,
         lines: m.series.map((k, i) => ({ label: p.labels[k], color: colors[i],
           points: rows.map((r) => ({ m: monthOf(r), date: weekly ? new Date(`${r.period_end}T00:00Z`) : null, when: weekly ? fmtDate(r.period_end) : null,
-            v: r.drawn ? r.values[k] : null, z: r.segment, first: r.incomplete })) })).reverse() };
+            v: r.drawn ? r.values[k] : null, z: r.segment })) })).reverse() };
       const yd = percent ? [0, Math.min(100, d3.scaleLinear().domain([0, (d3.max(rows, (r) => d3.max(m.series, (k) => r.values[k])) ?? 100) * 1.06]).nice().domain()[1])] : null;
       chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 280, band: page.band,
         yDomain: yd, yFormat: percent ? (v) => `${v}%` : null })));
