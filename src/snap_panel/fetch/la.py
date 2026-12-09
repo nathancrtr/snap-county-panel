@@ -25,19 +25,20 @@ ldh.la.gov answers the project agent with 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded.
 
 `fetch la --wayback` also archives the Wayback Machine's captures of the SFY
-2026 closures report made before LDH reissued it on 2026-07-13, the
-Last-Modified date of every copy archived since 2026-10-04. LDH's edition of
-2025-12-15, captured 2026-01-16, dates two pages a month earlier than the
-reissue, prints a November 2025 page the reissue drops, and lacks the
-September 2025 page the reissue adds (docs/sources/la.md, section 11).
-LDH no longer serves it, and the capture is the only copy left. It is an
-earlier vintage of a file `parse la` reads, kept as the record of how LDH
-first dated those pages, so it belongs in data/raw beside the later copies.
-`parse la` reads it only to print the months the two editions date
-differently and to stop on one that carries no `effective_month_disputed`;
-no row comes from it. Each capture is stored under its capture date and
-named `<timestamp>_<original name>` (fetch/wayback.py), with the CDX listing
-of the file's address.
+2026 closures report made before LDH's file of July 2026 (Last-Modified
+2026-07-13, the copy every fetch since 2026-10-04 has found). There is one:
+LDH's file of December 2025 (Last-Modified 2025-12-15), captured 2026-01-16.
+The two files head two of the same pages a month apart, the July file's
+September 2025 figures are in no earlier copy, and the December file's
+November 2025 figures are in no month of the July file (docs/sources/la.md,
+section 11). LDH no longer serves the December file, and this is the only
+Wayback capture from before the July file. It is archived because `parse la`
+compares it with the file it reads (AGENTS.md, on data/raw; decided
+2026-12-08): the parse takes no row from it, prints the months the two print
+differently, and stops on one the panel publishes that carries no
+`effective_month_disputed`. Each capture is stored under its capture date
+and named `<timestamp>_<original name>` (fetch/wayback.py), with the CDX
+listing of the file's address.
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ SOURCE_ID = "la"
 INDEX_URL = "https://ldh.la.gov/page/program-statistics-{y}-{y1}"
 FIRST_SFY = 2025  # SFY 2024-25, July 2024 to June 2025; named by the year it ends, as LDH names files. From 2025 (decided 2026-10-24) so the year before the window is in every vintage `parse la` reads
 CLOSURES_2026 = "ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf"
-CLOSURES_REISSUED = "20260713"  # every capture Wayback serves from then on holds the bytes archived 2026-10-04 (checked 2026-12-08)
+CLOSURES_JULY_2026 = "20260713"  # LDH's file of July 2026; every capture Wayback serves from then on holds the bytes archived 2026-10-04 (checked 2026-12-08)
 
 # link text in the SNAP section -> report key used by the parser
 REPORTS = {
@@ -143,8 +144,8 @@ def fetch_la(
 
 
 def keep_closures_capture(c: Capture) -> bool:
-    """A capture of the SFY 2026 closures report made before LDH reissued it (module docstring)."""
-    return c.name.lower() == Path(CLOSURES_2026).name.lower() and c.timestamp < CLOSURES_REISSUED
+    """A capture of the SFY 2026 closures report made before LDH's file of July 2026 (module docstring)."""
+    return c.name.lower() == Path(CLOSURES_2026).name.lower() and c.timestamp < CLOSURES_JULY_2026
 
 
 def fetch_la_wayback(
@@ -155,7 +156,7 @@ def fetch_la_wayback(
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the CDX listing of the SFY 2026 closures report and its captures from before the reissue."""
+    """Archive the CDX listing of the SFY 2026 closures report and its captures from before LDH's file of July 2026."""
     return archive_captures(
         SOURCE_ID, CLOSURES_2026, keep=keep_closures_capture, check=PDF,
         raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,

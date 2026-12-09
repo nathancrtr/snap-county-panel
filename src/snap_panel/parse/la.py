@@ -104,20 +104,20 @@ copies of those three equal LDH's in every cell for July to October 2025, and
 no parish shifts between September and October (docs/sources/la.md, section
 11). The November 2025 shutdown flag is the panel builder's.
 
-The closures file is the exception, and LDH has dated it two ways. Its
-edition of 2025-12-15 (a Wayback capture, `fetch la --wayback`) dates the
-pages as DCFS's copies did. The reissue of 2026-07-13, the file read, dates
-the pages for closures effective October and November 2025 a month later
-than that edition, adds a September 2025 page found in no earlier copy, and
-drops the earlier edition's November page (docs/sources/la.md, section 11).
-Which dating is right is not known,
+The closures file is the exception: LDH has published three of its months
+two ways. Its file of December 2025 (a Wayback capture, `fetch la --wayback`)
+heads its pages as DCFS's copies did. Its file of July 2026, the file read,
+heads two of the same pages a month later, as closures effective October and
+November 2025; its September 2025 figures are in no earlier copy, and the
+December file's November figures are in no month of it (docs/sources/la.md,
+section 11). Which dating is right is not known,
 so every closure row of the three months named in EFFECTIVE_MONTH_DISPUTED
 keeps its printed value and carries `effective_month_disputed`. Each entry
 holds the State Total its page prints; a named month printing any other total
-raises, so a corrected file stops the parse and the flag is revisited.
+raises, so a changed file stops the parse and the flag is revisited.
 `compare_closure_editions` sets an archived earlier edition beside the file
-read; it changes no row, and a month the two print differently that carries
-no flag raises.
+read; it changes no row, and a month the panel publishes that the two print
+differently and that carries no flag raises.
 """
 
 from __future__ import annotations
@@ -243,9 +243,10 @@ CLOSURE_CATEGORIES = {
 CLOSURE_NOTES = {
     "August REDETS & SRs were extended one month due to Tropical Storm Arthur": "redets_extended_storm",
 }
-# Effective month -> the State Total its page prints in LDH's SFY 2026 closures report, for the
-# months whose headings DCFS's copies of the report put a month earlier (docs/sources/la.md,
-# section 11). Every closure row of these months keeps its value and carries DISPUTED_FLAG.
+# Effective month -> the State Total its page prints in LDH's SFY 2026 closures report as read,
+# for the three months LDH has published two ways: its file of December 2025, like DCFS's copies,
+# prints other figures for each of them (docs/sources/la.md, section 11). Every closure row of
+# these months keeps its value and carries DISPUTED_FLAG.
 EFFECTIVE_MONTH_DISPUTED = {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
 DISPUTED_FLAG = "effective_month_disputed"
 
@@ -602,23 +603,30 @@ class EditionDifference:
     same_page_as: str | None  # the month whose page in the file read equals the earlier edition's, reason by reason
 
 
-def compare_closure_editions(earlier: dict[str, ClosureMonth], current: dict[str, ClosureMonth]) -> list[EditionDifference]:
+def compare_closure_editions(earlier: dict[str, ClosureMonth], current: dict[str, ClosureMonth], *,
+                             earlier_name: str = "the earlier edition", current_name: str = "the file read") -> list[EditionDifference]:
     """The effective months an earlier edition of a closures report prints differently from the
     file read, oldest first, each with the month of the file read that prints the earlier page.
 
-    Months only one of the two holds are not compared: an earlier edition stops sooner. A month
-    that differs and is not in EFFECTIVE_MONTH_DISPUTED raises, because its rows would otherwise
-    carry printed values that LDH has also printed otherwise, with no mark."""
+    Only months the panel publishes a value for are compared: a month both files hold, and not
+    one of the file read's repeated pages, whose closures are null (`repeated_closure_months`).
+    An earlier edition stops sooner. A compared month that differs and is not in
+    EFFECTIVE_MONTH_DISPUTED raises, because its rows would carry printed values that LDH has
+    also printed otherwise, with no mark."""
+    nulled = repeated_closure_months(current)
     out = []
     for month, page in sorted(earlier.items()):
         now = current.get(month)
-        if now is None or now.values == page.values:
+        if now is None or month in nulled or now.values == page.values:
             continue
+        before, after = page.values["closures_total"], now.values["closures_total"]
         if month not in EFFECTIVE_MONTH_DISPUTED:
-            raise ParseError(f"closures {month}: an earlier edition prints State Total {page.values['closures_total']} where the "
-                             f"file read prints {now.values['closures_total']}, and the month is not in EFFECTIVE_MONTH_DISPUTED")
+            what = (f"the same State Total as {current_name}, {after:,}, with different reasons" if before == after
+                    else f"State Total {before:,} where {current_name} prints {after:,}")
+            raise ParseError(f"closures {month}: {earlier_name} prints {what}, and the month is not in EFFECTIVE_MONTH_DISPUTED; "
+                             "add the month to EFFECTIVE_MONTH_DISPUTED after opening both pages")
         same = [m for m, c in sorted(current.items()) if c.values == page.values]
-        out.append(EditionDifference(month, page.values["closures_total"], now.values["closures_total"], same[0] if same else None))
+        out.append(EditionDifference(month, before, after, same[0] if same else None))
     return out
 
 

@@ -10,8 +10,7 @@ from pathlib import Path
 
 from snap_panel.commands._util import files_in_vintage, print_records, report, stored_date, with_vintage
 from snap_panel.paths import RAW_DIR, REPO_ROOT
-
-WAYBACK = "web.archive.org/web/"
+from snap_panel.site.pages import WAYBACK
 
 
 def fetch(args: argparse.Namespace) -> int:
@@ -40,9 +39,13 @@ def parse(args: argparse.Namespace) -> int:
         print("no archived la PDF; run `snap-panel fetch la`", file=sys.stderr)
         return 1
     by_sfy: dict[int, dict] = {}
-    for rec in files_in_vintage(SOURCE_ID, own[-1].fetch_date, ".pdf", allow_fewer=args.allow_fewer).values():
+    closures_path: dict[int, str] = {}
+    # A capture logged under the same date as an LDH fetch would otherwise join its vintage.
+    for rec in files_in_vintage(SOURCE_ID, own[-1].fetch_date, ".pdf", allow_fewer=args.allow_fewer, keep=lambda r: not is_capture(r)).values():
         sfy, kind = report_kind(Path(rec.path).name)
         by_sfy.setdefault(sfy, {})[kind] = ReportFile(read_pages((REPO_ROOT / rec.path).read_bytes()), stored_date(rec), rec.sha256)
+        if kind == "closures":
+            closures_path[sfy] = rec.path
     rows = []
     for sfy, files in sorted(by_sfy.items()):
         rows += parse_sfy(files, sfy=sfy)
@@ -51,20 +54,22 @@ def parse(args: argparse.Namespace) -> int:
         if kind != "closures" or sfy not in by_sfy:
             continue
         current = parse_closures(by_sfy[sfy]["closures"].pages)
-        diffs = compare_closure_editions(parse_closures(read_pages((REPO_ROOT / rec.path).read_bytes())), current)
+        diffs = compare_closure_editions(parse_closures(read_pages((REPO_ROOT / rec.path).read_bytes())), current,
+                                         earlier_name=f"the capture {rec.path}", current_name=closures_path[sfy])
         if diffs:
             said = "; ".join(
-                f"effective {d.month} is {d.earlier:,} there and {d.current:,} here, and its page there is "
-                + (f"dated {d.same_page_as} here" if d.same_page_as else "in no month here")
+                (f"effective {d.month} has the same State Total, {d.current:,}, there and here, with different reasons"
+                 if d.earlier == d.current else f"effective {d.month} is {d.earlier:,} there and {d.current:,} here")
+                + ", and its page there is " + (f"dated {d.same_page_as} here" if d.same_page_as else "in no month here")
                 for d in diffs)
-            print(f"la: LDH's edition captured {rec.fetch_date} ({rec.path}) dates closures pages differently from the file read: {said}",
-                  file=sys.stderr)
+            print(f"la: LDH's file captured {rec.fetch_date} ({rec.path}) prints these months differently from "
+                  f"{closures_path[sfy]}: {said}", file=sys.stderr)
     return report(SOURCE_ID, rows)
 
 
 def register(fetch_sub, parse_sub) -> None:
     f = fetch_sub.add_parser("la", help="Louisiana LDH SNAP program statistics PDFs")
     f.add_argument("--wayback", action="store_true",
-                   help="also archive the Wayback captures of the SFY 2026 closures report made before LDH reissued it on 2026-07-13")
+                   help="also archive the Wayback Machine's capture of the SFY 2026 closures report from before LDH's file of July 2026")
     f.set_defaults(func=fetch)
     with_vintage(parse_sub.add_parser("la", help="Louisiana LDH SNAP program statistics PDFs")).set_defaults(func=parse)
