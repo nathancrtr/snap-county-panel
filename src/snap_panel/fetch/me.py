@@ -28,9 +28,14 @@ Two shapes of name are accepted, and nothing else:
   (`MayGEORevisedReport2026%20%28002%29.pdf` is saved as
   `MayGEORevisedReport2026 (002).pdf`), on the page saved in the same import
   or on any copy of it already archived. It is logged against that link
-  under FILES_BASE and must be a PDF. Every name seen so far is on the
-  Wayback Machine's copy of the index of 2026-10-09 (the test fixture), and
-  the 33 the Wayback Machine holds under FILES_BASE have the same names.
+  under FILES_BASE and must be a PDF. The 45 names, January 2023 to
+  September 2026, are those on the Wayback Machine's copy of the index of
+  2026-10-09 (the test fixture); the 33 reports the Wayback Machine holds,
+  January 2023 to September 2025, are captured at those same addresses (its
+  CDX listing, read 2026-12-08). That a browser saves each under the
+  decoded name is how browsers name a download without a Content-Disposition
+  name; the headers maine.gov sends with the files were not seen, since it
+  refused scripted requests when this was written.
 
 The Overflow A companions (no SNAP figures) and a browser's renamed second
 download (`... (1).pdf`) are refused by name, and so is everything else.
