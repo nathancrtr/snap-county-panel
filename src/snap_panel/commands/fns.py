@@ -30,6 +30,7 @@ def parse(args: argparse.Namespace) -> int:
         merge_month_status,
         month_status,
         parse_zip,
+        repeated_months,
         to_dataframe,
     )
 
@@ -59,7 +60,31 @@ def parse(args: argparse.Namespace) -> int:
     months = df.select("month").unique().height
     print(f"month status from {len(latest)} latest-month workbooks: {status}")
     print(f"{len(rows)} rows, {months} months, {df.filter(df['level'] == 'state').select('name').unique().height} states -> {out}")
+    print_repeats(repeated_months(df))
     return 0
+
+
+def print_repeats(found, known=None) -> None:
+    """The months FNA prints another month's persons and households in. The known ones go to
+    stdout, as `parse ca` prints what it refuses as documented; a new one, or a known one no
+    longer printed, goes to stderr, as the parsers that read many editions print the months
+    whose editions differ. Neither stops the parse: the values stand as printed."""
+    from snap_panel.parse.fns_state_monthly import KNOWN_REPEATS, compare_repeats
+
+    known, new, vanished = compare_repeats(found, KNOWN_REPEATS if known is None else known)
+    print(f"repeated months: {len(found)} state-months print the persons and households of another month, "
+          f"{len(known)} of them known (KNOWN_REPEATS; kept as printed, docs/site/known-issues.yaml fna-repeated-month)")
+    for r in known:
+        print(f"  {r.name} {r.month} repeats {r.repeats}: {r.persons:,} persons, {r.households:,} households")
+    for r in new:
+        print(f"fns: NEW repeated month, not in KNOWN_REPEATS: {r.name} {r.month} repeats {r.repeats}: "
+              f"{r.persons:,} persons, {r.households:,} households", file=sys.stderr)
+    for name, month, repeats in vanished:
+        print(f"fns: NO LONGER PRINTED: KNOWN_REPEATS names {name} {month} as repeating {repeats}, "
+              "and this file prints other counts", file=sys.stderr)
+    if new or vanished:
+        print("fns: the values stand as printed; update KNOWN_REPEATS and the note fna-repeated-month "
+              "in docs/site/known-issues.yaml to match", file=sys.stderr)
 
 
 def register(fetch_sub, parse_sub) -> None:
