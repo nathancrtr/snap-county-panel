@@ -40,8 +40,8 @@ Census names its code (see `snap_panel.crosswalk.ca`). Statewide becomes unit
 differs from the sum of the 58 counties.
 
 Two county rows are copies of another month's, and CF256_DEFECT_ROWS names
-them. Tehama's June 2025 row is its July 2025 row with the three dollar
-cells (Items 10, 10a, 10b) multiplied by 100, $207,100,100 against July's
+them. Tehama's June 2025 row is its July 2025 row with its benefit issuances
+excluding replacements (Items 10, 10a, 10b; Cells 38 to 40) multiplied by 100, $207,100,100 against July's
 $2,071,001 (decided 2026-12-04). Solano's April 2025 row is its April 2026
 row in all 50 cells (decided 2026-12-08). The dashboard prints other counts
 for both months. Every measure of a named row is null with `source_defect`,
@@ -158,6 +158,14 @@ CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
     # and 54,212 persons for April 2025, and the CF 256's March and May have 54,325 and 54,616.
     ("48", "2025-04"): (8954, 16380, 23343, 35708, 10102921, 10054467, 48454),
 }
+# What each named row copies: (code, month) -> (the month whose row it repeats, the cells it
+# prints multiplied, and by how much). The parse refuses a sheet that holds both months where the
+# named row is not that copy. docs/site/state-notes.yaml `copied_rows` says the same for the
+# pages, and tests/test_ca.py holds the two to each other.
+CF256_COPIES: dict[tuple[str, str], tuple[str, tuple[int, ...], int]] = {
+    ("52", "2025-06"): ("2025-07", (38, 39, 40), 100),  # Item 10 and its federal and state parts, 10a and 10b
+    ("48", "2025-04"): ("2026-04", (), 1),
+}
 
 # ---- Dashboard
 
@@ -247,7 +255,26 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
         raise ParseError(f"{sheet}: no data rows")
     _check_units(codes_by_month, sheet)
     _check_copied_rows(sheet, printed, CF256_DEFECT_ROWS)
+    _check_named_copies(sheet, printed)
     return _state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256)
+
+
+def _check_named_copies(sheet: str, printed: dict[tuple[str, str], tuple[str, tuple]]) -> None:
+    """Refuses a sheet in which a CF256_COPIES row is not the copy it is named as: every cell the
+    row it repeats prints, and the multiplied cells that times the factor. A sheet without the
+    named month is not checked; one with the named month and not the month it copies is refused."""
+    for (code, month), (copies, multiplied, times) in CF256_COPIES.items():
+        if (code, month) not in printed:
+            continue
+        if (code, copies) not in printed:
+            raise ParseError(f"{sheet}: {printed[(code, month)][0]} {month} is named in CF256_COPIES as a copy of {copies}, which the sheet does not hold")
+        name, got = printed[(code, month)]
+        _, of = printed[(code, copies)]
+        want = tuple(v * times if n + 1 in multiplied and isinstance(v, int) else v for n, v in enumerate(of))
+        if got != want:
+            off = [n + 1 for n in range(len(got)) if got[n] != want[n]]
+            raise ParseError(f"{sheet}: {name} {month} is named in CF256_COPIES as {copies}'s row with Cells {list(multiplied)} times {times}, "
+                             f"but Cells {off} differ")
 
 
 def parse_cf256(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:

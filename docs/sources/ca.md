@@ -22,8 +22,9 @@ and June 2025, below). July 2024 is 2.07 percent above
 month equals CF 256's federal persons less Imperial County's 50,152. Federal persons
 equal FNA exactly in 16 of the 26 months.
 
-Two CF 256 county rows are copies. Tehama's June 2025 row is its July 2025 row with the
-three dollar cells multiplied by 100, which put California's June dollars about $205
+Two CF 256 county rows are copies. Tehama's June 2025 row is its July 2025 row with its
+benefit issuances excluding replacements (Item 10 and its federal and state parts, 10a
+and 10b, Cells 38 to 40) multiplied by 100, which put California's June dollars about $205
 million high. Solano's April 2025 row is its April 2026 row in all 50 cells, 2,124
 persons below the dashboard's April 2025. Each row, and its month's Statewide row that
 CDSS sums from it, are null with `source_defect` and carry `partial_month`, so the
@@ -245,8 +246,11 @@ What the source note did not say, or said differently:
 - **Benefits spike in June 2025.** CF 256 statewide issuance is $1,269,175,112
   in June 2025 against about $1.06 billion either side; FNA shows $1.04
   billion. Tehama's June 2025 row explains it. The row repeats Tehama's July 2025 row
-  in 47 of its 50 cells (households 7,008 and persons 12,021 in both), and its three
-  dollar cells are July's multiplied by 100 ($207,100,100 against $2,071,001 in July).
+  in 47 of its 50 cells (households 7,008 and persons 12,021 in both), and its
+  benefit issuances excluding replacements, Item 10 and its federal and state parts
+  (Cells 38 to 40), are July's multiplied by 100 ($207,100,100 against $2,071,001 in
+  July). Its replacement issuances (Cells 41, 42 and 44; $508, $203 and $305) equal
+  July's.
   The dashboard workbook prints 7,068 households, 12,164 persons and $2,072,373 for
   Tehama's June, and $1,064,147,385 for the state's. The Statewide row is the sum of the
   county rows with the copy in it, so the parser's check of Statewide against the
@@ -284,7 +288,10 @@ What the source note did not say, or said differently:
   and September 2024 and differs in two dollar cells, $44,659 in August and $404,659
   in September (Cell 38), 43,067 and 403,067 (Cell 39); the dashboard prints 1,467
   households, 2,263 persons and $369,648 for August and 1,423, 2,198 and $44,659 for
-  September. None of these is null or flagged.
+  September. Yolo's August and September 2024 rows agree in 49 of 50 cells and
+  differ only in EBT issuances (Cell 37, 18,285 and 18,527), so the panel has 17,416
+  households, 26,483 persons and $5,368,576 for both months; the dashboard prints
+  the same households and dollars for both. None of these is null or flagged.
 - `*` never appears in Cells 1, 8, 15, 16, 38, 39 or 40 in this vintage, so
   households, persons and benefits are printed for every county-month. The panel
   nulls two of them as copies, Tehama's June 2025 and Solano's April 2025. `*`

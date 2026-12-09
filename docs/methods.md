@@ -96,9 +96,9 @@ between them.
 
 A month whose sum would be meaningless is not compared. That is a month
 in which a row carries `partial_month`, which a parser sets when the file
-it read leaves units out or prints one unit's persons, households or dollars
-wrong (California's June and April 2025, where the flag is on that unit's row
-and the state's own row), or in which every unit is empty, as in a month no
+it read leaves units out, or, in California's CF 256, where a county row is
+left out as a copy (April and June 2025, the flag on that row and the
+state's own row only), or in which every unit is empty, as in a month no
 archived file holds. Such a month carries `fns_partial`. A month in which
 only some units are empty for another reason is compared: Illinois's
 specialty offices before July 2025, Texas's state office from September
@@ -292,8 +292,8 @@ and its recertifications include CFAP cases and carry the flag as well; its
 application counts do not say whether they do, and carry none. Five of the
 state's county rows are copies of other rows and are empty, flagged
 `source_defect`, as is the state's own row of each month, which is built from
-them. Tehama's June 2025 participation row is its July row with the dollars
-multiplied by 100, which put the state's June dollars about $205 million
+them. Tehama's June 2025 participation row is its July row with its benefit
+dollars multiplied by 100, which put the state's June dollars about $205 million
 high, and Solano's April 2025 row is its April 2026 row. June and April 2025
 are therefore partial months, not drawn and not compared with FNA; the other
 57 counties keep their counts for both. The renewals report, the CF 18,

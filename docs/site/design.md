@@ -577,13 +577,17 @@ Carolina's timeliness.
   missing county row was printed by the source as a copy of another row
   and left out (California's April and June 2025; `copied_rows` in
   `state-notes.yaml`) is not drawn statewide either, and the pages say the
-  row is a copy, never that a county did not report: the month table
+  row is a copy and never that a county did not report. The month table
   names the row and the row it repeats, the chart's gap note counts the
-  month as one "in which a county's row is printed as a copy", the row's
-  own page says the same of its month, its notes and the reason beside a
-  dash, and the notes page gives the copies in one sentence. The other
-  counties keep the month: a county's month is drawn wherever its own row
-  has a count.
+  month as one "in which a county's row is a copy", and the
+  row's own page says the same in its month note and its chart note. The
+  reason for a change in that row's count to or from that month, on a page
+  or in a file, is the copy; the state's own change says its count is
+  incomplete (`pages.reason_words`, through `changes` and `change_or_reason`
+  alike). The notes page gives the copies in one entry, which stands in
+  for the incomplete-month and source-defect entries of those months. The
+  other counties keep the month, since a county's month is drawn wherever
+  its own row has a count.
 - **Breaks.** A series break cuts the panel's series into segments;
   nothing is joined across it, and each segment is drawn from its first
   complete month.
@@ -804,9 +808,9 @@ since every point of an index is a change from its base. Its other points
 are drawn, event months among them, and marked (`index.note`,
 `index.point_labels`, `index.month_notes`). Where the state's line has no
 point in a month the row's own line has one, `index.note` opens with the gap
-note's sentence about the state's line over those months
-(`pages.index_gap_note`): "California's line is not drawn in the two months
-in which a county's row is printed as a copy."
+note's sentence about the state's line, counting every month of the view the
+state's line leaves out (`pages.index_gap_note`), as "California's line is
+not drawn in the two months in which a county's row is a copy."
 
 - `snap-panel site data [--state st ...]` (`site/commands.py`, rules in
   `site/data.py`) reads `data/panel/panel.parquet`, the reconciliation
@@ -987,7 +991,8 @@ in which a county's row is printed as a copy."
         the months the source printed no count for, the months in which a
         row was printed as a copy and left out (`copied_rows`), and the
         months in which not every row has a count, in one sentence for one kind and
-        two for several, each 25 words or fewer; then, for the one-month events
+        two for several, each 25 words or fewer (the build refuses a longer
+        one, which all four kinds together would be); then, for the one-month events
         the chart draws, one sentence for each kind, naming every month of
         that kind in the plural where there are several ("June 2023, May
         2025 and July 2025 are one-month dips the source does not explain."),
@@ -1224,7 +1229,9 @@ in which a county's row is printed as a copy."
     months, which the release notes count and list (2026-12-04). Its
     `license` is the footer's license sentence (`text`, with the `link`
     text in it and its `url`), refused when `CITATION.cff` lists a license
-    the sentence does not name. The footer also gives the contact address,
+    the sentence does not name. Its `links` give where the page's links to
+    source files and the methods go on GitHub, and on the deploy that it
+    is the deploy (*Links out of the page*, below). The footer also gives the contact address,
     `hi@nthncrtr.com`, and the link to the report form (*Reporting a
     number*). The citation and the license are printed there only, on the
     home page too.
@@ -1275,6 +1282,63 @@ in which a county's row is printed as a copy."
   (the footer's hash is the link), so a deploy is `site/` and `data/site/`
   and nothing else (decided 2026-10-29). A release (`scripts/release.sh`,
   `docs/BUILD.md`) is a dated snapshot of the same files under a tag.
+- **Links out of the page.** Two kinds of link lead out of `site/` and
+  `data/site/`, to an archived source file (the month tables' Source file
+  column, a table's note naming its one file, and the sentences naming
+  FNA's file under the home page's chart and table and a state's month
+  table) and to `docs/methods.md` (the home page's *Get the data*). The
+  deploy holds neither. On the deploy a source file links to the archive
+  repository on GitHub at the archive commit the build read, and the
+  methods link to the code repository on GitHub; served from a checkout,
+  the links open the local copy; and while the archive repository is
+  private, a page with source links says in one line that the archive
+  opens with the dataset's release (decided 2026-12-04). Built so:
+  - *The addresses.* A source file is
+    `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`,
+    each part of the path escaped (file names in California, Indiana,
+    Kansas and Massachusetts carry spaces, and one in Texas an "="). The
+    archive commit pins the address to the bytes the build read; a
+    rewrite of the archive's history would end every address published
+    before it. The methods is
+    `https://github.com/nathancrtr/snap-county-panel/blob/main/docs/methods.md`:
+    It names the branch, so no build names a commit GitHub does not yet
+    hold, and the link shows the methods as they read today. A row with no archive path has no link, as before, and a name
+    with no address to link prints as text.
+  - *Where the addresses come from.* A full `site data` writes them to
+    `manifest.json` as `links`: `archive`, the address a path under
+    `data/raw/` is added to (the commit checked out at `data/raw`, which is
+    what the build read, and the repository `.gitmodules` names), `code`,
+    the one a path of this repository is added to (`CITATION.cff`'s
+    `repository-code`, at `main`), and `archive_note`. Where the archive
+    commit does not hold, as committed, every file the JSON links (a fetch
+    not yet committed to the archive), or `data/raw` is not a git checkout
+    of its own, `archive` is null and the build says why; the page then
+    links those files only where it is served from a checkout.
+  - *How the page knows where it is.* `scripts/deploy-site.sh` refuses a
+    build whose `links` lack the code repository or name another archive
+    commit than the one HEAD pins, and adds `"deployed": true` to `links`
+    in the copy of `manifest.json` it uploads; the checkout's own manifest
+    is not changed. A release's `SHA256SUMS` is of the checkout's copy, so
+    the copy a deployed page serves differs from the released file by
+    `links.deployed`. A page whose manifest says so
+    (`site/links.js`, `linkPlan`) links GitHub and makes no request
+    outside `site/` and `data/site/`. Anywhere else it asks once per page
+    load, after the manifest has loaded, whether a local copy answers
+    beside it: a HEAD request for `../data/raw/fetch_log.jsonl` and one for
+    `../docs/methods.md`, each counted only when it answers 200 with
+    something other than HTML (a server that answers every address with
+    the page has no copy) within 1.5 seconds. A copy that answers is
+    linked, otherwise the manifest's address, and with neither the name
+    is printed without a link. So a checkout served without its archive
+    links the archive on GitHub, and the page reads no hostname.
+  - *The archive's line.* Where a page's archive links go to GitHub it
+    prints `archive_note` once: under the country chart's source on the
+    home page, and above a state's or a county's month table, where a
+    reader meets the first source link. The sentence is `ARCHIVE_NOTE` in
+    `src/snap_panel/site/words.py`, read by the build's check for banned
+    words; at the dataset's first public release it is set to None
+    (`docs/BUILD.md`, *Releases*), and the page prints nothing in its
+    place.
 
 Size, as built on 4 December 2026: 2,256 units. The state files are
 5.2 MB together (New York's, from January 2002, is the largest at 364 KB)
@@ -1298,7 +1362,9 @@ file and no archive path. Nothing needs a database in the browser.
   `tests/test_site_route.py` runs it under Node; `app.js` builds the
   pages, `charts.js` draws the charts, keys and maps,
   `table.js` the tables, `tiles.js` the home page's tile map, `format.js`
-  formats numbers and months, and `report.js` writes the report email.
+  formats numbers and months, `report.js` writes the report email, and
+  `links.js` decides where a link to a source file or the methods goes
+  (`tests/test_site_links.py` runs it under Node).
 - **Not used.** Observable Framework, proposed on 2026-10-23, was not
   adopted: the site needs no build. Nor DuckDB-WASM or Mosaic in the
   browser: the reader does not run queries, and the researcher has the
