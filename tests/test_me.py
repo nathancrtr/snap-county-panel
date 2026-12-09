@@ -12,7 +12,7 @@ from snap_panel.fetch.archive import IMPORT_AGENT, read_log
 from snap_panel.fetch.me import PartialImport, import_me, missing_message, missing_months, read_index
 
 FIX = Path(__file__).parent / "fixtures" / "me"
-INDEX = (FIX / "data-reports.html").read_bytes()  # the Wayback Machine's copy of 2026-10-09
+INDEX = (FIX / "data-reports.html").read_bytes()  # the page as archived on 2026-12-09
 INDEX_ADDRESS = "https://www.maine.gov/dhhs/ofi/about-us/data-reports"
 FILES = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/"
 HREF = "/dhhs/sites/maine.gov.dhhs/files/inline-files/"

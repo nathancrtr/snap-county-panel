@@ -32,11 +32,12 @@ Two shapes of name are accepted, and nothing else:
   and must be a PDF. Copies may spell one address differently (the Wayback
   Machine holds the January 2023 report under both `%28PDF%29` and
   `(PDF)`); they must agree on its month and its decoded address. The 45
-  names, January 2023 to September 2026, are those on the Wayback Machine's
-  copy of the index of 2026-10-09 (the test fixture); the 33 reports the
-  Wayback Machine holds, January 2023 to September 2025, are captured at
-  those same addresses (its CDX listing, read 2026-12-08). What name a
-  browser offers when it saves one of these files was not observed.
+  names, January 2023 to September 2026, are those on the page as archived
+  on 2026-12-09 (the test fixture), the same 45 the Wayback Machine's copy
+  of 2026-10-09 lists; the 33 reports the Wayback Machine holds, January
+  2023 to September 2025, are captured at those same addresses (its CDX
+  listing, read 2026-12-08). What name a browser offers when it saves one
+  of these files was not observed.
 
 The Overflow A companions (no SNAP figures) and a renamed second download
 (`... (1).pdf`) are refused by name, and so is everything else. Every file is

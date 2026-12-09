@@ -26,8 +26,10 @@ copy of the page links before anything moves. A new month's report is
 recognized only from a copy of the page that links it, so the page is saved
 again with each new report. The import ends by listing the months from
 January 2023 with no archived report, and the months whose file on the
-newest archived page is not yet archived. Nothing parses the reports yet
-(`fetch/me.py` has the rules).
+newest archived page is not yet archived. The first import archived the
+page and its 45 reports, January 2023 to September 2026, under
+`data/raw/me/2026-12-09/`; the page listed none for October or November
+2026. Nothing parses the reports yet (`fetch/me.py` has the rules).
 
 ## 1. Index and file discovery
 
