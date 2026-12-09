@@ -64,7 +64,7 @@ FIELDS: dict[str, str] = {
     "rows": "A mechanism panel's periods, oldest first, from its axis start to the page's axis end wherever the source has the period.",
     "period": "A mechanism row's month (YYYY-MM) or, for a weekly panel, the first day of its week (YYYY-MM-DD).",
     "period_end": "The last day of a weekly row's week, where the page plots it; null for a monthly row.",
-    "month_meaning": "What a mechanism panel's month is: `effective`, the month closures took effect (one after the report month); `report`, the month the source reports; `cohort`, the month the households' reports fell due.",
+    "month_meaning": "What a mechanism panel's month is: `effective`, the month closures took effect (one after the report month); `report`, the month the source reports; `cohort`, the month the households' reports fell due by the form's rule.",
     "drawn": "Whether a mechanism row is drawn: false for a partial month, a source defect, a month outside the comparable series, or one with no value to draw, whose values are then all null.",
     "missing_units": "The units that did not report in a partial month of a mechanism panel, so the Statewide figure lacks them.",
     "segment": "Which part of a series a month is in: `series`, `before_series_break` (never drawn) or `after_series_break` (drawn as a series of its own); the page joins nothing across a break.",

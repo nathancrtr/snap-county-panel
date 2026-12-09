@@ -556,7 +556,7 @@ FY 2024-25 file's last items are `9A`, `9B` and
   and an application row counts the applications disposed of in its Report Month. The
   letter as read gives no month for the days-to-approve items (29 to 38). The workbook's
   `DataDictionary` sheet puts Cells 37 and 38 under Churn Measurement 1, where row 2 of
-  `Data_Internal` puts them under #2. The counts settle it, since in every county Cell 37
+  `Data_Internal` puts them under #2. The counts settle it, since in every county with a CF 296 to compare, Cell 37
   tracks the CF 296's applications disposed of in the same month or the month before,
   never four or five months earlier.
 - **What the archive shows of the month.** The file dates show only that a row is
@@ -775,7 +775,7 @@ summed). Riverside's starts on the row printed November (58 in the fourth month 
 114 and 113 on the rows either side), four months after the July due month. Los
 Angeles's starts on the row printed December (480 against 705 and 809), five months
 after. Of the 24 counties with a median of at least 10 a month in each of the four
-columns, 23 put the fall on the diagonal their applications predict, four months for
+columns and no faulty or unreported row on either diagonal, 23 put the fall on the diagonal their applications predict, four months for
 the counties that track the CF 296's month and five for those a month behind; in Kings
 the two diagonals fall about equally (0.88 and 0.90 of the county's median). FY 2024-25
 holds no such event, and its lists rest on the applications alone.
@@ -783,9 +783,10 @@ holds no such event, and its lists rest on the applications alone.
 **What follows.** In the counties a month behind, a renewal row is dated one month after
 the cohort it counts (Los Angeles's row at 2025-07 is its June 2025 cohort), and their
 application and days-to-approve rows count the month before the month they carry,
-before and after the re-date alike (the days-to-approve counts' November fall is on the
-same row as Cell 37's in 37 of the 38 counties with at least 300 applications a month).
-Each Statewide renewal row sums two neighboring cohorts, about half each. Fresno, Kern,
+before and after the re-date alike (the days-to-approve counts, summed, fall in November on the
+same row as Cell 37 in nearly all of the counties with at least 300 applications a month).
+Each Statewide renewal row sums two neighboring cohorts, about half of the households due
+from each in FY 2025-26 and about two-thirds from the earlier cohort in FY 2024-25. Fresno, Kern,
 Madera, Nevada, Placer, San Diego, San Luis Obispo, Santa Barbara and Sutter change
 between the files, all nine from the month before in FY 2024-25 to the same month in
 FY 2025-26. For each of them the February 2025 cohort and June 2025's
@@ -799,11 +800,17 @@ reapplications are counted. In the panel's dating those are the rows of July to 
 2025 in the counties that follow the rule and of August to November 2025 in the rest.
 `shutdown_nov2025` stays on the renewals rows dated November 2025, the cohort due in
 November, as on every row of that month (decided 2026-12-09). The page's renewals shares
-do not use the reapplication counts.
+do not use the reapplication counts. They do use late reports, which are counted in the
+month after the due month. On the Statewide rows, late reports are 12.6 percent of the
+households due in the row dated October 2025 (47,518 of 376,147) and 13.5 to 15.9
+percent in the seventeen other rows with a Statewide figure. The share not submitted
+counts a late report as submitted, so that row's share, 30.8 percent and the highest
+drawn, may be about a point higher for the lapse. That reading rests on the timing and
+on no statement of the state's.
 
 A guard against a county changing alignment again would compare each county's Cell 37
 with the CF 296's applications disposed of in `parse ca`, as above, and refuse a file in
-which a county's side is not the one recorded here. It is not built.
+which a county's side is not the one recorded here. It is not built (issue #97).
 
 #### Flags and refusals
 

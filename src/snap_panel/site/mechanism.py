@@ -28,10 +28,11 @@ first drawn row (decided 2026-10-23). Each row carries:
   `after_series_break`, drawn as a segment of their own. A panel has at most
   one break.
 
-California's renewal cohorts are dated by the month the reports fell due,
-four months before the CF 18's Report Month (parse/ca_cf18.py), and a
-cohort's outcomes are counted through that Report Month, so every cohort
-published is complete.
+California's renewal cohorts are dated by the month the reports fell due
+by the form's rule, four months before the CF 18's Report Month
+(parse/ca_cf18.py, which says where the rule does not hold), and a cohort's
+outcomes are counted through that Report Month, so every cohort published
+has all four months of outcomes counted.
 
 North Carolina's timeliness is read from the interim mechanism table
 `nc_mechanism`, the one exception to the data contract's rule that every

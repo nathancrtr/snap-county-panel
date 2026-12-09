@@ -82,8 +82,8 @@ RENEWAL = {c.measure for c in CELLS if c.n <= 36}  # Items 1 to 16
 
 
 def _flags(measure: str, *before: str, after: tuple[str, ...] = ()) -> tuple[str, ...]:
-    """A row's flags: `cohort_month` on the renewal rows only (decided 2026-12-09), then the
-    flag every CF 18 row carries."""
+    """A row's flags, which are `cohort_month` on the renewal rows only (decided 2026-12-09), then
+    the flag every CF 18 row carries."""
     return (*before, *(("cohort_month",) if measure in RENEWAL else ()), "includes_state_funded", *after)
 
 
