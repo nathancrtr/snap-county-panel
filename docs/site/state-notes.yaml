@@ -137,13 +137,13 @@ ca:
   checked: 2026-12-08
   ratio_leads: true
   source: "58 counties, from the Department of Social Services' monthly CalFresh report, the CF 256."
-  ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged); the CF 296 caseload measures were re-based in July 2025 and are a new series from that month."
+  ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged)."
   series: "Tulare County's November 2025 row in the CF 256 repeats its October 2025 row in every cell, and its counts here are as printed; the state's dashboard prints zero for Tulare that month."
   panels:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."
     ca_flows:
-      - "July 2025 is the first month of the CF 296's new form, which counts the caseload on another basis; the months before it are a different series."
+      - "Cases added and discontinued are from the CF 296. Its count of the caseload runs through the state's new form of July 2025; summed over the counties that reported both months, July's cases brought forward are within 0.2 percent of June's cases at month end."
     ca_renewals:
       - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. Outcomes are counted up to four months on, so the latest four cohorts, drawn hollow, will move when the file is released again."
       - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, Alpine's for October 2025 as a copy of Amador's, and Sacramento's for March 2025 and March 2026 as copies of Ventura's. The state's total adds them in, so those six cohorts are not drawn."
@@ -165,7 +165,7 @@ ca:
       text: "From the CF 296, the counties' monthly report of applications and caseload movement."
       about: 1
     ca_flows:
-      text: "July 2025 begins the CF 296's new form, which counts the caseload on another basis, so earlier months are a different series."
+      text: "The caseload count runs through the state's new form of July 2025. Earlier months are not drawn because Alameda County did not report."
       about: 1
     ca_renewals:
       text: "The latest four cohorts, drawn hollow, will move when the file is released again. Six cohorts with a faulty county row are not drawn."
@@ -539,10 +539,13 @@ oh:
   checked: 2026-12-04
   ratio_leads: true
   source: "83 counties and two combined units, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars match; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
+  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars are within 2.2 percent of FNA's apart from October to December 2025; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
   series: "Ohio's report month is the issuance month, which may be one month before the benefit month."
   source_words: "83 counties and two rows that each combine several counties, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025, while its issuance dollars match FNA's. The cause is unconfirmed."
+  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025. Its issuance dollars are within 2.2 percent of FNA's except from October to December 2025. Ohio issued November 2025's benefits in November instead of October, so its October dollars are under a tenth of FNA's and its November dollars nearly twice FNA's; December's are 3.8 percent below. The cause of the difference in people and households is unconfirmed."
+  # The page draws no dollars, so ratio_check cannot read them. The dollar figures are from
+  # reconciliation_oh.parquet (benefits_usd, compared from oh:state) as built 2026-12-04:
+  # 0.978 to 1.016 outside October to December 2025, then 0.088, 1.857 and 0.962.
   ratio_check:
     persons: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
     households: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]

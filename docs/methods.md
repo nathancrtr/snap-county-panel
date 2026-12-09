@@ -52,7 +52,9 @@ a choice for an analysis to make.
 
 A state's own statewide row, where it prints one, is kept as a unit of its
 own, flagged `state_total`, so the sum of the other units can be checked
-against it. It is never added into a sum.
+against it. It is never added into a sum. Where no unit carries a
+measure, as with Ohio's benefit dollars, the statewide row is compared with
+FNA in place of the sum.
 
 ## What a row holds
 
@@ -109,22 +111,23 @@ far off, such as a missing large county or a file counted twice. They never
 set `fns_gap`. A month whose dollars fall outside 0.95 to 1.60 of FNA's
 figure is flagged `fns_benefits_diverge`. The range is wide above because
 FNA's own figure sometimes dips for a month, which raises the ratio with
-nothing wrong in the state's file. Ohio prints its dollars only statewide,
-and they are not compared.
+nothing wrong in the state's file. Ohio prints its dollars only on its
+statewide row, and that row is compared.
 
-In 21 of the 26 states with dollars, the state's figure runs up to about 2
+In 21 of the 27 states with dollars, the state's figure runs up to about 2
 percent above FNA's. The likeliest reason is that states publish what they
 issued, while FNA's figure leaves out benefits returned, benefits removed
 from cards after long disuse, and some replaced benefits. FNA does not say
 which figure it publishes; `docs/notes/ny-benefits-gap.md` traces the
 difference in New York. Texas, Georgia and Michigan run about 2 percent
-below FNA, and Montana and Tennessee about half a percent below. Why is not
-known.
+below FNA, and Montana, Tennessee and Ohio about half a percent below. Why
+is not known.
 
 The guard reads the state's sum, so a missing county trips it only when the
 sum falls below 0.95 of FNA's figure. In the states that run a little above
 FNA, that takes a county holding about 5 to 7 percent of the state's
-dollars. In Texas it takes about 3 percent.
+dollars. In Texas it takes about 3 percent. Ohio's guard reads its printed
+statewide figure, which a missing county does not move.
 
 The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
@@ -157,11 +160,15 @@ Where a state's count stops being comparable with its months before (a
 change in what it counts or in its form, or a shift its source does not
 explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Two states'
 participation counts have a break: Illinois in July 2025 and Alabama in May
-2026. California's caseload-movement and recertification measures break in
-July 2025, when the state changed its reporting form; its application counts
-run through. A change of agency or of file format that leaves the count
-alone is not a break: Louisiana's program changed departments in October
-2025 and Texas's series moves from workbooks to a dashboard in September
+2026. Four of California's CF 296 counts (applications handled under
+expedited service, those found not entitled to it, recertifications found
+ineligible and overdue recertifications) step with the state's new
+reporting form in July 2025 and stay at the new level, so they break that
+month (decided 2026-12-08). Its caseload movement, its other
+application counts and its other recertification counts run through the new
+form. A change of agency or of
+file format that leaves the count alone is not a break: Louisiana's program
+changed departments in October 2025 and Texas's series moves from workbooks to a dashboard in September
 2025, and in neither does any county's count jump or the ratio to FNA change
 level (their notes in `docs/sources/` have the comparison and what it cannot
 show).
@@ -176,8 +183,8 @@ requirement for adults without dependent children and narrowed the rules
 that let states waive it, and the page prints each count's change from July
 2025 beside its change from a year earlier. A study with another baseline
 month should select on `series_break` and ignore them. California's
-caseload break carries `series_break` alone, and its earlier months have no
-period flag, so a study of those measures selects on `series_break` too.
+break carries `series_break` alone, and its earlier months have no period
+flag, so a study of those four measures selects on `series_break` too.
 
 ## State by state
 
@@ -552,22 +559,23 @@ figure is lower.
 1.5 percent above the state's: it rises by about 20,000 persons from July
 while the state's count and both household counts fall.
 
-**Ohio** counts "Active Members" in the month benefits were issued, and runs
-2.8 to 5.9 percent below FNA on persons in every month but October and
-November 2025, so every month carries `fns_gap`. In October 2025, when the
-funding lapse delayed issuance, its count is a tenth of a normal month's; in
-November it is 4 percent above FNA.
-Statewide dollars are within about 2 percent of FNA's apart from October to
-December 2025. October 2025 is a tenth of
-a normal month, because the funding lapse delayed that month's issuance, and
-its rows carry `issuance_delayed`; November 2025 is above FNA. Two of its
-reports are wrong in print. July 2026's SNAP table repeats May 2026's
-statewide row, so that row is empty and flagged `source_defect`. August
-2026's footers say "July 2026" under an August title, and its values are
-August's. From September 2026 the report prints Defiance and Paulding as two
-rows where it printed one combined unit. The panel keeps the combined unit,
-adding the two rows together, and flags those months `derived`. Counties
-have no dollar figure.
+**Ohio** counts "Active Members" in the month benefits were issued. Its
+persons run 2.8 to 5.9 percent below FNA's in every month but October and
+November 2025, and every month FNA has published carries `fns_gap`. The
+funding lapse held back the benefits Ohio would have issued in October 2025
+until November. October's report counts 0.095 of FNA's persons, and its rows
+carry `issuance_delayed`; November's counts 1.042. Ohio prints benefit
+dollars only on its statewide row, which the build compares with FNA's.
+October 2025's dollars are 0.088 of FNA's and November's are 1.857, and
+both months carry `fns_benefits_diverge`; together they are 0.978 of FNA's
+two months. From January 2025 to August 2026 the other months run from
+0.962 (December 2025) to 1.016. Two of its reports are wrong in print.
+July 2026's SNAP table repeats May 2026's statewide row, so that row is
+empty and flagged `source_defect`. August 2026's footers say "July 2026"
+under an August title, and its values are August's. From September 2026
+the report prints Defiance and Paulding as two rows where it printed one
+combined unit. The panel keeps the combined unit,
+adding the two rows together, and flags those months `derived`.
 
 **Oregon** publishes a dashboard from August 2025. Its persons run 5 to 7
 percent below FNA while its households are within 1.5 percent and its dollars
@@ -671,11 +679,17 @@ Menominee, whose reservation is a county of its own, have no county.
 The closest earlier work found so far is Kelsey Pukelis's county-month file
 (`pukelis2025` in `docs/literature.md`), which covers 31 states, mostly to
 mid-2024. Its overlap with this panel is an independent reading of many of
-the same state publications. In 14 of the 18 states the two share, every
-shared count of persons and households is identical. In the other four the
-differences are explained: the panel reads South Dakota's dashboard, whose
-counts differ slightly from the state's PDFs, and her file the PDFs; her California denials
-include withdrawn applications. In Illinois and Minnesota the likely cause
+the same state publications. The two share 23 states; 22 of them share
+counts of persons or households, and in 17 every one of those counts is
+identical, so her figures there are the states' published figures. All 24 of
+Maryland's jurisdictions differ in June 2024, her file's last month for the
+state; 37 of Iowa's 99 counties differ by less than 2 percent in January
+2020, and its benefit dollars in four later months as well; and California's
+application counts other than denials differ in 18 of the 44 months
+compared. None of these is explained yet. In four states the data shows the
+cause: the panel reads South Dakota's dashboard, whose counts differ slightly
+from the state's PDFs, and her file the PDFs; her California denials
+include withdrawn applications. In Illinois and Minnesota the cause
 is a difference in how a few offices or a tribal agency map to counties
 (`docs/validation/pukelis-comparison.md`). This panel differs from hers in
 three ways: it checks every state against FNA, it ties every value to an

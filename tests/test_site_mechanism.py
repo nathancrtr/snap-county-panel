@@ -204,8 +204,10 @@ def test_california_cf296_panels_start_in_july_2025(blocks):
         assert first["period"] == "2025-07", pid
         before = [r for r in p["rows"] if r["period"] < "2025-07"]
         assert before and all(not r["drawn"] and r["missing_units"] == ["ca:01"] for r in before), pid  # Alameda
-    assert blocks["ca"]["ca_flows"]["breaks"] == ["2025-07"]
-    assert blocks["ca"]["ca_applications"]["breaks"] == []  # applications run through the form change
+    # The caseload and applications run through the July 2025 form change (decided 2026-12-04); the
+    # months before it are not drawn because Alameda did not report, not because of a break.
+    assert blocks["ca"]["ca_flows"]["breaks"] == [] and blocks["ca"]["ca_applications"]["breaks"] == []
+    assert all(r["segment"] == "series" for pid in ("ca_applications", "ca_flows") for r in blocks["ca"][pid]["rows"])
     v = _by_period(blocks["ca"]["ca_flows"])["2025-07"]["values"]
     assert v["net_flow"] == v["cases_added"] - v["closures"]
 
