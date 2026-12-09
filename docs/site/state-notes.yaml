@@ -143,7 +143,7 @@ ca:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."
     ca_flows:
-      - "Cases added and discontinued are from the CF 296. Its count of the caseload runs through the state's new form of July 2025; in the counties that reported both months, July's cases brought forward are within 0.2 percent of June's cases at month end."
+      - "Cases added and discontinued are from the CF 296. Its count of the caseload runs through the state's new form of July 2025; summed over the counties that reported both months, July's cases brought forward are within 0.2 percent of June's cases at month end."
     ca_renewals:
       - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. Outcomes are counted up to four months on, so the latest four cohorts, drawn hollow, will move when the file is released again."
       - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, and Alpine's for October 2025 as a copy of Amador's. The state's total adds them in, so those four cohorts are not drawn."

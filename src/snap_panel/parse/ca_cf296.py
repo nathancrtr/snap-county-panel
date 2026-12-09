@@ -39,7 +39,7 @@ comes from is not known.
 
 Recertifications disposed of (9) and those continued (9.a) rise every July,
 and 2025's ratio (1.16 and 1.13) is inside 2021 to 2024's (1.13 to 1.44 and
-1.12 to 1.28), so they carry no break. Nor do the five overdue age bands of
+1.12 to 1.35), so they carry no break. Nor do the five overdue age bands of
 Item 9.a.1 and the five of Item 5.a.1, which begin in July 2025 and have no
 earlier level (decided 2026-10-12 for a series that starts after the
 baseline). Part A, the other four Part B measures and the Part C caseload
