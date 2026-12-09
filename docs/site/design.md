@@ -312,9 +312,11 @@ none (Texas's State Office row) has no change to print whatever the
 reason; where those rows give two reasons or more, the one sentence joins
 them with "or". The map is shaded by each county's own
 change over the months of the first change the headline prints (twelve
-months for 29 maps; from July 2025 for Ohio and Vermont, where the
+months for 29 maps on 2026-12-04; from July 2025 for Ohio and Vermont, where the
 twelve-month change cannot be printed), as its title says (decided
-2026-12-04; *Encodings*, *Change*). The key's ends are the 5th and 95th
+2026-12-04; *Encodings*, *Change*). A state's map moves to the change from
+July 2025 when its newest month is November 2026, twelve months after the
+shutdown month, as Texas's and Virginia's had by 2026-12-08. The key's ends are the 5th and 95th
 percentiles of the places' changes, rounded out to a whole percent; an end
 whose side (falls or rises) has fewer than 20 places, and an end the
 percentile would put across zero, is instead that side's true extreme,
