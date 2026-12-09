@@ -226,10 +226,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   of comparing it, as it does a month in which every unit is null; `fns_gap`
   always means a disagreement. Absent units get a
   null `not_reported` row so the county-month grid is complete. Indiana is
-  the first source to use it. A month in which the parser nulls one unit's
-  persons, households or dollars as a `source_defect` is partial the same
-  way, since the units' sum would be short (California's June 2025, where
-  Tehama's row is a copy of its July row; decided 2026-12-04).
+  the first source to use it. Where a parser nulls one unit's count as a
+  `source_defect` in a month the source otherwise covers, the flag goes on
+  that unit's row and the state's own row, and the other units' rows are
+  left unmarked (decided 2026-12-08; California's June 2025 and April 2025).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).

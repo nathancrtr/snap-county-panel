@@ -134,11 +134,11 @@ az:
       text: "The gap was 2.2 to 3.3 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
       check: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
 ca:
-  checked: 2026-11-07
+  checked: 2026-12-08
   ratio_leads: true
   source: "58 counties, from the Department of Social Services' monthly CalFresh report, the CF 256."
   ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged); the CF 296 caseload measures were re-based in July 2025 and are a new series from that month."
-  series: null
+  series: "Tulare County's November 2025 row in the CF 256 repeats its October 2025 row in every cell, and its counts here are as printed; the state's dashboard prints zero for Tulare that month."
   panels:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."
@@ -146,7 +146,7 @@ ca:
       - "July 2025 is the first month of the CF 296's new form, which counts the caseload on another basis; the months before it are a different series."
     ca_renewals:
       - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. Outcomes are counted up to four months on, so the latest four cohorts, drawn hollow, will move when the file is released again."
-      - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, and Alpine's for October 2025 as a copy of Amador's. The state's total adds them in, so those four cohorts are not drawn."
+      - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, Alpine's for October 2025 as a copy of Amador's, and Sacramento's for March 2025 and March 2026 as copies of Ventura's. The state's total adds them in, so those six cohorts are not drawn."
     ca_timeliness:
       - "Published by the state on its CalFresh dashboard; FNA publishes no timeliness figure to compare it with."
   ratio_words: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA's in every month but July 2024. The state counts people on the California Food Assistance Program, which it pays for itself and FNA does not count."
@@ -168,7 +168,7 @@ ca:
       text: "July 2025 begins the CF 296's new form, which counts the caseload on another basis, so earlier months are a different series."
       about: 1
     ca_renewals:
-      text: "The latest four cohorts, drawn hollow, will move when the file is released again. Four cohorts with a faulty county row are not drawn."
+      text: "The latest four cohorts, drawn hollow, will move when the file is released again. Six cohorts with a faulty county row are not drawn."
       about: 1
     ca_timeliness:
       text: "Published by the state on its CalFresh dashboard; FNA publishes no timeliness figure to compare it with."
