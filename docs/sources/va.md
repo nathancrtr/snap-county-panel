@@ -82,8 +82,8 @@ Statewide NPA issuance cell is $100,000,000 short; both are named in `parse/va.p
   (and `snap_participation_archive.cgi`). The files themselves sat under
   `/files/about/reports/financial_assistance/food_stamps/participation/<year>/`.
   The Wayback Machine's May 2024 capture of the page links every month of
-  2021 to April 2024. The old address `fs.cgi`, which Gray et al. and
-  Pukelis downloaded from (§5), now redirects to `/research-and-planning/`.
+  2021 to April 2024. The old address `fs.cgi`, which Gray et al. (`gray2023`) and
+  Pukelis (`pukelis2025`) downloaded from (§5), now redirects to `/research-and-planning/`.
 - Old-site names: January to March 2023 drop "Participation_"
   (`January_2023_Report.xls`, `Feb_2023_Report.xls`, `Mar_2023_Report.xls`).
   2021 used forms such as `Jan_21.xlsx`, `08_2021.xls` and
@@ -124,7 +124,7 @@ months. The layout is the same in every workbook from January 2023 to July
   workbook FIPS is a Census code.
 - **Salem city (51775) has no row; Roanoke County carries it.** Two pieces
   of evidence:
-  - The Gray et al. workbook (§5) has a `Salem` row in 78 of its 181 months,
+  - The Gray et al. workbook (§5, `gray2023-package`) has a `Salem` row in 78 of its 181 months,
     scattered between November 2005 and May 2016. It holds 1 to 5 persons,
     never Salem's caseload (the city has about 25,000 people), and Roanoke
     County shows no jump when the row comes or goes.
@@ -209,11 +209,11 @@ months. The layout is the same in every workbook from January 2023 to July
     are outside the panel's window and were not archived.
 - **Earlier, for checking only:**
   - The Gray, Leive, Prager, Pukelis and Zaki (2023) replication package
-    (openICPSR 148041, `external_data/raw/monthly_dss_counts/SNAP_Particpation_2005_07_to_2020_07.xls`)
+    (`gray2023-package`, openICPSR 148041, `external_data/raw/monthly_dss_counts/SNAP_Particpation_2005_07_to_2020_07.xls`)
     holds VDSS's cumulative workbook, July 2005 to July 2020, 24,265
     locality-month rows with the same twelve columns plus a Month column.
     It was downloaded from the old address on 2021-06-01.
-  - Pukelis, ICPSR 39331, has Virginia by county from September 2001 to May
+  - Pukelis, ICPSR 39331 (`pukelis2025`), has Virginia by county from September 2001 to May
     2024 from the same address. Its terms bar redistribution.
   - The package's `exemptions/snap_timelimits.xlsx` is Virginia's
     locality-by-fiscal-year waiver status, FY2007 to FY2017. It is not a

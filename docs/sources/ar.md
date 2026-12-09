@@ -19,7 +19,7 @@ Checked 2026-10-15 UTC (evening of 2026-10-14 US).
   - WordPress media search (`/wp-json/wp/v2/media?search=statistical` and `?search=snap`): empty arrays.
   - DHS news (`/wp-json/wp/v2/news?search=SNAP`): 50 items, 2014 to 2026-07-23, with no monthly figures series.
   - "Medicaid, ARHOME, and Other Reports" (https://humanservices.arkansas.gov/newsroom/medicaid-arworks-and-other-reports/): Medicaid enrollment reports. `Monthly-Enrollment-and-Expenditures-August-2026.pdf` (359,006 bytes, 2 pages) contains no "SNAP" text.
-  - Web searches for an Arkansas SNAP county monthly series found only third-party annual or survey figures (Arkansas Advocate, Aspire Arkansas, CBPP, FRED/SAIPE).
+  - Web searches for an Arkansas SNAP county monthly series found only third-party annual or survey figures (Arkansas Advocate, Aspire Arkansas, CBPP, FRED/SAIPE (`saipe-snap`)).
 
 ## 2. Format
 

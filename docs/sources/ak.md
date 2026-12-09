@@ -134,7 +134,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
 - **Average benefit per person for June 2026 Final** reads "SNAP Urban: $
   437.06", "SNAP Rural 1: $ 649.35", "SNAP Rural 2: $ 1,308.03", roughly double
   the August 2026 values. The cause was not investigated.
-- The only sub-state SNAP counts seen in searches were Census SAIPE annual
+- The only sub-state SNAP counts seen in searches were Census SAIPE (`saipe-snap`) annual
   borough/census-area series republished on FRED (e.g.
   https://fred.stlouisfed.org/data/CBR02110AKA647NCEN). They were not opened on
   2026-10-15. They are Census's inputs to its SAIPE model, by borough or census area.

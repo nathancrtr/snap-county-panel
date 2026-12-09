@@ -96,7 +96,7 @@ inventory CSV has the evidence for each row.
   of five states added since (Alabama, Hawaii, Kansas, Maryland and Vermont)
   have not been read this way yet, and neither have the newest reports of
   seven of the ten. Kelsey
-  Pukelis's county-month file (ICPSR 39331), read independently from many of the
+  Pukelis's county-month file (ICPSR 39331, `pukelis2025`), read independently from many of the
   same state publications, shares counts of persons or households with the
   panel in 22 states, and in 17 of them every shared count is identical, so
   her figures there are the states' published figures. The data shows the

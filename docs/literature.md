@@ -40,7 +40,9 @@ https://github.com/kpukelis/snap_data (CC BY-NC-SA 4.0).
   state publications, and a list of leads for states the panel does not yet
   hold by county and month.
 - *Used:* `docs/validation/pukelis-comparison.md` (the panel against her
-  county-month file), `docs/methods.md`, `docs/sources/va.md`, `README.md`.
+  county-month file, written by `src/snap_panel/validate/pukelis.py` and
+  `scripts/compare_pukelis.py`), `docs/methods.md`, `docs/sources/va.md`,
+  `README.md`.
 
 **`gray2023-package`** Gray, Colin, Adam Leive, Elena Prager, Kelsey
 Pukelis and Mary Zaki. 2023. *Code and Data for "Employed in a SNAP?"*
@@ -115,7 +117,8 @@ https://citylimits.org/more-than-14-million-in-snap-benefits-have-been-stolen-fr
   is the county-level check for the jurisdictions the panel does not hold.
   Some of its rows print another county's values; the parser names and
   nulls them.
-- *Used:* the inventory and `snap-panel parse fns-county`.
+- *Used:* the inventory and `snap-panel parse fns-county`
+  (`src/snap_panel/parse/fns_county_biannual.py`).
 
 **`saipe-snap`** U.S. Census Bureau, SAIPE Program. *County SNAP Benefits
 Data* (`cntysnap.xls`, July 1989 to July 2023; file dated 2026-01-27).

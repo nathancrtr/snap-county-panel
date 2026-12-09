@@ -1,7 +1,7 @@
 # FNA state monthly data: the 2026-10-23 vintage against 2026-10-02
 
 Written 2026-10-23, the day the second vintage was archived. The site
-design (`docs/site/design.md`) needs a vintage rule, and FRAC's tracker
+design (`docs/site/design.md`) needs a vintage rule, and FRAC's tracker (`frac-tracker`)
 had said USDA revised its figures in September 2026, so the question was
 whether the panel's only FNS archive (fetched 2 October, "data as of
 2026-09-11") predated that revision.
