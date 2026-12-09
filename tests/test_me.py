@@ -395,14 +395,14 @@ def test_the_command_reports_a_partial_import_and_a_collision_without_a_tracebac
     assert "import me: exists with different content; nothing was archived" in capsys.readouterr().err
 
 
-def test_the_newest_index_is_the_one_logged_last_even_when_its_bytes_are_an_older_copy(tmp_path):
+def test_the_newest_index_is_the_one_archived_last_even_when_its_bytes_repeat_an_older_copy(tmp_path):
     first = _page([_row("2023", "January", "Jan 2023.pdf")])
     second = _page([_row("2023", "January", "Jan 2023 Revised.pdf")])
     drop, raw = _drop(tmp_path, {SAVED_PAGE: first, "Jan 2023.pdf": b"%PDF jan"})
     import_me(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 1))
     _drop(tmp_path, {SAVED_PAGE: second})
     import_me(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 2))
-    _drop(tmp_path, {SAVED_PAGE: first})  # the page put back as it first was: logged, not stored again
+    _drop(tmp_path, {SAVED_PAGE: first})  # the page put back as it first was, stored again because it differs from the newest
     [rec] = import_me(import_dir=drop, raw_dir=raw, fetch_date=DAY)
-    assert not rec.stored
+    assert rec.stored and rec.path == "data/raw/me/2026-12-08/data-reports.html"
     assert missing_message(raw) == "me: 2023-01 has an archived report"

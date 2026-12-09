@@ -230,13 +230,12 @@ def check_import(data: bytes) -> None:
 
 
 def archived_index_pages(raw_dir: Path = RAW_DIR) -> list[str]:
-    """The text of every distinct archived copy of the index, in the order last logged, so the newest is last."""
+    """The text of every distinct archived copy of the index, oldest first.
+
+    The archiver stores a page again unless it repeats the newest copy, so the
+    last copy here is the newest page."""
     repo_root = raw_dir.parents[1]
-    paths: dict[str, None] = {}
-    for r in read_log(raw_dir / "fetch_log.jsonl"):
-        if r.source_id == SOURCE_ID and r.url == INDEX_URL and r.path:
-            paths.pop(r.path, None)
-            paths[r.path] = None
+    paths = dict.fromkeys(r.path for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.url == INDEX_URL and r.path)
     missing = [p for p in paths if not (repo_root / p).is_file()]
     if missing:
         raise ValueError(f"the fetch log names archived index pages not on disk ({', '.join(missing)}); fill data/raw with `git submodule update --init`")
