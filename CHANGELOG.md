@@ -11,7 +11,7 @@ number corrected, a flag added or redefined, a column or file renamed, or a
 change to the page. The weekly fetch's new months do not need a line. When a
 release is cut, its pull request renames **Unreleased** to the version.
 
-## Unreleased
+## 2026.12.09
 
 The first public release.
 
