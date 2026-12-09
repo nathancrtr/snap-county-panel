@@ -1,22 +1,33 @@
 """The months FNA prints another month's persons and households in: found, set against
 KNOWN_REPEATS, and printed by `parse fns` without changing a value."""
 
+import argparse
+import json
+import re
+import zipfile
 from pathlib import Path
 
 import polars as pl
 import pytest
+import yaml
 
+import snap_panel.commands._util as util
+import snap_panel.commands.fns as fns_command
 from snap_panel.commands.fns import print_repeats
 from snap_panel.parse.fns_state_monthly import (
     KNOWN_REPEATS,
     RepeatedMonth,
     compare_repeats,
+    parse_workbook,
     parse_zip,
     repeated_months,
     to_dataframe,
 )
 
-RAW = Path(__file__).parents[1] / "data" / "raw" / "fns_state_monthly"
+ROOT = Path(__file__).parents[1]
+FIXTURES = ROOT / "tests" / "fixtures" / "fns"
+KNOWN_ISSUES = ROOT / "docs" / "site" / "known-issues.yaml"
+RAW = ROOT / "data" / "raw" / "fns_state_monthly"
 ZIP_DEC = RAW / "2026-12-03" / "snap-zip-fy69tocurrent-11.zip"
 ZIP_OCT = RAW / "2026-10-23" / "snap-zip-fy69tocurrent-10.zip"
 
@@ -71,7 +82,7 @@ def test_regions_and_the_national_total_take_no_part():
     assert repeated_months(df) == []
 
 
-KNOWN = {("Wyoming", "2021-01"): "2020-12", ("Virginia", "2026-01"): "2025-12"}
+KNOWN = {("Wyoming", "2021-01"): ("2020-12", "2026-10-02"), ("Virginia", "2026-01"): ("2025-12", "2026-12-03")}
 
 
 def test_compare_sorts_known_new_and_vanished():
@@ -90,25 +101,118 @@ def test_a_known_month_repeating_another_month_is_new_and_the_entry_vanished():
     assert ("Wyoming", "2021-01", "2020-12") in vanished
 
 
-def test_known_repeats_print_quietly_and_new_or_vanished_ones_on_stderr(capsys):
+def test_an_entry_first_printed_in_a_later_file_is_not_called_vanished():
     wy = RepeatedMonth("Wyoming", "2021-01", "2020-12", 30_038, 13_414)
-    print_repeats([wy], KNOWN)
+    assert compare_repeats([wy], KNOWN, vintage="2026-10-23") == ([wy], [], [])
+    assert compare_repeats([wy], KNOWN, vintage="2026-12-03")[2] == [("Virginia", "2026-01", "2025-12")]
+
+
+def test_known_repeats_print_quietly_and_new_or_vanished_ones_on_stderr(capsys):
+    wy = {("Wyoming", "2020-12"): (30_038, 13_414), ("Wyoming", "2021-01"): (30_038, 13_414)}
+    va_same = {("Virginia", "2025-12"): (721_486, 376_387), ("Virginia", "2026-01"): (721_486, 376_387)}
+    va_apart = {("Virginia", "2025-12"): (721_486, 376_387), ("Virginia", "2026-01"): (715_674, 373_508)}
+    ri = {("Rhode Island", "2024-12"): (147_940, 92_703), ("Rhode Island", "2025-02"): (147_940, 92_703)}
+
+    print_repeats(_frame(wy | va_apart), known=KNOWN)
     out, err = capsys.readouterr()
     assert "Wyoming 2021-01 repeats 2020-12: 30,038 persons, 13,414 households" in out
-    assert "NO LONGER PRINTED" in err and "Virginia 2026-01" in err
+    assert ("NO LONGER THE SAME: KNOWN_REPEATS names Virginia 2026-01 as repeating 2025-12, and the two months no longer "
+            "print the same counts: 2026-01 715,674 persons, 373,508 households; 2025-12 721,486 persons, 376,387 households") in err
     assert "NEW" not in err
 
-    ri = RepeatedMonth("Rhode Island", "2025-02", "2024-12", 147_940, 92_703)
-    va = RepeatedMonth("Virginia", "2026-01", "2025-12", 721_486, 376_387)
-    print_repeats([wy, ri, va], KNOWN)
+    print_repeats(_frame(wy | ri | va_same), known=KNOWN)
     out, err = capsys.readouterr()
     assert "NEW repeated month" in err and "Rhode Island 2025-02 repeats 2024-12: 147,940 persons, 92,703 households" in err
     assert "Rhode Island" not in out
-    assert "NO LONGER PRINTED" not in err
+    assert "NO LONGER" not in err
 
-    print_repeats([wy, va], KNOWN)
+    print_repeats(_frame(wy | va_same), known=KNOWN)
     out, err = capsys.readouterr()
     assert err == ""
+    assert out.startswith("repeated months: 2 state-months print the persons and households of another month, 2 of them known")
+
+
+def test_the_committed_fy26_workbook_holds_arkansas_and_south_dakota():
+    # FY26.xlsx from the zip archived 2026-10-02; the cells read by eye: SWRO Arkansas March and
+    # April 2026 both 118,566 households and 222,385 persons, MPRO South Dakota November and
+    # December 2025 both 35,890 and 70,961.
+    meta = json.loads((FIXTURES / "FY26.json").read_text())
+    rows = parse_workbook((FIXTURES / "FY26.xlsx").read_bytes(), vintage=meta["fetch_date"], raw_sha256=meta["zip_sha256"])
+    assert repeated_months(to_dataframe(rows)) == [
+        RepeatedMonth("Arkansas", "2026-04", "2026-03", 222_385, 118_566),
+        RepeatedMonth("South Dakota", "2025-12", "2025-11", 70_961, 35_890),
+    ]
+
+
+def _log_line(source_id: str, path: str, fetch_date: str) -> str:
+    return json.dumps({"source_id": source_id, "url": f"https://example.org/{Path(path).name}", "fetched_at": f"{fetch_date}T00:00:00+00:00",
+                       "fetch_date": fetch_date, "path": path, "sha256": "0" * 64, "bytes": 1, "status": 200, "content_type": None,
+                       "etag": None, "last_modified": None, "stored": True, "same_as": None, "user_agent": "test"})
+
+
+def test_parse_fns_prints_the_repeats_after_its_output(tmp_path, monkeypatch, capsys):
+    """`parse fns` on an archive of the committed fixtures: the FY26 workbook in a zip and the
+    three latest-month workbooks of 2026-10-23."""
+    raw = tmp_path / "data" / "raw"
+    zip_rel = "data/raw/fns_state_monthly/2026-10-23/snap-zip-fy69tocurrent-10.zip"
+    (tmp_path / zip_rel).parent.mkdir(parents=True)
+    with zipfile.ZipFile(tmp_path / zip_rel, "w") as zf:
+        zf.write(FIXTURES / "FY26.xlsx", "FY26.xlsx")
+    lines = [_log_line("fns_state_monthly", zip_rel, "2026-10-23")]
+    for wb in sorted((FIXTURES / "latest-month-2026-10-23").glob("*.xlsx")):
+        rel = f"data/raw/fns_state_latest_month/2026-10-23/{wb.name}"
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(wb.read_bytes())
+        lines.append(_log_line("fns_state_latest_month", rel, "2026-10-23"))
+    (raw / "fetch_log.jsonl").write_text("\n".join(lines) + "\n")
+    for module, name, value in ((fns_command, "RAW_DIR", raw), (fns_command, "REPO_ROOT", tmp_path),
+                                (fns_command, "INTERIM_DIR", tmp_path / "interim"), (util, "RAW_DIR", raw)):
+        monkeypatch.setattr(module, name, value)
+
+    assert fns_command.parse(argparse.Namespace(vintage=None, allow_fewer=False)) == 0
+    out, err = capsys.readouterr()
+    assert (tmp_path / "interim" / "fns_state_monthly.parquet").exists()
+    listed = out[out.index("repeated months: 2 state-months"):]
+    assert "  Arkansas 2026-04 repeats 2026-03: 222,385 persons, 118,566 households" in listed
+    assert "  South Dakota 2025-12 repeats 2025-11: 70,961 persons, 35,890 households" in listed
+    assert "NEW" not in err
+    # The workbook holds FY26 alone, so the known repeats of earlier years are printed nowhere in it.
+    assert "NO LONGER THE SAME: KNOWN_REPEATS names Wyoming 2021-01 as repeating 2020-12" in err
+    assert "Virginia" not in err  # first printed in the file of 2026-12-03
+
+
+_NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                 "seventeen eighteen nineteen twenty").split()
+_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+_MENTION = re.compile(r"([A-Z][A-Za-z ]*?)'s ((?:%s)(?: and (?:%s))?) (\d{4})" % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)))
+
+
+def _mentions(text: str) -> set[tuple[str, str]]:
+    """(state, YYYY-MM) for each "<State>'s <Month> <year>" or "<State>'s <Month> and <Month> <year>"."""
+    out = set()
+    for state, months, year in _MENTION.findall(text):
+        for month in months.split(" and "):
+            out.add((state, f"{year}-{_MONTH_NAMES.index(month) + 1:02d}"))
+    return out
+
+
+def _repeat_note_texts(path: Path = KNOWN_ISSUES) -> list[str]:
+    doc = yaml.safe_load(path.read_text())
+    texts = [e["text"] for entries in doc.values() if isinstance(entries, list)
+             for e in entries if isinstance(e, dict) and e.get("id") == "fna-repeated-month"]
+    assert texts, f"no fna-repeated-month entry in {path}"
+    return texts
+
+
+def test_the_published_note_names_every_known_repeat():
+    """The note `fna-repeated-month` says the count of KNOWN_REPEATS as a word and names each
+    entry's state and month, in every place it is printed. The month a repeat copies is said
+    in words the check does not read ("its July 2023")."""
+    for text in _repeat_note_texts():
+        assert f"In {_NUMBER_WORDS[len(KNOWN_REPEATS)]} state-months" in text
+        named = _mentions(text)
+        assert set(KNOWN_REPEATS) <= named, f"not named: {sorted(set(KNOWN_REPEATS) - named)}"
+        assert named <= set(KNOWN_REPEATS), f"named and not in KNOWN_REPEATS: {sorted(named - set(KNOWN_REPEATS))}"
 
 
 # Read by eye from the FY21, FY22, FY24, FY25 and FY26 workbooks of the zip archived 2026-12-03:
@@ -128,17 +232,21 @@ ELEVEN = {
 }
 
 
+def _first_seen_by(vintage: str) -> set[tuple[str, str]]:
+    return {key for key, (_, first) in KNOWN_REPEATS.items() if first <= vintage}
+
+
 @pytest.mark.skipif(not ZIP_DEC.exists(), reason="archive submodule not populated")
-def test_the_file_archived_2026_12_03_repeats_exactly_the_eleven():
+def test_the_file_archived_2026_12_03_repeats_exactly_the_entries_first_seen_by_then():
     found = repeated_months(to_dataframe(parse_zip(ZIP_DEC, vintage="2026-12-03", raw_sha256="")))
-    assert {(r.name, r.month): (r.repeats, r.persons, r.households) for r in found} == ELEVEN
-    assert compare_repeats(found) == (found, [], [])
-    assert KNOWN_REPEATS == {k: v[0] for k, v in ELEVEN.items()}
+    assert {(r.name, r.month) for r in found} == _first_seen_by("2026-12-03")
+    assert {(r.name, r.month): (r.repeats, r.persons, r.households) for r in found if (r.name, r.month) in ELEVEN} == ELEVEN
+    assert compare_repeats(found, vintage="2026-12-03") == (found, [], [])
 
 
 @pytest.mark.skipif(not ZIP_OCT.exists(), reason="archive submodule not populated")
-def test_the_file_archived_2026_10_23_had_not_yet_repeated_virginia():
+def test_the_file_archived_2026_10_23_repeats_exactly_the_entries_first_seen_by_then():
     found = repeated_months(to_dataframe(parse_zip(ZIP_OCT, vintage="2026-10-23", raw_sha256="")))
-    known, new, vanished = compare_repeats(found)
-    assert new == []
-    assert vanished == [("Virginia", "2026-01", "2025-12")]
+    assert {(r.name, r.month) for r in found} == _first_seen_by("2026-10-23")
+    assert ("Virginia", "2026-01") not in _first_seen_by("2026-10-23")
+    assert compare_repeats(found, vintage="2026-10-23") == (found, [], [])

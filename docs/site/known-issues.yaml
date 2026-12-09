@@ -70,11 +70,13 @@ general:
       repeat the month two before: South Carolina's January 2021, Wyoming's
       January 2022, Rhode Island's February and March 2025 and Wyoming's
       October 2025. Hawaii's July 2024 repeats its July 2023. The benefit
-      dollars differ in every one. Virginia's is the only one a revision
-      introduced. The files archived on October 2 and October 23, 2026
-      printed 715,674 people and 373,508 households for January 2026, and
-      the latest prints December's 721,486 and 376,387. The panel keeps each
-      figure as FNA prints it.
+      dollars differ in every one. Virginia's is the only one that appeared
+      between the three files the panel has archived. The other ten were
+      already in the first, archived on October 2, 2026. The files archived
+      on October 2 and October 23, 2026 printed 715,674 people and 373,508
+      households for Virginia's January 2026, and the latest prints
+      December's 721,486 and 376,387. The panel keeps each figure as FNA
+      prints it.
 
 # The same notes for the restructured pages' "Notes on the numbers"
 # (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
@@ -146,8 +148,10 @@ notes:
       repeat the month two before: South Carolina's January 2021, Wyoming's
       January 2022, Rhode Island's February and March 2025 and Wyoming's
       October 2025. Hawaii's July 2024 repeats its July 2023. The benefit
-      dollars differ in every one. Virginia's is the only one a revision
-      introduced. The files archived on October 2 and October 23, 2026
-      printed 715,674 people and 373,508 households for January 2026, and
-      the latest prints December's 721,486 and 376,387. The panel keeps each
-      figure as FNA prints it.
+      dollars differ in every one. Virginia's is the only one that appeared
+      between the three files the panel has archived. The other ten were
+      already in the first, archived on October 2, 2026. The files archived
+      on October 2 and October 23, 2026 printed 715,674 people and 373,508
+      households for Virginia's January 2026, and the latest prints
+      December's 721,486 and 376,387. The panel keeps each figure as FNA
+      prints it.

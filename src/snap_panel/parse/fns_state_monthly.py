@@ -42,7 +42,8 @@ same state is FNA printing that month's counts again. Those named in
 `KNOWN_REPEATS` stand as printed, with no null and no flag (decided
 2026-12-04). `repeated_months` finds every such month in a parsed frame and
 `compare_repeats` sets them against `KNOWN_REPEATS`, so that `parse fns` lists
-them and names a repeat that is new or a known one FNA no longer prints.
+them and names a repeat that is new, or a known pair whose two months no
+longer print the same counts.
 """
 
 from __future__ import annotations
@@ -75,23 +76,25 @@ DEFECT_CELLS = {
     ("North Dakota", "2025-10", "persons"): 7130,
 }
 DEFECT_FLAG = "source_defect"
-# (block name, month) -> the earlier month whose persons and households FNA prints again there,
-# in the file archived 2026-12-03. Described, not nulled: the values stand as FNA prints them,
-# with no flag and no DEFECT_CELLS entry (decided 2026-12-04), and the note that describes them
-# is `fna-repeated-month` in docs/site/known-issues.yaml. `parse fns` names any repeat not listed
-# here as new, and any listed here that FNA no longer prints, so the note can be kept true.
+# (block name, month) -> (the earlier month whose persons and households FNA prints again there,
+# the fetch date of the first archived FNA file that prints the repeat). These are described and
+# kept: the values stand as FNA prints them, with no flag and no DEFECT_CELLS entry (decided
+# 2026-12-04), and the note `fna-repeated-month` in docs/site/known-issues.yaml names every one
+# (tests/test_fns_repeats.py holds the two together). `parse fns` names any repeat not listed here
+# as new, and any listed here whose two months no longer print the same counts, so the note can be
+# kept true. A new entry carries the date of the file that first printed it.
 KNOWN_REPEATS = {
-    ("South Carolina", "2021-01"): "2020-11",
-    ("Wyoming", "2021-01"): "2020-12",
-    ("Wyoming", "2022-01"): "2021-11",
-    ("Maine", "2022-07"): "2022-06",
-    ("Hawaii", "2024-07"): "2023-07",
-    ("Rhode Island", "2025-02"): "2024-12",
-    ("Rhode Island", "2025-03"): "2025-01",
-    ("Wyoming", "2025-10"): "2025-08",
-    ("South Dakota", "2025-12"): "2025-11",
-    ("Virginia", "2026-01"): "2025-12",  # FNA's files of 2026-10-02 and 2026-10-23 printed 715,674 and 373,508
-    ("Arkansas", "2026-04"): "2026-03",
+    ("South Carolina", "2021-01"): ("2020-11", "2026-10-02"),
+    ("Wyoming", "2021-01"): ("2020-12", "2026-10-02"),
+    ("Wyoming", "2022-01"): ("2021-11", "2026-10-02"),
+    ("Maine", "2022-07"): ("2022-06", "2026-10-02"),
+    ("Hawaii", "2024-07"): ("2023-07", "2026-10-02"),
+    ("Rhode Island", "2025-02"): ("2024-12", "2026-10-02"),
+    ("Rhode Island", "2025-03"): ("2025-01", "2026-10-02"),
+    ("Wyoming", "2025-10"): ("2025-08", "2026-10-02"),
+    ("South Dakota", "2025-12"): ("2025-11", "2026-10-02"),
+    ("Virginia", "2026-01"): ("2025-12", "2026-12-03"),  # the files of 2026-10-02 and 2026-10-23 printed 715,674 and 373,508
+    ("Arkansas", "2026-04"): ("2026-03", "2026-10-02"),
 }
 REPEAT_LEVELS = ("state", "territory")  # a region or national sum repeats only if every member does
 _FULL_MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"), start=1)}
@@ -365,7 +368,7 @@ def repeated_months(df) -> list[RepeatedMonth]:
     households both equal those of an earlier month of the same state, with the
     earliest such month as the one it repeats. A null never matches, so the
     territories FNA prints only as "--" (Puerto Rico, American Samoa, the Northern
-    Mariana Islands) give nothing. Benefits take no part: none of the known
+    Mariana Islands) give nothing. Benefits take no part, and none of the known
     repeats prints the earlier month's dollars."""
     counts: dict[tuple[str, str], dict[str, int | None]] = {}
     for name, level, month, measure, value in df.select("name", "level", "month", "measure", "value").iter_rows():
@@ -383,13 +386,16 @@ def repeated_months(df) -> list[RepeatedMonth]:
     return out
 
 
-def compare_repeats(found: Iterable[RepeatedMonth], known: dict[tuple[str, str], str] = KNOWN_REPEATS):
+def compare_repeats(found: Iterable[RepeatedMonth], known: dict[tuple[str, str], tuple[str, str]] = KNOWN_REPEATS,
+                    *, vintage: str | None = None):
     """(known, new, vanished): the found repeats `known` names with the same original
-    month, the found repeats it does not, and its entries no found repeat matches,
-    as (name, month, repeats)."""
+    month, the found repeats it does not, and its entries no found repeat matches, as
+    (name, month, repeats). Given the file's `vintage`, an entry first printed in a later
+    file is left out, since the file read cannot have printed it."""
     found = list(found)
-    matched = [r for r in found if known.get((r.name, r.month)) == r.repeats]
-    new = [r for r in found if known.get((r.name, r.month)) != r.repeats]
+    known = {k: v for k, v in known.items() if vintage is None or v[1] <= vintage}
+    matched = [r for r in found if known.get((r.name, r.month), (None,))[0] == r.repeats]
+    new = [r for r in found if known.get((r.name, r.month), (None,))[0] != r.repeats]
     seen = {(r.name, r.month, r.repeats) for r in matched}
-    vanished = sorted((name, month, repeats) for (name, month), repeats in known.items() if (name, month, repeats) not in seen)
+    vanished = sorted((name, month, repeats) for (name, month), (repeats, _) in known.items() if (name, month, repeats) not in seen)
     return matched, new, vanished

@@ -30,7 +30,6 @@ def parse(args: argparse.Namespace) -> int:
         merge_month_status,
         month_status,
         parse_zip,
-        repeated_months,
         to_dataframe,
     )
 
@@ -60,18 +59,20 @@ def parse(args: argparse.Namespace) -> int:
     months = df.select("month").unique().height
     print(f"month status from {len(latest)} latest-month workbooks: {status}")
     print(f"{len(rows)} rows, {months} months, {df.filter(df['level'] == 'state').select('name').unique().height} states -> {out}")
-    print_repeats(repeated_months(df))
+    print_repeats(df, vintage=stored_date(rec))
     return 0
 
 
-def print_repeats(found, known=None) -> None:
-    """The months FNA prints another month's persons and households in. The known ones go to
-    stdout, as `parse ca` prints what it refuses as documented; a new one, or a known one no
-    longer printed, goes to stderr, as the parsers that read many editions print the months
-    whose editions differ. Neither stops the parse: the values stand as printed."""
-    from snap_panel.parse.fns_state_monthly import KNOWN_REPEATS, compare_repeats
+def print_repeats(df, *, vintage: str | None = None, known=None) -> None:
+    """The months in which a parsed FNA frame prints another month's persons and households.
+    The known ones go to stdout, as `parse ca` prints what it refuses as documented. A new
+    one, or a known pair whose two months no longer print the same counts, goes to stderr,
+    as the parsers that read many editions print the months whose editions differ. None
+    stops the parse, because the values stand as printed."""
+    from snap_panel.parse.fns_state_monthly import KNOWN_REPEATS, compare_repeats, repeated_months
 
-    known, new, vanished = compare_repeats(found, KNOWN_REPEATS if known is None else known)
+    found = repeated_months(df)
+    known, new, vanished = compare_repeats(found, KNOWN_REPEATS if known is None else known, vintage=vintage)
     print(f"repeated months: {len(found)} state-months print the persons and households of another month, "
           f"{len(known)} of them known (KNOWN_REPEATS; kept as printed, docs/site/known-issues.yaml fna-repeated-month)")
     for r in known:
@@ -79,12 +80,21 @@ def print_repeats(found, known=None) -> None:
     for r in new:
         print(f"fns: NEW repeated month, not in KNOWN_REPEATS: {r.name} {r.month} repeats {r.repeats}: "
               f"{r.persons:,} persons, {r.households:,} households", file=sys.stderr)
-    for name, month, repeats in vanished:
-        print(f"fns: NO LONGER PRINTED: KNOWN_REPEATS names {name} {month} as repeating {repeats}, "
-              "and this file prints other counts", file=sys.stderr)
+    if vanished:
+        counts = {(name, month, measure): value for name, month, measure, value
+                  in df.select("name", "month", "measure", "value").iter_rows() if measure in ("persons", "households")}
+
+        def said(name: str, month: str) -> str:
+            p, h = counts.get((name, month, "persons")), counts.get((name, month, "households"))
+            return f"{month} {'not printed' if p is None else f'{p:,}'} persons, {'not printed' if h is None else f'{h:,}'} households"
+
+        for name, month, repeats in vanished:
+            print(f"fns: NO LONGER THE SAME: KNOWN_REPEATS names {name} {month} as repeating {repeats}, and the two months "
+                  f"no longer print the same counts: {said(name, month)}; {said(name, repeats)}", file=sys.stderr)
     if new or vanished:
-        print("fns: the values stand as printed; update KNOWN_REPEATS and the note fna-repeated-month "
-              "in docs/site/known-issues.yaml to match", file=sys.stderr)
+        print("fns: the values stand as printed; update KNOWN_REPEATS (with the date of the file that first printed a "
+              "new repeat) and the note fna-repeated-month in docs/site/known-issues.yaml to match, which "
+              "tests/test_fns_repeats.py checks", file=sys.stderr)
 
 
 def register(fetch_sub, parse_sub) -> None:
