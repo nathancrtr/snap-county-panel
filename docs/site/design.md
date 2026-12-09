@@ -577,13 +577,17 @@ Carolina's timeliness.
   missing county row was printed by the source as a copy of another row
   and left out (California's April and June 2025; `copied_rows` in
   `state-notes.yaml`) is not drawn statewide either, and the pages say the
-  row is a copy, never that a county did not report: the month table
+  row is a copy and never that a county did not report. The month table
   names the row and the row it repeats, the chart's gap note counts the
-  month as one "in which a county's row is printed as a copy", the row's
-  own page says the same of its month, its notes and the reason beside a
-  dash, and the notes page gives the copies in one sentence. The other
-  counties keep the month: a county's month is drawn wherever its own row
-  has a count.
+  month as one "in which a county's row is a copy", and the
+  row's own page says the same in its month note and its chart note. The
+  reason for a change in that row's count to or from that month, on a page
+  or in a file, is the copy; the state's own change says its count is
+  incomplete (`pages.reason_words`, through `changes` and `change_or_reason`
+  alike). The notes page gives the copies in one entry, which stands in
+  for the incomplete-month and source-defect entries of those months. The
+  other counties keep the month, since a county's month is drawn wherever
+  its own row has a count.
 - **Breaks.** A series break cuts the panel's series into segments;
   nothing is joined across it, and each segment is drawn from its first
   complete month.
@@ -804,9 +808,9 @@ since every point of an index is a change from its base. Its other points
 are drawn, event months among them, and marked (`index.note`,
 `index.point_labels`, `index.month_notes`). Where the state's line has no
 point in a month the row's own line has one, `index.note` opens with the gap
-note's sentence about the state's line over those months
-(`pages.index_gap_note`): "California's line is not drawn in the two months
-in which a county's row is printed as a copy."
+note's sentence about the state's line, counting every month of the view the
+state's line leaves out (`pages.index_gap_note`), as "California's line is
+not drawn in the two months in which a county's row is a copy."
 
 - `snap-panel site data [--state st ...]` (`site/commands.py`, rules in
   `site/data.py`) reads `data/panel/panel.parquet`, the reconciliation
@@ -988,7 +992,8 @@ in which a county's row is printed as a copy."
         the months the source printed no count for, the months in which a
         row was printed as a copy and left out (`copied_rows`), and the
         months in which not every row has a count, in one sentence for one kind and
-        two for several, each 25 words or fewer; then, for the one-month events
+        two for several, each 25 words or fewer (the build refuses a longer
+        one, which all four kinds together would be); then, for the one-month events
         the chart draws, one sentence for each kind, naming every month of
         that kind in the plural where there are several ("June 2023, May
         2025 and July 2025 are one-month dips the source does not explain."),
