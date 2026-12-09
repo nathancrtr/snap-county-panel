@@ -168,6 +168,34 @@ def change(rows: dict[str, Row], a: str, b: str) -> tuple[float | None, tuple[st
     return 100.0 * (rb.value / ra.value - 1.0), None
 
 
+# A table's note says `change`'s reasons in this order, a break, then a month with no complete
+# count, then a one-month event, as the sentence on what a dash means lists them.
+DASH_KINDS = ("break", "missing", "partial", "incomplete", "zero", "event")
+
+
+def column_reasons(why: list[tuple[str | None, str | None, bool]]) -> list[str] | None:
+    """The reasons a table's note gives for a change no row can print, or None where a row
+    prints it and the column stays. `why` holds, for each row, the kind of its reason, the
+    reason's words (None where the row prints the change) and whether the row has a count in
+    the headline month. The reasons are the ones given by the rows with a count in that month,
+    since a row with none has no change to print whatever its reason; where no row has one,
+    every row's. Each is said once, though two kinds may share words (a partial month and an
+    incomplete count), in the order of DASH_KINDS."""
+    if not why or any(reason is None for _, reason, _ in why):
+        return None
+    counted = [(kind, reason) for kind, reason, has in why if has] or [(kind, reason) for kind, reason, _ in why]
+    ordered = sorted(set(counted), key=lambda kr: (DASH_KINDS.index(kr[0]), kr[1]))
+    return list(dict.fromkeys(reason for _, reason in ordered))
+
+
+def unprinted_sentence(month: str, reasons: list[str]) -> str:
+    """The note's sentence for a change column left out. One reason is every row's. Two or more
+    are each some rows', so the sentence says each row has one of them."""
+    if len(reasons) == 1:
+        return f"No change from {month_name(month)} is printed because {reasons[0]}."
+    return f"No change from {month_name(month)} is printed because in each row {words_list(reasons, 'or')}."
+
+
 def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None) -> str:
     kind, m = reason
     if kind == "break":
@@ -1555,7 +1583,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
 
         # The table of the state's rows, in this measure, at the headline month.
         table, kinds = [], Counter()
-        why_of: dict[str, list[tuple[str | None, str | None]]] = defaultdict(list)  # a change's key -> each row's (kind, reason)
+        # a change's key -> each row's (kind, reason, whether the row has a count in the headline month)
+        why_of: dict[str, list[tuple[str | None, str | None, bool]]] = defaultdict(list)
         # A jump or dip every row carries is said from the state's count on each row, as each
         # row's own page says it (`unit_direction`), so the rows give one reason for it.
         wide = wide_months(unit_rows)
@@ -1570,7 +1599,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             u12 = u_chs[0]["pct"]
             ujul = u_chs[1]["pct"] if len(u_chs) > 1 else (u12 if u_chs[0]["from_month"] == BASELINE_MONTH else None)
             for c in u_chs:
-                why_of[c["key"]].append((c["reason_kind"], c["reason"]))
+                why_of[c["key"]].append((c["reason_kind"], c["reason"], latest is not None))
             pop = u["population_2025"]
             table.append({
                 "source_unit_id": uid, "value": latest, "change_12_pct": u12, "change_july_pct": ujul,
@@ -1582,20 +1611,22 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         heading, rows_noun = rows_heading(t_places, sum(1 for u in shown if u["is_place"] and u["county_fips"]), words,
                                           [city_word[u["source_unit_id"]] for u in shown if u["source_unit_id"] in city_word],
                                           len(shown) - t_places)
-        # A change no row can print, for one reason, is no column of dashes: the column is left
-        # out and the table's note says why, once (Alabama after its break, Oregon's July 2025,
-        # Ohio's October 2025).
+        # A change no row can print is no column of dashes: the column is left out and the
+        # table's note says why, once (Alabama after its break, Oregon's July 2025, Ohio's October
+        # 2025, Texas's November 2025). The reason is the one the rows with a count in the
+        # headline month give; a row with none has no change to print whatever its reason (Texas's
+        # State Office row). Where those rows give more than one, the note says each row has one.
         spans = [("twelve_months", "change_12_pct", c12["from_month"])]
         if len(chs) > 1:
             spans.append(("july_2025", "change_july_pct", BASELINE_MONTH))
         columns, unprinted = [], []
         for key, column, a in spans:
-            reasons = {reason for _, reason in why_of[key]}
-            if why_of[key] and None not in reasons and len(reasons) == 1:
-                unprinted.append(f"No change from {month_name(a)} is printed because {reasons.pop()}.")
+            reasons = column_reasons(why_of[key])
+            if reasons:
+                unprinted.append(unprinted_sentence(a, reasons))
                 continue
             columns.append({"key": column, "label": f"From {month_name(a)}", "from_month": a})
-            kinds.update(kind for kind, _ in why_of[key] if kind)
+            kinds.update(kind for kind, _, _ in why_of[key] if kind)
         dash_words = []
         if kinds.get("break"):
             dash_words.append(f"the two months are on either side of the {month_name(break_month)} break" if break_month
@@ -1764,7 +1795,7 @@ PANEL_TITLE = {
     "ca_applications": "Applications received, approved and denied in {name}, by month",
     "ca_flows": "Cases added and cases discontinued in {name}, by month",
     "ca_renewals": "Renewals not submitted, and submitted renewals found ineligible, in {name}, by the month they fell due",
-    "ca_timeliness": "Applications decided on time in {name}, by month",
+    "ca_timeliness": "Applications approved on time in {name}, by month",
     "nc_timeliness": "Applications processed on time in {name}, by week",
 }
 # Each value a panel draws or tabulates, named as the source names it (design.md, *Applications and closures*).
@@ -1785,7 +1816,8 @@ PANEL_LABEL = {
     "not_submitted_share_pct": "Not submitted, share of households due", "ineligible_share_pct": "Found ineligible, share of those submitted",
     "renewals_due": "Households due", "renewals_not_submitted": "Not submitted", "renewals_ineligible": "Found ineligible",
     "sar7_not_submitted_share_pct": "SAR 7 not submitted, share", "rrr_not_submitted_share_pct": "RRR not submitted, share",
-    "apps_timely_30d_pct": "Decided within 30 days", "apps_timely_expedited_pct": "Expedited, decided within 7 days",
+    "approved_timely_30d_pct": "Approved without a county delay past 30 days",
+    "expedited_issued_1_3d_pct": "Expedited, benefits issued in 1 to 3 days",
     "timely_share_pct": "Processed on time", "apps_timely_all": "On time", "apps_untimely_all": "Not on time",
     "timely_expedited_share_pct": "Expedited on time, share", "timely_not_expedited_share_pct": "Other on time, share",
 }

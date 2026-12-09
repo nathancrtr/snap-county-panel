@@ -250,9 +250,16 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   flag (decided 2026-10-12). Neither does a source that changes agency or
   format while its count stays the same (decided 2026-12-01 for Louisiana's
   October 2025 and Texas's September 2025; `docs/sources/la.md`, section 11;
-  `docs/sources/tx.md`). California's CF 296 caseload measures carry
-  `series_break` in July 2025 with no period flag; its applications and
-  closures page starts them there. Run `scripts/check_series_continuity.py` before
+  `docs/sources/tx.md`). A new form puts the break only on the measures
+  whose count steps with it and stays. California's CF 296 of July 2025
+  breaks four measures (applications handled under expedited service, those
+  found not entitled to it, recertifications found ineligible and overdue
+  recertifications) and not its caseload or its other recertification
+  counts (decided 2026-12-08; `docs/sources/ca.md`, *Flags and refusals*).
+  The four carry no period flag (issue #14), and the applications and
+  closures page draws none of them; its CF 296 panels start in July 2025
+  because Alameda did not report before then.
+  Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
 - A panel state's reconciliation against FNA, its named source defects and
@@ -273,7 +280,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   (decided 2026-11-04). The one so far is North Dakota's October 2025
   persons and households (persons 7,130 beside 57,171 and 54,616 on either
   side, households 3,273 beside 28,590 and 27,446, with normal benefits), so the national path, which sums all 51, has
-  no October 2025 point.
+  no October 2025 point. A state-month whose persons and households both
+  equal another month's of the same state is FNA printing that month again;
+  the eleven in the file of 2026-12-03 (`KNOWN_REPEATS`) are kept as printed,
+  with no flag (decided 2026-12-04). `parse fns` lists them and names a new
+  repeat, or a known one no longer printed, without refusing.
 - FNA's bi-annual county file prints some rows with another county's values
   (Arizona July 2025 among them); `parse/fns_county_biannual.py`
   `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
