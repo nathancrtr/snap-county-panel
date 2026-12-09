@@ -71,7 +71,6 @@ FIELDS: dict[str, str] = {
     "breaks": "The periods at which a mechanism panel's drawn series start a new series (`series_break`).",
     "axis_start": "The month a mechanism panel's chart starts: that of its first drawn row; earlier rows are in the table, not on the chart.",
     "notes": "A mechanism panel's notes, written by a person in docs/site/state-notes.yaml, printed under the panel.",
-    "incomplete": "True on the latest four drawn cohorts of a renewal-cohort panel, whose outcomes are counted up to four months on and will move when the file is released again.",
     "procedural_share_pct": "Procedural closures as a percent of all closures, 100 * closures_procedural_total / closures_total.",
     "certification_rate_pct": "Applications certified as a percent of those certified or rejected, 100 * certified / (certified + rejected).",
     "approval_rate_pct": "Applications approved as a percent of those approved or denied, 100 * applications_approved / (applications_approved + denials).",
@@ -125,7 +124,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in. Where no unit has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("series", "Read from a later report's prior-month column; the archive holds no report for the month itself."),
     "from_year_ago_column": ("series", "Read from a later report's year-ago column; the archive holds neither the month's own report nor one whose prior month it is."),
-    "cohort_month": ("series", "The month is the cohort month when the households' reports or renewals fell due; outcomes are counted up to four months later, so recent months are incomplete."),
+    "cohort_month": ("series", "On California's renewal measures the month is the month the households' reports or renewals fell due; the CF 18 prints it four months later as its report month and counts the outcomes through that fourth month. On the CF 18's other measures the month is the report month."),
     "closure_effective_month": ("series", "The month is the first month the closed cases received nothing, one month after the report that counts them."),
     # band
     "shutdown_nov2025": ("band", "November 2025, the month of the federal funding lapse."),
