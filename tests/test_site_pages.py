@@ -2867,7 +2867,10 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # four measures) draw June 2023, May 2025 and July 2025. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
-    noted, labeled = {}, {}
+    # California's 116 views (58 counties, two measures) also say where the state's line has no
+    # point in a month the county's has (April and June 2025, a county's row left out as a copy),
+    # and no other state's view does.
+    noted, labeled, gapped = {}, {}, {}
     for rel, d in real_site.items():
         if not rel.startswith("units/"):
             continue
@@ -2879,12 +2882,16 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             drawn = [m for m, v in zip(ix["months"], ix["unit"]) if v is not None]
             assert sorted(ix["month_notes"]) == [m for m in drawn if events[m]], (rel, measure)
             said = [m for m in drawn if events[m] - {"shutdown_nov2025"}]
-            assert bool(ix["note"]) == bool(said), (rel, measure)
+            gap = [m for m, u, v in zip(ix["months"], ix["unit"], ix["state"]) if u is not None and v is None]
+            assert bool(ix["note"]) == bool(said or gap), (rel, measure)
+            assert ("line is not drawn" in (ix["note"] or "")) == bool(gap), (rel, measure)
+            gapped[rel[6:8]] = gapped.get(rel[6:8], 0) + bool(gap)
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
     assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
+    assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
     at = cuyahoga["months"].index("2025-10")
     assert cuyahoga["unit"][at] == pytest.approx(11.6, abs=0.05) and cuyahoga["point_labels"][0]["month"] == "2025-10"
@@ -3308,3 +3315,98 @@ def test_every_count_the_pages_print_names_the_archived_file_it_was_read_from(re
     home = real_site["national.json"]["home"]
     assert home["country"]["headline"]["files"] and home["fna_files"]
     assert all(r["fna"]["files"] for r in home["states"] if r["fna"]["value"] is not None)
+
+
+# A county row printed as a copy and left out (California's April and June 2025, decided
+# 2026-12-08): county Three's June 2025 is null with source_defect and partial_month, on both
+# measures, and the state's month is partial while county One and the Specialty row keep theirs.
+def _copied_site(name_it=True, mp=None, whole_december=False):
+    ya = {uid: (c, dict(ms)) for uid, (c, ms) in YA.items()}
+    if whole_december:  # December 2025 as a whole month, so June is the state's one partial month
+        for uid, v in (("ya:001", 470), ("ya:003", 230), ("ya:900", 100)):
+            ya[uid][1]["2025-12"] = v
+            mp.setitem(YA_HOUSEHOLDS[uid][1], "2025-12", v // 2)
+    ya["ya:003"][1]["2025-06"] = (None, ("source_defect", "partial_month"))
+    mp.setitem(YA_HOUSEHOLDS["ya:003"][1], "2025-06", (None, ("source_defect", "partial_month")))
+    said = {"copied_rows": {"ya:003": {"2025-06": {"copies": "2025-07"}}}} if name_it else {}
+    notes = {**P_NOTES, "ya": {**{k: v for k, v in P_NOTES["ya"].items() if k != "short"}, **said}}
+    return _build(_inputs(notes=notes, ya=ya), ALL if name_it else ["ya"])
+
+
+def test_a_row_left_out_as_a_copy_is_said_as_a_copy_on_every_page(monkeypatch):
+    site = _copied_site(mp=monkeypatch)
+    page = site["states/ya.json"]["page"]["by_measure"]["persons"]
+    june = next(r for r in page["months"] if r["month"] == "2025-06")
+    phrase = "The report prints Beta County's row as a copy of its July 2025 row, and the row is left out"
+    assert june["state_value"] is None and june["notes"] == [phrase]
+    assert page["chart"]["note"].startswith("Alabama's line is not drawn in the month in which a county's row is printed as a copy.")
+    # The copied row's own page says it of its month, in its notes, its chart and its dash.
+    three = site["units/ya/003.json"]
+    p3 = three["page"]["by_measure"]["persons"]
+    assert p3["month_notes"]["2025-06"] == [phrase]
+    assert p3["chart"]["note"].startswith("Beta County's line is not drawn in the month in which its row is printed as a copy.")
+    assert next(r for r in three["paths"]["persons"] if r["month"] == "2025-06")["change_reason"] == (
+        "the report prints Beta County's June 2025 row as a copy of its July 2025 row")
+    # County One keeps June (600, no change from July's 600), and its comparison with the state
+    # says why the state's line stops there.
+    one = site["units/ya/001.json"]
+    june1 = next(r for r in one["paths"]["persons"] if r["month"] == "2025-06")
+    assert (june1["usable"], june1["value"], june1["change_pct"], june1["change_reason"]) == (True, 600, 0.0, None)
+    index = one["page"]["by_measure"]["persons"]["index"]
+    assert index["unit"][index["months"].index("2025-06")] is not None and index["state"][index["months"].index("2025-06")] is None
+    assert index["note"].startswith("Alabama's line is not drawn in the month in which a county's row is printed as a copy.")
+    event = next(e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-partial-month")
+    # December 2025 is partial too, with county Three absent: the glossary's words are said of it alone.
+    assert event == {"id": "ya-partial-month", "title": "Incomplete month, June and December 2025", "months": ["2025-06", "2025-12"],
+                     "text": "Some of the state's counties or offices are absent this month, so no state total is printed and the month "
+                             "is not compared with FNA's count. This applies to December 2025. The report prints Beta County's June "
+                             "2025 row as a copy of its July 2025 row. It is left out, so no state total is printed for that month and "
+                             "the month is not compared with FNA's count."}
+
+
+def test_a_state_whose_only_partial_month_is_a_copy_titles_it_so(monkeypatch):
+    site = _copied_site(mp=monkeypatch, whole_december=True)
+    event = next(e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-partial-month")
+    assert event == {"id": "ya-partial-month", "title": "A row printed as a copy, June 2025", "months": ["2025-06"],
+                     "text": "The report prints Beta County's June 2025 row as a copy of its July 2025 row. It is left out, so no state "
+                             "total is printed for that month and the month is not compared with FNA's count."}
+
+
+def test_a_state_whose_only_partial_months_are_copies_says_only_the_copies():
+    copies = {"2025-06": [pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)],
+              "2025-04": [pages.CopiedRow("ca:48", "Solano County", "2025-04", "2026-04", None)]}
+    assert pages.copies_sentence(copies) == (
+        "The report prints Solano County's April 2025 row as a copy of its April 2026 row and Tehama County's June 2025 row as a "
+        "copy of its July 2025 row, with the dollars multiplied by 100. Each is left out, so no state total is printed for those "
+        "months and they are not compared with FNA's count.")
+
+
+def test_an_unnamed_copy_and_a_named_row_that_is_no_copy_refuse(monkeypatch):
+    with pytest.raises(SiteDataError, match="name it in state-notes.yaml copied_rows"):
+        _copied_site(name_it=False, mp=monkeypatch)
+    notes = {**P_NOTES, "ya": {**{k: v for k, v in P_NOTES["ya"].items() if k != "short"},
+                               "copied_rows": {"ya:001": {"2025-06": {"copies": "2025-07"}}}}}
+    with pytest.raises(SiteDataError, match="copied_rows names ya:001 2025-06"):
+        _build(_inputs(notes=notes), ["ya"])
+
+
+def test_a_copy_with_its_dollars_multiplied_says_so():
+    c = pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)
+    assert pages.copy_phrase(c) == ("The report prints Tehama County's row as a copy of its July 2025 row, with the dollars "
+                                    "multiplied by 100, and the row is left out")
+
+
+def test_the_compared_view_says_nothing_where_the_state_drawn_wherever_the_row_is():
+    # Every month the row draws, the state draws too: no note of the state's line.
+    one = site_all()["units/ya/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert "Alabama's line is not drawn" not in (one["note"] or "")
+
+
+def test_a_month_with_a_copy_and_an_absent_row_is_no_copy_month():
+    # A copy in a month some other row did not report: the month is said as incomplete, as before.
+    copies = {"2025-06": [pages.CopiedRow("ya:003", "Beta County", "2025-06", "2025-07", None)]}
+    rows = {"2025-06": Row(None, frozenset({"partial_month", "source_defect", "not_reported"}), "series", False),
+            "2025-07": Row(None, frozenset({"partial_month", "source_defect"}), "series", False)}
+    assert pages.copy_months(copies, rows) == set()
+    rows["2025-06"] = Row(None, frozenset({"partial_month", "source_defect"}), "series", False)
+    assert pages.copy_months(copies, rows) == {"2025-06"}

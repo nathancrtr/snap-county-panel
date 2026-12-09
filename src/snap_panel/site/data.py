@@ -818,6 +818,9 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
             "archive_path": path,
         })
     paths = {}
+    # The unit's months left out as copies (state-notes.yaml `copied_rows`): a change to or from
+    # one says so, where it would say the count is incomplete.
+    copied = pages.own_copied_rows(st, inp.notes.get(st) or {}, rec_u["source_unit_id"], rec_u["county_name"] or rec_u["name"])
     for measure in PAGE_MEASURES:
         state = months_of.get(measure)
         own = {k[1]: v for k, v in cells.items() if k[0] == measure}
@@ -833,7 +836,7 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
             usable = _unit_month_usable(x, here)
             # The page's rule, from the base of the month's own segment, as the state's series is.
             change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m,
-                                                 direction)
+                                                 direction, copied)
             rows.append({
                 "month": m,
                 "value": here[0] if here else None,
