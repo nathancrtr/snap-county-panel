@@ -314,6 +314,11 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
     "issuance_delayed": ("Benefits issued late", None),
     "unexplained_spike": ("A one-month jump or dip the source does not explain", None),
+    # Names Florida alone, though Georgia's October and November 2024 carry the flag too, because
+    # Georgia has no page (site/data.py NO_PAGE). This text is Florida's event note on the notes page,
+    # and naming a second state here makes pages._names_another_state true for Florida, whose note
+    # would then lose the hurricanes. When Georgia gets a page, change this entry and that handling
+    # together. The dictionary's gloss (site/dictionary.py FLAGS) names both states.
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
     "series_break": ("A new series begins", None),
