@@ -245,10 +245,14 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   format while its count stays the same (decided 2026-12-01 for Louisiana's
   October 2025 and Texas's September 2025; `docs/sources/la.md`, section 11;
   `docs/sources/tx.md`). A new form puts the break only on the measures
-  whose count changes level with it (decided 2026-12-04 for California's
-  CF 296 of July 2025, which breaks its recertifications and two
-  expedited-service measures and not its caseload; `docs/sources/ca.md`,
-  *Flags and refusals*). Those measures carry no period flag (issue #14).
+  whose count steps with it and stays. California's CF 296 of July 2025
+  breaks four measures (applications handled under expedited service, those
+  found not entitled to it, recertifications found ineligible and overdue
+  recertifications) and not its caseload or its other recertification
+  counts (decided 2026-12-08; `docs/sources/ca.md`, *Flags and refusals*).
+  The four carry no period flag (issue #14), and the applications and
+  closures page draws none of them; its CF 296 panels start in July 2025
+  because Alameda did not report before then.
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.

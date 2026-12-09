@@ -31,10 +31,11 @@ dashboard's three counts are read only to check it. Cells are found by label tex
 land on the documented cell number. The CF 296 flow identities (open = brought forward +
 added = discontinued + end of month; disposed = approved + denied + withdrawn) hold in every
 row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 goes on
-the measures whose count changes level with the new form and stays there, Part D's
-recertifications and two Part B measures, `applications_expedited` and
-`applications_expedited_not_entitled` (decided 2026-12-04). The caseload (Part C) and the
-other application measures carry through. A county the `Release Summary` names as not reporting is
+the four measures whose count steps with the new form and stays there,
+`applications_expedited`, `applications_expedited_not_entitled`,
+`recertifications_ineligible` and `recertifications_overdue` (decided 2026-12-08). The
+caseload (Part C) and the other application and recertification measures carry
+through. A county the `Release Summary` names as not reporting is
 `not_reported` and its month `partial_month`, with Statewide checked as the sum of the rest.
 A negative or fractional count is `source_defect`, and so are four CF 18 county rows CDSS
 printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
@@ -593,21 +594,42 @@ panel (`site/mechanism.py`).
 
 #### Flags and refusals
 
-- **`series_break` at 2025-07 on Part D and two Part B measures** (decided
-  2026-12-04). The flag goes on the measures whose count changes level with the
-  new form and stays there. The figures here are over the 57 counties that filed
-  both June and July 2025 (Alameda did not file in June; below). Part D:
-  recertifications disposed of go from 110,164 to 141,170, those found ineligible
-  from 885 to 3,984 and overdue from 4,999 to 1,890. Part B: applications
-  processed under expedited service (Item 3) fall from 176,780 to 65,895 and those
-  found not entitled (3.b) from 125,273 to 8,167. Statewide, Item 3 is 81 to 100
+- **`series_break` at 2025-07 on four measures** (decided 2026-12-08). The flag
+  goes on the measures whose count steps with the new form and stays there,
+  Items 3 and 3.b of Part B and Items 9.b and 10 of Part D. The figures here are
+  over the 57 counties that filed both June and July 2025 (Alameda did not file
+  in June; below), and each year's comparison over the counties that print the
+  item in all twelve of its months.
+  Part B: applications processed under expedited service (Item 3) fall from
+  176,780 to 65,895 and those found not entitled (3.b) from 125,273 to 8,167.
+  Statewide, Item 3 is 81 to 100
   percent of Item 2, the applications disposed of, in the 44 of the 60 months
   read from the 2016 form (July 2020 to June 2025) whose Statewide row prints
   both, and 35 to 45 percent in every month of the new one; 3.b is Item 3 less
   3.a in both. The items' labels are worded the same in both forms, and no
   instructions for either form are archived, so what the change of level comes
-  from is not known. Part A runs continuously (applications 180,818 to 171,610,
-  denials 72,826 to 70,616), and so do the other four Part B measures.
+  from is not known.
+  Part D: recertifications found ineligible (9.b) go from 885 to 3,984 and
+  overdue recertifications (10) from 4,999 to 1,890. The mean of July to December
+  over the mean of January to June is 3.84 for 9.b in 2025, against 2.00, 1.12,
+  0.37 and 1.09 in 2021 to 2024, and 0.34 for Item 10, against 1.70, 1.02, 1.52
+  and 1.25. The earlier years are a thin comparison, because only 12 to 23
+  counties print 9.b and 19 to 29 print Item 10 in every month of those years;
+  all 57 do in 2025.
+  Recertifications disposed of (9) and those continued (9.a) carry no flag. They
+  go from 110,164 to 141,170 and from 109,279 to 137,186, but they rise every
+  July, and 2025's ratio, 1.16 and 1.13, is inside 2021 to 2024's (1.44, 1.13,
+  1.24 and 1.28 for Item 9, over 52 to 54 counties; 1.35, 1.12, 1.28 and 1.26
+  for 9.a, over 10 to 21). The overdue age bands of Items 5.a.1 and 9.a.1 begin
+  in July 2025, so they have no earlier level and no flag (decided 2026-10-12
+  for a series that starts after the baseline).
+  Part A runs continuously (applications 180,818 to 171,610, denials 72,826 to
+  70,616), and so do the other four Part B measures. Applications denied as
+  ineligible (Item 2.b.1) carry no flag, but their share shifts. On the Statewide
+  row they are 12.6 to 15.9 percent of the applications disposed of in the 30
+  of the 36 months from July 2022 to June 2025 that print both, and 9.9 to 11.7
+  percent in every month from July 2025 to September 2026; the move from June to
+  July itself is an ordinary one, and the cause is not known.
   The caseload (Part C) carries through, so it has no flag. July's cases brought
   forward (Item 4) are June's cases at month end (Item 8) within 0.13 percent
   (3,001,110 against 3,004,915). By county the difference is under 1 percent
