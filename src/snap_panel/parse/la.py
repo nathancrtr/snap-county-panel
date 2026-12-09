@@ -104,14 +104,20 @@ copies of those three equal LDH's in every cell for July to October 2025, and
 no parish shifts between September and October (docs/sources/la.md, section
 11). The November 2025 shutdown flag is the panel builder's.
 
-The closures file is the exception. DCFS's copies date the same pages a
-month earlier than LDH's: LDH's pages for closures effective October and
-November 2025 are the ones DCFS printed as September and October, and LDH's
-September 2025 page is in no DCFS copy. Which heading is right is not known,
+The closures file is the exception, and LDH has dated it two ways. Its
+edition of 2025-12-15 (a Wayback capture, `fetch la --wayback`) dates the
+pages as DCFS's copies did. The reissue of 2026-07-13, the file read, dates
+the pages for closures effective October and November 2025 a month later
+than that edition, adds a September 2025 page found in no earlier copy, and
+drops the earlier edition's November page (docs/sources/la.md, section 11).
+Which dating is right is not known,
 so every closure row of the three months named in EFFECTIVE_MONTH_DISPUTED
 keeps its printed value and carries `effective_month_disputed`. Each entry
 holds the State Total its page prints; a named month printing any other total
 raises, so a corrected file stops the parse and the flag is revisited.
+`compare_closure_editions` sets an archived earlier edition beside the file
+read; it changes no row, and a month the two print differently that carries
+no flag raises.
 """
 
 from __future__ import annotations
@@ -586,6 +592,34 @@ def repeated_closure_months(closures: dict[str, ClosureMonth]) -> set[str]:
     keys = {m: (c.values["closures_total"], *(c.values[f"closures_{slug}"] for slug in CLOSURE_CATEGORIES.values()))
             for m, c in closures.items()}
     return {m for m, k in keys.items() if sum(1 for k2 in keys.values() if k2 == k) > 1}
+
+
+@dataclass(frozen=True)
+class EditionDifference:
+    month: str  # effective month
+    earlier: int  # State Total the earlier edition prints for the month
+    current: int  # State Total the file read prints for it
+    same_page_as: str | None  # the month whose page in the file read equals the earlier edition's, reason by reason
+
+
+def compare_closure_editions(earlier: dict[str, ClosureMonth], current: dict[str, ClosureMonth]) -> list[EditionDifference]:
+    """The effective months an earlier edition of a closures report prints differently from the
+    file read, oldest first, each with the month of the file read that prints the earlier page.
+
+    Months only one of the two holds are not compared: an earlier edition stops sooner. A month
+    that differs and is not in EFFECTIVE_MONTH_DISPUTED raises, because its rows would otherwise
+    carry printed values that LDH has also printed otherwise, with no mark."""
+    out = []
+    for month, page in sorted(earlier.items()):
+        now = current.get(month)
+        if now is None or now.values == page.values:
+            continue
+        if month not in EFFECTIVE_MONTH_DISPUTED:
+            raise ParseError(f"closures {month}: an earlier edition prints State Total {page.values['closures_total']} where the "
+                             f"file read prints {now.values['closures_total']}, and the month is not in EFFECTIVE_MONTH_DISPUTED")
+        same = [m for m, c in sorted(current.items()) if c.values == page.values]
+        out.append(EditionDifference(month, page.values["closures_total"], now.values["closures_total"], same[0] if same else None))
+    return out
 
 
 def check_age_against_part_reg(age: dict[str, MonthTable], part: dict[str, MonthTable]) -> None:

@@ -1,3 +1,4 @@
+import argparse
 import copy
 import datetime as dt
 import json
@@ -9,15 +10,18 @@ import pdfplumber
 import pytest
 
 from snap_panel.crosswalk.la import PARISHES, check_against_census
-from snap_panel.fetch.archive import USER_AGENT
-from snap_panel.fetch.la import discover_reports, fetch_la, index_url
+from snap_panel.fetch.archive import USER_AGENT, archive
+from snap_panel.fetch.la import CLOSURES_2026, discover_reports, fetch_la, fetch_la_wayback, index_url, keep_closures_capture
+from snap_panel.fetch.wayback import CDX_FIELDS, Capture
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.la import (
     EFFECTIVE_MONTH_DISPUTED,
+    EditionDifference,
     ReportFile,
     Row,
     _check_row,
     check_age_against_part_reg,
+    compare_closure_editions,
     parse_closures,
     parse_sfy,
     repeated_closure_months,
@@ -32,6 +36,7 @@ AGE = LA / "fy2026_FS_Age.pdf"
 APPS = LA / "fy2026_FS_Apps.pdf"
 CLOSURES = LA / "fy2026_FS_Closures.pdf"
 CLOSURES_2027 = LA / "fy2027_FS_Closures.pdf"
+CLOSURES_DEC_2025 = LA / "20260116004051_fy2026_FS_Closures.pdf"  # LDH's edition before the reissue, a Wayback capture
 INDEX = LA / "program-statistics-2025-2026.html"
 COUNTIES = FIX / "census" / "national_county2020_la.txt"
 
@@ -410,8 +415,9 @@ def test_closures_whose_effective_month_is_disputed_keep_their_figures_and_are_f
     # Closures page 11, "August Report - Closures Effective SEPTEMBER 2025": "State Total 26,468 100.00%";
     # page 10, "September Report - Closures Effective OCTOBER 2025": "State Total 23,539 100.00%",
     # "Procedural Reasons Total 16,795 71.35%"; page 9, "October Report - Closures Effective NOVEMBER
-    # 2025": "State Total 23,254 100.00%". DCFS's copies of the report date the October and November
-    # pages a month earlier and hold no September page (docs/sources/la.md, section 11).
+    # 2025": "State Total 23,254 100.00%". LDH's own earlier edition, like DCFS's copies, dates the
+    # October and November pages a month earlier and holds no September page (docs/sources/la.md,
+    # section 11).
     assert [_one(rows, "la:state", "closures_total", m).value for m in ("2025-09", "2025-10", "2025-11")] == [26468, 23539, 23254]
     assert _one(rows, "la:state", "closures_procedural_total", "2025-10").value == 16795
     assert EFFECTIVE_MONTH_DISPUTED == {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
@@ -439,6 +445,38 @@ def test_a_disputed_months_changed_total_stops_the_parse(words):
     files = {k: ReportFile(words[k], "x", "x") for k in ("part_reg", "age", "apps")} | {"closures": ReportFile(pages, "x", "x")}
     with pytest.raises(ParseError, match="closures 2025-10 page 10: State Total prints 23540, not the 23539 EFFECTIVE_MONTH_DISPUTED names"):
         parse_sfy(files, sfy=2026)
+
+
+def test_ldh_edition_before_the_reissue_read_by_eye():
+    # The capture of 2026-01-16 (PDF CreationDate 2025-12-15), four pages, newest first: page 1
+    # "October Report - Closures Effective NOVEMBER 2025", "State Total 22,012 100.00%", "Failure to
+    # complete SR 9,220 41.89%"; page 2 "... OCTOBER 2025", "State Total 23,254 100.00%"; page 3 "...
+    # SEPTEMBER 2025", "State Total 23,539 100.00%", "Procedural Reasons Total 16,795 71.35%"; page 4
+    # "July Report - Closures Effective AUGUST 2025", "State Total 25,941 100.00%".
+    closures = parse_closures(_words(CLOSURES_DEC_2025))
+    assert {m: (c.page, c.values["closures_total"]) for m, c in closures.items()} == {
+        "2025-11": (1, 22012), "2025-10": (2, 23254), "2025-09": (3, 23539), "2025-08": (4, 25941)}
+    assert closures["2025-11"].values["closures_failed_simplified_report"] == 9220
+    assert closures["2025-09"].values["closures_procedural_total"] == 16795
+
+
+def test_the_reissue_dates_two_of_the_earlier_editions_pages_a_month_later(words):
+    # The reissue (the fixture of 2026-10-04) prints the earlier edition's September page as October
+    # and its October page as November, reason by reason; its own September page (26,468) and the
+    # earlier edition's November page (22,012) are in only one of the two. August is the same page.
+    diffs = compare_closure_editions(parse_closures(_words(CLOSURES_DEC_2025)), parse_closures(words["closures"]))
+    assert diffs == [
+        EditionDifference("2025-09", 23539, 26468, "2025-10"),
+        EditionDifference("2025-10", 23254, 23539, "2025-11"),
+        EditionDifference("2025-11", 22012, 23254, None),
+    ]
+    assert {d.month for d in diffs} == set(EFFECTIVE_MONTH_DISPUTED)
+
+
+def test_an_edition_difference_in_a_month_without_the_flag_stops_the_parse(words, monkeypatch):
+    monkeypatch.delitem(EFFECTIVE_MONTH_DISPUTED, "2025-11")
+    with pytest.raises(ParseError, match="closures 2025-11: an earlier edition prints State Total 22012 where the file read prints 23254"):
+        compare_closure_editions(parse_closures(_words(CLOSURES_DEC_2025)), parse_closures(words["closures"]))
 
 
 def test_repeated_closure_months_compares_the_totals(words):
@@ -597,3 +635,94 @@ def test_fetch_refuses_a_non_pdf(tmp_path):
     client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
     with pytest.raises(RuntimeError, match="expected a PDF"):
         fetch_la(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 10, 4), client=client)
+
+
+def _cdx(*rows) -> str:
+    return json.dumps([CDX_FIELDS, *[list(r) for r in rows]])
+
+
+LDH_CLOSURES = "https://" + CLOSURES_2026
+
+
+def test_wayback_keeps_the_closures_report_from_before_its_reissue():
+    assert keep_closures_capture(Capture("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"))
+    # The reissue of 2026-07-13, captured from 2026-08-06 on, is archived from LDH itself.
+    assert not keep_closures_capture(Capture("20260806003237", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"))
+    assert not keep_closures_capture(Capture("20260713000000", LDH_CLOSURES, "x"))
+    assert not keep_closures_capture(Capture("20260116000000", LDH_CLOSURES.replace("Closures", "Apps"), "x"))
+
+
+def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    listing = _cdx(
+        ("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"),
+        ("20260806003237", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"),
+        ("20260807010718", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"),
+    )
+    requested = []
+
+    def handler(req):
+        url = str(req.url)
+        requested.append(url)
+        if "cdx/search" in url:
+            return httpx.Response(200, text=listing)
+        return httpx.Response(200, content=CLOSURES_DEC_2025.read_bytes())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=client, pause=0)
+    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la.json",
+                                      "data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf"]
+    assert recs[1].url == f"http://web.archive.org/web/20260116004051id_/{LDH_CLOSURES}"
+    assert recs[1].sha256 == _meta(CLOSURES_DEC_2025)["raw_sha256"]
+    assert [u for u in requested if "/web/" in u] == [recs[1].url]
+    # A rerun lists again and fetches no capture it already holds.
+    requested.clear()
+    assert [r.path for r in fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 9), client=client, pause=0)] == [
+        "data/raw/la/2026-12-08/wayback-cdx-la.json"]
+    assert not [u for u in requested if "/web/" in u]
+
+
+def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
+    raw = tmp_path / "data" / "raw"
+
+    def handler(req):
+        if "cdx/search" in str(req.url):
+            return httpx.Response(200, text=_cdx(("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A")))
+        return httpx.Response(200, content=b"<html>Wayback Machine</html>")
+
+    recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=httpx.Client(transport=httpx.MockTransport(handler)), pause=0)
+    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la.json"]
+    assert not (raw / "la" / "2026-01-16").exists()
+
+
+def test_parse_command_reads_the_newest_ldh_fetch_and_only_compares_the_capture(tmp_path, monkeypatch, capsys):
+    from snap_panel.commands import _util
+    from snap_panel.commands import la as cmd
+
+    raw = tmp_path / "data" / "raw"
+    served = {p.name: p.read_bytes() for p in (PART_REG, AGE, APPS, CLOSURES)}
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, content=served[req.url.path.rsplit("/", 1)[-1]])))
+    for p in (PART_REG, AGE, APPS, CLOSURES):
+        archive("la", _meta(p)["url"], raw_dir=raw, fetch_date=dt.date(2026, 10, 4), filename=p.name, client=client)
+    for name in ("parse", "with_capture"):
+        if name == "with_capture":
+            # Logged after the LDH fetch, under its capture date, as `fetch la --wayback` logs it.
+            capture = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, content=CLOSURES_DEC_2025.read_bytes())))
+            archive("la", _meta(CLOSURES_DEC_2025)["url"], raw_dir=raw, fetch_date=dt.date(2026, 1, 16), filename=CLOSURES_DEC_2025.name, client=capture)
+        monkeypatch.setattr(cmd, "RAW_DIR", raw)
+        monkeypatch.setattr(_util, "RAW_DIR", raw)
+        monkeypatch.setattr(cmd, "REPO_ROOT", tmp_path)
+        written = {}
+        monkeypatch.setattr(cmd, "report", lambda source_id, rows: written.setdefault(name, rows) and 0)
+        assert cmd.parse(argparse.Namespace(vintage=None, allow_fewer=False)) == 0
+        rows = written[name]
+        assert {(r.vintage, r.raw_sha256) for r in rows} == {("2026-10-04", _meta(p)["raw_sha256"]) for p in (PART_REG, AGE, APPS, CLOSURES)}
+        assert [_one(rows, "la:state", "closures_total", m).value for m in ("2025-09", "2025-10", "2025-11")] == [26468, 23539, 23254]
+        err = capsys.readouterr().err
+        if name == "parse":
+            assert "captured" not in err
+        else:
+            assert ("LDH's edition captured 2026-01-16 (data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf) dates closures pages "
+                    "differently from the file read: effective 2025-09 is 23,539 there and 26,468 here, and its page there is dated 2025-10 here; "
+                    "effective 2025-10 is 23,254 there and 23,539 here, and its page there is dated 2025-11 here; "
+                    "effective 2025-11 is 22,012 there and 23,254 here, and its page there is in no month here") in err
