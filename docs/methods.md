@@ -663,11 +663,17 @@ Menominee, whose reservation is a county of its own, have no county.
 The closest earlier work found so far is Kelsey Pukelis's county-month file
 (`pukelis2025` in `docs/literature.md`), which covers 31 states, mostly to
 mid-2024. Its overlap with this panel is an independent reading of many of
-the same state publications. In 14 of the 18 states the two share, every
-shared count of persons and households is identical. In the other four the
-differences are explained: the panel reads South Dakota's dashboard, whose
-counts differ slightly from the state's PDFs, and her file the PDFs; her California denials
-include withdrawn applications. In Illinois and Minnesota the likely cause
+the same state publications. The two share 23 states; 22 of them share
+counts of persons or households, and in 17 every one of those counts is
+identical, so her figures there are the states' published figures. All 24 of
+Maryland's jurisdictions differ in June 2024, her file's last month for the
+state; 37 of Iowa's 99 counties differ by less than 2 percent in January
+2020, and its benefit dollars in four later months as well; and California's
+application counts other than denials differ in 18 of the 44 months
+compared. None of these is explained yet. In four states the data shows the
+cause: the panel reads South Dakota's dashboard, whose counts differ slightly
+from the state's PDFs, and her file the PDFs; her California denials
+include withdrawn applications. In Illinois and Minnesota the cause
 is a difference in how a few offices or a tribal agency map to counties
 (`docs/validation/pukelis-comparison.md`). This panel differs from hers in
 three ways: it checks every state against FNA, it ties every value to an
