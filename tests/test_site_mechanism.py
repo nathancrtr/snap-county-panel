@@ -85,6 +85,44 @@ def test_a_break_after_the_baseline_starts_a_segment_of_its_own():
         build_panel(SPEC, "xx", two, AXIS)
 
 
+CA_TIMELINESS = next(s for s in mechanism.PANELS["ca"] if s.id == "ca_timeliness")
+_T = ("applications_approved", "applications_approved_over_30d", "applications_expedited_entitled",
+      "applications_expedited_issued_1_3d")
+
+
+def _timeliness_cells(rows: dict[str, tuple]) -> dict:
+    """period -> (approved, approved over 30 days, entitled to ES, issued in 1-3 days, *flags on entitled)."""
+    out = {}
+    for p, r in rows.items():
+        counts, flags = r[:4], r[4:]
+        out[p] = {m: (v, *flags) if m == "applications_expedited_entitled" else (v,) for m, v in zip(_T, counts)}
+    return _cells(out)
+
+
+def test_californias_timeliness_rates_are_computed_from_the_cf296_counts():
+    # The 30-day rate is approved less approved over 30 days (county caused), over approved;
+    # the expedited rate is benefits issued in 1-3 days over found entitled.
+    rows = _by_period(build_panel(CA_TIMELINESS, "ca", _timeliness_cells({
+        "2025-07": (200, 5, 80, 76), "2025-08": (0, 0, 10, 9), "2025-09": (100, None, 50, 48)}), AXIS))
+    assert rows["2025-07"]["values"] == {"approved_timely_30d_pct": 97.5, "expedited_issued_1_3d_pct": 95.0}
+    assert rows["2025-08"]["values"] == {"approved_timely_30d_pct": None, "expedited_issued_1_3d_pct": 90.0}
+    # A missing count of late approvals is no rate, never 100 percent.
+    assert rows["2025-09"]["values"] == {"approved_timely_30d_pct": None, "expedited_issued_1_3d_pct": 96.0}
+    assert CA_TIMELINESS.source == "panel" and sorted(CA_TIMELINESS.inputs()) == sorted(_T)
+
+
+def test_a_break_on_a_count_a_timeliness_rate_reads_sets_the_months_before_it_aside():
+    # Built from the flag the panel carries: were a measure a rate is computed from to start a
+    # new series in July 2025, the months before it would not be drawn.
+    cells = _timeliness_cells({"2025-06": (100, 1, 50, 48), "2025-07": (100, 2, 50, 47, "series_break"),
+                               "2025-08": (100, 3, 50, 46)})
+    panel = build_panel(CA_TIMELINESS, "ca", cells, AXIS)
+    rows = _by_period(panel)
+    assert panel["breaks"] == ["2025-07"]
+    assert not rows["2025-06"]["drawn"] and rows["2025-06"]["segment"] == "before_series_break"
+    assert rows["2025-07"]["drawn"] and rows["2025-08"]["drawn"]
+
+
 def test_the_latest_months_cohorts_are_incomplete_and_the_axis_start_is_the_panels_own():
     spec = PanelSpec(id="xx_c", source="panel", kind="lines", unit="percent", period="month", month_meaning="cohort",
                      series=("a",), table=(), axis_start="2024-07", incomplete_last=2)
@@ -141,10 +179,15 @@ real = pytest.mark.skipif(not REAL.exists() or not (INTERIM_DIR / "nc_mechanism.
 
 
 @pytest.fixture(scope="module")
-def blocks():
+def inputs():
     from snap_panel.site import commands
 
-    inp = commands.load_inputs()
+    return commands.load_inputs()
+
+
+@pytest.fixture(scope="module")
+def blocks(inputs):
+    inp = inputs
     national = build_national(inp)
     build_dictionary(inp.panel)
     return {st: {p["id"]: p for p in build_state(inp, st, national)[0]["mechanism"]} for st in ("la", "ca", "nc", "sc")}
@@ -198,7 +241,7 @@ def test_louisiana_applications(blocks):
 
 @real
 def test_california_cf296_panels_start_in_july_2025(blocks):
-    for pid in ("ca_applications", "ca_flows"):
+    for pid in ("ca_applications", "ca_flows", "ca_timeliness"):
         p = blocks["ca"][pid]
         first = next(r for r in p["rows"] if r["drawn"])
         assert first["period"] == "2025-07", pid
@@ -221,7 +264,7 @@ def test_california_renewal_cohorts(blocks):
     starts = {pid: q["axis_start"] for st in ("la", "ca", "nc") for pid, q in blocks[st].items()}
     # Louisiana from the page's axis start since its SFY 2025 files were parsed (2026-10-24).
     assert starts == {"la_closures": "2025-01", "la_applications": "2025-01", "ca_applications": "2025-07", "ca_flows": "2025-07",
-                      "ca_renewals": "2024-07", "ca_timeliness": "2025-01", "nc_timeliness": "2025-07"}
+                      "ca_renewals": "2024-07", "ca_timeliness": "2025-07", "nc_timeliness": "2025-07"}
     assert blocks["ca"]["ca_flows"]["rows"][0]["period"] == "2025-01"
     assert not rows["2026-01"]["drawn"] and rows["2026-01"]["missing_units"] == ["ca:39"]  # San Joaquin
     # June 2026 is not drawn (Contra Costa's row is a source defect), nor March 2025 and March
@@ -233,6 +276,36 @@ def test_california_renewal_cohorts(blocks):
     drawn = [r["values"] for r in p["rows"] if r["drawn"]]
     assert all(24.5 <= v["not_submitted_share_pct"] <= 32.5 for v in drawn)
     assert all(7.0 <= v["ineligible_share_pct"] <= 10.5 for v in drawn)
+
+
+@real
+def test_california_timeliness_is_computed_from_the_cf296_cells(blocks):
+    p = blocks["ca"]["ca_timeliness"]
+    rows = _by_period(p)
+    assert p["source"] == "ca:state" and p["breaks"] == []
+    # CF296 July 2025 and Ongoing.xlsx (archived 2026-12-03), sheet Data_External, the Statewide
+    # rows' TOTAL (C) cells, read from the workbook: Cell 6 "2.a. Applications approved", Cell 9
+    # "2.a.1) Applications approved in over 30 days (CWD caused)", Cell 30 "3.a. Found entitled to
+    # ES", Cell 33 "3.a.1) Benefits issued in 1-3 days". July 2025: 110,809, 1,694, 59,634, 57,230.
+    # June 2026: 96,644, 1,354, 47,602, 46,013 (the dashboard prints January's 30-day rate, 98.58).
+    for month, (approved, late, entitled, issued) in {"2025-07": (110809, 1694, 59634, 57230),
+                                                      "2026-06": (96644, 1354, 47602, 46013)}.items():
+        v = rows[month]["values"]
+        assert v["approved_timely_30d_pct"] == pytest.approx(100 * (approved - late) / approved), month
+        assert v["expedited_issued_1_3d_pct"] == pytest.approx(100 * issued / entitled), month
+    assert rows["2026-06"]["values"]["approved_timely_30d_pct"] == pytest.approx(98.599, abs=0.001)
+    assert "shutdown_nov2025" in rows["2025-11"]["flags"] and rows["2025-11"]["drawn"]
+
+
+@real
+def test_california_timeliness_labels_and_note_say_what_each_rate_counts(blocks, inputs):
+    from snap_panel.site.pages import build_flows
+
+    doc = {"source_id": "ca", "name": "California", "mechanism": list(blocks["ca"].values()), "units": [], "waiver": {}}
+    p = next(q for q in build_flows(doc, inputs.notes["ca"], {})["panels"] if q["id"] == "ca_timeliness")
+    assert p["labels"] == {"approved_timely_30d_pct": "Approved without a county delay past 30 days",
+                           "expedited_issued_1_3d_pct": "Expedited, benefits issued in 1 to 3 days"}
+    assert "found entitled to expedited service" in p["note"]
 
 
 @real

@@ -2,7 +2,8 @@
 
 Drafted 2026-10-23, from a design discussion that fixed the four decisions
 below, restructured on 2026-12-03 by the six decisions after them, and
-changed in six places on 2026-12-04 (*Decisions (2026-12-04)*). The
+changed in six places on 2026-12-04 (*Decisions (2026-12-04)*) and in a
+seventh that day, California's timeliness (*Applications and closures*). The
 page is how the panel is read without code: a static site a journalist, a
 researcher or a curious reader can open to see what the panel holds, by
 place and by month. Its data is built (*Data contract*), and so is the
@@ -525,7 +526,8 @@ Carolina's timeliness.
 | The panels | A lean set, statewide: Louisiana's closures by category and its certifications against rejections; California's applications, approved and denied, its entries and exits, and its renewal cohorts; timeliness for California and North Carolina. The rates, shares and reasons go in each panel's table | A fuller set as separate charts (about twelve); Louisiana alone first |
 | The form | Levels: counts, and shares where the panel is about a share. Not change from July 2025 | Cumulative percent change, which means little for a share or a small category |
 | California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, complete from July 2024 except January 2026, keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
-| Timeliness | Read from the interim mechanism tables (`ca_mechanism`, `nc_mechanism`), statewide. This is an exception to the data contract's rule that every number is a panel value or a difference or ratio of two, made because timeliness has no panel series and no FNA counterpart to reconcile against | Leaving timeliness out until it can enter the panel; building monthly timeliness into the panel first |
+| Timeliness (*replaced for California*) | Read from the interim mechanism tables (`ca_mechanism`, `nc_mechanism`), statewide. This is an exception to the data contract's rule that every number is a panel value or a difference or ratio of two, made because timeliness has no panel series and no FNA counterpart to reconcile against | Leaving timeliness out until it can enter the panel; building monthly timeliness into the panel first |
+| California's timeliness (decided 2026-12-04) | Both rates computed in Python from the CF 296 rows in the panel, statewide, with the panel's flags. The 30-day rate is applications approved less those the county caused to take over 30 days, over applications approved (Items 2.a and 2.a.1); the expedited rate is benefits issued in 1 to 3 days over applications found entitled to expedited service (Items 3.a and 3.a.1). These are the ratios the dashboard prints, so California's panel is no longer an exception to the data contract | Keeping the dashboard's rates with June 2025 and June 2026 nulled as source defects and January to June 2025 marked partial; keeping its rates as printed, with notes |
 
 ### Where and what
 
@@ -637,24 +639,26 @@ Carolina's timeliness.
 
 ### Timeliness
 
-- **California.** The share of applications decided within 30 days and
-  the share of expedited applications decided within seven days, monthly,
-  as the state publishes them. They come from the dashboard figures in
-  `ca_mechanism`, not the panel.
+- **California.** The share of approved applications that the county
+  did not take over 30 days to approve (a delay the household caused
+  counts as on time), and the share of applications entitled to
+  expedited service whose benefits were issued in 1 to 3 days, monthly.
+  Both are computed from the CF 296 counts in the panel (decided
+  2026-12-04), the same ratios the state's dashboard prints, so January to
+  June 2025, without Alameda, are partial and not drawn, as in the other
+  CF 296 panels.
 - **North Carolina.** The share of applications processed on time, weekly,
   computed from the state's timely and untimely counts on its statewide
   row in `nc_mechanism`. Each week is plotted at its last day. The table
   splits expedited from other applications.
-- Both carry the note that the state publishes the figure and FNA
-  publishes none to compare it with.
 
 ### The data contract
 
 Built 2026-10-23 (`site/mechanism.py`): the state file's `mechanism` list,
 with the page's titles, labels and notes in its `flows` block, described
 under *Data contract* below. Louisiana's panels read the `la:state` rows,
-California's `ca:state`, and the timeliness panels the two mechanism
-tables. None of this is a unit file: a state's own statewide rows
+California's `ca:state`, and North Carolina's timeliness panel its
+mechanism table, `nc_mechanism`. None of this is a unit file: a state's own statewide rows
 (`<st>:state`) have no unit file, and their panels live in the state
 file.
 
@@ -1245,8 +1249,9 @@ in which a county's row is printed as a copy."
 - Every number in a JSON file is a value from the panel or a difference of
   two such values (a change, a deviation, a ratio), or a share or rate
   built from them whose formula the dictionary gives. The one exception
-  is the timeliness panels, read from the interim mechanism tables
-  (decided 2026-10-23, *Applications and closures*). `tests/test_site_data.py`
+  is North Carolina's timeliness panel, read from the interim mechanism
+  table `nc_mechanism` (decided 2026-10-23, *Applications and closures*;
+  California's left the exception on 2026-12-04). `tests/test_site_data.py`
   rebuilds one state and compares it byte for byte with a full build, and
   changes one panel cell and checks that exactly the numbers it feeds
   move, so the contract test cannot pass by reading its own output. The
