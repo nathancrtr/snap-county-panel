@@ -3,17 +3,28 @@
 The prior work the dataset's documents cite: one entry per work, with a key,
 what the work gives the dataset and where the repository uses it. Pipeline
 inputs (the states' files, FNA's tables, the Census files) are registered in
-`docs/snap_county_data_inventory.csv`, not here.
+`docs/snap_county_data_inventory.csv`, not here. Neither is a publication a
+state's note examines as data for that state, whether or not the pipeline
+reads it. KIDS COUNT's tables stay in the state notes that examine them
+(decided 2026-12-08).
 
 - Cite a work by its key, in backticks, for example `pukelis2025`. Search for
   the key to find every place the repository uses the work.
+- A key is a name and a year, as `pukelis2025` or `gray2023-package`. Three
+  keys from before 2026-12-08, `fns388a`, `saipe-snap` and `frac-tracker`,
+  have no year.
 - A work not yet here gets an entry in the same pull request that cites it,
   written from a fetched record (Crossref, DataCite, the publisher's page or
   the document itself), never from memory.
 - *Used* names the files that cite the work today.
+- `tests/test_literature.py` fails when a key here is cited nowhere in the
+  documents or the code, and when they cite a key that is not here. It finds
+  an unlisted key by its year, or by `docs/literature.md` written beside it,
+  so a key without a year can be cited unlisted and go unseen.
 
-Citations were checked against a fetched record on 2026-10-29. Access terms
-and coverage are as read that day.
+Citations were checked against a fetched record on 2026-10-29, or on
+2026-12-08 for the four entries added that day. Access terms and coverage are
+as read on the day checked.
 
 ## Datasets built from the same sources
 

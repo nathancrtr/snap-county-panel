@@ -309,9 +309,13 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   bill the API and refuse without `--confirm`.
 - `docs/literature.md` lists the prior work the dataset's documents cite:
   one entry per work, with a key (`pukelis2025`), what the work gives the
-  dataset and where the repo uses it. A work not yet listed gets an entry in
-  the same PR that cites it, written from a fetched record, never from
-  memory.
+  dataset and where the repo uses it. Documents and code cite a work by its
+  key in backticks, and `tests/test_literature.py` fails on a listed key
+  cited nowhere and on a cited key not listed. A work not yet listed gets an
+  entry in the same PR that cites it, written from a fetched record, never
+  from memory. A publication a state's note examines as data for that state
+  (KIDS COUNT's tables) stays in the note and is not listed (decided
+  2026-12-08).
 - `CHANGELOG.md` gets a line under **Unreleased** in any PR that changes what a
   reader gets (a state or unit, a published number, a flag, a column or file,
   the page); the weekly fetch's new months do not. A release PR renames the
