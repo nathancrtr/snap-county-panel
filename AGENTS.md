@@ -219,9 +219,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   set a start later than the first month their source offers: Colorado's
   (January 2024), Louisiana's (July 2024; `docs/sources/la.md`, section 9),
   Ohio's (January 2025) and South Carolina's (January 2025). California's
-  constant (May 2024) governs only its persons and households, and its
-  earliest CF 296 counts start in July 2020; North Carolina's persons start
-  in January 2023 and its ABAWD counts in January 2021.
+  constant (May 2024) is where its CF 256 counts start, persons and
+  households among them, and its earliest CF 296 counts start in July 2020;
+  North Carolina's persons start in January 2023 and its ABAWD counts in
+  January 2021.
 - No state series reaches `data/panel/` without reconciling against the FNA
   state totals in `fns_state_monthly`.
 - Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
