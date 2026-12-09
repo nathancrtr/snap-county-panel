@@ -48,6 +48,8 @@ cases with federal funding carry no flag. The application counts (Parts A and B)
 none either, because the form does not say whether they include applications for CFAP
 alone; that half of issue #29 is open.
 
+The page computes its two timeliness rates from the CF 296 rows in the panel and no longer reads the dashboard's, which repeat January's 30-day rate in June (decided 2026-12-04; *CF 296: applications, denials and timeliness*).
+
 ## 1. Index and file URLs
 
 - CF 256 (primary, the official monthly county report):
@@ -356,17 +358,23 @@ Statewide, "01" Alameda … "58" Yuba).
   - June 2025 and June 2026 print January's 30-day rate in June's rows, in every county
     with a value (56 of 59 rows in 2025, 59 of 59 in 2026). Statewide June 2025 prints
     0.97056 where the cells give 0.98550, and June 2026 0.98585 where they give 0.98599.
-  - February 2026's expedited rate (0.95841 against 0.95972) uses Siskiyou's 146
-    applications found entitled from the CF 296 of 2026-10-16, which the copy of
-    2026-12-03 revises to 73. April 2026's (0.96292 against 0.96623) matches 180 more
-    found entitled in Yolo than the report has (566 against 386). May and June 2026's
-    differ by 0.00002, one fewer issued in 1 to 3 days in Trinity in each month.
-  - Before July 2025 every month is partial. The dashboard's Statewide rows there leave
-    out counties the CF 296 counts (Imperial, Lake and San Diego are blank on the
-    dashboard in July 2024, Siskiyou and Trinity in January and June 2025), and its
-    30-day rate for Santa Barbara is below the report's from October to December 2024.
-    One Statewide rate or both differ in seven of those 14 months. The page draws none
-    of them.
+  - The expedited rate differs in four county-months, and the Statewide rate with them.
+    February 2026's (0.95841 against 0.95972) uses Siskiyou's 146 applications found
+    entitled from the CF 296 of 2026-10-16, which the copy of 2026-12-03 revises to 73,
+    so the dashboard's 0.5 for Siskiyou is 73 / 146. The other three are not traced.
+    April 2026's (0.96292 against 0.96623) is what 180 more found entitled in Yolo would
+    give (566 against 386), and May and June 2026's, which differ by 0.00002, what one
+    fewer issued in 1 to 3 days in Trinity would give. The dashboard prints only the
+    rates, so no file shows those counts.
+  - From May 2024 to June 2025 every month is partial (Alameda did not report the CF
+    296), and one Statewide rate or both differ in seven of those 14 months. In August
+    2024 and January 2025 the dashboard's Statewide rates are the CF 296's less the
+    counties it prints no rate for (San Diego; Siskiyou and Trinity), and so is July
+    2024's 30-day rate (less Imperial, Lake and San Diego); July 2024's expedited rate is
+    not traced. June 2025's expedited rate leaves out Mariposa, and its 30-day rate is
+    January's. From October to December 2024 the dashboard's 30-day rate for Santa
+    Barbara is what 12, 7 and 14 more late approvals than the report's would give, and
+    its Statewide rate moves with it. The page draws none of these months.
 - Statewide monthly series from this file (Cells 1 / 12 / 15 / 18 / 100), received /
   denied / ineligible / procedural / discontinued: 2025-07 177,783 / 73,700 / 21,130 /
   52,570 / 196,527; 2025-11 123,791 / 52,178 / 13,235 / 38,943 / 197,808; 2026-07
