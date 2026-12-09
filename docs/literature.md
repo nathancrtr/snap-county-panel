@@ -67,6 +67,20 @@ doi:10.3386/w28877).
   locality series in `gray2023-package`.
 - *Used:* `docs/sources/va.md`.
 
+**`lamm2025`** Lamm, Stephanie, and Charles Minshew. 2025. "1 in 8 Georgians
+get SNAP benefits. They'll lose them Saturday." *The Atlanta
+Journal-Constitution*, October 28, updated October 29.
+https://www.ajc.com/politics/2025/10/1-in-8-georgians-get-snap-benefits-theyll-lose-them-saturday/
+(subscription; the page's title is now "SNAP benefits end Nov. 1, affecting
+1 in 8 Georgians").
+
+- *Gives:* Georgia's households in June 2025 by county, more than 705,000
+  statewide, with Calhoun County's share (45 percent) the highest, from a
+  source the article does not name. The Department of Human Services' Power
+  BI report the panel reads gives 705,815 for that month, and FNA's county
+  file holds no June, so the article very probably read the same report.
+- *Used:* `docs/sources/ga.md`.
+
 **`overstreet2026`** Overstreet, Dallin. 2026. PoliMetrics (Substack). Two
 posts on Arizona: the county analysis
 (https://polimetrics.substack.com/p/arizonas-snap-caseload-fell-by-roughly)
@@ -78,6 +92,18 @@ and a second on the state's incentives
   50 percent in all fifteen counties. The panel's statewide count for July
   2025 equals the one he reports (908,989 persons).
 - *Used:* `docs/sources/az.md`.
+
+**`parra2025`** Parra, Daniel. 2025. "More Than $14 Million in SNAP Benefits
+Have Been Stolen From New Yorkers After Reimbursement Program's End." *City
+Limits*, October 16, updated 2026-02-16.
+https://citylimits.org/more-than-14-million-in-snap-benefits-have-been-stolen-from-new-yorkers-after-reimbursement-program-ended/
+
+- *Gives:* New York's Office of Temporary and Disability Assistance's total
+  of replacements for stolen benefits, as the article reports it: $51.8
+  million paid from August 23, 2023, to June 30, 2025. They are issuance in
+  the state's figure and left out of FNA's, so they explain about a third of
+  the ordinary 1 percent gap between the two from 2023 to 2025.
+- *Used:* `docs/notes/ny-benefits-gap.md`.
 
 ## Published series to check against
 
@@ -121,3 +147,31 @@ https://frac.org/snap-participation-data-january-2025-present (revised
   1,479,437, six other states by 1 to 6). So FRAC's July 2025 figures need
   not equal the panel's `fns_state_monthly` rows.
 - *Used:* `docs/notes/fns-vintage-2026-10-23.md`, `docs/site/design.md`.
+
+**`frac2023-county-map`** Food Research & Action Center. 2023. *SNAP Matters
+in Every Community—Metros, Small Towns, and Rural Communities*, interactive
+data tool, https://frac.org/maps/snap-county-map/snap-counties.html. Read
+from the Wayback Machine's capture of 2026-10-30
+(http://web.archive.org/web/20261030024913/https://frac.org/maps/snap-county-map/snap-counties.html),
+because frac.org refused the request on 2026-12-08.
+
+- *Gives:* The share of households receiving SNAP in each county, from the
+  American Community Survey's 2017-2021 five-year estimates, with counties
+  grouped as metro, small town or rural. A five-year survey rate cannot check
+  a county's monthly count. `docs/site/design.md` names it among the
+  existing trackers, none of which is county by month.
+- *Used:* `docs/site/design.md`.
+
+**`kff2026`** KFF. 2026. "Monthly Average Number of Persons Participating in
+Supplemental Nutrition Assistance Program (SNAP)." State Health Facts,
+published 2026-07-01.
+https://www.kff.org/state-health-policy-data/state-indicator/avg-monthly-participation/
+
+- *Gives:* FNA's count of persons by state as fiscal-year averages, shown as
+  a table, a map or a trend chart; on 2026-12-08 it showed FY2025, from
+  FNA's national and state data as of June 18, 2026. Its persons leave out
+  disaster supplements and replacements. `docs/site/design.md` names it
+  among the existing trackers, none of which is county by month. The design
+  names no KFF page; this is the State Health Facts indicator that fits its
+  description.
+- *Used:* `docs/site/design.md`.
