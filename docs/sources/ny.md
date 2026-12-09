@@ -41,6 +41,13 @@ cash assistance is in the TA columns, and the non-TA columns leave it out. The
 overview does not say where a case with some members on TA and others on
 neither falls. District codes are not consistently zero-padded.
 
+Rechecked 2026-12-04: the sentence is word for word on page 2 of a copy of
+`NYSOTDA_SNAPCaseload_Overview.pdf` (144,876 bytes, SHA-256
+1dd80e4571feb06c6fd5924a09497c838d74170ebfbf2385bfe700c126a50f6a), read
+2026-12-04. The archive does not hold the PDF. The dataset's archived metadata
+(`data/raw/ny/<date>/dq6j-8u8z.meta.json`) names it as an attachment and does
+not carry its text.
+
 ## 3. Geography
 
 58 social services districts. The 57 counties outside New York City are each
