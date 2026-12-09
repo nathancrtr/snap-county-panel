@@ -1753,6 +1753,41 @@ def test_a_change_no_row_can_print_for_one_reason_is_no_column():
     assert [c["text"] for c in yb["headline"]["changes"]] == ["—", "−10.0%"]
 
 
+def _yd_nc_with_no_october_2024_change():
+    """Arkansas's pair row with no count in October 2024 beside county One's disaster month, and
+    North Carolina's county with a disaster month in October 2024 beside its Unassigned row, which
+    has no count in October 2025."""
+    inp = _inputs()
+    pair = (pl.col("source_unit_id") == "yd:pair") & (pl.col("month") == "2024-10") & (pl.col("measure") == "persons")
+    xi = (pl.col("source_unit_id") == "nc:001") & (pl.col("month") == "2024-10")
+    panel = inp.panel.with_columns(
+        value=pl.when(pair).then(None).otherwise(pl.col("value")),
+        flags=pl.when(pair).then(pl.lit(["not_reported"])).when(xi).then(pl.lit(["disaster_period"])).otherwise(pl.col("flags")))
+    fns, states = panel.filter(pl.col("source_id") == FNS), panel.filter(pl.col("source_id") != FNS)
+    recon = {st: reconcile(states.filter(pl.col("source_id") == st), fns, f).table for st, f in FIPS.items()}
+    return _build(replace(inp, panel=panel, reconciliation=recon), ["yd", "nc"])
+
+
+def test_a_change_no_row_can_print_is_no_column_whatever_the_rows_reasons():
+    # Arkansas: no row has a change from October 2024, one because the pair row has no count then
+    # and one because county One's is a disaster month. The column is left out and the note gives
+    # both reasons in one sentence, a missing count before an event.
+    site = _yd_nc_with_no_october_2024_change()
+    yd, nc = _persons(site, "yd"), _persons(site, "nc")
+    assert [r["change_12_pct"] for r in yd["rows"]] == [None, None]
+    assert yd["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+    assert yd["rows_caption"] == ("Counts are for October 2025. Changes are from July 2025. No change from October 2024 is printed "
+                                  "because there is no count for October 2024 or October 2024 is marked as a disaster period.")
+    # North Carolina: the county's October 2024 is a disaster month and the Unassigned row has no
+    # count in October 2025, so it has no change to print for any reason and the note gives the
+    # county's alone. The Unassigned row's dash from July 2025 keeps that column's sentence.
+    assert [r["change_12_pct"] for r in nc["rows"]] == [None, None] and nc["rows"][1]["value"] is None
+    assert nc["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+    assert nc["rows_caption"] == ("Counts are for October 2025. Changes are from July 2025. No change from October 2024 is printed "
+                                  "because October 2024 is marked as a disaster period. "
+                                  "A dash means the row has no complete count in one of the two months.")
+
+
 def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source():
     # Alabama's source sentence serves as the line under its name, and a row's page says the
     # part after ", from". A subtitle replaces a source sentence that says more, which the notes keep.
@@ -2983,6 +3018,14 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     assert oh["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
     assert oh["rows_caption"] == ("Counts are for October 2026. Changes are from July 2025. "
                                   "No change from October 2025 is printed because benefits for October 2025 were issued late.")
+    # Texas's November 2025 is the shutdown month in every row with a count in November 2026; the
+    # State Office row, with no count since September 2025, has no change to print either way.
+    tx = states["tx"]["by_measure"]["persons"]
+    if tx["headline"]["month"] == "2026-11":
+        assert tx["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
+        assert tx["rows_caption"] == ("Counts are for November 2026. Changes are from July 2025. No change from November 2025 is "
+                                      "printed because November 2025 is the government shutdown month. "
+                                      "A dash means the row has no complete count in one of the two months.")
     # No table of rows in any state has a column in which every cell is a dash.
     for st, page in states.items():
         for measure, bm in page["by_measure"].items():

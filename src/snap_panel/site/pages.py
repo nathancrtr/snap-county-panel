@@ -168,6 +168,11 @@ def change(rows: dict[str, Row], a: str, b: str) -> tuple[float | None, tuple[st
     return 100.0 * (rb.value / ra.value - 1.0), None
 
 
+# The kinds of `change`'s reasons in the order a table's note says them: a break, then a month
+# with no complete count, then a one-month event, as the sentence on what a dash means lists them.
+DASH_KINDS = ("break", "missing", "partial", "incomplete", "zero", "event")
+
+
 def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None) -> str:
     kind, m = reason
     if kind == "break":
@@ -1555,7 +1560,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
 
         # The table of the state's rows, in this measure, at the headline month.
         table, kinds = [], Counter()
-        why_of: dict[str, list[tuple[str | None, str | None]]] = defaultdict(list)  # a change's key -> each row's (kind, reason)
+        # a change's key -> each row's (kind, reason, whether the row has a count in the headline month)
+        why_of: dict[str, list[tuple[str | None, str | None, bool]]] = defaultdict(list)
         # A jump or dip every row carries is said from the state's count on each row, as each
         # row's own page says it (`unit_direction`), so the rows give one reason for it.
         wide = wide_months(unit_rows)
@@ -1570,7 +1576,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             u12 = u_chs[0]["pct"]
             ujul = u_chs[1]["pct"] if len(u_chs) > 1 else (u12 if u_chs[0]["from_month"] == BASELINE_MONTH else None)
             for c in u_chs:
-                why_of[c["key"]].append((c["reason_kind"], c["reason"]))
+                why_of[c["key"]].append((c["reason_kind"], c["reason"], latest is not None))
             pop = u["population_2025"]
             table.append({
                 "source_unit_id": uid, "value": latest, "change_12_pct": u12, "change_july_pct": ujul,
@@ -1582,20 +1588,23 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         heading, rows_noun = rows_heading(t_places, sum(1 for u in shown if u["is_place"] and u["county_fips"]), words,
                                           [city_word[u["source_unit_id"]] for u in shown if u["source_unit_id"] in city_word],
                                           len(shown) - t_places)
-        # A change no row can print, for one reason, is no column of dashes: the column is left
-        # out and the table's note says why, once (Alabama after its break, Oregon's July 2025,
-        # Ohio's October 2025).
+        # A change no row can print is no column of dashes: the column is left out and the
+        # table's note says why, once (Alabama after its break, Oregon's July 2025, Ohio's October
+        # 2025, Texas's November 2025). The reason is the one the rows with a count in the
+        # headline month give; a row with none has no change to print whatever its reason (Texas's
+        # State Office row). Where those rows give more than one, the note joins them with "or".
         spans = [("twelve_months", "change_12_pct", c12["from_month"])]
         if len(chs) > 1:
             spans.append(("july_2025", "change_july_pct", BASELINE_MONTH))
         columns, unprinted = [], []
         for key, column, a in spans:
-            reasons = {reason for _, reason in why_of[key]}
-            if why_of[key] and None not in reasons and len(reasons) == 1:
-                unprinted.append(f"No change from {month_name(a)} is printed because {reasons.pop()}.")
+            if why_of[key] and all(reason is not None for _, reason, _ in why_of[key]):
+                counted = [(kind, reason) for kind, reason, has in why_of[key] if has] or [(k, r) for k, r, _ in why_of[key]]
+                reasons = sorted(set(counted), key=lambda kr: (DASH_KINDS.index(kr[0]), kr[1]))
+                unprinted.append(f"No change from {month_name(a)} is printed because {words_list([r for _, r in reasons], 'or')}.")
                 continue
             columns.append({"key": column, "label": f"From {month_name(a)}", "from_month": a})
-            kinds.update(kind for kind, _ in why_of[key] if kind)
+            kinds.update(kind for kind, _, _ in why_of[key] if kind)
         dash_words = []
         if kinds.get("break"):
             dash_words.append(f"the two months are on either side of the {month_name(break_month)} break" if break_month
