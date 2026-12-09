@@ -294,7 +294,7 @@ waivers:
     subcounty: {"Litchfield County": [Barkhamsted town, Bridgewater town, Canaan town, Colebrook town, Cornwall town, Goshen town, Harwinton town, Litchfield town, Morris town, New Hartford town, New Milford town, Norfolk town, North Canaan town, Plymouth town, Roxbury town, Thomaston town, Torrington town, Warren town, Washington town, Winchester town, Woodbury town], "Tolland County": [Somers town]}
     confidence: high
     not_covered_confidence: high
-    note: "Table 1's 137 towns, counted against the Census town list, are every town of Fairfield, Hartford, New Haven, New London and Windham counties, 21 of Litchfield's 26, 1 of Tolland's 13 and none of Middlesex's 15 (decided 2026-12-08). With every town mapped, no unmapped area could make Litchfield, Middlesex or Tolland whole, so their rows are not covered at confidence high."
+    note: "Table 1's 137 towns, counted against the Census town list, are every town of Fairfield, Hartford, New Haven, New London and Windham counties, 21 of Litchfield's 26, 1 of Tolland's 13 and none of Middlesex's 15. The five whole counties are covered (decided 2026-12-08). With every town mapped, no unmapped area could make Litchfield, Middlesex or Tolland whole, so by this file's rule for not_covered_confidence their rows are not covered at confidence high."
     old_criterion: true
   - id: ct-fy2025
     state: CT

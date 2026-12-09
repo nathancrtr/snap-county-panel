@@ -158,6 +158,21 @@ def test_refuses_bad_county_name_and_count(tmp_path):
         _build(tmp_path, facts_text(waivers=bad))
 
 
+def test_refuses_a_town_count_for_a_county_that_is_not_whole(tmp_path):
+    bad = BASIC_WAIVERS.replace("  count: 2\n", '  count: 2\n  whole_by_towns: {"Gamma County": 3}\n')
+    assert bad != BASIC_WAIVERS
+    with pytest.raises(FactsError, match="whole_by_towns names"):
+        _build(tmp_path, facts_text(waivers=bad))
+
+
+def test_refuses_an_earlier_approval_that_is_not_earlier(tmp_path):
+    for extra in ("  signed: 2025-06-01\n  first_approved: 2025-06-01\n", "  first_approved: 2025-05-01\n"):
+        bad = BASIC_WAIVERS.replace("  count: 2\n", "  count: 2\n" + extra)
+        assert bad != BASIC_WAIVERS
+        with pytest.raises(FactsError, match="first_approved must be earlier than signed"):
+            _build(tmp_path, facts_text(waivers=bad))
+
+
 def test_refuses_status_lists_that_do_not_partition(tmp_path):
     text = facts_text(waivers=BASIC_WAIVERS).replace("statewide: [NV], partial: [OH]", "statewide: [NV, OH], partial: [OH]")
     with pytest.raises(FactsError, match="partition"):
