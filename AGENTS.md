@@ -295,8 +295,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   `persons_children`), carries `derived`; the parser's docstring gives the
   formula. So does a combined unit the parser keeps whole after the source
   splits it: Ohio prints Defiance and Paulding as two rows from September
-  2026, and the panel adds them back into `oh:def_paulding`, without
-  emitting the two counties as units (decided 2026-12-03;
+  2026, after the two counties' agencies separated on July 1, 2026, and the
+  panel adds them back into `oh:def_paulding`, without emitting the two
+  counties as units (decided 2026-12-03, confirmed 2026-12-08;
   `docs/sources/oh.md`, section 3).
 - A district that spans counties (New York City) has `county_fips` null and
   its members listed in the crosswalk module. Do not allocate it across
