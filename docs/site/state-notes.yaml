@@ -539,10 +539,13 @@ oh:
   checked: 2026-12-04
   ratio_leads: true
   source: "83 counties and two combined units, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars match; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
+  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars are within 2.2 percent of FNA's apart from October to December 2025; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
   series: "Ohio's report month is the issuance month, which may be one month before the benefit month."
   source_words: "83 counties and two rows that each combine several counties, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025, while its issuance dollars match FNA's. The cause is unconfirmed."
+  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025. Its issuance dollars are within 2.2 percent of FNA's except from October to December 2025. Ohio issued November 2025's benefits in November instead of October, so its October dollars are under a tenth of FNA's and its November dollars nearly twice FNA's; December's are 3.8 percent below. The cause of the difference in people and households is unconfirmed."
+  # The page draws no dollars, so ratio_check cannot read them. The dollar figures are from
+  # reconciliation_oh.parquet (benefits_usd, compared from oh:state) as built 2026-12-04:
+  # 0.978 to 1.016 outside October to December 2025, then 0.088, 1.857 and 0.962.
   ratio_check:
     persons: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
     households: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]
