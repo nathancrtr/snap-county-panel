@@ -14,7 +14,10 @@ counties.
 ## In brief
 
 South Dakota (dashboard, 64 months, 2021-07 to 2026-10; 39 Wayback PDFs, 2023-01 to 2026-03,
-as the check) takes the Power BI dashboard as its series (decided 2026-10-15). The dashboard serves one live
+as the check) takes the Power BI dashboard as its series (decided 2026-10-15). Its inventory
+status is `confirmed` because code reaches the series through the dashboard's query
+endpoint, though the report offers no file and no export (decided 2026-12-08, the rule in
+`AGENTS.md` that Montana's status follows). The dashboard serves one live
 version of the whole series, so each `fetch sd` stores every month again and the panel's
 rows carry the date of the latest pull. No past month has been seen to change. The three
 archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,

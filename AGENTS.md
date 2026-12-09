@@ -128,7 +128,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
   is the key every raw file, log line and panel row carries. Add a row before
   fetching a new source. `registry.py` is strict: unknown columns, statuses or
-  duplicate ids raise.
+  duplicate ids raise. A dashboard with no file and no working export has
+  status `confirmed` once code reaches its series through the dashboard's own
+  query endpoint, as South Dakota's Power BI report and Montana's Tableau view
+  are reached (decided 2026-12-08).
 - The federal agency is the FNA, USDA's Food and Nutrition Administration,
   the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
   Prose, the page and the dictionary say FNA; identifiers (`fns`, the `fns_`
