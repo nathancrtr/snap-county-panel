@@ -196,8 +196,12 @@ def unprinted_sentence(month: str, reasons: list[str]) -> str:
     return f"No change from {month_name(month)} is printed because in each row {words_list(reasons, 'or')}."
 
 
-def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None) -> str:
+def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None,
+                 copied: dict[str, CopiedRow] | None = None) -> str:
+    """copied: the row's own months left out as copies (`copied_rows`), which say so."""
     kind, m = reason
+    if kind == "partial" and m in (copied or {}):
+        return copy_reason(copied[m])
     if kind == "break":
         return f"the two months are on either side of the {month_name(m)} break" if m else "the two months are in different series"
     if kind == "missing":
@@ -216,7 +220,8 @@ NO_BASE = "there is no month to measure the change from"
 NO_SHARED_MONTH = "no month has both the state's count and FNA's"
 
 
-def change_or_reason(rows: dict[str, Row], a: str | None, b: str, direction=None) -> tuple[float | None, str | None]:
+def change_or_reason(rows: dict[str, Row], a: str | None, b: str, direction=None,
+                     copied: dict[str, CopiedRow] | None = None) -> tuple[float | None, str | None]:
     """The one rule for every change this site writes, on a page or in a data file
     (`site/data.py` calls it for each change in a state's and a unit's file): the percent
     change from month a to month b, or None and the reason in the words the page prints beside
@@ -226,13 +231,15 @@ def change_or_reason(rows: dict[str, Row], a: str | None, b: str, direction=None
     if a is None:
         return None, NO_BASE
     pct, why = change(rows, a, b)
-    return pct, reason_words(why, rows, direction) if why else None
+    return pct, reason_words(why, rows, direction, copied) if why else None
 
 
-def changes(rows: dict[str, Row], hm: str, direction=None) -> list[dict]:
+def changes(rows: dict[str, Row], hm: str, direction=None, copied: dict[str, CopiedRow] | None = None) -> list[dict]:
     """The changes printed beside a count for month hm: from twelve months earlier and, where
     that is another month and hm is after it, from July 2025. direction: the series that says
-    whether an event month is a jump or a dip (`unit_direction`), where it is not rows'."""
+    whether an event month is a jump or a dip (`unit_direction`), where it is not rows'.
+    copied: a row's own months left out as copies, whose reason says so, as `change_or_reason`'s
+    does for the same row in its file."""
     y12 = add_months(hm, -12)
     spans = [("twelve_months", y12)]
     if y12 != BASELINE_MONTH and hm > BASELINE_MONTH:
@@ -243,7 +250,7 @@ def changes(rows: dict[str, Row], hm: str, direction=None) -> list[dict]:
         out.append({
             "key": key, "from_month": a, "to_month": hm, "pct": pct, "text": signed_pct(pct),
             "label": f"{month_name(a)} to {month_name(hm)}",
-            "reason": reason_words(why, rows, direction) if why else None,
+            "reason": reason_words(why, rows, direction, copied) if why else None,
             "reason_kind": why[0] if why else None,
         })
     return out
@@ -881,6 +888,116 @@ def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dic
 PARTIAL_WORDS = {"some": "{n} of {total} {many} have a count this month", "none": "No {one} has a count this month"}
 
 
+@dataclass(frozen=True)
+class CopiedRow:
+    """A row the source printed as a copy of another of its rows and the parser left out, null
+    with `source_defect` and `partial_month` (California's CF 256, decided 2026-12-08), as
+    `copied_rows` in state-notes.yaml names it: the month of the row it repeats and, where its
+    benefit issuances excluding replacements (the CF 256's Item 10) were multiplied, by how
+    much."""
+    unit: str
+    name: str
+    month: str
+    copies: str
+    issuances_times: int | None
+
+
+def copied_rows(st: str, notes: dict, names: dict[str, str]) -> dict[str, list[CopiedRow]]:
+    """month -> the rows state-notes.yaml `copied_rows` names in it. names: unit -> the name a
+    page prints for it."""
+    out: dict[str, list[CopiedRow]] = defaultdict(list)
+    for unit, months in (notes.get("copied_rows") or {}).items():
+        if unit not in names:
+            raise PageError(f"[{st}] state-notes.yaml copied_rows names {unit}, which is no row of the state")
+        for m, said in months.items():
+            where = f"[{st}] state-notes.yaml copied_rows {unit} {m}"
+            if set(said) - {"copies", "issuances_times"} or "copies" not in said:
+                raise PageError(f"{where} gives {sorted(said)}; it takes copies and issuances_times")
+            times = said.get("issuances_times")
+            if not (MONTH_KEY.fullmatch(str(m)) and MONTH_KEY.fullmatch(str(said["copies"])) and str(said["copies"]) != str(m)):
+                raise PageError(f"{where}: the month and the month it copies must be two months, YYYY-MM")
+            if times is not None and (not isinstance(times, int) or isinstance(times, bool) or times < 2):
+                raise PageError(f"{where}: issuances_times must be a whole number above 1")
+            out[str(m)].append(CopiedRow(unit, names[unit], str(m), str(said["copies"]), times))
+    return dict(out)
+
+
+def own_copied_rows(st: str, notes: dict, unit: str, name: str) -> dict[str, CopiedRow]:
+    """month -> one row's own months that state-notes.yaml `copied_rows` names."""
+    said = {unit: (notes.get("copied_rows") or {}).get(unit) or {}}
+    return {m: c for m, cs in copied_rows(st, {"copied_rows": said}, {unit: name}).items() for c in cs}
+
+
+MONTH_KEY = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
+
+
+def _copy_of(c: CopiedRow) -> str:
+    return f"as a copy of its {month_name(c.copies)} row" + (
+        f", with its benefit dollars multiplied by {c.issuances_times}" if c.issuances_times else "")
+
+
+def copies_sentence(copies: dict[str, list[CopiedRow]]) -> str:
+    """The notes page's words for a state's rows left out as copies."""
+    rows = sorted((c for cs in copies.values() for c in cs), key=lambda c: (c.month, c.name))
+    printed = words_list([f"{c.name}'s {month_name(c.month)} row {_copy_of(c)}" for c in rows])
+    tail = ("It is left out, so no state total is printed for that month and the month is not compared with FNA's count."
+            if len(rows) == 1 else
+            "Each is left out, so no state total is printed for those months and they are not compared with FNA's count.")
+    return f"The report prints {printed}. {tail}"
+
+
+def copies_in_glossary(entries: list[dict], state_docs: list[dict], notes: dict[str, dict]) -> list[dict]:
+    """The glossary with the incomplete month's other cause said where a state has one: a row
+    left out as a copy (`copied_rows`), whose month no row is absent from."""
+    said = []
+    for doc in state_docs:
+        months = sorted(copied_rows(doc["source_id"], notes.get(doc["source_id"]) or {},
+                                    {u["source_unit_id"]: u["county_name"] or u["name"] for u in doc["units"]}))
+        if months:
+            said.append(f"{doc['name']}'s {month_list(months)}")
+    if not said:
+        return entries
+    extra = (f" In {words_list(said)} a county's row printed as a copy of another row is left out instead, and the month is "
+             f"incomplete for that reason.")
+    return [{**e, "text": e["text"] + extra} if "partial_month" in e["codes"] else e for e in entries]
+
+
+def copy_phrase(c: CopiedRow) -> str:
+    """A month table's note for a month in which the row is left out as a copy."""
+    return f"The report prints {c.name}'s row {_copy_of(c)}, and the row is left out"
+
+
+def copy_reason(c: CopiedRow) -> str:
+    """Why no change is printed to or from the row's copied month, after "A dash is printed because"."""
+    return f"the report prints {c.name}'s {month_name(c.month)} row {_copy_of(c)}"
+
+
+COPY_FLAGS = frozenset({"source_defect", "partial_month"})
+
+
+def check_copied_rows(st: str, measure: str, copies: dict[str, list[CopiedRow]], unit_rows: dict[str, dict[str, Row]]) -> None:
+    """Refuses a `copied_rows` entry whose row is not null with `source_defect` and
+    `partial_month` that month, and a row that is, unnamed: the page would otherwise say a
+    county did not report, or name a copy the panel does not leave out."""
+    named = {(c.unit, m) for m, cs in copies.items() for c in cs}
+    for unit, m in sorted(named):
+        r = unit_rows.get(unit, {}).get(m)
+        if r is None or r.value is not None or not COPY_FLAGS <= r.flags:
+            raise PageError(f"[{st}] state-notes.yaml copied_rows names {unit} {m}, whose {measure} row is not null with "
+                            f"{sorted(COPY_FLAGS)}")
+    for unit, rows in unit_rows.items():
+        for m, r in rows.items():
+            if r.value is None and COPY_FLAGS <= r.flags and "not_reported" not in r.flags and (unit, m) not in named:
+                raise PageError(f"[{st}] {unit} {m}: the {measure} row is left out as a source defect in a partial month; "
+                                f"name it in state-notes.yaml copied_rows")
+
+
+def copy_months(copies: dict[str, list[CopiedRow]], rows: dict[str, Row]) -> set[str]:
+    """The months of a state's series that are partial only because a row was left out as a
+    copy: a named copy in the month and no row of the month absent (`not_reported`)."""
+    return {m for m in copies if m in rows and "partial_month" in rows[m].flags and "not_reported" not in rows[m].flags}
+
+
 def partial_phrase(st: str, notes: dict, words: dict[str, str], counted: int, own: int, total: int) -> str:
     said = {**PARTIAL_WORDS, **(notes.get("partial") or {})}
     how = said.pop("count", "any")
@@ -892,10 +1009,13 @@ def partial_phrase(st: str, notes: dict, words: dict[str, str], counted: int, ow
 
 def _month_table(st: str, name: str, measure: str, words: dict[str, str], series_months: list[dict], unit_rows: dict[str, dict[str, Row]],
                  unit_names: dict[str, str], files_of: dict[tuple[str, str], list[int]], all_places: bool, notes_yaml: dict,
-                 fns_files: list[int], unfiled: Collection[str] = frozenset()) -> tuple[list[dict], str | None]:
+                 fns_files: list[int], unfiled: Collection[str] = frozenset(),
+                 copies: dict[str, list[CopiedRow]] | None = None) -> tuple[list[dict], str | None]:
     """The state's series as a table, newest month first: the two counts, the difference in
     percent, the row's notes in words, how many of the state's rows have a count, and the files
-    the month was read from. A month with no count on either side has no row.
+    the month was read from. A month with no count on either side has no row. A month partial
+    only because a row was left out as a copy (`copied_rows`) says so of the row, where another
+    would say how many rows have a count, which reads as rows that did not report.
 
     A month's notes say only what changes how that month's statewide count reads. A phrase
     that concerns one of the state's rows, or how some of them are computed, is that row's
@@ -941,6 +1061,10 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
         for f in r["flags"]:
             phrase = flag_phrase(f, **words)
             if f == "partial_month":
+                here = (copies or {}).get(m, [])
+                if here and "not_reported" not in r["flags"]:
+                    notes.extend(p for p in map(copy_phrase, here) if p not in notes)
+                    continue
                 phrase = partial_phrase(st, notes_yaml, words, counted[m], own[m], n_rows[m])
             elif f == "not_reported":
                 if "partial_month" in r["flags"]:
@@ -1348,30 +1472,58 @@ def point_labels(rows: dict, start: str, end: str, direction=None) -> list[dict]
     return sorted(out, key=lambda r: r["month"])
 
 
-def gap_note(name: str, rows: dict, words: dict, start: str | None = None) -> str | None:
+def gap_note(name: str, rows: dict, words: dict, start: str | None = None, copies: Collection[str] = (),
+             copy_whose: str | None = None) -> str | None:
     """What a chart says of the gaps in its line, in the view that starts at `start` (None: all
     its months): how many months between the first and the last it draws in that view are not
-    drawn, and why. A month is of one of three kinds, tested in this order: no archived file
+    drawn, and why. A month is of one of four kinds, tested in this order: no archived file
     holds the {one}'s count (`NO_FILE`; a month in which no {one} has an archived report is of
-    this kind, whatever else it carries), the source printed no count, or not every {one} has a
-    count (`partial_month`, Indiana, whose reports come county by county). None where the view
-    has no such month.
+    this kind, whatever else it carries), a row of the month was printed as a copy and left out
+    (`copies`, the months `copy_months` gives, or a row's own copied month; `copy_whose` says
+    whose row, "its" on the row's own page and a {one}'s by default), not every {one} has a
+    count (`partial_month`, Indiana, whose reports come county by county), or the source
+    printed no count. None where the view has no such month.
 
-    The words fit `EVENT_NOTE_WORDS` by construction for a name of up to `GAP_NAME_WORDS` words
-    and a row word of up to two ("planning region"): one kind is one sentence of at most 17 words
-    after the name; two or three are a sentence of seven words after the name, giving the total,
-    and one of at most 24 giving the kinds. The refusal below is the backstop."""
+    Without the copy kind the words fit `EVENT_NOTE_WORDS` by construction for a name of up to
+    `GAP_NAME_WORDS` words and a row word of up to two ("planning region"): one kind is one
+    sentence of at most 17 words after the name; two or three are a sentence of seven words after
+    the name, giving the total, and one of at most 24 giving the kinds. With it they fit for one
+    or two kinds, and for three with a one-word row word; three kinds with a two-word row word can
+    run past the limit, and all four kinds do, and the refusal below then stops the build. No state has a copy
+    beside another kind today."""
     view = {m: r for m, r in rows.items() if start is None or m >= start}
     drawn = sorted(m for m, r in view.items() if r.usable and r.value is not None)
     if not drawn:
         return None
+    return _gap_sentences(name, view, [m for m, r in view.items() if drawn[0] < m < drawn[-1] and not r.usable], words, copies,
+                          copy_whose)
+
+
+def index_gap_note(state_name: str, index: dict, srows: dict, words: dict, copies: Collection[str] = ()) -> str | None:
+    """What the county page's "Compared with <state>" view says where the state's line has no
+    point in a month the row's own line has one (California's April and June 2025, where a
+    county's row was left out as a copy and the other counties keep the month): the gap note's
+    sentence about the state's line, counting every month of the view in which the state's line
+    has no point, since a reader counts every break in it (Solano's own copied month among them on
+    Solano's page). None where there is no such month."""
+    pairs = list(zip(index["months"], index["unit"], index["state"]))
+    if not any(u is not None and s is None for _, u, s in pairs):
+        return None
+    return _gap_sentences(state_name, srows, [m for m, _, s in pairs if s is None], words, copies, None)
+
+
+def _gap_sentences(name: str, rows: dict, months: list[str], words: dict, copies: Collection[str], copy_whose: str | None) -> str | None:
     one = words["one"]
-    unfiled, unpublished, partial = [], [], []
-    for m, r in view.items():
-        if not drawn[0] < m < drawn[-1] or r.usable:
+    whose = copy_whose or f"{'an' if one[0] in 'aeiou' else 'a'} {one}'s"
+    unfiled, unpublished, partial, copied = [], [], [], []
+    for m in months:
+        r = rows.get(m)
+        if r is None:
             continue
         if r.value is None and r.unfiled:
             unfiled.append(m)
+        elif m in copies:
+            copied.append(m)
         elif "partial_month" in r.flags:
             partial.append(m)
         elif r.value is None and "not_reported" in r.flags:
@@ -1381,6 +1533,7 @@ def gap_note(name: str, rows: dict, words: dict, start: str | None = None) -> st
     kinds = [(n, said, of) for n, said, of in (
         (len(unfiled), f"with no archived {one} report", "{n} {have} no archived %s report" % one),
         (len(unpublished), "with no published count", "{n} {have} no published count"),
+        (len(copied), f"in which {whose} row is a copy", "in {n} %s row is a copy" % whose),
         (len(partial), f"in which not every {one} has a count", "in {n} not every %s has a count" % one)) if n]
     if not kinds:
         return None
@@ -1483,6 +1636,11 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     units = doc["units"]
     is_place = {u["source_unit_id"]: u["is_place"] for u in units}
     unit_names = {u["source_unit_id"]: u["name"] for u in units}
+    copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in units})
+    copies_of: dict[str, dict[str, CopiedRow]] = defaultdict(dict)  # unit -> its own copied months
+    for cs in copies.values():
+        for c in cs:
+            copies_of[c.unit][c.month] = c
     docs_by_id = {d["source_unit_id"]: d for d in unit_docs.values()}
     files, files_of = _files_index(st, unit_docs, file_facts(fetches))
     population = state_population(st, units, county_population)
@@ -1513,9 +1671,11 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         mw = MEASURE_WORDS[measure]
         series_months = doc["series"][measure]["months"]
         rows = state_rows(series_months, unfiled_of.get(measure, ()))
+        copied = copy_months(copies, rows)
         unit_rows = {uid: path_rows(d["paths"][measure], unfiled_months(d["months"], measure)) for uid, d in docs_by_id.items()
                      if measure in d["paths"]}
         rows_of[measure], unit_rows_of[measure] = rows, unit_rows
+        check_copied_rows(st, measure, copies, unit_rows)
         _gather(facts, measure, unit_rows)
         hm = headline_month(rows)
         if hm is None:
@@ -1568,7 +1728,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         note_bits.insert(0, event_note(rows, start, end, words, direction))
         chart = {
             "title": f"{mw['title']} in {name}, by month",
-            **view_notes(lambda view: gap_note(name, rows, words, view), note_bits, start),
+            **view_notes(lambda view: gap_note(name, rows, words, view, copied), note_bits, start),
             "start": start, "end": end, "since_2023": start < SINCE,
             "lines": ([f"{name}'s count", "FNA's count"] if fns_drawn else [f"{name}'s count"]),
             "rules": [r for r in rules if start <= r["month"] <= end],
@@ -1576,7 +1736,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         }
 
         months, months_note, gone = _month_table(st, name, measure, words, series_months, unit_rows, unit_names, files_of,
-                                                 all(is_place.values()), notes, [], unfiled_of.get(measure, ()))
+                                                 all(is_place.values()), notes, [], unfiled_of.get(measure, ()),
+                                                 {m: c for m, c in copies.items() if m in copied})
         facts.gone += [g for g in gone if g not in facts.gone]
         for r in months:
             r["fns_files"] = (fna_file_of or {}).get(r["month"], []) if r["fns_value"] is not None else []
@@ -1595,7 +1756,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                 continue
             at = own.get(hm)
             latest = at.value if at else None
-            u_chs = changes(own, hm, unit_direction(own, rows, wide))
+            u_chs = changes(own, hm, unit_direction(own, rows, wide), copies_of.get(uid))
             u12 = u_chs[0]["pct"]
             ujul = u_chs[1]["pct"] if len(u_chs) > 1 else (u12 if u_chs[0]["from_month"] == BASELINE_MONTH else None)
             for c in u_chs:
@@ -2061,6 +2222,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         raise PageError(f"[{st}] {unit_doc['source_unit_id']} has no measure the page draws")
     # Its residents are no share's denominator where another row serves the same county.
     pop = None if shared else unit_doc["population_2025"]
+    copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in state_doc["units"]})
+    # The row's own months left out as copies: each says so, in place of the flags' words.
+    mine = {c.month: c for cs in copies.values() for c in cs if c.unit == unit_doc["source_unit_id"]}
     by_measure = {}
     for measure in measures:
         mw = MEASURE_WORDS[measure]
@@ -2070,6 +2234,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         month_notes: dict[str, list[str]] = {}
         direction = unit_direction(own, srows, (wide or {}).get(measure, set()), state_name)
         for m, r in sorted(own.items()):
+            if m in mine and r.value is None:
+                month_notes[m] = [copy_phrase(mine[m])]
+                continue
             for f in sorted(r.flags):
                 phrase = NO_FILE.format(whose=f"{title}'s") if f == "not_reported" and r.unfiled else flag_phrase(f, **words)
                 phrase = directed(phrase, [m], direction) if phrase else phrase
@@ -2088,7 +2255,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note,
                                    "months_once": months_once}
             continue
-        chs = changes(own, hm, direction)
+        chs = changes(own, hm, direction, mine)
         s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
         share = 100.0 * value / pop if measure == "persons" and pop else None
@@ -2108,7 +2275,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
             "sentence": sentence,
             "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
-                      **view_notes(lambda view: gap_note(title, own, words, view), [event_note(own, start, end, words, direction)], start),
+                      **view_notes(lambda view: gap_note(title, own, words, view, [m for m in mine if own.get(m) and own[m].value is None], "its"),
+                                   [event_note(own, start, end, words, direction)], start),
                       "point_labels": point_labels(own, start, end, direction)},
             "index": index,
             "month_notes": month_notes,
@@ -2117,6 +2285,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         }
         if index:
             index.update(compared_marks(own, index, by_measure[measure]["chart"]["point_labels"], words, direction))
+            state_gap = index_gap_note(state_name, index, srows, words, copy_months(copies, srows))
+            if state_gap:
+                index["note"] = " ".join(n for n in (state_gap, index["note"]) if n)
 
     facts = []
     if unit_doc["county_fips"]:
@@ -2878,16 +3049,31 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
 
     events = []
     breaks = "series_break" in seen
+    copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in doc["units"]})
     for f in (f for f in FLAGS if f in seen and FLAGS[f][0] in ("event", "band", "coverage", "note")):
         if f in NOT_LISTED or (f == "before_series_break" and breaks):
             continue  # the break's own entry says which months are not drawn
         e = by_code[f]
         months = sorted(seen[f])
+        if f == "source_defect" and copies and set(months) <= set(copies):
+            continue  # every such month is a row left out as a copy, which its own event says
         few = len(months) <= 3
         text = e["text"]
         if f == "series_break":
             said = [page["by_measure"][m]["break_sentence"] for m in measures if page["by_measure"][m]["break_sentence"]]
             text = facts.break_note or " ".join(dict.fromkeys(said)) or text
+        elif f == "partial_month" and copies and set(months) & set(copies):
+            # California's April and June 2025: a row printed as a copy and left out, which the
+            # glossary's words (counties absent) would misdescribe.
+            said = copies_sentence(copies)
+            rest = [m for m in months if m not in copies]
+            # Where other months are partial too, the glossary's words are said of those months only.
+            text = f"{text} This applies to {month_list(rest)}. {said}" if rest else said
+            if not rest:
+                term = "A row printed as a copy" if sum(map(len, copies.values())) == 1 else "Rows printed as copies"
+                events.append({"id": f"{st}-{f.replace('_', '-')}", "title": f"{term}, {month_list(months)}" if few else term,
+                               "months": months, "text": text})
+                continue
         elif _names_another_state(text, name):
             # The glossary's words are another state's facts (Florida's hurricanes); say only
             # what the flag marks.
@@ -3069,7 +3255,7 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
                       {"text": " that links to each one's notes, and "},
                       {"text": "the terms the month tables use", "anchor": "terms"}, {"text": "."}],
         "states": states,
-        "glossary": glossary(dictionary_flags),
+        "glossary": copies_in_glossary(glossary(dictionary_flags), state_docs, notes),
         "glossary_intro": "The terms the month tables use, with the name each has in the download in parentheses.",
         "band": dict(SHUTDOWN),
     }

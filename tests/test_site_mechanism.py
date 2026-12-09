@@ -267,8 +267,11 @@ def test_california_renewal_cohorts(blocks):
                       "ca_renewals": "2024-07", "ca_timeliness": "2025-07", "nc_timeliness": "2025-07"}
     assert blocks["ca"]["ca_flows"]["rows"][0]["period"] == "2025-01"
     assert not rows["2026-01"]["drawn"] and rows["2026-01"]["missing_units"] == ["ca:39"]  # San Joaquin
-    # June 2026 is not drawn (Contra Costa's row is a source defect); February stays complete.
-    assert [r["period"] for r in p["rows"] if r["incomplete"]] == ["2026-03", "2026-04", "2026-05"]
+    # June 2026 is not drawn (Contra Costa's row is a source defect), nor March 2025 and March
+    # 2026 (Sacramento's rows print Ventura's); February stays complete.
+    for period in ("2025-03", "2026-03", "2026-06"):
+        assert not rows[period]["drawn"] and rows[period]["flags"] == ["source_defect"], period
+    assert [r["period"] for r in p["rows"] if r["incomplete"]] == ["2026-04", "2026-05"]
     # In the cohorts drawn, 25 to 32 percent did not submit and 7.4 to 10.0 percent of submitters were found ineligible.
     drawn = [r["values"] for r in p["rows"] if r["drawn"]]
     assert all(24.5 <= v["not_submitted_share_pct"] <= 32.5 for v in drawn)

@@ -95,7 +95,7 @@ FIELDS: dict[str, str] = {
 
 FLAGS: dict[str, tuple[str, str]] = {
     # coverage
-    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA."),
+    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA. In California's CF 256 it also marks a county row left out as a copy of another row, on that row and the state's own row only."),
     "not_reported": ("coverage", "The cell has no figure, so the value is null, not zero: the file the row cites does not print one, or, where the row cites no file (raw_sha256 is null), no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
     "before_series_break": ("coverage", "The month falls before a series break that precedes the July 2025 baseline, so it is not comparable with the baseline."),

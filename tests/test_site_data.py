@@ -177,6 +177,25 @@ def test_partial_month_is_not_usable_and_carries_no_ratio():
     assert june["fns_change_pct"] == pytest.approx(-1.333333, abs=1e-6)
 
 
+def test_a_unit_keeps_its_month_where_only_another_units_row_is_partial():
+    # California's April and June 2025 (decided 2026-12-08): one unit's count nulled as a copy,
+    # with partial_month on that row and the state's own, and the other rows unmarked. Here
+    # August 2025: xa:003 null and flagged, xa:001 (900) and xa:900 (100) left as they are.
+    xa = {u: (c, dict(by)) for u, (c, by) in XA.items()}
+    xa["xa:003"][1]["2025-08"] = (None, ("source_defect", "partial_month"))
+    inp = _inputs(xa=xa)
+    doc, units = build_state(inp, "xa", build_national(inp))
+    aug = _month(doc["series"]["persons"], "2025-08")
+    assert aug["state_value"] is None and aug["usable"] is False and aug["ratio"] is None
+    path = {r["month"]: r for r in units["001"]["paths"]["persons"]}["2025-08"]
+    # 900 / 1000 - 1 = -10 percent, from July 2025 as in any other month.
+    assert path["usable"] is True and path["value"] == 900
+    assert path["change_pct"] == pytest.approx(-10.0) and path["change_reason"] is None
+    assert path["state_change_pct"] is None
+    beta = {r["month"]: r for r in units["003"]["paths"]["persons"]}["2025-08"]
+    assert beta["usable"] is False and beta["value"] is None and beta["change_pct"] is None
+
+
 def test_deviation_small_threshold_and_a_unit_with_no_place():
     doc, units = _state_doc("xa")
     u = {r["source_unit_id"]: r for r in doc["units"]}
