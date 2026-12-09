@@ -1196,8 +1196,8 @@ are drawn, event months among them, and marked (`index.note`,
     `license` is the footer's license sentence (`text`, with the `link`
     text in it and its `url`), refused when `CITATION.cff` lists a license
     the sentence does not name. Its `links` give where the page's links to
-    source files and the methods go on GitHub (*Links out of the page*,
-    below). The footer also gives the contact address,
+    source files and the methods go on GitHub, and on the deploy that it
+    is the deploy (*Links out of the page*, below). The footer also gives the contact address,
     `hi@nthncrtr.com`, and the link to the report form (*Reporting a
     number*). The citation and the license are printed there only, on the
     home page too.
@@ -1251,46 +1251,55 @@ are drawn, event months among them, and marked (`index.note`,
   `data/site/`, to an archived source file (the month tables' Source file
   column, a table's note naming its one file, and the sentences naming
   FNA's file under the home page's chart and table and a state's month
-  table) and to `docs/methods.md` (the home page's *Get the data*). A deploy
-  holds neither, so each goes to GitHub at the commit the build read:
-  a source file to
-  `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`
-  and the methods to
-  `https://github.com/nathancrtr/snap-county-panel/blob/<commit>/docs/methods.md`
-  (decided 2026-12-04). Served from a checkout, they open the local copy,
-  as before. `/blob/` is GitHub's page for the file, which shows a PDF or
-  a CSV, gives a workbook's download button and names the commit and the
-  path; `/raw/` would hand over the bytes with none of that. Each part of
-  a path is escaped (California's file names carry spaces and one Texas
-  name an "="). A row with no archive path has no link, as before.
+  table) and to `docs/methods.md` (the home page's *Get the data*). The
+  deploy holds neither. On the deploy a source file links to the archive
+  repository on GitHub at the archive commit the build read, and the
+  methods link to the code repository on GitHub; served from a checkout,
+  the links open the local copy; and while the archive repository is
+  private, a page with source links says in one line that the archive
+  opens with the dataset's release (decided 2026-12-04). Built so:
+  - *The addresses.* A source file is
+    `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`,
+    each part of the path escaped (file names in California, Indiana,
+    Kansas and Massachusetts carry spaces, and one in Texas an "="). The
+    archive commit pins the address to the bytes the build read; a
+    rewrite of the archive's history would end every address published
+    before it. The methods is
+    `https://github.com/nathancrtr/snap-county-panel/blob/main/docs/methods.md`:
+    the branch, not a commit, so no build names a commit GitHub does not
+    yet hold. A row with no archive path has no link, as before, and a name
+    with no address to link prints as text.
   - *Where the addresses come from.* A full `site data` writes them to
     `manifest.json` as `links`: `archive`, the address a path under
     `data/raw/` is added to (the commit checked out at `data/raw`, which is
     what the build read, and the repository `.gitmodules` names), `code`,
-    the one a path of this repository is added to (HEAD, and
-    `CITATION.cff`'s `repository-code`), and `archive_note`. Where the
-    archive commit does not hold, as committed, every file the JSON links
-    (a fetch not yet committed to the archive), `archive` is null, the
-    build says how many files and names the first, and the page links
-    those files only where it is served from a checkout. Outside git both
-    are null. `scripts/deploy-site.sh` refuses a build whose `links` do not
-    name HEAD and the archive commit HEAD pins.
-  - *How the page knows where it is.* `site/links.js` asks once per page
-    load whether a local copy answers beside the page, with a HEAD request
-    for `../data/raw/fetch_log.jsonl` and one for `../docs/methods.md`. A
-    copy that answers is linked; otherwise the manifest's address is;
-    with neither the file's name is printed without a link. The page
-    reads no hostname and the deploy writes no marker, so a checkout
-    served without its archive links the archive on GitHub, and a copy of
-    `data/site/` served anywhere else does too. On the deploy the two
-    requests answer 404 on every load, which a browser's console lists.
-  - *The archive's line.* While the archive repository is private a link
-    to it answers GitHub's "not found", so where a page's archive links go
-    to GitHub it prints `archive_note`, one sentence, once: under the
-    country chart's source on the home page and above a state's or a
-    county's month table, where a reader meets the first
-    source link. The sentence is `ARCHIVE_NOTE` in
-    `src/snap_panel/site/words.py`; at the first release it is set to None
+    the one a path of this repository is added to (`CITATION.cff`'s
+    `repository-code`, at `main`), and `archive_note`. Where the archive
+    commit does not hold, as committed, every file the JSON links (a fetch
+    not yet committed to the archive), or `data/raw` is not a git checkout
+    of its own, `archive` is null and the build says why; the page then
+    links those files only where it is served from a checkout.
+  - *How the page knows where it is.* `scripts/deploy-site.sh` refuses a
+    build whose `links` lack the code repository or name another archive
+    commit than the one HEAD pins, and adds `"deployed": true` to `links`
+    in the copy of `manifest.json` it uploads; the checkout's own manifest
+    is not changed, and nothing hashes it. A page whose manifest says so
+    (`site/links.js`, `linkPlan`) links GitHub and makes no request
+    outside `site/` and `data/site/`. Anywhere else it asks once per page
+    load, after the manifest has loaded, whether a local copy answers
+    beside it: a HEAD request for `../data/raw/fetch_log.jsonl` and one for
+    `../docs/methods.md`, each counted only when it answers 200 with
+    something other than HTML (a server that answers every address with
+    the page has no copy) within 1.5 seconds. A copy that answers is
+    linked, otherwise the manifest's address, and with neither the name
+    is printed without a link. So a checkout served without its archive
+    links the archive on GitHub, and the page reads no hostname.
+  - *The archive's line.* Where a page's archive links go to GitHub it
+    prints `archive_note` once: under the country chart's source on the
+    home page, and above a state's or a county's month table, where a
+    reader meets the first source link. The sentence is `ARCHIVE_NOTE` in
+    `src/snap_panel/site/words.py`, read by the build's check for banned
+    words; at the dataset's first public release it is set to None
     (`docs/BUILD.md`, *Releases*), and the page prints nothing in its
     place.
 

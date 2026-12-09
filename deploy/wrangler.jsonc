@@ -5,8 +5,8 @@
 {
   "name": "snap-county-panel",
   "compatibility_date": "2026-11-04",
-  // No public workers.dev address while the repository is private; the
-  // custom domain goes in `routes` when the page goes public. Preview URLs
+  // No public workers.dev address until the page goes public; the custom
+  // domain goes in `routes` then. Preview URLs
   // stay on: `deploy-site.sh` without --production uploads a version under
   // the alias `preview`. The Worker sits behind Cloudflare Access (set in
   // the dashboard), and an Access application for the `preview` hostname
