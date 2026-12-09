@@ -377,6 +377,15 @@ BANNED = re.compile(
     r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|\b(?:" + "|".join(map(re.escape, _CODE_NAMES)) + r")\b",
     re.IGNORECASE,
 )
+# The line a page prints beside its first links to archived files while those links go to an
+# archive repository that is still private (decided 2026-12-04). It goes into manifest.json as
+# `links.archive_note`, and the build refuses it with a banned word as it does any sentence.
+# Set it to None when the archive opens with the dataset's first public release (docs/BUILD.md,
+# *Releases*); the page then prints nothing in its place. It does not say "first release",
+# which the pages use for FNA's first print of a month.
+ARCHIVE_NOTE: str | None = ("The source files this page links to are kept in an archive that opens when this dataset is "
+                            "first released to the public, and until then GitHub answers their links with “not found”.")
+
 # Keys whose strings are identifiers, names as a source prints them, paths or code names kept
 # for the download, never sentences.
 NOT_SENTENCES = frozenset({
