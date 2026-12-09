@@ -140,7 +140,7 @@ class Inputs:
     combined: dict[str, list[dict]]  # source_id -> its geo features with `combined: true`: units, name, member_county_fips
     archive_paths: dict[str, list[str]]  # raw_sha256 -> repo-relative paths the fetch log stores it under
     built_from: dict
-    # The interim mechanism tables the timeliness panels read (site/mechanism.py): name -> frame.
+    # The interim mechanism tables a panel reads (site/mechanism.py; North Carolina's timeliness): name -> frame.
     mechanism_tables: dict[str, pl.DataFrame] = field(default_factory=dict)
     # state FIPS -> the end date of the waiver its counties lost in the headline window
     # (clock.waiver_ends over data/interim/abawd_waivers.parquet).
