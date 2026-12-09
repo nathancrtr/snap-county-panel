@@ -78,6 +78,15 @@ def test_fixture_is_the_archived_bytes_trimmed():
     assert m["from_archive"].startswith("data/raw/ca/")
 
 
+RENEWAL = {c.measure for c in CELLS if c.n <= 36}  # Items 1 to 16
+
+
+def _flags(measure: str, *before: str, after: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """A row's flags: `cohort_month` on the renewal rows only (decided 2026-12-09), then the
+    flag every CF 18 row carries."""
+    return (*before, *(("cohort_month",) if measure in RENEWAL else ()), "includes_state_funded", *after)
+
+
 def _dated(cell, printed: str) -> str:
     """The month a cell of a row printed in `printed` is dated by: Cells 1 to 36 four months earlier."""
     return {"2025-07": "2025-03", "2026-01": "2025-09", "2026-05": "2026-01", "2025-10": "2025-06",
@@ -108,11 +117,15 @@ def test_statewide_july_2025_every_cell(parsed):
         if cell.kind == "days":
             r = _mech(mech, "ca:state", cell.measure, _dated(cell, "2025-07"))
             assert r.value == pytest.approx(value) and r.unit == "days" and r.period_type == "month", cell  # openpyxl rewrote the fixture's floats to 15 digits
-            assert r.flags == ("state_total", "cohort_month", "includes_state_funded")
+            assert r.flags == _flags(cell.measure, "state_total")
         else:
             r = _one(counts, "ca:state", cell.measure, _dated(cell, "2025-07"))
             assert r.value == value, cell
-            assert r.flags == ("state_total", "cohort_month", "includes_state_funded")
+            assert r.flags == _flags(cell.measure, "state_total")
+    # The application and days-to-approve rows carry no cohort_month.
+    assert _one(counts, "ca:state", "churn_applications_disposed", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert _mech(mech, "ca:state", "adp_expedited_days_avg", "2025-07").flags == ("state_total", "includes_state_funded")
+    assert {r.measure for r in counts + mech if "cohort_month" in r.flags} == RENEWAL
     assert _one(counts, "ca:state", "renewals_due_sar7", "2025-03").county_fips is None
     # Cells 1 to 36 are the March 2025 cohort, Cells 37 to 68 July 2025 itself.
     assert {r.measure for r in counts if r.source_unit_id == "ca:state" and r.month == "2025-03"} == RENEWAL_MEASURES & set(COUNT_MEASURES)
@@ -148,7 +161,7 @@ def test_not_reporting_county_and_partial_month(parsed):
     m = _mech(mech, "ca:39", "renewals_late_days_lost_avg_rrr", "2025-09")
     assert m.value is None and m.flags == ("not_reported", "cohort_month", "includes_state_funded", "partial_month")
     m = _mech(mech, "ca:39", "adp_expedited_days_avg", "2026-01")
-    assert m.value is None and m.flags == ("not_reported", "cohort_month", "includes_state_funded", "partial_month")
+    assert m.value is None and m.flags == ("not_reported", "includes_state_funded", "partial_month")
     assert _one(counts, "ca:39", "churn_applications_disposed", "2026-01").flags[0] == "not_reported"
     # partial_month is on the September 2025 cohort's renewal rows and January 2026's other rows, every one of them.
     partial = {(r.month, r.measure in RENEWAL_MEASURES) for r in counts if "partial_month" in r.flags}
@@ -165,11 +178,11 @@ def test_source_defects_and_blank_word(parsed):
     counts, _ = parsed
     # Tehama (52) January 2026, row 118: AV118 -1, AW118 0.
     r = _one(counts, "ca:52", "churn_denials_after_restoration_sar7", "2026-01")
-    assert r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded", "partial_month")
+    assert r.value is None and r.flags == ("source_defect", "includes_state_funded", "partial_month")
     assert _one(counts, "ca:52", "churn_denials_after_restoration_rrr", "2026-01").value == 0
     # Monterey (27) May 2026, row 152: BV152 3, BW152 "BLANK".
     r = _one(counts, "ca:27", "adp_nonexpedited_approved_over_30d", "2026-05")
-    assert r.value is None and r.flags == ("not_reported", "cohort_month", "includes_state_funded")
+    assert r.value is None and r.flags == ("not_reported", "includes_state_funded")
     assert _one(counts, "ca:27", "adp_nonexpedited_approved_23_30d", "2026-05").value == 3
     assert len([r for r in counts if "source_defect" in r.flags]) == 1
 
@@ -190,8 +203,8 @@ def test_fractional_count_is_a_source_defect(sheets):
     data[7][CELL1 + 60] = 446.63  # Alameda July 2025, Cell 61 (the archive prints this on Statewide November 2025)
     counts, _ = _parse(data, release)
     r = _one(counts, "ca:01", "adp_expedited_approved_4_7d", "2025-07")
-    assert r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded")
-    assert _one(counts, "ca:state", "adp_expedited_approved_4_7d", "2025-07").flags == ("state_total", "cohort_month", "includes_state_funded")
+    assert r.value is None and r.flags == ("source_defect", "includes_state_funded")
+    assert _one(counts, "ca:state", "adp_expedited_approved_4_7d", "2025-07").flags == ("state_total", "includes_state_funded")
 
 
 @pytest.mark.parametrize("cell, flag", [("*", "suppressed"), (None, "suppressed"), ("#DIV/0!", "source_error"), ("n/a", "not_reported"), (-2, "source_defect")])
@@ -282,7 +295,6 @@ def test_defect_fixture_is_the_archived_bytes_trimmed():
 
 def test_inflated_rows_null_items_1_to_28(defects):
     counts, mech = defects
-    flags = ("source_defect", "cohort_month", "includes_state_funded")
     # Merced December 2025, row 90: H90 140,872; I90 125,722; AR90 122,444; BM90 1,260; X90 10.
     # Contra Costa June 2026, row 132: H132 148,968; I132 110,057; AR132 127,134; X132 10.
     # Cells 1 to 36 land on the cohorts of August 2025 and February 2026, Cells 37 to 58 stay.
@@ -290,9 +302,9 @@ def test_inflated_rows_null_items_1_to_28(defects):
         for measure, month in (("renewals_due_sar7", due), ("renewals_due_rrr", due), ("churn_applications_disposed", printed),
                                ("churn_approvals_closed_m4_rrr", printed)):
             r = _one(counts, unit, measure, month)
-            assert r.value is None and r.flags == flags, (unit, measure)
+            assert r.value is None and r.flags == _flags(measure, "source_defect"), (unit, measure)
         r = _mech(mech, unit, "renewals_late_days_lost_avg_sar7", due)
-        assert r.value is None and r.flags == flags
+        assert r.value is None and r.flags == _flags(r.measure, "source_defect")
         assert len([r for r in counts if r.source_unit_id == unit and r.month == due and "source_defect" in r.flags]) == 34
         assert len([r for r in counts if r.source_unit_id == unit and r.month == printed and "source_defect" in r.flags]) == 22
     # Items 29 to 38 are the county's: Merced BS90 122, BW90 11, BR90 9; Contra Costa BS132 300.
@@ -300,7 +312,7 @@ def test_inflated_rows_null_items_1_to_28(defects):
     assert _one(counts, "ca:24", "adp_nonexpedited_approved_over_30d", "2025-12").value == 11
     assert _mech(mech, "ca:24", "adp_nonexpedited_days_avg", "2025-12").value == 9.0
     assert _one(counts, "ca:07", "adp_nonexpedited_approved_1_7d", "2026-06").value == 300
-    assert _one(counts, "ca:24", "renewals_due_sar7", "2025-08").flags == flags
+    assert _one(counts, "ca:24", "renewals_due_sar7", "2025-08").flags == ("source_defect", "cohort_month", "includes_state_funded")
 
 
 def test_alpine_october_2025_is_null_in_every_cell(defects):
@@ -310,7 +322,7 @@ def test_alpine_october_2025_is_null_in_every_cell(defects):
     alpine = [r for r in counts if r.source_unit_id == "ca:02" and r.month in ("2025-06", "2025-10")]
     alpine += [r for r in mech if r.source_unit_id == "ca:02" and r.period_start.strftime("%Y-%m") in ("2025-06", "2025-10")]
     assert len(alpine) == 68
-    assert all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in alpine)
+    assert all(r.value is None and r.flags == _flags(r.measure, "source_defect") for r in alpine)
     assert {r.month for r in alpine if isinstance(r, StateRow) and r.measure in RENEWAL_MEASURES} == {"2025-06"}
     assert _one(counts, "ca:03", "renewals_due_sar7", "2025-06").value == 163
     assert _one(counts, "ca:03", "renewals_due_rrr", "2025-06").value == 117
@@ -321,12 +333,13 @@ def test_alpine_october_2025_is_null_in_every_cell(defects):
 def test_statewide_nulled_on_the_defective_cells(defects):
     counts, mech = defects
     flags = ("state_total", "source_defect", "cohort_month", "includes_state_funded")
+    flags_rest = ("state_total", "source_defect", "includes_state_funded")
     # Statewide December 2025, row 66: H66 331,826 (Merced's 140,872 in it), the August 2025
     # cohort; BS66 6,591 kept, December 2025.
     assert _one(counts, "ca:state", "renewals_due_sar7", "2025-08").value is None
     assert _one(counts, "ca:state", "renewals_due_sar7", "2025-08").flags == flags
     assert _mech(mech, "ca:state", "renewals_late_days_lost_avg_rrr", "2025-08").flags == flags
-    assert _one(counts, "ca:state", "churn_applications_disposed", "2025-12").flags == flags
+    assert _one(counts, "ca:state", "churn_applications_disposed", "2025-12").flags == flags_rest
     assert _one(counts, "ca:state", "adp_nonexpedited_approved_1_7d", "2025-12").value == 6591
     # Statewide June 2026, row 125: H125 348,945 nulled, the February 2026 cohort; BP125 11,358 (Cell 60) kept.
     assert _one(counts, "ca:state", "renewals_due_sar7", "2026-02").value is None
@@ -334,7 +347,7 @@ def test_statewide_nulled_on_the_defective_cells(defects):
     # Statewide October 2025, row 7: every cell, H7 214,171 (the June 2025 cohort) and BS7 10,384 among them.
     assert all(r.value is None for r in counts if r.source_unit_id == "ca:state" and r.month == "2025-06")
     assert all(r.value is None for r in counts if r.source_unit_id == "ca:state" and r.month == "2025-10")
-    assert _mech(mech, "ca:state", "adp_expedited_days_avg", "2025-10").flags == flags
+    assert _mech(mech, "ca:state", "adp_expedited_days_avg", "2025-10").flags == flags_rest
     assert _mech(mech, "ca:state", "renewals_late_days_lost_avg_sar7", "2025-06").flags == flags
     # No other statewide month carries the flag.
     assert {(r.month, r.measure in RENEWAL_MEASURES) for r in counts if r.source_unit_id == "ca:state" and "source_defect" in r.flags} == {
@@ -410,7 +423,7 @@ def test_sacramento_march_2026_is_null_in_every_cell(march):
     # BR 28.1, BW 102. Ventura is kept.
     sac = [r for r in counts if r.source_unit_id == "ca:34"] + [r for r in mech if r.source_unit_id == "ca:34"]
     assert len(sac) == 68
-    assert all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in sac)
+    assert all(r.value is None and r.flags == _flags(r.measure, "source_defect") for r in sac)
     # Report Month March 2026: the renewal cells are the November 2025 cohort.
     assert {r.month for r in sac if isinstance(r, StateRow)} == {"2025-11", "2026-03"}
     assert _one(counts, "ca:56", "renewals_due_sar7", "2025-11").value == 2519
@@ -426,7 +439,7 @@ def test_march_2026_statewide_is_null_in_every_cell(march):
     # Statewide row 7 is the sum of the county rows, Sacramento's copy in it: H7 170,163, AR7 172,379.
     state = [r for r in counts if r.source_unit_id == "ca:state"] + [r for r in mech if r.source_unit_id == "ca:state"]
     assert len(state) == 68
-    assert all(r.value is None and r.flags == ("state_total", "source_defect", "cohort_month", "includes_state_funded") for r in state)
+    assert all(r.value is None and r.flags == _flags(r.measure, "state_total", "source_defect") for r in state)
     assert not [r for r in counts + mech if "partial_month" in r.flags]
 
 
@@ -466,7 +479,7 @@ def test_sacramento_march_2025_is_null_in_every_cell():
     # Sacramento row 41 equals Ventura row 63 in every cell: H 2,597, I 2,460, X 9.51, AR 3,779, BW 12.
     # Report Month March 2025: the renewal cells are the November 2024 cohort.
     sac = [r for r in counts + mech if r.source_unit_id == "ca:34"]
-    assert len(sac) == 68 and all(r.value is None and r.flags == ("source_defect", "cohort_month", "includes_state_funded") for r in sac)
+    assert len(sac) == 68 and all(r.value is None and r.flags == _flags(r.measure, "source_defect") for r in sac)
     assert {r.month for r in sac if isinstance(r, StateRow)} == {"2024-11", "2025-03"}
     assert _one(counts, "ca:56", "renewals_due_sar7", "2024-11").value == 2597
     assert _one(counts, "ca:56", "renewals_due_rrr", "2024-11").value == 2460

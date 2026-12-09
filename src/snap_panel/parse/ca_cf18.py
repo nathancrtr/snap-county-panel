@@ -11,24 +11,29 @@ sheet `Data_Internal`: the machine header in row 6 (`Cell 1` ... `Cell 68`),
 the churn measurement in row 2, the part in row 3, the item in row 4 at the
 item's first cell and the column (`SAR 7`, `RRR`, `TOTAL`) in row 5. The
 label at every cell read must match CELLS; the parser refuses otherwise.
-The `DataDictionary` sheet says the same in its own words and is not read.
+The `DataDictionary` sheet describes the same cells in its own words, though it
+puts Cells 37 and 38 under Churn Measurement 1 where row 2 puts them under #2;
+it is not read.
 
-A row's `Date` and `Report Month` are the month the county reported. For
-the renewal items (1 to 16, Cells 1 to 36, the form's Churn Measurement
-#1) that is the fourth month after the *data cohort month*, the month the
-SAR 7 or RRR fell due, and the outcomes are counted through it: CDSS's
-instructions (All County Letter 18-117) make column 5 of their due-date
-chart, the fourth month following the cohort, "the Report Month", and the
-archive agrees (the FY 2025-26 file, Last-Modified 25 September 2026, holds
-June 2026 rows with reapplications in the fourth month after the due month).
-The parser dates those items by the due month, the printed month less
+A row's `Date` and `Report Month` are the month the county selects on the
+form. By the form's instructions (All County Letter 18-117), the renewal
+items (1 to 16, Cells 1 to 36, the form's Churn Measurement #1) count the
+households whose SAR 7 or RRR fell due in the *data cohort month*, four
+months before that month, with their outcomes counted through it. The
+parser dates those items by the due month, the printed month less
 COHORT_LAG, in `due_month` (decided 2026-12-04), so their rows run from
-March 2024 (printed July 2024) to February 2026 (printed June 2026). The
-other items (17 to 38: applications disposed of, and days to approve) count
-the Report Month itself and keep it. Every refusal names the row by its
-printed month, and so does DEFECT_ROWS; a row's flags move with it.
-Every row carries `cohort_month`. The report counts CalFresh and CFAP
-(state-funded) households together, so every row carries
+March 2024 (printed July 2024) to February 2026 (printed June 2026). Four
+months is the form's rule and the parser applies it to every county
+(decided 2026-12-09), but in 25 of the 58 counties in the FY 2025-26 file
+and 31 in FY 2024-25 the archive's rows run one month later
+(`docs/sources/ca.md` lists them), so those counties' renewal rows are one
+month after the due month and each Statewide renewal row mixes two
+neighboring cohorts. The other items (17 to 38, applications disposed of
+and days to approve) keep the printed month; in the same counties they
+count the month before it. Every refusal names the row by its printed
+month, and so does DEFECT_ROWS; a row's flags move with it. Only the
+renewal rows carry `cohort_month` (decided 2026-12-09). The report counts
+CalFresh and CFAP (state-funded) households together, so every row carries
 `includes_state_funded`, as Minnesota's do. Counts are StateRows; the four
 averages (days of benefits lost, days to approve) are MechanismRows in days.
 
@@ -92,7 +97,8 @@ SHEET = "Data_Internal"
 TITLE = "CalFresh Churn Monthly Caseload Report (CF 18)"  # A2 of the data sheet and of the Release Summary
 HEADER_ROW, ITEM_ROW, COLUMN_ROW = 6, 4, 5
 N_CELLS = 68
-ROW_FLAGS = ("cohort_month", "includes_state_funded")
+COHORT_FLAG = "cohort_month"  # on the renewal rows only (decided 2026-12-09)
+ROW_FLAGS = ("includes_state_funded",)
 # The two renewal reports a cohort is due (measure suffixes) and the six outcomes of a returned
 # one (`renewals_<outcome>_<kind>`), as the page groups them.
 CA_RENEWAL_KINDS = ("sar7", "rrr")
@@ -173,7 +179,7 @@ def _shift(ym: str, months: int) -> str:
 
 
 def due_month(report_month: str) -> str:
-    """The month a renewal row is dated by: the month its SAR 7s and RRRs fell due."""
+    """The month a renewal row is dated by, the month its SAR 7s and RRRs fell due by the form's rule."""
     return _shift(report_month, -COHORT_LAG)
 
 
@@ -185,6 +191,11 @@ def report_month(due: str) -> str:
 def printed_month(measure: str, month: str) -> str:
     """The month the file prints for a parsed row's measure and month."""
     return report_month(month) if measure in RENEWAL_MEASURES else month
+
+
+def _row_flags(measure: str) -> list[str]:
+    """The flags every row of a measure carries."""
+    return ([COHORT_FLAG] if measure in RENEWAL_MEASURES else []) + list(ROW_FLAGS)
 
 
 DEFECT_FLAG = "source_defect"
@@ -295,7 +306,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
     check_not_reporting(sheet, codes_by_month, blank_by_month, not_reporting)
     check_copied_rows(sheet, row_cells, DEFECT_ROWS)
     for r in recs:
-        r["flags"] = r["flags"] + list(ROW_FLAGS) + (["partial_month"] if not_reporting[r["month"]] else [])
+        r["flags"] = r["flags"] + _row_flags(r["measure"]) + (["partial_month"] if not_reporting[r["month"]] else [])
     absent = frozenset((m, c) for m, cs in not_reporting.items() for c in cs)
     out = state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256, absent=absent)
     # Everything above is in the printed month; the renewal rows move to their due month here,
@@ -303,7 +314,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
     out = [dataclasses.replace(r, month=due_month(r.month)) if r.measure in RENEWAL_MEASURES else r for r in out]
     mech_rows = [
         mechanism_row(units, code, "month", month_bounds(due_month(m) if renewal else m), measure, value, "days",
-                      flags + list(ROW_FLAGS) + (["partial_month"] if not_reporting[m] else []), vintage=vintage, raw_sha256=raw_sha256)
+                      flags + _row_flags(measure) + (["partial_month"] if not_reporting[m] else []), vintage=vintage, raw_sha256=raw_sha256)
         for code, m, renewal, measure, value, flags in mech
     ]
     return out, mech_rows
