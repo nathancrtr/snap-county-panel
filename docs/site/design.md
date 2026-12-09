@@ -746,7 +746,7 @@ was revised on 22 September 2026 "to reflect USDA's adjustments"
 it fetches, three by December 2026 (October 2, October 23 and December
 3), and the first two were compared on 23 October 2026
 (`docs/notes/fns-vintage-2026-10-23.md`).
-Rule, *as built* (recorded 2026-12-08): the page is built from the panel
+Rule, *as built* (decided 2026-12-08): the page is built from the panel
 as it stands, and each source's rows come from the newest archived copies
 its parse reads (`AGENTS.md`, on which files a parse command reads). A
 source whose months come from many copies carries many vintages, and each
