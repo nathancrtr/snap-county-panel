@@ -331,7 +331,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "pdf_series": ("From the state's earlier PDF reports", None),
     "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined row as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' counts)."),
     "omits_withheld": ("Leaves out counts the source withheld", "The figure is the sum of the counts the source prints for the places within it, and the source withheld some of them as too small to publish (Massachusetts blanks a ZIP code's count under 11, or under 12 before June 2023, and Connecticut prints a town's count under five as 0), so the figure is kept and is short by what the withheld counts hold. Massachusetts prints its withheld counts only as a statewide total, which is a row of its own, Suppressed Counts, so the state's count leaves out none of them."),
-    "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in."),
+    "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in. Where no county or office has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("Read from a later report's prior-month column", None),
     "from_year_ago_column": ("Read from a later report's year-ago column", None),
     "cohort_month": ("Dated by the month a report or renewal fell due", None),

@@ -208,18 +208,21 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   is net of returns and expungements and leaves out some replacements is the
   reading the evidence best supports (`docs/notes/ny-benefits-gap.md`, from
   New York); neither FNA nor most states document it. As of 2026-12-04, 21
-  of the 26 states with dollars have a median ratio of 1.001 to 1.022, and
-  five run below FNA (Georgia, Michigan, Montana, Tennessee and Texas,
-  medians 0.978 to 0.995). The guard reads the state's sum, so a missing
+  of the 27 states with dollars have a median ratio of 1.001 to 1.022, and
+  six run below FNA (Georgia, Michigan, Montana, Ohio, Tennessee and Texas,
+  medians 0.978 to 0.996). The guard reads the state's sum, so a missing
   unit trips it only when the sum falls below 0.95 of FNA's figure. The
   share of the state's dollars that takes depends on where the state runs:
   about 5 to 7 percent in the 21 states a little above FNA, about 3 percent
   in Texas, Georgia and Michigan, and about 4.5 percent in Montana and
-  Tennessee. A doubled unit trips it only above about 57 to 64 percent.
+  Tennessee; Ohio's guard reads its printed statewide figure, which a
+  missing county does not move. A doubled unit trips it only above about 57 to 64 percent.
   Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
   the flag telling the truth. Indiana's April 2023, where FNA prints less
   than half the state's figure, is not compared, because Indiana's county
-  series starts in November 2023.
+  series starts in November 2023. Ohio's October and November 2025 (0.088
+  and 1.857), when the funding lapse moved a month's issuance into the next,
+  trip it from Ohio's statewide row.
 - A month some of whose units the source does not cover is `partial_month` on
   every one of its unit rows, set by the parser, which knows its geography.
   Reconciliation sums what is there and flags the month `fns_partial` instead
@@ -244,9 +247,16 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   flag (decided 2026-10-12). Neither does a source that changes agency or
   format while its count stays the same (decided 2026-12-01 for Louisiana's
   October 2025 and Texas's September 2025; `docs/sources/la.md`, section 11;
-  `docs/sources/tx.md`). California's CF 296 caseload measures carry
-  `series_break` in July 2025 with no period flag; its applications and
-  closures page starts them there. Run `scripts/check_series_continuity.py` before
+  `docs/sources/tx.md`). A new form puts the break only on the measures
+  whose count steps with it and stays. California's CF 296 of July 2025
+  breaks four measures (applications handled under expedited service, those
+  found not entitled to it, recertifications found ineligible and overdue
+  recertifications) and not its caseload or its other recertification
+  counts (decided 2026-12-08; `docs/sources/ca.md`, *Flags and refusals*).
+  The four carry no period flag (issue #14), and the applications and
+  closures page draws none of them; its CF 296 panels start in July 2025
+  because Alameda did not report before then.
+  Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
 - A panel state's reconciliation against FNA, its named source defects and
@@ -272,8 +282,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   (Arizona July 2025 among them); `parse/fns_county_biannual.py`
   `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
 - A parser may emit the state's own statewide row as `<source_id>:state`
-  with `county_fips` null and the flag `state_total`. Reconciliation skips
-  it; it exists so the county sum can be checked against the state's figure.
+  with `county_fips` null and the flag `state_total`. It exists so the
+  county sum can be checked against the state's figure, and reconciliation
+  leaves it out of the sum. For a measure the state has no unit row for in
+  any month, reconciliation compares the statewide row with FNA in place
+  of the sum (decided 2026-12-04; Ohio's benefit dollars).
 - A measure the source does not print, built by the parser from ones it
   does (Missouri's and Oregon's `persons_adults`, Oregon's
   `persons_children`), carries `derived`; the parser's docstring gives the

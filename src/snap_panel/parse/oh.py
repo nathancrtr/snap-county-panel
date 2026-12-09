@@ -21,9 +21,10 @@ The units are 83 counties, two combined units, "No Caseworker Assigned" and
 "Statewide" (see `snap_panel.crosswalk.oh`). Statewide is emitted as unit
 "oh:state" with county_fips None and the flag `state_total`, plus the SNAP
 total issuance from the summary page as its benefits_usd; counties have no
-benefit figure. Its measures get `component_mismatch` when they differ from
-the sum of the other units, and any unit's persons gets it when adults plus
-children differ from persons.
+benefit figure, so reconciliation compares that statewide figure with FNA's
+dollars (validate/reconcile.py). Its measures get `component_mismatch` when
+they differ from the sum of the other units, and any unit's persons gets it
+when adults plus children differ from persons.
 
 From September 2026 the table prints Defiance and Paulding as rows of their
 own where it printed "Def/Paulding" (crosswalk.oh `SPLIT_FROM`). The panel
@@ -49,8 +50,9 @@ which makes the report month one month before the benefit month; comparison
 with FNA does not settle it, so the shift is left to a sensitivity check. The
 October 2025 report carries a note that the federal shutdown delayed
 issuance, and its counts are about a tenth of a normal month because they
-count issuances made in the month; every row parsed from a report with that
-note is flagged `issuance_delayed`. Any other note on the summary page raises.
+count issuances made in the month (its dollars are 0.088 of FNA's, November's
+1.857); every row parsed from a report with that note is flagged
+`issuance_delayed`. Any other note on the summary page raises.
 """
 
 from __future__ import annotations
