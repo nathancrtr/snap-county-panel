@@ -39,6 +39,29 @@ Census names its code (see `snap_panel.crosswalk.ca`). Statewide becomes unit
 "ca:state" with the flag `state_total`, and `component_mismatch` where it
 differs from the sum of the 58 counties.
 
+Two county rows are copies of another month's, and CF256_DEFECT_ROWS names
+them. Tehama's June 2025 row is its July 2025 row with its benefit issuances
+excluding replacements (Items 10, 10a, 10b; Cells 38 to 40) multiplied by 100, $207,100,100 against July's
+$2,071,001 (decided 2026-12-04). Solano's April 2025 row is its April 2026
+row in all 50 cells (decided 2026-12-08). The dashboard prints other counts
+for both months. Every measure of a named row is null with `source_defect`,
+and so is every measure of that month's Statewide row, which CDSS sums from
+the county rows and which therefore holds the copy; the check of Statewide
+against the county sum cannot see a copy for that reason. The named row and
+the Statewide row carry `partial_month` (decided 2026-12-08), which keeps
+the state's month from being summed, compared with FNA or drawn; the other
+57 counties' rows of the month are left unmarked, since their counts are
+whole. A named row printing other values raises, so a corrected re-release
+is taken up on purpose.
+
+Each data sheet read (CF 256, the dashboard's `Monthly`) refuses a county
+row equal to another county's in every cell (`ca_common.check_copied_rows`).
+The dashboard's `Quarterly` prints five cells a row, too few to tell a copy
+from chance, and is not checked. A county row repeating its own row of
+another month, as Tehama's and Solano's do, is not checked: a county whose
+caseload did not change could print one (decided 2026-12-08). The others
+in the archive are described in docs/sources/ca.md and kept as printed.
+
 Dashboard ("Master data PUBLIC ACCESSIBLE.xlsx"), sheets `Monthly` and
 `Quarterly`, header in row 2, Statewide plus the 58 counties per period with
 FIPS printed "US-06001". From `Monthly`, months from FIRST_MONTH (the CF 256's
@@ -64,7 +87,7 @@ from pathlib import Path
 
 from snap_panel.crosswalk.ca import STATE_CODE, STATE_ROW_NAME, CrosswalkError, code_for_dashboard_fips
 from snap_panel.parse.ca_common import EXCEL_ERRORS, KEY_COLUMNS, N_COUNTIES, NOT_REPORTED, SOURCE_ID, STATE_UNIT_ID, Units as _Units  # noqa: F401
-from snap_panel.parse.ca_common import blank as _blank, cell_flag as _cell_flag, check_units as _check_units, count as _count, get as _get, mechanism_row as _mech, month as _month, month_bounds as _month_bounds, norm as _norm, one_sheet_rows as _one_sheet_rows, sheet_rows as _sheet_rows, state_rows as _state_rows
+from snap_panel.parse.ca_common import blank as _blank, cell_flag as _cell_flag, check_copied_rows as _check_copied_rows, check_units as _check_units, count as _count, get as _get, mechanism_row as _mech, month as _month, month_bounds as _month_bounds, norm as _norm, one_sheet_rows as _one_sheet_rows, sheet_rows as _sheet_rows, state_rows as _state_rows
 from snap_panel.parse.common import MechanismRow, ParseError, StateRow
 
 FIRST_MONTH = "2024-05"  # the CF 256 series starts May 2024; the dashboard is read from the same month
@@ -119,6 +142,31 @@ CF256_COMPONENTS = {
 CF256_FEDERAL = ("persons_federal", "benefits_usd_federal")
 STATE_FUNDED = "includes_state_funded"
 
+DEFECT_FLAG = "source_defect"
+PARTIAL_FLAG = "partial_month"
+# County rows printed wrong whole, by county code and month, with the cells checked as printed
+# (CF256_DEFECT_CELLS). Every measure of the row is null with DEFECT_FLAG, and so is every
+# measure of that month's Statewide row, which CDSS sums from the county rows. The named row and
+# the Statewide row carry PARTIAL_FLAG, and the other counties' rows of the month do not. A
+# named row printing other values raises.
+CF256_DEFECT_CELLS = (1, 8, 15, 16, 38, 39, 40)
+CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
+    # Tehama, June 2025: July 2025's row in Cells 1 to 37 and 41 to 50, and July's Cells 38 to 40
+    # (dollars) times 100. The dashboard prints 7,068 households and 12,164 persons for June.
+    ("52", "2025-06"): (2151, 3977, 4857, 8044, 207100100, 206734000, 366100),
+    # Solano, April 2025: April 2026's row in all 50 cells. The dashboard prints 33,155 households
+    # and 54,212 persons for April 2025, and the CF 256's March and May have 54,325 and 54,616.
+    ("48", "2025-04"): (8954, 16380, 23343, 35708, 10102921, 10054467, 48454),
+}
+# What each named row copies: (code, month) -> (the month whose row it repeats, the cells it
+# prints multiplied, and by how much). The parse refuses a sheet that holds both months where the
+# named row is not that copy. docs/site/state-notes.yaml `copied_rows` says the same for the
+# pages, and tests/test_ca.py holds the two to each other.
+CF256_COPIES: dict[tuple[str, str], tuple[str, tuple[int, ...], int]] = {
+    ("52", "2025-06"): ("2025-07", (38, 39, 40), 100),  # Item 10 and its federal and state parts, 10a and 10b
+    ("48", "2025-04"): ("2026-04", (), 1),
+}
+
 # ---- Dashboard
 
 MONTHLY_SHEET, QUARTERLY_SHEET = "Monthly", "Quarterly"
@@ -165,7 +213,9 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
             raise ParseError(f"{sheet} row {LABEL_ROW}, Cell {n}: expected label {label!r}, got {got!r}")
 
     units = _Units(county_codes_path)
+    defect_months = {m for _, m in CF256_DEFECT_ROWS}
     codes_by_month: dict[str, list[str]] = defaultdict(list)
+    printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     for i, row in enumerate(rows[HEADER_ROW:], start=HEADER_ROW + 1):
         if all(_blank(v) for v in row):
@@ -176,6 +226,13 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
             raise ParseError(f"{where}: Date {row[0]} and Report Month {row[6]} disagree")
         code = units.check(_norm(row[3]), row[1], where)
         codes_by_month[month].append(code)
+        printed[(code, month)] = (row[1], tuple(row[first:first + CF256_N_CELLS]))
+        defect = CF256_DEFECT_ROWS.get((code, month))
+        if defect is not None:
+            got = tuple(_get(row, first + n - 1) for n in CF256_DEFECT_CELLS)
+            if got != defect:
+                raise ParseError(f"{where}: {row[1]} {month} is named in CF256_DEFECT_ROWS with Cells {CF256_DEFECT_CELLS} {defect}, but prints {got}; a corrected re-release?")
+        nulled = defect is not None or (code == STATE_CODE and month in defect_months)
         cells: dict[int, int | None] = {}
         for n in {n for ns in CF256_MEASURES.values() for n in ns}:
             v = _get(row, first + n - 1)
@@ -183,19 +240,41 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
         values: dict[str, int | None] = {}
         for measure, ns in CF256_MEASURES.items():
             parts = [cells[n] for n in ns]
-            values[measure] = None if None in parts else sum(parts)
+            values[measure] = None if nulled or None in parts else sum(parts)
         for measure, v in values.items():
-            flags = ["suppressed"] if v is None else []
+            flags = [DEFECT_FLAG] if nulled else ["suppressed"] if v is None else []
             parts = CF256_COMPONENTS.get(measure, ())
             if v is not None and parts and None not in (values[p] for p in parts) and sum(values[p] for p in parts) != v:
                 flags.append("component_mismatch")
             if measure not in CF256_FEDERAL:
                 flags.append(STATE_FUNDED)
+            if nulled:
+                flags.append(PARTIAL_FLAG)
             recs.append({"code": code, "month": month, "measure": measure, "value": v, "flags": flags})
     if not codes_by_month:
         raise ParseError(f"{sheet}: no data rows")
     _check_units(codes_by_month, sheet)
+    _check_copied_rows(sheet, printed, CF256_DEFECT_ROWS)
+    _check_named_copies(sheet, printed)
     return _state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256)
+
+
+def _check_named_copies(sheet: str, printed: dict[tuple[str, str], tuple[str, tuple]]) -> None:
+    """Refuses a sheet in which a CF256_COPIES row is not the copy it is named as: every cell the
+    row it repeats prints, and the multiplied cells that times the factor. A sheet without the
+    named month is not checked; one with the named month and not the month it copies is refused."""
+    for (code, month), (copies, multiplied, times) in CF256_COPIES.items():
+        if (code, month) not in printed:
+            continue
+        if (code, copies) not in printed:
+            raise ParseError(f"{sheet}: {printed[(code, month)][0]} {month} is named in CF256_COPIES as a copy of {copies}, which the sheet does not hold")
+        name, got = printed[(code, month)]
+        _, of = printed[(code, copies)]
+        want = tuple(v * times if n + 1 in multiplied and isinstance(v, int) else v for n, v in enumerate(of))
+        if got != want:
+            off = [n + 1 for n in range(len(got)) if got[n] != want[n]]
+            raise ParseError(f"{sheet}: {name} {month} is named in CF256_COPIES as {copies}'s row with Cells {list(multiplied)} times {times}, "
+                             f"but Cells {off} differ")
 
 
 def parse_cf256(data: bytes, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None) -> list[StateRow]:
@@ -265,6 +344,7 @@ def parse_monthly_sheet(rows: list[tuple], units: _Units, *, vintage: str, raw_s
         raise ParseError(f"{sheet}: no value in any column read for {early}, before later filled months")
 
     codes_by_month: dict[str, list[str]] = defaultdict(list)
+    printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     mech: list[MechanismRow] = []
     for month in filled:
@@ -273,6 +353,7 @@ def parse_monthly_sheet(rows: list[tuple], units: _Units, *, vintage: str, raw_s
             where = f"{sheet} row {i}"
             code = _dashboard_code(row, units, where)
             codes_by_month[month].append(code)
+            printed[(code, month)] = (row[0], tuple(row[len(MONTHLY_KEYS):]))
             for header, measure in MONTHLY_COUNTS.items():
                 v = _get(row, cols[header])
                 flag = _cell_flag(v)
@@ -286,6 +367,7 @@ def parse_monthly_sheet(rows: list[tuple], units: _Units, *, vintage: str, raw_s
                 value = None if flag else _fraction_to_percent(v, f"{where} {header}")
                 mech.append(_mech(units, code, "month", bounds, measure, value, "percent", [flag] if flag else [], vintage=vintage, raw_sha256=raw_sha256))
     _check_units(codes_by_month, sheet)
+    _check_copied_rows(sheet, printed)
     return _state_rows(recs, units, vintage=vintage, raw_sha256=raw_sha256), mech
 
 

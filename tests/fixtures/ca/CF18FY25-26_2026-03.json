@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF18FY25-26.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF18FY25-26.xlsx",
+  "raw_sha256": "6754fb4d7fc559ef83542aad6e92fda7a974c4f243237e224f34a77b0508779c",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "64e83e41da462b5e8e4c06cbc4c52d28f8ef1edd42d3b7f626e38b0879433d27",
+  "trimmed": "sheet Release Summary rows 1-4 plus the row for 2026-03; sheet Data_Internal rows 1-6 plus the rows dated 2026-03-01 (Sacramento a copy of Ventura) (65 rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

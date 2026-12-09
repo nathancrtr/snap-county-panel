@@ -4,6 +4,7 @@ Louisiana, California and North Carolina blocks against figures read off the
 sources."""
 
 from datetime import date
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -123,16 +124,25 @@ def test_a_break_on_a_count_a_timeliness_rate_reads_sets_the_months_before_it_as
     assert rows["2025-07"]["drawn"] and rows["2025-08"]["drawn"]
 
 
-def test_the_latest_months_cohorts_are_incomplete_and_the_axis_start_is_the_panels_own():
+def test_the_axis_start_is_the_panels_own_and_no_cohort_is_marked_incomplete():
     spec = PanelSpec(id="xx_c", source="panel", kind="lines", unit="percent", period="month", month_meaning="cohort",
-                     series=("a",), table=(), axis_start="2024-07", incomplete_last=2)
+                     series=("a",), table=(), axis_start="2024-07")
     cells = _cells({"2024-06": {"a": (1,)}, "2024-07": {"a": (2,)}, "2025-05": {"a": (3,)}, "2025-06": {"a": (4, "partial_month")},
                     "2025-07": {"a": (5,)}})
     panel = build_panel(spec, "xx", cells, AXIS)
     rows = _by_period(panel)
     assert panel["axis_start"] == "2024-07" and "2024-06" not in rows
-    # The latest two months are June and July; the partial June is not drawn, and May is complete.
-    assert [p for p, r in rows.items() if r["incomplete"]] == ["2025-07"]
+    # A CF 18 cohort is printed once its outcomes are all counted, so the latest is drawn like any other.
+    assert rows["2025-07"]["drawn"] and not rows["2025-06"]["drawn"]
+    assert all("incomplete" not in r for r in panel["rows"])
+
+
+def test_the_page_draws_no_mechanism_point_hollow():
+    # site/app.js draws a point hollow when it is marked `first`; the mechanism panels mark none.
+    script = (Path(__file__).parents[1] / "site" / "app.js").read_text()
+    points = script[script.index("lines: m.series.map("):]
+    points = points[:points.index("})) })).reverse()")]
+    assert "first:" not in points
 
 
 def test_weeks_are_kept_by_their_last_day_and_counts_are_whole():
@@ -259,16 +269,36 @@ def test_california_cf296_panels_start_in_july_2025(blocks):
 def test_california_renewal_cohorts(blocks):
     p = blocks["ca"]["ca_renewals"]
     rows = _by_period(p)
-    assert p["axis_start"] == "2024-07" and p["rows"][0]["period"] == "2024-07"
+    # Dated by the month the reports fell due (decided 2026-12-04): the FY 2024-25 file's first Report
+    # Month, July 2024, is the March 2024 cohort, and the FY 2025-26 file's last, June 2026, February 2026's.
+    assert p["axis_start"] == "2024-03" and p["rows"][0]["period"] == "2024-03" and p["rows"][-1]["period"] == "2026-02"
+    assert p["month_meaning"] == "cohort"
     # Every chart starts at its first drawn month; the rows before it stay for the table.
     starts = {pid: q["axis_start"] for st in ("la", "ca", "nc") for pid, q in blocks[st].items()}
     # Louisiana from the page's axis start since its SFY 2025 files were parsed (2026-10-24).
     assert starts == {"la_closures": "2025-01", "la_applications": "2025-01", "ca_applications": "2025-07", "ca_flows": "2025-07",
-                      "ca_renewals": "2024-07", "ca_timeliness": "2025-07", "nc_timeliness": "2025-07"}
+                      "ca_renewals": "2024-03", "ca_timeliness": "2025-07", "nc_timeliness": "2025-07"}
     assert blocks["ca"]["ca_flows"]["rows"][0]["period"] == "2025-01"
-    assert not rows["2026-01"]["drawn"] and rows["2026-01"]["missing_units"] == ["ca:39"]  # San Joaquin
-    # June 2026 is not drawn (Contra Costa's row is a source defect); February stays complete.
-    assert [r["period"] for r in p["rows"] if r["incomplete"]] == ["2026-03", "2026-04", "2026-05"]
+    # San Joaquin did not report in Report Month January 2026, the September 2025 cohort.
+    assert not rows["2025-09"]["drawn"] and rows["2025-09"]["missing_units"] == ["ca:39"]
+    # The six faulty county rows, by Report Month: Sacramento's March 2025 and March 2026, Merced's May
+    # and December 2025, Alpine's October 2025, Contra Costa's June 2026. Each is its cohort four months earlier.
+    defects = ("2024-11", "2025-01", "2025-06", "2025-08", "2025-11", "2026-02")
+    assert [r["period"] for r in p["rows"] if not r["drawn"]] == sorted((*defects, "2025-09"))
+    for period in defects:
+        assert "source_defect" in rows[period]["flags"], period
+    # The shutdown band falls on the cohort due in November 2025, and the July 2025 rule on July's.
+    assert [r["period"] for r in p["rows"] if "shutdown_nov2025" in r["flags"]] == ["2025-11"]
+    assert all("incomplete" not in r for r in p["rows"])
+    # CF18FY25-26.xlsx, Data_Internal, Statewide rows read from the workbook, Cells 1 to 12, 19 and 20.
+    # Row 7, Report Month July 2025 (the March 2025 cohort): due 222,338 + 184,038; submitted
+    # 63,618 + 70,159 + 4,902 + 5,394 + 53,339 + 26,437 + 4,189 + 2,788 + 32,249 + 20,297 + 2,535 + 1,696.
+    # Row 243, Report Month November 2025 (the July 2025 cohort): due 209,063 + 174,868; submitted
+    # 57,449 + 64,321 + 5,628 + 5,774 + 50,190 + 28,914 + 4,329 + 3,475 + 30,622 + 18,057 + 2,968 + 2,022.
+    assert rows["2025-03"]["values"]["renewals_due"] == 406376
+    assert rows["2025-03"]["values"]["not_submitted_share_pct"] == pytest.approx(100 * (406376 - 287603) / 406376)
+    assert rows["2025-07"]["values"]["renewals_due"] == 383931
+    assert rows["2025-07"]["values"]["not_submitted_share_pct"] == pytest.approx(100 * (383931 - 273749) / 383931)
     # In the cohorts drawn, 25 to 32 percent did not submit and 7.4 to 10.0 percent of submitters were found ineligible.
     drawn = [r["values"] for r in p["rows"] if r["drawn"]]
     assert all(24.5 <= v["not_submitted_share_pct"] <= 32.5 for v in drawn)

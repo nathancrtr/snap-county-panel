@@ -236,7 +236,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   of comparing it, as it does a month in which every unit is null; `fns_gap`
   always means a disagreement. Absent units get a
   null `not_reported` row so the county-month grid is complete. Indiana is
-  the first source to use it.
+  the first source to use it. In California's participation report (CF 256,
+  `parse/ca.py`), a county row nulled as a copied row carries `partial_month`
+  on that row and the Statewide row only, so the state's month is not summed,
+  compared or drawn and the other counties keep their month (decided
+  2026-12-08).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
