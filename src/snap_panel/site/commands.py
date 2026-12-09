@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -147,6 +148,36 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     )
 
 
+def _git(path: Path, *args: str) -> str | None:
+    """`git -C path args`, stripped, or None where git fails or path is not the top of its own
+    work tree (a scratch root inside some other checkout reads as no repository)."""
+    try:
+        run = lambda *a: subprocess.run(["git", "-C", str(path), *a], capture_output=True, text=True, check=True).stdout.strip()
+        if Path(run("rev-parse", "--show-toplevel")).resolve() != path.resolve():
+            return None
+        return run(*args)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def link_facts(repo_root: Path, raw_dir: Path) -> dict:
+    """What `links_block` needs from git about the archive: its commit (the one checked out at
+    data/raw, which is what the build read, not the one HEAD pins, which the deploy compares
+    it with), its address from .gitmodules, and the commit's files less those changed, staged
+    or deleted in its working tree. None for each where data/raw is not a git checkout of its
+    own (a plain directory inside this one reads as none)."""
+    archive_commit = _git(raw_dir, "rev-parse", "HEAD")
+    files = None
+    if archive_commit:
+        tree = _git(raw_dir, "ls-tree", "-r", "-z", "--name-only", archive_commit)
+        changed = _git(raw_dir, "diff", "-z", "--name-only", archive_commit)
+        if tree is not None and changed is not None:
+            files = {f for f in tree.split("\0") if f} - {f for f in changed.split("\0") if f}
+    rel = raw_dir.resolve().relative_to(repo_root.resolve()).as_posix() if raw_dir.resolve().is_relative_to(repo_root.resolve()) else None
+    url = _git(repo_root, "config", "-f", ".gitmodules", "--get", f"submodule.{rel}.url") if rel else None
+    return {"archive_commit": archive_commit, "archive_repository": url, "archive_files": files}
+
+
 def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
     """Copy the panel and the fetch log beside the page's JSON, so a deploy of `site/` and
     `data/site/` alone serves every download the page offers (decided 2026-10-29). Returns
@@ -164,8 +195,10 @@ def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
     from snap_panel.site.data import (
-        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, missing_archive_paths, no_page_sources,
+        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, linked_archive_paths, links_block,
+        missing_archive_paths, no_page_sources,
     )
+    from snap_panel.site.words import ARCHIVE_NOTE
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -176,6 +209,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     except SiteDataError as e:
         print(e, file=sys.stderr)
         return 1
+    cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
     present = sorted(inp.state_fips)
     states = sorted(args.state or present)
     # Said on every run, since the build ends with exit 0 and a panel state the page does not have.
@@ -203,6 +237,12 @@ def cmd_data(args: argparse.Namespace) -> int:
     try:
         files = build_site(inp, states)
         skipped = no_page_sources(inp)
+        # Where the page's links to archived files and to docs/methods.md go when it is not
+        # served beside a local copy (decided 2026-12-04). Built before anything is written, so
+        # a refused sentence leaves the last build in place.
+        if not args.state:
+            links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
+                                        archive_note=ARCHIVE_NOTE, **link_facts(REPO_ROOT, RAW_DIR))
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -230,13 +270,18 @@ def cmd_data(args: argparse.Namespace) -> int:
     rows = sum(len(d["months"]) for d in unit_docs.values())
     if not args.state:
         downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", SITE_DIR)
-        cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
         manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
                     "unit_rows": rows, "unit_rows_without_archive_path": no_path,
                     # The panel states with no page (Georgia): in panel.parquet and in no file above.
                     # scripts/release.sh counts and names them beside the states with a page.
                     "no_page": skipped,
                     "citation": citation_block(cff, inp.built_from), "license": license_block(cff)}
+        manifest["links"] = links
+        if unheld:
+            why = ("data/raw is not a git checkout of its own" if link_facts(REPO_ROOT, RAW_DIR)["archive_commit"] is None
+                   else f"{len(unheld)} archived files the page links are not in the archive commit as committed (first {unheld[0]})")
+            print(f"{why}; manifest.json gives no GitHub address for the archive, and the page links "
+                  "archived files only where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):
