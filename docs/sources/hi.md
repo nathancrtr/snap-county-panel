@@ -229,7 +229,7 @@ branch subtotal, and the state.
   Kalawao counties, since its islands include Molokai, where Kalawao lies (corrected
   2026-12-04: this note first gave the branch Maui County's code and said no unit spans
   counties; see *In brief*, on the units). The island detail inside the branch is not a unit.
-  The Maui Branch unit stands (confirmed 2026-12-08) although the files title its tables
+  The Maui Branch unit stands (confirmed 2026-12-08) although some files title its tables
   "MAUI COUNTY TOTALS", because Molokai, one of its islands, holds Kalawao County as well.
 
 ## 4. Measures
