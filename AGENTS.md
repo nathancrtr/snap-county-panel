@@ -39,6 +39,7 @@ uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback cap
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
+uv run snap-panel fetch ok   # Oklahoma: OKDHS's SFY 2026 SNAP county workbook (Table 3), re-saved in place, after checking the stats page still links it (archive only, no parser)
 uv run snap-panel fetch vt [--wayback] && uv run snap-panel parse vt   # Vermont: DCF's 3SquaresVT county PDF, overwritten in place, and the 10 past versions SharePoint keeps (+ Wayback captures); the month read from each page goes in the log's note; parse reads every archived copy, the newest copy of each month
 uv run snap-panel fetch ut && uv run snap-panel parse ut   # Utah: the DWS workbook on Tableau Public (a zip holding a Hyper extract, every month since July 2012), stored only when the extract inside has changed; parse reads the newest copy with tableauhyperapi and prints the cells that differ from the copy before
 uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (three calendar years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
@@ -144,9 +145,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   decided 2026-10-28): the log line's `note` names the dropped sheets, and
   the redaction is deterministic so a refetch dedupes. The file as served is
   kept off git.
-- Kentucky's dashboard captures and Idaho's county PDF are archived with no
-  parser today. Both sites overwrite what they publish. Kentucky's parser is
-  issue #18.
+- Kentucky's dashboard captures, Idaho's county PDF and Oklahoma's SFY 2026
+  county workbook are archived with no parser today. All three sites
+  overwrite what they publish. Oklahoma's file is annual, but it keeps the
+  monthly county counts behind its averages, and no other archive holds it
+  (decided 2026-12-08). Kentucky's parser is issue #18.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never

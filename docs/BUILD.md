@@ -107,8 +107,8 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 
 Each source has a `fetch` command, which archives what the state has
 published, and each panel state a `parse` command, which reads the archive
-into `data/interim/<st>.parquet` (Kentucky and Idaho are archived for a
-parser not yet written and have `fetch` only):
+into `data/interim/<st>.parquet` (Kentucky, Idaho and Oklahoma are archived
+for a parser not yet written and have `fetch` only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
