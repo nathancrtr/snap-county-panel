@@ -311,7 +311,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   one entry per work, with a key (`pukelis2025`), what the work gives the
   dataset and where the repo uses it. Documents and code cite a work by its
   key in backticks, and `tests/test_literature.py` fails on a listed key
-  cited nowhere and on a cited key not listed. A work not yet listed gets an
+  cited nowhere and on a key cited but not listed (a key without a year only
+  when the test names it or it is written beside `docs/literature.md`). It
+  cannot see a citation that gives no key. A work not yet listed gets an
   entry in the same PR that cites it, written from a fetched record, never
   from memory. A publication a state's note examines as data for that state
   (KIDS COUNT's tables) stays in the note and is not listed (decided
