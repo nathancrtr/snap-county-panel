@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF256%20May%202024%20and%20Ongoing.xlsx",
+  "raw_sha256": "840837c109112d866ab48e54dd950e8b53bf4d49f0432a959cbc370e15dfc23d",
+  "fetch_date": "2026-12-03",
+  "fixture_sha256": "7bce684c7f3073774c1d6da9421d1f5d5b092118ed0ebec91d6c645396d3eb52",
+  "trimmed": "sheet Data_External only; rows 1-6 (title, item labels, header) plus the rows dated 2025-06-01 (Tehama a copy of its July 2025 row, dollars times 100) and 2025-07-01 (124 rows); cell values copied with openpyxl (data_only), styles and the Release Summary sheet dropped"
+}

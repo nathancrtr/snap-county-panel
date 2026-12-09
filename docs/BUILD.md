@@ -153,7 +153,10 @@ the current build; a release does not move.
 ```bash
 # 1. in a small PR: CITATION.cff's version to today, YYYY.MM.DD, and
 #    date-released to today, and CHANGELOG.md's Unreleased heading renamed
-#    to that version; merge it and let the post-merge hook rebuild
+#    to that version; on the first release, with the archive repository
+#    made public, also ARCHIVE_NOTE in src/snap_panel/site/words.py set to
+#    None, so the page stops saying its source-file links answer "not
+#    found"; merge it and let the post-merge hook rebuild
 # 2. from the main checkout, clean, on main, built from HEAD
 scripts/release.sh            # tag v<version>, assets, generated notes
 scripts/release.sh --draft    # the same as a draft, to look at first
@@ -196,7 +199,7 @@ to the latest version. It needs the repository public.
   Dataset record's concept DOI, and the page's cite line picks it up at the
   next build. The README gives both DOIs.
 
-On the first release day, after the repositories are public: turn on the
+On the first release day, after the archive repository is public: turn on the
 integration for this repository; reserve the Dataset record's DOI; cut the
 release with `scripts/release.sh`; upload its files as the Dataset record's
 first version; add the DOIs to `CITATION.cff` and the README in a PR.
@@ -224,7 +227,11 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 The script uploads the checkout's `site/` and `data/site/` at the paths the
 page reads them from, with a redirect from `/` to `/site/`, and refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
-main checkout's build current). An upload also refuses unless it names the
+main checkout's build current) and `data/site/manifest.json`'s `links` name
+the code repository and the archive at the commit HEAD pins. In the copy of
+the manifest it uploads it sets `links.deployed`, so the page links source
+files and the methods to GitHub and asks for no local copy
+(`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the
 Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
 login that can see other accounts never has wrangler pick one. The preview is at
 `preview-snap-county-panel.<account>.workers.dev`, open to anyone who has the

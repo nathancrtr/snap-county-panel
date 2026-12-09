@@ -18,11 +18,10 @@ def _git(repo: Path, *args: str) -> str:
                           check=True, capture_output=True, text=True).stdout
 
 
-def test_a_fresh_clone_with_a_current_build_has_nothing_to_do(tmp_path):
-    # The lock sits beside the build worktree under .claude/worktrees/, which a fresh clone
-    # lacks; the script must make that folder rather than fail before it looks at the inputs.
+def _clone_with_a_build(tmp_path: Path) -> Path:
+    """A scratch clone whose data/site/built-from.json holds the inputs hash of its HEAD."""
     repo = tmp_path / "repo"
-    for d in ("src", "data/raw", "docs"):
+    for d in ("src", "data/raw", "docs", "site"):
         (repo / d).mkdir(parents=True)
         (repo / d / "f").write_text(d)
     (repo / "pyproject.toml").write_text("")
@@ -30,16 +29,50 @@ def test_a_fresh_clone_with_a_current_build_has_nothing_to_do(tmp_path):
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "add", ".")
     _git(repo, "commit", "-q", "-m", "x")
-    trees = _git(repo, "rev-parse", "HEAD:src", "HEAD:data/raw", "HEAD:docs", "HEAD:pyproject.toml", "HEAD:uv.lock")
+    trees = _git(repo, "rev-parse", "HEAD:src", "HEAD:data/raw", "HEAD:docs", "HEAD:pyproject.toml", "HEAD:uv.lock", "HEAD:site")
     inputs = subprocess.run(["shasum"], input=trees, capture_output=True, text=True, check=True).stdout[:40]
     (repo / "data" / "site").mkdir()
     (repo / "data" / "site" / "built-from.json").write_text(json.dumps({"commit": "x", "inputs": inputs}))
-    assert not (repo / ".claude").exists()
+    return repo
+
+
+def _refresh(tmp_path: Path, repo: Path):
+    # A failed refresh posts a desktop notification through osascript; a stub first on PATH
+    # keeps a test's failure off the screen.
+    stub = tmp_path / "bin"
+    stub.mkdir(exist_ok=True)
+    (stub / "osascript").write_text("#!/bin/sh\nexit 0\n")
+    (stub / "osascript").chmod(0o755)
+    # A rebuild that starts must not run the real uv in the scratch clone: this one fails at once.
+    (stub / "uv").write_text("#!/bin/sh\nexit 1\n")
+    (stub / "uv").chmod(0o755)
     r = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True,
-                       env={"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(tmp_path), "REPO": str(repo), "LOG_DIR": str(tmp_path / "logs")})
-    log = "".join(p.read_text() for p in (tmp_path / "logs").glob("*.log"))
+                       env={"PATH": f"{stub}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(tmp_path), "REPO": str(repo), "LOG_DIR": str(tmp_path / "logs")})
+    return r, "".join(p.read_text() for p in (tmp_path / "logs").glob("*.log"))
+
+
+def test_a_fresh_clone_with_a_current_build_has_nothing_to_do(tmp_path):
+    # The lock sits beside the build worktree under .claude/worktrees/, which a fresh clone
+    # lacks; the script must make that folder rather than fail before it looks at the inputs.
+    repo = _clone_with_a_build(tmp_path)
+    assert not (repo / ".claude").exists()
+    r, log = _refresh(tmp_path, repo)
     assert r.returncode == 0, log + r.stderr
     assert "nothing to do" in log, log
+
+
+def test_a_change_to_the_page_alone_is_rebuilt(tmp_path):
+    # site/ is an input: otherwise built-from.json keeps naming the commit before, and
+    # deploy-site.sh refuses to upload the page as changed. The rebuild itself fails in this
+    # scratch clone, which has no pipeline and a uv that exits 1; what matters is that it
+    # starts, at the new commit.
+    repo = _clone_with_a_build(tmp_path)
+    (repo / "site" / "f").write_text("changed")
+    _git(repo, "commit", "-q", "-am", "page")
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    r, log = _refresh(tmp_path, repo)
+    assert "nothing to do" not in log, log
+    assert f"refresh {repo} at {head[:7]}" in log, log
 
 
 def test_the_refresh_parses_every_state_with_a_parser():
