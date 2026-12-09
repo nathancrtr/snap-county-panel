@@ -62,12 +62,15 @@ general:
   - id: fna-repeated-month
     title: "Where FNA's figure repeats another month"
     text: >-
-      In six state-months since October 2019, the FNA file the panel
+      In eleven state-months since October 2019, the FNA file the panel
       archived on December 3, 2026 prints the same counts of people and of
-      households as another month. Five repeat the month before: Wyoming's
-      January 2021, Maine's July 2022, South Dakota's December 2025,
-      Virginia's January 2026 and Arkansas's April 2026. Hawaii's July 2024
-      repeats its July 2023. Virginia's is the only one a revision
+      households as another month of the same state. Five repeat the month
+      before: Wyoming's January 2021, Maine's July 2022, South Dakota's
+      December 2025, Virginia's January 2026 and Arkansas's April 2026. Five
+      repeat the month two before: South Carolina's January 2021, Wyoming's
+      January 2022, Rhode Island's February and March 2025 and Wyoming's
+      October 2025. Hawaii's July 2024 repeats its July 2023. The benefit
+      dollars differ in every one. Virginia's is the only one a revision
       introduced. The files archived on October 2 and October 23, 2026
       printed 715,674 people and 373,508 households for January 2026, and
       the latest prints December's 721,486 and 376,387. The panel keeps each
@@ -135,12 +138,15 @@ notes:
   - id: fna-repeated-month
     title: "Where FNA's figure repeats another month"
     text: >-
-      In six state-months since October 2019, the FNA file the panel
+      In eleven state-months since October 2019, the FNA file the panel
       archived on December 3, 2026 prints the same counts of people and of
-      households as another month. Five repeat the month before: Wyoming's
-      January 2021, Maine's July 2022, South Dakota's December 2025,
-      Virginia's January 2026 and Arkansas's April 2026. Hawaii's July 2024
-      repeats its July 2023. Virginia's is the only one a revision
+      households as another month of the same state. Five repeat the month
+      before: Wyoming's January 2021, Maine's July 2022, South Dakota's
+      December 2025, Virginia's January 2026 and Arkansas's April 2026. Five
+      repeat the month two before: South Carolina's January 2021, Wyoming's
+      January 2022, Rhode Island's February and March 2025 and Wyoming's
+      October 2025. Hawaii's July 2024 repeats its July 2023. The benefit
+      dollars differ in every one. Virginia's is the only one a revision
       introduced. The files archived on October 2 and October 23, 2026
       printed 715,674 people and 373,508 households for January 2026, and
       the latest prints December's 721,486 and 376,387. The panel keeps each
