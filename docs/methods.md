@@ -351,9 +351,13 @@ of FNA's and its households 0.972 to 0.993; the households are the report's
 column `CountOfCase_Ct`, which it does not describe. From July
 2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8
 percent. In October 2024, 51 counties report 61 to 75 percent more
-households than the month before and fall back in November. FNA's total
-rises further that month, to 12.6 percent above the state's, the widest gap
-in the series, and the cause is unconfirmed. April 2023 is missing from the
+households than the month before and fall back in November. All 51 are
+among the 55 counties that the state's flyer for disaster SNAP after
+Hurricane Helene names. FNA's total rises further that month, to 12.6
+percent above the state's, the widest gap in the series, and the cause is
+unconfirmed. October and November 2024 carry `disaster_period`, as
+Florida's November and December 2024 do, and the flag asserts no cause.
+April 2023 is missing from the
 report and is null in every county. In November and December 2021, and
 again in April and May 2024, every county prints the same dollars in both
 months. The report's statewide dollars-per-household figure, which in 77
