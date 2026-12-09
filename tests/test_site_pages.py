@@ -2866,7 +2866,7 @@ def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
 def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
     doc = _yaml(commands.KNOWN_ISSUES_PATH)
     entries = pages.general_notes(doc["notes"])
-    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month"]
+    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     words.check_words(entries, "known-issues.yaml notes")
     with pytest.raises(PageError, match="exactly"):
         pages.general_notes([{"id": "abc", "title": "T", "text": "Text.", "link": "#"}])

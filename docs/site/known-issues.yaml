@@ -78,6 +78,21 @@ general:
       households for Virginia's January 2026, and the latest prints
       December's 721,486 and 376,387. The panel keeps each figure as FNA
       prints it.
+  - id: dated-month
+    title: "Rows dated by another month than the one printed"
+    text: >-
+      A row's month is the month its source prints, except where a flag says
+      otherwise. Louisiana's closures are dated by the month they took effect,
+      one month after the report that counts them (`closure_effective_month`).
+      California's renewals counts from its CF 18 are dated by the month the
+      households' reports fell due, which by the form's rule is four months
+      before the month it prints (`cohort_month`). In about half of
+      California's counties the form's rows run one month later than that
+      rule, judging by the applications they count, so those counties'
+      renewals rows are one month after the due month and the state's row
+      mixes two neighboring cohorts. The CF 18's rows on applications and
+      days to approve keep the month printed, and in the same counties they
+      count the month before it. California's source note, docs/sources/ca.md, lists the counties.
 
 # The same notes for the restructured pages' "Notes on the numbers"
 # (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
@@ -159,3 +174,15 @@ notes:
       households for Virginia's January 2026, and the latest prints
       December's 721,486 and 376,387. The panel keeps each figure as FNA
       prints it.
+  - id: dated-month
+    title: "Rows dated by another month than the one printed"
+    text: >-
+      A row's month is the month its source prints, with two exceptions.
+      Louisiana's closures are dated by the month they took effect, one month
+      after the report that counts them. California's renewals counts are
+      dated by the month the households' reports fell due, which by the
+      form's rule is four months before the month the form prints. In about
+      half of California's counties the form's rows run one month later than
+      that rule, judging by the applications they count, so those counties'
+      renewals rows are one month after the due month and the state's figure
+      mixes two neighboring cohorts. California's notes say more.
