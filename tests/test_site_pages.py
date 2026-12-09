@@ -1664,7 +1664,7 @@ def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
     # The shutdown month is such a month for every state: no file measures a change to November 2025.
     ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
     assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
-        820, None, "November 2025 is the month of the government shutdown, when November's benefits were delayed in many states")
+        820, None, "November 2025 is the government shutdown month, when November's benefits were delayed in many states")
     # A month after a break is measured from its own series' first month: 540 / 600 - 1 = -10.
     yc = {r["month"]: r for r in site["states/yc.json"]["series"]["persons"]["months"]}
     assert (yc["2025-10"]["state_change_pct"], yc["2025-10"]["state_change_reason"]) == (pytest.approx(-10.0), None)
@@ -1679,7 +1679,7 @@ def test_fnas_own_changes_obey_the_rule_in_every_file():
     flagged = inp.panel.with_columns(flags=pl.when((pl.col("source_id") == FNS) & (pl.col("month") == "2025-10"))
                                      .then(pl.col("flags").list.concat(pl.lit(["shutdown_nov2025"]))).otherwise(pl.col("flags")))
     site = _build(replace(inp, panel=flagged), ["ya"])
-    why = "October 2025 is the month of the government shutdown, when November's benefits were delayed in many states"
+    why = "October 2025 is the government shutdown month, when November's benefits were delayed in many states"
     path = {r["month"]: r for r in site["national.json"]["path"]}
     assert (path["2025-10"]["persons"], path["2025-10"]["change_pct"], path["2025-10"]["change_reason"]) == (59070, None, why)
     assert (path["2025-09"]["change_pct"], path["2025-09"]["change_reason"]) == (pytest.approx(-0.033784, abs=1e-6), None)
@@ -3122,7 +3122,7 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     if tx["headline"]["month"] == "2026-11":
         assert tx["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
         assert tx["rows_caption"] == ("Counts are for November 2026. Changes are from July 2025. No change from November 2025 is "
-                                      "printed because November 2025 is the month of the government shutdown, when November's benefits were delayed "
+                                      "printed because November 2025 is the government shutdown month, when November's benefits were delayed "
                                       "in many states. "
                                       "A dash means the row has no complete count in one of the two months.")
     # No table of rows in any state has a column in which every cell is a dash.
