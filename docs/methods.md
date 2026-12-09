@@ -447,8 +447,13 @@ virtual office that has no parish. The program moved to the state's
 Department of Health in October 2025, and the published series runs through
 the move unchanged. It matches FNA to within 2 percent except November 2025
 (the funding lapse) and March 2026. Its closures report is the one file
-the two departments' copies date differently: the closures printed for
-September to November 2025 carry `effective_month_disputed`.
+the Department of Health has dated two ways: its edition of December 2025
+dates the pages as the old department's copies did, and its reissue of July
+2026, which the panel reads, dates two of them a month later, adds a
+September 2025 page found in no earlier copy and drops the earlier
+edition's November page. Closures effective September to November 2025 keep
+the reissue's values and carry `effective_month_disputed` until the
+Department says which dating is right.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads

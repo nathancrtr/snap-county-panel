@@ -588,9 +588,10 @@ Carolina's timeliness.
    - December 2025 and February 2026 are gaps (`source_defect`): the PDF
      prints one page for both, two reasons apart. The note says so.
    - September to November 2025 are drawn and marked
-     (`effective_month_disputed`): the old department's copies of the
-     report date those pages a month earlier than the Department of
-     Health's file, which the chart follows. The note says so.
+     (`effective_month_disputed`): the Department of Health's file of
+     December 2025 dates those pages as the old department's copies did,
+     and its reissue of July 2026, which the chart follows, dates them
+     differently. The note says so.
    - September 2026 is drawn and marked, with the source's footnote that
      redeterminations were extended a month for Tropical Storm Arthur.
    - March 2026's other-eligibility closures (13,013 against about 3,500)

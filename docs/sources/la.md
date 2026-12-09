@@ -23,9 +23,13 @@ carried `after_series_break`). The old department's site went on serving the
 participation, age and applications reports, its copies equal LDH's in every cell through
 October 2025, and no parish's count jumps between September and October (section 11). The
 ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 in October).
-The closures report is the exception: the two departments' copies date three of its pages
-a month apart, and closures effective September, October and November 2025 carry
-`effective_month_disputed` (decided 2026-12-02; section 11). Closures are statewide only and dated by the month they took effect
+The closures report is the exception, and LDH itself has dated three of its pages two
+ways. Its edition of December 2025 dates them as DCFS's copies did; its reissue of July 2026,
+the file the parser reads, dates two of them a month later, adds a September 2025 page found
+in no earlier copy, and drops the earlier edition's November page. Closures effective
+September, October and November 2025 keep the reissue's values and carry
+`effective_month_disputed` (decided 2026-12-02). The values stay until LDH says which dating
+is right (decided 2026-12-08; section 11, issue #46). Closures are statewide only and dated by the month they took effect
 (`closure_effective_month`). Closures effective December 2025 and February 2026 print the
 same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
 September 2026 carry `redets_extended_storm`; the deferred cases came due in October, whose
@@ -371,6 +375,40 @@ looked at before the flag is dropped. DCFS's copies end at their October page, s
 LDH's later pages are also a month later than DCFS would have dated them cannot be checked,
 and they carry no flag. This is a question about the labels in one report, like the page
 that file prints twice (section 8); nothing in either copy changes what a closure is.
+
+Rechecked 2026-12-08: the difference is not between the two departments. The Wayback
+Machine holds one capture of LDH's own copy of the file from before the reissue, at the
+address the parser reads, captured 2026-01-16 00:40:51 UTC
+(`http://web.archive.org/web/20260116004051id_/https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf`;
+172,091 bytes, SHA-256 `579f2991cf0a0ef3ceaad8d673982ce485a1cf23038fc519d10b6d35dc483275`).
+The PDF was made 2025-12-15 (its creation date), and it dates the pages as DCFS did:
+
+| LDH's copy | Effective Aug 2025 | Sep 2025 | Oct 2025 | Nov 2025 |
+|---|---:|---:|---:|---:|
+| Made 2025-12-15, captured 2026-01-16 | 25,941 | 23,539 | 23,254 | 22,012 |
+| Reissued 2026-07-13 (Last-Modified), archived 2026-10-04 | 25,941 | 26,468 | 23,539 | 23,254 |
+
+Its August, September and October pages equal DCFS's copy captured 2025-12-17 reason by
+reason, and its September and October pages equal the reissue's October and November pages
+reason by reason. The reissue's September page (26,468) is in no earlier copy from either
+department, and the earlier edition's November page (22,012; 16,368 procedural, 9,220 of
+them for a semi-annual report not completed) is in no later one. So LDH changed the dating
+of its own report between December 2025 and July 2026, and neither file says why. Every
+capture the Wayback Machine serves of the address from 2026-08-06 on holds the reissue's
+bytes, and it lists none between 2026-01-16 and then, so when the dating changed is not
+known more closely.
+The reissue's December 2025 page is the one it prints twice (section 8), so whether its
+pages from December on are dated as LDH first dated them cannot be checked either.
+
+`fetch la --wayback` archives the capture under
+`data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf`, beside the later copies of
+the same file: it is the only copy left of an earlier vintage of a pipeline input, and the
+record of how LDH first dated those pages. `parse la` reads no rows from it. It prints the
+months the two editions print differently and stops if one of them lacks
+`effective_month_disputed` (`parse/la.py` `compare_closure_editions`). The values and the
+flag stay as they are, and LDH is to be asked which dating is right, what the 26,468 page
+is and what became of the 22,012 page before any number moves (decided 2026-12-08; issue
+#46).
 
 **No parish's count jumps.** From the panel (`scripts/check_series_continuity.py la 2025-10 --first
 2024-07`), September to October 2025 against the 25 other pairs of consecutive months since
