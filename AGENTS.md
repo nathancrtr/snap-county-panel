@@ -205,15 +205,21 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
-- The panel window is each source's own, from that source's first month,
-  the `FIRST_MONTH` its parser or fetcher sets where one does; no one window
-  covers every state (decided 2026-12-08). Georgia, Hawaii, Iowa and Kansas start in
-  October 2019, the first month of FNA's series. Massachusetts and Utah,
-  whose sources reach further back, start in January 2023, as most sources
-  do. New York, Montana and South Dakota are read from the first month
-  their sources hold, and a source that starts after January 2023 starts
-  there. California's and North Carolina's measures start in different
-  months.
+- The panel window is each source's own; no one window covers every state
+  (decided 2026-12-08). A source starts at the first-month constant its
+  parser or fetcher sets, where one does, and otherwise at the first month
+  its source holds. Georgia, Hawaii, Iowa and Kansas start in October 2019,
+  the first month of FNA's series. Massachusetts and Utah, whose sources
+  reach further back, start in January 2023, as most sources do. New York,
+  Montana and South Dakota start at the first month their sources hold, and
+  so do Mississippi (December 2024) and Oregon (August 2025); Vermont starts
+  at the first month its archived copies hold (April 2023). Four fetchers
+  set a start later than the first month their source offers: Colorado's
+  (January 2024), Louisiana's (July 2024; `docs/sources/la.md`, section 9),
+  Ohio's (January 2025) and South Carolina's (January 2025). California's
+  persons and households start in May 2024 and its earliest CF 296 counts
+  in July 2020; North Carolina's persons start in January 2023 and its ABAWD
+  counts in January 2021.
 - No state series reaches `data/panel/` without reconciling against the FNA
   state totals in `fns_state_monthly`.
 - Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
