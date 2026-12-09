@@ -11,8 +11,9 @@ combined, Medicaid included, not SNAP. No county (borough or census area),
 office or region table of SNAP persons, households or benefits turned up on
 the live site, on the state's ArcGIS hub, or in the Wayback Machine's copies
 of the old DPA site. Status `unverified`. The yearly borough figures that Census
-republishes (§6) are inputs to its SAIPE model, so the README keeps Alaska among
-the states whose agency publishes nothing below the state (confirmed 2026-12-08).
+publishes (§6) are adjusted inputs to its SAIPE model, not DPA's counts, so the
+README keeps Alaska among the states whose agency publishes nothing below the
+state (confirmed 2026-12-08).
 
 ## 1. Index and file discovery
 
