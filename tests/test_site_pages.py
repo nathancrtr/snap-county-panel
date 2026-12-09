@@ -71,7 +71,7 @@ def test_a_change_is_not_printed_across_a_break_from_a_missing_month_or_at_an_ev
     assert change({"2025-07": _row(0), "2025-10": _row(5)}, "2025-07", "2025-10") == (None, ("zero", "2025-07"))
 
 
-SHUTDOWN_WHY = "November 2025 is the month of the government shutdown, when November's benefits were delayed in many states"
+SHUTDOWN_WHY = "November 2025 is the government shutdown month, when November's benefits were delayed in many states"
 
 
 def test_a_change_from_the_shutdown_month_gives_what_the_shutdown_did_wherever_it_is_not_printed():
@@ -91,6 +91,11 @@ def test_a_change_from_the_shutdown_month_gives_what_the_shutdown_did_wherever_i
                                      state_name="Illinois", state_chs=chs)
     assert f"No change from November 2025 is printed because {SHUTDOWN_WHY}." in opening
     words.check_words([pages.dash_note(chs), opening], "the shutdown's reason")
+    # A series that starts after July 2025 has a second reason, and the shutdown's, which
+    # carries a clause of its own, is said last so the clause ends the sentence.
+    late = {"2025-08": _row(950), "2025-11": _row(900, "shutdown_nov2025"), "2026-11": _row(800)}
+    assert pages.dash_note(changes(late, "2026-11")) == (
+        f"A dash is printed because there is no count for July 2025 and {SHUTDOWN_WHY}.")
     # The glossary's entry for the flag and the notes page's note on the shutdown say the same.
     assert dict((t, x) for t, x in words.GLOSSARY.values())["Government shutdown month"] == (
         "November 2025. The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
@@ -98,6 +103,8 @@ def test_a_change_from_the_shutdown_month_gives_what_the_shutdown_did_wherever_i
     note = {e["id"]: e for e in _yaml(commands.KNOWN_ISSUES_PATH)["notes"]}["shutdown"]["text"]
     assert note.startswith("The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
                            "were delayed in many states.")
+    assert ("No change these pages print starts or ends on that month, so a state whose latest month is November 2026 has no "
+            "change from twelve months earlier.") in " ".join(note.split())
 
 
 def test_the_twelve_month_base_is_the_same_calendar_month_a_year_earlier():

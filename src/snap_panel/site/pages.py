@@ -262,7 +262,8 @@ def narrow_change(chs: list[dict]) -> dict:
     printed, as a state's map takes it (`change_key`). The change from twelve months earlier is
     the column's own, so it has no label; the change from July 2025, standing in for it (a
     state whose latest month is November 2026, twelve months after the shutdown month), is
-    labeled in its cell with the month it runs from. Where neither can be printed, no change."""
+    labeled in its cell with the month it runs from. Where neither can be printed, no change.
+    FNA's rows, for the states with no page, take theirs the same way."""
     c = next((c for c in chs if c["pct"] is not None), None)
     if c is None:
         return {"pct": None, "from_month": None, "label": None}
@@ -271,7 +272,9 @@ def narrow_change(chs: list[dict]) -> dict:
 
 
 def dash_note(chs: list[dict]) -> str | None:
-    reasons = sorted({c["reason"] for c in chs if c["reason"]})
+    """Why the headline's dashes are dashes, each reason once, in the order of DASH_KINDS, so a
+    one-month event, whose words may carry a clause of their own, is said last."""
+    reasons = [r for _, r in sorted({(DASH_KINDS.index(c["reason_kind"]), c["reason"]) for c in chs if c["reason"]})]
     return f"A dash is printed because {words_list(reasons)}." if reasons else None
 
 

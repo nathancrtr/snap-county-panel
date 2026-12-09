@@ -167,17 +167,16 @@ COMPARED_BEFORE = {
 
 # What the shutdown did to November 2025 that a reader can weigh, as docs/methods.md states it
 # (the shutdown of October 1 to November 12, 2025, "which delayed November's benefits in many
-# states"), and no more: no document says it moved any state's count. The reason a change to or
-# from that month is not printed, the glossary's entry for the flag and the notes page's note
-# on the shutdown (docs/site/known-issues.yaml, `shutdown`) all say it in these words (decided
-# 2026-12-09).
+# states"), and no more. The reason a change to or from that month is not printed, the
+# glossary's entry for the flag and the notes page's note on the shutdown
+# (docs/site/known-issues.yaml, `shutdown`) all say it in these words.
 SHUTDOWN_DELAY = "November's benefits were delayed in many states"
 
 # The four flags that mark one month as an event: a headline never sits on such a month and
 # no change starts or ends on one (`periods.BAD_END_FLAGS`, which `site/pages.py` checks this
 # against). Each with its words inside "no change is printed because ...".
 EVENT_WORDS: dict[str, str] = {
-    "shutdown_nov2025": "{month} is the month of the government shutdown, when " + SHUTDOWN_DELAY,
+    "shutdown_nov2025": "{month} is the government shutdown month, when " + SHUTDOWN_DELAY,
     "issuance_delayed": "benefits for {month} were issued late",
     "unexplained_spike": "{month} has a one-month jump or dip the source does not explain",
     "disaster_period": "{month} is marked as a disaster period",

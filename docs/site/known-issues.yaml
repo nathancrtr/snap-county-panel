@@ -33,8 +33,9 @@ general:
       Federal funding lapsed, and the government was shut down, from October 1
       to November 12, 2025. Every chart shades those weeks to mark it, and
       every row for November 2025 carries the flag `shutdown_nov2025`.
-      A headline change never ends on that month. In Ohio the lapse also delayed
-      the benefits counted in October 2025, and Ohio's section says how.
+      A headline change never ends on that month. Ohio counts benefits in the
+      month it issues them, so there the delay shows in October 2025, and
+      Ohio's section says how.
   - id: definitions
     title: "A state's count and FNA's can count different things"
     text: >-
@@ -100,8 +101,9 @@ notes:
       shades those weeks, and every month table marks November 2025 as the
       shutdown month. No change these pages print starts or ends on that
       month, so a state whose latest month is November 2026 has no change
-      from twelve months earlier. In Ohio the shutdown also delayed the
-      benefits counted in October 2025, and Ohio's notes say how.
+      from twelve months earlier. Ohio counts benefits in the month it issues
+      them, so there the delay shows in October 2025, and Ohio's notes say
+      how.
   - id: changes
     title: "When a change is not printed"
     text: >-

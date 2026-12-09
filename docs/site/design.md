@@ -747,9 +747,9 @@ file.
   included. A CSV carries on each row what the page says once in a note,
   and several files in one cell are separated by "; ". At phone width a
   table keeps its count and first change and moves its notes and source
-  file under the month. The first change is the row's first that can be
-  printed, as a state's map takes it: where it is not the column's own, the
-  cell says which it is (the home table's "from Jul 2025").
+  file under the month. In the home table the first change is the row's
+  first that can be printed, as a state's map takes it, and where it is not
+  the column's own the cell says which it is ("from Jul 2025").
 - **Keyboard and motion.** Every control and link is reachable by
   keyboard with a visible focus ring. The map is one tab stop: the arrow
   keys step through the counties west to east, Enter opens one, and a
