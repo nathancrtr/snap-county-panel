@@ -152,7 +152,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   (https://health.alaska.gov/dpa/Documents/dpa/programs/Nutrition/SNAP-ED/Alaska-2023-SNAP-Ed-Needs-Assessment.pdf)
   was described in a search snippet as having an FY2022 enrollment figure by
   borough/census area for two regions. It was not opened and is annual, before
-  the window.
+  January 2023.
 
 ## 7. Download check
 
