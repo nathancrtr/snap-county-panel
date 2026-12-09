@@ -191,6 +191,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   Virginia, Vermont) is read from the whole archive, the newest copy of each
   month. A source of one file or one pull (Connecticut, Florida, Georgia,
   Iowa, Montana, New York, Oregon, Pennsylvania) reads its newest copy.
+  Neither kind calls `files_in_vintage`, so none of those eighteen runs the
+  short-fetch check. Georgia's capture is five files (the page, the report
+  definition, the schema, the card and the table), and its parse reads the
+  newest logged table response without the check; that is accepted because
+  a capture stores its table last, so a table on file means its capture is
+  whole (decided 2026-12-08).
   South Dakota reads its newest dashboard pull and every archived PDF. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
   lacks a month the workbook before it holds. The
