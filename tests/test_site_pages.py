@@ -3379,6 +3379,24 @@ def test_every_count_the_pages_print_names_the_archived_file_it_was_read_from(re
     assert all(r["fna"]["files"] for r in home["states"] if r["fna"]["value"] is not None)
 
 
+def test_a_county_page_with_no_complete_month_is_drawn_without_a_chart():
+    # A row whose every month is null (Connecticut's Unknown, the one such file in the build)
+    # gets its sentence, `chart` and `headline` null. The state's table and the search link it,
+    # so the page must draw it: the chart section only where there is a chart, and the report
+    # link with no month. app.js needs a browser to run, so its guards are read here and the
+    # page is checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    unit = app.split("function buildUnit(")[1].split("\nfunction ")[0]
+    assert "headline?.month ?? null" in unit
+    assert "const count = bm.chart && {" in unit and "count && { ...count" in unit
+    assert 'spec ? h("section", { class: "sec", id: "chart" }' in unit
+    built = commands.SITE_DIR / "units" / "ct" / "unknown.json"
+    if built.exists():
+        bm = json.loads(built.read_text())["page"]["by_measure"]["persons"]
+        assert bm["chart"] is None and bm["headline"] is None and bm["index"] is None
+        assert bm["sentence"] == "Unknown has no month with a complete count of people."
+
+
 # A county row printed as a copy and left out (California's April and June 2025, decided
 # 2026-12-08): county Three's June 2025 is null with source_defect and partial_month, on both
 # measures, and the state's month is partial while county One and the Specialty row keep theirs.

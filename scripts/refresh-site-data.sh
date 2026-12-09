@@ -17,7 +17,8 @@
 #
 # data/site/built-from.json records the commit and a hash of the inputs (the
 # trees of src and docs, the archive commit data/raw pins, pyproject.toml,
-# uv.lock); when HEAD's inputs
+# uv.lock, and the tree of site/, so a change to the page alone is rebuilt and
+# built-from.json names the commit deploy-site.sh uploads); when HEAD's inputs
 # hash the same, there is nothing to do. If HEAD moves during a build, it
 # builds again. On failure the main checkout keeps its last build, a desktop
 # notification names the log (on macOS), and it exits 1.
@@ -83,7 +84,7 @@ notify_failure() {
 trap 'echo "FAILED at line $LINENO"; notify_failure' ERR
 
 inputs_of() {
-  git -C "$REPO" rev-parse "$1:src" "$1:data/raw" "$1:docs" "$1:pyproject.toml" "$1:uv.lock" | shasum | cut -c1-40
+  git -C "$REPO" rev-parse "$1:src" "$1:data/raw" "$1:docs" "$1:pyproject.toml" "$1:uv.lock" "$1:site" | shasum | cut -c1-40
 }
 
 built_inputs() {

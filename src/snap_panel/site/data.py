@@ -97,7 +97,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase, page_name
+from snap_panel.site.words import MEASURE_WORDS, WordsError, check_words, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -871,6 +871,73 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
 def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
     """Unit-month rows whose raw file the fetch log does not name."""
     return sum(1 for d in unit_docs.values() for r in d["months"] if r["archive_path"] is None)
+
+
+# --- links out of the page ---------------------------------------------------------------
+# A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
+# Served from a checkout, the page links the local copy; on the deploy, an archived file on
+# GitHub at the archive commit this build read, and the methods on the code repository's main
+# branch (docs/site/design.md, *Links out of the page*).
+
+ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
+CODE_BRANCH = "main"  # the methods link names the branch, so no build names a commit GitHub may not hold
+_GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+
+def github_repository(url: str | None) -> str | None:
+    """`https://github.com/<owner>/<repo>`, from an address with or without ".git" or a
+    trailing slash, or None for anything not on GitHub over https."""
+    if not url:
+        return None
+    repo = url.removesuffix("/").removesuffix(".git")
+    return repo if _GITHUB_REPO.match(repo) else None
+
+
+def linked_archive_paths(docs: dict[str, Any]) -> set[str]:
+    """Every archived file the page's JSON names: each string under data/raw/, anywhere."""
+    out: set[str] = set()
+
+    def walk(o: Any) -> None:
+        if isinstance(o, str):
+            if o.startswith(ARCHIVE_ROOT):
+                out.add(o)
+        elif isinstance(o, dict):
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, (list, tuple)):
+            for v in o:
+                walk(v)
+
+    walk(docs)
+    return out
+
+
+def links_block(*, code_repository: str | None, archive_repository: str | None, archive_commit: str | None,
+                archive_files: Collection[str] | None, linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
+    """manifest.json's `links`: `archive`, the GitHub address a path under data/raw/ is added
+    to (less that prefix), `/blob/<archive commit>/`; `code`, the one a path of this repository
+    is added to, `/blob/main/`; and `archive_note`, the line the page prints beside archive
+    links that go to GitHub (`words.ARCHIVE_NOTE`), refused with a banned word like any
+    sentence. Returns it with the linked paths the archive commit does not hold as committed
+    (`archive_files`: the commit's files, less any changed in the working tree). Any such path,
+    or no archive commit, makes `archive` null: the page then links an archived file only where
+    it is served beside a local copy, never to an address that would not hold it. The deploy
+    adds `deployed` to its own copy (scripts/deploy-site.sh); the build never writes it."""
+    if archive_note is not None:
+        try:
+            check_words(archive_note, "manifest.json links.archive_note")
+        except WordsError as e:
+            raise SiteDataError(str(e)) from e
+    repo = github_repository(archive_repository)
+    archive = f"{repo}/blob/{archive_commit}/" if repo and archive_commit and _COMMIT.match(archive_commit) else None
+    held = set(archive_files or ())
+    missing = sorted(p for p in linked if p.removeprefix(ARCHIVE_ROOT) not in held)
+    if missing:
+        archive = None
+    code = github_repository(code_repository)
+    return ({"archive": archive, "code": f"{code}/blob/{CODE_BRANCH}/" if code else None,
+             "archive_note": archive_note if archive else None}, missing)
 
 
 def check_geo(st: str, doc: dict, features: list[dict] | None, sidecar: dict | None) -> None:
