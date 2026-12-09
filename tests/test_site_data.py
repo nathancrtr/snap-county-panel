@@ -20,7 +20,7 @@ from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
 from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
-from snap_panel.site.data import github_blob, linked_archive_paths, links_block
+from snap_panel.site.data import github_repository, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
 
@@ -852,27 +852,28 @@ def test_a_repeated_general_id_is_refused():
 # --- links out of the page ----------------------------------------------------------------
 
 ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
-CODE_SHA = "1ab7181c79f00bbbdb23b78e10419adb838c3f1b"
+NOTE = "The source files this page links to are kept in an archive that opens later."
 
 
 def _links(**kw):
-    args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel", "code_commit": CODE_SHA,
+    args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel",
             "archive_repository": "https://github.com/nathancrtr/snap-county-panel-archive.git", "archive_commit": ARCHIVE_SHA,
             "archive_files": {"ny/2026-12-03/dq6j-8u8z.csv", "ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
             "linked": {"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
-            "archive_note": "The archive opens with the first release."}
+            "archive_note": NOTE}
     return links_block(**{**args, **kw})
 
 
-def test_the_links_name_each_repository_on_github_at_the_commit_the_build_read():
+def test_the_links_name_the_archive_at_the_commit_the_build_read_and_the_code_on_main():
     block, missing = _links()
     assert block == {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
-                     "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{CODE_SHA}/",
-                     "archive_note": "The archive opens with the first release."}
+                     "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": NOTE}
     assert missing == []
-    # The commit is the one given, not a branch: another archive commit, another address.
+    # The archive's commit is the one given, not a branch: another commit, another address.
     other = "0" * 40
     assert _links(archive_commit=other)[0]["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{other}/"
+    # The build never says it is the deploy; deploy-site.sh adds that to its own copy.
+    assert "deployed" not in block
 
 
 def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_address():
@@ -880,18 +881,93 @@ def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_add
     # commit would answer "not found" for good, so the build gives none and says which.
     block, missing = _links(linked={"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ny/2026-12-10/new.csv"})
     assert block["archive"] is None and block["archive_note"] is None and missing == ["data/raw/ny/2026-12-10/new.csv"]
-    assert block["code"].endswith(f"/blob/{CODE_SHA}/")
-    # Outside git: no commits, no addresses.
-    block, _ = _links(archive_commit=None, archive_files=None, code_commit=None)
-    assert block == {"archive": None, "code": None, "archive_note": None}
+    assert block["code"] == "https://github.com/nathancrtr/snap-county-panel/blob/main/"
+    # Outside git: no archive commit, no archive address; a short or malformed commit is none.
+    assert _links(archive_commit=None, archive_files=None)[0]["archive"] is None
+    assert _links(archive_commit="bc0f5ea")[0]["archive"] is None
 
 
-def test_only_a_github_repository_and_a_full_commit_make_an_address():
-    assert github_blob("https://github.com/o/r/", CODE_SHA) == f"https://github.com/o/r/blob/{CODE_SHA}/"
-    assert github_blob("git@github.com:o/r.git", CODE_SHA) is None
-    assert github_blob("https://gitlab.com/o/r", CODE_SHA) is None
-    assert github_blob("https://github.com/o/r", "1ab7181") is None
-    assert github_blob(None, CODE_SHA) is None
+def test_the_archive_line_is_refused_with_a_banned_word_like_any_sentence():
+    with pytest.raises(SiteDataError, match="fns_gap"):
+        _links(archive_note="These flagged units are in the fns_gap archive.")
+    with pytest.raises(SiteDataError, match="flagged"):
+        _links(archive_note="Files flagged here open later.")
+    # At the release it is None, and there is nothing to read.
+    assert _links(archive_note=None)[0]["archive_note"] is None
+    # The sentence the build carries passes its own check.
+    from snap_panel.site.words import ARCHIVE_NOTE
+    # It does not say "first release", the pages' term for FNA's first print of a month.
+    assert ARCHIVE_NOTE and not re.search(r"first release\b", ARCHIVE_NOTE) and _links(archive_note=ARCHIVE_NOTE)[0]["archive_note"] == ARCHIVE_NOTE
+
+
+def test_only_a_github_repository_over_https_is_linked():
+    assert github_repository("https://github.com/o/r/") == "https://github.com/o/r"
+    assert github_repository("https://github.com/o/r.git") == "https://github.com/o/r"
+    assert github_repository("git@github.com:o/r.git") is None
+    assert github_repository("https://gitlab.com/o/r") is None
+    assert github_repository(None) is None
+    assert _links(code_repository="https://gitlab.com/o/r")[0]["code"] is None
+
+
+# link_facts, against scratch repositories: a checkout with .gitmodules naming its archive, and
+# the archive a git repository of its own at data/raw.
+
+def _sh(cwd, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "init.defaultBranch=main", *a],
+                          cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _checkout_with_archive(tmp_path):
+    root = tmp_path / "checkout"
+    raw = root / "data" / "raw"
+    raw.mkdir(parents=True)
+    _sh(root, "init", "-q")
+    (root / ".gitmodules").write_text('[submodule "data/raw"]\n\tpath = data/raw\n\turl = https://github.com/o/archive.git\n')
+    _sh(raw, "init", "-q")
+    (raw / "ny").mkdir()
+    (raw / "ny" / "a b.csv").write_text("1\n")
+    (raw / "ny" / "c.csv").write_text("2\n")
+    _sh(raw, "add", ".")
+    _sh(raw, "commit", "-q", "-m", "archive")
+    return root, raw, _sh(raw, "rev-parse", "HEAD")
+
+
+def test_link_facts_reads_the_archive_checked_out_and_what_it_holds_as_committed(tmp_path):
+    root, raw, commit = _checkout_with_archive(tmp_path)
+    assert commands.link_facts(root, raw) == {"archive_commit": commit, "archive_repository": "https://github.com/o/archive.git",
+                                              "archive_files": {"ny/a b.csv", "ny/c.csv"}}
+    # A file changed, staged or deleted in the archive's working tree is not held as committed;
+    # an untracked one never was.
+    (raw / "ny" / "a b.csv").write_text("changed\n")
+    (raw / "ny" / "new.csv").write_text("3\n")
+    assert commands.link_facts(root, raw)["archive_files"] == {"ny/c.csv"}
+    _sh(raw, "checkout", "-q", "--", "ny/a b.csv")
+    _sh(raw, "rm", "-q", "ny/c.csv")
+    assert commands.link_facts(root, raw)["archive_files"] == {"ny/a b.csv"}
+    # Checked out at another commit, it names that one, which is what the build read.
+    _sh(raw, "reset", "-q", "--hard", "HEAD")
+    (raw / "ny" / "d.csv").write_text("4\n")
+    _sh(raw, "add", ".")
+    _sh(raw, "commit", "-q", "-m", "more")
+    _sh(raw, "checkout", "-q", commit)
+    assert commands.link_facts(root, raw)["archive_commit"] == commit
+
+
+def test_link_facts_finds_no_archive_in_a_plain_directory(tmp_path):
+    # data/raw as a directory inside the checkout, not a repository of its own: git would answer
+    # with the checkout's HEAD, which is not the archive's.
+    root = tmp_path / "checkout"
+    raw = root / "data" / "raw"
+    raw.mkdir(parents=True)
+    _sh(root, "init", "-q")
+    (raw / "f").write_text("x")
+    _sh(root, "add", ".")
+    _sh(root, "commit", "-q", "-m", "x")
+    assert commands.link_facts(root, raw) == {"archive_commit": None, "archive_repository": None, "archive_files": None}
+    # And outside git altogether.
+    plain = tmp_path / "plain"
+    (plain / "data" / "raw").mkdir(parents=True)
+    assert commands.link_facts(plain, plain / "data" / "raw") == {"archive_commit": None, "archive_repository": None, "archive_files": None}
 
 
 def test_the_linked_archive_paths_are_every_path_under_data_raw_in_the_json():
@@ -946,7 +1022,9 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkey
     git = lambda d, *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True, check=True).stdout.strip()
     links = manifest_doc["links"]
     assert links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{git(commands.RAW_DIR, 'rev-parse', 'HEAD')}/"
-    assert links["code"] == f"https://github.com/nathancrtr/snap-county-panel/blob/{git(commands.REPO_ROOT, 'rev-parse', 'HEAD')}/"
+    assert links["code"] == "https://github.com/nathancrtr/snap-county-panel/blob/main/" and "deployed" not in links
+    from snap_panel.site.words import ARCHIVE_NOTE
+    assert links["archive_note"] == ARCHIVE_NOTE
     held = set(git(commands.RAW_DIR, "ls-tree", "-r", "--name-only", "HEAD").splitlines())
     linked = linked_archive_paths({k: json.loads(v) for k, v in a.items()})
     assert linked and all(p.removeprefix("data/raw/") in held for p in linked)
@@ -1164,3 +1242,17 @@ def test_an_unglossed_panel_column_is_refused_not_a_key_error():
     inp = _inputs()
     with pytest.raises(SiteDataError, match="new_column"):
         build_dictionary(inp.panel.with_columns(pl.lit(1).alias("new_column")))
+
+
+@real
+def test_a_full_build_gives_no_archive_address_when_the_archive_commit_lacks_a_linked_file(tmp_path, monkeypatch, capsys):
+    # As if one file the page links had been fetched and not yet committed to the archive.
+    facts = commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR)
+    dropped = "ny/2026-12-03/dq6j-8u8z.csv"
+    assert dropped in facts["archive_files"]
+    monkeypatch.setattr(commands, "link_facts", lambda *a: {**facts, "archive_files": facts["archive_files"] - {dropped}})
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    links = json.loads((tmp_path / "manifest.json").read_text())["links"]
+    assert links["archive"] is None and links["archive_note"] is None
+    assert "(first data/raw/ny/2026-12-03/dq6j-8u8z.csv)" in capsys.readouterr().err

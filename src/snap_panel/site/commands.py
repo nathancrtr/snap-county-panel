@@ -161,20 +161,21 @@ def _git(path: Path, *args: str) -> str | None:
 
 
 def link_facts(repo_root: Path, raw_dir: Path) -> dict:
-    """What `links_block` needs from git: this checkout's commit, the archive's (the commit
-    checked out at data/raw, which is what the build read), the archive's address from
-    .gitmodules, and the archive commit's files less those changed in its working tree."""
+    """What `links_block` needs from git about the archive: its commit (the one checked out at
+    data/raw, which is what the build read, not the one HEAD pins, which the deploy compares
+    it with), its address from .gitmodules, and the commit's files less those changed, staged
+    or deleted in its working tree. None for each where data/raw is not a git checkout of its
+    own (a plain directory inside this one reads as none)."""
     archive_commit = _git(raw_dir, "rev-parse", "HEAD")
     files = None
     if archive_commit:
         tree = _git(raw_dir, "ls-tree", "-r", "-z", "--name-only", archive_commit)
         changed = _git(raw_dir, "diff", "-z", "--name-only", archive_commit)
         if tree is not None and changed is not None:
-            files = set(tree.split("\0")) - set(changed.split("\0"))
+            files = {f for f in tree.split("\0") if f} - {f for f in changed.split("\0") if f}
     rel = raw_dir.resolve().relative_to(repo_root.resolve()).as_posix() if raw_dir.resolve().is_relative_to(repo_root.resolve()) else None
     url = _git(repo_root, "config", "-f", ".gitmodules", "--get", f"submodule.{rel}.url") if rel else None
-    return {"code_commit": _git(repo_root, "rev-parse", "HEAD"), "archive_commit": archive_commit,
-            "archive_repository": url, "archive_files": files}
+    return {"archive_commit": archive_commit, "archive_repository": url, "archive_files": files}
 
 
 def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
@@ -208,6 +209,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     except SiteDataError as e:
         print(e, file=sys.stderr)
         return 1
+    cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
     present = sorted(inp.state_fips)
     states = sorted(args.state or present)
     # Said on every run, since the build ends with exit 0 and a panel state the page does not have.
@@ -235,6 +237,12 @@ def cmd_data(args: argparse.Namespace) -> int:
     try:
         files = build_site(inp, states)
         skipped = no_page_sources(inp)
+        # Where the page's links to archived files and to docs/methods.md go when it is not
+        # served beside a local copy (decided 2026-12-04). Built before anything is written, so
+        # a refused sentence leaves the last build in place.
+        if not args.state:
+            links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
+                                        archive_note=ARCHIVE_NOTE, **link_facts(REPO_ROOT, RAW_DIR))
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -262,21 +270,18 @@ def cmd_data(args: argparse.Namespace) -> int:
     rows = sum(len(d["months"]) for d in unit_docs.values())
     if not args.state:
         downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", SITE_DIR)
-        cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
         manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
                     "unit_rows": rows, "unit_rows_without_archive_path": no_path,
                     # The panel states with no page (Georgia): in panel.parquet and in no file above.
                     # scripts/release.sh counts and names them beside the states with a page.
                     "no_page": skipped,
                     "citation": citation_block(cff, inp.built_from), "license": license_block(cff)}
-        # Where the page's links to archived files and to docs/methods.md go when no local copy
-        # answers beside it: GitHub, at the commits this build read (decided 2026-12-04).
-        manifest["links"], unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
-                                                archive_note=ARCHIVE_NOTE, **link_facts(REPO_ROOT, RAW_DIR))
+        manifest["links"] = links
         if unheld:
-            print(f"{len(unheld)} archived files the page links are not in the archive commit as committed "
-                  f"(first {unheld[0]}); manifest.json gives no GitHub address for the archive, and the page "
-                  "links those files only where it is served from a checkout", file=sys.stderr)
+            why = ("data/raw is not a git checkout of its own" if link_facts(REPO_ROOT, RAW_DIR)["archive_commit"] is None
+                   else f"{len(unheld)} archived files the page links are not in the archive commit as committed (first {unheld[0]})")
+            print(f"{why}; manifest.json gives no GitHub address for the archive, and the page links "
+                  "archived files only where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):
