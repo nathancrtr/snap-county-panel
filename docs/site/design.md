@@ -647,8 +647,14 @@ Carolina's timeliness.
    on one share axis. The table gives households due and both kinds
    separately.
    - The form counts a cohort's outcomes through its Report Month, so every
-     cohort published is complete and none is drawn hollow.
-   - September 2025 is a gap: San Joaquin did not report the CF 18 of
+     cohort published has all four months of outcomes counted and none is
+     drawn hollow.
+   - Four months is the form's rule and the panel applies it to every county
+     (decided 2026-12-09). In about half the counties the form's rows run a
+     month later, so their rows are a month after the due month and each
+     statewide point mixes two neighboring cohorts. The note under the chart
+     says so (`docs/sources/ca.md`, *The CF 18's month by county*).
+   - September 2025 is a gap, because San Joaquin did not report the CF 18 of
      January 2026. The six cohorts with a faulty county row are gaps too.
 
 ### Timeliness

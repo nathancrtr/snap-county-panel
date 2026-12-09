@@ -29,7 +29,7 @@ COLUMNS: dict[str, str] = {
     "state_fips": "Two-digit FIPS code of the state.",
     "county_fips": "Five-digit FIPS code of the county the unit is, null for a unit that is not one county.",
     "source_unit_id": "The unit's id, `<source_id>:<code>`, as the source reports it; FNA's state rows are `fns:<state_fips>`.",
-    "month": "The month the count is for, YYYY-MM, as the source labels it.",
+    "month": "The month the count is for, YYYY-MM, as the source labels it, except on rows flagged cohort_month or closure_effective_month, whose flag says which month it is.",
     "measure": "What the value counts; see the measures below.",
     "value": "The count, in whole persons, households, applications or dollars; null where the source has none, never zero.",
     "source_id": "The source the row was read from, a key of the sources registry.",
@@ -124,7 +124,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in. Where no unit has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("series", "Read from a later report's prior-month column; the archive holds no report for the month itself."),
     "from_year_ago_column": ("series", "Read from a later report's year-ago column; the archive holds neither the month's own report nor one whose prior month it is."),
-    "cohort_month": ("series", "On California's renewal measures the month is the month the households' reports or renewals fell due; the CF 18 prints it four months later as its report month and counts the outcomes through that fourth month. On the CF 18's other measures the month is the report month."),
+    "cohort_month": ("series", "A California renewals row from the CF 18, dated by the month the households' reports or renewals fell due. By the form's rule that is four months before the month it reports, through which it counts the outcomes. In about half the counties the form's rows run one month later, so their renewals rows are one month after the due month and the state's row mixes two neighboring months."),
     "closure_effective_month": ("series", "The month is the first month the closed cases received nothing, one month after the report that counts them."),
     # band
     "shutdown_nov2025": ("band", "November 2025, the month of the federal funding lapse."),
@@ -296,8 +296,8 @@ MEASURES: dict[str, str] = {
     "adp_nonexpedited_approved_16_22d": "Initial non-expedited applications approved within 16 to 22 days.",
     "adp_nonexpedited_approved_23_30d": "Initial non-expedited applications approved within 23 to 30 days.",
     "adp_nonexpedited_approved_over_30d": "Initial non-expedited applications approved after more than 30 days.",
-    "churn_applications_disposed": "Applications decided in the cohort month.",
-    "churn_applications_recent_participant": "Applications decided in the cohort month from households that took part in the prior four full months.",
+    "churn_applications_disposed": "Applications decided in the report month.",
+    "churn_applications_recent_participant": "Applications decided in the report month from households that took part in the prior four full months.",
     # North Carolina's ABAWD counts
     "abawd_active": "North Carolina's ACTIVE COUNT of able-bodied adults without dependents by county, which the source does not define.",
     "abawd_closed": "North Carolina's CLOSED COUNT of able-bodied adults without dependents by county, which the source does not define.",
@@ -356,9 +356,9 @@ PAIRED_MEASURES: dict[str, str] = {
     **{f"renewals_not_renewed_reapplied_m{n}_{o}": f"Households that did not renew and applied again {w} month after the cohort month, found {f}"
        for n, w in ((1, "the first"), (2, "the second"), (3, "the third"), (4, "the fourth"))
        for o, f in (("eligible", "eligible"), ("ineligible", "ineligible (withdrawals included)"))},
-    "churn_applications_recent_renewal": "Applications decided in the cohort month from households with a report or renewal due in the prior four full months",
-    "churn_denials_after_restoration": "Applications denied in the cohort month from households whose case was restored the month before",
-    **{f"churn_{d}_closed_m{n}": f"Applications {w} in the cohort month from households whose case closed {a} month{'s' if n > 1 else ''} before"
+    "churn_applications_recent_renewal": "Applications decided in the report month from households with a report or renewal due in the prior four full months",
+    "churn_denials_after_restoration": "Applications denied in the report month from households whose case was restored the month before",
+    **{f"churn_{d}_closed_m{n}": f"Applications {w} in the report month from households whose case closed {a} month{'s' if n > 1 else ''} before"
        for d, w in (("denials", "denied"), ("approvals", "approved")) for n, a in ((1, "one"), (2, "two"), (3, "three"), (4, "four"))},
 }
 PAIR_SUFFIXES: dict[str, str] = {
