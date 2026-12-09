@@ -114,7 +114,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
     "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),
     "fns_missing": ("pair", "The state has reported the month and FNA has not yet."),
-    "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows, are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
+    "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows (Ohio's read from its statewide row, the only one with dollars), are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
     "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
@@ -122,7 +122,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "pdf_series": ("series", "The value is from the state's earlier PDF reports, not the dashboard the rest of the series comes from."),
     "derived": ("series", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined unit as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' rows)."),
     "omits_withheld": ("series", "The value is a sum of the source's rows below the unit, and the source withheld some of them (Massachusetts blanks a ZIP-code row's count under 11, or under 12 before June 2023, and Connecticut prints a town's count under five as 0), so the value is kept and is short of the unit's count by what those rows hold. Massachusetts prints the withheld counts only as a statewide total, the unit ma:suppressed, which carries no flag, so the state's sum leaves out none of them."),
-    "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in."),
+    "state_total": ("series", "The state's own statewide row, kept to check the sum of its units; it is not a unit and is not added in. Where no unit has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("series", "Read from a later report's prior-month column; the archive holds no report for the month itself."),
     "from_year_ago_column": ("series", "Read from a later report's year-ago column; the archive holds neither the month's own report nor one whose prior month it is."),
     "cohort_month": ("series", "The month is the cohort month when the households' reports or renewals fell due; outcomes are counted up to four months later, so recent months are incomplete."),

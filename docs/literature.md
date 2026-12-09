@@ -27,9 +27,10 @@ https://github.com/kpukelis/snap_data (CC BY-NC-SA 4.0).
   a county-month file with households, individuals, adults, children,
   benefits, applications and their outcomes, recertifications and more; and
   a state-month file. Her source list covers 31 states, mostly to April to
-  June 2024. Eighteen panel states share county-months with her file (New
-  York 268 months from 2002, Montana 84, California 44, North Carolina 41,
-  South Dakota 35, Texas 18, and 15 to 17 months for most of the rest).
+  June 2024. Twenty-three panel states share county-months with her file
+  (New York 268 months from 2002, Montana 84, Iowa 55, Kansas 45, California
+  44, South Dakota 35, Texas 18, 15 to 17 months for most of the rest,
+  Alabama 13, Maryland 12 and Colorado 5).
   Louisiana, South Carolina, Ohio and Colorado have history in her file from
   before the panel's series start, and Virginia runs by county from
   September 2001. Her Illinois "counties" are offices split by population
