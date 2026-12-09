@@ -10,6 +10,22 @@ for 16 counties plus "County Unknown", a state row, and about 560 towns.
 January 2023 to September 2026 are online with no gaps, including July 2025.
 Status `confirmed`.
 
+**Archived by hand import, 2026-12-08.** The reports are archived ahead of a
+parser, because OFI has replaced files before (§6) and the Wayback Machine
+holds 33 of the 45. maine.gov refuses scripted requests (§6), so a person
+saves the files in a browser into `data/import/me/` and runs `snap-panel
+import me`. The files to save are the Data & Reports page, as HTML only
+under any name ending `.html`, and each month's distribution report (the
+Month column's link, not the Overflow A one) under the name the browser
+gives it, which is the link's file name (`January (PDF) 1.pdf`,
+`SepGEOReport2026.pdf`). Three names carry no year, so the import takes
+each report's month and address from the row of the saved page that links
+it, and it refuses any file that page does not link before anything moves.
+A new month's report is recognized only from a copy of the page that links
+it, so the page is saved again with each new report. The import ends by
+listing the months from January 2023 with no archived report.
+Nothing parses the reports yet (`fetch/me.py` has the rules).
+
 ## 1. Index and file discovery
 
 - Landing page: https://www.maine.gov/dhhs/ofi/about-us/data-reports

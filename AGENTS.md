@@ -46,6 +46,7 @@ uv run snap-panel fetch tx [--wayback] && uv run snap-panel parse tx  # Texas da
 uv run snap-panel import tx     # dashboard months exported by hand (the County_Table crosstab CSV, or County_SNAP CSV) into data/import/tx/
 uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
+uv run snap-panel import me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report (archive only, no parser)
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
@@ -55,17 +56,20 @@ scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CIT
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
 
-Two sources cannot be fetched by code (decided 2026-10-12). Arizona's DES
-site puts a Cloudflare challenge on every PDF that headless Chromium fails
-too; Minnesota's DHS site walls its HTML pages, though its workbooks download
-once a URL is known. For both, a person downloads in a browser into
+Three sources cannot be fetched by code (decided 2026-10-12, and for Maine
+2026-12-08). Arizona's DES site puts a Cloudflare challenge on every PDF
+that headless Chromium fails too; Minnesota's DHS site walls its HTML pages,
+though its workbooks download once a URL is known; maine.gov answers a
+non-browser request with 403. For each, a person downloads in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
 recognize stops the import before anything moves. Arizona: the bulletins
 themselves. Minnesota: the landing page saved as HTML, which `fetch mn` then
 reads for the current workbook links (`fetch mn --url` takes the links by
-hand when no page is on file). `fetch/importer.py` is the mechanism.
+hand when no page is on file). Maine: the Data & Reports page saved as HTML
+and each month's report, which the import finds among that page's links and
+dates by the row that links it. `fetch/importer.py` is the mechanism.
 
 A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
 Indiana, Texas, Kentucky, Idaho and Virginia. When one of them publishes
@@ -146,7 +150,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   kept off git.
 - Kentucky's dashboard captures and Idaho's county PDF are archived with no
   parser today. Both sites overwrite what they publish. Kentucky's parser is
-  issue #18.
+  issue #18. Maine's monthly county reports are archived the same way
+  (decided 2026-12-08), because OFI has replaced reports under new names
+  and the Wayback Machine holds only part of the series.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never

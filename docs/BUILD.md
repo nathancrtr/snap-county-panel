@@ -108,7 +108,7 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 Each source has a `fetch` command, which archives what the state has
 published, and each panel state a `parse` command, which reads the archive
 into `data/interim/<st>.parquet` (Kentucky and Idaho are archived for a
-parser not yet written and have `fetch` only):
+parser not yet written and have `fetch` only, and Maine has `import` only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
@@ -117,10 +117,11 @@ uv run snap-panel fetch tx && uv run snap-panel parse tx
 uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its options
 ```
 
-Two sites refuse scripted downloads. For Arizona's bulletins and
-Minnesota's landing page, download the files in a browser into
-`data/import/az/` or `data/import/mn/` and run `snap-panel import az` (or
-`mn`), which moves them into the archive.
+Three sites refuse scripted downloads. For Arizona's bulletins,
+Minnesota's landing page, and Maine's Data & Reports page and monthly
+reports, download the files in a browser into `data/import/az/`,
+`data/import/mn/` or `data/import/me/` and run `snap-panel import az` (or
+`mn`, or `me`), which moves them into the archive.
 
 A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
 Indiana, Texas, Kentucky, Idaho and Virginia: four sources whose pages
