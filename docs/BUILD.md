@@ -123,7 +123,7 @@ Minnesota's landing page, download the files in a browser into
 `mn`), which moves them into the archive.
 
 A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
-Indiana, Texas, Kentucky, Idaho and Virginia: four sources whose pages
+Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia: five sources whose pages
 overwrite files or keep only recent months, and Virginia, whose page holds
 three calendar years and may drop the oldest, though no month has been seen
 to leave it (others that overwrite, Vermont's and Montana's among them, are

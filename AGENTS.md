@@ -39,7 +39,7 @@ uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback cap
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
-uv run snap-panel fetch ok   # Oklahoma: OKDHS's SFY 2026 SNAP county workbook (Table 3), re-saved in place, after checking the stats page still links it (archive only, no parser)
+uv run snap-panel fetch ok   # Oklahoma: OKDHS's SFY 2026 SNAP county workbook (Table 3), re-saved in place, after checking the stats page still links it; a page it cannot read or a moved link stops the run after the workbook is archived (archive only, no parser)
 uv run snap-panel fetch vt [--wayback] && uv run snap-panel parse vt   # Vermont: DCF's 3SquaresVT county PDF, overwritten in place, and the 10 past versions SharePoint keeps (+ Wayback captures); the month read from each page goes in the log's note; parse reads every archived copy, the newest copy of each month
 uv run snap-panel fetch ut && uv run snap-panel parse ut   # Utah: the DWS workbook on Tableau Public (a zip holding a Hyper extract, every month since July 2012), stored only when the extract inside has changed; parse reads the newest copy with tableauhyperapi and prints the cells that differ from the copy before
 uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (three calendar years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
@@ -69,7 +69,7 @@ reads for the current workbook links (`fetch mn --url` takes the links by
 hand when no page is on file). `fetch/importer.py` is the mechanism.
 
 A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
-Indiana, Texas, Kentucky, Idaho and Virginia. When one of them publishes
+Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia. When one of them publishes
 something new it commits the files to the archive repository's `main` directly
 (append-only, nothing to review but the pointer) and opens a
 `scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
