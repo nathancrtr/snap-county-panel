@@ -15,15 +15,20 @@ links one Table 3. The earlier years' tables are linked from other pages,
 and SFY 2024's and 2025's store their annual figures as plain numbers, with
 no months behind them (docs/sources/ok.md, section 2).
 
-The page is read on every run to check that its "SNAP (food benefits)" link
-still points at XLSX_URL, and is not stored. The address is fixed here, so
+The page is read on every run to check that its one "SNAP (food benefits)"
+link points at XLSX_URL, and is not stored. The address is fixed here, so
 the fetch does not need the page to find the file, and `data/raw/` holds
-pipeline inputs only. When the page links something else, or nothing, the
-workbook at XLSX_URL is archived first and LinkMoved is raised after (or in
-place of the download's error, when the old address no longer answers), so a
-renamed file is noticed without losing the copy at the old address. Bytes
-that do not start with the ZIP signature an xlsx has are refused before
-anything is written.
+pipeline inputs only. The page's answer never stops the workbook from being
+fetched. When the page links something else, or nothing, the run raises
+LinkMoved, naming what the page links now; when the page cannot be read, it
+raises PageUnreadable, naming what the page answered. Either is raised after
+the workbook at XLSX_URL is archived, so a renamed file is noticed without
+losing the copy at the old address. When the old address fails as well (an
+error status, no connection, or bytes refused), the same exception is raised
+and its message says how the old address failed too.
+
+Bytes that do not start with the ZIP signature an xlsx has are refused
+before anything is written.
 """
 
 from __future__ import annotations
@@ -39,7 +44,7 @@ from urllib.parse import urljoin
 import httpx
 
 from snap_panel.fetch.archive import RETRY_STATUSES, FetchRecord, archive_with_retries, download
-from snap_panel.fetch.wayback import require_magic
+from snap_panel.fetch.wayback import RefusedBytes, require_magic
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "ok"
@@ -49,16 +54,24 @@ LINK_TEXT = "SNAP (food benefits)"
 
 XLSX = require_magic(b"PK\x03\x04", what="an xlsx workbook")
 
-_ANCHOR = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
+# The whitespace before href keeps `data-href="..."` from being read as the link.
+_ANCHOR = re.compile(r'<a\s[^>]*?(?<=\s)href="([^"]*)"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
 _TAG = re.compile(r"<[^>]+>")
 
 
 class LinkMoved(RuntimeError):
-    """The page's SNAP link no longer points at XLSX_URL; what it links now needs a person."""
+    """The page's SNAP link no longer points at XLSX_URL alone; what it links now needs a person."""
+
+
+class PageUnreadable(RuntimeError):
+    """The page could not be read, so the SNAP link was not checked."""
 
 
 def snap_links(page_html: str, base_url: str = INDEX_URL) -> list[str]:
-    """The absolute address of every link whose text is LINK_TEXT, in page order, each once."""
+    """The absolute address of every link whose text is LINK_TEXT, in page order, each once.
+
+    The text is compared after tags are dropped and spaces collapsed, and in
+    its case as printed: a relabeled link is a change for a person to see."""
     out: list[str] = []
     for href, inner in _ANCHOR.findall(page_html):
         if " ".join(html.unescape(_TAG.sub("", inner)).split()) == LINK_TEXT:
@@ -85,6 +98,15 @@ def _get(url: str, *, client: httpx.Client, tries: int = 4, wait: float = 10.0) 
     raise AssertionError("unreachable")
 
 
+def _failure(e: Exception) -> str:
+    """How a request failed, as the end of a sentence about its address."""
+    if isinstance(e, httpx.HTTPStatusError):
+        return f"answered {e.response.status_code}"
+    if isinstance(e, RefusedBytes):
+        return f"served something refused ({e})"
+    return f"could not be reached ({type(e).__name__}: {e})"
+
+
 def fetch_ok(
     *,
     raw_dir: Path = RAW_DIR,
@@ -93,26 +115,32 @@ def fetch_ok(
     pause: float = 2.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Check the page's SNAP link and archive the SFY 2026 workbook; raise LinkMoved after archiving if the link moved."""
+    """Check the page's SNAP link and archive the SFY 2026 workbook; raise LinkMoved or PageUnreadable after archiving."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        page = _get(INDEX_URL, client=client, wait=pause * 10)
-        linked = snap_links(page.content.decode("utf-8", errors="replace"))
+        problem: tuple[type[RuntimeError], str, Exception | None] | None = None
+        try:
+            page = _get(INDEX_URL, client=client, wait=pause * 10)
+        except httpx.HTTPError as e:
+            problem = (PageUnreadable, f"{SOURCE_ID}: {INDEX_URL} {_failure(e)}, so its {LINK_TEXT!r} link was not checked", e)
+        else:
+            linked = snap_links(page.content.decode("utf-8", errors="replace"))
+            if linked != [XLSX_URL]:
+                problem = (LinkMoved, f"{SOURCE_ID}: {INDEX_URL} links {LINK_TEXT!r} to {', '.join(linked) or 'nothing'}, not {XLSX_URL} alone", None)
         time.sleep(pause)
-        moved = None
-        if linked != [XLSX_URL]:
-            moved = f"{SOURCE_ID}: {INDEX_URL} links {LINK_TEXT!r} to {', '.join(linked) or 'nothing'}, not {XLSX_URL}"
         try:
             rec = archive_with_retries(SOURCE_ID, XLSX_URL, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, client=client, check=XLSX)
-        except httpx.HTTPStatusError as e:
-            if moved:
-                raise LinkMoved(f"{moved}, which answers {e.response.status_code}; find what the page links now") from e
+        except (httpx.HTTPError, RefusedBytes) as e:
+            if problem:
+                cls, msg, _ = problem
+                raise cls(f"{msg}; {XLSX_URL} {_failure(e)}, so nothing was archived") from e
             raise
         log(f"{SOURCE_ID}: {Path(XLSX_URL).name} {rec.bytes} bytes, {'new' if rec.stored else 'unchanged since ' + str(rec.same_as)}")
-        if moved:
-            raise LinkMoved(f"{moved}; the workbook there was archived, find what the page links now")
+        if problem:
+            cls, msg, cause = problem
+            raise cls(f"{msg}; the workbook at {XLSX_URL} was archived") from cause
         return [rec]
     finally:
         if own:
