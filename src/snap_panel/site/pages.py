@@ -256,6 +256,20 @@ def changes(rows: dict[str, Row], hm: str, direction=None, copied: dict[str, Cop
     return out
 
 
+def narrow_change(chs: list[dict]) -> dict:
+    """The one change the home table's change column prints at phone width, where the column
+    from July 2025 is left out: the first of the headline's changes (`changes`) that can be
+    printed, as a state's map takes it (`change_key`). The change from twelve months earlier is
+    the column's own, so it has no label; the change from July 2025, standing in for it (a
+    state whose latest month is November 2026, twelve months after the shutdown month), is
+    labeled in its cell with the month it runs from. Where neither can be printed, no change."""
+    c = next((c for c in chs if c["pct"] is not None), None)
+    if c is None:
+        return {"pct": None, "from_month": None, "label": None}
+    return {"pct": c["pct"], "from_month": c["from_month"],
+            "label": None if c["key"] == "twelve_months" else f"from {month_name(c['from_month'])}"}
+
+
 def dash_note(chs: list[dict]) -> str | None:
     reasons = sorted({c["reason"] for c in chs if c["reason"]})
     return f"A dash is printed because {words_list(reasons)}." if reasons else None
@@ -2492,6 +2506,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "month": o_hm, "month_label": month_name(o_hm), "value": own[o_hm].value,
                 "change_12_pct": o_chs[0]["pct"],
                 "change_july_pct": next((c["pct"] for c in o_chs if c["from_month"] == BASELINE_MONTH), None),
+                "narrow_change": narrow_change(o_chs),
                 "fna_difference": fna_difference(j["name"], s["measure"], s["months"]),
             }
         else:
@@ -2502,6 +2517,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"], "first": f_held[0], "last": f_held[-1],
                 "month": f_hm, "month_label": f"{month_name(f_hm)} (FNA)", "value": fna["value"],
                 "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"],
+                "narrow_change": narrow_change(f_chs),
                 "fna_difference": {"pct": None, "month": None, "difference": None, "text": DIFFERENCE_IS_FNA, "phrase": None,
                                    "reason": DIFFERENCE_IS_FNA, "first_release": False},
             }

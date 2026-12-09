@@ -2138,6 +2138,42 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
 
 
+def test_the_home_tables_one_change_at_phone_width_is_the_first_that_can_be_printed_and_says_which(site):
+    # At phone width the home table keeps one change column, "From twelve months earlier", and
+    # leaves out the one from July 2025 (docs/site/design.md, *Tables*). A state whose change
+    # from twelve months earlier is a dash (every state in the month its latest is November
+    # 2026) prints there its change from July 2025, labeled in the cell; a dash only where
+    # neither can be printed. Alabama has both (850 / 1300 - 1 = -34.6 from October 2024),
+    # Alaska only the change from July 2025 (900 / 1000 - 1 = -10; no count for September
+    # 2024), Arizona neither, and Wyoming, FNA's count, both.
+    by = {r["name"]: r for r in site["national.json"]["home"]["states"]}
+    assert by["Alabama"]["narrow_change"] == {"pct": pytest.approx(-34.615385, abs=1e-6), "from_month": "2024-10", "label": None}
+    assert (by["Alaska"]["change_12_pct"], by["Alaska"]["narrow_change"]) == (
+        None, {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": "from July 2025"})
+    assert (by["Arizona"]["change_12_pct"], by["Arizona"]["change_july_pct"], by["Arizona"]["narrow_change"]) == (
+        None, None, {"pct": None, "from_month": None, "label": None})
+    assert by["Wyoming"]["narrow_change"] == {"pct": 0.0, "from_month": "2024-10", "label": None}
+    # A latest month of July 2026 has one change, from July 2025, twelve months earlier: the
+    # column's own, so no label, and a dash where it cannot be printed (Alabama's real one).
+    one = changes({"2025-07": _row(1000), "2026-07": _row(900)}, "2026-07")
+    assert pages.narrow_change(one) == {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": None}
+    broken = {"2025-07": _row(1000), "2026-05": _row(950, "series_break", segment="after_series_break"),
+              "2026-07": _row(900, segment="after_series_break")}
+    assert pages.narrow_change(changes(broken, "2026-07"))["pct"] is None
+    # The page prints the twelve-month change at desktop width, as it did, and the narrow change
+    # with its label at phone width, in the same column (site/app.js buildHome). The page needs a
+    # browser to run, so its cell is read here and checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    home = app.split("function buildHome(")[1].split("\nfunction ")[0]
+    column = home.split('label: "From twelve months earlier"')[1].split("\n    {")[0]
+    assert 'h("span", { class: "wide-only" }, fmtPct(r.change_12_pct))' in column
+    assert 'h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct)' in column
+    assert 'r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month))' in column
+    assert 'sort: (r) => r.change_12_pct' in column and 'csv: (r) => r.change_12_pct ?? ""' in column
+    july = home.split('label: "From July 2025"')[1].split("\n")[0]
+    assert 'cls: "wide-only"' in july
+
+
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
     one = _build(_inputs(), ["yb"])
     assert one["national.json"]["home"] == site["national.json"]["home"]
