@@ -8,8 +8,8 @@ members and the archived Census boundary file (`fetch census-cb`).
 national.json, dictionary.json, states/<st>.json, units/<st>/<unit>.json,
 search.json, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
 unit names, the Census population, the crosswalk members,
-docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism tables
-(`ca_mechanism`, `nc_mechanism`, for the timeliness panels). `site/data.py` and
+docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism table
+`nc_mechanism`, for North Carolina's timeliness panel. `site/data.py` and
 `site/mechanism.py` hold the rules."""
 
 from __future__ import annotations
@@ -135,9 +135,9 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         combined=combined,
         notes=notes,
         archive_paths=archive_paths,
-        # The timeliness panels' tables (site/mechanism.py), where `parse ca` and `parse nc` wrote them.
+        # North Carolina's timeliness table (site/mechanism.py), where `parse nc` wrote it.
         mechanism_tables={name: pl.read_parquet(interim_dir / f"{name}.parquet")
-                          for name in ("ca_mechanism", "nc_mechanism") if (interim_dir / f"{name}.parquet").exists()},
+                          for name in ("nc_mechanism",) if (interim_dir / f"{name}.parquet").exists()},
         waiver_ends=waiver_ends(pl.read_parquet(interim_dir / "abawd_waivers.parquet"), BASELINE_MONTH, HEADLINE_END),
         known_issues=known.get("general"),
         notes_general=known.get("notes"),

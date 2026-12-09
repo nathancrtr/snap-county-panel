@@ -137,18 +137,19 @@ ca:
   checked: 2026-11-07
   ratio_leads: true
   source: "58 counties, from the Department of Social Services' monthly CalFresh report, the CF 256."
-  ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged); the CF 296 caseload measures were re-based in July 2025 and are a new series from that month."
+  ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged)."
   series: null
   panels:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."
     ca_flows:
-      - "July 2025 is the first month of the CF 296's new form, which counts the caseload on another basis; the months before it are a different series."
+      - "Cases added and discontinued are from the CF 296. Its count of the caseload runs through the state's new form of July 2025; summed over the counties that reported both months, July's cases brought forward are within 0.2 percent of June's cases at month end."
     ca_renewals:
       - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. Outcomes are counted up to four months on, so the latest four cohorts, drawn hollow, will move when the file is released again."
       - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, and Alpine's for October 2025 as a copy of Amador's. The state's total adds them in, so those four cohorts are not drawn."
     ca_timeliness:
-      - "Published by the state on its CalFresh dashboard; FNA publishes no timeliness figure to compare it with."
+      - "Both rates are computed from the CF 296. The 30-day rate is the applications approved in the month, less those the county took more than 30 days to approve for a reason it caused, as a share of all approved; a delay the household caused does not count against it. The expedited rate is the applications found entitled to expedited service whose benefits were issued in 1 to 3 days, as a share of all found entitled."
+      - "The state's CalFresh dashboard prints the same two rates. Its 30-day rate for June 2025 and June 2026 repeats January's. In February, April, May and June 2026 its expedited rate differs from this panel's by up to 0.33 points, because in four county-months its county rates are not the ones the report's counts give. One, Siskiyou's February, uses a count the report has since revised; Yolo's April and Trinity's May and June are not traced."
   ratio_words: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA's in every month but July 2024. The state counts people on the California Food Assistance Program, which it pays for itself and FNA does not count."
   ratio_check:
     both: [{between: [0.5, 1.2], side: above, except: ["2024-07"]}]
@@ -165,13 +166,13 @@ ca:
       text: "From the CF 296, the counties' monthly report of applications and caseload movement."
       about: 1
     ca_flows:
-      text: "July 2025 begins the CF 296's new form, which counts the caseload on another basis, so earlier months are a different series."
+      text: "The caseload count runs through the state's new form of July 2025. Earlier months are not drawn because Alameda County did not report."
       about: 1
     ca_renewals:
       text: "The latest four cohorts, drawn hollow, will move when the file is released again. Four cohorts with a faulty county row are not drawn."
       about: 1
     ca_timeliness:
-      text: "Published by the state on its CalFresh dashboard; FNA publishes no timeliness figure to compare it with."
+      text: "From the CF 296. The expedited line is a share of applications found entitled to expedited service; the 30-day line ignores delays the household caused."
       about: 1
 co:
   checked: 2026-12-04
@@ -488,7 +489,7 @@ nc:
   series: null
   panels:
     nc_timeliness:
-      - "Published by the state each week; FNA publishes no timeliness figure to compare it with. Each week is placed at its last day."
+      - "Published by the state each week. Each week is placed at its last day."
   ratio_words: "North Carolina's county counts are within 1.2 percent of FNA's in every month but October 2024, listed here, and August 2026, when its count of people is 1.5 percent below FNA's first figure. The state's own count fell about 9 percent between January and July 2025, before the federal law, and FNA's about 10 percent. The reasons have not been examined."
   ratio_check:
     persons: [{upto: 1.2, except: ["2024-10", "2026-08"]}, {is: 1.5, side: below, months: ["2026-08"]}]

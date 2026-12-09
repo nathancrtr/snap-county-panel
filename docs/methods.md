@@ -158,11 +158,15 @@ Where a state's count stops being comparable with its months before (a
 change in what it counts or in its form, or a shift its source does not
 explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Two states'
 participation counts have a break: Illinois in July 2025 and Alabama in May
-2026. California's caseload-movement and recertification measures break in
-July 2025, when the state changed its reporting form; its application counts
-run through. A change of agency or of file format that leaves the count
-alone is not a break: Louisiana's program changed departments in October
-2025 and Texas's series moves from workbooks to a dashboard in September
+2026. Four of California's CF 296 counts (applications handled under
+expedited service, those found not entitled to it, recertifications found
+ineligible and overdue recertifications) step with the state's new
+reporting form in July 2025 and stay at the new level, so they break that
+month (decided 2026-12-08). Its caseload movement, its other
+application counts and its other recertification counts run through the new
+form. A change of agency or of
+file format that leaves the count alone is not a break: Louisiana's program
+changed departments in October 2025 and Texas's series moves from workbooks to a dashboard in September
 2025, and in neither does any county's count jump or the ratio to FNA change
 level (their notes in `docs/sources/` have the comparison and what it cannot
 show).
@@ -177,8 +181,8 @@ requirement for adults without dependent children and narrowed the rules
 that let states waive it, and the page prints each count's change from July
 2025 beside its change from a year earlier. A study with another baseline
 month should select on `series_break` and ignore them. California's
-caseload break carries `series_break` alone, and its earlier months have no
-period flag, so a study of those measures selects on `series_break` too.
+break carries `series_break` alone, and its earlier months have no period
+flag, so a study of those four measures selects on `series_break` too.
 
 ## State by state
 

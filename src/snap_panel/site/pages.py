@@ -1795,7 +1795,7 @@ PANEL_TITLE = {
     "ca_applications": "Applications received, approved and denied in {name}, by month",
     "ca_flows": "Cases added and cases discontinued in {name}, by month",
     "ca_renewals": "Renewals not submitted, and submitted renewals found ineligible, in {name}, by the month they fell due",
-    "ca_timeliness": "Applications decided on time in {name}, by month",
+    "ca_timeliness": "Applications approved on time in {name}, by month",
     "nc_timeliness": "Applications processed on time in {name}, by week",
 }
 # Each value a panel draws or tabulates, named as the source names it (design.md, *Applications and closures*).
@@ -1816,7 +1816,8 @@ PANEL_LABEL = {
     "not_submitted_share_pct": "Not submitted, share of households due", "ineligible_share_pct": "Found ineligible, share of those submitted",
     "renewals_due": "Households due", "renewals_not_submitted": "Not submitted", "renewals_ineligible": "Found ineligible",
     "sar7_not_submitted_share_pct": "SAR 7 not submitted, share", "rrr_not_submitted_share_pct": "RRR not submitted, share",
-    "apps_timely_30d_pct": "Decided within 30 days", "apps_timely_expedited_pct": "Expedited, decided within 7 days",
+    "approved_timely_30d_pct": "Approved without a county delay past 30 days",
+    "expedited_issued_1_3d_pct": "Expedited, benefits issued in 1 to 3 days",
     "timely_share_pct": "Processed on time", "apps_timely_all": "On time", "apps_untimely_all": "Not on time",
     "timely_expedited_share_pct": "Expedited on time, share", "timely_not_expedited_share_pct": "Other on time, share",
 }

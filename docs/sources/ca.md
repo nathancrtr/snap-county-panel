@@ -30,9 +30,12 @@ funding sub-columns; CF 296 owns `applications`, `denials` and `denials_procedur
 dashboard's three counts are read only to check it. Cells are found by label text and must
 land on the documented cell number. The CF 296 flow identities (open = brought forward +
 added = discontinued + end of month; disposed = approved + denied + withdrawn) hold in every
-row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 on the
-Part C and D measures only (the caseload is re-based and recertifications recounted;
-applications run through). A county the `Release Summary` names as not reporting is
+row from FY 2023-24, so entries and exits are both there. `series_break` at 2025-07 goes on
+the four measures whose count steps with the new form and stays there,
+`applications_expedited`, `applications_expedited_not_entitled`,
+`recertifications_ineligible` and `recertifications_overdue` (decided 2026-12-08). The
+caseload (Part C) and the other application and recertification measures carry
+through. A county the `Release Summary` names as not reporting is
 `not_reported` and its month `partial_month`, with Statewide checked as the sum of the rest.
 A negative or fractional count is `source_defect`, and so are four CF 18 county rows CDSS
 printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
@@ -47,6 +50,8 @@ rows carry `includes_state_funded` too (decided 2026-12-01, issue #29): 18,278 o
 cases with federal funding carry no flag. The application counts (Parts A and B) carry
 none either, because the form does not say whether they include applications for CFAP
 alone; that half of issue #29 is open.
+
+The page computes its two timeliness rates from the CF 296 rows in the panel and no longer reads the dashboard's, which repeat January's 30-day rate in June (decided 2026-12-04; *CF 296: applications, denials and timeliness*).
 
 ## 1. Index and file URLs
 
@@ -336,12 +341,43 @@ Statewide, "01" Alameda … "58" Yuba).
   2.b.2). Statewide in July 2025: 73,700 denied = 21,130 ineligible + 52,570 procedural;
   10,025 withdrawn.
 - Timeliness: approvals over 30 days caused by the county (Item 2.a.1) and expedited
-  issuance in 1-3, 4-7 and over 7 days (Item 3.a.1-3). The dashboard's rates, which the page draws, come from these cells. For July 2025 statewide, `Timeliness 30 day Percentage`
+  issuance in 1-3, 4-7 and over 7 days (Item 3.a.1-3). The dashboard's two rates are
+  ratios of these cells. For July 2025 statewide, `Timeliness 30 day Percentage`
   0.98471 = 1 − Cell 9 / Cell 6 (1,694 / 110,809), and
   `Timeliness Expedited Services Percentage  Monthly` 0.95969 = Cell 33 / Cell 30
-  (57,230 / 59,634). Both equalities are arithmetic on the cells; the workbook does not state them.
+  (57,230 / 59,634). Both equalities are arithmetic on the cells; neither the workbook
+  nor the dashboard's page states them. So the 30-day rate counts as late only the approvals
+  the county caused to take over 30 days. A delay the household caused counts as on time,
+  and denials are not in it. The expedited rate is benefits issued in 1 to 3 days over
+  the applications found entitled to expedited service.
   The dashboard's `Applications Received`, `Applications_Approved`,
   `Applications_Denied` and `Procedural_Denials` equal Cells 1, 6, 12 and 18.
+- The page computes both rates from these cells in the panel, with the panel's flags, and
+  no longer reads the dashboard's (decided 2026-12-04). The dashboard's copy of the CF
+  296 is not always the report's. Over the 15 months from July 2025 to September 2026
+  (dashboard and CF 296 both of 2026-12-03), its Statewide 30-day rate equals the cell
+  ratio (to ten decimal places of a percent) in every month but June 2026, and its
+  expedited rate in every month but February, April, May and June 2026.
+  - June 2025 and June 2026 print January's 30-day rate in June's rows, in every county
+    with a value (56 of 59 rows in 2025, 59 of 59 in 2026). Statewide June 2025 prints
+    0.97056 where the cells give 0.98550, and June 2026 0.98585 where they give 0.98599.
+  - The expedited rate differs in four county-months, and the Statewide rate with them.
+    February 2026's (0.95841 against 0.95972) uses Siskiyou's 146 applications found
+    entitled from the CF 296 of 2026-10-16, which the copy of 2026-12-03 revises to 73,
+    so the dashboard's 0.5 for Siskiyou is 73 / 146. The other three are not traced.
+    April 2026's (0.96292 against 0.96623) is what 180 more found entitled in Yolo would
+    give (566 against 386), and May and June 2026's, which differ by 0.00002, what one
+    fewer issued in 1 to 3 days in Trinity would give. The dashboard prints only the
+    rates, so no file shows those counts.
+  - From May 2024 to June 2025 every month is partial (Alameda did not report the CF
+    296), and one Statewide rate or both differ in seven of those 14 months. In August
+    2024 and January 2025 the dashboard's Statewide rates are the CF 296's less the
+    counties it prints no rate for (San Diego; Siskiyou and Trinity), and so is July
+    2024's 30-day rate (less Imperial, Lake and San Diego); July 2024's expedited rate is
+    not traced. June 2025's expedited rate leaves out Mariposa, and its 30-day rate is
+    January's. From October to December 2024 the dashboard's 30-day rate for Santa
+    Barbara is what 12, 7 and 14 more late approvals than the report's would give, and
+    its Statewide rate moves with it. The page draws none of these months.
 - Statewide monthly series from this file (Cells 1 / 12 / 15 / 18 / 100), received /
   denied / ineligible / procedural / discontinued: 2025-07 177,783 / 73,700 / 21,130 /
   52,570 / 196,527; 2025-11 123,791 / 52,178 / 13,235 / 38,943 / 197,808; 2026-07
@@ -406,7 +442,7 @@ FY 2024-25 file's last items are `9A`, `9B` and
 
 ### Hazards
 
-- **Series break at July 2025 in CF 296.** The form changed (`CF296v2025_07.xls` replaced
+- **New form at July 2025 in CF 296.** The form changed (`CF296v2025_07.xls` replaced
   `CF296v2016_07.xls`). The July 2025 file has 135 cells; FY 2024-25 has 123, with the
   header in row 5 not row 6 and labels `1`, `2` rather than `Cell 1`. Items were
   renumbered (for example discontinuances are Cell 100 now, cell `93` in FY 2024-25), and
@@ -591,13 +627,53 @@ panel (`site/mechanism.py`).
 
 #### Flags and refusals
 
-- **`series_break` at 2025-07 on the Part C and D measures only.** The July
-  2025 form re-bases the caseload (Item 4.b adjusts by 469,760 statewide) and
-  changes what Part D counts: recertifications disposed of go from 110,164 in
-  June 2025 to 146,406 in July, those found ineligible from 885 to 4,109, overdue
-  from 4,999 to 2,053, far beyond Alameda's return (below). Parts A and B run
-  continuously (applications 180,818 to 177,783, denials 72,826 to 73,700). The
-  panel's `SERIES_BREAKS` is per source and so is not used for California.
+- **`series_break` at 2025-07 on four measures** (decided 2026-12-08). The flag
+  goes on the measures whose count steps with the new form and stays there,
+  Items 3 and 3.b of Part B and Items 9.b and 10 of Part D. The figures here are
+  over the 57 counties that filed both June and July 2025 (Alameda did not file
+  in June; below), and each year's comparison over the counties that print the
+  item in all twelve of its months.
+  Part B: applications processed under expedited service (Item 3) fall from
+  176,780 to 65,895 and those found not entitled (3.b) from 125,273 to 8,167.
+  Statewide, Item 3 is 81 to 100
+  percent of Item 2, the applications disposed of, in the 44 of the 60 months
+  read from the 2016 form (July 2020 to June 2025) whose Statewide row prints
+  both, and 35 to 45 percent in every month of the new one; 3.b is Item 3 less
+  3.a in both. The items' labels are worded the same in both forms, and no
+  instructions for either form are archived, so what the change of level comes
+  from is not known.
+  Part D: recertifications found ineligible (9.b) go from 885 to 3,984 and
+  overdue recertifications (10) from 4,999 to 1,890. The mean of July to December
+  over the mean of January to June is 3.84 for 9.b in 2025, against 2.00, 1.12,
+  0.37 and 1.09 in 2021 to 2024, and 0.34 for Item 10, against 1.70, 1.02, 1.52
+  and 1.25. The earlier years are a thin comparison, because only 12 to 23
+  counties print 9.b and 19 to 29 print Item 10 in every month of those years;
+  all 57 do in 2025.
+  Recertifications disposed of (9) and those continued (9.a) carry no flag. They
+  go from 110,164 to 141,170 and from 109,279 to 137,186, but they rise every
+  July, and 2025's ratio, 1.16 and 1.13, is inside 2021 to 2024's (1.44, 1.13,
+  1.24 and 1.28 for Item 9, over 52 to 54 counties; 1.35, 1.12, 1.28 and 1.26
+  for 9.a, over 10 to 21). The overdue age bands of Items 5.a.1 and 9.a.1 begin
+  in July 2025, so they have no earlier level and no flag (decided 2026-10-12
+  for a series that starts after the baseline).
+  Part A runs continuously (applications 180,818 to 171,610, denials 72,826 to
+  70,616), and so do the other four Part B measures. Applications denied as
+  ineligible (Item 2.b.1) carry no flag, but their share shifts. On the Statewide
+  row they are 12.6 to 15.9 percent of the applications disposed of in the 30
+  of the 36 months from July 2022 to June 2025 that print both, and 9.9 to 11.7
+  percent in every month from July 2025 to September 2026; the move from June to
+  July itself is an ordinary one, and the cause is not known.
+  The caseload (Part C) carries through, so it has no flag. July's cases brought
+  forward (Item 4) are June's cases at month end (Item 8) within 0.13 percent
+  (3,001,110 against 3,004,915). By county the difference is under 1 percent
+  everywhere but Sacramento (1.5 percent); an ordinary pair of months, August to
+  September 2025, differs by 0.02 percent. Item 4.b's adjustment of 469,760
+  statewide in July 2025 is where Alameda (106,138) and 16 counties that printed
+  0 in Item 4.a (367,414) entered the caseload brought forward, less the other 41
+  counties' adjustments, which net to −3,792. Item 4 is 4.a plus 4.b in every
+  July 2025 row, and neither sub-item is carried. No row carries `before_series_break`,
+  because the panel's `SERIES_BREAKS` is per source and so is not used for
+  California (issue #14).
 - **Not reporting.** The `Release Summary` names the counties missing from a
   month ("Not reporting: Alameda"; CF 18 joins two with "and"). The parser
   requires the counties whose every cell is blank to be exactly those, gives
@@ -698,8 +774,8 @@ statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/sit
 | Panel | Source | Measures |
 |---|---|---|
 | Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
-| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, the first month of the current form. Both count CFAP cases and carry `includes_state_funded` |
+| Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, because Alameda did not report the months before it. Both count CFAP cases and carry `includes_state_funded` |
 | Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
-| Timeliness | Dashboard `Monthly` sheet | CDSS's two printed rates: approvals not over 30 days, and expedited applications with benefits issued in 1 to 3 days (the arithmetic under *CF 296: applications, denials and timeliness*) |
+| Timeliness | CF 296 Parts A and B | Applications approved less those the county caused to take over 30 days, over applications approved; and applications found entitled to expedited service whose benefits were issued in 1 to 3 days, over those found entitled. The two rates CDSS's dashboard prints, computed from the cells (*CF 296: applications, denials and timeliness*; decided 2026-12-04). Drawn from July 2025 |
 
 A month in which a county did not report is not drawn, and the panel names the county.
