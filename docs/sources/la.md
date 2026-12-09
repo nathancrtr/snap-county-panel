@@ -396,9 +396,9 @@ them for a semi-annual report not completed) is in no later one. So LDH changed 
 of its own report between December 2025 and July 2026, and neither file says why. Every
 capture the Wayback Machine serves of the address from 2026-08-06 on holds the reissue's
 bytes, and it lists none between 2026-01-16 and then, so when the dating changed is not
-known more closely.
-The reissue's December 2025 page is the one it prints twice (section 8), so whether its
-pages from December on are dated as LDH first dated them cannot be checked either.
+known more closely. The earlier edition ends with November, so whether the reissue's pages
+from December 2025 on are dated as LDH first dated them cannot be checked; its December
+page is the one it prints twice (section 8).
 
 `fetch la --wayback` archives the capture under
 `data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf`, beside the later copies of
