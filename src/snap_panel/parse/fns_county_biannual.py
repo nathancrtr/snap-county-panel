@@ -1,4 +1,4 @@
-"""Parse the FNA bi-annual project-area file (FNS-388A, "snap-zip-fns388a"; `fns388a`)
+"""Parse the FNA bi-annual project-area file (FNS-388A, "snap-zip-fns388a")
 into long rows.
 
 The zip holds one workbook per January and July since 1989: .xls through

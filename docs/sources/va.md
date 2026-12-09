@@ -82,7 +82,7 @@ Statewide NPA issuance cell is $100,000,000 short; both are named in `parse/va.p
   (and `snap_participation_archive.cgi`). The files themselves sat under
   `/files/about/reports/financial_assistance/food_stamps/participation/<year>/`.
   The Wayback Machine's May 2024 capture of the page links every month of
-  2021 to April 2024. The old address `fs.cgi`, which Gray et al. (`gray2023`) and
+  2021 to April 2024. The old address `fs.cgi`, which Gray et al. (`gray2023-package`) and
   Pukelis (`pukelis2025`) downloaded from (§5), now redirects to `/research-and-planning/`.
 - Old-site names: January to March 2023 drop "Participation_"
   (`January_2023_Report.xls`, `Feb_2023_Report.xls`, `Mar_2023_Report.xls`).

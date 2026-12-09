@@ -16,7 +16,7 @@ pattern of the gaps, set out below.
 OTDA's "Total SNAP Benefits" is the dollar value of every non-cancelled SNAP
 issuance its two issuance systems made in the month. It is the same number OTDA
 prints as "Expenditures" in its monthly statistics report. New York's row in
-FNA's FNS-388A county file is within 0.15 percent of it in the five FNS-388A
+FNA's FNS-388A county file (`fns388a`) is within 0.15 percent of it in the five FNS-388A
 months after emergency allotments ended (July 2023 to July 2025). Before the
 allotments the same row sits with FNA's monthly figure. It is 0.04 to 2.1
 percent below OTDA's in nine of the eleven months from January 2015 to January
