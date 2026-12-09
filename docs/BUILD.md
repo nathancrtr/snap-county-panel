@@ -117,7 +117,7 @@ uv run snap-panel fetch tx && uv run snap-panel parse tx
 uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its options
 ```
 
-Three sites refuse scripted downloads. For Arizona's bulletins,
+Three sites refuse the project's downloads. For Arizona's bulletins,
 Minnesota's landing page, and Maine's Data & Reports page and monthly
 reports, download the files in a browser into `data/import/az/`,
 `data/import/mn/` or `data/import/me/` and run `snap-panel import az` (or

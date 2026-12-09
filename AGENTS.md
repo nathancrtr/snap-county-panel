@@ -56,11 +56,12 @@ scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CIT
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
 
-Three sources cannot be fetched by code (decided 2026-10-12, and for Maine
-2026-12-08). Arizona's DES site puts a Cloudflare challenge on every PDF
-that headless Chromium fails too; Minnesota's DHS site walls its HTML pages,
-though its workbooks download once a URL is known; maine.gov answers a
-non-browser request with 403. For each, a person downloads in a browser into
+Three sources are archived from files downloaded by hand (decided
+2026-10-12, and for Maine 2026-12-08). Arizona's DES site puts a Cloudflare
+challenge on every PDF that headless Chromium fails too; Minnesota's DHS
+site walls its HTML pages, though its workbooks download once a URL is
+known; maine.gov refuses the project's agent. For each, a person downloads
+in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
@@ -150,9 +151,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   kept off git.
 - Kentucky's dashboard captures and Idaho's county PDF are archived with no
   parser today. Both sites overwrite what they publish. Kentucky's parser is
-  issue #18. Maine's monthly county reports are archived the same way
-  (decided 2026-12-08), because OFI has replaced reports under new names
-  and the Wayback Machine holds only part of the series.
+  issue #18. Maine's monthly county reports are archived with no parser
+  too, by hand import (decided 2026-12-08), because OFI has replaced reports
+  under new names and the Wayback Machine holds only part of the series.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never

@@ -12,19 +12,22 @@ Status `confirmed`.
 
 **Archived by hand import, 2026-12-08.** The reports are archived ahead of a
 parser, because OFI has replaced files before (§6) and the Wayback Machine
-holds 33 of the 45. maine.gov refuses scripted requests (§6), so a person
+holds 33 of the 45. maine.gov refuses the project's agent (§6), so a person
 saves the files in a browser into `data/import/me/` and runs `snap-panel
 import me`. The files to save are the Data & Reports page, as HTML only
 under any name ending `.html`, and each month's distribution report (the
-Month column's link, not the Overflow A one) under the name the browser
-gives it, which is the link's file name (`January (PDF) 1.pdf`,
-`SepGEOReport2026.pdf`). Three names carry no year, so the import takes
-each report's month and address from the row of the saved page that links
-it, and it refuses any file that page does not link before anything moves.
-A new month's report is recognized only from a copy of the page that links
-it, so the page is saved again with each new report. The import ends by
-listing the months from January 2023 with no archived report.
-Nothing parses the reports yet (`fetch/me.py` has the rules).
+Month column's link, not the Overflow A one). A report is accepted under
+the decoded file name of its link (`January (PDF) 1.pdf`,
+`SepGEOReport2026.pdf`), when the saved page or any archived copy of it
+links that name; what name a browser offers for these files was not
+observed. Three names carry no year, so the import takes each report's
+month and address from the row that links it, and it refuses any file no
+copy of the page links before anything moves. A new month's report is
+recognized only from a copy of the page that links it, so the page is saved
+again with each new report. The import ends by listing the months from
+January 2023 with no archived report, and the months whose file on the
+newest archived page is not yet archived. Nothing parses the reports yet
+(`fetch/me.py` has the rules).
 
 ## 1. Index and file discovery
 
@@ -183,8 +186,10 @@ There are two layout eras, plus variants:
   Rechecked 2026-12-04: maine.gov answered HTTP 403 ("Request blocked", from
   CloudFront) to a generic non-browser agent on the index, the archive page,
   both example PDFs, the children workbook and the DHHS notice. The project
-  agent and a browser agent were not tried that day. No Maine file is in
-  `data/raw/`. The Wayback Machine holds 33 of the 45 reports (January 2023 to
+  agent and a browser agent were not tried that day. On 2026-12-08 maine.gov
+  answered the project's agent with 403 on the Data & Reports page and on a
+  report (`fetch/archive.py` `download`); the archiver's fallback request
+  with a browser agent was answered 200. No Maine file is in `data/raw/`. The Wayback Machine holds 33 of the 45 reports (January 2023 to
   September 2025) and none of October 2025 to September 2026.
 - **The month is not printed in May 2024 to May 2026 files.** Take it from
   the index (Year cell plus month link text), and cross-check that the run
