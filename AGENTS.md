@@ -206,8 +206,8 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
 - The panel window is each source's own, from that source's first month,
-  the parser's `FIRST_MONTH` where it sets one; no one window covers every
-  state (decided 2026-12-08). Georgia, Hawaii, Iowa and Kansas start in
+  the `FIRST_MONTH` its parser or fetcher sets where one does; no one window
+  covers every state (decided 2026-12-08). Georgia, Hawaii, Iowa and Kansas start in
   October 2019, the first month of FNA's series. Massachusetts and Utah,
   whose sources reach further back, start in January 2023, as most sources
   do. New York, Montana and South Dakota are read from the first month
