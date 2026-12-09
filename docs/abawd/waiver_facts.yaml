@@ -97,8 +97,9 @@ events:
     what: "U.S. District Court for the District of Rhode Island (Rhode Island State Council of Churches v. Rollins, 1:25-cv-00569) grants a temporary restraining order from the bench; the written order of 2025-11-01 (ECF 19, paragraph 7) enjoins FNA 'from terminating any ... ABAWD waivers before the waivers' expiration dates on the ground that the waivers were approved due to lack of sufficient jobs'. The stipulation of 2025-12-22 (ECF 48) keeps it in force until each waiver expires by its own terms."
     source_file: "court record, not in data/raw: ECF 19; the oral order is a docket minute entry"
   - date: 2026-02-26
-    what: "FNA 'Waiver of the Time Limit - Status Update': due to the litigation and the court's order, the 18 terminated waivers remain in effect through their original expiration dates. The memo is saved by hand outside the archive, and its Appendix A lists the 18 with their dates. Primary evidence in the archive: FNA's 2026-03-30 letter to Oregon, which recounts the 2026-02-26 notice."
-    source_file: or-abawd-response-fy2026-b.pdf
+    what: "FNA 'Waiver of the Time Limit - Status Update': due to the litigation and the court's order, the 18 terminated waivers remain in effect through their original expiration dates. Its Appendix A lists the 18 with their dates. FNA's 2026-03-30 letter to Oregon (or-abawd-response-fy2026-b.pdf) recounts the same notice."
+    source_file: waiver-status-update-2026-02-26.pdf
+    raw_dir: data/raw/fns_abawd_waivers/2026-11-15
 
 # Waivers approved under the pre-OBBBA 'lack of sufficient jobs' criterion that
 # were still running on 2025-11-02, the date FNA set to terminate them. The
