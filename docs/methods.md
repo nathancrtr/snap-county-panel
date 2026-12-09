@@ -296,9 +296,16 @@ them. Tehama's June 2025 participation row is its July row with the dollars
 multiplied by 100, which put the state's June dollars about $205 million
 high, and Solano's April 2025 row is its April 2026 row. June and April 2025
 are therefore partial months, not drawn and not compared with FNA; the other
-57 counties keep their counts for both. In the renewals report Alpine's
-October 2025 row prints Amador's, and Sacramento's rows in the March 2025 and
-March 2026 reports print Ventura's. Other rows that repeat the same county's
+57 counties keep their counts for both. The renewals report, the CF 18,
+prints each month the households whose semi-annual report or recertification
+fell due four months earlier, with their outcomes through the month printed.
+The panel dates those rows by the month the reports fell due (decided
+2026-12-04), so they run from March 2024 to February 2026, each cohort
+complete; add four months to reach the form's own month. Its rows on
+applications and days to approve keep the month printed. In the renewals
+report Alpine's October 2025 row prints Amador's, and Sacramento's rows in the
+March 2025 and March 2026 reports print Ventura's (the June 2025, November
+2024 and November 2025 cohorts). Other rows that repeat the same county's
 row of another month are kept as printed, and the state's note lists them.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the

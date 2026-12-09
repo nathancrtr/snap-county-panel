@@ -56,6 +56,13 @@ printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
 March 2025 and March 2026, which print Ventura's), with a guard that refuses any other
 county month over five times the county's median. Every parser also refuses a county row
 equal to another county's in every cell unless it is named (decided 2026-12-04).
+CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
+months before the Report Month the form prints, through which it counts their outcomes
+(decided 2026-12-04). The renewal rows run from March 2024 to February 2026, every cohort
+is complete when it is published, and a row's flags move with it. The applications and
+days-to-approve items (17 to 38) keep the Report Month. `DEFECT_ROWS`, the not-reporting
+check and every refusal name a row by the month the form prints (*Definitions*, under
+*Hazards*, and *Flags and refusals*, below).
 Every fiscal-year file is archived; the ones that
 refuse (CF 296 before FY 2020-21, CF 18 before FY 2024-25) are named in `commands/ca.py`
 with the source's own reason, and any other refusal fails `parse ca`.
@@ -507,8 +514,8 @@ FY 2024-25 file's last items are `9A`, `9B` and
 - **Not reporting.** CF 296 FY 2024-25 `Release Summary` says "Not reporting:  Alameda"
   for all 12 months, and Alameda's rows are blank. In the July 2025 file, Alameda's
   `4.a. Item 8 from last month's report` is 0. In CF 18, San Joaquin is "Not reporting"
-  for January 2026 (68 blank cells). One Monterey May 2026 CF 18 cell holds the text
-  `BLANK`.
+  for January 2026 (68 blank cells; its renewal cells are the September 2025 cohort's).
+  One Monterey May 2026 CF 18 cell holds the text `BLANK`.
 - **Excel errors.** CF 296 FY 2024-25 has `#REF!` in Statewide and Marin September 2024,
   in three cells (columns 51-53).
 - **Suppression is uneven.** CF 296 July 2025 has 576 `*` cells, all in the state-person
@@ -521,9 +528,31 @@ FY 2024-25 file's last items are `9A`, `9B` and
   are anticipated for this report". Keep every vintage.
 - **Lag.** CF 296 reaches 2026-07 and CF 18 2026-06 (a fiscal-year file, so the next
   months arrive in a new file name), both checked 2026-10-15.
-- **Definitions.** CF 18 is a cohort report. Rows are the data-cohort month in which the
-  SAR 7 or RRR was due, and outcomes reach up to four months later, so recent months are
-  likely incomplete and revised. CF 18 counts CalFresh and CFAP (state-only) households.
+- **Definitions.** CF 18 is a cohort report, and a row's `Date` and `Report Month` are
+  the month the county reported. For the renewal items (1 to 16, the form's Churn
+  Measurement #1) that is the fourth month after the Data Cohort Month, the month the
+  SAR 7 or RRR fell due, and the outcomes (late submissions in the first month after it,
+  reapplications in the first to fourth) are counted through it. For the application
+  items (17 to 28, Churn Measurement #2) the form's Data Cohort Month is the Report Month
+  itself, the month the applications were disposed of. The form's instructions, CDSS All
+  County Letter 18-117 (`https://www.cdss.ca.gov/portals/9/acl/2018/18-117.pdf`, the
+  CF 18 of September 2018; checked 2026-12-08), define the renewal items' Data Cohort
+  Month as "the month that is five calendar months prior to the CF 18 Submission Month",
+  the month the county sends the report, and say of their chart of due dates: "For both
+  measurements, Column 5 is also the Report Month that should be selected at the top of
+  the CF 18 dropdown menu on the automated form." Column 5 is the fourth month following
+  the Data Cohort Month in the renewal chart and the Data Cohort Month in the applications
+  chart. The archive bears this out for the current form, `CF18v2021_02`, without the
+  letter: `CF18FY25-26.xlsx`, Last-Modified 25 September 2026 and first fetched
+  2026-10-16, already holds June 2026 rows with reapplications in the fourth month after
+  the due month (1,243 found eligible and 141 ineligible for SAR 7s, over the counties
+  less Contra Costa, whose row is a defect), and `CF18FY24-25.xlsx`, Last-Modified 11
+  September 2025, holds June 2025's. Their fourth-month cells are filled at the usual
+  size in every month, the latest included. So a row is filed once its outcomes are all
+  counted, and a re-release adds counties that had not reported and revisions, not
+  outcomes. The parser dates the renewal items by the due month (decided 2026-12-04;
+  *CF 18 measures and cells*, below). CF 18 counts CalFresh and CFAP (state-only)
+  households.
 
 ### Download check
 
@@ -674,10 +703,16 @@ every cell. SAR 7 and RRR are two measures, suffixed `_sar7` and `_rrr`.
 | 63 | `adp_nonexpedited_days_avg` (mechanism, days) | 33 |
 | 64-68 | `adp_nonexpedited_approved_1_7d`, `_8_15d`, `_16_22d`, `_23_30d`, `_over_30d` | 34 to 38 |
 
-Every CF 18 row carries `cohort_month` (the row's month is when the SAR 7 or
-RRR was due, and outcomes reach four months on, so the latest cohorts are
-incomplete until re-released) and `includes_state_funded` (CalFresh and CFAP
-households together). The count of households that submitted nothing (due minus every
+The renewal rows, Cells 1 to 36, are dated by the month the SAR 7 or RRR fell
+due, the printed Report Month less four (`due_month` in `parse/ca_cf18.py`;
+decided 2026-12-04): the FY 2024-25 file's July 2024 to June 2025 are the
+cohorts of March 2024 to February 2025, and the FY 2025-26 file's the cohorts of
+March 2025 to February 2026. Cells 37 to 68 keep the Report Month. A consumer
+who wants the form's own month for a renewal row adds four months to `month`.
+Every CF 18 row carries `cohort_month` (on the renewal rows the month is the due
+month, and on the others the Report Month, which the form also calls its Data
+Cohort Month) and `includes_state_funded` (CalFresh and CFAP households
+together). The count of households that submitted nothing (due minus every
 submission) is not a printed figure; the page computes it for its renewals
 panel (`site/mechanism.py`).
 
@@ -735,7 +770,10 @@ panel (`site/mechanism.py`).
   requires the counties whose every cell is blank to be exactly those, gives
   their rows null with `not_reported`, puts `partial_month` on every row of the
   month, and checks Statewide against the sum of the reporting counties, which
-  it equals: CDSS sums what was reported. Alameda is absent from all of
+  it equals: CDSS sums what was reported. In CF 18 the check is made in the
+  printed month, and the renewal rows then move with their flags, so San
+  Joaquin's January 2026 puts `not_reported` and `partial_month` on the
+  September 2025 cohort's renewal rows and on January 2026's other rows. Alameda is absent from all of
   FY 2024-25, two county-months are absent in FY 2023-24, and San Joaquin from
   CF 18 January 2026. So June to July 2025 also adds Alameda back (6,173
   applications, about 3% of the state).
@@ -767,7 +805,13 @@ panel (`site/mechanism.py`).
   `source_defect` Cells 1 to 58 of the three inflated rows (the two averages
   there are taken over the inflated Item 6b), all 68 of Alpine's and of
   Sacramento's, and the same cells of each month's Statewide row; a named row
-  that prints other due counts raises, so a corrected re-release is noticed. `check_spikes`, run by `parse ca` over every CF 18
+  that prints other due counts raises, so a corrected re-release is noticed.
+  The rows are named, and the refusals worded, by the month the file prints.
+  The renewal cells among them land on the cohorts four months earlier:
+  Sacramento's on November 2024 and November 2025, Merced's on January and
+  August 2025, Alpine's on June 2025 and Contra Costa's on February 2026. The
+  November 2025 cohort is also the government shutdown month, so it carries
+  both flags. `check_spikes`, run by `parse ca` over every CF 18
   file it reads, refuses a county month whose SAR 7s due, RRRs due or
   applications disposed exceed five times the county's median month. Outside
   the six rows the largest such ratio in FY 2024-25 and FY 2025-26 is 2.8
@@ -873,7 +917,7 @@ statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/sit
 |---|---|---|
 | Applications | CF 296 Part A | `applications`, `applications_approved`, `denials`, with `denials_procedural`; the approval rate is approved over approved plus denied, and the procedural share is procedural denials over denials |
 | Cases opened and closed | CF 296 Part C | `cases_added` and `closures`, and their difference. Drawn from July 2025, because Alameda did not report the months before it. Both count CFAP cases and carry `includes_state_funded` |
-| Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. The latest four cohorts are marked incomplete |
+| Renewals | CF 18 | Of the SAR 7s and RRRs due in a month, the share with nothing submitted (due minus every submission) and, of those submitted, the share found ineligible. Dated by the month the reports fell due, March 2024 to February 2026; every cohort is complete |
 | Timeliness | CF 296 Parts A and B | Applications approved less those the county caused to take over 30 days, over applications approved; and applications found entitled to expedited service whose benefits were issued in 1 to 3 days, over those found entitled. The two rates CDSS's dashboard prints, computed from the cells (*CF 296: applications, denials and timeliness*; decided 2026-12-04). Drawn from July 2025 |
 
 A month in which a county did not report is not drawn, and the panel names the county.
