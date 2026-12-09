@@ -305,7 +305,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   (decided 2026-11-04). The one so far is North Dakota's October 2025
   persons and households (persons 7,130 beside 57,171 and 54,616 on either
   side, households 3,273 beside 28,590 and 27,446, with normal benefits), so the national path, which sums all 51, has
-  no October 2025 point.
+  no October 2025 point. A state-month whose persons and households both
+  equal another month's of the same state is FNA printing that month again;
+  the eleven in the file of 2026-12-03 (`KNOWN_REPEATS`) are kept as printed,
+  with no flag (decided 2026-12-04). `parse fns` lists them and names a new
+  repeat, or a known one no longer printed, without refusing.
 - FNA's bi-annual county file prints some rows with another county's values
   (Arizona July 2025 among them); `parse/fns_county_biannual.py`
   `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
