@@ -10,12 +10,15 @@ from snap_panel.commands._util import print_records
 
 def import_(args: argparse.Namespace) -> int:
     from snap_panel.fetch.importer import ImportError_
-    from snap_panel.fetch.me import SOURCE_ID, import_me, missing_message
+    from snap_panel.fetch.me import SOURCE_ID, PartialImport, import_me, missing_message
     from snap_panel.paths import IMPORT_DIR, RAW_DIR
 
     try:
         records = import_me(import_dir=IMPORT_DIR / SOURCE_ID, raw_dir=RAW_DIR, log=lambda m: print(m, file=sys.stderr))
-    except (ImportError_, ValueError) as e:
+    except PartialImport as e:
+        print(f"import me: {e}", file=sys.stderr)
+        return 1
+    except (ImportError_, ValueError, OSError) as e:
         print(f"import me: {e}; nothing was archived", file=sys.stderr)
         return 1
     if not records:

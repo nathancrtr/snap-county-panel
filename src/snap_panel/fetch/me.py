@@ -1,11 +1,12 @@
 """Maine: OFI's monthly "Geographic Distribution Of Programs and Benefits" PDFs, archived by hand import.
 
-maine.gov answers a non-browser request with 403 (CloudFront, rechecked
-2026-12-04; docs/sources/me.md, section 6), so a person saves the files in a
-browser into data/import/me/ and `snap-panel import me` archives them. There
-is no parser yet: the reports are archived because the agency has replaced
-files before and the Wayback Machine holds only some of them (decided
-2026-12-08). Nothing here touches the network.
+maine.gov refuses the project's agent: it answered a generic agent with 403
+on 2026-12-04 and the project's agent with 403 on the index page and a
+report on 2026-12-08 (docs/sources/me.md, section 6). So a person saves the
+files in a browser into data/import/me/ and `snap-panel import me` archives
+them. There is no parser yet. The reports are archived because the agency
+has replaced files before and the Wayback Machine holds only some of them
+(decided 2026-12-08). Nothing here touches the network.
 
 A report's file name does not say its month. The names are typed by hand
 (`SepGEOReport2026.pdf`, `Feb Geographic Report 2024.2.pdf`,
@@ -20,26 +21,26 @@ page, and the page has to be saved too.
 Two shapes of name are accepted, and nothing else:
 
 - A name ending `.html` or `.htm` is the Data & Reports page (INDEX_URL),
-  whatever the browser called it. Its content must be that page: its
-  canonical link is INDEX_URL and its table has the columns Year, Month and
-  Overflow A, one row a month. Archived as INDEX_FILENAME.
+  whatever it was saved as. Its content must be that page: its canonical
+  link is INDEX_URL and its table has the columns Year, Month and Overflow
+  A, one row a month. Archived as INDEX_FILENAME, before any report.
 - Any other name must be exactly the last segment, percent-decoded, of a
-  Month-column link on that table, as a browser names a saved PDF
-  (`MayGEORevisedReport2026%20%28002%29.pdf` is saved as
-  `MayGEORevisedReport2026 (002).pdf`), on the page saved in the same import
-  or on any copy of it already archived. It is logged against that link
-  under FILES_BASE and must be a PDF. The 45 names, January 2023 to
-  September 2026, are those on the Wayback Machine's copy of the index of
-  2026-10-09 (the test fixture); the 33 reports the Wayback Machine holds,
-  January 2023 to September 2025, are captured at those same addresses (its
-  CDX listing, read 2026-12-08). That a browser saves each under the
-  decoded name is how browsers name a download without a Content-Disposition
-  name; the headers maine.gov sends with the files were not seen, since it
-  refused scripted requests when this was written.
+  Month-column link on that table (`MayGEORevisedReport2026%20%28002%29.pdf`
+  is accepted as `MayGEORevisedReport2026 (002).pdf`), on the page saved in
+  the same import or on any copy of it already archived. It is logged
+  against that link, spelled as the first copy that links it spells it,
+  and must be a PDF. Copies may spell one address differently (the Wayback
+  Machine holds the January 2023 report under both `%28PDF%29` and
+  `(PDF)`); they must agree on its month and its decoded address. The 45
+  names, January 2023 to September 2026, are those on the Wayback Machine's
+  copy of the index of 2026-10-09 (the test fixture); the 33 reports the
+  Wayback Machine holds, January 2023 to September 2025, are captured at
+  those same addresses (its CDX listing, read 2026-12-08). What name a
+  browser offers when it saves one of these files was not observed.
 
-The Overflow A companions (no SNAP figures) and a browser's renamed second
-download (`... (1).pdf`) are refused by name, and so is everything else.
-Every file is checked before any is moved.
+The Overflow A companions (no SNAP figures) and a renamed second download
+(`... (1).pdf`) are refused by name, and so is everything else. Every file is
+checked before any is moved.
 """
 
 from __future__ import annotations
@@ -64,7 +65,7 @@ TABLE_HEADING = "Geographic Distribution of Programs and Benefits"
 TABLE_HEADER = ["Year", "Month", "Overflow A"]
 FIRST_MONTH = "2023-01"  # the first month on the index; earlier ones are on its archive page
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-_YEAR = re.compile(r"\d{4}")
+_YEAR = re.compile(r"\b(?:19|20)\d\d\b")  # a whole word, so "May (PDF, 1024 KB)" names no year
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,10 @@ class Report:
     month: str  # YYYY-MM
     url: str
     name: str  # the URL's last segment, percent-decoded: the name a browser saves it under
+
+
+class PartialImport(RuntimeError):
+    """The import stopped after some files were archived."""
 
 
 @dataclass(frozen=True)
@@ -196,14 +201,18 @@ def read_index(html: str) -> Index:
 
 
 def known_reports(pages: Iterable[str]) -> Index:
-    """The reports every given copy of the index links; a name two copies give different months or addresses raises."""
+    """The reports every given copy of the index links, each spelled as the first copy spells its address.
+
+    Two copies may percent-encode one address differently; a name they give
+    different months or different decoded addresses raises."""
     reports: dict[str, Report] = {}
     overflow: dict[str, str] = {}
     for html in pages:
         index = read_index(html)
         for name, rep in index.reports.items():
-            if reports.setdefault(name, rep) != rep:
-                raise ValueError(f"{name}: one copy of the index links it as {reports[name].month} at {reports[name].url}, another as {rep.month} at {rep.url}")
+            first = reports.setdefault(name, rep)
+            if (first.month, unquote(first.url)) != (rep.month, unquote(rep.url)):
+                raise ValueError(f"{name}: one copy of the index links it as {first.month} at {first.url}, another as {rep.month} at {rep.url}")
         overflow.update(index.overflow)
     return Index(reports=reports, overflow=overflow)
 
@@ -221,9 +230,16 @@ def check_import(data: bytes) -> None:
 
 
 def archived_index_pages(raw_dir: Path = RAW_DIR) -> list[str]:
-    """The text of every distinct archived copy of the index, oldest first."""
+    """The text of every distinct archived copy of the index, in the order last logged, so the newest is last."""
     repo_root = raw_dir.parents[1]
-    paths = dict.fromkeys(r.path for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.url == INDEX_URL and r.path)
+    paths: dict[str, None] = {}
+    for r in read_log(raw_dir / "fetch_log.jsonl"):
+        if r.source_id == SOURCE_ID and r.url == INDEX_URL and r.path:
+            paths.pop(r.path, None)
+            paths[r.path] = None
+    missing = [p for p in paths if not (repo_root / p).is_file()]
+    if missing:
+        raise ValueError(f"the fetch log names archived index pages not on disk ({', '.join(missing)}); fill data/raw with `git submodule update --init`")
     return [(repo_root / p).read_text(encoding="utf-8", errors="replace") for p in paths]
 
 
@@ -291,10 +307,19 @@ def import_me(
             raise ValueError("arrived in the drop folder during the import; run it again")
         return plan[path]
 
-    return import_folder(
-        SOURCE_ID, url_for=lambda p: planned(p)[0], filename_for=lambda p, d: planned(p)[1], check=check_import,
-        import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log,
-    )
+    log_path = raw_dir / "fetch_log.jsonl"
+    before = len(read_log(log_path))
+    try:
+        # The index page goes first, so a fault partway never leaves a report archived without the page that dates it.
+        return import_folder(
+            SOURCE_ID, url_for=lambda p: planned(p)[0], filename_for=lambda p, d: planned(p)[1], check=check_import,
+            import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log, order=lambda p: (not is_index_save(p), p.name),
+        )
+    except (ValueError, OSError) as e:
+        done = len(read_log(log_path)) - before
+        if done:
+            raise PartialImport(f"{e}; the import stopped after archiving {done} of {len(plan)} files, which {log_path} lists, and the rest are still in the drop folder") from e
+        raise
 
 
 def _month_range(first: str, last: str) -> list[str]:
@@ -306,27 +331,41 @@ def _month_range(first: str, last: str) -> list[str]:
     return out
 
 
-def missing_months(raw_dir: Path = RAW_DIR) -> tuple[list[str], list[str]]:
-    """(the months checked, those with no archived report).
+def missing_months(raw_dir: Path = RAW_DIR) -> tuple[list[str], list[str], dict[str, str]]:
+    """(the months checked, those with no archived report, and month -> name for the
+    other months whose file on the newest archived index has no archived copy).
 
-    The months run from FIRST_MONTH to the newest month either archived or
-    linked by an archived copy of the index, so a month the index lists and
-    nobody saved counts as missing. A report's month is the one the archived
-    index gives its address."""
-    known = known_reports(archived_index_pages(raw_dir))
-    month_of = {rep.url: rep.month for rep in known.reports.values()}
-    have = {month_of[r.url] for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.url in month_of}
+    The months run from FIRST_MONTH to the newest month an archived copy of
+    the index links, so a month the index lists and nobody saved counts as
+    missing. A report's month is the one the archived index gives its
+    address. A month archived under one name and relinked under another (a
+    replacement) is in the third part until the new file is imported."""
+    pages = archived_index_pages(raw_dir)
+    known = known_reports(pages)
+    month_of = {unquote(rep.url): rep.month for rep in known.reports.values()}
+    archived = {unquote(r.url) for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path}
+    have = {month_of[u] for u in archived if u in month_of}
     listed = {rep.month for rep in known.reports.values()}
-    if not have | listed:
-        return [], []
-    months = _month_range(FIRST_MONTH, max(have | listed))
-    return months, [m for m in months if m not in have]
+    if not listed:
+        return [], [], {}
+    months = _month_range(FIRST_MONTH, max(listed))
+    newest = read_index(pages[-1]).reports.values()
+    replaced = {rep.month: rep.name for rep in sorted(newest, key=lambda r: r.month) if rep.month in have and unquote(rep.url) not in archived}
+    return months, [m for m in months if m not in have], replaced
 
 
 def missing_message(raw_dir: Path = RAW_DIR) -> str:
-    months, missing = missing_months(raw_dir)
+    months, missing, replaced = missing_months(raw_dir)
     if not months:
         return f"{SOURCE_ID}: no report archived and no index page to list them"
-    if not missing:
-        return f"{SOURCE_ID}: every month from {months[0]} to {months[-1]} has an archived report ({len(months)})"
-    return f"{SOURCE_ID}: {len(missing)} of the {len(months)} months from {months[0]} to {months[-1]} have no archived report: {', '.join(missing)}"
+    span = f"{months[0]} to {months[-1]}"
+    if len(months) == 1:
+        msg = f"{SOURCE_ID}: {months[0]} has {'no' if missing else 'an'} archived report"
+    elif not missing:
+        msg = f"{SOURCE_ID}: every month from {span} has an archived report ({len(months)})"
+    else:
+        verb = "has" if len(missing) == 1 else "have"
+        msg = f"{SOURCE_ID}: {len(missing)} of the {len(months)} months from {span} {verb} no archived report: {', '.join(missing)}"
+    if replaced:
+        msg += "; the newest index page links a file not yet archived for " + ", ".join(f"{m} ({name})" for m, name in replaced.items())
+    return msg
