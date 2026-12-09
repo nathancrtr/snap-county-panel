@@ -168,9 +168,32 @@ def change(rows: dict[str, Row], a: str, b: str) -> tuple[float | None, tuple[st
     return 100.0 * (rb.value / ra.value - 1.0), None
 
 
-# The kinds of `change`'s reasons in the order a table's note says them: a break, then a month
-# with no complete count, then a one-month event, as the sentence on what a dash means lists them.
+# A table's note says `change`'s reasons in this order, a break, then a month with no complete
+# count, then a one-month event, as the sentence on what a dash means lists them.
 DASH_KINDS = ("break", "missing", "partial", "incomplete", "zero", "event")
+
+
+def column_reasons(why: list[tuple[str | None, str | None, bool]]) -> list[str] | None:
+    """The reasons a table's note gives for a change no row can print, or None where a row
+    prints it and the column stays. `why` holds, for each row, the kind of its reason, the
+    reason's words (None where the row prints the change) and whether the row has a count in
+    the headline month. The reasons are the ones given by the rows with a count in that month,
+    since a row with none has no change to print whatever its reason; where no row has one,
+    every row's. Each is said once, though two kinds may share words (a partial month and an
+    incomplete count), in the order of DASH_KINDS."""
+    if not why or any(reason is None for _, reason, _ in why):
+        return None
+    counted = [(kind, reason) for kind, reason, has in why if has] or [(kind, reason) for kind, reason, _ in why]
+    ordered = sorted(set(counted), key=lambda kr: (DASH_KINDS.index(kr[0]), kr[1]))
+    return list(dict.fromkeys(reason for _, reason in ordered))
+
+
+def unprinted_sentence(month: str, reasons: list[str]) -> str:
+    """The note's sentence for a change column left out. One reason is every row's. Two or more
+    are each some rows', so the sentence says each row has one of them."""
+    if len(reasons) == 1:
+        return f"No change from {month_name(month)} is printed because {reasons[0]}."
+    return f"No change from {month_name(month)} is printed because in each row {words_list(reasons, 'or')}."
 
 
 def reason_words(reason: tuple[str, str | None], rows: dict[str, Row], direction=None) -> str:
@@ -1592,16 +1615,15 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         # table's note says why, once (Alabama after its break, Oregon's July 2025, Ohio's October
         # 2025, Texas's November 2025). The reason is the one the rows with a count in the
         # headline month give; a row with none has no change to print whatever its reason (Texas's
-        # State Office row). Where those rows give more than one, the note joins them with "or".
+        # State Office row). Where those rows give more than one, the note says each row has one.
         spans = [("twelve_months", "change_12_pct", c12["from_month"])]
         if len(chs) > 1:
             spans.append(("july_2025", "change_july_pct", BASELINE_MONTH))
         columns, unprinted = [], []
         for key, column, a in spans:
-            if why_of[key] and all(reason is not None for _, reason, _ in why_of[key]):
-                counted = [(kind, reason) for kind, reason, has in why_of[key] if has] or [(k, r) for k, r, _ in why_of[key]]
-                reasons = sorted(set(counted), key=lambda kr: (DASH_KINDS.index(kr[0]), kr[1]))
-                unprinted.append(f"No change from {month_name(a)} is printed because {words_list([r for _, r in reasons], 'or')}.")
+            reasons = column_reasons(why_of[key])
+            if reasons:
+                unprinted.append(unprinted_sentence(a, reasons))
                 continue
             columns.append({"key": column, "label": f"From {month_name(a)}", "from_month": a})
             kinds.update(kind for kind, _, _ in why_of[key] if kind)

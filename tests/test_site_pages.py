@@ -1771,13 +1771,13 @@ def _yd_nc_with_no_october_2024_change():
 def test_a_change_no_row_can_print_is_no_column_whatever_the_rows_reasons():
     # Arkansas: no row has a change from October 2024, one because the pair row has no count then
     # and one because county One's is a disaster month. The column is left out and the note gives
-    # both reasons in one sentence, a missing count before an event.
+    # both reasons in one sentence, a missing count before an event, as each row's and not the table's.
     site = _yd_nc_with_no_october_2024_change()
     yd, nc = _persons(site, "yd"), _persons(site, "nc")
     assert [r["change_12_pct"] for r in yd["rows"]] == [None, None]
     assert yd["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
     assert yd["rows_caption"] == ("Counts are for October 2025. Changes are from July 2025. No change from October 2024 is printed "
-                                  "because there is no count for October 2024 or October 2024 is marked as a disaster period.")
+                                  "because in each row there is no count for October 2024 or October 2024 is marked as a disaster period.")
     # North Carolina: the county's October 2024 is a disaster month and the Unassigned row has no
     # count in October 2025, so it has no change to print for any reason and the note gives the
     # county's alone. The Unassigned row's dash from July 2025 keeps that column's sentence.
@@ -1786,6 +1786,25 @@ def test_a_change_no_row_can_print_is_no_column_whatever_the_rows_reasons():
     assert nc["rows_caption"] == ("Counts are for October 2025. Changes are from July 2025. No change from October 2024 is printed "
                                   "because October 2024 is marked as a disaster period. "
                                   "A dash means the row has no complete count in one of the two months.")
+
+
+def test_the_reasons_for_a_column_left_out_are_said_once_each_a_break_first():
+    gap, part, event = "there is no count for May 2024", "the count for May 2024 is incomplete", "May 2024 is marked as a disaster period"
+    brk = "the two months are on either side of the May 2026 break"
+    # A row that prints the change keeps the column, and so does a table with no row.
+    assert pages.column_reasons([("missing", gap, True), (None, None, True)]) is None
+    assert pages.column_reasons([]) is None
+    # A break is said first, then a month with no complete count, then an event, whatever the rows' order.
+    assert pages.column_reasons([("event", event, True), ("missing", gap, True), ("break", brk, True)]) == [brk, gap, event]
+    # A partial month and an incomplete count print the same words, said once.
+    assert pages.column_reasons([("partial", part, True), ("incomplete", part, True)]) == [part]
+    # A row with no count in the headline month gives no reason, unless no row has one.
+    assert pages.column_reasons([("event", event, True), ("missing", gap, False)]) == [event]
+    assert pages.column_reasons([("event", event, False), ("missing", gap, False)]) == [gap, event]
+    assert pages.unprinted_sentence("2024-05", [gap]) == "No change from May 2024 is printed because there is no count for May 2024."
+    assert pages.unprinted_sentence("2024-05", [brk, gap, event]) == (
+        "No change from May 2024 is printed because in each row the two months are on either side of the May 2026 break, "
+        "there is no count for May 2024 or May 2024 is marked as a disaster period.")
 
 
 def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source():

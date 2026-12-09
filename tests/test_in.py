@@ -348,7 +348,8 @@ def test_a_name_of_neither_kind_is_refused_with_what_to_do(name):
         expected_unit(f"data/raw/in/2026-12-07/{name}")
 
 
-# The last fetch date the old rule saw: names archived later are new to it.
+# The day the rule changed. No Indiana fetch has that date; the fetches before it end on
+# 2026-11-09 and the next is 2026-12-07, whose names are new to the old rule.
 OLD_RULE_THROUGH = "2026-12-04"
 
 
@@ -364,7 +365,10 @@ def test_every_archived_name_keeps_its_class():
     assert len({_old_rule(p) for p in old} - {"Statewide"}) == N_COUNTIES
     # Indiana names each month's statewide report anew. A later name classifies as Statewide or as
     # a county the crosswalk knows; one of neither kind stops expected_unit, the guard
-    # test_a_name_of_neither_kind_is_refused_with_what_to_do pins.
+    # test_a_name_of_neither_kind_is_refused_with_what_to_do pins. This does not say a later
+    # name has the right class of the two. The guard for that is read_report's check of the
+    # name against the report's cover at parse time
+    # (test_a_statewide_report_under_the_new_name_reaches_the_cover_check).
     counties = set(in_counties(COUNTIES))
     for p in paths:
         if Path(p).parts[-2] > OLD_RULE_THROUGH:
