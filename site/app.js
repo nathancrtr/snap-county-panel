@@ -222,7 +222,13 @@ function buildHome(ctx, { nat, manifest }, main) {
     { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
-    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
+    // A phone has no column from July 2025, so this one prints the row's first change that can
+    // be printed (`narrow_change`): from July 2025, labeled in the cell, where the change from
+    // twelve months earlier is a dash (a latest month of November 2026, a year after the shutdown).
+    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, csv: (r) => r.change_12_pct ?? "",
+      cell: (r) => [h("span", { class: "wide-only" }, fmtPct(r.change_12_pct)),
+        h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct),
+          r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month)) : null)] },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
     // The month most cells are for is in the heading; a cell for another month names its own.
     { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
