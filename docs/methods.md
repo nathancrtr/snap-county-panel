@@ -648,7 +648,7 @@ and the state office have no county.
 
 **Utah** publishes one Tableau workbook that holds every month since July
 2012 and replaces it each month, so the panel archives each copy it fetches.
-Its persons run 1.96 to 4.10 percent above FNA in every month, and its
+Its persons run 2.0 to 4.1 percent above FNA in every month, and its
 households are below FNA in 40 of 44 months, within 2 percent in 37. The
 state does not say what its cases and individuals count, and the cause is
 unconfirmed. Seven months are off by more than 2 percent on households; in
@@ -693,7 +693,8 @@ County's row.
 
 **Wisconsin** matches FNA to within 2 percent in every month. August 2026
 is a one-month jump in every measure that the state does not explain, and
-its rows carry `unexplained_spike`. Its eight tribal units other than
+its rows carry `unexplained_spike`. FNA's initial figures for August 2026
+jump too, and stay within 1 percent of the state's. Its eight tribal units other than
 Menominee, whose reservation is a county of its own, have no county.
 
 ## Against earlier work

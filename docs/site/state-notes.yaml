@@ -489,21 +489,21 @@ mt:
   ratio_words: "Montana's own State Totals equal FNA's count in almost every month, and its 56 counties sum to under 0.5 percent below the State Totals in every month. The state does not say why."
   short:
     persons:
-      text: "Montana's counties sum to 0 to 0.3 percent below FNA's count, except in four months of 2020 and 2021."
+      text: "Montana's counties sum to 0 to 0.3 percent below FNA's count, except August, September and December 2020 and March 2021."
       check: [{between: [0, 0.3], side: below, except: ["2020-08", "2020-09", "2020-12", "2021-03"]}]
     households:
-      text: "Montana's counties sum to 0 to 0.5 percent below FNA's count, except in three months of 2020."
+      text: "Montana's counties sum to 0 to 0.5 percent below FNA's count, except August, September and November 2020."
       check: [{between: [0, 0.5], side: below, except: ["2020-08", "2020-09", "2020-11"]}]
 nc:
   checked: 2026-12-03
   ratio_leads: true
   source: "100 counties, from the Department of Health and Human Services' monthly caseload workbook."
-  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged, and August 2026, when persons are 1.5 percent below FNA's first figure; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the federal law, for reasons not yet examined."
+  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged, and August 2026, when persons are 1.5 percent below FNA's first figure; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the One Big Beautiful Bill Act changed SNAP's rules, for reasons not yet examined."
   series: null
   panels:
     nc_timeliness:
       - "Published by the state each week. Each week is placed at its last day."
-  ratio_words: "North Carolina's county counts are within 1.2 percent of FNA's in every month but October 2024, listed here, and August 2026, when its count of people is 1.5 percent below FNA's first figure. The state's own count fell about 9 percent between January and July 2025, before the federal law, and FNA's about 10 percent. The reasons have not been examined."
+  ratio_words: "North Carolina's county counts are within 1.2 percent of FNA's in every month but October 2024, listed here, and August 2026, when its count of people is 1.5 percent below FNA's first figure. The state's own count fell about 9 percent between January and July 2025, before the One Big Beautiful Bill Act changed SNAP's rules, and FNA's about 10 percent. The reasons have not been examined."
   ratio_check:
     persons: [{upto: 1.2, except: ["2024-10", "2026-08"]}, {is: 1.5, side: below, months: ["2026-08"]}]
     households: [{upto: 1.2, except: ["2024-10"]}]
@@ -530,11 +530,11 @@ nj:
     households: [{within: 2, share: most}, {beyond: 2, side: above, months: ["2023-01", "2023-02", "2023-03", "2023-04", "2023-06", "2023-07", "2024-06"]}, {beyond: 2, side: below, months: ["2025-07"]}]
   short:
     persons:
-      text: "New Jersey is within 2 percent of FNA's count in most months, and up to 8 percent above in 2023."
-      check: [{within: 2, share: most}, {upto: 8, from: "2023-01", to: "2023-12"}]
+      text: "New Jersey is mostly within 2 percent of FNA's, up to 7.9 above through 2024 and 3.2 below since 2025."
+      check: [{within: 2, share: most}, {upto: 8, to: "2024-12"}, {is: 7.9, side: above, months: ["2023-04"]}, {between: [0, 3.2], side: below, from: "2025-01"}]
     households:
-      text: "New Jersey is within 2 percent of FNA's count in most months, and up to 6.1 percent above in 2023."
-      check: [{within: 2, share: most}, {upto: 6.2, from: "2023-01", to: "2023-12"}, {is: 6.1, side: above, months: ["2023-04"]}]
+      text: "New Jersey is mostly within 2 percent of FNA's, up to 6.1 above through 2024 and 2.5 below since 2025."
+      check: [{within: 2, share: most}, {upto: 6.2, to: "2024-12"}, {is: 6.1, side: above, months: ["2023-04"]}, {upto: 2.5, from: "2025-01"}, {is: 2.5, side: below, months: ["2025-07"]}]
 ny:
   checked: 2026-12-04
   ratio_leads: false
@@ -670,17 +670,17 @@ ut:
   checked: 2026-12-03
   ratio_leads: true
   source: "29 counties, from the Department of Workforce Services' Public Assistance Recipients workbook."
-  ratio: "Utah's persons run 1.96 to 4.10 percent above FNA while its households are within 2 percent in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
+  ratio: "Utah's persons run 2.0 to 4.1 percent above FNA while its households are within 2 percent in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
   series: "Utah prints children and no adults, so adults here are persons less children; the state does not say at what age it stops counting a recipient as a child."
-  ratio_words: "Utah's count of people runs 1.96 to 4.10 percent above FNA's, while its households are within 2 percent of FNA's in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
+  ratio_words: "Utah's count of people runs 2.0 to 4.1 percent above FNA's, while its households are within 2 percent of FNA's in most months, usually below; the state does not say how it counts, and the cause is unconfirmed."
   notes_omit: [series]
   ratio_check:
-    persons: [{between: [1.96, "4.10"], side: above}]
+    persons: [{between: ["2.0", 4.1], side: above}]
     households: [{within: 2, share: most}, {beyond: 0, side: below, share: most}]
   short:
     persons:
-      text: "Utah's count runs 1.96 to 4.10 percent above FNA's in every month, and the state does not say why."
-      check: [{between: [1.96, "4.10"], side: above}]
+      text: "Utah's count runs 2.0 to 4.1 percent above FNA's in every month, and the state does not say why."
+      check: [{between: ["2.0", 4.1], side: above}]
     households:
       text: "Utah's count is usually below FNA's, and within 2 percent of it in most months."
       check: [{beyond: 0, side: below, share: most}, {within: 2, share: most}]
@@ -726,17 +726,19 @@ wi:
   checked: 2026-12-04
   ratio_leads: false
   source: "72 counties, Menominee among them, and eight tribal units (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
-  ratio: "Wisconsin matches FNA within 2 percent except in three 2023 benefits months; August 2026 is a one-month spike in every measure, unexplained, and is marked."
+  ratio: "Wisconsin matches FNA within 2 percent except in three 2023 benefits months; August 2026 is a one-month spike in every measure, which the state does not explain and which FNA's persons and households show too, and is marked."
   series: "Eight tribal units other than Menominee are reported without a county."
   source_words: "72 counties, one of them Menominee, where the tribe administers the program, and eight tribes reported in rows without a county (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
   subtitle: "72 counties and eight tribes, from the Department of Health Services' FoodShare workbooks."
   series_words: "Eight tribes other than Menominee are reported without a county."
-  ratio_words: "Wisconsin's benefit dollars are within 2 percent of FNA's except in three months of 2023."
+  ratio_words: "Wisconsin's benefit dollars are within 2 percent of FNA's except in three months of 2023. In August 2026 FNA's counts of people and households jump with the state's, and the two stay within 1 percent of each other."
+  ratio_check:
+    both: [{upto: 1, months: ["2026-08"]}]
   notes_omit: [series]
   statewide_reason: "The state's file says a person who moves within a month may be counted in more than one county or tribe and is counted once statewide, so the sum of its rows may be greater than its State Total."
   not_places: {"wi:tribe-bad-river": &wi_tribe "not a county; a tribe the state reports in a row of its own", "wi:tribe-lac-courte-oreilles": *wi_tribe, "wi:tribe-lac-du-flambeau": *wi_tribe, "wi:tribe-oneida-nation": *wi_tribe, "wi:tribe-potawatomi": *wi_tribe, "wi:tribe-red-cliff": *wi_tribe, "wi:tribe-sokaogon-tribe": *wi_tribe, "wi:tribe-stockbridge-munsee": *wi_tribe}
   short:
     persons: &wi_short
-      text: "Wisconsin's count is within 2 percent of FNA's in every month; August 2026 is an unexplained one-month spike."
+      text: "Wisconsin's count is within 2 percent of FNA's in every month, and both jump in August 2026."
       check: [{upto: 2}]
     households: *wi_short

@@ -15,6 +15,12 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- New Jersey's sentence on its state page and in the notes index says its count of people has been below FNA's in every month since January 2025, by up to 3.2 percent, July 2025 among them.
+- Wisconsin's sentence no longer calls August 2026 an unexplained spike; it says FNA's count jumps that month too, and the notes say the two stay within 1 percent.
+- Montana's sentence names the months it excepts, so they are not read as the four months its notes list as more than 2 percent from FNA's.
+- Utah's comparison prints its range to one decimal, 2.0 to 4.1 percent, like every other state's.
+- North Carolina's notes name the One Big Beautiful Bill Act where they said "the federal law".
+- The page says FNA publishes no monthly count of children or adults by state, and no monthly state series of applications and closures, where it said FNA publishes none at all.
 - Louisiana's notes count a fourth fetch date and two more stored files, and say that one of the stored files is a copy of one of the state's files that the Wayback Machine captured on January 16, 2026. That copy is the Department of Health's SFY 2026 closures report as it stood in December 2025, which the Department no longer serves. `parse la` compares it with the file it reads and takes no row from it. No value or flag changes.
 - The dictionary's applications entry says that Florida's count, of requests for assistance, may cover cash assistance and Medicaid as well as food assistance. The workbook has one block of requests, and the page that links it describes its request numbers and caseloads as covering cash assistance, food assistance and Medicaid. The measure and its numbers stay.
 - Georgia's October and November 2024 carry `disaster_period` on every row, as Florida's November and December 2024 do (decided 2026-12-08). In October 51 of Georgia's counties report 61 to 75 percent more households than in September and fall back in November, and all 51 are among the 55 counties that the state's flyer for disaster SNAP after Hurricane Helene names. The state's households are 0.888 and 0.977 of FNA's in the two months. The flag asserts no cause, and what the October rise counts is unconfirmed. Georgia has no page, so the change is in the downloads only: the flag on 636 rows of the panel, and the dictionary's gloss of `disaster_period`, which now names both states. No number changes.

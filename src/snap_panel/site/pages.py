@@ -526,7 +526,7 @@ def comparison(name: str, measure: str, rows: dict[str, Row], series_months: lis
     fns = {r["month"]: r for r in series_months if r["fns_value"] is not None}
     both = [m for m in fns if point_ok(rows.get(m)) and rows[m].value and fns[m]["fns_value"]]
     if measure not in FNS_MEASURES or not fns:
-        return {"month": None, "sentence": f"{FNA_FULL} publishes no count of {noun} by state, so this is {name}'s count alone."}
+        return {"month": None, "sentence": f"{FNA_FULL} publishes no monthly count of {noun} by state, so this is {name}'s count alone."}
     if not both:
         return {"month": None, "sentence": f"{FNA_FULL} has published no count of {noun} for a month {name}'s count can be compared with."}
     m = max(both)
@@ -2126,7 +2126,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
         "title": title,
         "link": f"{title} ({n} chart{'s' if n != 1 else ''})",
         "intro": (f"{'These charts are' if n != 1 else 'This chart is'} for {name} as a whole, as the state counts "
-                  f"{'them' if n != 1 else 'it'}. {FNA_FULL} publishes {'none of these series' if n != 1 else 'no such series'}, "
+                  f"{'them' if n != 1 else 'it'}. {FNA_FULL} publishes {'none of these series' if n != 1 else 'no such series'} monthly by state, "
                   f"so {'no chart has an' if n != 1 else 'the chart has no'} FNA line."),
         "waiver_sentence": waiver_sentence(name, doc["waiver"]),
         "panels": out,

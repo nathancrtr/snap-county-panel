@@ -1,0 +1,104 @@
+"""Hand-written sentences in docs/site/state-notes.yaml held to the built series they
+describe, for the misreadings a reading of the built page found (2026-12-11). The build's
+own checks (site/pages.py `check_claims`) hold a sentence's figures; these hold what a
+figure-free claim or the way a figure is printed says."""
+
+import calendar
+import json
+import re
+
+import pytest
+import yaml
+
+from snap_panel.paths import PANEL_DIR
+from snap_panel.site import commands
+from snap_panel.site.commands import NOTES_PATH
+from snap_panel.site.data import build_site
+
+real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
+MEASURES = ("persons", "households")
+
+
+@pytest.fixture(scope="module")
+def site():
+    inp = commands.load_inputs()
+    return build_site(inp, sorted(inp.state_fips))
+
+
+def _months(doc: dict, measure: str) -> dict[str, dict]:
+    return {r["month"]: r for r in doc["series"][measure]["months"]}
+
+
+def _short(doc: dict, measure: str) -> str:
+    return doc["page"]["by_measure"][measure]["comparison"]["short"]
+
+
+def _pct(row: dict) -> float:
+    return (row["state_value"] / row["fns_value"] - 1) * 100
+
+
+@real
+def test_new_jersey_says_which_side_of_fna_its_baseline_month_is(site):
+    # July 2025, the month every change is measured from, is more than 2 percent below FNA's on
+    # both measures; a sentence that names only the months above FNA misreads the headline.
+    doc = site["states/nj.json"]
+    for m in MEASURES:
+        months = _months(doc, m)
+        assert _pct(months["2025-07"]) < -2, m
+        if m == "persons":  # "3.2 below since 2025": every month from January 2025 is below FNA's
+            assert all(_pct(r) < 0 for k, r in months.items() if k >= "2025-01" and r["fns_value"])
+        assert "below since 2025" in _short(doc, m), m
+
+
+@real
+def test_wisconsin_august_2026_jumps_in_fna_count_too(site):
+    # FNA's count rises with the state's in August 2026, so the page says both jump and does not
+    # call the month unexplained on the strength of the state's count alone.
+    doc = site["states/wi.json"]
+    for m in MEASURES:
+        months = _months(doc, m)
+        assert months["2026-08"]["fns_value"] > 1.02 * months["2026-07"]["fns_value"], m
+        assert abs(_pct(months["2026-08"])) < 1, m
+        short = _short(doc, m)
+        assert "unexplained" not in short and "both jump in August 2026" in short, short
+    (wi,) = [s for s in site["notes.json"]["states"] if s["anchor"] == "wi"]
+    assert "In August 2026 FNA's counts of people and households jump with the state's" in wi["why"]["text"]
+
+
+def test_montana_names_the_months_its_sentence_excepts():
+    # The notes list the four months more than 2 percent from FNA's (August to December 2020);
+    # the short sentence's exceptions are other months (March 2021 among them), so it names
+    # them rather than counting them, and the two cannot be read as one claim.
+    notes = yaml.safe_load(NOTES_PATH.read_text())["mt"]["short"]
+    for m in MEASURES:
+        text = notes[m]["text"]
+        excepted = [k for c in notes[m]["check"] for k in c.get("except", [])]
+        assert excepted, m
+        for k in excepted:
+            year, month = k.split("-")
+            assert calendar.month_name[int(month)] in text and year in text, (m, k, text)
+
+
+@real
+def test_no_comparison_range_prints_two_decimals(site):
+    # Every comparison sentence prints a range to one decimal (Utah's was "1.96 to 4.10").
+    two = re.compile(r"\d\.\d\d to \d|\d to \d+\.\d\d percent")
+    texts = [(rel, m, _short(d, m)) for rel, d in site.items() if rel.startswith("states/")
+             for m in d["page"]["by_measure"] if d["page"]["by_measure"][m]["comparison"]["short"]]
+    texts += [(s["anchor"], "why", s["why"]["text"]) for s in site["notes.json"]["states"] if s.get("why")]
+    assert [t for t in texts if two.search(t[2])] == []
+
+
+@real
+def test_the_notes_name_the_july_2025_law(site):
+    assert "the federal law" not in json.dumps(site["notes.json"])
+    (nc,) = [s for s in site["notes.json"]["states"] if s["anchor"] == "nc"]
+    assert "before the One Big Beautiful Bill Act" in nc["why"]["text"]
+
+
+@real
+def test_applications_and_closures_say_fna_publishes_no_monthly_state_series(site):
+    # FNA's program data holds monthly state series of persons, households and benefits only;
+    # the page says no more than that.
+    intro = site["states/la.json"]["flows"]["intro"]
+    assert intro.endswith("publishes none of these series monthly by state, so no chart has an FNA line."), intro
