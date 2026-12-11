@@ -18,7 +18,7 @@ LINKS_JS = REPO_ROOT / "site" / "links.js"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/links.js")
 
 ARCHIVE = "https://github.com/nathancrtr/snap-county-panel-archive/blob/bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb/"
-CODE = "https://github.com/nathancrtr/snap-county-panel/blob/main/"
+CODE = "https://github.com/nathancrtr/snap-county-panel/blob/3547cb3d1e0f8a9b2c4d6e8f0a1b3c5d7e9f1a2b/"
 LINKS = {"archive": ARCHIVE, "code": CODE, "archive_note": "The archive opens with the first release."}
 DEPLOYED = {"archive": False, "code": False}
 CHECKOUT = {"archive": True, "code": True}
@@ -37,7 +37,7 @@ def href(path: str, links=LINKS, local=DEPLOYED):
     return js(f"l.repoHref({json.dumps(path)}, {json.dumps(links)}, {json.dumps(local)})")
 
 
-def test_a_deployed_page_links_the_archive_at_the_build_s_commit_and_the_methods_on_main():
+def test_a_deployed_page_links_the_archive_and_the_methods_at_the_build_s_commits():
     assert href("data/raw/ny/2026-12-03/dq6j-8u8z.csv") == ARCHIVE + "ny/2026-12-03/dq6j-8u8z.csv"
     assert href("docs/methods.md") == CODE + "docs/methods.md"
     # The commit is the manifest's: another build's links name its own.

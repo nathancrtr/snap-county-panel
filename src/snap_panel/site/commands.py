@@ -165,7 +165,15 @@ def link_facts(repo_root: Path, raw_dir: Path) -> dict:
     data/raw, which is what the build read, not the one HEAD pins, which the deploy compares
     it with), its address from .gitmodules, and the commit's files less those changed, staged
     or deleted in its working tree. None for each where data/raw is not a git checkout of its
-    own (a plain directory inside this one reads as none)."""
+    own (a plain directory inside this one reads as none). And about this repository, its HEAD
+    commit and the tracked files changed, staged or deleted against it, the archive submodule
+    left out since its commit is the archive's own fact; None for both where repo_root is not
+    a git checkout with a commit."""
+    code_commit = _git(repo_root, "rev-parse", "HEAD")
+    code_changed = None
+    if code_commit:
+        diff = _git(repo_root, "diff", "-z", "--name-only", "--ignore-submodules=all", code_commit)
+        code_changed = None if diff is None else sorted(f for f in diff.split("\0") if f)
     archive_commit = _git(raw_dir, "rev-parse", "HEAD")
     files = None
     if archive_commit:
@@ -175,7 +183,8 @@ def link_facts(repo_root: Path, raw_dir: Path) -> dict:
             files = {f for f in tree.split("\0") if f} - {f for f in changed.split("\0") if f}
     rel = raw_dir.resolve().relative_to(repo_root.resolve()).as_posix() if raw_dir.resolve().is_relative_to(repo_root.resolve()) else None
     url = _git(repo_root, "config", "-f", ".gitmodules", "--get", f"submodule.{rel}.url") if rel else None
-    return {"archive_commit": archive_commit, "archive_repository": url, "archive_files": files}
+    return {"archive_commit": archive_commit, "archive_repository": url, "archive_files": files,
+            "code_commit": code_commit, "code_changed": code_changed}
 
 
 def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
@@ -195,7 +204,8 @@ def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
     from snap_panel.site.data import (
-        SiteDataError, build_site, check_geo, citation_block, dumps, license_block, linked_archive_paths, links_block,
+        SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
+        links_block,
         missing_archive_paths, no_page_sources,
     )
     from snap_panel.site.words import ARCHIVE_NOTE
@@ -241,8 +251,9 @@ def cmd_data(args: argparse.Namespace) -> int:
         # served beside a local copy (decided 2026-12-04). Built before anything is written, so
         # a refused sentence leaves the last build in place.
         if not args.state:
+            facts = link_facts(REPO_ROOT, RAW_DIR)
             links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
-                                        archive_note=ARCHIVE_NOTE, **link_facts(REPO_ROOT, RAW_DIR))
+                                        archive_note=ARCHIVE_NOTE, **facts)
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -278,10 +289,16 @@ def cmd_data(args: argparse.Namespace) -> int:
                     "citation": citation_block(cff, inp.built_from), "license": license_block(cff)}
         manifest["links"] = links
         if unheld:
-            why = ("data/raw is not a git checkout of its own" if link_facts(REPO_ROOT, RAW_DIR)["archive_commit"] is None
+            why = ("data/raw is not a git checkout of its own" if facts["archive_commit"] is None
                    else f"{len(unheld)} archived files the page links are not in the archive commit as committed (first {unheld[0]})")
             print(f"{why}; manifest.json gives no GitHub address for the archive, and the page links "
                   "archived files only where it is served from a checkout", file=sys.stderr)
+        if links["code"] is None and github_repository(cff.get("repository-code")):
+            changed = facts["code_changed"]
+            why = ("the checkout's HEAD could not be read" if not facts["code_commit"] or changed is None
+                   else f"{len(changed)} tracked files differ from HEAD {facts['code_commit'][:7]} (first {changed[0]})")
+            print(f"{why}; the build is of no commit, so manifest.json gives no GitHub address for the methods, and "
+                  "the page links them only where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):

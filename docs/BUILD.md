@@ -230,7 +230,7 @@ The script uploads the checkout's `site/` and `data/site/` at the paths the
 page reads them from, with a redirect from `/` to `/site/`, and refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
 main checkout's build current) and `data/site/manifest.json`'s `links` name
-the code repository and the archive at the commit HEAD pins. In the copy of
+the code repository at HEAD and the archive at the commit HEAD pins. In the copy of
 the manifest it uploads it sets `links.deployed`, so the page links source
 files and the methods to GitHub and asks for no local copy
 (`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the
