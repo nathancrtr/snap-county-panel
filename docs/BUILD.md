@@ -166,7 +166,10 @@ scripts/release.sh --draft    # the same as a draft, to look at first
 
 The script checks each of those conditions and stops at the first one that
 fails, and refuses a version with no section in `CHANGELOG.md`; the notes
-open with that section. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
+open with that section. Like the deploy, it also refuses a `manifest.json`
+whose `links` do not name the code repository at HEAD and the archive at
+the commit HEAD pins, so the released manifest's methods link opens the
+methods of the commit the release is of. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
 latest month, the states with no page (`manifest.json` `no_page`, Georgia)

@@ -85,12 +85,7 @@ built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit
 # *Links out of the page*). Without both, or at another commit, they would print with no link
 # or lead elsewhere.
 pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive commit at data/raw"
-python3 -c '
-import json, sys
-links = json.load(open(sys.argv[1])).get("links") or {}
-ok = ((links.get("code") or "").endswith(f"/blob/{sys.argv[3]}/")
-      and (links.get("archive") or "").endswith(f"/blob/{sys.argv[2]}/"))
-sys.exit(0 if ok else 1)' "$REPO/data/site/manifest.json" "$pinned" "$head" \
+python3 "$(dirname "$0")/check_manifest_links.py" "$REPO/data/site/manifest.json" "$head" "$pinned" \
   || die "data/site/manifest.json's links do not name the code repository at HEAD $head and the archive at the commit HEAD pins, $pinned"
 
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
