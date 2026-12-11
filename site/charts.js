@@ -5,7 +5,7 @@
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { fmtInt, fmtMonth, monthDate, monthIndex } from "./format.js";
-import { placeLabels } from "./place.js";
+import { placeLabels, timeDomain } from "./place.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 const HALF_MONTH = 15 * 864e5;
@@ -34,21 +34,30 @@ function plotStyle(t) {
 }
 
 /**
- * What every time chart shares: the x scale over [start, end], the shutdown band and the
- * rules, each labeled above the plot (`placeLabels` in place.js says where). That
- * placement is the only arithmetic here.
+ * What every time chart shares: the x scale over [start, end], widened to any point's own
+ * date (`timeDomain` in place.js), the shutdown band, the marked months and the rules, each
+ * labeled above the plot (`placeLabels` in place.js says where). That placement is the only
+ * arithmetic here.
  */
-function timeFrame({ start, end, width, band, rules = [], t, marginLeft = 46, marginRight = 16 }) {
-  const x0 = new Date(+monthDate(start) - HALF_MONTH), x1 = new Date(+monthDate(end) + HALF_MONTH);
+function timeFrame({ start, end, width, band, rules = [], marks = [], dates = [], t, marginLeft = 46, marginRight = 16 }) {
+  const [x0, x1] = timeDomain(start, end, dates);
   const plotW = width - marginLeft - marginRight;
   const px = (d) => marginLeft + plotW * ((d - x0) / (x1 - x0));
-  const before = [], labels = [];
+  const before = [], after = [], labels = [];
   if (band) {
     const b0 = new Date(`${band.from}T00:00Z`), b1 = new Date(`${band.to}T00:00Z`);
     if (b1 > x0 && b0 < x1) {
       before.push(Plot.rect([0], { x1: () => b0, x2: () => b1, fill: t.band }));
       labels.push({ text: band.label, a: px(b0), b: px(b1), kind: "band" });
     }
+  }
+  // Months drawn as printed that the source itself qualifies (`marks` in the data): a dashed
+  // outline over their months, labeled above the plot as the band is.
+  for (const mk of marks) {
+    const m0 = new Date(+monthDate(mk.from) - HALF_MONTH + 864e5), m1 = new Date(+monthDate(mk.to) + HALF_MONTH - 864e5);
+    if (m1 < x0 || m0 > x1) continue;
+    after.push(Plot.rect([0], { x1: () => m0, x2: () => m1, fill: "none", stroke: t.fg, strokeOpacity: 0.7, strokeWidth: 1, strokeDasharray: "3,3" }));
+    labels.push({ text: mk.label, a: px(m0), b: px(m1), kind: "band" });
   }
   const ruleAts = [];
   for (const r of rules) {
@@ -73,7 +82,7 @@ function timeFrame({ start, end, width, band, rules = [], t, marginLeft = 46, ma
   const ticks = d3.utcMonth.range(monthDate(start), new Date(+monthDate(end) + 864e5))
     .filter((d) => (step >= 12 ? d.getUTCMonth() === 0 && d.getUTCFullYear() % (step / 12) === 0 : d.getUTCMonth() % step === 0));
   const x = { type: "utc", domain: [x0, x1], ticks, tickFormat: d3.utcFormat(step >= 12 ? "%Y" : "%b %Y"), label: null };
-  return { x, before, after: [...ruleMarks, ...labelMarks], marginTop, marginLeft, marginRight };
+  return { x, before, after: [...after, ...ruleMarks, ...labelMarks], marginTop, marginLeft, marginRight };
 }
 
 /** A line's width and opacity by its weight: "under" is the wide, light line a thin "over" line
@@ -92,9 +101,12 @@ export function lineChart(spec, { width, height = 320, band, range = "all", yFor
   const t = tokens();
   const start = range === "since2023" && spec.start < "2023-01" ? "2023-01" : spec.start;
   const end = spec.end;
-  const frame = timeFrame({ start, end, width, band, rules: spec.rules, t });
   const lines = spec.lines.map((l) => ({ ...l, stroke: t[l.color] ?? l.color,
     pts: l.points.filter((p) => p.m >= start && p.m <= end).map((p) => ({ ...p, date: p.date ?? monthDate(p.m), z: p.z ?? "one" })) }));
+  // A point drawn at its own date (a week's last day) can fall past its month's middle, so the
+  // axis reaches every point's date.
+  const frame = timeFrame({ start, end, width, band, rules: spec.rules, marks: spec.marks, t,
+    dates: lines.flatMap((l) => l.pts.filter((p) => p.v != null).map((p) => p.date)) });
   const top = d3.max(lines, (l) => d3.max(l.pts, (p) => p.v)) ?? 1;
   // A count's axis reaches at least 10, so a row of zeros or a handful of people has whole-number ticks.
   const floor = spec.percent || spec.index ? 1 : 10;
@@ -150,9 +162,9 @@ export function lineChart(spec, { width, height = 320, band, range = "all", yFor
 }
 
 /** Stacked bars over months, the first part at the base. rows: [{m, total, parts, tip}]; a row with no parts is not drawn. */
-export function barChart({ title, start, end, rows, labels, colors, rules }, { width, height = 300, band }) {
+export function barChart({ title, start, end, rows, labels, colors, rules, marks }, { width, height = 300, band }) {
   const t = tokens();
-  const frame = timeFrame({ start, end, width, band, rules, t });
+  const frame = timeFrame({ start, end, width, band, rules, marks, t });
   const segs = rows.filter((r) => r.parts && r.m >= start && r.m <= end).flatMap((r) => {
     const at = +monthDate(r.m);
     let y = 0;

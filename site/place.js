@@ -1,5 +1,6 @@
 // Where a time chart's labels go (docs/site/design.md, *Charts*): the shutdown band's and each
-// rule's, above the plot. This reads no page, so tests/test_site_charts.py runs it under Node.
+// rule's, above the plot, and how far its time axis runs. This reads no page, so
+// tests/test_site_charts.py runs it under Node.
 
 /**
  * labels: [{text, a, b, kind: "band" | "rule", rule}], where a and b are the label's x span on
@@ -64,4 +65,20 @@ export function placeLabels({ labels, ruleAts, width, left, textWidth }) {
     topRow = Math.max(topRow, row);
   }
   return { placed, topRow };
+}
+
+const HALF_MONTH = 15 * 864e5;
+const PAD = 3 * 864e5;
+
+/**
+ * A time chart's x domain: half a month either side of its first and last months, widened to
+ * hold any point drawn at a date of its own (North Carolina's weeks, each at its last day, the
+ * newest past the middle of its month) with three days to spare. start, end: "YYYY-MM"; dates:
+ * the points' Dates.
+ */
+export function timeDomain(start, end, dates = []) {
+  const at = (m) => Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1);
+  const lo = Math.min(at(start) - HALF_MONTH, ...dates.map((d) => +d - PAD));
+  const hi = Math.max(at(end) + HALF_MONTH, ...dates.map((d) => +d + PAD));
+  return [new Date(lo), new Date(hi)];
 }

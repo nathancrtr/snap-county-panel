@@ -2009,7 +2009,24 @@ PANEL_LABEL = {
     "timely_share_pct": "Processed on time", "apps_timely_all": "On time", "apps_untimely_all": "Not on time",
     "timely_expedited_share_pct": "Expedited on time, share", "timely_not_expedited_share_pct": "Other on time, share",
 }
+# The flags a panel's chart marks over the months that carry them, each with the label above
+# the plot: months drawn as printed that the source itself qualifies (design.md, *Louisiana*).
+PANEL_MARKS = {"effective_month_disputed": "Published two ways", "redets_extended_storm": "Renewals extended"}
 NOT_DRAWN_ORDER = ("partial_month", "source_defect", "before_series_break", "suppressed")
+
+
+def panel_marks(panel: dict) -> list[dict]:
+    """The spans a panel's chart marks: for each PANEL_MARKS flag, each run of consecutive drawn
+    periods that carry it, from its first month to its last, with the flag's label."""
+    out = []
+    for flag, label in PANEL_MARKS.items():
+        months = sorted({_period_month(panel, r) for r in panel["rows"] if r["drawn"] and flag in r["flags"]})
+        for m in months:
+            if out and out[-1]["flag"] == flag and add_months(out[-1]["to"], 1) == m:
+                out[-1]["to"] = m
+            else:
+                out.append({"flag": flag, "from": m, "to": m, "label": label})
+    return [{k: v for k, v in o.items() if k != "flag"} for o in sorted(out, key=lambda o: o["from"])]
 _MONTH_IN_TEXT = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)(?: and (January|February|March|April|May|June|July|August|September|October|November|December))? (\d{4})\b")
 _MONTH_NUMBER = {n: i + 1 for i, n in enumerate(("January", "February", "March", "April", "May", "June", "July", "August", "September",
                                                  "October", "November", "December"))}
@@ -2128,7 +2145,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
             raise PageError(f"[{st}] state-notes.yaml panel_short.{pid} points at the months not drawn, and every month is drawn")
         out.append({
             "id": pid, "title": PANEL_TITLE[pid].format(name=name), "note": note, "note_anchor": anchor,
-            "labels": {k: PANEL_LABEL[k] for k in keys}, "row_notes": row_notes, "not_drawn": missing,
+            "labels": {k: PANEL_LABEL[k] for k in keys}, "row_notes": row_notes, "not_drawn": missing, "marks": panel_marks(p),
         })
     n = len(out)
     title = f"{FLOWS_TITLE[st]} in {name}"

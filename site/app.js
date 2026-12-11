@@ -336,7 +336,8 @@ function measureControl(page, ui, redraw) {
 /** Put the measure in the address, so a link to the page opens on it. */
 function measureInHash(ctx, measure, opensOn) {
   const q = measure && measure !== opensOn ? `?measure=${measure}` : "";
-  history.replaceState(null, "", `#${ctx.path}${q}`);
+  // The entry keeps its state, which holds the key its scroll position is kept under (render).
+  history.replaceState(history.state, "", `#${ctx.path}${q}`);
 }
 
 function leadBlock(hl) {
@@ -536,10 +537,10 @@ function buildFlows(ctx, { s }, main) {
     if (m.kind === "stacked") {
       const data = rows.map((r) => ({ m: monthOf(r), parts: r.drawn ? m.series.map((k) => r.values[k]) : null,
         tip: [fmtMonth(monthOf(r)), ...(r.drawn ? m.series.map((k) => `${p.labels[k]}: ${fmtV(k, r.values[k])}`) : notesOf(r))].join("\n") }));
-      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(barChart({ title: p.title, start, end, rows: data, colors: colors.map((c) => t[c] ?? c), rules: july },
+      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(barChart({ title: p.title, start, end, rows: data, colors: colors.map((c) => t[c] ?? c), rules: july, marks: p.marks ?? [] },
         { width: widthOf(slot), band: page.band })));
     } else {
-      const spec = { title: p.title, start, end, rules: july, percent,
+      const spec = { title: p.title, start, end, rules: july, marks: p.marks ?? [], percent,
         lines: m.series.map((k, i) => ({ label: p.labels[k], color: colors[i],
           points: rows.map((r) => ({ m: monthOf(r), date: weekly ? new Date(`${r.period_end}T00:00Z`) : null, when: weekly ? fmtDate(r.period_end) : null,
             v: r.drawn ? r.values[k] : null, z: r.segment })) })).reverse() };
@@ -577,10 +578,13 @@ function buildFlows(ctx, { s }, main) {
 
 // --- a county or office --------------------------------------------------------------------
 
+/** A row the state's file lists; any other id (`#/unit/oh/nonexistent`) is Not found without
+ * asking the server for a file it does not have, as an unknown state is. */
 async function loadUnit(ctx) {
   await hasPage(ctx.st);
-  const [s, u] = await Promise.all([load(`states/${ctx.st}.json`), load(`units/${ctx.st}/${ctx.id}.json`)]);
-  return { s, u };
+  const s = await load(`states/${ctx.st}.json`);
+  if (!s.units.some((x) => x.source_unit_id === `${ctx.st}:${ctx.id}`)) throw new Error(`no row ${ctx.id} in ${ctx.st}`);
+  return { s, u: await load(`units/${ctx.st}/${ctx.id}.json`) };
 }
 
 // A count or a percent in a sentence, not a year.
@@ -1130,6 +1134,31 @@ function rebuild(ctx, build) {
   }
 }
 
+// Where the reader was in each entry of the tab's history (design.md, *The pages*): render keeps
+// the scroll position and the focused link of the view it leaves, under a key it puts in that
+// entry's state, so going back or forward to the entry returns there. An entry with no key is a
+// new address, which opens at its top (or its anchor) with the keyboard at its heading.
+const SPOTS = new Map();
+let entryKey = null;
+const entryKeyOf = () => history.state?.view ?? null;
+
+/** Leave the view: remember where the reader is in it, before anything is redrawn. */
+function keepSpot() {
+  if (entryKey) SPOTS.set(entryKey, { y: window.scrollY, href: document.activeElement?.closest?.("#main a")?.getAttribute("href") ?? null });
+}
+
+/** The entry being shown: its kept spot where it has one, and a key for it where it has none. */
+function enterEntry() {
+  let key = entryKeyOf();
+  const spot = key ? SPOTS.get(key) ?? null : null;
+  if (!key) {
+    key = `v${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    history.replaceState({ ...(history.state ?? {}), view: key }, "");
+  }
+  entryKey = key;
+  return spot;
+}
+
 let renderSeq = 0;
 let lastPath = null;
 async function render({ keepScroll = false } = {}) {
@@ -1137,6 +1166,13 @@ async function render({ keepScroll = false } = {}) {
   const main = document.getElementById("main");
   const foot = document.getElementById("footer");
   const y = window.scrollY;
+  // A redraw in place keeps everything; a move to another entry keeps where the reader was in
+  // the one it leaves, and finds where they were in the one it enters, if they have been there.
+  let spot = null;
+  if (!keepScroll) {
+    keepSpot();
+    spot = enterEntry();
+  }
   hideTip();
   let ctx = { view: "home", path: "/" };
   let title = null;
@@ -1174,7 +1210,19 @@ async function render({ keepScroll = false } = {}) {
   document.title = `${title ?? "SNAP"} · SNAP county panel`;
   const target = ctx.anchor && document.getElementById(ctx.anchor);
   if (keepScroll) window.scrollTo(0, y);
-  else if (target) {
+  else if (spot) {
+    // Back or forward to a view the reader has been in: where they were, once the charts above
+    // it have drawn, and the keyboard on the link they followed from it, or else its heading.
+    requestAnimationFrame(() => window.scrollTo(0, spot.y));
+    const link = spot.href && [...main.querySelectorAll("a")].find((a) => a.getAttribute("href") === spot.href);
+    const to = link || main.querySelector("h1");
+    if (to) {
+      if (!link) to.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
+    }
+    lastPath = ctx.path;
+    return;
+  } else if (target) {
     // A chart above the target draws after this, so the scroll waits for the layout to settle.
     requestAnimationFrame(() => target.scrollIntoView());
   } else if (lastPath !== ctx.path) window.scrollTo(0, 0);
@@ -1187,6 +1235,9 @@ async function render({ keepScroll = false } = {}) {
 }
 
 function init() {
+  // The page puts each view back where the reader left it on going back or forward (render), so
+  // the browser's own restoring, made for whole documents, does not move it first.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
   initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));

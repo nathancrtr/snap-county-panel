@@ -1589,6 +1589,17 @@ def test_a_dated_entry_in_a_states_notes_says_more_than_its_heading():
         _build(_inputs(notes=notes), ALL)
 
 
+def test_a_panels_chart_marks_the_months_the_source_qualifies():
+    # Louisiana's closures: September to November 2025, published two ways, and September 2026,
+    # renewals extended for a storm, are drawn and marked; December 2025, not drawn, is not.
+    flags = {"2025-09": ["effective_month_disputed"], "2025-10": ["effective_month_disputed"],
+             "2025-11": ["effective_month_disputed", "shutdown_nov2025"], "2025-12": ["source_defect"],
+             "2026-08": [], "2026-09": ["redets_extended_storm"]}
+    panel = {"period": "month", "rows": [{"period": m, "period_end": None, "drawn": m != "2025-12", "flags": f} for m, f in flags.items()]}
+    assert pages.panel_marks(panel) == [{"from": "2025-09", "to": "2025-11", "label": "Published two ways"},
+                                        {"from": "2026-09", "to": "2026-09", "label": "Renewals extended"}]
+
+
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 
 
@@ -2457,7 +2468,10 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     # disaster gloss is Florida's, so Arkansas's month says only what the flag marks.
     assert [e["id"] for e in ar["standing"]] == ["yd-persons-adults", "yd-persons-children"]
     assert [e["text"] for e in ar["events"]] == ["Marked as a disaster period in October 2024."]
-    assert [e["text"] for e in co["events"]] == ["A one-month jump or dip the source does not explain in October 2025."]
+    # Colorado's offices give their own sentence (event_words): the glossary's words name other
+    # states, and the flag's phrase would say only the heading again.
+    assert [e["text"] for e in co["events"]] == [
+        "Both offices' counts for October 2025 stand apart from the months beside them, and the source gives no reason."]
     # Arizona's break is a dated event, in the break sentence's words.
     assert [e["text"] for e in az["events"] if e["months"] == ["2025-09"]] == [
         "In September 2025 Arizona's total rose 20.0 percent, so changes across that month are not printed."]
@@ -3450,7 +3464,8 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
     # The notes page says each state's word too, in the entry's text and its title.
     notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
     (event,) = [e for e in notes["wi"]["events"] if e["id"] == "wi-unexplained-spike"]
-    assert event["text"].startswith("A one-month jump the source does not explain in "), event
+    # Wisconsin's text is its own sentence (event_words), which says the jump and not a dip.
+    assert "the jump" in event["text"] and "dip" not in event["text"], event
     assert event["title"].startswith("A one-month jump the source does not explain, "), event
     (event,) = [e for e in notes["ks"]["events"] if e["id"] == "ks-unexplained-spike"]
     assert event["text"].startswith("June 2023, May 2025 and July 2025 are one-month dips the source does not explain."), event
@@ -3867,3 +3882,34 @@ def test_no_real_notes_entry_says_only_its_heading(real_site):
         assert not [e["title"] for e in section["events"] if pages.restates(e["text"], e["title"])], section["source_id"]
     wi = {e["id"]: e for e in next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "wi")["events"]}
     assert wi["wi-unexplained-spike"]["text"].startswith("Wisconsin's count of people rose 4.5 percent in August 2026, to 682,097")
+
+
+@real
+def test_louisianas_closures_chart_marks_the_months_published_two_ways_and_its_note_says_so(real_site):
+    panel = next(p for p in real_site["states/la.json"]["flows"]["panels"] if p["id"] == "la_closures")
+    assert {"from": "2025-09", "to": "2025-11", "label": "Published two ways"} in panel["marks"]
+    assert "September to November 2025, published two ways" in panel["note"]
+
+
+def test_a_mistyped_row_address_is_not_found_without_asking_for_its_file():
+    # `#/unit/oh/nonexistent` asked the server for units/oh/nonexistent.json and logged a 404
+    # before saying Not found. app.js needs a browser to run, so its guard is read here and the
+    # page is checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    load_unit = app.split("async function loadUnit(")[1].split("\n}\n")[0]
+    check = load_unit.index("s.units.some((x) => x.source_unit_id === `${ctx.st}:${ctx.id}`)")
+    assert check < load_unit.index("load(`units/${ctx.st}/${ctx.id}.json`)")
+
+
+def test_going_back_returns_to_where_the_reader_was():
+    # Back from a row's page had opened the state's page at its top. app.js keeps each entry's
+    # place under a key in its history state and puts it back on a return; read here, checked by
+    # rendering (design.md, *The pages*).
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert 'history.scrollRestoration = "manual"' in app
+    render = app.split("async function render(")[1].split("\n}\n")[0]
+    assert "if (!keepScroll) {\n    keepSpot();\n    spot = enterEntry();\n  }" in render
+    assert render.index("spot = enterEntry();") < render.index("else if (spot)")
+    # The measure control's replaceState keeps the entry's key.
+    assert 'history.replaceState(history.state, "", `#${ctx.path}${q}`)' in app
+    assert "history.replaceState(null" not in app

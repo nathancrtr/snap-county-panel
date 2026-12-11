@@ -376,7 +376,7 @@ la:
       check: [{outside: ["2025-11", "2026-03"]}, {between: [3.0, 4.3], side: below, months: ["2025-11", "2026-03"]}]
   panel_short:
     la_closures:
-      text: "December 2025 and February 2026 are not drawn; the source prints one page for both. In September 2026 renewals were extended a month."
+      text: "December 2025 and February 2026, printed on one page, are not drawn. September to November 2025, published two ways, and September 2026 are marked."
       about: 2
     la_applications:
       text: "Applications include LaCAP, the combined application for people who receive SSI."

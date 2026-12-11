@@ -15,6 +15,10 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- Going back or forward returns to where the reader was on the page, with the keyboard on the link they followed, where it opened at the top. A new address still opens at its top.
+- A mistyped county or office address says Not found without asking the server for a file it does not have.
+- Louisiana's closures chart marks September to November 2025, which the Department of Health has published two ways, and September 2026, when renewals were extended for a storm, with a dashed outline and a label above the plot, and its note names the months, as the design had said it would. The panels in `states/la.json`, `ca.json` and `nc.json` gain `marks`.
+- North Carolina's application timeliness line ends inside its chart at every width, where its newest week, drawn at the week's last day, ran past the plot's right edge.
 - The report form lists Georgia's 159 counties and the months of their households and says the site has no page for Georgia yet, where it said the site had FNA's statewide count only and offered no county. `national.json`'s home row for Georgia gains `report`.
 - Wisconsin's notes say under August 2026 that its count of people rose 4.5 percent that month and fell back in September, while FNA's rose 3.3 percent, so the two stay within 1 percent, where the entry repeated its heading. A state's notes can give such a sentence for any dated event, and the build refuses an entry that says no more than its heading.
 - Each term in the glossary on the notes page is the phrase the month tables print ("FNA has not yet published this month", "Marked as a disaster period", "FNA's count is a first release"), with the tables' other wordings listed beside it, where several terms were other words for the same thing. `notes.json`'s glossary entries gain `also`.

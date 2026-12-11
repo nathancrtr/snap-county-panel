@@ -234,6 +234,14 @@ footer carries the citation, the license, the report link, the panel's
 hash and FNA's as-of date, and the theme control; *Get the data* does not
 repeat the first two.
 
+Going back or forward returns to where the reader was on that view: the
+scroll position and the link they followed from it, which takes the
+keyboard, or the view's heading where the link is gone (decided
+2026-12-11; `site/app.js`, `keepSpot`). A new address opens at its top, or
+at the section its anchor names, with the keyboard at its heading, as
+before. The page keeps the positions for the open tab only, so a reload
+opens at the top.
+
 ### The home page (`#/`)
 
 In order: the heading and the opening paragraph (`home.opening`, written
@@ -646,6 +654,11 @@ Carolina's timeliness.
 - **Event months** (`redets_extended_storm`, `source_defect` where a value
   survives, `shutdown_nov2025`) are drawn and said in words in the
   panel's table.
+- **Marks.** A month drawn as printed that the source itself qualifies
+  (`effective_month_disputed`, `redets_extended_storm`) is marked on the
+  chart: a dashed outline over its months, labeled above the plot as the
+  shutdown band is ("Published two ways", "Renewals extended";
+  `pages.PANEL_MARKS`, the panel's `marks`; decided 2026-12-11).
 - **Words.** Categories and reasons are named as the source names them
   ("Procedural Reasons", "Failure to complete redet"). No panel says why
   participation changed. A note may state an administrative fact the
@@ -722,7 +735,8 @@ Carolina's timeliness.
   CF 296 panels.
 - **North Carolina.** The share of applications processed on time, weekly,
   computed from the state's timely and untimely counts on its statewide
-  row in `nc_mechanism`. Each week is plotted at its last day. The table
+  row in `nc_mechanism`. Each week is plotted at its last day, and the
+  axis reaches the newest week's (`place.js` `timeDomain`). The table
   splits expedited from other applications.
 
 ### The data contract
@@ -1158,8 +1172,9 @@ not drawn in the two months in which a county's row is a copy."
       the source names it), `note` (25 words or fewer, `panel_short` in
       `state-notes.yaml`) with `note_anchor`, the id of the paragraph of
       the state's notes section it shortens, `row_notes` (each period's
-      flags in words) and `not_drawn` (which periods are not drawn and
-      why). The rows stay in `mechanism`.
+      flags in words), `not_drawn` (which periods are not drawn and
+      why) and `marks` (each run of months the chart marks: `from`, `to`
+      and `label`). The rows stay in `mechanism`.
     - `units/<st>/<code>.json` gains `page`: `title` (the row's own name
       where it shares its county with another row, never the county's),
       `label`, `state`,

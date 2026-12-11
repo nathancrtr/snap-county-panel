@@ -48,3 +48,21 @@ def test_a_label_that_fits_nowhere_goes_a_row_up():
     # Three rules 20 px apart: the middle one's label would lie across a rule on either side.
     out = placed(width=1000, left=46, rules=[400, 420, 440])
     assert out["Rule 2"]["row"] == 1 and out["July 2025"]["row"] == 0 and out["Rule 3"]["row"] == 0
+
+
+def domain(start: str, end: str, dates: list[str]) -> list[str]:
+    """A time chart's x domain (site/place.js timeDomain), as ISO dates, for points at those dates."""
+    script = f"""import {{ timeDomain }} from {json.dumps(PLACE_JS.as_uri())};
+const out = timeDomain({json.dumps(start)}, {json.dumps(end)}, {json.dumps(dates)}.map((d) => new Date(d + "T00:00Z")));
+process.stdout.write(JSON.stringify(out.map((d) => d.toISOString().slice(0, 10))));"""
+    out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_a_weekly_line_reaches_its_newest_week_inside_the_axis():
+    # North Carolina's weeks are drawn at their last day: a week ending October 25 is past the
+    # middle of October, where a month's axis ends, and its line ran past the plot.
+    lo, hi = domain("2025-01", "2026-10", ["2025-01-04", "2026-10-25"])
+    assert lo == "2024-12-17" and hi == "2026-10-28"
+    # Months drawn at their first day keep the half month either side.
+    assert domain("2025-01", "2026-10", ["2025-01-01", "2026-10-01"]) == ["2024-12-17", "2026-10-16"]
