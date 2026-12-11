@@ -456,7 +456,7 @@ def _check_reconciliation(st: str, measure: str, months: dict[str, _Month], rec:
 
 def no_fna_series(measure: str) -> str:
     """Why a measure FNA does not publish by state has no FNA change, for `fns_change_reason`."""
-    return f"FNA publishes no count of {pages.MEASURE_WORDS[measure]['noun']} by state"
+    return f"FNA publishes no monthly count of {pages.MEASURE_WORDS[measure]['noun']} by state"
 
 
 def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,

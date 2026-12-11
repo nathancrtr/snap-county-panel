@@ -563,9 +563,9 @@ Carolina's timeliness.
   and its months as a table behind a disclosure, with a CSV download.
 - Statewide only. California's county counts stay in the Parquet; a
   county page carries no panel.
-- No FNA line and no orange: FNA publishes none of these series. The
-  state's series take the blue family and gray; the color rules in
-  *Encodings* otherwise hold.
+- No FNA line and no orange: FNA publishes none of these series monthly
+  by state. The state's series take the blue family and gray; the color
+  rules in *Encodings* otherwise hold.
 
 ### Rules every panel follows
 
@@ -1008,8 +1008,8 @@ not drawn in the two months in which a county's row is a copy."
         sentence for the measure, or null) and `text`, the two together;
         `month`, `fns_value`, `state_value`, `difference_pct`,
         `difference` (the state's count less FNA's) and
-        `first_release`. A measure FNA does not publish has a sentence
-        saying so and no month.
+        `first_release`. A measure FNA does not publish monthly by state
+        has a sentence saying so and no month.
       - `break_month` and `break_sentence` where the series has a break
         (`break` in `state-notes.yaml`, 25 words or fewer, its slots filled
         from the series and refused when the series contradicts it).

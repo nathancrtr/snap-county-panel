@@ -693,7 +693,8 @@ County's row.
 
 **Wisconsin** matches FNA to within 2 percent in every month. August 2026
 is a one-month jump in every measure that the state does not explain, and
-its rows carry `unexplained_spike`. Its eight tribal units other than
+its rows carry `unexplained_spike`. FNA's initial figures for August 2026
+jump too, and stay within 1 percent of the state's. Its eight tribal units other than
 Menominee, whose reservation is a county of its own, have no county.
 
 ## Against earlier work

@@ -83,6 +83,11 @@ where those now are.
 After a new month is parsed, rerun `build` and both `site` commands.
 `site data --state az` rebuilds one state's files.
 
+These steps write no `data/site/built-from.json`. Only
+`scripts/refresh-site-data.sh`, below, writes it, naming the commit it built
+from, and `scripts/deploy-site.sh` and `scripts/release.sh` refuse to run
+without it. Before a deploy or a release, build with the script.
+
 To keep the main checkout's page current without the steps above, install
 the post-merge hook once:
 
