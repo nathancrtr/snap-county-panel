@@ -206,12 +206,18 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   Carolina, New Jersey, Ohio, South Carolina, Tennessee, Wisconsin, and FNA's
   latest-month workbooks), and the comparison is with the largest earlier
   fetch. A source whose files each hold different months (Arizona,
-  California, Hawaii, Indiana, Kansas, Maryland, Massachusetts, Texas,
-  Virginia, Vermont) is read from the whole archive, the newest copy of each
-  month. A source of one file or one pull (Connecticut, Florida, Georgia,
-  Iowa, Montana, New York, Oregon, Pennsylvania) reads its newest copy.
-  Neither kind calls `files_in_vintage`, so none of those eighteen runs the
-  short-fetch check. Georgia's capture is five files (the page, the report
+  California, Hawaii, Kansas, Maryland, Massachusetts, Texas, Virginia,
+  Vermont) is read from the whole archive, the newest copy of each month.
+  Indiana's is read from the whole archive too, but each county-month
+  comes from the most direct report that prints it, the month's own report
+  first, then a later report's prior-month column, then its year-ago
+  column, and among equals the earliest fetch of those bytes, since
+  identical files are read once (`parse/in_.py` `select_rows`). `parse in`
+  prints each cell that two reports print differently. A source of one
+  file or one pull (Connecticut, Florida, Georgia, Iowa, Montana, New
+  York, Oregon, Pennsylvania) reads its newest copy. None of these
+  eighteen calls `files_in_vintage`, so none runs the short-fetch check.
+  Georgia's capture is five files (the page, the report
   definition, the schema, the card and the table), and its parse reads the
   newest logged table response without the check; that is accepted because
   a capture stores its table last, so a table on file means its capture is
