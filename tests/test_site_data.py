@@ -871,7 +871,7 @@ def test_a_repeated_general_id_is_refused():
 # --- links out of the page ----------------------------------------------------------------
 
 ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
-CODE_SHA = "3547cb3d1e0f8a9b2c4d6e8f0a1b3c5d7e9f1a2b"
+CODE_SHA = "c0de" * 10  # a made-up commit
 CODE = f"https://github.com/nathancrtr/snap-county-panel/blob/{CODE_SHA}/"
 NOTE = "The source files this page links to are kept in an archive that opens later."
 
@@ -902,7 +902,7 @@ def test_the_methods_link_names_the_build_s_commit_never_a_branch():
     # (decided 2026-12-11): another commit gives another address, and a branch gives none.
     other = "0" * 40
     assert _links(code_commit=other)[0]["code"] == f"https://github.com/nathancrtr/snap-county-panel/blob/{other}/"
-    for branch in ("main", "HEAD", "3547cb3"):
+    for branch in ("main", "HEAD", "c0dec0d"):
         assert _links(code_commit=branch)[0]["code"] is None, branch
     assert "/blob/main/" not in json.dumps(_links()[0])
     # A build made with tracked files changed is of no commit, and so is one where git could not
@@ -1339,4 +1339,17 @@ def test_a_full_build_from_a_changed_checkout_gives_no_methods_address_and_says_
     assert commands.cmd_data(argparse.Namespace(state=None)) == 0
     links = json.loads((tmp_path / "manifest.json").read_text())["links"]
     assert links["code"] is None and links["archive"] is not None
-    assert "1 tracked files differ from HEAD 3547cb3 (first src/snap_panel/site/data.py)" in capsys.readouterr().err
+    assert "1 tracked files differ from HEAD c0dec0d, so the build is of no commit (first src/snap_panel/site/data.py)" in capsys.readouterr().err
+
+
+@real
+def test_a_full_build_whose_head_is_not_a_40_character_hash_says_so(tmp_path, monkeypatch, capsys):
+    # A clean checkout whose HEAD links_block does not take (a SHA-256 repository's 64
+    # characters): no file differs, and the build still writes its manifest and says why.
+    sha256_head = "c0de" * 16
+    facts = {**commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR), "code_commit": sha256_head, "code_changed": []}
+    monkeypatch.setattr(commands, "link_facts", lambda *a: facts)
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    assert json.loads((tmp_path / "manifest.json").read_text())["links"]["code"] is None
+    assert f"HEAD {sha256_head} is not a 40-character commit hash" in capsys.readouterr().err

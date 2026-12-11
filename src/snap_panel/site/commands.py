@@ -293,11 +293,15 @@ def cmd_data(args: argparse.Namespace) -> int:
             print(f"{why}; manifest.json gives no GitHub address for the archive, and the page links "
                   "archived files only where it is served from a checkout", file=sys.stderr)
         if links["code"] is None and github_repository(cff.get("repository-code")):
-            changed = facts["code_changed"]
-            why = ("the checkout's HEAD could not be read" if not facts["code_commit"] or changed is None
-                   else f"{len(changed)} tracked files differ from HEAD {facts['code_commit'][:7]} (first {changed[0]})")
-            print(f"{why}; the build is of no commit, so manifest.json gives no GitHub address for the methods, and "
-                  "the page links them only where it is served from a checkout", file=sys.stderr)
+            commit, changed = facts["code_commit"], facts["code_changed"]
+            if not commit or changed is None:
+                why = "the checkout's HEAD could not be read"
+            elif changed:
+                why = f"{len(changed)} tracked files differ from HEAD {commit[:7]}, so the build is of no commit (first {changed[0]})"
+            else:  # a hash links_block does not take as a commit, such as a SHA-256 repository's
+                why = f"HEAD {commit} is not a 40-character commit hash"
+            print(f"{why}; manifest.json gives no GitHub address for the methods, and the page links them only "
+                  "where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
 
     def fmt(v, spec):

@@ -1,7 +1,7 @@
-"""Whether a build's manifest.json sends the page's links where its commits say: `links.code` at
-the commit the build was made from, so the methods a reader opens describe the numbers beside
-them (decided 2026-12-11), and `links.archive` at the archive commit that commit pins
-(docs/site/design.md, *Links out of the page*). scripts/deploy-site.sh and scripts/release.sh
+"""Whether a build's manifest.json sends the page's links where its commits say. `links.code`
+must name the commit the build was made from, so the methods a reader opens describe the
+numbers beside them (decided 2026-12-11), and `links.archive` the archive commit that commit
+pins (docs/site/design.md, *Links out of the page*). scripts/deploy-site.sh and scripts/release.sh
 run it before anything is uploaded, with HEAD and `git rev-parse HEAD:data/raw`.
 
     python3 scripts/check_manifest_links.py <manifest.json> <commit> <archive commit>

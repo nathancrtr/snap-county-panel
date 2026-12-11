@@ -18,7 +18,7 @@ LINKS_JS = REPO_ROOT / "site" / "links.js"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/links.js")
 
 ARCHIVE = "https://github.com/nathancrtr/snap-county-panel-archive/blob/bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb/"
-CODE = "https://github.com/nathancrtr/snap-county-panel/blob/3547cb3d1e0f8a9b2c4d6e8f0a1b3c5d7e9f1a2b/"
+CODE = f"https://github.com/nathancrtr/snap-county-panel/blob/{'c0de' * 10}/"  # a made-up commit
 LINKS = {"archive": ARCHIVE, "code": CODE, "archive_note": "The archive opens with the first release."}
 DEPLOYED = {"archive": False, "code": False}
 CHECKOUT = {"archive": True, "code": True}
