@@ -1,3 +1,4 @@
+import argparse
 import copy
 import datetime as dt
 import json
@@ -9,15 +10,18 @@ import pdfplumber
 import pytest
 
 from snap_panel.crosswalk.la import PARISHES, check_against_census
-from snap_panel.fetch.archive import USER_AGENT
-from snap_panel.fetch.la import discover_reports, fetch_la, index_url
+from snap_panel.fetch.archive import USER_AGENT, archive
+from snap_panel.fetch.la import CLOSURES_2026, discover_reports, fetch_la, fetch_la_wayback, index_url, keep_closures_capture
+from snap_panel.fetch.wayback import CDX_FIELDS, Capture
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.la import (
     EFFECTIVE_MONTH_DISPUTED,
+    EditionDifference,
     ReportFile,
     Row,
     _check_row,
     check_age_against_part_reg,
+    compare_closure_editions,
     parse_closures,
     parse_sfy,
     repeated_closure_months,
@@ -32,6 +36,7 @@ AGE = LA / "fy2026_FS_Age.pdf"
 APPS = LA / "fy2026_FS_Apps.pdf"
 CLOSURES = LA / "fy2026_FS_Closures.pdf"
 CLOSURES_2027 = LA / "fy2027_FS_Closures.pdf"
+CLOSURES_DEC_2025 = LA / "20260116004051_fy2026_FS_Closures.pdf"  # LDH's file of December 2025, a Wayback capture
 INDEX = LA / "program-statistics-2025-2026.html"
 COUNTIES = FIX / "census" / "national_county2020_la.txt"
 
@@ -410,8 +415,9 @@ def test_closures_whose_effective_month_is_disputed_keep_their_figures_and_are_f
     # Closures page 11, "August Report - Closures Effective SEPTEMBER 2025": "State Total 26,468 100.00%";
     # page 10, "September Report - Closures Effective OCTOBER 2025": "State Total 23,539 100.00%",
     # "Procedural Reasons Total 16,795 71.35%"; page 9, "October Report - Closures Effective NOVEMBER
-    # 2025": "State Total 23,254 100.00%". DCFS's copies of the report date the October and November
-    # pages a month earlier and hold no September page (docs/sources/la.md, section 11).
+    # 2025": "State Total 23,254 100.00%". LDH's file of December 2025, like DCFS's copies, heads the
+    # 23,539 and 23,254 pages a month earlier, and prints other figures for all three months
+    # (docs/sources/la.md, section 11).
     assert [_one(rows, "la:state", "closures_total", m).value for m in ("2025-09", "2025-10", "2025-11")] == [26468, 23539, 23254]
     assert _one(rows, "la:state", "closures_procedural_total", "2025-10").value == 16795
     assert EFFECTIVE_MONTH_DISPUTED == {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
@@ -439,6 +445,63 @@ def test_a_disputed_months_changed_total_stops_the_parse(words):
     files = {k: ReportFile(words[k], "x", "x") for k in ("part_reg", "age", "apps")} | {"closures": ReportFile(pages, "x", "x")}
     with pytest.raises(ParseError, match="closures 2025-10 page 10: State Total prints 23540, not the 23539 EFFECTIVE_MONTH_DISPUTED names"):
         parse_sfy(files, sfy=2026)
+
+
+def test_ldh_file_of_december_2025_read_by_eye():
+    # The capture of 2026-01-16 (PDF CreationDate 2025-12-15), four pages, newest first: page 1
+    # "October Report - Closures Effective NOVEMBER 2025", "State Total 22,012 100.00%", "Failure to
+    # complete SR 9,220 41.89%"; page 2 "... OCTOBER 2025", "State Total 23,254 100.00%"; page 3 "...
+    # SEPTEMBER 2025", "State Total 23,539 100.00%", "Procedural Reasons Total 16,795 71.35%"; page 4
+    # "July Report - Closures Effective AUGUST 2025", "State Total 25,941 100.00%".
+    closures = parse_closures(_words(CLOSURES_DEC_2025))
+    assert {m: (c.page, c.values["closures_total"]) for m, c in closures.items()} == {
+        "2025-11": (1, 22012), "2025-10": (2, 23254), "2025-09": (3, 23539), "2025-08": (4, 25941)}
+    assert closures["2025-11"].values["closures_failed_simplified_report"] == 9220
+    assert closures["2025-09"].values["closures_procedural_total"] == 16795
+
+
+def test_the_july_2026_file_heads_two_of_the_december_files_pages_a_month_later(words):
+    # LDH's file of July 2026 (the fixture of 2026-10-04) heads the December file's September page
+    # October and its October page November, reason by reason; its September figures (26,468) and the
+    # December file's November figures (22,012) are in only one of the two. August is the same page.
+    diffs = compare_closure_editions(parse_closures(_words(CLOSURES_DEC_2025)), parse_closures(words["closures"]))
+    assert diffs == [
+        EditionDifference("2025-09", 23539, 26468, "2025-10"),
+        EditionDifference("2025-10", 23254, 23539, "2025-11"),
+        EditionDifference("2025-11", 22012, 23254, None),
+    ]
+    assert {d.month for d in diffs} == set(EFFECTIVE_MONTH_DISPUTED)
+
+
+def test_an_edition_difference_in_a_month_without_the_flag_stops_the_parse(words, monkeypatch):
+    monkeypatch.delitem(EFFECTIVE_MONTH_DISPUTED, "2025-11")
+    with pytest.raises(ParseError, match=r"closures 2025-11: the capture x prints State Total 22,012 where the file y prints 23,254, and the "
+                                         r"month is not in EFFECTIVE_MONTH_DISPUTED; add the month to EFFECTIVE_MONTH_DISPUTED after opening both pages"):
+        compare_closure_editions(parse_closures(_words(CLOSURES_DEC_2025)), parse_closures(words["closures"]),
+                                 earlier_name="the capture x", current_name="the file y")
+
+
+def test_equal_totals_with_different_reasons_are_said_as_such(words):
+    # August 2025 (page 12, "State Total 25,941") with one case moved from "Client Request" to "Case Name
+    # Deceased": the totals agree and the reasons do not, and August carries no flag.
+    earlier = parse_closures(words["closures"])
+    current = parse_closures(words["closures"])
+    earlier["2025-08"] = copy.deepcopy(earlier["2025-08"])
+    earlier["2025-08"].values["closures_client_request"] -= 1
+    earlier["2025-08"].values["closures_case_name_deceased"] += 1
+    with pytest.raises(ParseError, match=r"closures 2025-08: the earlier edition prints the same State Total as the file read, 25,941, "
+                                         r"with different reasons"):
+        compare_closure_editions(earlier, current)
+
+
+def test_a_month_the_panel_nulls_is_not_compared(words):
+    # December 2025 and February 2026 print one page twice, so the panel nulls both (source_defect). An
+    # earlier edition that printed December otherwise does not stop the parse, and is not reported.
+    earlier = parse_closures(words["closures"])
+    current = parse_closures(words["closures"])
+    earlier["2025-12"] = copy.deepcopy(earlier["2025-12"])
+    earlier["2025-12"].values["closures_total"] += 1
+    assert compare_closure_editions(earlier, current) == []
 
 
 def test_repeated_closure_months_compares_the_totals(words):
@@ -597,3 +660,151 @@ def test_fetch_refuses_a_non_pdf(tmp_path):
     client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
     with pytest.raises(RuntimeError, match="expected a PDF"):
         fetch_la(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 10, 4), client=client)
+
+
+def _cdx(*rows) -> str:
+    return json.dumps([CDX_FIELDS, *[list(r) for r in rows]])
+
+
+LDH_CLOSURES = "https://" + CLOSURES_2026
+
+
+def test_wayback_keeps_the_closures_report_from_before_the_july_2026_file():
+    assert keep_closures_capture(Capture("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"))
+    # LDH's file of July 2026, captured from 2026-08-06 on, is archived from LDH itself.
+    assert not keep_closures_capture(Capture("20260806003237", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"))
+    assert not keep_closures_capture(Capture("20260713000000", LDH_CLOSURES, "x"))
+    assert not keep_closures_capture(Capture("20260116000000", LDH_CLOSURES.replace("Closures", "Apps"), "x"))
+
+
+def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    listing = _cdx(
+        ("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"),
+        ("20260806003237", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"),
+        ("20260807010718", LDH_CLOSURES, "563VEOTZW4DHHI4GMPU2A6REKNH3SAAS"),
+    )
+    requested = []
+
+    def handler(req):
+        url = str(req.url)
+        requested.append(url)
+        if "cdx/search" in url:
+            return httpx.Response(200, text=listing)
+        return httpx.Response(200, content=CLOSURES_DEC_2025.read_bytes())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=client, pause=0)
+    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la.json",
+                                      "data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf"]
+    assert recs[1].url == f"http://web.archive.org/web/20260116004051id_/{LDH_CLOSURES}"
+    assert recs[1].sha256 == _meta(CLOSURES_DEC_2025)["raw_sha256"]
+    assert [u for u in requested if "/web/" in u] == [recs[1].url]
+    # A rerun lists again and fetches no capture it already holds.
+    requested.clear()
+    assert [r.path for r in fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 9), client=client, pause=0)] == [
+        "data/raw/la/2026-12-08/wayback-cdx-la.json"]
+    assert not [u for u in requested if "/web/" in u]
+
+
+def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
+    raw = tmp_path / "data" / "raw"
+
+    def handler(req):
+        if "cdx/search" in str(req.url):
+            return httpx.Response(200, text=_cdx(("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A")))
+        return httpx.Response(200, content=b"<html>Wayback Machine</html>")
+
+    recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=httpx.Client(transport=httpx.MockTransport(handler)), pause=0)
+    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la.json"]
+    assert not (raw / "la" / "2026-01-16").exists()
+
+
+class _Archive:
+    """A scratch archive that `parse la` is pointed at, filled through the archiver as fetches fill it."""
+
+    def __init__(self, tmp_path, monkeypatch):
+        from snap_panel.commands import _util
+        from snap_panel.commands import la as cmd
+
+        self.cmd, self.root, self.raw = cmd, tmp_path, tmp_path / "data" / "raw"
+        monkeypatch.setattr(cmd, "RAW_DIR", self.raw)
+        monkeypatch.setattr(_util, "RAW_DIR", self.raw)
+        monkeypatch.setattr(cmd, "REPO_ROOT", tmp_path)
+        self.written = []
+        monkeypatch.setattr(cmd, "report", lambda source_id, rows: self.written.append(rows) or 0)
+
+    def fetch(self, day: dt.date, closures: Path = CLOSURES):
+        """An LDH fetch of the four SFY 2026 files, with `closures` served as the closures report."""
+        served = {p.name: p.read_bytes() for p in (PART_REG, AGE, APPS)} | {CLOSURES.name: closures.read_bytes()}
+        client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, content=served[req.url.path.rsplit("/", 1)[-1]])))
+        for p in (PART_REG, AGE, APPS, CLOSURES):
+            archive("la", _meta(p)["url"], raw_dir=self.raw, fetch_date=day, filename=p.name, client=client)
+
+    def capture(self, day: dt.date = dt.date(2026, 1, 16)):
+        """The capture, logged as `fetch la --wayback` logs it: after the LDH fetches, under `day`."""
+        client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, content=CLOSURES_DEC_2025.read_bytes())))
+        archive("la", _meta(CLOSURES_DEC_2025)["url"], raw_dir=self.raw, fetch_date=day, filename=CLOSURES_DEC_2025.name, client=client)
+
+    def parse(self, vintage=None):
+        return self.cmd.parse(argparse.Namespace(vintage=vintage, allow_fewer=False))
+
+
+SAID = ("prints these months differently from data/raw/la/2026-10-04/fy2026_FS_Closures.pdf: effective 2025-09 is 23,539 there and "
+        "26,468 here, and its page there is dated 2025-10 here; effective 2025-10 is 23,254 there and 23,539 here, and its page there "
+        "is dated 2025-11 here; effective 2025-11 is 22,012 there and 23,254 here, and its page there is in no month here")
+
+
+def _closures_totals(rows):
+    return [_one(rows, "la:state", "closures_total", m).value for m in ("2025-09", "2025-10", "2025-11")]
+
+
+def test_parse_command_reads_the_newest_ldh_fetch_and_only_compares_the_capture(tmp_path, monkeypatch, capsys):
+    a = _Archive(tmp_path, monkeypatch)
+    # Two LDH fetches. The older one served the December 2025 closures file, whose September total
+    # (23,539) is not the one EFFECTIVE_MONTH_DISPUTED names, so a parse of it stops.
+    a.fetch(dt.date(2026, 7, 1), closures=CLOSURES_DEC_2025)
+    a.fetch(dt.date(2026, 10, 4))
+    assert a.parse() == 0
+    rows = a.written.pop()
+    closures_sha = {r.raw_sha256 for r in rows if r.measure.startswith("closures_")}
+    assert closures_sha == {_meta(CLOSURES)["raw_sha256"]}
+    assert _closures_totals(rows) == [26468, 23539, 23254]
+    assert "captured" not in capsys.readouterr().err
+    a.capture()
+    assert a.parse() == 0
+    rows = a.written.pop()
+    assert {(r.vintage, r.raw_sha256) for r in rows if r.measure.startswith("closures_")} == {("2026-10-04", _meta(CLOSURES)["raw_sha256"])}
+    assert _closures_totals(rows) == [26468, 23539, 23254]
+    err = capsys.readouterr().err
+    assert ("la: LDH's file captured 2026-01-16 (data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf) " + SAID) in err
+
+
+def test_parse_command_takes_the_vintage_asked_for(tmp_path, monkeypatch):
+    a = _Archive(tmp_path, monkeypatch)
+    a.fetch(dt.date(2026, 7, 1), closures=CLOSURES_DEC_2025)
+    a.fetch(dt.date(2026, 10, 4))
+    assert a.parse(vintage="2026-10-04") == 0 and _closures_totals(a.written.pop()) == [26468, 23539, 23254]
+    with pytest.raises(ParseError, match="closures 2025-09 page 3: State Total prints 23539, not the 26468"):
+        a.parse(vintage="2026-07-01")
+    assert a.written == []
+    assert a.parse(vintage="2026-01-16") == 1  # the capture's date is no LDH vintage
+
+
+def test_parse_command_keeps_a_capture_out_of_an_ldh_fetch_of_the_same_date(tmp_path, monkeypatch):
+    a = _Archive(tmp_path, monkeypatch)
+    a.fetch(dt.date(2026, 10, 4))
+    a.capture(dt.date(2026, 10, 4))
+    assert a.parse() == 0
+    assert _closures_totals(a.written.pop()) == [26468, 23539, 23254]
+
+
+def test_parse_command_stops_on_an_unflagged_month_the_two_files_print_differently(tmp_path, monkeypatch):
+    a = _Archive(tmp_path, monkeypatch)
+    a.fetch(dt.date(2026, 10, 4))
+    a.capture()
+    monkeypatch.delitem(EFFECTIVE_MONTH_DISPUTED, "2025-11")
+    with pytest.raises(ParseError, match=r"closures 2025-11: the capture data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf prints "
+                                         r"State Total 22,012 where data/raw/la/2026-10-04/fy2026_FS_Closures.pdf prints 23,254"):
+        a.parse()
+    assert a.written == []

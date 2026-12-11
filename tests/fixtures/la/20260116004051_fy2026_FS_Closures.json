@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf",
+  "url": "http://web.archive.org/web/20260116004051id_/https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf",
+  "raw_sha256": "579f2991cf0a0ef3ceaad8d673982ce485a1cf23038fc519d10b6d35dc483275",
+  "fetch_date": "2026-01-16",
+  "why_this_file": "LDH's SFY 2026 closures report as LDH served it on 2026-01-16 (original Last-Modified Mon, 15 Dec 2025 18:10:31 GMT; PDF CreationDate 2025-12-15), the only Wayback capture from before LDH's file of July 2026: page 1 'October Report - Closures Effective NOVEMBER 2025', State Total 22,012; page 2 OCTOBER 2025, 23,254; page 3 SEPTEMBER 2025, 23,539; page 4 AUGUST 2025, 25,941. The July 2026 file heads the 23,539 and 23,254 pages a month later and prints 22,012 in no month"
+}

@@ -2,7 +2,7 @@
 
 Three sources are archived from what a person downloads by hand. Arizona's
 DES site puts a Cloudflare challenge on every PDF that headless Chromium
-fails too, Minnesota's DHS site sends a bot wall for its HTML pages (its
+fails too, Minnesota's DHS site refuses most requests for its HTML pages (its
 workbooks download fine once a URL is known), and maine.gov refuses the
 project's agent. Texas's dashboard months, exported by hand, come in the same
 way. For those, a person downloads in their browser into

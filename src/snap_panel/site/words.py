@@ -165,11 +165,18 @@ COMPARED_BEFORE = {
 
 # --- flags ----------------------------------------------------------------------------
 
+# What the shutdown did to November 2025 that a reader can weigh, as docs/methods.md states it
+# (the shutdown of October 1 to November 12, 2025, "which delayed November's benefits in many
+# states"), and no more. The reason a change to or from that month is not printed, the
+# glossary's entry for the flag and the notes page's note on the shutdown
+# (docs/site/known-issues.yaml, `shutdown`) all say it in these words.
+SHUTDOWN_DELAY = "November's benefits were delayed in many states"
+
 # The four flags that mark one month as an event: a headline never sits on such a month and
 # no change starts or ends on one (`periods.BAD_END_FLAGS`, which `site/pages.py` checks this
 # against). Each with its words inside "no change is printed because ...".
 EVENT_WORDS: dict[str, str] = {
-    "shutdown_nov2025": "{month} is the government shutdown month",
+    "shutdown_nov2025": "{month} is the government shutdown month, when " + SHUTDOWN_DELAY,
     "issuance_delayed": "benefits for {month} were issued late",
     "unexplained_spike": "{month} has a one-month jump or dip the source does not explain",
     "disaster_period": "{month} is marked as a disaster period",
@@ -256,7 +263,7 @@ FLAG_PHRASES: dict[str, str | None] = {
     "component_mismatch": "The printed total differs from the sum of its parts",
     "state_funds_in_benefits": None,  # benefit dollars, which no page prints
     "redets_extended_storm": "Renewals extended a month for Tropical Storm Arthur",
-    "effective_month_disputed": "The two departments date this page a month apart",
+    "effective_month_disputed": "The state has published this month two ways",
     # pair
     "fns_gap": None,  # the difference column prints the percent
     "fns_partial": None,  # the incomplete month says it
@@ -314,13 +321,18 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
     "issuance_delayed": ("Benefits issued late", None),
     "unexplained_spike": ("A one-month jump or dip the source does not explain", None),
+    # Names Florida alone, though Georgia's October and November 2024 carry the flag too, because
+    # Georgia has no page (site/data.py NO_PAGE). This text is Florida's event note on the notes page,
+    # and naming a second state here makes pages._names_another_state true for Florida, whose note
+    # would then lose the hurricanes. When Georgia gets a page, change this entry and that handling
+    # together. The dictionary's gloss (site/dictionary.py FLAGS) names both states.
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
     "series_break": ("A new series begins", None),
     "component_mismatch": ("The printed total differs from the sum of its parts", None),
     "state_funds_in_benefits": ("State money in the benefit dollars", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the government shutdown. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("Renewals extended for a storm", None),
-    "effective_month_disputed": ("The two departments date this page a month apart", None),
+    "effective_month_disputed": ("The state has published this month two ways", None),
     "fns_gap": ("More than 2 percent from FNA", "Persons or households differ from FNA's state figure by more than 2 percent this month."),
     "fns_partial": ("Incomplete, so not compared with FNA", None),
     "fns_missing": ("No FNA count for this month", "The state has reported the month and FNA has no count for it: FNA has not yet published the month, or the month is earlier than the FNA counts held here, which start in October 2019."),
@@ -336,7 +348,8 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "from_year_ago_column": ("Read from a later report's year-ago column", None),
     "cohort_month": ("Dated by the month a report or renewal fell due", None),
     "closure_effective_month": ("Dated by the month a closure took effect", None),
-    "shutdown_nov2025": ("Government shutdown month", "November 2025. The federal government was shut down from October 1 to November 12, 2025."),
+    "shutdown_nov2025": ("Government shutdown month", f"November 2025. The federal government was shut down from October 1 to November 12, 2025, "
+                                                      f"and {SHUTDOWN_DELAY}. No change these pages print starts or ends on the month."),
     "fns_preliminary": ("First release", "FNA calls the month's figure preliminary or initial and will revise it."),
     "fns_initial": ("First release", "FNA calls the month's figure preliminary or initial and will revise it."),
     "cents_rounded": ("Cents rounded", None),
@@ -377,6 +390,15 @@ BANNED = re.compile(
     r"\bunits?\b|\bjurisdictions?\b|funding lapse|\bflagged\b|`|\b(?:" + "|".join(map(re.escape, _CODE_NAMES)) + r")\b",
     re.IGNORECASE,
 )
+# The line a page prints beside its first links to archived files while those links go to an
+# archive repository that is still private (decided 2026-12-04). It goes into manifest.json as
+# `links.archive_note`, and the build refuses it with a banned word as it does any sentence.
+# Set it to None when the archive opens with the dataset's first public release (docs/BUILD.md,
+# *Releases*); the page then prints nothing in its place. It does not say "first release",
+# which the pages use for FNA's first print of a month.
+ARCHIVE_NOTE: str | None = ("The source files this page links to are kept in an archive that opens when this dataset is "
+                            "first released to the public, and until then GitHub answers their links with “not found”.")
+
 # Keys whose strings are identifiers, names as a source prints them, paths or code names kept
 # for the download, never sentences.
 NOT_SENTENCES = frozenset({

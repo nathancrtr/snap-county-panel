@@ -1,4 +1,4 @@
-"""The panel against Pukelis's county-month file (ICPSR 39331) -> docs/validation/pukelis-comparison.md.
+"""The panel against Pukelis's county-month file (ICPSR 39331, `pukelis2025`) -> docs/validation/pukelis-comparison.md.
 
 usage: uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   (the Stata download; or DS0002's .dta)
 

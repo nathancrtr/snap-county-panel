@@ -107,8 +107,9 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 
 Each source has a `fetch` command, which archives what the state has
 published, and each panel state a `parse` command, which reads the archive
-into `data/interim/<st>.parquet` (Kentucky and Idaho are archived for a
-parser not yet written and have `fetch` only, and Maine has `import` only):
+into `data/interim/<st>.parquet` (Kentucky, Idaho and Oklahoma are archived
+for a parser not yet written and have `fetch` only, and Maine has `import`
+only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
@@ -124,7 +125,7 @@ reports, download the files in a browser into `data/import/az/`,
 `mn`, or `me`), which moves them into the archive.
 
 A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
-Indiana, Texas, Kentucky, Idaho and Virginia: four sources whose pages
+Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia: five sources whose pages
 overwrite files or keep only recent months, and Virginia, whose page holds
 three calendar years and may drop the oldest, though no month has been seen
 to leave it (others that overwrite, Vermont's and Montana's among them, are
@@ -154,7 +155,10 @@ the current build; a release does not move.
 ```bash
 # 1. in a small PR: CITATION.cff's version to today, YYYY.MM.DD, and
 #    date-released to today, and CHANGELOG.md's Unreleased heading renamed
-#    to that version; merge it and let the post-merge hook rebuild
+#    to that version; on the first release, with the archive repository
+#    made public, also ARCHIVE_NOTE in src/snap_panel/site/words.py set to
+#    None, so the page stops saying its source-file links answer "not
+#    found"; merge it and let the post-merge hook rebuild
 # 2. from the main checkout, clean, on main, built from HEAD
 scripts/release.sh            # tag v<version>, assets, generated notes
 scripts/release.sh --draft    # the same as a draft, to look at first
@@ -197,7 +201,7 @@ to the latest version. It needs the repository public.
   Dataset record's concept DOI, and the page's cite line picks it up at the
   next build. The README gives both DOIs.
 
-On the first release day, after the repositories are public: turn on the
+On the first release day, after the archive repository is public: turn on the
 integration for this repository; reserve the Dataset record's DOI; cut the
 release with `scripts/release.sh`; upload its files as the Dataset record's
 first version; add the DOIs to `CITATION.cff` and the README in a PR.
@@ -225,7 +229,11 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 The script uploads the checkout's `site/` and `data/site/` at the paths the
 page reads them from, with a redirect from `/` to `/site/`, and refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
-main checkout's build current). An upload also refuses unless it names the
+main checkout's build current) and `data/site/manifest.json`'s `links` name
+the code repository and the archive at the commit HEAD pins. In the copy of
+the manifest it uploads it sets `links.deployed`, so the page links source
+files and the methods to GitHub and asks for no local copy
+(`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the
 Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
 login that can see other accounts never has wrangler pick one. The preview is at
 `preview-snap-county-panel.<account>.workers.dev`, open to anyone who has the

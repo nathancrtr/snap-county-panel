@@ -96,7 +96,9 @@ between them.
 
 A month whose sum would be meaningless is not compared. That is a month
 in which a row carries `partial_month`, which a parser sets when the file
-it read leaves units out, or in which every unit is empty, as in a month no
+it read leaves units out, or, in California's CF 256, where a county row is
+left out as a copy (April and June 2025, the flag on that row and the
+state's own row only), or in which every unit is empty, as in a month no
 archived file holds. Such a month carries `fns_partial`. A month in which
 only some units are empty for another reason is compared: Illinois's
 specialty offices before July 2025, Texas's state office from September
@@ -196,7 +198,7 @@ quirk the parser handles.
 | --- | --- | --- | --- | --- |
 | Alabama | 68 units | 2023-01 to 2026-07 | 1.000 | 0 of 43 |
 | Arizona | 15 counties | 2023-01 to 2026-10 | 1.030 | 42 of 44 |
-| California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 28 |
+| California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 26 |
 | Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
 | Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
 | Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
@@ -287,7 +289,30 @@ and dollars include CFAP too, and every row of the three carries
 dollars separately, without the flag, but the federal persons are withheld
 for some small counties. The CF 296's caseload counts (cases open, added and closed)
 and its recertifications include CFAP cases and carry the flag as well; its
-application counts do not say whether they do, and carry none.
+application counts do not say whether they do, and carry none. Five of the
+state's county rows are copies of other rows and are empty, flagged
+`source_defect`, as is the state's own row of each month, which is built from
+them. Tehama's June 2025 participation row is its July row with its benefit
+dollars multiplied by 100, which put the state's June dollars about $205 million
+high, and Solano's April 2025 row is its April 2026 row. June and April 2025
+are therefore partial months, not drawn and not compared with FNA; the other
+57 counties keep their counts for both. The renewals report, the CF 18,
+prints each month, by its instructions, the households whose semi-annual
+report or recertification fell due four months earlier, with their outcomes
+through the month printed. The panel dates those rows by the month the
+reports fell due (decided 2026-12-04), so they run from March 2024 to February
+2026 with all four months of outcomes counted; add four months to reach the
+form's own month. In about half the counties, Los Angeles among them, the
+form's rows run one month later than its rule, so their renewals rows are one
+month after the due month and the state's row mixes two neighboring cohorts;
+the panel keeps four months for every county (decided 2026-12-09), and the
+state's note lists the counties. Its rows on applications and days to approve
+keep the month printed, which in the same counties is a month after the month
+they count. In the renewals
+report Alpine's October 2025 row prints Amador's, and Sacramento's rows in the
+March 2025 and March 2026 reports print Ventura's (the June 2025, November
+2024 and November 2025 cohorts). Other rows that repeat the same county's
+row of another month are kept as printed, and the state's note lists them.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
 month of the federal funding lapse, when the county sum is 7 percent below on
@@ -355,9 +380,13 @@ of FNA's and its households 0.972 to 0.993; the households are the report's
 column `CountOfCase_Ct`, which it does not describe. From July
 2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8
 percent. In October 2024, 51 counties report 61 to 75 percent more
-households than the month before and fall back in November. FNA's total
-rises further that month, to 12.6 percent above the state's, the widest gap
-in the series, and the cause is unconfirmed. April 2023 is missing from the
+households than the month before and fall back in November. All 51 are
+among the 55 counties that the state's flyer for disaster SNAP after
+Hurricane Helene names. FNA's total rises further that month, to 12.6
+percent above the state's, the widest gap in the series, and the cause is
+unconfirmed. October and November 2024 carry `disaster_period`, as
+Florida's November and December 2024 do, and the flag asserts no cause.
+April 2023 is missing from the
 report and is null in every county. In November and December 2021, and
 again in April and May 2024, every county prints the same dollars in both
 months. The report's statewide dollars-per-household figure, which in 77
@@ -447,8 +476,13 @@ virtual office that has no parish. The program moved to the state's
 Department of Health in October 2025, and the published series runs through
 the move unchanged. It matches FNA to within 2 percent except November 2025
 (the funding lapse) and March 2026. Its closures report is the one file
-the two departments' copies date differently: the closures printed for
-September to November 2025 carry `effective_month_disputed`.
+the Department of Health has published two ways for three months. Its file
+of December 2025, like the old department's copies, and its file of July
+2026, which the panel reads, head two of the same pages a month apart; the
+July file's September 2025 figures are in no earlier copy, and the December
+file's November 2025 figures are in no month of the July file. Closures
+effective September to November 2025 keep the July file's values and carry
+`effective_month_disputed` until the Department says which dating is right.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads

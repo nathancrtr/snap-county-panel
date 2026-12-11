@@ -15,6 +15,7 @@ import datetime as dt
 import io
 import re
 from collections import defaultdict
+from collections.abc import Collection
 from pathlib import Path
 
 import openpyxl
@@ -122,6 +123,53 @@ class Units:
             return STATE_UNIT_ID, None, STATE_ROW_NAME
         name, county = self.xwalk[code]
         return f"{SOURCE_ID}:{code}", county.county_fips, name
+
+
+# A county row equal to another county's in every data cell is a copy when at least this many of
+# its cells are neither blank nor zero. In every archived CF 256, CF 296 and CF 18 file and both
+# dashboard workbooks, two counties' rows agree in every cell only where one prints the other's
+# (48 to 66 cells neither blank nor zero) or where both are blank or zero throughout. A small
+# county's few nonzero cells could agree with another's by chance; ten keeps such a pair out.
+COPY_MIN_CELLS = 10
+
+
+def _cell_key(v):
+    return None if blank(v) or (isinstance(v, str) and v.strip() == "*") else v
+
+
+def check_copied_rows(sheet: str, rows: dict[tuple[str, str], tuple[str, tuple]], named: Collection[tuple[str, str]] = ()) -> None:
+    """Refuse a county row that prints another county's row.
+
+    `rows` maps (county code, period) to (printed name, the row's data cells as
+    printed), every row of the sheet read. Two rows of different counties, in
+    any periods, that are equal in every data cell (blank and `*` alike) with at
+    least COPY_MIN_CELLS cells neither blank nor zero, are refused unless one of
+    them is in `named`, the rows the parser names as source defects. The
+    Statewide row takes no part.
+    """
+    groups: dict[tuple, list[tuple[str, str]]] = defaultdict(list)
+    names: dict[str, str] = {}
+    for (code, period), (name, cells) in rows.items():
+        if code == STATE_CODE:
+            continue
+        key = [_cell_key(v) for v in cells]
+        while key and key[-1] is None:
+            key.pop()
+        groups[tuple(key)].append((code, period))
+        names[code] = name
+    copies = []
+    for cells, keys in groups.items():
+        substantive = sum(1 for v in cells if v is not None and v != 0)
+        if substantive < COPY_MIN_CELLS:
+            continue
+        unnamed = [k for k in keys if k not in named]
+        if len({code for code, _ in unnamed}) < 2 and len(unnamed) < len(keys):
+            continue  # a named copy and the row it copies
+        if len({code for code, _ in keys}) < 2:
+            continue  # one county's rows in two periods: not this check
+        copies.append(" = ".join(f"{names[c]} ({c}) {p}" for c, p in sorted(keys)) + f" ({substantive} cells neither blank nor zero)")
+    if copies:
+        raise ParseError(f"{sheet}: county rows equal to another county's in every cell; name the copy once read:\n  " + "\n  ".join(sorted(copies)))
 
 
 def check_units(codes_by_period: dict, what: str) -> None:

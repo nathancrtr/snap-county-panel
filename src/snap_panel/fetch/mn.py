@@ -2,9 +2,9 @@
 
 One xlsx per calendar year, re-issued whole every month under a new
 `tcm1053-NNNNNN` id; the old id goes 404. The ids are linked only from the
-DHS financial-reports landing page, which a bot wall (Radware) serves to
-browsers only, while the workbooks themselves download with plain HTTP once
-a URL is known (docs/sources/mn.md).
+DHS financial-reports landing page, and the site's bot wall (Radware)
+refuses most requests for it, while the workbooks themselves download with
+plain HTTP once a URL is known (docs/sources/mn.md).
 
 So discovery is split. A person saves the landing page from their browser
 into data/import/mn/ and `snap-panel import mn` archives it against

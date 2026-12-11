@@ -46,7 +46,7 @@ combined units.
 Defiance/Paulding Consolidated Department of Job and Family Services, until
 the two separated on July 1, 2026. Each county's office stayed at its address
 through the separation, in Defiance and in Paulding (Crescent-News, July 6,
-2026). The table misprints the unit "Def/Paudling" in some months.
+2026; `nicely2026-defiance`, `nicely2026-paulding`). The table misprints the unit "Def/Paudling" in some months.
 The combined units have no county FIPS code; `crosswalk/oh.py` lists their
 counties. Two more rows are not places. "No Caseworker Assigned" holds cases with no
 county caseworker, counted in the statewide total; it is unit
@@ -59,9 +59,10 @@ as two rows and no "Def/Paulding" row, with no note saying why (September:
 Defiance 3,720 persons and Paulding 1,551, together 5,271; the combined row
 had 5,340 in August). The consolidated agency's joint board announced the
 separation in March 2026, and it took effect July 1, 2026 (The Crescent-News,
-Defiance, 2026-03-09 and 2026-07-06). The July and August 2026 reports still
+Defiance, 2026-03-09 and 2026-07-06; `crescentnews2026`, `nicely2026-defiance`). The July and August 2026 reports still
 print one row. The panel keeps the combined unit, so that it keeps
-its series and its change from July 2025 (decided 2026-12-03): from
+its series and its change from July 2025 (decided 2026-12-03, confirmed
+2026-12-08): from
 September 2026 the parser adds the two rows together, measure by measure,
 into `oh:def_paulding` and flags those rows `derived`. The two counties'
 own figures are in the archived reports and are not units. The split's

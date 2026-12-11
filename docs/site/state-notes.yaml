@@ -91,6 +91,15 @@
 # `partial`: how the month table says an incomplete month, `some` ({n} of
 # {total} rows have a count) and `none`, where the default (rows "have a
 # count") would blame the rows for a gap in the archive.
+# `copied_rows`: per row, per month, a row the source printed as a copy of another
+# of its rows and the parser left out (null with `source_defect` and
+# `partial_month`): `copies`, the month of the row it repeats, and `issuances_times`
+# where its benefit issuances excluding replacements (the CF 256's Item 10 and its
+# federal and state parts) were multiplied. tests/test_ca.py holds each entry to
+# `CF256_COPIES` in parse/ca.py, which checks the copy against the workbook. The
+# pages say so of the row and its month in place of "not every county has a count"
+# (site/pages.py `copied_rows`); the build refuses an entry whose row is not null
+# with those flags, and such a row with no entry.
 # `city_words`: an independent city's name as the state's source gives it,
 # where it differs from the Census name.
 # `statewide_reason`: why the sum of the state's rows differs from its own
@@ -134,19 +143,23 @@ az:
       text: "The gap was 2.2 to 3.3 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
       check: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
 ca:
-  checked: 2026-11-07
+  checked: 2026-12-09
   ratio_leads: true
   source: "58 counties, from the Department of Social Services' monthly CalFresh report, the CF 256."
   ratio: "California's CF 256 county counts run 0.5 to 1.2 percent above FNA (July 2024, 2.1 percent, is the one month flagged)."
-  series: null
+  copied_rows:
+    "ca:48": {"2025-04": {copies: "2026-04"}}
+    "ca:52": {"2025-06": {copies: "2025-07", issuances_times: 100}}
+  series: "Tulare County's November 2025 row in the CF 256 repeats its October 2025 row in every cell, and its counts here are as printed; the state's dashboard prints zero for Tulare that month."
   panels:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."
     ca_flows:
       - "Cases added and discontinued are from the CF 296. Its count of the caseload runs through the state's new form of July 2025; summed over the counties that reported both months, July's cases brought forward are within 0.2 percent of June's cases at month end."
     ca_renewals:
-      - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. Outcomes are counted up to four months on, so the latest four cohorts, drawn hollow, will move when the file is released again."
-      - "The CF 18 prints Merced's row for May and December 2025 and Contra Costa's for June 2026 at many times their usual size, and Alpine's for October 2025 as a copy of Amador's. The state's total adds them in, so those four cohorts are not drawn."
+      - "A cohort is the households whose semi-annual report (SAR 7) or recertification (RRR) fell due in the month, from the CF 18. By the form's rule it prints each cohort four months later as its report month, with the outcomes counted through that month, so every cohort here, March 2024 to February 2026, has all four months of outcomes counted. In about half the counties, which hold more than half the households, the form's rows run one month later than that rule, judging by the applications they count, which match the month before in the state's monthly report of applications. Los Angeles, Orange and San Bernardino are among them. Their rows here are dated a month after the month the reports fell due, and the state's figure for a month mixes two neighboring cohorts."
+      - "The federal government shutdown of October 1 to November 12, 2025 cut the applications decided in November. In the CF 18's renewals counts it shows among the households that did not renew and applied again, in the cohorts due from July to October 2025, whose reapplications in November are counted. Late reports counted in November were low as well, 12.6 percent of the households due in October 2025 against 13.8 to 15.9 percent in the other cohorts drawn. The share not submitted counts a late report as submitted, so October 2025's point, the highest drawn, may be about a point higher for it."
+      - "Six county rows of the CF 18 are wrong, and the state's total adds them in, so their cohorts are not drawn. Merced's rows for the January and August 2025 cohorts and Contra Costa's for February 2026 are many times their usual size, Alpine's for June 2025 is a copy of Amador's, and Sacramento's for November 2024 and November 2025 are copies of Ventura's. The form prints them as its reports for May and December 2025, June 2026, October 2025, and March 2025 and March 2026."
     ca_timeliness:
       - "Both rates are computed from the CF 296. The 30-day rate is the applications approved in the month, less those the county took more than 30 days to approve for a reason it caused, as a share of all approved; a delay the household caused does not count against it. The expedited rate is the applications found entitled to expedited service whose benefits were issued in 1 to 3 days, as a share of all found entitled."
       - "The state's CalFresh dashboard prints the same two rates. Its 30-day rate for June 2025 and June 2026 repeats January's. In February, April, May and June 2026 its expedited rate differs from this panel's by up to 0.33 points, because in four county-months its county rates are not the ones the report's counts give. One, Siskiyou's February, uses a count the report has since revised; Yolo's April and Trinity's May and June are not traced."
@@ -169,7 +182,7 @@ ca:
       text: "The caseload count runs through the state's new form of July 2025. Earlier months are not drawn because Alameda County did not report."
       about: 1
     ca_renewals:
-      text: "The latest four cohorts, drawn hollow, will move when the file is released again. Four cohorts with a faulty county row are not drawn."
+      text: "Dated by the month the reports fell due, as the form's rule has it; in about half the counties the rows run a month later."
       about: 1
     ca_timeliness:
       text: "From the CF 296. The expedited line is a share of applications found entitled to expedited service; the 30-day line ignores delays the household caused."
@@ -327,7 +340,7 @@ ks:
       text: *ks_short
       check: *ks_short_check
 la:
-  checked: 2026-12-01
+  checked: 2026-12-08
   ratio_leads: false
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."
   ratio: "Louisiana's program moved from the Department of Children and Family Services to the Department of Health in October 2025, and the published count runs through the move unchanged. It is within 2 percent of FNA's except in November 2025 and March 2026 (4 to 5 percent below, flagged)."
@@ -336,7 +349,7 @@ la:
     la_closures:
       - "A month here is the month the closures took effect, one after the month of the report that counts them."
       - "December 2025 and February 2026 are not drawn: the state's PDF prints one page for both months, two reasons apart, and does not say which month it holds."
-      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. Copies of this report from the old department's site date two of its pages a month earlier than the Department of Health's file does: the closures shown here for October and November 2025 were printed there as September and October, and September's were not there. The chart follows the Department of Health's file and marks the three months. The old department's copies stop there, so whether later months are dated the same way cannot be checked."
+      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. The Department of Health has published three months of this report two ways. The closures shown here for October and November 2025 are printed for September and October in its file of December 2025, as in the old department's copies, and a month later in its file of July 2026. September's figures here appear only in the July file, and the December file's November figures, 22,012 closures, are in no month of the July file. The chart follows the July file and marks the three months. Which dating is right is not known. That earlier file stops at November 2025, so whether later months moved too cannot be checked."
       - "For September 2026 the source notes that redeterminations and semi-annual reports were extended a month for Tropical Storm Arthur. The cases came due in October, so read the two months together: closures for a missed redetermination or semi-annual report were 8,868 in August, 98 in September and 14,876 in October."
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:
