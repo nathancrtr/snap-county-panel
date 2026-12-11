@@ -96,8 +96,8 @@ inside the checkout (`<checkout>/.claude/worktrees/site-build`), the state parse
 about two minutes in all. It then swaps `data/panel/` and `data/site/` into
 the checkout, so `python3 -m http.server` serves the new build without a
 half-written moment. `data/site/built-from.json` names the commit it was
-built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`,
-`pyproject.toml` or `uv.lock`, it does nothing. A failed build leaves the
+built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`
+or `site/`, nor `pyproject.toml`, `uv.lock` or `CITATION.cff`, it does nothing. A failed build leaves the
 previous one in place and, on macOS, posts a notification. The log is
 `~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS and under
 `~/.local/state/snap-county-panel/` elsewhere. Run the script
@@ -158,7 +158,9 @@ the current build; a release does not move.
 #    to that version; on the first release, with the archive repository
 #    made public, also ARCHIVE_NOTE in src/snap_panel/site/words.py set to
 #    None, so the page stops saying its source-file links answer "not
-#    found"; merge it and let the post-merge hook rebuild
+#    found"; merge it and let the post-merge hook rebuild, which it does
+#    because CITATION.cff is one of its inputs, so built-from.json names
+#    the release PR's merge
 # 2. from the main checkout, clean, on main, built from HEAD
 scripts/release.sh            # tag v<version>, assets, generated notes
 scripts/release.sh --draft    # the same as a draft, to look at first
