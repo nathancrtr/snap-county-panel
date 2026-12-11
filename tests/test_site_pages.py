@@ -3487,7 +3487,7 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
     assert "rose in August 2026" in event["text"] and "dip" not in event["text"], event
     assert event["title"].startswith("A one-month jump the source does not explain, "), event
     (event,) = [e for e in notes["ks"]["events"] if e["id"] == "ks-unexplained-spike"]
-    assert event["text"].startswith("In each of the three, nearly every large county fell into the month and rose out of it."), event
+    assert event["text"].startswith("In each of the three, all or nearly all of the counties with a thousand or more people fell into the month and rose out of it."), event
     assert event["title"] == "One-month dips the source does not explain, June 2023, May 2025 and July 2025", event
     assert notes["ks"]["comparison"]["by_measure"]["persons"]["chart"]["note"] == (
         "The shaded band is 98 to 102 percent. The line leaves out June 2023, May 2025 and July 2025, one-month dips the "

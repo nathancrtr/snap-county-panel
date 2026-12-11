@@ -340,7 +340,7 @@ ks:
   ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
   event_words:
-    unexplained_spike: "In each of the three, nearly every large county fell into the month and rose out of it. July 2025 is the baseline month, so the pages print no change from it for Kansas or its counties."
+    unexplained_spike: "In each of the three, all or nearly all of the counties with a thousand or more people fell into the month and rose out of it. July 2025, the month the pages measure change from, is one of the three, so they print no change from it for Kansas or its counties."
   ratio_check:
     both:
       - {upto: 0.2, to: "2020-12"}
