@@ -732,8 +732,9 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 34 states hold about seven eighths of the nation's
-participants in July 2025. They are the states whose county counts the
+state are. The 34 states held 89 percent of the nation's participants
+in July 2025, by FNA's count for the 50 states and the District of
+Columbia. They are the states whose county counts the
 panel reads, and they are neither a random nor a representative sample.
 Other states publish county counts the panel does not yet read. Maine and
 Kentucky publish monthly counts, which the project archives with no parser

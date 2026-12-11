@@ -4,7 +4,7 @@ A county-by-month table of SNAP participation for 34 states, built from the
 files each state publishes, and a website, the page, for browsing it. Every
 state's monthly sum is checked against the federal government's figure for
 the state, and every value names the copy of the file it was read from,
-which this project keeps. The states cover about seven eighths of the
+which this project keeps. In July 2025 the states held 89 percent of the
 people on SNAP.
 
 SNAP is the federal food benefit the states administer. The Food and
