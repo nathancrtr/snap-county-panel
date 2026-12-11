@@ -73,7 +73,7 @@ Summer EBT and no SNAP is counted. From June 2024 the same page prints each mont
 dollars, families and children; before that the footnote names P-EBT only.
 
 Checks: July 2025 GrandTotal 455,652 households, 908,989 persons, 534,918 adults,
-374,071 children, $162,481,089 issuance (matches Overstreet's 908,989). August 2026
+374,071 children, $162,481,089 issuance (matches Overstreet's 908,989, `overstreet2026`). August 2026
 GrandTotal 253,764 households, 492,065 persons, 290,771 adults, 201,294 children,
 $82,948,889.
 
