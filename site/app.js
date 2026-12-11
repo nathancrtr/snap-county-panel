@@ -7,7 +7,7 @@ import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./cha
 import { dataTable, downloadLink } from "./table.js";
 import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
-import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
+import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./report.js";
 import { notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
@@ -336,7 +336,8 @@ function measureControl(page, ui, redraw) {
 /** Put the measure in the address, so a link to the page opens on it. */
 function measureInHash(ctx, measure, opensOn) {
   const q = measure && measure !== opensOn ? `?measure=${measure}` : "";
-  history.replaceState(null, "", `#${ctx.path}${q}`);
+  // The entry keeps its state, which holds the key its scroll position is kept under (render).
+  history.replaceState(history.state, "", `#${ctx.path}${q}`);
 }
 
 function leadBlock(hl) {
@@ -536,10 +537,10 @@ function buildFlows(ctx, { s }, main) {
     if (m.kind === "stacked") {
       const data = rows.map((r) => ({ m: monthOf(r), parts: r.drawn ? m.series.map((k) => r.values[k]) : null,
         tip: [fmtMonth(monthOf(r)), ...(r.drawn ? m.series.map((k) => `${p.labels[k]}: ${fmtV(k, r.values[k])}`) : notesOf(r))].join("\n") }));
-      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(barChart({ title: p.title, start, end, rows: data, colors: colors.map((c) => t[c] ?? c), rules: july },
+      chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(barChart({ title: p.title, start, end, rows: data, colors: colors.map((c) => t[c] ?? c), rules: july, marks: p.marks ?? [] },
         { width: widthOf(slot), band: page.band })));
     } else {
-      const spec = { title: p.title, start, end, rules: july, percent,
+      const spec = { title: p.title, start, end, rules: july, marks: p.marks ?? [], percent,
         lines: m.series.map((k, i) => ({ label: p.labels[k], color: colors[i],
           points: rows.map((r) => ({ m: monthOf(r), date: weekly ? new Date(`${r.period_end}T00:00Z`) : null, when: weekly ? fmtDate(r.period_end) : null,
             v: r.drawn ? r.values[k] : null, z: r.segment })) })).reverse() };
@@ -577,10 +578,13 @@ function buildFlows(ctx, { s }, main) {
 
 // --- a county or office --------------------------------------------------------------------
 
+/** A row the state's file lists; any other id (`#/unit/oh/nonexistent`) is Not found without
+ * asking the server for a file it does not have, as an unknown state is. */
 async function loadUnit(ctx) {
   await hasPage(ctx.st);
-  const [s, u] = await Promise.all([load(`states/${ctx.st}.json`), load(`units/${ctx.st}/${ctx.id}.json`)]);
-  return { s, u };
+  const s = await load(`states/${ctx.st}.json`);
+  if (!s.units.some((x) => x.source_unit_id === `${ctx.st}:${ctx.id}`)) throw new Error(`no row ${ctx.id} in ${ctx.st}`);
+  return { s, u: await load(`units/${ctx.st}/${ctx.id}.json`) };
 }
 
 // A count or a percent in a sentence, not a year.
@@ -631,16 +635,15 @@ function buildUnit(ctx, { s, u }, main) {
   ], ix.months.map((m, i) => ({ month: m, unit: ix.unit[i], state: ix.state[i], notes: ix.month_notes[m] ?? [] })).reverse(),
   { label: ix.title, file: `snap-${s.source_id}-${unitKey}-${ui.measure}-compared.csv` });
 
-  // Every month: one row per month, a column per measure, the selected measure's notes, the files.
+  // Every month: one row per month, a column per measure, every measure's notes (a note on some
+  // measures only names them), the files. The CSV's notes add back what the table's note says once.
   const fetched = new Map(s.page.files.map((f) => [f.path, f]));
   const byMonth = d3.group(u.months, (r) => r.month);
   const months = [...byMonth.keys()].sort().reverse().map((m) => {
     const rs = byMonth.get(m);
     const paths = [...new Set(rs.map((r) => r.archive_path).filter(Boolean))].sort();
-    // What the table's note says once of every month with a count goes back on those months in the CSV.
-    const value = rs.find((r) => r.measure === ui.measure)?.value;
-    return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: bm.month_notes[m] ?? [],
-      notesCsv: [...(value != null ? bm.months_once ?? [] : []), ...(bm.month_notes[m] ?? [])],
+    return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: page.month_notes[m] ?? [],
+      notesCsv: page.month_notes_csv[m] ?? [],
       files: paths.map((p) => fetched.get(p) ?? { path: p, name: p.split("/").pop() }) };
   });
   const once = page.files_once;
@@ -652,7 +655,7 @@ function buildUnit(ctx, { s, u }, main) {
   ];
   ui.months ??= {};
   // The same table as a state's, under the same name.
-  const tb = tableBits("Month by month", bm.months_note ?? null);
+  const tb = tableBits("Month by month", page.months_note ?? null);
   const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
   // Back to the state on the measure this page shows, where the state has it and opens on another.
   const back = ui.measure !== s.page.opens_on && s.page.measures.some((m) => m.key === ui.measure) ? `?measure=${ui.measure}` : "";
@@ -821,8 +824,10 @@ function buildNotes(ctx, { notes }, main) {
     h("section", { id: "terms" },
       h("h2", {}, "Terms used in the month tables"),
       h("p", { class: "muted" }, notes.glossary_intro),
+      // Each term is the phrase a month table prints, and its other wordings are terms beside it.
       h("dl", { class: "glossary" }, notes.glossary.flatMap((g) => [
-        h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null), h("dd", {}, g.text)])))));
+        h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null),
+        (g.also ?? []).map((t) => h("dt", {}, t)), h("dd", {}, g.text)])))));
   return notes.title;
 }
 
@@ -870,18 +875,19 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
   text.value = draft.text ?? "";
   const status = h("p", { class: "report-status", "aria-live": "polite" });
 
-  // The state's own file gives its counties or offices and months; a state with FNA's totals only has neither.
+  // The county field and months for the chosen state (report.js `reportChoices`): a state with
+  // no page whose counties are in the download (Georgia) has its list on the home table's row.
   let s = first?.state_fips === startFips ? first : null;
+  const listed = new Map(nat.home.states.filter((r) => r.report).map((r) => [r.state_fips, r.report]));
   const fill = (wantUnit, wantMonth) => {
     const j = byFips.get(stateSel.value);
-    const units = s ? [...s.units].sort((a, b) => (a.name ?? a.source_unit_id).localeCompare(b.name ?? b.source_unit_id)) : [];
+    const { units, hint, months: held } = j ? reportChoices(s, { ...j, report: listed.get(j.state_fips) })
+      : { units: [], hint: "", months: nat.path.map((p) => p.month) };
     unitSel.replaceChildren(
       option("", j ? "The state as a whole" : "Choose a state first", !wantUnit),
       ...units.map((x) => option(x.source_unit_id, x.name ?? x.source_unit_id, x.source_unit_id === wantUnit)));
     unitSel.disabled = !units.length;
-    unitHint.textContent = j && !s ? `The site has FNA's statewide count for ${j.name} only, with no county or office counts.` : "";
-    const held = s ? [...Object.values(s.series).flatMap((x) => x.months.map((r) => r.month)), ...j.months.map((r) => r.month)]
-      : j ? j.months.map((r) => r.month) : nat.path.map((p) => p.month);
+    unitHint.textContent = hint;
     const months = [...new Set(held)].sort().reverse();
     monthSel.replaceChildren(option("", "Not one month, or not sure", !months.includes(wantMonth)),
       ...months.map((m) => option(m, fmtMonth(m), m === wantMonth)));
@@ -908,9 +914,10 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
 
   const current = () => {
     const j = byFips.get(stateSel.value);
-    const x = s?.units.find((v) => v.source_unit_id === unitSel.value);
+    // A county of a state with no page has no page of its own to name: the view is the home table's row.
+    const x = s?.units.find((v) => v.source_unit_id === unitSel.value) ?? listed.get(j?.state_fips)?.units.find((v) => v.source_unit_id === unitSel.value);
     const st = j?.panel_source_id;
-    const view = x ? unitHash(x.source_unit_id) : st ? `#/state/${st}` : "#/";
+    const view = x && s ? unitHash(x.source_unit_id) : st ? `#/state/${st}` : "#/";
     return {
       state: j ? { label: j.name, id: st } : null,
       unit: x ? { label: x.name ?? x.source_unit_id, id: x.source_unit_id } : null,
@@ -1124,6 +1131,31 @@ function rebuild(ctx, build) {
   }
 }
 
+// Where the reader was in each entry of the tab's history (design.md, *The pages*): render keeps
+// the scroll position and the focused link of the view it leaves, under a key it puts in that
+// entry's state, so going back or forward to the entry returns there. An entry with no key is a
+// new address, which opens at its top (or its anchor) with the keyboard at its heading.
+const SPOTS = new Map();
+let entryKey = null;
+const entryKeyOf = () => history.state?.view ?? null;
+
+/** Leave the view: remember where the reader is in it, before anything is redrawn. */
+function keepSpot() {
+  if (entryKey) SPOTS.set(entryKey, { y: window.scrollY, href: document.activeElement?.closest?.("#main a")?.getAttribute("href") ?? null });
+}
+
+/** The entry being shown: its kept spot where it has one, and a key for it where it has none. */
+function enterEntry() {
+  let key = entryKeyOf();
+  const spot = key ? SPOTS.get(key) ?? null : null;
+  if (!key) {
+    key = `v${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    history.replaceState({ ...(history.state ?? {}), view: key }, "");
+  }
+  entryKey = key;
+  return spot;
+}
+
 let renderSeq = 0;
 let lastPath = null;
 async function render({ keepScroll = false } = {}) {
@@ -1131,6 +1163,13 @@ async function render({ keepScroll = false } = {}) {
   const main = document.getElementById("main");
   const foot = document.getElementById("footer");
   const y = window.scrollY;
+  // A redraw in place keeps everything; a move to another entry keeps where the reader was in
+  // the one it leaves, and finds where they were in the one it enters, if they have been there.
+  let spot = null;
+  if (!keepScroll) {
+    keepSpot();
+    spot = enterEntry();
+  }
   hideTip();
   let ctx = { view: "home", path: "/" };
   let title = null;
@@ -1168,7 +1207,19 @@ async function render({ keepScroll = false } = {}) {
   document.title = `${title ?? "SNAP"} · SNAP county panel`;
   const target = ctx.anchor && document.getElementById(ctx.anchor);
   if (keepScroll) window.scrollTo(0, y);
-  else if (target) {
+  else if (spot) {
+    // Back or forward to a view the reader has been in: where they were, once the charts above
+    // it have drawn, and the keyboard on the link they followed from it, or else its heading.
+    requestAnimationFrame(() => window.scrollTo(0, spot.y));
+    const link = spot.href && [...main.querySelectorAll("a")].find((a) => a.getAttribute("href") === spot.href);
+    const to = link || main.querySelector("h1");
+    if (to) {
+      if (!link) to.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
+    }
+    lastPath = ctx.path;
+    return;
+  } else if (target) {
     // A chart above the target draws after this, so the scroll waits for the layout to settle.
     requestAnimationFrame(() => target.scrollIntoView());
   } else if (lastPath !== ctx.path) window.scrollTo(0, 0);
@@ -1181,6 +1232,9 @@ async function render({ keepScroll = false } = {}) {
 }
 
 function init() {
+  // The page puts each view back where the reader left it on going back or forward (render), so
+  // the browser's own restoring, made for whole documents, does not move it first.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
   initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));

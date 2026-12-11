@@ -97,7 +97,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import MEASURE_WORDS, WordsError, check_words, flag_phrase, page_name
+from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, WordsError, check_words, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -456,7 +456,7 @@ def _check_reconciliation(st: str, measure: str, months: dict[str, _Month], rec:
 
 def no_fna_series(measure: str) -> str:
     """Why a measure FNA does not publish by state has no FNA change, for `fns_change_reason`."""
-    return f"FNA publishes no count of {pages.MEASURE_WORDS[measure]['noun']} by state"
+    return f"FNA publishes no monthly count of {pages.MEASURE_WORDS[measure]['noun']} by state"
 
 
 def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] | None,
@@ -680,7 +680,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "source_unit_id": uid,
             # The page's name for the row: a source's capitals are not printed (words.page_name).
             "name": page_name(inp.unit_names.get(uid),
-                              _county_name(inp, st, county) if county and covering[county] == 1 else None),
+                              _county_name(inp, st, county) if county and covering[county] == 1 else None, uid),
             "county_fips": county,
             "county_name": _county_name(inp, st, county) if county else None,
             "member_county_fips": members,
@@ -786,7 +786,7 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
         members = sorted(feature["member_county_fips"])
         out.append({
             "units": ids,
-            "name": page_name(feature["name"], None),
+            "name": page_name(_feature_name(feature["name"], ids), None),
             "member_county_fips": members,
             "member_counties": [{"fips": f, "name": _county_name(inp, st, f)} for f in members],
             "base_month": headline["baseline_month"],
@@ -876,11 +876,10 @@ def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
 # --- links out of the page ---------------------------------------------------------------
 # A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
 # Served from a checkout, the page links the local copy; on the deploy, an archived file on
-# GitHub at the archive commit this build read, and the methods on the code repository's main
-# branch (docs/site/design.md, *Links out of the page*).
+# GitHub at the archive commit this build read, and the methods in the code repository at the
+# commit the build was made from (docs/site/design.md, *Links out of the page*).
 
 ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
-CODE_BRANCH = "main"  # the methods link names the branch, so no build names a commit GitHub may not hold
 _GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
@@ -913,17 +912,22 @@ def linked_archive_paths(docs: dict[str, Any]) -> set[str]:
     return out
 
 
-def links_block(*, code_repository: str | None, archive_repository: str | None, archive_commit: str | None,
-                archive_files: Collection[str] | None, linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
+def links_block(*, code_repository: str | None, code_commit: str | None, code_changed: Collection[str] | None,
+                archive_repository: str | None, archive_commit: str | None, archive_files: Collection[str] | None,
+                linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
     """manifest.json's `links`: `archive`, the GitHub address a path under data/raw/ is added
     to (less that prefix), `/blob/<archive commit>/`; `code`, the one a path of this repository
-    is added to, `/blob/main/`; and `archive_note`, the line the page prints beside archive
-    links that go to GitHub (`words.ARCHIVE_NOTE`), refused with a banned word like any
-    sentence. Returns it with the linked paths the archive commit does not hold as committed
-    (`archive_files`: the commit's files, less any changed in the working tree). Any such path,
-    or no archive commit, makes `archive` null: the page then links an archived file only where
-    it is served beside a local copy, never to an address that would not hold it. The deploy
-    adds `deployed` to its own copy (scripts/deploy-site.sh); the build never writes it."""
+    is added to, `/blob/<code commit>/`, the commit the build was made from, so the methods
+    linked are the ones that describe the numbers built (decided 2026-12-11); and
+    `archive_note`, the line the page prints beside archive links that go to GitHub
+    (`words.ARCHIVE_NOTE`), refused with a banned word like any sentence. Returns it with the
+    linked paths the archive commit does not hold as committed (`archive_files`: the commit's
+    files, less any changed in the working tree). Any such path, or no archive commit, makes
+    `archive` null: the page then links an archived file only where it is served beside a local
+    copy, never to an address that would not hold it. `code` is null in the same way where the
+    build was made from no commit, because git gives no code commit or tracked files differ
+    from it (`code_changed`, None where git could not say). The deploy adds `deployed` to its own copy
+    (scripts/deploy-site.sh); the build never writes it."""
     if archive_note is not None:
         try:
             check_words(archive_note, "manifest.json links.archive_note")
@@ -936,7 +940,8 @@ def links_block(*, code_repository: str | None, archive_repository: str | None, 
     if missing:
         archive = None
     code = github_repository(code_repository)
-    return ({"archive": archive, "code": f"{code}/blob/{CODE_BRANCH}/" if code else None,
+    at_commit = bool(code_commit and _COMMIT.match(code_commit)) and code_changed is not None and not code_changed
+    return ({"archive": archive, "code": f"{code}/blob/{code_commit}/" if code and at_commit else None,
              "archive_note": archive_note if archive else None}, missing)
 
 
@@ -1195,6 +1200,28 @@ def no_page_sources(inp: Inputs) -> dict[str, dict]:
     return out
 
 
+def _report_rows(inp: Inputs, st: str, source: dict) -> dict:
+    """For the report form, a source with no page whose counties are in the download
+    (`no_page_sources`, `source`): each county's id and name, by name, the months it has a
+    count on a page measure, and the form's note under the county field."""
+    rows = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null() & pl.col("measure").is_in(PAGE_MEASURES))
+    ids = rows.select("source_unit_id", "county_fips").unique()
+    units = sorted(({"source_unit_id": u, "name": page_name(inp.unit_names.get(u), inp.county_names.get(c), u) or inp.county_names.get(c) or u}
+                    for u, c in ids.iter_rows()), key=lambda x: x["name"])
+    nouns = " and ".join(MEASURE_WORDS[m]["noun"] for m in PAGE_MEASURES if m in set(rows["measure"].to_list()))
+    return {"units": units, "months": sorted(rows.filter(pl.col("value").is_not_null())["month"].unique().to_list()),
+            "note": f"The site has no page for {source['name']} yet; its {source['counties']:,} counties' {nouns} are in the download."}
+
+
+def _feature_name(name: str, ids: list[str]) -> str:
+    """A combined map feature's name, its units' names joined (site/geo.py), with each unit's
+    name corrected where words.DISPLAY_NAMES corrects it."""
+    parts = name.split(" / ")
+    if len(parts) != len(ids):
+        return name
+    return " / ".join(DISPLAY_NAMES[u][1] if u in DISPLAY_NAMES and p == DISPLAY_NAMES[u][0] else p for p, u in zip(parts, ids))
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -1210,7 +1237,7 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
         no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
-                                     "last": s["latest_month"]} for s in no_page_sources(inp).values()}
+                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_sources(inp).items()}
         return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None

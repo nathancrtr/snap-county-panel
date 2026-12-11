@@ -59,7 +59,7 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
   - `http://web.archive.org/cdx/search/cdx?url=publicdocuments.dhw.idaho.gov&matchType=domain&collapse=urlkey&output=json&filter=original:.*(8491|ElectronicFile|edoc|SNAP|Snap).*` finds **no capture of `ElectronicFile.aspx?docid=8491`**. The availability API (`http://archive.org/wayback/available?url=…ElectronicFile.aspx?docid=8491…&timestamp=20250815`) returns `"archived_snapshots": {}`.
   - The DocView page (`DocView.aspx?id=8491…`) was captured many times from 2020-10-29 to 2026-06-17, but those captures are 2 KB viewer shells with no data.
   - The old DNN site (`url=healthandwelfare.idaho.gov&matchType=domain`, filtered on `ounty|OUNTY|SNAP|nap`) holds earlier county PDFs: `Portals/0/FoodCashAssistance/FoodStamps/data_FSparticipationByCounty.pdf` (captured 2012-03-23), `…/SNAP%20by%20County.pdf` (2014-04-25), `…/SNAPbyCounty.pdf` (2016-08-04, 2017-02-16) and `…/SNAP%20By%20County%20PDF%20-%20September%202020.pdf` (2020-10-16).
-  - All of those are before the panel window, and none was opened. Nothing from January 2023 onward exists in Wayback at county level.
+  - All of those are before January 2023, and none was opened. Nothing from January 2023 onward exists in Wayback at county level.
 
 ## 6. Hazards
 

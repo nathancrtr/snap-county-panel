@@ -9,7 +9,8 @@ Publication: the monthly "Family Assistance Administration Statistical Bulletin"
 Arizona (46 bulletins, 2023-01 to 2026-10: 44 imported 2026-10-13, September 2026 on
 2026-10-25, the first from DES's new address, `files/document-center/DBME-...`, which
 `url_for_import` maps by the upper-case prefix, and October 2026 on 2026-12-03) runs above
-FNA in every month: a steady 2.2 to 3.3% on persons and households to August 2025, then
+FNA on persons in every month, and on households in every month but March 2026 (FNA's
+outlier, below): a steady 2.2 to 3.3% on persons and households to August 2025, then
 diverging, to 12.0% above on persons by June 2026, 15.9% in July and 9.8% in August, FNA's
 latest month (its preliminary and initial months are July and August). Both series bottom
 in April 2026 and rise: DES persons by 19.3% to October (435,196 to 519,229; 13.1% to
@@ -73,7 +74,7 @@ Summer EBT and no SNAP is counted. From June 2024 the same page prints each mont
 dollars, families and children; before that the footnote names P-EBT only.
 
 Checks: July 2025 GrandTotal 455,652 households, 908,989 persons, 534,918 adults,
-374,071 children, $162,481,089 issuance (matches Overstreet's 908,989). August 2026
+374,071 children, $162,481,089 issuance (matches Overstreet's 908,989, `overstreet2026`). August 2026
 GrandTotal 253,764 households, 492,065 persons, 290,771 adults, 201,294 children,
 $82,948,889.
 

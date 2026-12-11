@@ -102,13 +102,13 @@ FLAGS: dict[str, tuple[str, str]] = {
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
     "unexplained_spike": ("event", "A one-month jump or dip in every measure that the source does not explain (a jump in Wisconsin, August 2026; dips in Kansas, June 2023, May 2025 and July 2025)."),
-    "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
+    "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
     "state_funds_in_benefits": ("event", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the federal funding lapse. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("event", "Louisiana's footnote for the month: \"August REDETS & SRs were extended one month due to Tropical Storm Arthur\"."),
-    "effective_month_disputed": ("event", "Louisiana's two departments date this page of closures a month apart: the figures the Department of Health prints for October and November 2025 are the ones the Department of Children and Family Services' copy of the report printed for September and October, and its September 2025 page is in no earlier copy. Which heading is right is not known."),
+    "effective_month_disputed": ("event", "Louisiana's Department of Health has published this month's closures two ways. Its file of December 2025, like the Department of Children and Family Services' copies, prints for September and October 2025 the figures its file of July 2026 prints for October and November; its November 2025 figures are in no month of the July file, and the July file's September 2025 figures are in no earlier copy. The panel reads the July file. Which dating is right is not known."),
     # pair
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
     "fns_partial": ("pair", "The state's month is incomplete, or no row has a value for the measure that month, so its sum is not compared with FNA."),
@@ -233,7 +233,7 @@ MEASURES: dict[str, str] = {
     "households_fytd_avg": "South Carolina's fiscal-year-to-date average monthly households, as the state prints it (wrong in some issues).",
     "benefits_usd_fytd": "South Carolina's fiscal-year-to-date benefits total, as the state prints it.",
     # applications
-    "applications": "Applications received in the month (California, Louisiana; Florida counts requests for assistance); Colorado counts applications processed, by the month entered and lagged a month; Indiana does not define its count.",
+    "applications": "Applications received in the month (California, Louisiana; Florida counts requests for assistance, which may cover cash assistance and Medicaid as well as food assistance); Colorado counts applications processed, by the month entered and lagged a month; Indiana does not define its count.",
     "applications_received": "Applications received in the month.",
     "applications_processed": "Applications decided in the month.",
     "applications_approved": "Applications approved in the month.",

@@ -83,6 +83,14 @@ every later parse over a figure the panel does not publish. The named pairs
 differ: there every county prints the same dollars in two months, and the
 figure says only which of the two they belong to.
 
+October and November 2024 carry `disaster_period` on every row (MONTH_FLAGS;
+decided 2026-12-08), as Florida's November and December 2024 do. In October
+51 counties report 61 to 75 percent more households than in September and
+fall back in November, and all 51 are among the 55 counties DFCS's Hurricane
+Helene disaster SNAP flyer names (docs/sources/ga.md). The households are
+0.888 and 0.977 of FNA's in the two months. The flag asserts no cause, and
+what the October addition counts, and why FNA's is larger, is unconfirmed.
+
 A repeat in fewer than every county is not refused and nulls nothing, but
 `parse ga` reports it: any month from FIRST_MONTH in which REPEAT_SHARE or
 more of the counties (40 of 159) print the month before's households, or
@@ -124,6 +132,8 @@ MEASURES = ("households", "benefits_usd")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 PRINTED_AS = {"Dekalb": "DeKalb"}  # the table's spelling -> the Census name
 ABSENT_MONTHS = ("2023-04",)  # in no county's rows
+# Months whose rows carry a flag in every county and measure; see the docstring.
+MONTH_FLAGS: dict[str, tuple[str, ...]] = {"2024-10": ("disaster_period",), "2024-11": ("disaster_period",)}
 # Each pair of months in which every county prints the same issuance in both, and the one of the two
 # that holds the copy: the month whose dollars do not fit its own per-household figure (`fits`).
 COPIED_ISSUANCE = {("2021-11", "2021-12"): "2021-12", ("2024-04", "2024-05"): "2024-04"}
@@ -322,7 +332,7 @@ def parse(
                 values = (households, None if month in copies else usd)
                 flags = ((), ("source_defect",) if month in copies else ())
             out += [
-                StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", name, month, measure, v, f, SOURCE_ID, vintage, raw_sha256)
+                StateRow(STATE_FIPS, fips, f"{SOURCE_ID}:{fips}", name, month, measure, v, f + MONTH_FLAGS.get(month, ()), SOURCE_ID, vintage, raw_sha256)
                 for measure, v, f in zip(MEASURES, values, flags)
             ]
     return out

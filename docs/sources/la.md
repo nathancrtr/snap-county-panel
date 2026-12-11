@@ -23,9 +23,13 @@ carried `after_series_break`). The old department's site went on serving the
 participation, age and applications reports, its copies equal LDH's in every cell through
 October 2025, and no parish's count jumps between September and October (section 11). The
 ratio to FNA runs through the move (persons 1.014 in September 2025, 1.004 in October).
-The closures report is the exception: the two departments' copies date three of its pages
-a month apart, and closures effective September, October and November 2025 carry
-`effective_month_disputed` (decided 2026-12-02; section 11). Closures are statewide only and dated by the month they took effect
+The closures report is the exception: LDH has published three of its months two ways.
+Its file of December 2025, like DCFS's copies, and its file of July 2026, the one the parser
+reads, head two of the same pages a month apart; the July file's September 2025 figures are
+in no earlier copy, and the December file's November 2025 figures are in no month of the
+July file. Closures effective September, October and November 2025 keep the July file's
+values and carry `effective_month_disputed` (decided 2026-12-02). The values stay until LDH
+says which dating is right (decided 2026-12-08; section 11, issue #46). Closures are statewide only and dated by the month they took effect
 (`closure_effective_month`). Closures effective December 2025 and February 2026 print the
 same page, so both are null with `source_defect` (decided 2026-10-23). Closures effective
 September 2026 carry `redets_extended_storm`; the deferred cases came due in October, whose
@@ -312,7 +316,7 @@ redeterminations report instead, so a file's page title should be checked agains
 link text before it is parsed. LDH publishes no timeliness measure, no churn series and
 no counts of ABAWDs, exemptions or work registrants.
 
-## 11. The October 2025 move is not a series break (2026-12-01)
+## 11. The October 2025 move is not a series break (2026-12-01; the closures account 2026-12-08)
 
 The parser flagged October 2025 `series_break` from 2026-10-12 because the program changed
 agencies that month and the reporting system might have changed with it. Issue #15 asked for
@@ -342,35 +346,64 @@ parishes below. The age and applications
 reports are the same files too: DCFS's copies captured 2025-12-17 06:46:12
 (`fy2026_FS_Age.pdf`, SHA-256 `bb3dcf114585025fead97f0f3343fb02fbe30a35e80a2fd3890313d93268d1d2`;
 `fy2026_FS_Apps.pdf`, `577402a98cb10c2c39c642f1d7b1b39578fe85d4f00f61f918c1129f03f06b47`)
-equal LDH's for July to October 2025 in all 207 and 759 cells a month. The captures are not
-in the archive, which holds pipeline inputs only;
-`scripts/check_series_continuity.py la 2025-10 --la-capture <file>` repeats the comparison
-on a downloaded copy of any of the four reports.
+equal LDH's for July to October 2025 in all 207 and 759 cells a month. These captures are
+not archived, because no parser reads them (the one closures capture that is archived, LDH's
+own, is below); `scripts/check_series_continuity.py la 2025-10 --la-capture <file>` repeats
+the comparison on a downloaded copy of any of the four reports.
 
-**The closures file is not the same, and the difference is in its month headings.** DCFS's
-copies and LDH's agree on closures effective August 2025 and then date the same pages a
-month apart:
+**The closures file is not the same: LDH has published three of its months two ways.**
+DCFS's site went on serving the closures report too. The Wayback Machine holds four captures
+of DCFS's copy, and one of LDH's copy, at the address the parser reads, from before LDH's
+file of July 2026. Each figure is a page's State Total, under the effective month its
+heading gives:
 
-| Copy | Effective Aug 2025 | Sep 2025 | Oct 2025 | Nov 2025 |
-|---|---:|---:|---:|---:|
-| DCFS, captured 2025-10-06 (`bb3c0207cb26aa6ad573cd0d9b6cab68d8789135d1ebcbb03689bd8e79b442d1`) | 25,941 | | | |
-| DCFS, captured 2025-10-31 (`e13319a78b61a086b1570bdaccf63eab8f8a5cc5b60144a5299183998dd7ffcb`) | 25,941 | 23,539 | | |
-| DCFS, captured 2025-12-17 and 2026-02-14 (`cf3e9a05a213797d07ffeaabc700769380cc7bfc26cc4b6861dcd1e30c26966b`) | 25,941 | 23,539 | 23,254 | |
-| LDH, archived 2026-10-04 (`a8fd8869aed83183c15f2c0b83882ec6b1a74342fa0c3b08c3dde1428c773d7b`) | 25,941 | 26,468 | 23,539 | 23,254 |
+| Copy | Captured (UTC) | SHA-256 | Effective Aug 2025 | Sep 2025 | Oct 2025 | Nov 2025 |
+|---|---|---|---:|---:|---:|---:|
+| DCFS, www.dcfs.louisiana.gov | 2025-10-06 10:24:43 | `bb3c0207cb26aa6ad573cd0d9b6cab68d8789135d1ebcbb03689bd8e79b442d1` | 25,941 | | | |
+| DCFS, dcfs.louisiana.gov | 2025-10-31 01:37:35 | `e13319a78b61a086b1570bdaccf63eab8f8a5cc5b60144a5299183998dd7ffcb` | 25,941 | 23,539 | | |
+| DCFS, www.dcfs.louisiana.gov | 2025-12-17 06:46:06 and 2026-02-14 00:34:33 | `cf3e9a05a213797d07ffeaabc700769380cc7bfc26cc4b6861dcd1e30c26966b` | 25,941 | 23,539 | 23,254 | |
+| LDH's file of December 2025, ldh.la.gov | 2026-01-16 00:40:51 | `579f2991cf0a0ef3ceaad8d673982ce485a1cf23038fc519d10b6d35dc483275` | 25,941 | 23,539 | 23,254 | 22,012 |
+| LDH's file of July 2026, archived 2026-10-04 | | `a8fd8869aed83183c15f2c0b83882ec6b1a74342fa0c3b08c3dde1428c773d7b` | 25,941 | 26,468 | 23,539 | 23,254 |
 
-The figures are each page's State Total, and the pages match reason by reason: DCFS's
-"August Report - Closures Effective SEPTEMBER 2025" is LDH's "September Report - Closures
-Effective OCTOBER 2025", DCFS's October page is LDH's November page, and LDH's September
-page (26,468) is in no DCFS copy. Which heading is right is not known from the files. The
-panel follows LDH's file, the one the parser reads, and the closures panel's note on the
-page says so. Closures effective September, October and November 2025 carry
-`effective_month_disputed` (decided 2026-12-02): the values are as LDH prints them, the
-months are drawn and marked, and the parser names each month with its State Total (26,468,
-23,539 and 23,254) and stops if LDH's file ever prints another, so a corrected file is
-looked at before the flag is dropped. DCFS's copies end at their October page, so whether
-LDH's later pages are also a month later than DCFS would have dated them cannot be checked,
-and they carry no flag. This is a question about the labels in one report, like the page
-that file prints twice (section 8); nothing in either copy changes what a closure is.
+The capture address is
+`http://web.archive.org/web/<timestamp>id_/https://<host>/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf`.
+LDH's file of December 2025 is 172,091 bytes. The capture's response gives its original
+Last-Modified as Mon, 15 Dec 2025 18:10:31 GMT, the PDF's creation date is 2025-12-15, and LDH
+was still serving it when it was captured on 2026-01-16. LDH's file of July 2026 has
+Last-Modified Mon, 13 Jul 2026 14:12:59 GMT; every LDH fetch since 2026-10-04 has found it,
+and so has every capture the Wayback Machine serves from 2026-08-06 on. The Wayback Machine
+lists no capture of the address between 2026-01-16 and 2026-08-06. The file is cumulative and
+replaced each month, so the headings changed in one of the files between those two captures,
+and which one first held the July file's September figures is not known.
+
+The pages match reason by reason. LDH's file of December 2025 equals DCFS's copy of
+2025-12-17 for August to October. Its pages for September and October are the July file's
+pages for October and November. The July file's September figures (26,468) are in no earlier
+copy from either department, and the December file's November figures (22,012; 16,368
+procedural, 9,220 of them for a semi-annual report not completed) are in no month of the
+July file. So the two datings are two files of LDH's own, not the two departments', and
+neither file says why its headings are what they are. Which dating is right is not known
+from the files.
+
+The panel reads LDH's file of July 2026, the newest LDH fetch, and the closures panel's note
+on the page says so. Closures effective September, October and November 2025 carry
+`effective_month_disputed` (decided 2026-12-02): the values are as that file prints them,
+the months are drawn and marked, and the parser names each month with its State Total
+(26,468, 23,539 and 23,254) and stops if LDH's file ever prints another, so a changed file is
+looked at before the flag is dropped. The December file stops at November 2025, so whether
+later months moved too cannot be checked, and they carry no flag; the July file's December
+2025 page is the one it prints twice (section 8). This is a question about the labels in one
+report; nothing in either file changes what a closure is.
+
+DCFS's captures of the four reports are not archived, because no parser reads them. LDH's
+file of December 2025 is: `fetch la --wayback` stores it as
+`data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf`, because `parse la` compares it
+with the file it reads (`parse/la.py` `compare_closure_editions`). The parse takes no row from
+it, prints the months the two print differently, and stops if one of those that the panel
+publishes lacks `effective_month_disputed` (decided 2026-12-08; `AGENTS.md`, on `data/raw`).
+The values and the flag stay as they are, and LDH is to be asked which dating is right, what
+the 26,468 figures are and what became of the 22,012 figures before any number moves (decided
+2026-12-08; issue #46).
 
 **No parish's count jumps.** From the panel (`scripts/check_series_continuity.py la 2025-10 --first
 2024-07`), September to October 2025 against the 25 other pairs of consecutive months since

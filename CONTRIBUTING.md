@@ -67,15 +67,19 @@ because `in` is a Python keyword) one with partial months.
    (counties, or the state's own units), the measures and what each counts,
    the months available, the hazards (a site that refuses scripts, files
    overwritten in place, misprints), a download check of one real file, and
-   a parser brief. The existing notes show the shape.
+   a parser brief. The existing notes show the shape. A note that cites a
+   paper, an article or another outside work cites it by its key in
+   `docs/literature.md`, with an entry there written from a fetched record,
+   and `tests/test_literature.py` checks that every key cited is listed and
+   every key listed is cited.
 3. **The fetcher.** `src/snap_panel/fetch/<st>.py` stores every file through
    `fetch/archive.py` and nothing else. The archive keeps every copy it is
    given, under `data/raw/<source_id>/<fetch-date>/`, and logs each fetch's
    URL, hash and headers in `fetch_log.jsonl`. A copy whose bytes match the
    newest stored copy of the same URL is logged and not stored again. Where
    a site refuses scripts, a person downloads the files in a browser and
-   `snap-panel import <st>` moves them into the archive (Arizona and
-   Minnesota do this).
+   `snap-panel import <st>` moves them into the archive (Arizona,
+   Minnesota and Maine do this).
 4. **The parser.** `src/snap_panel/parse/<st>.py` reads the archived files
    into long rows. It refuses rather than guesses: a moved header, a label
    it does not know or a count that is not a whole number raises

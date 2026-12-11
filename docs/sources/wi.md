@@ -6,7 +6,10 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 
 Reconciled 2026-10-07; the facts below were decided 2026-10-12. Wisconsin is within 2%
 except three 2023 benefits months; August 2026 is a one-month spike in every measure,
-unexplained, and its rows carry `unexplained_spike`.
+which the state does not explain, and its rows carry `unexplained_spike`. FNA's
+initial figures for August 2026 jump with it (persons 654,525 in July to 676,440,
+households 353,585 to 361,787), and the state's sums are 0.8 and 0.3 percent above
+them.
 
 In the panel as of 2026-12-04, persons and households are within 2% of FNA in every month
 FNA has published, and no row carries `fns_gap`. The three benefits months are March, April
@@ -84,6 +87,13 @@ Persons: 2023-01 +2,005, 2023-02 +2,065, 2023-03 +711, 2023-04 +462, then 137 to
 
 ### August 2026 (unexplained, not explained away)
 
+FNA's count has the same jump (the FNA file archived 2026-12-03, July preliminary
+and August initial): persons 654,525 to 676,440 (+3.3%), households 353,585 to
+361,787 (+2.3%), benefits $117,238,738 to $132,432,776, which equals the state's
+August dollars. The state's sums of its rows rise 4.5% and 2.6% (652,967 to 682,097
+persons, 353,692 to 362,936 households), so August is 0.8% and 0.3% above FNA's. FNA
+has not yet published September. That FNA's figures carry the jump does not explain it.
+
 State Total persons 651,210 (Jun), 652,645 (Jul), **674,442 (Aug)**, 647,734 (Sep). Households 353,470, 353,604, **361,804**, 352,272. Benefits $109.05M, $117.24M, **$132.43M**, $116.16M. So the spike is one month wide in all three measures and reverts in September; it is in the file, not an artifact of the parser. Against the mean of July and September, persons are up in 44 of 80 units by more than 5% (median unit +5.1%, Milwaukee +4.5%), households up more than 5% in 3 units (median +3.3%), benefits up more than 5% in 76 units (median +16.9%), so it is broad rather than one county. The unit sum rose by about 31,600 persons against about 21,800 in the State Total, which is why the mover excess jumps. `docs/sources/wi.md` section 4 quotes the dashboard's August 2026 tiles: 356,741 AGs, Total Allotment $116.7M, Total Issuance $131.6M. The file's August benefits ($132.4M) sit near the dashboard's Total Issuance, not its Total Allotment, and the file's September ($116.2M) near the allotment; the file's August households (361,804) are 5,063 above the dashboard's 356,741. That is a reading of numbers from the note, not a confirmed cause. July 2026 benefits ($117.2M against $109.1M in June) are also high; July 2025 persons dipped 11,000 (685,340 to 674,250) and benefits $3.7M below June, then recovered in August. Decided 2026-10-12: every August 2026 row carries `unexplained_spike` until the cause is known.
 
 ### Reconciliation against FNA (`parse fns`, `parse wi`, `build`)
@@ -108,7 +118,7 @@ The parser raises `ParseError` naming the file, sheet and cell for: bytes that a
 
 ### Geography
 
-71 counties plus Menominee equal the Census 2020 list of 72 (checked against `tests/fixtures/census/national_county2020_wi.txt`). Menominee is unit `wi:55078` with `county_fips` 55078. The eight other tribal units are `wi:tribe-<slug>` with `county_fips` null. DHS prints `St.Croix` and the crosswalk aliases it to Census `St. Croix`. `crosswalk/wi.py` lists the tribal units; only Oneida Nation has member counties (Brown, Outagamie, from section 3 above), the others are empty meaning not established. Nothing is allocated.
+71 counties plus Menominee equal the Census 2020 list of 72 (checked against `tests/fixtures/census/national_county2020_wi.txt`). Menominee is unit `wi:55078` with `county_fips` 55078. The eight other tribal units are `wi:tribe-<slug>` with `county_fips` null. DHS prints `St.Croix` and the crosswalk aliases it to Census `St. Croix`. The page prints the row "St. Croix" in the county table and wherever else it names it (`site/words.py` `DISPLAY_NAMES`, decided 2026-12-11), and the notes page says the source prints "St.Croix". `crosswalk/wi.py` lists the tribal units; only Oneida Nation has member counties (Brown, Outagamie, from section 3 above), the others are empty meaning not established. Nothing is allocated.
 
 ### Open questions
 

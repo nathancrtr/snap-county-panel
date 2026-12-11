@@ -14,7 +14,13 @@ counties.
 ## In brief
 
 South Dakota (dashboard, 64 months, 2021-07 to 2026-10; 39 Wayback PDFs, 2023-01 to 2026-03,
-as the check) takes the Power BI dashboard as its series (decided 2026-10-15). The dashboard serves one live
+as the check) takes the Power BI dashboard as its series (decided 2026-10-15, confirmed
+2026-12-08). The dashboard counts under one definition from July 2021 on, so no PDF month is
+spliced into it, and its statewide persons and households are within 0.4 percent of FNA's in
+every month compared. Its inventory
+status is `confirmed`, though the report offers no file and no export, because code reaches
+the series through the dashboard's query endpoint. Montana's status rests on the same rule,
+which `AGENTS.md` states (decided 2026-12-08). The dashboard serves one live
 version of the whole series, so each `fetch sd` stores every month again and the panel's
 rows carry the date of the latest pull. No past month has been seen to change. The three
 archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,
@@ -107,7 +113,7 @@ August: persons 1.0029). The PDF's adults and children are carried for its month
 1. **2023-01 to 2026-03 (PDF, Wayback).** List captures with the CDX query in §1, filter `statuscode=200` and `<YYYY>/<Month>.pdf` names, and fetch each `id_` URL. Take the month from the `<Month> <YYYY> Data` title line and assert it matches the URL. Archive by content hash.
 2. Per line, after collapsing the spaces inside the dollar field: `^(.+?) ([\d,]+) ([\d,]+) ([\d,]+) ([\d,]+) \$ ?([\d,]+)$` → name, households, persons, adults, children, benefits_usd. `State Totals` is the state row. Assert adults + children = persons, 66 counties matched by name to Census (Oglala Lakota → 46102), and the county sums equal State Totals.
 3. **2021-07 to latest (dashboard).** POST querydata once per `BENEFIT PERIOD` with the page's filters (`RECEIVED BENEFIT='Y'`, `ELIG STATUS='E'`), grouping by `County.County Name` with distinct `CASE NUMBER` (function 2) and measure `RID`. Decode the DSR, handling the `R` and `Ø` bitmasks. Assert 66 rows and that they sum to the ungrouped statewide query. Archive the raw request and response JSON as a dated vintage, and record the model's `LastRefreshTime`.
-4. Measures: `households`, `persons`, plus from the PDF `persons_adults`, `persons_children` and `benefits_usd`. Keep PDF and dashboard as distinct sources (they differ by about 0.1 to 0.2%). For the panel, decide whether to use the dashboard for all months (one consistent, revised vintage covering the July 2025 baseline through September 2026) or the PDFs to March 2026 plus the dashboard after.
+4. Measures: `households`, `persons`, plus from the PDF `persons_adults`, `persons_children` and `benefits_usd`. Keep PDF and dashboard as distinct sources (they differ by about 0.1 to 0.2%). The panel uses the dashboard for every month (In brief).
 5. Optional: `ABAWD STATUS` by county from the same model, once the codes are documented.
 
 ## Pipeline (built 2026-10-15)
@@ -164,9 +170,8 @@ and statewide dashboard queries of the 2026-10-15 pull.
   in August 2023 (21 households, 25). Every county of 2,000 persons or more
   is within 1.2% (Brown, June 2025: 2,741 and 2,774).
   **This is wider than the 0.13% section 6 found from one month, and has
-  county sign flips and multi-percent gaps, which the build brief named as
-  the condition to stop and record; it is recorded here, and the dashboard
-  remains the series.**
+  county sign flips and multi-percent gaps. The dashboard remains the series
+  (In brief).**
 - **FNA settles which count is the published one.** The PDF's State Totals
   equal FNA persons in 38 of 39 months and FNA households in 37. The
   exceptions are October 2024 households (FNA 37,751, PDF 37,794) and

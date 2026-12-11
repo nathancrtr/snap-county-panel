@@ -269,10 +269,16 @@ What a reader of that panel should know:
   month with no sheet, an unknown sheet name. A blank count would be null
   with `not_reported`. Flags used: `state_total`, `component_mismatch`,
   `not_reported`; no new flags.
-- Reconciliation does not apply (FNA publishes no ABAWD count). `build`
-  gives the same NC reconciliation table as before the ABAWD rows: 90
-  month-measures, 2 `fns_gap` (October 2024 persons and households), 6
-  `fns_missing`.
+- Reconciliation does not apply: FNA publishes no monthly count of ABAWDs by
+  state. Its annual *Characteristics of SNAP Households: Fiscal Year 2024*
+  prints, in Table B.15 ("Distribution of participants by disability status
+  and by state"), columns headed "Adults age 18-52 without a disability in
+  childless households" and "Adults age 18-52 without a disability not
+  subject to work requirements or a time limit", in thousands, estimated for
+  the year from its quality-control sample. Neither column is headed
+  ABAWDs, and neither is monthly. `build` gives the same NC reconciliation table as before the ABAWD
+  rows: 90 month-measures, 2 `fns_gap` (October 2024 persons and
+  households), 6 `fns_missing`.
 - July 2025 statewide: 20,797 active, 5,209 closed.
 - The series, statewide active: about 2,100 to 2,700 a month in 2021; 0 to
   23 from January 2022 to June 2023 (0 in January 2023); 94,084 in July

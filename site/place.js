@@ -1,16 +1,18 @@
 // Where a time chart's labels go (docs/site/design.md, *Charts*): the shutdown band's and each
-// rule's, above the plot. This reads no page, so tests/test_site_charts.py runs it under Node.
+// rule's, above the plot, and how far its time axis runs. This reads no page, so
+// tests/test_site_charts.py runs it under Node.
 
 /**
- * labels: [{text, a, b, kind: "band" | "rule", rule}], where a and b are the label's x span on
- * the chart (a rule's a and b are its x); ruleAts: [{x}], every rule on the chart; width: the
+ * labels: [{text, a, b, kind: "band" | "rule", rule, mark}], where a and b are the label's x
+ * span on the chart (a rule's a and b are its x) and a marked span's label carries its `mark`; ruleAts: [{x}], every rule on the chart; width: the
  * chart's; left: the plot's left edge; textWidth(text): a label's width in pixels.
  *
  * Labels go in the row just above the plot where they fit without meeting another label,
  * leaving the frame or lying across another rule. That row is level with the y axis's top
  * label, so a label there starts at or right of the plot's left edge: a rule on the edge takes
  * its label on its right. One that fits nowhere goes a row up and its rule is drawn up to it
- * (the rule's `lift`), so the two read as one. Returns the placed labels, each {x, anchor,
+ * (the rule's `lift`), so the two read as one; a marked span's outline is drawn up to it the
+ * same way (the mark's `lift`). Returns the placed labels, each {x, anchor,
  * text, w, row}, and the highest row used.
  */
 export function placeLabels({ labels, ruleAts, width, left, textWidth }) {
@@ -61,7 +63,24 @@ export function placeLabels({ labels, ruleAts, width, left, textWidth }) {
     upper.push({ row, span: spanOf(o) });
     placed.push({ ...o, row });
     if (l.rule) l.rule.lift = Math.max(l.rule.lift ?? 0, row);
+    if (l.mark) l.mark.lift = Math.max(l.mark.lift ?? 0, row);
     topRow = Math.max(topRow, row);
   }
   return { placed, topRow };
+}
+
+const HALF_MONTH = 15 * 864e5;
+const PAD = 3 * 864e5;
+
+/**
+ * A time chart's x domain: half a month either side of its first and last months, widened to
+ * hold any point drawn at a date of its own (North Carolina's weeks, each at its last day, the
+ * newest past the middle of its month) with three days to spare. start, end: "YYYY-MM"; dates:
+ * the points' Dates.
+ */
+export function timeDomain(start, end, dates = []) {
+  const at = (m) => Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 1);
+  const lo = Math.min(at(start) - HALF_MONTH, ...dates.map((d) => +d - PAD));
+  const hi = Math.max(at(end) + HALF_MONTH, ...dates.map((d) => +d + PAD));
+  return [new Date(lo), new Date(hi)];
 }

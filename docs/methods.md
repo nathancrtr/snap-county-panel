@@ -380,9 +380,13 @@ of FNA's and its households 0.972 to 0.993; the households are the report's
 column `CountOfCase_Ct`, which it does not describe. From July
 2025 to June 2026 the state's households fall 8.5 percent and FNA's 7.8
 percent. In October 2024, 51 counties report 61 to 75 percent more
-households than the month before and fall back in November. FNA's total
-rises further that month, to 12.6 percent above the state's, the widest gap
-in the series, and the cause is unconfirmed. April 2023 is missing from the
+households than the month before and fall back in November. All 51 are
+among the 55 counties that the state's flyer for disaster SNAP after
+Hurricane Helene names. FNA's total rises further that month, to 12.6
+percent above the state's, the widest gap in the series, and the cause is
+unconfirmed. October and November 2024 carry `disaster_period`, as
+Florida's November and December 2024 do, and the flag asserts no cause.
+April 2023 is missing from the
 report and is null in every county. In November and December 2021, and
 again in April and May 2024, every county prints the same dollars in both
 months. The report's statewide dollars-per-household figure, which in 77
@@ -472,8 +476,13 @@ virtual office that has no parish. The program moved to the state's
 Department of Health in October 2025, and the published series runs through
 the move unchanged. It matches FNA to within 2 percent except November 2025
 (the funding lapse) and March 2026. Its closures report is the one file
-the two departments' copies date differently: the closures printed for
-September to November 2025 carry `effective_month_disputed`.
+the Department of Health has published two ways for three months. Its file
+of December 2025, like the old department's copies, and its file of July
+2026, which the panel reads, head two of the same pages a month apart; the
+July file's September 2025 figures are in no earlier copy, and the December
+file's November 2025 figures are in no month of the July file. Closures
+effective September to November 2025 keep the July file's values and carry
+`effective_month_disputed` until the Department says which dating is right.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
@@ -684,7 +693,8 @@ County's row.
 
 **Wisconsin** matches FNA to within 2 percent in every month. August 2026
 is a one-month jump in every measure that the state does not explain, and
-its rows carry `unexplained_spike`. Its eight tribal units other than
+its rows carry `unexplained_spike`. FNA's initial figures for August 2026
+jump too, and stay within 1 percent of the state's. Its eight tribal units other than
 Menominee, whose reservation is a county of its own, have no county.
 
 ## Against earlier work
