@@ -876,11 +876,10 @@ def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
 # --- links out of the page ---------------------------------------------------------------
 # A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
 # Served from a checkout, the page links the local copy; on the deploy, an archived file on
-# GitHub at the archive commit this build read, and the methods on the code repository's main
-# branch (docs/site/design.md, *Links out of the page*).
+# GitHub at the archive commit this build read, and the methods in the code repository at the
+# commit the build was made from (docs/site/design.md, *Links out of the page*).
 
 ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
-CODE_BRANCH = "main"  # the methods link names the branch, so no build names a commit GitHub may not hold
 _GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
@@ -913,17 +912,22 @@ def linked_archive_paths(docs: dict[str, Any]) -> set[str]:
     return out
 
 
-def links_block(*, code_repository: str | None, archive_repository: str | None, archive_commit: str | None,
-                archive_files: Collection[str] | None, linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
+def links_block(*, code_repository: str | None, code_commit: str | None, code_changed: Collection[str] | None,
+                archive_repository: str | None, archive_commit: str | None, archive_files: Collection[str] | None,
+                linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
     """manifest.json's `links`: `archive`, the GitHub address a path under data/raw/ is added
     to (less that prefix), `/blob/<archive commit>/`; `code`, the one a path of this repository
-    is added to, `/blob/main/`; and `archive_note`, the line the page prints beside archive
-    links that go to GitHub (`words.ARCHIVE_NOTE`), refused with a banned word like any
-    sentence. Returns it with the linked paths the archive commit does not hold as committed
-    (`archive_files`: the commit's files, less any changed in the working tree). Any such path,
-    or no archive commit, makes `archive` null: the page then links an archived file only where
-    it is served beside a local copy, never to an address that would not hold it. The deploy
-    adds `deployed` to its own copy (scripts/deploy-site.sh); the build never writes it."""
+    is added to, `/blob/<code commit>/`, the commit the build was made from, so the methods
+    linked are the ones that describe the numbers built (decided 2026-12-11); and
+    `archive_note`, the line the page prints beside archive links that go to GitHub
+    (`words.ARCHIVE_NOTE`), refused with a banned word like any sentence. Returns it with the
+    linked paths the archive commit does not hold as committed (`archive_files`: the commit's
+    files, less any changed in the working tree). Any such path, or no archive commit, makes
+    `archive` null: the page then links an archived file only where it is served beside a local
+    copy, never to an address that would not hold it. `code` is null in the same way where the
+    build was made from no commit, because git gives no code commit or tracked files differ
+    from it (`code_changed`, None where git could not say). The deploy adds `deployed` to its own copy
+    (scripts/deploy-site.sh); the build never writes it."""
     if archive_note is not None:
         try:
             check_words(archive_note, "manifest.json links.archive_note")
@@ -936,7 +940,8 @@ def links_block(*, code_repository: str | None, archive_repository: str | None, 
     if missing:
         archive = None
     code = github_repository(code_repository)
-    return ({"archive": archive, "code": f"{code}/blob/{CODE_BRANCH}/" if code else None,
+    at_commit = bool(code_commit and _COMMIT.match(code_commit)) and code_changed is not None and not code_changed
+    return ({"archive": archive, "code": f"{code}/blob/{code_commit}/" if code and at_commit else None,
              "archive_note": archive_note if archive else None}, missing)
 
 

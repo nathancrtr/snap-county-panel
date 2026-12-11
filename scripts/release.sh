@@ -14,6 +14,10 @@
 #     --draft, which is for trying the script from a branch);
 #   - data/site/built-from.json names HEAD, so the assets are what the code
 #     at the tag builds (scripts/refresh-site-data.sh writes it);
+#   - data/site/manifest.json's links name the code repository at HEAD and
+#     the archive at the commit HEAD pins, as deploy-site.sh requires, so the
+#     released manifest sends the methods link to the methods of the commit
+#     the release is of (scripts/check_manifest_links.py);
 #   - CITATION.cff's `version` is the release's, YYYY.MM.DD of today, and its
 #     `date-released` is today; the tag is v<version> and must not exist.
 # Assets: panel.parquet, dictionary.json, manifest.json, fetch_log.jsonl,
@@ -30,6 +34,7 @@
 
 set -euo pipefail
 
+HERE="$(cd "$(dirname "$0")" && pwd)"  # before the cd below, which a relative $0 does not survive
 # The main checkout: the parent of the git directory every worktree of this clone shares.
 REPO="${REPO:-$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")}"
 DRAFT=0
@@ -63,6 +68,9 @@ built="$(sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' data/site/built-from.json
 for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl national.json; do
   [ -s "data/site/$f" ] || fail "data/site/$f is missing; the build predates \`site data\` publishing the downloads"
 done
+pinned="$(git rev-parse HEAD:data/raw)" || fail "HEAD pins no archive commit at data/raw"
+python3 "$HERE/check_manifest_links.py" data/site/manifest.json "$head" "$pinned" \
+  || fail "data/site/manifest.json's links do not name the code repository at HEAD ${head:0:7} and the archive at the commit HEAD pins, ${pinned:0:7}; run scripts/refresh-site-data.sh"
 
 # --- the version --------------------------------------------------------------
 today="$(date +%Y.%m.%d)"
