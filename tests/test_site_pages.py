@@ -1474,6 +1474,29 @@ def test_the_row_of_withheld_counts_is_said_as_withheld_counts_and_compared_with
     assert other["sentence"].startswith("100 people were in Alabama's Specialty row") and other["index"] is not None
 
 
+def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and_said_in_the_notes(monkeypatch):
+    # Illinois's "St. Clari County FCRC": the source's misspelling, kept in the row's id, printed
+    # corrected on every page, in the search and in the other office's label, and said in the notes.
+    monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("North Office", "Nord Office"))
+    built = _build(_inputs(), ALL)
+    names = {u["source_unit_id"]: u["name"] for u in built["states/ye.json"]["units"]}
+    assert names == {"ye:a": "Nord Office", "ye:b": "South Office"}
+    assert "North Office" not in json.dumps(built["states/ye.json"]["page"]) and "North Office" not in json.dumps(built["units/ye/b.json"])
+    assert built["units/ye/a.json"]["page"]["title"] == "Nord Office"
+    assert {e["name"] for e in built["search.json"]["entries"] if e.get("source_unit_id", "").startswith("ye:")} == {"Nord Office", "South Office"}
+    notes = {e["id"]: e for e in _section(built["notes.json"], "ye")["standing"]}
+    assert notes["ye-names"]["text"] == "These pages print Nord Office where the source prints “North Office”."
+    # A source that no longer prints the name listed stops the build, so the note is never false.
+    monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("Nrth Office", "Nord Office"))
+    with pytest.raises(words.WordsError, match="DISPLAY_NAMES corrects ye:a's name 'Nrth Office', and the source now prints 'North Office'"):
+        _build(_inputs(), ["ye"])
+    # A combined map feature's name corrects the part that is the row's.
+    monkeypatch.setitem(words.DISPLAY_NAMES, "il:065", ("Madions County Granite City FCRC", "Madison County Granite City FCRC"))
+    from snap_panel.site.data import _feature_name
+    assert _feature_name("Madions County Granite City FCRC / Madison County East Alton FCRC", ["il:065", "il:115"]) == (
+        "Madison County Granite City FCRC / Madison County East Alton FCRC")
+
+
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 
 

@@ -461,13 +461,43 @@ def _title_word(word: str, first: bool) -> str:
     return "-".join(part[:1].upper() + part[1:].lower() for part in word.split("-"))
 
 
-def page_name(source: str | None, county_name: str | None) -> str | None:
+# The page's name for a row whose source name is misspelled or opaque (decided 2026-12-11):
+# source_unit_id -> (the name the source prints, the name the pages print). The row's id keeps
+# the source's spelling and the panel keeps no name; each state's notes say what the page
+# corrects (`corrected_names`), and so do docs/sources/il.md, wi.md and oh.md. A source name
+# that is no longer the one listed stops the build (`page_name`), so a spelling the source fixes
+# or changes is looked at before the notes say something false of it.
+DISPLAY_NAMES: dict[str, tuple[str, str]] = {
+    "il:111": ("St. Clari County FCRC", "St. Clair County FCRC"),
+    "il:065": ("Madions County Granite City FCRC", "Madison County Granite City FCRC"),
+    "wi:55109": ("St.Croix", "St. Croix"),
+    "oh:def_paulding": ("Def/Paulding", "Defiance and Paulding"),
+}
+
+
+def corrected_names(uids: list[str]) -> str | None:
+    """The notes' sentence on the names the pages correct among a state's rows, or None."""
+    fixed = [DISPLAY_NAMES[u] for u in uids if u in DISPLAY_NAMES]
+    if not fixed:
+        return None
+    first, *rest = [f"{page} where {'the source' if i == 0 else 'it'} prints “{source}”" for i, (source, page) in enumerate(fixed)]
+    return f"These pages print {words_list([first, *rest])}."
+
+
+def page_name(source: str | None, county_name: str | None, uid: str | None = None) -> str | None:
     """The name the page prints for a row. A source that spells its rows in capitals (Colorado,
     Minnesota, Missouri, Mississippi, New Jersey) is not printed in capitals: a row that is one
     whole county takes the county's Census name ("ADAMS" -> "Adams County", "HINDS COUNTY DHS
     250+251+252" -> "Hinds County"), and any other row is put in title case, its small words in
     lower case and Roman numerals and acronyms as printed ("MILLE-LACS-BAND TRIBE" ->
-    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed."""
+    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed. A row
+    DISPLAY_NAMES names (uid) takes the name it gives, and the source must print the one listed."""
+    if uid in DISPLAY_NAMES:
+        printed, name = DISPLAY_NAMES[uid]
+        if source != printed:
+            raise WordsError(f"site/words.py DISPLAY_NAMES corrects {uid}'s name {printed!r}, and the source now prints {source!r}; "
+                             f"update the entry and the state's note")
+        return name
     if not source or not any(c.isalpha() for c in source) or source != source.upper():
         return source
     if county_name:

@@ -77,6 +77,11 @@ list of consolidated offices.
   record the office set per month and flag additions or removals.
 - Office names contain typos that vary by month ("Madions County Granite City FCRC",
   "St. Clari County FCRC" in June 2026); key on `Office Number`, not name.
+  The page prints those two as "St. Clair County FCRC" and "Madison County Granite City
+  FCRC" wherever it names them, the label of the other Madison County office included
+  (`site/words.py` `DISPLAY_NAMES`, decided 2026-12-11), and the notes page says so. The
+  units' ids keep the office numbers and the panel keeps no name. The build stops when the
+  latest month's spelling is no longer the one listed.
 - Whether `SPECIALTY OFFICES` persons are inside `TOTAL STATE` (they are: downstate +
   Cook + specialty = total in July 2025) matters for FNA reconciliation; specialty
   offices have no county.

@@ -44,7 +44,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, corrected_names, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
     JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
@@ -3163,6 +3163,9 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
     if facts.gone:
         standing.append({"id": f"{st}-no-count", "title": "A row with no count" if len(facts.gone) == 1 else "Rows with no count",
                          "text": " ".join(facts.gone)})
+    renamed = corrected_names([u["source_unit_id"] for u in doc["units"]])
+    if renamed:
+        standing.append({"id": f"{st}-names", "title": "How these pages print some names", "text": renamed})
     omit = set(notes.get("notes_omit") or [])
     unknown = sorted(omit - {s["id"][len(st) + 1:] for s in standing})
     if unknown:

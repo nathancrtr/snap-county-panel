@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- The page corrects four names the source misspells or abbreviates: Illinois's St. Clair County FCRC and Madison County Granite City FCRC (printed "St. Clari" and "Madions"), Wisconsin's St. Croix ("St.Croix") and Ohio's Defiance and Paulding ("Def/Paulding"). The search finds the corrected names, each state's notes say what the source prints, and unit ids keep the source's spelling.
 - Connecticut's Unknown and Out of State pages say they are from the Department of Social Services' data, which prints each as its own row, where they said they were summed from towns' counts, and the Unknown page names its one file once above its month table, as Connecticut's other pages do, where it repeated the file on all 46 rows.
 - Massachusetts's Suppressed Counts page says withheld counts where it said people ("Massachusetts's withheld counts of people summed to 1,024 in September 2026"), in its sentences and its chart's title, and no longer offers a view compared with Massachusetts or the state's changes beside its own.
 - A county's month table, which prints every measure, notes every measure's flags, naming the measures a note is about where not all carry it (Missouri's adults and children in April 2025, New York City's households in July 2005), where it noted only the measure the page opened on.
