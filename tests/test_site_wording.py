@@ -45,14 +45,14 @@ def test_new_jersey_says_which_side_of_fna_its_baseline_month_is(site):
     since = {m: [_pct(r) for k, r in _months(doc, m).items() if k >= "2025-01" and r["fns_value"]] for m in MEASURES}
     for m in MEASURES:
         assert _pct(_months(doc, m)["2025-07"]) < -2, m
-    # People: "3.2 below since", true only while every month from January 2025 is below FNA's.
+    # People: "3.2 percent below since", true only while every month from January 2025 is below FNA's.
     assert all(p < 0 for p in since["persons"])
-    assert "3.2 below since" in _short(doc, "persons")
+    assert "3.2 percent below since" in _short(doc, "persons")
     # Households: some months since 2025 are a little above FNA's, so the sentence gives a bound
     # either way and names July 2025's side, not "below since".
     assert any(p > 0 for p in since["households"]) and all(abs(p) <= 2.5 for p in since["households"])
     short = _short(doc, "households")
-    assert "within 2.5 percent since, 2.5 below in July 2025" in short and "below since" not in short
+    assert "within 2.5 percent since, 2.5 percent below in July 2025" in short and "below since" not in short
 
 
 @real
