@@ -172,6 +172,24 @@ def test_only_the_copy_of_each_pair_is_null_with_source_defect(rows):
     assert all(r.value is None for r in rows if "source_defect" in r.flags)
 
 
+def test_helene_months_are_flagged(rows):
+    # Decided 2026-12-08: every row of October and November 2024, in both measures, and no other month.
+    # Read by eye from the fixture's JSON: Richmond (13245), one of the 51 counties that rise in October,
+    # prints 20,038 households in September 2024 ({"C":[11,202503,20038,7990143,388,...]}), 32,438 in
+    # October ({"C":[2,202504,32438,10874245,374,...]}) and 20,747 in November ({"C":[1,202505,20747,
+    # 8312149,...]}). Fulton, which does not rise, carries the flag all the same: it is on the month.
+    for month in ("2024-10", "2024-11"):
+        for unit in (APPLING, FULTON, WORTH, "ga:13245"):
+            for measure in ("households", "benefits_usd"):
+                assert _one(rows, unit, measure, month).flags == ("disaster_period",), (unit, measure, month)
+    flagged = [r for r in rows if "disaster_period" in r.flags]
+    assert {r.month for r in flagged} == {"2024-10", "2024-11"}
+    assert len(flagged) == 159 * 2 * 2
+    assert [_one(rows, "ga:13245", "households", m).value for m in ("2024-09", "2024-10", "2024-11")] == [20038, 32438, 20747]
+    for month in ("2024-09", "2024-12"):
+        assert _one(rows, FULTON, "households", month).flags == () and _one(rows, "ga:13245", "benefits_usd", month).flags == ()
+
+
 def test_a_whole_figure_fits_within_half_a_dollar_and_an_unrounded_one_within_a_cent():
     fits = parse_ga_module.fits
     # $382,500 over 1,000 households is $382.50 exactly: both neighboring dollars fit.
