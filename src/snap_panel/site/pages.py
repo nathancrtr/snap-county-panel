@@ -2363,7 +2363,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     for r in unit_doc["months"]:
         if r["archive_path"]:
             paths_of[r["month"]].add(r["archive_path"])
-    by_month = {m: [entry[p] for p in sorted(paths_of.get(m, ()))] for m in counted_months}
+    # A row with no count in any month (Connecticut's Unknown) is named once by the files of every month.
+    by_month = {m: [entry[p] for p in sorted(paths_of.get(m, ()))] for m in counted_months or paths_of}
     table = every_measure_table(measures, by_measure, raw, counted_of, held_of, series_once, f"{title}'s")
     return {
         "title": title,
@@ -2377,7 +2378,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         "month_notes_csv": table["month_notes_csv"],
         "months_note": table["months_note"],
         "facts": facts,
-        "source_sentence": state_page["row_source"],
+        # A row that is no place (Connecticut's Unknown and Out of State) is no sum of towns.
+        "source_sentence": (notes.get("row_source_not_places") if not unit_doc["is_place"] else None) or state_page["row_source"],
         "files_once": files_once([paths for _, paths in sorted(by_month.items())]),
         "band": dict(SHUTDOWN),
         "notes_link": state_page["notes_link"],

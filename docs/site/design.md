@@ -388,7 +388,10 @@ In order: the breadcrumb and the name, the row's label where it has one,
 the measure control, the opening sentences (the count, its changes and the
 state's beside them), one sentence saying where the count comes from
 ("From the Department of Economic Security's monthly statistical
-bulletin.", the data's `source_sentence`) and the link to the state's
+bulletin.", the data's `source_sentence`; for a row that is no place,
+`row_source_not_places` in `state-notes.yaml` where the state's sentence
+would misdescribe it, as for Connecticut's Unknown and Out of State rows,
+which are the dataset's own and no sum of towns) and the link to the state's
 notes, the chart, which shows the count and, under "Compared with
 <state>", the row and the state each indexed to 100 at the data's base
 month (where the data carries the index), the
@@ -1147,7 +1150,8 @@ not drawn in the two months in which a county's row is a copy."
       `label`, `state`,
       `opens_on`, `measures`, `facts`, `source_sentence` (where the row's
       count comes from, in one sentence: the state's `row_source`),
-      `files_once` (as a state's, for the row's own table), `band`,
+      `files_once` (as a state's, for the row's own table, read over every
+      month where the row has no count in any), `band`,
       `notes_link`, `notes_anchor`, and `by_measure`: `headline` (as a
       state's, with `state_changes`, the state's changes over the same
       months), `sentence` (the opening sentences: the count and its month,

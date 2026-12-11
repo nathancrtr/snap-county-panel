@@ -69,6 +69,9 @@
 # Department of Human Services' monthly pages by servicing office."), where it
 # cannot be read off the line under the state's name, which gives every other
 # state's (the words after its last ", from ").
+# `row_source_not_places`: the same for the rows that are no place, where
+# `row_source` would misdescribe them (Connecticut's Unknown and Out of State
+# rows are the dataset's own, not sums of towns).
 # `panel_short`: per extra panel, the note under its chart, 25 words at most,
 # and `about`, the number of the `panels` note it shortens (or `not_drawn`),
 # which is the paragraph of the notes page it links to.
@@ -210,6 +213,7 @@ ct:
   source: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov, plus an Out of State row and an Unknown row, which have no region."
   subtitle: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov."
   row_source: "Summed from its towns' counts in the Department of Social Services' monthly data on data.ct.gov."
+  row_source_not_places: "From the Department of Social Services' monthly data on data.ct.gov, which prints this row as its own."
   ratio: "Connecticut's count is of recipients who received benefits in the month and runs up to 1.8 percent above FNA, with no month flagged; the dataset has no household count."
   series: "The Department refreshes its newest three months each time it publishes, so the latest months here can still change."
   rows: {one: planning region, many: planning regions}

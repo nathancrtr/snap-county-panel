@@ -1969,6 +1969,13 @@ def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source(
     assert pages.row_source("One borough.") is None and site_all()["states/yb.json"]["page"]["row_source"] is None
     notes = {**P_NOTES, "yb": {**P_NOTES["yb"], "row_source": "From the borough's report."}}
     assert _build(_inputs(notes=notes), ["yb"])["units/yb/013.json"]["page"]["source_sentence"] == "From the borough's report."
+    # A row that is no place takes the sentence given for such rows where there is one
+    # (Connecticut's Unknown row is the dataset's own, not a sum of towns); the counties keep theirs.
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "row_source": "Summed from the department's town counts.",
+                               "row_source_not_places": "From the department's report, which prints this row as its own."}}
+    built = _build(_inputs(notes=notes), ["ya"])
+    assert built["units/ya/900.json"]["page"]["source_sentence"] == "From the department's report, which prints this row as its own."
+    assert built["units/ya/001.json"]["page"]["source_sentence"] == "Summed from the department's town counts."
 
 
 def _unit(uid, name, county=None, county_name=None, members=(), place=True):
@@ -2923,7 +2930,7 @@ def test_every_panel_state_has_a_short_sentence_within_its_limits():
         if n.get("subtitle"):
             assert n["subtitle"].split()[0] == n["source"].split()[0] and len(n["subtitle"].split()) <= 30, st
             assert set(re.findall(r"\d+(?:\.\d+)?", n["subtitle"])) <= figures, st
-        for field in ("subtitle", "row_source"):
+        for field in ("subtitle", "row_source", "row_source_not_places"):
             if n.get(field):
                 words.check_words(n[field], f"{st}.{field}")
                 assert n[field].endswith(".") and ";" not in n[field], (st, field)
@@ -3256,6 +3263,11 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     assert states["tx"]["row_source"] == "From the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
     assert states["mo"]["row_source"] == "From the Family Support Division's monthly management report."
     assert real_site["units/az/04013.json"]["page"]["source_sentence"] == states["az"]["row_source"]
+    # Connecticut's Unknown and Out of State rows are the dataset's own rows, not sums of towns,
+    # and the Unknown row, with no count in any month, names its one file once as the others do.
+    for uid in ("unknown", "out_of_state"):
+        assert "towns" not in real_site[f"units/ct/{uid}.json"]["page"]["source_sentence"], uid
+    assert real_site["units/ct/unknown.json"]["page"]["files_once"]["paths"] == real_site["units/ct/09110.json"]["page"]["files_once"]["paths"]
 
 
 def _undirected_events(built: dict) -> list[tuple[str, str]]:
