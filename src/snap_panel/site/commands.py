@@ -205,8 +205,7 @@ def cmd_data(args: argparse.Namespace) -> int:
 
     from snap_panel.site.data import (
         SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
-        links_block,
-        missing_archive_paths, no_page_sources,
+        links_block, missing_archive_paths, no_page_sources,
     )
     from snap_panel.site.words import ARCHIVE_NOTE
     from snap_panel.site.geo import feature_properties
