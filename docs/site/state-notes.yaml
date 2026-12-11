@@ -74,9 +74,11 @@
 # rows are the dataset's own, not sums of towns).
 # `event_words`: per flag, the sentence a state's notes print under a dated
 # event, in place of the glossary's words where those are another state's
-# facts or say no more than the event's heading (Wisconsin's August 2026).
-# The build refuses an event whose text says no more than its heading, and a
-# flag here the state's notes list no event for.
+# facts or say no more than the event's heading (Wisconsin's August 2026,
+# Kansas's three dips). It says what the heading lacks and prints no figure
+# but a month or year, since nothing checks one against the panel. The build
+# refuses an event whose text says no more than its heading, a figure here,
+# and a flag here the state's notes list no event for.
 # `panel_short`: per extra panel, the note under its chart, 25 words at most,
 # and `about`, the number of the `panels` note it shortens (or `not_drawn`),
 # which is the paragraph of the notes page it links to.
@@ -334,6 +336,8 @@ ks:
   source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
   ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
+  event_words:
+    unexplained_spike: "In each of the three, nearly every large county fell into the month and rose out of it. July 2025 is the baseline month, so the pages print no change from it for Kansas or its counties."
   ratio_check:
     both:
       - {upto: 0.2, to: "2020-12"}
@@ -744,7 +748,7 @@ wi:
   notes_omit: [series]
   statewide_reason: "The state's file says a person who moves within a month may be counted in more than one county or tribe and is counted once statewide, so the sum of its rows may be greater than its State Total."
   event_words:
-    unexplained_spike: "Wisconsin's count of people rose 4.5 percent in August 2026, to 682,097, and fell back in September. FNA's count rose 3.3 percent the same month, to 676,440, so the two stay within 1 percent of each other. The source gives no reason for the jump."
+    unexplained_spike: "Wisconsin's counts of people, households and benefit dollars all rose in August 2026, and all three fell back in September to below July's."
   not_places: {"wi:tribe-bad-river": &wi_tribe "not a county; a tribe the state reports in a row of its own", "wi:tribe-lac-courte-oreilles": *wi_tribe, "wi:tribe-lac-du-flambeau": *wi_tribe, "wi:tribe-oneida-nation": *wi_tribe, "wi:tribe-potawatomi": *wi_tribe, "wi:tribe-red-cliff": *wi_tribe, "wi:tribe-sokaogon-tribe": *wi_tribe, "wi:tribe-stockbridge-munsee": *wi_tribe}
   short:
     persons: &wi_short

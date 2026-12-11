@@ -1458,6 +1458,10 @@ def test_a_flag_of_the_whole_series_no_cell_prints_is_said_once_on_a_rows_page()
     counted = {r["month"] for r in built["units/ya/003.json"]["months"] if r["measure"] == "persons" and r["value"] is not None}
     assert all("Includes state-funded food assistance (people)" in page["month_notes_csv"][m]
                for m in counted)
+    # A flag some counted month lacks is not the whole series's, and is not said once.
+    ya_gap = {**ya, "ya:003": (ya["ya:003"][0], {**ya["ya:003"][1], "2025-09": (260, ())})}
+    page = _build(_inputs(ya=ya_gap), ["ya"])["units/ya/003.json"]["page"]
+    assert "state-funded" not in (page["by_measure"]["persons"]["months_note"] or "") and "state-funded" not in (page["months_note"] or "")
 
 
 def test_the_row_of_withheld_counts_is_said_as_withheld_counts_and_compared_with_no_one():
@@ -1486,16 +1490,21 @@ def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and
     assert built["units/ye/a.json"]["page"]["title"] == "Nord Office"
     assert {e["name"] for e in built["search.json"]["entries"] if e.get("source_unit_id", "").startswith("ye:")} == {"Nord Office", "South Office"}
     notes = {e["id"]: e for e in _section(built["notes.json"], "ye")["standing"]}
-    assert notes["ye-names"]["text"] == "These pages print Nord Office where the source prints “North Office”."
+    assert notes["ye-names"]["text"] == "These pages print Nord Office where the source's latest report prints “North Office”."
     # A source that no longer prints the name listed stops the build, so the note is never false.
     monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("Nrth Office", "Nord Office"))
     with pytest.raises(words.WordsError, match="DISPLAY_NAMES corrects ye:a's name 'Nrth Office', and the source now prints 'North Office'"):
         _build(_inputs(), ["ye"])
-    # A combined map feature's name corrects the part that is the row's.
-    monkeypatch.setitem(words.DISPLAY_NAMES, "il:065", ("Madions County Granite City FCRC", "Madison County Granite City FCRC"))
-    from snap_panel.site.data import _feature_name
-    assert _feature_name("Madions County Granite City FCRC / Madison County East Alton FCRC", ["il:065", "il:115"]) == (
-        "Madison County Granite City FCRC / Madison County East Alton FCRC")
+    # A combined map feature's name corrects the part that is the row's, in the `combined` the
+    # map reads (site/app.js mapSection `nameOf`: a combined feature's tooltip and keyboard words
+    # are `bm.combined[].name`), not only the state file's own list.
+    monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("North Office", "Nord Office"))
+    feature = {"units": ["ye:a", "ye:b"], "name": "North Office / South Office", "county_fips": None,
+               "member_county_fips": ["08001", "08003"], "combined": True}
+    built = _build(_inputs(combined={"ye": [feature]}), ["ye"])
+    for bm in built["states/ye.json"]["page"]["by_measure"].values():
+        assert [c["name"] for c in bm["combined"]] == ["Nord Office / South Office"]
+    assert [c["name"] for c in built["states/ye.json"]["combined"]] == ["Nord Office / South Office"]
 
 
 # The phrases a month table fills in with a state's own words, rows or numbers, each with the flag
@@ -1583,6 +1592,15 @@ def test_a_dated_entry_in_a_states_notes_says_more_than_its_heading():
     notes = {**P_NOTES, "ye": {k: v for k, v in P_NOTES["ye"].items() if k != "event_words"}}
     with pytest.raises(SiteDataError, match=r"\[ye\] the notes' entry .* says no more than its heading"):
         _build(_inputs(notes=notes), ALL)
+    # Words that carry no fact do not make a sentence say more: Kansas's plural sentence had
+    # added only "are" to its heading.
+    assert pages.restates("June 2023, May 2025 and July 2025 are one-month dips the source does not explain.",
+                          "One-month dips the source does not explain, June 2023, May 2025 and July 2025")
+    # A figure other than a month or a year is refused, since nothing checks it against the panel.
+    for said in ("Both offices rose 4.5 percent.", "Both offices counted 1,200 more people in October 2025."):
+        notes = {**P_NOTES, "ye": {**P_NOTES["ye"], "event_words": {"unexplained_spike": said}}}
+        with pytest.raises(SiteDataError, match=r"event_words.unexplained_spike prints a figure other than a month or year"):
+            _build(_inputs(notes=notes), ALL)
     # A sentence for an event the state's notes do not list is refused.
     notes = {**P_NOTES, "ye": {**P_NOTES["ye"], "event_words": {**P_NOTES["ye"]["event_words"], "disaster_period": "No such month."}}}
     with pytest.raises(SiteDataError, match=r"event_words names \['disaster_period'\]"):
@@ -1591,9 +1609,10 @@ def test_a_dated_entry_in_a_states_notes_says_more_than_its_heading():
 
 def test_a_panels_chart_marks_the_months_the_source_qualifies():
     # Louisiana's closures: September to November 2025, published two ways, and September 2026,
-    # renewals extended for a storm, are drawn and marked; December 2025, not drawn, is not.
+    # renewals extended for a storm, are drawn and marked; December 2025, not drawn, is not,
+    # though it carries the flag too.
     flags = {"2025-09": ["effective_month_disputed"], "2025-10": ["effective_month_disputed"],
-             "2025-11": ["effective_month_disputed", "shutdown_nov2025"], "2025-12": ["source_defect"],
+             "2025-11": ["effective_month_disputed", "shutdown_nov2025"], "2025-12": ["source_defect", "effective_month_disputed"],
              "2026-08": [], "2026-09": ["redets_extended_storm"]}
     panel = {"period": "month", "rows": [{"period": m, "period_end": None, "drawn": m != "2025-12", "flags": f} for m, f in flags.items()]}
     assert pages.panel_marks(panel) == [{"from": "2025-09", "to": "2025-11", "label": "Published two ways"},
@@ -3464,11 +3483,11 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
     # The notes page says each state's word too, in the entry's text and its title.
     notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
     (event,) = [e for e in notes["wi"]["events"] if e["id"] == "wi-unexplained-spike"]
-    # Wisconsin's text is its own sentence (event_words), which says the jump and not a dip.
-    assert "the jump" in event["text"] and "dip" not in event["text"], event
+    # The title says the word; Wisconsin's text is its own sentence (event_words), which rose and fell back.
+    assert "rose in August 2026" in event["text"] and "dip" not in event["text"], event
     assert event["title"].startswith("A one-month jump the source does not explain, "), event
     (event,) = [e for e in notes["ks"]["events"] if e["id"] == "ks-unexplained-spike"]
-    assert event["text"].startswith("June 2023, May 2025 and July 2025 are one-month dips the source does not explain."), event
+    assert event["text"].startswith("In each of the three, nearly every large county fell into the month and rose out of it."), event
     assert event["title"] == "One-month dips the source does not explain, June 2023, May 2025 and July 2025", event
     assert notes["ks"]["comparison"]["by_measure"]["persons"]["chart"]["note"] == (
         "The shaded band is 98 to 102 percent. The line leaves out June 2023, May 2025 and July 2025, one-month dips the "
@@ -3881,7 +3900,7 @@ def test_no_real_notes_entry_says_only_its_heading(real_site):
     for section in real_site["notes.json"]["states"]:
         assert not [e["title"] for e in section["events"] if pages.restates(e["text"], e["title"])], section["source_id"]
     wi = {e["id"]: e for e in next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "wi")["events"]}
-    assert wi["wi-unexplained-spike"]["text"].startswith("Wisconsin's count of people rose 4.5 percent in August 2026, to 682,097")
+    assert wi["wi-unexplained-spike"]["text"].startswith("Wisconsin's counts of people, households and benefit dollars all rose")
 
 
 @real

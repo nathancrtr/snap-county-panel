@@ -1,7 +1,7 @@
-// The report form's link and its email (docs/site/design.md, *Reporting a number*): the
-// page has no server, so a report is an email the reader's own mail app sends. These
-// functions only build strings, so they import nothing and tests/test_site_report.py runs
-// them under Node.
+// The report form's link, its email and its choices (docs/site/design.md, *Reporting a
+// number*): the page has no server, so a report is an email the reader's own mail app sends.
+// These functions only build strings and lists, so they import nothing and
+// tests/test_site_report.py runs them under Node.
 
 export const CONTACT = "hi@nthncrtr.com";
 
@@ -10,6 +10,21 @@ const STATE = /^[a-z]{2}$/;
 const UNIT = /^[A-Za-z0-9_.-]+$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MEASURE = /^[a-z_]+$/;
+
+/** The form's county field and months for the chosen state. s: the state's own file, or null
+ * where it has none; row: its row of the home table (national.json `home.states`). A state with
+ * a page offers its file's rows, by name, and its file's months with FNA's; a state whose
+ * counties are in the download with no page (Georgia) the row's `report` list, months and note;
+ * a state with FNA's totals only no rows, FNA's months, and says so. -> {units, hint, months} */
+export function reportChoices(s, row) {
+  const fna = row.months.map((r) => r.month);
+  if (s) {
+    const units = [...s.units].sort((a, b) => (a.name ?? a.source_unit_id).localeCompare(b.name ?? b.source_unit_id));
+    return { units, hint: "", months: [...Object.values(s.series).flatMap((x) => x.months.map((r) => r.month)), ...fna] };
+  }
+  if (row.report) return { units: row.report.units, hint: row.report.note, months: [...fna, ...row.report.months] };
+  return { units: [], hint: `The site has FNA's statewide count for ${row.name} only, with no county or office counts.`, months: fna };
+}
 
 /** The form's address with the view's choices: {state: "il", unit: "010", month: "2026-06",
  * measure: "persons"} -> "#/report?state=il&unit=010&month=2026-06&measure=persons". A

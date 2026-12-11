@@ -7,7 +7,7 @@ import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./cha
 import { dataTable, downloadLink } from "./table.js";
 import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
-import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
+import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./report.js";
 import { notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
@@ -875,22 +875,19 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
   text.value = draft.text ?? "";
   const status = h("p", { class: "report-status", "aria-live": "polite" });
 
-  // The state's own file gives its counties or offices and months; a state whose counties are in
-  // the download with no page (Georgia) has them from the home table's row; a state with FNA's
-  // totals only has neither.
+  // The county field and months for the chosen state (report.js `reportChoices`): a state with
+  // no page whose counties are in the download (Georgia) has its list on the home table's row.
   let s = first?.state_fips === startFips ? first : null;
-  const noPage = new Map(nat.home.states.filter((r) => r.report).map((r) => [r.state_fips, r.report]));
+  const listed = new Map(nat.home.states.filter((r) => r.report).map((r) => [r.state_fips, r.report]));
   const fill = (wantUnit, wantMonth) => {
     const j = byFips.get(stateSel.value);
-    const listed = !s && j ? noPage.get(j.state_fips) : null;
-    const units = s ? [...s.units].sort((a, b) => (a.name ?? a.source_unit_id).localeCompare(b.name ?? b.source_unit_id)) : listed?.units ?? [];
+    const { units, hint, months: held } = j ? reportChoices(s, { ...j, report: listed.get(j.state_fips) })
+      : { units: [], hint: "", months: nat.path.map((p) => p.month) };
     unitSel.replaceChildren(
       option("", j ? "The state as a whole" : "Choose a state first", !wantUnit),
       ...units.map((x) => option(x.source_unit_id, x.name ?? x.source_unit_id, x.source_unit_id === wantUnit)));
     unitSel.disabled = !units.length;
-    unitHint.textContent = listed ? listed.note : j && !s ? `The site has FNA's statewide count for ${j.name} only, with no county or office counts.` : "";
-    const held = s ? [...Object.values(s.series).flatMap((x) => x.months.map((r) => r.month)), ...j.months.map((r) => r.month)]
-      : j ? [...j.months.map((r) => r.month), ...(listed?.months ?? [])] : nat.path.map((p) => p.month);
+    unitHint.textContent = hint;
     const months = [...new Set(held)].sort().reverse();
     monthSel.replaceChildren(option("", "Not one month, or not sure", !months.includes(wantMonth)),
       ...months.map((m) => option(m, fmtMonth(m), m === wantMonth)));
@@ -918,7 +915,7 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
   const current = () => {
     const j = byFips.get(stateSel.value);
     // A county of a state with no page has no page of its own to name: the view is the home table's row.
-    const x = s?.units.find((v) => v.source_unit_id === unitSel.value) ?? noPage.get(j?.state_fips)?.units.find((v) => v.source_unit_id === unitSel.value);
+    const x = s?.units.find((v) => v.source_unit_id === unitSel.value) ?? listed.get(j?.state_fips)?.units.find((v) => v.source_unit_id === unitSel.value);
     const st = j?.panel_source_id;
     const view = x && s ? unitHash(x.source_unit_id) : st ? `#/state/${st}` : "#/";
     return {

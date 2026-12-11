@@ -323,7 +323,7 @@ def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str |
 
 # flag -> (its heading, its explanation or None for the dictionary's gloss). The glossary's term
 # for a flag a month table prints is the table's own phrase (FLAG_PHRASES, said of counties), so
-# a reader finds in the glossary the words the table used (decided 2026-12-11; `glossary`); the
+# a reader finds in the glossary the words the table used (proposed, 2026-12-11; `glossary`); the
 # heading is the term only for a flag no table prints, and heads the flag's dated entries in a
 # state's notes ("Disaster period, November and December 2024"). Flags that share a term are one
 # entry with both code names.
@@ -495,11 +495,14 @@ DISPLAY_NAMES: dict[str, tuple[str, str]] = {
 
 
 def corrected_names(uids: list[str]) -> str | None:
-    """The notes' sentence on the names the pages correct among a state's rows, or None."""
+    """The notes' sentence on the names the pages correct among a state's rows, or None. The
+    spelling given is the latest month's (site/geo.py `panel_units`), which `page_name` holds to
+    the one listed; earlier months may spell a name otherwise (Illinois's offices)."""
     fixed = [DISPLAY_NAMES[u] for u in uids if u in DISPLAY_NAMES]
     if not fixed:
         return None
-    first, *rest = [f"{page} where {'the source' if i == 0 else 'it'} prints “{source}”" for i, (source, page) in enumerate(fixed)]
+    whose = ["the source's latest report", *["it"] * (len(fixed) - 1)]
+    first, *rest = [f"{page} where {w} prints “{source}”" for w, (source, page) in zip(whose, fixed)]
     return f"These pages print {words_list([first, *rest])}."
 
 

@@ -1847,7 +1847,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                 ends = [(unit_rows.get(uid, {}).get(shade["from_month"]), b) for uid, b in zip(feature["units"], at)]
                 if all(point_ok(a) and point_ok(b) and a.segment == b.segment for a, b in ends):
                     pct = _pct(total, sum(a.value for a, _ in ends))
-            combined.append({"units": list(feature["units"]), "value": total, "change_pct": pct})
+            # Its name as the page prints it (data.py `_combined`, corrected by DISPLAY_NAMES): the
+            # map's tooltip and keyboard words read it, not the boundary file's source spelling.
+            combined.append({"units": list(feature["units"]), "name": feature["name"], "value": total, "change_pct": pct})
         map_info, extremes = _map(name, words, measure, hm, shade, table, is_place, combined)
 
         by_measure[measure] = {
@@ -3107,11 +3109,20 @@ def _held_sentence(name: str, page: dict, doc: dict, facts: StateFacts) -> str:
             f"{len(held):,} of those months have a count from every {one}.")
 
 
+# Words that carry no fact of their own, left out when an entry's text is set against its heading.
+RESTATE_IGNORED = frozenset({"in", "are", "is", "a", "an", "the", "this", "that", "as", "of", "were", "was", "and"})
+# A year, with its month where it has one: the only figures a state's `event_words` may print,
+# since nothing checks a count or a percent written there against the panel.
+_EVENT_DATE = re.compile(r"\b(?:(?:January|February|March|April|May|June|July|August|September|October|November|December) )?(?:19|20)\d{2}\b")
+
+
 def restates(text: str, heading: str) -> bool:
-    """Whether an entry's text says nothing its heading does not: the same words, but for "in"
-    ("A one-month jump the source does not explain in August 2026." under "A one-month jump the
-    source does not explain, August 2026")."""
-    said = lambda t: set(re.findall(r"[a-z0-9]+", t.lower())) - {"in"}
+    """Whether an entry's text says nothing its heading does not: the same words, but for those
+    that carry no fact (RESTATE_IGNORED), as "A one-month jump the source does not explain in
+    August 2026." under "A one-month jump the source does not explain, August 2026", or "June
+    2023, May 2025 and July 2025 are one-month dips the source does not explain." under "One-month
+    dips the source does not explain, June 2023, May 2025 and July 2025"."""
+    said = lambda t: set(re.findall(r"[a-z0-9]+", t.lower())) - RESTATE_IGNORED
     return said(text) <= said(heading)
 
 
@@ -3201,6 +3212,10 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
 
     events = []
     hand_events = notes.get("event_words") or {}
+    for f, said in hand_events.items():
+        if re.search(r"\d", _EVENT_DATE.sub("", said)):
+            raise PageError(f"[{st}] state-notes.yaml event_words.{f} prints a figure other than a month or year, which "
+                            f"nothing checks against the panel: {said!r}")
     breaks = "series_break" in seen
     copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in doc["units"]})
     for f in (f for f in FLAGS if f in seen and FLAGS[f][0] in ("event", "band", "coverage", "note")):

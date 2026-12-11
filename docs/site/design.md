@@ -236,7 +236,7 @@ repeat the first two.
 
 Going back or forward returns to where the reader was on that view: the
 scroll position and the link they followed from it, which takes the
-keyboard, or the view's heading where the link is gone (decided
+keyboard, or the view's heading where the link is gone (proposed,
 2026-12-11; `site/app.js`, `keepSpot`). A new address opens at its top, or
 at the section its anchor names, with the keyboard at its heading, as
 before. The page keeps the positions for the open tab only, so a reload
@@ -378,8 +378,8 @@ reads. A note about one of the state's rows, or about how some rows are
 computed, is on that row's page and in the table's CSV, not in the cell; a
 row with no count from some month on is said once in the state's notes. A
 series break and a one-month event are printed however few rows carry
-them, and so is how a row in the month's sum was read (decided 2026-12-11;
-`pages.READ_FACTS_KEPT`): a count read from a later report's column
+them, and so is how a row in the month's sum was read (proposed,
+2026-12-11; `pages.READ_FACTS_KEPT`): a count read from a later report's column
 (Indiana, whose cell would otherwise say no report for the month is on
 file beside the file it was read from) and a sheet whose own month column
 names the month before (North Carolina's nine such months). Where every month of a table was read from the same file or files
@@ -399,13 +399,13 @@ state's beside them), one sentence saying where the count comes from
 bulletin.", the data's `source_sentence`; for a row that is no place,
 `row_source_not_places` in `state-notes.yaml` where the state's sentence
 would misdescribe it, as for Connecticut's Unknown and Out of State rows,
-which are the dataset's own and no sum of towns) and the link to the state's
+which are the dataset's own and no sum of towns; proposed, 2026-12-11) and the link to the state's
 notes, the chart, which shows the count and, under "Compared with
 <state>", the row and the state each indexed to 100 at the data's base
 month (where the data carries the index), the
 month table with every measure, the notes in words and the archived files,
 under the same name as a state's ("Month by month"), and the row's facts.
-The table's notes are every measure's (decided 2026-12-11): a note every
+The table's notes are every measure's (proposed, 2026-12-11): a note every
 measure with a row that month carries is printed as it is, and one only
 some carry names them ("The printed total differs from the sum of its parts
 (adults and children)"); what the table's note says once of some measures
@@ -414,7 +414,7 @@ source prints."). A flag of the whole series that no cell prints, carried by
 every month the row has a count (`words.SERIES_SAID_ONCE`: Minnesota's and
 California's state-funded food assistance, Texas's month-end count, Ohio's
 issuance month), is said once in that note, as a Massachusetts county says
-what it leaves out.
+what it leaves out (proposed, 2026-12-11).
 The page reads the state's file for the fetch dates of the files it links.
 A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
@@ -425,7 +425,7 @@ The row that holds the counts the source withheld (`withheld_row` in
 cells, not people, so its page says withheld counts in its sentences and
 its chart's title ("Massachusetts's withheld counts of people summed to
 1,024 in September 2026."), gives no state's changes beside its own, and
-has no compared view (decided 2026-12-11).
+has no compared view (proposed, 2026-12-11).
 
 The compared view covers one series only, the latest (proposed,
 2026-12-04): the index starts at the first month, after any break, in
@@ -467,7 +467,7 @@ terms the month tables use, the one place on the site a flag's code name
 appears. Each term is the phrase a month table prints for the flag, word
 for word ("FNA has not yet published this month", "Marked as a disaster
 period"), with the table's other wordings of it listed beside it, and a
-flag no table prints keeps its heading as its term (decided 2026-12-11;
+flag no table prints keeps its heading as its term (proposed, 2026-12-11;
 `words.glossary_term`, `GLOSSARY_ALSO`); a test holds every phrase the
 built tables print to an entry. Georgia, with county data and no page, and the states with FNA's
 total only are not in the index, which lists the states with notes, and
@@ -509,8 +509,9 @@ and Oregon's households.
 
 A dated event's entry says more than its heading: where the glossary's
 words are another state's facts, the state gives its own sentence
-(`event_words` in `state-notes.yaml`, Wisconsin's August 2026), and the
-build refuses an entry whose text says no more than its heading (decided
+(`event_words` in `state-notes.yaml`, Wisconsin's August 2026 and Kansas's
+three dips), which prints no figure but a month or year, and the build
+refuses an entry whose text says no more than its heading (proposed,
 2026-12-11; `pages.restates`).
 
 An address of the page that once held every state still lands: a state's
@@ -567,7 +568,7 @@ project, not an organization's.
 - **The fields are the site's own.** The states are the 51; the counties
   and offices are the chosen state's, a state whose counties are in the
   download with no page (Georgia) lists them and says it has no page yet
-  (`home.states[].report`, decided 2026-12-11), and a state with FNA's
+  (`home.states[].report`; proposed, 2026-12-11), and a state with FNA's
   totals only has the state as a whole and says so; the months are those the state's
   file (or the country's count) holds, newest first; the measures are the
   dictionary's `page_measures`, labeled as the measure control labels them
@@ -658,7 +659,9 @@ Carolina's timeliness.
   (`effective_month_disputed`, `redets_extended_storm`) is marked on the
   chart: a dashed outline over its months, labeled above the plot as the
   shutdown band is ("Published two ways", "Renewals extended";
-  `pages.PANEL_MARKS`, the panel's `marks`; decided 2026-12-11).
+  `pages.PANEL_MARKS`, the panel's `marks`; proposed, 2026-12-11). A
+  mark whose label goes up a row is outlined up to just under it, as a
+  lifted rule is drawn up to its label.
 - **Words.** Categories and reasons are named as the source names them
   ("Procedural Reasons", "Failure to complete redet"). No panel says why
   participation changed. A note may state an administrative fact the
@@ -736,7 +739,8 @@ Carolina's timeliness.
 - **North Carolina.** The share of applications processed on time, weekly,
   computed from the state's timely and untimely counts on its statewide
   row in `nc_mechanism`. Each week is plotted at its last day, and the
-  axis reaches the newest week's (`place.js` `timeDomain`). The table
+  axis reaches the newest week's (`place.js` `timeDomain`; proposed,
+  2026-12-11). The table
   splits expedited from other applications.
 
 ### The data contract

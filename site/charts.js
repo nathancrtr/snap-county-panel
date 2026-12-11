@@ -43,7 +43,7 @@ function timeFrame({ start, end, width, band, rules = [], marks = [], dates = []
   const [x0, x1] = timeDomain(start, end, dates);
   const plotW = width - marginLeft - marginRight;
   const px = (d) => marginLeft + plotW * ((d - x0) / (x1 - x0));
-  const before = [], after = [], labels = [];
+  const before = [], labels = [];
   if (band) {
     const b0 = new Date(`${band.from}T00:00Z`), b1 = new Date(`${band.to}T00:00Z`);
     if (b1 > x0 && b0 < x1) {
@@ -53,11 +53,13 @@ function timeFrame({ start, end, width, band, rules = [], marks = [], dates = []
   }
   // Months drawn as printed that the source itself qualifies (`marks` in the data): a dashed
   // outline over their months, labeled above the plot as the band is.
+  const markAts = [];
   for (const mk of marks) {
     const m0 = new Date(+monthDate(mk.from) - HALF_MONTH + 864e5), m1 = new Date(+monthDate(mk.to) + HALF_MONTH - 864e5);
     if (m1 < x0 || m0 > x1) continue;
-    after.push(Plot.rect([0], { x1: () => m0, x2: () => m1, fill: "none", stroke: t.fg, strokeOpacity: 0.7, strokeWidth: 1, strokeDasharray: "3,3" }));
-    labels.push({ text: mk.label, a: px(m0), b: px(m1), kind: "band" });
+    const mark = { m0, m1 };
+    markAts.push(mark);
+    labels.push({ text: mk.label, a: px(m0), b: px(m1), kind: "band", mark });
   }
   const ruleAts = [];
   for (const r of rules) {
@@ -70,6 +72,10 @@ function timeFrame({ start, end, width, band, rules = [], marks = [], dates = []
   const { placed, topRow } = placeLabels({ labels, ruleAts, width, left: marginLeft, textWidth });
   const ROW = 18;
   const ruleMarks = ruleAts.map((r) => Plot.ruleX([r.at], { stroke: t.muted, strokeWidth: 1, insetTop: r.lift ? -(r.lift * ROW + 13) : 0 }));
+  // A mark whose label went up a row is outlined up to just under it, as a lifted rule is drawn
+  // up to its label, so the label does not float free of its months.
+  const outlines = markAts.map((m) => Plot.rect([0], { x1: () => m.m0, x2: () => m.m1, insetTop: m.lift ? -(m.lift * ROW + 1) : 0,
+    fill: "none", stroke: t.fg, strokeOpacity: 0.7, strokeWidth: 1, strokeDasharray: "3,3" }));
   const marginTop = 10 + (topRow + 1) * ROW;
   const labelMarks = placed.map((l) => Plot.text([l.text], {
     frameAnchor: "top-left", dx: l.x - marginLeft, dy: -5 - l.row * ROW, lineAnchor: "bottom", textAnchor: l.anchor, fill: t.muted,
@@ -82,7 +88,7 @@ function timeFrame({ start, end, width, band, rules = [], marks = [], dates = []
   const ticks = d3.utcMonth.range(monthDate(start), new Date(+monthDate(end) + 864e5))
     .filter((d) => (step >= 12 ? d.getUTCMonth() === 0 && d.getUTCFullYear() % (step / 12) === 0 : d.getUTCMonth() % step === 0));
   const x = { type: "utc", domain: [x0, x1], ticks, tickFormat: d3.utcFormat(step >= 12 ? "%Y" : "%b %Y"), label: null };
-  return { x, before, after: [...after, ...ruleMarks, ...labelMarks], marginTop, marginLeft, marginRight };
+  return { x, before, after: [...outlines, ...ruleMarks, ...labelMarks], marginTop, marginLeft, marginRight };
 }
 
 /** A line's width and opacity by its weight: "under" is the wide, light line a thin "over" line

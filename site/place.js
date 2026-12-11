@@ -3,15 +3,16 @@
 // tests/test_site_charts.py runs it under Node.
 
 /**
- * labels: [{text, a, b, kind: "band" | "rule", rule}], where a and b are the label's x span on
- * the chart (a rule's a and b are its x); ruleAts: [{x}], every rule on the chart; width: the
+ * labels: [{text, a, b, kind: "band" | "rule", rule, mark}], where a and b are the label's x
+ * span on the chart (a rule's a and b are its x) and a marked span's label carries its `mark`; ruleAts: [{x}], every rule on the chart; width: the
  * chart's; left: the plot's left edge; textWidth(text): a label's width in pixels.
  *
  * Labels go in the row just above the plot where they fit without meeting another label,
  * leaving the frame or lying across another rule. That row is level with the y axis's top
  * label, so a label there starts at or right of the plot's left edge: a rule on the edge takes
  * its label on its right. One that fits nowhere goes a row up and its rule is drawn up to it
- * (the rule's `lift`), so the two read as one. Returns the placed labels, each {x, anchor,
+ * (the rule's `lift`), so the two read as one; a marked span's outline is drawn up to it the
+ * same way (the mark's `lift`). Returns the placed labels, each {x, anchor,
  * text, w, row}, and the highest row used.
  */
 export function placeLabels({ labels, ruleAts, width, left, textWidth }) {
@@ -62,6 +63,7 @@ export function placeLabels({ labels, ruleAts, width, left, textWidth }) {
     upper.push({ row, span: spanOf(o) });
     placed.push({ ...o, row });
     if (l.rule) l.rule.lift = Math.max(l.rule.lift ?? 0, row);
+    if (l.mark) l.mark.lift = Math.max(l.mark.lift ?? 0, row);
     topRow = Math.max(topRow, row);
   }
   return { placed, topRow };
