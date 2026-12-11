@@ -91,8 +91,11 @@ inventory CSV has the evidence for each row.
   is tested against values a person read from an archived file. As a second
   check, a language model (an AI system) read the county tables of the PDFs
   the code used as of November 3, 2026, without seeing the code's output.
-  That covers ten states' reports, to September 2026. In every cell both
-  read, the two readings agree (`docs/validation/double-read.md`). The PDFs
+  That covers ten states' reports, to September 2026. Of the 88,935 cells
+  both read, 88,923 agree and none disagree. The code leaves 4 of the rest
+  empty because the source printed the wrong row, and the model read the
+  other 8 twice, with two different values
+  (`docs/validation/double-read.md`). The PDFs
   of five states added since (Alabama, Hawaii, Kansas, Maryland and Vermont)
   have not been read this way yet, and neither have the newest reports of
   seven of the ten. Kelsey

@@ -733,5 +733,11 @@ archived file, and it covers the months since July 2025.
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
 state are. The 34 states hold about seven eighths of the nation's
-participants in July 2025, but they are the states that publish, not a
-random or representative sample. The months nearest the present will change as FNA revises them.
+participants in July 2025. They are the states whose county counts the
+panel reads, and they are neither a random nor a representative sample.
+Other states publish county counts the panel does not yet read. Maine and
+Kentucky publish monthly counts, which the project archives with no parser
+yet. Idaho publishes one month at a time, New Mexico publishes by office,
+and ten states publish county figures once a year or less
+(`docs/snap_county_data_inventory.csv`). The months nearest the present
+will change as FNA revises them.
