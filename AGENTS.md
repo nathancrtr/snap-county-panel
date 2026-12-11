@@ -58,8 +58,9 @@ uv run snap-panel validate double-read plan   # every parsed PDF page -> data/va
 
 Two sources cannot be fetched by code (decided 2026-10-12). Arizona's DES
 site puts a Cloudflare challenge on every PDF that headless Chromium fails
-too; Minnesota's DHS site walls its HTML pages, though its workbooks download
-once a URL is known. For both, a person downloads in a browser into
+too; Minnesota's DHS site refuses most requests for its HTML pages, though
+its workbooks download once a URL is known (reworded 2026-12-08). For
+both, a person downloads in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
@@ -129,7 +130,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
   is the key every raw file, log line and panel row carries. Add a row before
   fetching a new source. `registry.py` is strict: unknown columns, statuses or
-  duplicate ids raise.
+  duplicate ids raise. A dashboard with no file and no working export is not
+  held below `confirmed` for lacking a file once code reaches its series
+  through the requests the dashboard itself makes, as South Dakota's Power BI
+  queries and Montana's and Kentucky's Tableau sessions do (decided
+  2026-12-08). Kentucky's status is `confirmed_no_pre_period`, as Oregon's
+  is, because its series holds no month as early as the July 2025 baseline.
 - The federal agency is the FNA, USDA's Food and Nutrition Administration,
   the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
   Prose, the page and the dictionary say FNA; identifiers (`fns`, the `fns_`
@@ -191,6 +197,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   Virginia, Vermont) is read from the whole archive, the newest copy of each
   month. A source of one file or one pull (Connecticut, Florida, Georgia,
   Iowa, Montana, New York, Oregon, Pennsylvania) reads its newest copy.
+  Neither kind calls `files_in_vintage`, so none of those eighteen runs the
+  short-fetch check. Georgia's capture is five files (the page, the report
+  definition, the schema, the card and the table), and its parse reads the
+  newest logged table response without the check; that is accepted because
+  a capture stores its table last, so a table on file means its capture is
+  whole (decided 2026-12-08).
   South Dakota reads its newest dashboard pull and every archived PDF. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
   lacks a month the workbook before it holds. The
@@ -198,6 +210,22 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
+- The panel window is each source's own; no one window covers every state
+  (decided 2026-12-08). A source starts at the first-month constant its
+  parser or fetcher sets, where one does, and otherwise at the first month
+  its source holds. Georgia, Hawaii, Iowa and Kansas start in October 2019,
+  the first month of FNA's series. Massachusetts and Utah, whose sources
+  reach further back, start in January 2023, as most sources do. New York,
+  Montana and South Dakota start at the first month their sources hold, and
+  so do Mississippi (December 2024) and Oregon (August 2025); Vermont starts
+  at the first month its archived copies hold (April 2023). Four fetchers
+  set a start later than the first month their source offers: Colorado's
+  (January 2024), Louisiana's (July 2024; `docs/sources/la.md`, section 9),
+  Ohio's (January 2025) and South Carolina's (January 2025). California's
+  constant (May 2024) is where its CF 256 counts start, persons and
+  households among them, and its earliest CF 296 counts start in July 2020;
+  North Carolina's persons start in January 2023 and its ABAWD counts in
+  January 2021.
 - No state series reaches `data/panel/` without reconciling against the FNA
   state totals in `fns_state_monthly`.
 - Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
@@ -303,8 +331,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   `persons_children`), carries `derived`; the parser's docstring gives the
   formula. So does a combined unit the parser keeps whole after the source
   splits it: Ohio prints Defiance and Paulding as two rows from September
-  2026, and the panel adds them back into `oh:def_paulding`, without
-  emitting the two counties as units (decided 2026-12-03;
+  2026, after the two counties' agencies separated on July 1, 2026, and the
+  panel adds them back into `oh:def_paulding`, without emitting the two
+  counties as units (decided 2026-12-03, confirmed 2026-12-08;
   `docs/sources/oh.md`, section 3).
 - A district that spans counties (New York City) has `county_fips` null and
   its members listed in the crosswalk module. Do not allocate it across

@@ -60,9 +60,9 @@ tightened SNAP's work requirement and the reference month for the page:
 |---|---|---|
 | 34 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, Wisconsin |
 | 1 that publishes monthly county counts the panel does not read yet | under 1% | Maine |
-| 9 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), North Dakota (by state fiscal year, the latest July 2022 to June 2023), Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
+| 10 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), New Hampshire (by town, a policy institute's averages of the state's counts for state fiscal years 2024 and 2025), North Dakota (by state fiscal year, the latest July 2022 to June 2023), Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project checks weekly and archives when they change, since October 2026), New Mexico (by office, and cases rather than persons) |
-| 4 whose state agency publishes nothing below the state | 2% | Alaska, Nebraska, Nevada, New Hampshire (a policy institute publishes town averages for each state fiscal year from the state's data) |
+| 3 whose state agency publishes nothing below the state | 2% | Alaska, Nebraska, Nevada |
 
 All 51 jurisdictions (the 50 states and the District of Columbia) appear on
 the page through FNA's state totals. The

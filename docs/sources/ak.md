@@ -10,7 +10,10 @@ over the state receive assistance") are recipients of all DPA programs
 combined, Medicaid included, not SNAP. No county (borough or census area),
 office or region table of SNAP persons, households or benefits turned up on
 the live site, on the state's ArcGIS hub, or in the Wayback Machine's copies
-of the old DPA site. Status `unverified`.
+of the old DPA site. Status `unverified`. The yearly borough figures that Census
+publishes (§6) are adjusted inputs to its SAIPE model, not DPA's counts, so the
+README keeps Alaska among the states whose agency publishes nothing below the
+state (confirmed 2026-12-08).
 
 ## 1. Index and file discovery
 
@@ -150,7 +153,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   (https://health.alaska.gov/dpa/Documents/dpa/programs/Nutrition/SNAP-ED/Alaska-2023-SNAP-Ed-Needs-Assessment.pdf)
   was described in a search snippet as having an FY2022 enrollment figure by
   borough/census area for two regions. It was not opened and is annual, before
-  the window.
+  January 2023.
 
 ## 7. Download check
 
