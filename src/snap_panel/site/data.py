@@ -97,7 +97,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, WordsError, check_words, flag_phrase, page_name
+from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -594,10 +594,30 @@ def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
     return dict(zip(pop["source_unit_id"], pop["population"]))
 
 
+def check_name_history(panel: pl.DataFrame, st: str) -> None:
+    """Stop the build where a state's notes would say something false of a row words.NAME_HISTORY
+    names: the row the parser builds from two rows printed apart carries `derived` on every row
+    in every month from the history's month to the row's latest, and on none before. A source
+    that prints the row as one again, or splits it in another month, stops here."""
+    for uid, (since, _) in NAME_HISTORY.items():
+        rows = panel.filter(pl.col("source_unit_id") == uid)
+        if not rows.height or rows["source_id"][0] != st:
+            continue
+        by_month = (rows.group_by("month").agg(pl.col("flags").list.contains("derived").all().alias("all"),
+                                               pl.col("flags").list.contains("derived").any().alias("any")).sort("month"))
+        latest = by_month["month"][-1]
+        wrong = [m for m, all_, any_ in by_month.iter_rows() if (all_, any_) != ((True, True) if m >= since else (False, False))]
+        if latest < since or wrong:
+            raise SiteDataError(f"[{st}] site/words.py NAME_HISTORY says {uid} is built from two printed rows from {since} on, "
+                                f"and its rows carry `derived` otherwise (latest month {latest}; months that differ: {wrong}); "
+                                f"update the entry and the state's note")
+
+
 def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, dict]]:
     """states/<st>.json and units/<st>/<unit>.json, keyed by the id after the colon."""
     if st not in inp.notes:
         raise SiteDataError(f"[{st}] no entry in docs/site/state-notes.yaml")
+    check_name_history(inp.panel, st)
     fips = inp.state_fips[st]
     src = inp.panel.filter(pl.col("source_id") == st)
     total_units = set(src.filter(pl.col("flags").list.contains(STATE_TOTAL))["source_unit_id"].unique())
