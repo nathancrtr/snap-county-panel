@@ -1507,6 +1507,29 @@ def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and
     assert [c["name"] for c in built["states/ye.json"]["combined"]] == ["Nord Office / South Office"]
 
 
+OHIO_NAMES = ("These pages print Defiance and Paulding for one row of Ohio's SNAP table. In the reports the panel reads, "
+              "from January 2025, the table printed it as “Def/Paulding” to April 2025 and as “Def/Paudling” from May 2025 "
+              "to August 2026, while the reports' Ohio Works First table printed “Def/Paulding” in all those months. Since "
+              "September 2026 both tables print Defiance and Paulding as two rows, which the panel adds back into one.")
+
+
+def test_a_corrected_row_the_latest_report_no_longer_prints_says_what_was_printed_and_when():
+    # Ohio's reports print Defiance and Paulding apart from September 2026 and the parser adds them
+    # back into oh:def_paulding (parse/oh.py), so no report the parser reads last prints "Def/Paulding";
+    # the August 2026 report, the last with one row, spells it "Def/Paudling" (read from the PDFs).
+    text = words.corrected_names(["oh:adams", "oh:def_paulding"])
+    assert text == OHIO_NAMES
+    assert "latest report" not in text
+    # Illinois's and Wisconsin's misspellings are the latest report's (October 2026's page and workbook).
+    assert words.corrected_names(["il:065", "il:111"]) == (
+        "These pages print Madison County Granite City FCRC where the source's latest report prints “Madions County "
+        "Granite City FCRC” and St. Clair County FCRC where it prints “St. Clari County FCRC”.")
+    assert words.corrected_names(["wi:55109"]) == "These pages print St. Croix where the source's latest report prints “St.Croix”."
+    # A state with both kinds says each in its own sentence.
+    assert words.corrected_names(["wi:55109", "oh:def_paulding"]) == (
+        "These pages print St. Croix where the source's latest report prints “St.Croix”. " + OHIO_NAMES)
+
+
 # The phrases a month table fills in with a state's own words, rows or numbers, each with the flag
 # whose glossary entry explains it (site/pages.py `_month_table`, `partial_phrase`, `NO_FILE`,
 # `copy_phrase`; Indiana's `partial` in state-notes.yaml).
@@ -3612,6 +3635,60 @@ def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
     # A name the source prints in mixed case is its own, whatever the county is called.
     assert page_name("New York City", None) == "New York City" and page_name("St. Louis City", "St. Louis city") == "St. Louis City"
     assert page_name(None, "Adams County") is None and page_name("061", None) == "061"
+
+
+def _oh_combined(derived_months: list[str], months: list[str]) -> pl.DataFrame:
+    return pl.DataFrame({"source_unit_id": "oh:def_paulding", "source_id": "oh", "month": [m for m in months for _ in (0, 1)],
+                         "measure": ["persons", "households"] * len(months),
+                         "flags": [["derived", "issuance_month"] if m in derived_months else ["issuance_month"] for m in months for _ in (0, 1)]})
+
+
+def test_a_name_history_the_panel_no_longer_bears_out_stops_the_build():
+    # Ohio's note says Defiance and Paulding are printed apart and added back from September 2026; the
+    # build holds that to the panel's `derived` flags on oh:def_paulding, month by month.
+    from snap_panel.site.data import SiteDataError, check_name_history
+    months = ["2026-07", "2026-08", "2026-09", "2026-10"]
+    check_name_history(_oh_combined(["2026-09", "2026-10"], months), "oh")
+    check_name_history(_oh_combined(["2026-09", "2026-10"], months), "il")  # another state's build does not look
+    # Ohio prints one row again in October: the latest month is not derived.
+    with pytest.raises(SiteDataError, match=r"NAME_HISTORY says oh:def_paulding .* months that differ: \['2026-10'\]"):
+        check_name_history(_oh_combined(["2026-09"], months), "oh")
+    # The split came a month earlier than the note says.
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2026-08'\]"):
+        check_name_history(_oh_combined(["2026-08", "2026-09", "2026-10"], months), "oh")
+    # Only one of a month's rows is derived.
+    half = _oh_combined(["2026-09", "2026-10"], months).with_row_index().with_columns(
+        pl.when(pl.col("index") == 7).then(pl.lit(["issuance_month"])).otherwise(pl.col("flags")).alias("flags")).drop("index")
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2026-10'\]"):
+        check_name_history(half, "oh")
+    # A panel that ends before the split.
+    with pytest.raises(SiteDataError, match="latest month 2026-08"):
+        check_name_history(_oh_combined([], months[:2]), "oh")
+
+
+def test_a_build_whose_panel_does_not_bear_out_a_name_history_stops(monkeypatch):
+    # build_state holds words.NAME_HISTORY to the panel (data.check_name_history), as it does Ohio's
+    # oh:def_paulding in the real build. Here the fixture's ye:a stands in for it: a history saying
+    # the row is built from rows printed apart from June 2025 stops the build while its rows carry
+    # no `derived`, and passes once every row from June 2025 on carries it and none before.
+    import dataclasses
+    monkeypatch.setitem(words.NAME_HISTORY, "ye:a", ("2025-06", "for a row printed apart since June 2025"))
+    with pytest.raises(SiteDataError, match=r"\[ye\] site/words.py NAME_HISTORY says ye:a .* months that differ: \['2025-06'"):
+        _build(_inputs(), ["ye"])
+    inp = _inputs()
+    since = (pl.col("source_unit_id") == "ye:a") & (pl.col("month") >= "2025-06")
+    derived = inp.panel.with_columns(pl.when(since).then(pl.col("flags").list.concat(pl.lit(["derived"]))).otherwise(pl.col("flags")).alias("flags"))
+    _build(dataclasses.replace(inp, panel=derived), ["ye"])
+    early = inp.panel.with_columns(pl.when((pl.col("source_unit_id") == "ye:a") & (pl.col("month") >= "2025-05"))
+                                   .then(pl.col("flags").list.concat(pl.lit(["derived"]))).otherwise(pl.col("flags")).alias("flags"))
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2025-05'\]"):
+        _build(dataclasses.replace(inp, panel=early), ["ye"])
+
+
+@real
+def test_ohios_notes_say_what_its_reports_printed_for_defiance_and_paulding(real_site):
+    notes = {e["id"]: e for e in _section(real_site["notes.json"], "oh")["standing"]}
+    assert notes["oh-names"]["text"] == OHIO_NAMES
 
 
 @real

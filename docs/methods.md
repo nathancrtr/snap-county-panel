@@ -34,10 +34,13 @@ without seeing their output, in runs on 2026-10-15 and 2026-11-03. That
 covers ten states (Arizona, Indiana, Louisiana, Michigan, Mississippi,
 Missouri, New Jersey, Ohio, South Carolina and South Dakota), in reports to
 September 2026. Alabama, Hawaii, Kansas, Maryland and Vermont, added since,
-and the newest reports of seven of the ten have not been read yet. Where
-both read a cell, the two agreed in every one of 88,923 cells. The 379
-cells only the parser read are listed, each accounted for, and the cells only the
-model read are explained, in `docs/validation/double-read.md`.
+and the newest reports of seven of the ten have not been read yet. Both
+read 88,935 cells. They agree in 88,923 and disagree in none. In 4 of the
+rest the parser leaves the value empty as a source defect, because the
+Statewide row of Ohio's July 2026 report repeats May 2026's, and the model
+read the other 8 twice, with two different values. The 379 cells only
+the parser read are listed, each accounted for, and the cells only the model
+read are explained, in `docs/validation/double-read.md`.
 
 ## Units
 
@@ -60,10 +63,30 @@ FNA in place of the sum.
 
 The panel is long: one row per unit, month and measure. A row carries the
 state and county FIPS codes (the Census Bureau's numeric codes for states
-and counties; empty for a unit that is not one county), the state's own unit
-id, the month, the measure and its value, the source, the date of the
-archived copy it was read from (its vintage), that copy's SHA-256, and a
-list of flags.
+and counties), the state's own unit id, the month, the measure and its
+value, the source, the date of the archived copy it was read from (its
+vintage), that copy's SHA-256, and a list of flags.
+
+The county code is empty for a unit that is not one county (a unit of
+several counties, a tribal agency or a row that is no place). Wisconsin's
+Menominee, a tribal agency that serves all of Menominee County, carries
+that county's code. Where a tribal
+agency or a row that is no place holds some of a county's cases, that
+county's row leaves them out. Mahnomen County, Minnesota, lies within the
+White Earth reservation; in July 2025 its row holds 255 persons and White
+Earth Nation's 2,265 (`docs/validation/pukelis-comparison.md`). Wisconsin
+counts a tribe's members with the tribal agency that serves them, wherever
+they live, so the county rows leave out the members its eight tribal
+agencies serve. Alabama's Elderly Simplified Application Project, a row
+that is no place, held 99,137 of the state's 366,546 households in July
+2025 (27 percent), none of them in a county's row.
+
+Two Illinois offices carry the code of a county they share with another
+office. Elgin carries Kane County's (17089), which Aurora also serves, and
+Granite City carries Madison County's (17119), which East Alton also
+serves. Aurora and East Alton each serve a second county as well, so their
+codes are empty. A sum of the rows by county code therefore holds only
+Elgin's part of Kane and Granite City's part of Madison.
 
 Every state but Georgia has persons, every state but Connecticut and
 Pennsylvania has households, and every state but Connecticut, Illinois,
@@ -722,6 +745,15 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 34 states hold about seven eighths of the nation's
-participants in July 2025, but they are the states that publish, not a
-random or representative sample. The months nearest the present will change as FNA revises them.
+state are. The 34 states held 89 percent of the nation's participants
+in July 2025, by FNA's count for the 50 states and the District of
+Columbia. They are the states whose county counts the
+panel reads, and they are neither a random nor a representative sample.
+Other states publish figures below the state that the panel does not yet
+read. Maine and Kentucky publish monthly county counts, Idaho its latest
+month's county counts, which it overwrites, and Oklahoma a yearly workbook
+that keeps each month's county counts; the project archives all four with
+no parser yet. New Mexico publishes monthly counts by office. Nine states
+and the District of Columbia publish figures below the state once a year or
+less, six of them by county (`docs/snap_county_data_inventory.csv`).
+The months nearest the present will change as FNA revises them.
