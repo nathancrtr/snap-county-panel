@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- Wisconsin's notes say under August 2026 that its count of people rose 4.5 percent that month and fell back in September, while FNA's rose 3.3 percent, so the two stay within 1 percent, where the entry repeated its heading. A state's notes can give such a sentence for any dated event, and the build refuses an entry that says no more than its heading.
 - Each term in the glossary on the notes page is the phrase the month tables print ("FNA has not yet published this month", "Marked as a disaster period", "FNA's count is a first release"), with the tables' other wordings listed beside it, where several terms were other words for the same thing. `notes.json`'s glossary entries gain `also`.
 - The page corrects four names the source misspells or abbreviates: Illinois's St. Clair County FCRC and Madison County Granite City FCRC (printed "St. Clari" and "Madions"), Wisconsin's St. Croix ("St.Croix") and Ohio's Defiance and Paulding ("Def/Paulding"). The search finds the corrected names, each state's notes say what the source prints, and unit ids keep the source's spelling.
 - Connecticut's Unknown and Out of State pages say they are from the Department of Social Services' data, which prints each as its own row, where they said they were summed from towns' counts, and the Unknown page names its one file once above its month table, as Connecticut's other pages do, where it repeated the file on all 46 rows.

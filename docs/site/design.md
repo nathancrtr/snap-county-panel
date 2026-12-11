@@ -499,6 +499,12 @@ Carolina's, South Dakota's, Vermont's and Wisconsin's people and
 households, Connecticut's and Massachusetts's people, and California's
 and Oregon's households.
 
+A dated event's entry says more than its heading: where the glossary's
+words are another state's facts, the state gives its own sentence
+(`event_words` in `state-notes.yaml`, Wisconsin's August 2026), and the
+build refuses an entry whose text says no more than its heading (decided
+2026-12-11; `pages.restates`).
+
 An address of the page that once held every state still lands: a state's
 anchor or a paragraph's in it (`#/notes?chart=az`,
 `#/notes?chart=ca-ca_flows-1`) opens that state's notes, an anchor on

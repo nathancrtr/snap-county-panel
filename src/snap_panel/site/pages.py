@@ -3087,6 +3087,14 @@ def _held_sentence(name: str, page: dict, doc: dict, facts: StateFacts) -> str:
             f"{len(held):,} of those months have a count from every {one}.")
 
 
+def restates(text: str, heading: str) -> bool:
+    """Whether an entry's text says nothing its heading does not: the same words, but for "in"
+    ("A one-month jump the source does not explain in August 2026." under "A one-month jump the
+    source does not explain, August 2026")."""
+    said = lambda t: set(re.findall(r"[a-z0-9]+", t.lower())) - {"in"}
+    return said(text) <= said(heading)
+
+
 def _names_another_state(text: str, name: str) -> bool:
     return any(re.search(rf"\b{re.escape(other)}\b", text) for other in STATE_FIPS if other != name and other not in name)
 
@@ -3172,6 +3180,7 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
     standing = [s for s in standing if s["id"][len(st) + 1:] not in omit]
 
     events = []
+    hand_events = notes.get("event_words") or {}
     breaks = "series_break" in seen
     copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in doc["units"]})
     for f in (f for f in FLAGS if f in seen and FLAGS[f][0] in ("event", "band", "coverage", "note")):
@@ -3198,6 +3207,10 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
                 events.append({"id": f"{st}-{f.replace('_', '-')}", "title": f"{term}, {month_list(months)}" if few else term,
                                "months": months, "text": text})
                 continue
+        elif f in hand_events:
+            # The state's own sentence on the event (state-notes.yaml `event_words`), where the
+            # glossary's words would be another state's or say no more than the heading.
+            text = hand_events[f] + _scope(f, measures, facts, words, all_places, say_months=False)
         elif _names_another_state(text, name):
             # The glossary's words are another state's facts (Florida's hurricanes); say only
             # what the flag marks.
@@ -3215,8 +3228,14 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
             # Said from the state's count, as its pages say it: the glossary's term keeps both words.
             direction = _notes_direction(doc, measures, facts, f)
             text, title = directed(text, months, direction), directed(title, months, direction)
+        if restates(text, title):
+            raise PageError(f"[{st}] the notes' entry {title!r} says no more than its heading ({text!r}); give the state "
+                            f"a sentence on it in state-notes.yaml event_words.{f}")
         events.append({"id": f"{st}-{f.replace('_', '-')}", "title": title, "months": months, "text": text})
     events.sort(key=lambda e: (e["months"][0], e["id"]))
+    unused = sorted(set(hand_events) - {e["id"][len(st) + 1:].replace("-", "_") for e in events})
+    if unused:
+        raise PageError(f"[{st}] state-notes.yaml event_words names {unused}, which the state's notes list no event for")
 
     flows = []
     if doc.get("flows"):

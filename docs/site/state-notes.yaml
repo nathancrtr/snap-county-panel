@@ -72,6 +72,11 @@
 # `row_source_not_places`: the same for the rows that are no place, where
 # `row_source` would misdescribe them (Connecticut's Unknown and Out of State
 # rows are the dataset's own, not sums of towns).
+# `event_words`: per flag, the sentence a state's notes print under a dated
+# event, in place of the glossary's words where those are another state's
+# facts or say no more than the event's heading (Wisconsin's August 2026).
+# The build refuses an event whose text says no more than its heading, and a
+# flag here the state's notes list no event for.
 # `panel_short`: per extra panel, the note under its chart, 25 words at most,
 # and `about`, the number of the `panels` note it shortens (or `not_drawn`),
 # which is the paragraph of the notes page it links to.
@@ -738,6 +743,8 @@ wi:
   ratio_words: "Wisconsin's benefit dollars are within 2 percent of FNA's except in three months of 2023."
   notes_omit: [series]
   statewide_reason: "The state's file says a person who moves within a month may be counted in more than one county or tribe and is counted once statewide, so the sum of its rows may be greater than its State Total."
+  event_words:
+    unexplained_spike: "Wisconsin's count of people rose 4.5 percent in August 2026, to 682,097, and fell back in September. FNA's count rose 3.3 percent the same month, to 676,440, so the two stay within 1 percent of each other. The source gives no reason for the jump."
   not_places: {"wi:tribe-bad-river": &wi_tribe "not a county; a tribe the state reports in a row of its own", "wi:tribe-lac-courte-oreilles": *wi_tribe, "wi:tribe-lac-du-flambeau": *wi_tribe, "wi:tribe-oneida-nation": *wi_tribe, "wi:tribe-potawatomi": *wi_tribe, "wi:tribe-red-cliff": *wi_tribe, "wi:tribe-sokaogon-tribe": *wi_tribe, "wi:tribe-stockbridge-munsee": *wi_tribe}
   short:
     persons: &wi_short

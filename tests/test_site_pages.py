@@ -738,7 +738,8 @@ P_NOTES = {
            "break": "In September 2025 Arizona's total rose {rose} percent, so changes across that month are not printed."},
     "yd": {"checked": date(2026, 10, 23), "source": "One county and a row of two.", "ratio": None, "series": None},
     "ye": {"checked": date(2026, 10, 23), "source": "Two offices.", "ratio": None, "series": None,
-           "rows": {"one": "office", "many": "offices"}},
+           "rows": {"one": "office", "many": "offices"},
+           "event_words": {"unexplained_spike": "Both offices' counts for October 2025 stand apart from the months beside them, and the source gives no reason."}},
     "nc": {"checked": date(2026, 10, 23), "source": "One county and an Unassigned row.", "ratio": None, "series": None,
            "not_places": {"nc:900": "not a county; cases with no county"},
            "panels": {"nc_timeliness": ["Published each week.", "Each week is placed at its last day."]},
@@ -1564,6 +1565,28 @@ def test_every_phrase_a_month_table_prints_has_a_glossary_entry(site):
         if e["term"] == words.FNA_NOT_YET:
             e["term"] = "No FNA count yet"
     assert _unglossed(renamed) == [words.FNA_NOT_YET]
+
+
+def test_a_dated_entry_in_a_states_notes_says_more_than_its_heading():
+    # Wisconsin's August 2026 had read "A one-month jump the source does not explain in August
+    # 2026." under "A one-month jump the source does not explain, August 2026": the glossary's
+    # words name other states, and the fallback said the heading again.
+    assert pages.restates("A one-month jump the source does not explain in August 2026.",
+                          "A one-month jump the source does not explain, August 2026")
+    assert not pages.restates("Marked as a disaster period in October 2024.", "Disaster period, October 2024")
+    # Colorado's offices (ye) have a sentence of their own, which the entry prints.
+    events = {e["id"]: e for e in _section(site_all()["notes.json"], "ye")["events"]}
+    assert events["ye-unexplained-spike"]["text"].startswith("Both offices' counts for October 2025 stand apart")
+    for section in site_all()["notes.json"]["states"]:
+        assert not [e for e in section["events"] if pages.restates(e["text"], e["title"])], section["source_id"]
+    # Without it, the entry would say no more than its heading, and the build stops.
+    notes = {**P_NOTES, "ye": {k: v for k, v in P_NOTES["ye"].items() if k != "event_words"}}
+    with pytest.raises(SiteDataError, match=r"\[ye\] the notes' entry .* says no more than its heading"):
+        _build(_inputs(notes=notes), ALL)
+    # A sentence for an event the state's notes do not list is refused.
+    notes = {**P_NOTES, "ye": {**P_NOTES["ye"], "event_words": {**P_NOTES["ye"]["event_words"], "disaster_period": "No such month."}}}
+    with pytest.raises(SiteDataError, match=r"event_words names \['disaster_period'\]"):
+        _build(_inputs(notes=notes), ALL)
 
 
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
@@ -3836,3 +3859,11 @@ def test_every_phrase_the_real_month_tables_print_has_a_glossary_entry(real_site
     # Every state, row and applications table on file, Indiana's report counts, California's
     # copied rows and North Carolina's month columns among them.
     assert _unglossed(real_site) == []
+
+
+@real
+def test_no_real_notes_entry_says_only_its_heading(real_site):
+    for section in real_site["notes.json"]["states"]:
+        assert not [e["title"] for e in section["events"] if pages.restates(e["text"], e["title"])], section["source_id"]
+    wi = {e["id"]: e for e in next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "wi")["events"]}
+    assert wi["wi-unexplained-spike"]["text"].startswith("Wisconsin's count of people rose 4.5 percent in August 2026, to 682,097")
