@@ -498,8 +498,12 @@ DISPLAY_NAMES: dict[str, tuple[str, str]] = {
 # September 2026 Ohio prints Defiance and Paulding as two rows, and the parser adds them back into
 # one under the old name (parse/oh.py), so the name `page_name` checks is the parser's and not
 # the report's. The SNAP table spells the row "Def/Paudling" from May 2025 to August 2026.
-NAME_HISTORY: dict[str, str] = {
-    "oh:def_paulding": ("for the row Ohio's reports printed as “Def/Paulding” from January to April 2025 and as "
+# source_unit_id -> (the first month the parser builds the row from rows printed apart, the words).
+# The history is held to the panel (site/data.py `check_name_history`): the row's rows carry
+# `derived` in every month from that month to its latest and in no month before, or the build stops.
+NAME_HISTORY: dict[str, tuple[str, str]] = {
+    "oh:def_paulding": ("2026-09",
+                        "for the row Ohio's reports printed as “Def/Paulding” from January to April 2025 and as "
                         "“Def/Paudling” from May 2025 to August 2026. Since September 2026 the reports print Defiance "
                         "and Paulding as two rows, which the panel adds back into one"),
 }
@@ -516,7 +520,7 @@ def corrected_names(uids: list[str]) -> str | None:
     latest = [(source, page) for u, source, page in fixed if u not in NAME_HISTORY]
     whose = ["the source's latest report", *["it"] * (len(latest) - 1)]
     sentences = [f"These pages print {words_list([f'{page} where {w} prints “{source}”' for w, (source, page) in zip(whose, latest)])}."] if latest else []
-    sentences += [f"These pages print {page} {NAME_HISTORY[u]}." for u, _, page in fixed if u in NAME_HISTORY]
+    sentences += [f"These pages print {page} {NAME_HISTORY[u][1]}." for u, _, page in fixed if u in NAME_HISTORY]
     return " ".join(sentences)
 
 

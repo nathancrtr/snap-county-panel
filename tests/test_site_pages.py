@@ -3636,6 +3636,35 @@ def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
     assert page_name(None, "Adams County") is None and page_name("061", None) == "061"
 
 
+def _oh_combined(derived_months: list[str], months: list[str]) -> pl.DataFrame:
+    return pl.DataFrame({"source_unit_id": "oh:def_paulding", "source_id": "oh", "month": [m for m in months for _ in (0, 1)],
+                         "measure": ["persons", "households"] * len(months),
+                         "flags": [["derived", "issuance_month"] if m in derived_months else ["issuance_month"] for m in months for _ in (0, 1)]})
+
+
+def test_a_name_history_the_panel_no_longer_bears_out_stops_the_build():
+    # Ohio's note says Defiance and Paulding are printed apart and added back from September 2026; the
+    # build holds that to the panel's `derived` flags on oh:def_paulding, month by month.
+    from snap_panel.site.data import SiteDataError, check_name_history
+    months = ["2026-07", "2026-08", "2026-09", "2026-10"]
+    check_name_history(_oh_combined(["2026-09", "2026-10"], months), "oh")
+    check_name_history(_oh_combined(["2026-09", "2026-10"], months), "il")  # another state's build does not look
+    # Ohio prints one row again in October: the latest month is not derived.
+    with pytest.raises(SiteDataError, match=r"NAME_HISTORY says oh:def_paulding .* months that differ: \['2026-10'\]"):
+        check_name_history(_oh_combined(["2026-09"], months), "oh")
+    # The split came a month earlier than the note says.
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2026-08'\]"):
+        check_name_history(_oh_combined(["2026-08", "2026-09", "2026-10"], months), "oh")
+    # Only one of a month's rows is derived.
+    half = _oh_combined(["2026-09", "2026-10"], months).with_row_index().with_columns(
+        pl.when(pl.col("index") == 7).then(pl.lit(["issuance_month"])).otherwise(pl.col("flags")).alias("flags")).drop("index")
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2026-10'\]"):
+        check_name_history(half, "oh")
+    # A panel that ends before the split.
+    with pytest.raises(SiteDataError, match="latest month 2026-08"):
+        check_name_history(_oh_combined([], months[:2]), "oh")
+
+
 @real
 def test_ohios_notes_say_what_its_reports_printed_for_defiance_and_paulding(real_site):
     notes = {e["id"]: e for e in _section(real_site["notes.json"], "oh")["standing"]}
