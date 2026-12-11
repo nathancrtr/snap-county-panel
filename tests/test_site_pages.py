@@ -3666,6 +3666,25 @@ def test_a_name_history_the_panel_no_longer_bears_out_stops_the_build():
         check_name_history(_oh_combined([], months[:2]), "oh")
 
 
+def test_a_build_whose_panel_does_not_bear_out_a_name_history_stops(monkeypatch):
+    # build_state holds words.NAME_HISTORY to the panel (data.check_name_history), as it does Ohio's
+    # oh:def_paulding in the real build. Here the fixture's ye:a stands in for it: a history saying
+    # the row is built from rows printed apart from June 2025 stops the build while its rows carry
+    # no `derived`, and passes once every row from June 2025 on carries it and none before.
+    import dataclasses
+    monkeypatch.setitem(words.NAME_HISTORY, "ye:a", ("2025-06", "for a row printed apart since June 2025"))
+    with pytest.raises(SiteDataError, match=r"\[ye\] site/words.py NAME_HISTORY says ye:a .* months that differ: \['2025-06'"):
+        _build(_inputs(), ["ye"])
+    inp = _inputs()
+    since = (pl.col("source_unit_id") == "ye:a") & (pl.col("month") >= "2025-06")
+    derived = inp.panel.with_columns(pl.when(since).then(pl.col("flags").list.concat(pl.lit(["derived"]))).otherwise(pl.col("flags")).alias("flags"))
+    _build(dataclasses.replace(inp, panel=derived), ["ye"])
+    early = inp.panel.with_columns(pl.when((pl.col("source_unit_id") == "ye:a") & (pl.col("month") >= "2025-05"))
+                                   .then(pl.col("flags").list.concat(pl.lit(["derived"]))).otherwise(pl.col("flags")).alias("flags"))
+    with pytest.raises(SiteDataError, match=r"months that differ: \['2025-05'\]"):
+        _build(dataclasses.replace(inp, panel=early), ["ye"])
+
+
 @real
 def test_ohios_notes_say_what_its_reports_printed_for_defiance_and_paulding(real_site):
     notes = {e["id"]: e for e in _section(real_site["notes.json"], "oh")["standing"]}
