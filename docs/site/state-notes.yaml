@@ -140,8 +140,8 @@ az:
     both: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {upto: 2, months: ["2025-09", "2025-10"]}]
   short:
     persons:
-      text: "The gap was 2.2 to 3.3 percent through August 2025 and wider since December 2025; the cause is unconfirmed."
-      check: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
+      text: "Arizona's count is above FNA's in every month, 2.2 to 3.3 percent through August 2025, wider since December 2025."
+      check: [{beyond: 0, side: above}, {between: [2.2, 3.3], side: above, to: "2025-08"}, {beyond: 3.4, side: above, from: "2025-12"}]
 ca:
   checked: 2026-12-09
   ratio_leads: true

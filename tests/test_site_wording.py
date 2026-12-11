@@ -102,3 +102,27 @@ def test_applications_and_closures_say_fna_publishes_no_monthly_state_series(sit
     # the page says no more than that.
     intro = site["states/la.json"]["flows"]["intro"]
     assert intro.endswith("publishes none of these series monthly by state, so no chart has an FNA line."), intro
+
+
+@real
+def test_a_short_sentence_says_the_side_of_fna_its_baseline_month_is_on(site):
+    # Every change on the page is measured from July 2025. Where the state's count that month is
+    # more than 2 percent from FNA's, its short sentence says on which side (Arizona's said "the
+    # gap" and New Jersey's named only the months above).
+    missing = []
+    for rel, doc in site.items():
+        if not rel.startswith("states/"):
+            continue
+        for m in MEASURES:
+            if m not in doc["series"] or m not in doc["page"]["by_measure"]:
+                continue
+            july = _months(doc, m).get("2025-07")
+            short = _short(doc, m)
+            if not short or not july or not july["fns_value"] or july["state_value"] is None:
+                continue
+            pct = _pct(july)
+            if abs(pct) > 2 and ("above" if pct > 0 else "below") not in short:
+                missing.append((rel, m, round(pct, 1), short))
+    assert missing == []
+    az = _months(site["states/az.json"], "persons")
+    assert all(_pct(r) > 0 for r in az.values() if r["fns_value"] and r["state_value"] is not None)
