@@ -6,7 +6,7 @@ Kelsey Pukelis's *Supplemental Nutrition Assistance Program COVID-19 Policy and 
 
 **No median or percentile rests on differences in fewer than 10 months.** With the panel's values public, a percent difference in one month gives her count, and a median over two or three months nearly does. So a share is printed only over at least 10 pairs, and a median or percentile that is not zero only when at least 10 pairs differ and they fall in at least 10 different months; otherwise the cell reads "fewer than 10 months". A unit is named only where at least 10 of its months differ, with its median to a whole percent. Every other difference is counted by state, measure and month, never by unit, and a month's counts are printed only where at least 10 units are compared.
 
-Computed 2026-12-05 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `807854ad74d5df7f`).
+Computed 2026-12-11 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `4554739d1a66eabd`).
 
 **In brief.** 23 states share pairs with her file. Persons or households are compared in 22 of them, and in 17 every pair of persons and households is equal (al, az, co, fl, ks, ma, mi, mo, mt, nc, nj, ny, pa, tn, tx, va, wi).
 
