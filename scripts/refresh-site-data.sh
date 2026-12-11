@@ -20,7 +20,8 @@
 # uv.lock, the tree of site/, so a change to the page alone is rebuilt and
 # built-from.json names the commit deploy-site.sh uploads, and CITATION.cff,
 # which the manifest's citation is built from, so a release PR is rebuilt and
-# built-from.json names the commit release.sh tags); when HEAD's inputs hash
+# built-from.json names the commit release.sh tags, and .gitmodules, which
+# holds the archive's address for the page's links); when HEAD's inputs hash
 # the same, there is nothing to do. If HEAD moves during a build, it
 # builds again. On failure the main checkout keeps its last build, a desktop
 # notification names the log (on macOS), and it exits 1.
@@ -86,7 +87,7 @@ notify_failure() {
 trap 'echo "FAILED at line $LINENO"; notify_failure' ERR
 
 inputs_of() {
-  git -C "$REPO" rev-parse "$1:src" "$1:data/raw" "$1:docs" "$1:pyproject.toml" "$1:uv.lock" "$1:site" "$1:CITATION.cff" \
+  git -C "$REPO" rev-parse "$1:src" "$1:data/raw" "$1:docs" "$1:pyproject.toml" "$1:uv.lock" "$1:site" "$1:CITATION.cff" "$1:.gitmodules" \
     | shasum | cut -c1-40
 }
 

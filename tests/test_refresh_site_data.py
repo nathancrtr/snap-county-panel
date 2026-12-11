@@ -36,6 +36,7 @@ def _clone_with_a_build(tmp_path: Path) -> Path:
     (repo / "pyproject.toml").write_text("")
     (repo / "uv.lock").write_text("")
     (repo / "CITATION.cff").write_text('version: "2026.12.01"\n')
+    (repo / ".gitmodules").write_text('[submodule "data/raw"]\n\turl = https://github.com/example/archive.git\n')
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "add", ".")
     _git(repo, "commit", "-q", "-m", "x")
@@ -93,6 +94,19 @@ def test_a_release_pr_is_rebuilt(tmp_path):
     repo = _clone_with_a_build(tmp_path)
     (repo / "CITATION.cff").write_text('version: "2026.12.11"\n')
     _git(repo, "commit", "-q", "-am", "release")
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    r, log = _refresh(tmp_path, repo)
+    assert "nothing to do" not in log, log
+    assert f"refresh {repo} at {head[:7]}" in log, log
+
+
+def test_a_move_of_the_archive_repository_is_rebuilt(tmp_path):
+    # `site data` reads the archive repository's address from .gitmodules for the page's
+    # source-file links. A commit that moves the archive without moving its pin must rebuild,
+    # or the manifest keeps the old address.
+    repo = _clone_with_a_build(tmp_path)
+    (repo / ".gitmodules").write_text('[submodule "data/raw"]\n\turl = https://github.com/example/moved.git\n')
+    _git(repo, "commit", "-q", "-am", "archive moved")
     head = _git(repo, "rev-parse", "HEAD").strip()
     r, log = _refresh(tmp_path, repo)
     assert "nothing to do" not in log, log

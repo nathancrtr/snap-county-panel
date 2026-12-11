@@ -97,7 +97,7 @@ about two minutes in all. It then swaps `data/panel/` and `data/site/` into
 the checkout, so `python3 -m http.server` serves the new build without a
 half-written moment. `data/site/built-from.json` names the commit it was
 built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`
-or `site/`, nor `pyproject.toml`, `uv.lock` or `CITATION.cff`, it does nothing. A failed build leaves the
+or `site/`, nor `pyproject.toml`, `uv.lock`, `CITATION.cff` or `.gitmodules`, it does nothing. A failed build leaves the
 previous one in place and, on macOS, posts a notification. The log is
 `~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS and under
 `~/.local/state/snap-county-panel/` elsewhere. Run the script
