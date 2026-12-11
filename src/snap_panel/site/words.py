@@ -408,13 +408,22 @@ NOT_SENTENCES = frozenset({
 })
 
 
+# A figure said to be above or below with nothing between to say what it counts ("December
+# 2025, 3 below"), which a reader cannot tell from people or percent. A hand-written sentence
+# that names a second month's difference tends to drop the word the first one carried.
+BARE_FIGURE = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)? (?:above|below)\b")
+
+
 def check_words(obj: Any, where: str) -> None:
     """Refuse a banned word in any string of obj, a nest of dicts and lists, except under
-    the keys of NOT_SENTENCES."""
+    the keys of NOT_SENTENCES, and a figure above or below with no word for what it counts."""
     if isinstance(obj, str):
         hit = BANNED.search(obj)
         if hit:
             raise WordsError(f"{where}: {hit.group(0)!r} in a sentence the page prints: {obj!r}")
+        bare = BARE_FIGURE.search(obj)
+        if bare:
+            raise WordsError(f"{where}: {bare.group(0)!r} says no unit (percent, people) in a sentence the page prints: {obj!r}")
     elif isinstance(obj, dict):
         for k, v in obj.items():
             if k not in NOT_SENTENCES:

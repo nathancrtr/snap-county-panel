@@ -593,6 +593,25 @@ def test_a_word_the_pages_do_not_use_is_refused(text):
         words.check_words({"sentence": text}, "x")
 
 
+@pytest.mark.parametrize("text", ["and December 2025, 3 below.", "and August 2026, 1.5 below.", "were 1,024 above."])
+def test_a_figure_above_or_below_with_no_word_for_what_it_counts_is_refused(text):
+    with pytest.raises(words.WordsError, match="says no unit"):
+        words.check_words({"sentence": text}, "x")
+    for fine in ("December 2025, 3 percent below.", "a difference of 4 people below", "October 2024 and August 2026, 10 and 1.5 percent below."):
+        words.check_words({"sentence": fine}, "x")
+
+
+def test_every_hand_written_sentence_a_page_prints_says_what_its_figures_count():
+    # Colorado's households ("December 2025, 3 below") and North Carolina's persons ("August
+    # 2026, 1.5 below") dropped "percent" from a second month's difference.
+    for st, entry in _yaml(commands.NOTES_PATH).items():
+        texts = [v["text"] if isinstance(v, dict) else v for v in (entry.get("short") or {}).values()]
+        texts += [entry.get(f"{k}_words") or entry.get(k) for k in ("ratio", "series", "source")]
+        texts += [v["text"] for v in (entry.get("panel_short") or {}).values()] + [entry.get("subtitle")]
+        for text in filter(None, texts):
+            assert not words.BARE_FIGURE.search(text), (st, text)
+
+
 def test_identifiers_and_ordinary_words_pass_the_refusal():
     words.check_words({"sentence": "The community reported late.", "codes": ["fns_gap"], "source_unit_id": "xa:units",
                        "rows": [{"name": "Unit 4 Office", "label": "not a county; cases with no county"}]}, "x")

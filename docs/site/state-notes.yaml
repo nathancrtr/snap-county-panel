@@ -48,7 +48,7 @@
 # series' own smallest and largest difference, rounded so (half away from
 # zero), must equal them (a bound printed with a trailing zero is written as a
 # string, "4.10"). Thresholds are exact, and so is the side of FNA a range
-# names: "0 to 0.3 below" holds no month above. The sentence must print every
+# names: "0 to 0.3 percent below" holds no month above. The sentence must print every
 # nonzero `between` bound and `is` figure its checks read (`figures_said`); a
 # threshold may be looser than the largest figure the sentence prints ("up to
 # 10.1", checked as `upto: 10.2` with `is: 10.1` on the month it names). A threshold is written as one
@@ -191,7 +191,7 @@ co:
   checked: 2026-12-04
   ratio_leads: true
   source: "64 counties, from the Department of Human Services' yearly caseload workbooks."
-  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 below on households, and December 2025 is 3 percent below on households, each flagged; that month the two household counts differ by exactly 10,000 and persons are equal. Application counts under 30 are suppressed in the source."
+  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 percent below on households, and December 2025 is 3 percent below on households, each flagged; that month the two household counts differ by exactly 10,000 and persons are equal. Application counts under 30 are suppressed in the source."
   series: null
   ratio_words: "Colorado's county workbooks match FNA's count within 0.1 percent in every month but November and December 2025. Application counts under 30 are suppressed in the source."
   ratio_check:
@@ -202,7 +202,7 @@ co:
       text: "Colorado's workbooks match FNA within 0.1 percent in every month but November 2025, 7 percent below."
       check: [{upto: 0.1, except: ["2025-11"]}, {is: 7, side: below, months: ["2025-11"]}]
     households:
-      text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 below."
+      text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 percent below."
       check: [{upto: 0.1, except: ["2025-11", "2025-12"]}, {is: 12, side: below, months: ["2025-11"]}, {is: 3, side: below, months: ["2025-12"]}]
 ct:
   checked: 2026-12-04
@@ -509,7 +509,7 @@ nc:
     households: [{upto: 1.2, except: ["2024-10"]}]
   short:
     persons:
-      text: "North Carolina's counts are within 1.2 percent of FNA's except October 2024, 10 percent below, and August 2026, 1.5 below."
+      text: "North Carolina's counts are within 1.2 percent of FNA's except October 2024 and August 2026, 10 and 1.5 percent below."
       check: [{upto: 1.2, except: ["2024-10", "2026-08"]}, {is: 10, side: below, months: ["2024-10"]}, {is: 1.5, side: below, months: ["2026-08"]}]
     households:
       text: "North Carolina's counts are within 1.2 percent of FNA's except in October 2024, 9 percent below."
