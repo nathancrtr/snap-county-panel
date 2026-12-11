@@ -648,7 +648,7 @@ and the state office have no county.
 
 **Utah** publishes one Tableau workbook that holds every month since July
 2012 and replaces it each month, so the panel archives each copy it fetches.
-Its persons run 2.0 to 4.1 percent above FNA in every month, and its
+Its persons run 1.96 to 4.10 percent above FNA in every month, and its
 households are below FNA in 40 of 44 months, within 2 percent in 37. The
 state does not say what its cases and individuals count, and the cause is
 unconfirmed. Seven months are off by more than 2 percent on households; in

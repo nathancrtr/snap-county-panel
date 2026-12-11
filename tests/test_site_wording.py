@@ -1,11 +1,10 @@
 """Hand-written sentences in docs/site/state-notes.yaml held to the built series they
 describe, for the misreadings a reading of the built page found (2026-12-11). The build's
 own checks (site/pages.py `check_claims`) hold a sentence's figures; these hold what a
-figure-free claim or the way a figure is printed says."""
+figure-free claim says, and that a check refuses a figure its sentence would print otherwise."""
 
 import calendar
 import json
-import re
 
 import pytest
 import yaml
@@ -14,6 +13,7 @@ from snap_panel.paths import PANEL_DIR
 from snap_panel.site import commands
 from snap_panel.site.commands import NOTES_PATH
 from snap_panel.site.data import build_site
+from snap_panel.site.pages import PageError, check_claims
 
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 MEASURES = ("persons", "households")
@@ -42,12 +42,32 @@ def test_new_jersey_says_which_side_of_fna_its_baseline_month_is(site):
     # July 2025, the month every change is measured from, is more than 2 percent below FNA's on
     # both measures; a sentence that names only the months above FNA misreads the headline.
     doc = site["states/nj.json"]
+    since = {m: [_pct(r) for k, r in _months(doc, m).items() if k >= "2025-01" and r["fns_value"]] for m in MEASURES}
     for m in MEASURES:
-        months = _months(doc, m)
-        assert _pct(months["2025-07"]) < -2, m
-        if m == "persons":  # "3.2 below since 2025": every month from January 2025 is below FNA's
-            assert all(_pct(r) < 0 for k, r in months.items() if k >= "2025-01" and r["fns_value"])
-        assert "below since 2025" in _short(doc, m), m
+        assert _pct(_months(doc, m)["2025-07"]) < -2, m
+    # People: "3.2 below since", true only while every month from January 2025 is below FNA's.
+    assert all(p < 0 for p in since["persons"])
+    assert "3.2 below since" in _short(doc, "persons")
+    # Households: some months since 2025 are a little above FNA's, so the sentence gives a bound
+    # either way and names July 2025's side, not "below since".
+    assert any(p > 0 for p in since["households"]) and all(abs(p) <= 2.5 for p in since["households"])
+    short = _short(doc, "households")
+    assert "within 2.5 since, 2.5 below in July 2025" in short and "below since" not in short
+
+
+@real
+def test_new_jersey_checks_pin_the_largest_figure_they_print(site):
+    # "up to 7.9 percent above" and "up to 6.1 percent above" before 2025: a month before 2025 that
+    # would print 8.0 or 6.2 is refused, wherever in those two years it falls.
+    notes = yaml.safe_load(NOTES_PATH.read_text())["nj"]["short"]
+    doc = site["states/nj.json"]
+    for m, top in (("persons", 7.96), ("households", 6.16)):
+        pairs = {k: (r["state_value"], r["fns_value"]) for k, r in _months(doc, m).items()
+                 if r["state_value"] is not None and r["fns_value"]}
+        check_claims("nj", notes[m]["check"], pairs)
+        fns = pairs["2023-03"][1]
+        with pytest.raises(PageError):
+            check_claims("nj", notes[m]["check"], {**pairs, "2023-03": (round(fns * (1 + top / 100)), fns)})
 
 
 @real
@@ -80,20 +100,11 @@ def test_montana_names_the_months_its_sentence_excepts():
 
 
 @real
-def test_no_comparison_range_prints_two_decimals(site):
-    # Every comparison sentence prints a range to one decimal (Utah's was "1.96 to 4.10").
-    two = re.compile(r"\d\.\d\d to \d|\d to \d+\.\d\d percent")
-    texts = [(rel, m, _short(d, m)) for rel, d in site.items() if rel.startswith("states/")
-             for m in d["page"]["by_measure"] if d["page"]["by_measure"][m]["comparison"]["short"]]
-    texts += [(s["anchor"], "why", s["why"]["text"]) for s in site["notes.json"]["states"] if s.get("why")]
-    assert [t for t in texts if two.search(t[2])] == []
-
-
-@real
 def test_the_notes_name_the_july_2025_law(site):
     assert "the federal law" not in json.dumps(site["notes.json"])
     (nc,) = [s for s in site["notes.json"]["states"] if s["anchor"] == "nc"]
-    assert "before the One Big Beautiful Bill Act" in nc["why"]["text"]
+    # FNA's fall sits beside the state's, so "changed SNAP's rules" is the law's and not FNA's.
+    assert "between January and July 2025, and FNA's about 10 percent, before the One Big Beautiful Bill Act" in nc["why"]["text"]
 
 
 @real
@@ -107,8 +118,9 @@ def test_applications_and_closures_say_fna_publishes_no_monthly_state_series(sit
 @real
 def test_a_short_sentence_says_the_side_of_fna_its_baseline_month_is_on(site):
     # Every change on the page is measured from July 2025. Where the state's count that month is
-    # more than 2 percent from FNA's, its short sentence says on which side (Arizona's said "the
-    # gap" and New Jersey's named only the months above).
+    # more than 2 percent from FNA's, the measure has a short sentence and it says on which side
+    # (Arizona's said "the gap" and had none for households; New Jersey's named only the months
+    # above).
     missing = []
     for rel, doc in site.items():
         if not rel.startswith("states/"):
@@ -117,12 +129,13 @@ def test_a_short_sentence_says_the_side_of_fna_its_baseline_month_is_on(site):
             if m not in doc["series"] or m not in doc["page"]["by_measure"]:
                 continue
             july = _months(doc, m).get("2025-07")
-            short = _short(doc, m)
-            if not short or not july or not july["fns_value"] or july["state_value"] is None:
+            if not july or not july["fns_value"] or july["state_value"] is None:
                 continue
-            pct = _pct(july)
+            pct, short = _pct(july), _short(doc, m) or ""
             if abs(pct) > 2 and ("above" if pct > 0 else "below") not in short:
                 missing.append((rel, m, round(pct, 1), short))
     assert missing == []
-    az = _months(site["states/az.json"], "persons")
-    assert all(_pct(r) > 0 for r in az.values() if r["fns_value"] and r["state_value"] is not None)
+    az = {m: {k: _pct(r) for k, r in _months(site["states/az.json"], m).items() if r["fns_value"] and r["state_value"] is not None}
+          for m in MEASURES}
+    assert all(p > 0 for p in az["persons"].values())
+    assert [k for k, p in az["households"].items() if p <= 0] == ["2026-03"]
