@@ -1459,6 +1459,21 @@ def test_a_flag_of_the_whole_series_no_cell_prints_is_said_once_on_a_rows_page()
                for m in counted)
 
 
+def test_the_row_of_withheld_counts_is_said_as_withheld_counts_and_compared_with_no_one():
+    # Massachusetts's Suppressed Counts: the row adds up the cells the source withheld, not people.
+    # Here Alabama's Specialty row, 100 in every month, named as the row that holds them.
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "withheld_row": "ya:900"}}
+    page = _build(_inputs(notes=notes), ["ya"])["units/ya/900.json"]["page"]
+    bm = page["by_measure"]["persons"]
+    assert bm["sentence"] == ("Alabama's withheld counts of people summed to 100 in October 2025. That is about the same as in "
+                              "October 2024 and about the same as in July 2025.")
+    assert bm["chart"]["title"] == "Alabama's withheld counts of people, summed, by month"
+    assert bm["index"] is None and "Across Alabama" not in bm["sentence"] and "receiving SNAP" not in json.dumps(page)
+    # Any other row keeps its count of people and its compared view.
+    other = site_all()["units/ya/900.json"]["page"]["by_measure"]["persons"]
+    assert other["sentence"].startswith("100 people were in Alabama's Specialty row") and other["index"] is not None
+
+
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 
 

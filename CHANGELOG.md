@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 The first public release.
 
+- Massachusetts's Suppressed Counts page says withheld counts where it said people ("Massachusetts's withheld counts of people summed to 1,024 in September 2026"), in its sentences and its chart's title, and no longer offers a view compared with Massachusetts or the state's changes beside its own.
 - A county's month table, which prints every measure, notes every measure's flags, naming the measures a note is about where not all carry it (Missouri's adults and children in April 2025, New York City's households in July 2005), where it noted only the measure the page opened on.
 - A county's page in Minnesota and California says once, above its month table, that its counts include people on state-funded food assistance, which FNA does not count; Texas's counties say their counts are of cases and people eligible at the end of the month, and Ohio's that they are dated by the month benefits were issued. Each holds in every month of those rows, as Massachusetts's counties say they leave out withheld counts.
 - A state's month table says how a row in the month's sum was read however few rows carry it. Indiana's cells for months read in part from a later report's column now say so, where December 2025 and April 2024 had said no county report was on file beside the file they were read from, and North Carolina's table marks all nine months in which a county's sheet names the month before in its own month column, where it marked October 2023 alone.

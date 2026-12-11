@@ -2153,16 +2153,19 @@ def _than(pct: float, month: str, noun_more: str = "more", noun_fewer: str = "fe
 
 
 def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
-                     state_name: str, state_chs: list[dict]) -> str:
+                     state_name: str, state_chs: list[dict], lead: str | None = None,
+                     than: tuple[str, str] = ("more", "fewer")) -> str:
     """The county page's headline, as sentences: the count and its month, the share of
-    residents where there is one, the changes, and the state's changes over the same months."""
-    first = f"{count(value)} {noun} {where} in {month_name(hm)}"
+    residents where there is one, the changes, and the state's changes over the same months.
+    `lead` replaces the first clause and `than` the words of a change, for a row that is no
+    count of people (Massachusetts's withheld counts: "summed to", "higher", "lower")."""
+    first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
     if share_pct is not None:
         first += f", {share_pct:.1f} percent of residents"
     printed = [c for c in chs if c["pct"] is not None]
     parts = [first + "."]
     if printed:
-        parts.append("That is " + " and ".join(_than(c["pct"], c["from_month"]) for c in printed) + ".")
+        parts.append("That is " + " and ".join(_than(c["pct"], c["from_month"], *than) for c in printed) + ".")
     for c in chs:
         if c["pct"] is None:
             parts.append(f"No change from {month_name(c['from_month'])} is printed because {c['reason']}.")
@@ -2249,6 +2252,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         raise PageError(f"[{st}] {unit_doc['source_unit_id']} has no measure the page draws")
     # Its residents are no share's denominator where another row serves the same county.
     pop = None if shared else unit_doc["population_2025"]
+    withheld = unit_doc["source_unit_id"] == notes.get("withheld_row")
     copies = copied_rows(st, notes, {u["source_unit_id"]: u["county_name"] or u["name"] for u in state_doc["units"]})
     # The row's own months left out as copies: each says so, in place of the flags' words.
     mine = {c.month: c for cs in copies.values() for c in cs if c.unit == unit_doc["source_unit_id"]}
@@ -2298,12 +2302,21 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
         share = 100.0 * value / pop if measure == "persons" and pop else None
-        sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
-                                    state_name=state_name, state_chs=s_chs)
+        if withheld:
+            # The row that holds the counts the source withheld (Massachusetts's Suppressed
+            # Counts) sums withheld cells, not people, so its page says withheld counts, and it
+            # is compared with no one: the state's changes and the compared view are of people.
+            sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=None, chs=chs,
+                                        state_name=state_name, state_chs=[], than=("higher", "lower"),
+                                        lead=f"{state_name}'s withheld counts of {mw['noun']} summed to {count(value)} in {month_name(hm)}")
+        else:
+            sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
+                                        state_name=state_name, state_chs=s_chs)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
         rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))
-        index = compared_index(own, srows, drawn)
+        index = None if withheld else compared_index(own, srows, drawn)
+        chart_title = f"{state_name}'s withheld counts of {mw['noun']}, summed, by month" if withheld else f"{mw['title']} {at}, by month"
         if index:
             index["title"] = f"{mw['title']} {at} and across {state_name}, {month_name(index['base_month'])} = 100"
         by_measure[measure] = {
@@ -2312,7 +2325,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    if share is not None else None),
                          "state_changes": s_chs},
             "sentence": sentence,
-            "chart": {"title": f"{mw['title']} {at}, by month", "start": start, "end": end, "since_2023": start < SINCE,
+            "chart": {"title": chart_title, "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
                       **view_notes(lambda view: gap_note(title, own, words, view, [m for m in mine if own.get(m) and own[m].value is None], "its"),
                                    [event_note(own, start, end, words, direction)], start),

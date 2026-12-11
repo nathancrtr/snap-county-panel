@@ -409,6 +409,13 @@ A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
 row has it; the breadcrumb carries it back.
 
+The row that holds the counts the source withheld (`withheld_row` in
+`state-notes.yaml`, Massachusetts's Suppressed Counts) adds up withheld
+cells, not people, so its page says withheld counts in its sentences and
+its chart's title ("Massachusetts's withheld counts of people summed to
+1,024 in September 2026."), gives no state's changes beside its own, and
+has no compared view (decided 2026-12-11).
+
 The compared view covers one series only, the latest (proposed,
 2026-12-04): the index starts at the first month, after any break, in
 which the row and the state are both drawn, so "May 2026 = 100" is true of
