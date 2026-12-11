@@ -340,7 +340,7 @@ ks:
       text: *ks_short
       check: *ks_short_check
 la:
-  checked: 2026-12-01
+  checked: 2026-12-08
   ratio_leads: false
   source: "64 parishes and one Other/Virtual Totals row for other and virtual offices, from the Department of Health's monthly program statistics."
   ratio: "Louisiana's program moved from the Department of Children and Family Services to the Department of Health in October 2025, and the published count runs through the move unchanged. It is within 2 percent of FNA's except in November 2025 and March 2026 (4 to 5 percent below, flagged)."
@@ -349,7 +349,7 @@ la:
     la_closures:
       - "A month here is the month the closures took effect, one after the month of the report that counts them."
       - "December 2025 and February 2026 are not drawn: the state's PDF prints one page for both months, two reasons apart, and does not say which month it holds."
-      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. Copies of this report from the old department's site date two of its pages a month earlier than the Department of Health's file does: the closures shown here for October and November 2025 were printed there as September and October, and September's were not there. The chart follows the Department of Health's file and marks the three months. The old department's copies stop there, so whether later months are dated the same way cannot be checked."
+      - "The program moved from the Department of Children and Family Services to the Department of Health in October 2025. The Department of Health has published three months of this report two ways. The closures shown here for October and November 2025 are printed for September and October in its file of December 2025, as in the old department's copies, and a month later in its file of July 2026. September's figures here appear only in the July file, and the December file's November figures, 22,012 closures, are in no month of the July file. The chart follows the July file and marks the three months. Which dating is right is not known. That earlier file stops at November 2025, so whether later months moved too cannot be checked."
       - "For September 2026 the source notes that redeterminations and semi-annual reports were extended a month for Tropical Storm Arthur. The cases came due in October, so read the two months together: closures for a missed redetermination or semi-annual report were 8,868 in August, 98 in September and 14,876 in October."
       - "March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason."
     la_applications:

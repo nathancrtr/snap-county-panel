@@ -2211,8 +2211,8 @@ def test_the_notes_page_has_a_section_for_every_state(site):
                             "so that month has Alabama's count and nothing to compare it with.")
     # Fetched on four days, the capture's among them; the capture's own day is said apart.
     assert al["fetched"] == ("Alabama's files were fetched on four dates, first on October 1, 2026 and last on October 9, 2026. "
-                             "4 downloads stored 3 files; 1 found a file unchanged since the last fetch. 1 of the stored files is a "
-                             "copy of the state's files that the Wayback Machine captured on July 27, 2023.")
+                             "4 downloads stored 3 files; 1 found a file unchanged since the last fetch. One of the stored files is a "
+                             "copy of one of the state's files that the Wayback Machine captured on July 27, 2023.")
     assert al["checked"] == "The hand-written notes on this page were last checked on October 23, 2026."
     # The shutdown month is one of the general notes, said once there, not under each state.
     assert [(e["title"], e["months"]) for e in al["events"]] == [("Incomplete month, December 2025", ["2025-12"])]

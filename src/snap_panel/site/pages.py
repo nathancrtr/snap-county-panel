@@ -2894,8 +2894,10 @@ def _fetched_sentence(name: str, fetches: list[dict]) -> str | None:
         n = len(captured)
         span = (f"on {date_name(captured[0])}" if captured[0] == captured[-1]
                 else f"between {date_name(captured[0])} and {date_name(captured[-1])}")
-        text += (f" {n:,} of the stored files {'are copies' if n != 1 else 'is a copy'} of the state's files that the Wayback "
-                 f"Machine captured {span}.")
+        if n == 1:
+            text += f" One of the stored files is a copy of one of the state's files that the Wayback Machine captured {span}."
+        else:
+            text += f" {n:,} of the stored files are copies of the state's files that the Wayback Machine captured {span}."
     return text
 
 

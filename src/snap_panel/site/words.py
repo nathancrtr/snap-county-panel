@@ -263,7 +263,7 @@ FLAG_PHRASES: dict[str, str | None] = {
     "component_mismatch": "The printed total differs from the sum of its parts",
     "state_funds_in_benefits": None,  # benefit dollars, which no page prints
     "redets_extended_storm": "Renewals extended a month for Tropical Storm Arthur",
-    "effective_month_disputed": "The two departments date this page a month apart",
+    "effective_month_disputed": "The state has published this month two ways",
     # pair
     "fns_gap": None,  # the difference column prints the percent
     "fns_partial": None,  # the incomplete month says it
@@ -332,7 +332,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "component_mismatch": ("The printed total differs from the sum of its parts", None),
     "state_funds_in_benefits": ("State money in the benefit dollars", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the government shutdown. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("Renewals extended for a storm", None),
-    "effective_month_disputed": ("The two departments date this page a month apart", None),
+    "effective_month_disputed": ("The state has published this month two ways", None),
     "fns_gap": ("More than 2 percent from FNA", "Persons or households differ from FNA's state figure by more than 2 percent this month."),
     "fns_partial": ("Incomplete, so not compared with FNA", None),
     "fns_missing": ("No FNA count for this month", "The state has reported the month and FNA has no count for it: FNA has not yet published the month, or the month is earlier than the FNA counts held here, which start in October 2019."),

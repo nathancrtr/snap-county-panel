@@ -25,7 +25,8 @@ uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already a
 uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
-uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo co la nc
+uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo co nc
+uv run snap-panel fetch la [--wayback] && uv run snap-panel parse la   # Louisiana: LDH's program statistics PDFs (--wayback adds the Wayback Machine's one capture of the SFY 2026 closures report from before its July 2026 file); parse reads the newest LDH fetch, takes no row from the capture and prints the months the two date differently
 uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on
 uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Facts and Figures page, then each month's statistical report (Table 19)
 uv run snap-panel fetch ma && uv run snap-panel parse ma   # Massachusetts: the DTA list page, stored only when its list of reports changed, then each month's caseload-by-ZIP-code workbook from January 2023; parse reads every archived month, the newest copy of each
@@ -145,7 +146,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   file the pipeline never reads does not go there. A record that dates a
   pipeline input and exists nowhere else may be archived beside it: Utah's
   Tableau Public workbook record, which holds the workbook's publication
-  date (decided 2026-12-04). A published file that
+  date (decided 2026-12-04). An earlier edition of a file a parser reads,
+  which the source no longer serves, may be archived from the Wayback
+  Machine when the parser compares it with the file it reads: Louisiana's
+  SFY 2026 closures report as LDH published it in December 2025, which
+  `parse la` sets beside the current file and takes no row from (decided
+  2026-12-08). A published file that
   carries record-level data is redacted at fetch time before it is stored
   (North Carolina's July 2025 weekly workbook, `fetch/nc.py` `REDACT`;
   decided 2026-10-28): the log line's `note` names the dropped sheets, and
@@ -205,7 +211,8 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   whole (decided 2026-12-08).
   South Dakota reads its newest dashboard pull and every archived PDF. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
-  lacks a month the workbook before it holds. The
+  lacks a month the workbook before it holds. Louisiana's latest fetch is
+  its latest from LDH; the capture's log line is passed over. The
   `vintage` a row carries is the date naming its archived copy's directory,
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025

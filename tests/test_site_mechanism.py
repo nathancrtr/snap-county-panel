@@ -232,9 +232,9 @@ def test_louisiana_closures(blocks):
     assert all("source_defect" in rows[m]["flags"] for m in ("2025-12", "2026-02"))
     assert "redets_extended_storm" in rows["2026-09"]["flags"] and rows["2026-09"]["drawn"]
     assert p["breaks"] == [] and rows["2025-09"]["segment"] == "series" and rows["2025-10"]["segment"] == "series"
-    # The three pages the two departments date a month apart: drawn as printed, and flagged. Pages 11,
-    # 10 and 9, effective September, October and November 2025, print "State Total 26,468", "23,539"
-    # and "23,254".
+    # The three months LDH has published two ways: drawn as the July 2026 file prints them, and
+    # flagged. Its pages 11, 10 and 9, effective September, October and November 2025, print "State
+    # Total 26,468", "23,539" and "23,254".
     disputed = [r["period"] for r in p["rows"] if "effective_month_disputed" in r["flags"]]
     assert disputed == ["2025-09", "2025-10", "2025-11"] and all(rows[m]["drawn"] for m in disputed)
     assert [rows[m]["values"]["closures_total"] for m in disputed] == [26468, 23539, 23254]
