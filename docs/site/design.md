@@ -394,6 +394,16 @@ notes, the chart, which shows the count and, under "Compared with
 month (where the data carries the index), the
 month table with every measure, the notes in words and the archived files,
 under the same name as a state's ("Month by month"), and the row's facts.
+The table's notes are every measure's (decided 2026-12-11): a note every
+measure with a row that month carries is printed as it is, and one only
+some carry names them ("The printed total differs from the sum of its parts
+(adults and children)"); what the table's note says once of some measures
+names them too ("Each count of adults here is computed from figures the
+source prints."). A flag of the whole series that no cell prints, carried by
+every month the row has a count (`words.SERIES_SAID_ONCE`: Minnesota's and
+California's state-funded food assistance, Texas's month-end count, Ohio's
+issuance month), is said once in that note, as a Massachusetts county says
+what it leaves out.
 The page reads the state's file for the fetch dates of the files it links.
 A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
@@ -1150,7 +1160,13 @@ not drawn in the two months in which a county's row is a copy."
       `months_note` (a phrase that holds in every month, said once instead:
       "Each of Suffolk County's counts here leaves out counts the source
       withheld", or null) and `months_once`, those phrases, which the
-      table's CSV puts back on every month with a count.
+      table's CSV puts back on every month with a count. The month
+      table, which prints every measure, reads the page's own
+      `month_notes` (month to every measure's notes, a note only some
+      measures carry naming them), `month_notes_csv` (the same with what
+      is said once put back, for the download) and `months_note` (each
+      measure's said once, naming the measures where they differ, and the
+      `words.SERIES_SAID_ONCE` flags every counted month carries).
       The table's rows are the `months` the unit file already carries.
     - `national.json` gains `home`, built for every panel state whichever
       states a build names: `heading`, `opening`, `facts` and

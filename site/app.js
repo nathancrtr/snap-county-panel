@@ -631,16 +631,15 @@ function buildUnit(ctx, { s, u }, main) {
   ], ix.months.map((m, i) => ({ month: m, unit: ix.unit[i], state: ix.state[i], notes: ix.month_notes[m] ?? [] })).reverse(),
   { label: ix.title, file: `snap-${s.source_id}-${unitKey}-${ui.measure}-compared.csv` });
 
-  // Every month: one row per month, a column per measure, the selected measure's notes, the files.
+  // Every month: one row per month, a column per measure, every measure's notes (a note on some
+  // measures only names them), the files. The CSV's notes add back what the table's note says once.
   const fetched = new Map(s.page.files.map((f) => [f.path, f]));
   const byMonth = d3.group(u.months, (r) => r.month);
   const months = [...byMonth.keys()].sort().reverse().map((m) => {
     const rs = byMonth.get(m);
     const paths = [...new Set(rs.map((r) => r.archive_path).filter(Boolean))].sort();
-    // What the table's note says once of every month with a count goes back on those months in the CSV.
-    const value = rs.find((r) => r.measure === ui.measure)?.value;
-    return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: bm.month_notes[m] ?? [],
-      notesCsv: [...(value != null ? bm.months_once ?? [] : []), ...(bm.month_notes[m] ?? [])],
+    return { month: m, values: Object.fromEntries(rs.map((r) => [r.measure, r.value])), notes: page.month_notes[m] ?? [],
+      notesCsv: page.month_notes_csv[m] ?? [],
       files: paths.map((p) => fetched.get(p) ?? { path: p, name: p.split("/").pop() }) };
   });
   const once = page.files_once;
@@ -652,7 +651,7 @@ function buildUnit(ctx, { s, u }, main) {
   ];
   ui.months ??= {};
   // The same table as a state's, under the same name.
-  const tb = tableBits("Month by month", bm.months_note ?? null);
+  const tb = tableBits("Month by month", page.months_note ?? null);
   const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
   // Back to the state on the measure this page shows, where the state has it and opens on another.
   const back = ui.measure !== s.page.opens_on && s.page.measures.some((m) => m.key === ui.measure) ? `?measure=${ui.measure}` : "";

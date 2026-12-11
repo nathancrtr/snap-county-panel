@@ -301,6 +301,16 @@ FLAG_PHRASES: dict[str, str | None] = {
 # would reach the table's note with no subject.
 SAID_ONCE = {"omits_withheld": "leave out counts the source withheld"}
 
+# Flags of a whole series that no table cell prints (FLAG_PHRASES gives None), which a row's page
+# says once, in its month table's note, where every month the row has a count carries the flag,
+# as Massachusetts's rows say what they leave out: each a verb phrase after "Each of Hennepin
+# County's counts here". The state's own pages leave these to its notes, which say them once.
+SERIES_SAID_ONCE = {
+    "includes_state_funded": "includes people on state-funded food assistance, which FNA does not count",
+    "month_end_count": "is of the cases and people eligible at the end of the month, where FNA counts participation during it",
+    "issuance_month": "is dated by the month benefits were issued, which may be one month before the month they are for",
+}
+
 
 def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
     """The flag's phrase for a table row, None where it has none on purpose. A flag with no

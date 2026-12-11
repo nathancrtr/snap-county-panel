@@ -44,7 +44,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
     JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
@@ -1158,7 +1158,7 @@ def _span(values: list[int]) -> str:
     return f"{lo:,}" if lo == hi else f"{lo:,} to {hi:,}"
 
 
-def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = None) -> str | None:
+def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = None, of: str | None = None) -> str | None:
     """Where a SAID_ONCE flag's phrase is among the notes of every month that has a count, it is
     taken out of each (the lists are changed in place) and returned as one sentence for the
     table's note: "Each of Suffolk County's counts here leaves out counts the source withheld."
@@ -1166,9 +1166,12 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
     rows)"), a count that changes from month to month; that is said once too, with the rows as
     the verb's subject: "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave
     out counts the source withheld." `counted` is how many of the state's rows have a count in
-    each month, and is required for that sentence.
+    each month, and is required for that sentence. `of` names the measures the sentences are
+    about where a table prints others beside them ("Each count of adults here is computed ...").
     notes: each counted month's notes. None where no such phrase holds in every month."""
     out = []
+    counts, each, every = (f"counts of {of}", f"Each count of {of}", f"In every month's count of {of} here,") if of else (
+        "counts", "Each count", "In every month here,")
     for f, plural in SAID_ONCE.items():
         phrase = flag_phrase(f)
         found = [next((p for p in n if p == phrase or ((s := ROWS_SUFFIX.match(p)) and s["phrase"] == phrase)), None) for n in notes]
@@ -1177,7 +1180,7 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
         for n, p in zip(notes, found):
             n.remove(p)
         if all(p == phrase for p in found):
-            out.append(f"Each of {whose} counts here {phrase[0].lower()}{phrase[1:]}.")
+            out.append(f"Each of {whose} {counts} here {phrase[0].lower()}{phrase[1:]}.")
             continue
         if counted is None or len(counted) != len(notes):
             raise PageError(f"{whose} table: '{phrase}' is carried by some rows; how many rows have a count in each month is needed to say it once")
@@ -1199,7 +1202,7 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
                 n.remove(p)
         for p in common:
             lower = p[0].lower() + p[1:]
-            out.append(f"Each count here is {lower}." if p in ONCE_AFTER_IS else f"In every month here, {lower}.")
+            out.append(f"{each} here is {lower}." if p in ONCE_AFTER_IS else f"{every} {lower}.")
     return " ".join(out) or None
 
 
@@ -2250,6 +2253,12 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     # The row's own months left out as copies: each says so, in place of the flags' words.
     mine = {c.month: c for cs in copies.values() for c in cs if c.unit == unit_doc["source_unit_id"]}
     by_measure = {}
+    # For the month table, which prints every measure: each measure's notes before any is said
+    # once, its months with a count, its months with a row, and its series flags said once.
+    raw: dict[str, dict[str, list[str]]] = {}
+    counted_of: dict[str, list[str]] = {}
+    held_of: dict[str, set[str]] = {}
+    series_once: dict[str, list[str]] = {}
     for measure in measures:
         mw = MEASURE_WORDS[measure]
         own = path_rows(unit_doc["paths"][measure], unfiled_months(unit_doc["months"], measure))
@@ -2267,11 +2276,17 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                 if phrase and phrase not in month_notes.setdefault(m, []):
                     month_notes[m].append(phrase)
         counted = [m for m, r in own.items() if r.value is not None]
+        raw[measure], counted_of[measure], held_of[measure] = {m: list(v) for m, v in month_notes.items()}, counted, set(own)
         before = list(month_notes[counted[0]]) if counted and counted[0] in month_notes else []
         months_note = said_once([month_notes[m] for m in counted] if all(m in month_notes for m in counted) else [], f"{title}'s")
         # The phrases the note says once, each true of every month with a count: the table's CSV
         # puts them back on those months.
         months_once = [p for p in before if p not in month_notes[counted[0]]] if months_note else []
+        # A flag of the whole series that no cell prints, said once where every counted month carries it.
+        series_once[measure] = [f for f in SERIES_SAID_ONCE if counted and all(f in own[m].flags for m in counted)]
+        if series_once[measure]:
+            months_note = " ".join(filter(None, [months_note, series_sentences(series_once[measure], f"{title}'s")]))
+            months_once += [series_phrase(f) for f in series_once[measure]]
         month_notes = {m: v for m, v in month_notes.items() if v}
         hm = headline_month(own)
         if hm is None:
@@ -2336,6 +2351,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         if r["archive_path"]:
             paths_of[r["month"]].add(r["archive_path"])
     by_month = {m: [entry[p] for p in sorted(paths_of.get(m, ()))] for m in counted_months}
+    table = every_measure_table(measures, by_measure, raw, counted_of, held_of, series_once, f"{title}'s")
     return {
         "title": title,
         # The subtitle under the page's title: the state table's phrase, opening with a capital.
@@ -2344,6 +2360,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         "opens_on": measures[0],
         "measures": [m for m in state_page["measures"] if m["key"] in measures],
         "by_measure": by_measure,
+        "month_notes": table["month_notes"],
+        "month_notes_csv": table["month_notes_csv"],
+        "months_note": table["months_note"],
         "facts": facts,
         "source_sentence": state_page["row_source"],
         "files_once": files_once([paths for _, paths in sorted(by_month.items())]),
@@ -2351,6 +2370,66 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         "notes_link": state_page["notes_link"],
         "notes_anchor": state_page["notes_anchor"],
     }
+
+
+def series_phrase(flag: str) -> str:
+    """A SERIES_SAID_ONCE flag's verb phrase as a note of its own, for a table's download."""
+    verb = SERIES_SAID_ONCE[flag]
+    return verb[0].upper() + verb[1:]
+
+
+def series_sentences(flags: list[str], whose: str, of: str | None = None) -> str:
+    """The table's note for the SERIES_SAID_ONCE flags every month of a row carries: "Each of
+    Hennepin County's counts here includes people on state-funded food assistance, which FNA
+    does not count." `of` names the measures, as in `said_once`."""
+    counts = f"counts of {of}" if of else "counts"
+    return " ".join(f"Each of {whose} {counts} here {SERIES_SAID_ONCE[f]}." for f in flags)
+
+
+def notes_by_month(measures: list[str], notes_of: dict[str, dict[str, list[str]]], held_of: dict[str, set[str]]) -> dict[str, list[str]]:
+    """One Notes cell per month for a table that prints every measure: a phrase that every
+    measure with a row that month carries, as it is, and one that only some carry, followed by
+    those measures ("The printed total differs from the sum of its parts (adults and
+    children)"). notes_of: measure -> month -> phrases; held_of: measure -> its months."""
+    out: dict[str, list[str]] = {}
+    for m in sorted({m for n in notes_of.values() for m in n if n[m]}):
+        present = [x for x in measures if m in held_of[x]]
+        cell: list[str] = []
+        for p in dict.fromkeys(p for x in measures for p in notes_of[x].get(m, [])):
+            on = [x for x in present if p in notes_of[x].get(m, [])]
+            cell.append(p if on == present else f"{p} ({words_list([MEASURE_WORDS[x]['noun'] for x in on])})")
+        out[m] = cell
+    return out
+
+
+def every_measure_table(measures: list[str], by_measure: dict[str, dict], raw: dict[str, dict[str, list[str]]],
+                        counted_of: dict[str, list[str]], held_of: dict[str, set[str]], series_once: dict[str, list[str]],
+                        whose: str) -> dict:
+    """A row's month table, which prints every measure in a column of its own, with one Notes
+    cell: each month's notes for every measure (`notes_by_month`), what is said once above it,
+    and every note again for the download. A note said once of every measure is said as each
+    measure's table says it; one said of some measures names them ("Each count of adults here
+    is computed from figures the source prints.")."""
+    cells = notes_by_month(measures, {x: by_measure[x]["month_notes"] for x in measures}, held_of)
+    # What the note says once goes back on each month with a count, for the CSV.
+    csv_of = {x: {m: [*(map(series_phrase, series_once[x]) if m in counted_of[x] else ()), *raw[x].get(m, [])]
+                  for m in set(raw[x]) | set(counted_of[x])} for x in measures}
+    groups: dict[str | None, list[str]] = defaultdict(list)
+    for x in measures:
+        groups[by_measure[x]["months_note"]].append(x)
+    if len(groups) == 1:
+        note = next(iter(groups))
+    else:
+        said = []
+        for text, xs in groups.items():
+            if text is None:
+                continue
+            of = words_list([MEASURE_WORDS[x]["noun"] for x in xs])
+            first = xs[0]
+            notes = [list(raw[first][m]) for m in counted_of[first]] if all(m in raw[first] for m in counted_of[first]) else []
+            said.append(" ".join(filter(None, [said_once(notes, whose, of=of), series_sentences(series_once[first], whose, of) if series_once[first] else None])))
+        note = " ".join(said) or None
+    return {"month_notes": cells, "month_notes_csv": notes_by_month(measures, csv_of, held_of), "months_note": note}
 
 
 # --- the home page -------------------------------------------------------------------------

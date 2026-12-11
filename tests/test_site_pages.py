@@ -1407,6 +1407,58 @@ def test_what_a_tables_note_says_once_stays_on_each_month_for_the_csv(site):
     assert county["persons"]["months_once"] == [] and county["persons"]["months_note"] is None
 
 
+def test_a_rows_month_table_notes_every_measure_and_names_the_measures_a_note_is_about():
+    # Missouri's county of April 2025: adults and children, not people or households, print a
+    # total that differs from its parts. The table prints every measure, so its one Notes cell
+    # says the note and which measures it is about; a note every measure carries is said bare.
+    mismatch = "The printed total differs from the sum of its parts"
+    measures = ["persons", "households", "persons_adults", "persons_children"]
+    notes = {"persons": {"2025-11": ["Government shutdown month"]}, "households": {"2025-11": ["Government shutdown month"]},
+             "persons_adults": {"2025-04": [mismatch], "2025-11": ["Government shutdown month"]},
+             "persons_children": {"2025-04": [mismatch], "2025-11": ["Government shutdown month"]}}
+    held = {m: {"2025-04", "2025-11"} for m in measures}
+    assert pages.notes_by_month(measures, notes, held) == {"2025-04": [f"{mismatch} (adults and children)"],
+                                                           "2025-11": ["Government shutdown month"]}
+    # A month only some measures have a row in: a note all of those carry is said bare.
+    held["persons_children"] = {"2025-11"}
+    notes["persons_children"] = {"2025-11": ["Government shutdown month"]}
+    assert pages.notes_by_month(measures, notes, held)["2025-04"] == [f"{mismatch} (adults)"]
+
+
+def test_a_rows_month_table_says_once_what_one_measure_carries_in_every_month_and_names_the_measure(site):
+    # Arkansas's county One: its adults are computed in every month, its people and children
+    # not. The page's table, of every measure, says so once of adults, and its download puts
+    # the note back on every month, naming adults.
+    page = site["units/yd/001.json"]["page"]
+    phrase = "Computed from figures the source prints"
+    assert page["months_note"] == "Each count of adults here is computed from figures the source prints."
+    assert page["month_notes"] == {"2024-10": ["Marked as a disaster period"]}
+    assert page["month_notes_csv"]["2024-10"] == ["Marked as a disaster period", f"{phrase} (adults)"]
+    counted = [r["month"] for r in site["units/yd/001.json"]["months"] if r["measure"] == "persons_adults" and r["value"] is not None]
+    assert counted and all(f"{phrase} (adults)" in page["month_notes_csv"][m] for m in counted)
+    # A row of one measure keeps its table's note as it was (Alabama's county One, people and households).
+    assert site["units/ya/001.json"]["page"]["months_note"] is None
+
+
+def test_a_flag_of_the_whole_series_no_cell_prints_is_said_once_on_a_rows_page():
+    # Minnesota's shape: every row of the state includes state-funded food assistance in every
+    # month. The flag prints in no cell; each row's page says it once, above its month table,
+    # as a Massachusetts county says what it leaves out, and the download puts it on every month.
+    ya = {uid: (c, {m: (v[0], (*v[1], "includes_state_funded")) if isinstance(v, tuple) else (v, ("includes_state_funded",))
+                    for m, v in ms.items()}) for uid, (c, ms) in YA.items()}
+    built = _build(_inputs(ya=ya), ["ya"])
+    page = built["units/ya/003.json"]["page"]
+    said = "Each of Beta County's counts here includes people on state-funded food assistance, which FNA does not count."
+    assert page["by_measure"]["persons"]["months_note"] == said
+    assert not any("state-funded" in p for ps in page["month_notes"].values() for p in ps)
+    # Its households here carry no such flag, so the table of both measures names the one it is about.
+    assert page["by_measure"]["households"]["months_note"] is None and page["months_note"] == (
+        "Each of Beta County's counts of people here includes people on state-funded food assistance, which FNA does not count.")
+    counted = {r["month"] for r in built["units/ya/003.json"]["months"] if r["measure"] == "persons" and r["value"] is not None}
+    assert all("Includes people on state-funded food assistance, which FNA does not count (people)" in page["month_notes_csv"][m]
+               for m in counted)
+
+
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 
 
@@ -3118,13 +3170,21 @@ def test_no_change_in_the_real_files_is_null_without_a_stated_reason(real_site):
 @real
 def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the_first_view(real_site):
     states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
-    # No month's cell says a thing about one row of several, and none says how some rows are computed.
+    # No month's cell says a thing about one row of several, but for how a row in the sum was read
+    # (pages.READ_FACTS_KEPT), and none says how some rows are computed.
+    read = tuple(words.flag_phrase(f) for f in pages.READ_FACTS_KEPT)
     for st, page in states.items():
         for measure, bm in page["by_measure"].items():
-            said = [n for r in bm["months"] for n in r["notes"]] + [bm["months_note"] or ""]
+            said = [n for r in bm["months"] for n in r["notes"] if not n.startswith(read)] + [bm["months_note"] or ""]
             assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
-    # Ohio's rebuilt Defiance and Paulding row, Connecticut's Unknown row and North Carolina's one
-    # county with a mislabeled month: each kept for the table's download.
+    # North Carolina marks each of the nine months a county's sheet names the month before, and
+    # Indiana says a month was read from a later report beside the file it was read from.
+    mislabeled = words.flag_phrase("reportmonth_mismatch")
+    assert sum(1 for r in states["nc"]["by_measure"]["persons"]["months"] if any(n.startswith(mislabeled) for n in r["notes"])) == 9
+    december = next(r for r in states["in"]["by_measure"]["persons"]["months"] if r["month"] == "2025-12")
+    assert december["notes"] == ["Read from a later report's prior-month column (1 of 92 counties)", "No county report for this month is on file"]
+    # Ohio's rebuilt Defiance and Paulding row and Connecticut's Unknown row: each kept for the
+    # table's download.
     oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
     assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
     # Connecticut's Unknown row is withheld in 29 months: one row's fact, in no cell and not in the
