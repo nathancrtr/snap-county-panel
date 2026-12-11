@@ -52,7 +52,7 @@ def test_new_jersey_says_which_side_of_fna_its_baseline_month_is(site):
     # either way and names July 2025's side, not "below since".
     assert any(p > 0 for p in since["households"]) and all(abs(p) <= 2.5 for p in since["households"])
     short = _short(doc, "households")
-    assert "within 2.5 since, 2.5 below in July 2025" in short and "below since" not in short
+    assert "within 2.5 percent since, 2.5 below in July 2025" in short and "below since" not in short
 
 
 @real

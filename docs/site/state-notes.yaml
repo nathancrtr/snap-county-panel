@@ -536,7 +536,7 @@ nj:
       text: "New Jersey is mostly within 2 percent of FNA's count, up to 7.9 percent above before 2025, 3.2 below since."
       check: [{within: 2, share: most}, {upto: 7.949, to: "2024-12"}, {is: 7.9, side: above, months: ["2023-04"]}, {between: [0, 3.2], side: below, from: "2025-01"}]
     households:
-      text: "New Jersey ran up to 6.1 percent above FNA's count before 2025, within 2.5 since, 2.5 below in July 2025."
+      text: "New Jersey ran up to 6.1 percent above FNA's before 2025, within 2.5 percent since, 2.5 below in July 2025."
       check: [{upto: 6.149, to: "2024-12"}, {is: 6.1, side: above, months: ["2023-04"]}, {upto: 2.5, from: "2025-01"}, {is: 2.5, side: below, months: ["2025-07"]}]
 ny:
   checked: 2026-12-04
