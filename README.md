@@ -121,7 +121,11 @@ polars or pandas packages) and DuckDB read it. Each row has:
 
 - `state_fips` and `county_fips`: the Census Bureau's numeric codes for the
   state and county (Ohio is `39`, Franklin County, Ohio is `39049`).
-  `county_fips` is empty for a unit that is not one county.
+  `county_fips` is empty for a unit that covers several counties or none.
+  Two Illinois offices carry the code of a county another office also
+  serves, Elgin (`il:114`, Kane County, `17089`) and Granite City
+  (`il:065`, Madison County, `17119`), so each holds only part of its
+  county's count.
 - `source_unit_id`: the unit, as the state's postal code, a colon and the
   unit's code, usually its county FIPS code (`al:01001`), otherwise an office
   number (`il:053`) or a name (`oh:franklin`); FNA's rows are `fns:` and the

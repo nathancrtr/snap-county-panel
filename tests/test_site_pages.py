@@ -1507,6 +1507,28 @@ def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and
     assert [c["name"] for c in built["states/ye.json"]["combined"]] == ["Nord Office / South Office"]
 
 
+OHIO_NAMES = ("These pages print Defiance and Paulding for the row Ohio's reports printed as “Def/Paulding” from January "
+              "to April 2025 and as “Def/Paudling” from May 2025 to August 2026. Since September 2026 the reports print "
+              "Defiance and Paulding as two rows, which the panel adds back into one.")
+
+
+def test_a_corrected_row_the_latest_report_no_longer_prints_says_what_was_printed_and_when():
+    # Ohio's reports print Defiance and Paulding apart from September 2026 and the parser adds them
+    # back into oh:def_paulding (parse/oh.py), so no report the parser reads last prints "Def/Paulding";
+    # the August 2026 report, the last with one row, spells it "Def/Paudling" (read from the PDFs).
+    text = words.corrected_names(["oh:adams", "oh:def_paulding"])
+    assert text == OHIO_NAMES
+    assert "latest report" not in text
+    # Illinois's and Wisconsin's misspellings are the latest report's (October 2026's page and workbook).
+    assert words.corrected_names(["il:065", "il:111"]) == (
+        "These pages print Madison County Granite City FCRC where the source's latest report prints “Madions County "
+        "Granite City FCRC” and St. Clair County FCRC where it prints “St. Clari County FCRC”.")
+    assert words.corrected_names(["wi:55109"]) == "These pages print St. Croix where the source's latest report prints “St.Croix”."
+    # A state with both kinds says each in its own sentence.
+    assert words.corrected_names(["wi:55109", "oh:def_paulding"]) == (
+        "These pages print St. Croix where the source's latest report prints “St.Croix”. " + OHIO_NAMES)
+
+
 # The phrases a month table fills in with a state's own words, rows or numbers, each with the flag
 # whose glossary entry explains it (site/pages.py `_month_table`, `partial_phrase`, `NO_FILE`,
 # `copy_phrase`; Indiana's `partial` in state-notes.yaml).
@@ -3612,6 +3634,12 @@ def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
     # A name the source prints in mixed case is its own, whatever the county is called.
     assert page_name("New York City", None) == "New York City" and page_name("St. Louis City", "St. Louis city") == "St. Louis City"
     assert page_name(None, "Adams County") is None and page_name("061", None) == "061"
+
+
+@real
+def test_ohios_notes_say_what_its_reports_printed_for_defiance_and_paulding(real_site):
+    notes = {e["id"]: e for e in _section(real_site["notes.json"], "oh")["standing"]}
+    assert notes["oh-names"]["text"] == OHIO_NAMES
 
 
 @real

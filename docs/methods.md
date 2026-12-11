@@ -34,10 +34,13 @@ without seeing their output, in runs on 2026-10-15 and 2026-11-03. That
 covers ten states (Arizona, Indiana, Louisiana, Michigan, Mississippi,
 Missouri, New Jersey, Ohio, South Carolina and South Dakota), in reports to
 September 2026. Alabama, Hawaii, Kansas, Maryland and Vermont, added since,
-and the newest reports of seven of the ten have not been read yet. Where
-both read a cell, the two agreed in every one of 88,923 cells. The 379
-cells only the parser read are listed, each accounted for, and the cells only the
-model read are explained, in `docs/validation/double-read.md`.
+and the newest reports of seven of the ten have not been read yet. Both
+read 88,935 cells. They agree in 88,923 and disagree in none. In 4 of the
+rest the parser leaves the value empty as a source defect, because the
+Statewide row of Ohio's July 2026 report repeats May 2026's, and the model
+read the other 8 twice, with two different values. The 379 cells only
+the parser read are listed, each accounted for, and the cells only the model
+read are explained, in `docs/validation/double-read.md`.
 
 ## Units
 
@@ -60,10 +63,17 @@ FNA in place of the sum.
 
 The panel is long: one row per unit, month and measure. A row carries the
 state and county FIPS codes (the Census Bureau's numeric codes for states
-and counties; empty for a unit that is not one county), the state's own unit
-id, the month, the measure and its value, the source, the date of the
-archived copy it was read from (its vintage), that copy's SHA-256, and a
-list of flags.
+and counties), the state's own unit id, the month, the measure and its
+value, the source, the date of the archived copy it was read from (its
+vintage), that copy's SHA-256, and a list of flags.
+
+The county code is empty for a unit that covers several counties or none.
+Two Illinois offices carry the code of a county they share with another
+office. Elgin carries Kane County's (17089), which Aurora also serves, and
+Granite City carries Madison County's (17119), which East Alton also
+serves. Aurora and East Alton each serve a second county as well, so their
+codes are empty. A sum of the rows by county code therefore holds only
+Elgin's part of Kane and Granite City's part of Madison.
 
 Every state but Georgia has persons, every state but Connecticut and
 Pennsylvania has households, and every state but Connecticut, Illinois,
