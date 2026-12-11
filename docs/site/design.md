@@ -609,9 +609,9 @@ Carolina's timeliness.
   and its months as a table behind a disclosure, with a CSV download.
 - Statewide only. California's county counts stay in the Parquet; a
   county page carries no panel.
-- No FNA line and no orange: FNA publishes none of these series. The
-  state's series take the blue family and gray; the color rules in
-  *Encodings* otherwise hold.
+- No FNA line and no orange: FNA publishes none of these series monthly
+  by state. The state's series take the blue family and gray; the color
+  rules in *Encodings* otherwise hold.
 
 ### Rules every panel follows
 
@@ -1065,8 +1065,8 @@ not drawn in the two months in which a county's row is a copy."
         sentence for the measure, or null) and `text`, the two together;
         `month`, `fns_value`, `state_value`, `difference_pct`,
         `difference` (the state's count less FNA's) and
-        `first_release`. A measure FNA does not publish has a sentence
-        saying so and no month.
+        `first_release`. A measure FNA does not publish monthly by state
+        has a sentence saying so and no month.
       - `break_month` and `break_sentence` where the series has a break
         (`break` in `state-notes.yaml`, 25 words or fewer, its slots filled
         from the series and refused when the series contradicts it).
@@ -1394,7 +1394,8 @@ not drawn in the two months in which a county's row is a copy."
   table) and to `docs/methods.md` (the home page's *Get the data*). The
   deploy holds neither. On the deploy a source file links to the archive
   repository on GitHub at the archive commit the build read, and the
-  methods link to the code repository on GitHub; served from a checkout,
+  methods link to the code repository on GitHub at the commit the build
+  was made from; served from a checkout,
   the links open the local copy; and while the archive repository is
   private, a page with source links says in one line that the archive
   opens with the dataset's release (decided 2026-12-04). Built so:
@@ -1405,23 +1406,30 @@ not drawn in the two months in which a county's row is a copy."
     archive commit pins the address to the bytes the build read; a
     rewrite of the archive's history would end every address published
     before it. The methods is
-    `https://github.com/nathancrtr/snap-county-panel/blob/main/docs/methods.md`:
-    It names the branch, so no build names a commit GitHub does not yet
-    hold, and the link shows the methods as they read today. A row with no archive path has no link, as before, and a name
+    `https://github.com/nathancrtr/snap-county-panel/blob/<commit>/docs/methods.md`,
+    at the commit the build was made from, the one
+    `data/site/built-from.json` names and the deploy and a release are
+    of, so a reader opens the
+    methods that describe the numbers on the page; the methods on `main`
+    may describe a later panel (decided 2026-12-11). The deploy and a
+    release refuse a HEAD that is not on origin, so GitHub holds the
+    commit. A row with no archive path has no link, as before, and a name
     with no address to link prints as text.
   - *Where the addresses come from.* A full `site data` writes them to
     `manifest.json` as `links`: `archive`, the address a path under
     `data/raw/` is added to (the commit checked out at `data/raw`, which is
     what the build read, and the repository `.gitmodules` names), `code`,
     the one a path of this repository is added to (`CITATION.cff`'s
-    `repository-code`, at `main`), and `archive_note`. Where the archive
+    `repository-code`, at the checkout's HEAD), and `archive_note`. Where
+    a tracked file differs from HEAD, or HEAD cannot be read, the build is
+    of no commit, `code` is null and the build says why. Where the archive
     commit does not hold, as committed, every file the JSON links (a fetch
     not yet committed to the archive), or `data/raw` is not a git checkout
     of its own, `archive` is null and the build says why; the page then
     links those files only where it is served from a checkout.
   - *How the page knows where it is.* `scripts/deploy-site.sh` refuses a
-    build whose `links` lack the code repository or name another archive
-    commit than the one HEAD pins, and adds `"deployed": true` to `links`
+    build whose `links` do not name the code repository at HEAD, or name
+    another archive commit than the one HEAD pins, and adds `"deployed": true` to `links`
     in the copy of `manifest.json` it uploads; the checkout's own manifest
     is not changed. A release's `SHA256SUMS` is of the checkout's copy, so
     the copy a deployed page serves differs from the released file by

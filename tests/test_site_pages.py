@@ -1648,7 +1648,7 @@ def test_the_comparison_sentence_when_the_state_is_ahead_of_fna_behind_it_and_le
                               f"{FNA_FULL} 10,000, a difference of 1.1 percent.")
     # A measure FNA does not publish by state.
     assert site["states/yd.json"]["page"]["by_measure"]["persons_adults"]["comparison"]["sentence"] == (
-        f"{FNA_FULL} publishes no count of adults by state, so this is Arkansas's count alone.")
+        f"{FNA_FULL} publishes no monthly count of adults by state, so this is Arkansas's count alone.")
 
 
 def _compare(state, fna, measure="persons", first=()):
@@ -2915,7 +2915,7 @@ def test_the_flows_block_links_the_chart_note_to_its_paragraph_and_says_the_waiv
     # not, so January 2026 is the first month a case could close.
     # The page's first mention of the agency gives its name in full.
     assert flows["intro"] == ("This chart is for North Carolina as a whole, as the state counts it. USDA's Food and Nutrition Administration (FNA) "
-                              "publishes no such series, so the chart has no FNA line.")
+                              "publishes no such series monthly by state, so the chart has no FNA line.")
     assert flows["waiver_sentence"] == ("A waiver of SNAP's three-month time limit ended in North Carolina counties on August 31, 2025. "
                                         "Under that limit's clock, January 2026 is the first month a case could close.")
     # A row with no count from June 2025 to the latest month is said once, in the state's notes,
@@ -3313,7 +3313,7 @@ def test_no_change_in_the_real_files_is_null_without_a_stated_reason(real_site):
                     assert (r["fns_change_pct"] is None) == (r["fns_change_reason"] is not None), where
                     nulls["state"] += r["state_change_pct"] is None
                     nulls["fns"] += r["fns_change_pct"] is None
-                    nulls["fns_unpublished"] += r["fns_change_reason"] == f"FNA publishes no count of {words.MEASURE_WORDS[measure]['noun']} by state"
+                    nulls["fns_unpublished"] += r["fns_change_reason"] == f"FNA publishes no monthly count of {words.MEASURE_WORDS[measure]['noun']} by state"
                     national(r, where)
         elif rel.startswith("units/"):
             series = real_site[f"states/{rel[6:8]}.json"]["series"]

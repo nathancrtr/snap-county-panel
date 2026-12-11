@@ -83,6 +83,11 @@ where those now are.
 After a new month is parsed, rerun `build` and both `site` commands.
 `site data --state az` rebuilds one state's files.
 
+These steps write no `data/site/built-from.json`. Only
+`scripts/refresh-site-data.sh`, below, writes it, naming the commit it built
+from, and `scripts/deploy-site.sh` and `scripts/release.sh` refuse to run
+without it. Before a deploy or a release, build with the script.
+
 To keep the main checkout's page current without the steps above, install
 the post-merge hook once:
 
@@ -96,8 +101,8 @@ inside the checkout (`<checkout>/.claude/worktrees/site-build`), the state parse
 about two minutes in all. It then swaps `data/panel/` and `data/site/` into
 the checkout, so `python3 -m http.server` serves the new build without a
 half-written moment. `data/site/built-from.json` names the commit it was
-built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`,
-`pyproject.toml` or `uv.lock`, it does nothing. A failed build leaves the
+built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`
+or `site/`, nor `pyproject.toml`, `uv.lock`, `CITATION.cff` or `.gitmodules`, it does nothing. A failed build leaves the
 previous one in place and, on macOS, posts a notification. The log is
 `~/Library/Logs/snap-county-panel/site-refresh-<date>.log` on macOS and under
 `~/.local/state/snap-county-panel/` elsewhere. Run the script
@@ -158,7 +163,9 @@ the current build; a release does not move.
 #    to that version; on the first release, with the archive repository
 #    made public, also ARCHIVE_NOTE in src/snap_panel/site/words.py set to
 #    None, so the page stops saying its source-file links answer "not
-#    found"; merge it and let the post-merge hook rebuild
+#    found"; merge it and let the post-merge hook rebuild, which it does
+#    because CITATION.cff is one of its inputs, so built-from.json names
+#    the release PR's merge
 # 2. from the main checkout, clean, on main, built from HEAD
 scripts/release.sh            # tag v<version>, assets, generated notes
 scripts/release.sh --draft    # the same as a draft, to look at first
@@ -166,7 +173,10 @@ scripts/release.sh --draft    # the same as a draft, to look at first
 
 The script checks each of those conditions and stops at the first one that
 fails, and refuses a version with no section in `CHANGELOG.md`; the notes
-open with that section. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
+open with that section. Like the deploy, it also refuses a `manifest.json`
+whose `links` do not name the code repository at HEAD and the archive at
+the commit HEAD pins, so the released manifest's methods link opens the
+methods of the commit the release is of. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
 latest month, the states with no page (`manifest.json` `no_page`, Georgia)
@@ -230,7 +240,7 @@ The script uploads the checkout's `site/` and `data/site/` at the paths the
 page reads them from, with a redirect from `/` to `/site/`, and refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
 main checkout's build current) and `data/site/manifest.json`'s `links` name
-the code repository and the archive at the commit HEAD pins. In the copy of
+the code repository at HEAD and the archive at the commit HEAD pins. In the copy of
 the manifest it uploads it sets `links.deployed`, so the page links source
 files and the methods to GitHub and asks for no local copy
 (`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the

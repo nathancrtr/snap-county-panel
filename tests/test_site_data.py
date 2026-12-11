@@ -878,11 +878,13 @@ def test_a_repeated_general_id_is_refused():
 # --- links out of the page ----------------------------------------------------------------
 
 ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+CODE_SHA = "c0de" * 10  # a made-up commit
+CODE = f"https://github.com/nathancrtr/snap-county-panel/blob/{CODE_SHA}/"
 NOTE = "The source files this page links to are kept in an archive that opens later."
 
 
 def _links(**kw):
-    args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel",
+    args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel", "code_commit": CODE_SHA, "code_changed": [],
             "archive_repository": "https://github.com/nathancrtr/snap-county-panel-archive.git", "archive_commit": ARCHIVE_SHA,
             "archive_files": {"ny/2026-12-03/dq6j-8u8z.csv", "ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
             "linked": {"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
@@ -890,10 +892,10 @@ def _links(**kw):
     return links_block(**{**args, **kw})
 
 
-def test_the_links_name_the_archive_at_the_commit_the_build_read_and_the_code_on_main():
+def test_the_links_name_the_archive_at_the_commit_the_build_read_and_the_code_at_the_commit_it_was_made_from():
     block, missing = _links()
     assert block == {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
-                     "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": NOTE}
+                     "code": CODE, "archive_note": NOTE}
     assert missing == []
     # The archive's commit is the one given, not a branch: another commit, another address.
     other = "0" * 40
@@ -902,12 +904,27 @@ def test_the_links_name_the_archive_at_the_commit_the_build_read_and_the_code_on
     assert "deployed" not in block
 
 
+def test_the_methods_link_names_the_build_s_commit_never_a_branch():
+    # The methods must describe the numbers on the page, and main's may describe a later panel
+    # (decided 2026-12-11): another commit gives another address, and a branch gives none.
+    other = "0" * 40
+    assert _links(code_commit=other)[0]["code"] == f"https://github.com/nathancrtr/snap-county-panel/blob/{other}/"
+    for branch in ("main", "HEAD", "c0dec0d"):
+        assert _links(code_commit=branch)[0]["code"] is None, branch
+    assert "/blob/main/" not in json.dumps(_links()[0])
+    # A build made with tracked files changed is of no commit, and so is one where git could not
+    # say; outside git there is no commit at all. The archive's address does not depend on it.
+    for kw in ({"code_changed": ["src/snap_panel/site/data.py"]}, {"code_changed": None}, {"code_commit": None, "code_changed": None}):
+        block = _links(**kw)[0]
+        assert block["code"] is None and block["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/", kw
+
+
 def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_address():
     # A file fetched but not yet committed to the archive, or changed since: a link at that
     # commit would answer "not found" for good, so the build gives none and says which.
     block, missing = _links(linked={"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ny/2026-12-10/new.csv"})
     assert block["archive"] is None and block["archive_note"] is None and missing == ["data/raw/ny/2026-12-10/new.csv"]
-    assert block["code"] == "https://github.com/nathancrtr/snap-county-panel/blob/main/"
+    assert block["code"] == CODE
     # Outside git: no archive commit, no archive address; a short or malformed commit is none.
     assert _links(archive_commit=None, archive_files=None)[0]["archive"] is None
     assert _links(archive_commit="bc0f5ea")[0]["archive"] is None
@@ -960,8 +977,9 @@ def _checkout_with_archive(tmp_path):
 
 def test_link_facts_reads_the_archive_checked_out_and_what_it_holds_as_committed(tmp_path):
     root, raw, commit = _checkout_with_archive(tmp_path)
+    # The checkout itself has no commit yet, so there is no code commit.
     assert commands.link_facts(root, raw) == {"archive_commit": commit, "archive_repository": "https://github.com/o/archive.git",
-                                              "archive_files": {"ny/a b.csv", "ny/c.csv"}}
+                                              "archive_files": {"ny/a b.csv", "ny/c.csv"}, "code_commit": None, "code_changed": None}
     # A file changed, staged or deleted in the archive's working tree is not held as committed;
     # an untracked one never was.
     (raw / "ny" / "a b.csv").write_text("changed\n")
@@ -989,11 +1007,40 @@ def test_link_facts_finds_no_archive_in_a_plain_directory(tmp_path):
     (raw / "f").write_text("x")
     _sh(root, "add", ".")
     _sh(root, "commit", "-q", "-m", "x")
-    assert commands.link_facts(root, raw) == {"archive_commit": None, "archive_repository": None, "archive_files": None}
+    head = _sh(root, "rev-parse", "HEAD")
+    assert commands.link_facts(root, raw) == {"archive_commit": None, "archive_repository": None, "archive_files": None,
+                                              "code_commit": head, "code_changed": []}
     # And outside git altogether.
     plain = tmp_path / "plain"
     (plain / "data" / "raw").mkdir(parents=True)
-    assert commands.link_facts(plain, plain / "data" / "raw") == {"archive_commit": None, "archive_repository": None, "archive_files": None}
+    assert commands.link_facts(plain, plain / "data" / "raw") == {"archive_commit": None, "archive_repository": None, "archive_files": None,
+                                                                  "code_commit": None, "code_changed": None}
+
+
+def test_link_facts_reads_the_checkout_s_head_and_the_tracked_files_changed_against_it(tmp_path):
+    root, raw, archive = _checkout_with_archive(tmp_path)
+    (root / "docs").mkdir()
+    (root / "docs" / "methods.md").write_text("# Methods\n")
+    (root / "README.md").write_text("x\n")
+    _sh(root, "add", ".gitmodules", "docs", "README.md")
+    _sh(root, "update-index", "--add", "--cacheinfo", f"160000,{archive},data/raw")
+    _sh(root, "commit", "-q", "-m", "code")
+    head = _sh(root, "rev-parse", "HEAD")
+    assert {k: v for k, v in commands.link_facts(root, raw).items() if k.startswith("code_")} == {"code_commit": head, "code_changed": []}
+    # An untracked file is not part of any commit, and an archive checked out at another commit
+    # than the one HEAD pins is the archive's fact, not the code's.
+    (root / "notes.txt").write_text("scratch\n")
+    (raw / "ny" / "d.csv").write_text("4\n")
+    _sh(raw, "add", ".")
+    _sh(raw, "commit", "-q", "-m", "more")
+    assert commands.link_facts(root, raw)["code_changed"] == []
+    # A tracked file changed, staged or deleted makes the build one of no commit.
+    (root / "docs" / "methods.md").write_text("# Methods, edited\n")
+    assert commands.link_facts(root, raw)["code_changed"] == ["docs/methods.md"]
+    _sh(root, "add", "docs/methods.md")
+    _sh(root, "rm", "-q", "README.md")
+    facts = commands.link_facts(root, raw)
+    assert facts["code_commit"] == head and facts["code_changed"] == ["README.md", "docs/methods.md"]
 
 
 def test_the_linked_archive_paths_are_every_path_under_data_raw_in_the_json():
@@ -1044,11 +1091,15 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkey
     assert (full / "fetch_log.jsonl").read_bytes() == (commands.RAW_DIR / "fetch_log.jsonl").read_bytes()
     assert not (one / "panel.parquet").exists() and not (one / "fetch_log.jsonl").exists()
     # The links name the archive at the commit checked out under data/raw, which holds every
-    # file the JSON links, and this repository at its HEAD.
+    # file the JSON links, and this repository at its HEAD, where the checkout is that commit
+    # (a checkout with tracked changes builds from no commit and gives no address).
     git = lambda d, *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True, check=True).stdout.strip()
     links = manifest_doc["links"]
     assert links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{git(commands.RAW_DIR, 'rev-parse', 'HEAD')}/"
-    assert links["code"] == "https://github.com/nathancrtr/snap-county-panel/blob/main/" and "deployed" not in links
+    clean = not git(commands.REPO_ROOT, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all")
+    head = git(commands.REPO_ROOT, "rev-parse", "HEAD")
+    assert links["code"] == (f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/" if clean else None)
+    assert "deployed" not in links
     from snap_panel.site.words import ARCHIVE_NOTE
     assert links["archive_note"] == ARCHIVE_NOTE
     held = set(git(commands.RAW_DIR, "ls-tree", "-r", "--name-only", "HEAD").splitlines())
@@ -1282,3 +1333,30 @@ def test_a_full_build_gives_no_archive_address_when_the_archive_commit_lacks_a_l
     links = json.loads((tmp_path / "manifest.json").read_text())["links"]
     assert links["archive"] is None and links["archive_note"] is None
     assert "(first data/raw/ny/2026-12-03/dq6j-8u8z.csv)" in capsys.readouterr().err
+
+
+@real
+def test_a_full_build_from_a_changed_checkout_gives_no_methods_address_and_says_why(tmp_path, monkeypatch, capsys):
+    # As if src had been edited and not committed: the numbers are no commit's, so no commit's
+    # methods describe them.
+    facts = {**commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR), "code_commit": CODE_SHA,
+             "code_changed": ["src/snap_panel/site/data.py"]}
+    monkeypatch.setattr(commands, "link_facts", lambda *a: facts)
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    links = json.loads((tmp_path / "manifest.json").read_text())["links"]
+    assert links["code"] is None and links["archive"] is not None
+    assert "1 tracked files differ from HEAD c0dec0d, so the build is of no commit (first src/snap_panel/site/data.py)" in capsys.readouterr().err
+
+
+@real
+def test_a_full_build_whose_head_is_not_a_40_character_hash_says_so(tmp_path, monkeypatch, capsys):
+    # A clean checkout whose HEAD links_block does not take (a SHA-256 repository's 64
+    # characters): no file differs, and the build still writes its manifest and says why.
+    sha256_head = "c0de" * 16
+    facts = {**commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR), "code_commit": sha256_head, "code_changed": []}
+    monkeypatch.setattr(commands, "link_facts", lambda *a: facts)
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    assert json.loads((tmp_path / "manifest.json").read_text())["links"]["code"] is None
+    assert f"HEAD {sha256_head} is not a 40-character commit hash" in capsys.readouterr().err
