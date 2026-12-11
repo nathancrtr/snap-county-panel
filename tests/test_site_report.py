@@ -111,3 +111,25 @@ def test_the_form_address_carries_the_view_and_reads_back():
 def test_a_hand_edited_address_prefills_nothing_out_of_shape(query):
     got = js(f"r.reportPrefill(new URLSearchParams({json.dumps(query)}))")
     assert got == {"state": "il" if query.startswith("state=il") else None, "unit": None, "month": None, "measure": None}
+
+
+def test_the_county_field_offers_the_counties_of_a_state_with_no_page_and_says_why():
+    # Georgia: its counties are in the download and it has no page, so the home table's row
+    # lists them (national.json home.states[].report). The form had said FNA's statewide count
+    # only and offered no county.
+    georgia = {"name": "Georgia", "months": [{"month": "2026-08"}],
+               "report": {"units": [{"source_unit_id": "ga:13001", "name": "Appling County"}], "months": ["2019-10"],
+                          "note": "The site has no page for Georgia yet; its 159 counties' households are in the download."}}
+    got = js(f"r.reportChoices(null, {json.dumps(georgia)})")
+    assert got == {"units": [{"source_unit_id": "ga:13001", "name": "Appling County"}],
+                   "hint": "The site has no page for Georgia yet; its 159 counties' households are in the download.",
+                   "months": ["2026-08", "2019-10"]}
+    # A state with FNA's totals only offers no county, and says so.
+    wyoming = {"name": "Wyoming", "months": [{"month": "2026-08"}]}
+    assert js(f"r.reportChoices(null, {json.dumps(wyoming)})") == {
+        "units": [], "hint": "The site has FNA's statewide count for Wyoming only, with no county or office counts.", "months": ["2026-08"]}
+    # A state with a page offers its own file's rows by name, and its months with FNA's.
+    state = {"units": [{"source_unit_id": "ma:b", "name": "Boston"}, {"source_unit_id": "ma:a", "name": "Amherst"}],
+             "series": {"persons": {"months": [{"month": "2026-09"}]}}}
+    got = js(f"r.reportChoices({json.dumps(state)}, {json.dumps(wyoming)})")
+    assert [u["name"] for u in got["units"]] == ["Amherst", "Boston"] and got["hint"] == "" and got["months"] == ["2026-09", "2026-08"]

@@ -468,6 +468,11 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
         "month_label": None}
     assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
     assert wyoming["county_data"] == "state total only"
+    # The report form lists Georgia's counties, which the download holds, and its months, and says
+    # why there is no page; Wyoming's row has none of that, and the form says FNA's count is all.
+    assert georgia["report"]["note"] == "The site has no page for Georgia yet; its 2 counties' households are in the download."
+    assert [u["source_unit_id"] for u in georgia["report"]["units"]] == ["ga:001", "ga:003"]
+    assert georgia["report"]["months"] == ["2025-07", "2025-08"] and "report" not in wyoming
     # Georgia's counties are not the page's: four states with county data, as before.
     assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
 
@@ -517,6 +522,8 @@ def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, m
     home = next(r for r in json.loads((tmp_path / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
     assert (home["whose"], home["source_id"], home["places"], home["county_data"]) == (
         "fna", None, 0, "159 counties' households in the download; no page yet")
+    # The report form offers those 159 counties by name.
+    assert len(home["report"]["units"]) == 159 and all(u["name"] for u in home["report"]["units"])
     # Asked for by name, it is refused with the reason, not reported as missing from the panel.
     assert commands.cmd_data(argparse.Namespace(state=["ga"])) == 1
     assert "no page is built for: ['ga']" in capsys.readouterr().err

@@ -301,6 +301,16 @@ FLAG_PHRASES: dict[str, str | None] = {
 # would reach the table's note with no subject.
 SAID_ONCE = {"omits_withheld": "leave out counts the source withheld"}
 
+# Flags of a whole series that no table cell prints (FLAG_PHRASES gives None), which a row's page
+# says once, in its month table's note, where every month the row has a count carries the flag,
+# as Massachusetts's rows say what they leave out: each a verb phrase after "Each of Hennepin
+# County's counts here". The state's own pages leave these to its notes, which say them once.
+SERIES_SAID_ONCE = {
+    "includes_state_funded": "includes people on state-funded food assistance, which FNA does not count",
+    "month_end_count": "is of the cases and people eligible at the end of the month, where FNA counts participation during it",
+    "issuance_month": "is dated by the month benefits were issued, which may be one month before the month they are for",
+}
+
 
 def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str | None:
     """The flag's phrase for a table row, None where it has none on purpose. A flag with no
@@ -311,8 +321,12 @@ def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str |
     return None if phrase is None else phrase.format(one=one, many=many)
 
 
-# flag -> (the glossary's term, its explanation or None for the dictionary's gloss). Flags that
-# share a term are one entry with both code names.
+# flag -> (its heading, its explanation or None for the dictionary's gloss). The glossary's term
+# for a flag a month table prints is the table's own phrase (FLAG_PHRASES, said of counties), so
+# a reader finds in the glossary the words the table used (proposed, 2026-12-11; `glossary`); the
+# heading is the term only for a flag no table prints, and heads the flag's dated entries in a
+# state's notes ("Disaster period, November and December 2024"). Flags that share a term are one
+# entry with both code names.
 GLOSSARY: dict[str, tuple[str, str | None]] = {
     "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
     "not_reported": ("No count published", "The cell has no figure, so the page shows none, and never a zero. Either the source's file prints none, or, where the page says no file in the archive has the count, no archived file holds the month, which the source may or may not have published."),
@@ -357,23 +371,38 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
 }
 
 
+# The other phrases a month table prints, word for word, for a flag whose FLAG_PHRASES phrase is
+# its glossary term: the glossary lists each beside the term. fns_missing is said three ways
+# (site/pages.py `_month_table`), and a jump or dip as the one it is (`directed`).
+GLOSSARY_ALSO: dict[str, tuple[str, ...]] = {
+    "fns_missing": (FNA_BEFORE, FNA_NONE),
+    "unexplained_spike": tuple(FLAG_PHRASES["unexplained_spike"].replace(JUMP_OR_DIP, w) for w in ("jump", "dip")),
+}
+
+
+def glossary_term(flag: str) -> str:
+    """The glossary's term for a flag: the phrase a month table prints for it, said of
+    counties, or the flag's heading where no table prints it."""
+    return flag_phrase(flag) or GLOSSARY[flag][0]
+
+
 def glossary(flags: list[str]) -> list[dict]:
     """The notes page's glossary for the flags the panel uses, in the dictionary's order, one
-    entry per term: the term, its explanation in words, and the code names it stands for."""
+    entry per term: the term (`glossary_term`), the other phrases the tables print for it
+    (`also`), its explanation in words, and the code names it stands for."""
     # The agency first: a term of every page, with no code name in the download.
-    out: list[dict] = [{"term": "FNA", "text": FNA_GLOSS, "codes": []}]
+    out: list[dict] = [{"term": "FNA", "also": [], "text": FNA_GLOSS, "codes": []}]
     by_term: dict[str, dict] = {}
     for flag in (f for f in FLAGS if f in set(flags)):
         if flag not in GLOSSARY:
             raise WordsError(f"no glossary entry for the flag {flag} in site/words.py GLOSSARY")
-        term, text = GLOSSARY[flag]
-        text = text or FLAGS[flag][1]
+        term, text = glossary_term(flag), GLOSSARY[flag][1] or FLAGS[flag][1]
         if term in by_term:
             if by_term[term]["text"] != text:
                 raise WordsError(f"the glossary term {term!r} has two explanations")
             by_term[term]["codes"].append(flag)
             continue
-        by_term[term] = {"term": term, "text": text, "codes": [flag]}
+        by_term[term] = {"term": term, "also": list(GLOSSARY_ALSO.get(flag, ())), "text": text, "codes": [flag]}
         out.append(by_term[term])
     unknown = sorted(set(flags) - set(FLAGS))
     if unknown:
@@ -408,13 +437,22 @@ NOT_SENTENCES = frozenset({
 })
 
 
+# A figure said to be above or below with nothing between to say what it counts ("December
+# 2025, 3 below"), which a reader cannot tell from people or percent. A hand-written sentence
+# that names a second month's difference tends to drop the word the first one carried.
+BARE_FIGURE = re.compile(r"(?<![\w.,])\d+(?:,\d{3})*(?:\.\d+)? (?:above|below)\b")
+
+
 def check_words(obj: Any, where: str) -> None:
     """Refuse a banned word in any string of obj, a nest of dicts and lists, except under
-    the keys of NOT_SENTENCES."""
+    the keys of NOT_SENTENCES, and a figure above or below with no word for what it counts."""
     if isinstance(obj, str):
         hit = BANNED.search(obj)
         if hit:
             raise WordsError(f"{where}: {hit.group(0)!r} in a sentence the page prints: {obj!r}")
+        bare = BARE_FIGURE.search(obj)
+        if bare:
+            raise WordsError(f"{where}: {bare.group(0)!r} says no unit (percent, people) in a sentence the page prints: {obj!r}")
     elif isinstance(obj, dict):
         for k, v in obj.items():
             if k not in NOT_SENTENCES:
@@ -442,13 +480,46 @@ def _title_word(word: str, first: bool) -> str:
     return "-".join(part[:1].upper() + part[1:].lower() for part in word.split("-"))
 
 
-def page_name(source: str | None, county_name: str | None) -> str | None:
+# The page's name for a row whose source name is misspelled or opaque (decided 2026-12-11):
+# source_unit_id -> (the name the source prints, the name the pages print). The row's id keeps
+# the source's spelling and the panel keeps no name; each state's notes say what the page
+# corrects (`corrected_names`), and so do docs/sources/il.md, wi.md and oh.md. A source name
+# that is no longer the one listed stops the build (`page_name`), so a spelling the source fixes
+# or changes is looked at before the notes say something false of it.
+DISPLAY_NAMES: dict[str, tuple[str, str]] = {
+    "il:111": ("St. Clari County FCRC", "St. Clair County FCRC"),
+    "il:065": ("Madions County Granite City FCRC", "Madison County Granite City FCRC"),
+    "wi:55109": ("St.Croix", "St. Croix"),
+    "oh:def_paulding": ("Def/Paulding", "Defiance and Paulding"),
+}
+
+
+def corrected_names(uids: list[str]) -> str | None:
+    """The notes' sentence on the names the pages correct among a state's rows, or None. The
+    spelling given is the latest month's (site/geo.py `panel_units`), which `page_name` holds to
+    the one listed; earlier months may spell a name otherwise (Illinois's offices)."""
+    fixed = [DISPLAY_NAMES[u] for u in uids if u in DISPLAY_NAMES]
+    if not fixed:
+        return None
+    whose = ["the source's latest report", *["it"] * (len(fixed) - 1)]
+    first, *rest = [f"{page} where {w} prints “{source}”" for w, (source, page) in zip(whose, fixed)]
+    return f"These pages print {words_list([first, *rest])}."
+
+
+def page_name(source: str | None, county_name: str | None, uid: str | None = None) -> str | None:
     """The name the page prints for a row. A source that spells its rows in capitals (Colorado,
     Minnesota, Missouri, Mississippi, New Jersey) is not printed in capitals: a row that is one
     whole county takes the county's Census name ("ADAMS" -> "Adams County", "HINDS COUNTY DHS
     250+251+252" -> "Hinds County"), and any other row is put in title case, its small words in
     lower case and Roman numerals and acronyms as printed ("MILLE-LACS-BAND TRIBE" ->
-    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed."""
+    "Mille-Lacs-Band Tribe"). A name the source prints in mixed case is kept as printed. A row
+    DISPLAY_NAMES names (uid) takes the name it gives, and the source must print the one listed."""
+    if uid in DISPLAY_NAMES:
+        printed, name = DISPLAY_NAMES[uid]
+        if source != printed:
+            raise WordsError(f"site/words.py DISPLAY_NAMES corrects {uid}'s name {printed!r}, and the source now prints {source!r}; "
+                             f"update the entry and the state's note")
+        return name
     if not source or not any(c.isalpha() for c in source) or source != source.upper():
         return source
     if county_name:

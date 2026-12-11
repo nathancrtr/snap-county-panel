@@ -48,7 +48,7 @@
 # series' own smallest and largest difference, rounded so (half away from
 # zero), must equal them (a bound printed with a trailing zero is written as a
 # string, "4.10"). Thresholds are exact, and so is the side of FNA a range
-# names: "0 to 0.3 below" holds no month above. The sentence must print every
+# names: "0 to 0.3 percent below" holds no month above. The sentence must print every
 # nonzero `between` bound and `is` figure its checks read (`figures_said`); a
 # threshold may be looser than the largest figure the sentence prints ("up to
 # 10.1", checked as `upto: 10.2` with `is: 10.1` on the month it names). A threshold is written as one
@@ -69,6 +69,16 @@
 # Department of Human Services' monthly pages by servicing office."), where it
 # cannot be read off the line under the state's name, which gives every other
 # state's (the words after its last ", from ").
+# `row_source_not_places`: the same for the rows that are no place, where
+# `row_source` would misdescribe them (Connecticut's Unknown and Out of State
+# rows are the dataset's own, not sums of towns).
+# `event_words`: per flag, the sentence a state's notes print under a dated
+# event, in place of the glossary's words where those are another state's
+# facts or say no more than the event's heading (Wisconsin's August 2026,
+# Kansas's three dips). It says what the heading lacks and prints no figure
+# but a month or year, since nothing checks one against the panel. The build
+# refuses an event whose text says no more than its heading, a figure here,
+# and a flag here the state's notes list no event for.
 # `panel_short`: per extra panel, the note under its chart, 25 words at most,
 # and `about`, the number of the `panels` note it shortens (or `not_drawn`),
 # which is the paragraph of the notes page it links to.
@@ -194,7 +204,7 @@ co:
   checked: 2026-12-04
   ratio_leads: true
   source: "64 counties, from the Department of Human Services' yearly caseload workbooks."
-  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 below on households, and December 2025 is 3 percent below on households, each flagged; that month the two household counts differ by exactly 10,000 and persons are equal. Application counts under 30 are suppressed in the source."
+  ratio: "Colorado's county workbooks match FNA within 0.1 percent in every month but two: November 2025 is 7 percent below FNA on persons and 12 percent below on households, and December 2025 is 3 percent below on households, each flagged; that month the two household counts differ by exactly 10,000 and persons are equal. Application counts under 30 are suppressed in the source."
   series: null
   ratio_words: "Colorado's county workbooks match FNA's count within 0.1 percent in every month but November and December 2025. Application counts under 30 are suppressed in the source."
   ratio_check:
@@ -205,7 +215,7 @@ co:
       text: "Colorado's workbooks match FNA within 0.1 percent in every month but November 2025, 7 percent below."
       check: [{upto: 0.1, except: ["2025-11"]}, {is: 7, side: below, months: ["2025-11"]}]
     households:
-      text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 below."
+      text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 percent below."
       check: [{upto: 0.1, except: ["2025-11", "2025-12"]}, {is: 12, side: below, months: ["2025-11"]}, {is: 3, side: below, months: ["2025-12"]}]
 ct:
   checked: 2026-12-04
@@ -213,6 +223,7 @@ ct:
   source: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov, plus an Out of State row and an Unknown row, which have no region."
   subtitle: "9 planning regions, the Census Bureau's county equivalents for Connecticut, each the sum of its towns' counts in the Department of Social Services' monthly data on data.ct.gov."
   row_source: "Summed from its towns' counts in the Department of Social Services' monthly data on data.ct.gov."
+  row_source_not_places: "From the Department of Social Services' monthly data on data.ct.gov, which prints this row as its own."
   ratio: "Connecticut's count is of recipients who received benefits in the month and runs up to 1.8 percent above FNA, with no month flagged; the dataset has no household count."
   series: "The Department refreshes its newest three months each time it publishes, so the latest months here can still change."
   rows: {one: planning region, many: planning regions}
@@ -328,6 +339,8 @@ ks:
   source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
   ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
+  event_words:
+    unexplained_spike: "In each of the three, all or nearly all of the counties with a thousand or more people fell into the month and rose out of it. July 2025, the month the pages measure change from, is one of the three, so they print no change from it for Kansas or its counties."
   ratio_check:
     both:
       - {upto: 0.2, to: "2020-12"}
@@ -370,7 +383,7 @@ la:
       check: [{outside: ["2025-11", "2026-03"]}, {between: [3.0, 4.3], side: below, months: ["2025-11", "2026-03"]}]
   panel_short:
     la_closures:
-      text: "December 2025 and February 2026 are not drawn; the source prints one page for both. In September 2026 renewals were extended a month."
+      text: "December 2025 and February 2026, printed on one page, are not drawn. September to November 2025, published two ways, and September 2026 are marked."
       about: 2
     la_applications:
       text: "Applications include LaCAP, the combined application for people who receive SSI."
@@ -512,7 +525,7 @@ nc:
     households: [{upto: 1.2, except: ["2024-10"]}]
   short:
     persons:
-      text: "North Carolina's counts are within 1.2 percent of FNA's except October 2024, 10 percent below, and August 2026, 1.5 below."
+      text: "North Carolina's counts are within 1.2 percent of FNA's except October 2024 and August 2026, 10 and 1.5 percent below."
       check: [{upto: 1.2, except: ["2024-10", "2026-08"]}, {is: 10, side: below, months: ["2024-10"]}, {is: 1.5, side: below, months: ["2026-08"]}]
     households:
       text: "North Carolina's counts are within 1.2 percent of FNA's except in October 2024, 9 percent below."
@@ -739,6 +752,8 @@ wi:
     both: [{upto: 1, months: ["2026-08"]}]
   notes_omit: [series]
   statewide_reason: "The state's file says a person who moves within a month may be counted in more than one county or tribe and is counted once statewide, so the sum of its rows may be greater than its State Total."
+  event_words:
+    unexplained_spike: "Wisconsin's counts of people, households and benefit dollars all rose in August 2026, and all three fell back in September to below July's."
   not_places: {"wi:tribe-bad-river": &wi_tribe "not a county; a tribe the state reports in a row of its own", "wi:tribe-lac-courte-oreilles": *wi_tribe, "wi:tribe-lac-du-flambeau": *wi_tribe, "wi:tribe-oneida-nation": *wi_tribe, "wi:tribe-potawatomi": *wi_tribe, "wi:tribe-red-cliff": *wi_tribe, "wi:tribe-sokaogon-tribe": *wi_tribe, "wi:tribe-stockbridge-munsee": *wi_tribe}
   short:
     persons: &wi_short

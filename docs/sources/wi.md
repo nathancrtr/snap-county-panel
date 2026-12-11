@@ -118,7 +118,7 @@ The parser raises `ParseError` naming the file, sheet and cell for: bytes that a
 
 ### Geography
 
-71 counties plus Menominee equal the Census 2020 list of 72 (checked against `tests/fixtures/census/national_county2020_wi.txt`). Menominee is unit `wi:55078` with `county_fips` 55078. The eight other tribal units are `wi:tribe-<slug>` with `county_fips` null. DHS prints `St.Croix` and the crosswalk aliases it to Census `St. Croix`. `crosswalk/wi.py` lists the tribal units; only Oneida Nation has member counties (Brown, Outagamie, from section 3 above), the others are empty meaning not established. Nothing is allocated.
+71 counties plus Menominee equal the Census 2020 list of 72 (checked against `tests/fixtures/census/national_county2020_wi.txt`). Menominee is unit `wi:55078` with `county_fips` 55078. The eight other tribal units are `wi:tribe-<slug>` with `county_fips` null. DHS prints `St.Croix` and the crosswalk aliases it to Census `St. Croix`. The page prints the row "St. Croix" in the county table and wherever else it names it (`site/words.py` `DISPLAY_NAMES`, decided 2026-12-11), and the notes page says the source prints "St.Croix". `crosswalk/wi.py` lists the tribal units; only Oneida Nation has member counties (Brown, Outagamie, from section 3 above), the others are empty meaning not established. Nothing is allocated.
 
 ### Open questions
 
