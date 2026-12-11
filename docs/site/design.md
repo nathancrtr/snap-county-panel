@@ -557,8 +557,10 @@ project, not an organization's.
   its headline month and the measure shown; a county page adds the
   county; the home page gives the country's latest month.
 - **The fields are the site's own.** The states are the 51; the counties
-  and offices are the chosen state's, and a state with FNA's totals only
-  has the state as a whole and says so; the months are those the state's
+  and offices are the chosen state's, a state whose counties are in the
+  download with no page (Georgia) lists them and says it has no page yet
+  (`home.states[].report`, decided 2026-12-11), and a state with FNA's
+  totals only has the state as a whole and says so; the months are those the state's
   file (or the country's count) holds, newest first; the measures are the
   dictionary's `page_measures`, labeled as the measure control labels them
   (a constant in `site/app.js`, `MEASURE_LABEL`, that must match
@@ -1203,7 +1205,9 @@ not drawn in the two months in which a county's row is a copy."
       with `whose` (`state`, the state's own count, or `fna`), `measure`
       and `noun`, `county_data` ("67 counties", "state total only", or
       for a panel state with no page "159 counties' households in the
-      download; no page yet"),
+      download; no page yet", with `report`, its counties' ids and
+      names, the months they have a count and the report form's note, for
+      the form's county field),
       the months `held` (with `held_count`, "18 of 43 months", where
       some months of the span have no state count, or "every county in
       16 of 34" where some of those months have a count for some

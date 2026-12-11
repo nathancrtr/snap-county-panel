@@ -2546,8 +2546,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
     are FNA's, states' own statewide figures and the rest. fna_files: FNA's archived files,
     and fna_file_of (state FIPS, month) -> the indexes of those its count was read from.
     no_page: state FIPS -> a state whose county rows are in the download and which has no page
-    (Georgia): its `county_data` words, its `places` (counties) and the `first` and `last` months
-    it has a count. Its row is FNA's count, as for a state with no county data; the coverage
+    (Georgia): its `county_data` words, its `places` (counties), the `first` and `last` months
+    it has a count, and `report`, its counties, months and note for the report form. Its row is FNA's count, as for a state with no county data; the coverage
     facts count it among the states with county data and say how many of those have a page."""
     of = fna_file_of or {}
     no_page = no_page or {}
@@ -2624,6 +2624,9 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                 "fna_difference": {"pct": None, "month": None, "difference": None, "text": DIFFERENCE_IS_FNA, "phrase": None,
                                    "reason": DIFFERENCE_IS_FNA, "first_release": False},
             }
+            if no_page.get(j["state_fips"], {}).get("report"):
+                # The report form's county field: the counties the download holds, with no page to link.
+                row["report"] = no_page[j["state_fips"]]["report"]
         row["held"] = f"{month_name(row['first'])} to {month_name(row['last'])}"
         # Where some months of a state's span have no state count, how many have one, printed
         # under the span: "18 of 43 months", or, where some of the months without one have a

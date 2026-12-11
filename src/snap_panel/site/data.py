@@ -1195,6 +1195,19 @@ def no_page_sources(inp: Inputs) -> dict[str, dict]:
     return out
 
 
+def _report_rows(inp: Inputs, st: str, source: dict) -> dict:
+    """For the report form, a source with no page whose counties are in the download
+    (`no_page_sources`, `source`): each county's id and name, by name, the months it has a
+    count on a page measure, and the form's note under the county field."""
+    rows = inp.panel.filter((pl.col("source_id") == st) & pl.col("county_fips").is_not_null() & pl.col("measure").is_in(PAGE_MEASURES))
+    ids = rows.select("source_unit_id", "county_fips").unique()
+    units = sorted(({"source_unit_id": u, "name": page_name(inp.unit_names.get(u), inp.county_names.get(c), u) or inp.county_names.get(c) or u}
+                    for u, c in ids.iter_rows()), key=lambda x: x["name"])
+    nouns = " and ".join(MEASURE_WORDS[m]["noun"] for m in PAGE_MEASURES if m in set(rows["measure"].to_list()))
+    return {"units": units, "months": sorted(rows.filter(pl.col("value").is_not_null())["month"].unique().to_list()),
+            "note": f"The site has no page for {source['name']} yet; its {source['counties']:,} counties' {nouns} are in the download."}
+
+
 def _feature_name(name: str, ids: list[str]) -> str:
     """A combined map feature's name, its units' names joined (site/geo.py), with each unit's
     name corrected where words.DISPLAY_NAMES corrects it."""
@@ -1219,7 +1232,7 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
         no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
-                                     "last": s["latest_month"]} for s in no_page_sources(inp).values()}
+                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_sources(inp).items()}
         return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
