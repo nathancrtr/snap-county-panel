@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/data-reports.html",
+  "url": "https://www.maine.gov/dhhs/ofi/about-us/data-reports",
+  "raw_sha256": "1ec6ca88724e3b4fa9fc2a1f78deb36352e8421c63ea1932f2e0ba4aa323b054",
+  "fetch_date": "2026-12-09",
+  "why_this_file": "the Data & Reports page as archived on 2026-12-09, whose Geographic Distribution table links the 45 reports from January 2023 to September 2026, three of them under names with no year"
+}

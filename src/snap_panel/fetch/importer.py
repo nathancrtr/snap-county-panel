@@ -1,9 +1,11 @@
 """Files that a site gives only to a real browser, archived like a fetch.
 
-Two sources cannot be fetched by code: Arizona's DES site puts a Cloudflare
-challenge on every PDF that headless Chromium fails too, and Minnesota's DHS
-site refuses most requests for its HTML pages (its workbooks download fine
-once a URL is known). For those, a person downloads in their browser into
+Three sources are archived from what a person downloads by hand. Arizona's
+DES site puts a Cloudflare challenge on every PDF that headless Chromium
+fails too, Minnesota's DHS site refuses most requests for its HTML pages (its
+workbooks download fine once a URL is known), and maine.gov refuses the
+project's agent. Texas's dashboard months, exported by hand, come in the same
+way. For those, a person downloads in their browser into
 `data/import/<source_id>/`, and `snap-panel import <source_id>` moves each
 file into the archive through `archive_bytes`, logged against the URL the
 source's `url_for` derives from the file name, with user agent "import" and
@@ -46,6 +48,7 @@ def import_folder(
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
     log: Callable[[str], None] = lambda msg: None,
+    order: Callable[[Path], object] | None = None,
 ) -> list[FetchRecord]:
     """Archive every file in the source's drop folder and remove it from there.
 
@@ -53,8 +56,12 @@ def import_folder(
     ValueError; every name is checked before any file is archived.
     `filename_for(path, data)` names the archived copy, for a source whose
     downloads all carry one name (Texas's County_SNAP.csv) and are told apart
-    by content; it may raise ValueError too."""
+    by content; it may raise ValueError too. Files are archived in name order,
+    or sorted by `order(path)` when given (Maine archives its index page
+    before the reports it names)."""
     files = pending_files(source_id, import_dir)
+    if order is not None:
+        files = sorted(files, key=order)
     urls: dict[Path, str] = {}
     for path in files:
         try:
