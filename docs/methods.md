@@ -67,7 +67,20 @@ and counties), the state's own unit id, the month, the measure and its
 value, the source, the date of the archived copy it was read from (its
 vintage), that copy's SHA-256, and a list of flags.
 
-The county code is empty for a unit that covers several counties or none.
+The county code is empty for a unit that is not one county (a unit of
+several counties, a tribal agency or a row that is no place). Wisconsin's
+Menominee, a tribal agency that serves all of Menominee County, carries
+that county's code. Where a tribal
+agency or a row that is no place holds some of a county's cases, that
+county's row leaves them out. Mahnomen County, Minnesota, lies within the
+White Earth reservation; in July 2025 its row holds 255 persons and White
+Earth Nation's 2,265 (`docs/validation/pukelis-comparison.md`). Wisconsin
+counts a tribe's members with the tribal agency that serves them, wherever
+they live, so the county rows leave out the members its eight tribal
+agencies serve. Alabama's Elderly Simplified Application Project, a row
+that is no place, held 99,137 of the state's 366,546 households in July
+2025 (27 percent), none of them in a county's row.
+
 Two Illinois offices carry the code of a county they share with another
 office. Elgin carries Kane County's (17089), which Aurora also serves, and
 Granite City carries Madison County's (17119), which East Alton also
@@ -736,9 +749,11 @@ state are. The 34 states held 89 percent of the nation's participants
 in July 2025, by FNA's count for the 50 states and the District of
 Columbia. They are the states whose county counts the
 panel reads, and they are neither a random nor a representative sample.
-Other states publish county counts the panel does not yet read. Maine and
-Kentucky publish monthly counts, which the project archives with no parser
-yet. Idaho publishes one month at a time, New Mexico publishes by office,
-and ten states publish county figures once a year or less
-(`docs/snap_county_data_inventory.csv`). The months nearest the present
+Other states publish figures below the state that the panel does not yet
+read. Maine and Kentucky publish monthly county counts, Idaho its latest
+month's county counts, which it overwrites, and Oklahoma a yearly workbook
+that keeps each month's county counts; the project archives all four with
+no parser yet. New Mexico publishes monthly counts by office. Nine states
+and the District of Columbia publish figures below the state once a year or
+less, six of them by county (`docs/snap_county_data_inventory.csv`). The months nearest the present
 will change as FNA revises them.

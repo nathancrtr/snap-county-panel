@@ -27,7 +27,7 @@ CHANNELS = ("coverage", "event", "pair", "series", "band", "revision", "note")
 
 COLUMNS: dict[str, str] = {
     "state_fips": "Two-digit FIPS code of the state.",
-    "county_fips": "Five-digit FIPS code of the unit's county; null for a unit that covers several counties or none. Two Illinois offices carry the code of a county another office also serves, Elgin (il:114, Kane County, 17089) and Granite City (il:065, Madison County, 17119), so each holds only part of its county's count.",
+    "county_fips": "Five-digit FIPS code of the unit's county; null for a unit that is not one county (a unit of several counties, a tribal agency other than Wisconsin's Menominee, which serves one whole county, or a row that is no place). Where a tribal agency or a row that is no place holds some of a county's cases, that county's row leaves them out (Minnesota's Mahnomen County beside White Earth Nation, the counties around Wisconsin's tribal agencies, Alabama's counties beside its Elderly Simplified Application Project). Two Illinois offices carry the code of a county another office also serves, Elgin (il:114, Kane County, 17089) and Granite City (il:065, Madison County, 17119), so each holds only part of its county's count.",
     "source_unit_id": "The unit's id, `<source_id>:<code>`, as the source reports it; FNA's state rows are `fns:<state_fips>`.",
     "month": "The month the count is for, YYYY-MM, as the source labels it, except on rows flagged cohort_month or closure_effective_month, whose flag says which month it is.",
     "measure": "What the value counts; see the measures below.",
@@ -53,7 +53,7 @@ FIELDS: dict[str, str] = {
     "flags": "In a unit file, the flags on the unit's own row; the state-against-FNS (`pair`) flags are not here, being the state's. In a mechanism panel, the flags every row carries; in its row, that row's other flags.",
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
     "county_name": "The name of the unit's county as Census prints it (\"Kane County\"), wherever `county_fips` is set; null where it is null.",
-    "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit with a `county_fips` or with no county.",
+    "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit with a `county_fips`, a tribal agency and a row that is no place.",
     "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",

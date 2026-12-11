@@ -1507,9 +1507,10 @@ def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and
     assert [c["name"] for c in built["states/ye.json"]["combined"]] == ["Nord Office / South Office"]
 
 
-OHIO_NAMES = ("These pages print Defiance and Paulding for the row Ohio's reports printed as “Def/Paulding” from January "
-              "to April 2025 and as “Def/Paudling” from May 2025 to August 2026. Since September 2026 the reports print "
-              "Defiance and Paulding as two rows, which the panel adds back into one.")
+OHIO_NAMES = ("These pages print Defiance and Paulding for one row of Ohio's SNAP table. In the reports the panel reads, "
+              "from January 2025, the table printed it as “Def/Paulding” to April 2025 and as “Def/Paudling” from May 2025 "
+              "to August 2026, while the reports' Ohio Works First table printed “Def/Paulding” in all those months. Since "
+              "September 2026 both tables print Defiance and Paulding as two rows, which the panel adds back into one.")
 
 
 def test_a_corrected_row_the_latest_report_no_longer_prints_says_what_was_printed_and_when():

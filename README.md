@@ -60,7 +60,7 @@ tightened SNAP's work requirement and the reference month for the page:
 |---|---|---|
 | 34 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, Wisconsin |
 | 1 that publishes monthly county counts the panel does not read yet | under 1% | Maine |
-| 10 that publish county figures once a year or less | 6% | Arkansas, Delaware, District of Columbia (by ward), New Hampshire (by town, a policy institute's averages of the state's counts for state fiscal years 2024 and 2025), North Dakota (by state fiscal year, the latest July 2022 to June 2023), Oklahoma, Rhode Island, Washington, West Virginia, Wyoming |
+| 10 that publish figures below the state once a year or less | 6% | Arkansas, Delaware (by ZIP code), District of Columbia (by ward), New Hampshire (by town, a policy institute's averages of the state's counts for state fiscal years 2024 and 2025), North Dakota (by state fiscal year, the latest July 2022 to June 2023), Oklahoma, Rhode Island (by town, children only), Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project checks weekly and archives when they change, since October 2026), New Mexico (by office, and cases rather than persons) |
 | 3 whose state agency publishes nothing below the state | 2% | Alaska, Nebraska, Nevada |
 
@@ -124,11 +124,16 @@ polars or pandas packages) and DuckDB read it. Each row has:
 
 - `state_fips` and `county_fips`: the Census Bureau's numeric codes for the
   state and county (Ohio is `39`, Franklin County, Ohio is `39049`).
-  `county_fips` is empty for a unit that covers several counties or none.
+  `county_fips` is empty for a unit that is not one county (a unit of
+  several counties, a tribal agency other than Wisconsin's Menominee, which
+  serves one whole county, or a row that is no place). Where a tribal agency
+  or a row that is no place holds some of a county's cases, that county's
+  row leaves them out (Minnesota's Mahnomen County beside White Earth
+  Nation, the counties around Wisconsin's tribal agencies, and Alabama's
+  counties beside the state's Elderly Simplified Application Project row).
   Two Illinois offices carry the code of a county another office also
-  serves, Elgin (`il:114`, Kane County, `17089`) and Granite City
-  (`il:065`, Madison County, `17119`), so each holds only part of its
-  county's count.
+  serves, Elgin (`il:114`, Kane County, `17089`) and Granite City (`il:065`,
+  Madison County, `17119`), so each holds only part of its county's count.
 - `source_unit_id`: the unit, as the state's postal code, a colon and the
   unit's code, usually its county FIPS code (`al:01001`), otherwise an office
   number (`il:053`) or a name (`oh:franklin`); FNA's rows are `fns:` and the

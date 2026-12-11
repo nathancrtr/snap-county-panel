@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 from typing import Any, Callable
 
+from snap_panel.crosswalk.oh import SPLIT_FROM as OH_SPLIT_FROM
 from snap_panel.site.dictionary import FLAGS
 
 MINUS = "−"
@@ -497,14 +498,19 @@ DISPLAY_NAMES: dict[str, tuple[str, str]] = {
 # the source printed and when, in place of "where the source's latest report prints". From
 # September 2026 Ohio prints Defiance and Paulding as two rows, and the parser adds them back into
 # one under the old name (parse/oh.py), so the name `page_name` checks is the parser's and not
-# the report's. The SNAP table spells the row "Def/Paudling" from May 2025 to August 2026.
+# the report's. The SNAP table (page 6) spells the row "Def/Paudling" from May 2025 to the month
+# before the split, and the Ohio Works First table (page 4) "Def/Paulding" in every month before it;
+# January 2025 is the first report the panel reads (read from every archived report, 2026-12-11).
 # source_unit_id -> (the first month the parser builds the row from rows printed apart, the words).
 # The history is held to the panel (site/data.py `check_name_history`): the row's rows carry
 # `derived` in every month from that month to its latest and in no month before, or the build stops.
+_OH_SPLIT = OH_SPLIT_FROM["Def/Paulding"]
 NAME_HISTORY: dict[str, tuple[str, str]] = {
-    "oh:def_paulding": ("2026-09",
-                        "for the row Ohio's reports printed as “Def/Paulding” from January to April 2025 and as "
-                        "“Def/Paudling” from May 2025 to August 2026. Since September 2026 the reports print Defiance "
+    "oh:def_paulding": (_OH_SPLIT,
+                        "for one row of Ohio's SNAP table. In the reports the panel reads, from January 2025, the "
+                        "table printed it as “Def/Paulding” to April 2025 and as “Def/Paudling” from May 2025 to "
+                        f"{month_name(add_months(_OH_SPLIT, -1))}, while the reports' Ohio Works First table printed "
+                        f"“Def/Paulding” in all those months. Since {month_name(_OH_SPLIT)} both tables print Defiance "
                         "and Paulding as two rows, which the panel adds back into one"),
 }
 
