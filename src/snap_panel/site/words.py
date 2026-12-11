@@ -321,8 +321,12 @@ def flag_phrase(flag: str, one: str = "county", many: str = "counties") -> str |
     return None if phrase is None else phrase.format(one=one, many=many)
 
 
-# flag -> (the glossary's term, its explanation or None for the dictionary's gloss). Flags that
-# share a term are one entry with both code names.
+# flag -> (its heading, its explanation or None for the dictionary's gloss). The glossary's term
+# for a flag a month table prints is the table's own phrase (FLAG_PHRASES, said of counties), so
+# a reader finds in the glossary the words the table used (decided 2026-12-11; `glossary`); the
+# heading is the term only for a flag no table prints, and heads the flag's dated entries in a
+# state's notes ("Disaster period, November and December 2024"). Flags that share a term are one
+# entry with both code names.
 GLOSSARY: dict[str, tuple[str, str | None]] = {
     "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
     "not_reported": ("No count published", "The cell has no figure, so the page shows none, and never a zero. Either the source's file prints none, or, where the page says no file in the archive has the count, no archived file holds the month, which the source may or may not have published."),
@@ -367,23 +371,38 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
 }
 
 
+# The other phrases a month table prints, word for word, for a flag whose FLAG_PHRASES phrase is
+# its glossary term: the glossary lists each beside the term. fns_missing is said three ways
+# (site/pages.py `_month_table`), and a jump or dip as the one it is (`directed`).
+GLOSSARY_ALSO: dict[str, tuple[str, ...]] = {
+    "fns_missing": (FNA_BEFORE, FNA_NONE),
+    "unexplained_spike": tuple(FLAG_PHRASES["unexplained_spike"].replace(JUMP_OR_DIP, w) for w in ("jump", "dip")),
+}
+
+
+def glossary_term(flag: str) -> str:
+    """The glossary's term for a flag: the phrase a month table prints for it, said of
+    counties, or the flag's heading where no table prints it."""
+    return flag_phrase(flag) or GLOSSARY[flag][0]
+
+
 def glossary(flags: list[str]) -> list[dict]:
     """The notes page's glossary for the flags the panel uses, in the dictionary's order, one
-    entry per term: the term, its explanation in words, and the code names it stands for."""
+    entry per term: the term (`glossary_term`), the other phrases the tables print for it
+    (`also`), its explanation in words, and the code names it stands for."""
     # The agency first: a term of every page, with no code name in the download.
-    out: list[dict] = [{"term": "FNA", "text": FNA_GLOSS, "codes": []}]
+    out: list[dict] = [{"term": "FNA", "also": [], "text": FNA_GLOSS, "codes": []}]
     by_term: dict[str, dict] = {}
     for flag in (f for f in FLAGS if f in set(flags)):
         if flag not in GLOSSARY:
             raise WordsError(f"no glossary entry for the flag {flag} in site/words.py GLOSSARY")
-        term, text = GLOSSARY[flag]
-        text = text or FLAGS[flag][1]
+        term, text = glossary_term(flag), GLOSSARY[flag][1] or FLAGS[flag][1]
         if term in by_term:
             if by_term[term]["text"] != text:
                 raise WordsError(f"the glossary term {term!r} has two explanations")
             by_term[term]["codes"].append(flag)
             continue
-        by_term[term] = {"term": term, "text": text, "codes": [flag]}
+        by_term[term] = {"term": term, "also": list(GLOSSARY_ALSO.get(flag, ())), "text": text, "codes": [flag]}
         out.append(by_term[term])
     unknown = sorted(set(flags) - set(FLAGS))
     if unknown:

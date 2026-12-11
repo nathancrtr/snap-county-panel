@@ -820,8 +820,10 @@ function buildNotes(ctx, { notes }, main) {
     h("section", { id: "terms" },
       h("h2", {}, "Terms used in the month tables"),
       h("p", { class: "muted" }, notes.glossary_intro),
+      // Each term is the phrase a month table prints, and its other wordings are terms beside it.
       h("dl", { class: "glossary" }, notes.glossary.flatMap((g) => [
-        h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null), h("dd", {}, g.text)])))));
+        h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null),
+        (g.also ?? []).map((t) => h("dt", {}, t)), h("dd", {}, g.text)])))));
   return notes.title;
 }
 

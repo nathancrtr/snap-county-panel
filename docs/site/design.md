@@ -456,7 +456,12 @@ sentences are about) and
 the short sentence its page prints after the comparison
 (`notes.json` `index`, `pages.notes_index`); and the glossary of the
 terms the month tables use, the one place on the site a flag's code name
-appears. Georgia, with county data and no page, and the states with FNA's
+appears. Each term is the phrase a month table prints for the flag, word
+for word ("FNA has not yet published this month", "Marked as a disaster
+period"), with the table's other wordings of it listed beside it, and a
+flag no table prints keeps its heading as its term (decided 2026-12-11;
+`words.glossary_term`, `GLOSSARY_ALSO`); a test holds every phrase the
+built tables print to an entry. Georgia, with county data and no page, and the states with FNA's
 total only are not in the index, which lists the states with notes, and
 their addresses (`#/notes/ga`, `#/notes/ak`) show Not found, as their state
 pages' do.
@@ -1231,8 +1236,9 @@ not drawn in the two months in which a county's row is a copy."
       notes in the new pages' words; a commented place after `changes`
       waits for the maintainer's note on why July 2025), `glossary` (FNA
       first, with its former name and no code, then one entry per term a
-      table can print, with `text` and the `codes` it stands for, the one
-      place a code name is printed) and `states`, one section per panel
+      table can print, the term being the table's phrase, with `also`, the
+      table's other wordings of it, `text` and the `codes` it stands for,
+      the one place a code name is printed) and `states`, one section per panel
       state in order of name: `counted`; `comparison` (per measure, in
       `by_measure`, a `lead` sentence, the `agreement`, and the `series` of the state's
       count as a percent of FNA's with its chart's title and band, each

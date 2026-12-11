@@ -579,7 +579,7 @@ def test_every_flag_has_a_phrase_or_an_explicit_none_and_a_glossary_term():
         words.flag_phrase("brand_new_flag")
     # The glossary keeps a code name out of its text and in `codes`; two flags can share a term.
     g = {e["term"]: e for e in words.glossary(["fns_initial", "fns_preliminary", "partial_month"])}
-    assert g["First release"]["codes"] == ["fns_preliminary", "fns_initial"]
+    assert g["FNA's count is a first release"]["codes"] == ["fns_preliminary", "fns_initial"]
     for e in g.values():
         words.check_words(e, "glossary")
 
@@ -1455,7 +1455,7 @@ def test_a_flag_of_the_whole_series_no_cell_prints_is_said_once_on_a_rows_page()
     assert page["by_measure"]["households"]["months_note"] is None and page["months_note"] == (
         "Each of Beta County's counts of people here includes people on state-funded food assistance, which FNA does not count.")
     counted = {r["month"] for r in built["units/ya/003.json"]["months"] if r["measure"] == "persons" and r["value"] is not None}
-    assert all("Includes people on state-funded food assistance, which FNA does not count (people)" in page["month_notes_csv"][m]
+    assert all("Includes state-funded food assistance (people)" in page["month_notes_csv"][m]
                for m in counted)
 
 
@@ -1495,6 +1495,75 @@ def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and
     from snap_panel.site.data import _feature_name
     assert _feature_name("Madions County Granite City FCRC / Madison County East Alton FCRC", ["il:065", "il:115"]) == (
         "Madison County Granite City FCRC / Madison County East Alton FCRC")
+
+
+# The phrases a month table fills in with a state's own words, rows or numbers, each with the flag
+# whose glossary entry explains it (site/pages.py `_month_table`, `partial_phrase`, `NO_FILE`,
+# `copy_phrase`; Indiana's `partial` in state-notes.yaml).
+FILLED_IN = [
+    (re.compile(r"^(Not every|No) [a-z ]+ has a count this month$"), "partial_month"),
+    (re.compile(r"^[\d,]+ of [\d,]+ [a-z ]+ ha(?:ve|s) a count this month$"), "partial_month"),
+    (re.compile(r"^(?:[\d,]+ of [\d,]+ county reports for this month (?:is|are)|No county report for this month is) on file$"), "partial_month"),
+    (re.compile(r"^The report prints .+'s row as a copy of its \w+ \d{4} row(?:, with .+)?, and the row is left out$"), "partial_month"),
+    (re.compile(r"^No file in the archive has .+'s count for this month$"), "not_reported"),
+    (re.compile(r"^No count (?:for .+|from .+ for this month)$"), "not_reported"),
+]
+MEASURE_SUFFIX = re.compile(r" \((?:people|households|adults|children)(?:,? (?:and )?(?:people|households|adults|children))*\)$")
+
+
+def _printed_phrases(built: dict) -> set[str]:
+    """Every phrase a month table of the built site prints or downloads: the states' month
+    tables, the rows' tables and compared views, and the applications and closures tables."""
+    out: set[str] = set()
+    for rel, doc in built.items():
+        page = doc.get("page") if isinstance(doc, dict) else None
+        if not page:
+            continue
+        if rel.startswith("states/"):
+            for bm in page["by_measure"].values():
+                out.update(n for r in bm["months"] for n in [*r["notes"], *r.get("notes_csv", [])])
+            for p in (doc.get("flows") or {}).get("panels", []):
+                out.update(n for ns in p["row_notes"].values() for n in ns)
+        elif rel.startswith("units/"):
+            for key in ("month_notes", "month_notes_csv"):
+                out.update(n for ns in page[key].values() for n in ns)
+            for bm in page["by_measure"].values():
+                out.update(n for ns in bm["month_notes"].values() for n in ns)
+                out.update(n for ns in ((bm["index"] or {}).get("month_notes") or {}).values() for n in ns)
+    return out
+
+
+def _unglossed(built: dict) -> list[str]:
+    """The phrases a month table prints that the glossary has no entry for: each, less how many
+    rows or which measures carry it and with a jump or dip said of whose count, must be a term
+    of the glossary or a filled-in form of a flag the glossary has."""
+    entries = built["notes.json"]["glossary"]
+    terms = {t for e in entries for t in [e["term"], *e["also"]]}
+    codes = {c for e in entries for c in e["codes"]}
+    missing = []
+    for phrase in sorted(_printed_phrases(built)):
+        p = MEASURE_SUFFIX.sub("", phrase)
+        p = pages.ROWS_SUFFIX.match(p)["phrase"] if pages.ROWS_SUFFIX.match(p) else p
+        p = re.sub(r"^A one-month (jump|dip) in .+'s count that the source", r"A one-month \1 the source", p)
+        if p in terms or any(rx.match(p) and flag in codes for rx, flag in FILLED_IN):
+            continue
+        missing.append(phrase)
+    return missing
+
+
+def test_every_phrase_a_month_table_prints_has_a_glossary_entry(site):
+    # The glossary's terms are the tables' own phrases: "FNA has not yet published this month",
+    # not "No FNA count for this month" for all three things a table says of a month FNA lacks.
+    assert _printed_phrases(site) and _unglossed(site) == []
+    terms = {t for e in site["notes.json"]["glossary"] for t in [e["term"], *e["also"]]}
+    assert {words.FNA_NOT_YET, words.FNA_BEFORE, words.FNA_NONE, words.FIRST_RELEASE, "Marked as a disaster period",
+            "A new series begins this month"} <= terms
+    # A term that is not the table's phrase is caught.
+    renamed = json.loads(json.dumps(site))
+    for e in renamed["notes.json"]["glossary"]:
+        if e["term"] == words.FNA_NOT_YET:
+            e["term"] = "No FNA count yet"
+    assert _unglossed(renamed) == [words.FNA_NOT_YET]
 
 
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
@@ -2377,12 +2446,12 @@ def test_the_notes_page_has_a_section_for_every_state(site):
     # what it is and what it was called, with no code name.
     assert notes["intro"].endswith(f"Each state's count is compared with the state totals published by {FNA_FULL}.")
     assert notes["intro"].index("FNA") == notes["intro"].index(FNA_FULL) + len(FNA_FULL) - 4
-    assert notes["glossary"][0] == {"term": "FNA", "codes": [], "text": (
+    assert notes["glossary"][0] == {"term": "FNA", "also": [], "codes": [], "text": (
         "USDA's Food and Nutrition Administration, called the Food and Nutrition Service (FNS) until June 1, 2026. It publishes "
         "each state's total for each month, which every state's count here is compared with.")}
     # One glossary, in words, the code names beside each term and nowhere else.
     terms = {e["term"]: e["codes"] for e in notes["glossary"]}
-    assert terms["First release"] == ["fns_initial"] and terms["Government shutdown month"] == ["shutdown_nov2025"]
+    assert terms["FNA's count is a first release"] == ["fns_initial"] and terms["Government shutdown month"] == ["shutdown_nov2025"]
     assert set(c for codes in terms.values() for c in codes) == {
         "partial_month", "not_reported", "after_series_break", "disaster_period", "series_break", "fns_partial", "fns_missing",
         "shutdown_nov2025", "fns_initial", "from_prior_month_column", "derived", "unexplained_spike"}
@@ -3760,3 +3829,10 @@ def test_a_month_with_a_copy_and_an_absent_row_is_no_copy_month():
     assert pages.copy_months(copies, rows) == set()
     rows["2025-06"] = Row(None, frozenset({"partial_month", "source_defect"}), "series", False)
     assert pages.copy_months(copies, rows) == {"2025-06"}
+
+
+@real
+def test_every_phrase_the_real_month_tables_print_has_a_glossary_entry(real_site):
+    # Every state, row and applications table on file, Indiana's report counts, California's
+    # copied rows and North Carolina's month columns among them.
+    assert _unglossed(real_site) == []

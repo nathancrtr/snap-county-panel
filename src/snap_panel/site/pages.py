@@ -44,7 +44,7 @@ from snap_panel.panel import BASELINE_MONTH
 from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
-    COMPARED_BEFORE, EVENT_ASIDES, corrected_names, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
+    COMPARED_BEFORE, EVENT_ASIDES, GLOSSARY, corrected_names, glossary_term, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
     JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
@@ -2388,9 +2388,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
 
 
 def series_phrase(flag: str) -> str:
-    """A SERIES_SAID_ONCE flag's verb phrase as a note of its own, for a table's download."""
-    verb = SERIES_SAID_ONCE[flag]
-    return verb[0].upper() + verb[1:]
+    """A SERIES_SAID_ONCE flag as a note of its own, for a table's download: its glossary term."""
+    return glossary_term(flag)
 
 
 def series_sentences(flags: list[str], whose: str, of: str | None = None) -> str:
@@ -3155,7 +3154,7 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
                 and not _scope(f, measures, facts, words, all_places).count(" row"):
             continue  # the measure's own clause says the state prints no such count
         e = by_code[f]
-        standing.append({"id": f"{st}-{f.replace('_', '-')}", "title": e["term"],
+        standing.append({"id": f"{st}-{f.replace('_', '-')}", "title": GLOSSARY[f][0],
                          "text": e["text"] + _scope(f, measures, facts, words, all_places)})
     for m in page["measures"]:
         if m["clause"]:
@@ -3209,7 +3208,8 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
             text = said + _scope(f, measures, facts, words, all_places, say_months=False)
         else:
             text += _scope(f, measures, facts, words, all_places, say_months=not few)
-        term = EVENT_TERMS_MANY.get(f, e["term"]) if len(months) > 1 else e["term"]
+        # Headed by the flag's heading, not the table's phrase the glossary's term is.
+        term = EVENT_TERMS_MANY.get(f, GLOSSARY[f][0]) if len(months) > 1 else GLOSSARY[f][0]
         title = f"{term}, {month_list(months)}" if few else term
         if f in DIRECTED:
             # Said from the state's count, as its pages say it: the glossary's term keeps both words.
