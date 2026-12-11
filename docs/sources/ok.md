@@ -2,7 +2,7 @@
 
 Checked 2026-10-15 UTC. Rechecked 2026-12-04.
 
-**Result: `annual_only`.** Oklahoma Human Services (OKDHS) publishes SNAP cases and persons by county only once a year, as Table 3 of its annual report statistical tables, covering the state fiscal year (July to June). The printed values are fiscal-year totals and monthly averages, not one row per month. No monthly county series was found: no report, no dashboard and no open-data set, on the live site or in the Wayback Machine. The latest table is SFY 2026 (July 2025 to June 2026), posted 2026-10-28 (`T3_Table_SNAP_SFY26.xlsx`). The July 2025 baseline month is inside its averages and is not printed on its own. The file also stores the monthly county counts its averages are computed from, as cached values of links to an internal OKDHS workbook. They cover cases for all 77 counties and persons for 76 (not Adair), July 2025 to June 2026 (section 5). The project has not archived the file and does not read those cells.
+**Result: `annual_only`.** Oklahoma Human Services (OKDHS) publishes SNAP cases and persons by county only once a year, as Table 3 of its annual report statistical tables, covering the state fiscal year (July to June). The printed values are fiscal-year totals and monthly averages, not one row per month. No monthly county series was found: no report, no dashboard and no open-data set, on the live site or in the Wayback Machine. The latest table is SFY 2026 (July 2025 to June 2026), posted 2026-10-28 (`T3_Table_SNAP_SFY26.xlsx`). The July 2025 baseline month is inside its averages and is not printed on its own. The file also stores the monthly county counts its averages are computed from, as cached values of links to an internal OKDHS workbook. They cover cases for all 77 counties and persons for 76 (not Adair), July 2025 to June 2026 (section 5). The project archives the file from 2026-12 (`fetch ok`, *Archived, 2026-12-08*) and does not read those cells.
 
 ## 1. Index and file discovery
 
@@ -42,6 +42,7 @@ The SFY 2024 file has the identical header.
   - Rechecked 2026-12-04: an SFY 2026 table has been online since 2026-10-28, 13 days after this check: `T3_Table_SNAP_SFY26.xlsx` (40,990 bytes, sha256 `672ecd1bc0ab23404c76745d072123424f00a10bec7249b2747d62d8bdc071a1`), linked from https://oklahoma.gov/okdhs/about-us/ar2026/stats.html . State Total: 415,401 unduplicated cases, 849,946 unduplicated persons, monthly averages 305,687.75 cases and 627,104.17 persons.
 - 2026 months: none.
   - Rechecked 2026-12-04: no 2026 month is printed, but the SFY 2026 file stores them. Its monthly averages are formulas over twelve sheets (July to June) of an internal OKDHS workbook, and the file keeps the cached value of each cell the formulas point at: cases for all 77 counties and persons for 76 (Adair's persons average is typed, so its months are not stored), July 2025 to June 2026, 1,836 cells. Their 12-month means equal all 153 formula results. County sums of cases by month, July 2025 to June 2026: 339,496; 339,148; 335,792; 330,062; 310,925; 310,422; 302,963; 295,209; 286,662; 277,497; 272,187; 267,890. FNA's households for the same months: 338,450; 337,906; 334,138; 329,746; 318,361; 308,612; 299,928; 292,319; 284,623; 277,326; 272,386; 267,762. The sums are within 1.1 percent of FNA in eleven months and 2.3 percent below it in November 2025. The project has not archived the file and does not read these cells.
+  - Rechecked 2026-12-08: `fetch ok` archives the file from 2026-12 (*Archived, 2026-12-08*), and nothing reads these cells yet.
 
 ## 6. Hazards
 
@@ -86,3 +87,9 @@ No monthly panel parser is possible from published data. If annual county averag
 4. Measures: `households_monthly_avg_sfy`, `persons_monthly_avg_sfy`, `households_unduplicated_sfy`, `persons_unduplicated_sfy`, all keyed to a fiscal year, not a month.
 
 The route to monthly county counts from July 2025 is a records request to OKDHS (Adult and Family Services / data office); none has been tried.
+
+Decided 2026-12-08: the monthly county counts the SFY 2026 file stores as link values (section 5) will be read later as a flagged twelve-month series, July 2025 to June 2026. Nothing reads them yet.
+
+## Archived, 2026-12-08
+
+From 2026-12 on, `snap-panel fetch ok` (`fetch/ok.py`) archives `T3_Table_SNAP_SFY26.xlsx` under `data/raw/ok/<fetch-date>/`, because OKDHS re-saves the file in place and no other archive holds it (decided 2026-12-08). The weekly job on the maintainer's machine runs `fetch ok` (decided 2026-12-08). The archiver stores a new copy only when the bytes change, so a re-saved file is a new vintage, and a version posted and replaced between two runs is missed. Only the SFY 2026 table is fetched. The "2026 Statistical Tables" page links one Table 3, and the SFY 2024 and 2025 tables store only their annual figures (sections 2 and 7). The page is read on every run to check that its one "SNAP (food benefits)" link points at the file, and is not stored. A response that is not an xlsx is refused. A page that links another file, a second file or none stops the run (`LinkMoved`, naming what the page links), and so does a page that cannot be read (`PageUnreadable`); either is raised after the file at the known address is kept, or says how that address failed too. Nothing parses the file yet.

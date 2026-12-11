@@ -16,7 +16,7 @@ pattern of the gaps, set out below.
 OTDA's "Total SNAP Benefits" is the dollar value of every non-cancelled SNAP
 issuance its two issuance systems made in the month. It is the same number OTDA
 prints as "Expenditures" in its monthly statistics report. New York's row in
-FNA's FNS-388A county file is within 0.15 percent of it in the five FNS-388A
+FNA's FNS-388A county file (`fns388a`) is within 0.15 percent of it in the five FNS-388A
 months after emergency allotments ended (July 2023 to July 2025). Before the
 allotments the same row sits with FNA's monthly figure. It is 0.04 to 2.1
 percent below OTDA's in nine of the eleven months from January 2015 to January
@@ -331,7 +331,7 @@ not in FNA. The size of the replacement issuance is not published.
 ### The 2024 stolen-benefit replacements
 
 OTDA paid $51.8 million in federal replacements for skimmed benefits from 23
-August 2023 to 30 June 2025 (City Limits, citing OTDA), about $2.3 million a
+August 2023 to 30 June 2025 (City Limits, `parra2025`, citing OTDA), about $2.3 million a
 month or 0.35 percent of issuance. These are issuances in OTDA and excluded
 from FNA, so they explain roughly a third of the ordinary 1 percent gap in
 2023 to 2025, and none of it before August 2023.
@@ -470,7 +470,7 @@ This note changes no code.
 - 7 CFR 274.2(j)(2) and 274.4: `https://www.law.cornell.edu/cfr/text/7/274.2`,
   `https://www.law.cornell.edu/cfr/text/7/274.4`; final rule 85 FR 52025
   (`https://www.govinfo.gov/content/pkg/FR-2020-08-24/pdf/2020-16403.pdf`).
-- Stolen-benefit replacement totals: City Limits,
+- Stolen-benefit replacement totals: City Limits (`parra2025`),
   `https://citylimits.org/more-than-14-million-in-snap-benefits-have-been-stolen-from-new-yorkers-after-reimbursement-program-ended/`.
 - Hurricane Ida replacement waiver: Governor's office, 20 September 2021, and
   the FNA disaster page above.

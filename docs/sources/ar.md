@@ -2,7 +2,7 @@
 
 Checked 2026-10-15 UTC (evening of 2026-10-14 US).
 
-**Result: `annual_only`.** Arkansas DHS (Division of County Operations, DCO) publishes no monthly SNAP counts by county for the panel window. The only county SNAP table online is the state-fiscal-year table in the *Annual Statistical Report*, which gives unduplicated cases and persons and benefits issued per county over the whole SFY. The latest is SFY 2024, posted 12/16/2025. Arkansas's state fiscal year runs July to June, so SFY 2024 is July 2023 to June 2024; the report itself does not state the span on the table page. The monthly *County Office Operational Report* (COOR) had exactly the panel's format (cases, persons and coupons by county), but it stopped at August 2019.
+**Result: `annual_only`.** Arkansas DHS (Division of County Operations, DCO) publishes no monthly SNAP counts by county from January 2023 on. The only county SNAP table online is the state-fiscal-year table in the *Annual Statistical Report*, which gives unduplicated cases and persons and benefits issued per county over the whole SFY. The latest is SFY 2024, posted 12/16/2025. Arkansas's state fiscal year runs July to June, so SFY 2024 is July 2023 to June 2024; the report itself does not state the span on the table page. The monthly *County Office Operational Report* (COOR) had exactly the panel's format (cases, persons and coupons by county), but it stopped at August 2019.
 
 ## 1. Index and file discovery
 
@@ -19,7 +19,7 @@ Checked 2026-10-15 UTC (evening of 2026-10-14 US).
   - WordPress media search (`/wp-json/wp/v2/media?search=statistical` and `?search=snap`): empty arrays.
   - DHS news (`/wp-json/wp/v2/news?search=SNAP`): 50 items, 2014 to 2026-07-23, with no monthly figures series.
   - "Medicaid, ARHOME, and Other Reports" (https://humanservices.arkansas.gov/newsroom/medicaid-arworks-and-other-reports/): Medicaid enrollment reports. `Monthly-Enrollment-and-Expenditures-August-2026.pdf` (359,006 bytes, 2 pages) contains no "SNAP" text.
-  - Web searches for an Arkansas SNAP county monthly series found only third-party annual or survey figures (Arkansas Advocate, Aspire Arkansas, CBPP, FRED/SAIPE).
+  - Web searches for an Arkansas SNAP county monthly series found only third-party annual or survey figures (Arkansas Advocate, Aspire Arkansas, CBPP, FRED/SAIPE (`saipe-snap`)).
 
 ## 2. Format
 
@@ -42,7 +42,7 @@ Checked 2026-10-15 UTC (evening of 2026-10-14 US).
 
 ## 5. Months
 
-- No monthly county series exists in the window. The COOR is monthly from January 2008 to August 2019 only.
+- No monthly county series exists from January 2023 on. The COOR is monthly from January 2008 to August 2019 only.
 - Annual county tables were confirmed for SFY 2023 and SFY 2024. The SFY 2022 report is listed but was not opened.
   Rechecked 2026-12-04: the SFY 2022 report has the same table on page 159 (State Total 236,854 cases, 462,877 persons, $585,107,157), and its counties sum to all three. SFY 2025 is not posted. July 2025 falls in SFY 2026. The last three reports were posted about 12 to 18 months after their SFY ended (07/10/2023, 09/04/2024, 12/16/2025), so a report covering July 2025 should not be expected before late 2027.
 - July 2025: absent. 2026 months: absent.

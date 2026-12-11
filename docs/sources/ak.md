@@ -10,7 +10,10 @@ over the state receive assistance") are recipients of all DPA programs
 combined, Medicaid included, not SNAP. No county (borough or census area),
 office or region table of SNAP persons, households or benefits turned up on
 the live site, on the state's ArcGIS hub, or in the Wayback Machine's copies
-of the old DPA site. Status `unverified`.
+of the old DPA site. Status `unverified`. The yearly borough figures that Census
+publishes (§6) are adjusted inputs to its SAIPE model, not DPA's counts, so the
+README keeps Alaska among the states whose agency publishes nothing below the
+state (confirmed 2026-12-08).
 
 ## 1. Index and file discovery
 
@@ -134,7 +137,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
 - **Average benefit per person for June 2026 Final** reads "SNAP Urban: $
   437.06", "SNAP Rural 1: $ 649.35", "SNAP Rural 2: $ 1,308.03", roughly double
   the August 2026 values. The cause was not investigated.
-- The only sub-state SNAP counts seen in searches were Census SAIPE annual
+- The only sub-state SNAP counts seen in searches were Census SAIPE (`saipe-snap`) annual
   borough/census-area series republished on FRED (e.g.
   https://fred.stlouisfed.org/data/CBR02110AKA647NCEN). They were not opened on
   2026-10-15. They are Census's inputs to its SAIPE model, by borough or census area.
@@ -150,7 +153,7 @@ From the text pages of `dpa-dashboard.pdf` (fetched 2026-10-15), headings verbat
   (https://health.alaska.gov/dpa/Documents/dpa/programs/Nutrition/SNAP-ED/Alaska-2023-SNAP-Ed-Needs-Assessment.pdf)
   was described in a search snippet as having an FY2022 enrollment figure by
   borough/census area for two regions. It was not opened and is annual, before
-  the window.
+  January 2023.
 
 ## 7. Download check
 

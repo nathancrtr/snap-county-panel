@@ -174,9 +174,9 @@ one link away.
   gives the Parquet, the dictionary, the methods note and the fetch log.
 
 Provenance is what distinguishes this site from the existing trackers
-(FRAC's is national and state, January 2025 on, graphs and a table; KFF's
-is FNA fiscal-year averages with table, map and trend views; FRAC's county
-map is household participation rates with a metro, small-town and rural
+(FRAC's, `frac-tracker`, is national and state, January 2025 on, graphs and a table; KFF's,
+`kff-snap-indicator`, is FNA fiscal-year averages with table, map and trend views; FRAC's county
+map, `frac-county-map`, is household participation rates with a metro, small-town and rural
 grouping). None is county by month, and none links the source file. A
 number that can be followed to the file it came from is the site's claim
 to be trusted.
@@ -797,12 +797,19 @@ was revised on 22 September 2026 "to reflect USDA's adjustments"
 it fetches, three by December 2026 (October 2, October 23 and December
 3), and the first two were compared on 23 October 2026
 (`docs/notes/fns-vintage-2026-10-23.md`).
-Rule, *proposed*: the page is built from one named vintage of each source,
-the latest complete one, and every page's footer prints the panel hash
-and each source's vintage date. A rebuild on a new vintage is a new deploy; the previous
-build's data stays reachable at a dated path so a journalist's embedded
-number can be found again. Showing two vintages of one series on one chart
-is a v2 feature, not v1.
+Rule, *as built* (decided 2026-12-08): the page is built from the panel
+as it stands, and each source's rows come from the newest archived copies
+its parse reads (`AGENTS.md`, on which files a parse command reads). A
+source whose months come from many copies carries many vintages, and each
+row carries its own. The month-by-month table links the file or files each
+month was read from, and the manifest's `built_from.sources` lists each
+source's vintages. Every page's footer prints the panel's hash and FNA's
+as-of date, and no per-source date. A rebuild on new files is a new
+deploy, and the page always serves the current build; a release
+(`docs/BUILD.md`, "Releases") is the dated snapshot, attached to a GitHub
+release under a tag, in which a quoted number can be found again. Naming
+one date per source, where a source has one, is open as issue #19.
+Showing two vintages of one series on one chart is a v2 feature, not v1.
 
 ## Data contract
 

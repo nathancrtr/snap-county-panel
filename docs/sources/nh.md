@@ -2,7 +2,7 @@
 
 Checked 2026-10-15 UTC (evening of 2026-10-14 US; the 403 responses below carry `date: Thu, 15 Oct 2026 03:37:58 GMT`).
 
-**Result: no monthly sub-state SNAP series published by the state was found.** The SNAP agency is NH DHHS, Division of Economic Stability / Bureau of Family Assistance. Its live site refuses automated fetches (§6), so everything below about DHHS pages comes from Wayback Machine captures. Those captures show no SNAP caseload page, by county, district office or town. The only state-published SNAP series is statewide.
+**Result: no monthly sub-state SNAP series published by the state was found.** The SNAP agency is NH DHHS, Division of Economic Stability / Bureau of Family Assistance. Its live site refuses automated fetches (§6), so everything below about DHHS pages comes from Wayback Machine captures. Those captures show no SNAP caseload page, by county, district office or town. The only state-published SNAP series is statewide. Status `annual_only` (decided 2026-12-08), because the New Hampshire Fiscal Policy Institute publishes DHHS's town counts as two twelve-month averages, for SFY 2024 and SFY 2025 (§3), and the towns can be summed to the 10 counties. The README counts New Hampshire among the states that publish county figures once a year or less.
 
 ## 1. Index and file discovery
 

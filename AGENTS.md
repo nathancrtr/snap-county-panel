@@ -23,7 +23,7 @@ uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload 
 uv run snap-panel fetch popest && uv run snap-panel parse popest   # Census county population, 2019-2025
 uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already archived)
 uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
-uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo
+uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
 uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo co nc
 uv run snap-panel fetch la [--wayback] && uv run snap-panel parse la   # Louisiana: LDH's program statistics PDFs (--wayback adds the Wayback Machine's one capture of the SFY 2026 closures report from before its July 2026 file); parse reads the newest LDH fetch, takes no row from the capture and prints the months the two date differently
@@ -40,6 +40,7 @@ uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback cap
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
+uv run snap-panel fetch ok   # Oklahoma: OKDHS's SFY 2026 SNAP county workbook (Table 3), re-saved in place, after checking the stats page still links it; a page it cannot read or a moved link stops the run after the workbook is archived (archive only, no parser)
 uv run snap-panel fetch vt [--wayback] && uv run snap-panel parse vt   # Vermont: DCF's 3SquaresVT county PDF, overwritten in place, and the 10 past versions SharePoint keeps (+ Wayback captures); the month read from each page goes in the log's note; parse reads every archived copy, the newest copy of each month
 uv run snap-panel fetch ut && uv run snap-panel parse ut   # Utah: the DWS workbook on Tableau Public (a zip holding a Hyper extract, every month since July 2012), stored only when the extract inside has changed; parse reads the newest copy with tableauhyperapi and prints the cells that differ from the copy before
 uv run snap-panel fetch va [--wayback] && uv run snap-panel parse va   # Virginia: VDSS's monthly locality workbooks (three calendar years on the page; --wayback adds the old site's 2023 captures); parse reads every archived month, the newest copy of each
@@ -58,8 +59,9 @@ uv run snap-panel validate double-read plan   # every parsed PDF page -> data/va
 
 Two sources cannot be fetched by code (decided 2026-10-12). Arizona's DES
 site puts a Cloudflare challenge on every PDF that headless Chromium fails
-too; Minnesota's DHS site walls its HTML pages, though its workbooks download
-once a URL is known. For both, a person downloads in a browser into
+too; Minnesota's DHS site refuses most requests for its HTML pages, though
+its workbooks download once a URL is known (reworded 2026-12-08). For
+both, a person downloads in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
@@ -69,7 +71,7 @@ reads for the current workbook links (`fetch mn --url` takes the links by
 hand when no page is on file). `fetch/importer.py` is the mechanism.
 
 A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
-Indiana, Texas, Kentucky, Idaho and Virginia. When one of them publishes
+Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia. When one of them publishes
 something new it commits the files to the archive repository's `main` directly
 (append-only, nothing to review but the pointer) and opens a
 `scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
@@ -129,7 +131,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
   is the key every raw file, log line and panel row carries. Add a row before
   fetching a new source. `registry.py` is strict: unknown columns, statuses or
-  duplicate ids raise.
+  duplicate ids raise. A dashboard with no file and no working export is not
+  held below `confirmed` for lacking a file once code reaches its series
+  through the requests the dashboard itself makes, as South Dakota's Power BI
+  queries and Montana's and Kentucky's Tableau sessions do (decided
+  2026-12-08). Kentucky's status is `confirmed_no_pre_period`, as Oregon's
+  is, because its series holds no month as early as the July 2025 baseline.
 - The federal agency is the FNA, USDA's Food and Nutrition Administration,
   the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
   Prose, the page and the dictionary say FNA; identifiers (`fns`, the `fns_`
@@ -150,9 +157,11 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   decided 2026-10-28): the log line's `note` names the dropped sheets, and
   the redaction is deterministic so a refetch dedupes. The file as served is
   kept off git.
-- Kentucky's dashboard captures and Idaho's county PDF are archived with no
-  parser today. Both sites overwrite what they publish. Kentucky's parser is
-  issue #18.
+- Kentucky's dashboard captures, Idaho's county PDF and Oklahoma's SFY 2026
+  county workbook are archived with no parser today. All three sites
+  overwrite what they publish. Oklahoma's file is annual, but it keeps the
+  monthly county counts behind its averages, and no other archive holds it
+  (decided 2026-12-08). Kentucky's parser is issue #18.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never
@@ -194,6 +203,12 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   Virginia, Vermont) is read from the whole archive, the newest copy of each
   month. A source of one file or one pull (Connecticut, Florida, Georgia,
   Iowa, Montana, New York, Oregon, Pennsylvania) reads its newest copy.
+  Neither kind calls `files_in_vintage`, so none of those eighteen runs the
+  short-fetch check. Georgia's capture is five files (the page, the report
+  definition, the schema, the card and the table), and its parse reads the
+  newest logged table response without the check; that is accepted because
+  a capture stores its table last, so a table on file means its capture is
+  whole (decided 2026-12-08).
   South Dakota reads its newest dashboard pull and every archived PDF. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
   lacks a month the workbook before it holds. Louisiana's latest fetch is
@@ -202,6 +217,22 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   not the date of a later refetch that found the same bytes.
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
+- The panel window is each source's own; no one window covers every state
+  (decided 2026-12-08). A source starts at the first-month constant its
+  parser or fetcher sets, where one does, and otherwise at the first month
+  its source holds. Georgia, Hawaii, Iowa and Kansas start in October 2019,
+  the first month of FNA's series. Massachusetts and Utah, whose sources
+  reach further back, start in January 2023, as most sources do. New York,
+  Montana and South Dakota start at the first month their sources hold, and
+  so do Mississippi (December 2024) and Oregon (August 2025); Vermont starts
+  at the first month its archived copies hold (April 2023). Four fetchers
+  set a start later than the first month their source offers: Colorado's
+  (January 2024), Louisiana's (July 2024; `docs/sources/la.md`, section 9),
+  Ohio's (January 2025) and South Carolina's (January 2025). California's
+  constant (May 2024) is where its CF 256 counts start, persons and
+  households among them, and its earliest CF 296 counts start in July 2020;
+  North Carolina's persons start in January 2023 and its ABAWD counts in
+  January 2021.
 - No state series reaches `data/panel/` without reconciling against the FNA
   state totals in `fns_state_monthly`.
 - Reconciliation tolerance is 2% (decided 2026-10-02). It flags `fns_gap`,
@@ -307,8 +338,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   `persons_children`), carries `derived`; the parser's docstring gives the
   formula. So does a combined unit the parser keeps whole after the source
   splits it: Ohio prints Defiance and Paulding as two rows from September
-  2026, and the panel adds them back into `oh:def_paulding`, without
-  emitting the two counties as units (decided 2026-12-03;
+  2026, after the two counties' agencies separated on July 1, 2026, and the
+  panel adds them back into `oh:def_paulding`, without emitting the two
+  counties as units (decided 2026-12-03, confirmed 2026-12-08;
   `docs/sources/oh.md`, section 3).
 - A district that spans counties (New York City) has `county_fips` null and
   its members listed in the crosswalk module. Do not allocate it across
@@ -324,9 +356,15 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   bill the API and refuse without `--confirm`.
 - `docs/literature.md` lists the prior work the dataset's documents cite:
   one entry per work, with a key (`pukelis2025`), what the work gives the
-  dataset and where the repo uses it. A work not yet listed gets an entry in
-  the same PR that cites it, written from a fetched record, never from
-  memory.
+  dataset and where the repo uses it. Documents and code cite a work by its
+  key in backticks, and `tests/test_literature.py` fails on a listed key
+  cited nowhere and on a key cited but not listed (a key without a year only
+  when the test names it or it is written beside `docs/literature.md`). It
+  cannot see a citation that gives no key. A work not yet listed gets an
+  entry in the same PR that cites it, written from a fetched record, never
+  from memory. A publication a state's note examines as data for that state
+  (KIDS COUNT's tables) stays in the note and is not listed (decided
+  2026-12-08).
 - `CHANGELOG.md` gets a line under **Unreleased** in any PR that changes what a
   reader gets (a state or unit, a published number, a flag, a column or file,
   the page); the weekly fetch's new months do not. A release PR renames the

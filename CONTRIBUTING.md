@@ -67,7 +67,11 @@ because `in` is a Python keyword) one with partial months.
    (counties, or the state's own units), the measures and what each counts,
    the months available, the hazards (a site that refuses scripts, files
    overwritten in place, misprints), a download check of one real file, and
-   a parser brief. The existing notes show the shape.
+   a parser brief. The existing notes show the shape. A note that cites a
+   paper, an article or another outside work cites it by its key in
+   `docs/literature.md`, with an entry there written from a fetched record,
+   and `tests/test_literature.py` checks that every key cited is listed and
+   every key listed is cited.
 3. **The fetcher.** `src/snap_panel/fetch/<st>.py` stores every file through
    `fetch/archive.py` and nothing else. The archive keeps every copy it is
    given, under `data/raw/<source_id>/<fetch-date>/`, and logs each fetch's
