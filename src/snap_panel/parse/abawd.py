@@ -18,8 +18,9 @@ and county in the archived Census county file it decides:
 One extra row per state and quarter has county_fips null and carries the
 state-level reading. The parser refuses to guess: an unknown county name, a
 county count that does not match the letter, a status list that does not
-partition the SNAP jurisdictions, or a status PDF reading that no letter
-supports (and no override explains) all raise FactsError.
+partition the SNAP jurisdictions, a status PDF reading that no letter
+supports (and no override explains), or a cited file missing from the archive
+all raise FactsError.
 """
 
 from __future__ import annotations
@@ -266,7 +267,12 @@ def load_facts(path: Path = FACTS_PATH, counties_by_state: dict[str, dict[str, C
 
     tw = raw.get("notice_gap")
     window = (_date(tw["start"], "notice_gap"), _date(tw["end"], "notice_gap")) if tw else None
-    return Facts(raw_dir=raw_dir, quarters=quarters, status_pdf=status_pdf, waivers=waivers, overrides=overrides, notice_gap=window, events=list(raw.get("events") or []))
+
+    events = list(raw.get("events") or [])
+    for e in events:
+        if ("source_file" in e) == ("source" in e):
+            raise FactsError(f"event {e.get('date')}: give either source_file (a file under raw_dir) or source (one outside the archive)")
+    return Facts(raw_dir=raw_dir, quarters=quarters, status_pdf=status_pdf, waivers=waivers, overrides=overrides, notice_gap=window, events=events)
 
 
 def counties_by_state(counties: list[County]) -> dict[str, dict[str, County]]:
@@ -455,11 +461,23 @@ def to_dataframe(rows: list[dict[str, Any]]) -> pl.DataFrame:
     return pl.DataFrame(rows, schema=SCHEMA)
 
 
+def cited_files(facts: Facts) -> list[str]:
+    """Every archived file the facts cite, repo-relative: each quarter's status PDF,
+    each waiver's letter and each event's source_file, under the raw_dir the record
+    names or else the file-level one."""
+    events = [f"{str(e.get('raw_dir', facts.raw_dir)).rstrip('/')}/{e['source_file']}" for e in facts.events if "source_file" in e]
+    return sorted({q.path for q in facts.quarters} | {w.source_file for w in facts.waivers} | set(events))
+
+
+def missing_sources(facts: Facts, root: Path = REPO_ROOT) -> list[str]:
+    return [p for p in cited_files(facts) if not (root / p).exists()]
+
+
 def build_waivers(facts_path: Path = FACTS_PATH, counties: list[County] | None = None, check_sources: bool = True) -> pl.DataFrame:
     counties = counties if counties is not None else load_counties()
     facts = load_facts(facts_path, counties_by_state(counties))
     if check_sources:
-        missing = sorted({w.source_file for w in facts.waivers if not (REPO_ROOT / w.source_file).exists()} | {q.path for q in facts.quarters if not (REPO_ROOT / q.path).exists()})
+        missing = missing_sources(facts)
         if missing:
             raise FactsError(f"archived source files missing: {missing}")
     df = to_dataframe(expand(facts, counties))
@@ -476,4 +494,4 @@ def write_waivers(df: pl.DataFrame, interim_dir: Path = INTERIM_DIR) -> Path:
     return out
 
 
-__all__ = ["FACTS_PATH", "FactsError", "Facts", "Waiver", "Quarter", "Override", "load_facts", "counties_by_state", "expand", "build_waivers", "write_waivers", "to_dataframe", "STATUSES"]
+__all__ = ["FACTS_PATH", "FactsError", "Facts", "Waiver", "Quarter", "Override", "load_facts", "cited_files", "missing_sources", "counties_by_state", "expand", "build_waivers", "write_waivers", "to_dataframe", "STATUSES"]

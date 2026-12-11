@@ -9,8 +9,9 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from snap_panel.crosswalk.counties import County
-from snap_panel.parse.abawd import FACTS_PATH, FactsError, build_waivers, expand, load_facts, counties_by_state
+from snap_panel.crosswalk.counties import County, load_counties
+from snap_panel.parse.abawd import FACTS_PATH, FactsError, build_waivers, expand, load_facts, counties_by_state, missing_sources
+from snap_panel.paths import REPO_ROOT
 
 # Two tiny states: Ohio with three counties, Nevada with two. Real FIPS so the
 # postal lookups work; the county names are invented.
@@ -163,6 +164,37 @@ def test_refuses_status_lists_that_do_not_partition(tmp_path):
         _build(tmp_path, text)
 
 
+EVENTS = """
+events:
+  - {date: 2025-10-03, what: memo, source_file: memo.pdf}
+  - {date: 2025-10-31, what: order, source: "court record, not in data/raw"}
+  - {date: 2026-02-26, what: update, source_file: update.pdf, raw_dir: raw2}
+"""
+
+
+def test_a_missing_file_an_event_cites_is_named_under_the_events_raw_dir(tmp_path):
+    p = tmp_path / "facts.yaml"
+    p.write_text(facts_text(waivers=BASIC_WAIVERS) + EVENTS)
+    facts = load_facts(p, counties_by_state(COUNTIES))
+    for name in ("raw/q1.pdf", "raw/q2.pdf", "raw/nv.pdf", "raw/oh.pdf", "raw/memo.pdf"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_bytes(b"%PDF")
+    assert missing_sources(facts, root=tmp_path) == ["raw2/update.pdf"]
+    (tmp_path / "raw" / "update.pdf").write_bytes(b"%PDF")  # in the file-level raw_dir, not the event's
+    assert missing_sources(facts, root=tmp_path) == ["raw2/update.pdf"]
+    (tmp_path / "raw2").mkdir()
+    (tmp_path / "raw2" / "update.pdf").write_bytes(b"%PDF")
+    assert missing_sources(facts, root=tmp_path) == []
+
+
+def test_an_event_gives_a_source_file_or_a_source(tmp_path):
+    p = tmp_path / "facts.yaml"
+    for event in ("{date: 2026-02-26, what: update}", "{date: 2026-02-26, what: update, source_file: u.pdf, source: court}"):
+        p.write_text(facts_text(waivers=BASIC_WAIVERS) + f"events:\n  - {event}\n")
+        with pytest.raises(FactsError, match="event 2026-02-26"):
+            load_facts(p, counties_by_state(COUNTIES))
+
+
 # ---- the real facts file -----------------------------------------------------
 
 REAL = Path(__file__).parents[1] / "data" / "raw" / "census_county_codes"
@@ -172,7 +204,14 @@ REAL = Path(__file__).parents[1] / "data" / "raw" / "census_county_codes"
 def real():
     if not REAL.exists():
         pytest.skip("archived Census county codes not present")
-    return build_waivers(FACTS_PATH)
+    # whether every cited file is archived is its own test, below
+    return build_waivers(FACTS_PATH, check_sources=False)
+
+
+def test_every_file_the_real_facts_cite_is_archived():
+    if not REAL.exists() or not (REPO_ROOT / "data" / "raw" / "fns_abawd_waivers").exists():
+        pytest.skip("the archive is not present")
+    assert missing_sources(load_facts(FACTS_PATH, counties_by_state(load_counties()))) == []
 
 
 def test_real_facts_load_and_cover_window(real):

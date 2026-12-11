@@ -26,5 +26,5 @@ def parse(args: argparse.Namespace) -> int:
 
 
 def register(fetch_sub, parse_sub) -> None:
-    fetch_sub.add_parser("abawd", help="FNA ABAWD waiver status PDFs, letters and memo").set_defaults(func=fetch)
+    fetch_sub.add_parser("abawd", help="FNA ABAWD waiver status PDFs, letters, memo, termination letter and status update").set_defaults(func=fetch)
     parse_sub.add_parser("abawd", help="ABAWD waiver facts -> county-quarter table").set_defaults(func=parse)
