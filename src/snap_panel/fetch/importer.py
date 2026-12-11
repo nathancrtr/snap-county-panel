@@ -2,8 +2,8 @@
 
 Two sources cannot be fetched by code: Arizona's DES site puts a Cloudflare
 challenge on every PDF that headless Chromium fails too, and Minnesota's DHS
-site sends a bot wall for its HTML pages (its workbooks download fine once a
-URL is known). For those, a person downloads in their browser into
+site refuses most requests for its HTML pages (its workbooks download fine
+once a URL is known). For those, a person downloads in their browser into
 `data/import/<source_id>/`, and `snap-panel import <source_id>` moves each
 file into the archive through `archive_bytes`, logged against the URL the
 source's `url_for` derives from the file name, with user agent "import" and

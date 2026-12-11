@@ -27,7 +27,9 @@ measure when none of its unit rows carries `partial_month` or
 null; a month that passes all but the break test is complete, and only a
 complete month carries a ratio to FNA. `usable` governs drawing; a
 `partial_month` month has no state value at all, since its sum is of the
-units present. An FNA month is usable when its value is not null.
+units present. A unit's month is usable when its own row is, whether or not
+its state's month is complete (`_unit_month_usable`). An FNA month is usable
+when its value is not null.
 
 A unit's `persons_base`, `rate_base` and `small` are at its state's segment
 base (`base_month`), July 2025 wherever the current segment has it.
@@ -95,7 +97,7 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import MEASURE_WORDS, WordsError, flag_phrase, page_name
+from snap_panel.site.words import MEASURE_WORDS, WordsError, check_words, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -566,13 +568,23 @@ def _unit_usable(cell: tuple[int | None, list[str]] | None) -> bool:
     return cell is not None and cell[0] is not None and not any(f in UNIT_UNUSABLE for f in cell[1])
 
 
+def _unit_month_usable(x: _Month | None, cell: tuple[int | None, list[str]] | None) -> bool:
+    """A unit's month is usable when its own row is and its state has the month (a month before a
+    break carries `before_series_break` on every row). It does not wait on the state's month
+    being complete: where a parser nulls one unit's
+    count as a copy and marks only that unit's row and the state's `partial_month` (California's
+    April and June 2025, decided 2026-12-08), the other units keep their point and their change.
+    Every other source marks every unit row of a partial month, so this is the state's rule there."""
+    return x is not None and _unit_usable(cell)
+
+
 def _unit_page_rows(own: dict[str, tuple[int | None, list[str]]], state: dict[str, _Month],
                     unfiled: Collection[str] = frozenset()) -> dict[str, pages.Row]:
     """A unit's months of one measure as the rows the page's rule for a change reads: its own
     value and flags, its state's segment, and usable as its path is. unfiled: the unit's months
     no archived file holds (`pages.unfiled_months`)."""
     return {m: pages.Row(cell[0], frozenset(cell[1]), state[m].segment if m in state else None,
-                         bool(m in state and state[m].usable and _unit_usable(cell)), m in unfiled) for m, cell in own.items()}
+                         _unit_month_usable(state.get(m), cell), m in unfiled) for m, cell in own.items()}
 
 
 def _population(inp: Inputs, units: pl.DataFrame) -> dict[str, int | None]:
@@ -806,6 +818,9 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
             "archive_path": path,
         })
     paths = {}
+    # The unit's months left out as copies (state-notes.yaml `copied_rows`): a change to or from
+    # one says so, where it would say the count is incomplete.
+    copied = pages.own_copied_rows(st, inp.notes.get(st) or {}, rec_u["source_unit_id"], rec_u["county_name"] or rec_u["name"])
     for measure in PAGE_MEASURES:
         state = months_of.get(measure)
         own = {k[1]: v for k, v in cells.items() if k[0] == measure}
@@ -818,10 +833,10 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
         for m in sorted(set(state or ()) | set(own)):
             x = (state or {}).get(m)
             here = own.get(m)
-            usable = bool(x and x.usable and _unit_usable(here))
+            usable = _unit_month_usable(x, here)
             # The page's rule, from the base of the month's own segment, as the state's series is.
             change, why = pages.change_or_reason(mine, (bases_of[measure].get(x.segment) if x else None) or bases_of[measure].get(SERIES), m,
-                                                 direction)
+                                                 direction, copied)
             rows.append({
                 "month": m,
                 "value": here[0] if here else None,
@@ -856,6 +871,73 @@ def _unit_doc(inp: Inputs, st: str, fips: str, rec_u: dict, raw: pl.DataFrame, c
 def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
     """Unit-month rows whose raw file the fetch log does not name."""
     return sum(1 for d in unit_docs.values() for r in d["months"] if r["archive_path"] is None)
+
+
+# --- links out of the page ---------------------------------------------------------------
+# A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
+# Served from a checkout, the page links the local copy; on the deploy, an archived file on
+# GitHub at the archive commit this build read, and the methods on the code repository's main
+# branch (docs/site/design.md, *Links out of the page*).
+
+ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
+CODE_BRANCH = "main"  # the methods link names the branch, so no build names a commit GitHub may not hold
+_GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+
+def github_repository(url: str | None) -> str | None:
+    """`https://github.com/<owner>/<repo>`, from an address with or without ".git" or a
+    trailing slash, or None for anything not on GitHub over https."""
+    if not url:
+        return None
+    repo = url.removesuffix("/").removesuffix(".git")
+    return repo if _GITHUB_REPO.match(repo) else None
+
+
+def linked_archive_paths(docs: dict[str, Any]) -> set[str]:
+    """Every archived file the page's JSON names: each string under data/raw/, anywhere."""
+    out: set[str] = set()
+
+    def walk(o: Any) -> None:
+        if isinstance(o, str):
+            if o.startswith(ARCHIVE_ROOT):
+                out.add(o)
+        elif isinstance(o, dict):
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, (list, tuple)):
+            for v in o:
+                walk(v)
+
+    walk(docs)
+    return out
+
+
+def links_block(*, code_repository: str | None, archive_repository: str | None, archive_commit: str | None,
+                archive_files: Collection[str] | None, linked: Collection[str], archive_note: str | None) -> tuple[dict, list[str]]:
+    """manifest.json's `links`: `archive`, the GitHub address a path under data/raw/ is added
+    to (less that prefix), `/blob/<archive commit>/`; `code`, the one a path of this repository
+    is added to, `/blob/main/`; and `archive_note`, the line the page prints beside archive
+    links that go to GitHub (`words.ARCHIVE_NOTE`), refused with a banned word like any
+    sentence. Returns it with the linked paths the archive commit does not hold as committed
+    (`archive_files`: the commit's files, less any changed in the working tree). Any such path,
+    or no archive commit, makes `archive` null: the page then links an archived file only where
+    it is served beside a local copy, never to an address that would not hold it. The deploy
+    adds `deployed` to its own copy (scripts/deploy-site.sh); the build never writes it."""
+    if archive_note is not None:
+        try:
+            check_words(archive_note, "manifest.json links.archive_note")
+        except WordsError as e:
+            raise SiteDataError(str(e)) from e
+    repo = github_repository(archive_repository)
+    archive = f"{repo}/blob/{archive_commit}/" if repo and archive_commit and _COMMIT.match(archive_commit) else None
+    held = set(archive_files or ())
+    missing = sorted(p for p in linked if p.removeprefix(ARCHIVE_ROOT) not in held)
+    if missing:
+        archive = None
+    code = github_repository(code_repository)
+    return ({"archive": archive, "code": f"{code}/blob/{CODE_BRANCH}/" if code else None,
+             "archive_note": archive_note if archive else None}, missing)
 
 
 def check_geo(st: str, doc: dict, features: list[dict] | None, sidecar: dict | None) -> None:

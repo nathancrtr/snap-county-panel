@@ -215,4 +215,4 @@ wanted as a cross-check:
 4. Measure: `persons_children` only, October only. Do not treat it as
    persons or households, and do not compare it with Factbooks before 2016.
 5. The DHS annual reports (March 2020 and 2021 cases by town, point in time)
-   are before the window and are not worth parsing for the panel.
+   are before January 2023 and are not worth parsing for the panel.

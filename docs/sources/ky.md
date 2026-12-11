@@ -165,8 +165,8 @@ issuances."
 ## 6. Hazards
 
 - **Rolling 12-month retention.** Each refresh drops the oldest month. Nothing
-  before October 2025 is online, and the panel window from January 2023 to
-  September 2025, including the July 2025 baseline, is not recoverable from
+  before October 2025 is online, and January 2023 to September 2025,
+  including the July 2025 baseline, is not recoverable from
   this source. To build a series, capture the full window every month from now
   on.
 - **Overwritten in place; possible revision.** Every month is re-served from

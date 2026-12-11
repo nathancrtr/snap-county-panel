@@ -9,9 +9,9 @@ import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
 import { CONTACT, mailtoURL, reportHash, reportMessage } from "./report.js";
 import { notesView, parse } from "./route.js";
+import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
 const DATA = "../data/site/";
-const METHODS = "../docs/methods.md";
 // The report form's labels for the page's measures, as the measure control names them.
 const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
 const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
@@ -48,8 +48,18 @@ const put = (el, ...kids) => el.append(...kids.flat(Infinity).filter((k) => k !=
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A row's page; `measure` where the page it is reached from shows a measure other than its first. */
 const unitHash = (uid, measure) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}${measure ? `?measure=${measure}` : ""}`;
-/** An archived file's address, each part escaped (file names carry spaces). */
-const archived = (path) => `../${path.split("/").map(encodeURIComponent).join("/")}`;
+/** Where links to files of the checkout go (site/links.js): set from the manifest before each
+ * view is built. The deploy's manifest says it is the deploy, and there nothing is asked; elsewhere
+ * the local copies are asked for once per load, and only once the manifest has said otherwise. */
+const probe = once(() => localCopies());
+let linking = { href: () => null, note: () => null };
+/** An archived file's address: the local copy, the file on GitHub, or null for no link. */
+const archived = (path) => linking.href(path);
+/** The archive's line, as a note, where this page's archive links go to GitHub. */
+const archiveLine = () => {
+  const note = linking.note();
+  return note ? h("p", { class: "table-note" }, note) : null;
+};
 const widthOf = (el) => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 640));
 
 function crumbs(...parts) {
@@ -190,6 +200,7 @@ function buildHome(ctx, { nat, manifest }, main) {
     drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: window.innerWidth > 700 ? 200 : 220, band: home.band, range: ui.range }))),
     c.chart.note || c.chart.source ? h("p", { class: "chart-note" }, c.chart.note, c.chart.note && c.chart.source ? " " : null,
       c.chart.source ? namingFiles(c.chart.source, fnaFiles) : null) : null,
+    c.chart.source && fnaFiles.length ? archiveLine() : null,
     chartTable([
       { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
       { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
@@ -211,7 +222,13 @@ function buildHome(ctx, { nat, manifest }, main) {
     { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
     { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
       cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
-    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, cell: (r) => fmtPct(r.change_12_pct), csv: (r) => r.change_12_pct ?? "" },
+    // A phone has no column from July 2025, so this one prints the row's first change that can
+    // be printed (`narrow_change`): from July 2025, labeled in the cell, where the change from
+    // twelve months earlier is a dash (a latest month of November 2026, a year after the shutdown).
+    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, csv: (r) => r.change_12_pct ?? "",
+      cell: (r) => [h("span", { class: "wide-only" }, fmtPct(r.change_12_pct)),
+        h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct),
+          r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month)) : null)] },
     { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
     // The month most cells are for is in the heading; a cell for another month names its own.
     { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
@@ -243,7 +260,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   // Getting the data.
   // The sentences are the data's (`home.data`); the citation and the license are the footer's.
   const dl = manifest?.downloads ?? {};
-  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: METHODS, "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
+  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: linking.href(METHODS), "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
   const data = h("section", { class: "sec getdata", id: "data" },
     h("h2", {}, "Get the data"),
     h("p", {}, home.data.sentence, " ",
@@ -480,7 +497,7 @@ function monthsSection(s, bm, ui) {
   return h("section", { class: "sec", id: "months" },
     secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`),
       h("a", { href: `${DATA}states/${s.source_id}.json`, download: `snap-${s.source_id}.json` }, "Download this state's data (JSON)")),
-    tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), table,
+    tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), page.files.length || page.fna_files?.length ? archiveLine() : null, table,
     withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null);
 }
 
@@ -525,7 +542,7 @@ function buildFlows(ctx, { s }, main) {
       const spec = { title: p.title, start, end, rules: july, percent,
         lines: m.series.map((k, i) => ({ label: p.labels[k], color: colors[i],
           points: rows.map((r) => ({ m: monthOf(r), date: weekly ? new Date(`${r.period_end}T00:00Z`) : null, when: weekly ? fmtDate(r.period_end) : null,
-            v: r.drawn ? r.values[k] : null, z: r.segment, first: r.incomplete })) })).reverse() };
+            v: r.drawn ? r.values[k] : null, z: r.segment })) })).reverse() };
       const yd = percent ? [0, Math.min(100, d3.scaleLinear().domain([0, (d3.max(rows, (r) => d3.max(m.series, (k) => r.values[k])) ?? 100) * 1.06]).nice().domain()[1])] : null;
       chart = drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 280, band: page.band,
         yDomain: yd, yFormat: percent ? (v) => `${v}%` : null })));
@@ -587,10 +604,12 @@ function buildUnit(ctx, { s, u }, main) {
   if (!bm.index) ui.view = "count";
   const redraw = () => rebuild(ctx, () => buildUnit(ctx, { s, u }, main));
   const unitKey = u.source_unit_id.split(":").slice(1).join(":");
-  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
+  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline?.month ?? null, measure: ui.measure });
 
-  const pts = (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end);
-  const count = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
+  // A row with no month that has a complete count (Connecticut's Unknown) has no chart, only
+  // its sentence and its month table.
+  const pts = bm.chart ? (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end) : [];
+  const count = bm.chart && { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
     lines: [{ label: page.title, color: "blue", labeled: true, points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
   // Compared with the state: the data's index holds one series only, the latest, so no line here
   // crosses a break. The chart runs over the index's own months, so a series that began at a
@@ -602,7 +621,7 @@ function buildUnit(ctx, { s, u }, main) {
     pointLabels: ix.point_labels, note: ix.note,
     lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
       { label: page.title, color: "blue", labeled: true, points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
-  const spec = ui.view === "index" ? compared : { ...count, note: chartNote(bm.chart, ui) };
+  const spec = ui.view === "index" ? compared : count && { ...count, note: chartNote(bm.chart, ui) };
   const fmtIndex = (v) => (v == null ? "—" : v.toFixed(1));
   const comparedTable = () => chartTable([
     { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, []), csv: (r) => r.month },
@@ -647,16 +666,16 @@ function buildUnit(ctx, { s, u }, main) {
     // Where the number comes from, in one sentence, and the way to the notes.
     h("p", { class: "words muted" }, page.source_sentence ? [page.source_sentence, " "] : null,
       h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
-    h("section", { class: "sec", id: "chart" },
+    spec ? h("section", { class: "sec", id: "chart" },
       secHead(h("h2", { class: "chart-title" }, spec.title),
         ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
         rangeToggle(bm.chart.since_2023, ui, redraw)),
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
       spec.note ? h("p", { class: "chart-note" }, spec.note) : null,
-      ui.view === "index" ? comparedTable() : null),
+      ui.view === "index" ? comparedTable() : null) : null,
     h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
-      filesOnce(once, (p) => fetched.get(p)), table),
+      filesOnce(once, (p) => fetched.get(p)), months.some((r) => r.files.length) ? archiveLine() : null, table),
     page.facts.length ? h("section", { class: "sec", id: "facts" },
       h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text))))) : null);
   return page.title;
@@ -1123,8 +1142,10 @@ async function render({ keepScroll = false } = {}) {
     ctx.ui = uiFor(ctx);
     const [loadFn, build] = VIEWS[ctx.view];
     const [data, manifest] = await Promise.all([loadFn(ctx), load("manifest.json").catch(() => null)]);
+    const plan = await linkPlan(manifest?.links ?? null, probe);
     if (seq !== renderSeq) return;
     current = { ctx, manifest };
+    linking = plan;
     redraws.clear();
     pending.forEach((slot) => lazy?.unobserve(slot));
     pending.length = 0;

@@ -72,7 +72,16 @@ tests:
   month has no count or an incomplete one, when either is a one-month
   event, or when a series break falls between them, and the reason is said
   in words once. The rule is about a change that is printed, as a number
-  or in a sentence. A chart draws what was counted, so an event month
+  or in a sentence. It holds at the shutdown month's anniversary too: in
+  the month a state's latest is November 2026, its change from twelve
+  months earlier starts on the shutdown month and is a dash, the county
+  table leaves the column out, the map and the home table's one change at
+  phone width move to the change from July 2025 where that can be printed,
+  and the reason says what the shutdown did ("November 2025 is the month of
+  the government shutdown, when November's benefits were delayed in many
+  states", as `docs/methods.md` states it, and no claim that it moved a
+  count). The anniversary was considered and the rule kept (decided
+  2026-12-09). A chart draws what was counted, so an event month
   stays a point on its line, on a count chart and in a county's compared
   view alike, and the chart marks it: the shutdown band, the chart's note,
   and a label at the point where the count is far from the month before.
@@ -245,7 +254,13 @@ release of FNA's count, which FNA will revise: "Every difference but
 Minnesota's and Missouri's ..." where most do, naming the ones that do
 where fewer do (`pages.difference_note`). The table's CSV carries the
 difference, its month and, for a row with no difference, the cell's
-reason ("FNA's count"). One line under the
+reason ("FNA's count"). At phone width the table keeps one change
+column, from twelve months earlier, and prints in it each state's first
+change that can be printed (`narrow_change`): where the change from twelve
+months earlier is a dash and the change from July 2025 is not, the July
+change, with "from Jul 2025" under it in the cell; a dash only where
+neither can be printed (decided 2026-12-09). The column still sorts by the
+change from twelve months earlier, and its CSV keeps that change. One line under the
 country's chart and one under the table link the archived FNA file their
 counts were read from (`home.fna_files`). The tile
 map is filled by the change in FNA's count over twelve months and carries
@@ -534,7 +549,7 @@ Carolina's timeliness.
 | --- | --- | --- |
 | The panels | A lean set, statewide: Louisiana's closures by category and its certifications against rejections; California's applications, approved and denied, its entries and exits, and its renewal cohorts; timeliness for California and North Carolina. The rates, shares and reasons go in each panel's table | A fuller set as separate charts (about twelve); Louisiana alone first |
 | The form | Levels: counts, and shares where the panel is about a share. Not change from July 2025 | Cumulative percent change, which means little for a share or a small category |
-| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, complete from July 2024 except January 2026, keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
+| California's year before | The existing rules hold. Every statewide CF 296 month from May 2024 to June 2025 lacks Alameda (`partial_month`), so the applications and caseload panels start in July 2025. The CF 18 renewal cohorts, from March 2024 (dated by the month the reports fell due since 2026-12-04), keep their year before | A "California less Alameda" series built for both years; drawing the partial months marked |
 | Timeliness (*replaced for California*) | Read from the interim mechanism tables (`ca_mechanism`, `nc_mechanism`), statewide. This is an exception to the data contract's rule that every number is a panel value or a difference or ratio of two, made because timeliness has no panel series and no FNA counterpart to reconcile against | Leaving timeliness out until it can enter the panel; building monthly timeliness into the panel first |
 | California's timeliness (decided 2026-12-04) | Both rates computed in Python from the CF 296 rows in the panel, statewide, with the panel's flags. The 30-day rate is applications approved less those the county caused to take over 30 days, over applications approved (Items 2.a and 2.a.1); the expedited rate is benefits issued in 1 to 3 days over applications found entitled to expedited service (Items 3.a and 3.a.1). These are the ratios the dashboard prints, so California's panel is no longer an exception to the data contract | Keeping the dashboard's rates with June 2025 and June 2026 nulled as source defects and January to June 2025 marked partial; keeping its rates as printed, with notes |
 
@@ -560,7 +575,7 @@ Carolina's timeliness.
   axis from January 2025, Louisiana's and California's CF 296 panels were
   40 percent empty and their bars about 6 px wide on a phone). The months
   before a panel's first drawn month stay in its table. The renewal-cohort
-  panel starts in July 2024, so its year before is on the chart.
+  panel starts with the March 2024 cohort, so its year before is on the chart.
 - **Values.** Counts from zero. Shares on an axis from zero to a round
   number above the series' highest value, never cut off at the bottom, so
   a share near 100 percent (timeliness) and one near 8 percent (renewals
@@ -573,14 +588,27 @@ Carolina's timeliness.
   bridged. Its note shows in words in the panel's table.
 - **Partial months.** A month some counties did not report is not drawn
   statewide, since the statewide figure is the sum of those that did; the
-  table names the months and the missing counties.
+  table names the months and the missing counties. A month whose one
+  missing county row was printed by the source as a copy of another row
+  and left out (California's April and June 2025; `copied_rows` in
+  `state-notes.yaml`) is not drawn statewide either, and the pages say the
+  row is a copy and never that a county did not report. The month table
+  names the row and the row it repeats, the chart's gap note counts the
+  month as one "in which a county's row is a copy", and the
+  row's own page says the same in its month note and its chart note. The
+  reason for a change in that row's count to or from that month, on a page
+  or in a file, is the copy; the state's own change says its count is
+  incomplete (`pages.reason_words`, through `changes` and `change_or_reason`
+  alike). The notes page gives the copies in one entry, which stands in
+  for the incomplete-month and source-defect entries of those months. The
+  other counties keep the month, since a county's month is drawn wherever
+  its own row has a count.
 - **Breaks.** A series break cuts the panel's series into segments;
   nothing is joined across it, and each segment is drawn from its first
   complete month.
 - **Event months** (`redets_extended_storm`, `source_defect` where a value
   survives, `shutdown_nov2025`) are drawn and said in words in the
-  panel's table; a share that will move when the file is released again is
-  drawn hollow.
+  panel's table.
 - **Words.** Categories and reasons are named as the source names them
   ("Procedural Reasons", "Failure to complete redet"). No panel says why
   participation changed. A note may state an administrative fact the
@@ -626,15 +654,23 @@ Carolina's timeliness.
    July 2025 and carries no break (decided 2026-12-08); the months before
    are partial, as in the applications panel, and are not drawn. The table
    adds the net, entries less exits.
-3. **Renewal cohorts** (CF 18). From July 2024, by the month the
-   households' reports fell due (`cohort_month`): the share of households
-   due that did not submit, and the share of those that submitted that
-   were found ineligible, SAR 7 and RRR together. Two lines on one share
-   axis. The table gives households due and both kinds separately.
-   - The latest four cohorts are drawn hollow: outcomes are counted up to
-     four months on, so those shares will move when the file is released
-     again.
-   - January 2026 is a gap: San Joaquin did not report.
+3. **Renewal cohorts** (CF 18). From March 2024 to February 2026, by the
+   month the households' reports fell due (`cohort_month`), four months
+   before the form's Report Month (decided 2026-12-04): the share of
+   households due that did not submit, and the share of those that
+   submitted that were found ineligible, SAR 7 and RRR together. Two lines
+   on one share axis. The table gives households due and both kinds
+   separately.
+   - The form counts a cohort's outcomes through its Report Month, so every
+     cohort published has all four months of outcomes counted and none is
+     drawn hollow.
+   - Four months is the form's rule and the panel applies it to every county
+     (decided 2026-12-09). In about half the counties the form's rows run a
+     month later, so their rows are a month after the due month and each
+     statewide point mixes two neighboring cohorts. The note under the chart
+     says so (`docs/sources/ca.md`, *The CF 18's month by county*).
+   - September 2025 is a gap, because San Joaquin did not report the CF 18 of
+     January 2026. The six cohorts with a faulty county row are gaps too.
 
 ### Timeliness
 
@@ -705,8 +741,7 @@ file.
 - **Flags are words.** A month's flags are a phrase in its table's notes
   column, in words (`site/words.py` `FLAG_PHRASES`); the code names
   appear only in the notes page's glossary and in the downloads. Hollow
-  points mark FNA's first releases and the renewal cohorts still counting;
-  the chart's note says what they mean.
+  points mark FNA's first releases; the chart's note says what they mean.
 - **Null is empty.** A missing cell is a gap in the line and a dash in the
   table, never zero and never interpolated.
 - **Tables.** No inner scroll box: a table runs the page's length, shows
@@ -718,7 +753,9 @@ file.
   included. A CSV carries on each row what the page says once in a note,
   and several files in one cell are separated by "; ". At phone width a
   table keeps its count and first change and moves its notes and source
-  file under the month.
+  file under the month. In the home table the first change is the row's
+  first that can be printed, as a state's map takes it, and where it is not
+  the column's own the cell says which it is ("from Jul 2025").
 - **Keyboard and motion.** Every control and link is reachable by
   keyboard with a visible focus ring. The map is one tab stop: the arrow
   keys step through the counties west to east, Enter opens one, and a
@@ -759,12 +796,19 @@ was revised on 22 September 2026 "to reflect USDA's adjustments"
 it fetches, three by December 2026 (October 2, October 23 and December
 3), and the first two were compared on 23 October 2026
 (`docs/notes/fns-vintage-2026-10-23.md`).
-Rule, *proposed*: the page is built from one named vintage of each source,
-the latest complete one, and every page's footer prints the panel hash
-and each source's vintage date. A rebuild on a new vintage is a new deploy; the previous
-build's data stays reachable at a dated path so a journalist's embedded
-number can be found again. Showing two vintages of one series on one chart
-is a v2 feature, not v1.
+Rule, *as built* (decided 2026-12-08): the page is built from the panel
+as it stands, and each source's rows come from the newest archived copies
+its parse reads (`AGENTS.md`, on which files a parse command reads). A
+source whose months come from many copies carries many vintages, and each
+row carries its own. The month-by-month table links the file or files each
+month was read from, and the manifest's `built_from.sources` lists each
+source's vintages. Every page's footer prints the panel's hash and FNA's
+as-of date, and no per-source date. A rebuild on new files is a new
+deploy, and the page always serves the current build; a release
+(`docs/BUILD.md`, "Releases") is the dated snapshot, attached to a GitHub
+release under a tag, in which a quoted number can be found again. Naming
+one date per source, where a source has one, is open as issue #19.
+Showing two vintages of one series on one chart is a v2 feature, not v1.
 
 ## Data contract
 
@@ -792,7 +836,11 @@ for FNA's change). Two copies carry no reason of their own, and
 (`page.by_measure.<measure>.index`) takes no one-month event as its base,
 since every point of an index is a change from its base. Its other points
 are drawn, event months among them, and marked (`index.note`,
-`index.point_labels`, `index.month_notes`).
+`index.point_labels`, `index.month_notes`). Where the state's line has no
+point in a month the row's own line has one, `index.note` opens with the gap
+note's sentence about the state's line, counting every month of the view the
+state's line leaves out (`pages.index_gap_note`), as "California's line is
+not drawn in the two months in which a county's row is a copy."
 
 - `snap-panel site data [--state st ...]` (`site/commands.py`, rules in
   `site/data.py`) reads `data/panel/panel.parquet`, the reconciliation
@@ -862,8 +910,7 @@ are drawn, event months among them, and marked (`index.note`,
     a denominator zero), its own `flags`, `drawn`, `missing_units` for a
     partial month, `segment` (the page's labels: months before a break at
     or before July 2025 are `before_series_break` and not drawn, months
-    from a later break `after_series_break`), and `incomplete` on a
-    drawn cohort in the panel's latest four months. A row that is not drawn has every value
+    from a later break `after_series_break`). A row that is not drawn has every value
     null and keeps its flags, so the page's note can name it. Every value
     key and flag has a gloss in `dictionary.json` or the build refuses it.
   - `units/<st>/<code>.json`, the code being the id after the colon
@@ -971,9 +1018,11 @@ are drawn, event months among them, and marked (`index.note`,
         months between the first and the last it draws, the gap note
         (`pages.gap_note`): how many months are not drawn, and of which
         kinds, the months no archived file holds (rows citing no file),
-        the months the source printed no count for, and the months in
-        which not every row has a count, in one sentence for one kind and
-        two for several, each 25 words or fewer; then, for the one-month events
+        the months the source printed no count for, the months in which a
+        row was printed as a copy and left out (`copied_rows`), and the
+        months in which not every row has a count, in one sentence for one kind and
+        two for several, each 25 words or fewer (the build refuses a longer
+        one, which all four kinds together would be); then, for the one-month events
         the chart draws, one sentence for each kind, naming every month of
         that kind in the plural where there are several ("June 2023, May
         2025 and July 2025 are one-month dips the source does not explain."),
@@ -1087,7 +1136,9 @@ are drawn, event months among them, and marked (`index.note`,
       first month of it both are drawn:
       `base_month`, `title`, `months`, `unit` and `state` as parallel
       lists, and for the one-month events it draws `note`, the chart's
-      sentence over the index's own months, `point_labels`, the count
+      sentence over the index's own months, opened where the state's line
+      has no point in a month the row's has by the gap note's sentence
+      about the state's line, `point_labels`, the count
       chart's labels that fall in them, and `month_notes`, month to each
       event in words for the view's table), `month_notes` (month to the
       row's own flags in words),
@@ -1112,6 +1163,12 @@ are drawn, event months among them, and marked (`index.note`,
       some months of the span have no state count, or "every county in
       16 of 34" where some of those months have a count for some
       rows only, else null), `month`, `value`, the two changes,
+      `narrow_change` (decided 2026-12-09; the one change the change
+      column prints at phone width, the first of the two that can be
+      printed: `pct`, `from_month`, and `label`, "from July 2025" where it
+      is the change from July 2025 standing in for a dash, null where it is
+      the column's own change from twelve months earlier; all three null
+      where neither can be printed),
       `fna_difference` (decided 2026-12-04; `pct`, `difference`, `month`
       and `month_label`, the month in words where it is not the column's,
       as the state page's `comparison` gives them; `text`, the cell;
@@ -1208,7 +1265,9 @@ are drawn, event months among them, and marked (`index.note`,
     months, which the release notes count and list (2026-12-04). Its
     `license` is the footer's license sentence (`text`, with the `link`
     text in it and its `url`), refused when `CITATION.cff` lists a license
-    the sentence does not name. The footer also gives the contact address,
+    the sentence does not name. Its `links` give where the page's links to
+    source files and the methods go on GitHub, and on the deploy that it
+    is the deploy (*Links out of the page*, below). The footer also gives the contact address,
     `hi@nthncrtr.com`, and the link to the report form (*Reporting a
     number*). The citation and the license are printed there only, on the
     home page too.
@@ -1259,6 +1318,63 @@ are drawn, event months among them, and marked (`index.note`,
   (the footer's hash is the link), so a deploy is `site/` and `data/site/`
   and nothing else (decided 2026-10-29). A release (`scripts/release.sh`,
   `docs/BUILD.md`) is a dated snapshot of the same files under a tag.
+- **Links out of the page.** Two kinds of link lead out of `site/` and
+  `data/site/`, to an archived source file (the month tables' Source file
+  column, a table's note naming its one file, and the sentences naming
+  FNA's file under the home page's chart and table and a state's month
+  table) and to `docs/methods.md` (the home page's *Get the data*). The
+  deploy holds neither. On the deploy a source file links to the archive
+  repository on GitHub at the archive commit the build read, and the
+  methods link to the code repository on GitHub; served from a checkout,
+  the links open the local copy; and while the archive repository is
+  private, a page with source links says in one line that the archive
+  opens with the dataset's release (decided 2026-12-04). Built so:
+  - *The addresses.* A source file is
+    `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`,
+    each part of the path escaped (file names in California, Indiana,
+    Kansas and Massachusetts carry spaces, and one in Texas an "="). The
+    archive commit pins the address to the bytes the build read; a
+    rewrite of the archive's history would end every address published
+    before it. The methods is
+    `https://github.com/nathancrtr/snap-county-panel/blob/main/docs/methods.md`:
+    It names the branch, so no build names a commit GitHub does not yet
+    hold, and the link shows the methods as they read today. A row with no archive path has no link, as before, and a name
+    with no address to link prints as text.
+  - *Where the addresses come from.* A full `site data` writes them to
+    `manifest.json` as `links`: `archive`, the address a path under
+    `data/raw/` is added to (the commit checked out at `data/raw`, which is
+    what the build read, and the repository `.gitmodules` names), `code`,
+    the one a path of this repository is added to (`CITATION.cff`'s
+    `repository-code`, at `main`), and `archive_note`. Where the archive
+    commit does not hold, as committed, every file the JSON links (a fetch
+    not yet committed to the archive), or `data/raw` is not a git checkout
+    of its own, `archive` is null and the build says why; the page then
+    links those files only where it is served from a checkout.
+  - *How the page knows where it is.* `scripts/deploy-site.sh` refuses a
+    build whose `links` lack the code repository or name another archive
+    commit than the one HEAD pins, and adds `"deployed": true` to `links`
+    in the copy of `manifest.json` it uploads; the checkout's own manifest
+    is not changed. A release's `SHA256SUMS` is of the checkout's copy, so
+    the copy a deployed page serves differs from the released file by
+    `links.deployed`. A page whose manifest says so
+    (`site/links.js`, `linkPlan`) links GitHub and makes no request
+    outside `site/` and `data/site/`. Anywhere else it asks once per page
+    load, after the manifest has loaded, whether a local copy answers
+    beside it: a HEAD request for `../data/raw/fetch_log.jsonl` and one for
+    `../docs/methods.md`, each counted only when it answers 200 with
+    something other than HTML (a server that answers every address with
+    the page has no copy) within 1.5 seconds. A copy that answers is
+    linked, otherwise the manifest's address, and with neither the name
+    is printed without a link. So a checkout served without its archive
+    links the archive on GitHub, and the page reads no hostname.
+  - *The archive's line.* Where a page's archive links go to GitHub it
+    prints `archive_note` once: under the country chart's source on the
+    home page, and above a state's or a county's month table, where a
+    reader meets the first source link. The sentence is `ARCHIVE_NOTE` in
+    `src/snap_panel/site/words.py`, read by the build's check for banned
+    words; at the dataset's first public release it is set to None
+    (`docs/BUILD.md`, *Releases*), and the page prints nothing in its
+    place.
 
 Size, as built on 4 December 2026: 2,256 units. The state files are
 5.2 MB together (New York's, from January 2002, is the largest at 364 KB)
@@ -1282,7 +1398,9 @@ file and no archive path. Nothing needs a database in the browser.
   `tests/test_site_route.py` runs it under Node; `app.js` builds the
   pages, `charts.js` draws the charts, keys and maps,
   `table.js` the tables, `tiles.js` the home page's tile map, `format.js`
-  formats numbers and months, and `report.js` writes the report email.
+  formats numbers and months, `report.js` writes the report email, and
+  `links.js` decides where a link to a source file or the methods goes
+  (`tests/test_site_links.py` runs it under Node).
 - **Not used.** Observable Framework, proposed on 2026-10-23, was not
   adopted: the site needs no build. Nor DuckDB-WASM or Mosaic in the
   browser: the reader does not run queries, and the researcher has the

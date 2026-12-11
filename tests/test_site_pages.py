@@ -71,6 +71,42 @@ def test_a_change_is_not_printed_across_a_break_from_a_missing_month_or_at_an_ev
     assert change({"2025-07": _row(0), "2025-10": _row(5)}, "2025-07", "2025-10") == (None, ("zero", "2025-07"))
 
 
+SHUTDOWN_WHY = "November 2025 is the government shutdown month, when November's benefits were delayed in many states"
+
+
+def test_a_change_from_the_shutdown_month_gives_what_the_shutdown_did_wherever_it_is_not_printed():
+    # A latest month of November 2026 is twelve months after the shutdown month, so its change from
+    # twelve months earlier is not printed (decided 2026-12-09: the rule kept and the reason
+    # given). The reason says what the shutdown did that methods.md documents, the delay of
+    # November's benefits, in the same words on a state's headline, its table's note, a row's
+    # page and the files. 800 / 1000 - 1 = -20 from July 2025.
+    rows = {"2025-07": _row(1000), "2025-11": _row(900, "shutdown_nov2025"), "2026-11": _row(800)}
+    chs = changes(rows, "2026-11")
+    assert [(c["key"], c["pct"], c["reason"]) for c in chs] == [
+        ("twelve_months", None, SHUTDOWN_WHY), ("july_2025", pytest.approx(-20.0), None)]
+    assert pages.change_or_reason(rows, "2025-11", "2026-11") == (None, SHUTDOWN_WHY)
+    assert pages.dash_note(chs) == f"A dash is printed because {SHUTDOWN_WHY}."
+    assert pages.unprinted_sentence("2025-11", [SHUTDOWN_WHY]) == f"No change from November 2025 is printed because {SHUTDOWN_WHY}."
+    opening = pages.opening_sentence(where="in Kane", noun="people", hm="2026-11", value=800, share_pct=None, chs=chs,
+                                     state_name="Illinois", state_chs=chs)
+    assert f"No change from November 2025 is printed because {SHUTDOWN_WHY}." in opening
+    words.check_words([pages.dash_note(chs), opening], "the shutdown's reason")
+    # A series that starts after July 2025 has a second reason, and the shutdown's, which
+    # carries a clause of its own, is said last so the clause ends the sentence.
+    late = {"2025-08": _row(950), "2025-11": _row(900, "shutdown_nov2025"), "2026-11": _row(800)}
+    assert pages.dash_note(changes(late, "2026-11")) == (
+        f"A dash is printed because there is no count for July 2025 and {SHUTDOWN_WHY}.")
+    # The glossary's entry for the flag and the notes page's note on the shutdown say the same.
+    assert dict((t, x) for t, x in words.GLOSSARY.values())["Government shutdown month"] == (
+        "November 2025. The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
+        "were delayed in many states. No change these pages print starts or ends on the month.")
+    note = {e["id"]: e for e in _yaml(commands.KNOWN_ISSUES_PATH)["notes"]}["shutdown"]["text"]
+    assert note.startswith("The federal government was shut down from October 1 to November 12, 2025, and November's benefits "
+                           "were delayed in many states.")
+    assert ("No change these pages print starts or ends on that month, so a state whose latest month is November 2026 has no "
+            "change from twelve months earlier.") in " ".join(note.split())
+
+
 def test_the_twelve_month_base_is_the_same_calendar_month_a_year_earlier():
     # October 2025 against October 2024 (1300), not September (1000) or November (1100):
     # 850 / 1300 - 1 = -34.615385. From July 2025: 850 / 1000 - 1 = -15.
@@ -1628,7 +1664,7 @@ def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
     # The shutdown month is such a month for every state: no file measures a change to November 2025.
     ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
     assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
-        820, None, "November 2025 is the government shutdown month")
+        820, None, "November 2025 is the government shutdown month, when November's benefits were delayed in many states")
     # A month after a break is measured from its own series' first month: 540 / 600 - 1 = -10.
     yc = {r["month"]: r for r in site["states/yc.json"]["series"]["persons"]["months"]}
     assert (yc["2025-10"]["state_change_pct"], yc["2025-10"]["state_change_reason"]) == (pytest.approx(-10.0), None)
@@ -1643,7 +1679,7 @@ def test_fnas_own_changes_obey_the_rule_in_every_file():
     flagged = inp.panel.with_columns(flags=pl.when((pl.col("source_id") == FNS) & (pl.col("month") == "2025-10"))
                                      .then(pl.col("flags").list.concat(pl.lit(["shutdown_nov2025"]))).otherwise(pl.col("flags")))
     site = _build(replace(inp, panel=flagged), ["ya"])
-    why = "October 2025 is the government shutdown month"
+    why = "October 2025 is the government shutdown month, when November's benefits were delayed in many states"
     path = {r["month"]: r for r in site["national.json"]["path"]}
     assert (path["2025-10"]["persons"], path["2025-10"]["change_pct"], path["2025-10"]["change_reason"]) == (59070, None, why)
     assert (path["2025-09"]["change_pct"], path["2025-09"]["change_reason"]) == (pytest.approx(-0.033784, abs=1e-6), None)
@@ -2107,6 +2143,42 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
     # only in the download has county data and no bold tile.
     assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
+
+
+def test_the_home_tables_one_change_at_phone_width_is_the_first_that_can_be_printed_and_says_which(site):
+    # At phone width the home table keeps one change column, "From twelve months earlier", and
+    # leaves out the one from July 2025 (docs/site/design.md, *Tables*). A state whose change
+    # from twelve months earlier is a dash (every state in the month its latest is November
+    # 2026) prints there its change from July 2025, labeled in the cell; a dash only where
+    # neither can be printed. Alabama has both (850 / 1300 - 1 = -34.6 from October 2024),
+    # Alaska only the change from July 2025 (900 / 1000 - 1 = -10; no count for September
+    # 2024), Arizona neither, and Wyoming, FNA's count, both.
+    by = {r["name"]: r for r in site["national.json"]["home"]["states"]}
+    assert by["Alabama"]["narrow_change"] == {"pct": pytest.approx(-34.615385, abs=1e-6), "from_month": "2024-10", "label": None}
+    assert (by["Alaska"]["change_12_pct"], by["Alaska"]["narrow_change"]) == (
+        None, {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": "from July 2025"})
+    assert (by["Arizona"]["change_12_pct"], by["Arizona"]["change_july_pct"], by["Arizona"]["narrow_change"]) == (
+        None, None, {"pct": None, "from_month": None, "label": None})
+    assert by["Wyoming"]["narrow_change"] == {"pct": 0.0, "from_month": "2024-10", "label": None}
+    # A latest month of July 2026 has one change, from July 2025, twelve months earlier: the
+    # column's own, so no label, and a dash where it cannot be printed (Alabama's real one).
+    one = changes({"2025-07": _row(1000), "2026-07": _row(900)}, "2026-07")
+    assert pages.narrow_change(one) == {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": None}
+    broken = {"2025-07": _row(1000), "2026-05": _row(950, "series_break", segment="after_series_break"),
+              "2026-07": _row(900, segment="after_series_break")}
+    assert pages.narrow_change(changes(broken, "2026-07"))["pct"] is None
+    # The page prints the twelve-month change at desktop width, as it did, and the narrow change
+    # with its label at phone width, in the same column (site/app.js buildHome). The page needs a
+    # browser to run, so its cell is read here and checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    home = app.split("function buildHome(")[1].split("\nfunction ")[0]
+    column = home.split('label: "From twelve months earlier"')[1].split("\n    {")[0]
+    assert 'h("span", { class: "wide-only" }, fmtPct(r.change_12_pct))' in column
+    assert 'h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct)' in column
+    assert 'r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month))' in column
+    assert 'sort: (r) => r.change_12_pct' in column and 'csv: (r) => r.change_12_pct ?? ""' in column
+    july = home.split('label: "From July 2025"')[1].split("\n")[0]
+    assert 'cls: "wide-only"' in july
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
@@ -2794,7 +2866,7 @@ def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
 def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
     doc = _yaml(commands.KNOWN_ISSUES_PATH)
     entries = pages.general_notes(doc["notes"])
-    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month"]
+    assert [e["id"] for e in entries] == ["fna-revisions", "shutdown", "changes", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     words.check_words(entries, "known-issues.yaml notes")
     with pytest.raises(PageError, match="exactly"):
         pages.general_notes([{"id": "abc", "title": "T", "text": "Text.", "link": "#"}])
@@ -2921,7 +2993,10 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # four measures) draw June 2023, May 2025 and July 2025. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
-    noted, labeled = {}, {}
+    # California's 116 views (58 counties, two measures) also say where the state's line has no
+    # point in a month the county's has (April and June 2025, a county's row left out as a copy),
+    # and no other state's view does.
+    noted, labeled, gapped = {}, {}, {}
     for rel, d in real_site.items():
         if not rel.startswith("units/"):
             continue
@@ -2933,12 +3008,16 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             drawn = [m for m, v in zip(ix["months"], ix["unit"]) if v is not None]
             assert sorted(ix["month_notes"]) == [m for m in drawn if events[m]], (rel, measure)
             said = [m for m in drawn if events[m] - {"shutdown_nov2025"}]
-            assert bool(ix["note"]) == bool(said), (rel, measure)
+            gap = [m for m, u, v in zip(ix["months"], ix["unit"], ix["state"]) if u is not None and v is None]
+            assert bool(ix["note"]) == bool(said or gap), (rel, measure)
+            assert ("line is not drawn" in (ix["note"] or "")) == bool(gap), (rel, measure)
+            gapped[rel[6:8]] = gapped.get(rel[6:8], 0) + bool(gap)
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
     assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
+    assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
     at = cuyahoga["months"].index("2025-10")
     assert cuyahoga["unit"][at] == pytest.approx(11.6, abs=0.05) and cuyahoga["point_labels"][0]["month"] == "2025-10"
@@ -3043,7 +3122,8 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     if tx["headline"]["month"] == "2026-11":
         assert tx["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
         assert tx["rows_caption"] == ("Counts are for November 2026. Changes are from July 2025. No change from November 2025 is "
-                                      "printed because November 2025 is the government shutdown month. "
+                                      "printed because November 2025 is the government shutdown month, when November's benefits were delayed "
+                                      "in many states. "
                                       "A dash means the row has no complete count in one of the two months.")
     # No table of rows in any state has a column in which every cell is a dash.
     for st, page in states.items():
@@ -3370,3 +3450,169 @@ def test_every_count_the_pages_print_names_the_archived_file_it_was_read_from(re
     home = real_site["national.json"]["home"]
     assert home["country"]["headline"]["files"] and home["fna_files"]
     assert all(r["fna"]["files"] for r in home["states"] if r["fna"]["value"] is not None)
+
+
+def test_a_county_page_with_no_complete_month_is_drawn_without_a_chart():
+    # A row whose every month is null (Connecticut's Unknown, the one such file in the build)
+    # gets its sentence, `chart` and `headline` null. The state's table and the search link it,
+    # so the page must draw it: the chart section only where there is a chart, and the report
+    # link with no month. app.js needs a browser to run, so its guards are read here and the
+    # page is checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    unit = app.split("function buildUnit(")[1].split("\nfunction ")[0]
+    assert "headline?.month ?? null" in unit
+    assert "const count = bm.chart && {" in unit and "count && { ...count" in unit
+    assert 'spec ? h("section", { class: "sec", id: "chart" }' in unit
+    built = commands.SITE_DIR / "units" / "ct" / "unknown.json"
+    if built.exists():
+        bm = json.loads(built.read_text())["page"]["by_measure"]["persons"]
+        assert bm["chart"] is None and bm["headline"] is None and bm["index"] is None
+        assert bm["sentence"] == "Unknown has no month with a complete count of people."
+
+
+# A county row printed as a copy and left out (California's April and June 2025, decided
+# 2026-12-08): county Three's June 2025 is null with source_defect and partial_month, on both
+# measures, and the state's month is partial while county One and the Specialty row keep theirs.
+def _copied_site(name_it=True, mp=None, whole_december=False, second=False):
+    ya = {uid: (c, dict(ms)) for uid, (c, ms) in YA.items()}
+    if second:  # county One's October 2024 printed as a copy too, twelve months before its headline month
+        ya["ya:001"][1]["2024-10"] = (None, ("source_defect", "partial_month"))
+        mp.setitem(YA_HOUSEHOLDS["ya:001"][1], "2024-10", (None, ("source_defect", "partial_month")))
+    if whole_december:  # December 2025 as a whole month, so June is the state's one partial month
+        for uid, v in (("ya:001", 470), ("ya:003", 230), ("ya:900", 100)):
+            ya[uid][1]["2025-12"] = v
+            mp.setitem(YA_HOUSEHOLDS[uid][1], "2025-12", v // 2)
+    ya["ya:003"][1]["2025-06"] = (None, ("source_defect", "partial_month"))
+    mp.setitem(YA_HOUSEHOLDS["ya:003"][1], "2025-06", (None, ("source_defect", "partial_month")))
+    said = {"copied_rows": {"ya:003": {"2025-06": {"copies": "2025-07"}},
+                            **({"ya:001": {"2024-10": {"copies": "2024-11"}}} if second else {})}} if name_it else {}
+    notes = {**P_NOTES, "ya": {**{k: v for k, v in P_NOTES["ya"].items() if k != "short"}, **said}}
+    return _build(_inputs(notes=notes, ya=ya), ALL if name_it else ["ya"])
+
+
+def test_a_row_left_out_as_a_copy_is_said_as_a_copy_on_every_page(monkeypatch):
+    site = _copied_site(mp=monkeypatch)
+    page = site["states/ya.json"]["page"]["by_measure"]["persons"]
+    june = next(r for r in page["months"] if r["month"] == "2025-06")
+    phrase = "The report prints Beta County's row as a copy of its July 2025 row, and the row is left out"
+    assert june["state_value"] is None and june["notes"] == [phrase]
+    assert page["chart"]["note"].startswith("Alabama's line is not drawn in the month in which a county's row is a copy.")
+    # The copied row's own page says it of its month, in its notes, its chart and its dash.
+    three = site["units/ya/003.json"]
+    p3 = three["page"]["by_measure"]["persons"]
+    assert p3["month_notes"]["2025-06"] == [phrase]
+    assert p3["chart"]["note"].startswith("Beta County's line is not drawn in the month in which its row is a copy.")
+    assert next(r for r in three["paths"]["persons"] if r["month"] == "2025-06")["change_reason"] == (
+        "the report prints Beta County's June 2025 row as a copy of its July 2025 row")
+    # County One keeps June (600, no change from July's 600), and its comparison with the state
+    # says why the state's line stops there.
+    one = site["units/ya/001.json"]
+    june1 = next(r for r in one["paths"]["persons"] if r["month"] == "2025-06")
+    assert (june1["usable"], june1["value"], june1["change_pct"], june1["change_reason"]) == (True, 600, 0.0, None)
+    index = one["page"]["by_measure"]["persons"]["index"]
+    assert index["unit"][index["months"].index("2025-06")] is not None and index["state"][index["months"].index("2025-06")] is None
+    assert index["note"].startswith("Alabama's line is not drawn in the month in which a county's row is a copy.")
+    event = next(e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-partial-month")
+    # December 2025 is partial too, with county Three absent: the glossary's words are said of it alone.
+    assert event == {"id": "ya-partial-month", "title": "Incomplete month, June and December 2025", "months": ["2025-06", "2025-12"],
+                     "text": "Some of the state's counties or offices are absent this month, so no state total is printed and the month "
+                             "is not compared with FNA's count. This applies to December 2025. The report prints Beta County's June "
+                             "2025 row as a copy of its July 2025 row. It is left out, so no state total is printed for that month and "
+                             "the month is not compared with FNA's count."}
+
+
+def test_a_state_whose_only_partial_month_is_a_copy_titles_it_so(monkeypatch):
+    site = _copied_site(mp=monkeypatch, whole_december=True)
+    event = next(e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-partial-month")
+    assert event == {"id": "ya-partial-month", "title": "A row printed as a copy, June 2025", "months": ["2025-06"],
+                     "text": "The report prints Beta County's June 2025 row as a copy of its July 2025 row. It is left out, so no state "
+                             "total is printed for that month and the month is not compared with FNA's count."}
+    # The copy is the month's one event: no source-defect event repeats it, and the glossary's
+    # incomplete month names the copy as its other cause.
+    assert not [e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-source-defect"]
+    (gloss,) = [e for e in site["notes.json"]["glossary"] if "partial_month" in e["codes"]]
+    assert gloss["text"].endswith("In Alabama's June 2025 a county's row printed as a copy of another row is left out instead, "
+                                  "and the month is incomplete for that reason.")
+
+
+def test_a_state_whose_only_partial_months_are_copies_says_only_the_copies():
+    copies = {"2025-06": [pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)],
+              "2025-04": [pages.CopiedRow("ca:48", "Solano County", "2025-04", "2026-04", None)]}
+    assert pages.copies_sentence(copies) == (
+        "The report prints Solano County's April 2025 row as a copy of its April 2026 row and Tehama County's June 2025 row as a "
+        "copy of its July 2025 row, with its benefit dollars multiplied by 100. Each is left out, so no state total is printed for those "
+        "months and they are not compared with FNA's count.")
+
+
+def test_an_unnamed_copy_and_a_named_row_that_is_no_copy_refuse(monkeypatch):
+    with pytest.raises(SiteDataError, match="name it in state-notes.yaml copied_rows"):
+        _copied_site(name_it=False, mp=monkeypatch)
+    notes = {**P_NOTES, "ya": {**{k: v for k, v in P_NOTES["ya"].items() if k != "short"},
+                               "copied_rows": {"ya:001": {"2025-06": {"copies": "2025-07"}}}}}
+    with pytest.raises(SiteDataError, match="copied_rows names ya:001 2025-06"):
+        _build(_inputs(notes=notes), ["ya"])
+    for said, match in (({"copies": "2026-3"}, "must be two months, YYYY-MM"), ({"copies": "2025-07", "issuances_times": 1}, "a whole number above 1"),
+                        ({"copies": "2025-07", "dollars_times": 100}, "it takes copies and issuances_times")):
+        with pytest.raises(pages.PageError, match=match):
+            pages.copied_rows("ya", {"copied_rows": {"ya:003": {"2025-06": said}}}, {"ya:003": "Beta County"})
+
+
+def test_a_gap_note_with_copies_fits_for_up_to_two_kinds_and_refuses_four():
+    # The longest name and row word the docstring allows (GAP_NAME_WORDS, "planning region").
+    name = " ".join(["Word"] * pages.GAP_NAME_WORDS)
+    kinds = {"unfiled": Row(None, frozenset({"not_reported"}), "series", False, True),
+             "unpublished": Row(None, frozenset({"not_reported"}), "series", False, False),
+             "copy": Row(None, frozenset({"partial_month", "source_defect"}), "series", False, False),
+             "partial": Row(None, frozenset({"partial_month"}), "series", False, False)}
+
+    def note(ks, whose=None):
+        rows = {f"2025-{2 * i + j + 1:02d}": kinds[k] for i, k in enumerate(ks) for j in range(2)}
+        copies = [m for m, r in rows.items() if r is kinds["copy"]]
+        return pages._gap_sentences(name, rows, list(rows), {"one": "planning region"}, copies, whose)
+
+    for whose in (None, "its"):
+        for other in ("unfiled", "unpublished", "partial"):
+            assert note(["copy"], whose) and note(["copy", other], whose)
+        with pytest.raises(pages.PageError, match="over 25 words"):
+            note(list(kinds), whose)
+
+
+def test_two_copies_are_two_breaks_in_the_states_line_on_every_view_and_a_change_from_one_says_so(monkeypatch):
+    site = _copied_site(mp=monkeypatch, second=True)
+    two = "Alabama's line is not drawn in the two months in which a county's row is a copy."
+    # County One's view draws June 2025 and County Three's draws October 2024, where the state's
+    # line breaks too; each view's note counts both of the state's breaks.
+    for code in ("001", "003"):
+        assert site[f"units/ya/{code}.json"]["page"]["by_measure"]["persons"]["index"]["note"].startswith(two), code
+    # County One's headline is October 2025, and twelve months before it is its copied October
+    # 2024: the page's dash, its file and the state's file give the one reason, the copy.
+    one = site["units/ya/001.json"]
+    (twelve,) = [c for c in one["page"]["by_measure"]["persons"]["headline"]["changes"] if c["key"] == "twelve_months"]
+    why = "the report prints Alpha County's October 2024 row as a copy of its November 2024 row"
+    assert (twelve["from_month"], twelve["pct"], twelve["reason"]) == ("2024-10", None, why)
+    assert one["page"]["by_measure"]["persons"]["sentence"].count(f"No change from October 2024 is printed because {why}.") == 1
+    # The file's change between that month and July 2025 gives the same reason.
+    (path,) = [r for r in one["paths"]["persons"] if r["month"] == "2024-10"]
+    assert (path["change_pct"], path["change_reason"]) == (None, why)
+
+
+def test_a_copy_with_its_dollars_multiplied_says_so():
+    c = pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)
+    assert pages.copy_phrase(c) == ("The report prints Tehama County's row as a copy of its July 2025 row, with its benefit "
+                                    "dollars multiplied by 100, and the row is left out")
+
+
+def test_the_compared_view_says_nothing_where_the_state_drawn_wherever_the_row_is():
+    # Every month the row draws, the state draws too: no note of the state's line.
+    one = site_all()["units/ya/001.json"]["page"]["by_measure"]["persons"]["index"]
+    assert "Alabama's line is not drawn" not in (one["note"] or "")
+
+
+def test_a_month_with_a_copy_and_an_absent_row_is_no_copy_month():
+    # A copy in a month some other row did not report: the month is said as incomplete, as before.
+    copies = {"2025-06": [pages.CopiedRow("ya:003", "Beta County", "2025-06", "2025-07", None)]}
+    rows = {"2025-06": Row(None, frozenset({"partial_month", "source_defect", "not_reported"}), "series", False),
+            "2025-07": Row(None, frozenset({"partial_month", "source_defect"}), "series", False)}
+    assert pages.copy_months(copies, rows) == set()
+    rows["2025-06"] = Row(None, frozenset({"partial_month", "source_defect"}), "series", False)
+    assert pages.copy_months(copies, rows) == {"2025-06"}

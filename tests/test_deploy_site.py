@@ -1,4 +1,7 @@
-"""scripts/deploy-site.sh uploads only to a Cloudflare account it was told by name."""
+"""scripts/deploy-site.sh uploads only to a Cloudflare account it was told by name, and only a
+build whose manifest sends the page's source-file and methods links to GitHub at HEAD and at the
+archive commit HEAD pins."""
+import json
 import subprocess
 from pathlib import Path
 
@@ -41,3 +44,59 @@ def test_the_account_comes_from_the_environment_or_the_config_file(tmp_path):
 def test_a_dry_run_needs_no_account(tmp_path):
     r = run(tmp_path, "--dry-run")
     assert "Cloudflare account" not in r.stderr and "not a git repository" in r.stderr, r.stderr
+
+
+ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+
+
+def _checkout(tmp_path: Path) -> tuple[Path, str]:
+    """A scratch checkout pushed to a scratch origin: site/, a data/raw gitlink pinning
+    ARCHIVE_SHA, and data/site built from its HEAD."""
+    git = lambda *a, cwd=tmp_path: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *a],
+                                                  cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+    git("init", "-q", "--bare", "origin.git")
+    repo = tmp_path / "repo"
+    (repo / "site").mkdir(parents=True)
+    (repo / "site" / "index.html").write_text("<!doctype html>\n")
+    git("init", "-q", "-b", "main", str(repo))
+    git("add", "site", cwd=repo)
+    git("update-index", "--add", "--cacheinfo", f"160000,{ARCHIVE_SHA},data/raw", cwd=repo)
+    git("commit", "-q", "-m", "page", cwd=repo)
+    git("remote", "add", "origin", str(tmp_path / "origin.git"), cwd=repo)
+    git("push", "-q", "origin", "main", cwd=repo)
+    head = git("rev-parse", "HEAD", cwd=repo)
+    (repo / "data" / "site").mkdir(parents=True)
+    (repo / "data" / "site" / "built-from.json").write_text(json.dumps({"commit": head}))
+    return repo, head
+
+
+def _dry_run(tmp_path: Path, repo: Path, links: dict | None):
+    (repo / "data" / "site" / "manifest.json").write_text(json.dumps({} if links is None else {"links": links}))
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "REPO": str(repo)}
+    return subprocess.run(["bash", str(SCRIPT), "--dry-run"], capture_output=True, text=True, env=env)
+
+
+def test_a_deploy_needs_the_code_repository_and_the_archive_at_the_commit_head_pins(tmp_path):
+    repo, head = _checkout(tmp_path)
+    right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+             "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": "x"}
+    r = _dry_run(tmp_path, repo, right)
+    assert r.returncode == 0 and "built from" in r.stdout, r.stderr
+    for links in (None, {**right, "archive": None}, {**right, "code": None},
+                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, "0" * 40)},
+                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, head)}):
+        r = _dry_run(tmp_path, repo, links)
+        assert r.returncode == 1 and "links do not name" in r.stderr, (links, r.stderr)
+
+
+def test_the_upload_says_it_is_the_deploy_and_the_checkout_does_not(tmp_path):
+    repo, _ = _checkout(tmp_path)
+    links = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+             "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/", "archive_note": "x"}
+    r = _dry_run(tmp_path, repo, links)
+    assert r.returncode == 0, r.stderr
+    pub = Path(r.stdout.split("deploy-site: ", 1)[1].split(",", 1)[0])
+    uploaded = json.loads((pub / "data" / "site" / "manifest.json").read_text())
+    assert uploaded["links"] == {**links, "deployed": True}
+    # The checkout's own manifest is the build's, byte for byte.
+    assert (repo / "data" / "site" / "manifest.json").read_text() == json.dumps({"links": links})
