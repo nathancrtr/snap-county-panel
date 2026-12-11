@@ -755,5 +755,5 @@ month's county counts, which it overwrites, and Oklahoma a yearly workbook
 that keeps each month's county counts; the project archives all four with
 no parser yet. New Mexico publishes monthly counts by office. Nine states
 and the District of Columbia publish figures below the state once a year or
-less, six of them by county (`docs/snap_county_data_inventory.csv`). The months nearest the present
-will change as FNA revises them.
+less, six of them by county (`docs/snap_county_data_inventory.csv`).
+The months nearest the present will change as FNA revises them.
