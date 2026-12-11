@@ -597,7 +597,7 @@ def test_a_word_the_pages_do_not_use_is_refused(text):
 def test_a_figure_above_or_below_with_no_word_for_what_it_counts_is_refused(text):
     with pytest.raises(words.WordsError, match="says no unit"):
         words.check_words({"sentence": text}, "x")
-    for fine in ("December 2025, 3 percent below.", "a difference of 4 people below", "October 2024 and August 2026, 10 and 1.5 percent below."):
+    for fine in ("December 2025, 3 percent below.", "January 2023 to May 2026, above it in one of them", "a difference of 4 people below", "October 2024 and August 2026, 10 and 1.5 percent below."):
         words.check_words({"sentence": fine}, "x")
 
 
@@ -1346,6 +1346,21 @@ def _withheld_table(county_flags, other_flags, notes_yaml, other_value=2):
 WITHHELD = "Leaves out counts the source withheld"
 
 
+def test_a_months_column_one_row_got_wrong_is_said_on_the_states_table():
+    # North Carolina's shape: in one month one county's sheet names the month before in its own
+    # month column. The cell says so, as it does where two counties' sheets do.
+    months = ["2025-07", "2025-08", "2025-09", "2025-10"]
+    unit_rows = {"xx:1": {m: _row(100, *(("reportmonth_mismatch",) if m == "2025-08" else ())) for m in months},
+                 "xx:2": {m: _row(50) for m in months}}
+    series = [{"month": m, "state_value": 150, "fns_value": 150, "ratio": 1.0, "flags": ["reportmonth_mismatch"] if m == "2025-08" else [],
+               "fns_flags": [], "segment": "series", "usable": True} for m in months]
+    table, _, _ = pages._month_table("xx", "North Carolina", "persons", {"one": "county", "many": "counties"}, series, unit_rows,
+                                     {"xx:1": "One", "xx:2": "Two"}, {}, True, {}, [])
+    august = next(r for r in table if r["month"] == "2025-08")
+    assert august["notes"] == ["The source's own month column names the month before; the sheet's month is kept (1 of 2 counties)"]
+    assert "notes_csv" not in august
+
+
 def test_rows_that_leave_out_withheld_counts_beside_a_row_that_holds_them_say_so_on_their_own_pages():
     # Massachusetts's shape: two counties that leave out what the source withheld, and the row
     # state-notes.yaml names as holding those counts, with no flag, so the state's count leaves
@@ -1741,11 +1756,11 @@ def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
     november = _table_month(ya, "2025-11")
     assert november["state_value"] == 820 and november["fns_value"] is None and november["difference_pct"] is None
     assert november["notes"] == ["FNA has not yet published this month", "Government shutdown month"] and november["fns_files"] == []
-    # A note about one of the state's rows is that row's page's to say: August's cell prints
-    # nothing of county One's count having been read from a later report, the table's download
-    # keeps it, and county One's own page says it (`month_notes`, in the county page's test).
+    # How the month's sum was read is said however few rows carry it: August's cell says county
+    # One's count was read from a later report, as the table's download does (Indiana's December
+    # 2025 cell had said no county report was on file beside the file it was read from).
     august = _table_month(ya, "2025-08")
-    assert (august["notes"], august["notes_csv"]) == ([], ["Read from a later report's prior-month column (1 of 3 rows)"])
+    assert august["notes"] == ["Read from a later report's prior-month column (1 of 3 rows)"] and "notes_csv" not in august
     # Alaska's months after September: FNA has October and the archive has no count of Alaska's.
     assert _table_month(_persons(site, "yb"), "2025-10")["notes"] == [
         "No file in the archive has Alaska's count for this month", "FNA's count is a first release"]

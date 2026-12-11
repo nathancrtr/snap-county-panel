@@ -411,7 +411,7 @@ NOT_SENTENCES = frozenset({
 # A figure said to be above or below with nothing between to say what it counts ("December
 # 2025, 3 below"), which a reader cannot tell from people or percent. A hand-written sentence
 # that names a second month's difference tends to drop the word the first one carried.
-BARE_FIGURE = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)? (?:above|below)\b")
+BARE_FIGURE = re.compile(r"(?<![\w.,])\d+(?:,\d{3})*(?:\.\d+)? (?:above|below)\b")
 
 
 def check_words(obj: Any, where: str) -> None:

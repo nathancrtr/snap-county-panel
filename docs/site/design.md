@@ -370,7 +370,11 @@ reads. A note about one of the state's rows, or about how some rows are
 computed, is on that row's page and in the table's CSV, not in the cell; a
 row with no count from some month on is said once in the state's notes. A
 series break and a one-month event are printed however few rows carry
-them. Where every month of a table was read from the same file or files
+them, and so is how a row in the month's sum was read (decided 2026-12-11;
+`pages.READ_FACTS_KEPT`): a count read from a later report's column
+(Indiana, whose cell would otherwise say no report for the month is on
+file beside the file it was read from) and a sheet whose own month column
+names the month before (North Carolina's nine such months). Where every month of a table was read from the same file or files
 (New York's one CSV on 297 rows; Montana's 56), the table's note names
 them once, each a link, and the table has no Source file column
 (`files_once`; the CSV keeps the path on every row). Elsewhere the column
@@ -1044,8 +1048,8 @@ not drawn in the two months in which a county's row is a copy."
         rows only says how many, and an incomplete month how many rows
         have a count, or for Indiana how many of its 92 county reports for
         the month are on file; a flag on one row of several, or `derived`
-        on some, is not printed here unless it is a break or a one-month
-        event), `notes_csv` (every note of the month, for the table's
+        on some, is not printed here unless it is a break, a one-month
+        event or how a row's count was read, `pages.READ_FACTS_KEPT`), `notes_csv` (every note of the month, for the table's
         download, where the page prints fewer), `rows` and `rows_counted`, `files`, indexes
         into the page's `files` of every archived file the month's rows
         were read from (56 a month in Montana, up to 92 in Indiana), and

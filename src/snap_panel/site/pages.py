@@ -864,6 +864,12 @@ LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
 # The flags a state's month table says even where one row alone carries them: the state's month
 # is then a one-month event or the first of a new series, and its changes are not printed.
 ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
+# How a month's statewide sum was read, which the month table says however few rows carry it: a
+# row's count taken from a later report's column (Indiana, where the incomplete month's words
+# count only the reports for the month itself, so without this a cell would say no report is on
+# file beside the file it was read from), and a sheet whose own month column names the month
+# before (North Carolina). Each says which month a row in the sum holds.
+READ_FACTS_KEPT = frozenset({*LATER_REPORT, "reportmonth_mismatch"})
 # How a row's figure is built from what the source prints, which some of a state's rows carry and
 # others not: each row's page says it, not the state's month table.
 ROW_COMPUTATION = frozenset({"derived"})
@@ -1107,7 +1113,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
                 # state's month is then treated as one.
-                if f not in ROW_FACTS_KEPT and (carriers[m][f] == 1 or f in ROW_COMPUTATION or (f == WITHHELD_FLAG and m in held)):
+                if f not in ROW_FACTS_KEPT | READ_FACTS_KEPT and (carriers[m][f] == 1 or f in ROW_COMPUTATION
+                                                                  or (f == WITHHELD_FLAG and m in held)):
                     unprinted.append(phrase)
                     continue
             if phrase is not None:
