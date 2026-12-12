@@ -885,7 +885,7 @@ NOTE = "The source files this page links to are kept in an archive that opens la
 
 def _links(**kw):
     args = {"code_repository": "https://github.com/nathancrtr/snap-county-panel", "code_commit": CODE_SHA, "code_changed": [],
-            "archive_repository": "https://github.com/nathancrtr/snap-county-panel-archive.git", "archive_commit": ARCHIVE_SHA,
+            "archive_repository": "https://github.com/nathancrtr/snap-county-panel-sources.git", "archive_commit": ARCHIVE_SHA,
             "archive_files": {"ny/2026-12-03/dq6j-8u8z.csv", "ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
             "linked": {"data/raw/ny/2026-12-03/dq6j-8u8z.csv", "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx"},
             "archive_note": NOTE}
@@ -894,12 +894,12 @@ def _links(**kw):
 
 def test_the_links_name_the_archive_at_the_commit_the_build_read_and_the_code_at_the_commit_it_was_made_from():
     block, missing = _links()
-    assert block == {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+    assert block == {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
                      "code": CODE, "archive_note": NOTE}
     assert missing == []
     # The archive's commit is the one given, not a branch: another commit, another address.
     other = "0" * 40
-    assert _links(archive_commit=other)[0]["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{other}/"
+    assert _links(archive_commit=other)[0]["archive"] == f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{other}/"
     # The build never says it is the deploy; deploy-site.sh adds that to its own copy.
     assert "deployed" not in block
 
@@ -916,7 +916,7 @@ def test_the_methods_link_names_the_build_s_commit_never_a_branch():
     # say; outside git there is no commit at all. The archive's address does not depend on it.
     for kw in ({"code_changed": ["src/snap_panel/site/data.py"]}, {"code_changed": None}, {"code_commit": None, "code_changed": None}):
         block = _links(**kw)[0]
-        assert block["code"] is None and block["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/", kw
+        assert block["code"] is None and block["archive"] == f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/", kw
 
 
 def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_address():
@@ -1095,7 +1095,7 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkey
     # (a checkout with tracked changes builds from no commit and gives no address).
     git = lambda d, *a: subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True, check=True).stdout.strip()
     links = manifest_doc["links"]
-    assert links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{git(commands.RAW_DIR, 'rev-parse', 'HEAD')}/"
+    assert links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{git(commands.RAW_DIR, 'rev-parse', 'HEAD')}/"
     clean = not git(commands.REPO_ROOT, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all")
     head = git(commands.REPO_ROOT, "rev-parse", "HEAD")
     assert links["code"] == (f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/" if clean else None)

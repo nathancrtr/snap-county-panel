@@ -23,8 +23,8 @@
 #   - site/ has no change against HEAD, and HEAD is on origin;
 #   - data/site/built-from.json names HEAD, so the data is what the code at
 #     HEAD builds (scripts/refresh-site-data.sh writes it);
-#   - data/site/manifest.json's links name the archive on GitHub at the commit
-#     HEAD pins, and the code repository at HEAD, where the page's source-file
+#   - data/site/manifest.json's links name the archive on GitHub
+#     (nathancrtr/snap-county-panel-sources) at the commit HEAD pins, and the code repository at HEAD, where the page's source-file
 #     and methods links go;
 #   - --production only: HEAD is origin/main.
 # --dry-run assembles the upload directory, prints its path and size, and

@@ -149,10 +149,14 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   rebuilt from raw. `data/raw/` is the archive, because state sites move:
   committed from 2026-10-02 in the private history this repository was
   started from (663 MB by 2026-10-13), and since
-  2026-10-29 its own repository, `nathancrtr/snap-county-panel-archive`,
-  mounted here as a git submodule so a clone of the code is small and the
-  archive keeps its own append-only history. A commit on `main` pins the
-  archive commit it was built against. The archive's files and the one
+  2026-10-29 its own repository, mounted here as a git submodule so a
+  clone of the code is small and the archive keeps its own append-only
+  history. That repository is `nathancrtr/snap-county-panel-sources`, its
+  history filtered in December 2026 from `nathancrtr/snap-county-panel-archive`,
+  which stays private and holds files the panel does not read. A commit on
+  `main` pins the archive commit it was built against; a pin made before
+  the move names a commit of the private repository, and the archive's
+  `history/commit-map-2026-12.txt` gives its commit in the public one. The archive's files and the one
   record-level North Carolina workbook are in no commit here.
 - An inventory row is `verified=false` until someone opens the source.
 

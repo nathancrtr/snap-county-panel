@@ -78,7 +78,7 @@ def _dry_run(tmp_path: Path, repo: Path, links: dict | None):
 
 def test_a_deploy_needs_the_code_repository_at_head_and_the_archive_at_the_commit_head_pins(tmp_path):
     repo, head = _checkout(tmp_path)
-    right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+    right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
              "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"}
     r = _dry_run(tmp_path, repo, right)
     assert r.returncode == 0 and "built from" in r.stdout, r.stderr
@@ -89,14 +89,16 @@ def test_a_deploy_needs_the_code_repository_at_head_and_the_archive_at_the_commi
                   {**right, "code": right["code"].replace(head, "0" * 40)},
                   {**right, "code": right["code"].replace(head, ARCHIVE_SHA)},
                   {**right, "archive": right["archive"].replace(ARCHIVE_SHA, "0" * 40)},
-                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, head)}):
+                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, head)},
+                  # the private repository the public archive was filtered from
+                  {**right, "archive": right["archive"].replace("-sources/", "-archive/")}):
         r = _dry_run(tmp_path, repo, links)
         assert r.returncode == 1 and "links do not name" in r.stderr, (links, r.stderr)
 
 
 def test_the_upload_says_it_is_the_deploy_and_the_checkout_does_not(tmp_path):
     repo, head = _checkout(tmp_path)
-    links = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+    links = {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
              "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"}
     r = _dry_run(tmp_path, repo, links)
     assert r.returncode == 0, r.stderr
