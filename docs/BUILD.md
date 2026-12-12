@@ -123,11 +123,18 @@ uv run snap-panel fetch tx && uv run snap-panel parse tx
 uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its options
 ```
 
-Three sites refuse the project's downloads. For Arizona's bulletins,
-Minnesota's landing page, and Maine's Data & Reports page and monthly
-reports, download the files in a browser into `data/import/az/`,
-`data/import/mn/` or `data/import/me/` and run `snap-panel import az` (or
-`mn`, or `me`), which moves them into the archive.
+Five sources are archived from files a person saves in a browser: three
+sites refuse the project's downloads, and two (Michigan's and Hawaii's)
+forbid scripts in their terms of use (decided 2026-12-11). For Arizona's
+bulletins, Minnesota's landing page, Maine's Data & Reports page and monthly
+reports, Michigan's Green Book search listing and Green Books, and Hawaii's
+SNAP page, media listings and summaries, save the files into
+`data/import/<st>/` and run `snap-panel import <st>` (`az`, `mn`, `me`, `mi`
+or `hi`), which moves them into the archive. Arizona, Maine, Michigan and
+Hawaii have no `fetch` command. `import mi` and `import hi` say what to save
+when the folder is empty and, after an import, name what the listings hold
+that is not yet archived; `docs/sources/mi.md` and `docs/sources/hi.md`,
+*Hand import*, give the details.
 
 A weekly job on the maintainer's machine (Mondays at 07:00) runs `fetch` for
 Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia: five sources whose pages

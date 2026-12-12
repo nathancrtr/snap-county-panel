@@ -79,7 +79,8 @@ because `in` is a Python keyword) one with partial months.
    newest stored copy of the same URL is logged and not stored again. Where
    a site refuses scripts, a person downloads the files in a browser and
    `snap-panel import <st>` moves them into the archive (Arizona,
-   Minnesota and Maine do this).
+   Minnesota, Maine, Michigan and Hawaii do this; Michigan's and Hawaii's
+   terms of use forbid scripts).
 4. **The parser.** `src/snap_panel/parse/<st>.py` reads the archived files
    into long rows. It refuses rather than guesses: a moved header, a label
    it does not know or a count that is not a whole number raises

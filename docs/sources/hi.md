@@ -3,7 +3,8 @@
 Checked 2026-10-15 UTC (evening of 2026-10-14 US). Checked again 2026-12-04 UTC, when the
 source was first archived: the landing page, both media listings and every summary they list
 from SFY 2020 (project agent, all 200, no challenge from Cloudflare). In the panel from
-2026-12-04.
+2026-12-04. Archived by hand import from 2026-12-11, because Hawaii's terms of use forbid
+access by scripts (*Hand import*, at the end).
 
 **Result: monthly SNAP persons, households and benefits by branch, published
 by the SNAP agency, October 2019 to September 2026 with three gaps (May and
@@ -92,18 +93,18 @@ Decisions (2026-12-04):
   each month is read: the edition posted last, by the listing's `modified` date, then the
   archive date. April 2020 is the one month two readable editions print differently.
 - **The category columns are not parsed**; they are read only to check each table.
-- **The source is to join the weekly scheduled fetch** (decided 2026-12-03; pending, tracked
-  in issue #7). A fetch downloads a summary only when its address is new to the fetch log or
-  the listing dates its last modification after its last fetch, and names each one it passes
-  over.
+- **The source is to join the weekly scheduled fetch** (decided 2026-12-03; superseded
+  2026-12-11, when the scripted fetch was replaced by a hand import, *Hand import*). The
+  import names each listed summary whose address has no archived copy or whose listing dates
+  its last modification after its last archiving, which is what the fetch used to download.
 
 What the parser names (`parse/hi.py`), each stopping the parse if it changes:
 
 - `NOT_A_SUMMARY`: `wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf` is DHS's financial
   and compliance audit for the year to June 30, 2022, 126 pages; December 2022 is in the BESSD
   site's file of the same name. The copy archived on 2026-12-04, before this was known, stays
-  in the archive and is not read. The fetch names the address in its output and does not
-  download it (`fetch/hi.py` `NOT_SUMMARIES`).
+  in the archive and is not read. The import refuses it by its archived name, and reads the
+  name the two files share as the BESSD site's summary (`fetch/hi.py` `NOT_SUMMARIES`).
 - `REVISED`: April 2020, whose Kauai Branch GA issuance the SFY 2020 summary of June 2020
   prints as 474,410 and that of July 2020 as 47,410 (section 6). An edition that prints any
   other month differently from the edition posted before it stops the parse, because the year
@@ -160,11 +161,12 @@ What the parser names (`parse/hi.py`), each stopping the parse if it changes:
   (`2021/05/SFY-2021-SUMMARY.pdf`) and SFY 2022 (`2022/12/SFY-2022-SUMMARY.pdf`), and the two
   listings named 49 files as summaries from SFY 2020 on (37 on the main site, 12 on the BESSD
   site), every one answering 200: 48 summaries and DHS's 2022 audit, posted on the main site
-  as `SFY-2023-SUMMARY-dec.pdf`. `fetch hi` archived the two listings and all 49 that day. It
-  now passes over the audit and downloads a summary only when its address is new or the
-  listing dates it after its last fetch. It reads the landing page without storing it,
-  because Cloudflare's per-request tokens change its bytes on every request, and stops if the
-  page links a summary the listings do not name.
+  as `SFY-2023-SUMMARY-dec.pdf`. `fetch hi` archived the two listings and all 49 that day.
+  It then passed over the audit and downloaded a summary only when its address was new or the
+  listing dated it after its last fetch, and it read the landing page without storing it,
+  because Cloudflare's per-request tokens change its bytes on every request, stopping if the
+  page linked a summary the listings did not name. The hand import replaced it on 2026-12-11
+  (*Hand import*).
 
 ## 2. Format
 
@@ -285,7 +287,8 @@ assistance category.
 
 ## 6. Hazards
 
-- **Fetching:** every request with the project agent returned 200 (pages,
+- **Fetching** (superseded 2026-12-11 by the hand import; no code requests hawaii.gov now):
+  every request with the project agent returned 200 (pages,
   REST API, all files); the browser agent was not needed. Pages carry
   Cloudflare's email-obfuscation links (`/cdn-cgi/l/email-protection`) but no
   challenge was served.
@@ -392,3 +395,55 @@ and the months must print in fiscal order; the category columns are not emitted.
 5. Measures: `persons`, `households`, `benefits_usd` from TOTAL; optionally
    `persons_snap_only` / `households_snap_only` from NPA. Watch the April 2023
    category break.
+
+## Hand import (2026-12-11)
+
+Decided 2026-12-11: Hawaii's statewide terms of use
+(https://portal.ehawaii.gov/page/terms-of-use/) forbid access "through any automated means
+(including … scripts …)" without a written agreement, so a person saves the files in a
+browser and `snap-panel import hi` archives them (`fetch/hi.py`). No code requests a
+hawaii.gov page or file. The archive of 2026-12-04, fetched with the project agent, is kept
+as it is.
+
+What a person saves into `data/import/hi/`, all in one sitting:
+
+- **The SNAP page** (https://humanservices.hawaii.gov/bessd/snap/), as HTML, in every
+  import. It must link a summary, and every summary it links from SFY 2020 must be one the
+  listings name, the check the fetch ran so that a file posted under a name the listings'
+  search misses stops the import. It is archived as `snap.html` (the fetch only read it); a
+  browser's save differs from the last on every visit, so each import stores one. `parse hi`
+  does not read it.
+- **Both media listings, as JSON, in every import**, from the addresses in `LISTINGS`
+  (`search=SFY&per_page=100` on the main site and on the BESSD site). Each is told apart by
+  its content, the uploads folder every upload it lists sits under, so its saved name does
+  not matter; it is logged against its site's address and archived as
+  `media-<site>.json`, as the fetch did, and refused if it lists 100 uploads, the page's
+  maximum.
+- **The summaries** the listings name that are new or modified: after each import, `import
+  hi` names every listed summary not yet archived in its listed form, with its archived
+  name and address.
+
+How each summary is addressed and dated:
+
+- **Its URL is the upload the listings in the same drop name.** A browser saves a summary
+  under its address's last segment, and five uploads share `SFY-2026-SUMMARY.xls`
+  (four folders on the main site and one on BESSD's), so the name alone may not say which.
+  A name shared by several listed uploads is read as the one of them not yet archived in
+  its listed form: its address has no archived copy, or the listing dates its last change
+  (`modified_gmt`) at or after its last archiving (`fetched_at`), the rule the fetch used.
+  When that is not exactly one, the import stops and names the archived-form names
+  (`<site>-<YYYY>-<MM>_<name>`); a summary saved under one of those is that upload. A name
+  no listed summary from SFY 2020 has stops the import before anything moves.
+- **Its posting date is the listing's `modified`**, read by `parse hi` from the archived
+  listings, as before. The listings have to be in the same drop as the summaries because
+  that date is only true of the moment they were saved.
+- **The vintage is the import's date**, with agent `import` and status 0. An import's
+  `fetched_at` is when it ran, not when the browser saved the files, which is why the saves
+  and the import belong to one sitting: a file replaced after it was saved and before the
+  import would look archived to the next one. A second import on one day stops before
+  anything moves if a listing or the page changed in between, since a vintage is never
+  overwritten.
+
+Against the archive of 2026-12-04 an import of the two listings, the page and
+`SFY-2027-SUMMARY-1.xls` logs the listings and the summary as unchanged and names nothing
+left to save (tried on a scratch copy, 2026-12-11). `parse hi` reads what it read before.

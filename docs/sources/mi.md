@@ -14,6 +14,12 @@ below FNA throughout. Table 24 counts those "eligible to receive benefits for th
 month"; the cause is unconfirmed. The 84 units (83 counties and `mi:unassigned`, no county)
 sum exactly to Entire State, and adults plus children equal recipients in every row.
 
+The Green Books are archived by hand import since 2026-12-11 (decided that day), because
+michigan.gov's policies forbid automated access; the scripted fetch before it reached the
+site only through the archiver's browser-agent fallback (section 6). A person saves the
+search listing and the Green Books in a browser and `snap-panel import mi` archives them
+(*Hand import*, below). `parse mi` reads the whole archive, the newest copy of each month.
+
 ## 1. Index and file discovery
 
 - Index: https://www.michigan.gov/mdhhs/inside-mdhhs/reports-stats/green-book ("Green Book", breadcrumb "Green Book Filtered Search Page"), linked from https://www.michigan.gov/mdhhs/inside-mdhhs/reports-stats . The served HTML holds no file links: the list is a Sitecore SXA search component that loads results by script.
@@ -49,7 +55,7 @@ The FAP county figures also appear in Table 1 (recipients) and Table 2 (cases, r
 
 ## 6. Hazards
 
-- Fetch: Akamai (`server: AkamaiGHost`) answers 403 "Access Denied" to the project agent on every michigan.gov path tried (the index, the search JSON, the PDFs, with or without `rev`). It also refuses `curl/8.5.0` and `python-httpx/0.27.0`. Bisecting the agent: it refuses any agent containing `github` (`snap-county-panel/0.1 (github.com/nathancrtr/snap-county-panel)` 403; `snap-county-panel/0.1 (research archive)` and `snap-county-panel/0.1 (nathancrtr)` 200). A Linux Chrome agent and the archiver's own Mac Chrome `BROWSER_AGENT` both get 200 on the index, the search JSON and the PDFs, so `archive.download`'s fallback works unchanged; every Michigan fetch will be logged with the browser agent.
+- Fetch (superseded 2026-12-11 by the hand import; no code requests michigan.gov now): Akamai (`server: AkamaiGHost`) answers 403 "Access Denied" to the project agent on every michigan.gov path tried (the index, the search JSON, the PDFs, with or without `rev`). It also refuses `curl/8.5.0` and `python-httpx/0.27.0`. Bisecting the agent: it refuses any agent containing `github` (`snap-county-panel/0.1 (github.com/nathancrtr/snap-county-panel)` 403; `snap-county-panel/0.1 (research archive)` and `snap-county-panel/0.1 (nathancrtr)` 200). A Linux Chrome agent and the archiver's own Mac Chrome `BROWSER_AGENT` both get 200 on the index, the search JSON and the PDFs, so `archive.download`'s fallback works unchanged; every Michigan fetch will be logged with the browser agent.
 - The index is script-driven; scraping the HTML finds nothing. Use the search JSON, and keep the GUIDs read from the archived index page rather than hard-coded, since a site rebuild would change them.
 - Definitions: the measures count those eligible for the report month. The FNA comparison below suggests this is narrower than FNA's count, by a margin that changes over time.
 - First look against FNA (`data/interim/fns_state_monthly.parquet`, vintage 2026-10-02, data as of 2026-09-11): July 2025 recipients 1,401,257 against FNA persons 1,524,920 (ratio 0.919), cases 750,767 against households 811,802 (0.925), payments against benefits 0.984. January 2023: persons 0.974, households 0.976, benefits 0.958. June 2026 (from the Trend Report): persons 1,262,920 against 1,328,896 (0.950), households 676,087 against 706,139 (0.957). All three months fall outside the 2% tolerance on persons and households, and the gap is widest of the three at the baseline. Cause unconfirmed.
@@ -89,7 +95,9 @@ Page 77 runs to Gratiot, page 78 Hillsdale to Montcalm, page 79 Montmorency to W
 ## Pipeline notes (2026-10-13)
 
 Built: `fetch/mi.py`, `crosswalk/mi.py`,
-`parse/mi.py`, `commands/mi.py`, `tests/test_mi.py`.
+`parse/mi.py`, `commands/mi.py`, `tests/test_mi.py`. (The scripted fetch
+described here was replaced by the hand import on 2026-12-11; see *Hand
+import*. The listing checks it describes are the import's.)
 
 **Archive.** All 44 Green Books from January 2023 to August 2026 were
 archived on 2026-10-13 under `data/raw/mi/2026-10-13/`, 156.7 MB with the
@@ -167,3 +175,61 @@ the candidate for the level difference, and FNA's July and October figures
 for the spikes. Neither is confirmed by a document; ask MDHHS what Table 24
 counts and FNA what its Michigan July figure holds. The Trend Report
 revision check (section 6) was not run.
+
+## Hand import (2026-12-11)
+
+Decided 2026-12-11: michigan.gov's policies forbid automated access, and the
+scripted fetch reached the site only with the archiver's browser agent, so a
+person saves the files in a browser and `snap-panel import mi` archives them
+(`fetch/mi.py`). No code requests michigan.gov. The archive as it stood (three
+fetches, 2026-10-13, 2026-10-24 and 2026-12-03, every line with the browser
+agent) is kept as it is.
+
+What a person saves into `data/import/mi/`:
+
+- **The search listing, as JSON, in every import.** The address is the one
+  the archived index page's search component gives, with a page size of 500;
+  `snap-panel import mi` run with an empty drop folder prints it. The import
+  refuses a listing that returns fewer results than its `Count` or that skips
+  a month from January 2023 to its newest, as the fetch did.
+- **The Green Books**, under the names a browser gives them
+  (`2026_10_GreenBook.pdf`), any or all of those the listing names from
+  January 2023.
+- **The index page**, saved as HTML, only when the archive holds none or the
+  site has rebuilt its search component (new GUIDs).
+
+How each file is addressed and dated:
+
+- **A Green Book's URL is the one the listing in the same drop gives it**,
+  with its `?rev=` hash, which the browser's save name drops. That is the
+  address the fetch logged, so a Green Book saved again unchanged is logged
+  with `stored: false` against its earlier copy, and a re-upload, which
+  changes the hash, is a new URL and a new copy. A name the listing does not
+  give a Green Book from January 2023 on (`2026_10_GreenBook (1).pdf`, an
+  earlier month, a file from elsewhere) stops the import before anything
+  moves. The listing has to be in the same drop because the hash is only
+  true of the moment the listing was saved: a Green Book read against an
+  older listing could be logged under a hash it no longer has.
+- **Its month is the listing's link text** ("Green Book - DHS-Pub-67 October
+  2026"), put on the archived name as `<YYYY-MM>_`, as the fetch did. The
+  parser checks it against the month Table 24 prints.
+- **The listing is logged against the search address** built from the index
+  page in the drop or else the newest archived one. That is the address the
+  person was told to open; the import cannot see what the browser's address
+  bar held, and checks the content instead (every result returned, every
+  month present).
+- **The vintage is the import's date**, `fetch_date` and `fetched_at` as for
+  every import, with agent `import` and status 0. A second import on one day
+  stops before anything moves, since the listing's bytes (which carry query
+  timings) differ on every save and a vintage is never overwritten.
+
+`parse mi` reads every archived Green Book, the newest copy of each month
+(the latest fetch date that logged it), as Arizona's parse does, because an
+import holds only the months saved that day and the one-fetch rule
+(`files_in_vintage`) would refuse it. It refuses a month missing between the
+first and the last archived, since the listing has no gap and a gap in the
+archive is a month never imported. On the archive of 2026-12-03 it reads the
+same 46 files, with the same vintages and hashes, as the one-fetch rule did.
+After an import, `import mi` names each Green Book the newest archived
+listing gives an address that no archived copy has (a month not yet saved,
+or a re-upload).

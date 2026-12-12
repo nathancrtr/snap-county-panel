@@ -1,4 +1,10 @@
-"""Hawaii: DHS BESSD's "SNAP Monthly Participation" summaries, one cumulative file per state fiscal year.
+"""Hawaii: DHS BESSD's "SNAP Monthly Participation" summaries, one cumulative file per state fiscal year, archived by hand import.
+
+Hawaii's statewide terms of use (https://portal.ehawaii.gov/page/terms-of-use/)
+forbid access "through any automated means (including ... scripts ...)"
+without a written agreement, so since 2026-12-11 a person saves the files in
+a browser into data/import/hi/ and `snap-panel import hi` archives them
+(decided 2026-12-11). Nothing here touches the network.
 
 The summary for a state fiscal year (July to June) is uploaded again as months
 are added, usually under a new path (`wp-content/uploads/2025/11/SFY-2026-SUMMARY.xls`,
@@ -7,37 +13,53 @@ was replaced on 2026-10-09), and for SFY 2020 to 2024 also as one-month
 files (`SFY-2023-SUMMARY-may.pdf`). The landing page links only the newest
 file of each year. Every upload is listed, with the date it was last
 replaced, by the WordPress media API of the two sites the files live on, the
-main DHS site and the BESSD sub-site. So each fetch archives both listings
-and every summary they list for SFY 2020 (July 2019 to June 2020, which holds
-October 2019, the panel's first month) and later that it has not fetched since
-the upload was last modified (ruling of 2026-12-04: every vintage the listing
-offers is archived; the parser keeps the newest copy of each month).
+main DHS site and the BESSD sub-site (LISTINGS). The parser dates each
+edition by the listing's `modified`, so the listings are pipeline inputs.
+Every summary they list for SFY 2020 (July 2019 to June 2020, which holds
+October 2019, the panel's first month) and later is archived (ruling of
+2026-12-04: every vintage the listing offers is archived; the parser keeps
+the newest copy of each month).
 
 A summary is an upload whose file name says SUMMARY or Partic and names one
 year from 20xx, the state fiscal year; the year is the only one in the name in
 every upload so far (`SFY-may-2020-SUMMARY.pdf` is SFY 2020). A summary name
-with no year or two years stops the fetch.
+with no year or two years stops the import.
 
-The landing page is read and not stored: its bytes change on every request
-(Cloudflare's per-request tokens and the obfuscated email links), so it would
-be stored again every week while saying nothing the listings do not. It is
-read to check that every summary it links from SFY_FIRST on is one the
-listings name, so a file uploaded under a name the filter misses stops the
-fetch instead of being passed over.
+Every import holds three saves made in one sitting, with any summaries
+beside them: the landing page and both media listings. Accepted, and nothing
+else:
 
-Archived names carry the site and the upload folder (`main-2025-11_SFY-2026-SUMMARY.xls`,
-`bessd-2026-08_SFY-2027-SUMMARY.xls`), since one fiscal year's file sits under one name in
-several folders.
+- A name ending `.html` or `.htm` is the landing page (LANDING_URL). It must
+  link a summary, and every summary it links from SFY_FIRST on must be one
+  the listings in the drop name, so a file uploaded under a name the filter
+  misses stops the import instead of being passed over. Archived as
+  LANDING_FILENAME; the parser does not read it.
+- A name ending `.json` is a media listing. Its site is the one every
+  upload it lists sits under (UPLOADS), and it must list fewer than 100,
+  the page's maximum. Logged against that site's address in LISTINGS, the
+  address the person opens, and archived as `media-<site>.json`.
+- Any other name is a summary, a PDF, xls or xlsx. A name in the archived
+  form `<site>-<YYYY>-<MM>_<name>` is the upload at that site, folder and
+  name. A name as the browser saves it (the address's last segment) is the
+  one upload of that name the listings in the drop name from SFY_FIRST on;
+  when several share it, as `SFY-2026-SUMMARY.xls` does in five folders, it
+  is the one of them not yet archived in its listed form (`unarchived`), and
+  when that is not exactly one the import stops and names the archived-form
+  names to save it under instead. Either way the upload must be listed, and
+  it is logged against its address and archived in the archived form,
+  since one fiscal year's file sits under one name in several folders.
 
-A summary is downloaded only when its address is new to the fetch log, or the listing's
-`modified_gmt` for it is not before the last fetch of that address (`fetched_at`, UTC), or
-the archived copy is not on disk. An upload replaced in place gets a new modified date (the
-SFY 2027 file of `bessd/files/2026/08/` did on 2026-10-09), so an unchanged file is not
-downloaded again; the fetch names each one it passes over. The archive's own dedupe still
-stores nothing when the bytes downloaded are the same.
+An upload is not yet archived in its listed form when its address has no
+archived copy on disk, or the listing's `modified_gmt` for it is not before
+the last fetch of that address (`fetched_at`, UTC), the rule the scripted
+fetch used to skip unchanged files. An import's `fetched_at` is when it
+ran, not when the browser saved the file, so save and import in one sitting.
+The import names, when it is done, every listed summary still not archived
+in its listed form.
 
 NOT_SUMMARIES names a listed upload that is not a summary though its name says so. It is
-named in the fetch's output and not downloaded: data/raw holds pipeline inputs only.
+refused by the import and is no candidate for a saved name: data/raw holds pipeline inputs
+only.
 """
 
 from __future__ import annotations
@@ -51,14 +73,14 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin, urlparse
 
-import httpx
-
-from snap_panel.fetch.archive import FetchRecord, archive, download, filename_from_url, latest_archived, read_log
+from snap_panel.fetch.archive import FetchRecord, filename_from_url, latest_archived, read_log
+from snap_panel.fetch.importer import import_planned, pending_files, same_day_collisions
 from snap_panel.fetch.wayback import RefusedBytes, require_magic
-from snap_panel.paths import RAW_DIR, REPO_ROOT
+from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "hi"
 LANDING_URL = "https://humanservices.hawaii.gov/bessd/snap/"
+LANDING_FILENAME = "snap.html"
 # site -> the media listing; search=SFY matches every summary's title so far, and per_page=100 is WordPress's maximum.
 LISTINGS = {
     "main": "https://humanservices.hawaii.gov/wp-json/wp/v2/media?search=SFY&per_page=100",
@@ -66,8 +88,9 @@ LISTINGS = {
 }
 # site -> the path prefix its uploads are served under
 UPLOADS = {"main": "/wp-content/uploads/", "bessd": "/bessd/files/"}
+HOST = "https://humanservices.hawaii.gov"
 SFY_FIRST = 2020
-# url -> what the upload is. Listed under a summary's name and not one, so not downloaded. The copy
+# url -> what the upload is. Listed under a summary's name and not one, so not imported. The copy
 # archived on 2026-12-04, before this was known, stays in the archive (parse.hi NOT_A_SUMMARY).
 NOT_SUMMARIES = {
     "https://humanservices.hawaii.gov/wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf":
@@ -171,45 +194,181 @@ def _utc(stamp: str) -> dt.datetime:
     return t.replace(tzinfo=dt.timezone.utc) if t.tzinfo is None else t
 
 
-def fetch_hi(
+def listing_site(data: bytes) -> str:
+    """The site a saved media listing is of: the one whose uploads folder holds every upload it lists."""
+    _require_listing(data)
+    items = json.loads(data)
+    if not items:
+        raise ValueError("a media listing that lists nothing")
+    sites = set()
+    for item in items:
+        site = next((s for s, prefix in UPLOADS.items() if item["source_url"].startswith(HOST + prefix)), None)
+        if site is None:
+            raise ValueError(f"a media listing naming {item['source_url']}, under neither site's uploads")
+        sites.add(site)
+    if len(sites) != 1:
+        raise ValueError(f"a media listing naming uploads of both sites ({', '.join(sorted(sites))})")
+    return sites.pop()
+
+
+def unarchived(u: Upload, history: list[FetchRecord], repo_root: Path) -> bool:
+    """True when the upload has no archived copy on disk, or the listing dates its last change at or after its last fetch."""
+    last = latest_archived(history, SOURCE_ID, u.url)
+    return last is None or not (repo_root / last.path).exists() or _utc(u.modified_gmt) >= _utc(last.fetched_at)
+
+
+def is_landing_save(path: Path) -> bool:
+    return path.suffix.lower() in (".html", ".htm")
+
+
+def is_listing_save(path: Path) -> bool:
+    return path.suffix.lower() == ".json"
+
+
+def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date) -> dict[Path, tuple[str, str]]:
+    """Each file's URL and archived name, or ValueError naming every file that cannot be archived.
+
+    Nothing is moved here; `import_hi` moves the files only when this returns."""
+    problems: list[str] = []
+    plan: dict[Path, tuple[str, str]] = {}
+    uploads: list[Upload] = []
+    sites: dict[str, Path] = {}
+    for p in [p for p in files if is_listing_save(p)]:
+        data = p.read_bytes()
+        try:
+            site = listing_site(data)
+            listed = summaries(data, site)
+        except (ValueError, RuntimeError) as e:
+            problems.append(f"{p.name}: {e}")
+            continue
+        if site in sites:
+            problems.append(f"{p.name}: a second {site} media listing, beside {sites[site].name}; keep one")
+            continue
+        sites[site] = p
+        uploads += listed
+        plan[p] = (LISTINGS[site], f"media-{site}.json")
+    absent = [site for site in LISTINGS if site not in sites]
+    if absent:
+        problems.append("every import needs both media listings, saved in the same sitting as the summaries beside them; "
+                        "not in the drop folder: " + ", ".join(f"{site} ({LISTINGS[site]})" for site in absent))
+    pages = [p for p in files if is_landing_save(p)]
+    if len(pages) != 1:
+        problems.append(f"{len(pages)} saved pages{' (' + ', '.join(p.name for p in pages) + ')' if pages else ''}; "
+                        f"every import needs the SNAP page, {LANDING_URL}, saved once")
+    for p in pages[:1] if len(pages) == 1 else []:
+        try:
+            linked = landing_summaries(p.read_bytes().decode("utf-8", errors="replace"))
+        except RuntimeError as e:
+            problems.append(f"{p.name}: {e}")
+            continue
+        if not linked:
+            problems.append(f"{p.name}: links no summary; not the SNAP page ({LANDING_URL}), or a challenge page saved in its place")
+            continue
+        unlisted = linked - {u.url for u in uploads}
+        if unlisted and not absent:
+            problems.append(f"{p.name}: the SNAP page links summaries the media listings do not name: {sorted(unlisted)}")
+            continue
+        plan[p] = (LANDING_URL, LANDING_FILENAME)
+    if uploads and not any(u.sfy == SFY_FIRST for u in uploads) and not absent:
+        problems.append(f"the media listings name no SFY {SFY_FIRST} summary; the listings changed")
+    by_archived = {u.filename: u for u in uploads}
+    by_saved: dict[str, list[Upload]] = {}
+    for u in uploads:
+        if u.url not in NOT_SUMMARIES:
+            by_saved.setdefault(filename_from_url(u.url), []).append(u)
+    history = read_log(raw_dir / "fetch_log.jsonl")
+    repo_root = raw_dir.parents[1]
+    for p in files:
+        if is_listing_save(p) or is_landing_save(p):
+            continue
+        if absent:
+            continue  # named above: a summary is read only against both listings
+        u = by_archived.get(p.name)
+        if u is None:
+            named = by_saved.get(p.name, [])
+            if len(named) > 1:
+                named = [n for n in named if unarchived(n, history, repo_root)]
+                if len(named) != 1:
+                    choices = ", ".join(n.filename for n in by_saved[p.name])
+                    which = ("every one of them is archived in its listed form, so it need not be saved; remove it, or"
+                             if not named else f"{len(named)} of them are not yet archived in their listed form;")
+                    problems.append(f"{p.name}: the listings name {len(by_saved[p.name])} uploads of that name and {which} "
+                                    f"rename it to the one it is: {choices}")
+                    continue
+            if not named:
+                problems.append(f"{p.name}: not the name of a summary the media listings name from SFY {SFY_FIRST} "
+                                "(a second download renamed by the browser, or a file from elsewhere)")
+                continue
+            u = named[0]
+        if u.url in NOT_SUMMARIES:
+            problems.append(f"{p.name}: {u.url} is not a summary ({NOT_SUMMARIES[u.url]})")
+            continue
+        try:
+            SUMMARY_FILE(p.read_bytes())
+        except RefusedBytes as e:
+            problems.append(f"{p.name}: {e} (a challenge page saves as HTML under the summary's name)")
+            continue
+        twin = next((q for q, (url, _) in plan.items() if url == u.url), None)
+        if twin is not None:
+            problems.append(f"{p.name}: the same upload as {twin.name}, {u.filename}; keep one")
+            continue
+        plan[p] = (u.url, u.filename)
+    problems += same_day_collisions(plan, raw_dir / SOURCE_ID / fetch_date.isoformat())
+    if problems:
+        raise ValueError("; ".join(problems))
+    return plan
+
+
+def check_import(data: bytes) -> None:
+    """A summary's bytes, a media listing, or a page that links a summary."""
+    if data.lstrip()[:1] == b"[":
+        _require_listing(data)
+        return
+    try:
+        SUMMARY_FILE(data)
+        return
+    except RefusedBytes:
+        pass
+    if not landing_summaries(data.decode("utf-8", errors="replace")):
+        raise ValueError("neither a summary, a media listing nor the SNAP page")
+
+
+def import_hi(
     *,
+    import_dir: Path | None = None,
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
-    client: httpx.Client | None = None,
-    log: Callable[[str], None] = print,
+    log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive both media listings and every summary they list from SFY_FIRST on that is new or
-    modified since its last fetch; `log` hears of each upload passed over."""
+    """Archive the saved listings, landing page and summaries in the drop folder; refuse all of them if any one cannot be archived.
+
+    The listings go first, so a fault partway never leaves a summary archived
+    without the listing that dates it."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
-    own = client is None
-    client = client or httpx.Client(follow_redirects=True, timeout=120.0)
-    try:
-        records: list[FetchRecord] = []
-        uploads: list[Upload] = []
-        for site, url in LISTINGS.items():
-            rec = archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=f"media-{site}.json", client=client, check=_require_listing)
-            records.append(rec)
-            uploads += summaries((raw_dir.parents[1] / rec.path).read_bytes(), site)
-        resp, _ = download(LANDING_URL, client=client)
-        resp.raise_for_status()
-        unlisted = landing_summaries(resp.text) - {u.url for u in uploads}
-        if unlisted:
-            raise RuntimeError(f"Hawaii's SNAP page links summaries the media listings do not name: {sorted(unlisted)}")
-        if not any(u.sfy == SFY_FIRST for u in uploads):
-            raise RuntimeError(f"Hawaii media listings name no SFY {SFY_FIRST} summary; the listings changed")
-        history = read_log(raw_dir / "fetch_log.jsonl")
-        repo_root = raw_dir.parents[1] if raw_dir.name == "raw" and raw_dir.parent.name == "data" else REPO_ROOT
-        for u in uploads:
-            if u.url in NOT_SUMMARIES:
-                log(f"{SOURCE_ID}: not a summary, not downloaded: {u.url} ({NOT_SUMMARIES[u.url]})")
-                continue
-            last = latest_archived(history, SOURCE_ID, u.url)
-            if last is not None and (repo_root / last.path).exists() and _utc(u.modified_gmt) < _utc(last.fetched_at):
-                log(f"{SOURCE_ID}: unchanged, not downloaded: {u.filename} (listed as modified {u.modified_gmt} UTC, "
-                    f"fetched {last.fetched_at})")
-                continue
-            records.append(archive(SOURCE_ID, u.url, raw_dir=raw_dir, fetch_date=fetch_date, filename=u.filename, client=client, check=SUMMARY_FILE))
-        return records
-    finally:
-        if own:
-            client.close()
+    files = pending_files(SOURCE_ID, import_dir)
+    if not files:
+        return []
+    plan = plan_import(files, raw_dir=raw_dir, fetch_date=fetch_date)
+    return import_planned(
+        SOURCE_ID, plan, check=check_import, import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log,
+        order=lambda p: (not is_listing_save(p), not is_landing_save(p), p.name),
+    )
+
+
+def unarchived_message(raw_dir: Path = RAW_DIR) -> str:
+    """The summaries the newest archived listings name from SFY_FIRST that are not yet archived in their listed form."""
+    history = read_log(raw_dir / "fetch_log.jsonl")
+    repo_root = raw_dir.parents[1]
+    uploads: list[Upload] = []
+    for site, url in LISTINGS.items():
+        rec = latest_archived(history, SOURCE_ID, url)
+        if rec is None:
+            return f"{SOURCE_ID}: no {site} media listing archived"
+        uploads += summaries((repo_root / rec.path).read_bytes(), site)
+    uploads = [u for u in uploads if u.url not in NOT_SUMMARIES]
+    left = [u for u in uploads if unarchived(u, history, repo_root)]
+    if not left:
+        return f"{SOURCE_ID}: every summary the newest media listings name from SFY {SFY_FIRST} is archived in its listed form ({len(uploads)})"
+    return (f"{SOURCE_ID}: {len(left)} of the {len(uploads)} summaries the newest media listings name from SFY {SFY_FIRST} "
+            f"{'is' if len(left) == 1 else 'are'} not yet archived in {'its' if len(left) == 1 else 'their'} listed form: "
+            + ", ".join(f"{u.filename} (modified {u.modified_gmt} UTC, {u.url})" for u in left))

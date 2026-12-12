@@ -1,13 +1,14 @@
 import datetime as dt
 import io
 import json
+import re
 from pathlib import Path
 
-import httpx
 import openpyxl
 import pytest
 import xlrd
 
+from snap_panel import cli
 from snap_panel.crosswalk.hi import MAUI_BRANCH_UNIT, build_hi_crosswalk, combined_members
 from snap_panel.fetch import hi as fetch_hi
 from snap_panel.parse import hi
@@ -607,7 +608,7 @@ def test_xlsx_refuses_cells_that_are_not_counts_or_blank_in_part():
         _read_xlsx(_xlsx(lambda b: setattr(b["AUG 2025"].cell(8, 2), "value", None)))
 
 
-# --- the fetch -----------------------------------------------------------------------------------
+# --- the listings and names --------------------------------------------------------------------
 
 
 def test_the_listings_name_the_summaries():
@@ -643,106 +644,6 @@ def test_a_summary_name_must_carry_one_year():
         fetch_hi.sfy_of("SFY-2025-2026-SUMMARY.xls")
     with pytest.raises(RuntimeError, match="names no year"):
         fetch_hi.sfy_of("Partic-WCAG.xlsx")
-
-
-LANDING = '<a href="https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls">SFY 2027</a>' \
-          '<a href="https://humanservices.hawaii.gov/wp-content/uploads/2020/06/SFY-2019-SUMMARY.pdf">SFY 2019</a>'
-
-
-def _client(landing: str, served: dict[str, bytes] | None = None, asked: list[str] | None = None,
-            listings: dict[str, bytes] | None = None):
-    """The fixture listings (or `listings`, by site), the landing page, and any file; `asked`
-    collects the files requested."""
-    def handler(req: httpx.Request) -> httpx.Response:
-        url = str(req.url)
-        for site, listing in fetch_hi.LISTINGS.items():
-            if url == listing:
-                return httpx.Response(200, content=(listings or {}).get(site) or (HI / f"media-{site}.json").read_bytes())
-        if url == fetch_hi.LANDING_URL:
-            return httpx.Response(200, text=landing)
-        if asked is not None:
-            asked.append(url)
-        if served and url in served:
-            return httpx.Response(200, content=served[url])
-        return httpx.Response(200, content=b"%PDF-1.4 " + url.encode())
-    return httpx.Client(transport=httpx.MockTransport(handler))
-
-
-AUDIT = "https://humanservices.hawaii.gov/wp-content/uploads/2023/03/SFY-2023-SUMMARY-dec.pdf"
-
-
-def test_fetch_archives_every_summary_and_not_the_audit(tmp_path):
-    raw = tmp_path / "data" / "raw"
-    said, asked = [], []
-    recs = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(LANDING, asked=asked), log=said.append)
-    assert len(recs) == 2 + 48 and all(r.stored for r in recs)
-    assert recs[0].path.endswith("hi/2026-12-04/media-main.json")
-    # The audit posted under a summary's name is listed, named in the output, and neither asked for nor stored.
-    assert AUDIT in fetch_hi.NOT_SUMMARIES and AUDIT in {u.url for u in fetch_hi.summaries((HI / "media-main.json").read_bytes(), "main")}
-    assert AUDIT not in asked and AUDIT not in {r.url for r in recs}
-    assert [s for s in said if AUDIT in s] == [f"hi: not a summary, not downloaded: {AUDIT} ({fetch_hi.NOT_SUMMARIES[AUDIT]})"]
-    assert not (raw / "hi" / "2026-12-04" / "main-2023-03_SFY-2023-SUMMARY-dec.pdf").exists()
-
-
-def test_fetch_downloads_only_what_is_new_or_modified(tmp_path):
-    raw = tmp_path / "data" / "raw"
-    recs = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 4), client=_client(LANDING), log=lambda s: None)
-    # A week later the listings are the same: no summary is asked for, and each is named.
-    said, asked = [], []
-    again = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 11), client=_client(LANDING, asked=asked), log=said.append)
-    assert asked == [] and [r.url for r in again] == list(fetch_hi.LISTINGS.values())
-    assert sum("unchanged, not downloaded" in s for s in said) == 48
-    # Then one upload is replaced in place after it was fetched, and one is posted at a new address.
-    replaced = "https://humanservices.hawaii.gov/bessd/files/2026/08/SFY-2027-SUMMARY.xls"
-    new = "https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls"
-    fetched = next(r.fetched_at for r in recs if r.url == replaced)
-    later = (dt.datetime.fromisoformat(fetched) + dt.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%S")
-    items = json.loads((HI / "media-bessd.json").read_bytes())
-    item = next(i for i in items if i["source_url"] == replaced)
-    item["modified_gmt"] = later
-    items.append(dict(item, source_url=new, modified_gmt=later))
-    asked = []
-    third = fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 18), log=lambda s: None,
-                              client=_client(LANDING, {replaced: b"\xd0\xcf\x11\xe0 replaced"}, asked, {"bessd": json.dumps(items).encode()}))
-    assert sorted(asked) == sorted([replaced, new])
-    assert {r.url: r.stored for r in third if r.url in (replaced, new)} == {replaced: True, new: True}
-    # An upload listed as modified before its last fetch whose archived copy is gone is asked for again.
-    march = "https://humanservices.hawaii.gov/wp-content/uploads/2023/04/SFY-2023-SUMMARY-mar.pdf"
-    (tmp_path / next(r.path for r in recs if r.url == march)).unlink()
-    asked = []
-    fetch_hi.fetch_hi(raw_dir=raw, fetch_date=dt.date(2026, 12, 25), log=lambda s: None, client=_client(LANDING, asked=asked))
-    assert asked == [march]
-
-
-def test_fetch_refuses_a_linked_summary_the_listings_do_not_name(tmp_path):
-    landing = LANDING + '<a href="https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">SFY 2027</a>'
-    with pytest.raises(RuntimeError, match="SFY-2027-SUMMARY-2.xls"):
-        fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4), client=_client(landing))
-
-
-def test_the_landing_check_reads_relative_links():
-    html = ('<a href="/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">SFY 2027</a>'
-            "<a href='../files/2026/10/SFY-2027-SUMMARY-1.xls'>SFY 2027</a>"
-            '<a href="http://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx">SFY 2026</a>'
-            '<a href="/wp-content/uploads/2020/06/SFY-2019-SUMMARY.pdf">SFY 2019</a>')
-    assert fetch_hi.landing_summaries(html) == {
-        "https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls",
-        "https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls",
-        "https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx",
-    }
-
-
-def test_fetch_refuses_a_summary_linked_by_a_relative_address_the_listings_do_not_name(tmp_path):
-    landing = LANDING + '<a href="/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">SFY 2027</a>'
-    with pytest.raises(RuntimeError, match="SFY-2027-SUMMARY-2.xls"):
-        fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4), client=_client(landing), log=lambda s: None)
-
-
-def test_fetch_refuses_bytes_that_are_no_summary(tmp_path):
-    url = "https://humanservices.hawaii.gov/wp-content/uploads/2026/06/Partic-SFY-2026-WCAG.xlsx"
-    with pytest.raises(Exception, match="expected a PDF, xls or xlsx summary"):
-        fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4),
-                          client=_client(LANDING, {url: b"<html>Just a moment...</html>"}))
 
 
 def test_pdf_refuses_a_page_missing_a_table(pdf_a_pages):
@@ -786,7 +687,176 @@ def test_a_listing_must_be_one_and_whole(tmp_path):
         fetch_hi.summaries(full, "main")
 
 
-def test_fetch_refuses_listings_without_sfy_2020(tmp_path, monkeypatch):
+# --- the hand import -----------------------------------------------------------------------------
+
+DAY = dt.date(2026, 12, 11)
+FILES = "https://humanservices.hawaii.gov/bessd/files/"
+UPLOADS = "https://humanservices.hawaii.gov/wp-content/uploads/"
+MAIN = (HI / "media-main.json").read_bytes()  # as archived on 2026-12-04
+BESSD = (HI / "media-bessd.json").read_bytes()
+LANDING = ('<a href="https://humanservices.hawaii.gov/bessd/files/2026/10/SFY-2027-SUMMARY-1.xls">SFY 2027</a>'
+           '<a href="https://humanservices.hawaii.gov/wp-content/uploads/2020/06/SFY-2019-SUMMARY.pdf">SFY 2019</a>').encode()
+XLS_BYTES = b"\xd0\xcf\x11\xe0 an xls"
+SAVES = {"media.json": MAIN, "media (1).json": BESSD, "SNAP _ Department of Human Services.html": LANDING}  # the three saves every import holds
+# Read off the listings by eye: the five uploads named SFY-2026-SUMMARY.xls.
+SFY_2026 = ["bessd-2026-02_SFY-2026-SUMMARY.xls", "main-2025-09_SFY-2026-SUMMARY.xls", "main-2025-11_SFY-2026-SUMMARY.xls",
+            "main-2025-12_SFY-2026-SUMMARY.xls", "main-2026-03_SFY-2026-SUMMARY.xls"]
+
+
+def _drop(tmp_path: Path, files: dict[str, bytes]) -> tuple[Path, Path]:
+    drop = tmp_path / "data" / "import" / "hi"
+    drop.mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (drop / name).write_bytes(data)
+    return drop, tmp_path / "data" / "raw"
+
+
+def test_import_archives_the_listings_the_page_then_each_summary_against_its_address(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert [(r.path, r.url) for r in recs] == [
+        ("data/raw/hi/2026-12-11/media-bessd.json", "https://humanservices.hawaii.gov/bessd/wp-json/wp/v2/media?search=SFY&per_page=100"),
+        ("data/raw/hi/2026-12-11/media-main.json", "https://humanservices.hawaii.gov/wp-json/wp/v2/media?search=SFY&per_page=100"),
+        ("data/raw/hi/2026-12-11/snap.html", "https://humanservices.hawaii.gov/bessd/snap/"),
+        ("data/raw/hi/2026-12-11/bessd-2026-10_SFY-2027-SUMMARY-1.xls", FILES + "2026/10/SFY-2027-SUMMARY-1.xls"),
+    ]
+    assert all(r.user_agent == "import" and r.status == 0 and r.stored for r in recs)
+    assert (raw / "hi/2026-12-11/bessd-2026-10_SFY-2027-SUMMARY-1.xls").read_bytes() == XLS_BYTES
+    assert list(drop.iterdir()) == []
+
+
+def test_a_name_several_uploads_share_is_the_one_not_yet_archived(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2026-SUMMARY.xls": XLS_BYTES})
+    with pytest.raises(ValueError, match=re.escape("SFY-2026-SUMMARY.xls: the listings name 5 uploads of that name and 5 of them are not yet "
+                                                   "archived in their listed form; rename it to the one it is: " + ", ".join(SFY_2026))):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert (drop / "SFY-2026-SUMMARY.xls").exists() and not (raw / "fetch_log.jsonl").exists()
+    # Saved under its archived name, each is the upload that name gives.
+    (drop / "SFY-2026-SUMMARY.xls").unlink()
+    for name in SFY_2026[:4]:
+        (drop / name).write_bytes(XLS_BYTES + name.encode())
+    recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert [r.url for r in recs[3:]] == [FILES + "2026/02/SFY-2026-SUMMARY.xls", UPLOADS + "2025/09/SFY-2026-SUMMARY.xls",
+                                         UPLOADS + "2025/11/SFY-2026-SUMMARY.xls", UPLOADS + "2025/12/SFY-2026-SUMMARY.xls"]
+    # Now one of the five is not yet archived, and the name is read as that one.
+    _drop(tmp_path, {**SAVES, "SFY-2026-SUMMARY.xls": XLS_BYTES})
+    recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert (recs[-1].url, recs[-1].path) == (UPLOADS + "2026/03/SFY-2026-SUMMARY.xls", "data/raw/hi/2026-12-12/main-2026-03_SFY-2026-SUMMARY.xls")
+
+
+def test_the_misposted_audit_is_refused_and_its_name_read_as_the_summary_it_shadows(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "main-2023-03_SFY-2023-SUMMARY-dec.pdf": b"%PDF audit"})
+    with pytest.raises(ValueError, match="SFY-2023-SUMMARY-dec.pdf is not a summary .DHS's financial and compliance audit"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    (drop / "main-2023-03_SFY-2023-SUMMARY-dec.pdf").rename(drop / "SFY-2023-SUMMARY-dec.pdf")
+    assert fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)[-1].url == FILES + "2023/03/SFY-2023-SUMMARY-dec.pdf"
+
+
+@pytest.mark.parametrize("name, data, match", [
+    ("SFY-2027-SUMMARY-1 (1).xls", XLS_BYTES, "not the name of a summary the media listings name from SFY 2020"),
+    ("SFY-2019-SUMMARY.pdf", b"%PDF", "not the name of a summary"),
+    ("SFY-2027-SUMMARY.xls", b"<html>Just a moment...</html>", "expected a PDF, xls or xlsx summary"),
+    ("bessd-2026-10_SFY-2027-SUMMARY-1.xls", XLS_BYTES, "the same upload as SFY-2027-SUMMARY-1.xls"),
+    ("media (2).json", BESSD, "a second bessd media listing, beside media .1..json; keep one"),
+    ("snap.htm", LANDING, "2 saved pages"),
+])
+def test_a_name_or_file_it_does_not_recognize_stops_the_import_before_anything_moves(tmp_path, name, data, match):
+    files = {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES, name: data}
+    drop, raw = _drop(tmp_path, files)
+    with pytest.raises(ValueError, match=match):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert sorted(p.name for p in drop.iterdir()) == sorted(files)
+    assert not (raw / "fetch_log.jsonl").exists()
+
+
+def _without(name: str) -> dict[str, bytes]:
+    return {k: v for k, v in SAVES.items() if k != name}
+
+
+def _listing(*urls: str) -> bytes:
+    return json.dumps([{"source_url": u, "modified": "2026-01-01T00:00:00", "modified_gmt": "2026-01-01T10:00:00"} for u in urls]).encode()
+
+
+@pytest.mark.parametrize("files, match", [
+    (_without("media (1).json"), r"every import needs both media listings.*not in the drop folder: bessd \(https://humanservices.hawaii.gov/bessd/wp-json"),
+    (_without("SNAP _ Department of Human Services.html"), "0 saved pages; every import needs the SNAP page"),
+    ({**SAVES, "SNAP _ Department of Human Services.html": LANDING + b'<a href="/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls">'},
+     "the SNAP page links summaries the media listings do not name: .'https://humanservices.hawaii.gov/bessd/files/2026/12/SFY-2027-SUMMARY-2.xls'"),
+    ({**SAVES, "SNAP _ Department of Human Services.html": b"<html>Just a moment...</html>"}, "links no summary; not the SNAP page"),
+    ({**SAVES, "media (1).json": b'{"code": "rest_no_route"}'}, "media .1..json: not a media listing"),
+    ({**SAVES, "media (1).json": _listing(FILES + "2026/10/SFY-2027-SUMMARY-1.xls", UPLOADS + "2026/06/x.pdf")}, "uploads of both sites"),
+    ({**SAVES, "media (1).json": _listing(*(f"{FILES}2026/01/x{i}.pdf" for i in range(100)))}, "a second page may hold more"),
+])
+def test_an_import_without_both_listings_and_the_page_that_agrees_with_them_is_refused(tmp_path, files, match):
+    drop, raw = _drop(tmp_path, {**files, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    with pytest.raises(ValueError, match=match):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert len(list(drop.iterdir())) == len(files) + 1
+
+
+def test_listings_without_sfy_2020_are_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_hi, "SFY_FIRST", 2028)
-    with pytest.raises(RuntimeError, match="name no SFY 2028 summary"):
-        fetch_hi.fetch_hi(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 4), client=_client(""))
+    drop, raw = _drop(tmp_path, SAVES)
+    with pytest.raises(ValueError, match="the media listings name no SFY 2028 summary"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+
+
+def test_a_file_archived_today_with_other_bytes_is_refused_before_anything_moves(tmp_path):
+    drop, raw = _drop(tmp_path, SAVES)
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    lines = (raw / "fetch_log.jsonl").read_text()
+    _drop(tmp_path, {**SAVES, "media.json": MAIN + b" "})
+    with pytest.raises(ValueError, match="media.json: media-main.json was archived today with other bytes; import it tomorrow"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert (raw / "fetch_log.jsonl").read_text() == lines
+
+
+def test_the_import_names_what_the_listings_hold_that_is_not_yet_archived(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert fetch_hi.unarchived_message(raw).startswith("hi: 47 of the 48 summaries the newest media listings name from SFY 2020 are not yet "
+                                                       "archived in their listed form: ")
+    # The SFY 2027 file replaced in place after it was imported is named again; its name, shared with
+    # the newer upload beside it, reads as that one only while the other is archived.
+    items = json.loads(BESSD)
+    item = next(i for i in items if i["source_url"] == FILES + "2026/10/SFY-2027-SUMMARY-1.xls")
+    item["modified_gmt"] = "2099-01-01T00:00:00"
+    _drop(tmp_path, {**SAVES, "media (1).json": json.dumps(items).encode()})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    msg = fetch_hi.unarchived_message(raw)
+    assert "48 of the 48" in msg and "bessd-2026-10_SFY-2027-SUMMARY-1.xls (modified 2099-01-01T00:00:00 UTC" in msg
+    assert fetch_hi.unarchived_message(tmp_path / "empty" / "data" / "raw") == "hi: no main media listing archived"
+
+
+def test_the_command_imports_and_names_what_is_left(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+
+    drop, raw = _drop(tmp_path, {})
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    assert cli.main(["import", "hi"]) == 1
+    assert "nothing in data/import/hi/; save the SNAP page (https://humanservices.hawaii.gov/bessd/snap/)" in capsys.readouterr().err
+    _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    assert cli.main(["import", "hi"]) == 0
+    assert "hi: 47 of the 48 summaries" in capsys.readouterr().out
+    _drop(tmp_path, {"stray.xls": XLS_BYTES})
+    assert cli.main(["import", "hi"]) == 1
+    err = capsys.readouterr().err
+    assert "every import needs both media listings" in err and "nothing was archived" in err and (drop / "stray.xls").exists()
+    with pytest.raises(SystemExit) as e:
+        cli.main(["fetch", "hi"])
+    assert e.value.code == 2
+
+
+def test_parse_reads_no_landing_page_as_a_summary(tmp_path, monkeypatch):
+    from snap_panel.commands import hi as cmd
+
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS.read_bytes()})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    monkeypatch.setattr(cmd, "RAW_DIR", raw)
+    monkeypatch.setattr(cmd, "REPO_ROOT", tmp_path)
+    seen = []
+    monkeypatch.setattr(hi, "parse_editions", lambda eds: (seen.extend(eds), ([], {}))[1])
+    monkeypatch.setattr(cmd, "report", lambda source_id, rows: 0)
+    assert cli.main(["parse", "hi"]) == 0
+    assert [(e.name, e.posted) for e in seen] == [("bessd-2026-10_SFY-2027-SUMMARY-1.xls", "2026-10-09T12:49:41")]
