@@ -111,8 +111,8 @@ FLAGS: dict[str, tuple[str, str]] = {
     "effective_month_disputed": ("event", "Louisiana's Department of Health has published this month's closures two ways. Its file of December 2025, like the Department of Children and Family Services' copies, prints for September and October 2025 the figures its file of July 2026 prints for October and November; its November 2025 figures are in no month of the July file, and the July file's September 2025 figures are in no earlier copy. The panel reads the July file. Which dating is right is not known."),
     # pair
     "fns_gap": ("pair", "Persons or households differ from FNA's state figure by more than 2 percent this month. The `fns_` flags keep the agency's former initials (the Food and Nutrition Service, now the Food and Nutrition Administration)."),
-    "fns_partial": ("pair", "The state's month is incomplete, so its sum is not compared with FNA."),
-    "fns_missing": ("pair", "The state has reported the month and FNA has not yet."),
+    "fns_partial": ("pair", "The state's month is incomplete, or no row has a value for the measure that month, so its sum is not compared with FNA."),
+    "fns_missing": ("pair", "The state has reported the month and FNA's files do not hold it, because FNA has not yet published it or the month is before October 2019, where FNA's series begins."),
     "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows (Ohio's read from its statewide row, the only one with dollars), are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
