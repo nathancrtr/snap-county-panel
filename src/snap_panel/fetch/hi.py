@@ -361,8 +361,15 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
         archived = urls_of.get(digest, set())
         # Another save in this drop with these bytes for another upload counts as that upload's copy,
         # unless --same-bytes admits it, in which case it is the one that carries the note.
+        peers = {v.filename for q, v, d in saves if d == digest and v.url != u.url}
         alongside = {v.url for q, v, d in saves if d == digest and v.url != u.url and v.filename not in admitted}
         elsewhere = (archived | alongside) - {u.url}
+        if u.filename in admitted and peers and not elsewhere:
+            # Every save with these bytes is named, so none is left as the plain copy.
+            used.add(u.filename)
+            problems.append(f"{p.name}: --same-bytes names every save with these bytes "
+                            f"({', '.join(sorted(peers | {u.filename}))}); name all but one, which is filed as the plain copy")
+            continue
         if elsewhere and u.url not in archived:
             if u.filename not in admitted:
                 problems.append(f"{p.name}: its bytes are the archived copy of {', '.join(sorted(elsewhere))}, not of {u.url}, so it "
