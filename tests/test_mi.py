@@ -516,3 +516,25 @@ def test_parse_mi_takes_no_allow_fewer():
     with pytest.raises(SystemExit) as e:
         cli.main(["parse", "mi", "--allow-fewer"])
     assert e.value.code == 2
+
+
+def test_an_unchanged_green_book_under_a_new_rev_needs_same_bytes(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF july"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    relisted = SEARCH.read_bytes().replace(b"2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f", b"2025_07_GreenBook.pdf?rev=b")
+    _drop(tmp_path, {"search.json": relisted, "2025_07_GreenBook.pdf": b"%PDF july"})
+    with pytest.raises(ValueError, match=re.escape(
+            f"2025_07_GreenBook.pdf: its bytes are the archived copy of 2025-07 at {JULY_2025}, an earlier upload, and the listing now "
+            f"gives {GREEN_BOOK}2025_07_GreenBook.pdf?rev=b; download it again from that link, and if the bytes are the same, the new "
+            "rev is the same file: import it with --same-bytes 2025-07")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    with pytest.raises(ValueError, match="--same-bytes 2025-08: no save in the drop folder"):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12), same_bytes=["2025-07", "2025-08"])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    assert cli.main(["import", "mi", "--same-bytes", "2025-07"]) == 0
+    rec = read_log(raw / "fetch_log.jsonl")[-1]
+    assert (rec.url, rec.stored, rec.note) == (GREEN_BOOK + "2025_07_GreenBook.pdf?rev=b", True, f"bytes equal the archived copy at {JULY_2025}")
+

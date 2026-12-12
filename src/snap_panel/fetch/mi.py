@@ -33,8 +33,10 @@ accepted, and nothing else:
   JSON gives it, `?rev=` and all, the address the scripted fetch logged, so
   a Green Book saved again unchanged is not stored again. Its bytes must be
   no archived copy of another address for the same month (a copy saved
-  before a re-upload, filed under the new `?rev=`), and when its address is
-  archived, they must be that copy's. Archived as
+  before a re-upload, filed under the new `?rev=`), unless `--same-bytes
+  <YYYY-MM>` says the new rev is the same file, which the log line's `note`
+  then records; and when its address is archived, they must be that copy's.
+  Archived as
   `<YYYY-MM>_<saved name>`, the month from the JSON's link text; the parser
   checks it against the month printed on Table 24.
 
@@ -50,7 +52,7 @@ import html
 import json
 import re
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable
 from urllib.parse import quote, urljoin
 
 from snap_panel.fetch.archive import FetchRecord, filename_from_url, read_log, sha256_of
@@ -180,11 +182,18 @@ def archived_search_url(raw_dir: Path = RAW_DIR) -> str | None:
     return search_url(search_properties(index.read_text(encoding="utf-8", errors="replace"))) if index else None
 
 
-def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date) -> dict[Path, tuple[str, str]]:
-    """Each file's URL and archived name, or ValueError naming every file that cannot be archived.
+def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date,
+                same_bytes: Iterable[str] = ()) -> tuple[dict[Path, tuple[str, str]], dict[Path, str]]:
+    """Each file's URL and archived name, and the log notes of the saves `same_bytes` admits; or
+    ValueError naming every file that cannot be archived.
 
-    Nothing is moved here; `import_mi` moves the files only when this returns."""
+    `same_bytes` holds months (YYYY-MM) whose Green Book may equal an archived copy at another
+    address (MDHHS gave an unchanged file a new `?rev=`). Nothing is moved here; `import_mi`
+    moves the files only when this returns."""
     problems: list[str] = []
+    notes: dict[Path, str] = {}
+    admitted = set(same_bytes)
+    used: set[str] = set()
     plan: dict[Path, tuple[str, str]] = {}
     pages = [p for p in files if is_index_save(p)]
     searches = [p for p in files if is_search_save(p)]
@@ -246,19 +255,26 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
         same_month = copies.get(month, [])
         stale = sorted({url for url, sha in same_month if sha == digest and url != address})
         if stale:
-            problems.append(f"{p.name}: its bytes are the archived copy of {month} at {', '.join(stale)}, an earlier upload; "
-                            f"the listing now gives {address}, so save the Green Book again")
-            continue
+            if month not in admitted:
+                problems.append(f"{p.name}: its bytes are the archived copy of {month} at {', '.join(stale)}, an earlier upload, and "
+                                f"the listing now gives {address}; download it again from that link, and if the bytes are the same, "
+                                f"the new rev is the same file: import it with --same-bytes {month}")
+                continue
+            used.add(month)
+            notes[p] = f"bytes equal the archived copy at {', '.join(stale)}"
         held = {sha for url, sha in same_month if url == address}
         if held and digest not in held:
             problems.append(f"{p.name}: {address} is archived with other bytes; a `?rev=` names one upload, so this file "
                             "was saved from another")
             continue
         plan[p] = (address, archive_filename(month, address))
+    if reports:
+        problems += [f"--same-bytes {month}: no save in the drop folder is that month's Green Book with an earlier upload's bytes; "
+                     "drop the option" for month in sorted(admitted - used)]
     problems += same_day_collisions(plan, raw_dir / SOURCE_ID / fetch_date.isoformat())
     if problems:
         raise ValueError("; ".join(problems))
-    return plan
+    return plan, notes
 
 
 def check_import(data: bytes) -> None:
@@ -277,6 +293,7 @@ def import_mi(
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
     log: Callable[[str], None] = lambda msg: None,
+    same_bytes: Iterable[str] = (),
 ) -> list[FetchRecord]:
     """Archive the saved index page, search JSON and Green Books in the drop folder; refuse all of them if any one cannot be archived.
 
@@ -286,10 +303,10 @@ def import_mi(
     files = pending_files(SOURCE_ID, import_dir)
     if not files:
         return []
-    plan = plan_import(files, raw_dir=raw_dir, fetch_date=fetch_date)
+    plan, notes = plan_import(files, raw_dir=raw_dir, fetch_date=fetch_date, same_bytes=same_bytes)
     return import_planned(
         SOURCE_ID, plan, check=check_import, import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log,
-        order=lambda p: (not is_index_save(p), not is_search_save(p), p.name),
+        order=lambda p: (not is_index_save(p), not is_search_save(p), p.name), notes=notes,
     )
 
 

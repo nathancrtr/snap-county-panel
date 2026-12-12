@@ -405,7 +405,8 @@ browser and `snap-panel import hi` archives them (`fetch/hi.py`). No code reques
 hawaii.gov page or file. The archive of 2026-12-04, fetched with the project agent, is kept
 as it is.
 
-What a person saves into `data/import/hi/`, all in one sitting:
+What a person saves into `data/import/hi/`, all in one sitting, the page and the listings
+first and the summaries after them (*What is left to save*, below, says why):
 
 - **The SNAP page** (https://humanservices.hawaii.gov/bessd/snap/), as HTML, in every
   import. It must link a summary, and every summary it links from SFY 2020 must be one the
@@ -435,9 +436,15 @@ How each summary is addressed and dated:
   2026-12-11, where the first version of the import read a shared name as the upload not
   yet archived). `SFY-2023-SUMMARY-dec.pdf` is shared too, with DHS's audit. A summary whose
   bytes are an archived copy of another upload and of no copy of its own stops the import,
-  as saved from the wrong link; the bytes archived at two addresses (two such pairs on
-  2026-12-04) are a copy of each. A name no listed summary from SFY 2020 has stops the
-  import before anything moves.
+  since it may have been saved from the wrong link; the bytes archived at two addresses (two
+  such pairs on 2026-12-04) are a copy of each. BESSD has posted one file at two addresses
+  before, so the refusal names an override: download the file again from its own upload's
+  link, and if the bytes are the same, run `import hi --same-bytes <archived-form name>`
+  (repeatable), which admits that save and writes "bytes equal the archived copy at <url>"
+  into its log line's `note`. An override that names no such save in the drop stops the
+  import. A summary replaced in place (new bytes at an archived address) needs nothing: the
+  archive stores the new bytes as a new copy. A name no listed summary from SFY 2020 has
+  stops the import before anything moves.
 - **Its posting date is the listing's `modified`**, read by `parse hi` from the archived
   listings, as before. The listings have to be in the same drop as the summaries because
   that date is only true of the moment they were saved.
@@ -447,10 +454,19 @@ How each summary is addressed and dated:
 - **What is left to save.** A listed summary is not yet archived in its listed form when
   its address has no archived copy, or when the listing in hand dates its last change
   (`modified_gmt`) other than the listing archived on the day of its newest copy did. That
-  compares two listings, so it does not depend on when the import ran: an upload replaced
-  after the browser saved it and before the import is named again by the next import. The
-  fetch compared the listing's date with its own `fetched_at`, which an import cannot use,
-  since its `fetched_at` is when it ran, not when the browser saved the file.
+  compares two listings, so it does not depend on when the import ran. The fetch compared
+  the listing's date with its own `fetched_at`, which an import cannot use, since its
+  `fetched_at` is when it ran, not when the browser saved the file. The rule holds only when
+  the listings are saved before the summaries. A summary saved first (bytes X, listed date
+  T0) and replaced before the listings are saved (bytes Y, T1) is filed beside T1, so the
+  next import takes X for Y and never names Y. Saved in that order, a summary replaced after
+  the listings were saved keeps T0 in the archive, and the next import names it. Nothing in
+  the drop says which was saved first, so the order is the person's to keep; `import hi`
+  says so when its folder is empty. A check on the files' modification times was considered
+  and not added (2026-12-11): what time a browser gives a saved file was not observed here,
+  and a tool that sets it from the server's `Last-Modified` (wget does by default, curl with
+  `-R`) would give every summary its upload time, earlier than any listing, so the check
+  would refuse correct saves; a copy between folders may keep or reset the time.
 
 Against the archive of 2026-12-04 an import of the two listings, the page and
 `SFY-2027-SUMMARY-1.xls` logs the listings and the summary as unchanged and names nothing

@@ -19,7 +19,8 @@ def import_(args: argparse.Namespace) -> int:
     from snap_panel.paths import IMPORT_DIR, RAW_DIR
 
     try:
-        records = import_mi(import_dir=IMPORT_DIR / SOURCE_ID, raw_dir=RAW_DIR, log=lambda m: print(m, file=sys.stderr))
+        records = import_mi(import_dir=IMPORT_DIR / SOURCE_ID, raw_dir=RAW_DIR, log=lambda m: print(m, file=sys.stderr),
+                            same_bytes=args.same_bytes or ())
     except PartialImport as e:
         print(f"import mi: {e}", file=sys.stderr)
         return 1
@@ -95,4 +96,8 @@ def register(fetch_sub, parse_sub, import_sub=None) -> None:
     p.add_argument("--vintage", help="read the archive as of this fetch date, YYYY-MM-DD; default all of it")
     p.set_defaults(func=parse)
     if import_sub is not None:
-        import_sub.add_parser("mi", help="Michigan: the Green Book search listing and the Green Books saved into data/import/mi/").set_defaults(func=import_)
+        i = import_sub.add_parser("mi", help="Michigan: the Green Book search listing and the Green Books saved into data/import/mi/")
+        i.add_argument("--same-bytes", action="append", metavar="YYYY-MM",
+                       help="admit this month's Green Book though its bytes equal the archived copy at an earlier rev: MDHHS gave "
+                            "the same file a new ?rev= (repeatable; the log line's note names the earlier address)")
+        i.set_defaults(func=import_)

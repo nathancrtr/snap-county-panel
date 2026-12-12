@@ -213,7 +213,13 @@ How each file is addressed and dated:
   reason a save whose bytes are an archived copy of the same month at
   another address (a copy saved before a re-upload, dropped with a listing
   that gives the new `?rev=`) stops the import, and so does a save whose
-  address is archived with other bytes (added in review, 2026-12-11).
+  address is archived with other bytes (added in review, 2026-12-11). When
+  MDHHS gives an unchanged file a new `?rev=`, saving it again gives the
+  same bytes, so the refusal names an override: download it again from the
+  listing's link, and if the bytes are the same, run `import mi --same-bytes
+  <YYYY-MM>` (repeatable), which admits that month's save and writes "bytes
+  equal the archived copy at <url>" into its log line's `note`. An override
+  that names no such save in the drop stops the import.
 - **Its month is the listing's link text** ("Green Book - DHS-Pub-67 October
   2026"), put on the archived name as `<YYYY-MM>_`, as the fetch did. The
   parser checks it against the month Table 24 prints.

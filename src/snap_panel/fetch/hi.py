@@ -49,16 +49,21 @@ else:
   address and archived in the archived form, since one fiscal year's file
   sits under one name in several folders. A summary whose bytes are an
   archived copy of another upload, and of no copy of its own, stops the
-  import too: it was saved from the wrong link.
+  import too, since it may have been saved from the wrong link, unless
+  `--same-bytes <archived-form name>` says the upload was posted again
+  unchanged; the log line's `note` then names the other address.
 
 An upload is not yet archived in its listed form when its address has no
 archived copy on disk, or the listing in hand dates its last change
 (`modified_gmt`) other than the listing archived beside its newest copy did
 (`archived_modified`). Comparing the two listings, not the listing with the
-import's `fetched_at`, keeps the rule from depending on when the import ran:
-an upload replaced between the browser's save and the import is named again
-by the next import. The import names, when it is done, every listed summary
-still not archived in its listed form.
+import's `fetched_at`, keeps the rule from depending on when the import ran.
+It holds only when the listings are saved before the summaries: a summary
+saved first and replaced before the listings were saved is filed beside the
+replacement's date, and the replacement is not named again. Nothing in the
+drop says which was saved first (see docs/sources/hi.md, *Hand import*).
+The import names, when it is done, every listed summary still not archived
+in its listed form.
 
 NOT_SUMMARIES names a listed upload that is not a summary though its name says so. It is
 refused by the import and is no candidate for a saved name: data/raw holds pipeline inputs
@@ -73,7 +78,7 @@ import re
 from dataclasses import dataclass
 from html import unescape
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable
 from urllib.parse import urljoin, urlparse
 
 from snap_panel.fetch.archive import FetchRecord, filename_from_url, latest_archived, read_log, sha256_of
@@ -259,11 +264,18 @@ def is_listing_save(path: Path) -> bool:
     return path.suffix.lower() == ".json"
 
 
-def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date) -> dict[Path, tuple[str, str]]:
-    """Each file's URL and archived name, or ValueError naming every file that cannot be archived.
+def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date,
+                same_bytes: Iterable[str] = ()) -> tuple[dict[Path, tuple[str, str]], dict[Path, str]]:
+    """Each file's URL and archived name, and the log notes of the saves `same_bytes` admits; or
+    ValueError naming every file that cannot be archived.
 
-    Nothing is moved here; `import_hi` moves the files only when this returns."""
+    `same_bytes` holds archived-form names whose bytes may equal another upload's archived copy
+    (an upload posted again unchanged at a new address). Nothing is moved here; `import_hi`
+    moves the files only when this returns."""
     problems: list[str] = []
+    notes: dict[Path, str] = {}
+    admitted = set(same_bytes)
+    used: set[str] = set()
     plan: dict[Path, tuple[str, str]] = {}
     uploads: list[Upload] = []
     sites: dict[str, Path] = {}
@@ -343,18 +355,26 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
             continue
         elsewhere = urls_of.get(sha256_of(data), set())
         if elsewhere and u.url not in elsewhere:
-            problems.append(f"{p.name}: its bytes are the archived copy of {', '.join(sorted(elsewhere))}, not of {u.url}; "
-                            "it was saved from another upload")
-            continue
+            if u.filename not in admitted:
+                problems.append(f"{p.name}: its bytes are the archived copy of {', '.join(sorted(elsewhere))}, not of {u.url}, so it "
+                                f"may have been saved from another upload's link; download it again from {u.url} itself, and if "
+                                f"the bytes are the same, the upload was posted again unchanged: import it with "
+                                f"--same-bytes {u.filename}")
+                continue
+            used.add(u.filename)
+            notes[p] = f"bytes equal the archived copy at {', '.join(sorted(elsewhere))}"
         twin = next((q for q, (url, _) in plan.items() if url == u.url), None)
         if twin is not None:
             problems.append(f"{p.name}: the same upload as {twin.name}, {u.filename}; keep one")
             continue
         plan[p] = (u.url, u.filename)
+    if not absent:
+        problems += [f"--same-bytes {name}: no save in the drop folder is that upload with another upload's bytes; drop the option"
+                     for name in sorted(admitted - used)]
     problems += same_day_collisions(plan, raw_dir / SOURCE_ID / fetch_date.isoformat())
     if problems:
         raise ValueError("; ".join(problems))
-    return plan
+    return plan, notes
 
 
 def check_import(data: bytes) -> None:
@@ -377,6 +397,7 @@ def import_hi(
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
     log: Callable[[str], None] = lambda msg: None,
+    same_bytes: Iterable[str] = (),
 ) -> list[FetchRecord]:
     """Archive the saved listings, landing page and summaries in the drop folder; refuse all of them if any one cannot be archived.
 
@@ -386,10 +407,10 @@ def import_hi(
     files = pending_files(SOURCE_ID, import_dir)
     if not files:
         return []
-    plan = plan_import(files, raw_dir=raw_dir, fetch_date=fetch_date)
+    plan, notes = plan_import(files, raw_dir=raw_dir, fetch_date=fetch_date, same_bytes=same_bytes)
     return import_planned(
         SOURCE_ID, plan, check=check_import, import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log,
-        order=lambda p: (not is_listing_save(p), not is_landing_save(p), p.name),
+        order=lambda p: (not is_listing_save(p), not is_landing_save(p), p.name), notes=notes,
     )
 
 

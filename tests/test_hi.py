@@ -865,7 +865,9 @@ def test_the_command_imports_and_names_what_is_left(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(paths, "RAW_DIR", raw)
     monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
     assert cli.main(["import", "hi"]) == 1
-    assert "nothing in data/import/hi/; save the SNAP page (https://humanservices.hawaii.gov/bessd/snap/)" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "nothing in data/import/hi/; from a browser, save there first the SNAP page (https://humanservices.hawaii.gov/bessd/snap/)" in err
+    assert "then the summaries they list" in err and "a summary saved before the listings is filed beside their dates" in err
     _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
     assert cli.main(["import", "hi"]) == 0
     assert "hi: 47 of the 48 summaries" in capsys.readouterr().out
@@ -940,3 +942,53 @@ def test_a_fault_after_the_first_file_says_the_import_stopped_partway(tmp_path, 
     assert cli.main(["import", "hi"]) == 1
     err = capsys.readouterr().err
     assert "the import stopped after archiving 1 of 3 files" in err and "nothing was archived" not in err
+
+
+SECOND = FILES + "2026/12/SFY-2027-SUMMARY-2.xls"  # a later upload of the same file, at a new address
+
+
+def _with_second_upload() -> bytes:
+    items = json.loads(BESSD)
+    first = next(i for i in items if i["source_url"] == FILES + "2026/10/SFY-2027-SUMMARY-1.xls")
+    return json.dumps(items + [dict(first, source_url=SECOND, modified="2026-12-10T09:00:00", modified_gmt="2026-12-10T19:00:00")]).encode()
+
+
+def test_an_upload_posted_again_unchanged_at_a_new_address_needs_same_bytes(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    day2 = {**SAVES, "media (1).json": _with_second_upload(), "SFY-2027-SUMMARY-2.xls": XLS_BYTES}
+    _drop(tmp_path, day2)
+    with pytest.raises(ValueError, match=re.escape(
+            f"SFY-2027-SUMMARY-2.xls: its bytes are the archived copy of {FILES}2026/10/SFY-2027-SUMMARY-1.xls, not of {SECOND}, so it "
+            f"may have been saved from another upload's link; download it again from {SECOND} itself, and if the bytes are the same, "
+            "the upload was posted again unchanged: import it with --same-bytes bessd-2026-12_SFY-2027-SUMMARY-2.xls")):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    # An override that names no such save is refused too, so the note is never written by mistake.
+    with pytest.raises(ValueError, match="--same-bytes main-2026-03_SFY-2026-SUMMARY.xls: no save in the drop folder"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12),
+                           same_bytes=["bessd-2026-12_SFY-2027-SUMMARY-2.xls", "main-2026-03_SFY-2026-SUMMARY.xls"])
+    assert sorted(p.name for p in drop.iterdir()) == sorted(day2)
+    [*_, rec] = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12),
+                                   same_bytes=["bessd-2026-12_SFY-2027-SUMMARY-2.xls"])
+    assert (rec.url, rec.path, rec.stored) == (SECOND, "data/raw/hi/2026-12-12/bessd-2026-12_SFY-2027-SUMMARY-2.xls", True)
+    assert rec.note == f"bytes equal the archived copy at {FILES}2026/10/SFY-2027-SUMMARY-1.xls"
+    # Saved again later, it is its own copy and needs no override.
+    _drop(tmp_path, {**day2})
+    [*_, again] = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 13))
+    assert (again.url, again.stored, again.note) == (SECOND, False, None)
+
+
+def test_the_command_passes_same_bytes(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    _drop(tmp_path, {**SAVES, "media (1).json": _with_second_upload(), "SFY-2027-SUMMARY-2.xls": XLS_BYTES})
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    assert cli.main(["import", "hi"]) == 1
+    assert "--same-bytes bessd-2026-12_SFY-2027-SUMMARY-2.xls" in capsys.readouterr().err
+    assert cli.main(["import", "hi", "--same-bytes", "bessd-2026-12_SFY-2027-SUMMARY-2.xls"]) == 0
+    from snap_panel.fetch.archive import read_log
+    assert read_log(raw / "fetch_log.jsonl")[-1].note == f"bytes equal the archived copy at {FILES}2026/10/SFY-2027-SUMMARY-1.xls"
+

@@ -15,7 +15,8 @@ def import_(args: argparse.Namespace) -> int:
     from snap_panel.paths import IMPORT_DIR, RAW_DIR
 
     try:
-        records = import_hi(import_dir=IMPORT_DIR / SOURCE_ID, raw_dir=RAW_DIR, log=lambda m: print(m, file=sys.stderr))
+        records = import_hi(import_dir=IMPORT_DIR / SOURCE_ID, raw_dir=RAW_DIR, log=lambda m: print(m, file=sys.stderr),
+                            same_bytes=args.same_bytes or ())
     except PartialImport as e:
         print(f"import hi: {e}", file=sys.stderr)
         return 1
@@ -23,8 +24,9 @@ def import_(args: argparse.Namespace) -> int:
         print(f"import hi: {e}; nothing was archived", file=sys.stderr)
         return 1
     if not records:
-        print(f"nothing in data/import/hi/; save the SNAP page ({LANDING_URL}), both media listings ({', '.join(LISTINGS.values())}) "
-              "and the summaries they list that are new or modified there from a browser", file=sys.stderr)
+        print(f"nothing in data/import/hi/; from a browser, save there first the SNAP page ({LANDING_URL}) and both media listings "
+              f"({', '.join(LISTINGS.values())}), then the summaries they list that are new or modified; a summary saved before the "
+              "listings is filed beside their dates, so a replacement posted in between would go unnoticed", file=sys.stderr)
         return 1
     print_records(records)
     print(unarchived_message(RAW_DIR))
@@ -61,4 +63,8 @@ def parse(args: argparse.Namespace) -> int:
 def register(fetch_sub, parse_sub, import_sub=None) -> None:
     parse_sub.add_parser("hi", help="Hawaii: every archived summary, the newest copy of each month").set_defaults(func=parse)
     if import_sub is not None:
-        import_sub.add_parser("hi", help="Hawaii: the SNAP page, both BESSD media listings and the summaries saved into data/import/hi/").set_defaults(func=import_)
+        i = import_sub.add_parser("hi", help="Hawaii: the SNAP page, both BESSD media listings and the summaries saved into data/import/hi/")
+        i.add_argument("--same-bytes", action="append", metavar="ARCHIVED_NAME",
+                       help="admit this summary (<site>-<YYYY>-<MM>_<name>) though its bytes equal another upload's archived copy: "
+                            "the upload was posted again unchanged (repeatable; the log line's note names the other address)")
+        i.set_defaults(func=import_)
