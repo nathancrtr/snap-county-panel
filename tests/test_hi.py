@@ -992,3 +992,22 @@ def test_the_command_passes_same_bytes(tmp_path, monkeypatch, capsys):
     from snap_panel.fetch.archive import read_log
     assert read_log(raw / "fetch_log.jsonl")[-1].note == f"bytes equal the archived copy at {FILES}2026/10/SFY-2027-SUMMARY-1.xls"
 
+
+
+def test_two_saves_in_one_drop_with_equal_bytes_for_two_uploads_need_same_bytes(tmp_path):
+    # 2026/03's file saved twice, once under 2025/11's name: the drop's own copy counts as archived.
+    files = {**SAVES, "main-2025-11_SFY-2026-SUMMARY.xls": XLS_BYTES, "main-2026-03_SFY-2026-SUMMARY.xls": XLS_BYTES}
+    drop, raw = _drop(tmp_path, files)
+    with pytest.raises(ValueError) as e:
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert (f"main-2025-11_SFY-2026-SUMMARY.xls: its bytes are the archived copy of {UPLOADS}2026/03/SFY-2026-SUMMARY.xls, "
+            f"not of {UPLOADS}2025/11/SFY-2026-SUMMARY.xls") in str(e.value)
+    assert (f"main-2026-03_SFY-2026-SUMMARY.xls: its bytes are the archived copy of {UPLOADS}2025/11/SFY-2026-SUMMARY.xls, "
+            f"not of {UPLOADS}2026/03/SFY-2026-SUMMARY.xls") in str(e.value)
+    assert sorted(p.name for p in drop.iterdir()) == sorted(files) and not (raw / "fetch_log.jsonl").exists()
+    # Naming one admits the pair: that one carries the note, the other is the plain copy.
+    recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY, same_bytes=["main-2025-11_SFY-2026-SUMMARY.xls"])
+    assert [(r.url, r.note) for r in recs[3:]] == [
+        (UPLOADS + "2025/11/SFY-2026-SUMMARY.xls", f"bytes equal the archived copy at {UPLOADS}2026/03/SFY-2026-SUMMARY.xls"),
+        (UPLOADS + "2026/03/SFY-2026-SUMMARY.xls", None),
+    ]

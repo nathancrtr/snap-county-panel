@@ -442,7 +442,9 @@ How each summary is addressed and dated:
   link, and if the bytes are the same, run `import hi --same-bytes <archived-form name>`
   (repeatable), which admits that save and writes "bytes equal the archived copy at <url>"
   into its log line's `note`. An override that names no such save in the drop stops the
-  import. A summary replaced in place (new bytes at an archived address) needs nothing: the
+  import. Another save in the same drop counts as an archived copy for this check, so one
+  file saved under two uploads' names stops the import unless the option names one of
+  them, which then carries the note (added in review, 2026-12-11). A summary replaced in place (new bytes at an archived address) needs nothing: the
   archive stores the new bytes as a new copy. A name no listed summary from SFY 2020 has
   stops the import before anything moves.
 - **Its posting date is the listing's `modified`**, read by `parse hi` from the archived

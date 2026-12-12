@@ -51,7 +51,9 @@ else:
   archived copy of another upload, and of no copy of its own, stops the
   import too, since it may have been saved from the wrong link, unless
   `--same-bytes <archived-form name>` says the upload was posted again
-  unchanged; the log line's `note` then names the other address.
+  unchanged; the log line's `note` then names the other address. Another
+  save in the same drop counts as an archived copy here, so two saves with
+  equal bytes for two uploads stop the import unless the option names one.
 
 An upload is not yet archived in its listed form when its address has no
 archived copy on disk, or the listing in hand dates its last change
@@ -326,6 +328,7 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
     for rec in history:
         if rec.source_id == SOURCE_ID and rec.path:
             urls_of.setdefault(rec.sha256, set()).add(rec.url)
+    saves: list[tuple[Path, Upload, str]] = []  # each summary save, its upload and its digest
     for p in files:
         if is_listing_save(p) or is_landing_save(p):
             continue
@@ -353,8 +356,14 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
         except RefusedBytes as e:
             problems.append(f"{p.name}: {e} (a challenge page saves as HTML under the summary's name)")
             continue
-        elsewhere = urls_of.get(sha256_of(data), set())
-        if elsewhere and u.url not in elsewhere:
+        saves.append((p, u, sha256_of(data)))
+    for p, u, digest in saves:
+        archived = urls_of.get(digest, set())
+        # Another save in this drop with these bytes for another upload counts as that upload's copy,
+        # unless --same-bytes admits it, in which case it is the one that carries the note.
+        alongside = {v.url for q, v, d in saves if d == digest and v.url != u.url and v.filename not in admitted}
+        elsewhere = (archived | alongside) - {u.url}
+        if elsewhere and u.url not in archived:
             if u.filename not in admitted:
                 problems.append(f"{p.name}: its bytes are the archived copy of {', '.join(sorted(elsewhere))}, not of {u.url}, so it "
                                 f"may have been saved from another upload's link; download it again from {u.url} itself, and if "
