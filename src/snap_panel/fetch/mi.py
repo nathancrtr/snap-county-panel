@@ -31,7 +31,10 @@ accepted, and nothing else:
 - Any other name must be the saved name of exactly one Green Book that JSON
   lists from FIRST_MONTH on, and a PDF. It is logged against the address the
   JSON gives it, `?rev=` and all, the address the scripted fetch logged, so
-  a Green Book saved again unchanged is not stored again. Archived as
+  a Green Book saved again unchanged is not stored again. Its bytes must be
+  no archived copy of another address for the same month (a copy saved
+  before a re-upload, filed under the new `?rev=`), and when its address is
+  archived, they must be that copy's. Archived as
   `<YYYY-MM>_<saved name>`, the month from the JSON's link text; the parser
   checks it against the month printed on Table 24.
 
@@ -50,7 +53,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import quote, urljoin
 
-from snap_panel.fetch.archive import FetchRecord, filename_from_url, read_log
+from snap_panel.fetch.archive import FetchRecord, filename_from_url, read_log, sha256_of
 from snap_panel.fetch.importer import import_planned, pending_files, same_day_collisions
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.paths import RAW_DIR
@@ -221,6 +224,10 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
             reports[name] = (month, address)
         if url is not None:
             plan[p] = (url, "search.json")
+    copies: dict[str, list[tuple[str, str]]] = {}  # month -> (url, sha256) of every archived Green Book of that month
+    for rec in read_log(raw_dir / "fetch_log.jsonl"):
+        if rec.source_id == SOURCE_ID and rec.path and rec.path.endswith(".pdf"):
+            copies.setdefault(Path(rec.path).name[:7], []).append((rec.url, rec.sha256))
     for p in files:
         if is_index_save(p) or is_search_save(p):
             continue
@@ -229,10 +236,24 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
                 problems.append(f"{p.name}: not the saved name of a Green Book the search listing names from {FIRST_MONTH} "
                                 "(a second download renamed by the browser, or a file from elsewhere)")
             continue
-        if not p.read_bytes().startswith(b"%PDF"):
+        data = p.read_bytes()
+        if not data.startswith(b"%PDF"):
             problems.append(f"{p.name}: not a PDF (a blocked request saves an HTML page under the Green Book's name)")
             continue
         month, address = reports[p.name]
+        digest = sha256_of(data)
+        # A save is a copy of the upload the listing names only if its bytes are not another upload's.
+        same_month = copies.get(month, [])
+        stale = sorted({url for url, sha in same_month if sha == digest and url != address})
+        if stale:
+            problems.append(f"{p.name}: its bytes are the archived copy of {month} at {', '.join(stale)}, an earlier upload; "
+                            f"the listing now gives {address}, so save the Green Book again")
+            continue
+        held = {sha for url, sha in same_month if url == address}
+        if held and digest not in held:
+            problems.append(f"{p.name}: {address} is archived with other bytes; a `?rev=` names one upload, so this file "
+                            "was saved from another")
+            continue
         plan[p] = (address, archive_filename(month, address))
     problems += same_day_collisions(plan, raw_dir / SOURCE_ID / fetch_date.isoformat())
     if problems:

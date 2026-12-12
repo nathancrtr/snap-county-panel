@@ -41,21 +41,24 @@ else:
 - Any other name is a summary, a PDF, xls or xlsx. A name in the archived
   form `<site>-<YYYY>-<MM>_<name>` is the upload at that site, folder and
   name. A name as the browser saves it (the address's last segment) is the
-  one upload of that name the listings in the drop name from SFY_FIRST on;
-  when several share it, as `SFY-2026-SUMMARY.xls` does in five folders, it
-  is the one of them not yet archived in its listed form (`unarchived`), and
-  when that is not exactly one the import stops and names the archived-form
-  names to save it under instead. Either way the upload must be listed, and
-  it is logged against its address and archived in the archived form,
-  since one fiscal year's file sits under one name in several folders.
+  one upload of that name the listings in the drop name from SFY_FIRST on.
+  A name several uploads share, as `SFY-2026-SUMMARY.xls` does in five
+  folders, stops the import, which names the archived-form names to save it
+  under: the bytes cannot say which upload a browser saved them from.
+  Either way the upload must be listed, and it is logged against its
+  address and archived in the archived form, since one fiscal year's file
+  sits under one name in several folders. A summary whose bytes are an
+  archived copy of another upload, and of no copy of its own, stops the
+  import too: it was saved from the wrong link.
 
 An upload is not yet archived in its listed form when its address has no
-archived copy on disk, or the listing's `modified_gmt` for it is not before
-the last fetch of that address (`fetched_at`, UTC), the rule the scripted
-fetch used to skip unchanged files. An import's `fetched_at` is when it
-ran, not when the browser saved the file, so save and import in one sitting.
-The import names, when it is done, every listed summary still not archived
-in its listed form.
+archived copy on disk, or the listing in hand dates its last change
+(`modified_gmt`) other than the listing archived beside its newest copy did
+(`archived_modified`). Comparing the two listings, not the listing with the
+import's `fetched_at`, keeps the rule from depending on when the import ran:
+an upload replaced between the browser's save and the import is named again
+by the next import. The import names, when it is done, every listed summary
+still not archived in its listed form.
 
 NOT_SUMMARIES names a listed upload that is not a summary though its name says so. It is
 refused by the import and is no candidate for a saved name: data/raw holds pipeline inputs
@@ -73,7 +76,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin, urlparse
 
-from snap_panel.fetch.archive import FetchRecord, filename_from_url, latest_archived, read_log
+from snap_panel.fetch.archive import FetchRecord, filename_from_url, latest_archived, read_log, sha256_of
 from snap_panel.fetch.importer import import_planned, pending_files, same_day_collisions
 from snap_panel.fetch.wayback import RefusedBytes, require_magic
 from snap_panel.paths import RAW_DIR
@@ -189,11 +192,6 @@ def landing_summaries(html: str, sfy_first: int = SFY_FIRST) -> set[str]:
     return out
 
 
-def _utc(stamp: str) -> dt.datetime:
-    t = dt.datetime.fromisoformat(stamp)
-    return t.replace(tzinfo=dt.timezone.utc) if t.tzinfo is None else t
-
-
 def listing_site(data: bytes) -> str:
     """The site a saved media listing is of: the one whose uploads folder holds every upload it lists."""
     _require_listing(data)
@@ -211,10 +209,46 @@ def listing_site(data: bytes) -> str:
     return sites.pop()
 
 
-def unarchived(u: Upload, history: list[FetchRecord], repo_root: Path) -> bool:
-    """True when the upload has no archived copy on disk, or the listing dates its last change at or after its last fetch."""
+def archived_modified(history: list[FetchRecord], repo_root: Path) -> dict[str, str]:
+    """url -> the `modified_gmt` its archived copy was taken under: what the site's listing logged
+    on the date of the URL's newest log line said of it.
+
+    Every import archives both listings before its summaries, and a second import on one day
+    cannot change a listing (the archiver never overwrites a vintage), so a date names one
+    listing per site. A URL whose newest line has no listing of its site that day, or one that
+    does not name it, is left out."""
+    listing_on: dict[tuple[str, str], str] = {}  # (site, fetch_date) -> path of that day's listing
+    newest: dict[str, FetchRecord] = {}
+    site_of = {url: site for site, url in LISTINGS.items()}
+    for rec in history:
+        if rec.source_id != SOURCE_ID or not rec.path:
+            continue
+        if rec.url in site_of:
+            listing_on[(site_of[rec.url], rec.fetch_date)] = rec.path
+        elif rec.url != LANDING_URL:
+            newest[rec.url] = rec
+    read: dict[str, dict[str, str]] = {}
+    out: dict[str, str] = {}
+    for url, rec in newest.items():
+        site = next((s for s, prefix in UPLOADS.items() if url.startswith(HOST + prefix)), None)
+        path = listing_on.get((site, rec.fetch_date))
+        if path is None:
+            continue
+        if path not in read:
+            read[path] = {u.url: u.modified_gmt for u in summaries((repo_root / path).read_bytes(), site, sfy_first=0)}
+        if url in read[path]:
+            out[url] = read[path][url]
+    return out
+
+
+def unarchived(u: Upload, history: list[FetchRecord], repo_root: Path, known: dict[str, str] | None = None) -> bool:
+    """True when the upload has no archived copy on disk, or the listing dates its last change
+    other than the listing archived beside its copy did (`archived_modified`)."""
     last = latest_archived(history, SOURCE_ID, u.url)
-    return last is None or not (repo_root / last.path).exists() or _utc(u.modified_gmt) >= _utc(last.fetched_at)
+    if last is None or not (repo_root / last.path).exists():
+        return True
+    known = archived_modified(history, repo_root) if known is None else known
+    return known.get(u.url) != u.modified_gmt
 
 
 def is_landing_save(path: Path) -> bool:
@@ -274,10 +308,12 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
     by_archived = {u.filename: u for u in uploads}
     by_saved: dict[str, list[Upload]] = {}
     for u in uploads:
-        if u.url not in NOT_SUMMARIES:
-            by_saved.setdefault(filename_from_url(u.url), []).append(u)
+        by_saved.setdefault(filename_from_url(u.url), []).append(u)
     history = read_log(raw_dir / "fetch_log.jsonl")
-    repo_root = raw_dir.parents[1]
+    urls_of: dict[str, set[str]] = {}  # sha256 -> every URL an archived copy with those bytes is logged against
+    for rec in history:
+        if rec.source_id == SOURCE_ID and rec.path:
+            urls_of.setdefault(rec.sha256, set()).add(rec.url)
     for p in files:
         if is_listing_save(p) or is_landing_save(p):
             continue
@@ -287,14 +323,10 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
         if u is None:
             named = by_saved.get(p.name, [])
             if len(named) > 1:
-                named = [n for n in named if unarchived(n, history, repo_root)]
-                if len(named) != 1:
-                    choices = ", ".join(n.filename for n in by_saved[p.name])
-                    which = ("every one of them is archived in its listed form, so it need not be saved; remove it, or"
-                             if not named else f"{len(named)} of them are not yet archived in their listed form;")
-                    problems.append(f"{p.name}: the listings name {len(by_saved[p.name])} uploads of that name and {which} "
-                                    f"rename it to the one it is: {choices}")
-                    continue
+                # The bytes cannot say which upload a browser saved them from, so the person names it.
+                problems.append(f"{p.name}: the listings name {len(named)} uploads of that name; save it under the archived name "
+                                f"of the one it is: {', '.join(n.filename for n in named)}")
+                continue
             if not named:
                 problems.append(f"{p.name}: not the name of a summary the media listings name from SFY {SFY_FIRST} "
                                 "(a second download renamed by the browser, or a file from elsewhere)")
@@ -303,10 +335,16 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
         if u.url in NOT_SUMMARIES:
             problems.append(f"{p.name}: {u.url} is not a summary ({NOT_SUMMARIES[u.url]})")
             continue
+        data = p.read_bytes()
         try:
-            SUMMARY_FILE(p.read_bytes())
+            SUMMARY_FILE(data)
         except RefusedBytes as e:
             problems.append(f"{p.name}: {e} (a challenge page saves as HTML under the summary's name)")
+            continue
+        elsewhere = urls_of.get(sha256_of(data), set())
+        if elsewhere and u.url not in elsewhere:
+            problems.append(f"{p.name}: its bytes are the archived copy of {', '.join(sorted(elsewhere))}, not of {u.url}; "
+                            "it was saved from another upload")
             continue
         twin = next((q for q, (url, _) in plan.items() if url == u.url), None)
         if twin is not None:
@@ -366,7 +404,8 @@ def unarchived_message(raw_dir: Path = RAW_DIR) -> str:
             return f"{SOURCE_ID}: no {site} media listing archived"
         uploads += summaries((repo_root / rec.path).read_bytes(), site)
     uploads = [u for u in uploads if u.url not in NOT_SUMMARIES]
-    left = [u for u in uploads if unarchived(u, history, repo_root)]
+    known = archived_modified(history, repo_root)
+    left = [u for u in uploads if unarchived(u, history, repo_root, known)]
     if not left:
         return f"{SOURCE_ID}: every summary the newest media listings name from SFY {SFY_FIRST} is archived in its listed form ({len(uploads)})"
     return (f"{SOURCE_ID}: {len(left)} of the {len(uploads)} summaries the newest media listings name from SFY {SFY_FIRST} "

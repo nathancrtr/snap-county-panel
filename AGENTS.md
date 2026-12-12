@@ -84,9 +84,9 @@ saved as JSON, required in every import, which gives each Green Book its
 month and its address with the `?rev=` hash a browser's save drops, and the
 index page when its search component changes. Hawaii: the SNAP page and both
 media listings, required in every import, which give each summary its
-address and posting date; a name several uploads share is the one not yet
-archived since the listing last dated it, or the person saves it under its
-archived name. `fetch/importer.py` is the mechanism.
+address and posting date; a name several uploads share stops the import
+until the file is saved under its archived name. `fetch/importer.py` is the
+mechanism.
 
 A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
 Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia. When one of them publishes

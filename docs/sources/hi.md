@@ -428,21 +428,29 @@ How each summary is addressed and dated:
 - **Its URL is the upload the listings in the same drop name.** A browser saves a summary
   under its address's last segment, and five uploads share `SFY-2026-SUMMARY.xls`
   (four folders on the main site and one on BESSD's), so the name alone may not say which.
-  A name shared by several listed uploads is read as the one of them not yet archived in
-  its listed form: its address has no archived copy, or the listing dates its last change
-  (`modified_gmt`) at or after its last archiving (`fetched_at`), the rule the fetch used.
-  When that is not exactly one, the import stops and names the archived-form names
-  (`<site>-<YYYY>-<MM>_<name>`); a summary saved under one of those is that upload. A name
-  no listed summary from SFY 2020 has stops the import before anything moves.
+  A name several listed uploads share stops the import, which names their archived-form
+  names (`<site>-<YYYY>-<MM>_<name>`); the person saves the file under the one it is, and a
+  summary saved under one of those is that upload. The bytes cannot settle it: a browser's
+  save of the SNAP page's link to one upload looks like any other (found in review,
+  2026-12-11, where the first version of the import read a shared name as the upload not
+  yet archived). `SFY-2023-SUMMARY-dec.pdf` is shared too, with DHS's audit. A summary whose
+  bytes are an archived copy of another upload and of no copy of its own stops the import,
+  as saved from the wrong link; the bytes archived at two addresses (two such pairs on
+  2026-12-04) are a copy of each. A name no listed summary from SFY 2020 has stops the
+  import before anything moves.
 - **Its posting date is the listing's `modified`**, read by `parse hi` from the archived
   listings, as before. The listings have to be in the same drop as the summaries because
   that date is only true of the moment they were saved.
-- **The vintage is the import's date**, with agent `import` and status 0. An import's
-  `fetched_at` is when it ran, not when the browser saved the files, which is why the saves
-  and the import belong to one sitting: a file replaced after it was saved and before the
-  import would look archived to the next one. A second import on one day stops before
-  anything moves if a listing or the page changed in between, since a vintage is never
-  overwritten.
+- **The vintage is the import's date**, with agent `import` and status 0. A second import
+  on one day stops before anything moves if a listing or the page changed in between, since
+  a vintage is never overwritten.
+- **What is left to save.** A listed summary is not yet archived in its listed form when
+  its address has no archived copy, or when the listing in hand dates its last change
+  (`modified_gmt`) other than the listing archived on the day of its newest copy did. That
+  compares two listings, so it does not depend on when the import ran: an upload replaced
+  after the browser saved it and before the import is named again by the next import. The
+  fetch compared the listing's date with its own `fetched_at`, which an import cannot use,
+  since its `fetched_at` is when it ran, not when the browser saved the file.
 
 Against the archive of 2026-12-04 an import of the two listings, the page and
 `SFY-2027-SUMMARY-1.xls` logs the listings and the summary as unchanged and names nothing

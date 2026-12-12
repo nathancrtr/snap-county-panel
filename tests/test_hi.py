@@ -1,3 +1,4 @@
+import dataclasses
 import datetime as dt
 import io
 import json
@@ -725,30 +726,59 @@ def test_import_archives_the_listings_the_page_then_each_summary_against_its_add
     assert list(drop.iterdir()) == []
 
 
-def test_a_name_several_uploads_share_is_the_one_not_yet_archived(tmp_path):
+def test_a_name_several_uploads_share_stops_the_import_until_it_is_saved_under_its_archived_name(tmp_path):
     drop, raw = _drop(tmp_path, {**SAVES, "SFY-2026-SUMMARY.xls": XLS_BYTES})
-    with pytest.raises(ValueError, match=re.escape("SFY-2026-SUMMARY.xls: the listings name 5 uploads of that name and 5 of them are not yet "
-                                                   "archived in their listed form; rename it to the one it is: " + ", ".join(SFY_2026))):
+    with pytest.raises(ValueError, match=re.escape("SFY-2026-SUMMARY.xls: the listings name 5 uploads of that name; save it under the "
+                                                   "archived name of the one it is: " + ", ".join(SFY_2026))):
         fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
     assert (drop / "SFY-2026-SUMMARY.xls").exists() and not (raw / "fetch_log.jsonl").exists()
     # Saved under its archived name, each is the upload that name gives.
     (drop / "SFY-2026-SUMMARY.xls").unlink()
-    for name in SFY_2026[:4]:
+    for name in SFY_2026:
         (drop / name).write_bytes(XLS_BYTES + name.encode())
     recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
     assert [r.url for r in recs[3:]] == [FILES + "2026/02/SFY-2026-SUMMARY.xls", UPLOADS + "2025/09/SFY-2026-SUMMARY.xls",
-                                         UPLOADS + "2025/11/SFY-2026-SUMMARY.xls", UPLOADS + "2025/12/SFY-2026-SUMMARY.xls"]
-    # Now one of the five is not yet archived, and the name is read as that one.
-    _drop(tmp_path, {**SAVES, "SFY-2026-SUMMARY.xls": XLS_BYTES})
-    recs = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
-    assert (recs[-1].url, recs[-1].path) == (UPLOADS + "2026/03/SFY-2026-SUMMARY.xls", "data/raw/hi/2026-12-12/main-2026-03_SFY-2026-SUMMARY.xls")
+                                         UPLOADS + "2025/11/SFY-2026-SUMMARY.xls", UPLOADS + "2025/12/SFY-2026-SUMMARY.xls",
+                                         UPLOADS + "2026/03/SFY-2026-SUMMARY.xls"]
+    # With every one archived, the shared name still names none of them: 2025/11 replaced in place and the
+    # SNAP page's link (2026/03) saved in its place must not be filed as 2025/11.
+    _drop(tmp_path, {**SAVES, "SFY-2026-SUMMARY.xls": XLS_BYTES + b"main-2026-03_SFY-2026-SUMMARY.xls"})
+    with pytest.raises(ValueError, match="the listings name 5 uploads of that name"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
 
 
-def test_the_misposted_audit_is_refused_and_its_name_read_as_the_summary_it_shadows(tmp_path):
+def test_a_save_whose_bytes_are_another_uploads_copy_is_refused(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "main-2026-03_SFY-2026-SUMMARY.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    _drop(tmp_path, {**SAVES, "main-2025-11_SFY-2026-SUMMARY.xls": XLS_BYTES})
+    with pytest.raises(ValueError, match=re.escape(f"main-2025-11_SFY-2026-SUMMARY.xls: its bytes are the archived copy of "
+                                                   f"{UPLOADS}2026/03/SFY-2026-SUMMARY.xls, not of {UPLOADS}2025/11/SFY-2026-SUMMARY.xls")):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    # Other bytes under that name are its own copy; saved again unchanged, they are logged and not stored.
+    (drop / "main-2025-11_SFY-2026-SUMMARY.xls").write_bytes(XLS_BYTES + b" 2025/11")
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    _drop(tmp_path, {**SAVES, "main-2025-11_SFY-2026-SUMMARY.xls": XLS_BYTES + b" 2025/11"})
+    [*_, rec] = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 13))
+    assert (rec.url, rec.stored) == (UPLOADS + "2025/11/SFY-2026-SUMMARY.xls", False)
+
+
+def test_a_unique_name_saved_again_unchanged_is_logged_and_not_stored(tmp_path):
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    [*_, rec] = fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert (rec.url, rec.stored, rec.path) == (FILES + "2026/10/SFY-2027-SUMMARY-1.xls", False,
+                                               "data/raw/hi/2026-12-11/bessd-2026-10_SFY-2027-SUMMARY-1.xls")
+
+
+def test_the_misposted_audit_is_refused_and_the_summary_it_shadows_is_saved_under_its_archived_name(tmp_path):
     drop, raw = _drop(tmp_path, {**SAVES, "main-2023-03_SFY-2023-SUMMARY-dec.pdf": b"%PDF audit"})
     with pytest.raises(ValueError, match="SFY-2023-SUMMARY-dec.pdf is not a summary .DHS's financial and compliance audit"):
         fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
     (drop / "main-2023-03_SFY-2023-SUMMARY-dec.pdf").rename(drop / "SFY-2023-SUMMARY-dec.pdf")
+    with pytest.raises(ValueError, match="the listings name 2 uploads of that name"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    (drop / "SFY-2023-SUMMARY-dec.pdf").rename(drop / "bessd-2023-03_SFY-2023-SUMMARY-dec.pdf")
     assert fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)[-1].url == FILES + "2023/03/SFY-2023-SUMMARY-dec.pdf"
 
 
@@ -860,3 +890,53 @@ def test_parse_reads_no_landing_page_as_a_summary(tmp_path, monkeypatch):
     monkeypatch.setattr(cmd, "report", lambda source_id, rows: 0)
     assert cli.main(["parse", "hi"]) == 0
     assert [(e.name, e.posted) for e in seen] == [("bessd-2026-10_SFY-2027-SUMMARY-1.xls", "2026-10-09T12:49:41")]
+
+
+def _summary(listing: bytes, site: str, url: str) -> fetch_hi.Upload:
+    return next(u for u in fetch_hi.summaries(listing, site) if u.url == url)
+
+
+def test_an_upload_is_unarchived_when_its_listed_date_differs_from_the_listing_archived_beside_its_copy(tmp_path):
+    from snap_panel.fetch.archive import read_log
+
+    drop, raw = _drop(tmp_path, {**SAVES, "SFY-2027-SUMMARY-1.xls": XLS_BYTES})
+    fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    history = read_log(raw / "fetch_log.jsonl")
+    url = FILES + "2026/10/SFY-2027-SUMMARY-1.xls"
+    listed = _summary(BESSD, "bessd", url)
+    assert listed.modified_gmt == "2026-10-09T22:49:41"  # read off the fixture listing
+    assert fetch_hi.archived_modified(history, tmp_path) == {url: "2026-10-09T22:49:41"}
+    assert not fetch_hi.unarchived(listed, history, tmp_path)
+    # Replaced a second later, long before the import ran: named again, whatever the import's clock said.
+    later = dataclasses.replace(listed, modified_gmt="2026-10-09T22:49:42")
+    assert later.modified_gmt < history[-1].fetched_at and fetch_hi.unarchived(later, history, tmp_path)
+    # Never imported: unarchived.
+    assert fetch_hi.unarchived(_summary(BESSD, "bessd", FILES + "2026/08/SFY-2027-SUMMARY.xls"), history, tmp_path)
+
+
+def test_a_fault_after_the_first_file_says_the_import_stopped_partway(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+    from snap_panel.fetch import importer
+
+    real = importer.archive_bytes
+    calls = []
+
+    def flaky(*a, **kw):
+        calls.append(a[1])
+        if len(calls) == 2:
+            raise OSError("disk full")
+        return real(*a, **kw)
+
+    monkeypatch.setattr(importer, "archive_bytes", flaky)
+    drop, raw = _drop(tmp_path, SAVES)
+    with pytest.raises(importer.PartialImport, match="disk full; the import stopped after archiving 1 of 3 files"):
+        fetch_hi.import_hi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert len(list(drop.iterdir())) == 2
+    # The command says so, without "nothing was archived", for the rest left in the folder.
+    _drop(tmp_path, SAVES)
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    calls.clear()
+    assert cli.main(["import", "hi"]) == 1
+    err = capsys.readouterr().err
+    assert "the import stopped after archiving 1 of 3 files" in err and "nothing was archived" not in err

@@ -1,6 +1,7 @@
 import copy
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -471,3 +472,47 @@ def test_parse_refuses_a_month_never_imported(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(paths, "RAW_DIR", raw)
     with pytest.raises(ParseError, match=r"no archived Green Book for \['2026-08'\]"):
         cli.main(["parse", "mi"])
+
+
+def test_a_save_of_an_earlier_upload_is_not_filed_under_the_new_rev(tmp_path):
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF rev A"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    # MDHHS re-uploads July 2025 under a new rev; a copy saved before the re-upload is dropped with today's listing.
+    relisted = SEARCH.read_bytes().replace(b"2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f", b"2025_07_GreenBook.pdf?rev=b")
+    _drop(tmp_path, {"search.json": relisted, "2025_07_GreenBook.pdf": b"%PDF rev A"})
+    with pytest.raises(ValueError, match=re.escape(f"2025_07_GreenBook.pdf: its bytes are the archived copy of 2025-07 at {JULY_2025}, "
+                                                   "an earlier upload")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    (drop / "2025_07_GreenBook.pdf").write_bytes(b"%PDF rev B")
+    [_, rec] = import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert (rec.url, rec.stored) == (GREEN_BOOK + "2025_07_GreenBook.pdf?rev=b", True)
+    # A rev names one upload: other bytes under an archived rev were saved from another.
+    _drop(tmp_path, {"search.json": relisted + b" ", "2025_07_GreenBook.pdf": b"%PDF something else"})
+    with pytest.raises(ValueError, match=re.escape(f"2025_07_GreenBook.pdf: {GREEN_BOOK}2025_07_GreenBook.pdf?rev=b is archived with other bytes")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 13))
+
+
+def test_a_listing_that_gives_two_months_one_saved_name_is_refused(tmp_path):
+    june = "2025_06_GreenBook.pdf?rev="
+    doc = SEARCH.read_bytes()
+    assert doc.count(june.encode()) == 1
+    doubled = re.sub(rb"2025_06_GreenBook\.pdf\?rev=", b"2025_07_GreenBook.pdf?rev=", doc)
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": doubled})
+    with pytest.raises(ValueError, match="search.json: 2025-06 and 2025-07 are both saved as 2025_07_GreenBook.pdf"):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+
+
+def test_parse_refuses_an_archived_green_book_without_its_month(tmp_path, monkeypatch):
+    from snap_panel import paths
+
+    raw = tmp_path / "data" / "raw"
+    _log(raw, [("2026-12-11", "2026-12-11", "2026-07_2026_07_GreenBook.pdf"), ("2026-12-11", "2026-12-11", "2026_08_GreenBook.pdf")])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    with pytest.raises(ParseError, match="2026_08_GreenBook.pdf: an archived Green Book's name starts <YYYY-MM>_"):
+        cli.main(["parse", "mi"])
+
+
+def test_parse_mi_takes_no_allow_fewer():
+    with pytest.raises(SystemExit) as e:
+        cli.main(["parse", "mi", "--allow-fewer"])
+    assert e.value.code == 2

@@ -209,7 +209,11 @@ How each file is addressed and dated:
   earlier month, a file from elsewhere) stops the import before anything
   moves. The listing has to be in the same drop because the hash is only
   true of the moment the listing was saved: a Green Book read against an
-  older listing could be logged under a hash it no longer has.
+  older listing could be logged under a hash it no longer has. For the same
+  reason a save whose bytes are an archived copy of the same month at
+  another address (a copy saved before a re-upload, dropped with a listing
+  that gives the new `?rev=`) stops the import, and so does a save whose
+  address is archived with other bytes (added in review, 2026-12-11).
 - **Its month is the listing's link text** ("Green Book - DHS-Pub-67 October
   2026"), put on the archived name as `<YYYY-MM>_`, as the fetch did. The
   parser checks it against the month Table 24 prints.
@@ -228,8 +232,9 @@ How each file is addressed and dated:
 import holds only the months saved that day and the one-fetch rule
 (`files_in_vintage`) would refuse it. It refuses a month missing between the
 first and the last archived, since the listing has no gap and a gap in the
-archive is a month never imported. On the archive of 2026-12-03 it reads the
-same 46 files, with the same vintages and hashes, as the one-fetch rule did.
-After an import, `import mi` names each Green Book the newest archived
-listing gives an address that no archived copy has (a month not yet saved,
-or a re-upload).
+archive is a month never imported; it takes `--vintage` (the archive as of a
+date) and not `--allow-fewer`, which has no fetch to compare here. On the
+archive of 2026-12-03 it reads the same 46 files, with the same vintages and
+hashes, as the one-fetch rule did. After an import, `import mi` names each
+Green Book the newest archived listing gives an address that no archived
+copy has (a month not yet saved, or a re-upload).

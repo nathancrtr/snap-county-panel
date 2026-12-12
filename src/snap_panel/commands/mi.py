@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from snap_panel.commands._util import print_records, report, stored_date, with_vintage
+from snap_panel.commands._util import print_records, report, stored_date
 from snap_panel.paths import REPO_ROOT
 
 _ARCHIVED_NAME = re.compile(r"^(\d{4}-\d{2})_")
@@ -90,6 +90,9 @@ def parse(args: argparse.Namespace) -> int:
 
 
 def register(fetch_sub, parse_sub, import_sub=None) -> None:
-    with_vintage(parse_sub.add_parser("mi", help="Michigan Green Book PDFs (Table 24, FAP), the newest copy of each month")).set_defaults(func=parse)
+    # No --allow-fewer: the parse reads the whole archive, not one fetch, and a month missing from it stops the parse.
+    p = parse_sub.add_parser("mi", help="Michigan Green Book PDFs (Table 24, FAP), the newest copy of each month")
+    p.add_argument("--vintage", help="read the archive as of this fetch date, YYYY-MM-DD; default all of it")
+    p.set_defaults(func=parse)
     if import_sub is not None:
         import_sub.add_parser("mi", help="Michigan: the Green Book search listing and the Green Books saved into data/import/mi/").set_defaults(func=import_)
