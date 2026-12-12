@@ -1,18 +1,20 @@
 import copy
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
-import httpx
 import pytest
 
+from snap_panel import cli
 from snap_panel.crosswalk.mi import CrosswalkError, build_mi_crosswalk
-from snap_panel.fetch.archive import read_log
+from snap_panel.fetch.archive import IMPORT_AGENT, read_log
 from snap_panel.fetch.mi import (
     archive_filename,
     check_search_json,
     discover_reports,
-    fetch_mi,
+    import_mi,
+    missing_message,
     search_properties,
     search_url,
 )
@@ -290,50 +292,249 @@ def test_search_json_must_hold_every_result():
         check_search_json(b"<html>Access Denied</html>")
 
 
-def test_fetch_reads_the_query_from_the_archived_page(tmp_path):
-    """fetch_mi end to end on a mock site: the index, the search JSON its GUIDs name, then each PDF."""
+# The hand import. SEARCH is the listing as archived on 2026-10-13, January 2023 to August 2026.
+
+SEARCH_URL = json.loads((FIX / "mi" / "search.sidecar.json").read_text())["url"]  # the address the fetch built from INDEX
+DAY = dt.date(2026, 12, 11)
+# Read off SEARCH by eye: July 2025's result links .../Green-Book/2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f.
+JULY_2025 = GREEN_BOOK + "2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f"
+
+
+def _drop(tmp_path: Path, files: dict[str, bytes]) -> tuple[Path, Path]:
+    drop = tmp_path / "data" / "import" / "mi"
+    drop.mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (drop / name).write_bytes(data)
+    return drop, tmp_path / "data" / "raw"
+
+
+def _search(keep=lambda path: True) -> bytes:
+    """SEARCH cut to the results whose Path `keep` accepts."""
     doc = json.loads(SEARCH.read_text(encoding="utf-8"))
-    doc["Results"] = [r for r in doc["Results"] if r["Path"].endswith(("July 2026", "August 2026"))]
+    doc["Results"] = [r for r in doc["Results"] if keep(r["Path"])]
     doc["Count"] = len(doc["Results"])
-    seen = []
+    return json.dumps(doc).encode()
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        url = str(request.url)
-        seen.append(url)
-        if "github" in request.headers["user-agent"]:
-            return httpx.Response(403, text="Access Denied")  # Akamai's agent filter
-        if url.endswith("/green-book"):
-            return httpx.Response(200, content=INDEX.read_bytes())
-        if "/sxa/search/results/" in url:
-            assert "s=%7BF2CA37AF" in url or "s={F2CA37AF" in url
-            return httpx.Response(200, json=doc)
-        if url.startswith(GREEN_BOOK):
-            return httpx.Response(200, content=b"%PDF-1.7\n" + url.encode())
-        return httpx.Response(404)
+
+def test_import_archives_the_page_the_listing_then_each_green_book_against_its_listed_address(tmp_path):
+    drop, raw = _drop(tmp_path, {"Green Book.html": INDEX.read_bytes(), "results.json": SEARCH.read_bytes(),
+                                 "2025_07_GreenBook.pdf": b"%PDF-1.7 july 2025"})
+    recs = import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert [(r.path, r.url) for r in recs] == [
+        ("data/raw/mi/2026-12-11/index.html", "https://www.michigan.gov/mdhhs/inside-mdhhs/reports-stats/green-book"),
+        ("data/raw/mi/2026-12-11/search.json", SEARCH_URL),
+        ("data/raw/mi/2026-12-11/2025-07_2025_07_GreenBook.pdf", JULY_2025),
+    ]
+    assert all(r.user_agent == IMPORT_AGENT and r.status == 0 and r.stored for r in recs)
+    assert (raw / "mi/2026-12-11/2025-07_2025_07_GreenBook.pdf").read_bytes() == b"%PDF-1.7 july 2025"
+    assert list(drop.iterdir()) == []
+    # A later import needs no page: the listing is logged against the address the archived page gives.
+    _drop(tmp_path, {"search.json": SEARCH.read_bytes() + b"\n", "2026_08_GreenBook.pdf": b"%PDF aug 2026"})
+    recs = import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert [(r.path, r.url) for r in recs] == [
+        ("data/raw/mi/2026-12-12/search.json", SEARCH_URL),
+        ("data/raw/mi/2026-12-12/2026-08_2026_08_GreenBook.pdf", GREEN_BOOK + "2026_08_GreenBook.pdf?rev=3fd6342e46534c89a841a92f77e4df92"),
+    ]
+
+
+def test_a_green_book_saved_again_unchanged_is_logged_and_not_stored(tmp_path):
+    drop, raw = _drop(tmp_path, {"search.json": SEARCH.read_bytes(), "index.html": INDEX.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF july"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    _drop(tmp_path, {"search.json": SEARCH.read_bytes() + b" ", "2025_07_GreenBook.pdf": b"%PDF july"})
+    search, july = import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert search.stored and (july.url, july.stored, july.path) == (JULY_2025, False, "data/raw/mi/2026-12-11/2025-07_2025_07_GreenBook.pdf")
+
+
+@pytest.mark.parametrize("name, data, match", [
+    ("2025_07_GreenBook (1).pdf", b"%PDF", "not the saved name of a Green Book the search listing names from 2023-01"),
+    ("2022_12_GreenBook.pdf", b"%PDF", "not the saved name of a Green Book"),  # listed, before the window
+    ("2025_08_GreenBook.pdf", b"<html>Access Denied</html>", "not a PDF"),
+    ("results (1).json", SEARCH.read_bytes(), "2 saved search listings"),
+    ("other.html", INDEX.read_bytes(), "2 saved pages"),
+])
+def test_a_name_or_file_it_does_not_recognize_stops_the_import_before_anything_moves(tmp_path, name, data, match):
+    files = {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF july", name: data}
+    drop, raw = _drop(tmp_path, files)
+    with pytest.raises(ValueError, match=match):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert sorted(p.name for p in drop.iterdir()) == sorted(files)
+    assert not (raw / "fetch_log.jsonl").exists()
+
+
+@pytest.mark.parametrize("files, match", [
+    ({"index.html": INDEX.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF"}, "0 saved search listings; every import needs exactly one"),
+    ({"search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF"}, "no index page is archived or in the drop folder"),
+    ({"index.html": b"<html>Access Denied</html>", "search.json": SEARCH.read_bytes()}, "index.html: not the Green Book index page"),
+    ({"index.html": INDEX.read_bytes(), "search.json": b"<html>Access Denied</html>"}, "search.json: expected the SXA search JSON"),
+    ({"index.html": INDEX.read_bytes(), "search.json": json.dumps(dict(json.loads(SEARCH.read_text()), Count=261)).encode()},
+     "reports 261 results but returns 260"),
+    ({"index.html": INDEX.read_bytes(), "search.json": _search(lambda path: not path.endswith("March 2024"))}, r"no Green Book for \['2024-03'\]"),
+])
+def test_an_import_without_a_whole_listing_and_its_address_is_refused(tmp_path, files, match):
+    drop, raw = _drop(tmp_path, files)
+    with pytest.raises(ValueError, match=match):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert sorted(p.name for p in drop.iterdir()) == sorted(files)
+
+
+def test_a_file_archived_today_with_other_bytes_is_refused_before_anything_moves(tmp_path):
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes()})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    _drop(tmp_path, {"search.json": SEARCH.read_bytes() + b" ", "2025_07_GreenBook.pdf": b"%PDF"})
+    with pytest.raises(ValueError, match="search.json: search.json was archived today with other bytes; import it tomorrow"):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert len(read_log(raw / "fetch_log.jsonl")) == 2
+
+
+def test_missing_message_names_each_listed_green_book_not_archived_at_its_address(tmp_path, monkeypatch):
+    from snap_panel.fetch import mi
+
+    monkeypatch.setattr(mi, "FIRST_MONTH", "2026-07")  # a window of two months, for a listing cut to them
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": _search(lambda path: path.endswith(("July 2026", "August 2026"))),
+                                 "2026_07_GreenBook.pdf": b"%PDF jul"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    assert missing_message(raw) == ("mi: 1 of the 2 Green Books the newest search listing names from 2026-07 to 2026-08 "
+                                    "is not archived at the address it gives: 2026-08 (2026_08_GreenBook.pdf)")
+    # July re-uploaded: a new rev at the same path is named until it is imported.
+    doc = json.loads(_search(lambda path: path.endswith(("July 2026", "August 2026"))))
+    for r in doc["Results"]:
+        r["Html"] = r["Html"].replace("2026_07_GreenBook.pdf?rev=", "2026_07_GreenBook.pdf?rev=0")
+    _drop(tmp_path, {"search.json": json.dumps(doc).encode(), "2026_08_GreenBook.pdf": b"%PDF aug"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert missing_message(raw).endswith("is not archived at the address it gives: 2026-07 (2026_07_GreenBook.pdf)")
+    _drop(tmp_path, {"search.json": json.dumps(doc).encode(), "2026_07_GreenBook.pdf": b"%PDF jul again"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 13))
+    assert missing_message(raw) == "mi: every Green Book the newest search listing names from 2026-07 to 2026-08 is archived at its address (2)"
+
+
+def test_the_command_imports_and_names_what_is_missing(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+
+    drop, raw = _drop(tmp_path, {})
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    assert cli.main(["import", "mi"]) == 1
+    assert "nothing in data/import/mi/; save the Green Book page" in capsys.readouterr().err
+    _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF july"})
+    assert cli.main(["import", "mi"]) == 0
+    assert "mi: 43 of the 44 Green Books the newest search listing names from 2023-01 to 2026-08 are not archived" in capsys.readouterr().out
+    assert cli.main(["import", "mi"]) == 1
+    assert f"save the search listing at {SEARCH_URL} (saved as JSON)" in capsys.readouterr().err
+    (drop / "stray.pdf").write_bytes(b"%PDF")
+    assert cli.main(["import", "mi"]) == 1
+    err = capsys.readouterr().err
+    assert "0 saved search listings" in err and "nothing was archived" in err and (drop / "stray.pdf").exists()
+
+
+def test_cli_has_import_and_parse_and_no_fetch():
+    for argv in (["parse", "mi", "--help"], ["import", "mi", "--help"]):
+        with pytest.raises(SystemExit) as e:
+            cli.main(argv)
+        assert e.value.code == 0
+    with pytest.raises(SystemExit) as e:
+        cli.main(["fetch", "mi"])
+    assert e.value.code == 2
+
+
+def _log(raw: Path, lines: list[tuple[str, str, str]]) -> None:
+    """A fetch log of Green Books: (fetch date, archived path's date, archived name)."""
+    raw.mkdir(parents=True)
+    rest = {"url": "u", "fetched_at": "x", "bytes": 1, "status": 0, "content_type": None, "etag": None, "last_modified": None,
+            "stored": True, "same_as": None, "user_agent": "import"}
+    (raw / "fetch_log.jsonl").write_text("".join(
+        json.dumps({**rest, "source_id": "mi", "fetch_date": day, "path": f"data/raw/mi/{stored}/{name}", "sha256": f"{day} {name}"}) + "\n"
+        for day, stored, name in lines))
+
+
+def test_parse_reads_the_newest_copy_of_each_month_from_the_whole_archive(tmp_path, monkeypatch):
+    from snap_panel import paths
+    from snap_panel.commands import mi as cmd
 
     raw = tmp_path / "data" / "raw"
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        recs = fetch_mi(raw_dir=raw, client=client, pause=0, first_month="2026-07", log=lambda msg: None, fetch_date=dt.date(2026, 10, 13))
-    assert [Path(r.path).name for r in recs] == ["index.html", "search.json", "2026-07_2026_07_GreenBook.pdf", "2026-08_2026_08_GreenBook.pdf"]
-    assert all(r.status == 200 and r.user_agent.startswith("Mozilla/") for r in recs)
-    assert len(read_log(raw / "fetch_log.jsonl")) == 4
+    _log(raw, [
+        ("2026-10-13", "2026-10-13", "2026-07_2026_07_GreenBook.pdf"),
+        ("2026-10-13", "2026-10-13", "2026-08_2026_08_GreenBook.pdf"),
+        ("2026-12-03", "2026-10-13", "2026-08_2026_08_GreenBook.pdf"),  # saved again, unchanged
+        ("2026-12-11", "2026-12-11", "2026-09_2026_09_GreenBook.pdf"),  # imported alone
+        ("2026-12-12", "2026-12-12", "2026-07_2026_07_GreenBook.pdf"),  # re-uploaded
+    ])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    got = {m: (r.fetch_date, r.path.split("/")[3]) for m, r in cmd.green_books("mi").items()}
+    assert got == {"2026-07": ("2026-12-12", "2026-12-12"), "2026-08": ("2026-12-03", "2026-10-13"), "2026-09": ("2026-12-11", "2026-12-11")}
+    assert {m: r.fetch_date for m, r in cmd.green_books("mi", "2026-12-03").items()} == {"2026-07": "2026-10-13", "2026-08": "2026-12-03"}
 
 
-def test_fetch_refuses_a_block_page_served_as_a_green_book(tmp_path):
-    doc = json.loads(SEARCH.read_text(encoding="utf-8"))
-    doc["Results"] = [r for r in doc["Results"] if r["Path"].endswith("August 2026")]
-    doc["Count"] = 1
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        url = str(request.url)
-        if url.endswith("/green-book"):
-            return httpx.Response(200, content=INDEX.read_bytes())
-        if "/sxa/search/results/" in url:
-            return httpx.Response(200, json=doc)
-        return httpx.Response(200, text="<html>Access Denied</html>")  # a block page with status 200
+def test_parse_refuses_a_month_never_imported(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
 
     raw = tmp_path / "data" / "raw"
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(RefusedBytes, match="expected a PDF"):
-            fetch_mi(raw_dir=raw, client=client, pause=0, first_month="2026-08", log=lambda msg: None)
-    assert not list((raw / "mi").glob("*/*.pdf"))
+    _log(raw, [("2026-12-11", "2026-12-11", "2026-07_2026_07_GreenBook.pdf"), ("2026-12-11", "2026-12-11", "2026-09_2026_09_GreenBook.pdf")])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    with pytest.raises(ParseError, match=r"no archived Green Book for \['2026-08'\]"):
+        cli.main(["parse", "mi"])
+
+
+def test_a_save_of_an_earlier_upload_is_not_filed_under_the_new_rev(tmp_path):
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF rev A"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    # MDHHS re-uploads July 2025 under a new rev; a copy saved before the re-upload is dropped with today's listing.
+    relisted = SEARCH.read_bytes().replace(b"2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f", b"2025_07_GreenBook.pdf?rev=b")
+    _drop(tmp_path, {"search.json": relisted, "2025_07_GreenBook.pdf": b"%PDF rev A"})
+    with pytest.raises(ValueError, match=re.escape(f"2025_07_GreenBook.pdf: its bytes are the archived copy of 2025-07 at {JULY_2025}, "
+                                                   "an earlier upload")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    (drop / "2025_07_GreenBook.pdf").write_bytes(b"%PDF rev B")
+    [_, rec] = import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    assert (rec.url, rec.stored) == (GREEN_BOOK + "2025_07_GreenBook.pdf?rev=b", True)
+    # A rev names one upload: other bytes under an archived rev were saved from another.
+    _drop(tmp_path, {"search.json": relisted + b" ", "2025_07_GreenBook.pdf": b"%PDF something else"})
+    with pytest.raises(ValueError, match=re.escape(f"2025_07_GreenBook.pdf: {GREEN_BOOK}2025_07_GreenBook.pdf?rev=b is archived with other bytes")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 13))
+
+
+def test_a_listing_that_gives_two_months_one_saved_name_is_refused(tmp_path):
+    june = "2025_06_GreenBook.pdf?rev="
+    doc = SEARCH.read_bytes()
+    assert doc.count(june.encode()) == 1
+    doubled = re.sub(rb"2025_06_GreenBook\.pdf\?rev=", b"2025_07_GreenBook.pdf?rev=", doc)
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": doubled})
+    with pytest.raises(ValueError, match="search.json: 2025-06 and 2025-07 are both saved as 2025_07_GreenBook.pdf"):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+
+
+def test_parse_refuses_an_archived_green_book_without_its_month(tmp_path, monkeypatch):
+    from snap_panel import paths
+
+    raw = tmp_path / "data" / "raw"
+    _log(raw, [("2026-12-11", "2026-12-11", "2026-07_2026_07_GreenBook.pdf"), ("2026-12-11", "2026-12-11", "2026_08_GreenBook.pdf")])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    with pytest.raises(ParseError, match="2026_08_GreenBook.pdf: an archived Green Book's name starts <YYYY-MM>_"):
+        cli.main(["parse", "mi"])
+
+
+def test_parse_mi_takes_no_allow_fewer():
+    with pytest.raises(SystemExit) as e:
+        cli.main(["parse", "mi", "--allow-fewer"])
+    assert e.value.code == 2
+
+
+def test_an_unchanged_green_book_under_a_new_rev_needs_same_bytes(tmp_path, monkeypatch, capsys):
+    from snap_panel import paths
+
+    drop, raw = _drop(tmp_path, {"index.html": INDEX.read_bytes(), "search.json": SEARCH.read_bytes(), "2025_07_GreenBook.pdf": b"%PDF july"})
+    import_mi(import_dir=drop, raw_dir=raw, fetch_date=DAY)
+    relisted = SEARCH.read_bytes().replace(b"2025_07_GreenBook.pdf?rev=a46b65f2e5c2472daf1d5ef7e5b38e7f", b"2025_07_GreenBook.pdf?rev=b")
+    _drop(tmp_path, {"search.json": relisted, "2025_07_GreenBook.pdf": b"%PDF july"})
+    with pytest.raises(ValueError, match=re.escape(
+            f"2025_07_GreenBook.pdf: its bytes are the archived copy of 2025-07 at {JULY_2025}, an earlier upload, and the listing now "
+            f"gives {GREEN_BOOK}2025_07_GreenBook.pdf?rev=b; download it again from that link, and if the bytes are the same, the new "
+            "rev is the same file: import it with --same-bytes 2025-07")):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12))
+    with pytest.raises(ValueError, match="--same-bytes 2025-08: no save in the drop folder"):
+        import_mi(import_dir=drop, raw_dir=raw, fetch_date=dt.date(2026, 12, 12), same_bytes=["2025-07", "2025-08"])
+    monkeypatch.setattr(paths, "RAW_DIR", raw)
+    monkeypatch.setattr(paths, "IMPORT_DIR", drop.parent)
+    assert cli.main(["import", "mi", "--same-bytes", "2025-07"]) == 0
+    rec = read_log(raw / "fetch_log.jsonl")[-1]
+    assert (rec.url, rec.stored, rec.note) == (GREEN_BOOK + "2025_07_GreenBook.pdf?rev=b", True, f"bytes equal the archived copy at {JULY_2025}")
+
