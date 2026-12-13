@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use the panel or the page, please cite it as below, or link to the repository."
 type: dataset
-title: "SNAP county panel: county-by-month SNAP participation from state-published data"
+title: "SNAP County Panel: monthly SNAP counts below the state level, from the files states publish"
 authors:
   - family-names: Carter
     given-names: Nathan
@@ -10,10 +10,10 @@ license:
   - MIT
   - CC-BY-4.0
 abstract: >-
-  A county-by-month panel of SNAP participation (persons, households, benefit
-  dollars) built from the files 34 states publish, each state's series
-  reconciled against the federal state totals, with the archived file behind
-  every value and a static page for browsing it.
+  An independent dataset of monthly SNAP participation below the state level
+  (persons, households, benefit dollars), read from the files 34 states
+  publish, each state's series reconciled against the federal state totals,
+  with the archived file behind every value and a static page for browsing it.
 keywords:
   - SNAP
   - food assistance

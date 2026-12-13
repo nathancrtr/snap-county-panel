@@ -1204,7 +1204,7 @@ async function render({ keepScroll = false } = {}) {
     foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
     title = "Not found";
   }
-  document.title = `${title ?? "SNAP"} · SNAP county panel`;
+  document.title = `${title ?? "SNAP"} · SNAP County Panel`;
   const target = ctx.anchor && document.getElementById(ctx.anchor);
   if (keepScroll) window.scrollTo(0, y);
   else if (spot) {

@@ -50,7 +50,7 @@ GEORGIA = {"ga": {"state_fips": "13", "name": "Georgia", "reason": "its source h
 def test_the_notes_count_and_name_a_panel_state_with_no_page(tmp_path):
     notes, out = _run(tmp_path, GEORGIA)
     # Two state files and Georgia: three states with county data, two of them on the page.
-    assert ("A dated snapshot of the SNAP county panel: 3 states with county data, and FNA's state totals for all 51 "
+    assert ("A dated snapshot of the SNAP County Panel: 3 states with county data, and FNA's state totals for all 51 "
             "jurisdictions (data as of 2026-11-13). The page has 2 of the states, 168 units and 1,234 unit-month rows on its "
             "measures; Georgia (159 counties, households and benefit dollars) is in `panel.parquet` and has no page, because "
             "its source has no count of persons.") in notes
@@ -62,5 +62,5 @@ def test_the_notes_count_and_name_a_panel_state_with_no_page(tmp_path):
 
 def test_without_a_state_off_the_page_the_notes_count_the_state_files(tmp_path):
     notes, _ = _run(tmp_path, {})
-    assert "SNAP county panel: 2 states with county data" in notes and "The page has 2 of the states, 168 units" in notes
+    assert "SNAP County Panel: 2 states with county data" in notes and "The page has 2 of the states, 168 units" in notes
     assert "no page" not in notes
