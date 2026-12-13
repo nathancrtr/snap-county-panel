@@ -35,19 +35,19 @@ def _write(tmp_path: Path, rows: list[str]) -> Path:
 
 
 def test_duplicate_id_rejected(tmp_path):
-    p = _write(tmp_path, ["x,X,,state,confirmed,persons,county,pdf,,,,,false"] * 2)
+    p = _write(tmp_path, ["x,X,,state,confirmed,persons,county,pdf,,,,,false,"] * 2)
     with pytest.raises(RegistryError, match="duplicate"):
         load_registry(p)
 
 
 def test_bad_status_rejected(tmp_path):
-    p = _write(tmp_path, ["x,X,,state,maybe,persons,county,pdf,,,,,false"])
+    p = _write(tmp_path, ["x,X,,state,maybe,persons,county,pdf,,,,,false,"])
     with pytest.raises(RegistryError, match="status"):
         load_registry(p)
 
 
 def test_bad_fips_rejected(tmp_path):
-    p = _write(tmp_path, ["x,X,360,state,confirmed,persons,county,pdf,,,,,false"])
+    p = _write(tmp_path, ["x,X,360,state,confirmed,persons,county,pdf,,,,,false,"])
     with pytest.raises(RegistryError, match="state_fips"):
         load_registry(p)
 
@@ -57,3 +57,16 @@ def test_column_drift_rejected(tmp_path):
     p.write_text("source_id,jurisdiction\nx,X\n")
     with pytest.raises(RegistryError, match="columns"):
         load_registry(p)
+
+
+@pytest.mark.parametrize("lag", ["0", "-5", "4.5", "six"])
+def test_bad_lag_days_rejected(tmp_path, lag):
+    p = _write(tmp_path, [f"x,X,,state,confirmed,persons,county,pdf,,,,,false,{lag}"])
+    with pytest.raises(RegistryError, match="lag_days"):
+        load_registry(p)
+
+
+def test_lag_days_read_as_days_or_none(tmp_path):
+    p = _write(tmp_path, ["x,X,,state,confirmed,persons,county,pdf,,,,,false,45", "y,Y,,state,confirmed,persons,county,pdf,,,,,false,"])
+    reg = load_registry(p)
+    assert (reg["x"].lag_days, reg["y"].lag_days) == (45, None)

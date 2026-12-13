@@ -27,6 +27,7 @@ COLUMNS = (
     "url",
     "notes",
     "verified",
+    "lag_days",
 )
 
 STATUSES = frozenset(
@@ -64,6 +65,7 @@ class Source:
     url: str | None
     notes: str
     verified: bool
+    lag_days: int | None  # days after a month ends by which the source usually publishes it (freshness.py)
 
     @property
     def monthly_county_confirmed(self) -> bool:
@@ -87,6 +89,9 @@ def _parse_row(row: dict[str, str], line: int) -> Source:
     verified_raw = row["verified"].strip().lower()
     if verified_raw not in ("true", "false"):
         raise RegistryError(f"line {line}: verified must be true or false, got {verified_raw!r}")
+    lag_raw = row["lag_days"].strip()
+    if lag_raw and not (lag_raw.isdigit() and int(lag_raw) > 0):
+        raise RegistryError(f"line {line}: lag_days must be a positive whole number of days, got {lag_raw!r}")
     return Source(
         source_id=row["source_id"].strip(),
         jurisdiction=row["jurisdiction"].strip(),
@@ -101,6 +106,7 @@ def _parse_row(row: dict[str, str], line: int) -> Source:
         url=row["url"].strip() or None,
         notes=row["notes"].strip(),
         verified=verified_raw == "true",
+        lag_days=int(lag_raw) if lag_raw else None,
     )
 
 

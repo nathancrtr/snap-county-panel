@@ -5,6 +5,7 @@
     snap-panel parse <source>     parse archived raw files into data/interim/
     snap-panel import <source>    archive files downloaded by hand from data/import/<source>/
     snap-panel build              reconcile every parsed state against FNA and write data/panel/
+    snap-panel freshness          each source's newest month in the panel beside when its next is due
     snap-panel validate double-read plan|submit|collect|diff|adjudicate
                                   an independent model read of the parsers' PDF pages
                                   (snap_panel/validate/double_read.py)
@@ -55,6 +56,34 @@ def cmd_build(args: argparse.Namespace) -> int:
     for sid, rec in recs.items():
         print(f"[{sid}] {rec.summary()}")
     return 0
+
+
+def cmd_freshness(args: argparse.Namespace) -> int:
+    """Exit 3 when a source is overdue, so a script can tell that from a failure (1)."""
+    import datetime as dt
+
+    import polars as pl
+
+    from snap_panel import freshness
+    from snap_panel.paths import RAW_DIR
+    from snap_panel.registry import load_registry
+
+    panel_path, log_path = PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl"
+    for path, how in ((panel_path, "run `snap-panel build`"), (log_path, "fill data/raw (`git submodule update --init`)")):
+        if not path.exists():
+            print(f"{path} is missing; {how}", file=sys.stderr)
+            return 1
+    as_of = dt.date.fromisoformat(args.as_of) if args.as_of else dt.date.today()
+    try:
+        statuses, archive_only = freshness.check(
+            as_of, load_registry(), pl.read_parquet(panel_path, columns=["source_id", "month", "value"]), freshness.last_stored(log_path)
+        )
+    except freshness.FreshnessError as e:
+        print(e, file=sys.stderr)
+        return 1
+    render = freshness.render_markdown if args.markdown else freshness.render_text
+    print(render(as_of, statuses, archive_only), end="")
+    return 3 if any(s.overdue for s in statuses) else 0
 
 
 def cmd_double_read(args: argparse.Namespace) -> int:
@@ -125,6 +154,10 @@ def main(argv: list[str] | None = None) -> int:
     register_all(fetch, parse, import_)
     register_plugins(fetch, parse, import_)
     sub.add_parser("build", help="reconcile and write data/panel/").set_defaults(func=cmd_build)
+    fr = sub.add_parser("freshness", help="each source's newest month in the panel beside when its next month is due; exits 3 when one is overdue")
+    fr.add_argument("--as-of", help="the date to check against (YYYY-MM-DD); default today")
+    fr.add_argument("--markdown", action="store_true", help="print the body of the \"Sources overdue\" issue")
+    fr.set_defaults(func=cmd_freshness)
     from snap_panel.site.commands import register as register_site
 
     register_site(sub)
