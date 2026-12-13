@@ -19,7 +19,7 @@ county, or by the office or district they report through, in PDFs,
 workbooks and dashboards. This repository archives those files, reads them,
 checks each state's sum against FNA's figure and stacks them into one table.
 
-<!-- The page's public address goes here at launch. -->
+Browse the panel at [snapcountypanel.org](https://snapcountypanel.org).
 
 ## What's in it
 
