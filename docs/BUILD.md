@@ -145,6 +145,12 @@ fetched by hand; issue #7),
 and opens a `scheduled-fetch/<date>` PR when one of them publishes something
 new; a failure opens or comments on a "Scheduled fetch failing" issue.
 
+`snap-panel freshness` lists each source in the built panel with its newest
+month and the date its next month is due, from the inventory's `lag_days`,
+and exits 3 when a source is past due (`--markdown` prints the table of the
+overdue ones). Run it after `build` to see what to fetch;
+`docs/publication-lags.md` gives the evidence for each source's lag.
+
 ## Validation
 
 - **Reconciliation.** `build` compares every state-month with FNA and flags

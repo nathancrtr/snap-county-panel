@@ -23,6 +23,7 @@ uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload 
 uv run snap-panel fetch popest && uv run snap-panel parse popest   # Census county population, 2019-2025
 uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already archived)
 uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
+uv run snap-panel freshness [--markdown]   # each panel source's newest month beside when its next is due (inventory `lag_days`, docs/publication-lags.md); exits 3 when one is overdue; reads the built panel
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
 uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mo co nc
@@ -96,6 +97,8 @@ something new it commits the files to the archive repository's `main` directly
 (append-only, nothing to review but the pointer) and opens a
 `scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
 failure opens or comments on a "Scheduled fetch failing" issue.
+`snap-panel freshness` says which sources have fallen behind, from the panel
+built from main; the job does not run it yet (issue #7).
 
 `scripts/refresh-site-data.sh` keeps the main checkout's `data/panel/` and
 `data/site/` built from its HEAD, run in the background by the post-merge
@@ -151,7 +154,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
   is the key every raw file, log line and panel row carries. Add a row before
   fetching a new source. `registry.py` is strict: unknown columns, statuses or
-  duplicate ids raise. A dashboard with no file and no working export is not
+  duplicate ids raise. A source with a parser carries `lag_days`, the days
+  after a month ends by which it usually publishes that month, with its
+  evidence in `docs/publication-lags.md` (decided 2026-12-12). A dashboard with no file and no working export is not
   held below `confirmed` for lacking a file once code reaches its series
   through the requests the dashboard itself makes, as South Dakota's Power BI
   queries and Montana's and Kentucky's Tableau sessions do (decided
