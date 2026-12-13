@@ -1,0 +1,47 @@
+# The fetches the shadow run makes, on the runner and on the Mac (scripts/shadow_fetch.py run).
+# Every source a hosted run is meant to take over (issue #7), in the weekly job's order, then
+# the rest. Left out: the hand imports (Arizona, Minnesota, Maine, Michigan and Hawaii, which
+# have no fetch a run could make), and Tennessee and South Carolina, which refuse a runner's
+# address and were moved to the hand-fetch set on 2026-12-13.
+
+# The weekly job of 2026-12-13 (Kentucky forced, below)
+in --wayback
+tx
+ky --force       # the weekly job's is without --force; with it the dashboard session is made every run
+id
+va
+ok
+
+# Approved for the weekly job on 2026-12-03 and 2026-12-04
+ia
+ma
+ut
+ct
+ga
+ks
+vt --wayback
+
+# FNA's state totals
+fns
+
+# Sources that lose earlier versions or hide new reports (issue #7)
+co
+nc
+mt
+mo
+md
+al
+
+# Sources that keep their history
+fl
+il
+nj
+wi
+ms
+or
+pa
+ny
+oh
+ca
+la
+sd

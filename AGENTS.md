@@ -97,6 +97,13 @@ something new it commits the files to the archive repository's `main` directly
 (append-only, nothing to review but the pointer) and opens a
 `scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
 failure opens or comments on a "Scheduled fetch failing" issue.
+The job is moving to GitHub Actions (issue #7). First comes a shadow run: the
+`shadow-fetch` workflow, started by hand with no schedule, makes every fetch in
+`scripts/shadow-fetch-sources.txt` on a GitHub-hosted runner, into a clone of
+the archive that is thrown away, and measures the build there. The same fetches
+run on the Mac at the same time, and `scripts/shadow_fetch.py compare` sets the
+two side by side. Tennessee and South Carolina refuse a runner's address, and
+are fetched by hand from 2026-12-13.
 `snap-panel freshness` says which sources have fallen behind, from the panel
 built from main; the job does not run it yet (issue #7).
 
