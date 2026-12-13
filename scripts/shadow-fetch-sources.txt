@@ -4,10 +4,10 @@
 # have no fetch a run could make), and Tennessee and South Carolina, which refuse a runner's
 # address and were moved to the hand-fetch set on 2026-12-13.
 
-# The weekly job of 2026-12-13
+# The weekly job of 2026-12-13 (Kentucky forced, below)
 in --wayback
 tx
-ky
+ky --force       # the weekly job's is without --force; with it the dashboard session is made every run
 id
 va
 ok

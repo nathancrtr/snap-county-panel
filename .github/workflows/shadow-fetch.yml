@@ -4,6 +4,8 @@
 # on the Mac at the same time to compare (scripts/shadow_fetch.py). It needs the archive at the
 # pinned commit to be public, as snap-county-panel-sources is from the first release.
 name: shadow-fetch
+# The driver finds its own run by this title, so it never takes another run's results.
+run-name: shadow-fetch ${{ inputs.label }} ${{ inputs.ref }}
 
 on:
   workflow_dispatch:
@@ -25,6 +27,10 @@ concurrency:
 
 env:
   GIT_TERMINAL_PROMPT: "0"
+  # The same interpreter and TLS library as the Mac's side (scripts/shadow_fetch.py PYTHON), so a
+  # difference between the two is the address's and not the client's.
+  UV_PYTHON: "3.12.12"
+  UV_PYTHON_PREFERENCE: only-managed
 
 jobs:
   fetch:
