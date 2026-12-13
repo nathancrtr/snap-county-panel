@@ -5,7 +5,10 @@ it holds and the date its next month is due, and names the sources past that
 date. The due date is the end of the month after the newest month plus the
 source's `lag_days` from the inventory (`docs/snap_county_data_inventory.csv`):
 the number of days after a month ends by which the source usually publishes
-it. A source with rows in the panel and no `lag_days` stops the check, and
+it. The newest month is the latest with persons or households on a unit row: a
+state's statewide row and its side series (applications, closures, ABAWD
+counts) do not count, since either can run ahead of the county counts while
+those stop. A source with rows in the panel and no `lag_days` stops the check, and
 `tests/test_freshness.py` fails when a state with a parser has none.
 
 The check reads the panel built from main, so a month a source has published
@@ -25,18 +28,22 @@ panel reads from one newest copy, so the values below come from the newest
 months it prints and from the state notes. Each value covers the recent months
 with a little room, so that a source a few days later than usual is not
 reported, and a source months behind is. A source that publishes late now and
-then (Ohio's January 2026, at 122 days) will be reported in those months; that
+then (Ohio's October 2025 and January 2026, at 124 and 122 days) will be reported in those months; that
 is a true report of a late month.
 
 A quarterly source's lag is the wait for the first month of a quarter, which
 is published only with the quarter's last.
+
+In the table, "posted at N days" dates a posting by the file's `Last-Modified`
+header or the source's own date; "on file by N days" dates it by the first
+fetch that found it, which is an upper bound.
 
 | Source | `lag_days` | Evidence |
 |---|---|---|
 | FNA (`fns_state_monthly`) | 80 | August 2026 in the zip dated 2026-11-13, 74 days after it ended. |
 | Alabama | 150 | 76 to 117 days over January to July 2026; issue #7 gives 2.5 to 5 months, and the larger figure is used. |
 | Arizona | 49 | The note gives three to seven weeks; September and October 2026 were on file by 25 and 33 days. |
-| California | 90 | CF 256: June 2026 at 87 days, September 2026 at 63. |
+| California | 70 | CF 256, which carries the persons and households: September 2026 posted at 63 days; the note gives about two months. CF 18 runs later (June 2026 at 87 days) and does not set the newest month. |
 | Colorado | 45 | The note's one-month lag; October 2026 on file by 33 days. |
 | Connecticut | 45 | Monthly refresh (metadata "Update Frequency: Monthly"); October 2026 in the rows updated 2026-11-10. |
 | Florida | 45 | The note gives about one month, and August 2026 was posted at 21 days. The note also records September 2026 unpublished more than two months after it ended, which this value reports as overdue. |
@@ -44,10 +51,10 @@ is published only with the quarter's last.
 | Hawaii | 70 | Each edition is posted about 10 days after its newest month, and a new edition comes every one or two months. |
 | Iowa | 45 | Monthly; October 2026 in the table updated 2026-11-21. |
 | Illinois | 45 | September and October 2026 on file by 24 and 33 days. |
-| Indiana | 45 | The county MMR is run about two weeks after the month (cover "Run Date: Apr 14, 2026" for March); 34 to 39 days for August to October 2026 by weekly fetch. |
+| Indiana | 55 | County reports: August 2026's 92 files were replaced 2026-10-09 to 2026-10-21, 39 to 51 days after the month; no county report for April to July 2026 was posted. The statewide reports run faster (September and October 2026 on file by 36 and 34 days) and do not set the newest month. |
 | Kansas | 35 | 1 to 22 days; months have been posted while still under way. |
 | Louisiana | 35 | The SFY files are re-saved up to 22 days after their newest month, and the closures report sometimes before that month ends (−18 to 22 days). |
-| Massachusetts | 65 | The note gives three to eight weeks; 12 to 65 days over October 2025 to September 2026. |
+| Massachusetts | 70 | The note gives three to eight weeks; 12 to 65 days over October 2025 to September 2026. |
 | Maryland | 45 | Each fiscal-year edition is reissued 9 to 31 days after its newest month (45 once, June 2023). |
 | Michigan | 45 | The listing's posting dates for 2026 run 9 to 34 days; November 2025 took 59. |
 | Minnesota | 60 | No reliable posting is on file. Two months is the usual for a monthly state workbook, and it reports the current stall: the page still links March 2026. |
@@ -55,9 +62,9 @@ is published only with the quarter's last.
 | Mississippi | 60 | 4 to 58 days over May to August 2026. |
 | Montana | 45 | The dashboard banner dated 2026-09-11 added August 2026; October 2026 on file by 33 days. |
 | North Carolina | 40 | The workbooks are replaced monthly; October 2026 posted 4 days after it ended. |
-| New Jersey | 95 | 55 to 93 days over March to August 2026, rising. |
-| New York | 70 | September 2026 in the dataset at 64 days. |
-| Ohio | 70 | 17 to 63 days in most months; 94 and 122 in February and January 2026. |
+| New Jersey | 100 | 55 to 93 days over March to August 2026, rising. |
+| New York | 70 | September 2026 was in the dataset when fetched on 2026-12-03, 64 days after it ended (an upper bound on the posting). |
+| Ohio | 70 | 17 to 63 days in most months; 124, 122 and 94 in October 2025, January 2026 and February 2026. |
 | Oregon | 30 | The page says the file is updated around the middle of each month; October 2026 at 13 days. |
 | Pennsylvania | 45 | Monthly (data.pa.gov "Update Frequency: Monthly"); October 2026 on file by 33 days. |
 | South Carolina | 30 | 1 to 9 days in most months; 21 and 97 in July and June 2026. |
@@ -69,8 +76,8 @@ is published only with the quarter's last.
 | Vermont | 45 | 20 to 44 days over September 2025 to October 2026. |
 | Wisconsin | 45 | 10 to 42 days. |
 
-Kentucky, Idaho, Oklahoma and Maine are archived with no parser and have no
-rows in the panel, so they have no `lag_days`. The check lists each with the
+Kentucky, Idaho, Oklahoma and Maine (as of 2026-12-12) are archived with no
+parser and have no rows in the panel, so they have no `lag_days`. The check lists each with the
 date the archive last stored a new file for it.
 
 Revisit a value when a source is reported overdue and turns out to have

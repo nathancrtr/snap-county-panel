@@ -59,13 +59,14 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_freshness(args: argparse.Namespace) -> int:
-    """Exit 3 when a source is overdue, so a script can tell that from a failure (1)."""
+    """Exit 3 when a source is overdue and 0 when none is; any other status is a failure."""
     import datetime as dt
 
     import polars as pl
 
     from snap_panel import freshness
-    from snap_panel.paths import RAW_DIR
+    from snap_panel.commands import parse_commands
+    from snap_panel.paths import RAW_DIR, REPO_ROOT
     from snap_panel.registry import load_registry
 
     panel_path, log_path = PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl"
@@ -76,13 +77,18 @@ def cmd_freshness(args: argparse.Namespace) -> int:
     as_of = dt.date.fromisoformat(args.as_of) if args.as_of else dt.date.today()
     try:
         statuses, archive_only = freshness.check(
-            as_of, load_registry(), pl.read_parquet(panel_path, columns=["source_id", "month", "value"]), freshness.last_stored(log_path)
+            as_of,
+            load_registry(),
+            pl.read_parquet(panel_path, columns=["source_id", "month", "measure", "value", "flags"]),
+            freshness.last_stored(log_path),
+            parse_commands(),
         )
     except freshness.FreshnessError as e:
         print(e, file=sys.stderr)
         return 1
+    built = freshness.built_from(panel_path, REPO_ROOT / "data" / "site" / "built-from.json")
     render = freshness.render_markdown if args.markdown else freshness.render_text
-    print(render(as_of, statuses, archive_only), end="")
+    print(render(as_of, statuses, archive_only, built), end="")
     return 3 if any(s.overdue for s in statuses) else 0
 
 
