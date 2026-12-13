@@ -120,7 +120,7 @@ rows.sort(key=lambda r: r[1])
 sizes = {k: v["bytes"] for k, v in manifest["downloads"].items()}
 mb = lambda b: f"{b / 1e6:.1f} MB"
 lines = [
-    f"A dated snapshot of the SNAP county panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
+    f"A dated snapshot of the SNAP County Panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
     f"for all 51 jurisdictions (data as of {built['fns_data_as_of']}). The page has {len(states)} of the states, {units:,} units "
     f"and {manifest['unit_rows']:,} unit-month rows on its measures"
     + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in `panel.parquet` and has no page, because {s['reason']}"
@@ -153,7 +153,7 @@ print(f"notes: {len(states)} states with a page and {len(no_page)} without ({', 
 EOF
 
 # --- the release ----------------------------------------------------------------
-args=(--title "SNAP county panel $version" --notes-file "$stage/notes.md" --target "$head")
+args=(--title "SNAP County Panel $version" --notes-file "$stage/notes.md" --target "$head")
 [ "$DRAFT" = 1 ] && args+=(--draft)
 url="$(gh release create "$tag" "${args[@]}" \
   "$stage/panel.parquet" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \
