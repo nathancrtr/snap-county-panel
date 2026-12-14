@@ -1,7 +1,7 @@
 """No tracked file names the private archive repository but AGENTS.md.
 
 The archive moved to nathancrtr/snap-county-panel-sources in December 2026. The old
-repository, snap-county-panel-archive, stays private for good, so a link to it in a page,
+repository stays private for good, so a link to it in a page,
 a doc or the release notes leads nowhere for a reader. AGENTS.md names it once, on purpose,
 as the history the new repository was filtered from.
 """
