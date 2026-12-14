@@ -46,7 +46,7 @@ def test_a_dry_run_needs_no_account(tmp_path):
     assert "Cloudflare account" not in r.stderr and "not a git repository" in r.stderr, r.stderr
 
 
-ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+ARCHIVE_SHA = "2c55664a385e482066cd279a4043da62a54d5031"
 
 
 def _checkout(tmp_path: Path) -> tuple[Path, str]:

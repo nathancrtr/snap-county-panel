@@ -877,7 +877,7 @@ def test_a_repeated_general_id_is_refused():
 
 # --- links out of the page ----------------------------------------------------------------
 
-ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+ARCHIVE_SHA = "2c55664a385e482066cd279a4043da62a54d5031"
 CODE_SHA = "c0de" * 10  # a made-up commit
 CODE = f"https://github.com/nathancrtr/snap-county-panel/blob/{CODE_SHA}/"
 NOTE = "The source files this page links to are kept in an archive that opens later."
@@ -927,7 +927,7 @@ def test_an_archive_commit_that_does_not_hold_a_linked_file_gives_no_archive_add
     assert block["code"] == CODE
     # Outside git: no archive commit, no archive address; a short or malformed commit is none.
     assert _links(archive_commit=None, archive_files=None)[0]["archive"] is None
-    assert _links(archive_commit="bc0f5ea")[0]["archive"] is None
+    assert _links(archive_commit="2c55664")[0]["archive"] is None
 
 
 def test_the_archive_line_is_refused_with_a_banned_word_like_any_sentence():

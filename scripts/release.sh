@@ -71,7 +71,7 @@ for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl national.js
 done
 pinned="$(git rev-parse HEAD:data/raw)" || fail "HEAD pins no archive commit at data/raw"
 python3 "$HERE/check_manifest_links.py" data/site/manifest.json "$head" "$pinned" \
-  || fail "data/site/manifest.json's links do not name the code repository at HEAD ${head:0:7} and the archive at the commit HEAD pins, ${pinned:0:7}; run scripts/refresh-site-data.sh"
+  || fail "data/site/manifest.json's links do not name the code repository at HEAD ${head:0:7} and the archive, nathancrtr/snap-county-panel-sources, at the commit HEAD pins, ${pinned:0:7}; run scripts/refresh-site-data.sh"
 
 # --- the version --------------------------------------------------------------
 today="$(date +%Y.%m.%d)"

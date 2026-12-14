@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "release.sh"
-ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+ARCHIVE_SHA = "2c55664a385e482066cd279a4043da62a54d5031"
 
 
 def _checkout(tmp_path: Path) -> tuple[Path, str]:

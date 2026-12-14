@@ -24,8 +24,8 @@
 #   - data/site/built-from.json names HEAD, so the data is what the code at
 #     HEAD builds (scripts/refresh-site-data.sh writes it);
 #   - data/site/manifest.json's links name the archive on GitHub
-#     (nathancrtr/snap-county-panel-sources) at the commit HEAD pins, and the code repository at HEAD, where the page's source-file
-#     and methods links go;
+#     (nathancrtr/snap-county-panel-sources) at the commit HEAD pins, and the code
+#     repository at HEAD, where the page's source-file and methods links go;
 #   - --production only: HEAD is origin/main.
 # --dry-run assembles the upload directory, prints its path and size, and
 # stops. Needs `npx wrangler login` once on the Mac.
@@ -86,7 +86,7 @@ built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit
 # or lead elsewhere.
 pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive commit at data/raw"
 python3 "$(dirname "$0")/check_manifest_links.py" "$REPO/data/site/manifest.json" "$head" "$pinned" \
-  || die "data/site/manifest.json's links do not name the code repository at HEAD $head and the archive at the commit HEAD pins, $pinned"
+  || die "data/site/manifest.json's links do not name the code repository at HEAD $head and the archive, nathancrtr/snap-county-panel-sources, at the commit HEAD pins, $pinned"
 
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
 pub="$out/public"
