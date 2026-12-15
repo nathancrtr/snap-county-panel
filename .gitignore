@@ -9,7 +9,7 @@ __pycache__/
 .claude-worktrees/
 .claude/worktrees/
 
-# data/raw is the archive, its own repository (nathancrtr/snap-county-panel-archive)
+# data/raw is the archive, its own repository (nathancrtr/snap-county-panel-sources)
 # mounted here as a submodule (split 2026-10-29; it was committed here from 2026-10-02).
 # data/interim and data/panel are rebuilt from raw and are not committed.
 data/interim/

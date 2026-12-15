@@ -111,6 +111,8 @@ while :; do
   # data/raw is the archive submodule; a worktree starts with it empty. Populate it
   # at the commit HEAD pins, borrowing objects from the main checkout's copy.
   archive_ref="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/modules/data/raw"
+  # A module cloned before .gitmodules moved the archive keeps its old origin; sync it first.
+  git -C "$BUILD_WT" submodule sync --quiet data/raw
   if [ -d "$archive_ref" ]; then
     git -C "$BUILD_WT" submodule update --init --quiet --reference "$archive_ref" data/raw
   else

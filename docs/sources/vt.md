@@ -99,7 +99,7 @@ All months below were read from the title line "By Vermont County for <Month> <Y
 
 ### Archive
 
-`snap-panel fetch vt --wayback` (`fetch/vt.py`) archived 18 files on 2026-12-04, one per month, each with the month read from its page in the fetch log's `note`, plus the version feed (`versions.xml`) and the CDX listing (archive commit `54ab231` in `nathancrtr/snap-county-panel-archive`, 3.76 MB):
+`snap-panel fetch vt --wayback` (`fetch/vt.py`) archived 18 files on 2026-12-04, one per month, each with the month read from its page in the fetch log's `note`, plus the version feed (`versions.xml`) and the CDX listing (archive commit `fbd697c` in `nathancrtr/snap-county-panel-sources`, 3.76 MB):
 
 - the live file, `vt/2026-12-04/3SqVT-County.pdf` (October 2026);
 - the 10 versions the feed listed, `vt/2026-12-04/version-<label>_3SqVT-County.pdf` (43.0, December 2025, to 52.0, September 2026), each logged against the `_vti_history/<ID>/...` address that served it;

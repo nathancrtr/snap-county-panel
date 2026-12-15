@@ -79,7 +79,7 @@ def test_passes_the_new_history(repo):
 def test_other_repositories_are_not_guarded(repo):
     for url in (
         "https://github.com/nathancrtr/some-other-repository.git",
-        "git@github.com:nathancrtr/snap-county-panel-archive.git",
+        "git@github.com:nathancrtr/snap-county-panel-sources.git",
     ):
         assert run_hook(repo, url, repo["old_tip"]).returncode == 0, url
 

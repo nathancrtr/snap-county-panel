@@ -1400,7 +1400,7 @@ not drawn in the two months in which a county's row is a copy."
   private, a page with source links says in one line that the archive
   opens with the dataset's release (decided 2026-12-04). Built so:
   - *The addresses.* A source file is
-    `https://github.com/nathancrtr/snap-county-panel-archive/blob/<archive commit>/<path less data/raw/>`,
+    `https://github.com/nathancrtr/snap-county-panel-sources/blob/<archive commit>/<path less data/raw/>`,
     each part of the path escaped (file names in California, Indiana,
     Kansas and Massachusetts carry spaces, and one in Texas an "="). The
     archive commit pins the address to the bytes the build read; a

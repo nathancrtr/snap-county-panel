@@ -17,7 +17,7 @@ LINKS_JS = REPO_ROOT / "site" / "links.js"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/links.js")
 
-ARCHIVE = "https://github.com/nathancrtr/snap-county-panel-archive/blob/bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb/"
+ARCHIVE = "https://github.com/nathancrtr/snap-county-panel-sources/blob/2c55664a385e482066cd279a4043da62a54d5031/"
 CODE = f"https://github.com/nathancrtr/snap-county-panel/blob/{'c0de' * 10}/"  # a made-up commit
 LINKS = {"archive": ARCHIVE, "code": CODE, "archive_note": "The archive opens with the first release."}
 DEPLOYED = {"archive": False, "code": False}
@@ -41,8 +41,8 @@ def test_a_deployed_page_links_the_archive_and_the_methods_at_the_build_s_commit
     assert href("data/raw/ny/2026-12-03/dq6j-8u8z.csv") == ARCHIVE + "ny/2026-12-03/dq6j-8u8z.csv"
     assert href("docs/methods.md") == CODE + "docs/methods.md"
     # The commit is the manifest's: another build's links name its own.
-    other = {**LINKS, "archive": ARCHIVE.replace("bc0f5ea6", "0123abcd")}
-    assert href("data/raw/sc/2026-12-03/a.pdf", other) == ARCHIVE.replace("bc0f5ea6", "0123abcd") + "sc/2026-12-03/a.pdf"
+    other = {**LINKS, "archive": ARCHIVE.replace("2c55664a", "0123abcd")}
+    assert href("data/raw/sc/2026-12-03/a.pdf", other) == ARCHIVE.replace("2c55664a", "0123abcd") + "sc/2026-12-03/a.pdf"
 
 
 def test_a_deployed_page_renders_no_link_into_the_checkout():

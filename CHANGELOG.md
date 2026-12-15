@@ -16,6 +16,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 The first public release.
 
 - The name is written "SNAP County Panel" wherever it appears: the page's header and tab title, the report form's email subject, the citation and the release notes. The citation's title and abstract, and the README's opening, call it an independent dataset of SNAP counts below the state level.
+- The page's source-file links, the README and `docs/BUILD.md` name the archive's repository, `nathancrtr/snap-county-panel-sources`. Its history is the project's earlier, private archive with one directory the panel does not read left out, so its commit ids are new, and its `history/commit-map-2026-12.txt` maps each earlier commit to its counterpart.
 - The methods, the README and the data dictionary say which rows have no county code (a unit of several counties, a tribal agency or a row that is no place) and which coded rows hold only part of their county. Two Illinois offices, Elgin and Granite City, carry the code of Kane or Madison County, which another office also serves. Where a tribal agency or a row that is no place holds some of a county's cases, the county's row leaves them out. Minnesota's Mahnomen County held 255 persons in July 2025 beside White Earth Nation's 2,265, Wisconsin counts tribal members with the tribal agency that serves them, and Alabama's Elderly Simplified Application Project held 27 percent of the state's households. The dictionary's `county_name` and `member_counties` say the same.
 - The methods and the README give the double read's cells in full. Both read 88,935 cells, of which 88,923 agree and none disagree; the parser leaves 4 empty as a source defect (Ohio's July 2026 Statewide row) and the model read 8 two ways. They said the two agreed in all 88,923 cells both read, and the README in every cell both read.
 - The methods no longer call the 34 states the states that publish. They are the states whose county counts the panel reads. Maine, Kentucky, Idaho and Oklahoma publish county counts the project archives with no parser yet, New Mexico publishes monthly counts by office, and nine states and the District of Columbia publish figures below the state once a year or less, six of them by county. The README's coverage table says those ten publish figures below the state, where it called them county figures, and says Delaware's are by ZIP code and Rhode Island's by town, of children only.
@@ -122,7 +123,7 @@ The first public release.
   names every unit the map does not draw.
 - The archive: every source file as it was fetched, with its URL, date and
   SHA-256 in `fetch_log.jsonl`, in the repository
-  `nathancrtr/snap-county-panel-archive`.
+  `nathancrtr/snap-county-panel-sources`.
 - The page: a national view, one page per state and one per unit, each with
   its sources, flags and the panel's hash; a known-issues page that
   gathers every standing caveat, state by state; a how-to-cite line and a

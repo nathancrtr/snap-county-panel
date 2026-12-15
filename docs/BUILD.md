@@ -17,7 +17,7 @@ The tests of the page's report form run `site/report.js` under Node and are
 skipped without it.
 
 The archive, every file the parsers read, is its own repository,
-[snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive),
+[snap-county-panel-sources](https://github.com/nathancrtr/snap-county-panel-sources),
 mounted at `data/raw/` as a git submodule, about 1.2 GB of files (about
 600 MB to clone). The
 code and docs need nothing from it, the suite skips the few tests that
@@ -290,7 +290,7 @@ docs/
   sources/            one note per state
   site/               the page's design and its review
   validation/         the double read and the Pukelis comparison
-data/raw/             the archive, a submodule (nathancrtr/snap-county-panel-archive)
+data/raw/             the archive, a submodule (nathancrtr/snap-county-panel-sources)
 tests/                the suite; each parser's test reads tests/fixtures/<source>/
 ```
 
