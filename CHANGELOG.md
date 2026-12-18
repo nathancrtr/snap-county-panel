@@ -13,6 +13,8 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 ## Unreleased
 
+- The page is at the root of its domain, `snapcountypanel.org/`; links to `snapcountypanel.org/site/` redirect there. Its front page is HTML a reader without JavaScript, a search engine or an agent can read: the home page's heading, coverage, the country's count, every state's row, the data's sentences and the citation, with a schema.org `Dataset` record for dataset search. The site now serves its own `robots.txt` and `sitemap.xml`.
+
 ## 2026.12.17
 
 The first public release of the SNAP County Panel, a monthly dataset of substate SNAP participation.

@@ -5,8 +5,11 @@
 #   scripts/deploy-site.sh [--production] [--repo <checkout>] [--dry-run]
 #
 # The page is site/ (HTML, CSS, ES modules) reading data/site/ at
-# ../data/site/, so the upload is the two directories at those paths under
-# public/, with a redirect from / to /site/, and deploy/wrangler.jsonc beside
+# /data/site/. The upload puts site/ at the root of public/, with the build's
+# data/site/html/ over it (index.html with the front page written in, robots.txt
+# and sitemap.xml; `snap-panel site data`), and data/site/ less html/ at
+# data/site/. The page's earlier address, /site/ and everything under it,
+# redirects there (301, decided 2026-12-18). deploy/wrangler.jsonc goes beside
 # it. The uploaded copy of data/site/manifest.json gains `links.deployed`, so
 # the page links GitHub without asking for a local copy (the checkout's own
 # manifest is not changed). Where the Worker answers (workers.dev, a custom domain) is set in that
@@ -88,11 +91,15 @@ pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive 
 python3 "$(dirname "$0")/check_manifest_links.py" "$REPO/data/site/manifest.json" "$head" "$pinned" \
   || die "data/site/manifest.json's links do not name the code repository at HEAD $head and the archive, nathancrtr/snap-county-panel-sources, at the commit HEAD pins, $pinned"
 
+[ -f "$REPO/data/site/html/index.html" ] || die "no data/site/html/index.html in $REPO; run a full \`snap-panel site data\`"
+
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
 pub="$out/public"
 mkdir -p "$pub/data"
-cp -R "$REPO/site" "$pub/site"
+cp -R "$REPO/site/." "$pub/"
+cp -R "$REPO/data/site/html/." "$pub/"
 cp -R "$REPO/data/site" "$pub/data/site"
+rm -rf "$pub/data/site/html"
 # The deploy says it is the deploy, in its own copy of the manifest the page already reads, so
 # the page asks for no local copy and makes no request outside site/ and data/site/.
 python3 -c '
@@ -102,7 +109,7 @@ m = json.load(open(p, encoding="utf-8"))
 m["links"]["deployed"] = True
 open(p, "w", encoding="utf-8").write(json.dumps(m, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")' \
   "$pub/data/site/manifest.json" || die "could not mark the uploaded manifest as the deploy's"
-printf '/ /site/ 302\n' > "$pub/_redirects"
+printf '/site / 301\n/site/* /:splat 301\n' > "$pub/_redirects"
 if [ "$PRODUCTION" = 0 ]; then
   printf '/*\n  X-Robots-Tag: noindex\n' > "$pub/_headers"
 fi

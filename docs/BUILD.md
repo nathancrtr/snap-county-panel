@@ -62,8 +62,10 @@ python3 -m http.server 8765
 ```
 
 Then open <http://localhost:8765/site/>. Serve from the repo root, not from
-`site/`: the page reads `../data/site/`, where `site data` also puts the
-downloads (`panel.parquet`, `fetch_log.jsonl`). It loads D3 and Observable
+`site/`: the page reads `/data/site/`, where `site data` also puts the
+downloads (`panel.parquet`, `fetch_log.jsonl`). Served this way the page
+draws itself with no static copy of the front page; that copy is
+`data/site/html/index.html`, which the deploy serves at the root. It loads D3 and Observable
 Plot from jsDelivr, so the browser needs a connection.
 
 Routes: `#/` is the home page, `#/state/<st>` a state (`#/state/az`),
@@ -253,8 +255,15 @@ scripts/deploy-site.sh             # the preview: a new version under the alias 
 scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no noindex
 ```
 
-The script uploads the checkout's `site/` and `data/site/` at the paths the
-page reads them from, with a redirect from `/` to `/site/`, and refuses
+The script uploads the checkout's `site/` at the root, the build's
+`data/site/html/` over it, and `data/site/` (less `html/`) at `/data/site/`.
+`data/site/html/` holds `index.html`, the page with the home page's first view,
+its footer and its metadata (a description, the canonical address and a
+schema.org `Dataset` record) written in as HTML for readers, search engines and
+agents that run no script, and `robots.txt` and `sitemap.xml`; a full `site
+data` writes them (`src/snap_panel/site/front.py`, decided 2026-12-18). The
+page's address until 2026-12-18, `/site/`, and everything under it redirect
+to the same path at the root (301), the hash kept by the browser. It refuses
 unless `data/site/built-from.json` names HEAD (the post-merge hook keeps the
 main checkout's build current) and `data/site/manifest.json`'s `links` name
 the code repository at HEAD and the archive at the commit HEAD pins. In the copy of

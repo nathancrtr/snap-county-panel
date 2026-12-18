@@ -65,8 +65,10 @@ def _checkout(tmp_path: Path) -> tuple[Path, str]:
     git("remote", "add", "origin", str(tmp_path / "origin.git"), cwd=repo)
     git("push", "-q", "origin", "main", cwd=repo)
     head = git("rev-parse", "HEAD", cwd=repo)
-    (repo / "data" / "site").mkdir(parents=True)
+    (repo / "data" / "site" / "html").mkdir(parents=True)
     (repo / "data" / "site" / "built-from.json").write_text(json.dumps({"commit": head}))
+    (repo / "data" / "site" / "html" / "index.html").write_text("<!doctype html>\n<p>front</p>\n")
+    (repo / "data" / "site" / "html" / "robots.txt").write_text("User-agent: *\n")
     return repo, head
 
 
@@ -102,8 +104,35 @@ def test_the_upload_says_it_is_the_deploy_and_the_checkout_does_not(tmp_path):
              "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"}
     r = _dry_run(tmp_path, repo, links)
     assert r.returncode == 0, r.stderr
-    pub = Path(r.stdout.split("deploy-site: ", 1)[1].split(",", 1)[0])
+    pub = _upload(r)
     uploaded = json.loads((pub / "data" / "site" / "manifest.json").read_text())
     assert uploaded["links"] == {**links, "deployed": True}
     # The checkout's own manifest is the build's, byte for byte.
     assert (repo / "data" / "site" / "manifest.json").read_text() == json.dumps({"links": links})
+
+
+def _upload(r) -> Path:
+    return Path(r.stdout.split("deploy-site: ", 1)[1].split(",", 1)[0])
+
+
+def test_the_page_is_served_at_the_root_and_its_old_address_redirects_there(tmp_path):
+    repo, head = _checkout(tmp_path)
+    links = {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
+             "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"}
+    r = _dry_run(tmp_path, repo, links)
+    assert r.returncode == 0, r.stderr
+    pub = _upload(r)
+    # The build's front page, not site/'s template, is the root's index.html; robots.txt beside it.
+    assert (pub / "index.html").read_text() == "<!doctype html>\n<p>front</p>\n"
+    assert (pub / "robots.txt").exists()
+    assert not (pub / "site").exists() and not (pub / "data" / "site" / "html").exists()
+    assert (pub / "data" / "site" / "manifest.json").exists()
+    assert (pub / "_redirects").read_text().splitlines() == ["/site / 301", "/site/* /:splat 301"]
+
+
+def test_a_build_without_the_front_page_is_refused(tmp_path):
+    repo, head = _checkout(tmp_path)
+    (repo / "data" / "site" / "html" / "index.html").unlink()
+    r = _dry_run(tmp_path, repo, {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
+                                  "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"})
+    assert r.returncode == 1 and "no data/site/html/index.html" in r.stderr, r.stderr
