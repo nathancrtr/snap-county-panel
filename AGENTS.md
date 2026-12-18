@@ -175,8 +175,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   is, because its series holds no month as early as the July 2025 baseline.
 - The dataset's name is "SNAP County Panel", in title case wherever it is written (decided
   2026-12-13, after a naming review in the store, `records/naming-2026-12-13/`). Its first
-  reference in public text says what it is: "the SNAP County Panel, an independent dataset of
-  SNAP counts below the state level." The repositories, the package and the CLI keep their
+  reference in public text says what it is: "the SNAP County Panel, a monthly dataset of
+  substate SNAP participation" (decided 2026-12-17, with the citation's title, "SNAP County
+  Panel: A Monthly Dataset of Substate SNAP Participation"). The repositories, the package and the CLI keep their
   slugs (`snap-county-panel`, `snap_panel`, `snap-panel`).
 - The federal agency is the FNA, USDA's Food and Nutrition Administration,
   the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
