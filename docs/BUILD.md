@@ -206,9 +206,14 @@ to the latest version. It needs the repository public.
   automatically. It archives the release's source zip only, not the files
   attached to the release: the integration (`invenio-github`) downloads the
   release's `zipball_url` and nothing else (`invenio_github/api.py`, read
-  2026-11-03). Without a `.zenodo.json` it takes its metadata from
-  `CITATION.cff`; with one, it ignores `CITATION.cff` entirely
-  ([help.zenodo.org, Zenodo JSON file](https://help.zenodo.org/docs/github/describe-software/zenodo-json)).
+  2026-11-03). The repository's `.zenodo.json` (decided 2026-11-07) gives
+  the code record its own title and links it to the data, and Zenodo then
+  ignores `CITATION.cff` for it
+  ([help.zenodo.org, Zenodo JSON file](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/),
+  read 2026-12-17). It carries no `version`, so the record takes the
+  release's tag, and `tests/test_zenodo_json.py` holds its creators, keywords and license
+  to `CITATION.cff`'s and its relations to a known set. Once the Dataset record has a DOI, add it
+  to `related_identifiers`.
 - **The data: a Dataset record, uploaded by us.** Because the integration
   leaves the attachments out, each release's files (`panel.parquet`,
   `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
@@ -225,15 +230,19 @@ to the latest version. It needs the repository public.
   next build. The README gives both DOIs.
 
 On the first release day, after the archive repository is public: turn on the
-integration for this repository; reserve the Dataset record's DOI; cut the
-release with `scripts/release.sh`; upload its files as the Dataset record's
-first version; add the DOIs to `CITATION.cff` and the README in a PR.
+integration for this repository; reserve the Dataset record's DOI; in the
+release PR, put that DOI in `.zenodo.json`'s `related_identifiers`, and the
+concept DOI in `CITATION.cff`'s `doi` if Zenodo shows it before the first
+publish; cut the release with `scripts/release.sh`; upload its files as the
+Dataset record's first version; then, after the production deploy, add both
+DOIs to the README (and `CITATION.cff`'s `doi`, if it waited) in a PR. A
+README change does not rebuild the page, so a deploy after that PR needs
+`FORCE=1 scripts/refresh-site-data.sh` first.
 
-Open before then: whether the code record gets a `.zenodo.json` (a title of
-its own and a link to the data, at the cost of `CITATION.cff` being ignored
-there); whether the data upload is scripted (it needs a Zenodo API token in
-`.env`) or done by hand each release; and whether the archive of source
-files (about 1.2 GB) is deposited too, once or with each release.
+Decided 2026-11-07: the data is uploaded by hand for the first release and
+by a script before the second (it needs a Zenodo API token in `.env`). The
+archive of source files (about 1.2 GB) is not deposited yet; whether it is,
+once or with each release, is open.
 
 ## Deploying the page
 

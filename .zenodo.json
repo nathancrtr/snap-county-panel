@@ -1,0 +1,36 @@
+{
+  "upload_type": "software",
+  "title": "SNAP County Panel: Pipeline and Site Code",
+  "description": "<p>Source code for the SNAP County Panel: fetchers and parsers for state agency releases, reconciliation against USDA state totals, and the site at <a href=\"https://snapcountypanel.org\">snapcountypanel.org</a>. The dataset is a separate Zenodo record.</p>",
+  "creators": [
+    {
+      "name": "Carter, Nathan"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "SNAP",
+    "food assistance",
+    "county data",
+    "caseload",
+    "public administration"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/nathancrtr/snap-county-panel",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://snapcountypanel.org",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/nathancrtr/snap-county-panel-sources",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
+  ]
+}
