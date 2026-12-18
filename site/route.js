@@ -67,7 +67,8 @@ export function pathHref(hash) {
  * null. A fragment that names no page (#main) is not an address. */
 export function address({ pathname, search, hash }) {
   if (/^#\//.test(hash ?? "")) return { address: hash, moved: pathHref(hash) };
-  return { address: `#${pathname.replace(/\/+$/, "") || "/"}${search ?? ""}`, moved: null };
+  // A folder's index.html is the folder (/index.html, as /site/index.html redirects to, is /).
+  return { address: `#${pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/"}${search ?? ""}`, moved: null };
 }
 
 /** Which state's notes a notes address shows, from notes.json: the section of the state its

@@ -58,10 +58,10 @@ uv run snap-panel site geo         # one TopoJSON of the units per state
 uv run snap-panel site data        # the JSON the page reads
 
 # 4. Serve the checkout as the deploy serves it
-python3 scripts/serve.py           # http://localhost:8765/
+python3 scripts/serve.py           # http://127.0.0.1:8765/
 ```
 
-Then open <http://localhost:8765/>. `scripts/serve.py` serves the build's
+Then open <http://127.0.0.1:8765/>. `scripts/serve.py` serves the build's
 `data/site/html/` (the home, state and notes pages written as HTML, the
 page's shell `404.html`, `robots.txt` and `sitemap.xml`) and `site/` at the
 root, the checkout's `data/site/`, `data/raw/` and `docs/` at their own

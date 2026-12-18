@@ -113,3 +113,11 @@ def test_every_page_has_a_path_and_an_address_from_before_moves_to_it():
     assert js('r.address({pathname: "/notes/az/", search: "", hash: "#main"})') == {"address": "#/notes/az", "moved": None}
     # And the router reads the path's address as it read the hash: an unknown page is still Not found.
     assert js('r.parse(r.address({pathname: "/state/OH/", search: "", hash: ""}).address)') == {"throws": "no page at /state/OH"}
+
+
+def test_a_folders_index_html_is_the_folder():
+    # /site/index.html#/state/oh redirects to /index.html#/state/oh; the hash moves it on. Without
+    # a hash, /index.html is the home page and /state/oh/index.html Ohio's.
+    assert js('r.address({pathname: "/index.html", search: "", hash: ""})') == {"address": "#/", "moved": None}
+    assert js('r.address({pathname: "/state/oh/index.html", search: "", hash: ""})')["address"] == "#/state/oh"
+    assert js('r.address({pathname: "/index.html", search: "", hash: "#/state/oh"})')["moved"] == "/state/oh/"

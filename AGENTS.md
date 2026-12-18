@@ -139,7 +139,7 @@ is built (`site geo`, `site data`) and so is the page, a static site under
 `site/` (plain HTML, CSS and ES modules, Plot and D3 pinned from jsDelivr)
 that prints the JSON's sentences as given. The post-merge hook keeps
 `data/site/` built from main (above); run `python3 scripts/serve.py`, which
-serves a checkout as the deploy does, and open `http://localhost:8765/` to
+serves a checkout as the deploy does, and open `http://127.0.0.1:8765/` to
 read it. Each page has a path (`/state/oh/`, decided 2026-12-18), and
 `site data` writes the home, state and notes pages as HTML that needs no
 script (`docs/site/design.md`, *Decisions (2026-12-18)*).

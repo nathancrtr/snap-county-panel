@@ -13,13 +13,14 @@
     // Each page has its own address (decided 2026-12-18); an address from before then (#/state/oh)
     // is moved to its path by app.js, so until it is, the page is the one the hash names.
     const root = document.documentElement;
-    const path = location.pathname.replace(/\/?$/, "/");
+    const path = location.pathname.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
     const oldHash = /^#\/[^?]/.test(location.hash);
     // The home page has its own search box; the header's is left off it from the first paint.
     if (path === "/" && !oldHash) root.dataset.view = "home";
     // The static copy in <main> is shown until the script draws only where it is this address's
     // (`snap-panel site data` writes which address that is here); elsewhere "Loading…" is.
-    if (path === "<!-- static:path -->" && !oldHash) root.dataset.copy = "";
+    // A measure in the query draws other numbers than the copy's, so the copy waits for the script.
+    if (path === "<!-- static:path -->" && !oldHash && !/[?&]measure=/.test(location.search)) root.dataset.copy = "";
     root.dataset.js = "";
   </script>
   <!-- static:head -->

@@ -280,7 +280,7 @@ def test_a_states_page_prints_its_count_its_comparison_and_every_row_linked():
     assert '<meta name="description" content="Ohio&#x27;s count runs below FNA&#x27;s &amp; the cause is unconfirmed.">' in head
     assert "application/ld+json" not in head
     # The copy is shown at its own address only.
-    assert 'if (path === "/state/oh/" && !oldHash)' in page
+    assert 'if (path === "/state/oh/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Ohio", "88 counties, from the monthly caseload summary.",
               "October 2026, people receiving SNAP 1,222,425", "July 2025 to October 2026 −12.0%",
@@ -316,7 +316,7 @@ def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary()
     assert "<title>Notes on the numbers · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/">' in head
     assert '<meta name="description" content="These notes are the full account of the numbers.">' in head
-    assert 'if (path === "/notes/" && !oldHash)' in page
+    assert 'if (path === "/notes/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Notes on the numbers", "These notes are the full account of the numbers. A state's page says one thing.",
               "November 2025 and the shutdown The government was shut down.",
@@ -335,7 +335,7 @@ def test_a_states_notes_print_each_part_in_order():
     assert "<title>Notes on Ohio&#x27;s numbers · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/oh/">' in head
     assert '<meta name="description" content="Ohio&#x27;s count runs below FNA&#x27;s &amp; the cause is unconfirmed.">' in head
-    assert 'if (path === "/notes/oh/" && !oldHash)' in page
+    assert 'if (path === "/notes/oh/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Notes on the numbers / Ohio", "Notes on Ohio's numbers Ohio's page How it compares with FNA's count",
               # The leads, the months outside as a table, then the hand-written note, which the data puts last.
@@ -358,7 +358,7 @@ def test_a_states_notes_print_each_part_in_order():
 def test_404_is_the_template_with_nothing_written_in():
     page = front.not_found_page(TEMPLATE)
     assert not any(m in page for m in front.MARKERS)
-    assert 'if (path === "" && !oldHash)' in page
+    assert 'if (path === "" && !oldHash' in page
     assert "<title>SNAP County Panel</title>" in page
     assert "canonical" not in page and 'name="description"' not in page
     assert '<div class="prerendered"></div>' in page and '<footer id="footer" class="site-footer"></footer>' in page
@@ -388,3 +388,13 @@ def test_a_template_whose_title_is_not_the_pages_is_refused():
 def test_shares_round_as_the_page_does():
     # toFixed rounds the float's exact value: 9.95 is stored a little under, 10.25 exactly.
     assert [front.fmt_share(v) for v in (9.95, 10.25, 0.04, None)] == ["9.9%", "10.3%", "0.0%", "—"]
+
+
+def test_a_path_that_is_not_a_pages_is_refused():
+    # The path is written into the inline script's string and names the file written: a quote,
+    # a slash pair, a dot or a capital in a state's code or a notes anchor stops the build.
+    for bad in ('/state/oh"/', "/state/../", "/state/OH/", "state/oh/", "/state//", "/notes/a b/"):
+        with pytest.raises(front.FrontPageError, match="is not a page's path"):
+            front.compose(TEMPLATE, path=bad, title=None, head="", main="", footer="")
+    for good in ("/", "/state/oh/", "/notes/ca_flows/"):
+        assert f'path === "{good}"' in front.compose(TEMPLATE, path=good, title=None, head="", main="", footer="")

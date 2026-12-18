@@ -346,6 +346,9 @@ function measureInHash(ctx, measure, opensOn) {
   const q = measure && measure !== opensOn ? `?measure=${measure}` : "";
   // The entry keeps its state, which holds the key its scroll position is kept under (render).
   history.replaceState(history.state, "", `${ctx.path}/${q}`);
+  // The view drawn is now this address's, so a later move to another entry with the address
+  // this one had (back two, to the same page on its first measure) is a move and redraws.
+  lastAddress = address(location).address;
 }
 
 function leadBlock(hl) {
@@ -389,7 +392,7 @@ function buildState(ctx, { s, geo }, main) {
 
   // The line under the chart: the way to each part of the page below it, and to the state's other page.
   const carry = ui.measure !== page.opens_on ? ui.measure : null;
-  const jump = (id, text) => h("a", { href: `#${ctx.path}?${carry ? `measure=${carry}&` : ""}chart=${id}`,
+  const jump = (id, text) => h("a", { href: `${ctx.path}/?${carry ? `measure=${carry}&` : ""}chart=${id}`,
     onclick: (e) => { e.preventDefault(); jumpTo(id); } }, text);
   const others = h("nav", { class: "other-pages", "aria-label": "On this page" },
     jump("rows", cap(page.row_words.many)), jump("months", "Month by month"),
@@ -735,6 +738,11 @@ function buildNotes(ctx, { notes }, main) {
   const n = view.section;
   ctx.path = view.path;
   ctx.anchor = view.anchor;
+  // The known-issues address leads to these notes, and the address bar then gives theirs.
+  if (ctx.lenient) {
+    history.replaceState(history.state, "", `${view.path}/`);
+    lastAddress = address(location).address;
+  }
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
   const ratioChart = (st, m, c) => {
     const table = chartTable([

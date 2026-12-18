@@ -1005,7 +1005,7 @@ cells read from the workbook, not parser output.
 
 ### On the page
 
-California's applications page (`#/state/ca/flows`, linked from the state page) draws four
+California's applications page (`/state/ca/flows/`, linked from the state page) draws four
 statewide panels from these files (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`,
 *Applications and closures*):
 
