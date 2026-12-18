@@ -13,7 +13,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 ## Unreleased
 
-The first public release.
+The first public release of the SNAP County Panel, an independent dataset of SNAP counts below the state level.
 
 **What it holds**
 
@@ -21,7 +21,7 @@ The first public release.
 - The measures are persons, households and benefit dollars where a state prints them, and in some states adults, children, age groups, applications, denials, closures and renewals, and in North Carolina counts of able-bodied adults without dependents, active and closed. County counts of persons or households start in January 2023 in eighteen states, earlier in seven and later in nine.
 - FNA, USDA's Food and Nutrition Administration (the Food and Nutrition Service until June 2026), publishes a monthly total for each state and the District of Columbia, held here from October 2019. These totals are the comparison for every panel state and the only series for the other 17 jurisdictions.
 - The archive, the repository [snap-county-panel-sources](https://github.com/nathancrtr/snap-county-panel-sources), keeps every published file the panel is built from. Each value in the panel names its file by SHA-256, a fingerprint of the file's bytes, and by the date of that copy, its vintage. Each release reads the newest copy of a state's file, so a state's month can change between releases.
-- The page has the country's count, a page for 33 of the states and for each of their units, notes on the numbers, and the downloads. It corrects four unit names the sources misspell or abbreviate. The ids the panel names units by do not change, and the state's notes give the name the source printed.
+- The page, at [snapcountypanel.org](https://snapcountypanel.org), has the country's count, a page for 33 of the states and for each of their units, notes on the numbers, and the downloads. It corrects four unit names the sources misspell or abbreviate. The ids the panel names units by do not change, and the state's notes give the name the source printed.
 
 **How the numbers were checked**
 
