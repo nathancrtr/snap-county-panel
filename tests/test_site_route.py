@@ -90,3 +90,34 @@ def test_a_notes_view_has_the_path_of_its_own_address():
     assert view("#/known-issues?state=az") == ("az", "/notes/az", None)
     assert view("#/known-issues?state=ga") == (None, "/notes", None)
     assert view("#/notes") == (None, "/notes", None)
+
+
+def test_every_page_has_a_path_and_an_address_from_before_moves_to_it():
+    # Since 2026-12-18 each page's address is a path with a trailing slash; the query stays.
+    for hash_, path in (("#/", "/"), ("#/?chart=states", "/?chart=states"), ("#/state/oh", "/state/oh/"),
+                        ("#/state/la/flows?chart=la_closures", "/state/la/flows/?chart=la_closures"),
+                        ("#/unit/oh/hamilton?measure=households", "/unit/oh/hamilton/?measure=households"),
+                        ("#/notes?chart=terms", "/notes/?chart=terms"), ("#/notes/az", "/notes/az/"),
+                        ("#/report?state=il&month=2026-06", "/report/?state=il&month=2026-06")):
+        assert js(f"r.pathHref({json.dumps(hash_)})") == path, hash_
+        # A path reads back as the address it was written from, with or without its slash.
+        loc = {"pathname": path.split("?")[0], "search": path[len(path.split("?")[0]):], "hash": ""}
+        assert js(f"r.address({json.dumps(loc)})") == {"address": hash_, "moved": None}, path
+        assert js(f"r.address({json.dumps({**loc, 'pathname': loc['pathname'].rstrip('/') or '/'})})")["address"] == hash_
+    # An old address, on the root or under the old /site/ (which the server sends to the root),
+    # is its hash, and moves to its path.
+    for pathname in ("/", "/site/", "/state/ca/"):
+        assert js(f"r.address({json.dumps({'pathname': pathname, 'search': '', 'hash': '#/state/oh?measure=households'})})") == \
+            {"address": "#/state/oh?measure=households", "moved": "/state/oh/?measure=households"}
+    # A fragment that names no page is not an address: the path is.
+    assert js('r.address({pathname: "/notes/az/", search: "", hash: "#main"})') == {"address": "#/notes/az", "moved": None}
+    # And the router reads the path's address as it read the hash: an unknown page is still Not found.
+    assert js('r.parse(r.address({pathname: "/state/OH/", search: "", hash: ""}).address)') == {"throws": "no page at /state/OH"}
+
+
+def test_a_folders_index_html_is_the_folder():
+    # /site/index.html#/state/oh redirects to /index.html#/state/oh; the hash moves it on. Without
+    # a hash, /index.html is the home page and /state/oh/index.html Ohio's.
+    assert js('r.address({pathname: "/index.html", search: "", hash: ""})') == {"address": "#/", "moved": None}
+    assert js('r.address({pathname: "/state/oh/index.html", search: "", hash: ""})')["address"] == "#/state/oh"
+    assert js('r.address({pathname: "/index.html", search: "", hash: "#/state/oh"})')["moved"] == "/state/oh/"

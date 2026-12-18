@@ -27,13 +27,13 @@ export function reportChoices(s, row) {
 }
 
 /** The form's address with the view's choices: {state: "il", unit: "010", month: "2026-06",
- * measure: "persons"} -> "#/report?state=il&unit=010&month=2026-06&measure=persons". A
+ * measure: "persons"} -> "/report/?state=il&unit=010&month=2026-06&measure=persons". A
  * unit is the part of its id after the colon, as in the unit page's address. */
 export function reportHash({ state, unit, month, measure } = {}) {
   const q = [["state", state], ["unit", state ? unit : null], ["month", month], ["measure", measure]]
     .filter(([, v]) => v != null && v !== "")
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
-  return `#/report${q.length ? `?${q.join("&")}` : ""}`;
+  return `/report/${q.length ? `?${q.join("&")}` : ""}`;
 }
 
 /** reportHash's inverse, from the query's URLSearchParams; a value that does not have

@@ -279,6 +279,12 @@ export function ramp({ color, stops, domain, ticks, mark, width = 300, hatchLabe
  * the hatch where `fillOf` gives none. One tab stop: the arrow keys step through the features
  * from west to east, Enter opens one, and the tooltip and a live region say each.
  */
+/** Move to a page's address as following a link does: app.js draws it on the popstate this sends. */
+function go(href) {
+  history.pushState(null, "", href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
 export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
   const t = tokens();
   const [[lo0, la0], [lo1, la1]] = d3.geoBounds(geo);
@@ -295,12 +301,12 @@ export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
     .style("cursor", (f) => (hrefOf(f) ? "pointer" : null))
     .on("pointermove", (event, f) => showTip(tipOf(f), event))
     .on("pointerleave", hideTip)
-    .on("click", (event, f) => { const href = hrefOf(f); if (href) { hideTip(); location.hash = href; } });
+    .on("click", (event, f) => { const href = hrefOf(f); if (href) { hideTip(); go(href); } });
   const pathOf = new Map(paths.nodes().map((el, i) => [geo.features[i], el]));
   const items = geo.features.map((f) => [f, path.centroid(f)]).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([f]) => f);
   keyboardReach(svg.node(), {
     items, label, elementOf: (f) => pathOf.get(f), text: tipOf,
-    open: (f) => { const href = hrefOf(f); if (!href) return false; hideTip(); location.hash = href; return true; },
+    open: (f) => { const href = hrefOf(f); if (!href) return false; hideTip(); go(href); return true; },
   });
   return svg.node();
 }

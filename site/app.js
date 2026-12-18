@@ -1,4 +1,4 @@
-// The page: a hash router and one builder per view (docs/site/design.md, *The pages*).
+// The page: a router over each page's path (since 2026-12-18) and one builder per view (docs/site/design.md, *The pages*).
 // Every number and sentence printed is a field of a file under data/site/; this module
 // chooses which, formats it and lays it out, and computes nothing a reader could quote.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
@@ -8,7 +8,7 @@ import { dataTable, downloadLink } from "./table.js";
 import { tileGrid } from "./tiles.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
 import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./report.js";
-import { notesView, parse } from "./route.js";
+import { address, notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
 const DATA = "/data/site/";
@@ -19,6 +19,14 @@ const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
 // --- data ---------------------------------------------------------------------------
 
 const cache = new Map();
+/** Move to another view's address, as following a link to it does. */
+function navigate(href) {
+  const url = new URL(href, location.href);
+  if (url.pathname + url.search + url.hash === location.pathname + location.search + location.hash) return;
+  history.pushState(null, "", url.pathname + url.search + url.hash);
+  render();
+}
+
 function load(path) {
   if (!cache.has(path)) {
     cache.set(path, fetch(DATA + path).then((r) => {
@@ -47,7 +55,7 @@ function h(tag, attrs = {}, ...kids) {
 const put = (el, ...kids) => el.append(...kids.flat(Infinity).filter((k) => k != null && k !== false));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A row's page; `measure` where the page it is reached from shows a measure other than its first. */
-const unitHash = (uid, measure) => `#/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}${measure ? `?measure=${measure}` : ""}`;
+const unitHash = (uid, measure) => `/unit/${uid.split(":")[0]}/${uid.split(":").slice(1).join(":")}/${measure ? `?measure=${measure}` : ""}`;
 /** Where links to files of the checkout go (site/links.js): set from the manifest before each
  * view is built. The deploy's manifest says it is the deploy, and there nothing is asked; elsewhere
  * the local copies are asked for once per load, and only once the manifest has said otherwise. */
@@ -212,7 +220,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   const rows = [...home.states].sort((a, b) => (b.source_id ? 1 : 0) - (a.source_id ? 1 : 0) || a.name.localeCompare(b.name));
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
-      cell: (r) => [r.source_id ? h("a", { href: `#/state/${r.source_id}` }, r.name) : r.name,
+      cell: (r) => [r.source_id ? h("a", { href: `/state/${r.source_id}/` }, r.name) : r.name,
         h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`),
         // A phone has no column for the difference from FNA, so it rides under the name in words.
         r.fna_difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.fna_difference.phrase, r.fna_difference.month)) : null] },
@@ -254,7 +262,7 @@ function buildHome(ctx, { nat, manifest }, main) {
   const sparks = new Map(nat.jurisdictions.map((j) => [j.state_fips, j.months.filter((r) => r.month >= tk.spark_from).map((r) => r.persons)]));
   const tiles = h("section", { class: "sec wide-only", id: "map" },
     h("h2", {}, tk.title),
-    h("div", { class: "tiles-wrap" }, tileGrid({ states: home.states, sparks, fill, tokens: t, hrefOf: (s) => (s.source_id ? `#/state/${s.source_id}` : null) })),
+    h("div", { class: "tiles-wrap" }, tileGrid({ states: home.states, sparks, fill, tokens: t, hrefOf: (s) => (s.source_id ? `/state/${s.source_id}/` : null) })),
     h("div", { class: "keyline" }, h("span", {}, tk.label), ramp({ color: fill, domain: tk.domain, ticks: tk.ticks, width: 220, label: tk.label }), h("span", {}, tk.bold)));
 
   // Getting the data.
@@ -337,7 +345,10 @@ function measureControl(page, ui, redraw) {
 function measureInHash(ctx, measure, opensOn) {
   const q = measure && measure !== opensOn ? `?measure=${measure}` : "";
   // The entry keeps its state, which holds the key its scroll position is kept under (render).
-  history.replaceState(history.state, "", `#${ctx.path}${q}`);
+  history.replaceState(history.state, "", `${ctx.path}/${q}`);
+  // The view drawn is now this address's, so a later move to another entry with the address
+  // this one had (back two, to the same page on its first measure) is a move and redraws.
+  lastAddress = address(location).address;
 }
 
 function leadBlock(hl) {
@@ -381,20 +392,20 @@ function buildState(ctx, { s, geo }, main) {
 
   // The line under the chart: the way to each part of the page below it, and to the state's other page.
   const carry = ui.measure !== page.opens_on ? ui.measure : null;
-  const jump = (id, text) => h("a", { href: `#${ctx.path}?${carry ? `measure=${carry}&` : ""}chart=${id}`,
+  const jump = (id, text) => h("a", { href: `${ctx.path}/?${carry ? `measure=${carry}&` : ""}chart=${id}`,
     onclick: (e) => { e.preventDefault(); jumpTo(id); } }, text);
   const others = h("nav", { class: "other-pages", "aria-label": "On this page" },
     jump("rows", cap(page.row_words.many)), jump("months", "Month by month"),
-    s.flows ? h("a", { href: `#/state/${st}/flows` }, s.flows.link) : null);
+    s.flows ? h("a", { href: `/state/${st}/flows/` }, s.flows.link) : null);
 
   put(main, 
-    crumbs(["#/", "All states"], s.name),
+    crumbs(["/", "All states"], s.name),
     h("h1", {}, s.name),
     h("p", { class: "source-line" }, page.subtitle),
     measureControl(page, ui, redraw),
     leadBlock(hl),
     hl.note ? h("p", { class: "words muted" }, hl.note) : null,
-    h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
+    h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link), "."),
     bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
     chartSec, others,
     rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry, jump), monthsSection(s, bm, ui));
@@ -522,7 +533,7 @@ function buildFlows(ctx, { s }, main) {
   const t = tokens();
   ctx.report = () => ({ state: st });
   const july = page.by_measure[page.opens_on].chart.rules.filter((r) => r.month === "2025-07");
-  const notesHref = (anchor) => `#/notes/${page.notes_anchor}?chart=${anchor}`;
+  const notesHref = (anchor) => `/notes/${page.notes_anchor}/?chart=${anchor}`;
   const sections = f.panels.map((p) => {
     const m = s.mechanism.find((x) => x.id === p.id);
     const weekly = m.period === "week";
@@ -567,18 +578,18 @@ function buildFlows(ctx, { s }, main) {
         h("p", { class: "more" }, downloadLink(table, `snap-${p.id}.csv`)), table));
   });
   put(main, 
-    crumbs(["#/", "All states"], [`#/state/${st}`, s.name], f.title),
+    crumbs(["/", "All states"], [`/state/${st}/`, s.name], f.title),
     h("h1", {}, f.title),
     h("p", { class: "words" }, f.intro),
     f.waiver_sentence ? h("p", { class: "words" }, f.waiver_sentence) : null,
     sections,
-    h("p", { class: "other-pages" }, h("a", { href: `#/state/${st}` }, s.name), h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link)));
+    h("p", { class: "other-pages" }, h("a", { href: `/state/${st}/` }, s.name), h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)));
   return f.title;
 }
 
 // --- a county or office --------------------------------------------------------------------
 
-/** A row the state's file lists; any other id (`#/unit/oh/nonexistent`) is Not found without
+/** A row the state's file lists; any other id (`/unit/oh/nonexistent/`) is Not found without
  * asking the server for a file it does not have, as an unknown state is. */
 async function loadUnit(ctx) {
   await hasPage(ctx.st);
@@ -661,14 +672,14 @@ function buildUnit(ctx, { s, u }, main) {
   const back = ui.measure !== s.page.opens_on && s.page.measures.some((m) => m.key === ui.measure) ? `?measure=${ui.measure}` : "";
 
   put(main, 
-    crumbs(["#/", "All states"], [`#/state/${s.source_id}${back}`, page.state], page.title),
+    crumbs(["/", "All states"], [`/state/${s.source_id}/${back}`, page.state], page.title),
     h("h1", {}, page.title),
     page.label ? h("p", { class: "source-line" }, page.label) : null,
     measureControl(page, ui, redraw),
     h("p", { class: "answer" }, answer(bm.sentence, page.state)),
     // Where the number comes from, in one sentence, and the way to the notes.
     h("p", { class: "words muted" }, page.source_sentence ? [page.source_sentence, " "] : null,
-      h("a", { href: `#/notes/${page.notes_anchor}` }, page.notes_link), "."),
+      h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link), "."),
     spec ? h("section", { class: "sec", id: "chart" },
       secHead(h("h2", { class: "chart-title" }, spec.title),
         ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
@@ -727,6 +738,11 @@ function buildNotes(ctx, { notes }, main) {
   const n = view.section;
   ctx.path = view.path;
   ctx.anchor = view.anchor;
+  // The known-issues address leads to these notes, and the address bar then gives theirs.
+  if (ctx.lenient) {
+    history.replaceState(history.state, "", `${view.path}/`);
+    lastAddress = address(location).address;
+  }
   const entry = (level) => (e) => h("div", { class: "ki-entry", id: e.id }, h(level, {}, e.title), h("p", {}, e.text));
   const ratioChart = (st, m, c) => {
     const table = chartTable([
@@ -774,15 +790,15 @@ function buildNotes(ctx, { notes }, main) {
     };
     return n.parts.map((p) => h("section", { class: "notes-part", id: `${n.anchor}-part-${p.key}` }, h("h2", {}, p.heading), body[p.key]()));
   };
-  const toPage = (bits) => bits.map((b) => (b.anchor == null ? b.text : h("a", { href: b.anchor ? `#/notes?chart=${b.anchor}` : "#/notes" }, b.text)));
+  const toPage = (bits) => bits.map((b) => (b.anchor == null ? b.text : h("a", { href: b.anchor ? `/notes/?chart=${b.anchor}` : "/notes/" }, b.text)));
 
   if (n) {
     // One state's notes at its own address: the answer to the link that led here comes first.
     put(main, h("div", { class: "notes-page notes-one", id: n.anchor },
-      crumbs(["#/", "All states"], ["#/notes", notes.title], n.name),
+      crumbs(["/", "All states"], ["/notes/", notes.title], n.name),
       h("h1", {}, n.title),
-      h("p", { class: "other-pages" }, h("a", { href: `#/state/${n.source_id}` }, n.links.state),
-        n.links.flows ? h("a", { href: `#/state/${n.source_id}/flows` }, n.links.flows) : null),
+      h("p", { class: "other-pages" }, h("a", { href: `/state/${n.source_id}/` }, n.links.state),
+        n.links.flows ? h("a", { href: `/state/${n.source_id}/flows/` }, n.links.flows) : null),
       parts(n),
       h("p", { class: "elsewhere" }, toPage(notes.elsewhere))));
     return n.title;
@@ -795,7 +811,7 @@ function buildNotes(ctx, { notes }, main) {
   const shortCell = (r) => (r.short_measure ? [h("span", { class: "muted" }, `${cap(r.short_measure)}: `), r.short] : r.short);
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
-      cell: (r) => [h("a", { href: `#/notes/${r.anchor}` }, r.name),
+      cell: (r) => [h("a", { href: `/notes/${r.anchor}/` }, r.name),
         // A phone has no column for the sentence or the difference, so they ride under the name.
         r.short ? h("span", { class: "sub narrow-only" }, shortCell(r)) : null,
         r.difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.difference.phrase, r.difference.month)) : null] },
@@ -812,12 +828,12 @@ function buildNotes(ctx, { notes }, main) {
   const table = dataTable({ columns, rows: ix.rows, noun: "states", state: ctx.ui.index, labelledBy: tb.labelledBy, describedBy: noteId });
   table.classList.add("notes-index");
   put(main, h("div", { class: "notes-page" },
-    crumbs(["#/", "All states"], notes.title),
+    crumbs(["/", "All states"], notes.title),
     h("h1", {}, notes.title),
     h("p", { class: "opening" }, notes.intro),
     h("nav", { class: "other-pages", "aria-label": "On this page" },
-      h("a", { href: "#/notes?chart=every-state" }, "Every state"), h("a", { href: "#/notes?chart=notes-index" }, ix.heading),
-      h("a", { href: "#/notes?chart=terms" }, "Terms used in the month tables")),
+      h("a", { href: "/notes/?chart=every-state" }, "Every state"), h("a", { href: "/notes/?chart=notes-index" }, ix.heading),
+      h("a", { href: "/notes/?chart=terms" }, "Terms used in the month tables")),
     h("section", { id: "every-state" }, h("h2", {}, "Every state"), notes.general.map(entry("h3"))),
     h("section", { id: "notes-index" }, secHead(tb.heading, downloadLink(table, "snap-notes-by-state.csv")), table,
       h("p", { class: "table-note under", id: noteId }, ix.difference_note)),
@@ -832,7 +848,7 @@ function buildNotes(ctx, { notes }, main) {
 }
 
 // --- the report form ------------------------------------------------------------------------
-// `#/report`: a reader names a number that looks wrong and their own mail app sends it, since
+// `/report/`: a reader names a number that looks wrong and their own mail app sends it, since
 // the page has no server (design, *Reporting a number*). The address's query prefills the
 // form from the view the reader came from (reportLink); report.js writes the email.
 
@@ -917,7 +933,7 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     // A county of a state with no page has no page of its own to name: the view is the home table's row.
     const x = s?.units.find((v) => v.source_unit_id === unitSel.value) ?? listed.get(j?.state_fips)?.units.find((v) => v.source_unit_id === unitSel.value);
     const st = j?.panel_source_id;
-    const view = x && s ? unitHash(x.source_unit_id) : st ? `#/state/${st}` : "#/";
+    const view = x && s ? unitHash(x.source_unit_id) : st ? `/state/${st}/` : "/";
     return {
       state: j ? { label: j.name, id: st } : null,
       unit: x ? { label: x.name ?? x.source_unit_id, id: x.source_unit_id } : null,
@@ -934,7 +950,7 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     location.href = mailtoURL(CONTACT, reportMessage(current()));
   };
 
-  put(main, crumbs(["#/", "All states"], "Report a number"),
+  put(main, crumbs(["/", "All states"], "Report a number"),
     h("h1", {}, "Report a number that looks wrong"),
     h("p", { class: "words" }, "Tell us which number and what looks wrong with it. The button opens your email app with a message to ",
       CONTACT, ", filled in from this form, with the address of the page the number is on and the build the page came from. Nothing is sent until you send it from there."),
@@ -979,7 +995,7 @@ function searchMatches(entries, query, limit = 10) {
 }
 
 function searchHref(e) {
-  if (e.kind === "state") return e.source_id ? `#/state/${e.source_id}` : null;
+  if (e.kind === "state") return e.source_id ? `/state/${e.source_id}/` : null;
   return unitHash(e.source_unit_id);
 }
 
@@ -1006,7 +1022,7 @@ function initSearch(input, list) {
     input.value = "";
     close();
     input.blur();
-    location.hash = href;
+    navigate(href);
   };
   const mark = (i) => {
     at = i;
@@ -1158,8 +1174,13 @@ function enterEntry() {
 
 let renderSeq = 0;
 let lastPath = null;
+let lastAddress = null;
 async function render({ keepScroll = false } = {}) {
   const seq = ++renderSeq;
+  // An address from before 2026-12-18 (#/state/oh) moves to its path, in the same history entry.
+  const { address: shown, moved } = address(location);
+  if (moved) history.replaceState(history.state, "", moved);
+  lastAddress = shown;
   const main = document.getElementById("main");
   const foot = document.getElementById("footer");
   const y = window.scrollY;
@@ -1174,8 +1195,8 @@ async function render({ keepScroll = false } = {}) {
   let ctx = { view: "home", path: "/" };
   let title = null;
   try {
-    // A malformed escape in the hash (#/state/%E0) throws in parse; render draws Not found for it.
-    ctx = parse(location.hash);
+    // A malformed escape in the address (/state/%E0/) throws in parse; render draws Not found for it.
+    ctx = parse(shown);
     // The header's search box is left off the home page, which has its own (style.css).
     document.documentElement.dataset.view = ctx.view;
     ctx.ui = uiFor(ctx);
@@ -1197,7 +1218,7 @@ async function render({ keepScroll = false } = {}) {
     document.documentElement.dataset.view = "missing";
     console.warn(e);
     main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
-      h("a", { href: "#/" }, "Back to all states"), "."));
+      h("a", { href: "/" }, "Back to all states"), "."));
     // The footer keeps its citation and license where the manifest loads.
     const manifest = await load("manifest.json").catch(() => null);
     if (seq !== renderSeq) return;
@@ -1238,7 +1259,26 @@ function init() {
   try { applyTheme(localStorage.getItem(THEME_KEY) ?? "system"); } catch { /* private mode */ }
   initSearch(document.getElementById("search"), document.getElementById("search-results"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render({ keepScroll: true }));
-  window.addEventListener("hashchange", () => render());
+  // A link to another view of the page moves to its address without loading the document again;
+  // a download, a file of the checkout, another site, a new tab and a fragment (#main) do not.
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.("a[href]");
+    if (!a || a.target || a.hasAttribute("download")) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || /^\/(data|docs)\//.test(url.pathname) || /\.[A-Za-z0-9]+$/.test(url.pathname)) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash && !url.hash.startsWith("#/")) return;
+    e.preventDefault();
+    navigate(url.pathname + url.search + url.hash);
+  });
+  // Back and forward; a fragment of the same view (#main) is the browser's to scroll to.
+  window.addEventListener("popstate", () => {
+    const { address: a, moved } = address(location);
+    if (!moved && a === lastAddress) return;
+    render();
+  });
+  // An address from before 2026-12-18 typed or followed on a page already open.
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) render(); });
   let last = window.innerWidth, timer;
   window.addEventListener("resize", () => {
     if (window.innerWidth === last) return;

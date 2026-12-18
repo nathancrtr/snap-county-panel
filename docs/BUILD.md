@@ -57,25 +57,28 @@ uv run snap-panel build
 uv run snap-panel site geo         # one TopoJSON of the units per state
 uv run snap-panel site data        # the JSON the page reads
 
-# 4. Serve from the repo root
-python3 -m http.server 8765
+# 4. Serve the checkout as the deploy serves it
+python3 scripts/serve.py           # http://127.0.0.1:8765/
 ```
 
-Then open <http://localhost:8765/site/>. Serve from the repo root, not from
-`site/`: the page reads `/data/site/`, where `site data` also puts the
-downloads (`panel.parquet`, `fetch_log.jsonl`). Served this way the page
-draws itself with no static copy of the front page; that copy is
-`data/site/html/index.html`, which the deploy serves at the root. It loads D3 and Observable
-Plot from jsDelivr, so the browser needs a connection.
+Then open <http://127.0.0.1:8765/>. `scripts/serve.py` serves the build's
+`data/site/html/` (the home, state and notes pages written as HTML, the
+page's shell `404.html`, `robots.txt` and `sitemap.xml`) and `site/` at the
+root, the checkout's `data/site/`, `data/raw/` and `docs/` at their own
+paths, and the shell under 404 at any other address, where the script draws
+the page; `python3 -m http.server` cannot, since each page has a path of its
+own. The page loads D3 and Observable Plot from jsDelivr, so the browser
+needs a connection.
 
-Routes: `#/` is the home page, `#/state/<st>` a state (`#/state/az`),
-`#/state/<st>/flows` its applications and closures (Louisiana, California,
-North Carolina), `#/unit/<st>/<id>` a county or office (`#/unit/il/053`),
-`#/notes` the notes on the numbers (`#/notes/<st>` a state's section) and
-`#/report` the report form. `?measure=households` opens a state or county
-page on that measure, and `?chart=<id>` scrolls to a section (`chart`,
-`rows`, `map`, `months`); the older chart ids and `#/known-issues` lead to
-where those now are.
+Routes (each a path with a trailing slash since 2026-12-18): `/` is the home
+page, `/state/<st>/` a state (`/state/az/`), `/state/<st>/flows/` its
+applications and closures (Louisiana, California, North Carolina),
+`/unit/<st>/<id>/` a county or office (`/unit/il/053/`), `/notes/` the notes
+on the numbers (`/notes/<st>/` a state's section) and `/report/` the report
+form. `?measure=households` opens a state or county page on that measure,
+and `?chart=<id>` scrolls to a section (`chart`, `rows`, `map`, `months`);
+the older chart ids, `#/known-issues` and every hash address from before
+(`#/state/az`) lead to where those now are.
 
 After a new month is parsed, rerun `build` and both `site` commands.
 `site data --state az` rebuilds one state's files.
@@ -96,7 +99,7 @@ After each `git pull` on `main`, it runs `scripts/refresh-site-data.sh` in
 the background. The script builds steps 1 to 3 in its own worktree
 inside the checkout (`<checkout>/.claude/worktrees/site-build`), the state parsers six at a time,
 about two minutes in all. It then swaps `data/panel/` and `data/site/` into
-the checkout, so `python3 -m http.server` serves the new build without a
+the checkout, so `scripts/serve.py` serves the new build without a
 half-written moment. `data/site/built-from.json` names the commit it was
 built from. When a pull changes nothing under `src/`, `data/raw/`, `docs/`
 or `site/`, nor `pyproject.toml`, `uv.lock`, `CITATION.cff` or `.gitmodules`, it does nothing. A failed build leaves the

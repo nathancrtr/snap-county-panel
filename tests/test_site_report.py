@@ -39,7 +39,7 @@ ADAMS = {
     "month": {"label": "June 2026", "id": "2026-06"},
     "measure": {"label": "Persons", "id": "persons"},
     "text": "  The June count is 11,970 but the county's report says 11,907.\n",
-    "page": "https://example.org/site/#/unit/il/010",
+    "page": "https://example.org/unit/il/010/",
     "build": "a737b19004be",
 }
 
@@ -56,7 +56,7 @@ def test_the_message_names_each_choice_both_ways():
         "What looks wrong:\n"
         "The June count is 11,970 but the county's report says 11,907.\n"
         "\n"
-        "Page: https://example.org/site/#/unit/il/010\n"
+        "Page: https://example.org/unit/il/010/\n"
         "Build: a737b19004be"
     )
 
@@ -94,11 +94,11 @@ def test_a_lone_surrogate_from_a_paste_does_not_stop_the_email():
 
 
 def test_the_form_address_carries_the_view_and_reads_back():
-    assert js("r.reportHash({})") == "#/report"
+    assert js("r.reportHash({})") == "/report/"
     assert js('r.reportHash({state: "il", unit: "010", month: "2026-06", measure: "persons"})') == \
-        "#/report?state=il&unit=010&month=2026-06&measure=persons"
+        "/report/?state=il&unit=010&month=2026-06&measure=persons"
     # A unit means nothing without its state, and a missing choice is left out.
-    assert js('r.reportHash({unit: "010", month: "2026-06", measure: null})') == "#/report?month=2026-06"
+    assert js('r.reportHash({unit: "010", month: "2026-06", measure: null})') == "/report/?month=2026-06"
     assert js('r.reportPrefill(new URLSearchParams("state=il&unit=010&month=2026-06&measure=persons"))') == \
         {"state": "il", "unit": "010", "month": "2026-06", "measure": "persons"}
 

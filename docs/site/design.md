@@ -152,6 +152,20 @@ tests:
   "funding lapse" or "flagged", and a flag with no phrase in
   `site/words.py` `FLAG_PHRASES`.
 
+## Decisions (2026-12-18)
+
+A plain fetch of the page returned its title, its menu and "Loading…": every
+page was drawn by the script under a hash address, which no search engine,
+agent or reader without JavaScript could read, and which a server never
+sees. Nathan decided on 2026-12-18, from a plan reviewed that day:
+
+| Decision | Choice | Replaces |
+| --- | --- | --- |
+| 1. The page at the root | The page is served at `snapcountypanel.org/`; `/site/` and everything under it redirect there (301) | The page at `/site/`, with `/` redirecting to it |
+| 2. A path for every page | Each page's address is a path with a trailing slash: `/`, `/state/<st>/`, `/state/<st>/flows/`, `/unit/<st>/<id>/`, `/notes/`, `/notes/<st>/`, `/report/`. A section's address keeps its query (`/state/oh/?chart=map`). The script moves between pages without loading the document again; an address from before (`#/state/oh`, on any path) moves to its path, in the same history entry. Where this note writes an address as `#/...`, the page's address is that path | Hash addresses (`#/state/<st>`) |
+| 3. A page as HTML | `site data` writes, for the home page, each state's page and the notes, the page with its first view as HTML (`data/site/html/`, `src/snap_panel/site/front.py`): every sentence and figure the drawn page prints there, from the same JSON, less the charts, the map, search and the controls; the script draws over it. The home page also carries a schema.org `Dataset` record from `CITATION.cff`. A county's page has none yet; its address answers with the page's shell under 404 and the script draws it | Nothing but "Loading…" before the script ran |
+| 4. Read locally as deployed | `scripts/serve.py` serves a checkout as the deploy does | `python3 -m http.server` from the checkout's root, the page at `/site/` |
+
 ## Who it is for, and what each gets
 
 Three readers, one site. Each finds the count first and the account of it
@@ -242,7 +256,7 @@ at the section its anchor names, with the keyboard at its heading, as
 before. The page keeps the positions for the open tab only, so a reload
 opens at the top.
 
-### The home page (`#/`)
+### The home page (`/`)
 
 In order: the heading and the opening paragraph (`home.opening`, written
 in `site/pages.py` `build_home`; a comment in `site/app.js` marks it as
@@ -276,7 +290,7 @@ a sparkline of FNA's count since January 2023; it is below the table at
 desktop width and left out at phone width, where the table carries the
 same numbers.
 
-### A state (`#/state/<st>`)
+### A state (`/state/<st>/`)
 
 In order: the breadcrumb and the state's name; the line under it, which is
 the source sentence and nothing else (30 words at most; `subtitle` in
@@ -390,7 +404,7 @@ stays: a file's name on one line, cut with an ellipsis at desktop width
 and "file" under the month at phone width, the whole name in the link's
 title.
 
-### A county or office (`#/unit/<st>/<id>`)
+### A county or office (`/unit/<st>/<id>/`)
 
 In order: the breadcrumb and the name, the row's label where it has one,
 the measure control, the opening sentences (the count, its changes and the
@@ -441,7 +455,7 @@ note over the index's own months, and the shutdown band. The view's
 months are a table behind a disclosure under the chart, with its CSV, and
 the row of an event month says which event it is.
 
-### Applications and closures (`#/state/<st>/flows`)
+### Applications and closures (`/state/<st>/flows/`)
 
 Louisiana, California and North Carolina, from the state page's line of
 links. Each panel has its title, chart, key, a note linking the state's
@@ -449,7 +463,7 @@ notes, and its months as a table behind a disclosure, with the months the
 chart does not draw said there. The rules are in *Applications and
 closures* below.
 
-### Notes on the numbers (`#/notes`, `#/notes/<st>`)
+### Notes on the numbers (`/notes/`, `/notes/<st>/`)
 
 The one full account of each state's caveats (decision 4 of 2026-12-03),
 replacing the known-issues page, with one address per state (decided
@@ -525,7 +539,8 @@ new view (`notesView`).
 
 ### Older addresses
 
-Every address the earlier page accepted still resolves. `?chart=<id>` on
+Every address the earlier page accepted still resolves, the hash addresses
+by moving to their paths (2026-12-18). `?chart=<id>` on
 a state or unit page scrolls to the section that now holds that chart; a
 mechanism panel's id leads to the applications and closures page. A
 state's address with anything after its code, and a row's with anything

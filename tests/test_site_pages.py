@@ -3128,7 +3128,7 @@ def test_a_states_word_for_its_rows_is_the_registrys():
 
 
 def test_a_states_notes_end_on_what_the_page_of_every_state_holds(site):
-    # `#/notes` holds the general notes, a table of the states linking to each one's notes, and
+    # `/notes/` holds the general notes, a table of the states linking to each one's notes, and
     # the glossary (site/app.js buildNotes, sections every-state, notes-index and terms). The line
     # that closes a state's notes says so, and links the table and the glossary to their places.
     bits = site["notes.json"]["elsewhere"]
@@ -4007,5 +4007,5 @@ def test_going_back_returns_to_where_the_reader_was():
     assert "if (!keepScroll) {\n    keepSpot();\n    spot = enterEntry();\n  }" in render
     assert render.index("spot = enterEntry();") < render.index("else if (spot)")
     # The measure control's replaceState keeps the entry's key.
-    assert 'history.replaceState(history.state, "", `#${ctx.path}${q}`)' in app
+    assert 'history.replaceState(history.state, "", `${ctx.path}/${q}`)' in app
     assert "history.replaceState(null" not in app

@@ -247,7 +247,7 @@ October 2026 the same day. The 2021-2024 index pages are still unopened.
 
 ## 10. Closures by reason and applications: what the page draws (2026-10-15)
 
-Louisiana's applications page (`#/state/la/flows`, linked from the state page) draws two
+Louisiana's applications page (`/state/la/flows/`, linked from the state page) draws two
 statewide panels (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`, *Applications and
 closures*): cases closed by reason, from `Closures`, and applications
 certified and rejected, from `Apps`. This section holds what a reader of those panels
