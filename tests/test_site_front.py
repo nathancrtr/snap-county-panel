@@ -290,7 +290,7 @@ def test_a_states_page_prints_its_count_its_comparison_and_every_row_linked():
               "County October 2026 From October 2025 From July 2025 Share of residents",
               # Largest first; a change rounds as toFixed does, a tie away from zero; no share is a dash.
               "Cuyahoga <b> 162,208 — −11.0% 13.2%", "Hamilton 83,364 −12.0% −13.0% 10.3%",
-              "No Caseworker Assignednot a county 20 0.0% −2.3% —",
+              "No Caseworker Assigned not a county 20 0.0% −2.3% —",
               "Cite as: Carter, Nathan."):
         assert s in text, s
     assert text.index("Cuyahoga") < text.index("Hamilton") < text.index("No Caseworker")
@@ -323,7 +323,7 @@ def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary()
               "State Difference from FNA, August 2026 How the counts compare",
               "Ohio −5.2%Jul 2026 Households: Ohio's count runs below FNA's & the cause is unconfirmed.",
               "Difference from FNA is the state's count against FNA's.",
-              "Not every county has a count this month(partial_month) Partial month Some counties are absent."):
+              "Not every county has a count this month (partial_month) Partial month Some counties are absent."):
         assert s in text, s
     for href in ("/notes/oh/", "/notes/?chart=every-state", "/notes/?chart=notes-index", "/notes/?chart=terms"):
         assert href in links, href

@@ -38,6 +38,9 @@ DOWNLOADS = (  # (file, schema.org encodingFormat)
     ("fetch_log.jsonl", "application/jsonl"),
 )
 
+# Where the page sets two elements apart by layout alone (a block label under a name, flex links,
+# a glossary code on its own line), the HTML puts a space between them, which the layout does not
+# draw, so a reader of the text without the styles (a search engine, an agent) gets two words.
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -332,7 +335,7 @@ def state_main(s: dict) -> str:
     others = [f'<a href="{_e(state_path(st))}?chart=rows">{_e(cap(page["row_words"]["many"]))}</a>']
     if s.get("flows"):
         others.append(f'<a href="{_e(state_path(st))}flows/">{_e(s["flows"]["link"])}</a>')
-    out.append(f'<nav class="other-pages" aria-label="On this page">{"".join(others)}</nav>')
+    out.append(f'<nav class="other-pages" aria-label="On this page">{" ".join(others)}</nav>')
 
     info = {r["source_unit_id"]: r for r in page["rows"]}
     rows = sorted(({**info.get(r["source_unit_id"], {}), **r} for r in bm["rows"]),
@@ -343,7 +346,7 @@ def state_main(s: dict) -> str:
     body = []
     for r in rows:
         name = f'<a href="{_e(unit_path(r["source_unit_id"]))}">{_e(r["list_name"])}</a>' + (
-            f'<span class="mark">{_e(r["label"])}</span>' if r.get("label") else "")
+            f' <span class="mark">{_e(r["label"])}</span>' if r.get("label") else "")
         body.append([name, _e(fmt_int(r.get("value"))), *(_e(fmt_pct(r.get(c["key"]))) for c in bm["change_columns"])]
                     + ([_e(fmt_share(r.get("share_pct")))] if has_share else []))
     out += [f'<section class="sec" id="rows"><h2>{_e(bm["rows_heading"])}</h2>',
@@ -440,7 +443,7 @@ def notes_state_main(notes: dict, n: dict) -> str:
     return "\n".join([f'<div class="notes-page notes-one" id="{_e(n["anchor"])}">',
                       crumbs(("/", "All states"), (notes_path(), notes["title"]), n["name"]),
                       f"<h1>{_e(n['title'])}</h1>",
-                      f'<p class="other-pages">{"".join(links)}</p>',
+                      f'<p class="other-pages">{" ".join(links)}</p>',
                       _notes_parts(n),
                       f'<p class="elsewhere">{_to_notes_page(notes["elsewhere"])}</p>',
                       "</div>"])
@@ -464,7 +467,7 @@ def notes_main(notes: dict) -> str:
         rows.append([f'<a href="{_e(notes_path(r["anchor"]))}">{_e(r["name"])}</a>', diff, short(r)])
     glossary = []
     for g in notes["glossary"]:
-        codes = f'<code>({_e(", ".join(g["codes"]))})</code>' if g["codes"] else ""
+        codes = f' <code>({_e(", ".join(g["codes"]))})</code>' if g["codes"] else ""
         glossary.append(f"<dt>{_e(g['term'])}{codes}</dt>" + "".join(f"<dt>{_e(t)}</dt>" for t in g.get("also") or [])
                         + f"<dd>{_e(g['text'])}</dd>")
     return "\n".join([
@@ -473,8 +476,8 @@ def notes_main(notes: dict) -> str:
         f"<h1>{_e(notes['title'])}</h1>",
         f'<p class="opening">{_e(notes["intro"])}</p>',
         '<nav class="other-pages" aria-label="On this page">'
-        f'<a href="{_e(notes_path(chart="every-state"))}">Every state</a>'
-        f'<a href="{_e(notes_path(chart="notes-index"))}">{_e(ix["heading"])}</a>'
+        f'<a href="{_e(notes_path(chart="every-state"))}">Every state</a> '
+        f'<a href="{_e(notes_path(chart="notes-index"))}">{_e(ix["heading"])}</a> '
         f'<a href="{_e(notes_path(chart="terms"))}">Terms used in the month tables</a></nav>',
         '<section id="every-state"><h2>Every state</h2>' + "".join(_entry(e) for e in notes["general"]) + "</section>",
         f'<section id="notes-index"><h2>{_e(ix["heading"])}</h2>'
