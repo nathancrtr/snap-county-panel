@@ -39,6 +39,20 @@ def test_its_creators_and_keywords_follow_the_citation():
     assert z["keywords"] == cff["keywords"]
 
 
-def test_it_links_the_data():
+# Zenodo's own link from the record to the release's source tree is replaced, not added to, when
+# the file gives related identifiers, so the file carries the repository itself. A relation outside
+# DataCite's vocabulary fails the whole Zenodo release, and the release PR edits this list by hand.
+RELATIONS = {"isSupplementTo", "compiles", "isDocumentedBy", "references"}
+
+
+def test_it_links_the_repository_and_the_data_with_known_relations():
     rel = _zenodo()["related_identifiers"]
-    assert rel and all(r["relation"] and r["resource_type"] == "dataset" for r in rel)
+    assert {r["relation"] for r in rel} <= RELATIONS
+    assert {"software", "dataset"} <= {r["resource_type"] for r in rel}
+    assert any(r["identifier"] == "https://github.com/nathancrtr/snap-county-panel" for r in rel)
+
+
+def test_it_has_a_title_and_description_of_its_own():
+    z = _zenodo()
+    assert z["title"].startswith("SNAP County Panel: ") and z["title"] != _cff()["title"]
+    assert "an independent dataset of SNAP counts below the state level" in z["description"]
