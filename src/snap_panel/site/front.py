@@ -19,9 +19,6 @@ MARKERS = ("<!-- static:head -->", "<!-- static:main -->", "<!-- static:footer -
 # The page's contact address, as site/report.js prints it (tests/test_site_front.py holds the two equal).
 CONTACT = "hi@nthncrtr.com"
 
-# The dataset's first reference in public text (AGENTS.md, decided 2026-12-17).
-FIRST_REFERENCE = "The SNAP County Panel is a monthly dataset of substate SNAP participation."
-
 # Where a download is served, under the page's root.
 DATA = "/data/site/"
 DOWNLOADS = (  # (file, schema.org encodingFormat)
@@ -66,7 +63,23 @@ def fmt_date(d: str | None) -> str:
 
 
 def fmt_bytes(b: int) -> str:
-    return f"{b / 1e6:.1f} MB" if b >= 1e6 else f"{max(1, round(b / 1e3))} KB"
+    """As site/format.js fmtBytes, rounding as toFixed and Math.round do: a tie goes up."""
+    if b >= 1e6:
+        return f"{Decimal(b / 1e6).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)} MB"
+    return f"{max(1, int(Decimal(b / 1e3).quantize(Decimal('1'), rounding=ROUND_HALF_UP)))} KB"
+
+
+def fmt_month_short(m: str | None) -> str:
+    return f"{MONTHS[int(m[5:7]) - 1][:3]} {m[:4]}" if m else ""
+
+
+def short_months(text: str | None, *months: str | None) -> str:
+    """As site/app.js shortMonths: each month named in full in the text, named short."""
+    text = text or ""
+    for m in months:
+        if m:
+            text = text.replace(fmt_month(m), fmt_month_short(m))
+    return text
 
 
 def site_url(cff: dict) -> str:
@@ -84,7 +97,7 @@ def methods_href(manifest: dict, cff: dict) -> str:
 def head(national: dict, manifest: dict, cff: dict) -> str:
     """The description, the canonical address and the Dataset record."""
     url = site_url(cff)
-    description = f"{FIRST_REFERENCE} {' '.join(cff['abstract'].split())}"
+    description = " ".join(cff["abstract"].split())
     return "\n  ".join([
         f'<meta name="description" content="{_e(description)}">',
         f'<link rel="canonical" href="{_e(url)}">',
@@ -114,7 +127,7 @@ def dataset_record(national: dict, manifest: dict, cff: dict) -> dict:
         "@type": "Dataset",
         "name": cff["title"],
         "alternateName": "SNAP County Panel",
-        "description": f"{FIRST_REFERENCE} {' '.join(cff['abstract'].split())}",
+        "description": " ".join(cff["abstract"].split()),
         "url": url,
         "creator": [{"@type": "Person", "givenName": a["given-names"], "familyName": a["family-names"],
                      "name": f"{a['given-names']} {a['family-names']}"} for a in cff.get("authors") or []],
@@ -151,8 +164,6 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
     out.append("</div></div>")
     if hl.get("note"):
         out.append(f'<p class="words muted">{_e(hl["note"])}</p>')
-    if c["chart"].get("note"):
-        out.append(f'<p class="chart-note">{_e(c["chart"]["note"])}</p>')
     out.append("</section>")
 
     rows = sorted(home["states"], key=lambda r: (0 if r.get("source_id") else 1, r["name"]))
@@ -166,11 +177,12 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
             "</tr></thead><tbody>"]
     for r in rows:
         name = f'<a href="#/state/{_e(r["source_id"])}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
-        held = _e(r["held"]) + (f' <span class="sub">{_e(r["held_count"])}</span>' if r.get("held_count") else "")
+        held = _e(short_months(r["held"], r.get("first"), r.get("last"))) + (f' <span class="sub">{_e(r["held_count"])}</span>' if r.get("held_count") else "")
         value = fmt_int(r.get("value")) + (f" {r['noun']}" if len(nouns) > 1 else "")
         diff = r["fna_difference"]
-        diff_cell = _e(diff.get("text") or "—") + (f' <span class="sub">{_e(diff["month_label"])}</span>' if diff.get("month_label") else "")
-        cells = [name, _e(r["county_data"]), held, _e(r["month_label"]), _e(value),
+        diff_cell = _e(diff.get("text") or "—") + (f' <span class="sub">{_e(short_months(diff["month_label"], diff.get("month")))}</span>'
+                                                   if diff.get("month_label") else "")
+        cells = [name, _e(r["county_data"]), held, _e(short_months(r["month_label"], r.get("month"))), _e(value),
                  _e(fmt_pct(r.get("change_12_pct"))), _e(fmt_pct(r.get("change_july_pct"))), diff_cell]
         out.append("<tr>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>")
     out += ["</tbody></table></div>",

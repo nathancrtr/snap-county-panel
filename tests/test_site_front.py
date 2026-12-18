@@ -1,7 +1,6 @@
 """The front page as HTML (src/snap_panel/site/front.py): site/index.html with the home page's
 first view, its footer and its metadata written in, for whatever runs no script."""
 import json
-import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -27,7 +26,7 @@ CFF = {
 
 def _state(name, sid, value, first="2023-01", last="2026-07", **kw):
     return {"name": name, "source_id": sid, "value": value, "noun": "people", "county_data": "67 counties",
-            "held": "January 2023 to July 2026", "held_count": None, "month_label": "July 2026", "first": first, "last": last,
+            "held": f"{front.fmt_month(first)} to {front.fmt_month(last)}" if first else "—", "held_count": None, "month_label": "July 2026", "first": first, "last": last,
             "change_12_pct": -11.852188, "change_july_pct": 0.04,
             "fna_difference": {"text": "the same", "month_label": "July 2026"}, **kw}
 
@@ -112,7 +111,7 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     # The states with a page first, each linked to it; a name is escaped, never markup.
     assert text.index("Alabama") < text.index("New York") < text.index("Wyoming <b>")
     assert "#/state/al" in links and "#/state/ny" in links
-    assert "<b>" not in page.split("static", 1)[0] and "Wyoming &lt;b&gt;" in page
+    assert "Wyoming <b>" not in page and "Wyoming &lt;b&gt;" in page
     # The methods go to the code at the build's commit; the downloads to the root's data.
     assert "https://github.com/nathancrtr/snap-county-panel/blob/abc/docs/methods.md" in links
     assert "/data/site/panel.parquet" in links and "/data/site/fetch_log.jsonl" in links
@@ -121,7 +120,8 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
 def test_the_dataset_record_comes_from_citation_cff():
     _, ld, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
     assert ld["@type"] == "Dataset" and ld["name"] == CFF["title"]
-    assert ld["description"].startswith(front.FIRST_REFERENCE) and 50 <= len(ld["description"]) <= 5000
+    assert ld["description"] == "Monthly substate SNAP participation counts compiled from public agency releases."
+    assert 50 <= len(ld["description"]) <= 5000
     assert "\n" not in ld["description"]
     assert ld["version"] == "2026.12.17" and ld["datePublished"] == "2026-12-17"
     assert ld["creator"] == [{"@type": "Person", "givenName": "Nathan", "familyName": "Carter", "name": "Nathan Carter"}]
@@ -139,7 +139,7 @@ def test_the_head_carries_the_description_and_the_canonical_address():
     page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
     head = page.split("</head>", 1)[0]
     assert '<link rel="canonical" href="https://snapcountypanel.org/">' in head
-    assert re.search(r'<meta name="description" content="The SNAP County Panel is a monthly dataset', head)
+    assert '<meta name="description" content="Monthly substate SNAP participation counts compiled from public agency releases.">' in head
 
 
 def test_a_template_missing_a_marker_or_holding_one_twice_is_refused():
@@ -162,6 +162,18 @@ def test_robots_and_sitemap_name_the_pages_address():
 def test_the_contact_is_the_pages():
     js = (ROOT / "site" / "report.js").read_text(encoding="utf-8")
     assert f'export const CONTACT = "{front.CONTACT}";' in js
+
+
+def test_sizes_round_as_the_page_does():
+    # Number.toFixed and Math.round take a tie up; Python's format and round() take it to even.
+    assert [front.fmt_bytes(b) for b in (2_250_000, 31_400_000, 2_500, 400)] == ["2.3 MB", "31.4 MB", "3 KB", "1 KB"]
+
+
+def test_the_table_names_months_short_as_the_page_does():
+    text, _, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
+    assert "Jan 2023 to Jul 2026" in text and "January 2023 to July 2026" not in text
+    # The chart is not printed, so neither is its note.
+    assert "Hollow points" not in text
 
 
 def test_percents_round_as_the_page_does():

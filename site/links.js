@@ -1,7 +1,7 @@
 // Where the page's links to files of the checkout go (docs/site/design.md, *Links out of the
 // page*): an archived source file (data/raw/...) and docs/methods.md. The same site/ is served
-// from a checkout (the root served, the page at /site/) and from the deploy, which holds site/
-// and data/site/ only. The deploy says so in the copy of manifest.json it uploads
+// from a checkout (the root served, the page at /site/) and from the deploy, which serves site/
+// at its root and data/site/ beside it, and nothing else of the checkout. The deploy says so in the copy of manifest.json it uploads
 // (`links.deployed`), and there the page asks nothing and links GitHub. Elsewhere the page asks
 // once whether a local copy answers beside it, links that copy where one does, and otherwise
 // the file on GitHub, from manifest.json's `links`. With neither there is no link.

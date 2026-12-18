@@ -27,6 +27,7 @@ import polars as pl
 from snap_panel.paths import INTERIM_DIR, PANEL_DIR, RAW_DIR, REPO_ROOT
 
 SITE_DIR = REPO_ROOT / "data" / "site"
+TEMPLATE_PATH = REPO_ROOT / "site" / "index.html"  # the page, whose front page `site data` writes in
 GEO_DIR = SITE_DIR / "geo"
 NOTES_PATH = REPO_ROOT / "docs" / "site" / "state-notes.yaml"
 KNOWN_ISSUES_PATH = REPO_ROOT / "docs" / "site" / "known-issues.yaml"
@@ -253,7 +254,7 @@ def cmd_data(args: argparse.Namespace) -> int:
         if not args.state:
             # The front page composed once before anything is written, so a template missing a
             # marker, or a CITATION.cff with no url, leaves the last build in place.
-            template = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+            template = TEMPLATE_PATH.read_text(encoding="utf-8")
             front_page(template, files["national.json"], {}, cff)
             facts = link_facts(REPO_ROOT, RAW_DIR)
             links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
