@@ -1,0 +1,29 @@
+{
+  "upload_type": "software",
+  "title": "SNAP County Panel: the code that archives, reads and reconciles the states' files",
+  "description": "<p>The code behind the SNAP County Panel, an independent dataset of SNAP counts below the state level. It archives the files states publish, reads each state's county or office counts, reconciles each state's series against the federal state totals, and builds the page at <a href=\"https://snapcountypanel.org\">snapcountypanel.org</a>. The dataset itself, with its files, is a separate Zenodo record.</p>",
+  "creators": [
+    {"name": "Carter, Nathan"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "SNAP",
+    "food assistance",
+    "county data",
+    "caseload",
+    "public administration"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://snapcountypanel.org",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/nathancrtr/snap-county-panel-sources",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
+  ]
+}

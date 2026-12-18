@@ -206,9 +206,14 @@ to the latest version. It needs the repository public.
   automatically. It archives the release's source zip only, not the files
   attached to the release: the integration (`invenio-github`) downloads the
   release's `zipball_url` and nothing else (`invenio_github/api.py`, read
-  2026-11-03). Without a `.zenodo.json` it takes its metadata from
-  `CITATION.cff`; with one, it ignores `CITATION.cff` entirely
-  ([help.zenodo.org, Zenodo JSON file](https://help.zenodo.org/docs/github/describe-software/zenodo-json)).
+  2026-11-03). The repository's `.zenodo.json` (decided 2026-11-07) gives
+  the code record its own title and links it to the data, and Zenodo then
+  ignores `CITATION.cff` for it
+  ([help.zenodo.org, Zenodo JSON file](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/),
+  read 2026-12-17). It carries no `version`, so the record takes the
+  release's tag, and `tests/test_zenodo_json.py` holds its creators and
+  keywords to `CITATION.cff`'s. Once the Dataset record has a DOI, add it
+  to `related_identifiers`.
 - **The data: a Dataset record, uploaded by us.** Because the integration
   leaves the attachments out, each release's files (`panel.parquet`,
   `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
@@ -229,9 +234,7 @@ integration for this repository; reserve the Dataset record's DOI; cut the
 release with `scripts/release.sh`; upload its files as the Dataset record's
 first version; add the DOIs to `CITATION.cff` and the README in a PR.
 
-Open before then: whether the code record gets a `.zenodo.json` (a title of
-its own and a link to the data, at the cost of `CITATION.cff` being ignored
-there); whether the data upload is scripted (it needs a Zenodo API token in
+Open before then: whether the data upload is scripted (it needs a Zenodo API token in
 `.env`) or done by hand each release; and whether the archive of source
 files (about 1.2 GB) is deposited too, once or with each release.
 
