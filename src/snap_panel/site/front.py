@@ -199,7 +199,7 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
     count_label = cap(nouns[0]) if len(nouns) == 1 else "Latest count"
     out += ['<section class="sec" id="states"><h2>Every state</h2>',
             f'<p class="table-note">{_e(home["states_caption"])}</p>',
-            '<div class="table-wrap"><table class="states-table"><thead><tr>',
+            '<div class="table-wrap tbl"><table class="states-table"><thead><tr>',
             "".join(f"<th>{_e(h)}</th>" for h in ("State", "County data", "Months held", "Latest month", count_label,
                                                    "From twelve months earlier", "From July 2025", home["difference_heading"])),
             "</tr></thead><tbody>"]
@@ -212,7 +212,7 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
                                                    if diff.get("month_label") else "")
         cells = [name, _e(r["county_data"]), held, _e(short_months(r["month_label"], r.get("month"))), _e(value),
                  _e(fmt_pct(r.get("change_12_pct"))), _e(fmt_pct(r.get("change_july_pct"))), diff_cell]
-        out.append("<tr>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>")
+        out.append(f'<tr><th scope="row" class="name">{cells[0]}</th>' + "".join(f"<td>{x}</td>" for x in cells[1:]) + "</tr>")
     out += ["</tbody></table></div>",
             f'<p class="table-note under">{_e(home["dash_note"])} {_e(home["difference_note"])}</p>']
     if home.get("fna_source"):
@@ -291,16 +291,18 @@ def crumbs(*parts: tuple[str, str] | str) -> str:
     return f'<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(bits)}</nav>'
 
 
-def _table(head: list[tuple[str, bool]], rows: list[list[str]], label: str | None = None, cls: str | None = None) -> str:
+def _table(head: list[tuple[str, bool]], rows: list[list[str]], label: str | None = None, cls: str | None = None,
+           first: str | None = None) -> str:
     """A table of every row, the first cell heading its row, a number's cells marked as
-    site/table.js marks them. The cells are HTML already escaped."""
-    num = [' class="num"' if n else "" for _, n in head]
+    site/table.js marks them, inside the `tbl` the page's styles read, the first column of the
+    class `first` the drawn table gives it (`name`, `month`). The cells are HTML already escaped."""
+    num = [' class="num"' if n else (f' class="{first}"' if i == 0 and first else "") for i, (_, n) in enumerate(head)]
     th = "".join(f'<th scope="col"{num[i]}>{_e(h)}</th>' for i, (h, _) in enumerate(head))
     body = "".join("<tr>" + "".join(f'<th scope="row"{num[i]}>{c}</th>' if i == 0 else f"<td{num[i]}>{c}</td>"
                                     for i, c in enumerate(r)) + "</tr>"
                    for r in rows)
     attrs = (f' class="{cls}"' if cls else "") + (f' aria-label="{_e(label)}"' if label else "")
-    return f'<div class="table-wrap"><table{attrs}><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+    return f'<div class="table-wrap tbl"><table{attrs}><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 # --- a state ------------------------------------------------------------------------------
@@ -351,7 +353,7 @@ def state_main(s: dict) -> str:
                     + ([_e(fmt_share(r.get("share_pct")))] if has_share else []))
     out += [f'<section class="sec" id="rows"><h2>{_e(bm["rows_heading"])}</h2>',
             f'<p class="table-note">{_e(bm["rows_caption"])}</p>' if bm.get("rows_caption") else "",
-            _table(head, body, label=bm["rows_heading"]),
+            _table(head, body, label=bm["rows_heading"], first="name"),
             "</section>"]
     return "\n".join(x for x in out if x)
 
@@ -395,7 +397,7 @@ def _notes_parts(n: dict) -> str:
                 rows = [[_e(fmt_month(o["month"])), *(_e(fmt_pct(o["pct"].get(c["key"]))) for c in cmp["outside_table"])]
                         for o in cmp["outside"]]
                 out.append(f'<details class="panel-table outside"><summary>{_e(cmp["outside_summary"])}</summary>'
-                           f'{_table(head, rows, label=cmp.get("outside_caption"))}</details>')
+                           f'{_table(head, rows, label=cmp.get("outside_caption"), first="name")}</details>')
         out.append(w if why and not why.get("first") else "")
         return out
 
@@ -405,7 +407,8 @@ def _notes_parts(n: dict) -> str:
             c = cmp["by_measure"][m]
             ch = c["chart"]
             table = _table([("Month", False), (ch["title"], True)],
-                           [[_e(fmt_month(r["month"])), _e(_pct_cell(r.get("pct")))] for r in reversed(c["series"])], label=ch["title"])
+                           [[_e(fmt_month(r["month"])), _e(_pct_cell(r.get("pct")))] for r in reversed(c["series"])], label=ch["title"],
+                           first="month")
             if ch["drawn"]:
                 out.append(f'<div class="ratio-block"><p class="chart-title">{_e(ch["title"])}</p>'
                            f'<details class="panel-table"><summary>Show the months as a table</summary>{table}</details></div>')
@@ -481,7 +484,7 @@ def notes_main(notes: dict) -> str:
         f'<a href="{_e(notes_path(chart="terms"))}">Terms used in the month tables</a></nav>',
         '<section id="every-state"><h2>Every state</h2>' + "".join(_entry(e) for e in notes["general"]) + "</section>",
         f'<section id="notes-index"><h2>{_e(ix["heading"])}</h2>'
-        + _table([("State", False), (ix["difference_heading"], True), (ix["short_heading"], False)], rows,
+        + _table([("State", False), (ix["difference_heading"], True), (ix["short_heading"], False)], rows, first="name",
                  label=ix["heading"], cls="notes-index")
         + f'<p class="table-note under">{_e(ix["difference_note"])}</p></section>',
         '<section id="terms"><h2>Terms used in the month tables</h2>'
