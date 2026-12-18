@@ -13,6 +13,8 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 ## Unreleased
 
+## 2026.12.17
+
 The first public release of the SNAP County Panel, a monthly dataset of substate SNAP participation.
 
 **What it holds**
