@@ -1,20 +1,31 @@
-"""The page's front door as HTML a reader without JavaScript, a search engine or an agent can
-read: `site/index.html` with the home page's first view, its footer and its metadata written in,
-and the robots.txt and sitemap.xml served beside it (decided 2026-12-18).
+"""The page as HTML a reader without JavaScript, a search engine or an agent can read: for each
+address with a file of its own (decided 2026-12-18), `site/index.html` with that page's first
+view, its footer and its metadata written in, and the robots.txt, sitemap.xml and 404.html served
+beside them. The addresses are the home page (`/`), each state's page (`/state/<st>/`), the notes
+on the numbers (`/notes/`) and each state's notes (`/notes/<st>/`); every other address is served
+404.html, the template with nothing written in, and the script draws it.
 
 Every sentence and figure printed here is one the page already prints, read from the same
-national.json and manifest.json, so the HTML says nothing the drawn page does not. The page's
-script replaces <main> and the footer when it draws; until then, and for anything that does not
-run it, this is the page. The metadata (the description, the canonical address and the
-schema.org Dataset record) comes from CITATION.cff, so a release cannot leave it stale."""
+national.json, states/<st>.json, notes.json and manifest.json and formatted as site/format.js
+formats it, so the HTML says nothing the drawn page does not. The page's script replaces <main>
+and the footer when it draws; until then, and for anything that does not run it, this is the
+page. The home page's metadata (the description, the canonical address and the schema.org
+Dataset record) comes from CITATION.cff, so a release cannot leave it stale."""
 from __future__ import annotations
 
 import json
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
+from urllib.parse import quote
 
-# The markers site/index.html holds where the build writes; each must appear exactly once.
-MARKERS = ("<!-- static:head -->", "<!-- static:main -->", "<!-- static:footer -->")
+# The markers site/index.html holds where the build writes; each must appear exactly once. The
+# last sits in the template's inline script, which shows the copy only at the address written there.
+MARKERS = ("<!-- static:head -->", "<!-- static:main -->", "<!-- static:footer -->", "<!-- static:path -->")
+# The page's name, and the template's title, which each page but the home page replaces with its
+# own as site/app.js render sets document.title: the view's title, then this.
+SITE_NAME = "SNAP County Panel"
+TITLE = f"<title>{SITE_NAME}</title>"
 
 # The page's contact address, as site/report.js prints it (tests/test_site_front.py holds the two equal).
 CONTACT = "hi@nthncrtr.com"
@@ -27,6 +38,9 @@ DOWNLOADS = (  # (file, schema.org encodingFormat)
     ("fetch_log.jsonl", "application/jsonl"),
 )
 
+# Where the page sets two elements apart by layout alone (a block label under a name, flex links,
+# a glossary code on its own line), the HTML puts a space between them, which the layout does not
+# draw, so a reader of the text without the styles (a search engine, an agent) gets two words.
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -67,6 +81,20 @@ def fmt_bytes(b: int) -> str:
     if b >= 1e6:
         return f"{Decimal(b / 1e6).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)} MB"
     return f"{max(1, int(Decimal(b / 1e3).quantize(Decimal('1'), rounding=ROUND_HALF_UP)))} KB"
+
+
+def fmt_fixed(v: float, digits: int = 1) -> str:
+    """As Number.toFixed: the float's exact value rounded half away from zero."""
+    return str(Decimal(v).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+
+def fmt_share(v: float | None) -> str:
+    """As site/format.js fmtShare: a share already in percent, to one decimal."""
+    return "—" if v is None else f"{fmt_fixed(v)}%"
+
+
+def cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
 
 
 def fmt_month_short(m: str | None) -> str:
@@ -168,15 +196,15 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
 
     rows = sorted(home["states"], key=lambda r: (0 if r.get("source_id") else 1, r["name"]))
     nouns = sorted({r["noun"] for r in rows})
-    count_label = nouns[0][:1].upper() + nouns[0][1:] if len(nouns) == 1 else "Latest count"
+    count_label = cap(nouns[0]) if len(nouns) == 1 else "Latest count"
     out += ['<section class="sec" id="states"><h2>Every state</h2>',
             f'<p class="table-note">{_e(home["states_caption"])}</p>',
-            '<div class="table-wrap"><table class="states-table"><thead><tr>',
+            '<div class="table-wrap tbl"><table class="states-table"><thead><tr>',
             "".join(f"<th>{_e(h)}</th>" for h in ("State", "County data", "Months held", "Latest month", count_label,
                                                    "From twelve months earlier", "From July 2025", home["difference_heading"])),
             "</tr></thead><tbody>"]
     for r in rows:
-        name = f'<a href="#/state/{_e(r["source_id"])}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
+        name = f'<a href="{_e(state_path(r["source_id"]))}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
         held = _e(short_months(r["held"], r.get("first"), r.get("last"))) + (f' <span class="sub">{_e(r["held_count"])}</span>' if r.get("held_count") else "")
         value = fmt_int(r.get("value")) + (f" {r['noun']}" if len(nouns) > 1 else "")
         diff = r["fna_difference"]
@@ -184,7 +212,7 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
                                                    if diff.get("month_label") else "")
         cells = [name, _e(r["county_data"]), held, _e(short_months(r["month_label"], r.get("month"))), _e(value),
                  _e(fmt_pct(r.get("change_12_pct"))), _e(fmt_pct(r.get("change_july_pct"))), diff_cell]
-        out.append("<tr>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>")
+        out.append(f'<tr><th scope="row" class="name">{cells[0]}</th>' + "".join(f"<td>{x}</td>" for x in cells[1:]) + "</tr>")
     out += ["</tbody></table></div>",
             f'<p class="table-note under">{_e(home["dash_note"])} {_e(home["difference_note"])}</p>']
     if home.get("fna_source"):
@@ -224,15 +252,326 @@ def footer_html(manifest: dict) -> str:
     return "\n".join(out)
 
 
-def front_page(template: str, national: dict, manifest: dict, cff: dict) -> str:
-    """site/index.html with its three markers filled. A marker missing, or there twice, stops
-    the build, so the page cannot ship with its front door half written."""
+# A path written into the template's inline script, inside a string: only these characters.
+PATH = re.compile(r"/(?:[a-z0-9_-]+/)*")
+
+
+def state_path(st: str) -> str:
+    return f"/state/{st}/"
+
+
+def unit_path(uid: str) -> str:
+    """A row's page, as site/app.js unitHash names it: the state, then the id after the first
+    colon, percent-encoded as encodeURIComponent would."""
+    st, _, rest = uid.partition(":")
+    return f"/unit/{st}/{quote(rest, safe="-_.!~*'()")}/"
+
+
+def notes_path(anchor: str | None = None, chart: str | None = None) -> str:
+    return f"/notes/{anchor}/" if anchor else f"/notes/?chart={quote(chart, safe='-_')}" if chart else "/notes/"
+
+
+def first_sentence(text: str) -> str:
+    """The text to its first full stop followed by a space, as site/app.js answer splits sentences."""
+    return re.split(r"(?<=\.) ", text, maxsplit=1)[0]
+
+
+def page_head(cff: dict, path: str, description: str) -> str:
+    """A page's description and its canonical address, the page's own."""
+    return "\n  ".join([
+        f'<meta name="description" content="{_e(" ".join(description.split()))}">',
+        f'<link rel="canonical" href="{_e(site_url(cff) + path[1:])}">',
+    ])
+
+
+def crumbs(*parts: tuple[str, str] | str) -> str:
+    """As site/app.js crumbs: each part a link but the last, which is the page."""
+    bits = [f'<a href="{_e(p[0])}">{_e(p[1])}</a>' if isinstance(p, tuple) else f'<span aria-current="page">{_e(p)}</span>'
+            for p in parts]
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(bits)}</nav>'
+
+
+def _table(head: list[tuple[str, bool]], rows: list[list[str]], label: str | None = None, cls: str | None = None,
+           first: str | None = None) -> str:
+    """A table of every row, the first cell heading its row, a number's cells marked as
+    site/table.js marks them, inside the `tbl` the page's styles read, the first column of the
+    class `first` the drawn table gives it (`name`, `month`). The cells are HTML already escaped."""
+    num = [' class="num"' if n else (f' class="{first}"' if i == 0 and first else "") for i, (_, n) in enumerate(head)]
+    th = "".join(f'<th scope="col"{num[i]}>{_e(h)}</th>' for i, (h, _) in enumerate(head))
+    body = "".join("<tr>" + "".join(f'<th scope="row"{num[i]}>{c}</th>' if i == 0 else f"<td{num[i]}>{c}</td>"
+                                    for i, c in enumerate(r)) + "</tr>"
+                   for r in rows)
+    attrs = (f' class="{cls}"' if cls else "") + (f' aria-label="{_e(label)}"' if label else "")
+    return f'<div class="table-wrap tbl"><table{attrs}><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+# --- a state ------------------------------------------------------------------------------
+
+
+def state_main(s: dict) -> str:
+    """A state's page as site/app.js buildState draws it on the measure it opens on: the heading,
+    the source line, the count with its month and its two changes, the comparison with FNA and
+    the table of its counties or offices, every row, each name linked to its page. Less the
+    chart, the map and its lists, the month-by-month table (whose file links depend on where
+    the page is served) and the controls."""
+    page = s["page"]
+    st = s["source_id"]
+    bm = page["by_measure"][page["opens_on"]]
+    hl = bm["headline"]
+    out = [crumbs(("/", "All states"), s["name"]),
+           f"<h1>{_e(s['name'])}</h1>",
+           f'<p class="source-line">{_e(page["subtitle"])}</p>']
+    m = next((x for x in page["measures"] if x["key"] == page["opens_on"]), None)
+    if m and m.get("clause"):
+        out.append(f'<div class="measure"><p class="clause">{_e(m["clause"])}</p></div>')
+    side = [f'<dl class="figure"><dt>{_e(c["label"])}</dt><dd>{_e(c["text"])}</dd></dl>' for c in hl["changes"]]
+    if hl.get("share"):
+        side.append(f'<dl class="figure"><dt>{_e(hl["share"]["label"])}</dt><dd>{_e(hl["share"]["text"])}</dd></dl>')
+    out.append(f'<div class="lead"><dl class="main"><dt>{_e(hl["label"])}</dt><dd>{_e(hl["text"])}</dd></dl>'
+               f'<div class="side">{"".join(side)}</div></div>')
+    if hl.get("note"):
+        out.append(f'<p class="words muted">{_e(hl["note"])}</p>')
+    out.append(f'<p class="words">{_e(bm["comparison"]["text"])} <a href="{_e(notes_path(page["notes_anchor"]))}">{_e(page["notes_link"])}</a>.</p>')
+    if bm.get("break_sentence"):
+        out.append(f'<p class="words">{_e(bm["break_sentence"])}</p>')
+    others = [f'<a href="{_e(state_path(st))}?chart=rows">{_e(cap(page["row_words"]["many"]))}</a>']
+    if s.get("flows"):
+        others.append(f'<a href="{_e(state_path(st))}flows/">{_e(s["flows"]["link"])}</a>')
+    out.append(f'<nav class="other-pages" aria-label="On this page">{" ".join(others)}</nav>')
+
+    info = {r["source_unit_id"]: r for r in page["rows"]}
+    rows = sorted(({**info.get(r["source_unit_id"], {}), **r} for r in bm["rows"]),
+                  key=lambda r: -(r["value"] if r.get("value") is not None else -1))
+    has_share = any(r.get("share_pct") is not None for r in rows)
+    head = [(cap(page["row_words"]["one"]), False), (fmt_month(hl["month"]), True),
+            *((c["label"], True) for c in bm["change_columns"])] + ([("Share of residents", True)] if has_share else [])
+    body = []
+    for r in rows:
+        name = f'<a href="{_e(unit_path(r["source_unit_id"]))}">{_e(r["list_name"])}</a>' + (
+            f' <span class="mark">{_e(r["label"])}</span>' if r.get("label") else "")
+        body.append([name, _e(fmt_int(r.get("value"))), *(_e(fmt_pct(r.get(c["key"]))) for c in bm["change_columns"])]
+                    + ([_e(fmt_share(r.get("share_pct")))] if has_share else []))
+    out += [f'<section class="sec" id="rows"><h2>{_e(bm["rows_heading"])}</h2>',
+            f'<p class="table-note">{_e(bm["rows_caption"])}</p>' if bm.get("rows_caption") else "",
+            _table(head, body, label=bm["rows_heading"], first="name"),
+            "</section>"]
+    return "\n".join(x for x in out if x)
+
+
+def state_description(s: dict) -> str:
+    """The sentence the state's page prints after its comparison with FNA (`comparison.short`),
+    or where it has none the comparison itself."""
+    cmp = s["page"]["by_measure"][s["page"]["opens_on"]]["comparison"]
+    return cmp.get("short") or cmp["sentence"]
+
+
+# --- notes on the numbers -------------------------------------------------------------------
+
+
+def _entry(e: dict) -> str:
+    return f'<div class="ki-entry" id="{_e(e["id"])}"><h3>{_e(e["title"])}</h3><p>{_e(e["text"])}</p></div>'
+
+
+def _pct_cell(v: float | None) -> str:
+    """A percent of FNA's count, as the notes' month tables print it: toFixed(1) and a percent sign."""
+    return "—" if v is None else f"{fmt_fixed(v)}%"
+
+
+def _notes_parts(n: dict) -> str:
+    """A state's notes in the order and under the headings notes.json gives, as site/app.js
+    buildNotes draws them, each chart left out and its months given as the table beside it."""
+    cmp = n.get("comparison")
+    why = n.get("why")
+
+    def comparison() -> list[str]:
+        w = f'<p id="{_e(why["id"])}">{_e(why["text"])}</p>' if why else ""
+        out = [w if why and why.get("first") else ""]
+        if cmp:
+            out += [f"<p>{_e(t)}</p>" for t in cmp["leads"]]
+            if cmp.get("outside_lead"):
+                out.append(f"<p>{_e(cmp['outside_lead'])}</p>")
+            if cmp["outside"] and not cmp.get("outside_table"):
+                out.append("<ul>" + "".join(f"<li>{_e(o['text'])}</li>" for o in cmp["outside"]) + "</ul>")
+            if cmp.get("outside_table"):
+                head = [("Month", False), *((c["label"], True) for c in cmp["outside_table"])]
+                rows = [[_e(fmt_month(o["month"])), *(_e(fmt_pct(o["pct"].get(c["key"]))) for c in cmp["outside_table"])]
+                        for o in cmp["outside"]]
+                out.append(f'<details class="panel-table outside"><summary>{_e(cmp["outside_summary"])}</summary>'
+                           f'{_table(head, rows, label=cmp.get("outside_caption"), first="name")}</details>')
+        out.append(w if why and not why.get("first") else "")
+        return out
+
+    def months() -> list[str]:
+        out = []
+        for m in cmp["measures"]:
+            c = cmp["by_measure"][m]
+            ch = c["chart"]
+            table = _table([("Month", False), (ch["title"], True)],
+                           [[_e(fmt_month(r["month"])), _e(_pct_cell(r.get("pct")))] for r in reversed(c["series"])], label=ch["title"],
+                           first="month")
+            if ch["drawn"]:
+                out.append(f'<div class="ratio-block"><p class="chart-title">{_e(ch["title"])}</p>'
+                           f'<details class="panel-table"><summary>Show the months as a table</summary>{table}</details></div>')
+            else:
+                out.append(f'<div class="ratio-block"><details class="panel-table"><summary>{_e(ch["title"])}</summary>{table}</details></div>')
+        return out
+
+    body = {
+        "comparison": comparison,
+        "counted": lambda: [f"<p>{_e(n['counted'])}</p>"],
+        "standing": lambda: [_entry(e) for e in n["standing"]],
+        "events": lambda: [_entry(e) for e in n["events"]],
+        "flows": lambda: [f"<h3>{_e(fl['title'])}</h3>" + "".join(f'<p id="{_e(p["id"])}">{_e(p["text"])}</p>' for p in fl["paragraphs"])
+                          for fl in n["flows"]],
+        "latest": lambda: [f"<p>{_e(n['latest'])}</p>"],
+        "fetched": lambda: ["<p>" + " ".join(_e(t) for t in (n.get("fetched"), n.get("checked")) if t) + "</p>"],
+        "months": months,
+    }
+    return "\n".join(f'<section class="notes-part" id="{_e(n["anchor"])}-part-{_e(p["key"])}"><h2>{_e(p["heading"])}</h2>'
+                     + "".join(x for x in body[p["key"]]() if x) + "</section>" for p in n["parts"])
+
+
+def _to_notes_page(bits: list[dict]) -> str:
+    """As site/app.js buildNotes toPage: a sentence whose parts with an anchor link the notes page."""
+    return "".join(_e(b["text"]) if b.get("anchor") is None else
+                   f'<a href="{_e(notes_path(chart=b["anchor"]) if b["anchor"] else notes_path())}">{_e(b["text"])}</a>' for b in bits)
+
+
+def notes_state_main(notes: dict, n: dict) -> str:
+    """One state's notes at its own address."""
+    st = n["source_id"]
+    links = [f'<a href="{_e(state_path(st))}">{_e(n["links"]["state"])}</a>']
+    if n["links"].get("flows"):
+        links.append(f'<a href="{_e(state_path(st))}flows/">{_e(n["links"]["flows"])}</a>')
+    return "\n".join([f'<div class="notes-page notes-one" id="{_e(n["anchor"])}">',
+                      crumbs(("/", "All states"), (notes_path(), notes["title"]), n["name"]),
+                      f"<h1>{_e(n['title'])}</h1>",
+                      f'<p class="other-pages">{" ".join(links)}</p>',
+                      _notes_parts(n),
+                      f'<p class="elsewhere">{_to_notes_page(notes["elsewhere"])}</p>',
+                      "</div>"])
+
+
+def notes_main(notes: dict) -> str:
+    """The page of every state: the opening, the notes for every state, the index of the states'
+    notes and the glossary, less the index's sorting and its download."""
+    ix = notes["index"]
+
+    def short(r: dict) -> str:
+        if not r.get("short"):
+            return ""
+        return (f'<span class="muted">{_e(cap(r["short_measure"]))}: </span>' if r.get("short_measure") else "") + _e(r["short"])
+
+    rows = []
+    for r in ix["rows"]:
+        d = r["difference"]
+        diff = _e(d.get("text") or "") + (f' <span class="sub">{_e(short_months(d["month_label"], d.get("month")))}</span>'
+                                          if d.get("month_label") else "")
+        rows.append([f'<a href="{_e(notes_path(r["anchor"]))}">{_e(r["name"])}</a>', diff, short(r)])
+    glossary = []
+    for g in notes["glossary"]:
+        codes = f' <code>({_e(", ".join(g["codes"]))})</code>' if g["codes"] else ""
+        glossary.append(f"<dt>{_e(g['term'])}{codes}</dt>" + "".join(f"<dt>{_e(t)}</dt>" for t in g.get("also") or [])
+                        + f"<dd>{_e(g['text'])}</dd>")
+    return "\n".join([
+        '<div class="notes-page">',
+        crumbs(("/", "All states"), notes["title"]),
+        f"<h1>{_e(notes['title'])}</h1>",
+        f'<p class="opening">{_e(notes["intro"])}</p>',
+        '<nav class="other-pages" aria-label="On this page">'
+        f'<a href="{_e(notes_path(chart="every-state"))}">Every state</a> '
+        f'<a href="{_e(notes_path(chart="notes-index"))}">{_e(ix["heading"])}</a> '
+        f'<a href="{_e(notes_path(chart="terms"))}">Terms used in the month tables</a></nav>',
+        '<section id="every-state"><h2>Every state</h2>' + "".join(_entry(e) for e in notes["general"]) + "</section>",
+        f'<section id="notes-index"><h2>{_e(ix["heading"])}</h2>'
+        + _table([("State", False), (ix["difference_heading"], True), (ix["short_heading"], False)], rows, first="name",
+                 label=ix["heading"], cls="notes-index")
+        + f'<p class="table-note under">{_e(ix["difference_note"])}</p></section>',
+        '<section id="terms"><h2>Terms used in the month tables</h2>'
+        f'<p class="muted">{_e(notes["glossary_intro"])}</p><dl class="glossary">{"".join(glossary)}</dl></section>',
+        "</div>"])
+
+
+def notes_description(notes: dict, n: dict | None = None) -> str:
+    """The notes' opening's first sentence; for one state's notes, the sentence its row of the
+    notes index prints (its page's `comparison.short`), or the opening's where it has none."""
+    row = next((r for r in notes["index"]["rows"] if n and r["anchor"] == n["anchor"]), None)
+    return (row or {}).get("short") or first_sentence(notes["intro"])
+
+
+# --- the pages ----------------------------------------------------------------------------
+
+
+def check_template(template: str) -> None:
+    """A marker missing, or there twice, or the title not the template's, stops the build, so
+    the page cannot ship with a copy half written."""
     for m in MARKERS:
         if template.count(m) != 1:
             raise FrontPageError(f"site/index.html holds {template.count(m)} of the marker {m}, not one")
-    return (template.replace(MARKERS[0], head(national, manifest, cff))
-            .replace(MARKERS[1], main_html(national, manifest, cff))
-            .replace(MARKERS[2], footer_html(manifest)))
+    if template.count(TITLE) != 1:
+        raise FrontPageError(f"site/index.html holds {template.count(TITLE)} of the title {TITLE}, not one")
+
+
+def compose(template: str, *, path: str, title: str | None, head: str, main: str, footer: str) -> str:
+    """The template with its markers filled in one pass, so nothing written in is read as a
+    marker, and its title the page's (None keeps the template's)."""
+    check_template(template)
+    if path and not PATH.fullmatch(path):
+        raise FrontPageError(f"{path!r} is not a page's path")
+    if title is not None:
+        template = template.replace(TITLE, f"<title>{_e(title)} · {SITE_NAME}</title>")
+    fill = dict(zip(MARKERS, (head, main, footer, path)))
+    return re.sub("|".join(map(re.escape, MARKERS)), lambda m: fill[m.group(0)], template)
+
+
+def front_page(template: str, national: dict, manifest: dict, cff: dict) -> str:
+    """The home page, whose title stays the template's."""
+    return compose(template, path="/", title=None, head=head(national, manifest, cff),
+                   main=main_html(national, manifest, cff), footer=footer_html(manifest))
+
+
+def state_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
+    path = state_path(s["source_id"])
+    return compose(template, path=path, title=s["name"], head=page_head(cff, path, state_description(s)),
+                   main=state_main(s), footer=footer_html(manifest))
+
+
+def notes_page(template: str, notes: dict, manifest: dict, cff: dict, n: dict | None = None) -> str:
+    """The notes of every state, or of the state `n`, a section of notes.json."""
+    path = notes_path(n["anchor"]) if n else notes_path()
+    return compose(template, path=path, title=n["title"] if n else notes["title"], head=page_head(cff, path, notes_description(notes, n)),
+                   main=notes_state_main(notes, n) if n else notes_main(notes), footer=footer_html(manifest))
+
+
+def not_found_page(template: str) -> str:
+    """404.html: the template with nothing written in, served for an address with no file of its
+    own; the script draws the page the address names, or Not found."""
+    return compose(template, path="", title=None, head="", main="", footer="")
+
+
+def site_pages(template: str, files: dict, manifest: dict, cff: dict) -> dict[str, str]:
+    """Every page with a file of its own, by its file under the root, and 404.html. `files` is
+    the build's documents by name (national.json, states/<st>.json, notes.json)."""
+    national, notes = files["national.json"], files["notes.json"]
+    pages = {"index.html": front_page(template, national, manifest, cff)}
+    for r in national["home"]["states"]:
+        st = r.get("source_id")
+        if not st:
+            continue
+        s = files.get(f"states/{st}.json")
+        if s is None:
+            raise FrontPageError(f"national.json gives {st} a page and the build has no states/{st}.json")
+        pages[f"state/{st}/index.html"] = state_page(template, s, manifest, cff)
+    pages["notes/index.html"] = notes_page(template, notes, manifest, cff)
+    for n in notes["states"]:
+        pages[f"notes/{n['anchor']}/index.html"] = notes_page(template, notes, manifest, cff, n)
+    pages["404.html"] = not_found_page(template)
+    return pages
+
+
+def sitemap_paths(pages: dict[str, str]) -> list[str]:
+    """The addresses of the pages, under the root ("" for the root itself), 404.html left out."""
+    return [k.removesuffix("index.html") for k in pages if k.endswith("index.html")]
 
 
 def robots_txt(cff: dict) -> str:

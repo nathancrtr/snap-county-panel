@@ -209,7 +209,7 @@ def cmd_data(args: argparse.Namespace) -> int:
         links_block, missing_archive_paths, no_page_sources,
     )
     from snap_panel.site.words import ARCHIVE_NOTE
-    from snap_panel.site.front import FrontPageError, front_page, robots_txt, sitemap_xml
+    from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_paths, sitemap_xml
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -252,10 +252,10 @@ def cmd_data(args: argparse.Namespace) -> int:
         # served beside a local copy (decided 2026-12-04). Built before anything is written, so
         # a refused sentence leaves the last build in place.
         if not args.state:
-            # The front page composed once before anything is written, so a template missing a
-            # marker, or a CITATION.cff with no url, leaves the last build in place.
+            # The pages composed once before anything is written, so a template missing a marker
+            # or its title, or a CITATION.cff with no url, leaves the last build in place.
             template = TEMPLATE_PATH.read_text(encoding="utf-8")
-            front_page(template, files["national.json"], {}, cff)
+            site_pages(template, files, {}, cff)
             facts = link_facts(REPO_ROOT, RAW_DIR)
             links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
                                         archive_note=ARCHIVE_NOTE, **facts)
@@ -309,14 +309,17 @@ def cmd_data(args: argparse.Namespace) -> int:
             print(f"{why}; manifest.json gives no GitHub address for the methods, and the page links them only "
                   "where it is served from a checkout", file=sys.stderr)
         (SITE_DIR / "manifest.json").write_text(dumps(manifest), encoding="utf-8")
-        # The files the deploy serves at the page's root (scripts/deploy-site.sh): the front page
-        # as HTML that needs no script, and robots.txt and sitemap.xml beside it.
+        # The files the deploy serves at the page's root (scripts/deploy-site.sh): each page with
+        # an address of its own as HTML that needs no script, 404.html for every other address,
+        # and robots.txt and sitemap.xml beside them.
         html = SITE_DIR / "html"
         shutil.rmtree(html, ignore_errors=True)
-        html.mkdir()
-        (html / "index.html").write_text(front_page(template, files["national.json"], manifest, cff), encoding="utf-8")
+        pages = site_pages(template, files, manifest, cff)
+        for rel, page in pages.items():
+            (html / rel).parent.mkdir(parents=True, exist_ok=True)
+            (html / rel).write_text(page, encoding="utf-8")
         (html / "robots.txt").write_text(robots_txt(cff), encoding="utf-8")
-        (html / "sitemap.xml").write_text(sitemap_xml(cff, [""]), encoding="utf-8")
+        (html / "sitemap.xml").write_text(sitemap_xml(cff, sitemap_paths(pages)), encoding="utf-8")
 
     def fmt(v, spec):
         return "-" if v is None else format(v, spec)

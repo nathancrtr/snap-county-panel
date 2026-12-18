@@ -1,5 +1,5 @@
 # The notes that apply to every state. `notes`, below, is what the page prints:
-# the notes page's "Every state" (`#/notes`). `general` holds all of them but
+# the notes page's "Every state" (`/notes/`). `general` holds all of them but
 # `changes`, in the words of the earlier known-issues page, flags by code name, and goes
 # into known-issues.json only, which no page reads since 2026-12-03 (the
 # address `#/known-issues` opens the notes; docs/site/design.md, *Data

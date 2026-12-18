@@ -10,27 +10,35 @@
       const t = localStorage.getItem("snap-panel-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
+    // Each page has its own address (decided 2026-12-18); an address from before then (#/state/oh)
+    // is moved to its path by app.js, so until it is, the page is the one the hash names.
+    const root = document.documentElement;
+    const path = location.pathname.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
+    const oldHash = /^#\/[^?]/.test(location.hash);
     // The home page has its own search box; the header's is left off it from the first paint.
-    if (/^#?\/?(\?.*)?$/.test(location.hash)) document.documentElement.dataset.view = "home";
-    // The page will draw itself; the home page's static copy below is hidden on any other view.
-    document.documentElement.dataset.js = "";
+    if (path === "/" && !oldHash) root.dataset.view = "home";
+    // The static copy in <main> is shown until the script draws only where it is this address's
+    // (`snap-panel site data` writes which address that is here); elsewhere "Loading…" is.
+    // A measure in the query draws other numbers than the copy's, so the copy waits for the script.
+    if (path === "<!-- static:path -->" && !oldHash && !/[?&]measure=/.test(location.search)) root.dataset.copy = "";
+    root.dataset.js = "";
   </script>
   <!-- static:head -->
-  <!-- One typeface, served from fonts/ beside the page so a visitor's browser asks no
+  <!-- One typeface, served from /fonts/ beside the page so a visitor's browser asks no
        third party for it; style.css declares it. -->
-  <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main" onclick="event.preventDefault(); const m = document.getElementById('main'); m.setAttribute('tabindex', '-1'); m.focus();">Skip to the page</a>
   <header class="site">
-    <a class="site-name" href="#/">SNAP County Panel</a>
+    <a class="site-name" href="/">SNAP County Panel</a>
     <nav class="site-nav" aria-label="Site">
-      <a href="#/?chart=states">States</a>
-      <a href="#/notes">Notes on the numbers</a>
-      <a href="#/?chart=data">Get the data</a>
+      <a href="/?chart=states">States</a>
+      <a href="/notes/">Notes on the numbers</a>
+      <a href="/?chart=data">Get the data</a>
     </nav>
     <div class="search" role="search">
       <label for="search" class="visually-hidden">Find a state, county or office</label>
@@ -39,9 +47,10 @@
       <ul id="search-results" role="listbox" aria-label="Matches" hidden></ul>
     </div>
   </header>
-  <!-- `snap-panel site data` writes the home page's first view and the footer in here, as HTML
-       anything that runs no script can read (data/site/html/index.html); the script replaces
-       both when it draws. Served from the checkout, the markers stay empty. -->
+  <!-- `snap-panel site data` writes each page's first view and the footer in here, as HTML
+       anything that runs no script can read (data/site/html/<path>/index.html, from
+       src/snap_panel/site/front.py); the script replaces both when it draws. In 404.html, the
+       shell every address without a file of its own is answered with, the markers are empty. -->
   <main id="main"><div class="prerendered"><!-- static:main --></div><p class="muted loading">Loading…</p></main>
   <footer id="footer" class="site-footer"><!-- static:footer --></footer>
 </body>

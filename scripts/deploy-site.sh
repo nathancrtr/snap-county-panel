@@ -6,9 +6,10 @@
 #
 # The page is site/ (HTML, CSS, ES modules) reading data/site/ at
 # /data/site/. The upload puts site/ at the root of public/, with the build's
-# data/site/html/ over it (index.html with the front page written in, robots.txt
-# and sitemap.xml; `snap-panel site data`), and data/site/ less html/ at
-# data/site/. The page's earlier address, /site/ and everything under it,
+# data/site/html/ over it (a page written as HTML at each address that has one,
+# /index.html, /state/<st>/index.html, /notes/..., the shell 404.html that
+# answers every other address, robots.txt and sitemap.xml; `snap-panel site
+# data`), and data/site/ less html/ at data/site/. The page's earlier address, /site/ and everything under it,
 # redirects there (301, decided 2026-12-18). deploy/wrangler.jsonc goes beside
 # it. The uploaded copy of data/site/manifest.json gains `links.deployed`, so
 # the page links GitHub without asking for a local copy (the checkout's own
@@ -91,7 +92,9 @@ pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive 
 python3 "$(dirname "$0")/check_manifest_links.py" "$REPO/data/site/manifest.json" "$head" "$pinned" \
   || die "data/site/manifest.json's links do not name the code repository at HEAD $head and the archive, nathancrtr/snap-county-panel-sources, at the commit HEAD pins, $pinned"
 
-[ -f "$REPO/data/site/html/index.html" ] || die "no data/site/html/index.html in $REPO; run a full \`snap-panel site data\`"
+for f in index.html 404.html; do
+  [ -f "$REPO/data/site/html/$f" ] || die "no data/site/html/$f in $REPO; run a full \`snap-panel site data\`"
+done
 
 out="$(mktemp -d "${TMPDIR:-/tmp}/snap-site-deploy.XXXXXX")"
 pub="$out/public"

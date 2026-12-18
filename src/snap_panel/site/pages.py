@@ -3373,7 +3373,7 @@ def section_parts(section: dict) -> list[dict]:
 
 
 def notes_index(sections: list[dict], state_docs: list[dict], home: dict) -> dict:
-    """The table of states on `#/notes`: each state's name, linking to its notes, beside the
+    """The table of states on `/notes/`: each state's name, linking to its notes, beside the
     state page's short comparison sentence and the home table's difference from FNA, each taken
     as those were built (the page's `comparison.short`, the home row's `fna_difference`), so the
     three places cannot disagree."""
@@ -3409,7 +3409,7 @@ def notes_index(sections: list[dict], state_docs: list[dict], home: dict) -> dic
 def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fetches: dict[str, list[dict]],
                 dictionary_flags: list[str], built_from: dict, facts: dict[str, StateFacts], home: dict) -> dict:
     """notes.json: the notes that apply to every state, a section per state with county data
-    in order of name, each at an address of its own (`#/notes/<st>`), the index of those
+    in order of name, each at an address of its own (`/notes/<st>/`), the index of those
     sections (`notes_index`, beside the home block's difference from FNA), and one glossary of
     the terms the tables use."""
     entries = general_notes(general)

@@ -1075,6 +1075,18 @@ def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_w
     national = json.loads((good / "national.json").read_text(encoding="utf-8"))
     assert national["home"]["heading"] in page and '"@type": "Dataset"' in page and "<!-- static:" not in page
     assert (good / "html" / "robots.txt").exists() and (good / "html" / "sitemap.xml").exists()
+    # A page for each state with one and for the notes, each written in whole, and 404.html.
+    html = good / "html"
+    st = next(r["source_id"] for r in national["home"]["states"] if r.get("source_id"))
+    notes = json.loads((good / "notes.json").read_text(encoding="utf-8"))
+    state_page = (html / "state" / st / "index.html").read_text(encoding="utf-8")
+    assert f'if (path === "/state/{st}/"' in state_page and re.search(f'<link rel="canonical" href="https://[^"/]+/state/{st}/">', state_page)
+    assert (html / "notes" / "index.html").exists() and (html / "notes" / notes["states"][0]["anchor"] / "index.html").exists()
+    pages = sorted(html.rglob("index.html"))
+    assert len(pages) == 2 + sum(1 for r in national["home"]["states"] if r.get("source_id")) + len(notes["states"])
+    assert all("<!-- static:" not in p.read_text(encoding="utf-8") for p in pages)
+    assert "<!-- static:" not in (html / "404.html").read_text(encoding="utf-8")
+    assert (html / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == len(pages)
     # A template that has lost a marker stops the build before it writes a file.
     template = tmp_path / "index.html"
     template.write_text(commands.TEMPLATE_PATH.read_text(encoding="utf-8").replace("<!-- static:footer -->", ""), encoding="utf-8")

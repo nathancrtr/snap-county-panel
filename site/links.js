@@ -1,7 +1,8 @@
 // Where the page's links to files of the checkout go (docs/site/design.md, *Links out of the
 // page*): an archived source file (data/raw/...) and docs/methods.md. The same site/ is served
-// from a checkout (the root served, the page at /site/) and from the deploy, which serves site/
-// at its root and data/site/ beside it, and nothing else of the checkout. The deploy says so in the copy of manifest.json it uploads
+// from a checkout (scripts/serve.py: site/ at the root, and the checkout's data/ and docs/ at
+// their own paths) and from the deploy, which serves site/ at its root and data/site/ beside it,
+// and nothing else of the checkout. The deploy says so in the copy of manifest.json it uploads
 // (`links.deployed`), and there the page asks nothing and links GitHub. Elsewhere the page asks
 // once whether a local copy answers beside it, links that copy where one does, and otherwise
 // the file on GitHub, from manifest.json's `links`. With neither there is no link.
@@ -12,7 +13,7 @@ export const ARCHIVE_ROOT = "data/raw/";
 export const METHODS = "docs/methods.md";
 /** One file of each kind that is there whenever the checkout's copy is: the archive's own log,
  * and the methods document itself. */
-export const PROBES = { archive: "../data/raw/fetch_log.jsonl", code: "../docs/methods.md" };
+export const PROBES = { archive: "/data/raw/fetch_log.jsonl", code: "/docs/methods.md" };
 /** How long the page waits for each answer before it links GitHub instead. */
 export const PROBE_MS = 1500;
 const NONE = Object.freeze({ archive: false, code: false });
@@ -46,7 +47,7 @@ export async function localCopies(fetchFn = globalThis.fetch, ms = PROBE_MS) {
 export function repoHref(path, links, local) {
   if (!path) return null;
   const inArchive = path.startsWith(ARCHIVE_ROOT);
-  if (inArchive ? local?.archive : local?.code) return `../${escaped(path)}`;
+  if (inArchive ? local?.archive : local?.code) return `/${escaped(path)}`;
   const base = inArchive ? links?.archive : links?.code;
   return base ? base + escaped(inArchive ? path.slice(ARCHIVE_ROOT.length) : path) : null;
 }

@@ -69,6 +69,9 @@ def _checkout(tmp_path: Path) -> tuple[Path, str]:
     (repo / "data" / "site" / "built-from.json").write_text(json.dumps({"commit": head}))
     (repo / "data" / "site" / "html" / "index.html").write_text("<!doctype html>\n<p>front</p>\n")
     (repo / "data" / "site" / "html" / "robots.txt").write_text("User-agent: *\n")
+    (repo / "data" / "site" / "html" / "404.html").write_text("<!doctype html>\n<p>shell</p>\n")
+    (repo / "data" / "site" / "html" / "state" / "oh").mkdir(parents=True)
+    (repo / "data" / "site" / "html" / "state" / "oh" / "index.html").write_text("<p>ohio</p>\n")
     return repo, head
 
 
@@ -124,15 +127,19 @@ def test_the_page_is_served_at_the_root_and_its_old_address_redirects_there(tmp_
     pub = _upload(r)
     # The build's front page, not site/'s template, is the root's index.html; robots.txt beside it.
     assert (pub / "index.html").read_text() == "<!doctype html>\n<p>front</p>\n"
-    assert (pub / "robots.txt").exists()
+    assert (pub / "robots.txt").exists() and (pub / "404.html").exists()
+    assert (pub / "state" / "oh" / "index.html").read_text() == "<p>ohio</p>\n"
     assert not (pub / "site").exists() and not (pub / "data" / "site" / "html").exists()
     assert (pub / "data" / "site" / "manifest.json").exists()
     assert (pub / "_redirects").read_text().splitlines() == ["/site / 301", "/site/* /:splat 301"]
 
 
-def test_a_build_without_the_front_page_is_refused(tmp_path):
-    repo, head = _checkout(tmp_path)
-    (repo / "data" / "site" / "html" / "index.html").unlink()
-    r = _dry_run(tmp_path, repo, {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
+def test_a_build_without_the_front_page_or_the_shell_is_refused(tmp_path):
+    for f in ("index.html", "404.html"):
+        root = tmp_path / f
+        root.mkdir()
+        repo, head = _checkout(root)
+        (repo / "data" / "site" / "html" / f).unlink()
+        r = _dry_run(root, repo, {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
                                   "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": "x"})
-    assert r.returncode == 1 and "no data/site/html/index.html" in r.stderr, r.stderr
+        assert r.returncode == 1 and f"no data/site/html/{f}" in r.stderr, r.stderr
