@@ -4007,5 +4007,5 @@ def test_going_back_returns_to_where_the_reader_was():
     assert "if (!keepScroll) {\n    keepSpot();\n    spot = enterEntry();\n  }" in render
     assert render.index("spot = enterEntry();") < render.index("else if (spot)")
     # The measure control's replaceState keeps the entry's key.
-    assert 'history.replaceState(history.state, "", `#${ctx.path}${q}`)' in app
+    assert 'history.replaceState(history.state, "", `${ctx.path}/${q}`)' in app
     assert "history.replaceState(null" not in app

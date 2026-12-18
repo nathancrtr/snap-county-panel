@@ -50,7 +50,7 @@ def test_a_deployed_page_renders_no_link_into_the_checkout():
              "docs/methods.md"]
     for p in paths:
         h = href(p)
-        assert h.startswith("https://github.com/") and not h.startswith("../"), h
+        assert h.startswith("https://github.com/") and not h.startswith("/"), h
     # With no GitHub address in the build (a build outside git, or an archive commit that does not
     # hold the files), there is no link at all rather than one to nowhere.
     for p in paths:
@@ -58,11 +58,11 @@ def test_a_deployed_page_renders_no_link_into_the_checkout():
 
 
 def test_served_from_a_checkout_the_page_links_the_local_copy():
-    assert href("data/raw/ny/2026-12-03/dq6j-8u8z.csv", local=CHECKOUT) == "../data/raw/ny/2026-12-03/dq6j-8u8z.csv"
-    assert href("docs/methods.md", local=CHECKOUT) == "../docs/methods.md"
+    assert href("data/raw/ny/2026-12-03/dq6j-8u8z.csv", local=CHECKOUT) == "/data/raw/ny/2026-12-03/dq6j-8u8z.csv"
+    assert href("docs/methods.md", local=CHECKOUT) == "/docs/methods.md"
     # Each answers for itself: a clone without the archive links the archive on GitHub.
     assert href("data/raw/ny/2026-12-03/dq6j-8u8z.csv", local={"archive": False, "code": True}) == ARCHIVE + "ny/2026-12-03/dq6j-8u8z.csv"
-    assert href("docs/methods.md", local={"archive": False, "code": True}) == "../docs/methods.md"
+    assert href("docs/methods.md", local={"archive": False, "code": True}) == "/docs/methods.md"
 
 
 @pytest.mark.parametrize("name, escaped", [
@@ -74,7 +74,7 @@ def test_served_from_a_checkout_the_page_links_the_local_copy():
     ("Año fiscal.xlsx", "A%C3%B1o%20fiscal.xlsx"),
 ])
 def test_an_odd_file_name_is_escaped_part_by_part(name, escaped):
-    for local, base in ((DEPLOYED, ARCHIVE), (CHECKOUT, "../data/raw/")):
+    for local, base in ((DEPLOYED, ARCHIVE), (CHECKOUT, "/data/raw/")):
         h = href(f"data/raw/tx/2025-09-01/{name}", local=local)
         assert h == f"{base}tx/2025-09-01/{escaped}"
         # The slashes stay; read back, the address names the stored file.
@@ -115,7 +115,7 @@ def probe(answers, ms=None):
 
 
 def both(a, c):
-    return {"../data/raw/fetch_log.jsonl": a, "../docs/methods.md": c}
+    return {"/data/raw/fetch_log.jsonl": a, "/docs/methods.md": c}
 
 
 def test_the_local_copies_are_those_that_answer_200_with_a_file():
@@ -162,8 +162,8 @@ def test_the_deploy_asks_for_nothing_and_links_github():
 
 def test_a_checkout_asks_once_and_links_what_answers():
     p = plan(LINKS, both([200, OCTET], [200, MD]))
-    assert p == {"local": CHECKOUT, "archive": "../data/raw/ny/2026-12-03/dq6j-8u8z.csv", "methods": "../docs/methods.md",
-                 "note": None, "asked": ["../data/raw/fetch_log.jsonl", "../docs/methods.md"]}
+    assert p == {"local": CHECKOUT, "archive": "/data/raw/ny/2026-12-03/dq6j-8u8z.csv", "methods": "/docs/methods.md",
+                 "note": None, "asked": ["/data/raw/fetch_log.jsonl", "/docs/methods.md"]}
     # Served by a fallback that answers everything with the page, it links GitHub and says so.
     p = plan(LINKS, both([200, HTML], [200, HTML]))
     assert (p["archive"], p["methods"], p["note"]) == (ARCHIVE + "ny/2026-12-03/dq6j-8u8z.csv", CODE + "docs/methods.md", LINKS["archive_note"])

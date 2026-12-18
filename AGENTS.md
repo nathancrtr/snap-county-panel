@@ -133,13 +133,16 @@ The public page is designed in `docs/site/design.md` (2026-12-03 and
 a home page with the country's count and every state; a page for each of
 33 of the panel's 34 states (Georgia, households only, has none yet), for
 each of their counties, regions and offices, and for Louisiana's,
-California's and North Carolina's applications and closures; and a notes page, `#/notes`, with one address
-per state (`#/notes/<st>`), the one full account of every caveat. Its data
+California's and North Carolina's applications and closures; and a notes page, `/notes/`, with one address
+per state (`/notes/<st>/`), the one full account of every caveat. Its data
 is built (`site geo`, `site data`) and so is the page, a static site under
 `site/` (plain HTML, CSS and ES modules, Plot and D3 pinned from jsDelivr)
 that prints the JSON's sentences as given. The post-merge hook keeps
-`data/site/` built from main (above); serve the checkout root with
-`python3 -m http.server` and open `/site/` to read it.
+`data/site/` built from main (above); run `python3 scripts/serve.py`, which
+serves a checkout as the deploy does, and open `http://localhost:8765/` to
+read it. Each page has a path (`/state/oh/`, decided 2026-12-18), and
+`site data` writes the home, state and notes pages as HTML that needs no
+script (`docs/site/design.md`, *Decisions (2026-12-18)*).
 
 ## Decisions (2026-10-02)
 

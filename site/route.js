@@ -51,6 +51,25 @@ export function parse(hash) {
   throw new Error(`no page at ${path}`);
 }
 
+/** A link's address from the hash form `parse` reads: "#/state/oh?chart=map" -> "/state/oh/?chart=map",
+ * "#/" -> "/". Every page has a path of its own, with a trailing slash, since 2026-12-18. */
+export function pathHref(hash) {
+  const raw = hash.replace(/^#/, "") || "/";
+  const i = raw.indexOf("?");
+  const [p, q] = i < 0 ? [raw, ""] : [raw.slice(0, i), raw.slice(i)];
+  const trimmed = p.replace(/\/+$/, "");
+  return (trimmed ? `${trimmed}/` : "/") + q;
+}
+
+/** The address a location names, in the hash form `parse` reads, and where it moves to: an
+ * address from before 2026-12-18 (#/state/oh, on any path) is its hash, `moved` the path it now
+ * has; any other is the path and query (/state/oh/?chart=map -> #/state/oh?chart=map), `moved`
+ * null. A fragment that names no page (#main) is not an address. */
+export function address({ pathname, search, hash }) {
+  if (/^#\//.test(hash ?? "")) return { address: hash, moved: pathHref(hash) };
+  return { address: `#${pathname.replace(/\/+$/, "") || "/"}${search ?? ""}`, moved: null };
+}
+
 /** Which state's notes a notes address shows, from notes.json: the section of the state its
  * path names (`#/notes/az`), or, on an address of the page that once held every state's notes,
  * the section its anchor names or holds (`#/notes?chart=az`, `#/notes?chart=ca-ca_flows-1`,

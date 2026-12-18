@@ -20,7 +20,14 @@
     { "pattern": "snapcountypanel.org", "custom_domain": true }
   ],
   "preview_urls": true,
+  // Each page has a path of its own (decided 2026-12-18). An address with no file (a county's
+  // page, which has no static copy yet) is answered with the nearest 404.html, the page's shell,
+  // under status 404, and the page's script draws the page the address names; a missing data
+  // file stays a 404 the page reads as missing (Cloudflare, Workers static assets, "Static Site
+  // Generation" and "Single Page Application", read 2026-12-18). Folder addresses answer with a
+  // trailing slash (html_handling's default, auto-trailing-slash: /state/oh -> 307 /state/oh/).
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "not_found_handling": "404-page"
   }
 }

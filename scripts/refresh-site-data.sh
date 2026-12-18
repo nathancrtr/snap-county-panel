@@ -1,6 +1,6 @@
 #!/bin/bash
-# Rebuild the page's data for the main checkout, so `python3 -m http.server`
-# from its root serves the page as of its HEAD. Run in the background by the
+# Rebuild the page's data for the main checkout, so `scripts/serve.py`
+# serves the page as of its HEAD. Run in the background by the
 # post-merge hook after each `git pull` (scripts/git-hooks/install.sh); safe to
 # run by hand.
 #
