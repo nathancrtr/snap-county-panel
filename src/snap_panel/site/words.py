@@ -424,10 +424,10 @@ BANNED = re.compile(
 # archive repository, nathancrtr/snap-county-panel-sources, that is still private (decided
 # 2026-12-04). It goes into manifest.json as
 # `links.archive_note`, and the build refuses it with a banned word as it does any sentence.
-# Set it to None when the archive opens with the dataset's first public release (docs/BUILD.md,
-# *Releases*); the page then prints nothing in its place. It does not say "first release",
-# which the pages use for FNA's first print of a month.
-ARCHIVE_NOTE: str | None = None  # the archive opened with release 2026.12.17
+# It is None from release 2026.12.17, when the archive opened, and the page prints nothing in
+# its place. A note set again must not say "first release", the pages' term for FNA's first
+# print of a month.
+ARCHIVE_NOTE: str | None = None
 
 # Keys whose strings are identifiers, names as a source prints them, paths or code names kept
 # for the download, never sentences.
