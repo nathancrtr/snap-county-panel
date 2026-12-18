@@ -1,11 +1,13 @@
-# SNAP county panel
+# SNAP County Panel
 
-A county-by-month table of SNAP participation for 34 states, built from the
-files each state publishes, and a website, the page, for browsing it. Every
-state's monthly sum is checked against the federal government's figure for
-the state, and every value names the copy of the file it was read from,
-which this project keeps. In July 2025 the states held 89 percent of the
-people on SNAP.
+The SNAP County Panel is an independent dataset of SNAP counts below the
+state level: monthly participation for 34 states, by county or by the office
+or district each state reports through, read from the files each state
+publishes and often a month or two ahead of the federal figures. It comes
+with a website, the page, for browsing it. Every state's monthly sum is
+checked against the federal government's figure for the state, and every
+value names the copy of the file it was read from, which this project keeps.
+In July 2025 the states held 89 percent of the people on SNAP.
 
 SNAP is the federal food benefit the states administer. The Food and
 Nutrition Administration (FNA, the agency of the US Department of
@@ -27,7 +29,7 @@ checks each state's sum against FNA's figure and stacks them into one table.
 |---|---|
 | `panel.parquet` | The panel: one row per unit (county or office, below), month and measure, with its flags (labels marking a caveat on the value), its source, and the SHA-256 (a fingerprint of the exact bytes) of the archived file it was read from. About 3 MB, attached to each release and offered on the page. |
 | `dictionary.json` | Every column, measure and flag defined in one sentence each. Each measure's definition is written from its source; a review on October 28, 2026 read all 192 against their sources, as 167 entries. Attached to each release. |
-| [snap-county-panel-archive](https://github.com/nathancrtr/snap-county-panel-archive) | The archive: every file the project's code reads, as the agency served it (one North Carolina workbook is stored with its record-level sheets removed), and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About 1.2 GB of files (about 600 MB to clone), in its own repository. It is not public yet and opens after this repository; until then the link returns a 404, and `fetch_log.jsonl` is attached to each release. |
+| [snap-county-panel-sources](https://github.com/nathancrtr/snap-county-panel-sources) | The archive: every file the project's code reads, as the agency served it (one North Carolina workbook is stored with its record-level sheets removed), and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About 1.2 GB of files (about 600 MB to clone), in its own repository. It is not public yet and opens after this repository; until then the link returns a 404, and `fetch_log.jsonl` is attached to each release. |
 | `docs/methods.md` | How the panel is built and checked, and a section on each state. |
 | `docs/sources/<st>.md` | One note per state, `<st>` being its two-letter postal code: where the files are, what the counts mean, and how the state's monthly count compares with FNA's. |
 | `docs/snap_county_data_inventory.csv` | Every state and what it publishes below the state level. |

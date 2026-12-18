@@ -54,8 +54,8 @@ from pathlib import Path
 from typing import Callable, Iterable
 from urllib.parse import unquote, urljoin, urlsplit
 
-from snap_panel.fetch.archive import FetchRecord, read_log, sha256_of
-from snap_panel.fetch.importer import import_folder, pending_files
+from snap_panel.fetch.archive import FetchRecord, read_log
+from snap_panel.fetch.importer import PartialImport, import_planned, pending_files, same_day_collisions  # noqa: F401 (PartialImport: commands.me catches it from here)
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "me"
@@ -74,10 +74,6 @@ class Report:
     month: str  # YYYY-MM
     url: str
     name: str  # the URL's last segment, percent-decoded: the name a browser saves it under
-
-
-class PartialImport(RuntimeError):
-    """The import stopped after some files were archived."""
 
 
 @dataclass(frozen=True)
@@ -281,11 +277,7 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
             problems.append(f"{p.name}: not a PDF (a blocked request saves an HTML page under the report's name)")
             continue
         plan[p] = (rep.url, rep.name)
-    folder = raw_dir / SOURCE_ID / fetch_date.isoformat()
-    for p, (_, filename) in plan.items():
-        dest = folder / filename
-        if dest.exists() and sha256_of(dest.read_bytes()) != sha256_of(p.read_bytes()):
-            problems.append(f"{p.name}: {dest.name} was archived today with other bytes; import it tomorrow")
+    problems += same_day_collisions(plan, raw_dir / SOURCE_ID / fetch_date.isoformat())
     if problems:
         raise ValueError("; ".join(problems))
     return plan
@@ -301,25 +293,11 @@ def import_me(
     """Archive the saved index page and reports in the drop folder; refuse all of them if any one cannot be archived."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     plan = plan_import(pending_files(SOURCE_ID, import_dir), raw_dir=raw_dir, fetch_date=fetch_date)
-
-    def planned(path: Path) -> tuple[str, str]:
-        if path not in plan:
-            raise ValueError("arrived in the drop folder during the import; run it again")
-        return plan[path]
-
-    log_path = raw_dir / "fetch_log.jsonl"
-    before = len(read_log(log_path))
-    try:
-        # The index page goes first, so a fault partway never leaves a report archived without the page that dates it.
-        return import_folder(
-            SOURCE_ID, url_for=lambda p: planned(p)[0], filename_for=lambda p, d: planned(p)[1], check=check_import,
-            import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log, order=lambda p: (not is_index_save(p), p.name),
-        )
-    except (ValueError, OSError) as e:
-        done = len(read_log(log_path)) - before
-        if done:
-            raise PartialImport(f"{e}; the import stopped after archiving {done} of {len(plan)} files, which {log_path} lists, and the rest are still in the drop folder") from e
-        raise
+    # The index page goes first, so a fault partway never leaves a report archived without the page that dates it.
+    return import_planned(
+        SOURCE_ID, plan, check=check_import, import_dir=import_dir, raw_dir=raw_dir, fetch_date=fetch_date, log=log,
+        order=lambda p: (not is_index_save(p), p.name),
+    )
 
 
 def _month_range(first: str, last: str) -> list[str]:

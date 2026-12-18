@@ -23,9 +23,10 @@ uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload 
 uv run snap-panel fetch popest && uv run snap-panel parse popest   # Census county population, 2019-2025
 uv run snap-panel parse fns-county   # FNS-388A bi-annual county file (already archived)
 uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
+uv run snap-panel freshness [--markdown]   # each panel source's newest month beside when its next is due (inventory `lag_days`, docs/publication-lags.md); exits 3 when one is overdue; reads the built panel
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
-uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mi mo co nc
+uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mo co nc
 uv run snap-panel fetch la [--wayback] && uv run snap-panel parse la   # Louisiana: LDH's program statistics PDFs (--wayback adds the Wayback Machine's one capture of the SFY 2026 closures report from before its July 2026 file); parse reads the newest LDH fetch, takes no row from the capture and prints the months the two date differently
 uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on
 uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Facts and Figures page, then each month's statistical report (Table 19)
@@ -34,7 +35,7 @@ uv run snap-panel fetch md && uv run snap-panel parse md   # Maryland: the DHS f
 uv run snap-panel fetch ct && uv run snap-panel parse ct   # Connecticut: the DSS town-by-month dataset on data.ct.gov, every program, stored gzipped and only when it changed; parse sums the 169 towns to the nine planning regions with the Census town file (`fetch census-ct`, once) and refuses unless that file, the boundary file and the population file name the same nine
 uv run snap-panel fetch ks && uv run snap-panel parse ks   # Kansas: the DCF Reports & Policies page, stored only when its report links changed, then each state fiscal year's Caseload Detail Report from SFY2020 (overwritten in place as months are added); parse reads every archived edition, the newest copy of each month
 uv run snap-panel fetch ga && uv run snap-panel parse ga   # Georgia: the DHS Power BI report's whole county table (households and dollars, no persons), stored only when it changed; no page (`site data` skips it by name)
-uv run snap-panel fetch hi && uv run snap-panel parse hi   # Hawaii: both BESSD media listings, then every SNAP participation summary they list from SFY 2020 (PDF, xls, xlsx) that is new or modified since its last fetch; parse reads every archived edition, the newest copy of each month
+uv run snap-panel import hi && uv run snap-panel parse hi   # Hawaii: the SNAP page, both BESSD media listings and the SNAP participation summaries they list from SFY 2020 (PDF, xls, xlsx), saved by hand into data/import/hi/; names the listed summaries not yet archived; parse reads every archived edition, the newest copy of each month
 uv run snap-panel parse in    # Indiana: whole archive; `fetch in` runs weekly
 uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback captures)
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
@@ -48,6 +49,7 @@ uv run snap-panel fetch tx [--wayback] && uv run snap-panel parse tx  # Texas da
 uv run snap-panel import tx     # dashboard months exported by hand (the County_Table crosstab CSV, or County_SNAP CSV) into data/import/tx/
 uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
+uv run snap-panel import mi && uv run snap-panel parse mi   # Michigan: the Green Book search listing (JSON) and the Green Books it names, saved by hand into data/import/mi/, each dated and addressed by the listing; names the listed Green Books not yet archived; parse reads every archived month, the newest copy of each
 uv run snap-panel import me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report (archive only, no parser)
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
@@ -58,12 +60,18 @@ scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CIT
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
 
-Three sources are archived from files downloaded by hand (decided
-2026-10-12, and for Maine 2026-12-08). Arizona's DES site puts a Cloudflare
-challenge on every PDF that headless Chromium fails too; Minnesota's DHS
-site refuses most requests for its HTML pages, though its workbooks download
-once a URL is known (reworded 2026-12-08); maine.gov refuses the project's
-agent. For each, a person downloads in a browser into
+Five sources are archived from files downloaded by hand (decided
+2026-10-12, for Maine 2026-12-08, and for Michigan and Hawaii 2026-12-11).
+Arizona's DES site puts a Cloudflare challenge on every PDF that headless
+Chromium fails too; Minnesota's DHS site refuses most requests for its HTML
+pages, though its workbooks download once a URL is known (reworded
+2026-12-08); maine.gov refuses the project's agent. Michigan's and Hawaii's
+sites serve the project, but their terms forbid automated access: Michigan's
+policies, and Hawaii's statewide terms of use, which forbid access "through
+any automated means (including … scripts …)" without a written agreement.
+Michigan's fetch also reached michigan.gov only through the archiver's
+browser-agent fallback. No code requests either state's pages or files. For
+each, a person downloads in a browser into
 `data/import/<source>/` (gitignored) and `snap-panel import <source>` moves
 each file into `data/raw/` through the archiver, logged against the URL its
 name implies with agent `import` and status 0; a name the source does not
@@ -72,7 +80,16 @@ themselves. Minnesota: the landing page saved as HTML, which `fetch mn` then
 reads for the current workbook links (`fetch mn --url` takes the links by
 hand when no page is on file). Maine: the Data & Reports page saved as HTML
 and each month's report, which the import finds among that page's links and
-dates by the row that links it. `fetch/importer.py` is the mechanism.
+dates by the row that links it. Michigan: the Green Book search listing
+saved as JSON, required in every import, which gives each Green Book its
+month and its address with the `?rev=` hash a browser's save drops, and the
+index page when its search component changes. Hawaii: the SNAP page and both
+media listings, required in every import and saved before the summaries,
+which give each summary its address and posting date; a name several
+uploads share stops the import until the file is saved under its archived
+name. For Michigan and Hawaii, a save whose bytes are another address's
+archived copy stops the import unless `--same-bytes` admits it, which the
+log line's `note` records. `fetch/importer.py` is the mechanism.
 
 A weekly job on the maintainer's machine (Mondays 07:00) runs `fetch` for
 Indiana, Texas, Kentucky, Idaho, Oklahoma and Virginia. When one of them publishes
@@ -80,6 +97,15 @@ something new it commits the files to the archive repository's `main` directly
 (append-only, nothing to review but the pointer) and opens a
 `scheduled-fetch/<date>` PR here that moves `data/raw` to that commit; a
 failure opens or comments on a "Scheduled fetch failing" issue.
+The job is moving to GitHub Actions (issue #7). First comes a shadow run: the
+`shadow-fetch` workflow, started by hand with no schedule, makes every fetch in
+`scripts/shadow-fetch-sources.txt` on a GitHub-hosted runner, into a clone of
+the archive that is thrown away, and measures the build there. The same fetches
+run on the Mac at the same time, and `scripts/shadow_fetch.py compare` sets the
+two side by side. Tennessee and South Carolina refuse a runner's address, and
+are fetched by hand from 2026-12-13.
+`snap-panel freshness` says which sources have fallen behind, from the panel
+built from main; the job does not run it yet (issue #7).
 
 `scripts/refresh-site-data.sh` keeps the main checkout's `data/panel/` and
 `data/site/` built from its HEAD, run in the background by the post-merge
@@ -123,10 +149,14 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   rebuilt from raw. `data/raw/` is the archive, because state sites move:
   committed from 2026-10-02 in the private history this repository was
   started from (663 MB by 2026-10-13), and since
-  2026-10-29 its own repository, `nathancrtr/snap-county-panel-archive`,
-  mounted here as a git submodule so a clone of the code is small and the
-  archive keeps its own append-only history. A commit on `main` pins the
-  archive commit it was built against. The archive's files and the one
+  2026-10-29 its own repository, mounted here as a git submodule so a
+  clone of the code is small and the archive keeps its own append-only
+  history. That repository is `nathancrtr/snap-county-panel-sources`, its
+  history filtered in December 2026 from `nathancrtr/snap-county-panel-archive`,
+  which stays private and holds files the panel does not read. A commit on
+  `main` pins the archive commit it was built against; a pin made before
+  the move names a commit of the private repository, and the archive's
+  `history/commit-map-2026-12.txt` gives its commit in the public one. The archive's files and the one
   record-level North Carolina workbook are in no commit here.
 - An inventory row is `verified=false` until someone opens the source.
 
@@ -135,12 +165,19 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 - `docs/snap_county_data_inventory.csv` is the sources registry. `source_id`
   is the key every raw file, log line and panel row carries. Add a row before
   fetching a new source. `registry.py` is strict: unknown columns, statuses or
-  duplicate ids raise. A dashboard with no file and no working export is not
+  duplicate ids raise. A source with a parser carries `lag_days`, the days
+  after a month ends by which it usually publishes that month, with its
+  evidence in `docs/publication-lags.md` (decided 2026-12-12). A dashboard with no file and no working export is not
   held below `confirmed` for lacking a file once code reaches its series
   through the requests the dashboard itself makes, as South Dakota's Power BI
   queries and Montana's and Kentucky's Tableau sessions do (decided
   2026-12-08). Kentucky's status is `confirmed_no_pre_period`, as Oregon's
   is, because its series holds no month as early as the July 2025 baseline.
+- The dataset's name is "SNAP County Panel", in title case wherever it is written (decided
+  2026-12-13, after a naming review in the store, `records/naming-2026-12-13/`). Its first
+  reference in public text says what it is: "the SNAP County Panel, an independent dataset of
+  SNAP counts below the state level." The repositories, the package and the CLI keep their
+  slugs (`snap-county-panel`, `snap_panel`, `snap-panel`).
 - The federal agency is the FNA, USDA's Food and Nutrition Administration,
   the Food and Nutrition Service until June 1, 2026 (decided 2026-10-28).
   Prose, the page and the dictionary say FNA; identifiers (`fns`, the `fns_`
@@ -182,8 +219,7 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   unchanged: Kentucky's captures, Utah's workbook, Iowa's and Georgia's
   tables, and Kansas's and Massachusetts's pages, which are stored only when
   the reports they link change. Connecticut stores its datasets' metadata
-  only beside a new copy of the data. Hawaii does not download a file its
-  listing shows unmodified.
+  only beside a new copy of the data.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
   registers its own `fetch` and `parse` subcommands. Do not edit `cli.py`
   to add a source.
@@ -202,12 +238,14 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   that dropped files on purpose), because a fetch that stops partway leaves
   a shorter list and nothing else says so (decided 2026-11-03). The rule
   holds for the sources that read one fetch's files (Alabama, Colorado,
-  Illinois, Louisiana, Michigan, Minnesota, Missouri, Mississippi, North
+  Illinois, Louisiana, Minnesota, Missouri, Mississippi, North
   Carolina, New Jersey, Ohio, South Carolina, Tennessee, Wisconsin, and FNA's
   latest-month workbooks), and the comparison is with the largest earlier
   fetch. A source whose files each hold different months (Arizona,
-  California, Hawaii, Kansas, Maryland, Massachusetts, Texas, Virginia,
-  Vermont) is read from the whole archive, the newest copy of each month.
+  California, Hawaii, Kansas, Maryland, Massachusetts, Michigan, Texas,
+  Virginia, Vermont) is read from the whole archive, the newest copy of each
+  month; Michigan's parse refuses a month missing between its first and
+  last, since its listing has none.
   Indiana's is read from the whole archive too, but each county-month
   comes from the most direct report that prints it, the month's own report
   first, then a later report's prior-month column, then its year-ago
@@ -216,7 +254,7 @@ that prints the JSON's sentences as given. The post-merge hook keeps
   prints each cell that two reports print differently. A source of one
   file or one pull (Connecticut, Florida, Georgia, Iowa, Montana, New
   York, Oregon, Pennsylvania) reads its newest copy. None of these
-  eighteen calls `files_in_vintage`, so none runs the short-fetch check.
+  nineteen calls `files_in_vintage`, so none runs the short-fetch check.
   Georgia's capture is five files (the page, the report
   definition, the schema, the card and the table), and its parse reads the
   newest logged table response without the check; that is accepted because

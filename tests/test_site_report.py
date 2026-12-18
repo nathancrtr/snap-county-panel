@@ -46,7 +46,7 @@ ADAMS = {
 
 def test_the_message_names_each_choice_both_ways():
     m = js(f"r.reportMessage({json.dumps(ADAMS)})")
-    assert m["subject"] == "SNAP county panel, possible error: Illinois, Adams County FCRC, Persons, June 2026"
+    assert m["subject"] == "SNAP County Panel, possible error: Illinois, Adams County FCRC, Persons, June 2026"
     assert m["body"] == (
         "State: Illinois (il)\n"
         "County or office: Adams County FCRC (il:010)\n"
@@ -63,11 +63,11 @@ def test_the_message_names_each_choice_both_ways():
 
 def test_a_message_with_nothing_chosen_says_so_and_a_state_without_an_id_prints_its_name():
     m = js('r.reportMessage({text: "x"})')
-    assert m["subject"] == "SNAP county panel, possible error"
+    assert m["subject"] == "SNAP County Panel, possible error"
     assert m["body"] == ("State: not chosen\nCounty or office: not chosen\nMonth: not one month, or not sure\n"
                          "Measure: something else, or not sure\n\nWhat looks wrong:\nx")
     m = js('r.reportMessage({state: {label: "Alabama", id: null}, text: "x"})')
-    assert m["subject"] == "SNAP county panel, possible error: Alabama"
+    assert m["subject"] == "SNAP County Panel, possible error: Alabama"
     assert m["body"].startswith("State: Alabama\nCounty or office: the state as a whole\n")
 
 

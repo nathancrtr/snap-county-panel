@@ -15,7 +15,8 @@
 #   - data/site/built-from.json names HEAD, so the assets are what the code
 #     at the tag builds (scripts/refresh-site-data.sh writes it);
 #   - data/site/manifest.json's links name the code repository at HEAD and
-#     the archive at the commit HEAD pins, as deploy-site.sh requires, so the
+#     the archive (nathancrtr/snap-county-panel-sources) at the commit HEAD
+#     pins, as deploy-site.sh requires, so the
 #     released manifest sends the methods link to the methods of the commit
 #     the release is of (scripts/check_manifest_links.py);
 #   - CITATION.cff's `version` is the release's, YYYY.MM.DD of today, and its
@@ -70,7 +71,7 @@ for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl national.js
 done
 pinned="$(git rev-parse HEAD:data/raw)" || fail "HEAD pins no archive commit at data/raw"
 python3 "$HERE/check_manifest_links.py" data/site/manifest.json "$head" "$pinned" \
-  || fail "data/site/manifest.json's links do not name the code repository at HEAD ${head:0:7} and the archive at the commit HEAD pins, ${pinned:0:7}; run scripts/refresh-site-data.sh"
+  || fail "data/site/manifest.json's links do not name the code repository at HEAD ${head:0:7} and the archive, nathancrtr/snap-county-panel-sources, at the commit HEAD pins, ${pinned:0:7}; run scripts/refresh-site-data.sh"
 
 # --- the version --------------------------------------------------------------
 today="$(date +%Y.%m.%d)"
@@ -120,7 +121,7 @@ rows.sort(key=lambda r: r[1])
 sizes = {k: v["bytes"] for k, v in manifest["downloads"].items()}
 mb = lambda b: f"{b / 1e6:.1f} MB"
 lines = [
-    f"A dated snapshot of the SNAP county panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
+    f"A dated snapshot of the SNAP County Panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
     f"for all 51 jurisdictions (data as of {built['fns_data_as_of']}). The page has {len(states)} of the states, {units:,} units "
     f"and {manifest['unit_rows']:,} unit-month rows on its measures"
     + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in `panel.parquet` and has no page, because {s['reason']}"
@@ -153,7 +154,7 @@ print(f"notes: {len(states)} states with a page and {len(no_page)} without ({', 
 EOF
 
 # --- the release ----------------------------------------------------------------
-args=(--title "SNAP county panel $version" --notes-file "$stage/notes.md" --target "$head")
+args=(--title "SNAP County Panel $version" --notes-file "$stage/notes.md" --target "$head")
 [ "$DRAFT" = 1 ] && args+=(--draft)
 url="$(gh release create "$tag" "${args[@]}" \
   "$stage/panel.parquet" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \

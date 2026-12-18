@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "release.sh"
-ARCHIVE_SHA = "bc0f5ea6a52e4ce3b0873c4fce49b7eef9e649fb"
+ARCHIVE_SHA = "2c55664a385e482066cd279a4043da62a54d5031"
 
 
 def _checkout(tmp_path: Path) -> tuple[Path, str]:
@@ -47,7 +47,7 @@ def _release(tmp_path: Path, repo: Path, links: dict | None):
 
 def test_a_release_needs_the_code_repository_at_head_and_the_archive_at_the_commit_head_pins(tmp_path):
     repo, head = _checkout(tmp_path)
-    right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-archive/blob/{ARCHIVE_SHA}/",
+    right = {"archive": f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/",
              "code": f"https://github.com/nathancrtr/snap-county-panel/blob/{head}/", "archive_note": None}
     r = _release(tmp_path, repo, right)
     assert r.returncode == 1 and "CITATION.cff version is '2000.01.01'" in r.stderr, r.stderr
@@ -56,6 +56,7 @@ def test_a_release_needs_the_code_repository_at_head_and_the_archive_at_the_comm
     for links in (None, {**right, "code": None}, {**right, "archive": None},
                   {**right, "code": "https://github.com/nathancrtr/snap-county-panel/blob/main/"},
                   {**right, "code": right["code"].replace(head, "0" * 40)},
-                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, "0" * 40)}):
+                  {**right, "archive": right["archive"].replace(ARCHIVE_SHA, "0" * 40)},
+                  {**right, "archive": right["archive"].replace("-sources/", "-archive/")}):
         r = _release(tmp_path, repo, links)
         assert r.returncode == 1 and "links do not name the code repository at HEAD" in r.stderr, (links, r.stderr)

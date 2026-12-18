@@ -53,7 +53,7 @@ export function reportPrefill(params) {
  * report is about and build the panel's hash the reader's page was built from. */
 export function reportMessage({ state, unit, month, measure, text, page, build }) {
   const picked = [state, unit, measure, month].filter(Boolean).map((x) => x.label);
-  const subject = `SNAP county panel, possible error${picked.length ? `: ${picked.join(", ")}` : ""}`;
+  const subject = `SNAP County Panel, possible error${picked.length ? `: ${picked.join(", ")}` : ""}`;
   const line = (name, x, otherwise) => `${name}: ${x ? (x.id && x.id !== x.label ? `${x.label} (${x.id})` : x.label) : otherwise}`;
   const where = [page ? `Page: ${page}` : null, build ? `Build: ${build}` : null].filter(Boolean);
   const body = [
