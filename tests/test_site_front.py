@@ -321,7 +321,7 @@ def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary()
     for s in ("All states / Notes on the numbers", "These notes are the full account of the numbers. A state's page says one thing.",
               "November 2025 and the shutdown The government was shut down.",
               "State Difference from FNA, August 2026 How the counts compare",
-              "Ohio −5.2%Jul 2026 Households: Ohio's count runs below FNA's & the cause is unconfirmed.",
+              "Ohio −5.2% Jul 2026 Households: Ohio's count runs below FNA's & the cause is unconfirmed.",
               "Difference from FNA is the state's count against FNA's.",
               "Not every county has a count this month (partial_month) Partial month Some counties are absent."):
         assert s in text, s

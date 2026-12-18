@@ -462,7 +462,7 @@ def notes_main(notes: dict) -> str:
     rows = []
     for r in ix["rows"]:
         d = r["difference"]
-        diff = _e(d.get("text") or "") + (f'<span class="sub">{_e(short_months(d["month_label"], d.get("month")))}</span>'
+        diff = _e(d.get("text") or "") + (f' <span class="sub">{_e(short_months(d["month_label"], d.get("month")))}</span>'
                                           if d.get("month_label") else "")
         rows.append([f'<a href="{_e(notes_path(r["anchor"]))}">{_e(r["name"])}</a>', diff, short(r)])
     glossary = []
