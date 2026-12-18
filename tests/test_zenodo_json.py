@@ -55,4 +55,4 @@ def test_it_links_the_repository_and_the_data_with_known_relations():
 def test_it_has_a_title_and_description_of_its_own():
     z = _zenodo()
     assert z["title"].startswith("SNAP County Panel: ") and z["title"] != _cff()["title"]
-    assert "an independent dataset of SNAP counts below the state level" in z["description"]
+    assert "Source code for the SNAP County Panel" in z["description"]
