@@ -266,11 +266,14 @@ for the preview hostname alone lets everyone through, so every other
 hostname of the Worker (each uploaded version's own address, any other
 alias) redirects a request without his login to the Access sign-in.
 Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
-`workers_dev` is off until the page goes public, and the custom domain
-goes in its `routes` then. Cloudflare serves requests for static assets without
-billing them, and a Worker's assets may hold 20,000 files of up to 25 MiB
-each on the Free plan (Cloudflare, Workers limits and static-assets
-billing, read 2026-11-07); the script checks both.
+`workers_dev` is off, and `routes` holds the page's domain,
+`snapcountypanel.org`, as a Workers custom domain: `scripts/deploy-site.sh
+--production` attaches it, and Cloudflare creates its DNS record and
+certificate. The Access rule above covers that hostname too until it is
+given the same open policy as the preview. Cloudflare serves requests for
+static assets without billing them, and a Worker's assets may hold 20,000
+files of up to 25 MiB each on the Free plan (Cloudflare, Workers limits and
+static-assets billing, read 2026-11-07); the script checks both.
 
 ## Where things are
 

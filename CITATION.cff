@@ -6,6 +6,7 @@ authors:
   - family-names: Carter
     given-names: Nathan
 repository-code: "https://github.com/nathancrtr/snap-county-panel"
+url: "https://snapcountypanel.org"
 license:
   - MIT
   - CC-BY-4.0
