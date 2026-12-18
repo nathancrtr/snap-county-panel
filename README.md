@@ -1,13 +1,12 @@
 # SNAP County Panel
 
-The SNAP County Panel is an independent dataset of SNAP counts below the
-state level: monthly participation for 34 states, by county or by the office
-or district each state reports through, read from the files each state
-publishes and often a month or two ahead of the federal figures. It comes
-with a website, the page, for browsing it. Every state's monthly sum is
-checked against the federal government's figure for the state, and every
-value names the copy of the file it was read from, which this project keeps.
-In July 2025 the states held 89 percent of the people on SNAP.
+The SNAP County Panel is a monthly dataset of substate SNAP participation
+for 34 states, compiled from public agency releases. Each state series is
+reported in its native county or administrative unit, often a month or two
+ahead of the federal figures. Each state's monthly sum is reconciled against
+the federal state total, and each value is traced by SHA-256 hash to its
+archived source file. In July 2025 the 34 states held 89 percent of SNAP
+participants. A website presents the data by state and county.
 
 SNAP is the federal food benefit the states administer. The Food and
 Nutrition Administration (FNA, the agency of the US Department of

@@ -13,7 +13,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 ## Unreleased
 
-The first public release of the SNAP County Panel, an independent dataset of SNAP counts below the state level.
+The first public release of the SNAP County Panel, a monthly dataset of substate SNAP participation.
 
 **What it holds**
 
