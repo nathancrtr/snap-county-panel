@@ -12,7 +12,10 @@
     } catch (e) {}
     // The home page has its own search box; the header's is left off it from the first paint.
     if (/^#?\/?(\?.*)?$/.test(location.hash)) document.documentElement.dataset.view = "home";
+    // The page will draw itself; the home page's static copy below is hidden on any other view.
+    document.documentElement.dataset.js = "";
   </script>
+  <!-- static:head -->
   <!-- One typeface, served from fonts/ beside the page so a visitor's browser asks no
        third party for it; style.css declares it. -->
   <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +39,10 @@
       <ul id="search-results" role="listbox" aria-label="Matches" hidden></ul>
     </div>
   </header>
-  <main id="main"><p class="muted">Loading…</p></main>
-  <footer id="footer" class="site-footer"></footer>
+  <!-- `snap-panel site data` writes the home page's first view and the footer in here, as HTML
+       anything that runs no script can read (data/site/html/index.html); the script replaces
+       both when it draws. Served from the checkout, the markers stay empty. -->
+  <main id="main"><div class="prerendered"><!-- static:main --></div><p class="muted loading">Loading…</p></main>
+  <footer id="footer" class="site-footer"><!-- static:footer --></footer>
 </body>
 </html>

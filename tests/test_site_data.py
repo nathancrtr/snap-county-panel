@@ -1067,6 +1067,24 @@ def _files(root):
 
 
 @real
+def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_writes_nothing(tmp_path, monkeypatch):
+    good, bad = tmp_path / "good", tmp_path / "bad"
+    monkeypatch.setattr(commands, "SITE_DIR", good)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    page = (good / "html" / "index.html").read_text(encoding="utf-8")
+    national = json.loads((good / "national.json").read_text(encoding="utf-8"))
+    assert national["home"]["heading"] in page and '"@type": "Dataset"' in page and "<!-- static:" not in page
+    assert (good / "html" / "robots.txt").exists() and (good / "html" / "sitemap.xml").exists()
+    # A template that has lost a marker stops the build before it writes a file.
+    template = tmp_path / "index.html"
+    template.write_text(commands.TEMPLATE_PATH.read_text(encoding="utf-8").replace("<!-- static:footer -->", ""), encoding="utf-8")
+    monkeypatch.setattr(commands, "TEMPLATE_PATH", template)
+    monkeypatch.setattr(commands, "SITE_DIR", bad)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 1
+    assert not bad.exists() or not any(bad.rglob("*"))
+
+
+@real
 def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkeypatch):
     full, one = tmp_path / "full", tmp_path / "one"
     monkeypatch.setattr(commands, "SITE_DIR", full)

@@ -11,7 +11,7 @@ import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./
 import { notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
 
-const DATA = "../data/site/";
+const DATA = "/data/site/";
 // The report form's labels for the page's measures, as the measure control names them.
 const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
 const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
