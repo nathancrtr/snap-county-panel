@@ -421,7 +421,8 @@ BANNED = re.compile(
     re.IGNORECASE,
 )
 # The line a page prints beside its first links to archived files while those links go to an
-# archive repository that is still private (decided 2026-12-04). It goes into manifest.json as
+# archive repository, nathancrtr/snap-county-panel-sources, that is still private (decided
+# 2026-12-04). It goes into manifest.json as
 # `links.archive_note`, and the build refuses it with a banned word as it does any sentence.
 # Set it to None when the archive opens with the dataset's first public release (docs/BUILD.md,
 # *Releases*); the page then prints nothing in its place. It does not say "first release",

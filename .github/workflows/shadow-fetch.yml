@@ -1,0 +1,76 @@
+# The shadow run (issue #7): the weekly job's fetches on a GitHub-hosted runner, into a clone
+# of the archive that is thrown away, and the build measured on the same kind of machine.
+# Nothing is pushed and nothing is scheduled: a maintainer starts it, and runs the same fetches
+# on the Mac at the same time to compare (scripts/shadow_fetch.py). It needs the archive at the
+# pinned commit to be public, as snap-county-panel-sources is from the first release.
+name: shadow-fetch
+# The driver finds its own run by this title, so it never takes another run's results.
+run-name: shadow-fetch ${{ inputs.label }} ${{ inputs.ref }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The panel commit to run from (the Mac side uses the same)
+        required: true
+        default: main
+      label:
+        description: Names the run's artifacts, such as 2026-12-17
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shadow-fetch
+  cancel-in-progress: false
+
+env:
+  GIT_TERMINAL_PROMPT: "0"
+  # The same interpreter and TLS library as the Mac's side (scripts/shadow_fetch.py PYTHON), so a
+  # difference between the two is the address's and not the client's.
+  UV_PYTHON: "3.12.12"
+  UV_PYTHON_PREFERENCE: only-managed
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: The archive at the pinned commit
+        run: git submodule update --init data/raw
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      - name: The runner's address
+        run: echo "egress $(curl -s https://checkip.amazonaws.com)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch every source in the list
+        run: uv run --no-sync python scripts/shadow_fetch.py run --label runner --out shadow/runner-fetch.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shadow-fetch-${{ inputs.label }}
+          path: shadow/
+          if-no-files-found: error
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: The archive at the pinned commit
+        run: git submodule update --init data/raw
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      - name: Parse, build and check freshness, one step at a time
+        run: uv run --no-sync python scripts/shadow_fetch.py measure --label runner --out shadow/runner-build.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shadow-build-${{ inputs.label }}
+          path: shadow/
+          if-no-files-found: error

@@ -49,3 +49,12 @@ def _call(register, fetch, parse, import_) -> None:
         register(fetch, parse, import_)
     else:
         register(fetch, parse)
+
+
+def parse_commands() -> set[str]:
+    """The names of every `parse` subcommand this package and installed plugins register."""
+    sub = argparse.ArgumentParser().add_subparsers()
+    fetch, parse, import_ = (sub.add_parser(n).add_subparsers() for n in ("fetch", "parse", "import"))
+    register_all(fetch, parse, import_)
+    register_plugins(fetch, parse, import_)
+    return set(parse.choices)
