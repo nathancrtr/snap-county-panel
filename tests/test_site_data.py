@@ -937,10 +937,9 @@ def test_the_archive_line_is_refused_with_a_banned_word_like_any_sentence():
         _links(archive_note="Files flagged here open later.")
     # At the release it is None, and there is nothing to read.
     assert _links(archive_note=None)[0]["archive_note"] is None
-    # The sentence the build carries passes its own check.
+    # The archive opened with release 2026.12.17, so the build carries no note.
     from snap_panel.site.words import ARCHIVE_NOTE
-    # It does not say "first release", the pages' term for FNA's first print of a month.
-    assert ARCHIVE_NOTE and not re.search(r"first release\b", ARCHIVE_NOTE) and _links(archive_note=ARCHIVE_NOTE)[0]["archive_note"] == ARCHIVE_NOTE
+    assert ARCHIVE_NOTE is None
 
 
 def test_only_a_github_repository_over_https_is_linked():

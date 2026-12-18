@@ -7,6 +7,8 @@ authors:
     given-names: Nathan
 repository-code: "https://github.com/nathancrtr/snap-county-panel"
 url: "https://snapcountypanel.org"
+version: "2026.12.17"
+date-released: "2026-12-17"
 license:
   - MIT
   - CC-BY-4.0

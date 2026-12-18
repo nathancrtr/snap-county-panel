@@ -15,7 +15,7 @@ Every number comes from a file a state published. The code fetches most
 files. Where a site refuses code, as Arizona's and Minnesota's do, a person
 downloads the file in a browser. A person also exports most of Texas's
 dashboard months from September 2025. Each file goes into the project's
-archive, which is not public yet, with its URL, the date it was fetched and
+archive, with its URL, the date it was fetched and
 its SHA-256, a fingerprint of the file's exact bytes. Files are kept as
 served, except one North Carolina workbook whose record-level sheets are
 removed before it is stored. A file is never overwritten; a later copy is
