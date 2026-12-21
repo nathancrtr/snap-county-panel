@@ -54,6 +54,7 @@ PUSH_TRIES = 3
 BRANCH_PREFIX = "scheduled-fetch/"
 FAILING_TITLE = "Scheduled fetch failing"
 OVERDUE_TITLE = "Sources overdue"
+FRESHNESS_NOTE = "This is read from a panel built with this run's files, so a month counts once it is fetched and parsed, merged or not."
 BODY_LIMIT = 60_000  # GitHub's limit on an issue's body is 65,536 characters
 
 
@@ -325,7 +326,9 @@ def cmd_build(a: argparse.Namespace) -> int:
         p = subprocess.run([*command, "freshness", "--markdown"], cwd=root, capture_output=True, text=True,
                            env={**os.environ, "SNAP_PANEL_ROOT": str(root)})
         if p.returncode in sf.FRESHNESS_OK:
-            doc.update(overdue=p.returncode == 3, freshness=p.stdout)
+            from snap_panel.freshness import PANEL_NOTE  # says an unmerged month is not counted
+
+            doc.update(overdue=p.returncode == 3, freshness=p.stdout.replace(PANEL_NOTE, FRESHNESS_NOTE))
         else:
             doc["failed"].append({"step": "freshness", "exit": p.returncode, "output_tail": sf.tail(p.stdout + p.stderr)})
     doc["finished"] = sf.now()

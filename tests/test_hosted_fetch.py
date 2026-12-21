@@ -49,7 +49,8 @@ elif cmd == "parse" and src == "bb" and (root / "bb-refuses").exists():
     print("ParseError: a moved header", file=sys.stderr); sys.exit(1)
 elif cmd == "freshness":
     assert src == "--markdown"
-    print("| Source | Overdue |"); sys.exit(int((root / "freshness-exit").read_text()))
+    from snap_panel.freshness import PANEL_NOTE
+    print("| Source | Overdue |", PANEL_NOTE); sys.exit(int((root / "freshness-exit").read_text()))
 '''
 
 FAKE_GH = r'''#!/usr/bin/env python3
@@ -363,6 +364,8 @@ def test_freshness_says_overdue_or_not_and_any_other_exit_is_a_failure(w, exit_,
     monkeypatch.setattr(hf.sf, "LATER_STEPS", [["parse", "popest"]])
     doc = build(w, exit_)
     assert doc["overdue"] is overdue and [s["step"] for s in doc["failed"]] == failed
+    if not failed:
+        assert doc["freshness"] == f"| Source | Overdue | {hf.FRESHNESS_NOTE}\n"
 
 
 # pull-request

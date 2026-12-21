@@ -64,7 +64,9 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 ## When a run fails
 
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
-  again if the site was down.
+  again if the site was down. A second run on one day can fail for a source the first one
+  fetched, Idaho above all: its web page changes between requests, and the archiver does not
+  store two versions of a page under one date.
 - **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
   passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
   again; if the first push had gone through, the second adds nothing. A re-run uses the code of the
