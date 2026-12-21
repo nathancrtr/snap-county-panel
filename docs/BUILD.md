@@ -196,7 +196,7 @@ latest month, the states with no page (`manifest.json` `no_page`, Georgia)
 counted and listed beside those with one. Cut one when a month closes for most states or when a
 correction changes published numbers, not on the weekly fetch.
 
-### Zenodo (planned 2026-11-03, not set up)
+### Zenodo (planned 2026-11-03; both records published for release 2026.12.17)
 
 Zenodo gives each version a DOI and one *concept DOI* that always resolves
 to the latest version. It needs the repository public.
