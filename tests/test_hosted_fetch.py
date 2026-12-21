@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -22,6 +23,7 @@ FAKE_CLI = r'''
 import datetime as dt, os, sys, time
 from pathlib import Path
 from snap_panel.fetch.archive import archive_bytes
+from snap_panel.fetch.wayback import Capture
 root = Path(os.environ["SNAP_PANEL_ROOT"]); raw = root / "data" / "raw"
 cmd, src = sys.argv[1], sys.argv[2]
 def store(url, data, name): archive_bytes(src, url, data, raw_dir=raw, filename=name, status=200, user_agent="test")
@@ -34,6 +36,10 @@ if cmd == "fetch":
     elif src == "tx":
         store("https://tx.example/a", b"kept before the failure", "a.csv")
         print("```\n@someone the layout changed", file=sys.stderr); sys.exit(1)
+    elif src == "in":
+        # A new Wayback capture, stored as fetch/wayback.py stores one: dated by its capture.
+        c = Capture("20251206101112", "https://in.example/MMR.pdf", "X")
+        archive_bytes(src, c.url, b"%PDF captured", raw_dir=raw, fetch_date=c.date, filename=c.filename, status=200, user_agent="test")
     elif src == "va":
         d = raw / "va" / dt.datetime.now(dt.timezone.utc).date().isoformat(); d.mkdir(parents=True)
         (d / "half.xlsx").write_bytes(b"hal")
@@ -158,13 +164,22 @@ def test_a_failed_source_stops_nothing_and_what_it_stored_is_archived(w, monkeyp
     assert git(w / "archive.git", "show", f"main:id/{date}/County (1).pdf") == "new month"
 
 
+def test_a_wayback_capture_keeps_its_own_date(w):
+    assert run_and_pack(w, "in --wayback\nid\n")["files"][-1] == "in/2025-12-06/20251206101112_MMR.pdf"
+    assert append(w, clone(w), "--push") == 0
+    assert git(w / "archive.git", "show", "main:in/2025-12-06/20251206101112_MMR.pdf") == "%PDF captured"
+
+
 def test_a_stopped_fetch_leaves_out_what_no_log_line_vouches_for(w):
-    doc = run_and_pack(w, "id\nva\n", timeout="3")
-    assert doc["results"][1]["timed_out"] and len(doc["files"]) == 2
+    """And the torn line it leaves does not stop the sources after it."""
+    doc = run_and_pack(w, "va\nid\n", timeout="3")
+    assert doc["results"][0]["timed_out"] and doc["results"][1]["exit"] == 0 and len(doc["files"]) == 2
+    with tarfile.open(w / "bundle" / "left-out.tar") as tar:
+        assert [(m.name.split("/")[-1], tar.extractfile(m).read()) for m in tar] == [("half.xlsx", b"hal")]
     assert [x.split(":")[0] for x in doc["left_out"]] == ["unreadable log line", "file with no log line"]
     assert append(w, clone(w), "--push") == 0
     assert "half.xlsx" not in git(w / "archive.git", "ls-tree", "-r", "--name-only", "main")
-    assert '"ur' not in git(w / "archive.git", "show", f"main:{hf.LOG}").splitlines()[-1][-10:]
+    assert [json.loads(x)["source_id"] for x in git(w / "archive.git", "show", f"main:{hf.LOG}").splitlines()] == ["ok", "id", "id"]
 
 
 def test_a_run_that_stored_nothing_commits_nothing(w):
@@ -260,6 +275,8 @@ BAD = {
     "an unknown source": (lambda f, l: (f, with_first(l, source_id="zz")), "unknown source"),
     "the private QC files": (lambda f, l: (f, with_first(l, source_id="fns_qc")), "unknown source"),
     "an old date": (lambda f, l: (f, with_first(l, fetch_date="2026-01-05")), "is not the run's"),
+    "a capture dated another day": (lambda f, l: (f, with_first(l, url="http://web.archive.org/web/20251206101112id_/https://x",
+                                                              fetch_date="2025-12-07")), "is not the run's"),
     "another source's directory": (lambda f, l: (f, with_first(l, source_id="ok")), "the log stores ok"),
     "a copy the archive lacks": (lambda f, l: (f, l + [{**l[0], "stored": False, "same_as": "data/raw/id/2026-01-01/no.pdf"}]),
                                  "is not in the archive"),
@@ -305,6 +322,8 @@ def test_a_fetch_that_edits_the_archive_is_not_packed(w, capsys):
     book = w / "panel" / "data" / "raw" / "ok" / "2026-01-05" / "book.xlsx"
     book.write_bytes(b"edited")
     assert hf.main(args) == 2 and "changed files already in the archive" in capsys.readouterr().err
+    with tarfile.open(w / "bundle" / "left-out.tar") as tar:  # refused, and still not lost
+        assert {hf.LOG, "ok/2026-01-05/book.xlsx"} < set(tar.getnames()) and len(tar.getnames()) == 4
     git(w / "panel" / "data" / "raw", "checkout", "ok")
     log = w / "panel" / "data" / "raw" / hf.LOG
     log.write_text(log.read_text()[1:])
@@ -405,7 +424,7 @@ def test_a_merged_runs_branch_of_the_same_day_is_left_alone(w, panel_repo, monke
     git(panel_repo, "push", "-q", "origin", "main:refs/heads/scheduled-fetch/2026-12-28")
     built(w)
     assert pull_request(w) == 0
-    assert pin(w, "scheduled-fetch/2026-12-28") == "a" * 40 and pin(w, "scheduled-fetch/2026-12-28-42") == "b" * 40
+    assert pin(w, "scheduled-fetch/2026-12-28") == "a" * 40 and pin(w, "scheduled-fetch/2026-12-28-42-1") == "b" * 40
 
 
 def test_a_pin_already_there_opens_nothing(w, panel_repo):
@@ -510,6 +529,7 @@ def test_a_job_with_the_apps_key_runs_nothing_but_this_script():
         assert ("write" in (job.get("permissions") or {}).values()) == (name == "report")
         if name in keyed or name == "report":
             assert "uv " not in text and "setup-uv" not in text and "pip" not in text
+            assert all(re.search(r"^actions/[a-z-]+@[0-9a-f]{40}$", s["uses"]) for s in job["steps"] if "uses" in s)
     assert wf["permissions"] == {"contents": "read"}
 
 

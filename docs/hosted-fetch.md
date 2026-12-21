@@ -9,7 +9,7 @@ schedule, and the weekly job still does the real fetch.
 
 | Job | What it does | What it may write to |
 |---|---|---|
-| `fetch` | Fetches each line of `scripts/scheduled-fetch-sources.txt` against the archive's `main`. A source that fails does not stop the next. Saves the new files and their log lines as the `bundle` artifact, kept 90 days. | Nothing |
+| `fetch` | Fetches each line of `scripts/scheduled-fetch-sources.txt` against the archive's `main`. A source that fails does not stop the next. Saves the new files and their log lines as an artifact, `bundle-<attempt>`, kept 90 days. | Nothing |
 | `build` | Adds the bundle to its own copy of the archive, runs every parser, builds the panel and the page's data, and runs `snap-panel freshness`. | Nothing |
 | `archive` | Checks the bundle again, commits it on the archive's `main` and pushes. Does not wait for `build`, so a file a state has since overwritten is kept even when it does not parse. | `snap-county-panel-sources`, contents |
 | `pull-request` | Opens a `scheduled-fetch/<date>` pull request that moves `data/raw` to that commit, or adds to the one already open, and says whether the panel builds from it. | `snap-county-panel`, contents and pull requests |
@@ -26,11 +26,12 @@ in an unmerged pull request does not count as overdue.
 
 The `fetch` job reads whatever the states' sites send, so it holds no credential. The two jobs
 that push run only `scripts/hosted_fetch.py`, on the runner's own Python, with nothing installed.
-Each mints a token for one repository, which is revoked when the job ends.
+Each mints a token for one repository, which is revoked when the job ends, and uses GitHub's own
+actions pinned by commit.
 
 `append` takes a bundle whole or refuses it whole. Every file must be new, sit at
-`<source_id>/<date of the run>/<name>` for a source in the registry, and match the hash and size
-of a log line. The commit is then read back from git, and may only add those files and lengthen
+`<source_id>/<date>/<name>` for a source in the registry, and match the hash and size of a log
+line. The date is the run's, or, for a file from the Wayback Machine, the day it was captured. The commit is then read back from git, and may only add those files and lengthen
 `fetch_log.jsonl`. The archive's `main` also refuses a force-push or a deletion (a ruleset, since
 2026-12-21). These checks show that a file is the one the `fetch` job stored; they cannot show
 that a site sent the right file, which is what reviewing the pull request is for.
@@ -52,7 +53,8 @@ A maintainer does this before the first real run. A dry run needs none of it.
 3. **Install it.** On the App's page, Install App, choosing **Only select repositories**:
    `snap-county-panel` and `snap-county-panel-sources`.
 4. **Make the environment.** In this repository: Settings, Environments, New environment, named
-   `fetch-archive`. Under **Deployment branches**, choose selected branches and add `main`, so a
+   `fetch-archive`. If a real run was started before this, GitHub has made it already, with no
+   protection; open that one. Under **Deployment branches**, choose selected branches and add `main`, so a
    workflow on another branch cannot read the key.
 5. **Store them in that environment.** The Client ID as the variable `FETCH_APP_CLIENT_ID`, and
    the `.pem` file's whole text as the secret `FETCH_APP_PRIVATE_KEY`. Then delete the `.pem`.
@@ -63,13 +65,26 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
   again if the site was down.
-- **`archive` failed.** The files are in the run's `bundle` artifact. If the cause has passed, use
-  **Re-run failed jobs**, which sends the same bundle without fetching again; if the first push had
-  gone through, the second adds nothing. A bundle refused by a check needs a person to read the
-  message first.
+- **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
+  passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
+  again; if the first push had gone through, the second adds nothing. A re-run uses the code of the
+  original run, so when the fix was a change to this repository, send the bundle by hand (below).
+- **Something was left out.** A fetch stopped partway can leave a file with no log line. It is in
+  the artifact's `left-out.tar`, and not in the archive. Run that source's fetch again; the file
+  matters only if the state has replaced it since.
 - **`build` failed.** The files are archived, and the pull request says which step refused them.
   Fix the parser before merging it.
 - **`pull-request` failed.** The archive has the commit. **Re-run failed jobs** opens the pull request.
+
+To send a bundle by hand, from a panel checkout with the fixed code and push access to the archive:
+
+```bash
+gh run download RUN_ID --name bundle-1 --dir /tmp/bundle
+git clone git@github.com:nathancrtr/snap-county-panel-sources.git /tmp/sources
+python3 scripts/hosted_fetch.py append --bundle /tmp/bundle --archive /tmp/sources --push
+```
+
+It makes the same checks and prints the commit, which a pull request here then pins in `data/raw`.
 
 A run that never starts reports nothing. GitHub can delay or drop a scheduled run, so before a
 schedule is turned on, something outside Actions has to notice a week with no run

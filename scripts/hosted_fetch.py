@@ -15,13 +15,13 @@ library. Each command is one job's work:
                    anything in the run failed
 
 The archive is append-only, and `append` is what holds a run to that: a bundle is refused whole
-unless every file is new, sits at <source_id>/<date of the run>/<name>, and matches the hash and
-size of a log line that says it was stored. The commit may add those files and lengthen the log,
+unless every file is new, sits at <source_id>/<date>/<name>, and matches the hash and size of a
+log line that says it was stored. The date is the run's, or a Wayback Machine capture's own. The commit may add those files and lengthen the log,
 and nothing else. A push that loses a race is made again from the archive's new main; because a
 bundle only adds, there is nothing to merge.
 
-Recovery: the bundle is a workflow artifact, kept 90 days. When `append` fails for a passing
-reason, "Re-run failed jobs" on the run's page sends the same bundle without fetching again.
+Recovery: the bundle is a workflow artifact, kept 90 days, with anything `pack` would not vouch for
+beside it in left-out.tar. docs/hosted-fetch.md, "When a run fails", says how to send it again.
 """
 
 from __future__ import annotations
@@ -46,6 +46,7 @@ import shadow_fetch as sf  # noqa: E402  (its fetch runner and build steps; stan
 LOG = "fetch_log.jsonl"
 LOG_PREFIX = "data/raw/"  # the log's paths are written from the panel's root
 STORED_PATH = re.compile(r"([a-z0-9_]+)/(\d{4}-\d{2}-\d{2})/([^/\x00-\x1f\x7f]+)")
+WAYBACK = re.compile(r"https?://web\.archive\.org/web/(\d{4})(\d{2})(\d{2})\d{6}id_/")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 MAX_FILE = 100 * 1024 * 1024  # GitHub refuses a push holding a larger file
 NEVER = ("fns_qc",)  # in the registry, and kept out of the public archive
@@ -92,6 +93,17 @@ def run_url() -> str | None:
 # run and pack: the machine that fetches, with no credential
 
 
+def cut_torn_tail(log: Path) -> str | None:
+    """Drop a last line a stopped fetch left half-written, which would otherwise stop every fetch
+    after it, since the archiver reads the whole log. Returns what was dropped."""
+    data = log.read_bytes()
+    if not data or data.endswith(b"\n"):
+        return None
+    keep = data.rfind(b"\n") + 1
+    log.write_bytes(data[:keep])
+    return data[keep:].decode("utf-8", "replace")
+
+
 def cmd_run(a: argparse.Namespace) -> int:
     root, out = Path(a.root).resolve(), Path(a.out)
     archive = root / "data" / "raw"
@@ -99,11 +111,13 @@ def cmd_run(a: argparse.Namespace) -> int:
         raise Refused(f"{archive} has uncommitted changes; the run's files could not be told from them")
     sources = sf.read_sources(Path(a.sources))
     doc = {"started": sf.now(), "finished": None, "base": git(archive, "rev-parse", "HEAD").stdout.strip(),
-           "sources": [" ".join(s) for s in sources], "results": []}
+           "sources": [" ".join(s) for s in sources], "results": [], "torn": []}
     sf.write_json(str(out / "run.json"), doc)
     for args in sources:
         r = sf.fetch_one(root, args, shlex.split(a.command), a.timeout)
         doc["results"].append(r)
+        if torn := cut_torn_tail(archive / LOG):
+            doc["torn"].append(torn[:200])
         sf.write_json(str(out / "run.json"), doc)
         state = "timeout" if r["timed_out"] else f"exit {r['exit']}"
         stored = sum(1 for e in r["entries"] if e.get("stored"))
@@ -115,16 +129,28 @@ def cmd_run(a: argparse.Namespace) -> int:
     return 0  # a failed source is in run.json; the bundle goes on, and `report` fails the run
 
 
+def write_tar(path: Path, archive: Path, names: list[str]) -> None:
+    with tarfile.open(path, "w") as tar:
+        for n in names:
+            tar.add(archive / n, arcname=n, recursive=False)
+
+
 def cmd_pack(a: argparse.Namespace) -> int:
     """A fetch stopped partway can leave a torn log line, or a file with no line. Neither can be
-    vouched for, so both are left out and named in run.json, which makes the run a failure."""
+    vouched for, so both are left out and named in run.json, which makes the run a failure. The
+    file may be the only copy of what a state has since overwritten, so it is kept in
+    left-out.tar for a person; so is everything the run wrote, when the whole of it is refused."""
     archive, out = Path(a.root).resolve() / "data" / "raw", Path(a.out)
     doc = json.loads((out / "run.json").read_text(encoding="utf-8"))
     before = subprocess.run(["git", "-C", str(archive), "show", f"{doc['base']}:{LOG}"], capture_output=True, check=True).stdout
     now = (archive / LOG).read_bytes()
-    if not now.startswith(before):
-        raise Refused("a fetch changed lines already in the log")
-    lines, left_out = [], []
+    new = [p for p in git(archive, "ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0") if p]
+    changed = [p for p in git(archive, "diff", "-z", "--name-only", doc["base"]).stdout.split("\0") if p and p != LOG]
+    if changed or not now.startswith(before):
+        write_tar(out / "left-out.tar", archive, [LOG, *new, *(p for p in changed if (archive / p).is_file())])
+        raise Refused(f"a fetch changed files already in the archive: {', '.join(changed)}" if changed
+                      else "a fetch changed lines already in the log")
+    lines, left_out = [], [f"unreadable log line: {x}" for x in doc["torn"]]
     for raw in now[len(before):].decode("utf-8", "replace").split("\n"):
         if not raw:
             continue
@@ -132,16 +158,12 @@ def cmd_pack(a: argparse.Namespace) -> int:
             lines.append((raw, json.loads(raw)))
         except json.JSONDecodeError:
             left_out.append(f"unreadable log line: {raw[:200]}")
-    new = [p for p in git(archive, "ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0") if p]
-    changed = [p for p in git(archive, "diff", "-z", "--name-only", doc["base"]).stdout.split("\0") if p and p != LOG]
-    if changed:
-        raise Refused(f"a fetch changed files already in the archive: {', '.join(changed)}")
     logged = {rec["path"].removeprefix(LOG_PREFIX) for _, rec in lines if rec.get("stored")}
-    left_out += [f"file with no log line: {p}" for p in new if p not in logged]
-    files = sorted(p for p in new if p in logged)
-    with tarfile.open(out / "files.tar", "w") as tar:
-        for p in files:
-            tar.add(archive / p, arcname=p, recursive=False)
+    files, unlogged = sorted(p for p in new if p in logged), sorted(p for p in new if p not in logged)
+    left_out += [f"file with no log line: {p}" for p in unlogged]
+    write_tar(out / "files.tar", archive, files)
+    if unlogged:
+        write_tar(out / "left-out.tar", archive, unlogged)
     (out / "log.jsonl").write_text("".join(raw + "\n" for raw, _ in lines), encoding="utf-8")
     doc.update(packed=sf.now(), files=files, left_out=left_out)
     sf.write_json(str(out / "run.json"), doc)
@@ -182,7 +204,9 @@ def read_bundle(bundle: Path, known: set[str]) -> tuple[list[str], dict[str, byt
         path = (rec.get("path") or "").removeprefix(LOG_PREFIX)
         if rec.get("source_id") not in known:
             raise Refused(f"unknown source in the log: {rec.get('source_id')!r}")
-        if not first <= str(rec.get("fetch_date")) <= last:
+        # The archiver dates a Wayback Machine capture by its capture (fetch/wayback.py).
+        capture = WAYBACK.match(rec["url"])
+        if not (first <= str(rec.get("fetch_date")) <= last or capture and rec["fetch_date"] == "-".join(capture.groups())):
             raise Refused(f"{rec['source_id']}: fetch date {rec.get('fetch_date')!r} is not the run's ({first} to {last})")
         if not rec.get("stored"):
             continue
@@ -354,7 +378,8 @@ def cmd_pull_request(a: argparse.Namespace) -> int:
     else:
         branch, start = f"{BRANCH_PREFIX}{date}", "main"
         if git(root, "ls-remote", "--heads", "origin", f"refs/heads/{branch}").stdout:
-            branch += f"-{os.environ.get('GITHUB_RUN_ID', 'rerun')}"  # an earlier run's, already merged
+            # An earlier run's, already merged, or an earlier attempt's that opened no pull request.
+            branch += f"-{os.environ.get('GITHUB_RUN_ID', 'rerun')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     git(root, "fetch", "--quiet", "origin", f"+refs/heads/{start}:refs/remotes/origin/{start}")
     git(root, "checkout", "--quiet", "-B", branch, f"origin/{start}")
     if git(root, "rev-parse", "HEAD:data/raw").stdout.strip() == a.commit:
