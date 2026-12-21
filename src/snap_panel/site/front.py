@@ -1,9 +1,11 @@
 """The page as HTML a reader without JavaScript, a search engine or an agent can read: for each
 address with a file of its own (decided 2026-12-18), `site/index.html` with that page's first
 view, its footer and its metadata written in, and the robots.txt, sitemap.xml and 404.html served
-beside them. The addresses are the home page (`/`), each state's page (`/state/<st>/`), the notes
-on the numbers (`/notes/`) and each state's notes (`/notes/<st>/`); every other address is served
-404.html, the template with nothing written in, and the script draws it.
+beside them. The addresses are the home page (`/`), each state's page (`/state/<st>/`), its
+applications and closures (`/state/<st>/flows/`) where it has them, each county's or office's page
+(`/unit/<st>/<id>/`), the notes on the numbers (`/notes/`) and each state's notes
+(`/notes/<st>/`); every other address is served 404.html, the template with nothing written in,
+and the script draws it (Not found, or the report form).
 
 Every sentence and figure printed here is one the page already prints, read from the same
 national.json, states/<st>.json, notes.json and manifest.json and formatted as site/format.js
@@ -365,6 +367,178 @@ def state_description(s: dict) -> str:
     return cmp.get("short") or cmp["sentence"]
 
 
+# --- a county or office ---------------------------------------------------------------------
+
+# A count or a percent in a sentence, not a year: site/app.js FIGURE, which answer() bolds.
+FIGURE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)? percent|\d+(?= (?:people|households|adults|children)\b))")
+ARCHIVE_ROOT = "data/raw/"
+
+
+def archive_href(path: str | None, manifest: dict) -> str | None:
+    """An archived file on GitHub at the archive commit the build pins (manifest.json `links`),
+    as site/links.js repoHref gives it on the deploy; None where the build gives no address."""
+    base = (manifest.get("links") or {}).get("archive")
+    if not path or not base or not path.startswith(ARCHIVE_ROOT):
+        return None
+    return base + "/".join(quote(p, safe="-_.!~*'()") for p in path[len(ARCHIVE_ROOT):].split("/"))
+
+
+def _file_link(f: dict, manifest: dict) -> str:
+    """One archived file as site/app.js fileCell links it: its name, the title its fetch date;
+    the name alone where the build gives no address."""
+    href = archive_href(f["path"], manifest)
+    title = ". ".join(x for x in (f.get("name"), f.get("fetched_text")) if x)
+    return f'<a href="{_e(href)}" title="{_e(title)}">{_e(f["name"])}</a>' if href else _e(f["name"])
+
+
+def _file_cell(files: list[dict], manifest: dict) -> str:
+    if not files:
+        return ""
+    if len(files) == 1:
+        return _file_link(files[0], manifest)
+    items = "".join(f"<li>{_file_link(f, manifest)}</li>" for f in files)
+    return f'<details class="files"><summary>{len(files)} files</summary><ul>{items}</ul></details>'
+
+
+def _naming_files(text: str, files: list[dict], manifest: dict) -> str:
+    """As site/app.js namingFiles: each file's name in the sentence, where it appears, a link."""
+    out, rest = [], text
+    for f in files:
+        i = rest.find(f["name"])
+        if i < 0:
+            continue
+        out.append(_e(rest[:i]) + _file_link(f, manifest))
+        rest = rest[i + len(f["name"]):]
+    return "".join(out) + _e(rest)
+
+
+def answer_html(text: str, state: str) -> str:
+    """As site/app.js answer: the sentences, their figures in bold but in the one about the state."""
+    out = []
+    for sentence in re.split(r"(?<=\.) ", text):
+        if sentence.startswith(f"Across {state}"):
+            out.append(_e(sentence))
+        else:
+            out.append("".join(f"<b>{_e(x)}</b>" if k % 2 else _e(x) for k, x in enumerate(FIGURE.split(sentence))))
+    return " ".join(out)
+
+
+def unit_title(u: dict) -> str:
+    """The page's title: the row's name and its state, as many counties share a name."""
+    return f"{u['page']['title']}, {u['page']['state']}"
+
+
+def unit_main(u: dict, s: dict, manifest: dict) -> str:
+    """A county's or office's page as site/app.js buildUnit draws it on the measure it opens on:
+    the heading, the answer, where the number comes from, the month-by-month table with every
+    month and its source files, and the facts. Less the chart, the comparison with the state and
+    the controls. A file links to the archive on GitHub, as on the deploy; served from a
+    checkout, the script draws the links to the local copy."""
+    page = u["page"]
+    st = s["source_id"]
+    bm = page["by_measure"][page["opens_on"]]
+    fetched = {f["path"]: f for f in s["page"]["files"]}
+
+    def file_of(p: str) -> dict:
+        return fetched.get(p) or {"path": p, "name": p.rsplit("/", 1)[-1]}
+
+    by_month: dict[str, list[dict]] = {}
+    for r in u["months"]:
+        by_month.setdefault(r["month"], []).append(r)
+    once = page.get("files_once")
+    head = [("Month", False), *((m["label"], True) for m in page["measures"]), ("Notes", False)]
+    if not once:
+        head.append(("Source file", False))
+    body = []
+    for m in sorted(by_month, reverse=True):
+        rs = by_month[m]
+        values = {r["measure"]: r["value"] for r in rs}
+        row = [_e(fmt_month(m)), *(_e(fmt_int(values.get(x["key"]))) for x in page["measures"]),
+               _e(". ".join(page["month_notes"].get(m) or []))]
+        if not once:
+            paths = sorted({r["archive_path"] for r in rs if r.get("archive_path")})
+            row.append(_file_cell([file_of(p) for p in paths], manifest))
+        body.append(row)
+
+    out = [crumbs(("/", "All states"), (state_path(st), page["state"]), page["title"]),
+           f"<h1>{_e(page['title'])}</h1>",
+           f'<p class="source-line">{_e(page["label"])}</p>' if page.get("label") else "",
+           f'<p class="answer">{answer_html(bm["sentence"], page["state"])}</p>',
+           f'<p class="words muted">{_e(page["source_sentence"]) + " " if page.get("source_sentence") else ""}'
+           f'<a href="{_e(notes_path(page["notes_anchor"]))}">{_e(page["notes_link"])}</a>.</p>',
+           '<section class="sec" id="months"><h2>Month by month</h2>',
+           f'<p class="table-note">{_e(page["months_note"])}</p>' if page.get("months_note") else ""]
+    if once:
+        files = [file_of(p) for p in once["paths"]]
+        out.append(f'<p class="table-note">{_naming_files(once["text"], files, manifest)}</p>')
+        if len(files) > 3:
+            out.append(f'<div class="table-note">{_file_cell(files, manifest)}</div>')
+    out += [_table(head, body, label="Month by month", first="month"), "</section>"]
+    if page.get("facts"):
+        facts = "".join(f'<div><dt>{_e(f["label"])}</dt><dd>{_e(f["text"])}</dd></div>' for f in page["facts"])
+        out.append(f'<section class="sec" id="facts"><dl class="facts-row">{facts}</dl></section>')
+    return "\n".join(x for x in out if x)
+
+
+def unit_description(u: dict) -> str:
+    """The answer's first sentence: the count, its month and the place."""
+    page = u["page"]
+    return first_sentence(page["by_measure"][page["opens_on"]]["sentence"])
+
+
+# --- applications and closures ------------------------------------------------------------
+
+
+def _flows_value(key: str, v: float | None) -> str:
+    """As site/app.js buildFlows fmtV: a share to one decimal with its percent sign, else a count."""
+    if v is None:
+        return "—"
+    return f"{fmt_fixed(v, 1)}%" if key.endswith("_pct") else fmt_int(v)
+
+
+def flows_main(s: dict) -> str:
+    """A state's applications and closures as site/app.js buildFlows draws them: the heading,
+    the opening, and for each panel its title, its note and its table of every month or week.
+    Less the charts and their keys."""
+    f = s["flows"]
+    page = s["page"]
+    st = s["source_id"]
+    mech = {m["id"]: m for m in s["mechanism"]}
+    out = [crumbs(("/", "All states"), (state_path(st), s["name"]), f["title"]),
+           f"<h1>{_e(f['title'])}</h1>",
+           f'<p class="words">{_e(f["intro"])}</p>',
+           f'<p class="words">{_e(f["waiver_sentence"])}</p>' if f.get("waiver_sentence") else ""]
+    for p in f["panels"]:
+        m = mech[p["id"]]
+        weekly = m["period"] == "week"
+        keys = [*m["series"], *m["table"]]
+
+        def notes_of(r: dict) -> list[str]:
+            month = r["period_end"][:7] if weekly else r["period"]
+            return p["row_notes"].get(r["period_end"] if weekly else r["period"]) or p["row_notes"].get(month) or []
+
+        head = [("Week ending" if weekly else "Month", False), *((p["labels"][k], True) for k in keys), ("Notes", False)]
+        body = [[_e(fmt_date(r["period_end"]) if weekly else fmt_month(r["period"])),
+                 *(_e(_flows_value(k, r["values"].get(k))) for k in keys),
+                 _e(". ".join(notes_of(r)))] for r in reversed(m["rows"])]
+        href = f"{notes_path(page['notes_anchor'])}?chart={quote(p['note_anchor'], safe='-_')}"
+        summary = "Show the weeks as a table" if weekly else "Show the months as a table"
+        out.append(f'<section class="sec" id="{_e(p["id"])}"><h2 class="chart-title">{_e(p["title"])}</h2>'
+                   f'<p class="chart-note">{_e(p["note"])} <a href="{_e(href)}">{_e(page["notes_link"])}</a>.</p>'
+                   f'<details class="panel-table" open><summary>{summary}</summary>'
+                   + (f'<p class="table-note">{_e(p["not_drawn"])}</p>' if p.get("not_drawn") else "")
+                   + _table(head, body, label=p["title"], first="month") + "</details></section>")
+    out.append(f'<p class="other-pages"><a href="{_e(state_path(st))}">{_e(s["name"])}</a> '
+               f'<a href="{_e(notes_path(page["notes_anchor"]))}">{_e(page["notes_link"])}</a></p>')
+    return "\n".join(x for x in out if x)
+
+
+def flows_description(s: dict) -> str:
+    """The page's title and what its panels count (its opening is about the charts, not the counts)."""
+    f = s["flows"]
+    return f"{f['title']}: " + "; ".join(p["title"] for p in f["panels"]) + "."
+
+
 # --- notes on the numbers -------------------------------------------------------------------
 
 
@@ -536,6 +710,18 @@ def state_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
                    main=state_main(s), footer=footer_html(manifest))
 
 
+def unit_page(template: str, u: dict, s: dict, manifest: dict, cff: dict) -> str:
+    path = unit_path(u["source_unit_id"])
+    return compose(template, path=path, title=unit_title(u), head=page_head(cff, path, unit_description(u)),
+                   main=unit_main(u, s, manifest), footer=footer_html(manifest))
+
+
+def flows_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
+    path = f"{state_path(s['source_id'])}flows/"
+    return compose(template, path=path, title=s["flows"]["title"], head=page_head(cff, path, flows_description(s)),
+                   main=flows_main(s), footer=footer_html(manifest))
+
+
 def notes_page(template: str, notes: dict, manifest: dict, cff: dict, n: dict | None = None) -> str:
     """The notes of every state, or of the state `n`, a section of notes.json."""
     path = notes_path(n["anchor"]) if n else notes_path()
@@ -551,7 +737,8 @@ def not_found_page(template: str) -> str:
 
 def site_pages(template: str, files: dict, manifest: dict, cff: dict) -> dict[str, str]:
     """Every page with a file of its own, by its file under the root, and 404.html. `files` is
-    the build's documents by name (national.json, states/<st>.json, notes.json)."""
+    the build's documents by name (national.json, states/<st>.json, units/<st>/<id>.json,
+    notes.json)."""
     national, notes = files["national.json"], files["notes.json"]
     pages = {"index.html": front_page(template, national, manifest, cff)}
     for r in national["home"]["states"]:
@@ -562,6 +749,18 @@ def site_pages(template: str, files: dict, manifest: dict, cff: dict) -> dict[st
         if s is None:
             raise FrontPageError(f"national.json gives {st} a page and the build has no states/{st}.json")
         pages[f"state/{st}/index.html"] = state_page(template, s, manifest, cff)
+        if s.get("flows"):
+            pages[f"state/{st}/flows/index.html"] = flows_page(template, s, manifest, cff)
+        for x in s["units"]:
+            uid = x["source_unit_id"]
+            # The path names the file written and goes into the template's script: an id that
+            # would need escaping stops the build here rather than ship a page at a broken address.
+            if not PATH.fullmatch(unit_path(uid)):
+                raise FrontPageError(f"{uid}: a row's id must be lower-case letters, digits, - and _ to have a page")
+            u = files.get(f"units/{st}/{uid.partition(':')[2]}.json")
+            if u is None:
+                raise FrontPageError(f"states/{st}.json lists {uid} and the build has no units/{st}/{uid.partition(':')[2]}.json")
+            pages[unit_path(uid)[1:] + "index.html"] = unit_page(template, u, s, manifest, cff)
     pages["notes/index.html"] = notes_page(template, notes, manifest, cff)
     for n in notes["states"]:
         pages[f"notes/{n['anchor']}/index.html"] = notes_page(template, notes, manifest, cff, n)

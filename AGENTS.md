@@ -141,8 +141,10 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 `data/site/` built from main (above); run `python3 scripts/serve.py`, which
 serves a checkout as the deploy does, and open `http://127.0.0.1:8765/` to
 read it. Each page has a path (`/state/oh/`, decided 2026-12-18), and
-`site data` writes the home, state and notes pages as HTML that needs no
-script (`docs/site/design.md`, *Decisions (2026-12-18)*).
+`site data` writes every page but the report form as HTML that needs no
+script: the home, state and notes pages (`docs/site/design.md`, *Decisions
+(2026-12-18)*), and from 2026-12-21 each county's or office's page and each
+state's applications and closures (*Decision (2026-12-21)*).
 
 ## Decisions (2026-10-02)
 

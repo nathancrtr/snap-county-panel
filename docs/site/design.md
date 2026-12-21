@@ -163,8 +163,36 @@ sees. Nathan decided on 2026-12-18, from a plan reviewed that day:
 | --- | --- | --- |
 | 1. The page at the root | The page is served at `snapcountypanel.org/`; `/site/` and everything under it redirect there (301) | The page at `/site/`, with `/` redirecting to it |
 | 2. A path for every page | Each page's address is a path with a trailing slash: `/`, `/state/<st>/`, `/state/<st>/flows/`, `/unit/<st>/<id>/`, `/notes/`, `/notes/<st>/`, `/report/`. A section's address keeps its query (`/state/oh/?chart=map`). The script moves between pages without loading the document again; an address from before (`#/state/oh`, on any path) moves to its path, in the same history entry. Where this note writes an address as `#/...`, the page's address is that path | Hash addresses (`#/state/<st>`) |
-| 3. A page as HTML | `site data` writes, for the home page, each state's page and the notes, the page with its first view as HTML (`data/site/html/`, `src/snap_panel/site/front.py`): every sentence and figure the drawn page prints there, from the same JSON, less the charts, the map, search and the controls; the script draws over it. The home page also carries a schema.org `Dataset` record from `CITATION.cff`. A county's page has none yet; its address answers with the page's shell under 404 and the script draws it | Nothing but "Loading…" before the script ran |
+| 3. A page as HTML | `site data` writes, for the home page, each state's page and the notes, the page with its first view as HTML (`data/site/html/`, `src/snap_panel/site/front.py`): every sentence and figure the drawn page prints there, from the same JSON, less the charts, the map, search and the controls; the script draws over it. The home page also carries a schema.org `Dataset` record from `CITATION.cff`. From 2026-12-21 the same holds for each county's or office's page and each state's applications and closures (below) | Nothing but "Loading…" before the script ran |
 | 4. Read locally as deployed | `scripts/serve.py` serves a checkout as the deploy does | `python3 -m http.server` from the checkout's root, the page at `/site/` |
+
+### Decision (2026-12-21): every page as HTML
+
+County and office pages answered 404 with the page's shell, and the script drew them, so a
+search engine or an agent that runs no script found nothing at any of the 2,256 addresses, and
+a search for a county's count could not land on its page. Nathan decided on 2026-12-21, after
+weighing four other designs, to extend the 2026-12-18 pattern to them:
+
+- `site data` writes each county's or office's page (`/unit/<st>/<id>/`) as `buildUnit` draws it
+  on the measure it opens on: the heading, the answer, where the number comes from, the facts,
+  and the month-by-month table with every month, each month's notes and the source file it was
+  read from. Less the chart, the comparison with the state and the controls, which the script
+  draws over it. The three states' applications and closures (`/state/<st>/flows/`) are written
+  the same way, each panel's table open under its title.
+- A source file links the archive on GitHub at the commit the build pins (`manifest.json`
+  `links.archive`), as the deploy links it; served from a checkout, the script redraws the links
+  to the local copy.
+- The sitemap names every page, about 2,330 addresses. A county page's title gives its state
+  (`Hamilton County, Ohio`), as many counties share a name; the drawn page's title does too.
+- An id that would need escaping in an address stops the build. Every id today is lower-case
+  letters, digits, `-` and `_`.
+
+Rejected: Python as the only renderer, with the script left to draw the charts and controls (the
+right end state, but most of `site/app.js` rewritten); pre-rendering the script in a headless
+browser at build time (a browser in the post-merge build); answering 200 and leaving crawlers to
+run the script (most agents run none); rendering in the Worker on each request (a billed
+script). The cost of the choice is that each kind of page is laid out twice, in `front.py` and
+in `app.js`, from the same JSON sentences.
 
 ## Who it is for, and what each gets
 

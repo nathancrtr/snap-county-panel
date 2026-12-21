@@ -19,6 +19,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 - The dictionary's `benefits_usd` and the methods note say where benefit dollars through February 2023 include emergency allotments, the month each state's dollars fall when they stopped, and that Texas's and South Dakota's leave them out.
 - The home page's table of states says why a state has no county counts here and that the states with county data are not a representative sample.
 - The contact address is `nathan@snapcountypanel.org`
+- Each county's and office's page, and each state's page of applications and closures, is HTML a reader without JavaScript, a search engine or an agent can read, with every month of its table and the source file each was read from, and the sitemap names them all. They answered 404 before, and only the script drew them. A county page's title gives its state.
 
 ## 2026.12.17
 
