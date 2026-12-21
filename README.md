@@ -169,7 +169,14 @@ ohio = pl.read_parquet("panel.parquet").filter(
   files are in the public domain; rights in the state files stay with the
   agencies that published them.
 
-Cite it with GitHub's "Cite this repository" button or `CITATION.cff`.
+Cite it with GitHub's "Cite this repository" button or `CITATION.cff`. Each release is
+deposited at Zenodo in two records:
+
+- The data: [10.5281/zenodo.25365777](https://doi.org/10.5281/zenodo.25365777), which
+  always resolves to the latest version. Version 2026.12.17 is
+  [10.5281/zenodo.25365778](https://doi.org/10.5281/zenodo.25365778).
+- The code: [10.5281/zenodo.25367441](https://doi.org/10.5281/zenodo.25367441), likewise.
+  Version 2026.12.17 is [10.5281/zenodo.25367442](https://doi.org/10.5281/zenodo.25367442).
 
 ## Building it
 

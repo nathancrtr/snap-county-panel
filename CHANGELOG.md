@@ -15,6 +15,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 - The page is at the root of its domain, `snapcountypanel.org/`; links to `snapcountypanel.org/site/` redirect there. Its front page is HTML a reader without JavaScript, a search engine or an agent can read: the home page's heading, coverage, the country's count, every state's row, the data's sentences and the citation, with a schema.org `Dataset` record for dataset search. The site now serves its own `robots.txt` and `sitemap.xml`.
 - Every page has an address of its own: `/state/oh/`, `/notes/az/`, `/unit/il/053/`. Links of the old form, `#/state/oh`, still work and move to the new address. Each state's page and the notes are HTML a reader without JavaScript or a search engine can read, as the front page is; a county's page is drawn by the script, as before.
+- The dataset has a DOI, [10.5281/zenodo.25365777](https://doi.org/10.5281/zenodo.25365777), which the page's cite line and `CITATION.cff` give in place of the repository's address; the README gives the data's and the code's DOIs.
 
 ## 2026.12.17
 
