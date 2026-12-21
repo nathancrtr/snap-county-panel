@@ -333,19 +333,25 @@ def test_a_fetch_that_edits_the_archive_is_not_packed(w, capsys):
 # build
 
 
+PACKED = "2026-12-28T12:20:00+00:00"
+
+
 def build(w, freshness_exit):
     panel = w / "panel"
     (panel / "docs" / "site").mkdir(parents=True, exist_ok=True)
     (panel / "docs" / "site" / "state-notes.yaml").write_text("aa: x\nbb: x\ncc: x\n")
     (panel / "freshness-exit").write_text(str(freshness_exit))
-    assert hf.main(["build", "--root", str(panel), "--out", str(w / "build.json"), "--command", f"{sys.executable} {w / 'cli.py'}"]) == 0
+    (w / "bundle").mkdir()
+    (w / "bundle" / "run.json").write_text(json.dumps({"packed": PACKED}))
+    assert hf.main(["build", "--root", str(panel), "--bundle", str(w / "bundle"),
+                    "--out", str(w / "build.json"), "--command", f"{sys.executable} {w / 'cli.py'}"]) == 0
     return json.loads((w / "build.json").read_text())
 
 
 def test_a_parser_that_refuses_is_named_and_the_build_after_it_is_not_run(w):
     (w / "panel" / "bb-refuses").touch()
     doc = build(w, 0)
-    assert [s["step"] for s in doc["failed"]] == ["parse bb"]
+    assert [s["step"] for s in doc["failed"]] == ["parse bb"] and doc["fetched"] == PACKED
     assert doc["failed"][0]["output_tail"][-1:] == ["ParseError: a moved header"]
     assert doc["skipped"] == ["parse popest", "parse abawd", "build", "site geo", "site data"]
     assert doc["freshness"] is None and doc["overdue"] is None
@@ -373,7 +379,7 @@ def panel_repo(w):
     git(repo, "add", "README"), git(repo, "update-index", "--add", "--cacheinfo", f"160000,{'a' * 40},data/raw")
     git(repo, "commit", "-qm", "main"), git(repo, "push", "-q", "origin", "main")
     (w / "bundle").mkdir()
-    (w / "bundle" / "run.json").write_text(json.dumps({"started": "2026-12-28T12:00:00+00:00", "files": ["id/2026-12-28/a.pdf"]}))
+    (w / "bundle" / "run.json").write_text(json.dumps({"started": "2026-12-28T12:00:00+00:00", "packed": PACKED, "files": ["id/2026-12-28/a.pdf"]}))
     return repo
 
 
@@ -382,8 +388,8 @@ def pull_request(w, commit="b" * 40):
                     "--repo", "o/panel", "--archive-repo", "o/sources", "--build", str(w / "build.json")])
 
 
-def built(w, failed=()):
-    (w / "build.json").write_text(json.dumps({"finished": "x", "failed": list(failed), "skipped": [], "overdue": False, "freshness": "t"}))
+def built(w, failed=(), fetched=PACKED):
+    (w / "build.json").write_text(json.dumps({"fetched": fetched, "finished": "x", "failed": list(failed), "skipped": [], "overdue": False, "freshness": "t"}))
 
 
 def pin(w, branch):
@@ -404,6 +410,15 @@ def test_the_pull_request_warns_when_the_panel_does_not_build(w, panel_repo):
     built(w, [{"step": "parse id", "exit": 1, "output_tail": []}])
     assert pull_request(w) == 0
     assert "does not build" in calls(w)[-1]["body"] and "`parse id`" in calls(w)[-1]["body"]
+
+
+def test_the_build_of_an_earlier_fetch_vouches_for_nothing(w, panel_repo):
+    built(w, fetched="2026-12-28T09:00:00+00:00")
+    assert pull_request(w) == 0
+    assert "was not built" in calls(w)[-1]["body"]
+    (w / "gh" / "calls.jsonl").unlink()
+    assert report(w, overdue=True, fetched="2026-12-28T09:00:00+00:00") == 1
+    assert writes(w) == [["issue", "create", "--repo"]] and hf.FAILING_TITLE in calls(w)[-1]["args"]
 
 
 def test_an_open_pull_request_takes_the_commit_and_a_forks_does_not(w, panel_repo):
@@ -444,11 +459,11 @@ GOOD = {"source": "id", "args": ["id"], "exit": 0, "timed_out": False, "seconds"
 BAD_FETCH = {**GOOD, "source": "tx", "args": ["tx"], "exit": 1, "stderr_tail": ["```", "@someone the layout changed"]}
 
 
-def report(w, needs=ALL_OK, results=(GOOD,), overdue=False, dry=False, finished="x", files=()):
+def report(w, needs=ALL_OK, results=(GOOD,), overdue=False, dry=False, finished="x", files=(), fetched=PACKED):
     (w / "bundle").mkdir(exist_ok=True)
-    (w / "bundle" / "run.json").write_text(json.dumps({"started": "2026-12-28T12:00:00+00:00", "finished": finished,
+    (w / "bundle" / "run.json").write_text(json.dumps({"started": "2026-12-28T12:00:00+00:00", "packed": PACKED, "finished": finished,
         "sources": ["id", "tx"], "results": list(results), "files": list(files), "left_out": []}))
-    (w / "build.json").write_text(json.dumps({"finished": "x", "failed": [], "skipped": [], "overdue": overdue, "freshness": "the table"}))
+    (w / "build.json").write_text(json.dumps({"fetched": fetched, "finished": "x", "failed": [], "skipped": [], "overdue": overdue, "freshness": "the table"}))
     return hf.main(["report", "--bundle", str(w / "bundle"), "--build", str(w / "build.json"), "--repo", "o/panel",
                     "--needs", json.dumps(needs), *(["--dry-run"] if dry else [])])
 

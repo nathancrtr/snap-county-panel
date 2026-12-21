@@ -310,7 +310,7 @@ def cmd_build(a: argparse.Namespace) -> int:
     run only when none refused. Exits 0 with the outcome in OUT, for `report` to judge."""
     root, command = Path(a.root).resolve(), shlex.split(a.command)
     steps = [s for s in sf.build_steps(root) if s[0] != "freshness"]
-    doc = {"finished": None, "failed": [], "skipped": [], "overdue": None, "freshness": None}
+    doc = {"fetched": load(f"{a.bundle}/run.json")["packed"], "finished": None, "failed": [], "skipped": [], "overdue": None, "freshness": None}
     for args in steps:
         if doc["failed"] and args in sf.LATER_STEPS:
             doc["skipped"].append(" ".join(args))
@@ -338,6 +338,13 @@ def cmd_build(a: argparse.Namespace) -> int:
 
 def load(path: str | None) -> dict | None:
     return json.loads(Path(path).read_text(encoding="utf-8")) if path and Path(path).exists() else None
+
+
+def load_build(path: str | None, run: dict | None) -> dict | None:
+    """The build's record, if it was built from this fetch. When a run is started again and its
+    second build dies, the first one's record is still among the artifacts."""
+    build = load(path)
+    return build if build and run and build["fetched"] == run.get("packed") else None
 
 
 def build_verdict(build: dict | None) -> str:
@@ -389,7 +396,7 @@ def cmd_pull_request(a: argparse.Namespace) -> int:
     git(root, "commit", "--quiet", "-m", f"Scheduled fetch {date}: {summary(files)} (archive {a.commit[:12]})")
     git(root, "push", "--quiet", "origin", f"HEAD:refs/heads/{branch}")
     text = (f"New raw files stored by the hosted fetch ({run_url() or 'run by hand'}), committed to the archive as "
-            f"{a.archive_repo}@{a.commit}; this PR moves `data/raw` to that commit.\n\n{build_verdict(load(a.build))}\n\n"
+            f"{a.archive_repo}@{a.commit}; this PR moves `data/raw` to that commit.\n\n{build_verdict(load_build(a.build, doc))}\n\n"
             + "\n".join(f"- {code(p)}" for p in files))[:BODY_LIMIT]
     if pr:
         gh("pr", "comment", str(pr["number"]), "--repo", a.repo, "--body-file", "-", stdin=text)
@@ -435,7 +442,8 @@ def standing_issues(repo: str, title: str) -> list[int]:
 
 
 def cmd_report(a: argparse.Namespace) -> int:
-    run, build = load(f"{a.bundle}/run.json"), load(a.build)
+    run = load(f"{a.bundle}/run.json")
+    build = load_build(a.build, run)
     failed = failures(json.loads(a.needs), run, build, a.dry_run)
     date = (run or {}).get("started", sf.now())[:10]
     files = (run or {}).get("files", [])
@@ -497,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
     add("pack", cmd_pack, "out", root=".")
     s = add("append", cmd_append, "bundle", "archive", registry="docs/snap_county_data_inventory.csv")
     s.add_argument("--push", action="store_true")
-    add("build", cmd_build, "out", root=".", command=cli)
+    add("build", cmd_build, "out", "bundle", root=".", command=cli)
     add("pull-request", cmd_pull_request, "bundle", "commit", "repo", "archive-repo", build=None, root=".")
     s = add("report", cmd_report, "bundle", "needs", "repo", build=None)
     s.add_argument("--dry-run", action="store_true")

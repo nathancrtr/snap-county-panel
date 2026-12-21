@@ -99,7 +99,7 @@ jobs:
           git config --global user.email "scheduled-fetch@invalid"
           python3 scripts/hosted_fetch.py append --bundle bundle --archive data/raw
       - name: Parse and build the panel, and see which sources are overdue
-        run: uv run --no-sync python scripts/hosted_fetch.py build --out report/build.json
+        run: uv run --no-sync python scripts/hosted_fetch.py build --bundle bundle --out report/build.json
       - if: always()
         uses: actions/upload-artifact@v7
         with:
