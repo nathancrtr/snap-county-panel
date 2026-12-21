@@ -2726,7 +2726,13 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "country": country,
         "states": rows,
         "states_caption": ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
-                           "and the change to that month."),
+                           "and the change to that month. "
+                           # Why a state has no county data, and what the states that do are not (docs/methods.md,
+                           # the end of *State by state*; the inventory's annual_only and archived rows).
+                           "A state whose row says state total only has no county counts here: most such states publish "
+                           "substate figures once a year or less, and a few publish monthly ones that are archived but not yet "
+                           "read. The states with county data hold most of the country's participants, but they are not a "
+                           "representative sample of states."),
         "dash_note": "A dash means one of the change's two months is missing or a one-month event, or a series break falls between them.",
         "difference_heading": f"Difference from FNA, {month_name(diff_month)}" if diff_month else "Difference from FNA",
         "difference_month": diff_month,

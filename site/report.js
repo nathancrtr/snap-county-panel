@@ -3,7 +3,7 @@
 // These functions only build strings and lists, so they import nothing and
 // tests/test_site_report.py runs them under Node.
 
-export const CONTACT = "hi@nthncrtr.com";
+export const CONTACT = "nathan@snapcountypanel.org";
 
 // The router's own patterns for a state and a unit id (app.js, parse).
 const STATE = /^[a-z]{2}$/;

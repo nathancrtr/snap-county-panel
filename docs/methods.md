@@ -146,6 +146,28 @@ difference in New York. Texas, Georgia and Michigan run about 2 percent
 below FNA, and Montana, Tennessee and Ohio about half a percent below. Why
 is not known.
 
+Benefit dollars before March 2023 can include emergency allotments, the
+pandemic supplements paid from April 2020. The Consolidated Appropriations
+Act, 2023 ended them after February 2023 benefits (`docs/sources/nc.md`),
+and some states stopped paying them earlier. Where a state's dollars include
+them, its series falls by 22 to 43 percent in the month they stopped, and
+so does FNA's. That fall is the end of a federal supplement: in the same
+months the counts of persons move by about 1 percent or less, Minnesota's
+April 2023 (down 5.7 percent) aside. In the panel the fall comes between
+February and March 2023 in Maryland, Michigan, New York, Pennsylvania,
+Virginia and Wisconsin, and between March and April 2023 in Hawaii and
+Minnesota, where FNA's figure falls a month later as well. Alabama's
+dollars fall in March 2023 and FNA's in April, so Alabama's March 2023
+carries `fns_benefits_diverge`. Georgia's dollars fall in June 2022,
+Iowa's in April 2022 and Montana's in August 2021. Arizona's, Florida's,
+Missouri's and Tennessee's series start in January 2023, after FNA's
+figure for each had already fallen, so they hold no allotments. Two
+states leave them out. Texas's total excludes supplemental issuance, so
+its January and February 2023 run at 0.63 of FNA's and January to March
+2023 carry `fns_benefits_diverge`. South Dakota's dashboard counts regular
+benefits only, so its July 2021 runs at 0.70 of FNA's. Each state's note,
+`docs/sources/<st>.md`, gives its months.
+
 The guard reads the state's sum, so a missing county trips it only when the
 sum falls below 0.95 of FNA's figure. In the states that run a little above
 FNA, that takes a county holding about 5 to 7 percent of the state's
