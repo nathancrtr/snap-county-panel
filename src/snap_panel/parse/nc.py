@@ -330,7 +330,8 @@ GROUPS = ("not_expedited", "expedited", "all")
 # Two decimals, so a printed percentage can be off its counts by half a hundredth.
 PCT_TOLERANCE = 0.0051
 
-_DATE = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{1,2}), (\d{4})$")
+# The month is spelled out, or cut to three letters ("DEC 13, 2026", the first such title).
+_DATE = re.compile(r"^(" + "|".join(MONTHS + [m[:3] for m in MONTHS]) + r") (\d{1,2}), (\d{4})$")
 _PCT_TEXT = re.compile(r"^\d{1,3}\.\d{2}$")
 _COUNT_TEXT = re.compile(r"^\d+$")
 
@@ -342,7 +343,7 @@ def _week_end(text: str, prefix: str, where: str) -> dt.date:
     m = _DATE.match(text[len(prefix):])
     if not m:
         raise ParseError(f"{where}: no week-ending date in {text!r}")
-    return dt.date(int(m[3]), MONTHS.index(m[1]) + 1, int(m[2]))
+    return dt.date(int(m[3]), [name[:3] for name in MONTHS].index(m[1][:3]) + 1, int(m[2]))
 
 
 @dataclass(frozen=True)

@@ -1,9 +1,11 @@
+import datetime as dt
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 
-from snap_panel.fetch.sd import PAGE_FILTERS, keep_capture, pdf_month, query_body, query_url
+from snap_panel.fetch.sd import PAGE_FILTERS, QUERY_URL, REPORT_URL, fetch_sd, keep_capture, pdf_month, query_body, query_url
 from snap_panel.fetch.wayback import Capture
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.sd import (
@@ -206,3 +208,37 @@ def test_query_body_carries_the_page_filters_and_the_month():
     assert "datetime'2025-07-01T00:00:00'" in text and '"County Name"' in text
     assert "BENEFIT PERIOD" in json.dumps(query_body(None)) and '"County Name"' not in json.dumps(query_body(None))
     assert query_url("2025-07").endswith("querydata?synchronous=true#benefit_period=2025-07")
+
+
+@pytest.mark.parametrize("outage", ["503", "no connection"])
+def test_fetch_carries_on_when_the_wayback_index_is_down(tmp_path, outage):
+    # 2026-12-21: the CDX index answered 503 and the fetch stopped before the dashboard.
+    raw = tmp_path / "data" / "raw"
+    logged = []
+
+    def handler(req):
+        url = str(req.url)
+        if "cdx/search" in url:
+            if outage == "503":
+                return httpx.Response(503)
+            raise httpx.ConnectTimeout("timed out")
+        if url == REPORT_URL:
+            return httpx.Response(200, content=b"{}")
+        assert url == QUERY_URL
+        return httpx.Response(200, content=STATE_QUERY.read_bytes())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    recs = fetch_sd(raw_dir=raw, fetch_date=dt.date(2026, 12, 21), client=client, pause=0, log=logged.append)
+    urls = [r.url for r in recs]
+    assert urls[:2] == [REPORT_URL, query_url("all")] and query_url("2025-07") in urls
+    assert all((tmp_path / r.path).exists() for r in recs)
+    assert any("Wayback captures skipped this run" in m for m in logged)
+
+
+def test_fetch_still_fails_when_the_dashboard_is_down(tmp_path):
+    def handler(req):
+        return httpx.Response(200, content=b"[]") if "cdx/search" in str(req.url) else httpx.Response(500)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_sd(raw_dir=tmp_path / "data" / "raw", fetch_date=dt.date(2026, 12, 21), client=client, pause=0)
