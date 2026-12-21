@@ -15,6 +15,9 @@ release is cut, its pull request renames **Unreleased** to the version.
 
 - The page is at the root of its domain, `snapcountypanel.org/`; links to `snapcountypanel.org/site/` redirect there. Its front page is HTML a reader without JavaScript, a search engine or an agent can read: the home page's heading, coverage, the country's count, every state's row, the data's sentences and the citation, with a schema.org `Dataset` record for dataset search. The site now serves its own `robots.txt` and `sitemap.xml`.
 - Every page has an address of its own: `/state/oh/`, `/notes/az/`, `/unit/il/053/`. Links of the old form, `#/state/oh`, still work and move to the new address. Each state's page and the notes are HTML a reader without JavaScript or a search engine can read, as the front page is; a county's page is drawn by the script, as before.
+- The dictionary's `benefits_usd` and the methods note say where benefit dollars through February 2023 include emergency allotments, the month each state's dollars fall when they stopped, and that Texas's and South Dakota's leave them out.
+- The home page's table of states says why a state has no county counts here and that the states with county data are not a representative sample.
+- The contact address is `nathan@snapcountypanel.org`; `hi@nthncrtr.com` still reaches the same inbox.
 
 ## 2026.12.17
 

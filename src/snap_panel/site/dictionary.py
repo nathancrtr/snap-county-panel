@@ -197,7 +197,7 @@ MEASURES: dict[str, str] = {
     "households": "Households, or cases, receiving SNAP in the month.",
     "persons_adults": _defined("Recipients the source counts as adults: {}, {}, {}; {}.", "persons_adults"),
     "persons_children": _defined("Recipients the source counts as children: {}, {}, {}; {}.", "persons_children"),
-    "benefits_usd": "Benefits issued for the month, in whole dollars. Most states' figures run a little above FNA's cost figure, which appears to be net of benefits returned or expunged; FNA's file does not define it.",
+    "benefits_usd": "Benefits issued for the month, in whole dollars. Most states' figures run a little above FNA's cost figure, which appears to be net of benefits returned or expunged; FNA's file does not define it. Through February 2023 (March 2023 in Hawaii and Minnesota) a state's figure can include emergency allotments, the pandemic supplements paid from March or April 2020, and it falls by a fifth or more in the month they stopped; Texas's and South Dakota's leave them out. The methods note gives each state's month.",
     # components and subsets
     "persons_age_0_4": "Recipients aged 0 to 4.",
     "persons_age_lt5": "Recipients under 5.",

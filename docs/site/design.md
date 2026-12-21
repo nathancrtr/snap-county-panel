@@ -567,7 +567,7 @@ it is for do not open GitHub issues. The form is its own view,
 `#/report` (`site/app.js`, `buildReport`), and asks for the state, the
 county or office, the month, the measure and, in free text, what looks
 wrong. Its button opens the reader's own mail app on a `mailto:` link
-to the contact address, `hi@nthncrtr.com`, with the subject and body
+to the contact address, `nathan@snapcountypanel.org`, with the subject and body
 filled from the fields and the address of the view the number is on
 and the build's hash added (`site/report.js`, which
 `tests/test_site_report.py` runs under Node). Nothing is sent from the
@@ -1352,7 +1352,7 @@ not drawn in the two months in which a county's row is a copy."
     the sentence does not name. Its `links` give where the page's links to
     source files and the methods go on GitHub, and on the deploy that it
     is the deploy (*Links out of the page*, below). The footer also gives the contact address,
-    `hi@nthncrtr.com`, and the link to the report form (*Reporting a
+    `nathan@snapcountypanel.org`, and the link to the report form (*Reporting a
     number*). The citation and the license are printed there only, on the
     home page too.
 - **Segments.** A state's `after_series_break` months are a new series,
