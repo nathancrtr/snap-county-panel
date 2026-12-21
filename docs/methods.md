@@ -270,7 +270,7 @@ quirk the parser handles.
 | Montana | 56 counties | 2017-07 to 2026-10 | 0.998 | 3 of 83 |
 | New Jersey | 21 counties | 2023-01 to 2026-08 | 0.971 | 10 of 44 |
 | New York | 58 districts | 2002-01 to 2026-09 | 1.000 | 0 of 83 |
-| North Carolina | 100 counties | 2023-01 to 2026-10 | 1.003 | 1 of 44 |
+| North Carolina | 100 counties | 2023-01 to 2026-11 | 1.003 | 1 of 44 |
 | Ohio | 86 units | 2025-01 to 2026-10 | 0.961 | 20 of 20 |
 | Oregon | 36 counties | 2025-08 to 2026-10 | none | 13 of 13 |
 | Pennsylvania | 67 counties | 2023-01 to 2026-10 | 1.009 | 9 of 44 |
