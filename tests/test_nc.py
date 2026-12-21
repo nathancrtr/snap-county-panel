@@ -22,7 +22,7 @@ from snap_panel.fetch.nc import (
     week_from_label,
 )
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.nc import parse_abawd, parse_caseload, parse_timeliness, parse_timeliness_lines, pdf_lines
+from snap_panel.parse.nc import TITLE_PREFIX, _pdf_report, _week_end, parse_abawd, parse_caseload, parse_timeliness, parse_timeliness_lines, pdf_lines
 
 FIX = Path(__file__).parent / "fixtures"
 NC = FIX / "nc"
@@ -595,8 +595,18 @@ def test_week_labels():
     assert week_from_label("December 29 - January 04 2026", 2025) == (dt.date(2025, 12, 29), dt.date(2026, 1, 4))
     assert week_from_label("July 28 - August 3", 2025) == (dt.date(2025, 7, 28), dt.date(2025, 8, 3))
     assert week_from_label("September 7 - September 13", 2026) == (dt.date(2026, 9, 7), dt.date(2026, 9, 13))
-    with pytest.raises(RuntimeError, match="not 'Month D"):
-        week_from_label("Dec 21 - 27", 2020)
+    # As the index printed it on 2026-12-21.
+    assert week_from_label("November 30 December 6", 2026) == (dt.date(2026, 11, 30), dt.date(2026, 12, 6))
+    for label in ("Dec 21 - 27", "November 30December 6", "November 30 - 6", "November 30"):
+        with pytest.raises(RuntimeError, match="not 'Month D"):
+            week_from_label(label, 2026)
+
+
+def test_a_label_without_its_hyphen_is_still_held_to_a_week():
+    html = TIMELINESS_INDEX.read_text(encoding="utf-8")
+    assert discover_weeks(html.replace(">July 28 - August 3<", ">July 28 August 3<")) == discover_weeks(html)
+    with pytest.raises(RuntimeError, match="not a Monday-to-Sunday week"):
+        discover_weeks(html.replace(">July 28 - August 3<", ">July 28 August 4<"))
 
 
 def test_week_that_is_not_seven_days_rejected():
@@ -609,6 +619,18 @@ def test_two_files_for_one_week_rejected():
     page = TIMELINESS_INDEX.read_text(encoding="utf-8").replace(">July 21 - July 27<", ">July 28 - August 3<")
     with pytest.raises(RuntimeError, match="two files"):
         discover_weeks(page)
+
+
+def test_report_title_with_a_three_letter_month():
+    # The report for December 7 to 13, 2026 is titled "... FOR THE WEEK ENDING DEC 13, 2026".
+    assert _week_end(TITLE_PREFIX + "DEC 13, 2026", TITLE_PREFIX, "page 1") == dt.date(2026, 12, 13)
+    for date in ("DECE 13, 2026", "DEC. 13, 2026", "DEC 13", "XYZ 13, 2026"):
+        with pytest.raises(ParseError, match="no week-ending date"):
+            _week_end(TITLE_PREFIX + date, TITLE_PREFIX, "page 1")
+    # The county pages and the summary page both carry the date.
+    pages = pdf_lines(JUL12.read_bytes())
+    short = [[line.replace("ENDING JULY 12", "ENDING JUL 12") for line in page] for page in pages]
+    assert short != pages and _pdf_report(short) == _pdf_report(pages)
 
 
 def test_served_name_requires_content_disposition():

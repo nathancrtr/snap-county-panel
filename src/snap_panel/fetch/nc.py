@@ -67,7 +67,9 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 _LINK = re.compile(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
 _PANEL = re.compile(r'<div id="Tab-(\d{4})-\d+"')
 # "July 28 - August 3", "December 29 - January 04 2026"; the year, when printed, is the end's.
-_WEEK = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{1,2}) - (" + "|".join(MONTHS) + r") (\d{1,2})(?: (\d{4}))?$")
+# The labels are typed by hand: "November 30 December 6" (2026) has no hyphen. The two dates are
+# still both there, and discover_weeks holds every week to Monday through Sunday.
+_WEEK = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{1,2}) (?:- )?(" + "|".join(MONTHS) + r") (\d{1,2})(?: (\d{4}))?$")
 
 
 def _text(fragment: str) -> str:
@@ -91,7 +93,7 @@ def week_from_label(label: str, panel_year: int) -> tuple[dt.date, dt.date]:
     """(start, end) for an index label such as "December 29 - January 04 2026"."""
     m = _WEEK.match(label)
     if not m:
-        raise RuntimeError(f"NC timeliness label {label!r} is not 'Month D - Month D [YYYY]'")
+        raise RuntimeError(f"NC timeliness label {label!r} is not 'Month D - Month D [YYYY]', with or without the hyphen")
     end_year = int(m[5]) if m[5] else panel_year
     start_month, end_month = MONTHS.index(m[1]) + 1, MONTHS.index(m[3]) + 1
     start_year = end_year - 1 if start_month > end_month else end_year

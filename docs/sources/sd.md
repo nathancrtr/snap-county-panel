@@ -125,7 +125,9 @@ and statewide dashboard queries of the 2026-10-15 pull.
 - **What is fetched.** `fetch sd` archives the Wayback CDX listing and every
   200 capture of `<YYYY>/<Month>.pdf` from January 2023: 39 PDFs, January
   2023 to March 2026, one capture each (Wayback holds one digest per month,
-  so no PDF was ever revised), 5.6 MB, each dated by its capture. It then
+  so no PDF was ever revised), 5.6 MB, each dated by its capture. When
+  the listing cannot be read (a 503 on 2026-12-21), the captures are left for the next
+  run and the fetch goes on. It then
   pulls the dashboard: the report definition (`modelsAndExploration.json`,
   which carries `LastRefreshTime` and the county page's two filters), one
   statewide query grouped by benefit month, which lists the months, and one

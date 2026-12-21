@@ -206,10 +206,17 @@ def fetch_sd(
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        records = archive_captures(
-            SOURCE_ID, WAYBACK_PREFIX, since=FIRST_PDF_MONTH[:4], keep=keep_capture, check=PDF,
-            raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,
-        )
+        # Wayback's CDX index answers 503 now and then (2026-12-21, as for Indiana). Its captures
+        # are history, and the dashboard is the series, so a listing that cannot be read is logged
+        # and left for the next run rather than costing this one its dashboard pull.
+        records = []
+        try:
+            records += archive_captures(
+                SOURCE_ID, WAYBACK_PREFIX, since=FIRST_PDF_MONTH[:4], keep=keep_capture, check=PDF,
+                raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause, log=log,
+            )
+        except (httpx.HTTPStatusError, httpx.TransportError) as e:
+            log(f"{SOURCE_ID}: Wayback captures skipped this run: {e}")
         records += fetch_dashboard(raw_dir=raw_dir, fetch_date=fetch_date, client=client, pause=pause / 2, log=log)
         return records
     finally:

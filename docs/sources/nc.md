@@ -147,7 +147,9 @@ Assigned` and `StateTotal`; the timeliness reports end with `All Counties`.
   to 5 pages).
 - Index labels are hand-typed: `December 29 - January 04 2026` appears under both 2025
   and 2026; February 3 to 9, 2025 is labeled `January 3 - January 9`; some labels omit
-  the year; one contains `&nbsp;`. The mislinked December 1 to 7, 2025 entry above.
+  the year; one contains `&nbsp;`; November 30 to December 6, 2026 has no hyphen
+  (`November 30 December 6`, seen 2026-12-21), which `fetch nc` accepts. The
+  report for December 7 to 13, 2026 cuts the month in its title (`DEC 13, 2026`). The mislinked December 1 to 7, 2025 entry above.
 - The July 7 to 13, 2025 xlsx is published with a `Detailed Data` sheet of 16,736
   application-level rows (application id, county, application, interview and
   disposition dates, expedite indicator, disposition including denials and
