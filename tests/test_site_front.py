@@ -525,3 +525,62 @@ def test_a_path_that_is_not_a_pages_is_refused():
             front.compose(TEMPLATE, path=bad, title=None, head="", main="", footer="")
     for good in ("/", "/state/oh/", "/notes/ca_flows/"):
         assert f'path === "{good}"' in front.compose(TEMPLATE, path=good, title=None, head="", main="", footer="")
+
+
+def _months_back(n, end=(2026, 10)):
+    y, m = end
+    out = []
+    for _ in range(n):
+        out.append(f"{y}-{m:02d}")
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return out
+
+
+def test_a_units_page_prints_every_month_not_the_scripts_first_24():
+    # The drawn table shows 24 months and a button for the rest; the copy holds every one.
+    months = _months_back(30)
+    u = json.loads(json.dumps(HAMILTON))
+    u["months"] = [{"month": m, "measure": "persons", "value": 80_000 + i, "archive_path": OH_FILES[0]["path"]} for i, m in enumerate(months)]
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    section = page.split('id="months"', 1)[1].split("</section>", 1)[0]
+    assert section.count("<tr>") == 1 + 30
+    text, _, _ = _read(page)
+    assert "May 2024 80,029" in text and text.index("October 2026 80,000") < text.index("May 2024 80,029")
+
+
+def test_a_units_page_opens_on_the_measure_its_data_names():
+    u = json.loads(json.dumps(HAMILTON))
+    u["page"]["opens_on"] = "households"
+    u["page"]["by_measure"]["households"] = {"sentence": "41,207 households in Hamilton County received SNAP in October 2026. More."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    assert '<meta name="description" content="41,207 households in Hamilton County received SNAP in October 2026.">' in _head(page)
+    assert "<b>41,207</b> households" in page and "83,364 people" not in page
+
+
+def test_the_files_once_sentence_links_its_file_on_github():
+    u = json.loads(json.dumps(HAMILTON))
+    u["page"]["files_once"] = {"paths": [OH_FILES[0]["path"]],
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+    _, _, links = _read(front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF))
+    assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf" in links
+
+
+def test_a_flows_panel_prints_every_month_and_a_negative_count_with_a_true_minus():
+    s = json.loads(json.dumps(OH_STATE))
+    months = _months_back(30)
+    s["mechanism"][0]["rows"] = [{"period": m, "period_end": None, "values": {"applications": -40_312 if i == 0 else 1_000 + i, "approval_rate_pct": None}}
+                                 for i, m in enumerate(reversed(months))]
+    page = front.flows_page(TEMPLATE, s, MANIFEST, CFF)
+    section = page.split('id="oh_flows"', 1)[1].split("</section>", 1)[0]
+    assert section.count("<tr>") == 1 + 30
+    text, _, _ = _read(page)
+    # The oldest month is there, its negative count printed as d3's ",d" prints it.
+    assert "May 2024 −40,312" in text and "-40,312" not in text
+
+
+def test_the_script_titles_and_bolds_a_units_page_as_the_copy_does():
+    # The drawn page replaces the copy's title and answer, so the two must agree or the title
+    # changes under the reader when the script runs.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert "return `${page.title}, ${page.state}`;" in app.split("function buildUnit", 1)[1].split("\nfunction ", 1)[0]
+    assert f"const FIGURE = /{front.FIGURE.pattern}/;" in app

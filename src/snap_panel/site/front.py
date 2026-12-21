@@ -56,7 +56,8 @@ def _e(s: object) -> str:
 
 
 def fmt_int(v: int | None) -> str:
-    return "—" if v is None else f"{v:,}"
+    """As site/format.js fmtInt (d3's ",d"): thousands separators, a true minus sign."""
+    return "—" if v is None else f"{v:,}".replace("-", "−")
 
 
 def fmt_pct(v: float | None) -> str:
