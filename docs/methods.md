@@ -146,6 +146,35 @@ difference in New York. Texas, Georgia and Michigan run about 2 percent
 below FNA, and Montana, Tennessee and Ohio about half a percent below. Why
 is not known.
 
+Benefit dollars through February 2023 can include emergency allotments,
+the pandemic supplements paid from March or April 2020. The Consolidated
+Appropriations Act, 2023 ended them after February 2023 benefits
+(`docs/sources/nc.md`), and some states stopped paying them earlier. Where
+a state's dollars include them, its series falls by 22 to 43 percent in the
+month they stopped. FNA's figure falls with it, by 24 to 54 percent, except
+in New York, where it falls over two months (12 and 9 percent). The fall is
+the end of a federal supplement: in the same months the count of persons
+moves by about 1 percent or less, except Minnesota's April 2023 (down 5.7
+percent) and Montana's August 2021 (down 2.2 percent, as in the months on
+either side). Georgia, which prints no count of persons, moves 0.1 percent
+in households. In the panel the fall comes between February and March 2023
+in Maryland, Michigan, New York, Pennsylvania, Virginia and Wisconsin, and
+between March and April 2023 in Hawaii and Minnesota, where FNA's figure
+falls a month later as well, so those two states' March 2023 dollars still
+hold allotments. Alabama's dollars fall in March 2023 and FNA's in April,
+so Alabama's March 2023 carries `fns_benefits_diverge`. Georgia's dollars
+fall in June 2022, Iowa's in April 2022 and Montana's in August 2021.
+Arizona's, Florida's, Missouri's and Tennessee's series, and Indiana's
+statewide row, start in January 2023, after FNA's figure for each had
+already fallen, so they hold no allotments. Two states leave them out.
+Texas's total excludes supplemental issuance, so its January and February
+2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
+at 0.946, carries the flag for Texas's ordinary shortfall, as several months
+of 2024 do. South Dakota's dashboard counts regular benefits only, so its
+July 2021 runs at 0.70 of FNA's. The notes on Alabama, Iowa, Maryland,
+Minnesota, Pennsylvania, South Dakota, Texas, Virginia and Wisconsin, and
+`docs/notes/ny-benefits-gap.md` for New York, say more.
+
 The guard reads the state's sum, so a missing county trips it only when the
 sum falls below 0.95 of FNA's figure. In the states that run a little above
 FNA, that takes a county holding about 5 to 7 percent of the state's

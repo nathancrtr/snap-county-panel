@@ -28,7 +28,7 @@ SITE_NAME = "SNAP County Panel"
 TITLE = f"<title>{SITE_NAME}</title>"
 
 # The page's contact address, as site/report.js prints it (tests/test_site_front.py holds the two equal).
-CONTACT = "hi@nthncrtr.com"
+CONTACT = "nathan@snapcountypanel.org"
 
 # Where a download is served, under the page's root.
 DATA = "/data/site/"

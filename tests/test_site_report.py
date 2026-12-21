@@ -72,15 +72,15 @@ def test_a_message_with_nothing_chosen_says_so_and_a_state_without_an_id_prints_
 
 
 def test_the_mailto_url_is_percent_encoded_with_crlf_line_breaks():
-    url = js('r.mailtoURL("hi@nthncrtr.com", {subject: "a b&c", body: "one\\ntwo"})')
-    assert url == "mailto:hi@nthncrtr.com?subject=a%20b%26c&body=one%0D%0Atwo"
+    url = js('r.mailtoURL("nathan@snapcountypanel.org", {subject: "a b&c", body: "one\\ntwo"})')
+    assert url == "mailto:nathan@snapcountypanel.org?subject=a%20b%26c&body=one%0D%0Atwo"
 
 
 def test_what_the_reader_typed_survives_the_round_trip():
     text = "Doña Ana: 1+1=3? 50% #wrong & more\r\nsecond line\nthird"
-    url = js(f'r.mailtoURL("hi@nthncrtr.com", {{subject: "Doña Ana & Cook", body: {json.dumps(text)}}})')
+    url = js(f'r.mailtoURL("nathan@snapcountypanel.org", {{subject: "Doña Ana & Cook", body: {json.dumps(text)}}})')
     to, fields = decode(url)
-    assert to == "hi@nthncrtr.com"
+    assert to == "nathan@snapcountypanel.org"
     assert set(fields) == {"subject", "body"}
     assert fields["subject"] == "Doña Ana & Cook"
     assert fields["body"] == "Doña Ana: 1+1=3? 50% #wrong & more\r\nsecond line\r\nthird"
@@ -89,7 +89,7 @@ def test_what_the_reader_typed_survives_the_round_trip():
 
 
 def test_a_lone_surrogate_from_a_paste_does_not_stop_the_email():
-    url = js(r'r.mailtoURL("hi@nthncrtr.com", {subject: "s", body: "a\ud800b"})')
+    url = js(r'r.mailtoURL("nathan@snapcountypanel.org", {subject: "s", body: "a\ud800b"})')
     assert decode(url)[1]["body"] == "a�b"
 
 

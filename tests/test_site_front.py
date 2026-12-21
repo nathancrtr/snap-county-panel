@@ -114,7 +114,7 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
               "34 states with county data.", "35,812,049", "−13.4%", "645,376", "−11.9%", "0.0%",
               "The whole dataset is one file.", "Download panel.parquet (31.4 MB).",
               "Cite as: Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
-              "Questions: hi@nthncrtr.com.", "FNA's counts as of November 13, 2026."):
+              "Questions: nathan@snapcountypanel.org.", "FNA's counts as of November 13, 2026."):
         assert s in text, s
     # The states with a page first, each linked to it; a name is escaped, never markup.
     assert text.index("Alabama") < text.index("New York") < text.index("Wyoming <b>")

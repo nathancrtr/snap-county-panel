@@ -2413,7 +2413,10 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     assert home["opening"].endswith("Each state's and county's month table links the archived files its counts were read from, and every "
                                     f"state's total is checked against the count of {FNA_FULL}.")
     assert home["states_caption"] == ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
-                                      "and the change to that month.")
+                                      "and the change to that month. A state whose row says state total only has no county counts "
+                                      "here: most such states publish substate figures once a year or less, and a few publish monthly "
+                                      "ones that are archived but not yet read. The states with county data hold most of the country's "
+                                      "participants, but they are not a representative sample of states.")
     # The tile map's key names its heading and the month its sparklines start.
     assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
     # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
