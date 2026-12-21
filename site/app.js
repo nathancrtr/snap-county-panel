@@ -692,7 +692,8 @@ function buildUnit(ctx, { s, u }, main) {
       filesOnce(once, (p) => fetched.get(p)), months.some((r) => r.files.length) ? archiveLine() : null, table),
     page.facts.length ? h("section", { class: "sec", id: "facts" },
       h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text))))) : null);
-  return page.title;
+  // The row's name and its state, as many counties share a name (site/front.py unit_title).
+  return `${page.title}, ${page.state}`;
 }
 
 // --- notes on the numbers -------------------------------------------------------------------

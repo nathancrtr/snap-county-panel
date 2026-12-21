@@ -364,19 +364,146 @@ def test_404_is_the_template_with_nothing_written_in():
     assert '<div class="prerendered"></div>' in page and '<footer id="footer" class="site-footer"></footer>' in page
 
 
+def _files():
+    al = {**STATE, "source_id": "al", "name": "Alabama", "flows": None, "units": []}
+    ny = {**OH_STATE, "source_id": "ny", "name": "New York", "flows": None,
+          "units": [{"source_unit_id": "ny:nyc"}, {"source_unit_id": "ny:albany"}]}
+    oh = {**OH_STATE}
+    return {"national.json": {"home": {**NATIONAL["home"], "states": [*NATIONAL["home"]["states"], _state("Ohio", "oh", 1_222_425)]}},
+            "notes.json": NOTES, "states/al.json": al, "states/ny.json": ny, "states/oh.json": oh,
+            "units/ny/nyc.json": {**HAMILTON, "source_unit_id": "ny:nyc"}, "units/ny/albany.json": {**HAMILTON, "source_unit_id": "ny:albany"},
+            "units/oh/hamilton.json": HAMILTON}
+
+
 def test_every_page_has_a_file_and_the_sitemap_names_all_but_404():
-    files = {"national.json": NATIONAL, "notes.json": NOTES, "states/al.json": {**STATE, "source_id": "al", "name": "Alabama"},
-             "states/ny.json": {**STATE, "source_id": "ny", "name": "New York"}}
+    files = _files()
     pages = front.site_pages(TEMPLATE, files, MANIFEST, CFF)
     assert sorted(pages) == ["404.html", "index.html", "notes/index.html", "notes/oh/index.html",
-                             "state/al/index.html", "state/ny/index.html"]
+                             "state/al/index.html", "state/ny/index.html", "state/oh/flows/index.html", "state/oh/index.html",
+                             "unit/ny/albany/index.html", "unit/ny/nyc/index.html", "unit/oh/hamilton/index.html"]
     assert "<title>New York · SNAP County Panel</title>" in pages["state/ny/index.html"]
+    assert 'if (path === "/unit/ny/albany/" && !oldHash' in pages["unit/ny/albany/index.html"]
     xml = front.sitemap_xml(CFF, front.sitemap_paths(pages))
     locs = [line.strip() for line in xml.splitlines() if "<loc>" in line]
-    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc></url>" for p in ("", "state/al/", "state/ny/", "notes/", "notes/oh/")]
+    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc></url>" for p in
+                    ("", "state/al/", "state/ny/", "unit/ny/nyc/", "unit/ny/albany/", "state/oh/", "state/oh/flows/",
+                     "unit/oh/hamilton/", "notes/", "notes/oh/")]
     # A state the home table gives a page and the build has no file for stops the build.
     with pytest.raises(front.FrontPageError, match="states/ny.json"):
         front.site_pages(TEMPLATE, {k: v for k, v in files.items() if k != "states/ny.json"}, MANIFEST, CFF)
+    # So does a row the state lists with no file of its own.
+    with pytest.raises(front.FrontPageError, match="units/ny/albany.json"):
+        front.site_pages(TEMPLATE, {k: v for k, v in files.items() if k != "units/ny/albany.json"}, MANIFEST, CFF)
+    # And a row whose id would need escaping in its address.
+    odd = {**files, "states/ny.json": {**files["states/ny.json"], "units": [{"source_unit_id": "ny:no caseworker"}]},
+           "units/ny/no caseworker.json": HAMILTON}
+    with pytest.raises(front.FrontPageError, match="ny:no caseworker"):
+        front.site_pages(TEMPLATE, odd, MANIFEST, CFF)
+
+
+# A county's page: Ohio's state file gives the fetched files the row's months name, and the
+# row's own file its months and sentences. One month has no households, one a note, one two files.
+OH_FILES = [{"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PAMS October 2026.pdf",
+             "fetched_text": "Fetched on November 2, 2026"},
+            {"path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf", "name": "PAMS September 2026.pdf",
+             "fetched_text": "Fetched on October 5, 2026"}]
+OH_STATE = {**STATE,
+            "page": {**STATE["page"], "files": OH_FILES},
+            "units": [{"source_unit_id": "oh:hamilton"}],
+            "flows": {"title": "Applications and closures in Ohio", "link": "Applications and closures in Ohio",
+                      "intro": "These charts are for Ohio as a whole.", "waiver_sentence": None,
+                      "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month", "labels": {"applications": "Applications", "approval_rate_pct": "Approved, share"},
+                                  "note": "From the state's monthly report.", "note_anchor": "oh-flows", "not_drawn": None,
+                                  "row_notes": {"2026-09": ["Two offices did not report"]}, "marks": []},
+                                 {"id": "oh_weeks", "title": "Timeliness in Ohio, by week", "labels": {"on_time_pct": "On time"},
+                                  "note": "Each week is placed at its last day.", "note_anchor": "oh-weeks", "not_drawn": "Weeks before July are not drawn.",
+                                  "row_notes": {}, "marks": []}]},
+            "mechanism": [{"id": "oh_flows", "period": "month", "series": ["applications"], "table": ["approval_rate_pct"],
+                           "rows": [{"period": "2026-09", "period_end": None, "values": {"applications": 41_022, "approval_rate_pct": 62.25}},
+                                    {"period": "2026-10", "period_end": None, "values": {"applications": None, "approval_rate_pct": 60.0}}]},
+                          {"id": "oh_weeks", "period": "week", "series": ["on_time_pct"], "table": [],
+                           "rows": [{"period": "2026-W45", "period_end": "2026-11-08", "values": {"on_time_pct": 96.95}}]}]}
+HAMILTON = {
+    "source_unit_id": "oh:hamilton",
+    "months": [{"month": "2026-09", "measure": "persons", "value": 83_000, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
+               {"month": "2026-09", "measure": "households", "value": None, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
+               {"month": "2026-10", "measure": "persons", "value": 83_364, "archive_path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf"},
+               {"month": "2026-10", "measure": "households", "value": 41_207, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"}],
+    "page": {"title": "Hamilton County", "state": "Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
+             "measures": [{"key": "persons", "label": "People"}, {"key": "households", "label": "Households"}],
+             "by_measure": {"persons": {"sentence": "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. "
+                                                    "Across Ohio the changes over the same months were −12.0 and −13.0 percent."}},
+             "source_sentence": "From the county caseload summary.", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
+             "months_note": "Counts are for the month benefits were issued.", "month_notes": {"2026-09": ["Issued late"]},
+             "files_once": None, "facts": [{"label": "County FIPS code", "text": "39061"}]},
+}
+MANIFEST_ARCHIVE = {**MANIFEST, "links": {**MANIFEST["links"], "archive": "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/"}}
+
+
+def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_from():
+    page = front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    assert not any(m in page for m in front.MARKERS)
+    head = _head(page)
+    # Many counties share a name, so the title gives the state.
+    assert "<title>Hamilton County, Ohio · SNAP County Panel</title>" in head
+    assert '<link rel="canonical" href="https://snapcountypanel.org/unit/oh/hamilton/">' in head
+    assert ('<meta name="description" content="83,364 people in Hamilton County received SNAP in October 2026, '
+            '10.3 percent of residents.">') in head
+    assert 'if (path === "/unit/oh/hamilton/" && !oldHash' in page
+    text, _, links = _read(page)
+    for s in ("All states / Ohio / Hamilton County", "Includes Cincinnati <b>",
+              "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. Across Ohio",
+              "From the county caseload summary. Notes on Ohio's numbers.",
+              "Month by month Counts are for the month benefits were issued.",
+              "Month People Households Notes Source file",
+              # Newest first; a month with two files lists both behind their count, in path order as
+              # the script sorts them; no count is a dash.
+              "October 2026 83,364 41,207 2 files PAMS September 2026.pdf PAMS October 2026.pdf",
+              "September 2026 83,000 — Issued late PAMS September 2026.pdf",
+              "County FIPS code 39061"):
+        assert s in text, s
+    assert text.index("October 2026 83,364") < text.index("September 2026 83,000")
+    assert "Includes Cincinnati &lt;b&gt;" in page
+    # The answer's figures are bold, but not in the sentence about the state.
+    assert "<b>83,364</b> people" in page and "<b>10.3 percent</b>" in page and "<b>12.0" not in page
+    # Each file links the archive on GitHub at the build's commit, its name escaped, its fetch date its title.
+    href = "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"
+    assert href in links
+    assert 'title="PAMS October 2026.pdf. Fetched on November 2, 2026"' in page
+    for h in ("/", "/state/oh/", "/notes/oh/"):
+        assert h in links, h
+
+
+def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_archive_address_unlinked():
+    u = json.loads(json.dumps(HAMILTON))
+    u["page"]["files_once"] = {"paths": ["data/raw/oh/2026-11-02/PAMS October 2026.pdf"],
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST, CFF)
+    text, _, links = _read(page)
+    assert "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026." in text
+    assert "Month People Households Notes October 2026" in text and "Source file" not in text
+    # MANIFEST gives no archive address: the name is printed and links nowhere.
+    assert not any(h and "PAMS" in h for h in links)
+
+
+def test_a_states_applications_and_closures_print_every_panels_table():
+    page = front.flows_page(TEMPLATE, OH_STATE, MANIFEST, CFF)
+    head = _head(page)
+    assert "<title>Applications and closures in Ohio · SNAP County Panel</title>" in head
+    assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/flows/">' in head
+    assert ('<meta name="description" content="Applications and closures in Ohio: Applications in Ohio, by month; '
+            'Timeliness in Ohio, by week.">') in head
+    assert 'if (path === "/state/oh/flows/" && !oldHash' in page
+    text, _, links = _read(page)
+    for s in ("All states / Ohio / Applications and closures in Ohio", "These charts are for Ohio as a whole.",
+              "Applications in Ohio, by month From the state's monthly report. Notes on Ohio's numbers.",
+              # Newest first; a share to one decimal as toFixed rounds it; no count is a dash.
+              "Month Applications Approved, share Notes October 2026 — 60.0% September 2026 41,022 62.3% Two offices did not report",
+              "Week ending On time Notes November 8, 2026 97.0%", "Weeks before July are not drawn.",
+              "Ohio Notes on Ohio's numbers"):
+        assert s in text, s
+    for h in ("/state/oh/", "/notes/oh/", "/notes/oh/?chart=oh-flows", "/notes/oh/?chart=oh-weeks"):
+        assert h in links, h
 
 
 def test_a_template_whose_title_is_not_the_pages_is_refused():
@@ -398,3 +525,62 @@ def test_a_path_that_is_not_a_pages_is_refused():
             front.compose(TEMPLATE, path=bad, title=None, head="", main="", footer="")
     for good in ("/", "/state/oh/", "/notes/ca_flows/"):
         assert f'path === "{good}"' in front.compose(TEMPLATE, path=good, title=None, head="", main="", footer="")
+
+
+def _months_back(n, end=(2026, 10)):
+    y, m = end
+    out = []
+    for _ in range(n):
+        out.append(f"{y}-{m:02d}")
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return out
+
+
+def test_a_units_page_prints_every_month_not_the_scripts_first_24():
+    # The drawn table shows 24 months and a button for the rest; the copy holds every one.
+    months = _months_back(30)
+    u = json.loads(json.dumps(HAMILTON))
+    u["months"] = [{"month": m, "measure": "persons", "value": 80_000 + i, "archive_path": OH_FILES[0]["path"]} for i, m in enumerate(months)]
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    section = page.split('id="months"', 1)[1].split("</section>", 1)[0]
+    assert section.count("<tr>") == 1 + 30
+    text, _, _ = _read(page)
+    assert "May 2024 80,029" in text and text.index("October 2026 80,000") < text.index("May 2024 80,029")
+
+
+def test_a_units_page_opens_on_the_measure_its_data_names():
+    u = json.loads(json.dumps(HAMILTON))
+    u["page"]["opens_on"] = "households"
+    u["page"]["by_measure"]["households"] = {"sentence": "41,207 households in Hamilton County received SNAP in October 2026. More."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    assert '<meta name="description" content="41,207 households in Hamilton County received SNAP in October 2026.">' in _head(page)
+    assert "<b>41,207</b> households" in page and "83,364 people" not in page
+
+
+def test_the_files_once_sentence_links_its_file_on_github():
+    u = json.loads(json.dumps(HAMILTON))
+    u["page"]["files_once"] = {"paths": [OH_FILES[0]["path"]],
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+    _, _, links = _read(front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF))
+    assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf" in links
+
+
+def test_a_flows_panel_prints_every_month_and_a_negative_count_with_a_true_minus():
+    s = json.loads(json.dumps(OH_STATE))
+    months = _months_back(30)
+    s["mechanism"][0]["rows"] = [{"period": m, "period_end": None, "values": {"applications": -40_312 if i == 0 else 1_000 + i, "approval_rate_pct": None}}
+                                 for i, m in enumerate(reversed(months))]
+    page = front.flows_page(TEMPLATE, s, MANIFEST, CFF)
+    section = page.split('id="oh_flows"', 1)[1].split("</section>", 1)[0]
+    assert section.count("<tr>") == 1 + 30
+    text, _, _ = _read(page)
+    # The oldest month is there, its negative count printed as d3's ",d" prints it.
+    assert "May 2024 −40,312" in text and "-40,312" not in text
+
+
+def test_the_script_titles_and_bolds_a_units_page_as_the_copy_does():
+    # The drawn page replaces the copy's title and answer, so the two must agree or the title
+    # changes under the reader when the script runs.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert "return `${page.title}, ${page.state}`;" in app.split("function buildUnit", 1)[1].split("\nfunction ", 1)[0]
+    assert f"const FIGURE = /{front.FIGURE.pattern}/;" in app

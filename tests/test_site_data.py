@@ -1083,7 +1083,14 @@ def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_w
     assert f'if (path === "/state/{st}/"' in state_page and re.search(f'<link rel="canonical" href="https://[^"/]+/state/{st}/">', state_page)
     assert (html / "notes" / "index.html").exists() and (html / "notes" / notes["states"][0]["anchor"] / "index.html").exists()
     pages = sorted(html.rglob("index.html"))
-    assert len(pages) == 2 + sum(1 for r in national["home"]["states"] if r.get("source_id")) + len(notes["states"])
+    # And one for each county or office and each state's applications and closures (2026-12-21).
+    paged = [json.loads((good / "states" / f"{r['source_id']}.json").read_text(encoding="utf-8"))
+             for r in national["home"]["states"] if r.get("source_id")]
+    units = sum(len(s["units"]) for s in paged)
+    assert units > 2000 and units == len(list((html / "unit").rglob("index.html")))
+    assert len(pages) == 2 + len(paged) + len(notes["states"]) + units + sum(1 for s in paged if s.get("flows"))
+    unit = next((html / "unit").rglob("index.html")).read_text(encoding="utf-8")
+    assert "<h2>Month by month</h2>" in unit and re.search(r'<link rel="canonical" href="https://[^"/]+/unit/[a-z]{2}/[a-z0-9_-]+/">', unit)
     assert all("<!-- static:" not in p.read_text(encoding="utf-8") for p in pages)
     assert "<!-- static:" not in (html / "404.html").read_text(encoding="utf-8")
     assert (html / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == len(pages)

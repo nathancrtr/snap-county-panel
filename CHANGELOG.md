@@ -14,11 +14,12 @@ release is cut, its pull request renames **Unreleased** to the version.
 ## Unreleased
 
 - The page is at the root of its domain, `snapcountypanel.org/`; links to `snapcountypanel.org/site/` redirect there. Its front page is HTML a reader without JavaScript, a search engine or an agent can read: the home page's heading, coverage, the country's count, every state's row, the data's sentences and the citation, with a schema.org `Dataset` record for dataset search. The site now serves its own `robots.txt` and `sitemap.xml`.
-- Every page has an address of its own: `/state/oh/`, `/notes/az/`, `/unit/il/053/`. Links of the old form, `#/state/oh`, still work and move to the new address. Each state's page and the notes are HTML a reader without JavaScript or a search engine can read, as the front page is; a county's page is drawn by the script, as before.
+- Every page has an address of its own: `/state/oh/`, `/notes/az/`, `/unit/il/053/`. Links of the old form, `#/state/oh`, still work and move to the new address. Each state's page and the notes are HTML a reader without JavaScript or a search engine can read, as the front page is.
 - The dataset has a DOI, [10.5281/zenodo.25365777](https://doi.org/10.5281/zenodo.25365777), which the page's cite line and `CITATION.cff` give in place of the repository's address; the README gives the data's and the code's DOIs.
 - The dictionary's `benefits_usd` and the methods note say where benefit dollars through February 2023 include emergency allotments, the month each state's dollars fall when they stopped, and that Texas's and South Dakota's leave them out.
 - The home page's table of states says why a state has no county counts here and that the states with county data are not a representative sample.
 - The contact address is `nathan@snapcountypanel.org`
+- Each county's and office's page, and each state's page of applications and closures, is HTML a reader without JavaScript, a search engine or an agent can read, with every month of its table and the source file each was read from, and the sitemap names them all. They answered 404 before, and only the script drew them. A county page's title gives its state.
 
 ## 2026.12.17
 

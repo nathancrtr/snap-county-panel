@@ -9,8 +9,9 @@ then open http://localhost:8765/. Each page has a path of its own since 2026-12-
 
 - the build's data/site/html/ at the root (the pages written as HTML by `snap-panel site
   data`), and site/ beside it (the page's scripts, styles and fonts); an address of neither
-  (a county's page) answers with data/site/html/404.html, the page's shell, under status 404,
-  as Cloudflare's `not_found_handling: 404-page` does, and the script draws the page;
+  (the report form, or a page that does not exist) answers with data/site/html/404.html, the
+  page's shell, under status 404, as Cloudflare's `not_found_handling: 404-page` does, and the
+  script draws the page or Not found;
 - the checkout's data/site/, data/raw/ and docs/ at their own paths, so the page reads its
   data and links the archived files and the methods beside it (site/links.js);
 - /site/ and everything under it redirected to the root, as the deploy's _redirects does;

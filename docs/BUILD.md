@@ -62,7 +62,8 @@ python3 scripts/serve.py           # http://127.0.0.1:8765/
 ```
 
 Then open <http://127.0.0.1:8765/>. `scripts/serve.py` serves the build's
-`data/site/html/` (the home, state and notes pages written as HTML, the
+`data/site/html/` (every page but the report form written as HTML: the
+home, state, county and office, applications and closures, and notes pages; the
 page's shell `404.html`, `robots.txt` and `sitemap.xml`) and `site/` at the
 root, the checkout's `data/site/`, `data/raw/` and `docs/` at their own
 paths, and the shell under 404 at any other address, where the script draws
