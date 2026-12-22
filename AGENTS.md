@@ -424,8 +424,8 @@ state's applications and closures (*Decision (2026-12-21)*).
   its members listed in the crosswalk module. Do not allocate it across
   counties in the panel; that is an analysis choice.
 - The double read (`docs/validation/double-read.md`) has a language model
-  read the candidate pages of the PDFs the parsers use (ten states so far,
-  in reports to September 2026; issue #42 holds the rest), without seeing
+  read the candidate pages of the PDFs the parsers use (all fifteen states with county counts in PDFs,
+  2026-12-22; issue #42 holds the pages it could not compare), without seeing
   their output, and counts county-month agreement with the parsers. It is a measurement of
   the parsers, not a second source: the parser's value is the panel's, a
   disagreement is never a parser defect until a person has opened the page,
