@@ -55,7 +55,7 @@ fetch that found it, which is an upper bound.
 | Kansas | 35 | 1 to 22 days; months have been posted while still under way. |
 | Louisiana | 35 | The SFY files are re-saved up to 22 days after their newest month, and the closures report sometimes before that month ends (−18 to 22 days). |
 | Massachusetts | 70 | The note gives three to eight weeks; 12 to 65 days over October 2025 to September 2026. |
-| Maine | 30 | 2 to 13 days, by the `Last-Modified` dates of the 45 reports to September 2026 (`docs/sources/me.md`, section 5; a hand import records no header). The page saved on 2026-12-09 listed no October report, 39 days after that month ended, which this value reports as overdue. |
+| Maine | 30 | 2 to 13 days, by the `Last-Modified` dates of the reports to September 2026, except February and March 2024's, which appear to be later replacements (`docs/sources/me.md`, sections 5 and 6; a hand import records no header). The page saved on 2026-12-09 listed no October report, 39 days after that month ended, which this value reports as overdue. |
 | Maryland | 45 | Each fiscal-year edition is reissued 9 to 31 days after its newest month (45 once, June 2023). |
 | Michigan | 45 | The listing's posting dates for 2026 run 9 to 34 days; November 2025 took 59. |
 | Minnesota | 60 | No reliable posting is on file. Two months is the usual for a monthly state workbook, and it reports the current stall: the page still links March 2026. |

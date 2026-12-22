@@ -28,9 +28,10 @@ library, and all 765 county-months are there.
   about 4 percent is in both.
 - **No series break.** The report's layout changes several times and its
   column names in May 2026, and no count steps with them. The largest step
-  against FNA is June 2026, when persons fall 2.0 percent here, by about the
-  same share in every county, and rise 0.6 percent in FNA's; by August the
-  ratio is back where it was (1.057).
+  against FNA is June 2026, when persons fall 2.0 percent here, with falls of
+  0.6 to 3.5 percent in every county, and rise 0.6 percent in FNA's. The
+  persons ratio goes from 1.056 in April to 1.067 in May, 1.038 in June and
+  1.057 in August.
 - **Dollars run about 4 percent above FNA** (median 1.041), with spikes: July
   2023 at 1.611 and June 2024 at 1.670 carry `fns_benefits_diverge`. January
   2024's include replacement benefits, unevenly by county (§6).
@@ -208,7 +209,8 @@ There are two layout eras, plus variants:
 - **Run dates:** usually the 1st to 5th of the following month. The exception
   is February 2024, whose run date is "Mar 29, 2024".
 - **Upload timing:** the files' Last-Modified dates fall between the 2nd and
-  the 13th of the following month.
+  the 13th of the following month, except those of February and March 2024,
+  which are dated 13 May 2024 and appear to be replacements (§6).
 - **Wayback** was not needed for coverage. The CDX query
   `http://web.archive.org/cdx/search/cdx?url=maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/&matchType=prefix&collapse=urlkey&output=json&filter=original:.*[Gg][Ee][Oo].*`
   returned 118 distinct URLs. Their captures date from 2020 to 2025 and

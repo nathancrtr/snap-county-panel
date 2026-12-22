@@ -593,8 +593,8 @@ carries `fns_gap`. The report does not define a case or an individual, and
 the cause is unconfirmed. The two agree on the direction since the baseline:
 from July 2025 to September 2026 persons fall 14.1 percent in the state's
 count and 13.7 percent in FNA's. The largest step between them is in June
-2026, when the state's persons fall 2.0 percent, by about the same share in
-every county, and FNA's rise 0.6 percent. Its 17 units are the 16 counties and County
+2026, when the state's persons fall 2.0 percent, with falls of 0.6 to 3.5
+percent in every county, and FNA's rise 0.6 percent. Its 17 units are the 16 counties and County
 Unknown, a row of 9 to 117 persons that names no county. Dollars run about 4
 percent above FNA's in the median month and far above in a few. July 2023
 (1.61 of FNA's figure) and June 2024 (1.67) carry `fns_benefits_diverge`,

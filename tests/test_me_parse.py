@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from snap_panel import cli
+from snap_panel import cli, paths
+from snap_panel.commands import _util, me as me_command  # imported before a test patches paths.RAW_DIR, or they would keep the patched one
 from snap_panel.fetch.archive import archive_bytes
 from snap_panel.fetch.me import FILES_BASE, INDEX_FILENAME, INDEX_URL, reports_by_month
 from snap_panel.parse import me
@@ -244,9 +245,9 @@ def test_parse_me_reads_the_archive(tmp_path, monkeypatch, capsys):
     from snap_panel.parse import common
 
     raw = tmp_path / "data" / "raw"
-    for mod in ("snap_panel.paths", "snap_panel.commands.me", "snap_panel.commands._util"):
-        monkeypatch.setattr(f"{mod}.RAW_DIR", raw, raising=False)
-        monkeypatch.setattr(f"{mod}.REPO_ROOT", tmp_path, raising=False)
+    for mod in (paths, me_command, _util):
+        monkeypatch.setattr(mod, "RAW_DIR", raw, raising=False)
+        monkeypatch.setattr(mod, "REPO_ROOT", tmp_path, raising=False)
     monkeypatch.setattr("snap_panel.fetch.me.FIRST_MONTH", "2026-09")
     written = {}
     monkeypatch.setattr(common, "write_interim", lambda source_id, rows: written.setdefault(source_id, rows) and tmp_path / "me.parquet")
