@@ -20,7 +20,7 @@ Burlington, Camden, Cumberland and Mercer dip in other months too: by 2.5 to 4.5
 percent in February 2024, 4 to 6 in April 2025 and 3 to 4 in April 2026, on persons and
 households, with no other county more than 2.5 percent low. They fall by 3.5 to 5 percent into
 September 2026 too, the newest month, and no other county falls by more than 2.7. Those months
-carry no flag.
+carry no flag: July 2025 is marked because every change on the page is measured from it.
 
 **May 2026** (decided 2026-12-22). Table 7 prints fewer adults beside more households and more
 children. The state's adults go from 447,388 in April to 432,344 and then 428,977 in June,
@@ -30,7 +30,9 @@ percent, except Cape May (0.2). FNA's persons are 775,119, 773,170 and 754,543 i
 months, so they fall in June, when the state's households do. The adults may be counted at a
 later date than the households, or some may be missing; the report does not say. `persons` and
 `persons_adults` for May 2026 carry `doubtful_value` in the other 20 counties and on NJ TOTAL,
-and are kept as printed.
+and are kept as printed. The counts of people 60 and over and of people with disabilities show the
+same pattern more weakly (each is 2.6 to 2.9 percent low against households, compared with the
+mean of April and June) and are not marked.
 
 `parse/nj.py` names NJ TOTAL's persons for both months and stops if a reissued report prints
 another figure.

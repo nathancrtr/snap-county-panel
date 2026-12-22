@@ -23,7 +23,8 @@ nineteen of the twenty and households in a different nineteen, because two cells
 in all three reports that print the month. Henderson has 4,059 persons (3,842 in May) beside
 3,090 households (1,967 in May), and Montgomery has 8,340 households (9,446 in May) beside
 30,668 persons (20,532 in May). The values are kept as printed. The report explains neither the
-jump nor the two cells.
+jump nor the two cells. The two cells, which other figures contradict, carry the twenty
+counties' `unexplained_spike` and not `doubtful_value`.
 
 **Sumner County, February 2023** (decided 2026-12-22). All three reports that print the month
 give Sumner 5,374 households, between 6,267 in January and 6,320 in March, while its persons

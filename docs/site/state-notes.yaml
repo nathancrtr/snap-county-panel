@@ -460,7 +460,7 @@ mn:
     persons: [{between: [1.6, 3.6], side: below}]
     households: [{between: [1.2, "3.0"], side: below}]
   event_words:
-    doubtful_value: "In four stretches from July 2023 to March 2026, cases move between neighboring counties of southwest Minnesota while the area's total hardly changes. Lincoln County, or from September 2025 Redwood County, loses about half to two-thirds of its people from one month to the next, and Murray, Pipestone and Rock Counties gain them. The state does not say why. Counted together with Lyon County, the five give a steady figure."
+    doubtful_value: "In four stretches from July 2023 to March 2026, cases move between neighboring counties of southwest Minnesota while the area's total hardly changes. Lincoln County in each stretch, and Redwood County from September 2025, lose about half to two-thirds of their people from one month to the next, and Murray, Pipestone and Rock Counties gain them. The state does not say why. Counted together with Lyon County, the five give a steady figure."
   notes_omit: [series, includes-state-funded]
   not_places:
     "mn:88": "not a county; a caseload a tribe administers, which overlaps county lines"

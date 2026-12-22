@@ -343,7 +343,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     # would then lose the hurricanes. When Georgia gets a page, change this entry and that handling
     # together. The dictionary's gloss (site/dictionary.py FLAGS) names both states.
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
-    "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
+    "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty."),
     "doubtful_value": ("A figure in doubt", "The figure is shown as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's notes say why."),
     "series_break": ("A new series begins", None),
     "component_mismatch": ("The printed total differs from the sum of its parts", None),

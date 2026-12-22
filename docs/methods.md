@@ -648,8 +648,8 @@ from January 2023 to March 2026, while dollars agree within 0.8 percent
 from September 2023 on, apart from April and May 2024. The cause is unconfirmed. Two joint county agencies and three
 tribal units have no single county. In 18 months between July 2023 and March
 2026, cases move between Lincoln, Murray, Pipestone, Redwood and Rock
-Counties while the area's total holds steady; the rows that move carry
-`doubtful_value`.
+Counties while the area's total holds steady; the counties that move carry
+`doubtful_value` through each of the four stretches.
 
 **Mississippi** matches FNA to within 0.1 percent in every month.
 
@@ -673,8 +673,8 @@ printed 5 is read as withheld and flagged `suppressed`; none so far.
 **New Jersey** runs 2 to 8 percent above FNA from January to April 2023 and
 in July 2023 and June 2024, and within 2 percent in most other months; from
 mid-2024 it is mostly below FNA, by up to 3.2 percent (May 2026). The cause is unconfirmed.
-Eight counties fall by about 4 to 6 percent in July 2025 alone and carry
-`unexplained_spike`, so no change from July 2025 is printed for them or for
+Eight counties fall by about 4 to 6 percent in July 2025, are back in August
+(four of them dip in a few other months too), and carry `unexplained_spike`, so no change from July 2025 is printed for them or for
 the state. In May 2026 adults fall while households and children rise, and
 adults and persons carry `doubtful_value` everywhere but Cape May County.
 

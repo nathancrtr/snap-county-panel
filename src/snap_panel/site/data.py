@@ -694,9 +694,9 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
                                pages.unfiled_months(raw_of.get(uid, []), "persons"))
         # No change for a row where the state's own is not printed, and the state's reason for it,
         # unless the reason is an event only some rows carry (New Jersey's July 2025): then a row
-        # without it keeps its change, as on the page, and a row with it says the state's reason.
+        # without it keeps its change, or its own reason for having none, as on the page.
         change, why = pages.change_or_reason(ends, base, latest) if latest else (None, headline["state_change_reason"])
-        if headline["state_change_pct"] is None and (why is not None or not partly_of["persons"] & {base, latest}):
+        if headline["state_change_pct"] is None and not partly_of["persons"] & {base, latest}:
             change, why = None, headline["state_change_reason"]
         pop = population.get(uid) if is_place else None
         rec_u = {

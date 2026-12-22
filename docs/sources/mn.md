@@ -29,7 +29,9 @@ September, and Rock from 667 to 889; Lincoln goes from 233 in September to 99 in
 
 A stretch is the months in which Lincoln's or Redwood's share of the six counties' persons is
 15 percent or more under its median over the series. The counties marked are those whose persons
-moved by more than 5 percent into it; Lyon moves by about 4 at most and is not marked. All
+moved by more than 5 percent into it; Lyon moves by about 4 at most and is not marked. A county is
+marked for the whole stretch, so Lincoln's January to March 2026 rows are marked though its share
+is back at its median. All
 three measures carry `doubtful_value` and are kept as printed (`parse/mn.py` `SHIFTED`, which
 names each count and stops the parse if a workbook prints another). July 2025, the baseline, is
 in none of the stretches. The last one runs to the newest month in the archive, when Redwood
