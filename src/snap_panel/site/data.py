@@ -92,10 +92,12 @@ import polars as pl
 from snap_panel.clock import LOST_FLOOR, clock_month
 from snap_panel.periods import BAD_END_FLAGS, PRE_MONTHS, STEP_FROM, STEP_TO
 from snap_panel.units import members_table, unit_population
+from snap_panel.crosswalk.cities import City
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
+from snap_panel.site.finder import build_finder
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
 from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, flag_phrase, page_name
 
@@ -158,6 +160,11 @@ class Inputs:
     # The panel's state sources left out of `state_fips` and everything built from it: source_id ->
     # the reason (`no_page`).
     no_page: dict[str, str] = field(default_factory=dict)
+    # For the home page's finder (site/finder.py): the Census's cities, docs/site/finder.yaml and
+    # the outlines of `site geo`'s us-places.json. None where a test builds a site without one.
+    cities: list[City] | None = None
+    finder: dict | None = None
+    outlines: dict[str, dict] = field(default_factory=dict)
 
 
 def no_page(panel: pl.DataFrame, sources: list[str]) -> dict[str, str]:
@@ -1248,6 +1255,14 @@ def _feature_name(name: str, ids: list[str]) -> str:
     return " / ".join(DISPLAY_NAMES[u][1] if u in DISPLAY_NAMES and p == DISPLAY_NAMES[u][0] else p for p, u in zip(parts, ids))
 
 
+def _coverage(inp: Inputs, st: str, measure: str) -> list[dict]:
+    """The runs of months a source has county counts of a measure for (`pages.coverage_runs`)."""
+    units = inp.panel.filter((pl.col("source_id") == st) & (pl.col("measure") == measure) & ~pl.col("flags").list.contains(STATE_TOTAL))
+    months = _state_months(units, measure)
+    held = {m for m, x in months.items() if x.value is not None}
+    return pages.coverage_runs({m for m in held if "partial_month" not in months[m].flags}, held)
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -1262,9 +1277,20 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
+        no_page_of = no_page_sources(inp)
         no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
-                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_sources(inp).items()}
-        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
+                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_of.items()}
+        home = pages.build_home(national, states, shape, files, of, no_page=no_page)
+        for row in home["states"]:
+            st = row["source_id"] or next((s for s, n in no_page_of.items() if n["state_fips"] == row["state_fips"]), None)
+            row["coverage"] = _coverage(inp, st, row["measure"] if row["source_id"] else "households") if st else []
+        # A month some of whose counties are missing has a ratio and is not compared (`fns_partial`).
+        compared = pl.concat([t.filter((pl.col("measure") == "persons") & pl.col("ratio").is_not_null()
+                                       & pl.col("gap_flag").ne_missing("fns_partial")).select("ratio")
+                              for st, t in sorted(inp.reconciliation.items()) if st in inp.state_fips])
+        within = compared.filter((pl.col("ratio") - 1).abs() <= pages.TOLERANCE_PCT / 100).height
+        home["agreement"] = {"within": within, "months": compared.height, "text": pages.agreement_sentence(within, compared.height)}
+        return pages.checked(home, "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 
@@ -1312,6 +1338,15 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     if set(states) == set(inp.state_fips):
         docs = [files[f"states/{st}.json"] for st in states]
         files["search.json"] = build_search(national, docs, inp.built_from)
+        if inp.finder is not None:
+            try:
+                files |= build_finder(home=national["home"], state_docs={d["source_id"]: d for d in docs},
+                                      unit_docs={rel: d for rel, d in files.items() if rel.startswith("units/")}, state_fips=inp.state_fips,
+                                      no_page={s["state_fips"]: st for st, s in no_page_sources(inp).items()}, panel=inp.panel,
+                                      county_names=inp.county_names, archive_paths=inp.archive_paths, cities=inp.cities or [],
+                                      config=inp.finder, outlines=inp.outlines, built_from=inp.built_from)
+            except pages.PageError as e:
+                raise SiteDataError(str(e)) from None
         files["known-issues.json"] = build_known_issues(docs, files["dictionary.json"], inp.notes, inp.known_issues, inp.built_from)
         try:
             flags = flags_on_the_pages(docs, [d for rel, d in files.items() if rel.startswith("units/")])

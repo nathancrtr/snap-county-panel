@@ -17,6 +17,7 @@ uv run snap-panel fetch fns   # archive the FNA page and files under data/raw/
 uv run snap-panel parse fns   # -> data/interim/fns_state_monthly.parquet
 uv run snap-panel fetch ny    # data.ny.gov caseload CSV + metadata
 uv run snap-panel fetch census  # Census county codes for the crosswalk
+uv run snap-panel fetch census-cities  # Census population estimates for cities and towns, by county, for the home page's finder; `site data` reads the newest copy
 uv run snap-panel parse ny    # -> data/interim/ny.parquet
 uv run snap-panel fetch sc && uv run snap-panel parse sc   # South Carolina monthly PDFs
 uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload PDFs
@@ -55,8 +56,8 @@ uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayba
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
 uv run python scripts/compare_fns_county.py [st ...]   # each state's county counts against FNA's January and July county file (needs parse fns-county and build); prints the counties persistently more than 10 percent off; writes nothing
-uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/; needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
-uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
+uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/, and on a full run the home page's national map (us.json, us-places.json); needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```

@@ -1,0 +1,6 @@
+{
+  "from_archive": "data/raw/census_popest_city/2026-12-22/sub-est2025.csv",
+  "raw_sha256": "e3508f5201465913476d4ddf91740f191f7977c9f2614a2a7e30b5fd22027934",
+  "fetch_date": "2026-12-22",
+  "filter": "header plus the city, town and county-part rows of 14 named places, and their counties' rows"
+}
