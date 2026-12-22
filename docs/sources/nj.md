@@ -7,6 +7,34 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 Reconciled 2026-10-07; the facts below were decided 2026-10-12. New Jersey runs 2 to 8%
 above FNA in early 2023 and 0 to 3% below from mid-2024.
 
+**July 2025** (decided 2026-12-22). Eight counties fall in July 2025 and are back in August:
+Burlington, Camden, Cumberland, Mercer, Middlesex, Monmouth, Morris and Passaic. Against the
+mean of June and August, their households are 3.8 to 5.9 percent low and their persons 3.7 to
+6.0 percent; no other county is more than 1.2 percent off on either. The state goes from
+810,939 persons to 793,116 and back to 812,966, and FNA's count does not dip. The report gives
+no reason. Every July 2025 row of the eight carries `unexplained_spike`, and the values are
+kept as printed. July 2025 is the baseline, so the page prints no change from it for the eight
+or for the state; the other 13 counties keep theirs. NJ TOTAL does not carry the flag.
+
+Burlington, Camden, Cumberland and Mercer dip in other months too: by 2.5 to 4.5
+percent in February 2024, 4 to 6 in April 2025 and 3 to 4 in April 2026, on persons and
+households, with no other county more than 2.5 percent low. They fall by 3.5 to 5 percent into
+September 2026 too, the newest month, and no other county falls by more than 2.7. Those months
+carry no flag.
+
+**May 2026** (decided 2026-12-22). Table 7 prints fewer adults beside more households and more
+children. The state's adults go from 447,388 in April to 432,344 and then 428,977 in June,
+while its households go from 412,019 to 417,336 to 402,893, so adults per household fall from
+1.086 to 1.036 and return to 1.065. Adults per household fall in every county, by 1.5 to 8.4
+percent, except Cape May (0.2). FNA's persons are 775,119, 773,170 and 754,543 in the three
+months, so they fall in June, when the state's households do. The adults may be counted at a
+later date than the households, or some may be missing; the report does not say. `persons` and
+`persons_adults` for May 2026 carry `doubtful_value` in the other 20 counties and on NJ TOTAL,
+and are kept as printed.
+
+`parse/nj.py` names NJ TOTAL's persons for both months and stops if a reissued report prints
+another figure.
+
 ## 1. Index and file discovery
 
 - Index: https://nj.gov/humanservices/dfd/news/reports/cps.shtml ("DFD Current Program Statistics", linked from https://nj.gov/humanservices/dfd/news/reports/). It lists 66 PDFs from January 2021 to June 2026. An older archive, 2007–2020, is linked at https://nj.gov/humanservices/dfd/news/reports/cps_archives.shtml (link only; not opened).
@@ -85,7 +113,8 @@ Table 7 header verbatim: "NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, A
 - **Flags.** `state_total` on NJ TOTAL; `component_mismatch` if a measure
   differs from the county sum (never set: the 21 counties equal NJ TOTAL for
   all seven measures in all 43 months); `suppressed` for a blank cell (none
-  seen). No new flags.
+  seen); `unexplained_spike` and `doubtful_value` in the two months named
+  under *In brief*.
 - **Refusals.** `ParseError` for: no page or more than one page with the
   Table 7 title; a changed page header, title or any of the three column
   header lines; the title month disagreeing with the chart caption or the

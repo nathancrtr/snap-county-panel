@@ -692,9 +692,12 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         p_latest = at_latest[0] if at_latest else None
         ends = _unit_page_rows({m: cell for m, cell in ((base, at_base), (latest, at_latest)) if cell is not None}, persons,
                                pages.unfiled_months(raw_of.get(uid, []), "persons"))
-        # No change for a row where the state's own is not printed, and the state's reason for it.
-        change, why = (pages.change_or_reason(ends, base, latest) if headline["state_change_pct"] is not None
-                       else (None, headline["state_change_reason"]))
+        # No change for a row where the state's own is not printed, and the state's reason for it,
+        # unless the reason is an event only some rows carry (New Jersey's July 2025): then a row
+        # without it keeps its change, as on the page, and a row with it says the state's reason.
+        change, why = pages.change_or_reason(ends, base, latest) if latest else (None, headline["state_change_reason"])
+        if headline["state_change_pct"] is None and (why is not None or not partly_of["persons"] & {base, latest}):
+            change, why = None, headline["state_change_reason"]
         pop = population.get(uid) if is_place else None
         rec_u = {
             "source_unit_id": uid,
@@ -711,7 +714,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "persons_latest": p_latest,
             "change_pct": change,
             "change_reason": why,
-            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "deviation_pts": change - headline["state_change_pct"] if None not in (change, headline["state_change_pct"]) else None,
             "population_2025": pop,
             "rate_base": ratio(p_base, pop),
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
@@ -814,7 +817,7 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
             "persons_latest": p_latest,
             "change_pct": change,
             "change_reason": why,
-            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "deviation_pts": change - headline["state_change_pct"] if None not in (change, headline["state_change_pct"]) else None,
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
             "flags_latest": sorted({x for f in flags if f for x in f}),
         })

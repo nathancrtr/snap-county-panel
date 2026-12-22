@@ -57,7 +57,7 @@ FIELDS: dict[str, str] = {
     "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
-    "deviation_pts": "The change less the state's change, in percentage points.",
+    "deviation_pts": "The change less the state's change, in percentage points; null where either is null.",
     "small": "True when persons at the base are under 500, the analysis design's dispersion threshold.",
     # The mechanism panels (docs/site/design.md, *Applications and closures*; site/mechanism.py).
     "mechanism": "A state file's mechanism panels, in the order the page draws them; empty for a state with none (only Louisiana, California and North Carolina have them).",
@@ -101,9 +101,10 @@ FLAGS: dict[str, tuple[str, str]] = {
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
-    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025)."),
+    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025, and in eight New Jersey counties, July 2025)."),
     "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
-    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a row holding another row's figures, a figure on the wrong line, a count printed as zero that is missing, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
+    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a row holding another row's figures, a figure on the wrong line, a count printed as zero that is missing, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null."),
+    "doubtful_value": ("event", "The figure is kept as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's note says why. So far: Sumner County's households in Tennessee's February 2023; Hawaii's September 2021 households, in the Hawaii Branch; the division of Maryland's persons among its 24 jurisdictions in August and September 2023; five counties of southwest Minnesota in 18 months from July 2023 to March 2026, when cases moved between them; and New Jersey's persons and adults in May 2026, in every county but Cape May. A statewide row that sums such a figure carries it too."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
     "state_funds_in_benefits": ("event", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the federal funding lapse. The report does not say how much of it is in each county."),

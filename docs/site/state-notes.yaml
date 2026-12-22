@@ -267,6 +267,8 @@ hi:
   ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, January and July 2024, and September 2026, 3.8 percent below FNA's first figure on both."
   series: "The Maui Branch covers Maui and Kalawao counties and is drawn as one area. From May 2020 to March 2023 the average household is about 4 percent smaller and two household categories are nearly empty, which looks like a change in how households were counted; no file says so. May and June 2021 and June 2026 have no count."
   rows: {one: branch, many: branches}
+  event_words:
+    doubtful_value: "The Hawaii Branch's count of households for September 2021 looks too low. The summary prints far fewer households on cash assistance than the branch had in the months on either side, with about as many people in them, and exchanging two digits of that figure would make the state's count of households equal FNA's."
   ratio_words: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent of it except in September 2023, January and July 2024 and September 2026. In September 2023 its count of people is 5.0 percent below FNA's and its count of households 3.4 percent below. Its count rose that month in every branch, and FNA's figures for September are close to Hawaii's for October; neither source says why. In September 2026 both counts are 3.8 percent below FNA's first figures, which rise about 3 percent from August while the state's fall by under 1 percent. FNA's counts of people and of households for July 2024 are its own July 2023 figures printed again."
   ratio_check:
     persons: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07", "2026-09"]}, {is: 5.0, side: below, months: ["2023-09"]}, {is: 3.8, side: below, months: ["2026-09"]}]
@@ -416,6 +418,8 @@ md:
   source: "24 jurisdictions, the 23 counties and Baltimore City, from the Department of Human Services' monthly statistical report."
   ratio: "Maryland's count equals FNA's to within four persons in most months. July 2023, August 2023 and November 2025 are off by over 2 percent, and the cause is unconfirmed."
   series: null
+  event_words:
+    doubtful_value: "In August and September 2023 the report's count of people falls in Baltimore City and rises in most of the counties, and both return in October 2023, while the city's counts of households, children and older people hold steady. The report seems to count some people in the wrong place, and the right figures are not known. The state's total is not affected."
   source_words: "23 counties and Baltimore City, from the Department of Human Services' monthly statistical report."
   ratio_words: "Maryland's count equals FNA's to within four persons in most months. The cause of the three months over 2 percent apart is unconfirmed."
   short:
@@ -455,6 +459,8 @@ mn:
   ratio_check:
     persons: [{between: [1.6, 3.6], side: below}]
     households: [{between: [1.2, "3.0"], side: below}]
+  event_words:
+    doubtful_value: "In four stretches from July 2023 to March 2026, cases move between neighboring counties of southwest Minnesota while the area's total hardly changes. Lincoln County, or from September 2025 Redwood County, loses about half to two-thirds of its people from one month to the next, and Murray, Pipestone and Rock Counties gain them. The state does not say why. Counted together with Lyon County, the five give a steady figure."
   notes_omit: [series, includes-state-funded]
   not_places:
     "mn:88": "not a county; a caseload a tribe administers, which overlaps county lines"
@@ -542,6 +548,9 @@ nj:
   source: "21 counties, from the Division of Family Development's monthly Current Program Statistics."
   ratio: "New Jersey runs 2 to 8 percent above FNA's from January to April 2023, in July 2023 and in June 2024, and on households in June 2023 too; within 2 percent in most other months; and 2 to 3 percent below on people in April and July 2025 and April, May and September 2026."
   series: null
+  event_words:
+    unexplained_spike: "Counts in Burlington, Camden, Cumberland, Mercer, Middlesex, Monmouth, Morris and Passaic Counties fall in July 2025 and return in August 2025, while the other counties' and FNA's count for the state hold steady. July 2025 is the month the pages measure change from, so they print no change from it for these counties or for New Jersey."
+    doubtful_value: "In May 2026 the count of adults falls while households and children rise, in the same table. FNA's count of people for the state falls a month later, in June 2026, as the state's households do. The table may count adults on a later date than households, or leave some out. Only Cape May County's figures show no sign of it."
   ratio_words: "New Jersey's count is within 2 percent of FNA's in most months. Of the months over 2 percent apart, those in 2023 and June 2024 are above FNA's and those in 2025 and 2026 are below it."
   ratio_check:
     persons: [{within: 2, share: most}, {beyond: 2, side: above, months: ["2023-01", "2023-02", "2023-03", "2023-04", "2023-07", "2024-06"]}, {beyond: 2, side: below, months: ["2025-04", "2025-07", "2026-04", "2026-05"]}]
@@ -663,6 +672,7 @@ tn:
   ratio_check:
     both: [{upto: 0.1, share: most}, {beyond: 2, side: above, months: ["2023-06", "2023-07", "2024-11", "2024-12", "2025-01", "2025-02", "2025-10"]}, {upto: 10.2}, {is: 10.1, side: above, months: ["2023-07"]}, {between: [1.5, 2.8], side: below, from: "2024-03", to: "2024-10"}]
   event_words:
+    doubtful_value: "Sumner County's count of households for February 2023 looks too low. It falls sharply for that month alone while the county's people and benefit dollars hold steady, and the state's count of households, which matches FNA's closely in the months on either side, is below it by about as much."
     unexplained_spike: "Benefit dollars jump by about half in Benton, Cheatham, Decatur, Dickson, Giles, Hardin, Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson, Stewart and Wayne Counties, and fall back in July 2023. People and households jump with them, except that the report shows no such jump for people in Henderson County or for households in Montgomery County."
   short:
     persons: &tn_short

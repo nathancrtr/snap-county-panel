@@ -122,8 +122,8 @@ def test_cents_round_half_up_and_are_flagged(rows24):
     assert whole.value == 3391979 and whole.flags == ()
     down = _one(rows24, "md:24001", "benefits_usd", "2023-07")
     assert down.value == 2283413 and down.flags == ("cents_rounded",)
-    # Counts carry no flag.
-    assert all(r.flags == () for r in rows24 if r.measure != "benefits_usd" and r.source_unit_id != STATE_UNIT_ID)
+    # Counts carry no flag but the two months' persons that are in doubt.
+    assert all(r.flags == (("doubtful_value",) if (r.measure, r.month) in {("persons", "2023-08"), ("persons", "2023-09")} else ()) for r in rows24 if r.measure != "benefits_usd" and r.source_unit_id != STATE_UNIT_ID)
 
 
 def test_a_half_cent_rounds_up_from_an_even_dollar(rows27):
@@ -649,3 +649,20 @@ def test_state_funds_footnote_for_an_unnamed_month_rejected(pages27):
     assert code == "FSP2-20"
     with pytest.raises(ParseError, match="speaks of state funds for a month STATE_FUNDS does not name"):
         _pages(_edit(pages27, dollars, code, "*September 2026 includes $1,000,000 in state funds. FSP2-20"), sfy=2027, through="2026-10")
+
+
+def test_two_months_persons_are_in_doubt_in_every_jurisdiction(rows24):
+    # Page 19: Baltimore City prints 147,824, 144,718, 137,265 and 152,293 from July to October 2023,
+    # beside 89,698, 90,775, 90,464 and 92,363 cases on page 18.
+    months = ["2023-07", "2023-08", "2023-09", "2023-10"]
+    assert [_one(rows24, "md:24510", "persons", m).value for m in months] == [147824, 144718, 137265, 152293]
+    assert [_one(rows24, "md:24510", "households", m).value for m in months] == [89698, 90775, 90464, 92363]
+    flagged = [r for r in rows24 if "doubtful_value" in r.flags]
+    assert len(flagged) == 48 and {(r.measure, r.month) for r in flagged} == {("persons", "2023-08"), ("persons", "2023-09")}
+    assert STATE_UNIT_ID not in {r.source_unit_id for r in flagged}
+
+
+def test_a_revised_month_in_doubt_stops_the_parse(pages24, monkeypatch):
+    monkeypatch.setitem(md.DOUBTFUL_PERSONS, "2023-09", 137266)
+    with pytest.raises(ParseError, match="Baltimore City prints 137265"):
+        _pages(pages24)

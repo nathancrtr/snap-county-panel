@@ -1169,7 +1169,15 @@ def test_where_only_some_rows_carry_a_jump_or_dip_the_rows_page_says_its_own_and
     assert doc["headline"]["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
     july = {r["month"]: r for r in doc["series"]["persons"]["months"]}["2025-10"]
     assert july["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
-    assert {u["change_reason"] for u in doc["units"]} == {"July 2025 has a one-month jump or dip the source does not explain"}
+    # The file's record for county Three says the state's reason; the two rows without the event keep
+    # their own change, as on the page, with no distance from the state's, which is not printed.
+    units = {u["source_unit_id"]: u for u in doc["units"]}
+    assert (units["ya:003"]["change_pct"], units["ya:003"]["change_reason"]) == (None, "July 2025 has a one-month jump or dip the source does not explain")
+    on_page = {r["source_unit_id"]: r["change_july_pct"] for r in page["rows"]}
+    assert on_page["ya:003"] is None
+    for uid in ("ya:001", "ya:900"):
+        assert units[uid]["change_pct"] is not None and units[uid]["change_pct"] == on_page[uid], uid
+        assert units[uid]["change_reason"] is None and units[uid]["deviation_pts"] is None, uid
     (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
     assert "jump or dip" in event["title"] and "jump or dip" in event["text"]
 
@@ -3284,8 +3292,8 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
     # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
-    # four measures) draw June 2023, May 2025 and July 2025, and twenty of Tennessee's 95 counties
-    # draw June 2023 in two measures. Each has the count chart's sentence over its own months,
+    # four measures) draw June 2023, May 2025 and July 2025, twenty of Tennessee's 95 counties draw
+    # June 2023 in two measures, and eight of New Jersey's 21 draw July 2025 in four. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
     # California's 116 views (58 counties, two measures) also say where the state's line has no
@@ -3310,7 +3318,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "tn": 20 * 2}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "tn": 20 * 2, "nj": 8 * 4}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
@@ -4026,3 +4034,27 @@ def test_going_back_returns_to_where_the_reader_was():
     # The measure control's replaceState keeps the entry's key.
     assert 'history.replaceState(history.state, "", `${ctx.path}/${q}`)' in app
     assert "history.replaceState(null" not in app
+
+
+@real
+def test_a_figure_in_doubt_is_kept_and_said_on_its_row_and_in_the_states_notes(real_site):
+    # Every state whose rows carry `doubtful_value`: the state's notes have their own sentence on it,
+    # the row's month table says so, and the count is still printed.
+    notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
+    said = {st: e for st, s in notes.items() for e in s["events"] if e["id"] == f"{st}-doubtful-value"}
+    assert {st: len(e["months"]) for st, e in said.items()} == {"hi": 1, "md": 2, "mn": 18, "nj": 1, "tn": 1}
+    lincoln = real_site["units/mn/41.json"]
+    row = {r["month"]: r for r in lincoln["paths"]["persons"]}["2025-10"]
+    assert row["value"] == 99 and row["usable"] and row["change_pct"] is not None
+    assert lincoln["page"]["by_measure"]["persons"]["month_notes"]["2025-10"][0] == "This figure is in doubt: other published figures contradict it"
+
+
+@real
+def test_new_jerseys_july_2025_is_no_base_for_the_state_or_the_eight_counties_that_dip(real_site):
+    doc = real_site["states/nj.json"]
+    assert doc["headline"]["state_change_pct"] is None
+    dash = {u["county_name"] for u in doc["units"] if u["change_pct"] is None}
+    assert dash == {f"{n} County" for n in ("Burlington", "Camden", "Cumberland", "Mercer", "Middlesex", "Monmouth", "Morris", "Passaic")}
+    rows = {r["source_unit_id"]: r for r in doc["page"]["by_measure"]["persons"]["rows"]}
+    assert all(rows[u["source_unit_id"]]["change_july_pct"] == u["change_pct"] for u in doc["units"])
+    assert all(r["change_12_pct"] is not None for r in rows.values())

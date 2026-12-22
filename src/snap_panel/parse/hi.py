@@ -72,6 +72,12 @@ FIRST_MONTH to the last month printed that no edition reports gets null
 ABSENT_MONTHS names the three such months (May and June 2021, which no SFY
 2021 file reaches, and June 2026, blank in the last SFY 2026 file), and any
 other month absent, or a named month present, stops the parse.
+
+The Hawaii Branch's households for September 2021, and the STATE row's, which
+sum them, are kept as printed with `doubtful_value` (DOUBTFUL_TOTALS; decided
+2026-12-22): the branch's TANF households print 362 beside 1,972 persons, where
+632 would fit the months beside it and make the state's households equal FNA's.
+A named figure printing anything else stops the parse.
 """
 
 from __future__ import annotations
@@ -151,6 +157,10 @@ DEFECT_CELLS = {
     ("2020-11", "benefits_usd", "MB", "GA"): 14235,
     ("2020-11", "benefits_usd", "STATE", "GA"): 20282,
 }
+# (month, measure, row) -> the TOTAL as printed: kept, and in doubt. The Hawaii Branch's TANF
+# households print 362, most likely 632 with two digits exchanged; its TOTAL and STATE's sum it.
+DOUBTFUL_TOTALS = {("2021-09", "households", "HB"): 26422, ("2021-09", "households", "STATE"): 108417}
+DOUBT_FLAG = "doubtful_value"
 # (sha256, month page) -> why the page is not read. Each is in an edition a later one replaced.
 NOT_READ = {
     ("fa295932b72e47ca5ed4cdf035a6c9d62eba85643176418b8c87eaf429990242", "FEB"):
@@ -587,6 +597,11 @@ def parse_editions(editions: list[Edition], *, county_codes_path: Path | None = 
             for measure in MEASURES:
                 if month in newest:
                     value, f, vintage, sha = tables[measure][code][-1], flags, ed.vintage, ed.sha256
+                    printed = DOUBTFUL_TOTALS.get((month, measure, code))
+                    if printed is not None:
+                        if value != printed:
+                            raise ParseError(f"{ed.name} {month} {measure} row {code}: TOTAL is {value}, and DOUBTFUL_TOTALS names {printed}")
+                        f += (DOUBT_FLAG,)
                 else:
                     value, f, vintage, sha = None, flags + ("not_reported",), cited[month].vintage, cited[month].sha256
                 rows.append(StateRow(STATE_FIPS, fips, unit_id, name, month, measure, value, f, SOURCE_ID, vintage, sha))

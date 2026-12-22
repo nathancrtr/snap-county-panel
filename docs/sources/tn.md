@@ -25,6 +25,13 @@ in all three reports that print the month. Henderson has 4,059 persons (3,842 in
 30,668 persons (20,532 in May). The values are kept as printed. The report explains neither the
 jump nor the two cells.
 
+**Sumner County, February 2023** (decided 2026-12-22). All three reports that print the month
+give Sumner 5,374 households, between 6,267 in January and 6,320 in March, while its persons
+(13,166 in February, 13,125 in March) and its dollars hold steady. The state's households are
+902 below FNA's in February and within 18 of it in January and March, so Sumner's figure looks
+about 900 low. The right figure is printed nowhere. Sumner's households and the state's carry
+`doubtful_value` for the month and are kept as printed (`parse/tn.py` `DOUBTFUL_CELLS`).
+
 ## 1. Index and file discovery
 
 - Index: https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/snap-statistical-information.html , an HTML page listing one "SNAP Participation Report" per month with PDF and (from January 2022) XLSX links.
@@ -93,7 +100,7 @@ Rechecked 2026-12-04 (FNA's file of 2026-12-03): benefit dollars no longer set `
 
 July 2025: 696,791 persons (FNA 696,762), 345,568 households (FNA 345,562), $145,513,480 (FNA $143,500,483, ratio 1.0140). These are the figures in the note's section 4. Persons match FNA to within 0.1% in 24 of the 44 months (exactly in 2) and households in 23 (exactly in 3); the rest fall outside it, 10 persons months and 12 households months by less than 2% and the gap months by more. The persons gaps are two episodes where TN and FNA disagree about the shape of the series, not a steady definitional offset: June and July 2023 (TN 795,059 and 721,295, FNA 751,375 and 654,939), and November 2024 to February 2025 (TN 740,000 against FNA 680,000 to 695,000, ratio about 1.07), with FNA about 2% above TN from March to October 2024. Neither series is smooth through the episodes. June 2023 is in TN's own file: nineteen counties rise 46 to 56% from May (78,675 to 119,264 persons together) and return in July (82,959), while the other 76 fall 3.5%, as FNA's state figure does. In July 2023 the nineteen are back and TN (721,295) is near its August level (714,507), while FNA prints 654,939 between 751,375 and 713,783. From November 2024 to February 2025 TN is flat while FNA's count falls 9.1% in November 2024; TN then falls 7.4% in March 2025 (743,940 to 688,670), in every county, to FNA's level. October 2025 is TN 660,488 against FNA 632,975, and November agrees to 0.01%. FNA's Tennessee count falls 8.3% in October and rises 11.7% in November, and no other state's falls and recovers by as much (the median of the 50 states with an October figure falls 0.7%); TN's own count dips 4.4% and recovers 7.0%. October lay inside the federal shutdown (October 1 to November 12, 2025); the cause of the gap is unconfirmed. Benefits swing in both directions by several percent from month to month (0.93 to 1.38) rather than running at a stable ratio, unlike New York and South Carolina; November 2025 is 1.377 and the adjacent October and December are 0.969 and 0.955, which looks like issuance timing across the shutdown. The cause of any of these is unconfirmed.
 
-**Flags.** `state_total` (on `tn:state`) and `unexplained_spike` (on the twenty counties' June 2023 rows, above). Nothing is suppressed or missing in any file: every cell in every report is a number.
+**Flags.** `state_total` (on `tn:state`) and `unexplained_spike` (on the twenty counties' June 2023 rows, above) and `doubtful_value` (on Sumner County's and the state's households, February 2023, above). Nothing is suppressed or missing in any file: every cell in every report is a number.
 
 **What the parser refuses** (each names the report and sheet, and the row or column where it applies): a workbook with other than one sheet named `Sheet1` or `Table 1`; no `COUNTY` header in the first six rows; month labels not over B, E and H; labels that are not the three consecutive months ending in the report month taken from the file name; changed measure headers; a county not on the Census list, a repeated county, other than 95; a non-numeric, negative or fractional count; the layout below Total (blank, repeated headers, `TOTAL`, nothing more); `Total` and `TOTAL` disagreeing; county sums that differ from Total by 0.5 or more for counts or a dollar for issuance; two reports listing different units.
 
