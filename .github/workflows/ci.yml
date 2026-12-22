@@ -23,4 +23,4 @@ jobs:
       # those tests skip, and a skip here would hide them.
       - run: node --version
       - run: uv sync --locked
-      - run: uv run pytest
+      - run: uv run pytest -n auto

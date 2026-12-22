@@ -25,7 +25,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "pytest-xdist>=3.6",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -36,6 +39,8 @@ packages = ["src/snap_panel"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# How `pytest -n <processes>` shares out the tests (tests/conftest.py); without -n it does nothing.
+addopts = "--dist loadgroup"
 
 [project.scripts]
 snap-panel = "snap_panel.cli:main"

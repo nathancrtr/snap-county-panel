@@ -10,19 +10,16 @@ import pytest
 import yaml
 
 from snap_panel.paths import PANEL_DIR
-from snap_panel.site import commands
 from snap_panel.site.commands import NOTES_PATH
-from snap_panel.site.data import build_site
 from snap_panel.site.pages import PageError, check_claims
 
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 MEASURES = ("persons", "households")
 
 
-@pytest.fixture(scope="module")
-def site():
-    inp = commands.load_inputs()
-    return build_site(inp, sorted(inp.state_fips))
+@pytest.fixture
+def site(real_site):
+    return real_site
 
 
 def _months(doc: dict, measure: str) -> dict[str, dict]:

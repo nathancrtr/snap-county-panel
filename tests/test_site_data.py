@@ -18,7 +18,7 @@ import pytest
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR
-from snap_panel.site import commands
+from snap_panel.site import commands, data
 from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
 from snap_panel.site.data import github_repository, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
@@ -499,15 +499,12 @@ def test_the_coverage_line_counts_the_states_in_the_download_and_says_how_many_h
 
 
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
-def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
-    out = capsys.readouterr().out
-    assert "[ga] skipped: its source has no count of persons; its rows are in panel.parquet and it has no page" in out
-    assert not (tmp_path / "states" / "ga.json").exists() and not (tmp_path / "units" / "ga").exists()
-    georgia = next(j for j in json.loads((tmp_path / "national.json").read_text())["jurisdictions"] if j["state_fips"] == "13")
+def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(real_build, tmp_path, monkeypatch, capsys):
+    assert "[ga] skipped: its source has no count of persons; its rows are in panel.parquet and it has no page" in real_build.out
+    assert not (real_build.dir / "states" / "ga.json").exists() and not (real_build.dir / "units" / "ga").exists()
+    georgia = next(j for j in json.loads((real_build.dir / "national.json").read_text())["jurisdictions"] if j["state_fips"] == "13")
     assert georgia["has_panel_series"] is False and georgia["panel_source_id"] is None
-    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    manifest = json.loads((real_build.dir / "manifest.json").read_text())
     assert "ga" in manifest["built_from"]["sources"] and not any("ga" in f.split("/") or f.endswith("/ga.json") for f in manifest["files"])
     # The manifest names it among the panel's states with no page, with what the download holds
     # (docs/sources/ga.md: 159 counties, October 2019 to June 2026), for the release notes.
@@ -515,16 +512,17 @@ def test_site_data_says_it_skipped_georgia_and_builds_nothing_for_it(tmp_path, m
         "state_fips": "13", "name": "Georgia", "reason": "its source has no count of persons", "counties": 159,
         "measures": ["benefits_usd", "households"], "first_month": "2019-10", "latest_month": "2026-06",
         "county_data": "159 counties' households in the download; no page yet"}}
-    downloaded = pl.read_parquet(tmp_path / "panel.parquet")
+    downloaded = pl.read_parquet(real_build.dir / "panel.parquet")
     assert downloaded.filter(pl.col("source_id") == "ga")["measure"].unique().sort().to_list() == ["benefits_usd", "households"]
     # The home table's row for Georgia is FNA's count, as for any state with no page, and says
     # in words what the download has.
-    home = next(r for r in json.loads((tmp_path / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
+    home = next(r for r in json.loads((real_build.dir / "national.json").read_text())["home"]["states"] if r["name"] == "Georgia")
     assert (home["whose"], home["source_id"], home["places"], home["county_data"]) == (
         "fna", None, 0, "159 counties' households in the download; no page yet")
     # The report form offers those 159 counties by name.
     assert len(home["report"]["units"]) == 159 and all(u["name"] for u in home["report"]["units"])
     # Asked for by name, it is refused with the reason, not reported as missing from the panel.
+    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
     assert commands.cmd_data(argparse.Namespace(state=["ga"])) == 1
     assert "no page is built for: ['ga']" in capsys.readouterr().err
 
@@ -1067,10 +1065,8 @@ def _files(root):
 
 
 @real
-def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_writes_nothing(tmp_path, monkeypatch):
-    good, bad = tmp_path / "good", tmp_path / "bad"
-    monkeypatch.setattr(commands, "SITE_DIR", good)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_writes_nothing(real_build, tmp_path, monkeypatch, capsys):
+    good, bad = real_build.dir, tmp_path / "bad"
     page = (good / "html" / "index.html").read_text(encoding="utf-8")
     national = json.loads((good / "national.json").read_text(encoding="utf-8"))
     assert national["home"]["heading"] in page and '"@type": "Dataset"' in page and "<!-- static:" not in page
@@ -1094,20 +1090,21 @@ def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_w
     assert all("<!-- static:" not in p.read_text(encoding="utf-8") for p in pages)
     assert "<!-- static:" not in (html / "404.html").read_text(encoding="utf-8")
     assert (html / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == len(pages)
-    # A template that has lost a marker stops the build before it writes a file.
+    # A template that has lost a marker stops the build before it writes a file. The documents are
+    # the ones already built; the template is read after them.
+    monkeypatch.setattr(data, "build_site", lambda inp, states: real_build.files)
     template = tmp_path / "index.html"
     template.write_text(commands.TEMPLATE_PATH.read_text(encoding="utf-8").replace("<!-- static:footer -->", ""), encoding="utf-8")
     monkeypatch.setattr(commands, "TEMPLATE_PATH", template)
     monkeypatch.setattr(commands, "SITE_DIR", bad)
     assert commands.cmd_data(argparse.Namespace(state=None)) == 1
+    assert "static:footer" in capsys.readouterr().err
     assert not bad.exists() or not any(bad.rglob("*"))
 
 
 @real
-def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(tmp_path, monkeypatch):
-    full, one = tmp_path / "full", tmp_path / "one"
-    monkeypatch.setattr(commands, "SITE_DIR", full)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(real_build, tmp_path, monkeypatch):
+    full, one = real_build.dir, tmp_path / "one"
     monkeypatch.setattr(commands, "SITE_DIR", one)
     assert commands.cmd_data(argparse.Namespace(state=["sc"])) == 0
     a, b = _files(full), _files(one)
@@ -1204,15 +1201,14 @@ def test_one_changed_cell_moves_exactly_its_numbers(tmp_path):
 
 
 @real
-def test_known_issues_on_the_real_panel():
+def test_known_issues_on_the_real_panel(real_site):
     # Facts from the source notes' reconciliation decisions, not from a build: Ohio's report month
     # is the issuance month; Minnesota's count includes state-funded food; Illinois breaks in
     # July 2025, at the baseline, so its earlier months are the ones not drawn; Texas's change
     # of source in September 2025 and Louisiana's change of agency in October 2025 are no
     # breaks, so both print a change from July 2025; Oregon starts in August 2025; every Ohio
     # month carries fns_gap on persons.
-    inp = commands.load_inputs()
-    site = build_site(inp, sorted(inp.state_fips))
+    site = real_site
     ki = site["known-issues.json"]
     assert [g["id"] for g in ki["general"]] == ["fna-revisions", "funding-lapse", "definitions", "fna-defects", "fna-repeated-month", "dated-month"]
     # FNA's North Dakota October 2025 counts are its own error (parse fns, DEFECT_CELLS): null and
@@ -1236,7 +1232,7 @@ def test_known_issues_on_the_real_panel():
 
 
 @real
-def test_a_source_line_counts_what_the_state_file_holds():
+def test_a_source_line_counts_what_the_state_file_holds(real_site):
     # The number a person wrote at the head of each `source` line is checked
     # against the state file: the units on the map that are one county each. Two lines
     # count otherwise and say so in their words: Missouri's "114 counties and the City of
@@ -1248,13 +1244,11 @@ def test_a_source_line_counts_what_the_state_file_holds():
 
     from snap_panel.site.commands import NOTES_PATH
 
-    inp = commands.load_inputs()
-    national = build_national(inp)
     checked = 0
     for st, n in yaml.safe_load(NOTES_PATH.read_text()).items():
         if not n.get("source"):
             continue
-        doc, _ = build_state(inp, st, national)
+        doc = real_site[f"states/{st}.json"]
         single = sum(1 for u in doc["units"] if u["is_place"] and u["county_fips"])
         places = sum(1 for u in doc["units"] if u["is_place"])
         expected = {"mo": single - 1, "il": places - 1, "va": places}.get(st, single)  # va: Roanoke County carries Salem, so has no county_fips
@@ -1357,42 +1351,53 @@ def test_an_unglossed_panel_column_is_refused_not_a_key_error():
         build_dictionary(inp.panel.with_columns(pl.lit(1).alias("new_column")))
 
 
-@real
+def _link_build(tmp_path, monkeypatch, not_held=(), **facts):
+    """manifest.json's links after a full `site data` of the synthetic panel, with `facts` over
+    what git says of a clean checkout whose archive holds every linked file but `not_held`."""
+    panel_dir, raw, site = tmp_path / "panel", tmp_path / "raw", tmp_path / "site"
+    for d in (panel_dir, raw, site):
+        d.mkdir()
+    (panel_dir / "panel.parquet").write_bytes(b"panel")
+    (raw / "fetch_log.jsonl").write_bytes(b"log")
+    inp = _inputs()
+    inp = Inputs(**{**inp.__dict__, "built_from": {"panel_sha256": "test", "fns_data_as_of": "2026-11-13"},
+                    "archive_paths": {**inp.archive_paths, "sha-xa-2025-08": ["data/raw/xa/2026-09-15/report.pdf"]}})
+    linked = linked_archive_paths(build_site(inp, sorted(inp.state_fips)))
+    assert len(linked) > 1 and set(not_held) < linked
+    clean = {"archive_commit": ARCHIVE_SHA, "archive_repository": "https://github.com/nathancrtr/snap-county-panel-sources.git",
+             "archive_files": {p.removeprefix("data/raw/") for p in linked - set(not_held)}, "code_commit": CODE_SHA, "code_changed": []}
+    for name, value in {"PANEL_DIR": panel_dir, "RAW_DIR": raw, "SITE_DIR": site, "load_inputs": lambda: inp,
+                        "link_facts": lambda *a: {**clean, **facts}}.items():
+        monkeypatch.setattr(commands, name, value)
+    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
+    return json.loads((site / "manifest.json").read_text())["links"]
+
+
+def test_a_full_build_from_a_clean_checkout_gives_both_addresses_and_no_reason(tmp_path, monkeypatch, capsys):
+    links = _link_build(tmp_path, monkeypatch)
+    assert links["code"] == CODE and links["archive"] == f"https://github.com/nathancrtr/snap-county-panel-sources/blob/{ARCHIVE_SHA}/"
+    assert "manifest.json gives no GitHub address" not in capsys.readouterr().err
+
+
 def test_a_full_build_gives_no_archive_address_when_the_archive_commit_lacks_a_linked_file(tmp_path, monkeypatch, capsys):
     # As if one file the page links had been fetched and not yet committed to the archive.
-    facts = commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR)
-    dropped = "ny/2026-12-03/dq6j-8u8z.csv"
-    assert dropped in facts["archive_files"]
-    monkeypatch.setattr(commands, "link_facts", lambda *a: {**facts, "archive_files": facts["archive_files"] - {dropped}})
-    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
-    links = json.loads((tmp_path / "manifest.json").read_text())["links"]
-    assert links["archive"] is None and links["archive_note"] is None
-    assert "(first data/raw/ny/2026-12-03/dq6j-8u8z.csv)" in capsys.readouterr().err
+    links = _link_build(tmp_path, monkeypatch, not_held=["data/raw/xa/2026-10-01/report.pdf"])
+    assert links["archive"] is None and links["archive_note"] is None and links["code"] == CODE
+    assert "1 archived files the page links are not in the archive commit as committed (first data/raw/xa/2026-10-01/report.pdf)" in capsys.readouterr().err
 
 
-@real
 def test_a_full_build_from_a_changed_checkout_gives_no_methods_address_and_says_why(tmp_path, monkeypatch, capsys):
     # As if src had been edited and not committed: the numbers are no commit's, so no commit's
     # methods describe them.
-    facts = {**commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR), "code_commit": CODE_SHA,
-             "code_changed": ["src/snap_panel/site/data.py"]}
-    monkeypatch.setattr(commands, "link_facts", lambda *a: facts)
-    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
-    links = json.loads((tmp_path / "manifest.json").read_text())["links"]
+    links = _link_build(tmp_path, monkeypatch, code_changed=["src/snap_panel/site/data.py"])
     assert links["code"] is None and links["archive"] is not None
     assert "1 tracked files differ from HEAD c0dec0d, so the build is of no commit (first src/snap_panel/site/data.py)" in capsys.readouterr().err
 
 
-@real
 def test_a_full_build_whose_head_is_not_a_40_character_hash_says_so(tmp_path, monkeypatch, capsys):
     # A clean checkout whose HEAD links_block does not take (a SHA-256 repository's 64
     # characters): no file differs, and the build still writes its manifest and says why.
     sha256_head = "c0de" * 16
-    facts = {**commands.link_facts(commands.REPO_ROOT, commands.RAW_DIR), "code_commit": sha256_head, "code_changed": []}
-    monkeypatch.setattr(commands, "link_facts", lambda *a: facts)
-    monkeypatch.setattr(commands, "SITE_DIR", tmp_path)
-    assert commands.cmd_data(argparse.Namespace(state=None)) == 0
-    assert json.loads((tmp_path / "manifest.json").read_text())["links"]["code"] is None
+    links = _link_build(tmp_path, monkeypatch, code_commit=sha256_head)
+    assert links["code"] is None
     assert f"HEAD {sha256_head} is not a 40-character commit hash" in capsys.readouterr().err

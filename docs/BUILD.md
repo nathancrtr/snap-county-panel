@@ -9,8 +9,8 @@ data is; this is the maintainer's document. Commands run from the repo root.
 Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync          # creates .venv from the lockfile
-uv run pytest    # the parser tests read committed fixtures; no network
+uv sync               # creates .venv from the lockfile
+uv run pytest -n 8    # on eight processes; the parser tests read committed fixtures; no network
 ```
 
 The tests of the page's report form run `site/report.js` under Node and are
