@@ -6,7 +6,7 @@ dataset `sx77-vjbh` was archived on 2026-12-04 (20:12 UTC) and TBA added the sam
 
 ## In brief
 
-Connecticut (one dataset on data.ct.gov, 46 months, 2023-01 to 2026-10) has persons only, by
+Connecticut (one dataset on data.ct.gov, 47 months, 2023-01 to 2026-11) has persons only, by
 town. The panel's units are the nine planning regions, the Census Bureau's county equivalents
 for Connecticut (09110 to 09190), each the sum of its towns and flagged `derived`; the town
 figures stay in the archived file (decided 2026-12-03). Two more units have no county:
@@ -16,27 +16,28 @@ persons printed a month), and the panel adds them. The ruling: TBA is added only
 beside the main count and not inside it (decided 2026-12-04). The Department's documentation
 defines neither code. The evidence (§4): the Department's statewide dataset `sx77-vjbh`,
 archived with the town file, prints a "SNAP" figure equal to the printed TP09 and TBA counts
-plus what the withheld cells hold, in all 46 months, which `parse ct` checks every time it
+plus what the withheld cells hold, in all 47 months, which `parse ct` checks every time it
 runs; and its two annual by-town datasets, read and not archived, show that its program
 count counts each person once, not a sum of its codes. If the monthly series counts as the
 annual one does, which nothing published confirms, no one is under both codes in a month.
 The statewide figure is `ct:state`. The units' sum, TBA
-included, runs 1.0002 to 1.0179 of FNA persons in the 44 months compared, above FNA in all
+included, runs 1.0002 to 1.0179 of FNA persons in the 45 months compared, above FNA in all
 of them, and no month carries `fns_gap` (July 2025: 359,754 against FNA 356,394, ratio
 1.0094; the widest are July 2026, 1.0179, and November 2025, 1.0177). Adding TBA raised the
 sum by 0.02 to 0.15 percent a month; before, it ran 0.9992 to 1.0172, below FNA in three
 months of 2024. The dataset counts "active recipients who received benefits" in the month;
 why that runs above FNA is unconfirmed. There are no households and no dollars. The Department refreshes the newest three months
 each time it publishes, and those months carry no flag (decided 2026-12-03). A month's
-first figure ran low both times one was seen (TP09 sums). July 2026 was 296,797 in the
+first figure ran low all three times one was seen (TP09 sums). July 2026 was 296,797 in the
 Wayback Machine's capture of 2026-08-23 and is 301,771 in the copy archived 2026-12-04, 1.7
 percent higher. September 2026 was 296,792 in the copy read on 2026-10-15, which was not
-kept, and is 301,196 now, 1.5 percent higher. October 2026, the newest month, is a first
-figure. A count under five is printed as 0. No town's TP09 count has been (Union,
+kept, 301,196 in the copy archived 2026-12-04 and 301,852 in that of 2026-12-22, 1.7 percent
+higher in all. October 2026 was 295,899 on 2026-12-04 and is 299,899 now, 1.4 percent higher.
+November 2026, the newest month, is a first figure. A count under five is printed as 0. No town's TP09 count has been (Union,
 the smallest, has printed 5 or 6 since July 2026), but 12 to 31 TBA cells a month are. A unit
 with a cell printed as 0 keeps the sum of the cells printed and carries `omits_withheld`
 (beside `derived` on a region; flag and keep, the ruling for Massachusetts, decided
-2026-12-03): 333 of the 414 region-months do. A 0 is read as one to four people, not none:
+2026-12-03): 340 of the 423 region-months do. A 0 is read as one to four people, not none:
 the file has a row only where someone received the code, and in the statewide file's
 single-code programs the figure exceeds the printed cells by more than one per cell printed
 0 in every month (§6).

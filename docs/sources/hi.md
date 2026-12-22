@@ -18,11 +18,11 @@ and Kalawao County, which has no row. Status `confirmed`.
 
 Hawaii (48 summaries, one or more editions of each state fiscal year from SFY 2020 to SFY
 2027, in PDF, xls and xlsx; 84 months in the panel, 2019-10 to 2026-09, 81 with figures)
-equals FNA's persons in 70 of the 80 months both have and households in 69, and is within
-0.1 percent in all but three months for persons and four for households. July 2025: 165,536
+equals FNA's persons in 70 of the 81 months both have and households in 69, and is within
+0.1 percent in all but four months for persons and five for households. July 2025: 165,536
 persons and 84,847 households, equal to FNA. September 2023 carries `fns_gap` on both:
 164,975 persons and 88,431 households against FNA's 173,570 and 91,581 (ratios 0.950 and
-0.966), the month the two counts are furthest apart on either measure, while Hawaii's
+0.966), the month the two counts of persons are furthest apart, while Hawaii's
 benefits that month are 14 percent above FNA's. Hawaii's count rose into September 2023 in
 every branch (persons from August: Oahu 4.2 percent, Hawaii 3.5, Kauai 4.0, Maui Branch 10.4;
 households 4.1, 3.7, 4.5 and 10.9), and FNA's September figures are close to Hawaii's for
@@ -32,13 +32,18 @@ households 1.014), July 2024 (0.992 and 0.992) and, for households, September 20
 The July 2024 difference is on FNA's side. Its persons and households for the month, 156,352
 and 83,772, are its own July 2023 figures to the unit, while its dollars differ; Hawaii's July 2024 is
 155,035 and 83,126.
-September 2026 is `fns_missing`.
+September 2026 carries `fns_gap` on both and `fns_benefits_diverge`: 157,065 persons,
+77,580 households and $50,303,195 against FNA's initial 163,252, 80,677 and $70,824,474
+(0.962, 0.962 and 0.710). FNA's figures rise from August by 3.1, 3.2 and 39.6 percent while
+the state's fall by 0.8, 0.7 and 1.0. Neither file says why, and no cause is claimed.
+The import of 2026-12-22 found no newer summary: the listings and the SFY 2027 file were
+unchanged from 2026-12-04.
 
 FNA's figure reads as net of returns and expungements and leaves out some replacements
 (`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. Hawaii's
 benefits are the summaries' "COUPON ISSUANCE", whole dollars, which no file defines; read as
 gross (the project's convention for state issuance, and the dollars sit above FNA's figure
-in most months), they run 0 to 2 percent above FNA's figure in 62 of the 80 months
+in most months), they run 0 to 2 percent above FNA's figure in 62 of the 81 months
 compared (median 0.7 percent above), 2.5 to 5.2
 percent above from February to June 2022 and 3.5 in March 2024, and less than 1 percent below
 in six months (2020-02, 2020-05, 2020-07, 2020-08, 2026-03, 2026-04). August 2021 is 0.740 (FNA $111,129,861 against

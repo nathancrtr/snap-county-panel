@@ -40,17 +40,17 @@ fetch that found it, which is an upper bound.
 
 | Source | `lag_days` | Evidence |
 |---|---|---|
-| FNA (`fns_state_monthly`) | 80 | August 2026 in the zip dated 2026-11-13, 74 days after it ended. |
+| FNA (`fns_state_monthly`) | 80 | August 2026 in the zip dated 2026-11-13, 74 days after it ended, and September in the one dated 2026-12-10, 71 days. |
 | Alabama | 150 | 76 to 117 days over January to July 2026; issue #7 gives 2.5 to 5 months, and the larger figure is used. |
-| Arizona | 49 | The note gives three to seven weeks; September and October 2026 were on file by 25 and 33 days. |
+| Arizona | 49 | The note gives three to seven weeks; September and October 2026 were on file by 25 and 33 days, November by 22. |
 | California | 70 | CF 256, which carries the persons and households: September 2026 posted at 63 days; the note gives about two months. CF 18 runs later (June 2026 at 87 days) and does not set the newest month. |
 | Colorado | 45 | The note's one-month lag; October 2026 on file by 33 days. |
 | Connecticut | 45 | Monthly refresh (metadata "Update Frequency: Monthly"); October 2026 in the rows updated 2026-11-10. |
 | Florida | 45 | The note gives about one month, and August 2026 was posted at 21 days. The note also records September 2026 unpublished more than two months after it ended, which this value reports as overdue. A fetch on December 3 found none of September, October and November 2026; the workbook last modified on December 10 has all three, so November took at most 10 days. |
 | Georgia | 190 | Quarterly: the model refreshed 2026-11-02 added April to June 2026, 125 days after June. July waits for September, about 186 days. |
 | Hawaii | 70 | Each edition is posted about 10 days after its newest month, and a new edition comes every one or two months. |
-| Iowa | 45 | Monthly; October 2026 in the table updated 2026-11-21. |
-| Illinois | 45 | September and October 2026 on file by 24 and 33 days. |
+| Iowa | 45 | Monthly; October 2026 in the table updated 2026-11-21; November on file by 22 days. |
+| Illinois | 45 | September, October and November 2026 on file by 24, 33 and 22 days. |
 | Indiana | 55 | County reports: August 2026's 92 files were replaced 2026-10-09 to 2026-10-21, 39 to 51 days after the month; no county report for April to July 2026 was posted. The statewide reports run faster (September and October 2026 on file by 36 and 34 days) and do not set the newest month. |
 | Kansas | 35 | 1 to 22 days; months have been posted while still under way. |
 | Louisiana | 35 | The SFY files are re-saved up to 22 days after their newest month, and the closures report sometimes before that month ends (−18 to 22 days). |
@@ -62,10 +62,10 @@ fetch that found it, which is an upper bound.
 | Mississippi | 60 | 4 to 58 days over May to August 2026. |
 | Montana | 45 | The dashboard banner dated 2026-09-11 added August 2026; October 2026 on file by 33 days. |
 | North Carolina | 40 | The workbooks are replaced monthly; October 2026 posted 4 days after it ended. |
-| New Jersey | 100 | 55 to 93 days over March to August 2026, rising. |
+| New Jersey | 100 | 55 to 93 days over March to August 2026, rising; September 2026 at 75. |
 | New York | 70 | September 2026 was in the dataset when fetched on 2026-12-03, 64 days after it ended (an upper bound on the posting). |
 | Ohio | 70 | 17 to 63 days in most months; 124, 122 and 94 in October 2025, January 2026 and February 2026. |
-| Oregon | 30 | The page says the file is updated around the middle of each month; October 2026 at 13 days. |
+| Oregon | 30 | The page says the file is updated around the middle of each month; October 2026 at 13 days, November at 7. |
 | Pennsylvania | 45 | Monthly (data.pa.gov "Update Frequency: Monthly"); October 2026 on file by 33 days. |
 | South Carolina | 30 | 1 to 9 days in most months; 21 and 97 in July and June 2026. |
 | South Dakota | 45 | The dashboard refresh of 2026-11-16 added October 2026, 16 days after it ended. |

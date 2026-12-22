@@ -262,21 +262,21 @@ hi:
   checked: 2026-12-04
   ratio_leads: true
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."
-  ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, and January and July 2024."
+  ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, January and July 2024, and September 2026, 3.8 percent below FNA's first figure on both."
   series: "The Maui Branch covers Maui and Kalawao counties and is drawn as one area. From May 2020 to March 2023 the average household is about 4 percent smaller and two household categories are nearly empty, which looks like a change in how households were counted; no file says so. May and June 2021 and June 2026 have no count."
   rows: {one: branch, many: branches}
-  ratio_words: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent of it except in September 2023 and January and July 2024. In September 2023, the month the two counts are furthest apart, its count of people is 5.0 percent below FNA's and its count of households 3.4 percent below. Its count rose that month in every branch, and FNA's figures for September are close to Hawaii's for October; neither source says why. FNA's counts of people and of households for July 2024 are its own July 2023 figures printed again."
+  ratio_words: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent of it except in September 2023, January and July 2024 and September 2026. In September 2023 its count of people is 5.0 percent below FNA's and its count of households 3.4 percent below. Its count rose that month in every branch, and FNA's figures for September are close to Hawaii's for October; neither source says why. In September 2026 both counts are 3.8 percent below FNA's first figures, which rise about 3 percent from August while the state's fall by under 1 percent. FNA's counts of people and of households for July 2024 are its own July 2023 figures printed again."
   ratio_check:
-    persons: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07"]}, {is: 5.0, side: below, months: ["2023-09"]}]
-    households: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07"]}, {is: 3.4, side: below, months: ["2023-09"]}]
+    persons: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07", "2026-09"]}, {is: 5.0, side: below, months: ["2023-09"]}, {is: 3.8, side: below, months: ["2026-09"]}]
+    households: [{same: true, share: most}, {upto: 0.3, except: ["2023-09", "2024-01", "2024-07", "2026-09"]}, {is: 3.4, side: below, months: ["2023-09"]}, {is: 3.8, side: below, months: ["2026-09"]}]
   series_words: "The Maui Branch covers Maui, Molokai and Lanai, which make up Maui County and Kalawao County, a county with no row of its own, so the two are drawn as one area. From May 2020 to March 2023 two of the summaries' household categories are nearly empty and the average household is about 4 percent smaller, which looks like a change in how households were counted; no file says so. The count of people shows no such step, and FNA's file prints the same households as the summaries. May and June 2021 and June 2026 are in none of the summaries and have no count. The map does not draw the Northwestern Hawaiian Islands, which are part of Honolulu County."
   short:
     persons:
-      text: "Hawaii's count is within 0.1 percent of FNA's except in September 2023, 5 percent below, and January and July 2024."
-      check: [{upto: 0.1, except: ["2023-09", "2024-01", "2024-07"]}, {is: 5, side: below, months: ["2023-09"]}]
+      text: "Hawaii's count is within 0.1 percent of FNA's except in September 2023, January and July 2024 and September 2026."
+      check: [{upto: 0.1, except: ["2023-09", "2024-01", "2024-07", "2026-09"]}]
     households:
-      text: "Hawaii's count is within 0.3 percent of FNA's except in September 2023, 3.4 percent below, and January and July 2024."
-      check: [{upto: 0.3, except: ["2023-09", "2024-01", "2024-07"]}, {is: 3.4, side: below, months: ["2023-09"]}]
+      text: "Hawaii's count is within 0.3 percent of FNA's except in September 2023, January and July 2024 and September 2026."
+      check: [{upto: 0.3, except: ["2023-09", "2024-01", "2024-07", "2026-09"]}]
 ia:
   checked: 2026-12-04
   ratio_leads: true
@@ -569,16 +569,16 @@ oh:
   checked: 2026-12-04
   ratio_leads: true
   source: "83 counties and two combined units, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.2 on households) while issuance dollars are within 2.2 percent of FNA's apart from October to December 2025; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
+  ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.4 on households) while issuance dollars are within 2.5 percent of FNA's apart from October to December 2025; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
   series: "Ohio's report month is the issuance month, which may be one month before the benefit month."
   source_words: "83 counties and two rows that each combine several counties, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
-  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.2 percent below on households in every month but October and November 2025. Its issuance dollars are within 2.2 percent of FNA's except from October to December 2025. Ohio issued November 2025's benefits in November instead of October, so its October dollars are under a tenth of FNA's and its November dollars nearly twice FNA's; December's are 3.8 percent below. The cause of the difference in people and households is unconfirmed."
+  ratio_words: "Ohio counts active members at issuance. Its count runs 2.8 to 5.9 percent below FNA's on persons and 2.7 to 5.4 percent below on households in every month but October and November 2025. Its issuance dollars are within 2.5 percent of FNA's except from October to December 2025. Ohio issued November 2025's benefits in November instead of October, so its October dollars are under a tenth of FNA's and its November dollars nearly twice FNA's; December's are 3.8 percent below. The cause of the difference in people and households is unconfirmed."
   # The page draws no dollars, so ratio_check cannot read them. The dollar figures are from
-  # reconciliation_oh.parquet (benefits_usd, compared from oh:state) as built 2026-12-04:
-  # 0.978 to 1.016 outside October to December 2025, then 0.088, 1.857 and 0.962.
+  # reconciliation_oh.parquet (benefits_usd, compared from oh:state) as built 2026-12-21:
+  # 0.978 to 1.025 outside October to December 2025, then 0.088, 1.857 and 0.962.
   ratio_check:
     persons: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
-    households: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]
+    households: [{between: [2.7, 5.4], side: below, except: ["2025-10", "2025-11"]}]
   notes_omit: [series]
   not_places:
     "oh:no_caseworker_assigned": "not a county; cases with no county caseworker"
@@ -587,8 +587,8 @@ oh:
       text: "Ohio's count runs 2.8 to 5.9 percent below FNA's except in October and November 2025; the cause is unconfirmed."
       check: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
     households:
-      text: "Ohio's count runs 2.7 to 5.2 percent below FNA's except in October and November 2025; the cause is unconfirmed."
-      check: [{between: [2.7, 5.2], side: below, except: ["2025-10", "2025-11"]}]
+      text: "Ohio's count runs 2.7 to 5.4 percent below FNA's except in October and November 2025; the cause is unconfirmed."
+      check: [{between: [2.7, 5.4], side: below, except: ["2025-10", "2025-11"]}]
 or:
   checked: 2026-12-04
   ratio_leads: true
@@ -705,20 +705,21 @@ va:
   ratio_leads: true
   source: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks; Roanoke County's count includes Salem."
   subtitle: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks."
-  ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike that puts the state 1 percent below. Benefit dollars run 0 to 2.6 percent above FNA except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figures for June and July 2026 match the state's count and have not been revised; its first figure for August 2026 is 2 percent below."
+  ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but two, November 2025, a one-month FNA spike that puts the state 1 percent below, and January 2026, whose figures FNA has revised. Benefit dollars run from 1 percent below FNA to 2.6 percent above except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figures for June and July 2026 match the state's count and have not been revised; its first figures for August and September 2026 are 2 percent below."
   series: null
-  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike. Benefit dollars run up to 6.1 percent above FNA's and never more than 0.1 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first figures for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and the state's count for August 2026 is 2.1 percent above FNA's first figure. In the FNA file the panel archived on December 3, 2026, the January 2026 counts of people and of households repeat the December 2025 figures; FNA's earlier files printed others. The state's count of people that January, 7.7 percent above FNA's, is compared with the repeated figure."
+  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike, and January 2026. Benefit dollars run up to 6.1 percent above FNA's and never more than 0.9 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first figures for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and the state's counts for August and September 2026 are 2.1 percent above FNA's first figures. FNA has printed January 2026 three ways: 715,674 people in the files the panel archived in October 2026, December 2025's 721,486 in the file the panel archived on December 3, 2026, and 780,193 in the one it archived on December 22, which it compares. Against that file the state's January 2026 count of people is 0.4 percent below FNA's, and its count of households 4.2 percent below."
   ratio_check:
-    persons: [{beyond: 4, side: above, to: "2026-05", except: ["2025-11"]}, {is: 7.7, side: above, months: ["2026-01"]}]
-    both: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08"]}]
+    persons: [{beyond: 4, side: above, to: "2026-05", except: ["2025-11", "2026-01"]}, {is: 0.4, side: below, months: ["2026-01"]}]
+    households: [{beyond: 4, side: above, to: "2026-05", except: ["2025-11", "2026-01"]}, {is: 4.2, side: below, months: ["2026-01"]}]
+    both: [{between: [4.7, 10.1], side: above, to: "2026-05", except: ["2025-11", "2026-01"]}, {upto: 0.2, months: ["2026-06", "2026-07"]}, {is: 2.1, side: above, months: ["2026-08", "2026-09"]}]
   rows: {one: locality, many: localities}
   short:
     persons:
-      text: "Virginia's count ran 4.9 to 10.1 percent above FNA's through May 2026, except in November 2025, and closer since."
-      check: [{between: [4.9, 10.1], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
+      text: "Virginia's count ran 4.9 to 10.1 percent above FNA's through May 2026, except in November 2025 and January 2026."
+      check: [{between: [4.9, 10.1], side: above, to: "2026-05", except: ["2025-11", "2026-01"]}]
     households:
-      text: "Virginia's count ran 4.7 to 9.0 percent above FNA's through May 2026, except in November 2025, and closer since."
-      check: [{between: [4.7, "9.0"], side: above, to: "2026-05", except: ["2025-11"]}, {upto: 2.1, from: "2026-06"}]
+      text: "Virginia's count ran 4.7 to 9.0 percent above FNA's through May 2026, except in November 2025 and January 2026."
+      check: [{between: [4.7, "9.0"], side: above, to: "2026-05", except: ["2025-11", "2026-01"]}]
 vt:
   checked: 2026-12-04
   ratio_leads: true

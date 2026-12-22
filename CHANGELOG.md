@@ -20,6 +20,7 @@ release is cut, its pull request renames **Unreleased** to the version.
 - The home page's table of states says why a state has no county counts here and that the states with county data are not a representative sample.
 - The contact address is `nathan@snapcountypanel.org`
 - Each county's and office's page, and each state's page of applications and closures, is HTML a reader without JavaScript, a search engine or an agent can read, with every month of its table and the source file each was read from, and the sitemap names them all. They answered 404 before, and only the script drew them. A county page's title gives its state.
+- FNA's figures are those of its December 10, 2026 file, through September 2026. It corrects Virginia's January 2026, which the file before it printed as December's counts again, so the notes list ten repeated state-months in place of eleven, and Virginia's persons that month no longer carry `fns_gap` (its households do, now 4.2 percent below FNA's). It no longer gives Idaho's benefit dollars for February 2025, which are null with `not_reported`.
 
 ## 2026.12.17
 

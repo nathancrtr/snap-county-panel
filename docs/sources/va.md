@@ -24,25 +24,25 @@ months, the Statewide NPA issuance cell, stands (§6). Nothing is derived.
 
 ## In brief
 
-Virginia (VDSS monthly locality workbooks, added 2026-10-29, 46 months, 2023-01 to 2026-10:
+Virginia (VDSS monthly locality workbooks, added 2026-10-29, 47 months, 2023-01 to 2026-11:
 2024 on from the live page, which keeps about three years, and 2023 from the old site's
 Wayback captures, `fetch va --wayback`) runs above FNA by 4.9 to 10.1% on persons and 4.7
-to 9.0% on households in every month to May 2026 but one (July 2025: 863,138 persons
-against FNA 816,587, 1.057), and those months carry `fns_gap`. The one is November 2025, a
-one-month FNA spike (persons 0.990). June and July 2026 equal the state's count within 0.2%.
+to 9.0% on households in every month to May 2026 but two (July 2025: 863,138 persons
+against FNA 816,587, 1.057), and those months carry `fns_gap`. The two are November 2025, a
+one-month FNA spike (persons 0.990), and January 2026, below. June and July 2026 equal the state's count within 0.2%.
 They were FNA's preliminary and initial months in its file of 2026-10-23; in the file of
 2026-12-03 those marks are on July and August, and June's figure (750,364 persons) is
 unchanged and unmarked. So June and July are still FNA's first figures, and whether its
 revisions are what bring Virginia down 5 to 10% waits on FNA revising them. August 2026
-does not fit that reading: the state's count is already 2.1% above FNA's initial figure
-(`fns_gap`). FNA's file of 2026-12-03 prints January 2026's persons and households
-(721,486 and 376,387) equal to December 2025's, where its files of 2026-10-02 and
-2026-10-23 printed 715,674 and 373,508; January's dollars are the same in all three.
-Virginia's own count does not repeat (794,346 persons in December, 777,246 in January).
-The panel keeps FNA's figures as printed (decided 2026-12-04), which puts the state 7.7% above FNA on persons
-and 6.8% on households, where the earlier figures gave 8.6% and 7.7%. `parse fns` lists this
-month among the eleven state-months in which FNA's file of 2026-12-03 prints another month's
-persons and households (`KNOWN_REPEATS`), and names any repeat that is new or no longer printed. Benefits run 0.9995 to 1.061
+does not fit that reading: the state's count is already 2.1% above FNA's first figure
+(`fns_gap`), and so is September's (persons and households 1.021). FNA has printed January
+2026 three ways: 715,674 persons and 373,508 households in its files of 2026-10-02 and
+2026-10-23; December 2025's 721,486 and 376,387 in that of 2026-12-03; and 780,193 and
+419,608 in that of 2026-12-22, which the panel reads. January's dollars are the same in all
+four. Virginia's own count is 777,246 persons and 402,136 households, so the state is 0.4%
+below FNA on persons and 4.2% below on households (`fns_gap`), where the earlier figures put
+it 7 to 9% above. FNA's other months to May 2026 have not moved, so this revision does not
+say whether they will. `CORRECTED_REPEATS` in the parser keeps the record of the repeat. Benefits run 0.991 (September 2026) to 1.061
 except two FNA-side dips (May 2023 1.638, `fns_benefits_diverge`; April 2024 1.214) and
 August 2026, which is the state's: that month's workbook (run date 09/02/2026, one copy
 archived, 2026-11-16) prints issuance at 2.2 to 3.6 times July's in every locality,

@@ -6,17 +6,17 @@ Publication: the monthly "Family Assistance Administration Statistical Bulletin"
 
 ## In brief
 
-Arizona (46 bulletins, 2023-01 to 2026-10: 44 imported 2026-10-13, September 2026 on
+Arizona (47 bulletins, 2023-01 to 2026-11: 44 imported 2026-10-13, September 2026 on
 2026-10-25, the first from DES's new address, `files/document-center/DBME-...`, which
-`url_for_import` maps by the upper-case prefix, and October 2026 on 2026-12-03) runs above
+`url_for_import` maps by the upper-case prefix, October 2026 on 2026-12-03 and November 2026 on 2026-12-22) runs above
 FNA on persons in every month, and on households in every month but March 2026 (FNA's
 outlier, below): a steady 2.2 to 3.3% on persons and households to August 2025, then
-diverging, to 12.0% above on persons by June 2026, 15.9% in July and 9.8% in August, FNA's
-latest month (its preliminary and initial months are July and August). Both series bottom
-in April 2026 and rise: DES persons by 19.3% to October (435,196 to 519,229; 13.1% to
-August) and FNA's by 11.8% to August (400,641 to 447,945). FNA's March 2026 households
-figure is its own outlier. The decline from July 2025 to August 2026 is 45.9% on DES's
-count and 49.2% on FNA's; which series a reader uses matters most here. Cause unconfirmed. Persons equal
+diverging, to 12.0% above on persons by June 2026, 15.9% in July, 9.8% in August and 8.1% in
+September, FNA's latest month (its preliminary and initial months are August and September).
+Both series bottom in April 2026 and rise: DES persons by 19.0% to November (435,196 to
+518,035; 15.1% to September) and FNA's by 15.7% to September (400,641 to 463,403). FNA's March 2026 households
+figure is its own outlier. The decline from July 2025 to September 2026 is 44.9% on DES's
+count and 47.5% on FNA's; which series a reader uses matters most here. Cause unconfirmed. Persons equal
 adults plus children in every row; benefits run 0.4 to 1.7% above FNA.
 
 ## 1. Index and file URLs

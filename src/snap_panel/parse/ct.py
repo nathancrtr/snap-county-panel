@@ -67,7 +67,7 @@ where z is the number of TP09 and TBA cells printed 0 that month, every
 township row counted, `Unknown` and `Out of State` included: each withheld
 cell is one to four people. (A 0 cell is read as at least one because the
 file has a row only where there are recipients: TBA's rows come and go by
-town, and `Unknown` has a TP09 row in only 29 of the 46 months.) If the statewide
+town, and `Unknown` has a TP09 row in only 30 of the 47 months.) If the statewide
 figure counts each person once and TBA were inside TP09, it would sit at or
 below the TP09 sum and the check would fail by TBA's size. A month that fails
 stops the parse with the month named, and so does a month of the town file

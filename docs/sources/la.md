@@ -8,13 +8,13 @@ Checked 2026-10-02 (UTC). Agency: Louisiana Department of Health (LDH) since Oct
 
 Louisiana reports by parish (its counties): 64 parishes and one unit with no parish,
 `la:other_virtual`, the reports' Other and Virtual rows. The panel holds July 2024 to
-September 2026 in the build of 2026-11-19, with closures effective August 2024 to October
+November 2026 in the build of 2026-12-21, with closures effective August 2024 to December
 2026. Persons and households are within 2% of FNA in every month except November 2025
 (persons 0.952, households 0.970; the federal funding lapse) and March 2026 (0.957 on
 both), which carry `fns_gap`. July 2025: 805,633 persons against FNA 800,046 (1.007) and
 396,857 households against 393,849 (1.008). Benefits are within about 1% of FNA except
 September and October 2024 (0.918, `fns_benefits_diverge`, and 0.952), the months after
-Hurricane Francine. September and October 2026 are `fns_missing`.
+Hurricane Francine, and August 2026 (0.977). October and November 2026 are `fns_missing`.
 
 The program moved from DCFS to the Louisiana Department of Health on October 1, 2025, and
 the published series did not change with it, so October 2025 is not a `series_break`

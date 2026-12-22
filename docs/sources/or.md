@@ -9,6 +9,10 @@ below FNA while households and benefits match. Oregon is fetched by hand with
 `snap-panel fetch or`, not by the weekly job, and the state replaces its file
 in place more often than monthly, so a build between two fetches is not archived.
 
+In the build of 2026-12-21 the panel holds August 2025 to November 2026. Over the 14 months
+to September 2026 persons are 0.929 to 0.954 of FNA's, all `fns_gap`, households 0.986 to
+1.005 and dollars 0.999 to 1.011.
+
 The dashboard build of 2026-11-13 (archived 2026-12-03, months August 2025 to October 2026)
 adds a column, `unemp`, to `cty`, `sw` and `metrics`: the monthly unemployment rate "from
 the U.S. Bureau of Labor Statistics via FRED", null in the months BLS has not published.

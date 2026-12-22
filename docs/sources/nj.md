@@ -100,11 +100,11 @@ Table 7 header verbatim: "NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, A
 
   | measure | NJ / FNA range | `fns_gap` months | July 2025 NJ / FNA |
   |---|---|---|---|
-  | persons | 0.968 to 1.079 | 2023-01 to 2023-04, 2023-07, 2024-06, 2025-04, 2025-07, 2026-04, 2026-05 | 793,116 / 816,778 (0.971) |
+  | persons | 0.968 to 1.079 | 2023-01 to 2023-04, 2023-07, 2024-06, 2025-04, 2025-07, 2026-04, 2026-05, 2026-09 | 793,116 / 816,778 (0.971) |
   | households | 0.975 to 1.061 | 2023-01 to 2023-04, 2023-06, 2023-07, 2024-06, 2025-07 | 426,161 / 436,977 (0.975) |
   | benefits_usd | not in Table 7 | none | none |
 
-  July 2026 is `fns_missing`. The gap does not keep one sign. Early 2023 runs
+  In the build of 2026-12-21 every month to September 2026 is compared. The gap does not keep one sign. Early 2023 runs
   2 to 8% above FNA, with the peak in March and April 2023, just after the
   emergency allotments ended. From mid-2024 NJ mostly runs 0 to 3% below,
   with spikes either way (June 2024 3% above; May 2026 persons 3.2% below).

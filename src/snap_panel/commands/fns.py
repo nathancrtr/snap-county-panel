@@ -69,10 +69,10 @@ def print_repeats(df, *, vintage: str | None = None, known=None) -> None:
     one, or a known pair whose two months no longer print the same counts, goes to stderr,
     as the parsers that read many editions print the months whose editions differ. None
     stops the parse, because the values stand as printed."""
-    from snap_panel.parse.fns_state_monthly import KNOWN_REPEATS, compare_repeats, repeated_months
+    from snap_panel.parse.fns_state_monthly import compare_repeats, repeated_months
 
     found = repeated_months(df)
-    known, new, vanished = compare_repeats(found, KNOWN_REPEATS if known is None else known, vintage=vintage)
+    known, new, vanished = compare_repeats(found, known, vintage=vintage)
     print(f"repeated months: {len(found)} state-months print the persons and households of another month, "
           f"{len(known)} of them known (KNOWN_REPEATS; kept as printed, docs/site/known-issues.yaml fna-repeated-month)")
     for r in known:
@@ -93,7 +93,7 @@ def print_repeats(df, *, vintage: str | None = None, known=None) -> None:
                   f"no longer print the same counts: {said(name, month)}; {said(name, repeats)}", file=sys.stderr)
     if new or vanished:
         print("fns: the values stand as printed; update KNOWN_REPEATS (with the date of the file that first printed a "
-              "new repeat) and the note fna-repeated-month in docs/site/known-issues.yaml to match, which "
+              "new repeat; one FNA has corrected moves to CORRECTED_REPEATS) and the note fna-repeated-month in docs/site/known-issues.yaml to match, which "
               "tests/test_fns_repeats.py checks", file=sys.stderr)
 
 

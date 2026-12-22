@@ -18,13 +18,13 @@ percent below FNA on both:
 - December 2024 to March 2025 are four months in a row (persons 0.958, 0.939, 0.976 and
   0.948; households 0.957, 0.941, 0.974 and 0.948). The state's persons go 190,313 in
   November 2024, then 180,686, 175,805, 181,518 and 176,112, then 187,170 in April 2025.
-- August 2026 (0.968 on both) is the latest month FNA has, and FNA has published it only as
-  a first release (`fns_initial`). The state's own count has fallen in every month since:
+- August 2026 (0.968 on both) stands on FNA's first figure, preliminary now and unchanged in
+  its file of 2026-12-22; September 2026 is 1.018 on persons and 1.015 on households. The state's own count has fallen in every month since:
   persons 154,492 in July, 140,911 in August, then 138,742, 130,826 and 128,123 in November.
 
-Persons carry `fns_gap` in 20 of the 75 months compared (12 above FNA, 8 below) and
+Persons carry `fns_gap` in 20 of the 76 months compared (12 above FNA, 8 below) and
 households in 14 (6 above, 8 below); August 2025 to July 2026 are within 2 percent (persons
-0.998 to 1.019, households 0.996 to 1.015). FNA has no figure yet for September to November
+0.998 to 1.019, households 0.996 to 1.015). FNA has no figure yet for October and November
 2026 (`fns_missing`). The causes of the step in January 2021 and of the months below FNA are
 unconfirmed.
 A month's table has been posted while the month was still under way (January 2025 in the

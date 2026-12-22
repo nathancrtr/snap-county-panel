@@ -15,9 +15,11 @@ import snap_panel.commands._util as util
 import snap_panel.commands.fns as fns_command
 from snap_panel.commands.fns import print_repeats
 from snap_panel.parse.fns_state_monthly import (
+    CORRECTED_REPEATS,
     KNOWN_REPEATS,
     RepeatedMonth,
     compare_repeats,
+    known_repeats,
     parse_workbook,
     parse_zip,
     repeated_months,
@@ -28,6 +30,7 @@ ROOT = Path(__file__).parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "fns"
 KNOWN_ISSUES = ROOT / "docs" / "site" / "known-issues.yaml"
 RAW = ROOT / "data" / "raw" / "fns_state_monthly"
+ZIP_DEC_22 = RAW / "2026-12-22" / "snap-zip-fy69tocurrent-12.zip"
 ZIP_DEC = RAW / "2026-12-03" / "snap-zip-fy69tocurrent-11.zip"
 ZIP_OCT = RAW / "2026-10-23" / "snap-zip-fy69tocurrent-10.zip"
 
@@ -105,6 +108,17 @@ def test_an_entry_first_printed_in_a_later_file_is_not_called_vanished():
     wy = RepeatedMonth("Wyoming", "2021-01", "2020-12", 30_038, 13_414)
     assert compare_repeats([wy], KNOWN, vintage="2026-10-23") == ([wy], [], [])
     assert compare_repeats([wy], KNOWN, vintage="2026-12-03")[2] == [("Virginia", "2026-01", "2025-12")]
+
+
+def test_a_corrected_repeat_is_known_only_to_the_files_that_printed_it():
+    virginia = ("Virginia", "2026-01")
+    assert virginia not in KNOWN_REPEATS and CORRECTED_REPEATS[virginia] == ("2025-12", "2026-12-03", "2026-12-22")
+    assert virginia not in known_repeats("2026-10-23")  # before the first file that prints it
+    assert known_repeats("2026-12-03")[virginia] == ("2025-12", "2026-12-03")
+    assert virginia not in known_repeats("2026-12-22")  # the file that corrects it
+    assert virginia not in known_repeats()
+    back = RepeatedMonth("Virginia", "2026-01", "2025-12", 721_486, 376_387)
+    assert compare_repeats([back], vintage="2026-12-22")[1] == [back]  # printed again later, it is new
 
 
 def test_known_repeats_print_quietly_and_new_or_vanished_ones_on_stderr(capsys):
@@ -233,7 +247,7 @@ ELEVEN = {
 
 
 def _first_seen_by(vintage: str) -> set[tuple[str, str]]:
-    return {key for key, (_, first) in KNOWN_REPEATS.items() if first <= vintage}
+    return {key for key, (_, first, *_gone) in (KNOWN_REPEATS | CORRECTED_REPEATS).items() if first <= vintage}
 
 
 @pytest.mark.skipif(not ZIP_DEC.exists(), reason="archive submodule not populated")
@@ -242,6 +256,17 @@ def test_the_file_archived_2026_12_03_repeats_exactly_the_entries_first_seen_by_
     assert {(r.name, r.month) for r in found} == _first_seen_by("2026-12-03")
     assert {(r.name, r.month): (r.repeats, r.persons, r.households) for r in found if (r.name, r.month) in ELEVEN} == ELEVEN
     assert compare_repeats(found, vintage="2026-12-03") == (found, [], [])
+
+
+@pytest.mark.skipif(not ZIP_DEC_22.exists(), reason="archive submodule not populated")
+def test_the_file_archived_2026_12_22_corrects_virginia_and_repeats_the_rest():
+    df = to_dataframe(parse_zip(ZIP_DEC_22, vintage="2026-12-22", raw_sha256=""))
+    found = repeated_months(df)
+    assert {(r.name, r.month): (r.repeats, r.persons, r.households) for r in found} == {k: v for k, v in ELEVEN.items() if k[0] != "Virginia"}
+    assert compare_repeats(found, vintage="2026-12-22") == (found, [], [])
+    january = df.filter((pl.col("name") == "Virginia") & (pl.col("month") == "2026-01"))
+    # FY26.xlsx, MARO, Virginia, Jan 2026: 419,608 households and 780,193 persons, read by eye.
+    assert dict(january.select("measure", "value").iter_rows()) | {"benefits_usd": None} == {"persons": 780_193, "households": 419_608, "benefits_usd": None}
 
 
 @pytest.mark.skipif(not ZIP_OCT.exists(), reason="archive submodule not populated")

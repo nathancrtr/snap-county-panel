@@ -43,7 +43,8 @@ same state is FNA printing that month's counts again. Those named in
 2026-12-04). `repeated_months` finds every such month in a parsed frame and
 `compare_repeats` sets them against `KNOWN_REPEATS`, so that `parse fns` lists
 them and names a repeat that is new, or a known pair whose two months no
-longer print the same counts.
+longer print the same counts. One FNA corrects moves to `CORRECTED_REPEATS`,
+so that the older file, read again, is still known to print it.
 """
 
 from __future__ import annotations
@@ -93,8 +94,15 @@ KNOWN_REPEATS = {
     ("Rhode Island", "2025-03"): ("2025-01", "2026-10-02"),
     ("Wyoming", "2025-10"): ("2025-08", "2026-10-02"),
     ("South Dakota", "2025-12"): ("2025-11", "2026-10-02"),
-    ("Virginia", "2026-01"): ("2025-12", "2026-12-03"),  # the files of 2026-10-02 and 2026-10-23 printed 715,674 and 373,508
     ("Arkansas", "2026-04"): ("2026-03", "2026-10-02"),
+}
+# Repeats FNA has since corrected: (block name, month) -> (the month repeated, the fetch date of the
+# first archived file that prints the repeat, that of the first after it that does not). An archived
+# file read again between the two dates still holds them.
+CORRECTED_REPEATS = {
+    # 715,674 persons and 373,508 households in the files of 2026-10-02 and 2026-10-23; December's
+    # 721,486 and 376,387 in that of 2026-12-03; 780,193 and 419,608 in that of 2026-12-22.
+    ("Virginia", "2026-01"): ("2025-12", "2026-12-03", "2026-12-22"),
 }
 REPEAT_LEVELS = ("state", "territory")  # a region or national sum repeats only if every member does
 _FULL_MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"), start=1)}
@@ -386,13 +394,22 @@ def repeated_months(df) -> list[RepeatedMonth]:
     return out
 
 
-def compare_repeats(found: Iterable[RepeatedMonth], known: dict[tuple[str, str], tuple[str, str]] = KNOWN_REPEATS,
+def known_repeats(vintage: str | None = None) -> dict[tuple[str, str], tuple[str, str]]:
+    """The repeats the file fetched on `vintage` is known to print, or the newest file when none is given:
+    KNOWN_REPEATS, and any of CORRECTED_REPEATS that file came before the correction of."""
+    corrected = {k: (month, first) for k, (month, first, gone) in CORRECTED_REPEATS.items() if vintage is not None and vintage < gone}
+    return {k: v for k, v in (KNOWN_REPEATS | corrected).items() if vintage is None or v[1] <= vintage}
+
+
+def compare_repeats(found: Iterable[RepeatedMonth], known: dict[tuple[str, str], tuple[str, str]] | None = None,
                     *, vintage: str | None = None):
     """(known, new, vanished): the found repeats `known` names with the same original
     month, the found repeats it does not, and its entries no found repeat matches, as
     (name, month, repeats). Given the file's `vintage`, an entry first printed in a later
-    file is left out, since the file read cannot have printed it."""
+    file is left out, since the file read cannot have printed it. `known` is
+    `known_repeats(vintage)` unless given."""
     found = list(found)
+    known = known_repeats(vintage) if known is None else known
     known = {k: v for k, v in known.items() if vintage is None or v[1] <= vintage}
     matched = [r for r in found if known.get((r.name, r.month), (None,))[0] == r.repeats]
     new = [r for r in found if known.get((r.name, r.month), (None,))[0] != r.repeats]

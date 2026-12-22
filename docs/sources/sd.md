@@ -35,8 +35,8 @@ ratio 0.998). Benefits, from the dashboard's per-case payment measure, run 0.994
 FNA except July 2021 (0.703, `fns_benefits_diverge`: FNA has $16.2 million against $11.4
 million and falls to $10.9 million in August, probably emergency allotments, which the
 regular-benefit field excludes) and January 2023 (1.128; FNA is below the PDF by as much, so
-FNA-side). September and October 2026 are `fns_missing` (FNA's vintage of 2026-12-03 has
-August: persons 1.0029). The PDF's adults and children are carried for its months, flagged
+FNA-side). October 2026 is `fns_missing` (FNA's vintage of 2026-12-22 has
+September: persons 1.0016). The PDF's adults and children are carried for its months, flagged
 `pdf_series`.
 
 ## 1. Index and file discovery

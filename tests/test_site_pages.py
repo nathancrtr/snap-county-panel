@@ -3383,10 +3383,10 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     # table's download.
     oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
     assert "Computed from figures the source prints (1 of 86 rows)" in oh["notes_csv"] and not [n for n in oh["notes"] if "Computed" in n]
-    # Connecticut's Unknown row is withheld in 29 months: one row's fact, in no cell and not in the
+    # Connecticut's Unknown row is withheld in 30 months: one row's fact, in no cell and not in the
     # table's note. The note under the month table says only what most rows share in every month.
     ct = states["ct"]["by_measure"]["persons"]
-    assert sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 29
+    assert sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 30
     assert not [n for r in ct["months"] for n in r["notes"] if n.startswith("Withheld by the source")]
     assert ct["months_note"] == "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld."
     # Texas's State Office row is said in its notes section, not under its month table.
@@ -3394,18 +3394,19 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
     assert {e["id"]: e["text"] for e in tx["standing"]}["tx-no-count"] == "From September 2025 the State Office row has no count."
     # A change no row can print is no column. Alabama: every row's July 2025 is on the far side of
-    # its May 2026 break. Oregon's series starts in August 2025. Ohio's October 2025 is the month
-    # of late benefits. No map stands in for Alabama's, and no sentence.
+    # its May 2026 break. Oregon's series starts in August 2025, and its count and Ohio's are for
+    # November 2026, a year after the shutdown month. No map stands in for Alabama's, and no sentence.
     al, orr, oh = (states[st]["by_measure"]["persons"] for st in ("al", "or", "oh"))
     assert al["change_columns"] == [] and al["map"] == {"drawn": False, "change_key": None}
     assert al["rows_caption"] == ("Counts are for July 2026. No change from July 2025 is printed because the two months are on either "
                                   "side of the May 2026 break.")
-    assert orr["change_columns"] == [{"key": "change_12_pct", "label": "From October 2025"}]
-    assert orr["rows_caption"] == ("Counts are for October 2026. Changes are from October 2025, twelve months earlier. "
+    shutdown = ("No change from November 2025 is printed because November 2025 is the government shutdown month, "
+                "when November's benefits were delayed in many states.")
+    assert orr["change_columns"] == []
+    assert orr["rows_caption"] == (f"Counts are for November 2026. {shutdown} "
                                    "No change from July 2025 is printed because there is no count for July 2025.")
     assert oh["change_columns"] == [{"key": "change_july_pct", "label": "From July 2025"}]
-    assert oh["rows_caption"] == ("Counts are for October 2026. Changes are from July 2025. "
-                                  "No change from October 2025 is printed because benefits for October 2025 were issued late.")
+    assert oh["rows_caption"] == f"Counts are for November 2026. Changes are from July 2025. {shutdown}"
     # Texas's November 2025 is the shutdown month in every row with a count in November 2026; the
     # State Office row, with no count since September 2025, has no change to print either way.
     tx = states["tx"]["by_measure"]["persons"]

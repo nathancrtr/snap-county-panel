@@ -16,11 +16,11 @@ program for some non-citizens, which FNA does not count. So every CF 256 row car
 `persons_federal` and `benefits_usd_federal`, the federal parts FNA counts (issue #1).
 Households count CFAP as well: 17,979 of July 2025's 3,266,277 statewide households
 are state-only. Persons run about 1 percent above FNA because of CFAP, inside the 2
-percent tolerance in 25 of the 26 months compared (the 28 months both hold, less April
+percent tolerance in 26 of the 27 months compared (the 29 months both hold, less April
 and June 2025, below). July 2024 is 2.07 percent above
 (5,503,471 against 5,391,640) and its persons rows carry `fns_gap`. FNA's figure that
 month equals CF 256's federal persons less Imperial County's 50,152. Federal persons
-equal FNA exactly in 16 of the 26 months.
+equal FNA exactly in 16 of the 27 months; September 2026, FNA's initial month, is 15,459 below.
 
 Two CF 256 county rows are copies. Tehama's June 2025 row is its July 2025 row with its
 benefit issuances excluding replacements (Item 10 and its federal and state parts, 10a
