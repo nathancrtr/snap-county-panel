@@ -45,7 +45,7 @@ and are skipped without it.
 
 ```bash
 uv sync
-uv run pytest      # runs from committed fixtures, with no network
+uv run pytest -n 4   # on four processes; from committed fixtures, with no network
 ```
 
 `docs/BUILD.md` covers rebuilding the panel and the page from the archive.

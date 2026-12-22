@@ -11,7 +11,7 @@ each source.
 
 ```bash
 uv sync                       # creates .venv with the lockfile
-uv run pytest                 # full suite; parser tests use committed fixtures
+uv run pytest -n 8            # full suite on eight processes, under a minute on the maintainer's machine; use fewer while other sessions are busy, and none (`uv run pytest`) for one file. Parser tests use committed fixtures
 uv run snap-panel registry    # sources from docs/snap_county_data_inventory.csv
 uv run snap-panel fetch fns   # archive the FNA page and files under data/raw/
 uv run snap-panel parse fns   # -> data/interim/fns_state_monthly.parquet
@@ -250,6 +250,12 @@ state's applications and closures (*Decision (2026-12-21)*).
   from one archived raw file (`tests/fixtures/<source>/`, with a `.json`
   sidecar naming the archive path and hashes) that asserts values read by
   eye, not values the parser produced.
+- A full build of the real site takes 15 seconds or more, so the tests share one
+  (`tests/conftest.py`): a test of what the real build says takes `real_site` (the JSON) or
+  `real_build` (the files written and what was printed) and changes neither. A test of how
+  `site data` behaves builds the synthetic panel (`tests/test_site_data.py` `_link_build`),
+  which CI, with no built panel, runs too. `conftest.py` also keeps the text pdfplumber reads
+  from each PDF for the length of a run; the parsers themselves are never cached.
 - Parsers refuse rather than guess: an unknown block name, moved header or
   non-integer count raises `ParseError` with the sheet named.
 - A parse command reads the files its latest fetch date logged, and refuses

@@ -3161,12 +3161,6 @@ def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 
 
-@pytest.fixture(scope="module")
-def real_site():
-    inp = commands.load_inputs()
-    return build_site(inp, sorted(inp.state_fips))
-
-
 @real
 def test_the_real_build_covers_every_state_and_unit(real_site):
     states = {rel[7:9]: d for rel, d in real_site.items() if rel.startswith("states/")}
