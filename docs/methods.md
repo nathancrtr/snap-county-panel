@@ -361,7 +361,7 @@ high, Solano's April 2025 row is its April 2026 row, and Tulare's November 2025
 row is its October row. April, June and November 2025 are therefore partial
 months, not drawn and not compared with FNA; the other 57 counties keep their
 counts for all three. Plumas's December 2020 row in the CF 296 is its December
-2021 row. Eleven more county rows have a few items wrong and the rest right, and
+2021 row. Eleven more county rows have a few items wrong, and
 only those items are empty, in the county's row and the state's. Two print their
 state-funded dollars with a zero too many (Tulare's July 2024 and Marin's October
 2024), so the state's dollars for those months are not compared with FNA. Nine are
@@ -369,7 +369,8 @@ in the CF 296: the federal persons of Siskiyou (December 2022), Santa Barbara
 (August 2025) and Yolo (February 2026), San Diego's cases brought forward (July
 2023) and recertifications (May 2026), and the denials of Tehama (October 2021),
 Del Norte (September 2023), Siskiyou (May 2025) and Imperial (July 2026), which
-are printed one line down. The renewals report, the CF 18,
+are printed one line down. Eight other CF 296 rows count some denials twice
+and are kept as printed; `docs/sources/ca.md` lists them. The renewals report, the CF 18,
 prints each month, by its instructions, the households whose semi-annual
 report or recertification fell due four months earlier, with their outcomes
 through the month printed. The panel dates those rows by the month the

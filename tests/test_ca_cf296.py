@@ -377,6 +377,7 @@ def test_denials_printed_one_item_down_are_null(wrong_items):
     assert _defects(tehama, "2021-10") == {"ca:52": set(MOVED), "ca:state": set(MOVED) - {"applications_disposed"}}
     assert _one(tehama, "ca:state", "applications_disposed", "2021-10").flags == ("state_total", "suppressed")
     assert _one(tehama, "ca:52", "applications_approved", "2021-10").value == 280
+    assert _one(tehama, "ca:52", "applications_withdrawn", "2021-10").value == 12  # AC58
     # Del Norte September 2023, row 73: T73 45 = W73 17 + Z73 28. Q73 is "*", which stays suppressed.
     del_norte = _fixture("CF296FY23-24_2023-07_2023-09.xlsx")
     assert _defects(del_norte, "2023-09") == {"ca:08": set(MOVED) - {"denials"}, "ca:state": set(MOVED)}

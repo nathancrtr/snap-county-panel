@@ -1130,8 +1130,8 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   higher, and Cell 63), so it does not show the fall in applications the CF 296 prints
   for November (4,616 after 7,227).
 - **Items printed wrong in rows that are otherwise right.** Found by language models reading
-  the workbooks without the parser's output, and by a scan of every CF 256 and CF 296 county month for the
-  same patterns (decided 2026-12-22). The wrong items are null with `source_defect` in the county's row and in the month's
+  the workbooks without the parser's output, and by a scan of the CF 256 and CF 296 county months for the
+  same patterns (decided 2026-12-22). It is not a full list: eight more rows of denials are described below and kept. The wrong items are null with `source_defect` in the county's row and in the month's
   Statewide row, which CDSS sums from the counties; every other item of both rows is kept. A named item
   that prints another value stops the parse. In the CF 256 (`CF256_DEFECT_DOLLARS`), where the wrong
   dollars also carry `partial_month`:
@@ -1159,10 +1159,30 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   procedure and the procedural ones on the line for denials over 30 days, so 2.b.1 is the sum of 2.b.2 and
   2.b.3, in each assistance column where the columns are printed. Item 2.b counts the ineligible ones twice and Item 2 with it, so both
   are null as well (Imperial's 475 denied is about 371). Imperial's withdrawals moved too; the other three
-  rows' are at their usual size and are kept. The dashboard prints the wrong procedural denials and, where it
-  prints denials, the wrong total for each. Mono's rows of February and March 2023 and September 2024 meet the same sum (7 = 6 + 1,
+  rows' are at their usual size and are kept. In those three, the applications the form counts by speed of
+  service (Item 3, the same as Item 2 in most rows of the 2016-07 form) equal those approved, the denials on
+  line 2.b.1 and those withdrawn: 510 for Tehama, 260 for Siskiyou and, with 8 withdrawn (suppressed, from Item 2), 162 for Del
+  Norte. The dashboard prints the right procedural denials for Tehama, 189, and repeats the wrong ones for the
+  other three, with the wrong total where it prints one (Siskiyou and Imperial). Mono's rows of February and March 2023 and September 2024 meet the same sum (7 = 6 + 1,
   10 = 8 + 2, 7 = 5 + 2), but at that size it may be chance, and they are kept.
   On the page, only July 2026 of the applications panel is lost to these.
+- **Eight more CF 296 rows count some denials twice and are kept, unflagged** (found 2026-12-22, not yet
+  decided). In each, Item 2.b.1 holds all the denials and Item 2.b adds 2.b.2 to it again, so Items 2.b and
+  2 are too high by 2.b.2, and the Statewide row with them. Item 3 equals those approved, 2.b.1 and those
+  withdrawn exactly in all eight. 2.b.3 is at its usual size, so the sum that finds the four rows above
+  misses these.
+
+  | County, month | Item 2 | Item 3 | 2.b.1 | 2.b.2 | 2.b.1 the months before and after |
+  |---|---|---|---|---|---|
+  | Colusa, August 2022 | 166 | 134 | 41 | 32 | 11 and 9 |
+  | Shasta, August 2022 | 2,401 | 1,757 | 808 | 644 | 152 and 786 (September looks wrong too) |
+  | Tuolumne, September 2022 | 421 | 373 | 146 | 48 | 44 and 57 |
+  | Madera, November 2022 | 1,244 | 1,057 | 330 | 187 | 144 and 138 |
+  | Stanislaus, November 2022 | 4,302 | 3,734 | 1,607 | 568 | 692 and 503 |
+  | Stanislaus, December 2023 | 3,795 | 3,080 | 1,213 | 715 | 540 and 568 |
+  | Siskiyou, February 2025 | 407 | 312 | 112 | 95 | 21 and 26 |
+  | Siskiyou, June 2025 | 308 | 257 | 85 | 51 | 72 (May, above) and 7 |
+
 - **Other figures look wrong and are kept, unflagged.** CF 18 Merced June
   2025 prints 1,957 SAR 7 late submissions found eligible (Item 6; 1,786 of
   them in 6a), against about 400 in other months, and its SAR 7 outcomes then

@@ -89,7 +89,7 @@ of the named row is null with `source_defect`, and so is every measure of that
 month's Statewide row, which CDSS sums from the county rows. A named row
 printing other values raises, so a corrected re-release is taken up on purpose.
 
-Nine county rows print a few items wrong and the rest right, and DEFECT_CELLS
+Nine county rows print a few items wrong, and DEFECT_CELLS
 names the items: three counts of federal persons, San Diego's recertifications in
 May 2026 and its caseload brought forward in July 2023, and four rows whose
 denials are one item down (Imperial July 2026, Tehama October 2021, Del Norte
