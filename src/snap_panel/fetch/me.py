@@ -4,9 +4,9 @@ maine.gov refuses the project's agent: it answered a generic agent with 403
 on 2026-12-04 and the project's agent with 403 on the index page and a
 report on 2026-12-08 (docs/sources/me.md, section 6). So a person saves the
 files in a browser into data/import/me/ and `snap-panel import me` archives
-them. There is no parser yet. The reports are archived because the agency
-has replaced files before and the Wayback Machine holds only some of them
-(decided 2026-12-08). Nothing here touches the network.
+them; `parse/me.py` reads them. The agency has replaced files before and the
+Wayback Machine holds only some of them (hand import decided 2026-12-08).
+Nothing here touches the network.
 
 A report's file name does not say its month. The names are typed by hand
 (`SepGEOReport2026.pdf`, `Feb Geographic Report 2024.2.pdf`,
@@ -330,6 +330,35 @@ def missing_months(raw_dir: Path = RAW_DIR) -> tuple[list[str], list[str], dict[
     newest = read_index(pages[-1]).reports.values()
     replaced = {rep.month: rep.name for rep in sorted(newest, key=lambda r: r.month) if rep.month in have and unquote(rep.url) not in archived}
     return months, [m for m in months if m not in have], replaced
+
+
+def reports_by_month(raw_dir: Path = RAW_DIR) -> dict[str, FetchRecord]:
+    """month -> the archived report the panel reads for it, in month order.
+
+    A replaced report comes under a new name, so one month can have several addresses. The
+    one the newest archived index links is read, the newest copy of it, and where that file is
+    not archived yet (`missing_months` names it), the newest copy archived for the month. A
+    month with no report between FIRST_MONTH and the last raises: the index has listed every
+    month, so a gap is a file nobody saved."""
+    pages = archived_index_pages(raw_dir)
+    month_of = {unquote(rep.url): rep.month for rep in known_reports(pages).reports.values()}
+    current = {unquote(rep.url) for rep in read_index(pages[-1]).reports.values()} if pages else set()
+    best: dict[str, tuple[tuple[bool, str], FetchRecord]] = {}
+    for r in read_log(raw_dir / "fetch_log.jsonl"):
+        if r.source_id != SOURCE_ID or not r.path or r.url == INDEX_URL:
+            continue
+        url = unquote(r.url)
+        if url not in month_of:
+            raise ValueError(f"{r.path}: no archived copy of the index links its address, so its month is unknown")
+        key = (url in current, r.fetch_date)
+        if month_of[url] not in best or key >= best[month_of[url]][0]:
+            best[month_of[url]] = (key, r)
+    if not best:
+        return {}
+    months = _month_range(FIRST_MONTH, max(best))
+    if gaps := [m for m in months if m not in best]:
+        raise ValueError(f"no archived report for {', '.join(gaps)}; save it from the index page and run `snap-panel import {SOURCE_ID}`")
+    return {m: best[m][1] for m in months}
 
 
 def missing_message(raw_dir: Path = RAW_DIR) -> str:

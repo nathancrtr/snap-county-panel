@@ -44,8 +44,8 @@ panel.
 ```bash
 # 1. FNA's state totals, then each state's archived files -> data/interim/
 uv run snap-panel parse fns
-for st in al az ca co ct fl ga hi ia il in ks la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va vt wi; do
-  uv run snap-panel parse $st     # the 34 panel states; tests/test_build_doc.py checks this list
+for st in al az ca co ct fl ga hi ia il in ks la ma md me mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va vt wi; do
+  uv run snap-panel parse $st     # the 35 panel states; tests/test_build_doc.py checks this list
 done
 uv run snap-panel parse popest     # Census county population, for each unit's share
 uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)
@@ -114,8 +114,7 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 Each source has a `fetch` command, which archives what the state has
 published, and each panel state a `parse` command, which reads the archive
 into `data/interim/<st>.parquet` (Kentucky, Idaho and Oklahoma are archived
-for a parser not yet written and have `fetch` only, and Maine has `import`
-only):
+for a parser not yet written and have `fetch` only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
@@ -161,8 +160,8 @@ overdue ones). Run it after `build` to see what to fetch;
 - **The double read** (`docs/validation/double-read.md`). A language model
   reads the pages of the PDFs the parsers use that hold a county table,
   without seeing their output, and the two readings are compared cell by
-  cell. It has read the candidate pages of all fifteen states whose county
-  counts come from PDFs (2026-12-22); issue #42 holds the pages it could not compare. `snap-panel validate double-read
+  cell. It has read the candidate pages of fifteen of the sixteen states whose county
+  counts come from PDFs (2026-12-22; Maine's are not read yet); issue #42 holds the pages it could not compare. `snap-panel validate double-read
   plan` is free; `submit` bills the API and refuses without `--confirm`.
 
 ## Releases

@@ -8,10 +8,10 @@ County", that is overwritten in place. On 2026-10-15 it held June 2026. No
 earlier month is kept on the site. The Wayback Machine has none in the panel
 window either: it captured the viewer page but never the PDF, and the old-site
 files it holds end in September 2020. DHW replaced the PDF with August 2026 on
-2026-11-13, and the weekly fetch archived that file on 2026-11-16, so the archive holds
-two county months, June and August 2026. July 2026 was never seen at county level. The
-file went from June straight to August, and DHW has published only statewide figures for
-July. Status:
+2026-11-13, and the weekly fetch archived that file on 2026-11-16. It archived the next,
+November 2026, on 2026-12-14, so the archive holds three county months: June, August and
+November 2026. July, September and October 2026 were never seen at county level, and DHW has
+published only statewide figures for them. Status:
 `partial`. The county measure is monthly persons, but only the latest posted
 month can be had, posting skips months, and there is no July 2025 baseline.
 
@@ -52,6 +52,7 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 
 - Live: **June 2026 only** at county level (the PDF fetched 2026-10-15). It was posted 2026-07-20 or 21 (ETag and repository `modified` dates) and has not changed since. By 2026-10-15 DHW had published statewide figures for July and August 2026 (the Self-Reliance reports above), but no county table for those months.
   Rechecked 2026-12-04: DHW replaced the PDF with August 2026 on 2026-11-13 (ETag and repository `modified`; the PDF's own CreationDate is 2026-09-11), and the weekly fetch archived it on 2026-11-16 (`data/raw/id/2026-11-16/`, 428,883 bytes, sha256 `4f4e0a560c99149b91d6e2577b5b83bbb5e663c67558bdcd243e0be68a844a5d`). Since the file is overwritten in place, June 2026 is now kept only in the archive (`data/raw/id/2026-10-24/`). No July 2026 county table has been seen. The ETag was the same at every weekly fetch through 2026-11-09, so a July file could only have been up between then and 2026-11-13.
+  Rechecked 2026-12-22: the weekly fetch of 2026-12-14 archived November 2026 (`data/raw/id/2026-12-14/`, 429,500 bytes, sha256 `e79752194d127cb1f6a4d0dbbed640d51dca20f51107b015fb245b38e74fbadd`). Its 44 counties sum to 118,127 persons, the page-2 statewide figure. The weekly fetch of 2026-12-07 found no new file, so a September or October county table was never seen; page 2 gives those months statewide (119,603 and 118,964).
 - July 2025: **not present** at county level. The page-2 statewide table has it: "July 2025 131,649 7.00%" (FNA: 131,191 persons, ratio 1.0035).
 - 2026: county-level June 2026 only. The statewide table on page 2 runs January to June 2026.
   Rechecked 2026-12-04: at county level the archive holds June and August 2026. The statewide table on page 2 of the August issue runs April 2025 to August 2026 and includes July 2026 (120,849).

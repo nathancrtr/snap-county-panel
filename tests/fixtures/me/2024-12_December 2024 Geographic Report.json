@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/December 2024 Geographic Report.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/December%202024%20Geographic%20Report.pdf",
+  "raw_sha256": "4b1617ba1822b8585d140bf458a02fcf553c30eeb909cbd572f71799ce983616",
+  "fetch_date": "2026-12-09",
+  "why_this_file": "the last-page layout again after ten months of the other, with the last digit of the total cases wrapped to a line of its own"
+}

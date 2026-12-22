@@ -6,7 +6,7 @@ Service), publishes each state's monthly total. Below the state it
 publishes county counts only twice a year, for January and July (the
 FNS-388A county file). Some states publish their own counts by county, or by the office
 or district they report through, in PDFs, workbooks and dashboards. This
-panel collects those counts for 34 states, month by month, most of them
+panel collects those counts for 35 states, month by month, most of them
 from January 2023.
 
 ## Sources
@@ -30,10 +30,11 @@ not a whole number stops it with an error. Each parser is tested against
 values a person read from an archived file (the fixture tests). As a second
 check, the double read, a language model (an AI system that reads text)
 read the county tables of the PDFs the parsers used as of 2026-12-22,
-without seeing their output. That covers all fifteen states whose county counts are read from PDFs
+without seeing their output. That covers fifteen of the sixteen states whose county counts are read from PDFs
 (Alabama, Arizona, Hawaii, Indiana, Kansas, Louisiana, Maryland, Michigan,
 Mississippi, Missouri, New Jersey, Ohio, South Carolina, South Dakota and
-Vermont). The parsers and the model agree in 129,540 cells and disagree in
+Vermont). Maine, the sixteenth, joined the panel afterward and has not been
+read this way. The parsers and the model agree in 129,540 cells and disagree in
 62, and in all 62 the page shows the parser's value: the model took a
 child-support table for SNAP on two Alabama pages, and misread two Kansas
 figures. The parsers hold 139,884 values in the cells of those tables, and
@@ -141,8 +142,8 @@ FNA's own figure sometimes dips for a month, which raises the ratio with
 nothing wrong in the state's file. Ohio prints its dollars only on its
 statewide row, and that row is compared.
 
-In 21 of the 27 states with dollars, the state's figure runs up to about 2
-percent above FNA's. The likeliest reason is that states publish what they
+In 21 of the 28 states with dollars, the state's figure runs up to about 2
+percent above FNA's, and Maine's runs about 4 percent above. The likeliest reason is that states publish what they
 issued, while FNA's figure leaves out benefits returned, benefits removed
 from cards after long disuse, and some replaced benefits. FNA does not say
 which figure it publishes; `docs/notes/ny-benefits-gap.md` traces the
@@ -254,7 +255,7 @@ month should select on `series_break` and ignore them.
 
 ## State by state
 
-The table and notes below are from the panel as built on December 21,
+The table and notes below are from the panel as built on December 22,
 2026, when FNA's latest month was September 2026. Each release has later months than the last. Each state's
 note in `docs/sources/`
 has the full record: where the files are, what the counts mean, and every
@@ -275,6 +276,7 @@ quirk the parser handles.
 | Iowa | 100 units | 2019-10 to 2026-11 | 1.022 | 64 of 84 |
 | Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 76 |
 | Louisiana | 65 units | 2024-07 to 2026-11 | 1.007 | 2 of 27 |
+| Maine | 17 units | 2023-01 to 2026-09 | 1.062 | 45 of 45 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 45 |
 | Massachusetts | 15 units | 2023-01 to 2026-09 | 0.997 | 0 of 45 |
 | Michigan | 84 units | 2023-01 to 2026-11 | 0.919 | 45 of 45 |
@@ -584,6 +586,25 @@ from Plaquemines and from Ouachita. Nine parishes' applications are printed as z
 of them in November 2024. Those cells are empty and flagged `source_defect`, as are November
 2024's statewide applications, which leave the eight parishes out.
 
+**Maine** publishes a monthly report by county and town, and the panel
+reads its county page. The count runs above FNA's in every month: persons by
+3.6 to 7.8 percent and households by 2.5 to 6.3 percent, so every month
+carries `fns_gap`. The report does not define a case or an individual, and
+the cause is unconfirmed. The two agree on the direction since the baseline:
+from July 2025 to September 2026 persons fall 14.1 percent in the state's
+count and 13.7 percent in FNA's. The largest step between them is in June
+2026, when the state's persons fall 2.0 percent, by about the same share in
+every county, and FNA's rise 0.6 percent. Its 17 units are the 16 counties and County
+Unknown, a row of 9 to 117 persons that names no county. Dollars run about 4
+percent above FNA's in the median month and far above in a few. July 2023
+(1.61 of FNA's figure) and June 2024 (1.67) carry `fns_benefits_diverge`,
+and FNA's own figure dips in both. January 2024's dollars include
+replacement benefits issued automatically that month, in all of 14
+counties and in parts of Cumberland and York, so that month's rise differs from
+county to county. The month comes from the agency's index page, because the
+reports of April 2024 to May 2026, except December 2024's, print none.
+maine.gov refuses the project's requests, so each report is saved by hand.
+
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
 every edition it has archived and keeps the newest copy of each month. Its
@@ -841,14 +862,14 @@ archived file, and it covers the months since July 2025.
 
 The counts are each state's own, and their definitions differ, so a level
 in one state is not comparable with a level in another. Changes within a
-state are. The 34 states held 89 percent of the nation's participants
+state are. The 35 states held 89 percent of the nation's participants
 in July 2025, by FNA's count for the 50 states and the District of
 Columbia. They are the states whose county counts the
 panel reads, and they are neither a random nor a representative sample.
 Other states publish figures below the state that the panel does not yet
-read. Maine and Kentucky publish monthly county counts, Idaho its latest
+read. Kentucky publishes monthly county counts, Idaho its latest
 month's county counts, which it overwrites, and Oklahoma a yearly workbook
-that keeps each month's county counts; the project archives all four with
+that keeps each month's county counts; the project archives all three with
 no parser yet. New Mexico publishes monthly counts by office. Nine states
 and the District of Columbia publish figures below the state once a year or
 less, six of them by county (`docs/snap_county_data_inventory.csv`).
