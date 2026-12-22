@@ -76,7 +76,9 @@ because `in` is a Python keyword) one with partial months.
    `fetch/archive.py` and nothing else. The archive keeps every copy it is
    given, under `data/raw/<source_id>/<fetch-date>/`, and logs each fetch's
    URL, hash and headers in `fetch_log.jsonl`. A copy whose bytes match the
-   newest stored copy of the same URL is logged and not stored again. Where
+   newest stored copy of the same URL is logged and not stored again. An index
+   page read for its links goes through `archive_page`, which stores it only
+   when those links change. Where
    a site refuses scripts, a person downloads the files in a browser and
    `snap-panel import <st>` moves them into the archive (Arizona,
    Minnesota, Maine, Michigan and Hawaii do this; Michigan's and Hawaii's

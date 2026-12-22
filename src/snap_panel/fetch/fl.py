@@ -3,7 +3,8 @@
 The index page is a table of reports, one link each. The row whose link text is
 "Caseload" points at one rolling workbook (`documents/57226.xlsx` in October
 2026) holding every month since January 1993 for every county, so a fetch
-archives the page and that one file. DCF overwrites the workbook in place and
+archives that one file, and the page when its link to it changes
+(`archive_page`; the site restyles the page between fetches). DCF overwrites the workbook in place and
 revises earlier months silently; the archiver stores a new vintage whenever
 the bytes change. The numeric document id may change, so the link is found by
 its text, never written into the code.
@@ -20,7 +21,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive_with_retries
+from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries
 from snap_panel.fetch.wayback import EXCEL
 from snap_panel.paths import RAW_DIR
 
@@ -56,18 +57,16 @@ def fetch_fl(
     client: httpx.Client | None = None,
     pause: float = 1.0,
 ) -> list[FetchRecord]:
-    """Archive the ESS Standard Reports page and the Caseload workbook it links."""
+    """Archive the Caseload workbook the ESS Standard Reports page links, and the page when that link changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
-    repo_root = raw_dir.parents[1]
     try:
-        page = archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
-        url = discover_caseload((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), index_url)
+        url, page = archive_page(SOURCE_ID, index_url, lambda t: discover_caseload(t, index_url), wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
         if pause:
             time.sleep(pause)
         book = archive_with_retries(SOURCE_ID, url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, client=client, check=EXCEL)
-        return [page, book]
+        return [*page, book]
     finally:
         if own:
             client.close()

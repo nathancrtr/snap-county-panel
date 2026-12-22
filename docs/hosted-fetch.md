@@ -20,9 +20,9 @@ South Carolina, which refuse a runner's address, and the five hand imports stay 
 | `pull-request` | Opens a `scheduled-fetch/<date>` pull request that moves `data/raw` to that commit, or adds to the one already open, and says whether the panel builds from it. | `snap-county-panel`, contents and pull requests |
 | `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. | `snap-county-panel`, issues |
 
-Every run will store something, even when no state has published: the seven sources named under
-*When a run fails* have a page that differs on nearly every visit, and South Dakota's dashboard answers
-(66 files, under 1 MB) carry new ids each time.
+A run stores something only when a source has changed. Many sources' pages differ on every
+visit, or whenever the site is restyled, with nothing new on them; those are stored only when what
+the fetcher reads them for changes (`archive_page` in `fetch/archive.py`).
 
 A run must not overlap the weekly job on the maintainer's machine (Mondays at 07:00). If both store the same
 file, the archive refuses the hosted run's whole bundle.
@@ -78,11 +78,9 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
   again if the site was down. A second run on one day (by UTC) fails for a source that has replaced a
   file since the first one stored it, because the archiver does not store two versions of a
-  file under one date. Seven sources have a page that differs on nearly every visit, so a second run
-  that day is expected to fail for them: California, Louisiana, Maryland, New Jersey, Oregon,
-  Pennsylvania and Wisconsin. If the first run's fetch of that source succeeded, its files are
-  held. If it failed after storing the page, some files are missing, and for most sources
-  nothing else will say so: run again the next day.
+  file under one date. A second run is safe otherwise. When it is refused, run again the
+  next day if the first run's fetch of that source had failed partway; if it had succeeded, the
+  files it found are held.
 - **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
   passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
   again; if the first push had gone through, the second adds nothing. A re-run uses the code of the

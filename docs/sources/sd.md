@@ -134,8 +134,11 @@ and statewide dashboard queries of the 2026-10-15 pull.
   county query per month, 63 of them, July 2021 to September 2026. The query
   endpoint takes a POST, so each response is logged against the querydata
   URL with a fragment naming the query (`#benefit_period=2025-07`, `#...=all`);
-  the fragment is not sent. A response carries a job id and a timestamp, so
-  each pull stores a new copy of every month.
+  the fragment is not sent. A response carries a job id and timestamps, so its
+  bytes differ on every pull. From 2026-12-22 a pull is stored, whole, only when a
+  figure in it differs from the last pull's; until then each pull stored a new
+  copy of every month. Set side by side without the ids and times, the pulls of
+  2026-10-15, 2026-10-24 and 2026-12-03 differ only in the month the last one added.
 - **The query.** Rows `County.County Name` and `BENEFIT PERIOD`; values a
   distinct count of `CASE NUMBER` (households), the `RID` measure (persons)
   and the `Total Distinct Payment Monthly` measure (dollars); filters

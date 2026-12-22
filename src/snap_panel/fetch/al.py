@@ -5,7 +5,8 @@ Statistical Reporting for DHR Services", each linked with the month's
 abbreviation. The files are named STAT<MM><YY>.pdf and sit under the folder of
 the month they were uploaded in, which is not the report's month (July 2025 is
 2025/09/STAT0725.pdf), and a re-upload carries a suffix (STAT1124-2.pdf), so
-links are taken from the archived page and never built. The month comes from
+links are taken from the page and never built. The page is stored only when
+those links change (`archive_page`). The month comes from
 the file name; the parser checks it against the month printed in the report.
 Each PDF is archived as `<YYYY-MM>_<original name>`.
 
@@ -26,7 +27,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page, filename_from_url
 from snap_panel.fetch.wayback import PDF
 from snap_panel.paths import RAW_DIR
 
@@ -78,14 +79,12 @@ def fetch_al(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the Facts and Figures page and every monthly report it links from FIRST_MONTH on."""
+    """Archive every monthly report the Facts and Figures page links from FIRST_MONTH on, and the page when those links changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        records = [archive(SOURCE_ID, index_url, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)]
-        page_html = (raw_dir.parents[1] / records[0].path).read_text(encoding="utf-8", errors="replace") if records[0].path else ""
-        reports = discover_reports(page_html, index_url)
+        reports, records = archive_page(SOURCE_ID, index_url, lambda t: discover_reports(t, index_url), raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
         if FIRST_MONTH not in reports:
             raise RuntimeError(f"Alabama index has no STAT<MM><YY>.pdf link for {FIRST_MONTH}; the page layout changed")
         skipped = sorted(set(months_through(FIRST_MONTH, max(reports))) - set(reports))

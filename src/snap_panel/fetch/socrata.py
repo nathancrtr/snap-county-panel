@@ -6,7 +6,9 @@ column names as headers and needs no credentials for a public dataset. It
 honors the dataset's display formatting, so counts arrive grouped in threes
 ("16,746") and Pennsylvania's dollars with a "$"; the parsers read exactly
 those shapes (`parse.common.printed_int`). The metadata endpoint
-(`/api/views/<id>.json`) is archived beside it as `<id>.meta.json`.
+(`/api/views/<id>.json`) is archived beside it as `<id>.meta.json`, when the
+export is a new copy or the last copy has none: it carries view and download
+counters, so on its own it would be stored on every run.
 
 Until 2026-12-03 this fetched `/api/views/<id>/rows.csv?accessType=DOWNLOAD`,
 which printed bare integers. The vendor deprecated that address on 2026-10-07,
@@ -26,7 +28,7 @@ from pathlib import Path
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive
+from snap_panel.fetch.archive import FetchRecord, archive, read_log
 from snap_panel.paths import RAW_DIR
 
 
@@ -36,6 +38,13 @@ def csv_export_url(domain: str, dataset_id: str) -> str:
 
 def metadata_url(domain: str, dataset_id: str) -> str:
     return f"https://{domain}/api/views/{dataset_id}.json"
+
+
+def metadata_missing(raw_dir: Path, source_id: str, meta_url: str, rows: FetchRecord) -> bool:
+    """True when no metadata was archived on or after the vintage of the export copy `rows` points at."""
+    vintage = Path(rows.path).parent.name
+    return not any(r.source_id == source_id and r.url == meta_url and r.path and r.fetch_date >= vintage
+                   for r in read_log(raw_dir / "fetch_log.jsonl"))
 
 
 def fetch_socrata(
@@ -51,9 +60,11 @@ def fetch_socrata(
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
     try:
-        meta = archive(source_id, metadata_url(domain, dataset_id), raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.meta.json", client=client)
         rows = archive(source_id, csv_export_url(domain, dataset_id), raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.csv", client=client)
-        return [meta, rows]
+        meta_url = metadata_url(domain, dataset_id)
+        if not metadata_missing(raw_dir, source_id, meta_url, rows):
+            return [rows]
+        return [rows, archive(source_id, meta_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.meta.json", client=client)]
     finally:
         if own:
             client.close()

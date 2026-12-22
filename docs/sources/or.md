@@ -68,7 +68,7 @@ From `metrics` (label | tip): `hh` "Total Number of Households" ("SNAP household
 
 ## Pipeline notes (2026-10-07)
 
-Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the archived page; the dashboard is archived as served. The repository's git history is not fetched (the maintainer declined revision-history fetching for earlier states), so there is one vintage.
+Built as `fetch/or_.py`, `parse/or_.py`, `crosswalk/or_.py`, `commands/or_.py` (`or` is a Python keyword, as with `in_`). Archive: `data/raw/or/2026-10-07/{index.html,snap_2071_dashboard.html}`. The landing page's iframe `src` is read from the page; the dashboard is archived as served, and from 2026-12-22 the page is archived only when that address or its words change. The repository's git history is not fetched (the maintainer declined revision-history fetching for earlier states), so there is one vintage.
 
 **Coverage.** 2025-08 to 2026-08, 13 months, 36 counties plus `or:state`, 37 units. Ten StateRow measures: `households`, `persons`, `benefits_usd`, `persons_age_0_4`, `persons_age_5_17`, `persons_age_18_59`, `persons_age_60plus`, `persons_students`, `persons_homeless`, `persons_disabled`. The age bands differ from `persons` by 0 to 18 in a county and month; they are carried as published. Students, homeless and disabled overlap the age bands and each other.
 

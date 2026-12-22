@@ -10,8 +10,9 @@ URL and is stored as its own copy; a finished year's file keeps its name and
 dedupes. The parser reads every archived edition and keeps the newest copy of
 each month.
 
-The listing is a static directory page whose links are relative to
-/documents/. The year-named files before SFY 2023 and the two archive
+The listing is a directory page whose links are relative to /documents/. It
+carries a token that differs on every visit, so it is stored only when the
+reports it lists change (`archive_page`). The year-named files before SFY 2023 and the two archive
 subfolders are left alone (docs/sources/md.md). A PDF whose name starts with
 2023 or a later year in any other form than the fiscal-year files' stops the
 fetch, so a renamed file is not passed over.
@@ -26,7 +27,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page, filename_from_url
 from snap_panel.fetch.wayback import PDF
 from snap_panel.paths import RAW_DIR
 
@@ -102,14 +103,12 @@ def fetch_md(
     listing_url: str = LISTING_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the folder listing and the report of every state fiscal year from FIRST_SFY on."""
+    """Archive the report of every state fiscal year from FIRST_SFY on, and the folder listing when its reports changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        records = [archive(SOURCE_ID, listing_url, raw_dir=raw_dir, fetch_date=fetch_date, filename="listing.html", client=client)]
-        listing_html = (raw_dir.parents[1] / records[0].path).read_text(encoding="utf-8", errors="replace") if records[0].path else ""
-        reports = discover_reports(listing_html, listing_url)
+        reports, records = archive_page(SOURCE_ID, listing_url, lambda t: discover_reports(t, listing_url), raw_dir=raw_dir, fetch_date=fetch_date, filename="listing.html", client=client)
         if FIRST_SFY not in reports:
             raise RuntimeError(f"Maryland listing has no SFY {FIRST_SFY} report (found {sorted(reports)}); the folder changed")
         gaps = sorted(set(range(FIRST_SFY, max(reports) + 1)) - set(reports))

@@ -18,10 +18,11 @@ Four index pages (docs/sources/ca.md):
 - The CF 18 page (churn) links one workbook per state fiscal year,
   `CF18FY<YY>-<YY>.xlsx` from FY 2020-21. Every one is fetched.
 
-Each page is archived under its own name (all would otherwise be
-index.html) and the workbook links are read from the archived copy, so a
-renamed file is followed and a page whose links are not what the discover
-function expects stops the fetch. `report_of` says which report a
+The workbook links are read from the pages, so a renamed file is followed and
+a page whose links are not what the discover function expects stops the fetch.
+Each page carries a token that differs on every visit, so it is archived, under
+its own name (all would otherwise be index.html), only when its workbook links
+change (`archive_page`). `report_of` says which report a
 workbook's file name belongs to; the parse command sorts the archive by it.
 """
 
@@ -35,7 +36,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page
 from snap_panel.fetch.wayback import require_magic
 from snap_panel.paths import RAW_DIR
 
@@ -140,11 +141,10 @@ def fetch_ca(
     fetch_date: dt.date | None = None,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the four index pages and every workbook they link."""
+    """Archive every workbook the four index pages link, and each page whose links changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
-    repo_root = raw_dir.parents[1]
     records: list[FetchRecord] = []
     try:
         for index_url, page_name, discover in (
@@ -153,9 +153,8 @@ def fetch_ca(
             (CF296_INDEX_URL, CF296_PAGE_NAME, discover_cf296),
             (CF18_INDEX_URL, CF18_PAGE_NAME, discover_cf18),
         ):
-            page = archive(SOURCE_ID, index_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=page_name, client=client)
-            found = discover((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), index_url)
-            records.append(page)
+            found, page = archive_page(SOURCE_ID, index_url, lambda t: discover(t, index_url), raw_dir=raw_dir, fetch_date=fetch_date, filename=page_name, client=client)
+            records += page
             for url in [found] if isinstance(found, str) else found:
                 records.append(archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, client=client, check=XLSX))
         return records

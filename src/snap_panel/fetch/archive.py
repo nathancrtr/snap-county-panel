@@ -27,12 +27,14 @@ import json
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, TypeVar
 from urllib.parse import unquote, urlparse
 
 import httpx
 
 from snap_panel.paths import RAW_DIR, REPO_ROOT
+
+T = TypeVar("T")
 
 USER_AGENT = "snap-county-panel/0.1 (research archive; github.com/nathancrtr/snap-county-panel)"
 # Some government hosts refuse unfamiliar user agents. Tried second, logged when used.
@@ -234,3 +236,62 @@ def archive_with_retries(source_id: str, url: str, *, tries: int = 4, wait: floa
                 raise
         time.sleep(wait * (attempt + 1))
     raise AssertionError("unreachable")
+
+
+def archive_page(
+    source_id: str,
+    url: str,
+    read: Callable[[str], T],
+    *,
+    filename: str,
+    raw_dir: Path = RAW_DIR,
+    fetch_date: dt.date | None = None,
+    client: httpx.Client | None = None,
+    tries: int = 4,
+    wait: float = 30.0,
+) -> tuple[T, list[FetchRecord]]:
+    """What `read` finds on a page, and the page's record when it was stored (an empty list when not).
+
+    For an index page or listing that a fetcher reads for its links. Such a page changes without
+    its links changing (a token or a counter on every visit, a stylesheet's address when the site
+    is rebuilt), so it is stored only when `read` finds something else on it than on the last
+    archived copy, or when there is no copy on disk that `read` accepts. A page `read` refuses is
+    stored before its error is raised, since it is the evidence of what changed. Retried as
+    archive_with_retries is."""
+    for attempt in range(tries):
+        try:
+            resp, agent = download(url, client=client)
+            resp.raise_for_status()
+            break
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code not in RETRY_STATUSES or attempt == tries - 1:
+                raise
+        except httpx.TransportError:
+            if attempt == tries - 1:
+                raise
+        time.sleep(wait * (attempt + 1))
+
+    def store() -> FetchRecord:
+        return archive_bytes(
+            source_id, url, resp.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename, status=resp.status_code,
+            content_type=resp.headers.get("content-type"), etag=resp.headers.get("etag"),
+            last_modified=resp.headers.get("last-modified"), user_agent=agent,
+        )
+
+    try:
+        found = read(resp.content.decode("utf-8", errors="replace"))
+    except Exception:
+        try:
+            store()
+        except FileExistsError:
+            pass  # a page was stored earlier the same day; what `read` refused matters more
+        raise
+    prior = latest_archived(read_log(raw_dir / "fetch_log.jsonl"), source_id, url)
+    path = raw_dir.parents[1] / prior.path if prior else None
+    if path is not None and path.exists():
+        try:
+            if read(path.read_text(encoding="utf-8", errors="replace")) == found:
+                return found, []
+        except Exception:  # noqa: BLE001 - a copy today's `read` refuses is no copy to compare with
+            pass
+    return found, [store()]

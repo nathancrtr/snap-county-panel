@@ -2,7 +2,8 @@
 
 The page (fna.usda.gov, formerly fns.usda.gov) links files whose names carry a
 rolling numeric suffix (snap-persons-9.xlsx today), so files are discovered by
-pattern on the archived page rather than hard-coded.
+pattern on the page rather than hard-coded. The page is stored when those links
+or its "Page updated" date change (`archive_page`).
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, download
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page, download
 from snap_panel.fetch.wayback import EXCEL, require_magic
 
 ZIP = require_magic(b"PK\x03\x04", what="a zip")
@@ -69,14 +70,15 @@ def fetch_fns(
     page_url: str = FNS_PAGE_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the FNA data page and every file it links that we track."""
+    """Archive every file the FNA data page links that we track, and the page when those links or its "Page updated" date changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
     try:
-        records = [archive(FNS_PAGE_SOURCE_ID, page_url, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)]
-        page_html = (raw_dir.parents[1] / records[0].path).read_text(encoding="utf-8", errors="replace") if records[0].path else ""
-        links = discover_links(page_html, page_url)
+        (links, _), records = archive_page(
+            FNS_PAGE_SOURCE_ID, page_url, lambda t: (discover_links(t, page_url), page_updated(t)),
+            raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client,
+        )
         missing = [k for k, v in links.items() if not v]
         if missing:
             raise RuntimeError(f"FNA page has no links matching {missing}; the page layout changed")
