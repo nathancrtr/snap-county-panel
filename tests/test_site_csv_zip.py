@@ -10,9 +10,10 @@ import zipfile
 import polars as pl
 import pytest
 
-from snap_panel.paths import PANEL_DIR
+from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import csv_zip
 from snap_panel.site.csv_zip import panel_csv_zip
+from snap_panel.site.data import SiteDataError
 
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 
@@ -31,6 +32,7 @@ ROWS = [
     _row("17", "17089", "il:053", 3, "il"),
     _row("17", "17089", "il:114", 4, "il"),
     _row("13", "13001", "ga:13001", 7, "ga"),
+    _row("13", None, "ga:99", 1, "ga"),
     _row("01", None, "fns:01", 10, "fns_state_monthly"),
 ]
 NAMES = {"al:01001": "AUTAUGA", "al:aesap": 'Elderly Project, "AESAP"', "il:053": "KANE NORTH", "il:114": "ELGIN"}
@@ -58,15 +60,18 @@ def test_one_file_a_state_and_one_for_fna_with_names_and_joined_flags():
         "01,01001,al:01001,Autauga County,2025-07,persons,5,al,2026-01-02,ab,series_break;after_series_break\n"
         '01,,al:aesap,"Elderly Project, ""AESAP""",2025-07,persons,,al,2026-01-02,ab,suppressed\n'
         "01,,al:state,Statewide,2025-07,persons,9,al,2026-01-02,ab,state_total\n")
-    # Two offices in one county keep names of their own, and a county with no name of the source's takes the Census's.
+    # A row with no flag ends in an empty cell, not in a pair of quotes.
+    assert files["il.csv"].splitlines()[1] == "17,17089,il:053,Kane North,2025-07,persons,3,il,2026-01-02,ab,"
+    # Two offices in one county keep names of their own, a county with no name of the source's
+    # takes the Census's, and a row with neither keeps its id.
     assert [r["unit_name"] for r in csv.DictReader(io.StringIO(files["il.csv"]))] == ["Kane North", "Elgin"]
-    assert [r["unit_name"] for r in csv.DictReader(io.StringIO(files["ga.csv"]))] == ["Appling County"]
+    assert [r["unit_name"] for r in csv.DictReader(io.StringIO(files["ga.csv"]))] == ["Appling County", "ga:99"]
     assert [r["unit_name"] for r in csv.DictReader(io.StringIO(files["fns_state_monthly.csv"]))] == ["Alabama"]
 
 
 def test_the_readme_names_each_file_and_the_build():
     text = _files(_zip())["README.txt"]
-    for s in ("  al.csv  Alabama\n", "  ga.csv  Georgia\n", "  fns_state_monthly.csv  FNA's state totals\n", "cd" * 32, "Free to use.",
+    for s in ("  al.csv  Alabama\n", "  ga.csv  Georgia\n", "  fns_state_monthly.csv  FNA's state totals\n", "cd" * 32, "Free to use.", "keep their id: ga:99.",
               "Cite as: Carter. SNAP County Panel."):
         assert s in text, s
 
@@ -80,9 +85,17 @@ def test_the_bytes_depend_on_the_rows_alone():
 
 
 def test_a_file_too_long_for_a_worksheet_is_refused(monkeypatch):
+    monkeypatch.setattr(csv_zip, "MAX_ROWS", 3)
+    _zip()  # Alabama's three rows fill it
     monkeypatch.setattr(csv_zip, "MAX_ROWS", 2)
-    with pytest.raises(ValueError, match=r"al\.csv would have 3 rows, over the 2"):
+    with pytest.raises(SiteDataError, match=r"al\.csv would have 3 rows, over the 2"):
         _zip()
+
+
+def test_the_drawn_page_links_the_zip_as_the_html_does():
+    # app.js needs a browser to run, so its part is read here and checked by rendering.
+    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert "home.data.csv.sentence" in app and "home.data.csv.download" in app and "`${DATA}panel-csv.zip`" in app
 
 
 @real

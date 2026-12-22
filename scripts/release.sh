@@ -110,13 +110,13 @@ for st in states:
     doc = json.loads((site / "states" / f"{st}.json").read_text())
     rows.append((doc["name"], st, len(doc["units"]), doc["headline"]["latest_month"] or "-"))
 units = sum(r[2] for r in rows)
-# The panel states `site data` left off the page (Georgia): in panel.parquet, with no state file.
+# The panel states `site data` left off the page (Georgia): in the downloads, with no state file.
 no_page = manifest.get("no_page", {})
 if set(no_page) & set(states):
     sys.exit(f"release: {sorted(set(no_page) & set(states))} are both in the manifest's no_page and in data/site/states")
 noun = {"persons": "persons", "households": "households", "benefits_usd": "benefit dollars"}  # in this order
 held = lambda s: " and ".join(noun.get(m, f"`{m}`") for m in sorted(s["measures"], key=lambda m: (list(noun).index(m) if m in noun else len(noun), m)))
-rows += [(s["name"], st, s["counties"], f"{s['latest_month']} (in `panel.parquet` only; no page)") for st, s in no_page.items()]
+rows += [(s["name"], st, s["counties"], f"{s['latest_month']} (in the downloads; no page)") for st, s in no_page.items()]
 rows.sort(key=lambda r: r[1])
 sizes = {k: v["bytes"] for k, v in manifest["downloads"].items()}
 mb = lambda b: f"{b / 1e6:.1f} MB"
@@ -124,7 +124,7 @@ lines = [
     f"A dated snapshot of the SNAP County Panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
     f"for all 51 jurisdictions (data as of {built['fns_data_as_of']}). The page has {len(states)} of the states, {units:,} units "
     f"and {manifest['unit_rows']:,} unit-month rows on its measures"
-    + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in `panel.parquet` and has no page, because {s['reason']}"
+    + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in the downloads and has no page, because {s['reason']}"
               for s in no_page.values()) + ".",
     "",
     f"Built from commit `{commit[:12]}`; the panel's SHA-256 is `{built['panel_sha256']}`, printed in every page footer.",

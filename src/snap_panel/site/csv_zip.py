@@ -19,6 +19,7 @@ import zipfile
 
 import polars as pl
 
+from snap_panel.site.data import SiteDataError
 from snap_panel.site.words import page_name
 
 CSV_ZIP = "panel-csv.zip"
@@ -50,8 +51,9 @@ def row_names(panel: pl.DataFrame, names: dict[str, str | None], county_names: d
     return out
 
 
-def readme(sources: dict[str, str], panel_sha256: str, license_text: str, cite: str) -> str:
+def readme(sources: dict[str, str], unnamed: list[str], panel_sha256: str, license_text: str, cite: str) -> str:
     """The zip's README.txt: what each file is, and what a spreadsheet does to the codes."""
+    no_name = f"\n  These have no name in their source and keep their id: {', '.join(unnamed)}." if unnamed else ""
     files = "\n".join(f"  {s}.csv  {n}" for s, n in sources.items())
     return f"""SNAP County Panel: a monthly dataset of substate SNAP participation
 
@@ -61,10 +63,10 @@ county, an office or another row the state publishes).
 
 Columns: state_fips, county_fips, source_unit_id, unit_name, month, measure,
 value, source_id, vintage, raw_sha256, flags. dictionary.json, offered
-wherever this file is, defines every column, measure and flag. Two things
-differ from panel.parquet:
+wherever this file is, defines every measure and flag, and every column but
+unit_name. Two things differ from panel.parquet:
 
-- unit_name is added. For a unit with a page, it is the name on the page.
+- unit_name is added. For a unit with a page, it is the name on the page.{no_name}
 - flags are joined with semicolons.
 
 Before you add anything up:
@@ -105,9 +107,10 @@ def panel_csv_zip(panel: pl.DataFrame, names: dict[str, str | None], county_name
             entry.compress_type, entry.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
             z.writestr(entry, data)
 
-        add("README.txt", readme(sources, panel_sha256, license_text, cite).encode())
+        unnamed = sorted(u for u, n in named.items() if n == u)
+        add("README.txt", readme(sources, unnamed, panel_sha256, license_text, cite).encode())
         for s in sources:
             if parts[s].height > MAX_ROWS:
-                raise ValueError(f"{s}.csv would have {parts[s].height:,} rows, over the {MAX_ROWS:,} a worksheet holds under its header")
+                raise SiteDataError(f"{s}.csv would have {parts[s].height:,} rows, over the {MAX_ROWS:,} a worksheet holds under its header")
             add(f"{s}.csv", parts[s].write_csv().encode())
     return buffer.getvalue()

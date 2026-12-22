@@ -213,7 +213,8 @@ one link away.
   cell. Every month table links the archived file each month was read
   from (in its note, once, where one file holds every month), every table
   downloads as CSV, and the home page's *Get the data*
-  gives the Parquet, the dictionary, the methods note and the fetch log.
+  gives the Parquet, the same rows as CSV, the dictionary, the methods note
+  and the fetch log.
 
 Provenance is what distinguishes this site from the existing trackers
 (FRAC's, `frac-tracker`, is national and state, January 2025 on, graphs and a table; KFF's,
