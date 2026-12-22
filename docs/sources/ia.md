@@ -6,16 +6,16 @@ page were not opened again.
 
 Iowa HHS publishes monthly SNAP households, recipients and allotments for
 each of the 99 counties as one machine-readable table on the state's open
-data hub. It runs from January 2011 to October 2026 with no missing month, is
+data hub. It runs from January 2011 to November 2026 with no missing month, is
 keyed by five-digit county FIPS, and was last updated 2026-11-21. The same
 county figures appear in HHS's monthly F-1 PDF report. Status: `confirmed`.
 
 ## In brief
 
-Iowa (the data hub's table, a zip of one CSV; 85 months in the panel, 2019-10 to 2026-10,
-of the 190 the file holds from January 2011) runs above FNA in every month compared but
-one: persons 1.008 to 1.036 and households 1.004 to 1.031, so persons carry `fns_gap` in 63
-of 83 months and households in 43 (July 2025: 271,708 persons and 132,786 households against
+Iowa (the data hub's table, a zip of one CSV; 86 months in the panel, 2019-10 to 2026-11,
+of the 191 the file holds from January 2011) runs above FNA in every month compared but
+one: persons 1.008 to 1.036 and households 1.004 to 1.031, so persons carry `fns_gap` in 64
+of 84 months and households in 44 (July 2025: 271,708 persons and 132,786 households against
 FNA 265,969 and 130,333, ratios 1.022 and 1.019). The cause is unconfirmed. The hub's
 description says that since January 2017 the report is run on the 17th, not the 1st, "to
 better capture Food Assistance households that received benefits for the prior month".
@@ -27,7 +27,7 @@ for one month: September 2020 (0.802), May 2022 (4.463) and June 2022 (1.921), w
 `fns_benefits_diverge`, and July 2021 (1.108), July 2023 (1.363) and June 2024 (1.138),
 inside the guard. In five of them the state's dollars change by less than 1 percent from
 the month before; in September 2020 they fall 4.0 percent while FNA's rise 23 percent. FNA
-has no figure yet for September and October 2026 (`fns_missing`).
+has no figure yet for October and November 2026 (`fns_missing`).
 
 The 100 units are the 99 counties, joined on the Census code the table prints, and
 `ia:dhs`, the table's `DHS` row, which has no county code (`county_fips` null, no member

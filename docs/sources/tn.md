@@ -4,8 +4,8 @@ Checked 2026-10-03 UTC (evening of 2026-10-02 US).
 
 ## In brief
 
-Reconciled 2026-10-07; the figures below are the panel's as of 2026-12-04. Tennessee's persons are within
-0.1% of FNA in 24 of the 44 months compared and diverge in episodes: 5.8 and 10.1% above
+Reconciled 2026-10-07; the figures below are the panel's as of 2026-12-21. Tennessee's persons are within
+0.1% of FNA in 25 of the 45 months compared and diverge in episodes: 5.8 and 10.1% above
 FNA in June and July 2023, 6.3 to 8.0% above from November 2024 to February 2025, and 4.3%
 above in October 2025; from March to October 2024 they run 1.5 to 2.8% below. Ten persons
 months and nine households months are outside the 2% tolerance and carry `fns_gap`, those

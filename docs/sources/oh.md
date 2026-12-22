@@ -103,7 +103,7 @@ about equally well, so the panel keeps the months as printed.
 
 ## 5. Months
 
-January 2025 to October 2026 in the build of 2026-12-04.
+January 2025 to November 2026 in the build of 2026-12-21.
 
 ## 6. Hazards
 
@@ -142,8 +142,9 @@ October 2025 report says November's benefits, due to be issued in October,
 were issued in November. October's $22,831,540 is 0.088 of FNA's
 $260,543,892 and November's $490,187,655 is 1.857 of FNA's $264,027,711,
 so both months carry `fns_benefits_diverge`. Together they are 0.978 of
-FNA's two months. From January 2025 to August 2026 the other months run
-from 0.962 of FNA's dollars (December 2025) to 1.016 (September 2025); the
-lowest apart from December is 0.978. FNA has not published September and
-October 2026, so those months carry `fns_missing`. The dollars are a diagnostic and
+FNA's two months. From January 2025 to September 2026 the other months run
+from 0.962 of FNA's dollars (December 2025) to 1.025 (September 2026); the
+lowest apart from December is 0.978. FNA's file of 2026-12-22 lowers its Ohio
+dollars for January to September 2025 by 0.5 to 0.7 percent a month. FNA has
+not published October and November 2026, so those months carry `fns_missing`. The dollars are a diagnostic and
 never set `fns_gap`.

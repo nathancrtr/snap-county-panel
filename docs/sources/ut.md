@@ -6,14 +6,14 @@ Checked 2026-10-15 UTC; the workbook, its record, the DWS page and the about she
 
 Utah (one workbook holding every month, read from 2023-01 to 2026-10; the Department of
 Workforce Services' Public Assistance Recipients workbook on Tableau Public) runs above FNA
-on persons in all 44 compared months, by 1.96 to 4.10 percent with a median of 3.28, so 43
+on persons in all 45 compared months, by 1.96 to 4.10 percent with a median of 3.28, so 44
 months carry `fns_gap` on persons; November 2025 (1.96 percent) is the one inside the
 tolerance.
-Households run the other way: below FNA in 40 of the 44 months, median 0.986, and within 2
-percent in 37. July 2025: 179,172 persons against FNA's 173,585 (1.032) and 86,962
+Households run the other way: below FNA in 41 of the 45 months, median 0.985, and within 2
+percent in 38. July 2025: 179,172 persons against FNA's 173,585 (1.032) and 86,962
 households against 88,002 (0.988). Neither the extract nor the DWS about sheet says what a
 case or an individual counts or on what date, so the cause of both differences is
-unconfirmed. September and October 2026 are `fns_missing`.
+unconfirmed. October 2026 is `fns_missing`.
 
 Seven months carry `fns_gap` on households. In five of them the state's series moves 1.31
 percent or less from the month before while FNA's steps away from its neighbors: March
@@ -21,7 +21,7 @@ percent or less from the month before while FNA's steps away from its neighbors:
 month after), October 2023 (0.965; FNA up 3.6), February 2024 (1.039; FNA down 4.3, then up
 7.2) and October 2024 (0.965; FNA up 4.8). In the other two neither series jumps and they
 drift apart: October 2025 (0.980; the state down 1.5 percent, FNA up 0.4) and August 2026
-(0.969, against FNA's initial figure). No cause is confirmed for any of the seven.
+(0.969, against FNA's first figure). No cause is confirmed for any of the seven.
 
 The source prints no benefit dollars. It prints children and no adults; `persons_adults` is
 persons less `persons_children`, flagged `derived` (July 2025: 79,188 children, 99,984

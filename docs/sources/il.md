@@ -190,11 +190,11 @@ FIPS but are only part of it. The locator is the map as of October 2026.
 | period | persons ratio | households ratio | fns_gap months |
 |---|---|---|---|
 | Jan 2023 to Jun 2025 (30 months) | 0.961 to 1.041 | 0.988 to 1.041 | 21 persons, 19 households |
-| Jul 2025 to Jun 2026 (12 months) | 0.9985 to 1.0014 | 0.9998 to 1.0003 | none |
-| Jul and Aug 2026 | | | `fns_missing` |
+| Jul 2025 to Sep 2026 (15 months) | 0.9985 to 1.0014 | 0.9998 to 1.0003 | none |
+| Oct and Nov 2026 | | | `fns_missing` |
 
 July 2025: IDHS 1,040,717 households and 1,887,917 persons, equal to FNA
-exactly. From July 2025 the sum equals FNA exactly in eight of twelve months;
+exactly. From July 2025 the sum equals FNA exactly in eleven of fifteen months;
 the largest differences are August 2025 (+2,655 persons) and December 2025
 (-2,633 persons). August 2023's 0.961 is an FNA spike (2,109,069 persons,
 against about 2.0 million in the months either side); the IDHS series is

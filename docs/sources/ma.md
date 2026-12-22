@@ -12,13 +12,13 @@ households and persons for its 14 counties and for one row with no county, `ma:s
 the counts the report withholds statewide, and no benefit dollars. A county's figure is the
 parser's sum of the report's ZIP-code rows for SNAP, ACTIVE and CLOSED together, because
 the report counts cases and clients "that were active at any point for the reported
-month". Against the FNA file archived 2026-12-03, over the 44 months FNA has (to August
+month". Against the FNA file archived 2026-12-22, over the 45 months FNA has (to September
 2026), the state's sum, counties and withheld counts together, runs 0.989 to 1.015 of FNA
 on persons (May 2026 and December 2025) with no `fns_gap`, and 0.987 to 1.012 on
 households (the same two months) in every month but May 2025, at 0.968, the one `fns_gap`.
-The state is below FNA in 40 of the 44 months on households and in 38 on persons. July
+The state is below FNA in 41 of the 45 months on households and in 39 on persons. July
 2025: 659,671 households against FNA's 662,282 (0.996) and 1,074,089 persons against
-1,077,698 (0.997). September 2026 is `fns_missing`.
+1,077,698 (0.997).
 
 In May 2025 FNA prints 684,574 households between 665,980 in April and 663,156 in June,
 while its persons run on evenly (1,084,257, 1,081,316, 1,079,234). The state's 662,752

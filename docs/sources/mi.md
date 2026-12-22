@@ -4,7 +4,7 @@ Checked 2026-10-13.
 
 ## In brief
 
-Michigan (44 Green Books, 2023-01 to 2026-08, archived whole) runs below FNA in every month:
+Michigan (47 Green Books, 2023-01 to 2026-11, archived whole) runs below FNA in every month:
 persons 0.919 to 0.974 and households 0.925 to 0.989, so every month carries `fns_gap` on
 persons and all but two on households. The widest months are FNA-side: FNA's Michigan
 persons jump 2 to 4% each July (and in October 2023 and 2024) and fall back, while the Green

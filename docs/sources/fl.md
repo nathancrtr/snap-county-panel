@@ -6,8 +6,8 @@ workbook (Public Assistance Caseload Report).
 
 ## In brief
 
-Reconciled against FNA's file of 2026-12-03. Florida's persons run 0.1 to 1.4% above FNA
-and its households 0.3 to 1.5% above in 40 of the 44 months compared. The other four are
+Reconciled against FNA's file of 2026-12-22. Florida's persons run 0.1 to 1.4% above FNA
+and its households 0.3 to 1.5% above in 41 of the 45 months compared. The other four are
 below FNA: January 2023 (persons 1.2% below, households 0.4%; no flag); November and
 December 2024, after Helene and Milton (4.5 to 10% below; `disaster_period`, decided
 2026-10-12, and `fns_gap`); and June 2026 (persons 3.1% below, households 4.6%; `fns_gap`),
@@ -72,8 +72,9 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
   months after it ended, so the lag is not a steady month.
   Fetched again 2026-12-22 (UTC): the workbook, Last-Modified 10 Dec 2026, now has September,
   October and November 2026, and changes no figure the panel holds for January 2023
-  to August 2026. November has 2,082,131 persons in 1,184,695 households. The three months
-  are `fns_missing`, because FNA's file stops at August.
+  to August 2026. November has 2,082,131 persons in 1,184,695 households. October and
+  November are `fns_missing`: FNA's file fetched the same day stops at September, where
+  Florida's persons and households are 0.9% above it.
 - `RFAs Received` rises from 162,257 in October 2026 to 255,587 in November, as printed.
   The block is not limited to food assistance (section 4), and it rises in November and
   December of every year from 2023; this November is its highest month since December 2024.

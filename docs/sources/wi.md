@@ -11,7 +11,7 @@ initial figures for August 2026 jump with it (persons 654,525 in July to 676,440
 households 353,585 to 361,787), and the state's sums are 0.8 and 0.3 percent above
 them.
 
-In the panel as of 2026-12-04, persons and households are within 2% of FNA in every month
+In the panel as of 2026-12-21 (to November 2026), persons and households are within 2% of FNA in every month
 FNA has published, and no row carries `fns_gap`. The three benefits months are March, April
 and September 2023 (1.034, 1.027, 1.026). Dollars do not set `fns_gap`, so those months
 carry no flag.
