@@ -200,13 +200,15 @@ the checks that can.
 FNA revises its latest months. It labels a month's first figure initial
 and a later one preliminary until it publishes the revised figure, and the
 panel carries those labels (`fns_initial`, `fns_preliminary`). In the four
-files archived from October 2 to December 22, 2026, the revisions fall on
-benefit dollars. For each month from May to August 2026, the latest file
-changes the first published count of persons in one or two of the 51
-jurisdictions and raises it each time, while it changes the dollars in 13 to
-27 of them, mostly downward. California, New York, South Carolina and
-Vermont are among those whose first dollar figure is within 1 percent of the
-state's own and whose later figure is lower. A newest month's ratio of
+files archived from October 2 to December 22, 2026, the revisions fall mostly
+on benefit dollars. For each month from May to August 2026, the latest file
+changes the first archived count of persons in one or two of the 51
+jurisdictions and raises it each time, by as much as 13 percent (Georgia's
+June), while it changes the dollars in 13 to 27 of them, mostly downward. May
+was already preliminary in the first of the four files, so its initial figure
+is not among them. California, New York, South Carolina and Vermont are among
+those whose first archived dollar figure is within 1 percent of the state's
+own and whose later figure is lower. A newest month's ratio of
 dollars to FNA can therefore rise by 1 or 2 percent with no change in the
 state's count (`docs/notes/ny-benefits-gap.md`).
 

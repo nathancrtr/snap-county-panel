@@ -176,12 +176,14 @@ due dates.
 
 Rechecked 2026-12-22, across the states: FNA's file of that date lowers New
 York's July 2026 from 1.0011 to a ratio of 1.0136 and South Carolina's August
-from an exact match to 1.0054. Comparing the first published dollars for May to
+from an exact match to 1.0054. Comparing the first archived dollars for May to
 August 2026 with the latest file's, California, Louisiana, Vermont and
-Wisconsin move the same way, from within 1 percent of the state's own
-figure to 0.5 to 1.8 percent lower. The files hold no such movement in persons
-or households: for each month, FNA's first count of persons has changed in one
-or two of the 51 jurisdictions, upward each time.
+Wisconsin move the same way: FNA's first archived figure is within 1 percent
+of the state's own, and its latest is 0.5 to 1.8 percent below that first
+figure. The files hold no such movement in persons: for each month, FNA's
+first archived count of persons has changed in one or two of the 51
+jurisdictions, upward each time. May 2026 was already preliminary in the first
+file, so its initial figure was not compared.
 
 What is and is not in each column. The FNA column is read from the State
 Activity Report's note and the layout of the FNS-46; FNA does not say which line

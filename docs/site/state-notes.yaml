@@ -650,7 +650,7 @@ sd:
       text: "South Dakota's dashboard runs above FNA's count, by up to 0.4 percent, in every month."
       check: [{beyond: 0, side: above}, {upto: 0.4}]
 tn:
-  checked: 2026-12-04
+  checked: 2026-12-22
   ratio_leads: true
   source: "95 counties, from the Department of Human Services' monthly SNAP Participation Report."
   ratio: "Tennessee's count diverges from FNA in episodes: above it by up to 10.1 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
@@ -658,6 +658,8 @@ tn:
   ratio_words: "Tennessee's count is within 0.1 percent of FNA's in most months. It runs above FNA's by up to 10.1 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
   ratio_check:
     both: [{upto: 0.1, share: most}, {beyond: 2, side: above, months: ["2023-06", "2023-07", "2024-11", "2024-12", "2025-01", "2025-02", "2025-10"]}, {upto: 10.2}, {is: 10.1, side: above, months: ["2023-07"]}, {between: [1.5, 2.8], side: below, from: "2024-03", to: "2024-10"}]
+  event_words:
+    unexplained_spike: "Benefit dollars jump by about half in Benton, Cheatham, Decatur, Dickson, Giles, Hardin, Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson, Stewart and Wayne Counties, and fall back in July 2023. People and households jump with them, except that the report shows no such jump for people in Henderson County or for households in Montgomery County."
   short:
     persons: &tn_short
       text: "Tennessee's count is within 0.1 percent of FNA's in most months and up to 10.1 percent away in episodes."
