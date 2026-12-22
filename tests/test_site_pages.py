@@ -2236,29 +2236,6 @@ def test_a_left_out_row_with_no_count_in_the_month_stops_the_build():
         _build(_inputs(notes=notes, ya=ya), ["ya"])
 
 
-def test_every_real_county_a_tribes_or_aesaps_row_leaves_short_says_so(real_site):
-    # Read by eye in the sources: Minnesota's March 2026 sheet prints Mahnomen 242, White Earth
-    # Nation 2,192, Mille Lacs Band 78 and Red Lake 3,053.
-    minnesota = {r["month"]: r["value"] for r in real_site["units/mn/44.json"]["paths"]["persons"]}
-    assert minnesota["2026-03"] == 242
-    mahnomen = real_site["units/mn/44.json"]["page"]["by_measure"]["persons"]
-    assert mahnomen["headline"]["share"] is None
-    assert "Mahnomen County received" not in mahnomen["sentence"] and "White Earth Nation" in mahnomen["sentence"]
-    if mahnomen["headline"]["month"] == "2026-03":
-        assert "leaves out the 2,192 people" in mahnomen["sentence"]
-        assert "three tribes' rows, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["sentence"]
-    said = Counter()
-    for rel, u in real_site.items():
-        if rel.startswith("units/"):
-            for bm in u["page"]["by_measure"].values():
-                if "This count leaves out" in bm["sentence"]:
-                    said[u["source_id"]] += 1
-                    assert u["is_place"], rel
-    # Persons and households: 67 Alabama counties, 84 Minnesota county rows, 71 Wisconsin counties
-    # (Menominee's row is a tribe's own).
-    assert said == {"al": 134, "mn": 168, "wi": 142}
-
-
 def _unit(uid, name, county=None, county_name=None, members=(), place=True):
     return {"source_unit_id": uid, "name": name, "county_fips": county, "county_name": county_name,
             "member_county_fips": list(members), "is_place": place}
@@ -3276,6 +3253,30 @@ def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
 # --- the real panel -----------------------------------------------------------------------
 
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
+
+
+@real
+def test_every_real_county_a_tribes_or_aesaps_row_leaves_short_says_so(real_site):
+    # Read by eye in the sources: Minnesota's March 2026 sheet prints Mahnomen 242, White Earth
+    # Nation 2,192, Mille Lacs Band 78 and Red Lake 3,053.
+    minnesota = {r["month"]: r["value"] for r in real_site["units/mn/44.json"]["paths"]["persons"]}
+    assert minnesota["2026-03"] == 242
+    mahnomen = real_site["units/mn/44.json"]["page"]["by_measure"]["persons"]
+    assert mahnomen["headline"]["share"] is None
+    assert "Mahnomen County received" not in mahnomen["sentence"] and "White Earth Nation" in mahnomen["sentence"]
+    if mahnomen["headline"]["month"] == "2026-03":
+        assert "leaves out the 2,192 people" in mahnomen["sentence"]
+        assert "three tribes' rows, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["sentence"]
+    said = Counter()
+    for rel, u in real_site.items():
+        if rel.startswith("units/"):
+            for bm in u["page"]["by_measure"].values():
+                if "This count leaves out" in bm["sentence"]:
+                    said[u["source_id"]] += 1
+                    assert u["is_place"], rel
+    # Persons and households: 67 Alabama counties, 84 Minnesota county rows, 71 Wisconsin counties
+    # (Menominee's row is a tribe's own).
+    assert said == {"al": 134, "mn": 168, "wi": 142}
 
 
 @real
