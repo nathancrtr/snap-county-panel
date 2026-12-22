@@ -927,13 +927,19 @@ It would not yet have refused Sonoma or Butte.
 A refusal has two possible causes. Read the county with `scripts/ca_cf18_alignment.py`, which prints each
 row's log ratio to both months.
 
-- **The county moved.** Its rows match one month as closely as they usually do, and it is not the month
-  recorded. Correct `LATE_ROWS`, the table above, and the months lost or counted twice.
-- **Its count shifted against the CF 296's.** Its rows are off from both months by about the same
-  share. When the CF 296 falls from month to month, a count that runs high looks like the month before's. A shift of
+- **The county moved.** The ratio to the other month holds steady at the county's usual level, and the ratio to
+  the recorded month varies. Correct `LATE_ROWS`, the table above, and the months lost or counted twice.
+- **Its count shifted against the CF 296's.** The ratio to the recorded month holds steady at a
+  new level, and the other month's varies. In a county that follows the rule, a count that runs high looks like the month
+  before's when the CF 296 falls from month to month; in a county a month behind, it looks like the same
+  month's when the CF 296 rises. A shift of
   10 percent up, made at each month of the archive, is refused within six rows 4 percent of the
   time, and one of 15 percent 9 percent. Name the county in `CANNOT_PLACE` with the first such month, and leave
   `LATE_ROWS`. The guard then skips the county until it is taken out, so look at it again as months are added.
+
+In refusals simulated on the archive's rows, the steadier ratio named the right cause in 355 of 362 shifts and all
+but 3 of 965 moves (2026-12-22). When both ratios are steady, as when the CF 296 falls evenly, Cell 37 cannot tell; look at
+the expedited approvals (Cells 60 to 62) and for a month repeated or skipped.
 
 Sutter is the one county in `CANNOT_PLACE`, from July 2026. Without it, the guard would refuse Sutter's
 November 2026 row if its count stayed 10 percent high while the CF 296 fell 8 percent a month.

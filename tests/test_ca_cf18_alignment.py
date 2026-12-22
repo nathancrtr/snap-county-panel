@@ -111,6 +111,12 @@ def test_rows_before_the_named_month_are_still_compared(monkeypatch):
     assert check_alignment(_cf18("Rule", DISPOSED[1:]), _cf296("Rule")) == 1
 
 
+def test_naming_one_county_leaves_the_others_compared(monkeypatch):
+    monkeypatch.setitem(alignment.CANNOT_PLACE, "Rule", "2025-07")
+    with pytest.raises(ParseError, match=r"1 counties' applications.*\n  Late, misfit"):
+        check_alignment(_cf18("Rule", DISPOSED[:-1]) + _cf18("Late", DISPOSED[1:]), _cf296("Rule") + _cf296("Late"))
+
+
 def test_three_rows_are_too_few():
     assert check_alignment(_cf18("Rule", DISPOSED[:3], MONTHS[1:4]), _cf296("Rule")) == 0
 

@@ -31,8 +31,9 @@ begins with a repeated row, which is left out, and is refused 17, 40, and 85 per
 time. (Each rate is over the changes with that many rows after them in the archive, in the 56
 counties compared.)
 
-A count that shifts against the CF 296's with no change of month can refuse too, when the
-CF 296 falls month after month and the count is high, or rises and it is low. A shift of 10
+A count that shifts against the CF 296's with no change of month can refuse too. In a county
+recorded by the rule it does when the CF 296 falls month after month and the count is high, or
+rises and it is low; in one recorded as late, the reverse. A shift of 10
 percent up, made at each month, is refused within six rows 4 percent of the time, and one of
 15 percent 9. So the refusal names both causes, and CANNOT_PLACE is the record for the second.
 """
@@ -152,9 +153,10 @@ def check_alignment(cf18: Iterable[StateRow], cf296: Iterable[StateRow]) -> int:
         raise ParseError(
             f"CF 18: {len(moved)} counties' applications disposed of fit another month of the CF 296 than LATE_ROWS records "
             "(each row's count, then the CF 296's for that month and the month before). Read them with "
-            "scripts/ca_cf18_alignment.py. If the rows match one month, as closely as the county's rows usually do, the county "
-            "moved: correct LATE_ROWS. If they are off from both months by about the same share, the count shifted and the county "
-            "may not have moved: name it in CANNOT_PLACE from the first such row, and leave LATE_ROWS. Either way, correct "
-            "docs/sources/ca.md:\n  " + "\n  ".join(moved)
+            "scripts/ca_cf18_alignment.py. If the log ratio to the other month holds steady at the county's usual level while the ratio "
+            "to the recorded month varies, the county moved: correct LATE_ROWS. If the ratio to the recorded month holds steady at a "
+            "new level while the other's varies, the count shifted: name the county in CANNOT_PLACE from the first such row, and leave "
+            "LATE_ROWS. If both are steady, Cell 37 cannot tell: look at the expedited approvals (Cells 60 to 62) and for a repeated "
+            "or skipped month. Either way, correct docs/sources/ca.md:\n  " + "\n  ".join(moved)
         )
     return windows
