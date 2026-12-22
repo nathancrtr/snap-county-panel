@@ -127,6 +127,9 @@
 # and `text`, because evidence places the row's people in it; its page says the
 # count is of its row and it has no share of residents. A county goes there on the
 # evidence of a source or a comparison, named beside it, never of a map alone.
+# `latest_doubt`: what a county's page says after its count while its latest month
+# carries `doubtful_value`, 25 words at most; {first} is the first month of the run of
+# doubted months that ends there. A state without one says the flag's own words.
 
 al:
   checked: 2026-12-02
@@ -481,6 +484,7 @@ mn:
     households: [{between: [1.2, "3.0"], side: below}]
   event_words:
     doubtful_value: "In four stretches from July 2023 to March 2026, cases move between neighboring counties of southwest Minnesota while the area's total hardly changes. Lincoln County in each stretch, and Redwood County from September 2025, lose about half to two-thirds of their people from one month to the next, and Murray, Pipestone and Rock Counties gain them. The state does not say why. Counted together with Lyon County, the five give a steady figure."
+  latest_doubt: "This figure is in doubt: since {first} cases have moved between this county and its neighbors, and the state does not say why."
   notes_omit: [includes-state-funded]
   not_places:
     "mn:88": "not a county; a caseload a tribe administers, which overlaps county lines"

@@ -478,6 +478,15 @@ does place under another row (Mahnomen, by the comparison with
 Mahnomen County row"), names that row, and has no share of residents on its
 page or in the state's table, as an office that shares its county has none.
 
+A page whose latest count carries `doubtful_value` says so in its second
+sentence, before whom the count leaves out, 25 words at most (2026-12-22):
+the state's own words (`latest_doubt` in `state-notes.yaml`) or the flag's.
+Until then the page led with the figure and said nothing of the doubt, which
+only the month table and the notes page gave. The sentence goes when a later
+month without the flag is the latest. The changes still print, as they do
+for every doubted figure. As of March 2026 it is on five pages, those of
+Lincoln, Murray, Pipestone, Redwood and Rock Counties, Minnesota.
+
 The row that holds the counts the source withheld (`withheld_row` in
 `state-notes.yaml`, Massachusetts's Suppressed Counts) adds up withheld
 cells, not people, so its page says withheld counts in its sentences and
