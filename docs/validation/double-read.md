@@ -4,8 +4,8 @@ A second reading of the county SNAP tables in the archived PDFs the state
 parsers use, by a language model that never sees the parsers' output. It gives
 the panel a county-month agreement rate between the deterministic parsers and
 an independent reader. It reads candidate pages only (*Running it*), in the
-six measures of its schema. As of 2026-12-22 it has read the 1,198 files the
-parsers cite, in fifteen sources: Alabama, Arizona, Hawaii, Indiana, Kansas,
+six measures of its schema. As of 2026-12-22 it has read the candidate pages of
+the 1,198 files the parsers cite (four files had none), in fifteen sources: Alabama, Arizona, Hawaii, Indiana, Kansas,
 Louisiana, Maryland, Michigan, Mississippi, Missouri, New Jersey, Ohio, South
 Carolina, South Dakota and Vermont. It found no parser error. In Alabama and
 Maryland it could compare only about half of the parsers' cells (*Results,
@@ -335,13 +335,14 @@ Over the fifteen sources the summary counts 143,278 parser cells: 129,540 agree,
 | source | parser cells | agree | disagree | parser_null | parser_only | model_conflict | share compared |
 |---|---|---|---|---|---|---|---|
 | al | 8,901 | 4,569 | 60 | 0 | 4,272 | 0 | 52% |
-| hi | 855 | 648 | 0 | 30 | 177 | 0 | 76% |
-| ks | 36,432 | 29,227 | 2 | 0 | 7,196 | 7 | 80% |
+| hi | 855 | 648 | 0 | 30 | 177 | 0 | 79% |
+| ks | 36,432 | 29,227 | 2 | 0 | 7,196 | 7 | 88% |
 | md | 3,450 | 1,850 | 0 | 0 | 600 | 1,000 | 54% |
 | vt | 1,152 | 1,152 | 0 | 0 | 0 | 0 | 100% |
 
-The share compared is agree and disagree over parser cells. The newer reports of
-the ten sources read before added 3,171 agreeing cells and no disagreement.
+The share compared is agree and disagree over the parser cells that hold a value. Newer
+reports of seven of the ten sources read before raised their agreeing cells by 3,171, with no
+disagreement.
 
 **The 62 disagreements are all misreads by the model.** They were checked against
 the pages by a Claude Code session on 2026-12-22, not by a person and not by
@@ -355,19 +356,23 @@ the pages by a Claude Code session on 2026-12-22, not by a person and not by
 
 **What was not compared**, by cause:
 
-- *Kansas, 7,196, and Alabama, 4,272.* A county table runs over two or three pages, and
-  the later pages often print no month, no column headings, or neither. The
-  model gives no row it cannot date or name, as it is told. Some Kansas pages are
-  also headed with the fiscal year's averages, which the model left out for that reason.
-  Sending the page before with each such page would close most of this.
+- *Kansas, 7,196.* 3,360 are the eight months the state did not publish by county (April to June
+  2021 and February to June 2024), which the parser holds as null, so there was nothing to read. 3,456 are on
+  the second pages of October 2019 to March 2021, which print no month. The other 380 were read, and all
+  match: the state labels August 2022's second page August 2021, and on July 2025's the
+  model put the region in the county's name.
+- *Alabama, 4,272.* Table 19's heading, month and rows are split across pages, and the
+  model gives no row it cannot date or name, as it is told. Sending the page before
+  with each such page would close most of this and of Kansas's 3,456.
 - *Maryland, 600.* The dollar table is headed "Net Expenditures", which the model
-  took for benefits in the newest reports and declined in those of fiscal 2024
-  and 2025.
+  took for benefits in the reports for fiscal 2023, 2026 and 2027 and declined in
+  those for 2024 and 2025.
 - *Maryland, 1,000 `model_conflict`.* The model read the tables of households with
-  children, seniors and the like as households too. The parser's value is one of
-  the values read in all 1,000.
-- *Hawaii, 177.* Nine months are in the fiscal 2020 summary, whose pages name fewer than
-  the five places the pre-filter asks for, so none was sent. September 2023 and April
+  children, seniors and the like as households too. On the SNAP Cases page itself
+  its value is the parser's in all 1,000.
+- *Hawaii, 177.* Nine months are in the fiscal 2020 summary, whose pages print a file name
+  where the page hint looks for the summary's title and name fewer than the five places the pre-filter asks
+  for otherwise, so none was sent. September 2023 and April
   2024 are on pages the model could not date. February 2021's four branches were read
   under their initials (`OB`), and all 12 values match.
 - *Hawaii, 30 `parser_null`.* May and June 2021, which the summary prints as zeros
@@ -379,6 +384,10 @@ the pages by a Claude Code session on 2026-12-22, not by a person and not by
 the model read the same file, month and measure, one cell a request, and when half a
 table is missing that is every cell of the other half: 5,324 requests, about $255.
 It suits a run whose `parser_only` cells are few.
+
+Two faults in the comparison showed (issue #42): `parser_only` counts cells the
+parser itself holds as null, and `unit_norm` does not match a county read with its
+region (Kansas) or a branch read by its initials (Hawaii).
 
 ## Limits
 
@@ -396,8 +405,9 @@ It suits a run whose `parser_only` cells are few.
 - Only files the interim rows cite are read. A report the parser skipped
   entirely is not.
 - A table continued onto a page that prints no month or no headings is not compared
-  there, which leaves out half of Alabama's cells and a fifth of Kansas's (*Results,
-  2026-12-22*; issue #42).
+  there, which leaves out nearly half of Alabama's cells and a tenth of those Kansas prints
+  (*Results, 2026-12-22*; issue #42).
+- North Carolina's timeliness figures come from PDFs and are not covered. They are not county counts.
 - The model's read is the noisier side. Most disagreements will be model
   errors, which is why each one is reread by Opus before a person looks, and
   why a disagreement is never a parser defect until someone has opened the

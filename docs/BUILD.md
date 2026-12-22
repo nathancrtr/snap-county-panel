@@ -161,8 +161,8 @@ overdue ones). Run it after `build` to see what to fetch;
 - **The double read** (`docs/validation/double-read.md`). A language model
   reads the pages of the PDFs the parsers use that hold a county table,
   without seeing their output, and the two readings are compared cell by
-  cell. It has read ten states' reports, to September 2026; the states
-  added since and the newest reports are not read yet (issue #42). `snap-panel validate double-read
+  cell. It has read the candidate pages of all fifteen states whose county
+  counts come from PDFs (2026-12-22); issue #42 holds the pages it could not compare. `snap-panel validate double-read
   plan` is free; `submit` bills the API and refuses without `--confirm`.
 
 ## Releases

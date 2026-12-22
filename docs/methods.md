@@ -30,17 +30,17 @@ not a whole number stops it with an error. Each parser is tested against
 values a person read from an archived file (the fixture tests). As a second
 check, the double read, a language model (an AI system that reads text)
 read the county tables of the PDFs the parsers used as of 2026-12-22,
-without seeing their output. That covers all fifteen states read from PDFs
+without seeing their output. That covers all fifteen states whose county counts are read from PDFs
 (Alabama, Arizona, Hawaii, Indiana, Kansas, Louisiana, Maryland, Michigan,
 Mississippi, Missouri, New Jersey, Ohio, South Carolina, South Dakota and
 Vermont). The parsers and the model agree in 129,540 cells and disagree in
 62, and in all 62 the page shows the parser's value: the model took a
 child-support table for SNAP on two Alabama pages, and misread two Kansas
-figures. The model gave no value for another 12,627 of the parsers' 143,278
-cells, mostly where a table runs onto a page that prints no month, so only about half
-of Alabama's and Maryland's cells are compared, and about four fifths of
-Kansas's. The causes, and the 1,049 cells left, are in
-`docs/validation/double-read.md`.
+figures. The parsers hold 139,884 values in the cells of those tables, and
+129,602 were compared. Most of the rest are where a table runs onto a page
+without its month or headings, or where the model read more than one value for
+a cell. About half of Alabama's and Maryland's values are compared, and nearly
+nine tenths of Kansas's. `docs/validation/double-read.md` gives the causes.
 
 ## Units
 

@@ -90,10 +90,10 @@ inventory CSV has the evidence for each row.
   is tested against values a person read from an archived file. As a second
   check, a language model (an AI system) read the county tables of the PDFs
   the code used as of December 22, 2026, without seeing the code's output,
-  in all fifteen states read from PDFs. The two agree in 129,540 cells and
-  disagree in 62, and in all 62 the page shows the code's value. The model
-  gave no value for 12,627 of the code's 143,278 cells, so about half of
-  Alabama's and Maryland's are not checked this way
+  in all fifteen states whose county counts are read from PDFs. The two agree in 129,540 cells and
+  disagree in 62, and in all 62 the page shows the code's value. That is
+  129,602 of the 139,884 values the code read there; the rest, about half of
+  Alabama's and Maryland's among them, are not checked this way
   (`docs/validation/double-read.md`). Kelsey
   Pukelis's county-month file (ICPSR 39331, `pukelis2025` in `docs/literature.md`), read independently from many of the
   same state publications, shares counts of persons or households with the
