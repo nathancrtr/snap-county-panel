@@ -211,6 +211,13 @@ def test_months_when_cases_move_between_southwest_counties_are_in_doubt(y2025, y
     assert len(flagged) == 73 * 3 and {r.flags for r in flagged} == {("includes_state_funded", "doubtful_value")}
 
 
+def test_a_month_no_one_has_ruled_on_stops_the_parse(monkeypatch):
+    assert mn.RULED_THROUGH == max(m for _, m in mn.DOUBTED)
+    monkeypatch.setattr(mn, "RULED_THROUGH", "2025-11")
+    with pytest.raises(ParseError, match="December: a month after 2025-11"):
+        _parse(Y2025)
+
+
 def test_a_revised_row_in_doubt_stops_the_parse(monkeypatch):
     monkeypatch.setitem(mn.DOUBTED, ("mn:41", "2025-10"), 100)
     with pytest.raises(ParseError, match="LINCOLN: 99 people, and SHIFTED names 100"):

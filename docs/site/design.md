@@ -483,8 +483,10 @@ sentence, before whom the count leaves out, 25 words at most (2026-12-22):
 the state's own words (`latest_doubt` in `state-notes.yaml`) or the flag's.
 Until then the page led with the figure and said nothing of the doubt, which
 only the month table and the notes page gave. The sentence goes when a later
-month without the flag is the latest. The changes still print, as they do
-for every doubted figure. As of March 2026 it is on five pages, those of
+month without the flag is the latest; Minnesota's parser stops at a month no
+one has ruled on, so it does not go by default. The changes still print, as
+they do for every doubted figure, and where the month one is from is in
+doubt, the sentence after them says so. As of March 2026 it is on five pages, those of
 Lincoln, Murray, Pipestone, Redwood and Rock Counties, Minnesota.
 
 The row that holds the counts the source withheld (`withheld_row` in

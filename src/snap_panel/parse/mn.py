@@ -36,7 +36,7 @@ moved carry `doubtful_value` in those months (SHIFTED; decided 2026-12-22;
 docs/sources/mn.md, *In brief*), and a named row printing other persons stops
 the parse.
 
-Refused: a missing Summary or month sheet, a row-3 year or month that
+Refused: a month after RULED_THROUGH (above), a missing Summary or month sheet, a row-3 year or month that
 disagrees with the file and sheet, a changed header, a unit list that is not
 the crosswalk's in order, a non-integer count, a negative or non-money
 amount, a non-zero TOTAL with empty units, a published month after an
@@ -65,8 +65,9 @@ DOUBT_FLAG = "doubtful_value"
 # Each stretch: its first month, and unit -> its persons as printed, month by month. A stretch is
 # the months in which Lincoln's or Redwood's share of the six counties' persons is 15 percent or
 # more under its median; its rows are those whose persons moved more than 5 percent into it.
-# The last runs to the last month published by 2026-12-22, and a later month needs a ruling of
-# its own: Redwood had not returned to its earlier count.
+# The last runs to the last month published by 2026-12-22. A later month needs a ruling of its
+# own, since Redwood had not returned to its earlier count, and the parse stops at one until
+# RULED_THROUGH is moved: without the flag its page would lead with the figure as sound.
 SHIFTED: tuple[tuple[str, dict[str, tuple[int, ...]]], ...] = (
     ("2023-07", {  # to 2023-09
         "mn:41": (97, 92, 141),  # Lincoln
@@ -92,6 +93,11 @@ SHIFTED: tuple[tuple[str, dict[str, tuple[int, ...]]], ...] = (
         "mn:67": (889, 913, 894, 844, 725, 685, 686),  # Rock
     }),
 )
+
+
+# The last month someone has looked at for the shift. For a new one, read the six counties'
+# persons, add the month to the last stretch where it goes on, and move this either way.
+RULED_THROUGH = "2026-03"
 
 
 def _doubted() -> dict[tuple[str, str], int]:
@@ -210,6 +216,9 @@ def parse_workbook(data: bytes, *, year: int, vintage: str, raw_sha256: str, cou
                 raise ParseError(f"{where}: some unit cells are empty in a published month")
             if month < FIRST_MONTH:
                 continue
+            if month > RULED_THROUGH:
+                raise ParseError(f"{where}: a month after {RULED_THROUGH}, the last one checked for cases moving between the southwest "
+                                 "counties; add it to SHIFTED if they still have, and move RULED_THROUGH (docs/sources/mn.md, In brief)")
 
             def emit(unit_id: str, fips: str | None, name: str, measure: str, value: int, flags: tuple[str, ...]) -> None:
                 out.append(StateRow(STATE_FIPS, fips, unit_id, name, month, measure, value, flags, SOURCE_ID, vintage, raw_sha256))
