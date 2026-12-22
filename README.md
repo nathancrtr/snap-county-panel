@@ -25,6 +25,7 @@ Browse the panel at [snapcountypanel.org](https://snapcountypanel.org).
 | File | What it is |
 |---|---|
 | `panel.parquet` | The panel: one row per unit (county or office, below), month and measure, with its flags (labels marking a caveat on the value), its source, and the SHA-256 (a fingerprint of the exact bytes) of the archived file it was read from. About 3 MB, attached to each release and offered on the page. |
+| `panel-csv.zip` | The same rows as CSV, for a spreadsheet: one file per state, one for FNA's state totals, and a `README.txt`. Each unit's name is added, and a row's flags are joined with semicolons. About 7 MB (about 140 MB unzipped), beside `panel.parquet` in both places from the first release after 2026.12.17. |
 | `dictionary.json` | Every column, measure and flag defined in one sentence each. Each measure's definition is written from its source; a review on October 28, 2026 read all 192 against their sources, as 167 entries. Attached to each release. |
 | [snap-county-panel-sources](https://github.com/nathancrtr/snap-county-panel-sources) | The archive: every file the project's code reads, as the agency served it (one North Carolina workbook is stored with its record-level sheets removed), and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About 1.2 GB of files (about 600 MB to clone), in its own repository. `fetch_log.jsonl` is also attached to each release. |
 | `docs/methods.md` | How the panel is built and checked, and a section on each state. |
@@ -116,7 +117,10 @@ page of this repository on GitHub), or from the page. Each release is a
 dated snapshot; cite the release you used.
 
 Parquet is a compressed table format. R (the arrow package), Python (the
-polars or pandas packages) and DuckDB read it. Each row has:
+polars or pandas packages) and DuckDB read it. For a spreadsheet, take
+`panel-csv.zip` and open the state you want; import `state_fips`,
+`county_fips` and `month` as text, or a code such as `01001` loses its leading
+zero. Each row has:
 
 - `state_fips` and `county_fips`: the Census Bureau's numeric codes for the
   state and county (Ohio is `39`, Franklin County, Ohio is `39049`).

@@ -34,7 +34,7 @@ def _checkout(tmp_path: Path) -> tuple[Path, str]:
     site = repo / "data" / "site"
     site.mkdir()
     (site / "built-from.json").write_text(json.dumps({"commit": head}))
-    for f in ("panel.parquet", "dictionary.json", "fetch_log.jsonl", "national.json"):
+    for f in ("panel.parquet", "panel-csv.zip", "dictionary.json", "fetch_log.jsonl", "national.json"):
         (site / f).write_text("x\n")
     return repo, head
 

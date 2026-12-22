@@ -48,6 +48,7 @@ NATIONAL = {"home": {
     "difference_note": "Difference from FNA is the state's count against FNA's.",
     "fna_source": "FNA's counts were read from snap.zip.",
     "data": {"sentence": "The whole dataset is one file.", "download": "Download panel.parquet",
+             "csv": {"sentence": "The same rows are in a zip of CSV files.", "download": "Download panel-csv.zip"},
              "guide": [{"file": "dictionary.json", "link": "The dictionary", "rest": "defines every column."},
                        {"file": "methods", "link": "The methods note", "rest": "says how it is built."},
                        {"file": "fetch_log.jsonl", "link": "The fetch log", "rest": "lists every file."}]},
@@ -59,7 +60,7 @@ MANIFEST = {
     "license": {"text": "The data are under CC BY 4.0, free to use.", "link": "CC BY 4.0",
                 "url": "https://creativecommons.org/licenses/by/4.0/"},
     "built_from": {"panel_sha256": "4554739d1a66eabde2f2f3b59bc0c1b059790d19ca5aa6e33ddae1fe43b85150", "fns_data_as_of": "2026-11-13"},
-    "downloads": {"panel.parquet": {"bytes": 31_400_000}},
+    "downloads": {"panel.parquet": {"bytes": 31_400_000}, "panel-csv.zip": {"bytes": 7_300_000}},
     "links": {"code": "https://github.com/nathancrtr/snap-county-panel/blob/abc/"},
 }
 
@@ -113,6 +114,7 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     for s in ("SNAP participation by state and county, month by month", "How many people receive SNAP.",
               "34 states with county data.", "35,812,049", "−13.4%", "645,376", "−11.9%", "0.0%",
               "The whole dataset is one file.", "Download panel.parquet (31.4 MB).",
+              "The same rows are in a zip of CSV files. Download panel-csv.zip (7.3 MB).",
               "Cite as: Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
               "Questions: nathan@snapcountypanel.org.", "FNA's counts as of November 13, 2026."):
         assert s in text, s
@@ -122,7 +124,7 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     assert "Wyoming <b>" not in page and "Wyoming &lt;b&gt;" in page
     # The methods go to the code at the build's commit; the downloads to the root's data.
     assert "https://github.com/nathancrtr/snap-county-panel/blob/abc/docs/methods.md" in links
-    assert "/data/site/panel.parquet" in links and "/data/site/fetch_log.jsonl" in links
+    assert "/data/site/panel.parquet" in links and "/data/site/panel-csv.zip" in links and "/data/site/fetch_log.jsonl" in links
 
 
 def test_the_dataset_record_comes_from_citation_cff():

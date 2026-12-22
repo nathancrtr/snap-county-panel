@@ -188,16 +188,18 @@ def link_facts(repo_root: Path, raw_dir: Path) -> dict:
             "code_commit": code_commit, "code_changed": code_changed}
 
 
-def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
-    """Copy the panel and the fetch log beside the page's JSON, so a deploy of `site/` and
-    `data/site/` alone serves every download the page offers (decided 2026-10-29). Returns
-    {name: {"bytes", "sha256"}} for the manifest; the panel's hash is the one in every
-    file's `built_from` block, since both are read from the same file."""
+def publish_downloads(panel_path: Path, log_path: Path, csv_zip: bytes, site_dir: Path) -> dict[str, dict[str, int | str]]:
+    """Copy the panel and the fetch log beside the page's JSON, and write the panel as CSV
+    there (`csv_zip`, site/csv_zip.py), so a deploy of `site/` and `data/site/` alone serves
+    every download the page offers (decided 2026-10-29). Returns {name: {"bytes", "sha256"}}
+    for the manifest; the panel's hash is the one in every file's `built_from` block, since
+    both are read from the same file."""
+    from snap_panel.site.csv_zip import CSV_ZIP
+
     out = {}
-    for src in (panel_path, log_path):
-        data = src.read_bytes()
-        (site_dir / src.name).write_bytes(data)
-        out[src.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    for name, data in ((panel_path.name, panel_path.read_bytes()), (CSV_ZIP, csv_zip), (log_path.name, log_path.read_bytes())):
+        (site_dir / name).write_bytes(data)
+        out[name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     return out
 
 
@@ -205,9 +207,10 @@ def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
     from snap_panel.site.data import (
-        SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
+        NAME_OF, SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
         links_block, missing_archive_paths, no_page_sources,
     )
+    from snap_panel.site.csv_zip import panel_csv_zip
     from snap_panel.site.words import ARCHIVE_NOTE
     from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_paths, sitemap_xml
     from snap_panel.site.geo import feature_properties
@@ -259,6 +262,8 @@ def cmd_data(args: argparse.Namespace) -> int:
             facts = link_facts(REPO_ROOT, RAW_DIR)
             links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
                                         archive_note=ARCHIVE_NOTE, **facts)
+            csv_zip = panel_csv_zip(inp.panel, inp.unit_names, inp.county_names, NAME_OF, panel_sha256=inp.built_from["panel_sha256"],
+                                    license_text=license_block(cff)["text"], cite=citation_block(cff, inp.built_from)["text"])
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -285,7 +290,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     no_path = missing_archive_paths(unit_docs)
     rows = sum(len(d["months"]) for d in unit_docs.values())
     if not args.state:
-        downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", SITE_DIR)
+        downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", csv_zip, SITE_DIR)
         manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
                     "unit_rows": rows, "unit_rows_without_archive_path": no_path,
                     # The panel states with no page (Georgia): in panel.parquet and in no file above.
@@ -341,6 +346,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     g.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     g.set_defaults(func=cmd_geo)
     d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,notes,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
-                                  "and the downloads beside them, panel.parquet and fetch_log.jsonl (full build only)")
+                                  "and the downloads beside them, panel.parquet, panel-csv.zip and fetch_log.jsonl (full build only)")
     d.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     d.set_defaults(func=cmd_data)
