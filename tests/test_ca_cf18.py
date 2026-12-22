@@ -167,10 +167,9 @@ def test_not_reporting_county_and_partial_month(parsed):
     partial = {(r.month, r.measure in RENEWAL_MEASURES) for r in counts if "partial_month" in r.flags}
     assert partial == {("2025-09", True), ("2026-01", False)}
     assert all("partial_month" in r.flags for r in counts if (r.month, r.measure in RENEWAL_MEASURES) in partial)
-    # Statewide January 2026, row 66: H66 194,764; I66 182,674, the sum of the 57 reporting counties.
+    # Statewide January 2026, row 66 (H66 194,764), holds Madera's and Mariposa's copies and is null in every cell.
     s = _one(counts, "ca:state", "renewals_due_sar7", "2025-09")
-    assert s.value == 194764 and s.flags == ("state_total", "cohort_month", "includes_state_funded", "partial_month")
-    assert _one(counts, "ca:state", "renewals_due_rrr", "2025-09").value == 182674
+    assert s.value is None and s.flags == ("state_total", "source_defect", "cohort_month", "includes_state_funded", "partial_month")
     assert not [r for r in counts if "component_mismatch" in r.flags]
 
 
@@ -184,7 +183,32 @@ def test_source_defects_and_blank_word(parsed):
     r = _one(counts, "ca:27", "adp_nonexpedited_approved_over_30d", "2026-05")
     assert r.value is None and r.flags == ("not_reported", "includes_state_funded")
     assert _one(counts, "ca:27", "adp_nonexpedited_approved_23_30d", "2026-05").value == 3
-    assert len([r for r in counts if "source_defect" in r.flags]) == 1
+    # Tehama's one cell, beside the 64 counts of each of Madera, Mariposa and Statewide in January 2026.
+    assert [(r.source_unit_id, r.measure) for r in counts if "source_defect" in r.flags and r.source_unit_id not in ("ca:20", "ca:22", "ca:state")] == [
+        ("ca:52", "churn_denials_after_restoration_sar7")]
+
+
+def test_madera_and_mariposa_january_2026_are_null_in_every_cell(parsed):
+    # Rows 86 and 88 (the archive's 381 and 383): Madera's H 935, I 959, AR 962 are its February 2023 row's, Mariposa's
+    # H 121, I 108, AR 93 its January 2025 row's. The renewal cells are the September 2025 cohort's.
+    for unit in ("ca:20", "ca:22"):
+        rows = [r for part in parsed for r in part if r.source_unit_id == unit and "partial_month" in r.flags]
+        assert len(rows) == 68 and all(r.value is None and r.flags == _flags(r.measure, "source_defect", after=("partial_month",)) for r in rows)
+        assert {r.month for r in rows if isinstance(r, StateRow)} == {"2025-09", "2026-01"}
+    assert _one(parsed[0], "ca:20", "renewals_due_sar7", "2025-03").value is not None  # July 2025's report is whole
+
+
+def test_fresno_january_2025_is_null_in_every_cell():
+    path = FIX / "ca" / "CF18FY24-25_2025-01.xlsx"
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    counts, mech = parse_cf18(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Row 17: H 8,486, I 5,954, AR 7,328, its July 2024 row's. Statewide (row 7, H 195,746) holds it.
+    for unit, state in (("ca:10", ()), ("ca:state", ("state_total",))):
+        rows = [r for r in counts + mech if r.source_unit_id == unit]
+        assert len(rows) == 68 and all(r.value is None and r.flags == _flags(r.measure, *state, "source_defect") for r in rows)
+    assert {r.month for r in counts} == {"2024-09", "2025-01"}
+    assert {r.source_unit_id for r in counts if r.flags[:1] == ("source_defect",) and r.measure == "renewals_due_sar7"} == {"ca:10"}
 
 
 def test_shape(parsed):

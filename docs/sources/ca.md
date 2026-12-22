@@ -16,23 +16,24 @@ program for some non-citizens, which FNA does not count. So every CF 256 row car
 `persons_federal` and `benefits_usd_federal`, the federal parts FNA counts (issue #1).
 Households count CFAP as well: 17,979 of July 2025's 3,266,277 statewide households
 are state-only. Persons run about 1 percent above FNA because of CFAP, inside the 2
-percent tolerance in 26 of the 27 months compared (the 29 months both hold, less April
-and June 2025, below). July 2024 is 2.07 percent above
+percent tolerance in 25 of the 26 months compared (the 29 months both hold, less April,
+June and November 2025, below). July 2024 is 2.07 percent above
 (5,503,471 against 5,391,640) and its persons rows carry `fns_gap`. FNA's figure that
 month equals CF 256's federal persons less Imperial County's 50,152. Federal persons
-equal FNA exactly in 16 of the 27 months; September 2026, FNA's initial month, is 15,459 below.
+equal FNA exactly in 15 of the 26 months; September 2026, FNA's initial month, is 15,459 below.
 
-Two CF 256 county rows are copies. Tehama's June 2025 row is its July 2025 row with its
+Three CF 256 county rows are copies. Tehama's June 2025 row is its July 2025 row with its
 benefit issuances excluding replacements (Item 10 and its federal and state parts, 10a
 and 10b, Cells 38 to 40) multiplied by 100, which put California's June dollars about $205
 million high. Solano's April 2025 row is its April 2026 row in all 50 cells, 2,124
-persons below the dashboard's April 2025. Each row, and its month's Statewide row that
+persons below the dashboard's April 2025. Tulare's November 2025 row is its October 2025
+row in all 50 cells, where the dashboard prints zero. Each row, and its month's Statewide row that
 CDSS sums from it, are null with `source_defect` and carry `partial_month`, so the
-state's April and June 2025 are neither summed nor compared with FNA. The other 57
+state's April, June and November 2025 are neither summed nor compared with FNA. The other 57
 counties' rows of those months carry neither flag and keep their counts
 (`CF256_DEFECT_ROWS` in `parse/ca.py`; decided 2026-12-04 for Tehama, 2026-12-08 for
-Solano and for which rows carry `partial_month`; *Pipeline findings*, below). Rows
-that repeat the same county's row of another month are kept as printed and listed
+Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Rows
+that repeat the same county's row of another month are otherwise kept as printed and listed
 there and under *Flags and refusals*.
 
 California's data on applications, caseload movement and renewals (decided 2026-10-15;
@@ -51,11 +52,12 @@ the four measures whose count steps with the new form and stays there,
 caseload (Part C) and the other application and recertification measures carry
 through. A county the `Release Summary` names as not reporting is
 `not_reported` and its month `partial_month`, with Statewide checked as the sum of the rest.
-A negative or fractional count is `source_defect`, and so are nine CF 18 county rows CDSS
+A negative or fractional count is `source_defect`, and so are twelve CF 18 county rows CDSS
 printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
 `parse/ca_cf18.py`; decided 2026-11-07 for four, 2026-12-04 for Sacramento's rows of
 March 2025 and March 2026, which print Ventura's, and 2026-12-22 for Contra Costa's of July
-and September 2026 and Glenn's of September 2026), with guards that refuse any other
+and September 2026, Glenn's of September 2026, and Madera's and Mariposa's of January 2026 and
+Fresno's of January 2025, which print the county's own row of a distant month), with guards that refuse any other
 county month over five times the county's median and any other county row of zeros. Every parser also refuses a county row
 equal to another county's in every cell unless it is named (decided 2026-12-04).
 CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
@@ -285,12 +287,14 @@ What the source note did not say, or said differently:
   (5,493,715) are 2,110 below FNA's April figure. `CF256_DEFECT_ROWS` names the row
   as it names Tehama's (decided 2026-12-08), with the same flags on it and on April's
   Statewide row.
-- **Rows that repeat the same county's row of another month are kept as printed.**
+- **Rows that repeat the same county's row of another month are kept as printed, but for Tulare's.**
   The guard below looks for one county's row printed for another, so these pass it.
   In the CF 256 (both archived releases): Tulare's November 2025 row is its October
   2025 row in all 50 cells (62,661 households, 127,309 persons, $24,625,397), and the
   dashboard prints Tulare's November 2025 as 0 households and 0 persons with no
-  dollars. Monterey's June 2024 row is its May 2024 row (30,536 households, 59,987
+  dollars. The row is null as Solano's is, and November's Statewide row with it (decided
+  2026-12-22). CF 256's federal persons statewide for November (5,268,346), with Tulare's
+  copied cells in them, equal FNA's figure exactly. Monterey's June 2024 row is its May 2024 row (30,536 households, 59,987
   persons, $11,414,706), and so is Alpine's (92 households, 161 persons, $33,825); the
   dashboard repeats both. Plumas prints 1,423 households and 2,198 persons in August
   and September 2024 and differs in two dollar cells, $44,659 in August and $404,659
@@ -299,10 +303,11 @@ What the source note did not say, or said differently:
   September. Yolo's August and September 2024 rows agree in 49 of 50 cells and
   differ only in EBT issuances (Cell 37, 18,285 and 18,527), so the panel has 17,416
   households, 26,483 persons and $5,368,576 for both months; the dashboard prints
-  the same households and dollars for both. None of these is null or flagged.
+  the same households and dollars for both. None of these but Tulare's is null or flagged.
 - `*` never appears in Cells 1, 8, 15, 16, 38, 39 or 40 in this vintage, so
   households, persons and benefits are printed for every county-month. The panel
-  nulls two of them as copies, Tehama's June 2025 and Solano's April 2025. `*`
+  nulls three of them as copies, Tehama's June 2025, Solano's April 2025 and Tulare's
+  November 2025. `*`
   appears in the PA sub-items and in Part B.
 - The 58 counties sum exactly to the Statewide row in every cell where no
   county is `*`, in all 27 months.
@@ -899,8 +904,8 @@ reapplications are counted. In the panel's dating those are the rows of July to 
 November, as on every row of that month (decided 2026-12-09). The page's renewals shares
 do not use the reapplication counts. They do use late reports, which are counted in the
 month after the due month. On the Statewide rows, late reports are 12.6 percent of the
-households due in the row dated October 2025 (47,518 of 376,147) and 13.5 to 15.9
-percent in the seventeen other rows with a Statewide figure. The share not submitted
+households due in the row dated October 2025 (47,518 of 376,147) and 13.8 to 15.9
+percent in the fifteen other rows whose Statewide figure is complete. The share not submitted
 counts a late report as submitted, so that row's share, 30.8 percent and the highest
 drawn, may be about a point higher for the lapse. That reading rests on the timing and
 on no statement of the state's.
@@ -910,7 +915,7 @@ on no statement of the state's.
 absolute log ratios of Cell 37 to the CF 296 over every four comparable rows, across the fiscal
 years, and refuses when the recorded month's sum is more than 0.2 above the other's. Rows that
 repeat the row before, rows of fewer than 25 applications, and rows that lack a CF 296 figure for one of the two
-months are left out, so Alpine and Sierra are never compared. The largest excess in the 1,274 runs of
+months are left out, so Alpine and Sierra are never compared. The largest excess in the 1,271 runs of
 four is 0.125 (Mariposa, November 2024 to February 2025).
 
 The guard needs months whose counts differ, so it is slow, and slower in one direction. With each
@@ -1013,7 +1018,7 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   −631 other approvals for San Luis Obispo in April 2023. `*` is `suppressed`,
   an Excel error `source_error` (the `#REF!` cells are in Item 4.a, which is not
   carried), the printed word `BLANK` `not_reported`.
-- **Nine CF 18 county rows are wrong whole, and Statewide with them.** Merced
+- **Twelve CF 18 county rows are wrong whole, and Statewide with them.** Merced
   prints 155,480 SAR 7s and 115,831 RRRs due in May 2025 and 140,872 and
   125,722 in December 2025, against about 2,000 of each in its other months;
   Contra Costa prints 148,968 and 110,057 in June 2026, against about 3,500.
@@ -1032,27 +1037,35 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   against 7,998 to 9,822 in its other months; Ventura's own row is at Ventura's usual
   size. The fiscal-year files that refuse print the same copy in March 2023 and March
   2024, and in March 2021 Ventura prints Tuolumne's row (rechecked 2026-12-04 in the
-  files of 2026-10-16). CF 296 prints all nine county-months at their
+  files of 2026-10-16). Three rows print the county's own row of a distant month (decided
+  2026-12-22): Madera in January 2026 its February 2023 row in all 68 cells, Mariposa in January
+  2026 its January 2025 row in Cells 1 to 58, and Fresno in January 2025 its July 2024 row in 56
+  cells, Cells 1 to 16 among them. In each pair the later row is the copy. Mariposa and Fresno run a
+  month late in both rows, and Madera did until August 2025. The earlier rows' applications disposed
+  (962, 93 and 7,328) fit CF 296's for the month before (1,002, 92 and 7,245). The later rows' do not fit the
+  month each should count: 809 for Madera (January 2026), 62 for Mariposa (December 2025; its 93 is also
+  January 2026's figure, by coincidence) and 8,181 for Fresno (December 2024). CF 296 prints all twelve county-months at their
   usual size, so the defect is in CF 18. Statewide is the sum of the counties
   for the counts and the unweighted mean of the 58 county averages for the
   averages, so it carries the bad values: its May 2025 SAR 7s due read 361,653
   against 183,423 and 218,940 in April and June. `parse/ca_cf18.py` names the
-  nine rows in `DEFECT_ROWS` (Sacramento's decided 2026-12-04) and nulls with
+  twelve rows in `DEFECT_ROWS` (Sacramento's decided 2026-12-04) and nulls with
   `source_defect` Cells 1 to 58 of four of the inflated rows (the two averages
   there are taken over the inflated Item 6b), all 68 of Contra Costa's and Glenn's
-  September 2026, of Alpine's and of Sacramento's, and the same cells of each month's Statewide row; a named row
+  September 2026, of Alpine's, of Sacramento's and of the three distant copies, and the same cells of each month's Statewide row; a named row
   that prints other due counts raises, so a corrected re-release is noticed.
   The rows are named, and the refusals worded, by the month the file prints.
   The renewal cells among them land on the cohorts four months earlier:
   Sacramento's on November 2024 and November 2025, Merced's on January and
-  August 2025, Alpine's on June 2025 Contra Costa's on February, March
-  and May 2026, and Glenn's on May 2026. The
+  August 2025, Alpine's on June 2025, Contra Costa's on February, March
+  and May 2026, Glenn's on May 2026, Madera's and Mariposa's on September 2025, and Fresno's on
+  September 2024. The
   November 2025 cohort is also the government shutdown month, so it carries
   both flags. `check_spikes`, run by `parse ca` over every CF 18
   file it reads, refuses a county month whose SAR 7s due, RRRs due or
   applications disposed exceed five times the county's median month. Outside
-  the nine rows the largest such ratio from July 2024 to September 2026 is 2.8
-  (Plumas's applications disposed, October 2024; 4,644 county-month values, 99th
+  the twelve rows the largest such ratio from July 2024 to September 2026 is 2.8
+  (Plumas's applications disposed, October 2024; 4,635 county-month values, 99th
   percentile 1.7); inside the inflated rows and Alpine's the smallest is 27.
 - **A county row that prints another county's is refused.** Every parser of
   these files and of the dashboard's `Monthly` sheet refuses a county row equal
@@ -1064,12 +1077,25 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   66 cells neither blank nor zero), those in the CF 18 files that refuse
   (above), and counties blank or zero throughout. The `Quarterly` sheet prints
   five cells a row and is not checked. A county row that repeats the same
-  county's row of another month, as Tehama's and Solano's CF 256 rows do, is
-  outside this check (decided 2026-12-08).
+  county's row of another month, as Tehama's, Solano's and Tulare's CF 256 rows do, is
+  outside this check (decided 2026-12-08). `parse ca` lists those instead (from 2026-12-22,
+  `parse/ca_repeats.py`): every county month whose counts all equal an earlier month's of the
+  same county, in any file it reads, compared in CF 18 on the renewal counts alone, where at least five are
+  neither null nor zero. A new one is named as new and stops nothing. The list misses a row copied only in
+  part, and a CF 296 row copied across July 2025, when the new form added counts.
 - **Rows that repeat the same county's row of the month before or after are kept
-  as printed.** Besides the CF 256 rows above, CF 296 FY 2021-22 prints Napa's June
+  as printed, and so are two of a distant month.** Both are in CF 296, were found 2026-12-22, and are
+  the earlier row of their pair, by the caseload each month brings forward (Item 4) from the month before
+  (Item 8). Plumas's December 2020 row is its December 2021 row in all 123 cells. December 2021 brings
+  forward the 1,179 cases November ended with and ends with the 1,249 January brings forward; December 2020
+  follows a month that ended with 1,161 and precedes one that brings forward 1,217. Napa's January 2021 row
+  holds much of its January 2022 row, applications disposed (478) among it, and January 2022 continues from
+  and into its neighbors (3,992 and 4,075) where January 2021 does not (3,989 after 3,758, and 4,207 before
+  3,890). Besides the CF 256 rows above, CF 296 FY 2021-22 prints Napa's June
   2022 row as its May 2022 row (57 cells neither blank nor zero; 462 in Cell 1) and
-  Tuolumne's the same way (52 cells; 315 in Cell 1). In the CF 18 files the panel
+  Tuolumne's the same way (52 cells; 315 in Cell 1). Four more CF 296 rows repeat the month before in
+  every cell but Item 4.a and its adjustment (Cells 44 to 49): Marin October 2020, Glenn December 2021, Trinity
+  March 2023, and Tehama October 2024. In the CF 18 files the panel
   reads, 20 county rows equal the same county's row of the month before, in all 68
   cells (SAR 7s and RRRs due, as printed): FY 2024-25, Alameda November and December
   2024 (6,005 and 5,859), Alpine October and November 2024 (6 and 3) and March and
@@ -1087,7 +1113,8 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   files that refuse hold more (10 in FY 2020-21, 16 in FY 2021-22, 15 in FY 2022-23,
   10 in FY 2023-24). Which month of each pair is the copy, if either, the files do
   not say, and none is null or flagged. Two more rows repeat the month before in Cells 1 to
-  58 only: Napa's August 2025 and Shasta's September 2026 (1,097 and 878). Fresno's
+  58 only: Napa's August 2025 and Shasta's September 2026 (1,097 and 878). Siskiyou's August 2025 and
+  February 2026 rows repeat the month before's renewal counts, and 63 and 65 of its 68 cells. Fresno's
   November 2025 row repeats October's in all but seven cells (Cells 1, 2, 11, 12, 15, and 16, each 3
   higher, and Cell 63), so it does not show the fall in applications the CF 296 prints
   for November (4,616 after 7,227).
@@ -1137,7 +1164,7 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
 July 2026), `CF296FY24-25_2024-09_2025-06.xlsx` (September 2024 with the Alameda
 gap and the `#REF!` cells, and June 2025) and
 `CF18FY25-26_2025-07_2026-01_2026-05.xlsx` (July 2025, January 2026 with San
-Joaquin absent and Tehama's −1, May 2026 with Monterey's `BLANK`) and
+Joaquin absent, Tehama's −1 and Madera's and Mariposa's copies, May 2026 with Monterey's `BLANK`) and
 `CF18FY25-26_2025-10_2025-12_2026-06.xlsx` (the months of Alpine's copy of
 Amador, Merced's December and Contra Costa's June) and
 `CF18FY25-26_2026-03.xlsx` (March 2026, Sacramento's copy of Ventura) and
@@ -1145,8 +1172,9 @@ Amador, Merced's December and Contra Costa's June) and
 archived workbook's Release Summary and data sheet cut to those months, and
 `CF256_2025-06_2025-07.xlsx` (the CF 256 of 2026-12-03, June and July 2025, Tehama's
 copy), `CF256_2025-04_2026-04.xlsx` (the same CF 256, April 2025 and April 2026,
-Solano's copy) and `CF18FY24-25_2025-03.xlsx` (March 2025, Sacramento's copy of
-Ventura), with a
+Solano's copy), `CF256_2025-10_2025-11.xlsx` (the same CF 256, October and November 2025,
+Tulare's copy), `CF18FY24-25_2025-03.xlsx` (March 2025, Sacramento's copy of
+Ventura) and `CF18FY24-25_2025-01.xlsx` (January 2025, Fresno's copy), with a
 `.json` beside it naming the archive, its hash and the trim. The tests assert
 cells read from the workbook, not parser output.
 

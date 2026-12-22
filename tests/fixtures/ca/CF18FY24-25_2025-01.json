@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF18FY24-25.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF18FY24-25.xlsx",
+  "raw_sha256": "065e7a0643f4f26f876330ed3b36f06bad5b440fe993b78f599c45845749fa24",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "0c8cb4ad3324fa96ae589dc2150f6139338047c83d9167d1477fe2d373e3f7f2",
+  "trimmed": "sheet Release Summary rows 1-4 plus the row for 2025-01; sheet Data_Internal rows 1-6 plus the rows dated 2025-01-01 (Fresno a copy of its July 2024 row but for 12 cells) (65 rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

@@ -281,10 +281,10 @@ def test_california_renewal_cohorts(blocks):
     assert blocks["ca"]["ca_flows"]["rows"][0]["period"] == "2025-01"
     # San Joaquin did not report in Report Month January 2026, the September 2025 cohort.
     assert not rows["2025-09"]["drawn"] and rows["2025-09"]["missing_units"] == ["ca:39"]
-    # The nine faulty county rows, by Report Month: Sacramento's March 2025 and March 2026, Merced's May
+    # The twelve faulty county rows, by Report Month: Fresno's January 2025, Madera's and Mariposa's January 2026, Sacramento's March 2025 and March 2026, Merced's May
     # and December 2025, Alpine's October 2025, Contra Costa's June, July and September 2026, Glenn's September 2026. Each is its cohort four months earlier.
-    defects = ("2024-11", "2025-01", "2025-06", "2025-08", "2025-11", "2026-02", "2026-03", "2026-05")
-    assert [r["period"] for r in p["rows"] if not r["drawn"]] == sorted((*defects, "2025-09", "2026-04"))
+    defects = ("2024-09", "2024-11", "2025-01", "2025-06", "2025-08", "2025-09", "2025-11", "2026-02", "2026-03", "2026-05")
+    assert [r["period"] for r in p["rows"] if not r["drawn"]] == sorted((*defects, "2026-04"))
     for period in defects:
         assert "source_defect" in rows[period]["flags"], period
     # San Joaquin, Santa Barbara, Siskiyou and Ventura did not report in Report Month August 2026.

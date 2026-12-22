@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF256%20May%202024%20and%20Ongoing.xlsx",
+  "raw_sha256": "840837c109112d866ab48e54dd950e8b53bf4d49f0432a959cbc370e15dfc23d",
+  "fetch_date": "2026-12-03",
+  "fixture_sha256": "ccd1c6ed3476e72176722f106b1627bccb699d669158417c129be5b06661d255",
+  "trimmed": "sheet Data_External only; rows 1-6 (title, item labels, header) plus the rows dated 2025-10-01 and 2025-11-01 (Tulare a copy of its October 2025 row) (124 rows); cell values copied with openpyxl (data_only), styles and the Release Summary sheet dropped"
+}
