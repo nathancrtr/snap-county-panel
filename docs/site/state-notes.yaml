@@ -581,6 +581,8 @@ oh:
     persons: [{between: [2.8, 5.9], side: below, except: ["2025-10", "2025-11"]}]
     households: [{between: [2.7, 5.4], side: below, except: ["2025-10", "2025-11"]}]
   notes_omit: [series]
+  event_words:
+    source_defect: "The state's report adds Ottawa County's cases into its row of cases with no county caseworker, as well as printing them in Ottawa's own row, so the first is left empty."
   not_places:
     "oh:no_caseworker_assigned": "not a county; cases with no county caseworker"
   short:
