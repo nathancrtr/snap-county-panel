@@ -486,7 +486,7 @@ def test_the_home_table_has_a_state_in_the_download_with_its_own_count_and_no_li
     ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
     inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
     home = build_site(inp, sorted(inp.state_fips))["national.json"]["home"]
-    assert "The 5 states in this table held 12 percent of the country's SNAP participants in July 2025" in home["national"]["text"]
+    assert "in July 2025, 12 percent were in the 5 states in this table" in home["national"]["text"]
     assert "6 counties, regions, and local offices in 4 states" in home["opening"]
     georgia = next(r for r in home["table"]["rows"] if r["name"] == "Georgia")
     last = ga.filter(pl.col("month") == "2025-08")["value"].sum()
@@ -497,7 +497,7 @@ def test_the_home_table_has_a_state_in_the_download_with_its_own_count_and_no_li
     assert [k["kind"] for k in home["map"]["key"]] == ["counts", "download", "none"]
     # Without Georgia the table is the page's four.
     plain = build_site(_inputs(), sorted(_inputs().state_fips))["national.json"]["home"]
-    assert "The 4 states in this table held 10 percent" in plain["national"]["text"] and len(plain["table"]["rows"]) == 4
+    assert "10 percent were in the 4 states in this table" in plain["national"]["text"] and len(plain["table"]["rows"]) == 4
 
 
 def test_the_picture_of_a_report_stops_the_build_when_the_panel_no_longer_says_what_it_shows():

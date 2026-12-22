@@ -5,7 +5,7 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
 import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./charts.js";
 import { dataTable, downloadLink } from "./table.js";
-import { answersOf, entryOf, matches, prepare } from "./finder.js";
+import { partsOf, entryOf, matches, prepare } from "./finder.js";
 import { coverRuns } from "./place.js";
 import { usMap } from "./usmap.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
@@ -213,30 +213,28 @@ function placeFinder(ui, { home, index, example }) {
   const tries = h("p", { class: "tries" }, "Try ", index.tries.map(([name, fips], i) => [
     i ? (i === index.tries.length - 1 ? ", or " : ", ") : null,
     h("button", { type: "button", class: "linklike", onclick: () => choose(entryOf(index, name, fips)) }, name)]),
-    ", or choose a state on the map.");
+    h("span", { class: "tries-map" }, ", or choose a state on the map"), ".");
   const names = prepare(index);
   let map = null, marked = null, seq = 0, options = [], at = -1;
 
   const mark = (places, isExample) => { marked = [places, isExample]; map?.mark(...marked); };
-  const show = (file, [name, fips, ids, lead], isExample) => {
-    const a = answersOf(file, ids, lead);
-    const source = (x) => (x?.source ? h("p", { class: "place-source" }, x.source, x.archived ? [" ", x.path ? h("a", { href: archived(x.path) }, x.archived.replace(/\.$/, "")) : x.archived, x.path ? "." : null] : null) : null);
-    answer.classList.toggle("example", isExample);
-    answer.replaceChildren(...[
-      isExample ? h("p", { class: "place-lead" }, "For example") : null,
-      a.lead ? h("p", { class: "place-lead" }, a.lead) : null,
-      ...a.answers.flatMap((x) => [
-        h("h2", {}, x.id === "state" ? x.name : `${x.name}, ${file.name}`),
-        h("p", { class: "place-text" }, boldFigures(x.text, x.strong), x.note ? ` ${x.note}` : null),
-        source(x),
-        x.href ? h("p", { class: "place-more" }, h("a", { href: x.href }, x.id === "state" ? "Every month, and each county or office" : "Every month, and changes over time")) : null]),
-      a.note ? h("p", { class: "place-text" }, a.note) : null,
-      source(a.source),
-    ].filter(Boolean));
-    mark(a.answers.map((x) => (x.id === "state" ? { fips } : { outline: x.outline })), isExample);
+  // How each part of an answer is set; which parts there are, and in what order, is finder.js's.
+  const PARTS = {
+    lead: (x) => h("p", { class: "place-lead" }, x.text),
+    name: (x) => h("h2", {}, x.text),
+    text: (x) => h("p", { class: "place-text" }, boldFigures(x.text, x.strong ?? []), x.note ? ` ${x.note}` : null),
+    source: (x) => h("p", { class: "place-source" }, x.source, x.archived
+      ? [" ", x.path ? h("a", { href: archived(x.path) }, x.archived.replace(/\.$/, "")) : x.archived, x.path ? "." : null] : null),
+    more: (x) => h("p", { class: "place-more" }, h("a", { href: x.href }, x.text)),
   };
-  /** Print an entry's answer; a later choice made while its file loads wins. */
-  const choose = async (entry) => {
+  const show = (file, [, fips, ids, lead], isExample) => {
+    answer.classList.toggle("example", isExample);
+    answer.replaceChildren(...partsOf(file, ids, lead, isExample).map((x) => PARTS[x.part](x)));
+    mark(ids.map((id) => (id === "state" ? { fips } : { outline: file.answers[id].outline })), isExample);
+  };
+  /** Print an entry's answer; a later choice made while its file loads wins. `again` prints the one
+   * the reader had, as on a redraw or a return to the page, and leaves the page where it is. */
+  const choose = async (entry, again = false) => {
     if (!entry) return;
     const mine = ++seq;
     input.value = entry[0];
@@ -251,7 +249,7 @@ function placeFinder(ui, { home, index, example }) {
     tries.hidden = true;
     show(file, entry, false);
     // On a phone the map is under the answer, which may have opened above the screen.
-    if (answer.getBoundingClientRect().top < 0) answer.scrollIntoView({ block: "start" });
+    if (!again && answer.getBoundingClientRect().top < 0) answer.scrollIntoView({ block: "start" });
   };
 
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
@@ -286,7 +284,7 @@ function placeFinder(ui, { home, index, example }) {
     e.preventDefault();
   });
 
-  if (ui.picked) choose(ui.picked);
+  if (ui.picked) choose(ui.picked, true);
   else if (example) show(example, [null, index.example.state, [index.example.id], null], true);
 
   const room = h("div", { class: "map-room" });
@@ -296,7 +294,7 @@ function placeFinder(ui, { home, index, example }) {
       onPick: (f) => choose([index.states[f], f, ["state"], null]) });
     room.replaceChildren(map);
     if (marked) map.mark(...marked);
-  }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); });
+  }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); tries.querySelector(".tries-map").remove(); });
   return {
     box: h("div", { class: "find", role: "search" }, h("label", { for: "find" }, "Find a county, city, or state"), input, list),
     tries, answer,
@@ -321,19 +319,19 @@ function buildHome(ctx, { nat, manifest, index, example }, main) {
   // What each state's counts cover.
   const t = home.table;
   const columns = [
-    { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
+    { label: t.columns.state, cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `/state/${r.source_id}/` }, r.name) : r.name,
         h("span", { class: "sub mid-only" }, r.county_data),
         h("span", { class: "sub narrow-only" }, [shortMonths(r.held, r.coverage[0].from, r.coverage.at(-1).to), r.held_count].filter(Boolean).join(", "))] },
-    { label: "Counted by", cls: "full-only", sort: (r) => r.county_data, cell: (r) => r.county_data },
-    { label: "People, latest month", num: true, sort: (r) => r.value, csvLabel: "Latest count", csv: (r) => r.value,
+    { label: t.columns.places, cls: "full-only", sort: (r) => r.county_data, cell: (r) => r.county_data },
+    { label: t.columns.value, num: true, sort: (r) => r.value, csvLabel: "Latest count", csv: (r) => r.value,
       cell: (r) => [fmtInt(r.value), r.noun === "people" ? null : h("span", { class: "sub" }, r.noun),
         h("span", { class: "sub narrow-only" }, shortMonths(r.month_label, r.month))] },
     { label: "Count of", csvOnly: true, csv: (r) => r.noun },
-    { label: "Month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
-    { label: "Since July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct),
+    { label: t.columns.month, cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+    { label: t.columns.change, num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct),
       csvLabel: "Change since July 2025 (percent)", csv: (r) => r.change_july_pct ?? "" },
-    { label: "Months with counts", cls: "wide-only cover-col", sort: (r) => r.coverage[0].from, under: () => coverageYears(t.axis),
+    { label: t.columns.coverage, cls: "wide-only cover-col", sort: (r) => r.coverage[0].from, under: () => coverageYears(t.axis),
       cell: (r) => coverageBar(r, t.axis), csv: (r) => [r.held, r.held_count].filter(Boolean).join(", ") },
   ];
   ui.states ??= {};

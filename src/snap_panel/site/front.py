@@ -226,16 +226,17 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
            '</div><div class="map-room"></div></div>']
 
     t = home["table"]
-    axis = t["axis"]
+    axis, c = t["axis"], t["columns"]
     start, span = _index(axis["start"]), _index(axis["end"]) + 1 - _index(axis["start"])
     years = "".join(f'<span style="left:{100 * (_index(f"{y}-01") - start) / span:.2f}%">{y}</span>' for y in axis["years"])
     nat = home["national"]
     out += [f'<section class="sec" id="states"><h2>{_e(t["title"])}</h2>',
             f'<p class="lede">{_bold(nat["text"], nat["strong"])}</p>',
-            '<div class="states-table"><div class="tbl"><table><thead><tr><th scope="col" class="name">State</th><th scope="col" class="full-only">Counted by</th>',
-            '<th scope="col" class="num">People, latest month</th><th scope="col" class="wide-only">Month</th>',
-            '<th scope="col" class="num wide-only">Since July 2025</th>',
-            f'<th scope="col" class="wide-only cover-col">Months with counts<span class="cover-years" aria-hidden="true">{years}</span></th></tr></thead><tbody>']
+            '<div class="states-table"><div class="tbl"><table><thead><tr><th scope="col" class="name">'
+            f'{_e(c["state"])}</th><th scope="col" class="full-only">{_e(c["places"])}</th>',
+            f'<th scope="col" class="num">{_e(c["value"])}</th><th scope="col" class="wide-only">{_e(c["month"])}</th>',
+            f'<th scope="col" class="num wide-only">{_e(c["change"])}</th>',
+            f'<th scope="col" class="wide-only cover-col">{_e(c["coverage"])}<span class="cover-years" aria-hidden="true">{years}</span></th></tr></thead><tbody>']
     for r in t["rows"]:
         name = f'<a href="{_e(state_path(r["source_id"]))}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
         held = ", ".join(x for x in (short_months(r["held"], r["coverage"][0]["from"], r["coverage"][-1]["to"]), r.get("held_count")) if x)

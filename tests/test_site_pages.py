@@ -2480,8 +2480,8 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
     assert home["national"] == {
         "month": "2025-10", "measure": "persons", "value": 59070, "strong": ["59,070"], "files": [0],
-        "text": f"Nationwide, 59,070 people received SNAP in October 2025, by the first count from {FNA_FULL}. The 6 states in this table "
-                "held 24 percent of the country's SNAP participants in July 2025, and they are not a representative sample of states."}
+        "text": f"In the 50 states and D.C., 59,070 people received SNAP in October 2025, by the first count from {FNA_FULL}. Of the people receiving "
+                "SNAP there in July 2025, 24 percent were in the 6 states in this table, which are not a representative sample of states."}
     assert home["fna_files"] == [{"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None,
                                   "fetched_text": "Fetched on October 9, 2026"}]
     # The one place the page links FNA's file.
@@ -2494,7 +2494,7 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # 2 + 1 + 1 + 2 + 2 + 1 places.
     assert home["opening"] == (
         "SNAP is the federal food assistance program once called food stamps. The SNAP County Panel is a monthly dataset of the people who "
-        "receive it, with counts for 9 counties, regions, and local offices in 6 states. Each count links to the state file it was read from.")
+        "receive it, with counts for 9 counties, regions, and local offices in 6 states. Each of those counts links to the state file it was read from.")
     # FNA 51 x 16 months x 2 measures = 1,632. Alabama 3 rows x 16 in two measures and its
     # statewide row in 14; Alaska 8; Arizona 14; Arkansas 2 x 14 in three measures; Colorado 2 x
     # 14; North Carolina 2 x 14.
@@ -2518,6 +2518,7 @@ def test_the_home_table_says_which_months_each_state_has_and_why_a_change_is_a_d
     # Arizona's series breaks in September 2025. Its dash says so without the word for it.
     assert (rows["Arizona"]["change_july_pct"], rows["Arizona"]["july_reason"]) == (
         None, "the counts from September 2025 on are not comparable with earlier ones")
+    assert t["columns"]["change"] == "Since July 2025"
     assert t["note"].startswith("A gap in a bar is a month with no counts on file.")
     assert t["note"].endswith("A dash means the change from July 2025 cannot be printed: in Arizona, the counts from September 2025 on are not "
                               "comparable with earlier ones.")
@@ -2527,7 +2528,7 @@ def test_the_home_table_says_which_months_each_state_has_and_why_a_change_is_a_d
     # Every other state is listed with FNA's count, and none is in both.
     rest = {r["name"]: r["text"] for r in home["rest"]["rows"]}
     assert len(rest) == 45 and not set(rest) & set(rows) and rest["Wyoming"] == "1,000"
-    assert home["rest"]["text"].endswith("The totals are FNA's, for October 2025.")
+    assert home["rest"]["text"].endswith("The totals are FNA's for October 2025.")
 
 
 def test_the_bars_years_start_with_the_second_earliest_state_and_an_earlier_one_says_so():
@@ -3291,7 +3292,7 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     share = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips)))["value"].sum() / july["value"].sum()
     paged = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips - {"13"})))["value"].sum() / july["value"].sum()
     assert len(fips) == 35 and f"{share:.0f}" != f"{paged:.0f}"
-    assert f"The 35 states in this table held {share:.0f} percent of the country's SNAP participants in July 2025" in home["national"]["text"]
+    assert f"in July 2025, {share:.0f} percent were in the 35 states in this table" in home["national"]["text"]
     places = sum(d["page"]["places"] for d in states.values())
     assert f"with counts for {places:,} counties, regions, and local offices in 34 states." in home["opening"]
     # The table: the 34 and Georgia, whose row is its own households; every other state is in the list under it.
@@ -3300,6 +3301,8 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     ga = panel.filter((pl.col("source_id") == "ga") & (pl.col("measure") == "households") & pl.col("county_fips").is_not_null())
     assert (table["Georgia"]["noun"], table["Georgia"]["source_id"]) == ("households", None)
     assert table["Georgia"]["value"] == ga.filter(pl.col("month") == table["Georgia"]["month"])["value"].sum()
+    others = {r["name"] for r in home["rest"]["rows"]}
+    assert ("FNA's first counts for" in home["rest"]["text"]) == all(r["fna"]["first_release"] for r in home["states"] if r["name"] in others)
     # New York's counts start in 2002, before the years the bars are drawn against.
     assert [r["name"] for r in table.values() if r["from_before"]] == ["New York"] and table["New York"]["from_before"] == "from 2002"
     assert home["table"]["axis"]["years"][0] == 2017

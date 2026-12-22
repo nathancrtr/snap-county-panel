@@ -276,6 +276,7 @@ details.files li { margin: 1px 0; }
 html[data-view="home"] :is(header.site, main, .site-footer) { max-width: 1240px; }
 .first { display: grid; grid-template-columns: minmax(0, 25.5rem) minmax(0, 1fr); gap: 0 40px; align-items: start; padding-top: 26px; }
 .first h1 { font-size: 2.35rem; line-height: 1.1; letter-spacing: -0.022em; font-weight: 600; margin: 0 0 0.45em; text-wrap: balance; }
+.opening { max-width: 40em; font-size: 1.125rem; line-height: 1.5; margin: 0.5em 0 0.7em; }
 .first .opening { font-size: 1rem; line-height: 1.5; margin: 0 0 20px; }
 .find { position: relative; }
 .find label { display: block; font-weight: 600; margin-bottom: 6px; }
@@ -312,7 +313,8 @@ html[data-js] .map-room { aspect-ratio: 945 / 618; }
 .us-hot path { fill: none; stroke: none; }
 .us-hot .on, .us-hot .kbd-current { stroke: var(--fg); stroke-width: 2.2; }
 .us-targets path { pointer-events: all; fill: transparent; stroke: transparent; stroke-width: 0; cursor: pointer; }
-.us-targets .small { stroke-width: 12; }
+.us-targets .small { stroke-width: 14; }
+.us-targets .dc { stroke-width: 5; }
 .us-pick path { fill: var(--fg); stroke: var(--bg); stroke-width: 1.2; }
 .us-pick path.state { fill: none; stroke: var(--fg); stroke-width: 2.2; }
 .us-pick circle { fill: none; stroke: var(--fg); stroke-width: 2; }
@@ -441,6 +443,7 @@ html[data-view="home"] .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-sp
   .words { font-size: 0.92rem; }
   .first { padding-top: 14px; }
   .first h1 { font-size: 1.8rem; }
+  .opening { font-size: 1rem; }
   .first .opening { margin-bottom: 16px; }
   /* The example answer and its mark are left off a phone, so the finder and the map share its
      first screen. Hidden and not removed: the mark is measured where it is drawn. */

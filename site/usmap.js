@@ -5,8 +5,10 @@
 import { hideTip, keyboardReach, showTip } from "./charts.js";
 
 const NS = "http://www.w3.org/2000/svg";
-// The states too small for a pointer, which get a wider target, drawn over their neighbors'.
-const SMALL = new Set(["10", "11", "34", "44"]);
+// The states too small for a pointer (Delaware, New Jersey, Rhode Island), which get a wider target
+// under every state's own shape, so it takes in the water beside them and nothing of a neighbor.
+// D.C. has only neighbors beside it: its target is a little over theirs.
+const SMALL = ["10", "34", "44"], DC = "11";
 
 function s(tag, attrs = {}, ...kids) {
   const el = document.createElementNS(NS, tag);
@@ -35,8 +37,8 @@ export function usMap({ geo, kindOf, nameOf, onPick, label }) {
   const over = new Map(geo.states.map((x) => [x.state_fips, s("path", { d: x.outline })]));
   hot.append(...over.values());
   const light = (fips) => over.forEach((el, f) => el.classList.toggle("on", f === fips));
-  const targets = group("us-targets", ...[...geo.states].sort((a, b) => SMALL.has(a.state_fips) - SMALL.has(b.state_fips))
-    .map((x) => s("path", { d: x.outline, class: SMALL.has(x.state_fips) ? "small" : null, "data-fips": x.state_fips })));
+  const targets = group("us-targets", ...[...SMALL.map((f) => [f, "small"]), ...geo.states.filter((x) => x.state_fips !== DC).map((x) => [x.state_fips, null]), [DC, "dc"]]
+    .map(([f, cls]) => s("path", { d: outlines.get(f), class: cls, "data-fips": f })));
   svg.append(targets);
   const at = (e) => e.target.closest?.("[data-fips]")?.dataset.fips ?? null;
   targets.addEventListener("pointermove", (e) => { const f = at(e); light(f); if (f) showTip(nameOf(f), e); });

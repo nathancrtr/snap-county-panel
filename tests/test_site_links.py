@@ -197,7 +197,7 @@ def test_app_js_takes_every_link_out_of_the_checkout_from_the_plan():
     assert re.search(r"const archived = \(path\) => linking\.href\(path\);", app)
     assert re.search(r"methods: linking\.href\(METHODS\)", app)
     assert "repoHref" not in app and "localCopies()" in app.split("const probe = once(")[1].split("\n")[0]
-    # The country chart on the home page, a state's month table and a county's.
+    # The home page's FNA counts, a state's month table and a county's.
     for fn in ("function buildHome(", "function monthsSection(", "function buildUnit("):
         body = app.split(fn)[1].split("\nfunction ")[0]
         assert "archiveLine()" in body, fn

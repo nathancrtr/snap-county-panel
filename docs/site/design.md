@@ -75,8 +75,7 @@ tests:
   or in a sentence. It holds at the shutdown month's anniversary too: in
   the month a state's latest is November 2026, its change from twelve
   months earlier starts on the shutdown month and is a dash, the county
-  table leaves the column out, the map and the home table's one change at
-  phone width move to the change from July 2025 where that can be printed,
+  table leaves the column out, the map moves to the change from July 2025 where that can be printed,
   and the reason says what the shutdown did ("November 2025 is the month of
   the government shutdown, when November's benefits were delayed in many
   states", as `docs/methods.md` states it, and no claim that it moved a
@@ -133,8 +132,7 @@ tests:
   with no persons rows (`site/data.py`, "no persons rows"), because the
   state file's `headline`, its segment bases and the unit files' changes
   are computed from persons; a state that publishes households alone needs
-  those computed from its opening measure, and `home_state` and the tile
-  map would need the same. The share of residents exists for persons alone
+  those computed from its opening measure, and `home_state` would need the same. The share of residents exists for persons alone
   and is null elsewhere.
 - **Claims are checked as written.** A figure in a hand-written sentence
   (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
@@ -340,7 +338,8 @@ opens at the top.
    (`docs/site/finder.yaml`), with its place marked on the map. A phone leaves the example
    out, so the box and the map share its first screen. A choice made here is kept when
    the reader comes back to the page.
-2. **What each state's counts cover** (`home.table`). FNA's national count in one sentence, then
+2. **What each state's counts cover** (`home.table`). FNA's count for the 50 states and D.C. in one sentence (its own national
+   figure adds Guam and the Virgin Islands), then
    the states with county counts: how they are counted, the latest count and its month, the change
    from July 2025, and a bar of the months held. Georgia has its own households and no link. The
    bars' years start with the second-earliest state's first year, and a state that starts before
@@ -360,7 +359,7 @@ The map (`site/usmap.js`) is one control: the states can be chosen, by pointer o
 tab stop, the arrows moving through the states in order of name, Enter to choose), and choosing one
 prints its answer. The places' borders are drawn and cannot be chosen: at this size few of them
 could be hit, and each state's page has its own map. The smallest states have a wider target than
-their shape. Without a script there is no finder and no map, and the page says so and links the
+their shape, which takes nothing from a neighbor's but around D.C. Without a script there is no finder and no map, and the page says so and links the
 states from the table.
 
 The difference from FNA is no longer on this page. The state pages and the notes index have it.
@@ -1384,7 +1383,7 @@ not drawn in the two months in which a county's row is a copy."
       `phrase`, the words under the state's name at phone width; `reason`, the
       cell's words where there is no number; and `first_release`) and `fna`, FNA's
       own latest count, with `files`, indexes into `fna_files`; `table`, the states
-      with county counts (`title`, `rows` with `from_before`, "from 2002" where a
+      with county counts (`title`, `columns`, the headings, `rows` with `from_before`, "from 2002" where a
       state starts before the bars' years, `axis` with `start`, `end` and `years`,
       `note` and `compares`); `rest`, the other states (`title`, `text`, `rows`);
       `difference_heading` and `difference_month` (the month most states'
@@ -1582,7 +1581,7 @@ not drawn in the two months in which a county's row is a copy."
     is printed without a link. So a checkout served without its archive
     links the archive on GitHub, and the page reads no hostname.
   - *The archive's line.* Where a page's archive links go to GitHub it
-    prints `archive_note` once: under the country chart's source on the
+    prints `archive_note` once: under the sentence naming FNA's file on the
     home page, and above a state's or a county's month table, where a
     reader meets the first source link. The sentence is `ARCHIVE_NOTE` in
     `src/snap_panel/site/words.py`, read by the build's check for banned

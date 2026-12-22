@@ -47,7 +47,8 @@ NATIONAL = {"home": {
     "national": {"text": "Nationwide, 35,812,049 people received SNAP.", "strong": ["35,812,049"]},
     "states": [_state("Alabama", "al", 645376), _state("New York", "ny", 2_900_000, first="2002-01", last="2026-09"),
                _state("Wyoming <b>", None, 26_000, first=None, last=None)],
-    "table": {"title": "What each state's counts cover", "note": "A gap in a bar is a month with no counts on file.", "compares": "Counts are each state's own.",
+    "table": {"title": "What each state's counts cover",
+              "columns": {"state": "Head S", "places": "Head P", "value": "Head V", "month": "Head M", "change": "Head C", "coverage": "Head B"}, "note": "A gap in a bar is a month with no counts on file.", "compares": "Counts are each state's own.",
               "axis": {"start": "2017-01", "end": "2026-12", "years": [2017, 2019]},
               "rows": [_table_row("Alabama", "al", 645376, ("2023-01", "2026-07", True), held_count="18 of 43 months"),
                        _table_row("Georgia", None, 651309, ("2019-10", "2023-03", True), ("2023-05", "2026-06", False), noun="households", change_july_pct=None),
@@ -124,7 +125,7 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     assert not any(m in page for m in front.MARKERS)
     text, _, links = _read(page)
     for s in ("How many people receive SNAP where you live", "SNAP is the federal food assistance program.", "35,812,049",
-              "645,376 Jul 2026 July 2026 −11.9%", "651,309 households", "2,900,000", "Wyoming <b> 26,000", "Counts are each state's own.",
+              "645,376 Jul 2026 July 2026 −11.9%", "Head S Head P Head V Head M Head C Head B", "651,309 households", "2,900,000", "Wyoming <b> 26,000", "Counts are each state's own.",
               "FNA's counts were read from snap.zip.", "The top of the report. Open the report.", "Compared. The notes say the rest.",
               "CSV files, 7.3 MB One file for each state.", "Dictionary and methods What it means.", "This is an independent project.",
               "Cite it Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",

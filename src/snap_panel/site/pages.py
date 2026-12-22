@@ -2678,6 +2678,11 @@ TABLE_COMPARES = ("Counts are each state's own, and states differ in whom they c
                   "with a count in another.")
 
 
+# The home table's column headings, for the drawn page and its HTML copy.
+TABLE_COLUMNS = {"state": "State", "places": "Counted by", "value": "People, latest month", "month": "Month",
+                 "change": f"Since {month_name(BASELINE_MONTH)}", "coverage": "Months with counts"}
+
+
 def coverage_axis(rows: list[dict]) -> dict:
     """The years the home table's bars are drawn against. They start with the second earliest
     state's, so the one series that reaches back furthest (New York's, from 2002) does not press
@@ -2704,12 +2709,12 @@ def source_example(ex: dict, agreement: dict, archived_on: str) -> dict:
                    "the count on its page here for that month.",
         "link": "Open the report", "path": ex["path"],
         "steps": [
-            {"head": "Each report is archived as the state published it",
-             "text": f"This one was saved on {archived_on}. Its fingerprint, {ex['sha256'][:12]}…, is kept with every number read from it, "
+            {"head": "Each report is archived",
+             "text": f"This one was saved on {archived_on}, as the state published it. Its fingerprint, {ex['sha256'][:12]}…, is kept with every number read from it, "
                      "so anyone can confirm which file a count came from, even after a state replaces it."},
             {"head": "Code reads the table, and stops if it has changed",
-             "text": "Each state's report has its own reader. If a heading moves or a count is not a number, the reader stops, and "
-                     "nothing is guessed."},
+             "text": "Each state's report has its own reader. If a heading moves, or a cell holds something the reader does not "
+                     "recognize, it stops, and nothing is guessed."},
             {"head": "The counties are added up and checked",
              "text": f"Here they come to {count(ex['state_total'])}, the state's own total. Each month is then compared with FNA's count "
                      f"for the state. {agreement['text']}",
@@ -2780,13 +2785,13 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                for r in rows if r["coverage"] or r.get("own")]
     axis = coverage_axis(covered) if covered else None
     n_states, n_paged = len(covered), len(panel_states)
-    said = [f"Nationwide, {count(path[hm].value)} people received SNAP in {month_name(hm)}, by "
+    said = [f"In the 50 states and D.C., {count(path[hm].value)} people received SNAP in {month_name(hm)}, by "
             + ("the first count from" if hm in first_release else "the count of") + f" {FNA_FULL}."]
     base_total = path[BASELINE_MONTH].value if BASELINE_MONTH in path else None
     base = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in set(panel_states) | set(no_page)]
     if base_total and base and all(r is not None and r.value is not None for r in base):
-        said.append(f"The {n_states} states in this table held {100.0 * sum(r.value for r in base) / base_total:.0f} percent of the "
-                    f"country's SNAP participants in {month_name(BASELINE_MONTH)}, and they are not a representative sample of states.")
+        said.append(f"Of the people receiving SNAP there in {month_name(BASELINE_MONTH)}, {100.0 * sum(r.value for r in base) / base_total:.0f} "
+                    f"percent were in the {n_states} states in this table, which are not a representative sample of states.")
 
     rest = [r for r in rows if not r["coverage"] and not r.get("own")]
     usual = Counter(r["month"] for r in rest).most_common(1)[0][0] if rest else None
@@ -2794,7 +2799,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "heading": "How many people receive SNAP where you live",
         "opening": (f"SNAP is the federal food assistance program once called food stamps. The SNAP County Panel is a monthly dataset of the "
                     f"people who receive it, with counts for {places_total:,} counties, regions, and local offices in {n_paged} states. "
-                    "Each count links to the state file it was read from."),
+                    "Each of those counts links to the state file it was read from."),
         "national": {"month": hm, "measure": "persons", "value": path[hm].value, "strong": [count(path[hm].value)], "text": " ".join(said),
                      "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
         "map": {"label": f"Map of the United States showing the counties, regions, and offices with monthly SNAP counts in {n_states} states. "
@@ -2803,10 +2808,10 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
                         *([{"kind": "download", "text": "Households only, in the download"}] if no_page else []),
                         {"kind": "none", "text": "State total only"}]},
         "states": rows,
-        "table": {"title": "What each state's counts cover", "rows": covered, "axis": axis, "note": coverage_note(covered), "compares": TABLE_COMPARES},
+        "table": {"title": "What each state's counts cover", "columns": TABLE_COLUMNS, "rows": covered, "axis": axis, "note": coverage_note(covered), "compares": TABLE_COMPARES},
         "rest": ({"title": "States with a total only",
                   "text": "These publish no monthly county counts, or none that this site reads yet. "
-                          f"The totals are FNA's, for {month_name(usual)}.",
+                          f"The totals are FNA's{' first counts' if all(r['fna']['first_release'] for r in rest) else ''} for {month_name(usual)}.",
                   "rows": [{"name": r["name"], "text": count(r["value"]) + ("" if r["month"] == usual else f" ({r['month_label']})")} for r in rest]}
                  if rest else None),
         # The notes index prints the difference from FNA beside these rows' (notes_index).
