@@ -463,6 +463,21 @@ A link from a state page showing a measure other than its first carries
 the measure (`?measure=households`), and the page opens on it where the
 row has it; the breadcrumb carries it back.
 
+A county's count that leaves out people another row holds says so in its
+second sentence, 25 words at most (2026-12-22; `left_out` in
+`state-notes.yaml`): Alabama's 67 counties (the AESAP row), Minnesota's 84
+county rows (three tribes' rows) and Wisconsin's 71 counties besides
+Menominee (eight tribes'). Without it the page's first sentence said
+something false: Mahnomen County's 242 people were given as the county's,
+4.7 percent of its residents, beside 2,192 in White Earth Nation's row. The
+build sums those rows for the county's own month, and stops where one has no
+count. No source names the counties a tribe's row draws on, so the sentence
+is about the state's rows and guesses no county. A county that evidence
+does place under another row (Mahnomen, by the comparison with
+`pukelis2025`) is counted as its row's ("242 people were in Minnesota's
+Mahnomen County row"), names that row, and has no share of residents on its
+page or in the state's table, as an office that shares its county has none.
+
 The row that holds the counts the source withheld (`withheld_row` in
 `state-notes.yaml`, Massachusetts's Suppressed Counts) adds up withheld
 cells, not people, so its page says withheld counts in its sentences and

@@ -1146,9 +1146,10 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
         doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
         wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unit_rows_unfiled(unit_docs)
+        unit_docs_by_id = {u["source_unit_id"]: u for u in unit_docs.values()}
         for u in unit_docs.values():
             u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly,
-                                                            unfiled),
+                                                            unfiled, unit_docs_by_id),
                                       f"[{st}] {u['source_unit_id']} page")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None

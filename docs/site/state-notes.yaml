@@ -119,6 +119,14 @@
 # count, the state's count leaves none of them out, so the rows' note that they
 # leave out withheld counts is said on their own pages and not in the state's
 # month table. A state with no such row keeps the note there.
+# `left_out`: whom every county's count leaves out because the source counts them in
+# a row that is no place, printed after the count on each county's page. `rows` are
+# those rows, whose counts the build sums for the county's month and measure, and
+# `text` the sentence, 25 words at most once {count}, {noun} and {month} are filled.
+# `except`: a county it is not true of. `counties`: a county with its own `rows`
+# and `text`, because evidence places the row's people in it; its page says the
+# count is of its row and it has no share of residents. A county goes there on the
+# evidence of a source or a comparison, named beside it, never of a map alone.
 
 al:
   checked: 2026-12-02
@@ -128,6 +136,9 @@ al:
   ratio_words: "Alabama's counties and its AESAP row sum to FNA's count of persons exactly in every month."
   not_places:
     "al:aesap": "not a county; the Alabama Elderly Simplified Application Project, whose cases the state assigns to no county"
+  left_out:
+    rows: ["al:aesap"]
+    text: "This count leaves out Alabama's Elderly Simplified Application Project, a row of {count} {noun} in {month} that the state assigns to no county."
   break: "In May 2026, {left:al:aesap} {noun} left Alabama's AESAP row and the state's total fell {fell} percent, unexplained, so changes across that month are not printed."
   series_words: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count."
   break_notes: "In May 2026, {left:al:aesap:persons} people and {left:al:aesap:households} households left Alabama's AESAP row, every county's households rose, and the state's totals fell {fell:persons} and {fell:households} percent. The state's report does not explain it, so May 2026 begins a new series and no change across it is printed."
@@ -454,14 +465,23 @@ mn:
   series: "Two joint agencies and three tribal units are reported as units without a county."
   source_words: "82 counties and two joint county agencies, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
   subtitle: "82 counties and two joint county agencies, plus three tribes and an Other row, from the Department of Human Services' monthly county workbooks."
-  series_words: "Two joint agencies and three tribes are reported in rows without a county."
+  series_words: "Three tribes administer SNAP themselves, and the people they serve are counted in the tribes' rows and in no county's. Mahnomen County lies within the White Earth reservation, and its count leaves out the people in White Earth Nation's row. Two joint agencies each serve more than one county and are counted as one row each."
+  left_out:
+    rows: ["mn:88", "mn:92", "mn:93"]
+    text: "This count leaves out people whose SNAP a tribe administers: Minnesota counts them in three tribes' rows, {count} {noun} in {month}."
+    counties:
+      # Mahnomen's row and White Earth Nation's add to the Mahnomen of `pukelis2025` in every
+      # month compared (docs/validation/pukelis-comparison.md, **mn.**).
+      "mn:44":
+        rows: ["mn:92"]
+        text: "This count leaves out the {count} {noun} in the row of White Earth Nation, whose reservation the county lies within."
   ratio_words: "Minnesota's count includes state-funded food assistance (MFAP, and food through MFIP), which FNA does not count, yet it sits 1.6 to 3.6 percent below FNA's on persons and 1.2 to 3.0 percent below on households in every month. Its benefit dollars swing against FNA's in 2023 and agree with them within 2.6 percent from September 2023 on, apart from April 2024, an FNA-side dip. The cause of the difference in people and households is unconfirmed."
   ratio_check:
     persons: [{between: [1.6, 3.6], side: below}]
     households: [{between: [1.2, "3.0"], side: below}]
   event_words:
     doubtful_value: "In four stretches from July 2023 to March 2026, cases move between neighboring counties of southwest Minnesota while the area's total hardly changes. Lincoln County in each stretch, and Redwood County from September 2025, lose about half to two-thirds of their people from one month to the next, and Murray, Pipestone and Rock Counties gain them. The state does not say why. Counted together with Lyon County, the five give a steady figure."
-  notes_omit: [series, includes-state-funded]
+  notes_omit: [includes-state-funded]
   not_places:
     "mn:88": "not a county; a caseload a tribe administers, which overlaps county lines"
     "mn:92": "not a county; a caseload a tribe administers, which overlaps county lines"
@@ -763,11 +783,17 @@ wi:
   series: "Eight tribal units other than Menominee are reported without a county."
   source_words: "72 counties, one of them Menominee, where the tribe administers the program, and eight tribes reported in rows without a county (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
   subtitle: "72 counties and eight tribes, from the Department of Health Services' FoodShare workbooks."
-  series_words: "Eight tribes other than Menominee are reported without a county."
+  series_words: "Eight tribes besides Menominee administer SNAP themselves. The people they serve are counted in the tribes' rows, wherever they live, and not in a county's."
+  left_out:
+    # The state's yearly file: tribal members are counted with the agency that serves them
+    # "regardless of their county of residence" (docs/sources/wi.md, section 3). Menominee's
+    # row is a tribe's own.
+    rows: ["wi:tribe-bad-river", "wi:tribe-lac-courte-oreilles", "wi:tribe-lac-du-flambeau", "wi:tribe-oneida-nation", "wi:tribe-potawatomi", "wi:tribe-red-cliff", "wi:tribe-sokaogon-tribe", "wi:tribe-stockbridge-munsee"]
+    except: ["wi:55078"]
+    text: "This count leaves out people whose SNAP a tribe administers: Wisconsin counts them in eight tribes' rows, {count} {noun} in {month}, wherever they live."
   ratio_words: "Wisconsin's benefit dollars are within 2 percent of FNA's except in three months of 2023. In August 2026 FNA's counts of people and households jump with the state's, and the two stay within 1 percent of each other."
   ratio_check:
     both: [{upto: 1, months: ["2026-08"]}]
-  notes_omit: [series]
   statewide_reason: "The state's file says a person who moves within a month may be counted in more than one county or tribe and is counted once statewide, so the sum of its rows may be greater than its State Total."
   event_words:
     unexplained_spike: "Wisconsin's counts of people, households and benefit dollars all rose in August 2026, and all three fell back in September to below July's."

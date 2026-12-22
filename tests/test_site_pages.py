@@ -3,6 +3,7 @@
 four states whose expected values are worked in the comments, then the hand-written
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 
+from collections import Counter
 import itertools
 import json
 from dataclasses import replace
@@ -2166,6 +2167,86 @@ def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source(
     built = _build(_inputs(notes=notes), ["ya"])
     assert built["units/ya/900.json"]["page"]["source_sentence"] == "From the department's report, which prints this row as its own."
     assert built["units/ya/001.json"]["page"]["source_sentence"] == "Summed from the department's town counts."
+
+
+LEFT_OUT = {"rows": ["ya:900"], "text": "This count leaves out the {count} {noun} in the Specialty row in {month}."}
+
+
+def _left_out(**changed):
+    return _inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], "left_out": {**LEFT_OUT, **changed}}})
+
+
+def test_a_county_page_says_whom_its_count_leaves_out():
+    # The Specialty row holds 100 people and 50 households in October 2025, the headline month.
+    built = _build(_left_out(), ["ya"])
+    one = built["units/ya/001.json"]["page"]["by_measure"]
+    assert one["persons"]["sentence"] == (
+        "500 people in Alpha County received SNAP in October 2025, 5.0 percent of residents. This count leaves out the 100 people in "
+        "the Specialty row in October 2025. The count is 37.5 percent lower than in October 2024 and 16.7 percent lower than in July "
+        "2025. Across Alabama the changes over the same months were −34.6 and −15.0 percent.")
+    assert "leaves out the 50 households in the Specialty row" in one["households"]["sentence"]
+    # The row itself leaves no one out, and an excepted county says nothing.
+    assert "leaves out" not in built["units/ya/900.json"]["page"]["by_measure"]["persons"]["sentence"]
+    built = _build(_left_out(**{"except": ["ya:003"]}), ["ya"])
+    assert "leaves out" in built["units/ya/001.json"]["page"]["by_measure"]["persons"]["sentence"]
+    assert "leaves out" not in built["units/ya/003.json"]["page"]["by_measure"]["persons"]["sentence"]
+
+
+def test_a_county_whose_people_another_row_holds_is_counted_as_a_row_and_given_no_share():
+    own = {"ya:003": {"rows": ["ya:900"], "text": "This count leaves out {count} {noun} of the county."}}
+    built = _build(_left_out(counties=own), ["ya"])
+    three = built["units/ya/003.json"]["page"]
+    assert three["by_measure"]["persons"]["sentence"].startswith(
+        "250 people were in Alabama's Beta County row in October 2025. This count leaves out 100 people of the county. ")
+    assert three["by_measure"]["persons"]["headline"]["share"] is None
+    assert three["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP in Alabama's Beta County row, by month"
+    table = built["states/ya.json"]["page"]["by_measure"]
+    share = {r["source_unit_id"]: r["share_pct"] for r in table["persons"]["rows"]}
+    assert share == {"ya:001": 5.0, "ya:003": None, "ya:900": None}
+    said = "No share of residents is printed for Beta County, because another row holds people who live there."
+    assert said in table["persons"]["rows_caption"] and said not in table["households"]["rows_caption"]
+
+
+@pytest.mark.parametrize("changed, match", [
+    ({"rows": ["ya:gone"]}, "ya:gone"),
+    ({"rows": ["ya:001"]}, "ya:001"),  # a place holds its own people
+    ({"except": ["ya:900"]}, "ya:900"),
+    ({"counties": {"ya:004": {"rows": ["ya:900"], "text": "x"}}}, "ya:004"),
+    ({"text": "word " * 26}, "over 25 words"),
+])
+def test_a_left_out_entry_that_does_not_fit_the_state_stops_the_build(changed, match):
+    with pytest.raises(SiteDataError, match=match):
+        _build(_left_out(**changed), ["ya"])
+
+
+def test_a_left_out_row_with_no_count_in_the_month_stops_the_build():
+    ya = {**YA, "ya:900": (None, {**YA["ya:900"][1], "2025-10": (None, ("suppressed",))})}
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None, "left_out": LEFT_OUT}}
+    with pytest.raises(SiteDataError, match=r"\['ya:900'\] have no count for 2025-10"):
+        _build(_inputs(notes=notes, ya=ya), ["ya"])
+
+
+def test_every_real_county_a_tribes_or_aesaps_row_leaves_short_says_so(real_site):
+    # Read by eye in the sources: Minnesota's March 2026 sheet prints Mahnomen 242, White Earth
+    # Nation 2,192, Mille Lacs Band 78 and Red Lake 3,053.
+    minnesota = {r["month"]: r["value"] for r in real_site["units/mn/44.json"]["paths"]["persons"]}
+    assert minnesota["2026-03"] == 242
+    mahnomen = real_site["units/mn/44.json"]["page"]["by_measure"]["persons"]
+    assert mahnomen["headline"]["share"] is None
+    assert "Mahnomen County received" not in mahnomen["sentence"] and "White Earth Nation" in mahnomen["sentence"]
+    if mahnomen["headline"]["month"] == "2026-03":
+        assert "leaves out the 2,192 people" in mahnomen["sentence"]
+        assert "three tribes' rows, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["sentence"]
+    said = Counter()
+    for rel, u in real_site.items():
+        if rel.startswith("units/"):
+            for bm in u["page"]["by_measure"].values():
+                if "This count leaves out" in bm["sentence"]:
+                    said[u["source_id"]] += 1
+                    assert u["is_place"], rel
+    # Persons and households: 67 Alabama counties, 84 Minnesota county rows, 71 Wisconsin counties
+    # (Menominee's row is a tribe's own).
+    assert said == {"al": 134, "mn": 168, "wi": 142}
 
 
 def _unit(uid, name, county=None, county_name=None, members=(), place=True):
