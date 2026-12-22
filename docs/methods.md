@@ -29,18 +29,18 @@ table whose layout has moved, a label it does not know or a count that is
 not a whole number stops it with an error. Each parser is tested against
 values a person read from an archived file (the fixture tests). As a second
 check, the double read, a language model (an AI system that reads text)
-read the county tables of the PDFs the parsers used as of 2026-11-03,
-without seeing their output, in runs on 2026-10-15 and 2026-11-03. That
-covers ten states (Arizona, Indiana, Louisiana, Michigan, Mississippi,
-Missouri, New Jersey, Ohio, South Carolina and South Dakota), in reports to
-September 2026. Alabama, Hawaii, Kansas, Maryland and Vermont, added since,
-and the newest reports of seven of the ten have not been read yet. Both
-read 88,935 cells. They agree in 88,923 and disagree in none. In 4 of the
-rest the parser leaves the value empty as a source defect, because the
-Statewide row of Ohio's July 2026 report repeats May 2026's, and the model
-read the other 8 twice, with two different values. The 379 cells only
-the parser read are listed, each accounted for, and the cells only the model
-read are explained, in `docs/validation/double-read.md`.
+read the county tables of the PDFs the parsers used as of 2026-12-22,
+without seeing their output. That covers all fifteen states read from PDFs
+(Alabama, Arizona, Hawaii, Indiana, Kansas, Louisiana, Maryland, Michigan,
+Mississippi, Missouri, New Jersey, Ohio, South Carolina, South Dakota and
+Vermont). The parsers and the model agree in 129,540 cells and disagree in
+62, and in all 62 the page shows the parser's value: the model took a
+child-support table for SNAP on two Alabama pages, and misread two Kansas
+figures. The model gave no value for another 12,627 of the parsers' 143,278
+cells, mostly where a table runs onto a page that prints no month, so only about half
+of Alabama's and Maryland's cells are compared, and about four fifths of
+Kansas's. The causes, and the 1,049 cells left, are in
+`docs/validation/double-read.md`.
 
 ## Units
 
