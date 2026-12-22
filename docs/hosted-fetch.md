@@ -21,7 +21,7 @@ South Carolina, which refuse a runner's address, and the five hand imports stay 
 | `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. | `snap-county-panel`, issues |
 
 Every run will store something, even when no state has published: the seven sources named under
-*When a run fails* have a page that differs on every visit, and South Dakota's dashboard answers
+*When a run fails* have a page that differs on nearly every visit, and South Dakota's dashboard answers
 (66 files, under 1 MB) carry new ids each time.
 
 A run must not overlap the weekly job on the maintainer's machine (Mondays at 07:00). If both store the same
@@ -78,10 +78,11 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
   again if the site was down. A second run on one day (by UTC) fails for a source that has replaced a
   file since the first one stored it, because the archiver does not store two versions of a
-  file under one date. Seven sources have a page that differs on every visit, so a second run
+  file under one date. Seven sources have a page that differs on nearly every visit, so a second run
   that day is expected to fail for them: California, Louisiana, Maryland, New Jersey, Oregon,
-  Pennsylvania and Wisconsin. The first run has their files if it got past that page; if not,
-  run again the next day.
+  Pennsylvania and Wisconsin. If the first run's fetch of that source succeeded, its files are
+  held. If it failed after storing the page, some files are missing, and for most sources
+  nothing else will say so: run again the next day.
 - **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
   passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
   again; if the first push had gone through, the second adds nothing. A re-run uses the code of the
