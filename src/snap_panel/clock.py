@@ -76,7 +76,9 @@ def covered_in(waivers: pl.DataFrame, month: str) -> pl.DataFrame:
     dates hold the month (a covered row with no dates covers its quarter).
 
     A row gives the county's status on its quarter's first day, so a waiver that
-    begins or is renewed later in the quarter is first on the next quarter's row.
+    begins or is renewed later in the quarter is first on the next quarter's row,
+    if it still runs on that quarter's first day. (One in the table does not, and is
+    missed: the District of Columbia's of December 2024.)
     A county its own row does not cover is therefore covered, with that waiver's
     end, when the next quarter's row covers it and prints dates that hold the month.
     The waiver need not start inside the quarter: seven California counties lost the

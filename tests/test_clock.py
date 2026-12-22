@@ -95,6 +95,9 @@ def test_a_waiver_that_starts_inside_a_quarter_is_read_from_the_next_quarters_ro
     for later in (("partial_not_covered", "2026-03-01", "2027-02-28"), ("partial_covered", None, None)):
         w = _w([none, ("01", "01001", "2026-04", *later)])
         assert covered_in(w, "2026-03")["covered"].to_list() == [False]
+    # The quarter's own row is the reverse: covered with no dates, it covers its whole quarter.
+    w = _w([("01", "01001", "2026-01", "partial_covered", None, None)])
+    assert [covered_in(w, m)["covered"].to_list() for m in ("2026-01", "2026-03")] == [[True], [True]]
     # A county its own row covers keeps that waiver's end.
     w = _w([("01", "01001", "2026-01", "statewide", "2025-02-01", "2026-01-31"), ("01", "01001", "2026-04", "partial_covered", "2025-11-01", "2026-10-31")])
     assert covered_in(w, "2026-01")["waiver_end"].to_list() == [dt.date(2026, 1, 31)]
