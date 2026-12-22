@@ -8,7 +8,7 @@ source_unit_id "fns:<state_fips>") so both counts travel together.
 
 Flags the builder adds, on top of the parser's own: the reconciliation flag
 for the row's month and measure (validate/reconcile.py), the period flags in
-PERIOD_FLAGS, and a series-break period flag from SERIES_BREAKS.
+PERIOD_FLAGS, and a series-break period flag from SERIES_BREAKS and MEASURE_BREAKS.
 """
 
 from __future__ import annotations
@@ -49,6 +49,15 @@ BASELINE_MONTH = "2025-07"  # fixed in code; other baselines are sensitivity onl
 # against the parsers' own constants, so the two cannot drift apart.
 SERIES_BREAKS = {"al": "2026-05", "il": "2025-07"}
 
+# The same, for a source in which only some measures break: source_id -> measure
+# -> the first month of its new series. California's CF 296 form of July 2025
+# changed the level of these four and left its caseload, participation and other
+# counts running straight through (docs/sources/ca.md, *Flags and refusals*).
+# Its other measures get no period flag. A source is in one table or the other.
+MEASURE_BREAKS = {
+    "ca": dict.fromkeys(("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue"), "2025-07"),
+}
+
 
 def _period_flag_expr() -> pl.Expr:
     expr = pl.lit(None, dtype=pl.Utf8)
@@ -58,12 +67,19 @@ def _period_flag_expr() -> pl.Expr:
 
 
 def _break_flag_expr(source_id: str | None) -> pl.Expr:
-    first_new = SERIES_BREAKS.get(source_id or "")
-    if first_new is None:
-        return pl.lit(None, dtype=pl.Utf8)
-    if first_new <= BASELINE_MONTH:
-        return pl.when(pl.col("month") < first_new).then(pl.lit("before_series_break")).otherwise(pl.lit(None, dtype=pl.Utf8))
-    return pl.when(pl.col("month") >= first_new).then(pl.lit("after_series_break")).otherwise(pl.lit(None, dtype=pl.Utf8))
+    def side(first_new: str) -> tuple[pl.Expr, str]:
+        if first_new <= BASELINE_MONTH:
+            return pl.col("month") < first_new, "before_series_break"
+        return pl.col("month") >= first_new, "after_series_break"
+
+    expr = pl.lit(None, dtype=pl.Utf8)
+    if (first_new := SERIES_BREAKS.get(source_id or "")) is not None:
+        far, flag = side(first_new)
+        expr = pl.when(far).then(pl.lit(flag)).otherwise(expr)
+    for measure, first_new in MEASURE_BREAKS.get(source_id or "", {}).items():
+        far, flag = side(first_new)
+        expr = pl.when((pl.col("measure") == measure) & far).then(pl.lit(flag)).otherwise(expr)
+    return expr
 
 
 def _with_flags(df: pl.DataFrame, *extra: pl.Expr) -> pl.DataFrame:
@@ -85,7 +101,7 @@ def fns_panel_rows(fns: pl.DataFrame) -> pl.DataFrame:
 
 
 def state_panel_rows(state: pl.DataFrame, rec: Reconciliation, source_id: str | None = None) -> pl.DataFrame:
-    """source_id: the table's source, for SERIES_BREAKS; read from the rows when not given."""
+    """source_id: the table's source, for SERIES_BREAKS and MEASURE_BREAKS; read from the rows when not given."""
     if source_id is None and state.height:
         source_id = state["source_id"][0]
     gaps = rec.table.select("month", "measure", "gap_flag")

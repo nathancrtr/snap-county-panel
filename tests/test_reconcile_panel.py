@@ -3,8 +3,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from snap_panel.panel import SCHEMA, SERIES_BREAKS, build_panel
-from snap_panel.parse import al, il, or_
+from snap_panel.panel import MEASURE_BREAKS, SCHEMA, SERIES_BREAKS, build_panel
+from snap_panel.parse import al, ca_cf296, il, or_
 from snap_panel.paths import PANEL_DIR
 from snap_panel.validate.reconcile import reconcile, statewide_measures
 
@@ -180,6 +180,8 @@ def test_reconcile_partial_month_is_not_compared():
 
 def test_series_breaks_table_agrees_with_the_parsers():
     assert SERIES_BREAKS == {"al": al.AESAP_SHIFT_FROM, "il": il.SPECIALTY_FROM}
+    assert MEASURE_BREAKS == {"ca": {m: ca_cf296.BREAK_MONTH for m in ca_cf296.BREAK_MEASURES}}
+    assert not SERIES_BREAKS.keys() & MEASURE_BREAKS.keys()
     # Oregon starts after the baseline, which is no break. Louisiana's change of agency and Texas's
     # change of source are none either; test_la.py and test_tx.py check that no row of their
     # fixtures carries series_break.
@@ -208,6 +210,24 @@ def test_build_panel_series_break_period_flags(tmp_path: Path, monkeypatch):
     assert f[("la", "2025-09")] == [] and f[("la", "2025-10")] == [] and f[("la", "2025-12")] == []
     assert f[("ny", "2025-06")] == [] and f[("ny", "2025-12")] == []
     assert f[("fns_state_monthly", "2025-06")] == []
+
+
+def test_a_break_in_some_measures_puts_the_period_flag_on_those_and_no_others(tmp_path: Path, monkeypatch):
+    # California's form of July 2025 broke four measures; its persons and other counts run through.
+    import snap_panel.panel as panel_module
+    monkeypatch.setattr(panel_module, "MEASURE_BREAKS", {**MEASURE_BREAKS, "xx": {"persons": "2025-10"}})
+    interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
+    interim.mkdir()
+    months = ["2020-07", "2025-06", "2025-07", "2025-10"]
+    four = ["applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue"]
+    through = ["persons", "applications", "recertifications_disposed"]
+    _fns({(m, "persons"): 1000 for m in months}).write_parquet(interim / "fns_state_monthly.parquet")
+    for sid in ("ca", "xx", "ny"):
+        _state({"a": {(m, x): 1000 for m in months for x in four + through}}).with_columns(pl.lit(sid).alias("source_id")).write_parquet(interim / f"{sid}.parquet")
+    panel, _ = build_panel({"ca": "36", "xx": "36", "ny": "36"}, interim_dir=interim, panel_dir=panel_dir)
+    got = {(r["source_id"], r["measure"], r["month"]) for r in panel.iter_rows(named=True) if "before_series_break" in r["flags"]}
+    assert got == {("ca", x, m) for x in four for m in ("2020-07", "2025-06")}
+    assert {(r["source_id"], r["measure"], r["month"]) for r in panel.iter_rows(named=True) if "after_series_break" in r["flags"]} == {("xx", "persons", "2025-10")}
 
 
 def test_reconcile_a_month_with_every_unit_null_has_no_sum_and_is_partial():
