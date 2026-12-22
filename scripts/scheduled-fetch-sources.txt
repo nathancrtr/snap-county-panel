@@ -1,9 +1,45 @@
-# The fetches the hosted job makes (.github/workflows/scheduled-fetch.yml), in this order.
-# The same six, with the same flags, as the weekly job on the maintainer's machine that it is
-# to replace (issue #7). The seven sources approved to join them are added after the handover.
+# The fetches the hosted job makes (.github/workflows/scheduled-fetch.yml), in this order: the
+# sources that lose earlier versions first, so that a run cut short has made those.
+# A source joins once a shadow run has fetched it on a runner (scripts/shadow-fetch-sources.txt).
+# Listed there and not yet here: North Carolina, whose fetch failed on both machines on
+# 2026-12-21 and is since fixed, and Montana, which a runner could not reach that day.
+
+# The weekly job on the maintainer's machine, with its flags, until the handover (issue #7)
 in --wayback
 tx
 ky
 id
 va
 ok
+
+# Approved for the weekly job on 2026-12-03 and 2026-12-04
+ia
+ma
+ut
+ct
+ga
+ks
+vt --wayback
+
+# FNA's state totals
+fns
+
+# Sources that lose earlier versions or hide new reports
+co
+mo
+md
+al
+
+# Sources that keep their history
+fl
+il
+nj
+wi
+ms
+or
+pa
+ny
+oh
+ca
+la
+sd

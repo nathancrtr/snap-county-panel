@@ -106,7 +106,9 @@ two side by side. Tennessee and South Carolina refuse a runner's address, and
 are fetched by hand from 2026-12-13.
 The job itself is the `scheduled-fetch` workflow and `scripts/hosted_fetch.py`
 (`docs/hosted-fetch.md`): started by hand, a dry run unless told otherwise, with
-no schedule until the handover. The machine that fetches holds no credential; a
+no schedule until the handover. Its list, `scripts/scheduled-fetch-sources.txt`,
+holds the weekly job's six and 24 more, each fetched once on a runner by a shadow
+run before it joined. The machine that fetches holds no credential; a
 separate job checks what it stored and pushes it.
 `snap-panel freshness` says which sources have fallen behind, from the panel
 built from main; the hosted job runs it on a panel built from what it fetched.

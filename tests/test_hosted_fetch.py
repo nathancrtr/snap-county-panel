@@ -551,6 +551,14 @@ def test_a_job_with_the_apps_key_runs_nothing_but_this_script():
     assert wf["permissions"] == {"contents": "read"}
 
 
+def test_every_hosted_source_is_in_the_shadow_run():
+    hosted, shadow = (hf.sf.read_sources(ROOT / "scripts" / f"{n}-fetch-sources.txt") for n in ("scheduled", "shadow"))
+    # The shadow run forces Kentucky's session, so that one is made on every run.
+    shadow = [[a for a in s if a != "--force"] for s in shadow]
+    assert [s for s in hosted if s not in shadow] == []
+    assert len({s[0] for s in hosted}) == len(hosted)
+
+
 def test_the_hosted_sources_can_be_fetched(capsys):
     from snap_panel.cli import main
 

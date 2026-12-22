@@ -34,7 +34,7 @@ env:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 240  # six sources at 30 minutes each, the most a fetch may take, and room to pack
+    timeout-minutes: 240
     outputs:
       new_files: ${{ steps.pack.outputs.new_files }}
       bundle: ${{ steps.name.outputs.bundle }}
@@ -57,7 +57,10 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v10.3.3
       - run: uv sync --locked
+      # The shadow run of 2026-12-21 fetched 32 sources in 32 minutes. The limit is the step's own, so
+      # that a run it stops still has half an hour to pack and save what was fetched.
       - name: Fetch each source
+        timeout-minutes: 200
         run: python3 scripts/hosted_fetch.py run --out bundle
       - name: Pack what was stored
         id: pack

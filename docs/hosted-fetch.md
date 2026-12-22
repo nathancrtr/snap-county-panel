@@ -3,7 +3,12 @@
 The `scheduled-fetch` workflow makes the weekly fetch on a GitHub-hosted runner, where anyone
 can read its log. It is written to replace the job on the maintainer's machine
 ([#7](https://github.com/nathancrtr/snap-county-panel/issues/7)). As of 2026-12-21 it has no
-schedule, and the weekly job still does the real fetch.
+schedule, and the weekly job still does the real fetch, of its six sources.
+
+The hosted job fetches 30: those six, the seven approved to join them, FNA's state totals, and
+sixteen that are otherwise fetched by hand. Each was fetched on a runner in the shadow run of
+2026-12-21. North Carolina and Montana join when a shadow run has fetched them. Tennessee and
+South Carolina, which refuse a runner's address, and the five hand imports stay with a person.
 
 ## What a run does
 
@@ -64,9 +69,11 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 ## When a run fails
 
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
-  again if the site was down. A second run on one day fails for a source that has replaced a
+  again if the site was down. A second run on one day (by UTC) fails for a source that has replaced a
   file since the first one stored it, because the archiver does not store two versions of a
-  file under one date.
+  file under one date. Eight sources have a page that has differed on every fetch so far, so a
+  second run on one day is expected to fail for them: California, Colorado, Florida, FNA,
+  Louisiana, Ohio, Oregon and Wisconsin. The first run has their files.
 - **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
   passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
   again; if the first push had gone through, the second adds nothing. A re-run uses the code of the
@@ -74,6 +81,9 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 - **Something was left out.** A fetch stopped partway can leave a file with no log line. It is in
   the artifact's `left-out.tar`, and not in the archive. Run that source's fetch again; the file
   matters only if the state has replaced it since.
+- **The pull request's tests fail.** The pull request moves only `data/raw`. A new month can make a
+  sentence on the page untrue, which stops the page's build, or change a value a test holds. The
+  files are archived either way; correct the sentence or the test on the pull request's branch.
 - **`build` failed.** The files are archived, and the pull request says which step refused them.
   Fix the parser before merging it.
 - **`pull-request` failed.** The archive has the commit. **Re-run failed jobs** opens the pull request.
