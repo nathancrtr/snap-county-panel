@@ -30,6 +30,7 @@ SITE_DIR = REPO_ROOT / "data" / "site"
 TEMPLATE_PATH = REPO_ROOT / "site" / "index.html"  # the page, whose front page `site data` writes in
 GEO_DIR = SITE_DIR / "geo"
 NOTES_PATH = REPO_ROOT / "docs" / "site" / "state-notes.yaml"
+FINDER_PATH = REPO_ROOT / "docs" / "site" / "finder.yaml"
 KNOWN_ISSUES_PATH = REPO_ROOT / "docs" / "site" / "known-issues.yaml"
 
 
@@ -39,6 +40,7 @@ def cmd_geo(args: argparse.Namespace) -> int:
     from snap_panel.crosswalk.members import unit_members
     from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID
     from snap_panel.site.geo import GeoError, build_state_geo, load_counties, panel_units
+    from snap_panel.site.us_map import write_us_map
 
     panel_path = PANEL_DIR / "panel.parquet"
     if not panel_path.exists():
@@ -60,11 +62,15 @@ def cmd_geo(args: argparse.Namespace) -> int:
     counties = load_counties((REPO_ROOT / rec.path).read_bytes())
     members = unit_members()
     boundary = {"source_id": rec.source_id, "path": rec.path, "sha256": rec.sha256}
+    covers: dict[str, dict[str, tuple[str, ...]]] = {}  # state FIPS -> place -> its counties, for the home page's map
     for st in states:
         interim_path = INTERIM_DIR / f"{st}.parquet"
         interim = pl.read_parquet(interim_path) if interim_path.exists() else None
         try:
-            geo = build_state_geo(st, fips_of[st], counties_geom=counties, units=panel_units(panel, st, interim),
+            units = panel_units(panel, st, interim)
+            covers[fips_of[st]] = {u.unit_id: (u.county_fips,) if u.county_fips else members[u.unit_id]
+                                   for u in units if u.county_fips or u.unit_id in members}
+            geo = build_state_geo(st, fips_of[st], counties_geom=counties, units=units,
                                   members=members, out_dir=GEO_DIR, boundary=boundary)
         except GeoError as e:
             print(f"[{st}] {e}", file=sys.stderr)
@@ -73,6 +79,15 @@ def cmd_geo(args: argparse.Namespace) -> int:
         combined = sum(1 for f in geo.features if f["properties"]["combined"])
         print(f"[{st}] {len(geo.features)} features, {geo.dissolved} dissolved, {combined} combined, {len(geo.shared_counties)} shared counties{shared}, "
               f"{len(geo.off_map)} off the map, {len(geo.uncovered_counties)} counties uncovered -> {(GEO_DIR / f'{st}.topojson').relative_to(REPO_ROOT)}")
+    if args.state:
+        print("the home page's map covers every state, so --state leaves it as it was")
+        return 0
+    try:
+        drawn, places = write_us_map(GEO_DIR, counties, covers, boundary)
+    except GeoError as e:
+        print(f"the home page's map: {e}", file=sys.stderr)
+        return 1
+    print(f"the home page's map: {drawn // 1000} kB, and {places // 1000} kB of outlines for its marks -> {(GEO_DIR / 'us.json').relative_to(REPO_ROOT)}")
     return 0
 
 
@@ -84,6 +99,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     from snap_panel.clock import waiver_ends
     from snap_panel.periods import HEADLINE_END
     from snap_panel.cli import state_sources
+    from snap_panel.crosswalk.cities import load_cities
     from snap_panel.crosswalk.counties import load_counties
     from snap_panel.panel import BASELINE_MONTH
     from snap_panel.crosswalk.members import unit_members
@@ -112,6 +128,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         fetches.setdefault(rec.source_id, []).append({"url": rec.url, "fetched_at": rec.fetched_at, "fetch_date": rec.fetch_date,
                                                       "path": rec.path, "stored": bool(rec.stored)})
     notes = yaml.safe_load(NOTES_PATH.read_text())
+    finder = yaml.safe_load(FINDER_PATH.read_text(encoding="utf-8"))
     known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}
     combined = {}
     for st in present:
@@ -146,6 +163,9 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         fetches={st: fetches.get(st, []) for st in [*present, "fns_state_monthly"]},
         built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
         no_page=skipped,
+        cities=load_cities(finder["min_population"]),
+        finder=finder,
+        outlines=json.loads((GEO_DIR / "us-places.json").read_text(encoding="utf-8")) if (GEO_DIR / "us-places.json").exists() else {},
     )
 
 
@@ -280,7 +300,7 @@ def cmd_data(args: argparse.Namespace) -> int:
         for st in states:
             shutil.rmtree(SITE_DIR / "units" / st, ignore_errors=True)
     else:
-        for d in ("states", "units"):
+        for d in ("states", "units", "finder"):
             shutil.rmtree(SITE_DIR / d, ignore_errors=True)
     for rel, doc in files.items():
         path = SITE_DIR / rel

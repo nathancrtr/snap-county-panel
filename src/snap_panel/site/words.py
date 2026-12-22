@@ -436,7 +436,7 @@ ARCHIVE_NOTE: str | None = None
 NOT_SENTENCES = frozenset({
     "id", "key", "anchor", "about", "codes", "code", "source_id", "source_unit_id", "state_fips", "measure", "kind",
     "month", "from_month", "to_month", "base_month", "start", "end", "first", "last", "from", "to", "whose",
-    "path", "name", "fetched_on", "captured_on", "panel", "units", "segment", "county_fips", "shares",
+    "path", "name", "fetched_on", "captured_on", "panel", "units", "segment", "county_fips", "shares", "strong", "outline", "href",
 })
 
 

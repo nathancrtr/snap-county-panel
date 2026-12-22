@@ -33,6 +33,19 @@ def fetch_popest(**kwargs):
     return [archive(POPEST_SOURCE_ID, url, **kwargs) for url in POPEST_URLS]
 
 
+# The same program's cities, towns and townships, with each one's people by county: the file
+# that says which counties a city is in (crosswalk/cities.py, for the home page's finder).
+CITY_SOURCE_ID = "census_popest_city"
+CITY_URLS = (
+    f"{_POPEST}/datasets/2020-2025/cities/totals/sub-est2025.csv",
+    f"{_POPEST}/technical-documentation/file-layouts/2020-2025/SUB-EST2025.pdf",
+)
+
+
+def fetch_cities(**kwargs):
+    return [archive(CITY_SOURCE_ID, url, **kwargs) for url in CITY_URLS]
+
+
 # Cartographic boundary file, counties, vintage 2025 at 1:500,000: the
 # generalized outlines Census publishes for small-scale maps, which is what a
 # within-state map needs. One zipped shapefile for the whole country.

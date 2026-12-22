@@ -194,6 +194,50 @@ run the script (most agents run none); rendering in the Worker on each request (
 script). The cost of the choice is that each kind of page is laid out twice, in `front.py` and
 in `app.js`, from the same JSON sentences.
 
+## Decisions (2026-12-22)
+
+The home page led with FNA's national count, which FNA publishes itself, and gave the county
+counts, which are what the dataset adds, a table far down. Nathan decided on 2026-12-22, from
+three rounds of a mockup, that finding a place is the page's main function and that the page
+also shows what the dataset is and how far it reaches, for a general reader first and without
+losing a researcher. The decisions:
+
+| Decision | Choice | Replaces |
+| --- | --- | --- |
+| 1. The home page | In order: what the dataset is; the finder beside a map of coverage; the table of states, with each state's months drawn as a bar; one source document with its figure marked, and how a figure gets from it to the page; *Get the data* | The order of 2026-12-03 (decision 6), the national chart and the tile map. The table's difference from FNA goes from the home page; the state pages and the notes keep it |
+| 2. The finder | A place typed or chosen is answered on the home page: its count, its month, at most one qualification, the source and the day its file was archived, and a link to its page. A city gives its county's count and says whose count it is | Search that only opens a page |
+| 3. The map | A national map of coverage: one color where there are county counts, with the borders of the places counted. The states are what can be chosen; the borders are a picture | "A national county choropleth" ruled out on 2026-10-23, whose reasons were about mapping change |
+| 4. No level or change on the map | The map is not shaded by a share, a count, a change or the year a series starts. A level in one state is not comparable with a level in another (`docs/methods.md`), and a shade is read as one | A map of shares, considered and withdrawn |
+| 5. The day a file was archived | Printed with the source of a county's, region's or office's answer | Fetch dates only on the notes page (2026-12-03, decision 2), for the finder |
+
+The data for these is built (*The finder*, below, and `national.json` in *Data contract*); until
+the page is drawn from it, *The home page* describes the page as it stands.
+
+### The finder
+
+`site data` writes what a reader is told, in `site/finder.py`; the page composes nothing.
+
+- **The count's sentence is the place's own page's**, so the two cannot differ. An answer opens on
+  the measure the page opens on.
+- **One qualification.** Where several are true, the first of these is printed, and the place's
+  page has the rest: the figure is in doubt; people of this county are in another row (Mahnomen
+  County and White Earth Nation); the count covers several counties, or is one of two offices'
+  serving a county; the state counts some people in no county (Alabama's AESAP).
+- **What was typed and what is answered are told apart.** Before the answer, a sentence says that
+  Detroit is in Wayne County and that the count is for the whole county, that Kendall County is
+  served by an office that also serves Kane, or that Brooklyn is counted with the rest of New
+  York City. A city in several counties gets each one's count, less any county with under 5
+  percent of its people, and is then "mostly in" the others.
+- **Cities** are those of 25,000 people or more in the Census's 2025 estimates, about 1,900, with
+  the towns of the twelve states whose towns govern as cities do (`crosswalk/cities.py`). The
+  file has one place without a government of its own, Honolulu, so Bethesda and Paradise are not
+  found. New York's boroughs are written by hand in `docs/site/finder.yaml`, with the names
+  readers use for cities the Census names otherwise (Nashville, Honolulu).
+- **A county with no count here** says so, why, and gives the state's count. The reasons are
+  `finder.yaml`'s, one per state; a state that gains county rows, or loses them, stops the build
+  until its entry is changed.
+- **A state** gives its count and how many counties, regions or offices the site has for it.
+
 ## Who it is for, and what each gets
 
 Three readers, one site. Each finds the count first and the account of it
@@ -909,6 +953,11 @@ file.
 - Allocate a multi-county row across its counties, or draw a county that
   is only part of such a row as if it had its own count.
 - Print a change without its two months, or a count without its month.
+- Rank or shade the states or counties of different states by a level: a
+  count, or a share of residents. States measure different things in their
+  reports, so a level in one state is not comparable with a level in
+  another (`docs/methods.md`). A share is printed on a place's own page and
+  in the finder's answer, beside no other state's.
 - Offer a baseline control. July 2025 is fixed in code and named on the
   page.
 - Show zero for a null, or draw a line across a gap or a series break.
@@ -1085,6 +1134,19 @@ not drawn in the two months in which a county's row is a copy."
     reader types, so "Kendall" finds the Illinois office that serves
     Kendall County; a jurisdiction with no page is listed and cannot be
     opened. Written by a full build only, like the manifest.
+  - `finder/` (2026-12-22), the home page's finder (*The finder*, above), written by a full build
+    only. `index.json` has `states`, FIPS code to name, and `entries`, each `[name, state FIPS,
+    [answer ids], lead]`, with `lead` the number of a sentence in the state's file or null.
+    `<state FIPS>.json` has the state's `name`, its `leads` and its `answers` by id (`state`, a
+    unit's id, or a county's FIPS code where the state has no county rows). An answer has `name`,
+    `text`, `strong` (the figures in it to set in bold), `note` (the one qualification, or null),
+    `source`, `archived` and `path` (the day and the file, null for a state's own answer and for an FNA count), `href` (null
+    where there is no page), and, but for a state's own, `outline` and `at`, its shape on the map
+    and a point in it.
+  - `geo/us.json` and `geo/us-places.json` (2026-12-22), written by a full `site geo`
+    (`site/us_map.py`): the home page's map, as SVG path data in the coordinates of `view_box`.
+    `us.json` has each state's `outline`, the `lines` between its places, and `at`; the page reads
+    it. `us-places.json` has every place's outline, which `site data` copies into the answers.
   - `known-issues.json` (2026-11-03), built for the earlier page's
     `#/known-issues` and read by no page since 2026-12-03 (that address
     opens the notes): every standing caveat in one place. `general` is the hand-written entries of
@@ -1333,6 +1395,11 @@ not drawn in the two months in which a county's row is a copy."
       `title`, the tile map's heading, and `spark_from`, the month each
       tile's sparkline starts); `difference_heading`, `difference_month`
       (the month most states' differences are for) and `difference_note`;
+      each state's `coverage` (2026-12-22), the runs of consecutive months
+      with county counts as `from`, `to` and `whole`, false where only some
+      counties have one, empty for a state with none; `agreement`, how many of the
+      states' monthly totals of people are `within` 2 percent of FNA's, of
+      how many `months` both have, and the sentence that says so (`text`);
       `data`, the Parquet's rows, columns and measures, and how many of its
       rows are FNA's (`fna_rows`), states' own statewide figures
       (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of

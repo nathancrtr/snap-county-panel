@@ -2259,6 +2259,13 @@ def doubt_sentence(uid: str, own: dict[str, Row], hm: str, notes: dict) -> str |
     return text
 
 
+def count_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, lead: str | None = None) -> str:
+    """The first sentence of a row's page, and of its answer in the home page's finder: the
+    count, its month and the share of residents where there is one. `lead` as in `opening_sentence`."""
+    first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
+    return first + (f", {share_pct:.1f} percent of residents." if share_pct is not None else ".")
+
+
 def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
                      state_name: str, state_chs: list[dict], lead: str | None = None,
                      than: tuple[str, str] = ("more", "fewer"), left_out: str | None = None,
@@ -2269,12 +2276,10 @@ def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: f
     are from is in doubt too (`doubted`, the row's doubted months), and the state's changes over the same months.
     `lead` replaces the first clause and `than` the words of a change, for a row that is no
     count of people (Massachusetts's withheld counts: "summed to", "higher", "lower")."""
-    first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
-    if share_pct is not None:
-        first += f", {share_pct:.1f} percent of residents"
+    first = count_sentence(where=where, noun=noun, hm=hm, value=value, share_pct=share_pct, lead=lead)
     printed = [c for c in chs if c["pct"] is not None]
     between = [s for s in (doubt, left_out) if s]
-    parts = [first + ".", *between]
+    parts = [first, *between]
     if printed:
         # "That" would be what the sentence before is about: the other rows' count, or the doubt.
         than = ("higher", "lower") if between else than
@@ -2426,6 +2431,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         share = 100.0 * value / pop if measure == "persons" and pop and not row_only else None
         doubt = doubt_sentence(unit_doc["source_unit_id"], own, hm, notes)
         doubted = {m for m, r in own.items() if "doubtful_value" in r.flags}
+        away = left_out_sentence(unit_doc["source_unit_id"], left_out, measure, mw["noun"], hm, unit_docs or {}) if left_out else None
         if withheld:
             # The row that holds the counts the source withheld (Massachusetts's Suppressed
             # Counts) sums withheld cells, not people, so its page says withheld counts, and it
@@ -2436,8 +2442,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         else:
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
                                         state_name=state_name, state_chs=s_chs, doubt=doubt, doubted=doubted,
-                                        left_out=left_out_sentence(unit_doc["source_unit_id"], left_out, measure, mw["noun"], hm, unit_docs or {})
-                                        if left_out else None)
+                                        left_out=away)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
         rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))
@@ -2451,6 +2456,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    if share is not None else None),
                          "state_changes": s_chs},
             "sentence": sentence,
+            # What the home page's finder says of the row (site/finder.py): a row that is no place is not in it.
+            "answer": ({"text": count_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share),
+                        "doubt": doubt, "left_out": away, "row_only": row_only} if unit_doc["is_place"] else None),
             "chart": {"title": chart_title, "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
                       **view_notes(lambda view: gap_note(title, own, words, view, [m for m in mine if own.get(m) and own[m].value is None], "its"),
@@ -2611,6 +2619,25 @@ def national_rows(national: dict) -> dict[str, Row]:
         for r in j["months"]:
             flags[r["month"]].update(r["flags"])
     return {p["month"]: Row(p["persons"], frozenset(flags[p["month"]]), "series", p["persons"] is not None) for p in national["path"]}
+
+
+def coverage_runs(whole: Collection[str], some: Collection[str]) -> list[dict]:
+    """The months a state has county counts for, as runs of consecutive months for the home
+    table's bars: `whole` where every county has one, false where only some do. A gap between
+    runs is months with no count on file."""
+    runs: list[dict] = []
+    for m in sorted(set(whole) | set(some)):
+        if runs and add_months(runs[-1]["to"], 1) == m and runs[-1]["whole"] == (m in whole):
+            runs[-1]["to"] = m
+        else:
+            runs.append({"from": m, "to": m, "whole": m in whole})
+    return runs
+
+
+def agreement_sentence(within: int, months: int) -> str:
+    """How often the states' own totals and FNA's agree, for the home page."""
+    return (f"Of the {months:,} monthly totals of people that both a state here and FNA have published, {within:,} are within "
+            f"{TOLERANCE_PCT:.0f} percent of FNA's.")
 
 
 def label_difference_months(diffs: list[dict]) -> str | None:
