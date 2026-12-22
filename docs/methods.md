@@ -253,7 +253,7 @@ quirk the parser handles.
 | California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 26 |
 | Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 32 |
 | Connecticut | 11 units | 2023-01 to 2026-10 | 1.009 | 0 of 44 |
-| Florida | 68 units | 2023-01 to 2026-08 | 1.013 | 3 of 44 |
+| Florida | 68 units | 2023-01 to 2026-11 | 1.013 | 3 of 44 |
 | Georgia | 159 counties | 2019-10 to 2026-06 | none (households 0.989) | 33 of 80, on households |
 | Hawaii | 4 branches | 2019-10 to 2026-09 | 1.000 | 1 of 80 |
 | Illinois | 55 units | 2023-01 to 2026-10 | 1.000 | 21 of 44 |

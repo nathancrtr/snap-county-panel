@@ -70,6 +70,13 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
   Rechecked 2026-12-04: the latest month is still August 2026; the fetch of 2026-12-03
   returned the bytes archived 2026-10-07. September 2026 is unpublished more than two
   months after it ended, so the lag is not a steady month.
+  Fetched again 2026-12-22 (UTC): the workbook, Last-Modified 10 Dec 2026, now has September,
+  October and November 2026, and changes no figure the panel holds for January 2023
+  to August 2026. November has 2,082,131 persons in 1,184,695 households. The three months
+  are `fns_missing`, because FNA's file stops at August.
+- `RFAs Received` rises from 162,257 in October 2026 to 255,587 in November, as printed.
+  The block is not limited to food assistance (section 4), and it rises in November and
+  December of every year from 2023; this November is its highest month since December 2024.
 
 ## 6. Hazards
 
