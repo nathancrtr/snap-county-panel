@@ -39,12 +39,13 @@ Census names its code (see `snap_panel.crosswalk.ca`). Statewide becomes unit
 "ca:state" with the flag `state_total`, and `component_mismatch` where it
 differs from the sum of the 58 counties.
 
-Two county rows are copies of another month's, and CF256_DEFECT_ROWS names
+Three county rows are copies of another month's, and CF256_DEFECT_ROWS names
 them. Tehama's June 2025 row is its July 2025 row with its benefit issuances
 excluding replacements (Items 10, 10a, 10b; Cells 38 to 40) multiplied by 100, $207,100,100 against July's
 $2,071,001 (decided 2026-12-04). Solano's April 2025 row is its April 2026
-row in all 50 cells (decided 2026-12-08). The dashboard prints other counts
-for both months. Every measure of a named row is null with `source_defect`,
+row in all 50 cells (decided 2026-12-08), and Tulare's November 2025 row its
+October 2025 row in all 50 (decided 2026-12-22). The dashboard prints other
+counts for the first two months and zero for Tulare's. Every measure of a named row is null with `source_defect`,
 and so is every measure of that month's Statewide row, which CDSS sums from
 the county rows and which therefore holds the copy; the check of Statewide
 against the county sum cannot see a copy for that reason. The named row and
@@ -58,9 +59,9 @@ Each data sheet read (CF 256, the dashboard's `Monthly`) refuses a county
 row equal to another county's in every cell (`ca_common.check_copied_rows`).
 The dashboard's `Quarterly` prints five cells a row, too few to tell a copy
 from chance, and is not checked. A county row repeating its own row of
-another month, as Tehama's and Solano's do, is not checked: a county whose
-caseload did not change could print one (decided 2026-12-08). The others
-in the archive are described in docs/sources/ca.md and kept as printed.
+another month, as those three do, is not refused: a county whose
+caseload did not change could print one (decided 2026-12-08). `parse ca` lists
+them (`ca_repeats`). The others in the archive are described in docs/sources/ca.md and kept as printed.
 
 Dashboard ("Master data PUBLIC ACCESSIBLE.xlsx"), sheets `Monthly` and
 `Quarterly`, header in row 2, Statewide plus the 58 counties per period with
@@ -157,6 +158,9 @@ CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
     # Solano, April 2025: April 2026's row in all 50 cells. The dashboard prints 33,155 households
     # and 54,212 persons for April 2025, and the CF 256's March and May have 54,325 and 54,616.
     ("48", "2025-04"): (8954, 16380, 23343, 35708, 10102921, 10054467, 48454),
+    # Tulare, November 2025: October 2025's row in all 50 cells. The dashboard prints 0 households
+    # and 0 persons for November, and the CF 256's December has 127,054 persons against 127,309.
+    ("54", "2025-11"): (19327, 46286, 43334, 81023, 24625397, 24465194, 160203),
 }
 # What each named row copies: (code, month) -> (the month whose row it repeats, the cells it
 # prints multiplied, and by how much). The parse refuses a sheet that holds both months where the
@@ -165,6 +169,7 @@ CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
 CF256_COPIES: dict[tuple[str, str], tuple[str, tuple[int, ...], int]] = {
     ("52", "2025-06"): ("2025-07", (38, 39, 40), 100),  # Item 10 and its federal and state parts, 10a and 10b
     ("48", "2025-04"): ("2026-04", (), 1),
+    ("54", "2025-11"): ("2025-10", (), 1),
 }
 
 # ---- Dashboard
