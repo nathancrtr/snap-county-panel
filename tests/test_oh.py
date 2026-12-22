@@ -17,6 +17,7 @@ FIX = Path(__file__).parent / "fixtures"
 MAY = FIX / "oh" / "2026-05_CaseloadSummaryReportMay2026.pdf"
 OCT = FIX / "oh" / "2025-10_CaseloadSummaryReportOctober2025.pdf"
 JAN = FIX / "oh" / "2025-01_CaseloadSummaryReportJanuary2025.pdf"
+FEB26 = FIX / "oh" / "2026-02_CaseloadSummaryReportFebruary2026.pdf"
 JUL26 = FIX / "oh" / "2026-07_Caseload_Summary_Report_July_2026.pdf"
 AUG26 = FIX / "oh" / "2026-08_Caseload_Summary_Report_August_2026.pdf"
 SEP26 = FIX / "oh" / "2026-09_Caseload_Summary_Report_September_2026.pdf"
@@ -350,3 +351,31 @@ def test_a_combined_unit_printed_beside_its_members_is_refused():
     snap["text"] = "Def/Paulding"
     with pytest.raises(ParseError, match="printed beside its member counties"):
         _parse_words(pages, expected_month="2026-09")
+
+
+# --- February 2026: Ottawa's figures added into No Caseworker Assigned (2026-12-22) --------------
+
+def test_february_2026_no_caseworker_row_holding_ottawas_figures_is_null():
+    rows = _parse(FEB26, expected_month="2026-02")
+    # Read by eye, page 7: "Ottawa 1,579 2,850 1,819 1,031", "No Caseworker Assigned 1,592 2,864 1,832 1,032",
+    # "Statewide 667,738 1,280,650 754,012 526,638"; page 3: "SNAP 1,280,650 $ 242,062,624 $189".
+    ottawa = {"households": 1579, "persons": 2850, "persons_adults": 1819, "persons_children": 1031}
+    statewide = {"households": 667738, "persons": 1280650, "persons_adults": 754012, "persons_children": 526638}
+    own = {"households": 13, "persons": 14, "persons_adults": 13, "persons_children": 1}  # the printed row less Ottawa's
+    for m in ottawa:
+        r = _one(rows, "oh:no_caseworker_assigned", m)
+        assert r.value is None and "source_defect" in r.flags and "suppressed" not in r.flags
+        assert _one(rows, "oh:ottawa", m).value == ottawa[m]
+        state = _one(rows, "oh:state", m)
+        assert state.value == statewide[m] and "component_mismatch" not in state.flags
+        # Statewide is the counties and units plus what is left of the row: Ottawa is counted in it once.
+        assert statewide[m] == own[m] + sum(r.value for r in rows if r.measure == m and r.value is not None and r.source_unit_id != "oh:state")
+    assert {r.source_unit_id for r in rows if "source_defect" in r.flags} == {"oh:no_caseworker_assigned"}
+
+
+def test_a_doubled_row_the_state_corrects_stops_the_parse(monkeypatch):
+    import snap_panel.parse.oh as oh
+
+    monkeypatch.setitem(oh.DOUBLED_ROWS, ("2026-02", "No Caseworker Assigned"), (13, 14, 13, 1))
+    with pytest.raises(ParseError, match="DOUBLED_ROWS"):
+        _parse(FEB26, expected_month="2026-02")
