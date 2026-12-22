@@ -228,7 +228,8 @@ state's applications and closures (*Decision (2026-12-21)*).
   request compares its content instead and is not stored when that is
   unchanged: Kentucky's captures, Utah's workbook, Iowa's and Georgia's
   tables, and Kansas's and Massachusetts's pages, which are stored only when
-  the reports they link change. Connecticut stores its datasets' metadata
+  the reports they link change, as Idaho's page is when its link to the county
+  PDF changes. Connecticut stores its datasets' metadata
   only beside a new copy of the data.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
   registers its own `fetch` and `parse` subcommands. Do not edit `cli.py`
