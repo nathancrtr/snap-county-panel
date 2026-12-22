@@ -15,7 +15,8 @@ that label against the "For the Month of" line the sheet prints.
 
 A participation-reports link whose name this module cannot read is not
 guessed at: the run archives every workbook it can name and then raises,
-naming the rest for a person.
+naming the rest for a person. The page is stored only when a document it
+links changes (`archive_page`), because its banner changes with the season.
 
 Months older than the page are in the Wayback Machine, under the old site's
 /files/about/reports/financial_assistance/food_stamps/participation/<year>/
@@ -37,7 +38,7 @@ from urllib.parse import unquote, urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive_with_retries, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries, filename_from_url
 from snap_panel.fetch.wayback import EXCEL, Capture, archive_captures
 from snap_panel.paths import RAW_DIR
 
@@ -98,14 +99,15 @@ def fetch_va(
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the participation-reports page and every monthly workbook it links."""
+    """Archive every monthly workbook the participation-reports page links, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        records = [archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)]
-        page_html = (raw_dir.parents[1] / records[0].path).read_text(encoding="utf-8", errors="replace")
-        reports, unread = discover_reports(page_html, index_url)
+        (reports, unread), records = archive_page(
+            SOURCE_ID, index_url, lambda t: discover_reports(t, index_url), wait=pause * 10,
+            raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client,
+        )
         if not reports:
             raise RuntimeError(f"VA page links no participation report it can name; the layout changed: {index_url}")
         for month, url in reports.items():

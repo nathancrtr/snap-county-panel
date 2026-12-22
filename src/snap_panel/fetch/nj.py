@@ -9,7 +9,7 @@ year directory in the href (`/pdf/cps/<YYYY>/`) must agree with the heading.
 
 Each PDF is archived as `<YYYY-MM>_<original name>`; the parser checks that
 label against the month printed in Table 7. The page carries a number that
-differs on every visit, so it is stored only when the reports it links change
+differs on every visit, so it is stored only when a document it links changes
 (`archive_page`).
 """
 
@@ -81,7 +81,7 @@ def fetch_nj(
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive every monthly report from FIRST_MONTH on, and the CPS index page when its links changed.
+    """Archive every monthly report from FIRST_MONTH on, and the CPS index page when it changed.
 
     A report that still fails after retries is passed over so the rest are
     archived; the run then raises FetchIncomplete naming it."""

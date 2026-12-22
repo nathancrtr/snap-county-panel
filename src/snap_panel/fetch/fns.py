@@ -70,7 +70,7 @@ def fetch_fns(
     page_url: str = FNS_PAGE_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive every file the FNA data page links that we track, and the page when those links or its "Page updated" date changed."""
+    """Archive every file the FNA data page links that we track, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)

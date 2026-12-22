@@ -6,8 +6,11 @@ append-only data/raw/fetch_log.jsonl covering every fetch.
 Vintages are never overwritten. If a URL's bytes are identical to the most
 recent copy already archived for that source and URL, the file is not written
 again; the log still records the fetch, with `stored: false` and `same_as`
-pointing at the earlier path. So the log is complete and the archive holds one
-copy per URL and distinct content: the same bytes served at two URLs are
+pointing at the earlier path. So the archive holds one copy per URL and distinct
+content, and the log a line for every file fetched, except the few compared by
+content because their bytes change on every request or whenever a site is
+restyled (index pages, in `archive_page`; some dashboards, in their fetchers),
+which leave no line when nothing in them changed: the same bytes served at two URLs are
 stored under each, since which address served them is a fact worth keeping
 (decided 2026-11-03).
 
@@ -23,7 +26,9 @@ import datetime as dt
 import gzip
 import hashlib
 import io
+import html
 import json
+import re
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -238,6 +243,22 @@ def archive_with_retries(source_id: str, url: str, *, tries: int = 4, wait: floa
     raise AssertionError("unreachable")
 
 
+_UNSEEN = re.compile(r"<(script|style|noscript|head)\b.*?</\1>|<!--.*?-->", re.IGNORECASE | re.DOTALL)
+_TAG = re.compile(r"<[^>]+>")
+_DOCUMENT = re.compile(r"""["']([^"'<>]+\.(?:pdf|xlsx?|xlsm|csv|zip))(?:\?[^"'<>]*)?["']""", re.IGNORECASE)
+_DATE = re.compile(r"\b\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})\b")
+
+
+def page_words(page: str) -> str:
+    """The words a page shows, without its scripts, comments and tags."""
+    return " ".join(html.unescape(_TAG.sub(" ", _UNSEEN.sub(" ", page))).split())
+
+
+def documents_and_dates(page: str) -> tuple[list[str], list[str]]:
+    """The documents a page links, whatever their names (each address without its query), and the dates it prints as 7/29/2026."""
+    return sorted({html.unescape(d).replace("\\/", "/") for d in _DOCUMENT.findall(page)}), sorted(_DATE.findall(page_words(page)))
+
+
 def archive_page(
     source_id: str,
     url: str,
@@ -255,7 +276,9 @@ def archive_page(
     For an index page or listing that a fetcher reads for its links. Such a page changes without
     its links changing (a token or a counter on every visit, a stylesheet's address when the site
     is rebuilt), so it is stored only when `read` finds something else on it than on the last
-    archived copy, or when there is no copy on disk that `read` accepts. A page `read` refuses is
+    archived copy, or when there is no copy on disk that `read` accepts. The documents the page
+    links and the dates it prints are compared too: a file under a name the fetcher passes over,
+    and the date a file was replaced in place, show nowhere else. A page `read` refuses is
     stored before its error is raised, since it is the evidence of what changed. Retried as
     archive_with_retries is."""
     for attempt in range(tries):
@@ -278,8 +301,9 @@ def archive_page(
             last_modified=resp.headers.get("last-modified"), user_agent=agent,
         )
 
+    page = resp.content.decode("utf-8", errors="replace")
     try:
-        found = read(resp.content.decode("utf-8", errors="replace"))
+        found = read(page)
     except Exception:
         try:
             store()
@@ -290,7 +314,8 @@ def archive_page(
     path = raw_dir.parents[1] / prior.path if prior else None
     if path is not None and path.exists():
         try:
-            if read(path.read_text(encoding="utf-8", errors="replace")) == found:
+            last = path.read_text(encoding="utf-8", errors="replace")
+            if read(last) == found and documents_and_dates(last) == documents_and_dates(page):
                 return found, []
         except Exception:  # noqa: BLE001 - a copy today's `read` refuses is no copy to compare with
             pass

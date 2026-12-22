@@ -11,8 +11,8 @@ dedupes. The parser reads every archived edition and keeps the newest copy of
 each month.
 
 The listing is a directory page whose links are relative to /documents/. It
-carries a token that differs on every visit, so it is stored only when the
-reports it lists change (`archive_page`). The year-named files before SFY 2023 and the two archive
+carries a token that differs on every visit, so it is stored only when a
+document it lists or a date it prints changes (`archive_page`). The year-named files before SFY 2023 and the two archive
 subfolders are left alone (docs/sources/md.md). A PDF whose name starts with
 2023 or a later year in any other form than the fiscal-year files' stops the
 fetch, so a renamed file is not passed over.
@@ -103,7 +103,7 @@ def fetch_md(
     listing_url: str = LISTING_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the report of every state fiscal year from FIRST_SFY on, and the folder listing when its reports changed."""
+    """Archive the report of every state fiscal year from FIRST_SFY on, and the folder listing when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

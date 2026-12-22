@@ -4,7 +4,8 @@ The DFR statistics page links one PDF per county (`MMR-<County>-en-us.pdf`)
 and a statewide archive with irregular names. County files carry no month in
 the URL and are overwritten in place, so each fetch keeps only the month on
 the site that day; the archiver stores a new copy only when the bytes change.
-Hrefs are taken from the page, never synthesized (`Saint%20Joseph`, `Dekalb`).
+Hrefs are taken from the page, never synthesized (`Saint%20Joseph`, `Dekalb`);
+the page is stored only when a document it links changes (`archive_page`).
 
 History before the project began exists only in Wayback captures of the county
 files. `fetch_in(wayback=True)` adds every county capture from WAYBACK_SINCE on,
@@ -25,7 +26,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive_with_retries
+from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries
 from snap_panel.fetch.wayback import PDF, Capture, RefusedBytes, archive_captures
 from snap_panel.paths import RAW_DIR
 
@@ -99,16 +100,17 @@ def fetch_in(
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the statistics page, the 92 county reports and the statewide reports;
+    """Archive the 92 county reports, the statewide reports, and the statistics page when it changed;
     with `wayback`, also every Wayback capture of the county files from WAYBACK_SINCE."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     repo_root = raw_dir.parents[1]
     try:
-        page = archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
-        county, statewide, unrecognized = sort_links((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), base=index_url)
-        records = [page]
+        (county, statewide, unrecognized), records = archive_page(
+            SOURCE_ID, index_url, lambda t: sort_links(t, base=index_url), wait=pause * 10,
+            raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client,
+        )
         # in.gov dropped the connection after 38 back-to-back requests (2026-10-05).
         # A report that still fails after retries is passed over so the rest are
         # archived this week; the run then raises, naming it.

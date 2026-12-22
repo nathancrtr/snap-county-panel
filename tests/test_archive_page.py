@@ -10,8 +10,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from snap_panel.fetch import al, ca, co, fl, fns, la, md, ms, nj, ny, oh, or_, pa, sd, wi
-from snap_panel.fetch.archive import archive_page, read_log
+from snap_panel.fetch import al, ca, co, fl, fns, in_, la, md, ms, nj, ny, oh, or_, pa, sd, va, wi
+from snap_panel.fetch.archive import archive_page, documents_and_dates, read_log
+from snap_panel.fetch.wayback import RefusedBytes
 
 FIX = Path(__file__).parent / "fixtures"
 DAYS = [dt.date(2026, 12, 21) + dt.timedelta(days=7 * n) for n in range(4)]
@@ -54,6 +55,17 @@ def test_a_page_is_stored_when_what_is_read_from_it_changes_and_only_then(tmp_pa
     assert page(tmp_path, "b|token 5", day=3) == ("b", [])  # compared with the newest copy, not the first
     assert stored(tmp_path) == ["xx/2026-12-21/index.html", "xx/2027-01-04/index.html"]
     assert (tmp_path / recs[0].path).read_text() == "b|token 4"
+
+
+def test_a_document_the_fetcher_passes_over_and_a_new_date_are_changes(tmp_path):
+    base = 'a|<a href="/f/report.pdf?rev=1">r</a> Updated: 9/8/2026 <!-- 1/1/2027 --><script src="/x.js?v=1"></script>'
+    assert documents_and_dates(base) == (["/f/report.pdf"], ["9/8/2026"])
+    assert documents_and_dates(r'{"u":"https:\/\/s.example\/f\/r.pdf"}') == (["https://s.example/f/r.pdf"], [])
+    page(tmp_path, base)
+    assert page(tmp_path, base.replace("?rev=1", "?rev=2").replace("1/1/2027", "1/2/2027").replace("v=1", "v=2"), day=1) == ("a", [])
+    odd = base.replace("</a>", '</a><a href="/f/odd-name.xlsx">x</a>')
+    assert len(page(tmp_path, odd, day=2)[1]) == 1
+    assert len(page(tmp_path, odd.replace("9/8/2026", "12/9/2026"), day=3)[1]) == 1
 
 
 def test_a_page_that_cannot_be_read_is_kept_and_its_error_raised(tmp_path):
@@ -120,12 +132,14 @@ CASES = {
     "co": (co.fetch_co, {co.INDEX_URL: _fix("co", "index.html")}, co.INDEX_URL, "spreadsheets/d/1", "spreadsheets/d/2"),
     "fl": (lambda **k: fl.fetch_fl(pause=0, **k), {fl.INDEX_URL: _fix("fl", "index.html")}, fl.INDEX_URL, "57226.xlsx", "60000.xlsx"),
     "fns": (fns.fetch_fns, {fns.FNS_PAGE_URL: FNS_PAGE}, fns.FNS_PAGE_URL, "snap-persons-9", "snap-persons-10"),
+    "in": (lambda **k: in_.fetch_in(pause=0, **k), {in_.INDEX_URL: _fix("in", "index.html")}, in_.INDEX_URL, "en-usAug2025.pdf", "en-usAug25.pdf"),
     "la": (la.fetch_la, {la.index_url(y): LA_PAGE for y in (2025, 2026, 2027)}, la.index_url(2027), "fy2026_FS_Closures", "fy2027_FS_Closures"),
     "md": (md.fetch_md, {md.LISTING_URL: _fix("md", "listing.html")}, md.LISTING_URL, "October-2026.pdf", "November-2026.pdf"),
     "ms": (lambda **k: ms.fetch_ms(pause=0, **k), {ms.API_URL: _fix("ms", "documents.json")}, ms.API_URL, "Aug26_SNAP", "Aug26_v2_SNAP"),
     "nj": (lambda **k: nj.fetch_nj(pause=0, **k), {nj.INDEX_URL: _fix("nj", "cps.shtml")}, nj.INDEX_URL, "CPS_June2026", "CPS_June2026_rev"),
     "oh": (oh.fetch_oh, {oh.INDEX_URL: _fix("oh", "index.html")}, oh.INDEX_URL, "PAMS_6.18.26_7.csv", "PAMS_12.2026.csv"),
     "or": (lambda **k: or_.fetch_or(pause=0, **k), {or_.INDEX_URL: _fix("or", "index.html")}, or_.INDEX_URL, "639,261", "617,136"),
+    "va": (lambda **k: va.fetch_va(pause=0, **k), {va.INDEX_URL: _fix("va", "index.html")}, va.INDEX_URL, "July_2026_Participation", "July_2026"),
     "wi": (lambda **k: wi.fetch_wi(pause=0, **k), {wi.INDEX_URL: _fix("wi", "index.html")}, wi.INDEX_URL, "fs-benefits-cy26.xlsx", "fs-benefits-cy26.xls"),
 }
 
@@ -252,6 +266,19 @@ def test_a_dashboard_pull_is_stored_whole_when_a_figure_changes_and_not_otherwis
 def test_a_dashboard_pull_that_fails_partway_stores_nothing(tmp_path, sd_docs):
     with pytest.raises(httpx.HTTPStatusError):
         sd_pull(tmp_path, DAYS[0], sd_client(*sd_docs, fail_on=5))
+    assert read_log(tmp_path / "data" / "raw" / "fetch_log.jsonl") == []
+
+
+def test_an_answer_with_no_figures_is_refused_and_nothing_is_stored(tmp_path, sd_docs):
+    good = sd_client(*sd_docs)
+
+    def answer(req):
+        if b"2026-01-01T00:00:00" in req.content:  # one month's error, served with status 200
+            return httpx.Response(200, json={"error": {"code": "QueryError"}})
+        return good.send(httpx.Request(req.method, req.url, content=req.content))
+
+    with pytest.raises(RefusedBytes, match="not a querydata result"):
+        sd_pull(tmp_path, DAYS[0], client_for(answer))
     assert read_log(tmp_path / "data" / "raw" / "fetch_log.jsonl") == []
 
 

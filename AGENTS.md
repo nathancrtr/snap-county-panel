@@ -233,9 +233,10 @@ state's applications and closures (*Decision (2026-12-21)*).
   the reports they link change. Idaho's page, which changes between most weekly
   runs, is stored only when its link to the county PDF changes. From 2026-12-22 the
   same holds, through `archive_page`, for the pages of Alabama, California,
-  Colorado, Florida, Louisiana, Maryland, Mississippi, New Jersey, Ohio, Oregon
-  (its address and its words), Wisconsin and FNA (its links and its "Page
-  updated" date), and South Dakota's dashboard pull is stored, whole, only when a
+  Colorado, Florida, Indiana, Louisiana, Maryland, Mississippi, New Jersey, Ohio,
+  Virginia and Wisconsin (the links the fetcher follows, every other document
+  linked and the dates printed), of Oregon (its words too) and of FNA (its "Page
+  updated" date too), and South Dakota's dashboard pull is stored, whole, only when a
   figure in it changed. Connecticut, New York and Pennsylvania store their
   datasets' metadata only beside a new copy of the data. A new fetcher that reads
   a page for its links stores it with `archive_page`.

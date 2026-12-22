@@ -134,7 +134,7 @@ six regions and `State`. Example row (`Food Assistance Clients`, county 1 Alachu
 Built from the vintage fetched 2026-10-07 (`data/raw/fl/2026-10-07/57226.xlsx`,
 sha256 `6777709d…`, Last-Modified 21 Sep 2026, the same file as the 2026-10-02
 check). `snap-panel fetch fl` archives the workbook the index page's "Caseload" link
-points at, and the page (from 2026-12-22, only when that link changes); `snap-panel parse fl` reads the latest vintage.
+points at, and the page (from 2026-12-22, only when a document it links or a date it prints changes); `snap-panel parse fl` reads the latest vintage.
 
 **Correction to the parser brief.** Step 3 ("keep rows whose A is an int
 1-67") would read the circuit subtotal rows as counties: each block's 20

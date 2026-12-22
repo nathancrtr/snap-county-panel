@@ -15,7 +15,6 @@ only older-vintage trail and is deliberately not fetched (Nathan, 2026-10-07).
 from __future__ import annotations
 
 import datetime as dt
-import html
 import re
 import time
 from pathlib import Path
@@ -23,15 +22,13 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries, filename_from_url, page_words
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "or"
 INDEX_URL = "https://www.oregon.gov/odhs/data/Pages/snap-data.aspx"
 PAUSE_SECONDS = 1.0
 
-_UNSEEN = re.compile(r"<(script|style|noscript|head)\b.*?</\1>|<!--.*?-->", re.IGNORECASE | re.DOTALL)
-_TAG = re.compile(r"<[^>]+>")
 _IFRAME_SRC = re.compile(r'<iframe\s[^>]*src="([^"]+)"', re.IGNORECASE)
 
 
@@ -44,11 +41,6 @@ def discover_dashboard(index_html: str, base: str = INDEX_URL) -> str:
     return dashboards[0]
 
 
-def page_words(index_html: str) -> str:
-    """The words the landing page shows, without its scripts, comments and tags."""
-    return " ".join(html.unescape(_TAG.sub(" ", _UNSEEN.sub(" ", index_html))).split())
-
-
 def fetch_or(
     *,
     raw_dir: Path = RAW_DIR,
@@ -57,7 +49,7 @@ def fetch_or(
     client: httpx.Client | None = None,
     pause: float = PAUSE_SECONDS,
 ) -> list[FetchRecord]:
-    """Archive the dashboard HTML the ODHS landing page embeds, as served, and the page when its words or that address changed."""
+    """Archive the dashboard HTML the ODHS landing page embeds, as served, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

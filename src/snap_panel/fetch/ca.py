@@ -21,8 +21,8 @@ Four index pages (docs/sources/ca.md):
 The workbook links are read from the pages, so a renamed file is followed and
 a page whose links are not what the discover function expects stops the fetch.
 Each page carries a token that differs on every visit, so it is archived, under
-its own name (all would otherwise be index.html), only when its workbook links
-change (`archive_page`). `report_of` says which report a
+its own name (all would otherwise be index.html), only when a
+document it links or a date it prints changes (`archive_page`). `report_of` says which report a
 workbook's file name belongs to; the parse command sorts the archive by it.
 """
 
@@ -141,7 +141,7 @@ def fetch_ca(
     fetch_date: dt.date | None = None,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive every workbook the four index pages link, and each page whose links changed."""
+    """Archive every workbook the four index pages link, and each page that changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)

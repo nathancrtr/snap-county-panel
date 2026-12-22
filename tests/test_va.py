@@ -87,7 +87,7 @@ def test_fetch_archives_page_and_workbooks_under_their_month(tmp_path):
     assert len(read_log(raw / "fetch_log.jsonl")) == 3
     # A second run on the same bytes stores nothing new.
     again = fetch_va(raw_dir=raw, fetch_date=dt.date(2026, 11, 5), client=_client(_page(*names), files), pause=0)
-    assert [r.stored for r in again] == [False, False, False]
+    assert [r.stored for r in again] == [False, False]
     assert not (raw / "va" / "2026-11-05").exists()
 
 

@@ -21,8 +21,9 @@ South Carolina, which refuse a runner's address, and the five hand imports stay 
 | `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. | `snap-county-panel`, issues |
 
 A run stores something only when a source has changed. Many sources' pages differ on every
-visit, or whenever the site is restyled, with nothing new on them; those are stored only when what
-the fetcher reads them for changes (`archive_page` in `fetch/archive.py`).
+visit, or whenever the site is restyled, with nothing new on them; those are stored only when a
+link the fetcher follows, another document linked or a date printed changes (`archive_page` in
+`fetch/archive.py`).
 
 A run must not overlap the weekly job on the maintainer's machine (Mondays at 07:00). If both store the same
 file, the archive refuses the hosted run's whole bundle.

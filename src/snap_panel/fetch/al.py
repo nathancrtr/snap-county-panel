@@ -6,7 +6,7 @@ abbreviation. The files are named STAT<MM><YY>.pdf and sit under the folder of
 the month they were uploaded in, which is not the report's month (July 2025 is
 2025/09/STAT0725.pdf), and a re-upload carries a suffix (STAT1124-2.pdf), so
 links are taken from the page and never built. The page is stored only when
-those links change (`archive_page`). The month comes from
+what it links changes (`archive_page`). The month comes from
 the file name; the parser checks it against the month printed in the report.
 Each PDF is archived as `<YYYY-MM>_<original name>`.
 
@@ -79,7 +79,7 @@ def fetch_al(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive every monthly report the Facts and Figures page links from FIRST_MONTH on, and the page when those links changed."""
+    """Archive every monthly report the Facts and Figures page links from FIRST_MONTH on, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

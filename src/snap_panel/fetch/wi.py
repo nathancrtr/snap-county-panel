@@ -7,8 +7,8 @@ older years slip the names (`fs-recipient-cy14`, `fs-benefit-cy14`); those are
 before FIRST_YEAR and are not matched. The yearly unduplicated files share the
 prefix and are not fetched. Hrefs are taken from the page. The current year's
 files are rewritten as months are added, so the vintage is the fetch date. The
-page's bytes differ on every visit, so it is stored only when its links to the
-workbooks change (`archive_page`).
+page's bytes differ on every visit, so it is stored only when a
+document it links changes (`archive_page`).
 
 Each workbook is archived under its own file name; the parser reads the series
 and year from it.
@@ -83,7 +83,7 @@ def fetch_wi(
     client: httpx.Client | None = None,
     pause: float = PAUSE_SECONDS,
 ) -> list[FetchRecord]:
-    """Archive every yearly workbook from FIRST_YEAR on, and the DHS reports page when its links changed."""
+    """Archive every yearly workbook from FIRST_YEAR on, and the DHS reports page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

@@ -119,8 +119,8 @@ second cell); a final text row with the suppression note and no total.
 
 ## Pipeline (built 2026-10-03)
 
-`snap-panel fetch co` archives the page as `index.html` (from 2026-12-22, only when its
-links to the workbooks change) and each yearly workbook from
+`snap-panel fetch co` archives the page as `index.html` (from 2026-12-22, only when a
+link to a workbook, another document linked or a date printed changes) and each yearly workbook from
 2024 on as `<year>_<series>.xlsx` (`caseload` or `applications`) under
 `data/raw/co/<fetch-date>/`. 2023 is linked but not fetched. First vintage `2026-10-04`
 (UTC), 1,119,546 bytes in seven files; the workbooks are byte-identical to the 2026-10-02

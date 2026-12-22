@@ -3,10 +3,10 @@
 The index page is a table of reports, one link each. The row whose link text is
 "Caseload" points at one rolling workbook (`documents/57226.xlsx` in October
 2026) holding every month since January 1993 for every county, so a fetch
-archives that one file, and the page when its link to it changes
-(`archive_page`; the site restyles the page between fetches). DCF overwrites the workbook in place and
-revises earlier months silently; the archiver stores a new vintage whenever
-the bytes change. The numeric document id may change, so the link is found by
+archives that one file, and the page when a document it links or a
+date it prints changes (`archive_page`; the site restyles the page between
+fetches). DCF overwrites the workbook in place and revises earlier months
+silently; the archiver stores a new vintage whenever the bytes change. The numeric document id may change, so the link is found by
 its text, never written into the code.
 """
 
@@ -57,7 +57,7 @@ def fetch_fl(
     client: httpx.Client | None = None,
     pause: float = 1.0,
 ) -> list[FetchRecord]:
-    """Archive the Caseload workbook the ESS Standard Reports page links, and the page when that link changed."""
+    """Archive the Caseload workbook the ESS Standard Reports page links, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

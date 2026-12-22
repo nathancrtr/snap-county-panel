@@ -83,7 +83,7 @@ def fetch_oh(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the PAMS page's report-list CSV, every monthly report from FIRST_MONTH on, and the page when it names another list."""
+    """Archive the PAMS page's report-list CSV, every monthly report from FIRST_MONTH on, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

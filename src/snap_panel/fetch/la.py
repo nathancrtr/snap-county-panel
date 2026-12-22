@@ -20,7 +20,7 @@ change. Pages start at SFY 2025-26, which holds the July 2025 baseline, and
 continue a year at a time until a page answers 404, or through the year after
 the current SFY at most; the current year's page exists before the year is
 over and holds a partial file. A page prints the time it was generated, so it is
-stored only when its links to the four reports change (`archive_page`).
+stored only when a document it links changes (`archive_page`).
 
 ldh.la.gov answers the project agent with 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded.
@@ -118,7 +118,7 @@ def fetch_la(
     first_sfy: int = FIRST_SFY,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the four SNAP PDFs of every SFY page from first_sfy until one answers 404, and each page whose links changed."""
+    """Archive the four SNAP PDFs of every SFY page from first_sfy until one answers 404, and each page that changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     last_sfy = fetch_date.year + (1 if fetch_date.month >= 7 else 0) + 1
     own = client is None

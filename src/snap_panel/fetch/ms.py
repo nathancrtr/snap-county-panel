@@ -9,7 +9,7 @@ REST API instead. Each document's title carries the month as typed ("Jul 25",
 in revisions that have none. Each PDF is archived as `<YYYY-MM>_<original name>`,
 where YYYY-MM is the title's month; the parser checks it against the title line
 printed in the PDF. The listing holds more than the reports, so it is stored
-only when the reports it lists change (`archive_page`).
+only when a document it lists changes (`archive_page`).
 
 Nothing before December 2024 is online (the archive was posted from July 2026).
 """
@@ -73,7 +73,7 @@ def fetch_ms(
     client: httpx.Client | None = None,
     pause: float = 1.0,
 ) -> list[FetchRecord]:
-    """Archive every monthly report from FIRST_MONTH on, and the REST API listing when the reports it lists changed."""
+    """Archive every monthly report from FIRST_MONTH on, and the REST API listing when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)

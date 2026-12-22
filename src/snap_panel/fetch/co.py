@@ -16,8 +16,8 @@ public, so `check_xlsx` refuses bytes that are not an Excel workbook.
 
 The page answers the project agent with a 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded. The page is stored
-only when its links to the workbooks change (`archive_page`; the site restyles
-it between fetches).
+only when what it links changes (`archive_page`; the site restyles it between
+fetches).
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ def fetch_co(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive every yearly caseload and application workbook from FIRST_YEAR, and the CDHS SNAP data page when its links changed."""
+    """Archive every yearly caseload and application workbook from FIRST_YEAR, and the CDHS SNAP data page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
