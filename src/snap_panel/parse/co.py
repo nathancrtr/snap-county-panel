@@ -35,6 +35,16 @@ counts exactly, issuance at whole-dollar precision, because some months print
 the statewide issuance as a whole-dollar figure (June 2025: 123,043,091.00
 against a county sum of 123,043,091.09).
 
+A county cell the sheet itself contradicts is named in DEFECT_CELLS with the
+value it prints, and is null with `source_defect`. The two so far are Denver's
+(decided 2026-12-22): its non-PA clients of October 2026 are 100 more, and its
+non-PA cases of November 2026 one fewer, than both the county's own total less
+its PA figure and the statewide figure less the other 63 counties. Those two
+must agree with each other or the sheet is refused. A named cell that prints
+another value is read like any other, so a corrected workbook needs no change
+here: it passes when the counties sum to the statewide row and is refused when
+they do not.
+
 Application sheets: "County | Applications Count", 64 counties, no total, and
 a last row reading "Cells with <30 counts have been suppressed per Department
 policy..." which must be present. A blank cell is suppressed: null with the
@@ -83,6 +93,12 @@ APPLICATION_COLUMNS = {"county": None, "applications count": "applications"}
 DASH_MEASURES = frozenset({"households_pa", "persons_pa"})
 # total -> (non-PA part, PA part)
 COMPONENTS = {"households": ("households_non_pa", "households_pa"), "persons": ("persons_non_pa", "persons_pa")}
+DEFECT_FLAG = "source_defect"
+# (month, county as printed, non-PA measure) -> the wrong value printed
+DEFECT_CELLS = {
+    ("2026-10", "DENVER", "persons_non_pa"): 83995,  # 93,255 clients less 9,360 on PA is 83,895
+    ("2026-11", "DENVER", "households_non_pa"): 49262,  # 54,987 cases less 5,724 on PA is 49,263
+}
 
 _SHEET = re.compile(r"^(\d{2})(\d{2})$")
 
@@ -214,7 +230,23 @@ def _caseload_sheet(ws, month: str, lookup, *, vintage: str, raw_sha256: str, la
         parsed.append(rec)
 
     *counties, state = parsed
+    defects: set[tuple[str, str]] = set()  # (county, measure) nulled as DEFECT_CELLS names them
+    for (m, name, measure), printed in DEFECT_CELLS.items():
+        if m != month:
+            continue
+        rec = counties[names.index(name)]
+        if rec[measure] != printed:
+            continue  # corrected, or wrong some other way: the statewide check below decides
+        whole, pa = next((t, parts[1]) for t, parts in COMPONENTS.items() if parts[0] == measure)
+        by_row = rec[whole] - (rec[pa] or 0)
+        by_column = (state[measure] or 0) - sum(r[measure] for r in counties if r is not rec)
+        if by_row != by_column:
+            raise ParseError(f"{label}: {name} {measure} prints {printed}, which DEFECT_CELLS names, but its row gives {by_row} and {STATE_ROW_NAME} gives {by_column}")
+        rec[measure] = None
+        defects.add((name, measure))
     for measure in measures:
+        if any(d[1] == measure for d in defects):
+            continue  # checked above, against the county's own row
         total = sum(r[measure] for r in counties if r[measure] is not None)
         stated = state[measure]
         if stated is None:
@@ -231,12 +263,12 @@ def _caseload_sheet(ws, month: str, lookup, *, vintage: str, raw_sha256: str, la
             v = rec[measure]
             flags = ["state_total"] if is_state else []
             if v is None:
-                flags.append("not_reported")
+                flags.append(DEFECT_FLAG if (name, measure) in defects else "not_reported")
             elif measure == "benefits_usd":
                 v = _dollars(v)
             elif measure in COMPONENTS:
                 parts = [rec[p] for p in COMPONENTS[measure]]
-                if sum(p or 0 for p in parts) != v:
+                if not any((name, p) in defects for p in COMPONENTS[measure]) and sum(p or 0 for p in parts) != v:
                     flags.append("component_mismatch")
             rows.append(_row(fips, unit_id, name, month, measure, v, flags, vintage, raw_sha256))
     return rows

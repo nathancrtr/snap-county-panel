@@ -1,4 +1,5 @@
 import datetime as dt
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -16,6 +17,8 @@ from snap_panel.parse.common import ParseError, check_unique
 FIX = Path(__file__).parent / "fixtures"
 CASE_2025 = FIX / "co" / "2025_caseload.xlsx"
 CASE_2026 = FIX / "co" / "2026_caseload.xlsx"
+# Sheets 1026 and 1126 of the 2026 workbook archived 2026-12-22, with Denver's two wrong cells.
+DENVER = FIX / "co" / "2026_caseload_2026-10_2026-11.xlsx"
 APPS_2025 = FIX / "co" / "2025_applications.xlsx"
 APPS_2026 = FIX / "co" / "2026_applications.xlsx"
 INDEX = FIX / "co" / "index.html"
@@ -206,6 +209,49 @@ def test_component_mismatch_flagged():
     assert "component_mismatch" in _one(rows, "co:state", "2025-07", "households").flags
     assert "component_mismatch" not in _one(rows, "co:08001", "2025-07", "persons").flags
     assert not [r for r in _parse(CASE_2025) if "component_mismatch" in r.flags]
+
+
+def _rec(rows, measure, month, unit="co:08031"):
+    r = _one(rows, unit, month, measure)
+    return r.value, r.flags
+
+
+def test_denver_defect_cells_are_null():
+    assert hashlib.sha256(DENVER.read_bytes()).hexdigest() == _meta(DENVER)["fixture_sha256"]
+    rows = _caseload(DENVER.read_bytes(), 2026)
+    # 1026, Denver's row 18: C 55,323, D 93,255, E 49,580, F 83,995 (100 too many), G 5,743, H 9,360.
+    assert _rec(rows, "persons_non_pa", "2026-10") == (None, ("source_defect",))
+    assert _rec(rows, "persons", "2026-10") == (93255, ())
+    assert _rec(rows, "persons_pa", "2026-10") == (9360, ())
+    assert _rec(rows, "households_non_pa", "2026-10") == (49580, ())
+    # 1126: C 54,987, D 92,492, E 49,262 (one too few), F 83,177, G 5,724, H 9,315.
+    assert _rec(rows, "households_non_pa", "2026-11") == (None, ("source_defect",))
+    assert _rec(rows, "households", "2026-11") == (54987, ())
+    assert _rec(rows, "persons_non_pa", "2026-11") == (83177, ())
+    # The statewide row stands: F66 of 1026, E66 of 1126, and the persons.
+    assert _rec(rows, "persons_non_pa", "2026-10", "co:state") == (525470, ("state_total",))
+    assert _rec(rows, "households_non_pa", "2026-11", "co:state") == (289569, ("state_total",))
+    assert _rec(rows, "persons", "2026-10", "co:state") == (569614, ("state_total",))
+    assert _rec(rows, "persons", "2026-11", "co:state") == (567605, ("state_total",))
+    assert len([r for r in rows if "source_defect" in r.flags]) == 2
+    assert not [r for r in rows if "component_mismatch" in r.flags]
+
+
+def test_denver_corrected_is_read_as_printed():
+    rows = _caseload(_edited(DENVER, {("1026", "F18"): 83895, ("1126", "E18"): 49263}), 2026)
+    assert _rec(rows, "persons_non_pa", "2026-10") == (83895, ())
+    assert _rec(rows, "households_non_pa", "2026-11") == (49263, ())
+
+
+def test_denver_changed_to_another_wrong_value_is_refused():
+    with pytest.raises(ParseError, match="persons_non_pa 525470 differs from the county sum 525569"):
+        _caseload(_edited(DENVER, {("1026", "F18"): 83994}), 2026)
+
+
+def test_denver_defect_needs_row_and_statewide_to_agree():
+    # Another county a client off: Denver's row still gives 83,895, the statewide row 83,894.
+    with pytest.raises(ParseError, match="its row gives 83895 and STATEWIDE TOTAL gives 83894"):
+        _caseload(_edited(DENVER, {("1026", "F2"): 58207}), 2026)
 
 
 def test_unknown_county_rejected():

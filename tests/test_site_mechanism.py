@@ -270,8 +270,8 @@ def test_california_renewal_cohorts(blocks):
     p = blocks["ca"]["ca_renewals"]
     rows = _by_period(p)
     # Dated by the month the reports fell due (decided 2026-12-04): the FY 2024-25 file's first Report
-    # Month, July 2024, is the March 2024 cohort, and the FY 2025-26 file's last, June 2026, February 2026's.
-    assert p["axis_start"] == "2024-03" and p["rows"][0]["period"] == "2024-03" and p["rows"][-1]["period"] == "2026-02"
+    # Month, July 2024, is the March 2024 cohort, and the FY 2026-27 file's last, September 2026, May 2026's.
+    assert p["axis_start"] == "2024-03" and p["rows"][0]["period"] == "2024-03" and p["rows"][-1]["period"] == "2026-05"
     assert p["month_meaning"] == "cohort"
     # Every chart starts at its first drawn month; the rows before it stay for the table.
     starts = {pid: q["axis_start"] for st in ("la", "ca", "nc") for pid, q in blocks[st].items()}
@@ -281,12 +281,14 @@ def test_california_renewal_cohorts(blocks):
     assert blocks["ca"]["ca_flows"]["rows"][0]["period"] == "2025-01"
     # San Joaquin did not report in Report Month January 2026, the September 2025 cohort.
     assert not rows["2025-09"]["drawn"] and rows["2025-09"]["missing_units"] == ["ca:39"]
-    # The six faulty county rows, by Report Month: Sacramento's March 2025 and March 2026, Merced's May
-    # and December 2025, Alpine's October 2025, Contra Costa's June 2026. Each is its cohort four months earlier.
-    defects = ("2024-11", "2025-01", "2025-06", "2025-08", "2025-11", "2026-02")
-    assert [r["period"] for r in p["rows"] if not r["drawn"]] == sorted((*defects, "2025-09"))
+    # The eight faulty county rows, by Report Month: Sacramento's March 2025 and March 2026, Merced's May
+    # and December 2025, Alpine's October 2025, Contra Costa's June, July and September 2026. Each is its cohort four months earlier.
+    defects = ("2024-11", "2025-01", "2025-06", "2025-08", "2025-11", "2026-02", "2026-03", "2026-05")
+    assert [r["period"] for r in p["rows"] if not r["drawn"]] == sorted((*defects, "2025-09", "2026-04"))
     for period in defects:
         assert "source_defect" in rows[period]["flags"], period
+    # San Joaquin, Santa Barbara, Siskiyou and Ventura did not report in Report Month August 2026.
+    assert rows["2026-04"]["missing_units"] == ["ca:39", "ca:42", "ca:47", "ca:56"]
     # The shutdown band falls on the cohort due in November 2025, and the July 2025 rule on July's.
     assert [r["period"] for r in p["rows"] if "shutdown_nov2025" in r["flags"]] == ["2025-11"]
     assert all("incomplete" not in r for r in p["rows"])

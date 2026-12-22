@@ -251,7 +251,7 @@ quirk the parser handles.
 | Alabama | 68 units | 2023-01 to 2026-07 | 1.000 | 0 of 43 |
 | Arizona | 15 counties | 2023-01 to 2026-11 | 1.030 | 43 of 45 |
 | California | 58 counties | 2024-05 to 2026-09 | 1.011 | 1 of 27 |
-| Colorado | 64 counties | 2024-01 to 2026-10 | 1.000 | 1 of 33 |
+| Colorado | 64 counties | 2024-01 to 2026-11 | 1.000 | 1 of 33 |
 | Connecticut | 11 units | 2023-01 to 2026-11 | 1.009 | 0 of 45 |
 | Florida | 68 units | 2023-01 to 2026-11 | 1.013 | 3 of 45 |
 | Georgia | 159 counties | 2019-10 to 2026-06 | none (households 0.989) | 33 of 80, on households |
@@ -352,7 +352,7 @@ are therefore partial months, not drawn and not compared with FNA; the other
 prints each month, by its instructions, the households whose semi-annual
 report or recertification fell due four months earlier, with their outcomes
 through the month printed. The panel dates those rows by the month the
-reports fell due (decided 2026-12-04), so they run from March 2024 to February
+reports fell due (decided 2026-12-04), so they run from March 2024 to May
 2026 with all four months of outcomes counted; add four months to reach the
 form's own month. In about half the counties, Los Angeles among them, the
 form's rows run one month later than its rule, so their renewals rows are one
@@ -363,13 +363,20 @@ keep the month printed, which in the same counties is a month after the month
 they count. In the renewals
 report Alpine's October 2025 row prints Amador's, and Sacramento's rows in the
 March 2025 and March 2026 reports print Ventura's (the June 2025, November
-2024 and November 2025 cohorts). Other rows that repeat the same county's
+2024 and November 2025 cohorts), and Merced's and Contra Costa's rows in five
+reports print tens of times their usual counts. Those rows are empty, flagged
+`source_defect`, as is the state's own row of each. Other rows that repeat the same county's
 row of another month are kept as printed, and the state's note lists them.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
 month of the federal funding lapse, when the county sum is 7 percent below on
 persons and 12 percent below on households, and December 2025, 3 percent below
 on households, where the two figures differ by exactly 10,000 and persons are equal.
+Colorado revises a month after it first posts it: October 2026 rose from
+551,941 persons to 569,614 between its files of early and late December 2026.
+Two of Denver's counts of those not on cash assistance, persons in October
+2026 and households in November, disagree with the sheet's own totals and are
+empty, flagged `source_defect`; Denver's totals and the state's stand.
 
 **Connecticut** publishes persons by town on the state's open-data portal,
 with no county, no households and no dollars. The Census Bureau's county

@@ -64,7 +64,7 @@ county (decided 2026-12-09). In 25 of the 58 counties of the FY 2025-26 file and
 FY 2024-25, though, the archive's rows run one month later, so those counties' renewal rows
 are one month after the due month and each Statewide renewal row mixes two neighboring
 cohorts (*The CF 18's month by county*, below). The renewal rows run from March 2024 to
-February 2026, and a row's flags move with it. The applications and days-to-approve items
+May 2026, and a row's flags move with it. The applications and days-to-approve items
 (17 to 38) keep the Report Month, and in the same counties they count the month before it.
 Only the renewal rows carry `cohort_month` (decided 2026-12-09). `DEFECT_ROWS`, the
 not-reporting check and every refusal name a row by the month the form prints
@@ -880,38 +880,43 @@ which a county's side is not the one recorded here. It is not built (issue #97).
   −631 other approvals for San Luis Obispo in April 2023. `*` is `suppressed`,
   an Excel error `source_error` (the `#REF!` cells are in Item 4.a, which is not
   carried), the printed word `BLANK` `not_reported`.
-- **Six CF 18 county rows are wrong whole, and Statewide with them.** Merced
+- **Eight CF 18 county rows are wrong whole, and Statewide with them.** Merced
   prints 155,480 SAR 7s and 115,831 RRRs due in May 2025 and 140,872 and
   125,722 in December 2025, against about 2,000 of each in its other months;
   Contra Costa prints 148,968 and 110,057 in June 2026, against about 3,500.
   In those three rows every count of Items 1 to 28 is 30 to 70 times the
   county's usual size, applications disposed (Item 17) included, while Items
-  29 to 38 (days to approve) are at it. Alpine in October 2025 prints
+  29 to 38 (days to approve) are at it. The FY 2026-27 file (archived 2026-12-22)
+  does it to Contra Costa twice more (decided 2026-12-22): 144,054 and 111,348 in July
+  2026, with Items 29 to 38 at their usual size, and 133,632 and 91,355 in September
+  2026, with Items 29 to 38 inflated as well (19,798 expedited approvals in 1 to 3 days
+  against about 340 in July and August). Its August 2026 is at its usual size. Alpine in October 2025 prints
   Amador's row in all 68 cells. Sacramento in March 2025 and March 2026 (the month
   the file prints) prints Ventura's row in all 68 cells, 2,597 and 2,519 SAR 7s due
   against 7,998 to 9,822 in its other months; Ventura's own row is at Ventura's usual
   size. The fiscal-year files that refuse print the same copy in March 2023 and March
   2024, and in March 2021 Ventura prints Tuolumne's row (rechecked 2026-12-04 in the
-  files of 2026-10-16). CF 296 prints all six county-months at their
+  files of 2026-10-16). CF 296 prints all eight county-months at their
   usual size, so the defect is in CF 18. Statewide is the sum of the counties
   for the counts and the unweighted mean of the 58 county averages for the
   averages, so it carries the bad values: its May 2025 SAR 7s due read 361,653
   against 183,423 and 218,940 in April and June. `parse/ca_cf18.py` names the
-  six rows in `DEFECT_ROWS` (Sacramento's decided 2026-12-04) and nulls with
-  `source_defect` Cells 1 to 58 of the three inflated rows (the two averages
-  there are taken over the inflated Item 6b), all 68 of Alpine's and of
-  Sacramento's, and the same cells of each month's Statewide row; a named row
+  eight rows in `DEFECT_ROWS` (Sacramento's decided 2026-12-04) and nulls with
+  `source_defect` Cells 1 to 58 of four of the inflated rows (the two averages
+  there are taken over the inflated Item 6b), all 68 of Contra Costa's September
+  2026, of Alpine's and of Sacramento's, and the same cells of each month's Statewide row; a named row
   that prints other due counts raises, so a corrected re-release is noticed.
   The rows are named, and the refusals worded, by the month the file prints.
   The renewal cells among them land on the cohorts four months earlier:
   Sacramento's on November 2024 and November 2025, Merced's on January and
-  August 2025, Alpine's on June 2025 and Contra Costa's on February 2026. The
+  August 2025, Alpine's on June 2025 and Contra Costa's on February, March
+  and May 2026. The
   November 2025 cohort is also the government shutdown month, so it carries
   both flags. `check_spikes`, run by `parse ca` over every CF 18
   file it reads, refuses a county month whose SAR 7s due, RRRs due or
   applications disposed exceed five times the county's median month. Outside
-  the six rows the largest such ratio in FY 2024-25 and FY 2025-26 is 2.8
-  (Plumas's applications disposed, October 2024; 4,155 county-month values, 99th
+  the eight rows the largest such ratio from July 2024 to September 2026 is 2.8
+  (Plumas's applications disposed, October 2024; 4,647 county-month values, 99th
   percentile 1.7); inside the inflated rows and Alpine's the smallest is 27.
 - **A county row that prints another county's is refused.** Every parser of
   these files and of the dashboard's `Monthly` sheet refuses a county row equal
@@ -929,7 +934,7 @@ which a county's side is not the one recorded here. It is not built (issue #97).
   as printed.** Besides the CF 256 rows above, CF 296 FY 2021-22 prints Napa's June
   2022 row as its May 2022 row (57 cells neither blank nor zero; 462 in Cell 1) and
   Tuolumne's the same way (52 cells; 315 in Cell 1). In the CF 18 files the panel
-  reads, 19 county rows equal the same county's row of the month before, in all 68
+  reads, 20 county rows equal the same county's row of the month before, in all 68
   cells (SAR 7s and RRRs due, as printed): FY 2024-25, Alameda November and December
   2024 (6,005 and 5,859), Alpine October and November 2024 (6 and 3) and March and
   April 2025 (3 and 2), Glenn September and October 2024 (181 and 112), Napa August
@@ -941,7 +946,8 @@ which a county's side is not the one recorded here. It is not built (issue #97).
   October 2025 (173 and 132), Kings April and May 2026 (1,014 and 940), Mendocino
   February and March 2026 (556 and 576), Monterey December 2025 and January 2026
   (1,758 and 1,575), Sierra August and September 2025 (15 and 5), Trinity August and
-  September 2025 (93 and 90) and January and February 2026 (103 and 116). The CF 18
+  September 2025 (93 and 90) and January and February 2026 (103 and 116);
+  FY 2026-27, Sonoma July and August 2026 (1,730 and 1,318). The CF 18
   files that refuse hold more (10 in FY 2020-21, 16 in FY 2021-22, 15 in FY 2022-23,
   10 in FY 2023-24). Which month of each pair is the copy, if either, the files do
   not say, and none is null or flagged.
@@ -994,7 +1000,8 @@ gap and the `#REF!` cells, and June 2025) and
 Joaquin absent and Tehama's −1, May 2026 with Monterey's `BLANK`) and
 `CF18FY25-26_2025-10_2025-12_2026-06.xlsx` (the months of Alpine's copy of
 Amador, Merced's December and Contra Costa's June) and
-`CF18FY25-26_2026-03.xlsx` (March 2026, Sacramento's copy of Ventura), each the
+`CF18FY25-26_2026-03.xlsx` (March 2026, Sacramento's copy of Ventura) and
+`CF18FY26-27_2026-07_2026-09.xlsx` (July to September 2026, Contra Costa's two), each the
 archived workbook's Release Summary and data sheet cut to those months, and
 `CF256_2025-06_2025-07.xlsx` (the CF 256 of 2026-12-03, June and July 2025, Tehama's
 copy), `CF256_2025-04_2026-04.xlsx` (the same CF 256, April 2025 and April 2026,

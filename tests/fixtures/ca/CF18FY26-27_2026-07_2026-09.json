@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-22/CF18FY26-27.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF18FY26-27.xlsx",
+  "raw_sha256": "c027dc34c1b614a609d246f7b470ce3d6de82efa795c24b54b5a85ecbf9fd364",
+  "fetch_date": "2026-12-22",
+  "fixture_sha256": "9aa4ec78bf6ff408369663182993b8b172f5ffa3f40d9e6ed9786c2b69230549",
+  "trimmed": "sheets Release Summary and Data_Internal whole (July to September 2026, Contra Costa inflated in July and September); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

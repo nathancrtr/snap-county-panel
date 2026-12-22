@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/co/2026-12-22/2026_caseload.xlsx",
+  "url": "https://docs.google.com/spreadsheets/d/1bwbtD7bGhLipnoZaGNNZCcAbwQVvuRSA/export?format=xlsx",
+  "raw_sha256": "64ad3f523011b9adbc5c5e210d4f5fad1c0440f9cd4d05692f7d0e4e7f7eaf7e",
+  "fetch_date": "2026-12-22",
+  "fixture_sha256": "7a26612bbb0fa0781b3a4b95129133f1ec4e0b716cb6c1be7cae8f788b6fd3ab",
+  "trimmed": "sheets 1026 and 1126 whole (Denver's two wrong cells, 1026 F17 and 1126 E17); the other sheets dropped; values copied with openpyxl (data_only)"
+}

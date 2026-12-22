@@ -127,9 +127,9 @@ verification downloads. The fetch log does not keep the Content-Disposition name
 field for it). `snap-panel parse co` writes `data/interim/co.parquet`: units `co:<fips>`
 for the 64 counties and `co:state` for STATEWIDE TOTAL (flag `state_total`), measures
 `benefits_usd`, `households`, `persons`, `households_pa`, `persons_pa`,
-`households_non_pa`, `persons_non_pa` and `applications`. As of the 2026-12-03
-vintage: 2024-01 to 2026-10 caseload (34 months), 2024-01 to 2026-09 applications
-(33 months).
+`households_non_pa`, `persons_non_pa` and `applications`. As of the 2026-12-22
+vintage: 2024-01 to 2026-11 caseload (35 months), 2024-01 to 2026-10 applications
+(34 months).
 
 Found while building, beyond sections 1-7:
 
@@ -142,14 +142,29 @@ Found while building, beyond sections 1-7:
 - The statewide issuance cell is a typed whole-dollar figure in some months. June 2025:
   `123043091.0` against a county sum of $123,043,091.09. The parser checks issuance
   against the county sum at whole-dollar precision and every count exactly; a mismatch
-  raises. All 34 caseload months to October 2026 pass.
+  raises. All 35 caseload months to November 2026 pass, two of them with a cell of
+  Denver's named in `DEFECT_CELLS` (next item).
+- **Two of Denver's cells are wrong** (workbook of 2026-12-22; decided 2026-12-22). Sheet
+  `1026` prints 83,995 non-PA clients, where Denver's 93,255 clients less its 9,360 on PA
+  give 83,895, and so does the statewide 525,470 less the other 63 counties. Sheet `1126`
+  prints 49,262 non-PA cases, where 54,987 less 5,724 gives 49,263, and so does the
+  statewide 289,569 less the others. The cells are null with `source_defect`; the total,
+  the PA cell and the statewide row are kept. The parser compares the two ways of working
+  out the cell each time and refuses the sheet if they part. If CDHS corrects a cell the
+  parser reads the correction with no change here.
+- **CDHS revises the month it has just posted.** October 2026 was 551,941 persons and
+  306,936 cases in the workbook archived 2026-12-03 and is 569,614 and 314,824 in the one
+  archived 2026-12-22 (3.2 and 2.6 percent more; 62 of 64 counties changed). September 2026
+  changed too, by 3 persons fewer and 103 cases fewer statewide, and its issuance fell from
+  $117,914,841 to $114,461,555. January to August 2026 did not change.
 - `-` appears in the public assistance cases and clients columns for San Juan (2025-01,
   2025-09, 2025-12, 2026-01, 2026-09) and Hinsdale (2025-01). The county's total equals its
   non-PA figure each time, so it reads as zero, but it is stored as null with flag
   `not_reported`, as FNA `--` is. The same two counties print `0` in those columns in
   22 other county-months (San Juan 19, Hinsdale 3), so the dash is a second way the
   file writes an empty public assistance group. A dash in any other column raises.
-- PA plus non-PA equals the total for every county-month and every statewide row.
+- PA plus non-PA equals the total for every county-month and every statewide row, but for
+  Denver's two cells above.
 - The 2024 and 2025 caseload sheets are 26 columns wide and 266 or 1000 rows long; all
   cells past the eight columns and the STATEWIDE TOTAL row are blank. The June
   application sheets (`0624`, `0625`, `0626`) have a third, empty column and a blank row
