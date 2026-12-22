@@ -108,7 +108,7 @@ new copy of it, and those copies stay in the archive. Since then the PDF is fetc
 first, and the page is stored only when its link to the PDF, the address or the
 text, differs from the last archived copy's (issue #35). The page is read even when the
 PDF fails, since it would show where a re-filed document went. If the page stops linking
-docid 8491, the PDF is still archived and the run then fails (`LinkMoved`), so a re-filed
+docid 8491, the PDF is still archived if its old address serves it, and the run then fails (`LinkMoved`), so a re-filed
 document is noticed without losing the month the old one holds. The first
 run, 2026-10-24, stored the page (217,259 bytes), the PDF (433,733 bytes,
 sha256 `c0c346d7…3a67`, the same file as the check in §7: June 2026, posted

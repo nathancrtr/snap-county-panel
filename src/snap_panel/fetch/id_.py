@@ -144,7 +144,7 @@ def fetch_id(
 ) -> list[FetchRecord]:
     """Archive the county PDF, the document's metadata when the PDF is new, and the reports page when its link changed.
 
-    Each is tried whatever became of the other, and the run raises after both. A
+    The PDF and the page are each tried whatever became of the other, and the run raises after both. A
     page that no longer links the PDF raises LinkMoved, which says whether the PDF
     was archived, so a re-filed document is noticed without losing the month the
     old one holds."""
