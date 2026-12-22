@@ -61,10 +61,12 @@ equal to another county's in every cell unless it is named (decided 2026-12-04).
 CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
 months before the Report Month the form prints, through which it counts their outcomes
 (decided 2026-12-04). Four months is the form's rule, and the parser applies it to every
-county (decided 2026-12-09). In 25 of the 58 counties of the FY 2025-26 file and 31 of
-FY 2024-25, though, the archive's rows run one month later, so those counties' renewal rows
+county (decided 2026-12-09). In 22 to 36 of the 58 counties, though, by the month, the
+archive's rows run one month later, so those counties' renewal rows
 are one month after the due month and each Statewide renewal row mixes two neighboring
-cohorts (*The CF 18's month by county*, below). The renewal rows run from March 2024 to
+cohorts. Nineteen counties change between the two, Plumas and Sonoma in July 2026 the
+latest, and `parse ca` refuses a county that moves off the month recorded for it
+(*The CF 18's month by county*, below). The renewal rows run from March 2024 to
 May 2026, and a row's flags move with it. The applications and days-to-approve items
 (17 to 38) keep the Report Month, and in the same counties they count the month before it.
 Only the renewal rows carry `cohort_month` (decided 2026-12-09). `DEFECT_ROWS`, the
@@ -746,7 +748,7 @@ the archive departs from it (decided 2026-12-09). The archive shows it two ways.
 as applications disposed of. Each county's Cell 37 on the row printed in a month was
 compared with the CF 296's figure for that month and for the month before, as the
 median absolute log ratio over the file's months, and a side was called when its median
-was under two-thirds of the other's (the six `DEFECT_ROWS` left out).
+was under two-thirds of the other's (the `DEFECT_ROWS` left out).
 
 | File | Same month as the CF 296 | The month before | Unclear |
 |---|---|---|---|
@@ -761,6 +763,83 @@ In FY 2024-25 the 31 are Amador, Butte, Calaveras, Colusa, Fresno, Humboldt,
 Imperial, Inyo, Kern, Kings, Lake, Los Angeles, Madera, Mariposa, Mendocino, Modoc,
 Nevada, Orange, Placer, Plumas, San Bernardino, San Diego, San Luis Obispo, Santa
 Barbara, Santa Cruz, Shasta, Solano, Sonoma, Sutter, Yolo and Yuba.
+
+`scripts/ca_cf18_alignment.py` prints these lists from the archive, and any county's rows
+one by one. The FY 2026-27 file holds three months so far, too few for a median: by that
+measure Merced and Nevada would fall a month behind on near ties. Its counties are placed
+by the rows since July 2024 taken together, as follows.
+
+**When counties change.** A file's median hides a change inside the file. Read row by row
+across the three files (checked 2026-12-22), 20 counties are a month behind throughout:
+the 25 of FY 2025-26 less Alpine, Butte, Napa, Plumas, and Sonoma. Nineteen change, and
+the other 19 follow the form's rule throughout. The record is `LATE_ROWS` in
+`parse/ca_cf18_alignment.py`, by the month the form prints. For Alameda, "throughout" is an
+inference: the CF 296 has no figure for it from May 2024 to June 2025. Its rows printed January to April 2024
+are a month behind, and so are those from August 2025 on.
+
+| County | Rows a month behind | How well the change is dated |
+|---|---|---|
+| Lassen | to July 2024 | clear: July's row holds 121 applications, against 119 for June and 136 for July, and August's 77, against 74 for August and 136 for July |
+| San Francisco | July 2024 | one row, which repeats its June 2024 row in every cell (4,050 applications, against 4,137 for June and 4,790 for July) |
+| San Benito | to November 2024 | the best fit |
+| San Joaquin | to December 2024 | or November |
+| Kern | to April 2025 | anywhere from February to May |
+| Nevada | to May 2025 | March or April are nearly as good |
+| Placer | to May 2025 | anywhere from April to August |
+| San Luis Obispo | to May 2025 | clear |
+| Sutter | to May 2025 | or April |
+| San Diego | to June 2025 | July fits as closely, but its count is 2 to 3 percent under the CF 296's for July, as it is under the CF 296's for the same month in every row from August 2025 to June 2026 |
+| Santa Barbara | to June 2025 | or July |
+| Fresno | to August 2025 | September and October are nearly as good |
+| Madera | to August 2025 | or July or September |
+| Plumas | to June 2026 | clear |
+| Sonoma | to June 2026 | by its expedited approvals, below; Cell 37 alone does not tell |
+| Butte | to July 2026 | uncertain, below |
+| Napa | from February 2025 | its February row repeats January's in every cell |
+| Alpine | from April 2025 | its April row repeats March's in every cell; 1 to 14 applications a month |
+| Monterey | January and February 2026 | its January row repeats December's in every cell, February's counts January (2,585 against 2,500 for January and 1,966 for February), and March's counts March |
+
+The first two rest on the FY 2023-24 file, which the parser refuses and which was read for this
+(2026-12-22). Lassen's rows printed January to June 2024 are a month behind (median log ratio
+0.021 to the month before and 0.237 to the same month). San Francisco's follow the rule from
+April 2024. No other county's July 2024 row repeats its June row, and none
+that the CF 296 can place contradicts the record. The file also shows that counties changed before July 2024: Contra Costa, Del
+Norte, Merced, and Tuolumne were a month behind in most of its later rows and follow the rule by
+July 2024, and Amador followed the rule for some months that spring.
+
+Other rows repeat the row before too (listed under *Flags and refusals*), San Francisco's of
+October 2024 among them. A single repeated row is not in the record,
+because the guard sees the repeat and leaves the row out. San Francisco's July 2024 row is in
+it because the row it repeats is in a file the parser does not read.
+
+**The summer of 2026.** Two counties changed with the July 2026 row, and a third may have
+a month later. The approvals of expedited applications (Cells 60 to 62) help to place them. In
+34 counties those cells are zero in every row printed from October 2025 to June 2026, and the
+first row above zero is July's in 16 counties that follow the rule and August's in 14 of
+those a month behind. The other four are Plumas and Sonoma, July's; Alpine, September's;
+and Santa Barbara, which has reported no row since. The reports do not say why the cells were zero.
+
+- **Plumas** follows the rule from July 2026. Its rows of July to September hold 90, 78,
+  and 192 applications, against the CF 296's 85, 69, and 190 for the same months and 49, 85, and 69
+  for the months before. Its expedited approvals start again on the July row.
+- **Sonoma** follows the rule from July 2026, on less evidence. Its July row holds 1,654
+  applications against 1,652 for July and 1,579 for June, its August row repeats July's in
+  every cell, and its September row (1,673 against 1,717 and 1,648) fits either. Its
+  expedited approvals start again on the July row, as in the 16 counties that follow the rule.
+- **Butte** is uncertain. Its July row counts June (1,441 against 1,477 for June and 1,570
+  for July, with no expedited approvals). August's 1,744 and September's 1,891 are nearer the CF 296's for
+  the same months (1,717 and 1,834) than for the months before (1,570 and 1,717), but its count
+  may instead have risen against the CF 296's by about a tenth, as Sutter's did. It is
+  recorded as following the rule from August.
+- **Sutter**'s three rows are 7 to 15 percent above the CF 296 for either month, so Cell
+  37 no longer places it. Its expedited approvals start again on the July row, so it is
+  recorded as following the rule still, and the guard skips its rows from July 2026 (`CANNOT_PLACE`).
+- **Ventura**'s July row (3,003 against 2,919 and 2,865) and September row (3,004 against
+  2,902 and 2,975) lean opposite ways, and it did not report August. Its count is
+  3 to 4 percent above the CF 296's for the same month, against 1 to 3 percent in the year before, so it has not shifted as Sutter's has. **Santa Barbara** reported
+  none of the three months. Nothing shows that either changed, and nothing shows that they did not.
+- **Shasta** and **San Bernardino** are near ties too, and are recorded as a month behind still.
+  Shasta's expedited approvals start again on the August row.
 
 **The November 2025 fall.** The funding lapse cut applications, and the CF 296 puts the
 fall in November. Los Angeles's CF 296 prints 49,307, 50,253, 32,725, 44,371 and 44,856
@@ -786,14 +865,31 @@ the cohort it counts (Los Angeles's row at 2025-07 is its June 2025 cohort), and
 application and days-to-approve rows count the month before the month they carry,
 before and after the re-date alike (the days-to-approve counts, summed, fall in November on the
 same row as Cell 37 in nearly all of the counties with at least 300 applications a month).
-Each Statewide renewal row sums two neighboring cohorts, about half of the households due
-from each in FY 2025-26 and about two-thirds from the earlier cohort in FY 2024-25. Fresno, Kern,
-Madera, Nevada, Placer, San Diego, San Luis Obispo, Santa Barbara and Sutter change
-between the files, all nine from the month before in FY 2024-25 to the same month in
-FY 2025-26. For each of them the February 2025 cohort and June 2025's
-applications are in neither file. San Diego's row printed June 2025 holds 18,058
-applications against the CF 296's 18,624 for May, and its row printed July 2025 16,647
-against 17,203 for July. No county moves the other way, so no cohort is counted twice.
+Each Statewide renewal row sums two neighboring cohorts. The counties a month behind hold 66 to
+76 percent of the households due in the rows printed in FY 2024-25, 51 to 60 percent in
+FY 2025-26, and 53 to 58 percent in the three rows of FY 2026-27.
+
+A county that changes from a month behind to the rule skips a month. The applications of the
+month printed on its last late row are in no row, and neither is the cohort due four months
+before that. For Lassen these are July 2024's applications and the March 2024
+cohort. For Plumas and Sonoma they are June 2026's applications and the February
+2026 cohort; for Butte, if it changed, July 2026's and the March 2026 cohort. For San Diego and
+Santa Barbara they are June 2025's applications and the February 2025 cohort. San Diego's
+row printed June 2025 holds 18,058 applications against the CF 296's 18,624 for May, and its row printed
+July 2025 16,647 against 17,203 for July. For Kern, Nevada, Placer, San Luis Obispo, and Sutter they
+are a month or more earlier, and for Fresno and Madera about two months later, as the table dates
+them. (Until 2026-12-22 this note gave June 2025 for all nine.) In the
+panel's dating the missing cohort leaves no empty month: the last late row carries the
+missing cohort's month and holds the cohort before it.
+
+A county that changes the other way counts a month twice, by printing one row for two months.
+Napa's applications of January 2025 and its September 2024 cohort are in its rows of both January and
+February 2025, Alpine's of March 2025 and its November 2024 cohort in March's and April's, and
+Monterey's of December 2025 and its August 2025 cohort in December's and January's. Monterey's change back leaves February 2026's
+applications and its October 2025 cohort in no row. San Francisco's repeated row does both
+at once: June 2024's applications and the February 2024 cohort are in its rows printed June and July, and July 2024's
+applications and the March 2024 cohort are in neither. The panel begins with the row printed July 2024,
+so it holds them once, dated July 2024 and March 2024.
 
 **The lapse in the renewals counts.** It shows among the households that did not renew
 and applied again, in the cohorts due from July to October 2025, whose November
@@ -809,9 +905,45 @@ counts a late report as submitted, so that row's share, 30.8 percent and the hig
 drawn, may be about a point higher for the lapse. That reading rests on the timing and
 on no statement of the state's.
 
-A guard against a county changing alignment again would compare each county's Cell 37
-with the CF 296's applications disposed of in `parse ca`, as above, and refuse a file in
-which a county's side is not the one recorded here. It is not built (issue #97).
+**The guard.** `parse ca` refuses when a county's rows fit the other month better than the one
+`LATE_ROWS` records (`check_alignment` in `parse/ca_cf18_alignment.py`; 2026-12-22). It sums the
+absolute log ratios of Cell 37 to the CF 296 over every four comparable rows, across the fiscal
+years, and refuses when the recorded month's sum is more than 0.2 above the other's. Rows that
+repeat the row before, rows of fewer than 25 applications, and rows that lack a CF 296 figure for one of the two
+months are left out, so Alpine and Sierra are never compared. The largest excess in the 1,274 runs of
+four is 0.125 (Mariposa, November 2024 to February 2025).
+
+The guard needs months whose counts differ, so it is slow, and slower in one direction. With each
+county's own rows moved a month at each month of the archive, it refuses as follows (over the
+changes with that many rows after them, in the 56 counties compared):
+
+| Change | By the third printed row | By the fourth | By the sixth |
+|---|---|---|---|
+| From a month behind to the rule | 40 percent | 80 percent | 94 percent |
+| From the rule to a month behind, which begins with a repeated row | 17 percent | 40 percent | 85 percent |
+
+It would not yet have refused Sonoma or Butte.
+
+A refusal has two possible causes. Read the county with `scripts/ca_cf18_alignment.py`, which prints each
+row's log ratio to both months.
+
+- **The county moved.** The ratio to the other month holds steady at the county's usual level, and the ratio to
+  the recorded month varies. Correct `LATE_ROWS`, the table above, and the months lost or counted twice.
+- **Its count shifted against the CF 296's.** The ratio to the recorded month holds steady at a
+  new level, and the other month's varies. In a county that follows the rule, a count that runs high looks like the month
+  before's when the CF 296 falls from month to month; in a county a month behind, it looks like the same
+  month's when the CF 296 rises. A shift of
+  10 percent up, made at each month of the archive, is refused within six rows 4 percent of the
+  time, and one of 15 percent 9 percent. Name the county in `CANNOT_PLACE` with the first such month, and leave
+  `LATE_ROWS`. The guard then skips the county until it is taken out, so look at it again as months are added.
+
+In refusals simulated on the archive's rows, the steadier ratio named the right cause in 355 of 362 shifts and all
+but 3 of 965 moves (2026-12-22). When both ratios are steady, as when the CF 296 falls evenly, Cell 37 cannot tell; look at
+the expedited approvals (Cells 60 to 62) and for a month repeated or skipped.
+
+Sutter is the one county in `CANNOT_PLACE`, from July 2026. Without it, the guard would refuse Sutter's
+November 2026 row if its count stayed 10 percent high while the CF 296 fell 8 percent a month.
+Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no rows to skip.
 
 #### Flags and refusals
 
@@ -955,7 +1087,10 @@ which a county's side is not the one recorded here. It is not built (issue #97).
   files that refuse hold more (10 in FY 2020-21, 16 in FY 2021-22, 15 in FY 2022-23,
   10 in FY 2023-24). Which month of each pair is the copy, if either, the files do
   not say, and none is null or flagged. Two more rows repeat the month before in Cells 1 to
-  58 only: Napa's August 2025 and Shasta's September 2026 (1,097 and 878).
+  58 only: Napa's August 2025 and Shasta's September 2026 (1,097 and 878). Fresno's
+  November 2025 row repeats October's in all but seven cells (Cells 1, 2, 11, 12, 15, and 16, each 3
+  higher, and Cell 63), so it does not show the fall in applications the CF 296 prints
+  for November (4,616 after 7,227).
 - **Two single cells look wrong and are kept, unflagged.** CF 18 Merced June
   2025 prints 1,957 SAR 7 late submissions found eligible (Item 6; 1,786 of
   them in 6a), against about 400 in other months, and its SAR 7 outcomes then
