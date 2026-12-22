@@ -174,6 +174,15 @@ figure at or near the state's and a later, lower one. That the first is the
 FNS-388 estimate and the second the FNS-46 is still inferred from the forms'
 due dates.
 
+Rechecked 2026-12-22, across the states: FNA's file of that date lowers New
+York's July 2026 from 1.0011 to a ratio of 1.0136 and South Carolina's August
+from an exact match to 1.0054. Comparing the first published dollars for May to
+August 2026 with the latest file's, California, Louisiana, Vermont and
+Wisconsin move the same way, from within 1 percent of the state's own
+figure to 0.5 to 1.8 percent lower. The files hold no such movement in persons
+or households: for each month, FNA's first count of persons has changed in one
+or two of the 51 jurisdictions, upward each time.
+
 What is and is not in each column. The FNA column is read from the State
 Activity Report's note and the layout of the FNS-46; FNA does not say which line
 of the form it publishes.

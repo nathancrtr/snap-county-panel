@@ -30,6 +30,15 @@ Months are revised between reports. `parse_reports` takes every month from the
 newest report that contains it and returns a `Revisions` comparing the older
 copies with the one kept. Months before FIRST_MONTH (the two earliest months of
 the January and February 2023 reports) are dropped.
+
+June 2023 carries `unexplained_spike` on every measure of the twenty counties in
+JUNE_2023_COUNTIES (decided 2026-12-22): their counts and dollars jump by 40 to 61
+percent from May and are back in July, in all three reports that print the month,
+and no other county's rise by more than 1.3 percent. Two of their cells miss the jump as
+printed: Henderson's persons (4,059, beside 3,842 in May and 57 percent more
+households) and Montgomery's households (8,340, beside 9,446 in May and 49 percent
+more persons). The statewide row carries no flag; it moves about 2 percent, and `fns_gap`
+marks the month where it differs from FNA (docs/sources/tn.md, *In brief*).
 """
 
 from __future__ import annotations
@@ -56,6 +65,13 @@ MEASURE_HEADERS = ["Individuals", "Caseloads", "Issuance"]
 MEASURES = ["persons", "households", "benefits_usd"]
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 LABEL_ALIASES = {"Febuary": 2}  # the April 2024 report's first label
+# The counties whose June 2023 jumps and is gone in July: Benton, Cheatham, Decatur, Dickson, Giles, Hardin,
+# Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson,
+# Stewart and Wayne.
+JUNE_2023_COUNTIES = frozenset({
+    "47005", "47021", "47039", "47043", "47055", "47071", "47077", "47079", "47081", "47083",
+    "47085", "47099", "47101", "47117", "47119", "47125", "47135", "47147", "47161", "47181",
+})
 
 
 def _prev(month: str) -> str:
@@ -83,6 +99,12 @@ def _number(cell, where: str, *, dollars: bool) -> Decimal:
     if d < 0 or (not dollars and d != d.to_integral_value()):
         raise ParseError(f"{where}: not a whole non-negative count: {cell!r}")
     return d
+
+
+def _flags(unit: str, fips: str | None, month: str) -> tuple[str, ...]:
+    if unit == STATE_UNIT_ID:
+        return ("state_total",)
+    return ("unexplained_spike",) if month == "2023-06" and fips in JUNE_2023_COUNTIES else ()
 
 
 def _whole(d: Decimal) -> int:
@@ -254,7 +276,7 @@ def parse_reports(
                         month=month,
                         measure=measure,
                         value=_whole(by_month[month][measure]),
-                        flags=("state_total",) if unit == STATE_UNIT_ID else (),
+                        flags=_flags(unit, kept.fips[unit], month),
                         source_id=SOURCE_ID,
                         vintage=kept.vintage,
                         raw_sha256=kept.raw_sha256,

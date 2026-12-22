@@ -118,6 +118,24 @@ def test_newest_report_wins_and_revisions_are_counted():
     assert "persons:" in rev.summary()
 
 
+def test_june_2023_spike_is_on_the_twenty_counties_that_jump_and_no_other():
+    # Read from 2023-08.xlsx (June, July, August 2023). Henderson's persons and Montgomery's households are
+    # printed without the jump their other measures make.
+    rows, _ = _rows("2023-08")
+    flagged = {(r.source_unit_name, r.month) for r in rows if "unexplained_spike" in r.flags}
+    names = {"Benton", "Cheatham", "Decatur", "Dickson", "Giles", "Hardin", "Henderson", "Henry", "Hickman", "Houston",
+             "Humphreys", "Lawrence", "Lewis", "Marshall", "Maury", "Montgomery", "Perry", "Robertson", "Stewart", "Wayne"}
+    assert flagged == {(n, "2023-06") for n in names}
+    assert all(r.flags == ("unexplained_spike",) for r in rows if (r.source_unit_name, r.month) in flagged)
+    # The figures choose the same twenty: dollars fall by more than a fifth from June to July there and by less than 15 percent anywhere else.
+    usd = {(r.source_unit_name, r.month): r.value for r in rows if r.measure == "benefits_usd" and r.source_unit_id != STATE_UNIT_ID}
+    fall = {n: 1 - usd[n, "2023-07"] / usd[n, "2023-06"] for n, m in usd if m == "2023-06"}
+    assert {n for n, f in fall.items() if f > 0.2} == names and max(f for n, f in fall.items() if n not in names) < 0.15
+    assert _one(rows, "tn:47077", "persons", "2023-06").value == 4059
+    assert _one(rows, "tn:47125", "households", "2023-06").value == 8340
+    assert _one(rows, STATE_UNIT_ID, "persons", "2023-06").flags == ("state_total",)
+
+
 def test_months_before_january_2023_are_dropped():
     # With the default first month, the February 2023 report holds December 2022 too; none is emitted.
     # 2025-07 stands in: its May 2025 column is dropped when first_month is June.

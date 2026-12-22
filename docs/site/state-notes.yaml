@@ -467,11 +467,11 @@ mn:
       text: "Minnesota's count includes state-funded food yet sits 1.2 to 3.0 percent below FNA's; the cause is unconfirmed."
       check: [{between: [1.2, "3.0"], side: below}]
 mo:
-  checked: 2026-10-23
+  checked: 2026-12-22
   ratio_leads: true
   source: "114 counties and the City of St. Louis, plus a Not Available row for cases with no county, from the Family Support Division's monthly management report."
   ratio: "Missouri's monthly report matches FNA persons and households exactly in almost every month."
-  series: "Missouri prints a disabled column with no age beside its children column; the Quality Control microdata suggest the children column excludes disabled children, and the state has not been asked."
+  series: "Missouri prints a disabled column with no age beside its children column; the Quality Control microdata suggest the children column excludes disabled children, and the state has not been asked. Jefferson County's count more than doubles from May to September 2025 and falls most of the way back by November, and no other county's falls to match. The report gives no reason."
   not_places:
     "mo:not_available": "not a county; cases with no county"
   city_words: {"mo:29510": "the City of St. Louis"}

@@ -177,7 +177,13 @@ months. The layout is the same in every workbook from January 2023 to July
     Preliminary month at 704,588 persons and 367,519 households, already
     6.3% and 5.9% below the state's, and it has not changed since. June
     2026 was Initial in that file at the 750,364 persons it still prints.
-    The question is open (issue #6).
+    Checked 2026-12-22 against the four archived files, for every
+    jurisdiction: FNA's first count of persons for May to August 2026 has
+    since changed in one or two of the 51 for each month, upward each time,
+    and in none of these months for Virginia. The files show no revision that
+    brings persons down, in Virginia or elsewhere, so the reading has no
+    support in them (`docs/methods.md`, *Checking each state
+    against FNA*).
     Rechecked 2026-12-04 against FNA's file of 2026-12-03: June 2026 is
     unmarked and unchanged, July is Preliminary and unchanged, and August is
     Initial at 736,146 persons and 381,314 households, 2.0% below the

@@ -27,7 +27,8 @@ benefits that month are 14 percent above FNA's. Hawaii's count rose into Septemb
 every branch (persons from August: Oahu 4.2 percent, Hawaii 3.5, Kauai 4.0, Maui Branch 10.4;
 households 4.1, 3.7, 4.5 and 10.9), and FNA's September figures are close to Hawaii's for
 October (172,031 persons and 92,286 households). Neither file says why, and no cause is
-claimed. The other months over 0.1 percent apart are January 2024 (persons 1.016,
+claimed. Two leads have not been checked: disaster SNAP after the Maui wildfires of August
+2023, and a count dated a month apart in one of the two files. The other months over 0.1 percent apart are January 2024 (persons 1.016,
 households 1.014), July 2024 (0.992 and 0.992) and, for households, September 2021 (0.998).
 The July 2024 difference is on FNA's side. Its persons and households for the month, 156,352
 and 83,772, are its own July 2023 figures to the unit, while its dollars differ; Hawaii's July 2024 is
