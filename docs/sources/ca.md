@@ -1202,9 +1202,11 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   Shasta September 2022 prints 786 denied as ineligible (Item 2.b.1) against 173 in October, which would be all
   its denials if 200 were for ineligibility and 586, as printed, for procedure. But Item 3 (2,011) equals neither
   Item 2 (2,237) nor the 1,651 that reading gives, so the row does not say what is wrong with it.
-  Five more rows print denials that look wrong with nothing in the row to confirm how: Madera October 2021
+  Seven more rows print denials that look wrong with nothing in the row to confirm how: Madera October 2021
   (361 ineligible and 252 procedural, against 116 and 259 in September; Item 2 is 245 above Item 3), Fresno May 2022
-  (2,824 and 0, against 892 and 1,840 in April), Fresno August 2023 (2,075 and 1,179, against 869 and 1,965 in July), and
+  (2,824 and 0, against 892 and 1,840 in April), Fresno August 2023 (2,075 and 1,179, against 869 and 1,965 in July),
+  Glenn November 2022 (56 and 16, against 15 and 51 in October; Item 2 is 11 above Item 3), Del Norte April 2025
+  (101 and 44, against 29 and 50 in March; Item 2 is 90 above Item 3), and
   Siskiyou October 2025 (73 and 59) and January 2026 (57 and 46), each against 10 to 17 and 42 to 69 in the months around
   them. The last two look like rows that count denials twice, but Item 3 on the form of July 2025 counts other applications
   and cannot confirm it.
