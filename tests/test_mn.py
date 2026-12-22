@@ -212,7 +212,7 @@ def test_months_when_cases_move_between_southwest_counties_are_in_doubt(y2025, y
 
 
 def test_a_month_no_one_has_ruled_on_stops_the_parse(monkeypatch):
-    assert mn.RULED_THROUGH == max(m for _, m in mn.DOUBTED)
+    assert mn.RULED_THROUGH >= max(m for _, m in mn.DOUBTED)  # later once a month is ruled sound
     monkeypatch.setattr(mn, "RULED_THROUGH", "2025-11")
     with pytest.raises(ParseError, match="December: a month after 2025-11"):
         _parse(Y2025)
