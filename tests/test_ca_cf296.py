@@ -263,9 +263,11 @@ def test_fy2425_not_reporting_county_and_partial_months(fy2425):
     # Statewide is the sum of the 57 reporting counties, so it is checked and not flagged.
     assert _one(fy2425, "ca:state", "applications", "2024-09").flags == ("state_total", "partial_month")
     assert not [r for r in fy2425 if "component_mismatch" in r.flags]
-    # Statewide June 2025, row 65: H65 180,818; Q65 72,826; CV65 198,687; DE65 110,164.
+    # Statewide June 2025, row 65: H65 180,818; W65 48,665; CV65 198,687; DE65 110,164. Its denials
+    # (Q65 72,826) hold Siskiyou's, counted twice, and are null.
     assert _one(fy2425, "ca:state", "applications", "2025-06").value == 180818
-    assert _one(fy2425, "ca:state", "denials", "2025-06").value == 72826
+    assert _one(fy2425, "ca:state", "denials", "2025-06").value is None
+    assert _one(fy2425, "ca:state", "denials_procedural", "2025-06").value == 48665
     assert _one(fy2425, "ca:state", "closures", "2025-06").value == 198687
     assert _one(fy2425, "ca:state", "recertifications", "2025-06").value == 110164
     # Los Angeles June 2025, row 84: H84 48,923; Q84 18,129; CV84 61,326; DE84 31,447.
@@ -383,6 +385,41 @@ def test_denials_printed_one_item_down_are_null(wrong_items):
     assert _defects(del_norte, "2023-09") == {"ca:08": set(MOVED) - {"denials"}, "ca:state": set(MOVED)}
     assert _one(del_norte, "ca:08", "denials", "2023-09").flags == ("suppressed",)
     assert _one(del_norte, "ca:state", "applications_approved", "2023-09").value == 115759  # K65
+
+
+def test_denials_counted_twice_are_null_and_the_procedural_ones_kept(fy2425):
+    # In each row Item 3 (AF) = approved (K) + 2.b.1 (T) + withdrawn (AC), and Item 2 (J) is higher by 2.b.2 (W).
+    doubled = {"applications_disposed", "denials", "denials_ineligible"}
+    fy2223 = _fixture("CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx")
+    # August 2022: Colusa row 12, AF 134 = 87 + 41 + 6, J 166, W 32; Shasta row 51, AF 1,757 = 907 + 808 + 42, J 2,401, W 644.
+    assert _defects(fy2223, "2022-08") == {"ca:06": doubled, "ca:45": doubled, "ca:state": doubled}
+    # September 2022: Tuolumne row 120, AF 373 = 203 + 146 + 24, J 421, W 48. Shasta's row 110 (T 786) is kept.
+    assert _defects(fy2223, "2022-09") == {"ca:55": doubled, "ca:state": doubled}
+    assert _one(fy2223, "ca:45", "denials_ineligible", "2022-09").value == 786
+    # November 2022: Madera row 144, AF 1,057 = 634 + 330 + 93, J 1,244, W 187; Stanislaus row 174,
+    # AF 3,734 = 1,952 + 1,607 + 175, J 4,302, W 568.
+    assert _defects(fy2223, "2022-11") == {"ca:20": doubled, "ca:50": doubled, "ca:state": doubled}
+    kept = [_one(fy2223, u, "denials_procedural", m).value for u, m in (("ca:06", "2022-08"), ("ca:45", "2022-08"), ("ca:55", "2022-09"), ("ca:20", "2022-11"), ("ca:50", "2022-11"))]
+    assert kept == [32, 644, 48, 187, 568]
+    assert _one(fy2223, "ca:state", "applications", "2022-08").value == 280086  # H6
+    # Stanislaus December 2023, row 56: AF 3,080 = 1,720 + 1,213 + 147, J 3,795, W 715. The Statewide J6 is "*".
+    fy2324 = _fixture("CF296FY23-24_2023-12.xlsx")
+    assert _defects(fy2324, "2023-12") == {"ca:50": doubled, "ca:state": doubled - {"applications_disposed"}}
+    assert _one(fy2324, "ca:state", "applications_disposed", "2023-12").flags == ("state_total", "suppressed")
+    # Siskiyou February 2025, row 53: AF 312 = 175 + 112 + 25, J 407, W 95. June, row 112: AF 257 = 159 + 85 + 13, J 308, W 51.
+    february = _fixture("CF296FY24-25_2025-02.xlsx")
+    for rows, month, procedural in ((february, "2025-02", 95), (fy2425, "2025-06", 51)):
+        assert _defects(rows, month) == {"ca:47": doubled, "ca:state": doubled}
+        assert _one(rows, "ca:47", "denials_procedural", month).value == procedural
+
+
+def test_maderas_january_2023_applications_are_null():
+    # Madera, row 203: H203 11,090 received, J203 1,002 disposed of, I203 506 online. The other two are kept.
+    rows = _fixture("CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx")
+    assert _defects(rows, "2023-01") == {"ca:20": {"applications"}, "ca:state": {"applications"}}
+    assert _one(rows, "ca:20", "applications_disposed", "2023-01").value == 1002
+    assert _one(rows, "ca:20", "applications_online", "2023-01").value == 506
+    assert _one(rows, "ca:state", "applications_disposed", "2023-01").value == 231839  # J183
 
 
 def test_san_diegos_misplaced_caseload_is_null_where_it_is_misplaced():

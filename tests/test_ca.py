@@ -390,6 +390,23 @@ def test_a_zero_too_many_nulls_the_dollars_only():
     assert _one(rows, "ca:54", "benefits_usd_state", "2024-10").value == 135986
 
 
+def test_plumas_august_2024_federal_dollars_are_null_and_the_rest_kept():
+    path = FIX / "ca" / "CF256_2024-08.xlsx"
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    rows = parse_cf256(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Plumas, row 39: AS39 44,659 = AT39 43,067 + AU39 1,592. Persons O39 611 + W39 1,587.
+    null = [r for r in rows if "source_defect" in r.flags]
+    assert {(r.source_unit_id, r.measure) for r in null} == {(u, k) for u in ("ca:32", "ca:state") for k in ("benefits_usd", "benefits_usd_federal")}
+    assert all(r.value is None and r.flags[-1] == "partial_month" for r in null)
+    assert [r for r in rows if "partial_month" in r.flags] == null
+    assert _one(rows, "ca:32", "benefits_usd_state", "2024-08").value == 1592
+    assert _one(rows, "ca:32", "persons", "2024-08").value == 611 + 1587
+    # Statewide, row 7: AU7 11,240,698; O7 1,960,424 + W7 3,568,791.
+    assert _one(rows, "ca:state", "benefits_usd_state", "2024-08").value == 11240698
+    assert _one(rows, "ca:state", "persons", "2024-08").value == 1960424 + 3568791
+
+
 def test_named_dollars_printing_other_values_refuse():
     rows = _sheet(CF256_DOLLARS, "Data_External")
     rows[86][CF_CELL1_COL + 39] = 94450  # Marin October 2024, Cell 40 (AU87), as a corrected re-release might print it
