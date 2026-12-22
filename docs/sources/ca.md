@@ -32,7 +32,7 @@ CDSS sums from it, are null with `source_defect` and carry `partial_month`, so t
 state's April, June and November 2025 are neither summed nor compared with FNA. The other 57
 counties' rows of those months carry neither flag and keep their counts
 (`CF256_DEFECT_ROWS` in `parse/ca.py`; decided 2026-12-04 for Tehama, 2026-12-08 for
-Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Rows
+Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Other CF 256 rows
 that repeat the same county's row of another month are otherwise kept as printed and listed
 there and under *Flags and refusals*.
 
@@ -58,7 +58,9 @@ printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
 March 2025 and March 2026, which print Ventura's, and 2026-12-22 for Contra Costa's of July
 and September 2026, Glenn's of September 2026, and Madera's and Mariposa's of January 2026 and
 Fresno's of January 2025, which print the county's own row of a distant month), with guards that refuse any other
-county month over five times the county's median and any other county row of zeros. Every parser also refuses a county row
+county month over five times the county's median and any other county row of zeros. One CF 296 county row
+is null the same way, with that month's Statewide row: Plumas's December 2020, which prints its December
+2021 row in all 123 cells (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). Every parser also refuses a county row
 equal to another county's in every cell unless it is named (decided 2026-12-04).
 CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
 months before the Report Month the form prints, through which it counts their outcomes
@@ -1089,8 +1091,8 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   which is the copy: December 2021 brings forward the 1,179 cases November ended with and ends with the
   1,249 January brings forward, while December 2020 follows a month that ended with 1,161 and precedes one
   that brings forward 1,217. The CF 18 agrees: Plumas ran a month late, and its January 2022 row prints the
-  same 173 applications disposed. The FY 2020-21 file gives September 16, 2021 as the row's release date, but
-  the workbook itself was made on June 23, 2026. December 2020's row is null with `source_defect`, and so is the month's Statewide
+  same 173 applications disposed. The FY 2020-21 file gives September 16, 2021 as the row's release date, before
+  December 2021, but the workbook itself was made on June 23, 2026, so it could hold the later row. December 2020's row is null with `source_defect`, and so is the month's Statewide
   row, which CDSS sums from it (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). Napa's January
   2021 row holds much of its January 2022 row, applications disposed (478) among it, and by the same test is
   the copy (3,989 brought forward after 3,758, and 4,207 at its end before 3,890, where January 2022 has 3,992 and
