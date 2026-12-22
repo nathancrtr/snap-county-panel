@@ -143,8 +143,8 @@ issued, while FNA's figure leaves out benefits returned, benefits removed
 from cards after long disuse, and some replaced benefits. FNA does not say
 which figure it publishes; `docs/notes/ny-benefits-gap.md` traces the
 difference in New York. Texas, Georgia and Michigan run about 2 percent
-below FNA, and Montana, Tennessee and Ohio about half a percent below. Why
-is not known.
+below FNA, Montana and Tennessee about half a percent below, and Ohio about
+0.2 percent below. Why is not known.
 
 Benefit dollars through February 2023 can include emergency allotments,
 the pandemic supplements paid from March or April 2020. The Consolidated
@@ -408,7 +408,7 @@ and where the statewide file has a program of one code, its figure exceeds
 the printed counts by more than one for each 0 in every month.
 
 **Florida** runs 0.1 to 1.5 percent above FNA on persons and households in
-40 of its 44 months. The other four are below FNA. January 2023 is up to
+41 of its 45 months. The other four are below FNA. January 2023 is up to
 1.2 percent below. November and December 2024, after Hurricanes Helene and
 Milton, are 4.5 to 10 percent below and carry `disaster_period`. June 2026
 is 3 to 5 percent below, on a figure FNA has not revised since it first
@@ -548,7 +548,7 @@ August 2023 (3.3 percent below on persons and 2.3 above on households) and Novem
 percent above on persons, 8.4 on households). The state's report says July
 2023 was revised after it was first published; the cause of all three is
 unconfirmed. The report calls its dollars net expenditures and does not
-define the term for SNAP; they run within 1 percent of FNA in 31 of 45
+define the term for SNAP; they run within 1 percent of FNA in 32 of 45
 months. November 2025's include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
@@ -632,7 +632,7 @@ July 2023 New York's own report to FNA agrees with OTDA and FNA's monthly
 figure is lower.
 
 **North Carolina** matches FNA to within about 1 percent apart from October
-2024 and, on persons, August 2026. FNA's initial figure for August 2026 is
+2024 and, on persons, August 2026. FNA's first figure for August 2026 is
 1.5 percent above the state's: it rises by about 20,000 persons from July
 while the state's count and both household counts fall.
 
@@ -723,7 +723,8 @@ to September 2025, July 2025 among them. The other 25 of the 43 months from
 April 2023 to October 2026 are in no archived copy and are empty, flagged
 `not_reported`. Persons equal FNA's in all 17 months compared, and
 households are 3 to 11 above FNA's in each. Dollars run from 0.4 percent
-below FNA's to 1.8 percent above. A row the report calls UNKNOWN COUNTY,
+below FNA's to 1.8 percent above, but for September 2026, 2.5 percent below
+its initial figure. A row the report calls UNKNOWN COUNTY,
 65 to 113 households, has no county. The report counts people under 18 as
 children.
 
@@ -750,7 +751,7 @@ County's row.
 
 **Wisconsin** matches FNA to within 2 percent in every month. August 2026
 is a one-month jump in every measure that the state does not explain, and
-its rows carry `unexplained_spike`. FNA's initial figures for August 2026
+its rows carry `unexplained_spike`. FNA's first figures for August 2026
 jump too, and stay within 1 percent of the state's. Its eight tribal units other than
 Menominee, whose reservation is a county of its own, have no county.
 

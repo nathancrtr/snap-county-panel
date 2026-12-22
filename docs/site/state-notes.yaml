@@ -259,7 +259,7 @@ fl:
     persons: [{is: 1.2, side: below, months: ["2023-01"]}]
     households: [{is: 0.4, side: below, months: ["2023-01"]}]
 hi:
-  checked: 2026-12-04
+  checked: 2026-12-21
   ratio_leads: true
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."
   ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, January and July 2024, and September 2026, 3.8 percent below FNA's first figure on both."
@@ -334,10 +334,10 @@ in:
       check: [{upto: 0.5}]
     households: *in_short
 ks:
-  checked: 2026-12-04
+  checked: 2026-12-21
   ratio_leads: true
   source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
-  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 is the latest month FNA has, a first release, and the state's own count has fallen in every month since."
+  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 stands on FNA's first figure, with September back within 2 percent of FNA's while the state's own count goes on falling to November."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
   event_words:
     unexplained_spike: "In each of the three, all or nearly all of the counties with a thousand or more people fell into the month and rose out of it. July 2025, the month the pages measure change from, is one of the three, so they print no change from it for Kansas or its counties."
@@ -535,10 +535,10 @@ nc:
       text: "Published by the state each week; each week is placed at its last day."
       about: 1
 nj:
-  checked: 2026-12-04
+  checked: 2026-12-21
   ratio_leads: true
   source: "21 counties, from the Division of Family Development's monthly Current Program Statistics."
-  ratio: "New Jersey runs 2 to 8 percent above FNA's from January to April 2023, in July 2023 and in June 2024, and on households in June 2023 too; within 2 percent in most other months; and 2 to 3 percent below on people in April and July 2025 and April and May 2026."
+  ratio: "New Jersey runs 2 to 8 percent above FNA's from January to April 2023, in July 2023 and in June 2024, and on households in June 2023 too; within 2 percent in most other months; and 2 to 3 percent below on people in April and July 2025 and April, May and September 2026."
   series: null
   ratio_words: "New Jersey's count is within 2 percent of FNA's in most months. Of the months over 2 percent apart, those in 2023 and June 2024 are above FNA's and those in 2025 and 2026 are below it."
   ratio_check:
@@ -566,7 +566,7 @@ ny:
       check: [{same: true, from: "2019-10"}]
     households: *ny_short
 oh:
-  checked: 2026-12-04
+  checked: 2026-12-21
   ratio_leads: true
   source: "83 counties and two combined units, plus a No Caseworker Assigned row, from the Department of Job and Family Services' monthly caseload summary."
   ratio: "Ohio counts active members at issuance and runs 2.8 to 5.9 percent below FNA on persons (2.7 to 5.4 on households) while issuance dollars are within 2.5 percent of FNA's apart from October to December 2025; the cause is unconfirmed. The exceptions are October 2025 (a tenth of a normal month, because issuance was delayed) and November 2025 (4 percent above FNA)."
@@ -701,7 +701,7 @@ ut:
       text: "Utah's count is usually below FNA's, and within 2 percent of it in most months."
       check: [{beyond: 0, side: below, share: most}, {within: 2, share: most}]
 va:
-  checked: 2026-12-04
+  checked: 2026-12-21
   ratio_leads: true
   source: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks; Roanoke County's count includes Salem."
   subtitle: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks."
