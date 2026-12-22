@@ -168,7 +168,7 @@ def test_a_sources_page_is_stored_once_until_a_link_on_it_changes(tmp_path, sour
         if name.endswith(".pdf"):
             return httpx.Response(200, content=b"%PDF-1.7 report")
         if name.endswith(".html"):
-            return httpx.Response(200, text="<html>dashboard</html>")
+            return httpx.Response(200, text='<html><script type="application/json" id="snap-data">{}</script></html>')
         return httpx.Response(200, content=xlsx())
 
     def pages_stored(day):
@@ -197,22 +197,23 @@ def test_fna_page_is_stored_when_only_its_date_moves(tmp_path):
 
 # ---- a dataset's metadata, which counts its own downloads
 
-@pytest.mark.parametrize("fetch", [pa.fetch_pa, ny.fetch_ny])
-def test_metadata_is_stored_beside_a_new_export_and_made_up_when_it_was_missed(tmp_path, fetch):
+@pytest.mark.parametrize("module, fetch", [(pa, pa.fetch_pa), (ny, ny.fetch_ny)], ids=["pa", "ny"])
+def test_metadata_is_stored_beside_a_new_export_and_made_up_when_it_was_missed(tmp_path, module, fetch):
     raw, visits = tmp_path / "data" / "raw", itertools.count(727)
-    now = {"csv": "a", "meta": 200}
+    header = ",".join(module.FIRST_COLUMNS) + ",Rest\n"  # the fetch refuses an export that does not open with these
+    now = {"csv": header + "a", "meta": 200}
 
     def answer(req):
         if str(req.url).endswith("export.csv"):
             return httpx.Response(200, text=now["csv"])
-        return httpx.Response(now["meta"], json={"downloadCount": next(visits)})
+        return httpx.Response(now["meta"], json={"id": module.DATASET_ID, "downloadCount": next(visits)})
 
     def run(day):
         return [(Path(r.path).suffix, r.stored) for r in fetch(raw_dir=raw, fetch_date=day, client=client_for(answer))]
 
     assert run(DAYS[0]) == [(".csv", True), (".json", True)]
     assert run(DAYS[0]) == run(DAYS[1]) == [(".csv", False)]
-    now.update(csv="b", meta=500)
+    now.update(csv=header + "b", meta=500)
     with pytest.raises(httpx.HTTPStatusError):
         run(DAYS[2])
     now["meta"] = 200
