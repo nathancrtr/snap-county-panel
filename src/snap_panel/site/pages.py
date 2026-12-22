@@ -1688,6 +1688,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         raise PageError(f"[{st}] state-notes.yaml not_places names rows that are places or absent: {stray}")
     if notes.get("withheld_row") and is_place.get(notes["withheld_row"]) is not False:
         raise PageError(f"[{st}] state-notes.yaml withheld_row names {notes['withheld_row']}, which is not a row of the state that is no place")
+    check_left_out(st, notes, is_place)
 
     by_measure: dict[str, dict] = {}
     any_break = False
@@ -1791,7 +1792,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
             pop = u["population_2025"]
             table.append({
                 "source_unit_id": uid, "value": latest, "change_12_pct": u12, "change_july_pct": ujul,
-                "share_pct": 100.0 * latest / pop if measure == "persons" and latest is not None and pop and uid not in shares else None,
+                "share_pct": 100.0 * latest / pop if measure == "persons" and latest is not None and pop and uid not in shares
+                              and not names_other_row(notes, uid) else None,
             })
         # The heading counts this measure's table, which has no row for a unit without the measure.
         shown = [unit_of[r["source_unit_id"]] for r in table]
@@ -1834,6 +1836,10 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         said += unprinted
         if dash_words:
             said.append(f"A dash means {words_list(dash_words, 'or')}.")
+        if measure == "persons":
+            unshared = [u["county_name"] or u["name"] for u in shown if names_other_row(notes, u["source_unit_id"])]
+            if unshared:
+                said.append(f"No share of residents is printed for {words_list(unshared)}, because another row holds people who live there.")
         caption = " ".join(said)
         columns = [{"key": c["key"], "label": c["label"]} for c in columns]
         # A map feature that draws several rows as one area: the rows' counts summed, and the
@@ -2188,11 +2194,57 @@ def _than(pct: float, month: str, noun_more: str = "more", noun_fewer: str = "fe
     return f"{abs(pct):.1f} percent {noun_more if pct > 0 else noun_fewer} than in {month_name(month)}"
 
 
+LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (*The rule against regrowth*)
+
+
+def check_left_out(st: str, notes: dict, is_place: dict[str, bool]) -> None:
+    """state-notes.yaml's `left_out` names rows of the state: `rows` that are no place, and
+    `except` and `counties` that are places. A name that is neither stops the build, so a row a
+    source renames cannot leave a county's page silent about whom its count leaves out."""
+    entry = notes.get("left_out")
+    if not entry:
+        return
+    counties = entry.get("counties") or {}
+    away = [*entry["rows"], *(r for c in counties.values() for r in c["rows"])]
+    stray = sorted({r for r in away if is_place.get(r) is not False} | {c for c in [*(entry.get("except") or ()), *counties] if not is_place.get(c)})
+    if stray:
+        raise PageError(f"[{st}] state-notes.yaml left_out names rows that are absent, or places where it wants a row that is "
+                        f"none, or the reverse: {stray}")
+
+
+def left_out_of(notes: dict, uid: str, is_place: bool) -> dict | None:
+    """Whom a county's count leaves out: the state's `left_out` entry, or the county's own where
+    it has one. None for a row that is no place, one the entry excepts, and a state without one."""
+    entry = notes.get("left_out")
+    if not entry or not is_place or uid in (entry.get("except") or ()):
+        return None
+    return (entry.get("counties") or {}).get(uid) or entry
+
+
+def names_other_row(notes: dict, uid: str) -> bool:
+    """Whether a county has a `left_out` entry of its own: another row is known to hold people of
+    this county, so its count is the row's, not the county's, and no share of residents is given."""
+    return uid in ((notes.get("left_out") or {}).get("counties") or {})
+
+
+def left_out_sentence(uid: str, entry: dict, measure: str, noun: str, hm: str, unit_docs: dict[str, dict]) -> str:
+    """The entry's sentence, with the count its rows held in the county's headline month."""
+    held = {r: next((x["value"] for x in unit_docs[r]["paths"].get(measure, ()) if x["month"] == hm), None) for r in entry["rows"]}
+    absent = sorted(r for r, v in held.items() if v is None)
+    if absent:
+        raise PageError(f"{uid}: its page says how many {noun} are in the rows its count leaves out, and {absent} have no count for {hm}")
+    text = entry["text"].format(count=count(sum(held.values())), noun=noun, month=month_name(hm))
+    if word_count(text) > LEFT_OUT_WORDS:
+        raise PageError(f"{uid}: the sentence on whom its count leaves out is over {LEFT_OUT_WORDS} words: {text!r}")
+    return text
+
+
 def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
                      state_name: str, state_chs: list[dict], lead: str | None = None,
-                     than: tuple[str, str] = ("more", "fewer")) -> str:
+                     than: tuple[str, str] = ("more", "fewer"), left_out: str | None = None) -> str:
     """The county page's headline, as sentences: the count and its month, the share of
-    residents where there is one, the changes, and the state's changes over the same months.
+    residents where there is one, whom the count leaves out where another row holds them
+    (`left_out`), the changes, and the state's changes over the same months.
     `lead` replaces the first clause and `than` the words of a change, for a row that is no
     count of people (Massachusetts's withheld counts: "summed to", "higher", "lower")."""
     first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
@@ -2200,8 +2252,12 @@ def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: f
         first += f", {share_pct:.1f} percent of residents"
     printed = [c for c in chs if c["pct"] is not None]
     parts = [first + "."]
+    if left_out:
+        parts.append(left_out)
     if printed:
-        parts.append("That is " + " and ".join(_than(c["pct"], c["from_month"], *than) for c in printed) + ".")
+        # "That" would be the count the sentence before gives, which is the other rows'.
+        than = ("higher", "lower") if left_out else than
+        parts.append(("The count is " if left_out else "That is ") + " and ".join(_than(c["pct"], c["from_month"], *than) for c in printed) + ".")
     for c in chs:
         if c["pct"] is None:
             parts.append(f"No change from {month_name(c['from_month'])} is printed because {c['reason']}.")
@@ -2265,20 +2321,26 @@ def compared_marks(own: dict[str, Row], index: dict, labels: list[dict], words: 
 
 def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict, notes: dict, population_year: int,
                     wide: dict[str, set[str]] | None = None, partly: dict[str, set[str]] | None = None,
-                    unfiled: dict[str, set[str]] | None = None) -> dict:
+                    unfiled: dict[str, set[str]] | None = None, unit_docs: dict[str, dict] | None = None) -> dict:
     """The `page` block of units/<st>/<code>.json. wide: per measure, the months whose jump or
     dip every row of the state carries (`source_wide`), which the row's page says of the state's
     count, naming the state; partly: per measure, the months only some rows carry one
     (`source_partly`), in which the state's own changes keep both words; unfiled: per measure,
-    the state's months no archived file holds (`source_unit_rows_unfiled`)."""
+    the state's months no archived file holds (`source_unit_rows_unfiled`); unit_docs: the
+    state's unit files by id, for the counts of the rows a county's count leaves out."""
     st, state_name = state_doc["source_id"], state_doc["name"]
     words = state_page["row_words"]
     # A row that shares its county with another row is titled by its own name, never the
     # county's: its count is not the county's count.
     shared = bool(row["shares"])
     title = unit_doc["name"] if shared else (unit_doc["county_name"] or unit_doc["name"])
+    left_out = left_out_of(notes, unit_doc["source_unit_id"], unit_doc["is_place"])
+    # A county another row is known to hold people of: its count is said to be its row's.
+    row_only = names_other_row(notes, unit_doc["source_unit_id"])
     if not unit_doc["is_place"]:
         where, at = f"were in {state_name}'s {unit_doc['name']} row", f"in {state_name}'s {unit_doc['name']} row"
+    elif row_only:
+        where, at = f"were in {state_name}'s {title} row", f"in {state_name}'s {title} row"
     elif words["one"] == "office":
         where, at = f"received SNAP through {title}", f"through {title}"
     else:
@@ -2337,7 +2399,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         chs = changes(own, hm, direction, mine)
         s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
-        share = 100.0 * value / pop if measure == "persons" and pop else None
+        share = 100.0 * value / pop if measure == "persons" and pop and not row_only else None
         if withheld:
             # The row that holds the counts the source withheld (Massachusetts's Suppressed
             # Counts) sums withheld cells, not people, so its page says withheld counts, and it
@@ -2347,7 +2409,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                         lead=f"{state_name}'s withheld counts of {mw['noun']} summed to {count(value)} in {month_name(hm)}")
         else:
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
-                                        state_name=state_name, state_chs=s_chs)
+                                        state_name=state_name, state_chs=s_chs,
+                                        left_out=left_out_sentence(unit_doc["source_unit_id"], left_out, measure, mw["noun"], hm, unit_docs or {})
+                                        if left_out else None)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
         rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))

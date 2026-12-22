@@ -58,7 +58,7 @@ XLSX (machine-readable) and a 25-page PDF of the same tables. The XLSX has 13 sh
 87 unit rows per month sheet, keyed by a numeric county code in column A: 84 county-level units plus 3 tribal units, then an `OTHER` row (all zeros in 2025 and 2026) and a `TOTAL` row.
 
 - Combined agencies (verbatim footnotes in every sheet): "* Effective January 1, 2015, Dodge, Steele, and Waseca county human services are now combined in the Minnesota Prairie County Alliance (MNPrairie)." and "Counties 20 and 81 deleted and combined with County 74 Eff Jul 2015" — so code 74 `MNPRAIRIE` = Dodge (20) + Steele (74) + Waseca (81). "** Effective January 1, 2022, Grant and Pope counties are now combined in the Western Prairie Human Services (WPHS)" — code 61 `WPHS` = Grant (26, absent) + Pope (61).
-- Tribal units: 88 `MILLE-LACS-BAND TRIBE`, 92 `WHITE EARTH NATION`, `93` `RED LAKE INDIAN RESV` (code is the string '93', not an int; "Red Lake Indian Resv Began August 2015"). These are tribal-administered caseloads, not places, so they overlap county geography (Red Lake's 3,053 people in March 2026 live mostly in Beltrami and Clearwater counties). They cannot be allocated to a county FIPS from this file.
+- Tribal units: 88 `MILLE-LACS-BAND TRIBE`, 92 `WHITE EARTH NATION`, `93` `RED LAKE INDIAN RESV` (code is the string '93', not an int; "Red Lake Indian Resv Began August 2015"). These are tribal-administered caseloads, not places, so they overlap county geography. They cannot be allocated to a county FIPS from this file. The state's page on the program (https://dcyf.mn.gov/snap-food-assistance-minnesota, to which `dcyf.mn.gov/node/4026` redirects; read 2026-12-22) says "Three tribal nations (Mille Lacs Band, Red Lake Nation, and White Earth Band) administer food assistance. Members of other tribal nations receive assistance through their county of residence." It also says that members "who are not part of the three Tribal Nations' service areas" are "served by their county of residence", and it names no county of a service area. So every county's page says its count leaves these rows out, and only Mahnomen's names a tribe, on the evidence of the comparison with `pukelis2025` (`docs/site/state-notes.yaml`, `left_out`).
 - County names are upper case with Minnesota's own numbering (1 AITKIN … 87 YELLOW MEDICINE); `ST. LOUIS` has a period, `LAC QUI PARLE` and `LAKE OF THE WOODS` have spaces.
 
 ## 4. Measures
@@ -169,6 +169,7 @@ cause of the shortfall is unconfirmed.
 
 **Open questions.** Why persons and households sit below FNA (persons 1.6 to 3.6% and households 1.2 to
 3.0% below in each of the 39 months compared, January 2023 to March 2026)
-when the counts include food FNA does not. Whether the three tribal units'
-people also appear in county rows. What the negative OTHER expenditures
+when the counts include food FNA does not. Whether any of the three tribal
+units' people also appear in county rows (the rows sum to the printed TOTAL, and the state's
+page counts members of other nations with their county, section 3). What the negative OTHER expenditures
 adjust.
