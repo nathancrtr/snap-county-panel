@@ -19,16 +19,24 @@ portal: data.ny.gov and data.pa.gov answered 410 at the old address on
 header naming 2026-12-22 (seen that day and not kept; the fetch log records no
 such header). The vendor's machine-format endpoint, `query.csv`, needs an app
 token.
+
+A portal can answer 200 with a page that is not the dataset, so each file is
+checked before it is stored: the export must open with the dataset's first
+columns, and the metadata must be the dataset's own JSON. A column added or
+renamed further along is archived as served, and the parser refuses it.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import json
 from pathlib import Path
+from typing import Callable
 
 import httpx
 
 from snap_panel.fetch.archive import FetchRecord, archive, read_log
+from snap_panel.fetch.wayback import RefusedBytes, require_magic
 from snap_panel.paths import RAW_DIR
 
 
@@ -38,6 +46,26 @@ def csv_export_url(domain: str, dataset_id: str) -> str:
 
 def metadata_url(domain: str, dataset_id: str) -> str:
     return f"https://{domain}/api/views/{dataset_id}.json"
+
+
+def require_export(first_columns: tuple[str, ...]) -> Callable[[bytes], None]:
+    """The `check` for an export: it opens with these column names, quoted (as served since 2026-12-03) or bare."""
+    starts = (",".join(first_columns) + ",", ",".join(f'"{c}"' for c in first_columns) + ",")
+    return require_magic(*(bom + s.encode() for s in starts for bom in (b"", b"\xef\xbb\xbf")), what=f"a CSV export opening with {first_columns}")
+
+
+def require_metadata(dataset_id: str) -> Callable[[bytes], None]:
+    """The `check` for a dataset's metadata: JSON whose `id` is the dataset's."""
+
+    def check(data: bytes) -> None:
+        try:
+            served = json.loads(data)["id"]
+        except (ValueError, KeyError, TypeError) as e:
+            raise RefusedBytes(f"not the metadata of {dataset_id}: {data[:80]!r}") from e
+        if served != dataset_id:
+            raise RefusedBytes(f"metadata of {served!r}, expected {dataset_id}")
+
+    return check
 
 
 def metadata_missing(raw_dir: Path, source_id: str, meta_url: str, rows: FetchRecord) -> bool:
@@ -51,6 +79,7 @@ def fetch_socrata(
     source_id: str,
     domain: str,
     dataset_id: str,
+    first_columns: tuple[str, ...],
     *,
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
@@ -60,11 +89,13 @@ def fetch_socrata(
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=300.0)
     try:
-        rows = archive(source_id, csv_export_url(domain, dataset_id), raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.csv", client=client)
+        rows = archive(source_id, csv_export_url(domain, dataset_id), raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.csv", client=client,
+                       check=require_export(first_columns))
         meta_url = metadata_url(domain, dataset_id)
         if not metadata_missing(raw_dir, source_id, meta_url, rows):
             return [rows]
-        return [rows, archive(source_id, meta_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.meta.json", client=client)]
+        return [rows, archive(source_id, meta_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{dataset_id}.meta.json", client=client,
+                              check=require_metadata(dataset_id))]
     finally:
         if own:
             client.close()
