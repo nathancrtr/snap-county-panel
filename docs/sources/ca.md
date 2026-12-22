@@ -1193,7 +1193,7 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   | Siskiyou, February 2025 | 407 | 312 | 112 | 95 | 21 and 26 |
   | Siskiyou, June 2025 | 308 | 257 | 85 | 51 | 72 (May, above) and 7 |
 
-  On the page, only July 2026 of the applications panel is lost to all of these.
+  On the page, only the denials line of the applications panel, for July 2026, is lost to all of these.
 - **Other figures look wrong and are kept, unflagged.** CF 18 Merced June
   2025 prints 1,957 SAR 7 late submissions found eligible (Item 6; 1,786 of
   them in 6a), against about 400 in other months, and its SAR 7 outcomes then

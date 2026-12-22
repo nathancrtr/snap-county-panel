@@ -2054,10 +2054,16 @@ def explained(texts: list[str]) -> set[str]:
 
 def not_drawn_sentence(panel: dict, unit_names: dict[str, str], said: set[str] = frozenset()) -> str | None:
     """Which of a panel's periods are not drawn and why, from its rows, less a reason whose
-    months a note beside it already says are not drawn (`said`), so the reason is given once."""
+    months a note beside it already says are not drawn (`said`), so the reason is given once.
+    A drawn month with a source defect in one line has that line named (`mechanism.build_panel`)."""
     by_reason: dict[str, dict] = {}
+    gaps: dict[str, list[str]] = {}  # a line's key -> the months only it is not drawn
     for r in panel["rows"]:
         if r["drawn"]:
+            if "source_defect" in r["flags"]:
+                for k in panel["series"]:
+                    if r["values"][k] is None:
+                        gaps.setdefault(k, []).append(_period_month(panel, r))
             continue
         reason = next((f for f in NOT_DRAWN_ORDER if f in r["flags"]), "no_value")
         entry = by_reason.setdefault(reason, {"months": [], "units": set()})
@@ -2080,6 +2086,9 @@ def not_drawn_sentence(panel: dict, unit_names: dict[str, str], said: set[str] =
             parts.append(f"{months} {'are' if plural else 'is'} not drawn. The source withheld the figure.")
         else:
             parts.append(f"{months} {'are' if plural else 'is'} not drawn. The source has no figure.")
+    for k, months in gaps.items():
+        if not set(months) <= set(said):
+            parts.append(f"The line “{PANEL_LABEL[k]}” is not drawn for {month_list(sorted(set(months)))}. The source's own figure is wrong.")
     return " ".join(parts) or None
 
 

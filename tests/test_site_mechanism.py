@@ -57,6 +57,27 @@ def test_a_source_defect_is_a_gap_and_an_event_month_is_drawn():
     assert rows["2025-08"]["drawn"] and rows["2025-08"]["flags"] == ["redets_extended_storm"]
 
 
+def test_a_defect_in_one_line_leaves_the_others_drawn():
+    # b is wrong, so it and the share computed from it are null and a is drawn, whether the panel
+    # nulled b or kept its printed value.
+    for b in (None, 70):
+        rows = _by_period(build_panel(SPEC, "xx", _cells({"2025-07": {"a": (30,), "b": (b, "source_defect")}}), AXIS))
+        assert rows["2025-07"]["drawn"] and rows["2025-07"]["flags"] == ["source_defect"]
+        assert rows["2025-07"]["values"] == {"a": 30, "b": None, "a_share_pct": None}
+
+
+def test_a_defect_in_one_line_does_not_bring_back_a_month_held_back_for_another_reason():
+    for other in ("partial_month", "suppressed", "before_series_break"):
+        rows = _by_period(build_panel(SPEC, "xx", _cells({"2025-07": {"a": (30, other), "b": (None, "source_defect")}}), AXIS))
+        assert not rows["2025-07"]["drawn"] and set(rows["2025-07"]["values"].values()) == {None}, other
+
+
+def test_a_defect_in_one_part_of_a_stack_drops_the_month():
+    spec = PanelSpec(id="xx_s", source="panel", kind="stacked", unit="count", period="month", month_meaning="report", series=("a", "b"), table=())
+    rows = _by_period(build_panel(spec, "xx", _cells({"2025-07": {"a": (30,), "b": (None, "source_defect")}}), AXIS))
+    assert not rows["2025-07"]["drawn"] and rows["2025-07"]["values"] == {"a": None, "b": None}
+
+
 def test_a_flag_on_a_table_input_does_not_stop_the_row_being_drawn():
     spec = PanelSpec(id="xx_t", source="panel", kind="lines", unit="count", period="month", month_meaning="report",
                      series=("a",), table=("c",))
@@ -263,6 +284,16 @@ def test_california_cf296_panels_start_in_july_2025(blocks):
     assert all(r["segment"] == "series" for pid in ("ca_applications", "ca_flows") for r in blocks["ca"][pid]["rows"])
     v = _by_period(blocks["ca"]["ca_flows"])["2025-07"]["values"]
     assert v["net_flow"] == v["cases_added"] - v["closures"]
+
+
+@real
+def test_california_july_2026_draws_applications_and_approvals_without_denials(blocks):
+    # The CF 296's Statewide row for July 2026: 183,020 received (H66), 104,019 approved. Imperial's
+    # denials are on the wrong lines, and the state's hold them.
+    row = _by_period(blocks["ca"]["ca_applications"])["2026-07"]
+    assert row["drawn"] and row["flags"] == ["source_defect"]
+    assert row["values"] == {"applications": 183020, "applications_approved": 104019, "denials": None,
+                             "denials_procedural": None, "approval_rate_pct": None, "procedural_denial_share_pct": None}
 
 
 @real

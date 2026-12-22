@@ -1642,6 +1642,18 @@ def test_a_panels_chart_marks_the_months_the_source_qualifies():
                                         {"from": "2026-09", "to": "2026-09", "label": "Renewals extended"}]
 
 
+def test_a_line_not_drawn_for_a_month_is_named_and_the_month_is_not():
+    def row(month, drawn, flags, a, b):
+        return {"period": month, "period_end": None, "drawn": drawn, "flags": flags, "missing_units": [], "values": {"applications": a, "denials": b}}
+    panel = {"period": "month", "series": ["applications", "denials"], "rows": [
+        row("2026-06", True, [], 5, 2), row("2026-07", True, ["source_defect"], 6, None), row("2026-08", False, ["source_defect"], None, None)]}
+    line = "The line “Denied” is not drawn for July 2026. The source's own figure is wrong."
+    assert pages.not_drawn_sentence(panel, {}) == f"August 2026 is not drawn. The source's own figure is wrong. {line}"
+    # A note beside it that says so already is not repeated.
+    said = pages.explained(["Imperial County's are on the wrong lines, so the state's denials are not drawn for July 2026."])
+    assert pages.not_drawn_sentence(panel, {}, said) == "August 2026 is not drawn. The source's own figure is wrong."
+
+
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"
 
 
