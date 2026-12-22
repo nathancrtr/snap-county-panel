@@ -751,7 +751,7 @@ Carolina's timeliness.
    July 2025 and carries no break (decided 2026-12-08); the months before
    are partial, as in the applications panel, and are not drawn. The table
    adds the net, entries less exits.
-3. **Renewal cohorts** (CF 18). From March 2024 to February 2026, by the
+3. **Renewal cohorts** (CF 18). From March 2024 to May 2026, by the
    month the households' reports fell due (`cohort_month`), four months
    before the form's Report Month (decided 2026-12-04): the share of
    households due that did not submit, and the share of those that
@@ -767,7 +767,9 @@ Carolina's timeliness.
      statewide point mixes two neighboring cohorts. The note under the chart
      says so (`docs/sources/ca.md`, *The CF 18's month by county*).
    - September 2025 is a gap, because San Joaquin did not report the CF 18 of
-     January 2026. The six cohorts with a faulty county row are gaps too.
+     January 2026. The cohorts with a faulty county row are gaps too,
+     and March to May 2026 are partial (Santa Barbara reported none of them),
+     so the last cohort drawn is January 2026's.
 
 ### Timeliness
 

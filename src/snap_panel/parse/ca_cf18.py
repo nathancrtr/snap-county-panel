@@ -22,7 +22,7 @@ households whose SAR 7 or RRR fell due in the *data cohort month*, four
 months before that month, with their outcomes counted through it. The
 parser dates those items by the due month, the printed month less
 COHORT_LAG, in `due_month` (decided 2026-12-04), so their rows run from
-March 2024 (printed July 2024) to February 2026 (printed June 2026). Four
+March 2024 (printed July 2024) to May 2026 (printed September 2026). Four
 months is the form's rule and the parser applies it to every county
 (decided 2026-12-09), but in 25 of the 58 counties in the FY 2025-26 file
 and 31 in FY 2024-25 the archive's rows run one month later
@@ -45,11 +45,13 @@ be is null with `source_defect`: Item 20 (denied applications after a
 restoration) holds −1 and −2 in a few county-months, and the Statewide row
 for November 2025 prints 446.63 in Cell 61.
 
-Six county rows are wrong whole, and DEFECT_ROWS names them: Merced in May
-and December 2025 and Contra Costa in June 2026 print the churn measurement
-(Items 1 to 28) at 30 to 70 times the county's other months, Alpine in
-October 2025 prints Amador's row cell for cell, and Sacramento in March 2025
-and March 2026 prints Ventura's (decided 2026-12-04), each month as printed.
+Nine county rows are wrong whole, and DEFECT_ROWS names them: Merced in May
+and December 2025 and Contra Costa in June, July and September 2026 print the
+churn measurement (Items 1 to 28) at tens of times the county's other months,
+September's with Items 29 to 38 inflated too, Alpine in
+October 2025 prints Amador's row cell for cell, Sacramento in March 2025
+and March 2026 prints Ventura's (decided 2026-12-04), and Glenn in September
+2026 prints 0 in every cell, each month as printed.
 Their cells are null with `source_defect`, and so are the same cells of that
 month's Statewide row, which CDSS builds from the county rows (a sum for the
 counts, the unweighted mean of the 58 counties for the averages); the
@@ -58,7 +60,8 @@ like every renewal cell. A named row printing other values raises, so a
 corrected re-release is taken up on purpose. `check_spikes` refuses any other county
 month of the first kind; `snap-panel parse ca` runs it over every CF 18 file
 it reads. `ca_common.check_copied_rows` refuses any other county row equal
-to another county's in every cell.
+to another county's in every cell, and a county row of zeros throughout is
+refused unless DEFECT_ROWS names it.
 """
 
 from __future__ import annotations
@@ -203,21 +206,25 @@ CHURN_CELLS = frozenset(range(1, 59))  # Items 1 to 28; Items 29 to 38, days to 
 ALL_CELLS = frozenset(range(1, N_CELLS + 1))
 # County rows printed wrong whole, by county code and the Report Month the file prints: Cells 1 and 2 (SAR 7
 # and RRR due) as printed, and the cells nulled on the row and on that month's Statewide row.
-# The inflated rows' Items 29 to 38 are at the county's usual size and are kept; their Items 1
-# to 28 are inflated throughout, and the two averages among them (Cells 17 and 18) are taken
-# over the inflated Item 6b. CF 296 prints all six county-months at their usual size.
+# The inflated rows' Items 29 to 38 are at the county's usual size and are kept, but for Contra
+# Costa's September 2026, where they are inflated too (Cell 60 prints 19,798). Their Items 1 to
+# 28 are inflated throughout, and the two averages among them (Cells 17 and 18) are taken over
+# the inflated Item 6b. CF 296 prints all nine county-months at their usual size.
 DEFECT_ROWS: dict[tuple[str, str], tuple[tuple[int, int], frozenset[int]]] = {
     ("24", "2025-05"): ((155480, 115831), CHURN_CELLS),  # Merced, about 2,000 due of each in other months
     ("24", "2025-12"): ((140872, 125722), CHURN_CELLS),  # Merced
     ("07", "2026-06"): ((148968, 110057), CHURN_CELLS),  # Contra Costa, about 3,500 of each otherwise
+    ("07", "2026-07"): ((144054, 111348), CHURN_CELLS),  # Contra Costa
+    ("07", "2026-09"): ((133632, 91355), ALL_CELLS),  # Contra Costa, its Items 29 to 38 inflated too
     ("02", "2025-10"): ((163, 117), ALL_CELLS),  # Alpine, printing Amador's row (code 03) in every cell
     ("34", "2025-03"): ((2597, 2460), ALL_CELLS),  # Sacramento, printing Ventura's row (code 56) in every cell
     ("34", "2026-03"): ((2519, 2261), ALL_CELLS),  # Sacramento, printing Ventura's row; about 8,000 of each otherwise
+    ("11", "2026-09"): ((0, 0), ALL_CELLS),  # Glenn, 0 in every cell; about 130 and 100 otherwise, and 130 applications disposed in CF 296
 }
 
 # A county month whose renewals due or applications disposed run more than SPIKE_RATIO times
-# the county's median month is refused. Over FY 2024-25 and FY 2025-26, outside DEFECT_ROWS,
-# the largest such ratio is 2.8 (4,155 county-month values; 99th percentile 1.7) and the smallest
+# the county's median month is refused. From July 2024 to September 2026, outside DEFECT_ROWS,
+# the largest such ratio is 2.8 (4,644 county-month values; 99th percentile 1.7) and the smallest
 # in Merced's, Contra Costa's and Alpine's DEFECT_ROWS is 27 (Sacramento's copies run below its
 # median, and check_copied_rows is the guard for them). A county with fewer than
 # SPIKE_MIN_MONTHS months has no median to judge by.
@@ -282,6 +289,8 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
         if row_blank:
             blank_by_month[m].add(code)
         defect = DEFECT_ROWS.get((code, m))
+        if defect is None and not row_blank and code != STATE_CODE and all(v == 0 for v in data[:N_CELLS]):
+            raise ParseError(f"{where}: {row[1]} {m} prints 0 in every cell, and the Release Summary does not say it did not report; name the row in DEFECT_ROWS once read")
         if defect is not None:
             printed = (get(row, first), get(row, first + 1))
             if printed != defect[0]:

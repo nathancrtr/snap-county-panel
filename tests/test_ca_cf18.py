@@ -392,6 +392,68 @@ def test_spike_guard_threshold(sheets):
         check_spikes(_parse(data, release)[0])
 
 
+# The first file of FY 2026-27, archived 2026-12-22, whole but for its dictionary: July rows 7-65
+# (Statewide 7, Contra Costa (07) 14), August 66-124 (66, 73), September 125-183 (125, 132).
+FY27 = FIX / "ca" / "CF18FY26-27_2026-07_2026-09.xlsx"
+
+
+def _parse_fy27():
+    m = _meta(FY27)
+    return parse_cf18(FY27.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+def test_contra_costa_july_and_september_2026():
+    assert hashlib.sha256(FY27.read_bytes()).hexdigest() == _meta(FY27)["fixture_sha256"]
+    counts, mech = _parse_fy27()
+    check_spikes(counts)
+    # July, row 14: H 144,054, I 111,348, AR 134,546 null; BO 349, BS 214, BR 15 are the county's own.
+    # Report Month July is the March 2026 cohort, September's the May 2026 one.
+    for unit in ("ca:07", "ca:state"):
+        for measure, month in (("renewals_due_sar7", "2026-03"), ("churn_applications_disposed", "2026-07"),
+                               ("renewals_due_rrr", "2026-05"), ("churn_applications_disposed", "2026-09"),
+                               ("adp_expedited_approved_1_3d", "2026-09"), ("adp_nonexpedited_approved_over_30d", "2026-09")):
+            r = _one(counts, unit, measure, month)
+            assert r.value is None and "source_defect" in r.flags, (unit, measure, month)
+        assert _mech(mech, unit, "adp_nonexpedited_days_avg", "2026-09").value is None
+    assert _one(counts, "ca:07", "adp_expedited_approved_1_3d", "2026-07").value == 349
+    assert _one(counts, "ca:07", "adp_nonexpedited_approved_1_7d", "2026-07").value == 214
+    assert _mech(mech, "ca:07", "adp_nonexpedited_days_avg", "2026-07").value == 15.0
+    assert _one(counts, "ca:state", "adp_expedited_approved_1_3d", "2026-07").value == 14538
+    # August, rows 73 and 66, between them: nothing null.
+    assert _one(counts, "ca:07", "renewals_due_sar7", "2026-04").value == 3178
+    assert _one(counts, "ca:07", "churn_applications_disposed", "2026-08").value == 3584
+    assert _one(counts, "ca:state", "renewals_due_sar7", "2026-04").value == 179739
+
+
+def test_glenn_september_2026_zeros_are_null(monkeypatch):
+    counts, mech = _parse_fy27()
+    # Row 136: 0 in all 68 cells. Glenn's August, row 77: H 126, I 92, AR 131.
+    glenn = [r for r in counts if r.source_unit_id == "ca:11" and r.month in ("2026-05", "2026-09")]
+    glenn += [r for r in mech if r.source_unit_id == "ca:11" and r.period_start.strftime("%Y-%m") in ("2026-05", "2026-09")]
+    assert len(glenn) == 68
+    assert all(r.value is None and "source_defect" in r.flags for r in glenn)
+    assert _one(counts, "ca:11", "renewals_due_sar7", "2026-04").value == 126
+    assert _one(counts, "ca:11", "churn_applications_disposed", "2026-08").value == 131
+    monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("11", "2026-09"))
+    with pytest.raises(ParseError, match="row 136: Glenn 2026-09 prints 0 in every cell"):
+        _parse_fy27()
+
+
+def test_not_reported_row_cut_short_is_not_read_as_zeros(sheets):
+    data, release = sheets
+    data[104] = data[104][:CELL1]  # San Joaquin January 2026, named in the Release Summary: no data cells at all
+    counts, _ = _parse(data, release)
+    assert _one(counts, "ca:39", "churn_applications_disposed", "2026-01").flags[0] == "not_reported"
+
+
+@pytest.mark.parametrize("month", ["2026-07", "2026-09"])
+def test_contra_costa_unnamed_is_refused(monkeypatch, month):
+    monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("07", month))
+    older = parse_cf18(DEFECTS.read_bytes(), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)[0]
+    with pytest.raises(ParseError, match=rf"Contra Costa \(ca:07\) {month} renewals_due_sar7"):
+        check_spikes(older + _parse_fy27()[0])
+
+
 # Sacramento in March 2026, a third trim of the same archived file: rows 7-65 (Statewide 7,
 # Sacramento (34) 41, Ventura (56) 63). The archive's rows are 479, 513 and 535.
 MARCH = FIX / "ca" / "CF18FY25-26_2026-03.xlsx"

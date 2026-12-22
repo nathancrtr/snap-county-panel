@@ -21,6 +21,8 @@ release is cut, its pull request renames **Unreleased** to the version.
 - The contact address is `nathan@snapcountypanel.org`
 - Each county's and office's page, and each state's page of applications and closures, is HTML a reader without JavaScript, a search engine or an agent can read, with every month of its table and the source file each was read from, and the sitemap names them all. They answered 404 before, and only the script drew them. A county page's title gives its state.
 - FNA's figures are those of its December 10, 2026 file, through September 2026. It corrects Virginia's January 2026, which the file before it printed as December's counts again, so the notes list ten repeated state-months in place of eleven, and Virginia's persons that month no longer carry `fns_gap` (its households do, now 4.2 percent below FNA's). It no longer gives Idaho's benefit dollars for February 2025, which are null with `not_reported`.
+- Colorado's October 2026 is the state's revised count, 569,614 persons in place of 551,941. Two of Denver's counts that the state's own totals contradict, `persons_non_pa` for October 2026 and `households_non_pa` for November 2026, are null with `source_defect`.
+- California's renewals counts (CF 18) run three cohorts further, to those due in May 2026. Contra Costa's counts in the July and September 2026 reports are tens of times its usual ones and are null with `source_defect` (July's days to approve are at their usual size and are kept); Glenn's September report is zero in every cell and is null too; and so are the same cells of the state's row. Santa Barbara reported none of the three, so no new statewide point is drawn.
 
 ## 2026.12.17
 
