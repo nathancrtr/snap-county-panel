@@ -425,6 +425,20 @@ def test_contra_costa_july_and_september_2026():
     assert _one(counts, "ca:state", "renewals_due_sar7", "2026-04").value == 179739
 
 
+def test_glenn_september_2026_zeros_are_null(monkeypatch):
+    counts, mech = _parse_fy27()
+    # Row 136: 0 in all 68 cells. Glenn's August, row 77: H 126, I 92, AR 131.
+    glenn = [r for r in counts if r.source_unit_id == "ca:11" and r.month in ("2026-05", "2026-09")]
+    glenn += [r for r in mech if r.source_unit_id == "ca:11" and r.period_start.strftime("%Y-%m") in ("2026-05", "2026-09")]
+    assert len(glenn) == 68
+    assert all(r.value is None and "source_defect" in r.flags for r in glenn)
+    assert _one(counts, "ca:11", "renewals_due_sar7", "2026-04").value == 126
+    assert _one(counts, "ca:11", "churn_applications_disposed", "2026-08").value == 131
+    monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("11", "2026-09"))
+    with pytest.raises(ParseError, match="row 136: Glenn 2026-09 prints 0 in every cell"):
+        _parse_fy27()
+
+
 @pytest.mark.parametrize("month", ["2026-07", "2026-09"])
 def test_contra_costa_unnamed_is_refused(monkeypatch, month):
     monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("07", month))

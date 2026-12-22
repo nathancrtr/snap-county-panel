@@ -767,7 +767,7 @@ Carolina's timeliness.
      statewide point mixes two neighboring cohorts. The note under the chart
      says so (`docs/sources/ca.md`, *The CF 18's month by county*).
    - September 2025 is a gap, because San Joaquin did not report the CF 18 of
-     January 2026. The eight cohorts with a faulty county row are gaps too,
+     January 2026. The cohorts with a faulty county row are gaps too,
      and March to May 2026 are partial (Santa Barbara reported none of them),
      so the last cohort drawn is January 2026's.
 

@@ -41,7 +41,8 @@ value it prints, and is null with `source_defect`. The two so far are Denver's
 non-PA cases of November 2026 one fewer, than both the county's own total less
 its PA figure and the statewide figure less the other 63 counties. Those two
 must agree with each other or the sheet is refused. A named cell that prints
-another value is read like any other, so a corrected workbook needs no change
+another value is read like any other, and so is one the totals have come to
+agree with, so a corrected workbook needs no change
 here: it passes when the counties sum to the statewide row and is refused when
 they do not.
 
@@ -242,6 +243,8 @@ def _caseload_sheet(ws, month: str, lookup, *, vintage: str, raw_sha256: str, la
         by_column = (state[measure] or 0) - sum(r[measure] for r in counties if r is not rec)
         if by_row != by_column:
             raise ParseError(f"{label}: {name} {measure} prints {printed}, which DEFECT_CELLS names, but its row gives {by_row} and {STATE_ROW_NAME} gives {by_column}")
+        if by_row == printed:
+            continue  # the totals moved to meet the cell: it is right now
         rec[measure] = None
         defects.add((name, measure))
     for measure in measures:

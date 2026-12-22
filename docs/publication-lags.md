@@ -44,7 +44,7 @@ fetch that found it, which is an upper bound.
 | Alabama | 150 | 76 to 117 days over January to July 2026; issue #7 gives 2.5 to 5 months, and the larger figure is used. |
 | Arizona | 49 | The note gives three to seven weeks; September and October 2026 were on file by 25 and 33 days, November by 22. |
 | California | 70 | CF 256, which carries the persons and households: September 2026 posted at 63 days; the note gives about two months. CF 18 runs later (June 2026 at 87 days, September 2026 at 69) and does not set the newest month. |
-| Colorado | 45 | The note's one-month lag; October 2026 on file by 33 days, November 2026 by 21. |
+| Colorado | 45 | The note's one-month lag; October 2026 on file by 33 days, November 2026 by 22. |
 | Connecticut | 45 | Monthly refresh (metadata "Update Frequency: Monthly"); October 2026 in the rows updated 2026-11-10. |
 | Florida | 45 | The note gives about one month, and August 2026 was posted at 21 days. The note also records September 2026 unpublished more than two months after it ended, which this value reports as overdue. A fetch on December 3 found none of September, October and November 2026; the workbook last modified on December 10 has all three, so November took at most 10 days. |
 | Georgia | 190 | Quarterly: the model refreshed 2026-11-02 added April to June 2026, 125 days after June. July waits for September, about 186 days. |

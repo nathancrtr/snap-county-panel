@@ -150,18 +150,19 @@ Found while building, beyond sections 1-7:
   prints 49,262 non-PA cases, where 54,987 less 5,724 gives 49,263, and so does the
   statewide 289,569 less the others. The cells are null with `source_defect`; the total,
   the PA cell and the statewide row are kept. The parser compares the two ways of working
-  out the cell each time and refuses the sheet if they part. If CDHS corrects a cell the
-  parser reads the correction with no change here.
+  out the cell each time and refuses the sheet if they part. If CDHS corrects the cell, or
+  the totals, the parser reads the correction with no change here.
 - **CDHS revises the month it has just posted.** October 2026 was 551,941 persons and
   306,936 cases in the workbook archived 2026-12-03 and is 569,614 and 314,824 in the one
   archived 2026-12-22 (3.2 and 2.6 percent more; 62 of 64 counties changed). September 2026
   changed too, by 3 persons fewer and 103 cases fewer statewide, and its issuance fell from
   $117,914,841 to $114,461,555. January to August 2026 did not change.
 - `-` appears in the public assistance cases and clients columns for San Juan (2025-01,
-  2025-09, 2025-12, 2026-01, 2026-09) and Hinsdale (2025-01). The county's total equals its
+  2025-09, 2025-12, 2026-01) and Hinsdale (2025-01). The county's total equals its
   non-PA figure each time, so it reads as zero, but it is stored as null with flag
   `not_reported`, as FNA `--` is. The same two counties print `0` in those columns in
-  22 other county-months (San Juan 19, Hinsdale 3), so the dash is a second way the
+  24 other county-months (San Juan 21, Hinsdale 3; San Juan's September 2026 was a dash in
+  the workbook of 2026-12-03 and is a 0 in that of 2026-12-22), so the dash is a second way the
   file writes an empty public assistance group. A dash in any other column raises.
 - PA plus non-PA equals the total for every county-month and every statewide row, but for
   Denver's two cells above.

@@ -243,6 +243,18 @@ def test_denver_corrected_is_read_as_printed():
     assert _rec(rows, "households_non_pa", "2026-11") == (49263, ())
 
 
+def test_denver_right_once_the_totals_agree():
+    # Denver's clients D18 and the statewide D66 and F66 raised by the 100: 83,995 is then right.
+    rows = _caseload(_edited(DENVER, {("1026", "D18"): 93355, ("1026", "D66"): 569714, ("1026", "F66"): 525570}), 2026)
+    assert _rec(rows, "persons_non_pa", "2026-10") == (83995, ())
+    assert _rec(rows, "persons", "2026-10") == (93355, ())
+
+
+def test_named_cell_leaves_the_other_statewide_checks_on():
+    with pytest.raises(ParseError, match="STATEWIDE TOTAL persons 569615 differs from the county sum 569614"):
+        _caseload(_edited(DENVER, {("1026", "D66"): 569615}), 2026)
+
+
 def test_denver_changed_to_another_wrong_value_is_refused():
     with pytest.raises(ParseError, match="persons_non_pa 525470 differs from the county sum 525569"):
         _caseload(_edited(DENVER, {("1026", "F18"): 83994}), 2026)

@@ -364,8 +364,10 @@ they count. In the renewals
 report Alpine's October 2025 row prints Amador's, and Sacramento's rows in the
 March 2025 and March 2026 reports print Ventura's (the June 2025, November
 2024 and November 2025 cohorts), and Merced's and Contra Costa's rows in five
-reports print tens of times their usual counts. Those rows are empty, flagged
-`source_defect`, as is the state's own row of each. Other rows that repeat the same county's
+reports print tens of times their usual counts, and Glenn's in September 2026
+prints zeros. Those counts are empty, flagged `source_defect`, as are the same
+counts of the state's own row; the days to approve in four of the five
+inflated rows are at their usual size and are kept. Other rows that repeat the same county's
 row of another month are kept as printed, and the state's note lists them.
 
 **Colorado** matches FNA to within 0.1 percent apart from November 2025, the
