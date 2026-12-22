@@ -21,7 +21,7 @@ def _site(root: Path, no_page: dict | None) -> None:
     site = root / "data" / "site"
     (site / "states").mkdir(parents=True)
     manifest = {"built_from": {"fns_data_as_of": "2026-11-13", "panel_sha256": "ab" * 32},
-                "downloads": {"panel.parquet": {"bytes": 2_700_000}, "fetch_log.jsonl": {"bytes": 3_400_000}}, "unit_rows": 1234}
+                "downloads": {"panel.parquet": {"bytes": 2_700_000}, "panel-csv.zip": {"bytes": 7_300_000}, "fetch_log.jsonl": {"bytes": 3_400_000}}, "unit_rows": 1234}
     if no_page is not None:
         manifest["no_page"] = no_page
     (site / "manifest.json").write_text(json.dumps(manifest))
@@ -52,11 +52,12 @@ def test_the_notes_count_and_name_a_panel_state_with_no_page(tmp_path):
     # Two state files and Georgia: three states with county data, two of them on the page.
     assert ("A dated snapshot of the SNAP County Panel: 3 states with county data, and FNA's state totals for all 51 "
             "jurisdictions (data as of 2026-11-13). The page has 2 of the states, 168 units and 1,234 unit-month rows on its "
-            "measures; Georgia (159 counties, households and benefit dollars) is in `panel.parquet` and has no page, because "
+            "measures; Georgia (159 counties, households and benefit dollars) is in the downloads and has no page, because "
             "its source has no count of persons.") in notes
     table = [line for line in notes.splitlines() if line.startswith("| ") and "`" in line]
-    assert table == ["| Alabama | `al` | 68 | 2026-07 |", "| Georgia | `ga` | 159 | 2026-06 (in `panel.parquet` only; no page) |",
+    assert table == ["| Alabama | `al` | 68 | 2026-07 |", "| Georgia | `ga` | 159 | 2026-06 (in the downloads; no page) |",
                      "| Iowa | `ia` | 100 | 2026-08 |"]
+    assert "- `panel-csv.zip` (7.3 MB): the same rows as CSV for a spreadsheet" in notes
     assert out.startswith("notes: 2 states with a page and 1 without (ga), 168 units")
 
 

@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY22-23.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY22-23.xlsx",
+  "raw_sha256": "67358c07a9622ad1946031466e3212b3e09f5cedb682df7522e8d515e2d40bc3",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "2ddbe56add58c86b614da10a3a0e1ab98b34d70c6563e9e0bbfba6365758f0b5",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2022-08 and 2022-09 and 2022-11 and 2023-01; sheet Data_External rows 1-5 plus the rows dated 2022-08-01 and 2022-09-01 and 2022-11-01 and 2023-01-01 (Colusa's, Shasta's, Tuolumne's, Madera's and Stanislaus's denials, some counted twice, and Madera's January applications) (236 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

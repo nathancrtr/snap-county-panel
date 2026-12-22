@@ -268,12 +268,14 @@ function buildHome(ctx, { nat, manifest }, main) {
   // Getting the data.
   // The sentences are the data's (`home.data`); the citation and the license are the footer's.
   const dl = manifest?.downloads ?? {};
+  const size = (file) => (dl[file] ? ` (${fmtBytes(dl[file].bytes)}).` : ".");
   const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: linking.href(METHODS), "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
   const data = h("section", { class: "sec getdata", id: "data" },
     h("h2", {}, "Get the data"),
     h("p", {}, home.data.sentence, " ",
-      h("a", { href: `${DATA}panel.parquet`, download: "" }, home.data.download), dl["panel.parquet"] ? ` (${fmtBytes(dl["panel.parquet"].bytes)}).` : "."),
+      h("a", { href: `${DATA}panel.parquet`, download: "" }, home.data.download), size("panel.parquet")),
     h("pre", {}, h("code", {}, ["import polars as pl", "panel = pl.read_parquet(\"panel.parquet\")", "panel.filter(pl.col(\"measure\") == \"persons\")"].join("\n"))),
+    h("p", {}, home.data.csv.sentence, " ", h("a", { href: `${DATA}panel-csv.zip`, download: "" }, home.data.csv.download), size("panel-csv.zip")),
     h("p", {}, home.data.guide.map((g, i) => [i ? " " : null, h("a", { href: guideHref[g.file] }, g.link), ` ${g.rest}`])));
 
   put(main, 

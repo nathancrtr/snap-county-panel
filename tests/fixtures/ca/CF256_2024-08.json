@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF256%20May%202024%20and%20Ongoing.xlsx",
+  "raw_sha256": "840837c109112d866ab48e54dd950e8b53bf4d49f0432a959cbc370e15dfc23d",
+  "fetch_date": "2026-12-03",
+  "fixture_sha256": "8d0271e403cf1dfa53a01a25dbb89e1b823b711a28e6b09fa014352c71580bd5",
+  "trimmed": "sheet Data_External rows 1-6 plus the rows dated 2024-08-01 (Plumas's dollars, about a tenth of its usual) (59 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

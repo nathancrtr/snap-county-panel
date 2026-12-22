@@ -56,7 +56,7 @@ uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
 uv run python scripts/compare_fns_county.py [st ...]   # each state's county counts against FNA's January and July county file (needs parse fns-county and build); prints the counties persistently more than 10 percent off; writes nothing
 uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/; needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
-uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
@@ -349,9 +349,10 @@ state's applications and closures (*Decision (2026-12-21)*).
   `parse/ca.py`), a county row nulled as a copied row carries `partial_month`
   on that row and the Statewide row only, so the state's month is not summed,
   compared or drawn and the other counties keep their month (decided
-  2026-12-08). Louisiana's February 2026 benefit dollars, misprinted for 27
-  parishes and Other, carry it on those rows only: the printed STATE TOTALS is
-  right and is kept (decided 2026-12-22).
+  2026-12-08). A CF 256 row whose dollars alone are misprinted carries it the
+  same way, on those dollars only (decided 2026-12-22). Louisiana's February
+  2026 benefit dollars, misprinted for 27 parishes and Other, carry it on those
+  rows only: the printed STATE TOTALS is right and is kept (decided 2026-12-22).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).

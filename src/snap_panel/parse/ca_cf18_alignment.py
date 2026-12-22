@@ -20,7 +20,7 @@ The rows left out are those that cannot tell: a null on either side, a count und
 MIN_APPLICATIONS, a Cell 37 equal to the row before's, which is one row printed
 twice, and a county's rows from the month CANNOT_PLACE names.
 
-Measured 2026-12-22 over July 2024 to September 2026: the largest excess in 1,271 windows
+Measured 2026-12-22 over July 2024 to September 2026: the largest excess in 1,264 windows
 is 0.125 (Mariposa, November 2024 to February 2025). A window of three comes within 0.03 of
 refusing Del Norte's rows of August to October 2024, which are 165 to 186 applications each.
 

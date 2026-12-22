@@ -191,12 +191,19 @@ fails, and refuses a version with no section in `CHANGELOG.md`; the notes
 open with that section. Like the deploy, it also refuses a `manifest.json`
 whose `links` do not name the code repository at HEAD and the archive at
 the commit HEAD pins, so the released manifest's methods link opens the
-methods of the commit the release is of. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
+methods of the commit the release is of. Assets: `panel.parquet`, `panel-csv.zip`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
 latest month, the states with no page (`manifest.json` `no_page`, Georgia)
 counted and listed beside those with one. Cut one when a month closes for most states or when a
 correction changes published numbers, not on the weekly fetch.
+
+`panel-csv.zip` is the whole panel for a reader with a spreadsheet and no
+Parquet reader: one CSV per state and one for FNA's totals (decided 2026-12-22,
+issue #20). One CSV of everything would be about 140 MB, and its 988,932 rows are
+close to the 1,048,576 a worksheet holds. `site data` writes it on a full build
+(`site/csv_zip.py`) and refuses a state whose file would pass that limit.
+California's is the longest, 275,648 rows.
 
 ### Zenodo (planned 2026-11-03; both records published for release 2026.12.17)
 
@@ -218,8 +225,8 @@ to the latest version. It needs the repository public.
   to `related_identifiers`.
 - **The data: a Dataset record, uploaded by us.** Because the integration
   leaves the attachments out, each release's files (`panel.parquet`,
-  `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
-  `SHA256SUMS`, about 31 MB) go up as a new version of one Dataset record,
+  `panel-csv.zip`, `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
+  `SHA256SUMS`, about 50 MB) go up as a new version of one Dataset record,
   by hand or through Zenodo's REST API, with the release's version and date,
   CC BY 4.0, and a related identifier pointing to the GitHub release. A
   record holds up to 50 GB and 100 files

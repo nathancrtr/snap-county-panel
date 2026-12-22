@@ -213,7 +213,8 @@ one link away.
   cell. Every month table links the archived file each month was read
   from (in its note, once, where one file holds every month), every table
   downloads as CSV, and the home page's *Get the data*
-  gives the Parquet, the dictionary, the methods note and the fetch log.
+  gives the Parquet, the same rows as CSV, the dictionary, the methods note
+  and the fetch log.
 
 Provenance is what distinguishes this site from the existing trackers
 (FRAC's, `frac-tracker`, is national and state, January 2025 on, graphs and a table; KFF's,
@@ -675,6 +676,14 @@ Carolina's timeliness.
   computes nothing.
 - **Gaps.** A null or flagged-out month is a gap, never zero and never
   bridged. Its note shows in words in the panel's table.
+- **A wrong figure in one line.** Where the source's own figure is wrong
+  (`source_defect`) for some of a chart's lines and the month is otherwise
+  whole, only those lines have the gap and the others are drawn. The month's
+  note in the table names the line, and the chart's own note says why there is a
+  gap (`panel_short`), or else the sentence above the table does (decided 2026-12-22, for California's
+  denials of July 2026, twelve months after the baseline, whose applications and
+  approvals are sound). A stacked chart still drops the month, since its
+  height is the sum, and so does a partial month, since every line is short.
 - **Partial months.** A month some counties did not report is not drawn
   statewide, since the statewide figure is the sum of those that did; the
   table names the months and the missing counties. A month whose one
@@ -743,7 +752,8 @@ Carolina's timeliness.
 1. **Applications, approved and denied** (CF 296). Three lines from July
    2025: applications received in gray, approved and denied in two blues.
    The months before are partial (Alameda did not report from May 2024 to
-   June 2025) and are not drawn; the note says so. The table adds the
+   June 2025) and are not drawn; the note says so. Denied has a gap in July
+   2026, when Imperial County's denials are on the wrong lines. The table adds the
    approval rate (approved over approved plus denied) and the procedural
    share of denials.
 2. **Entries and exits** (CF 296). Cases added and cases discontinued, two
@@ -1014,7 +1024,8 @@ not drawn in the two months in which a county's row is a copy."
     partial month, `segment` (the page's labels: months before a break at
     or before July 2025 are `before_series_break` and not drawn, months
     from a later break `after_series_break`). A row that is not drawn has every value
-    null and keeps its flags, so the page's note can name it. Every value
+    null and keeps its flags, so the page's note can name it. A row of a `lines`
+    panel can be drawn with a null value for a line whose figure is wrong at the source. Every value
     key and flag has a gloss in `dictionary.json` or the build refuses it.
   - `units/<st>/<code>.json`, the code being the id after the colon
     (`il:053` is `units/il/053.json`): the unit's panel rows for the
@@ -1221,7 +1232,8 @@ not drawn in the two months in which a county's row is a copy."
       the source names it), `note` (25 words or fewer, `panel_short` in
       `state-notes.yaml`) with `note_anchor`, the id of the paragraph of
       the state's notes section it shortens, `row_notes` (each period's
-      flags in words), `not_drawn` (which periods are not drawn and
+      flags in words, with the lines left out in parentheses where the others
+      are drawn), `not_drawn` (which periods are not drawn and
       why) and `marks` (each run of months the chart marks: `from`, `to`
       and `label`). The rows stay in `mechanism`.
     - `units/<st>/<code>.json` gains `page`: `title` (the row's own name
@@ -1298,7 +1310,7 @@ not drawn in the two months in which a county's row is a copy."
       rows are FNA's (`fna_rows`), states' own statewide figures
       (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of
       them without a value), with `sentence`, `download` (the link's
-      words) and `guide`, the three sentences that link the dictionary,
+      words), `csv` (the `sentence` and `download` of `panel-csv.zip`) and `guide`, the three sentences that link the dictionary,
       the methods note and the fetch log (`file`, `link`, `rest`); `states_caption`, the note above the
       table, and `dash_note`, printed under it with `difference_note`;
       `band`, the shutdown's dates for the country's chart; and `fna_source`,
@@ -1427,7 +1439,9 @@ not drawn in the two months in which a county's row is a copy."
   `scripts/deploy-site.sh` uploads a build only when
   `data/site/built-from.json` names HEAD); the published Parquet is the same `panel.parquet` the JSON was
   built from, with its hash in every footer. A full `site data` copies it
-  and `fetch_log.jsonl` into `data/site/` and lists both in the manifest
+  and `fetch_log.jsonl` into `data/site/`, writes the panel as CSV beside
+  them (`panel-csv.zip`, one file per state, decided 2026-12-22;
+  `site/csv_zip.py`) and lists all three in the manifest
   under `downloads` with bytes and hash, and the page links those copies
   (the footer's hash is the link), so a deploy is `site/` and `data/site/`
   and nothing else (decided 2026-10-29). A release (`scripts/release.sh`,

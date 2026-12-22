@@ -36,6 +36,7 @@ CONTACT = "nathan@snapcountypanel.org"
 DATA = "/data/site/"
 DOWNLOADS = (  # (file, schema.org encodingFormat)
     ("panel.parquet", "application/vnd.apache.parquet"),
+    ("panel-csv.zip", "application/zip"),
     ("dictionary.json", "application/json"),
     ("fetch_log.jsonl", "application/jsonl"),
 )
@@ -223,13 +224,14 @@ def main_html(national: dict, manifest: dict, cff: dict) -> str:
     out.append("</section>")
 
     d = home["data"]
-    dl = (manifest.get("downloads") or {}).get("panel.parquet")
-    size = f" ({fmt_bytes(dl['bytes'])})." if dl else "."
+    held = manifest.get("downloads") or {}
+    size = lambda f: f" ({fmt_bytes(held[f]['bytes'])})." if f in held else "."
     guide_href = {"dictionary.json": f"{DATA}dictionary.json", "methods": methods_href(manifest, cff),
                   "fetch_log.jsonl": f"{DATA}fetch_log.jsonl"}
     guide = " ".join(f'<a href="{_e(guide_href[g["file"]])}">{_e(g["link"])}</a> {_e(g["rest"])}' for g in d["guide"])
     out += ['<section class="sec getdata" id="data"><h2>Get the data</h2>',
-            f'<p>{_e(d["sentence"])} <a href="{DATA}panel.parquet" download>{_e(d["download"])}</a>{size}</p>',
+            f'<p>{_e(d["sentence"])} <a href="{DATA}panel.parquet" download>{_e(d["download"])}</a>{size("panel.parquet")}</p>',
+            f'<p>{_e(d["csv"]["sentence"])} <a href="{DATA}panel-csv.zip" download>{_e(d["csv"]["download"])}</a>{size("panel-csv.zip")}</p>',
             f"<p>{guide}</p>",
             "</section>"]
     return "\n".join(out)
