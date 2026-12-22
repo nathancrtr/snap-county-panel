@@ -387,20 +387,27 @@ def test_denials_printed_one_item_down_are_null(wrong_items):
     assert _one(del_norte, "ca:state", "applications_approved", "2023-09").value == 115759  # K65
 
 
-def test_denials_counted_twice_are_null_and_the_procedural_ones_kept(fy2425):
+def test_denials_counted_twice_are_null_and_sound_procedural_ones_kept(fy2425):
     # In each row Item 3 (AF) = approved (K) + 2.b.1 (T) + withdrawn (AC), and Item 2 (J) is higher by 2.b.2 (W).
+    # W is the procedural denials and is kept, but for Tuolumne's and Stanislaus's of 2022, where it is the ineligible ones.
     doubled = {"applications_disposed", "denials", "denials_ineligible"}
+    all_wrong = doubled | {"denials_procedural"}
+    # Siskiyou April 2022, row 53: AF 323 = 203 + 112 + 8 withdrawn (AC is "*"), J 399, W 76. Q is "*", which stays suppressed.
+    april = _fixture("CF296FY21-22_2022-04.xlsx")
+    assert _defects(april, "2022-04") == {"ca:47": doubled - {"denials"}, "ca:state": doubled}
+    assert _one(april, "ca:47", "denials", "2022-04").flags == ("suppressed",)
+    assert _one(april, "ca:47", "denials_procedural", "2022-04").value == 76
     fy2223 = _fixture("CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx")
     # August 2022: Colusa row 12, AF 134 = 87 + 41 + 6, J 166, W 32; Shasta row 51, AF 1,757 = 907 + 808 + 42, J 2,401, W 644.
     assert _defects(fy2223, "2022-08") == {"ca:06": doubled, "ca:45": doubled, "ca:state": doubled}
     # September 2022: Tuolumne row 120, AF 373 = 203 + 146 + 24, J 421, W 48. Shasta's row 110 (T 786) is kept.
-    assert _defects(fy2223, "2022-09") == {"ca:55": doubled, "ca:state": doubled}
+    assert _defects(fy2223, "2022-09") == {"ca:55": all_wrong, "ca:state": all_wrong}
     assert _one(fy2223, "ca:45", "denials_ineligible", "2022-09").value == 786
     # November 2022: Madera row 144, AF 1,057 = 634 + 330 + 93, J 1,244, W 187; Stanislaus row 174,
     # AF 3,734 = 1,952 + 1,607 + 175, J 4,302, W 568.
-    assert _defects(fy2223, "2022-11") == {"ca:20": doubled, "ca:50": doubled, "ca:state": doubled}
-    kept = [_one(fy2223, u, "denials_procedural", m).value for u, m in (("ca:06", "2022-08"), ("ca:45", "2022-08"), ("ca:55", "2022-09"), ("ca:20", "2022-11"), ("ca:50", "2022-11"))]
-    assert kept == [32, 644, 48, 187, 568]
+    assert _defects(fy2223, "2022-11") == {"ca:20": doubled, "ca:50": all_wrong, "ca:state": all_wrong}
+    kept = [_one(fy2223, u, "denials_procedural", m).value for u, m in (("ca:06", "2022-08"), ("ca:45", "2022-08"), ("ca:20", "2022-11"))]
+    assert kept == [32, 644, 187]
     assert _one(fy2223, "ca:state", "applications", "2022-08").value == 280086  # H6
     # Stanislaus December 2023, row 56: AF 3,080 = 1,720 + 1,213 + 147, J 3,795, W 715. The Statewide J6 is "*".
     fy2324 = _fixture("CF296FY23-24_2023-12.xlsx")

@@ -57,9 +57,9 @@ is taken up on purpose.
 
 Three more county rows print only their dollars wrong, and CF256_DEFECT_DOLLARS
 names them: the state-funded dollars (Item 10b) of Tulare's July 2024 and Marin's
-October 2024 have a zero too many, and the federal dollars (Item 10a) of Plumas's
-August 2024 are about a tenth of its usual. The wrong part and `benefits_usd`, and
-the Statewide row's, are null with `source_defect` and `partial_month`; every other
+October 2024 have a zero too many, and Plumas's August 2024 prints about a tenth of
+its usual federal dollars (Item 10a) and September's state-funded ones. The wrong
+parts and `benefits_usd`, and the Statewide row's, are null with `source_defect` and `partial_month`; every other
 measure of the rows is kept (decided 2026-12-22).
 
 Each data sheet read (CF 256, the dashboard's `Monthly`) refuses a county
@@ -169,21 +169,22 @@ CF256_DEFECT_ROWS: dict[tuple[str, str], tuple[int, ...]] = {
     # and 0 persons for November, and the CF 256's December has 127,054 persons against 127,309.
     ("54", "2025-11"): (19327, 46286, 43334, 81023, 24625397, 24465194, 160203),
 }
-# County rows with one part of their dollars printed wrong, by county code and month: Cells 38 to
-# 40 as printed (CF256_DOLLAR_CELLS), and the part that is wrong, federal (Item 10a) or
-# state-funded (10b). Item 10, their sum, is wrong with it, so both are null with DEFECT_FLAG in
+# County rows with their dollars printed wrong, by county code and month: Cells 38 to 40 as
+# printed (CF256_DOLLAR_CELLS), and the parts that are wrong, federal (Item 10a), state-funded
+# (10b) or both. Item 10, their sum, is wrong with them, so it and they are null with DEFECT_FLAG in
 # the row and in that month's Statewide row (decided 2026-12-22). Both rows carry PARTIAL_FLAG on
-# those two measures, so the state's dollars are not summed without the county or compared with
-# FNA; the other part, persons and households are kept. A named row printing other values raises.
+# those measures, so the state's dollars are not summed without the county or compared with
+# FNA; a sound part, persons and households are kept. A named row printing other values raises.
 CF256_DOLLAR_CELLS = (38, 39, 40)
-CF256_DEFECT_DOLLARS: dict[tuple[str, str], tuple[tuple[int, ...], str]] = {
+CF256_DEFECT_DOLLARS: dict[tuple[str, str], tuple[tuple[int, ...], tuple[str, ...]]] = {
     # Tulare, July 2024: $1,438,010 against $141,469 in June and $146,393 in August.
-    ("54", "2024-07"): ((26067433, 24629423, 1438010), "benefits_usd_state"),
+    ("54", "2024-07"): ((26067433, 24629423, 1438010), ("benefits_usd_state",)),
     # Marin, October 2024: $944,500 against $88,805 in September and $90,797 in November.
-    ("21", "2024-10"): ((4121437, 3176937, 944500), "benefits_usd_state"),
-    # Plumas, August 2024: $43,067 against $394,990 in July and $403,067 in September. The
-    # dashboard prints $369,648 in all for August. Its other cells equal September's and are kept.
-    ("32", "2024-08"): ((44659, 43067, 1592), "benefits_usd_federal"),
+    ("21", "2024-10"): ((4121437, 3176937, 944500), ("benefits_usd_state",)),
+    # Plumas, August 2024: $43,067 of federal dollars against $394,990 in July and $403,067 in
+    # September, and September's $1,592 of state-funded ones. The dashboard prints $368,591 and
+    # $1,057 for August. The row's other cells equal September's and are kept.
+    ("32", "2024-08"): ((44659, 43067, 1592), ("benefits_usd_federal", "benefits_usd_state")),
 }
 # What each named row copies: (code, month) -> (the month whose row it repeats, the cells it
 # prints multiplied, and by how much). The parse refuses a sheet that holds both months where the
@@ -243,8 +244,8 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
     units = _Units(county_codes_path)
     defect_months = {m for _, m in CF256_DEFECT_ROWS}
     state_dollars: dict[str, set[str]] = defaultdict(set)  # month -> the Statewide dollars built from a wrong cell
-    for (_, m), (_, part) in CF256_DEFECT_DOLLARS.items():
-        state_dollars[m].update(("benefits_usd", part))
+    for (_, m), (_, parts) in CF256_DEFECT_DOLLARS.items():
+        state_dollars[m].update(("benefits_usd", *parts))
     codes_by_month: dict[str, list[str]] = defaultdict(list)
     printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
@@ -272,7 +273,7 @@ def parse_cf256_sheet(rows: list[tuple], *, vintage: str, raw_sha256: str, count
         if defect is not None or (code == STATE_CODE and month in defect_months):
             null_measures = tuple(CF256_MEASURES)
         elif dollars is not None:
-            null_measures = ("benefits_usd", dollars[1])
+            null_measures = ("benefits_usd", *dollars[1])
         elif code == STATE_CODE and month in state_dollars:
             null_measures = tuple(state_dollars[month])
         cells: dict[int, int | None] = {}

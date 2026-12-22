@@ -6,7 +6,7 @@ Kelsey Pukelis's *Supplemental Nutrition Assistance Program COVID-19 Policy and 
 
 **No median or percentile rests on differences in fewer than 10 months.** With the panel's values public, a percent difference in one month gives her count, and a median over two or three months nearly does. So a share is printed only over at least 10 pairs, and a median or percentile that is not zero only when at least 10 pairs differ and they fall in at least 10 different months; otherwise the cell reads "fewer than 10 months". A unit is named only where at least 10 of its months differ, with its median to a whole percent. Every other difference is counted by state, measure and month, never by unit, and a month's counts are printed only where at least 10 units are compared.
 
-Computed 2026-12-22 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `1ee206f8a35146fb`).
+Computed 2026-12-22 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `73a45fb9d150900a`).
 
 **In brief.** 23 states share pairs with her file. Persons or households are compared in 22 of them, and in 17 every pair of persons and households is equal (al, az, co, fl, ks, ma, mi, mo, mt, nc, nj, ny, pa, tn, tx, va, wi).
 
@@ -26,10 +26,10 @@ Shares are of pairs, in percent, each over every pair, so a pair that is exactly
 | az | persons_children | 14 | 2023-01 to 2024-05 | 238 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 238 | 100.0 | 14 of 15 |
 | ca | applications | 58 | 2020-07 to 2024-02 | 2423 | 99.2 | 99.6 | 100.0 | 0.0 | 0.0 | 2425 | 99.9 | 58 of 58 |
 | ca | applications_approved | 57 | 2020-07 to 2024-02 | 2366 | 99.5 | 99.6 | 99.7 | 0.0 | 0.0 | 2383 | 99.3 | 57 of 58 |
-| ca | applications_disposed | 58 | 2020-07 to 2024-02 | 2411 | 99.5 | 99.8 | 99.8 | 0.0 | 0.0 | 2421 | 99.6 | 58 of 58 |
+| ca | applications_disposed | 58 | 2020-07 to 2024-02 | 2410 | 99.5 | 99.8 | 99.8 | 0.0 | 0.0 | 2421 | 99.5 | 58 of 58 |
 | ca | denials | 58 | 2020-07 to 2024-02 | 2096 | 2.7 | 2.7 | 3.2 | 11.5 | 30.1 | 2447 | 85.7 | 58 of 58 |
-| ca | denials_ineligible | 58 | 2020-07 to 2024-02 | 2168 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2177 | 99.6 | 58 of 58 |
-| ca | denials_procedural | 58 | 2020-07 to 2024-02 | 2145 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2148 | 99.9 | 58 of 58 |
+| ca | denials_ineligible | 58 | 2020-07 to 2024-02 | 2167 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2177 | 99.5 | 58 of 58 |
+| ca | denials_procedural | 58 | 2020-07 to 2024-02 | 2143 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2148 | 99.8 | 58 of 58 |
 | co | applications | 49 | 2024-01 to 2024-05 | 217 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 217 | 100.0 | 49 of 49 |
 | co | benefits_usd | 64 | 2024-01 to 2024-05 | 320 | 88.8 | 100.0 | 100.0 | 0.0 | fewer than 10 months | 320 | 100.0 | 64 of 64 |
 | co | households | 64 | 2024-01 to 2024-05 | 320 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 320 | 100.0 | 64 of 64 |

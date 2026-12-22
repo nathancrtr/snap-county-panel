@@ -89,12 +89,12 @@ of the named row is null with `source_defect`, and so is every measure of that
 month's Statewide row, which CDSS sums from the county rows. A named row
 printing other values raises, so a corrected re-release is taken up on purpose.
 
-Eighteen county rows print a few items wrong, and DEFECT_CELLS
+Nineteen county rows print a few items wrong, and DEFECT_CELLS
 names the items: three counts of federal persons, San Diego's recertifications in
 May 2026 and its caseload brought forward in July 2023, Madera's applications in
 January 2023, four rows whose denials are one item down (Imperial July 2026,
-Tehama October 2021, Del Norte September 2023 and Siskiyou May 2025), and eight
-that count their procedural denials twice (August 2022 to June 2025). Those measures are null with
+Tehama October 2021, Del Norte September 2023 and Siskiyou May 2025), and nine
+that count some denials twice (April 2022 to June 2025). Those measures are null with
 `source_defect` in the county's row and in that month's Statewide row, and the
 rest of both rows is kept (decided 2026-12-22). A named item printing another
 value raises.
@@ -198,9 +198,12 @@ DEFECT_ROWS: dict[tuple[str, str], tuple[int, int]] = {  # (county code, month) 
 # 2.b.2 (procedural) those for ineligibility and 2.b.3 (over 30 days) the procedural ones, so
 # 2.b.1 = 2.b.2 + 2.b.3, and Items 2.b and 2, added up from them, are too high.
 #
-# "Doubled" rows print all the denials in Item 2.b.1 too, with 2.b.2 and 2.b.3 in their places, so
-# Items 2.b and 2 count the procedural ones twice. In each, Item 3 (the applications disposed of,
-# by speed of service) equals those approved (2.a), 2.b.1 and those withdrawn (2.c).
+# "Doubled" rows print all the denials in Item 2.b.1 too, so Items 2.b and 2 count 2.b.2 twice. In
+# each, Item 3 (the applications disposed of, by speed of service) equals those approved (2.a),
+# 2.b.1 and those withdrawn (2.c). In seven, 2.b.2 is the procedural denials, at the county's usual
+# size, and is kept. In Tuolumne's and Stanislaus's 2022 rows it is the ineligible ones, one item
+# down as in the moved rows (48 and 568, where their procedural denials are usually about 85 and
+# 1,260), and is null too. 2.b.3 is at its usual size in all of them.
 DEFECT_CELLS: dict[tuple[str, str], dict[str, int | str]] = {
     # Siskiyou, federal persons: 8,545 in November and 8,473 in January, with 5,176 cases open.
     ("47", "2022-12"): {"persons_federal_cases": 88576},
@@ -221,12 +224,13 @@ DEFECT_CELLS: dict[tuple[str, str], dict[str, int | str]] = {
     ("52", "2021-10"): {"applications_disposed": 539, "denials": 247, "denials_ineligible": 218, "denials_procedural": 29, "denials_over_30d": 189},
     ("08", "2023-09"): {"applications_disposed": 179, "denials": "*", "denials_ineligible": 45, "denials_procedural": 17, "denials_over_30d": 28},
     ("47", "2025-05"): {"applications_disposed": 282, "denials": 94, "denials_ineligible": 72, "denials_procedural": 22, "denials_over_30d": 50},
-    # Doubled: Colusa, Shasta, Tuolumne, Madera, Stanislaus twice and Siskiyou twice.
+    # Doubled: Siskiyou, Colusa, Shasta, Tuolumne, Madera, Stanislaus twice and Siskiyou twice.
+    ("47", "2022-04"): {"applications_disposed": 399, "denials": "*", "denials_ineligible": 112},
     ("06", "2022-08"): {"applications_disposed": 166, "denials": 73, "denials_ineligible": 41},
     ("45", "2022-08"): {"applications_disposed": 2401, "denials": 1452, "denials_ineligible": 808},
-    ("55", "2022-09"): {"applications_disposed": 421, "denials": 194, "denials_ineligible": 146},
+    ("55", "2022-09"): {"applications_disposed": 421, "denials": 194, "denials_ineligible": 146, "denials_procedural": 48},
     ("20", "2022-11"): {"applications_disposed": 1244, "denials": 517, "denials_ineligible": 330},
-    ("50", "2022-11"): {"applications_disposed": 4302, "denials": 2175, "denials_ineligible": 1607},
+    ("50", "2022-11"): {"applications_disposed": 4302, "denials": 2175, "denials_ineligible": 1607, "denials_procedural": 568},
     ("50", "2023-12"): {"applications_disposed": 3795, "denials": 1928, "denials_ineligible": 1213},
     ("47", "2025-02"): {"applications_disposed": 407, "denials": 207, "denials_ineligible": 112},
     ("47", "2025-06"): {"applications_disposed": 308, "denials": 136, "denials_ineligible": 85},
