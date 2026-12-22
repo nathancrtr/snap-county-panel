@@ -296,6 +296,7 @@ def test_california_july_2026_draws_applications_and_approvals_without_denials(b
                              "denials_procedural": None, "approval_rate_pct": None, "procedural_denial_share_pct": None}
 
 
+@real
 def test_california_july_2026_says_which_figure_is_wrong(real_site):
     panel = next(p for p in real_site["states/ca.json"]["flows"]["panels"] if p["id"] == "ca_applications")
     assert panel["row_notes"]["2026-07"] == ["The source's own figure is wrong (Denied)"]
