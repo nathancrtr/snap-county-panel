@@ -508,8 +508,8 @@ Coupee, St. Landry, Tangipahoa and Vermilion print `0 0 0 0 0 0 0 0 0 - -` for N
 are null with `source_defect`. STATE TOTALS adds the rows as printed. November 2024's, 23,206
 applications, leaves out parishes that hold about 18 percent of the state's in the months beside
 it, so the state's nine columns are null for that month. June 2025's, 36,817, leaves out about 50
-and is kept as printed. The page's applications chart starts in January 2025 and draws neither
-defect.
+and is kept as printed. The page's applications chart starts in January 2025, so it does not draw
+November 2024; its June 2025 point is the printed total, about 50 short.
 
 `SLIPPED_ROWS` and `ZERO_ROWS` in `parse/la.py` name the cells. If LDH corrects a page, or prints
 another parish as zero in every column, the parse stops.
@@ -522,4 +522,4 @@ and in St. Helena 0.59 to 0.60, and households are as low; no other parish is mo
 from the median in all three months. In July 2025 East Feliciana has 1,420 recipients here and
 2,427 in FNA's file, with $438,835 in both. The two files may count these parishes' cases under
 different parishes; the reason is not known. The figures are kept as printed, with no flag. A share
-of population for these three parishes would be too low.
+of population for these three parishes is low beside one computed from FNA's file.
