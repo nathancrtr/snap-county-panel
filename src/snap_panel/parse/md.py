@@ -119,6 +119,16 @@ KNOWN_MISMATCHES = {("persons", "2023-09"): (681830, 681825)}
 STATE_FUNDS = {"2025-11": "November 2025 includes $2,685,524 in state funds"}
 STATE_FUNDS_FLAG = "state_funds_in_benefits"
 
+# month -> Baltimore City's participants as printed. In these two months the report divides the
+# state's participants among the jurisdictions in a way its own other tables contradict: the
+# city's persons per case fall from 1.65 to 1.59 and 1.52 and return to 1.65, most other
+# jurisdictions' rise and return, and cases, dollars and the counts by age do not move with
+# them. Which rows are right is not known, so all 24 are kept with `doubtful_value` (decided
+# 2026-12-22); State Totals, whose persons per case do not move, is not. An edition that prints
+# the city otherwise stops the parse.
+DOUBTFUL_PERSONS = {"2023-08": 144718, "2023-09": 137265}
+DOUBT_FLAG = "doubtful_value"
+
 _COUNT = re.compile(r"^\d{1,3}(,\d{3})*$")
 _DOLLARS = re.compile(r"^\$\d{1,3}(,\d{3})*\.\d\d$")
 
@@ -258,6 +268,10 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, v
                 raise ParseError(f"SFY {sfy} {measure} {month}: the 24 rows sum to {parts}, {STATE_ROW_NAME} prints {total}")
             if month < FIRST_MONTH:
                 continue
+            doubtful = measure == "persons" and month in DOUBTFUL_PERSONS
+            if doubtful and table["Baltimore City"][i] != DOUBTFUL_PERSONS[month]:
+                raise ParseError(f"SFY {sfy} {measure} {month}: Baltimore City prints {table['Baltimore City'][i]}, and DOUBTFUL_PERSONS "
+                                 f"names {DOUBTFUL_PERSONS[month]}; the month was revised")
             for name in ROW_NAMES:
                 fips = JURISDICTIONS.get(name)
                 value = table[name][i]
@@ -266,6 +280,8 @@ def parse_pages(pages: list[tuple[int, list[str]]], *, sfy: int, through: str, v
                     flags.append("state_total")
                     if parts != total:
                         flags.append("component_mismatch")
+                elif doubtful:
+                    flags.append(DOUBT_FLAG)
                 if measure == "benefits_usd":
                     if month in state_funds:
                         flags.append(STATE_FUNDS_FLAG)

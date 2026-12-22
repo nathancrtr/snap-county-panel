@@ -39,6 +39,12 @@ printed: Henderson's persons (4,059, beside 3,842 in May and 57 percent more
 households) and Montgomery's households (8,340, beside 9,446 in May and 49 percent
 more persons). The statewide row carries no flag; it moves about 2 percent, and `fns_gap`
 marks the month where it differs from FNA (docs/sources/tn.md, *In brief*).
+
+Sumner's households for February 2023 are kept as printed with `doubtful_value`, and
+so is the statewide row, which sums them (DOUBTFUL_CELLS; decided 2026-12-22): 5,374
+beside 6,267 and 6,320, with persons and dollars level, and the state's households 902
+below FNA's in that month and within 18 in the months beside it. The cell printing
+anything else stops the parse.
 """
 
 from __future__ import annotations
@@ -74,6 +80,12 @@ JUNE_2023_COUNTIES = frozenset({
 })
 
 
+DOUBT_FLAG = "doubtful_value"
+# (unit, month, measure) -> the figure as printed: kept, and in doubt. Sumner's households, and the
+# statewide row that sums them.
+DOUBTFUL_CELLS = {("tn:47165", "2023-02", "households"): 5374, (STATE_UNIT_ID, "2023-02", "households"): 415423}
+
+
 def _prev(month: str) -> str:
     y, m = int(month[:4]), int(month[5:])
     return f"{y - 1:04d}-12" if m == 1 else f"{y:04d}-{m - 1:02d}"
@@ -101,10 +113,16 @@ def _number(cell, where: str, *, dollars: bool) -> Decimal:
     return d
 
 
-def _flags(unit: str, fips: str | None, month: str) -> tuple[str, ...]:
+def _flags(unit: str, fips: str | None, month: str, measure: str, value: int) -> tuple[str, ...]:
+    doubt = ()
+    printed = DOUBTFUL_CELLS.get((unit, month, measure))
+    if printed is not None:
+        if value != printed:
+            raise ParseError(f"{unit} {measure} {month}: prints {value}, and DOUBTFUL_CELLS names {printed}; the report was corrected or changed")
+        doubt = (DOUBT_FLAG,)
     if unit == STATE_UNIT_ID:
-        return ("state_total",)
-    return ("unexplained_spike",) if month == "2023-06" and fips in JUNE_2023_COUNTIES else ()
+        return ("state_total",) + doubt
+    return (("unexplained_spike",) if month == "2023-06" and fips in JUNE_2023_COUNTIES else ()) + doubt
 
 
 def _whole(d: Decimal) -> int:
@@ -267,6 +285,7 @@ def parse_reports(
                         rev.cells[(month, older.report_month, measure)].append((unit, a, b))
         for unit, by_month in kept.values.items():
             for measure in MEASURES:
+                value = _whole(by_month[month][measure])
                 rows.append(
                     StateRow(
                         state_fips=STATE_FIPS,
@@ -275,8 +294,8 @@ def parse_reports(
                         source_unit_name=kept.names[unit],
                         month=month,
                         measure=measure,
-                        value=_whole(by_month[month][measure]),
-                        flags=_flags(unit, kept.fips[unit], month),
+                        value=value,
+                        flags=_flags(unit, kept.fips[unit], month, measure, value),
                         source_id=SOURCE_ID,
                         vintage=kept.vintage,
                         raw_sha256=kept.raw_sha256,

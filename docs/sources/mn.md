@@ -14,6 +14,30 @@ have null `county_fips` with their member counties in `crosswalk/mn.py`; the thr
 units (88, 92, 93) have null `county_fips` and no members, since they overlap county
 geography and nothing is allocated; OTHER is unit `mn:other`, inside TOTAL.
 
+**Southwest Minnesota** (decided 2026-12-22). In four stretches, cases move between Lincoln,
+Murray, Pipestone, Redwood and Rock Counties while the five and Lyon County together hold
+steady (5,561 persons in August 2025, 5,621 in September, 5,627 in October). The workbooks do
+not say why. The largest shift: Redwood goes from 1,060 persons in August 2025 to 534 in
+September, and Rock from 667 to 889; Lincoln goes from 233 in September to 99 in October.
+
+| Stretch | Counties marked |
+|---|---|
+| July to September 2023 | Lincoln, Murray, Pipestone |
+| April to June 2024 | Lincoln, Pipestone, Rock |
+| December 2024 to April 2025 | Lincoln, Murray, Pipestone, Rock |
+| September 2025 to March 2026 | Lincoln, Murray, Pipestone, Redwood, Rock |
+
+A stretch is the months in which Lincoln's or Redwood's share of the six counties' persons is
+15 percent or more under its median over the series. The counties marked are those whose persons
+moved by more than 5 percent into it; Lyon moves by about 4 at most and is not marked. A county is
+marked for the whole stretch, so Lincoln's January to March 2026 rows are marked though its share
+is back at its median. All
+three measures carry `doubtful_value` and are kept as printed (`parse/mn.py` `SHIFTED`, which
+names each count and stops the parse if a workbook prints another). July 2025, the baseline, is
+in none of the stretches. The last one runs to the newest month in the archive, when Redwood
+was at 885 and had not returned to its earlier count, so April 2026 and later need a ruling of
+their own. To compare the area across these months, sum the six counties.
+
 ## 1. Index and file discovery
 
 - Landing page: https://mn.gov/dhs/about-us/forms-resources/reports/financial-reports-and-forecasts/ , section "SNAP statewide and county level statistics" (anchor `#SNAP-county-state`, chosen from the page's "-- select one --" section selector). Still on the DHS site even though SNAP moved to the Department of Children, Youth and Families (DCYF) in 2025; the page footer says "Updated: 2016-03-09", which is stale.

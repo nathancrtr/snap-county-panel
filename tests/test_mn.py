@@ -1,5 +1,6 @@
 import io
 import json
+import statistics
 from pathlib import Path
 
 import openpyxl
@@ -8,11 +9,13 @@ import pytest
 from snap_panel import cli
 from snap_panel.crosswalk.mn import CrosswalkError, build_mn_crosswalk, fips_for_code
 from snap_panel.fetch.mn import LANDING_URL, check_import, discover_workbooks, url_for_import, workbook_year
+from snap_panel.parse import mn
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.mn import parse_archived, parse_workbook
 
 FIX = Path(__file__).parent / "fixtures" / "mn"
 COUNTIES = Path(__file__).parent / "fixtures" / "census" / "national_county2020_mn.txt"
+Y2023 = FIX / "snap-cy2023-1223v3_tcm1053-606518.xlsx"
 Y2024 = FIX / "snap-cy2024v2_tcm1053-718684.xlsx"
 Y2025 = FIX / "snap-cy2025_tcm1053-725257.xlsx"
 Y2026 = FIX / "snap-cy2026-0326_tcm1053-742429.xlsx"
@@ -78,7 +81,8 @@ def test_units_geography_and_flags(y2025):
     assert units["mn:93"] == (None, "RED LAKE INDIAN RESV") and units["mn:other"] == (None, "OTHER")
     assert "mn:20" not in units and "mn:26" not in units and "mn:81" not in units
     assert all("includes_state_funded" in r.flags for r in y2025)
-    assert all(r.flags == ("includes_state_funded",) for r in y2025 if r.source_unit_id not in ("mn:state",))
+    southwest = {"mn:41", "mn:51", "mn:59", "mn:64", "mn:67"}  # in doubt in some months, below
+    assert all(r.flags == ("includes_state_funded",) for r in y2025 if r.source_unit_id not in ("mn:state", *southwest))
     assert sorted({r.month for r in y2025}) == [f"2025-{m:02d}" for m in range(1, 13)]
     assert len(y2025) == 89 * 12 * 3
 
@@ -184,3 +188,30 @@ def test_cli_has_mn():
         with pytest.raises(SystemExit) as e:
             cli.main(argv)
         assert e.value.code == 0
+
+
+def test_months_when_cases_move_between_southwest_counties_are_in_doubt(y2025, y2026):
+    rows = [*_parse(Y2023), *_parse(Y2024), *y2025, *y2026]
+    six = {"mn:41": "LINCOLN", "mn:42": "LYON", "mn:51": "MURRAY", "mn:59": "PIPESTONE", "mn:64": "REDWOOD", "mn:67": "ROCK"}
+    people = {(r.source_unit_id, r.month): r.value for r in rows if r.measure == "persons" and r.source_unit_id in six}
+    months = sorted({m for _, m in people})
+    # The sheets of September 2025: LINCOLN 233, REDWOOD 534, ROCK 889; and of August: 218, 1,060, 667.
+    assert [people[u, m] for m in ("2025-08", "2025-09") for u in ("mn:41", "mn:64", "mn:67")] == [218, 1060, 667, 233, 534, 889]
+    # The months are those in which Lincoln's or Redwood's share of the six is 15 percent or more under its median.
+    share = {u: {m: people[u, m] / sum(people[x, m] for x in six) for m in months} for u in six}
+    low = {m for u in ("mn:41", "mn:64") for m in months if share[u][m] <= 0.85 * statistics.median(share[u].values())}
+    doubted = {(r.source_unit_id, r.month) for r in rows if "doubtful_value" in r.flags}
+    assert {m for _, m in doubted} == low and len(low) == 18
+    # In each stretch, the rows are those whose people moved by more than 5 percent into it.
+    for first, before in (("2023-07", "2023-06"), ("2024-04", "2024-03"), ("2024-12", "2024-11"), ("2025-09", "2025-08")):
+        moved = {u for u in six if abs(people[u, first] / people[u, before] - 1) > 0.05}
+        assert {u for u, m in doubted if m == first} == moved, first
+    assert "mn:42" not in {u for u, _ in doubted}
+    flagged = [r for r in rows if "doubtful_value" in r.flags]
+    assert len(flagged) == 73 * 3 and {r.flags for r in flagged} == {("includes_state_funded", "doubtful_value")}
+
+
+def test_a_revised_row_in_doubt_stops_the_parse(monkeypatch):
+    monkeypatch.setitem(mn.DOUBTED, ("mn:41", "2025-10"), 100)
+    with pytest.raises(ParseError, match="LINCOLN: 99 people, and SHIFTED names 100"):
+        _parse(Y2025)

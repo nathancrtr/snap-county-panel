@@ -747,6 +747,27 @@ def test_a_combined_feature_is_one_figure_from_the_sums_of_its_units():
     assert {r["source_unit_id"] for r in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
 
 
+def test_where_another_units_event_takes_the_states_change_a_unit_and_a_combined_feature_keep_their_own():
+    # July 2025 is a one-month event on xa:900 alone, so the state has no change from it. xa:001 and
+    # xa:003 keep theirs (800 / 1000 and 200 / 400), and so does the feature that joins them, with no
+    # distance from the state's. A unit with a reason of its own, a base of zero, says that reason.
+    xa = {**XA, "xa:900": (XA["xa:900"][0], {**XA["xa:900"][1], "2025-07": (100, ("unexplained_spike",))})}
+    inp = _inputs(xa=xa, combined={"xa": [_feature(["xa:001", "xa:003"], "One and Three", ["01001", "01003"])]})
+    doc, _ = build_state(inp, "xa", build_national(inp))
+    event = "July 2025 has a one-month jump or dip the source does not explain"
+    assert (doc["headline"]["state_change_pct"], doc["headline"]["state_change_reason"]) == (None, event)
+    u = {r["source_unit_id"]: (r["change_pct"], r["change_reason"], r["deviation_pts"]) for r in doc["units"]}
+    assert u == {"xa:001": (pytest.approx(-20.0), None, None), "xa:003": (pytest.approx(-50.0), None, None), "xa:900": (None, event, None)}
+    (c,) = doc["combined"]
+    assert (c["change_pct"], c["change_reason"], c["deviation_pts"]) == (pytest.approx(-28.571429, abs=1e-6), None, None)
+    xa["xa:003"] = ("01003", {**XA["xa:003"][1], "2025-07": 0})
+    inp = _inputs(xa=xa)
+    doc, units = build_state(inp, "xa", build_national(inp))
+    (three,) = [r for r in doc["units"] if r["source_unit_id"] == "xa:003"]
+    latest = {r["month"]: r for r in units["003"]["paths"]["persons"]}[doc["headline"]["latest_month"]]
+    assert three["change_pct"] is None and three["change_reason"] == latest["change_reason"] and "zero" in three["change_reason"]
+
+
 def test_a_combined_feature_under_500_is_small_and_one_with_no_base_is_null():
     xa = {**XA, "xa:003": ("01003", {**XA["xa:003"][1], "2025-07": (None, ("not_reported",)), "2025-06": 50})}
     inp = _inputs(xa=xa, combined={"xa": [_feature(["xa:001", "xa:003"], "One and Three", ["01001", "01003"])]})

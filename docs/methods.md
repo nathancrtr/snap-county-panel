@@ -99,7 +99,9 @@ its value. Most say why a value is missing or unusual: `suppressed` (the
 source withheld it, usually because it is small), `not_reported` (no figure
 for that unit and month: the file the row cites prints none, or no archived
 file holds the month, which the source may or may not have published) and `source_defect` (the
-source printed a figure that is wrong). Some say how the state counts:
+source printed a figure that is wrong). `doubtful_value` marks a figure kept as
+printed that other published figures contradict, where nothing published says
+what the right one is. Some say how the state counts:
 `month_end_count` (people eligible at the end of the month) and
 `includes_state_funded` (people on a food program the state pays for
 itself). Four come from the comparison with FNA, below, and two from FNA's
@@ -496,7 +498,9 @@ in 69, and they are within 0.1 percent in all but four months for persons
 and five for households. September 2023 is 5.0 percent below FNA on persons
 and 3.4 percent on households. Hawaii's count rose that month in every
 branch, and FNA's September figures are close to Hawaii's for October; no
-cause is claimed. September 2026 is 3.8 percent below FNA's initial figures
+cause is claimed. The Hawaii Branch's households for September 2021 look 270
+low, probably two digits exchanged, and carry `doubtful_value`, as the
+state's do. September 2026 is 3.8 percent below FNA's initial figures
 on both, and 29 percent below on dollars (`fns_benefits_diverge`): FNA's
 figures rise from August by 3 percent on persons and 40 percent on dollars,
 while the state's fall by about 1 percent. Neither file says why.
@@ -590,7 +594,9 @@ percent above on persons, 8.4 on households). The state's report says July
 2023 was revised after it was first published; the cause of all three is
 unconfirmed. The report calls its dollars net expenditures and does not
 define the term for SNAP; they run within 1 percent of FNA in 32 of 45
-months. November 2025's include $2.7 million of state funds, by the
+months. In August and September 2023 Baltimore City's count of people
+falls and most counties' rise while the city's cases hold steady, so persons
+in every jurisdiction carry `doubtful_value` in those months. November 2025's dollars include $2.7 million of state funds, by the
 report's footnote, and carry `state_funds_in_benefits`. One printed total,
 participants in September 2023, is five under the sum of its rows and
 carries `component_mismatch`.
@@ -640,7 +646,10 @@ every row carries `includes_state_funded`. Even so the series sits below
 FNA: persons 0.964 to 0.984 and households 0.970 to 0.988 of FNA's figure
 from January 2023 to March 2026, while dollars agree within 0.8 percent
 from September 2023 on, apart from April and May 2024. The cause is unconfirmed. Two joint county agencies and three
-tribal units have no single county.
+tribal units have no single county. In 18 months between July 2023 and March
+2026, cases move between Lincoln, Murray, Pipestone, Redwood and Rock
+Counties while the area's total holds steady; the counties that move carry
+`doubtful_value` through each of the four stretches.
 
 **Mississippi** matches FNA to within 0.1 percent in every month.
 
@@ -664,6 +673,10 @@ printed 5 is read as withheld and flagged `suppressed`; none so far.
 **New Jersey** runs 2 to 8 percent above FNA from January to April 2023 and
 in July 2023 and June 2024, and within 2 percent in most other months; from
 mid-2024 it is mostly below FNA, by up to 3.2 percent (May 2026). The cause is unconfirmed.
+Eight counties fall by about 4 to 6 percent in July 2025, are back in August
+(four of them dip in a few other months too), and carry `unexplained_spike`, so no change from July 2025 is printed for them or for
+the state. In May 2026 adults fall while households and children rise, and
+adults and persons carry `doubtful_value` everywhere but Cape May County.
 
 **New York** publishes its caseload on the state's open-data portal by
 social services district: the 57 counties outside New York City, and the
@@ -731,7 +744,9 @@ persons: June and July 2023, November 2024 to February 2025, and October
 2025, all above FNA; from March to October 2024 it runs 1.5 to 2.8 percent
 below. June 2023's excess is in the state's own report, where twenty
 counties' counts or dollars jump by 40 to 61 percent for that month alone.
-Their rows carry `unexplained_spike` (decided 2026-12-22).
+Their rows carry `unexplained_spike` (decided 2026-12-22). Sumner County's
+households for February 2023 are about 900 low by the state's own total
+against FNA's, and carry `doubtful_value`, as the state's do.
 
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged
