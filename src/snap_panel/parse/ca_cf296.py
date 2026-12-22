@@ -88,6 +88,15 @@ the caseload it brings forward (Item 4) and carries out (Item 8). Every measure
 of the named row is null with `source_defect`, and so is every measure of that
 month's Statewide row, which CDSS sums from the county rows. A named row
 printing other values raises, so a corrected re-release is taken up on purpose.
+
+Nine county rows print a few items wrong and the rest right, and DEFECT_CELLS
+names the items: three counts of federal persons, San Diego's recertifications in
+May 2026 and its caseload brought forward in July 2023, and four rows whose
+denials are one item down (Imperial July 2026, Tehama October 2021, Del Norte
+September 2023 and Siskiyou May 2025). Those measures are null with
+`source_defect` in the county's row and in that month's Statewide row, and the
+rest of both rows is kept (decided 2026-12-22). A named item printing another
+value raises.
 """
 
 from __future__ import annotations
@@ -179,6 +188,35 @@ DEFECT_FLAG = "source_defect"
 DEFECT_ROWS: dict[tuple[str, str], tuple[int, int]] = {  # (county code, month) -> Cells 1 and 2 as printed
     ("32", "2020-12"): (100, 58),  # Plumas, printing its December 2021 row in every cell (#93)
 }
+# Single items printed wrong in a row whose other items are kept: (county code, month) -> each
+# measure that is wrong, with its cell as printed. The county's measure is null with DEFECT_FLAG,
+# and so is the same measure of that month's Statewide row, which CDSS sums from the counties
+# (decided 2026-12-22). A cell the file suppresses ("*") keeps `suppressed`.
+#
+# "Moved" rows print the denials one item down: Item 2.b.1 (ineligible) holds all the denials,
+# 2.b.2 (procedural) those for ineligibility and 2.b.3 (over 30 days) the procedural ones, so
+# 2.b.1 = 2.b.2 + 2.b.3, and Items 2.b and 2, added up from them, are too high.
+DEFECT_CELLS: dict[tuple[str, str], dict[str, int | str]] = {
+    # Siskiyou, federal persons: 8,545 in November and 8,473 in January, with 5,176 cases open.
+    ("47", "2022-12"): {"persons_federal_cases": 88576},
+    # Santa Barbara, federal persons: its number of federal cases (34,197 + 143). CF 256: 54,664.
+    ("42", "2025-08"): {"persons_federal_cases": 34340},
+    # Yolo, federal persons: 27,274 in January and 27,384 in March. CF 256: 27,247.
+    ("57", "2026-02"): {"persons_federal_cases": 21668},
+    # San Diego: Item 9.a (continuing) repeats 9.b (ineligible) in every column, 188 against 7,420
+    # in April and 6,828 in June, below the 1,286 it prints as continued late. Item 9 is their sum.
+    ("37", "2026-05"): {"recertifications": 376, "recertifications_continued": 188},
+    # San Diego: the caseload brought forward (Item 4, 105, where June ended with 210,192) is in
+    # Item 5.e, other approvals (210,748 against 2,922 in June and 4,158 in August), and so in Item 5.
+    ("37", "2023-07"): {"cases_brought_forward": 105, "cases_added": 219789, "cases_added_other": 210748},
+    # Imperial: moved, and Item 2.c (withdrawn) holds the denials over 30 days, 6 against 87 and 100.
+    ("13", "2026-07"): {"applications_disposed": 1302, "denials": 475, "denials_ineligible": 371, "denials_procedural": 104,
+                        "denials_over_30d": 267, "applications_withdrawn": 6},
+    # Tehama, Del Norte and Siskiyou: moved, with withdrawals at their usual size.
+    ("52", "2021-10"): {"applications_disposed": 539, "denials": 247, "denials_ineligible": 218, "denials_procedural": 29, "denials_over_30d": 189},
+    ("08", "2023-09"): {"applications_disposed": 179, "denials": "*", "denials_ineligible": 45, "denials_procedural": 17, "denials_over_30d": 28},
+    ("47", "2025-05"): {"applications_disposed": 282, "denials": 94, "denials_ineligible": 72, "denials_procedural": 22, "denials_over_30d": 50},
+}
 BREAK_MEASURES = ("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue")
 # Parts C and D count pure state (CFAP) cases with the federal ones, so every measure of those
 # parts carries STATE_FUNDED but the ones the form limits to cases with federal funding.
@@ -263,6 +301,9 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
     codes_by_month: dict[str, list[str]] = defaultdict(list)
     blank_by_month: dict[str, set[str]] = defaultdict(set)
     defect_months = {m for _, m in DEFECT_ROWS}
+    state_defects: dict[str, set[str]] = defaultdict(set)  # month -> the Statewide measures built from a wrong cell
+    for (_, m), wrong in DEFECT_CELLS.items():
+        state_defects[m].update(wrong)
     printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     for i, row in enumerate(data_rows[layout.header_row:], start=layout.header_row + 1):
@@ -288,11 +329,15 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
             for measure in cols:
                 recs.append({"code": code, "month": m, "measure": measure, "value": None, "flags": [DEFECT_FLAG]})
             continue
+        wrong = DEFECT_CELLS.get((code, m), {})
+        if (got := {measure: get(row, cols[measure]) for measure in wrong}) != wrong:
+            raise ParseError(f"{where}: {row[1]} {m} is named in DEFECT_CELLS with {wrong}, but prints {got}; a corrected re-release?")
+        nulled = state_defects[m] if code == STATE_CODE and m in state_defects else wrong
         values: dict[str, int | None] = {}
         flags: dict[str, list[str]] = {}
         for measure, col in cols.items():
             v = get(row, col)
-            flag = count_flag(v)
+            flag = count_flag(v) or (DEFECT_FLAG if measure in nulled else None)
             values[measure] = None if flag else count(v, f"{where} {layout.cell_header.format(n=col - len(KEY_COLUMNS) + 1)}")
             flags[measure] = [flag] if flag else []
         for total, parts in COMPONENTS.items():

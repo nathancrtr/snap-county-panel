@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-03/CF256 May 2024 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF256%20May%202024%20and%20Ongoing.xlsx",
+  "raw_sha256": "840837c109112d866ab48e54dd950e8b53bf4d49f0432a959cbc370e15dfc23d",
+  "fetch_date": "2026-12-03",
+  "fixture_sha256": "46920259b98038a848940e80a2c31cb2e6c1abb2fb710002fb829e31f955e7c4",
+  "trimmed": "sheet Data_External rows 1-6 plus the rows dated 2024-07-01 and 2024-10-01 (Tulare's July and Marin's October state-funded dollars, each with a zero too many) (118 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

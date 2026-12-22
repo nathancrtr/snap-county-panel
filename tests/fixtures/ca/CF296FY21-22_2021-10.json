@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY21-22.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY21-22.xlsx",
+  "raw_sha256": "65b4213c7bcc0c39caf22ac7d60559d326358dc1061788131b30870d5c68b71e",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "c8cc34b69d67eb06e92044e3a835bc4e9043b110a23dbb0be26fe39e5c736fa5",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2021-10; sheet Data_External rows 1-5 plus the rows dated 2021-10-01 (Tehama's denials) (59 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-12-03/CF296 July 2025 and Ongoing.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296%20July%202025%20and%20Ongoing.xlsx",
+  "raw_sha256": "85994ff3b88ddb3a3767b3acdbbae44e24231837d229b7fc74e4368f47ca46c5",
+  "fetch_date": "2026-12-03",
+  "fixture_sha256": "ad909494eab7846a46b635980e574a93e888d1e151a37562ced7732bb5b54749",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2025-08 and 2026-02 and 2026-05 and 2026-07; sheet Data_External rows 1-6 plus the rows dated 2025-08-01 and 2026-02-01 and 2026-05-01 and 2026-07-01 (Santa Barbara's and Yolo's federal persons, San Diego's recertifications, Imperial's denials) (236 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}
