@@ -23,6 +23,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries, filename_from_url, page_words
+from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "or"
@@ -30,6 +31,14 @@ INDEX_URL = "https://www.oregon.gov/odhs/data/Pages/snap-data.aspx"
 PAUSE_SECONDS = 1.0
 
 _IFRAME_SRC = re.compile(r'<iframe\s[^>]*src="([^"]+)"', re.IGNORECASE)
+_DATA_BLOCK = re.compile(rb'<script\s[^>]*id="snap-data"')
+
+
+def require_data_block(data: bytes) -> None:
+    """The `check` for the dashboard: it holds the `snap-data` block the parser reads. The month's
+    figures are in that block, so a page without it, served with status 200, is not a vintage."""
+    if not _DATA_BLOCK.search(data):
+        raise RefusedBytes(f"no snap-data block in the dashboard page: {data[:80]!r}")
 
 
 def discover_dashboard(index_html: str, base: str = INDEX_URL) -> str:
@@ -59,7 +68,8 @@ def fetch_or(
             raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client,
         )
         time.sleep(pause)
-        dashboard = archive_with_retries(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename_from_url(url), client=client)
+        dashboard = archive_with_retries(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename_from_url(url), client=client,
+                                         check=require_data_block)
         return [*index, dashboard]
     finally:
         if own:

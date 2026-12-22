@@ -606,6 +606,98 @@ def test_collect_leaves_out_a_result_page_the_manifest_no_longer_lists(tmp_path,
     assert pl.read_parquet(out / dr.READS).height == 1
 
 
+def _failed(custom_id: str, kind: str) -> dict:
+    result = {"type": kind, "error": {"error": {"type": "overloaded_error", "message": "busy"}}} if kind == "errored" else {"type": kind}
+    return {"custom_id": custom_id, "result": result}
+
+
+def _batch(n: int, ids: list[str], purpose: str = "read") -> dict:
+    return dr.batch_record(f"msgbatch_{n}", "2026-12-22T00:00:00+00:00", "m", ids, purpose)
+
+
+def test_a_retry_id_names_the_attempt_and_leads_back_to_the_page():
+    batches = [_batch(1, ["a-p1", "a-p2", "a-p3", "a-p4", "a-p5"]), _batch(2, ["a-p2-r2", "a-p4-r2"]), _batch(3, ["a-p1-a0123"], "adjudicate")]
+    results = {"a-p1": "succeeded", "a-p2": "errored", "a-p3": "expired", "a-p4": "canceled", "a-p2-r2": "errored"}
+    # p2 failed twice; p3 once; p4's retry has no result yet; p5 has no result at all; p1 was read.
+    assert dr.retry_ids(batches, results) == {"a-p2": "a-p2-r3", "a-p3": "a-p3-r2"}
+    assert dr.retry_ids(batches, {**results, "a-p2-r2": "succeeded"}) == {"a-p3": "a-p3-r2"}
+    assert [dr.page_id(c) for c in ("a-p2-r3", "a-p12", ENTRY.custom_id)] == ["a-p2", "a-p12", ENTRY.custom_id]
+    long = dr.custom_id("in", "f" * 64, 9999) + "-r99"
+    assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", long)
+
+
+def test_submit_resends_a_failed_page_only_when_asked_and_collect_keeps_the_newest_result(tmp_path, capsys, monkeypatch):
+    from dataclasses import asdict, replace
+
+    from snap_panel.validate import double_read_api as api
+
+    out, sent = tmp_path, []
+    pages = [replace(ENTRY, page=n, custom_id=f"ms-eeeeeeeeeeeeeeee-p{n}") for n in (1, 2)]
+    dr.write_jsonl(out / dr.MANIFEST, [asdict(e) for e in pages])
+    ids = [e.custom_id for e in pages]
+    dr.write_jsonl(out / dr.BATCHES, [_batch(1, ids)])
+    (out / dr.RESULTS).mkdir()
+    text = json.dumps({"table_found": True, "notes": "", "rows": [{"unit": "ADAMS", "month": "2025-07", "measure": "households", "value": 1}]})
+    dr.write_jsonl(out / dr.RESULTS / "msgbatch_1.jsonl", [dict(_succeeded(text), custom_id=ids[0]), _failed(ids[1], "errored")])
+    monkeypatch.setattr(api, "api_key", lambda *a: "sk-test")
+    monkeypatch.setattr(api, "client", lambda key: None)
+    monkeypatch.setattr(api, "_counted_input", lambda cl, samples: {})
+    monkeypatch.setattr(api, "_page_bytes", lambda entries: ((e, b"%PDF") for e in entries))
+
+    def create(cl, requests):
+        sent.append([r["custom_id"] for r in requests])
+        return f"msgbatch_{len(sent) + 1}", "2026-12-23T00:00:00+00:00"
+
+    monkeypatch.setattr(api, "create_batch", create)
+    assert api.submit(None, False, True, out_dir=out) == 0
+    assert sent == [] and "1 pages came back unanswered: add --retry-failed" in capsys.readouterr().out
+    assert api.submit(None, False, False, out_dir=out, retry_failed=True) == 1  # nothing is sent without --confirm
+    assert sent == [] and "to send 1 requests" in capsys.readouterr().out
+    assert api.submit(None, False, True, out_dir=out, retry_failed=True) == 0
+    assert sent == [[f"{ids[1]}-r2"]]
+    assert api.submit(None, False, True, out_dir=out, retry_failed=True) == 0  # the retry is out; it is not sent twice
+    assert len(sent) == 1
+
+    dr.write_jsonl(out / dr.RESULTS / "msgbatch_2.jsonl", [dict(_succeeded(text.replace("ADAMS", "ALCORN")), custom_id=f"{ids[1]}-r2")])
+    assert api.collect(out_dir=out) == 0
+    reads = pl.read_parquet(out / dr.READS)
+    assert reads.select("custom_id", "unit", "result_type").rows() == [(ids[0], "ADAMS", "succeeded"), (ids[1], "ALCORN", "succeeded")]
+
+
+def _one_unit_file(parser_units: list[str], read: list[tuple]) -> list:
+    """Targets of a file whose parser rows are `parser_units` persons and whose reads are `read`."""
+    reads = _reads(read)
+    cells = dr.parser_cells(_interim([(u, "persons", 10) for u in parser_units]), "mo", [SHA])
+    manifest = {c: dr.ManifestEntry("mo", SHA, "data/raw/mo/x.pdf", int(c.rsplit("p", 1)[1]), 9, True, "", 1, c) for c in set(reads["custom_id"])}
+    return [(t.unit_norm, t.measure, t.page) for t in dr.adjudication_targets(dr.diff(reads, cells), reads, manifest)]
+
+
+def test_a_cell_of_a_one_unit_file_is_reread_on_the_files_own_page():
+    # Indiana's statewide report of November 2024: the model declined the page, so no page names persons.
+    assert _one_unit_file(["STATEWIDE"], [(1, None, None, None)]) == [("STATEWIDE", "persons", 1)]
+    # The page was read for another measure and this one was missed.
+    assert _one_unit_file(["DUBOIS"], [(1, "Dubois", "households", 5)]) == [("DUBOIS", "persons", 1)]
+    # A page that names the month and measure for another unit is the cell's page, and the file's other page is not reread.
+    assert _one_unit_file(["DUBOIS"], [(1, "Total", "persons", 5), (2, None, None, None)]) == [("DUBOIS", "persons", 1)]
+    # A page never answered is a page to send again, not to adjudicate.
+    assert _one_unit_file(["STATEWIDE"], [(1, None, None, None, "errored")]) == []
+    # A file of several units: Ohio's August 2026, read whole under July, would send every cell to Opus.
+    assert _one_unit_file(["ADAIR", "ANDREW"], [(1, None, None, None)]) == []
+
+
+def test_a_label_read_with_several_values_is_no_conflict_when_the_parser_has_no_such_unit():
+    # Arizona prints a Total under each region; the parser carries none of them.
+    reads = _reads([(1, "Adair", "persons", 10), (1, "Total", "persons", 3), (1, "Total", "persons", 7)])
+    d = dr.diff(reads, dr.parser_cells(_interim([("ADAIR", "persons", 10)]), "mo", [SHA]))
+    assert _class(d, "ADAIR", "persons") == "agree"
+    assert _class(d, dr.unit_norm("Total"), "persons") == "model_only"
+
+
+def test_the_instruction_admits_a_page_of_one_unit():
+    assert "A page that covers a single unit" in dr.READ_INSTRUCTION
+    assert "covers one county or the whole state" in dr.PAGE_HINTS["in"].text
+
+
 # ---------------------------------------------------------------- a unit the parser builds by adding printed rows
 
 
@@ -656,7 +748,7 @@ def test_members_are_left_as_read_when_one_is_missing_conflicting_or_beside_the_
     missing = _oh_diff(_oh_reads([(6, "Defiance", 3720)]))
     assert missing[dr.unit_norm("Def/Paulding")]["class"] == "parser_only" and missing[dr.unit_norm("Defiance")]["class"] == "model_only"
     conflicting = _oh_diff(_oh_reads([(6, "Defiance", 3720), (7, "Defiance", 3721), (7, "Paulding", 1551)]))
-    assert conflicting[dr.unit_norm("Def/Paulding")]["class"] == "parser_only" and conflicting[dr.unit_norm("Defiance")]["class"] == "model_conflict"
+    assert conflicting[dr.unit_norm("Def/Paulding")]["class"] == "parser_only" and conflicting[dr.unit_norm("Defiance")]["class"] == "model_only"
     beside = _oh_diff(_oh_reads([(6, "Def/Paulding", 5271), (6, "Defiance", 3720), (7, "Paulding", 1551)]))
     assert beside[dr.unit_norm("Def/Paulding")]["class"] == "agree" and beside[dr.unit_norm("Paulding")]["class"] == "model_only"
 

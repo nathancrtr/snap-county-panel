@@ -199,7 +199,18 @@ the checks that can.
 
 FNA revises its latest months. It labels a month's first figure initial
 and a later one preliminary until it publishes the revised figure, and the
-panel carries those labels (`fns_initial`, `fns_preliminary`).
+panel carries those labels (`fns_initial`, `fns_preliminary`). In the four
+files archived from October 2 to December 22, 2026, the revisions fall mostly
+on benefit dollars. For each month from May to August 2026, the latest file
+changes the first archived count of persons in one or two of the 51
+jurisdictions and raises it each time, by as much as 13 percent (Georgia's
+June), while it changes the dollars in 13 to 27 of them, mostly downward. May
+was already preliminary in the first of the four files, so its initial figure
+is not among them. California, New York, South Carolina and Vermont are among
+those whose first archived dollar figure is within 1 percent of the state's
+own and whose later figure is lower. A newest month's ratio of
+dollars to FNA can therefore rise by 1 or 2 percent with no change in the
+state's count (`docs/notes/ny-benefits-gap.md`).
 
 ## Gaps and changes
 
@@ -227,16 +238,15 @@ show).
 
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
-at or before July 2025 (Illinois before July 2025). `after_series_break`
+at or before July 2025 (Illinois before July 2025, and four of California's
+measures before that month). `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
 requirement for adults without dependent children and narrowed the rules
 that let states waive it, and the page prints each count's change from July
 2025 beside its change from a year earlier. A study with another baseline
-month should select on `series_break` and ignore them. California's
-break carries `series_break` alone, and its earlier months have no period
-flag, so a study of those four measures selects on `series_break` too.
+month should select on `series_break` and ignore them.
 
 ## State by state
 
@@ -424,7 +434,8 @@ is 3 to 5 percent below, on a figure FNA has not revised since it first
 published it. FNA's benefit dollars dip for a month four times while
 Florida's do not, and three months carry `fns_benefits_diverge`. Nine
 counties' counts step up or down in October or November 2023 and stay at
-the new level. Nothing from the state explains the change (issue #22).
+the new level. Nothing from the state explains the change, and the rows carry
+no flag.
 
 **Georgia** publishes households and benefit dollars and no count of
 persons, the one state in the panel without one. They come from a Power BI
@@ -615,7 +626,9 @@ tribal units have no single county.
 **Missouri** matches FNA exactly in 39 of 41 months. In the other two, May
 and June 2024, FNA has the state's two figures in each other's places. The
 116 units are 114 counties, the city of St. Louis and a row of cases with no
-county.
+county. Jefferson County's count rises from 16,472 persons in May 2025 to
+42,863 in September and is 25,697 in November, and no other county falls to
+match. The report gives no reason, and the rows carry no flag.
 
 **Montana** publishes an interactive dashboard and no files, so each fetch
 archives the whole exchange of data between the dashboard and a browser. Its statewide row equals FNA's figure in
@@ -693,8 +706,9 @@ children are carried for their months, flagged `pdf_series`.
 **Tennessee** diverges from FNA in episodes, by up to 10 percent in
 persons: June and July 2023, November 2024 to February 2025, and October
 2025, all above FNA; from March to October 2024 it runs 1.5 to 2.8 percent
-below. June
-2023's excess is in nineteen counties of the state's own report.
+below. June 2023's excess is in the state's own report, where twenty
+counties' counts or dollars jump by 40 to 61 percent for that month alone.
+Their rows carry `unexplained_spike` (decided 2026-12-22).
 
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged

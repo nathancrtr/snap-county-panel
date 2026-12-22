@@ -991,9 +991,9 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   statewide in July 2025 is where Alameda (106,138) and 16 counties that printed
   0 in Item 4.a (367,414) entered the caseload brought forward, less the other 41
   counties' adjustments, which net to −3,792. Item 4 is 4.a plus 4.b in every
-  July 2025 row, and neither sub-item is carried. No row carries `before_series_break`,
-  because the panel's `SERIES_BREAKS` is per source and so is not used for
-  California (issue #14).
+  July 2025 row, and neither sub-item is carried. The four measures' rows
+  before July 2025 carry `before_series_break` (`panel.MEASURE_BREAKS`, from
+  2026-12-22); no other California row does.
 - **Not reporting.** The `Release Summary` names the counties missing from a
   month ("Not reporting: Alameda"; CF 18 joins two with "and"). The parser
   requires the counties whose every cell is blank to be exactly those, gives

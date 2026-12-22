@@ -21,8 +21,12 @@ description says that since January 2017 the report is run on the 17th, not the 
 better capture Food Assistance households that received benefits for the prior month".
 September 2020 is the one month below, and it is FNA-side: FNA has 376,876 persons and
 179,417 households, 25 and 18 percent above its own August, back down in October, while
-the state's count rises 2 percent (ratios 0.847 and 0.884); cause unconfirmed, not looked
-into. Benefits run 0.978 to 1.030 of FNA apart from six months in which FNA's figure moves
+the state's count rises 2 percent (ratios 0.847 and 0.884); cause unconfirmed. It is the
+largest one-month rise in FNA's file for that month (persons 1.247 times August's), and
+Louisiana's is second (1.179). Both states had a major disaster in August 2020, the derecho
+in Iowa and Hurricane Laura in Louisiana, so FNA's figures may count disaster SNAP that the
+states' monthly tables leave out. That is a lead and has not been checked; FNA's disaster
+SNAP reports for 2020 are the place to look. Benefits run 0.978 to 1.030 of FNA apart from six months in which FNA's figure moves
 for one month: September 2020 (0.802), May 2022 (4.463) and June 2022 (1.921), which carry
 `fns_benefits_diverge`, and July 2021 (1.108), July 2023 (1.363) and June 2024 (1.138),
 inside the guard. In five of them the state's dollars change by less than 1 percent from

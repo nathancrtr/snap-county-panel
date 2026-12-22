@@ -352,7 +352,7 @@ state's applications and closures (*Decision (2026-12-21)*).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -372,8 +372,8 @@ state's applications and closures (*Decision (2026-12-21)*).
   found not entitled to it, recertifications found ineligible and overdue
   recertifications) and not its caseload or its other recertification
   counts (decided 2026-12-08; `docs/sources/ca.md`, *Flags and refusals*).
-  The four carry no period flag (issue #14), and the applications and
-  closures page draws none of them; its CF 296 panels start in July 2025
+  Their rows before July 2025 carry `before_series_break`, and no other
+  California row does. The applications and closures page draws none of them; its CF 296 panels start in July 2025
   because Alameda did not report before then.
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a

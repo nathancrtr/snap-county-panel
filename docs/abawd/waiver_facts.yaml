@@ -58,7 +58,7 @@ quarters:
   - {fiscal_year: 2026, quarter: 1, quarter_start: "2025-10", as_of: 2025-10-01, status_pdf: FY26-Q1-ABAWD-Waiver-Status.pdf}
   - {fiscal_year: 2026, quarter: 2, quarter_start: "2026-01", as_of: 2026-01-01, status_pdf: FY26-Q2-ABAWD-Waiver-Status.pdf}
   - {fiscal_year: 2026, quarter: 3, quarter_start: "2026-04", as_of: 2026-04-01, status_pdf: FY26-Q3-ABAWD-Waiver-Status.pdf,
-     note: "PDF is 'updated to show waivers in effect as of March 1, 2026'; no waiver in the window starts or ends in March 2026, so the April 1 snapshot is the same."}
+     note: "PDF is 'updated to show waivers in effect as of March 1, 2026'; none ends in March 2026 and the two that start then (Arizona's and New York's) start on March 1, so the April 1 snapshot is the same."}
   - {fiscal_year: 2026, quarter: 4, quarter_start: "2026-07", as_of: 2026-07-01, status_pdf: FY26-Q4-ABAWD-Waiver-Status.pdf, raw_dir: data/raw/fns_abawd_waivers/2026-10-23,
      note: "PDF is 'updated to show waivers in effect as of July 1, 2026'. Added 2026-10-23."}
   - {fiscal_year: 2027, quarter: 1, quarter_start: "2026-10", as_of: 2026-10-01, status_pdf: FY27-Q1-ABAWD-Waiver-Status.pdf, raw_dir: data/raw/fns_abawd_waivers/2026-10-23,

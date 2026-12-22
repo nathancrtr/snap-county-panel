@@ -207,7 +207,8 @@ unchanged (2,358,796 and 1,355,536) and carries no mark in the 2026-12-03 file. 
 stands at 3.1% on persons and 4.6% on households with `fns_gap`; the cause is unknown.
 
 Nine counties' counts step in October or November 2023 and stay at the new level, with
-no flag and nothing from DCF to explain it (issue #22). In October Alachua falls 10.9%
+no flag and nothing from DCF to explain it (kept as a note without a flag, decided
+2026-12-22). In October Alachua falls 10.9%
 (31,781 to 28,312 persons) while Gilchrist rises 48.3%, Levy 17.8%, Columbia 10.5% and
 Lafayette 9.5%. In November Hernando falls 14.7% and Baker 21.8% while Citrus rises
 21.6%, Jefferson 59.7% and Levy another 12.8%. The state's total rises 1.4% and falls

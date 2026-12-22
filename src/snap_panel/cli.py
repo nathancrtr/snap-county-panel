@@ -98,7 +98,7 @@ def cmd_double_read(args: argparse.Namespace) -> int:
     if args.verb == "plan":
         return api.plan(args.source, args.all_pages)
     if args.verb == "submit":
-        return api.submit(args.source, args.all_pages, args.confirm)
+        return api.submit(args.source, args.all_pages, args.confirm, retry_failed=args.retry_failed)
     if args.verb == "collect":
         return api.collect()
     if args.verb == "diff":
@@ -125,6 +125,7 @@ def add_validate(sub: argparse._SubParsersAction) -> None:
     submit.add_argument("--source", action="append", help="a state source id; repeat for more; default every source in the manifest")
     submit.add_argument("--all-pages", action="store_true", help="send every page not yet sent, not only the candidates")
     submit.add_argument("--confirm", action="store_true", help="actually send; without it the estimate is printed and nothing is sent")
+    submit.add_argument("--retry-failed", action="store_true", help="also resend the pages whose last request came back errored, expired or canceled")
     dr.add_parser("collect", help="fetch ended batches' raw results and write reads.parquet")
     dr.add_parser("diff", help="compare the reads with data/interim; write diff.parquet and summary.md")
     adj = dr.add_parser("adjudicate", help="Opus rereads each disagreement").add_subparsers(dest="step", required=True)

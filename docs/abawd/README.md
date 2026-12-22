@@ -94,7 +94,9 @@ letters. The FNA pages say every available letter is posted; some are missing
 
 Waivers that straddle a quarter boundary are read at the quarter's first day
 only. The dates on each row let an analysis move to a monthly variable, and
-they are the source to use. The starts and ends that fall inside a quarter,
+they are the source to use. `clock.py`'s `covered_in` answers for a month: it
+reads the row of the quarter that holds the month and, for a county that row
+does not cover, the next quarter's row and its dates. The starts and ends that fall inside a quarter,
 through September 2026, are: Alaska 2024-10-31/11-01 and 2025-10-31/11-01;
 Arizona 2026-03-01; California 2024-10-31/11-01, 2025-01-31/02-01 (statewide
 replaced by statewide), 2025-11-01 (the seven-county waiver starts while the
@@ -210,7 +212,7 @@ Each is recorded in the facts file next to the record it affects.
 | A row read on a quarter's first day when no approval it rests on existed yet: confidence medium, with a note giving the letter's date (decided 2026-12-08). An earlier letter that approved the same areas for that day counts (`first_approved`). Kentucky FY26 Q2 (letter of 2026-02-09, waiver from 2025-12-01) and Wisconsin FY26 Q1 (letter of 2025-11-20, waiver from 2025-10-01). Not-covered rows do not rest on the letter and are not lowered. The other letters dated after their waiver starts span no quarter's first day: Arizona FY2026, Illinois's second FY2025 letter, Kentucky FY2024, Michigan FY2026, Nevada FY2025 and FY2026, New Jersey FY2026 and Rhode Island FY2025; California's seven-county modification (2026-02-10, from 2025-11-01) spans 2026-01-01, when the statewide waiver governs every California row. Oregon's FY2026 letter (2026-03-30, from 2026-01-01) moved a waiver of the same five areas approved 2025-11-20 from 2025-12-01, which governed on 2026-01-01. DC's FY2025 reissue prints no date; the letter it reissues is dated 2025-01-13 for a waiver from 2025-01-01, and on that day the districtwide approval of 2024-04-26, to 2025-11-30, governed. | `ky-`, `wi-abawd-response-fy2026.pdf` | Kentucky's five counties and state row, Wisconsin's state row: medium |
 | Pennsylvania's "balance of county" areas (Cumberland less Hampden Township, Butler less Cranberry Township) count as covered. | `pa-abawd-response-fy2024.pdf` | covered, confidence medium |
 | Overlapping waivers (Michigan and Minnesota from late 2025 had an old-criterion waiver and a new one in effect at once) are unioned; California on 2026-01-01 had both a statewide waiver and the three-county partial approval of 2025-10-23 (which a letter of 2026-02-10 widened to seven counties from 2025-11-01), and statewide governs. | letters | note on the row |
-| FY26 Q3 is evaluated at 2026-04-01 although the PDF is "as of March 1, 2026"; no waiver starts or ends in March 2026. | FY26 Q3 PDF | none |
+| FY26 Q3 is evaluated at 2026-04-01 although the PDF is "as of March 1, 2026"; none ends in March 2026, and the two that start then, Arizona's and New York's, start on March 1. | FY26 Q3 PDF | none |
 | Two-year approvals (California, DC, Illinois, Nevada, Guam, Pennsylvania 1B) were rescinded and reissued as one year in spring 2025; the reissued dates are used. | `*-c.pdf`, `*-b.pdf` letters | none |
 
 ## States by quarter

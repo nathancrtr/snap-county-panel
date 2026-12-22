@@ -14,7 +14,8 @@ from snap_panel.fetch.socrata import fetch_socrata
 SOURCE_ID = "pa"
 DOMAIN = "data.pa.gov"
 DATASET_ID = "kd9x-cq7y"
+FIRST_COLUMNS = ("State Name", "FIPS State Code")
 
 
 def fetch_pa(**kwargs):
-    return fetch_socrata(SOURCE_ID, DOMAIN, DATASET_ID, **kwargs)
+    return fetch_socrata(SOURCE_ID, DOMAIN, DATASET_ID, FIRST_COLUMNS, **kwargs)
