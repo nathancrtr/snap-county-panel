@@ -439,6 +439,13 @@ def test_glenn_september_2026_zeros_are_null(monkeypatch):
         _parse_fy27()
 
 
+def test_not_reported_row_cut_short_is_not_read_as_zeros(sheets):
+    data, release = sheets
+    data[104] = data[104][:CELL1]  # San Joaquin January 2026, named in the Release Summary: no data cells at all
+    counts, _ = _parse(data, release)
+    assert _one(counts, "ca:39", "churn_applications_disposed", "2026-01").flags[0] == "not_reported"
+
+
 @pytest.mark.parametrize("month", ["2026-07", "2026-09"])
 def test_contra_costa_unnamed_is_refused(monkeypatch, month):
     monkeypatch.delitem(ca_cf18.DEFECT_ROWS, ("07", month))

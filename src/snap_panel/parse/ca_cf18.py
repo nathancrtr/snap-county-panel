@@ -289,7 +289,7 @@ def parse_cf18_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vint
         if row_blank:
             blank_by_month[m].add(code)
         defect = DEFECT_ROWS.get((code, m))
-        if defect is None and code != STATE_CODE and all(v == 0 for v in data[:N_CELLS]):
+        if defect is None and not row_blank and code != STATE_CODE and all(v == 0 for v in data[:N_CELLS]):
             raise ParseError(f"{where}: {row[1]} {m} prints 0 in every cell, and the Release Summary does not say it did not report; name the row in DEFECT_ROWS once read")
         if defect is not None:
             printed = (get(row, first), get(row, first + 1))
