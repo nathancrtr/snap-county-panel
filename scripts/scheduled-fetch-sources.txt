@@ -1,0 +1,9 @@
+# The fetches the hosted job makes (.github/workflows/scheduled-fetch.yml), in this order.
+# The same six, with the same flags, as the weekly job on the maintainer's machine that it is
+# to replace (issue #7). The seven sources approved to join them are added after the handover.
+in --wayback
+tx
+ky
+id
+va
+ok

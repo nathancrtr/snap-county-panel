@@ -1,0 +1,225 @@
+# The weekly fetch on a GitHub-hosted runner (issue #7), written to replace the job on the
+# maintainer's machine. It has no schedule yet: a maintainer starts it, and a run is a dry run
+# (nothing pushed, no pull request, no issue) unless it is started with dry_run off.
+#
+# The job that reads the states' sites holds no credential. The two that write to a repository
+# hold a token minted for that one repository, for as long as the job lasts, from a GitHub App
+# whose key is in the `fetch-archive` environment, which only `main` may use. They install
+# nothing, run scripts/hosted_fetch.py on the runner's own Python, and use actions pinned by
+# commit. docs/hosted-fetch.md has the App's setup and what to do when a run fails.
+name: scheduled-fetch
+run-name: scheduled-fetch${{ inputs.dry_run && ' (dry run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Fetch, check and build, but push nothing and touch no issue
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-fetch
+  cancel-in-progress: false
+
+env:
+  GIT_TERMINAL_PROMPT: "0"
+  UV_PYTHON: "3.12.12"
+  UV_PYTHON_PREFERENCE: only-managed
+  ARCHIVE_REPO: nathancrtr/snap-county-panel-sources
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240  # six sources at 30 minutes each, the most a fetch may take, and room to pack
+    outputs:
+      new_files: ${{ steps.pack.outputs.new_files }}
+      bundle: ${{ steps.name.outputs.bundle }}
+    steps:
+      # A name for each attempt: running the fetch again must not replace the files of the first,
+      # which a state may have overwritten since.
+      - id: name
+        run: echo "bundle=bundle-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Its main, not the commit the panel pins: the archiver compares each file with the newest
+      # copy stored, which may be in a pull request not yet merged.
+      - name: The archive at its main
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.ARCHIVE_REPO }}
+          ref: main
+          path: data/raw
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      - name: Fetch each source
+        run: python3 scripts/hosted_fetch.py run --out bundle
+      - name: Pack what was stored
+        id: pack
+        if: always()
+        run: python3 scripts/hosted_fetch.py pack --out bundle
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.name.outputs.bundle }}
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 90
+
+  build:
+    needs: fetch
+    if: ${{ !cancelled() && needs.fetch.outputs.new_files != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.ARCHIVE_REPO }}
+          ref: main
+          path: data/raw
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.fetch.outputs.bundle }}
+          path: bundle
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      # The checks the archive job makes, and its commit, on a copy that goes nowhere.
+      - name: Add the new files to this copy of the archive
+        run: |
+          git config --global user.name "scheduled-fetch"
+          git config --global user.email "scheduled-fetch@invalid"
+          python3 scripts/hosted_fetch.py append --bundle bundle --archive data/raw
+      - name: Parse and build the panel, and see which sources are overdue
+        run: uv run --no-sync python scripts/hosted_fetch.py build --bundle bundle --out report/build.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-report
+          path: report/
+          if-no-files-found: ignore
+          overwrite: true
+
+  # Does not wait for the build: what a state has overwritten is kept whether or not it parses.
+  archive:
+    needs: fetch
+    if: ${{ !cancelled() && !inputs.dry_run && github.ref == 'refs/heads/main' && needs.fetch.outputs.new_files != '' && needs.fetch.outputs.new_files != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: fetch-archive
+    outputs:
+      commit: ${{ steps.append.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ env.ARCHIVE_REPO }}
+          ref: main
+          path: data/raw
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ needs.fetch.outputs.bundle }}
+          path: bundle
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        id: token
+        with:
+          client-id: ${{ vars.FETCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FETCH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: snap-county-panel-sources
+          permission-contents: write
+      - name: Check the bundle, commit it and push
+        id: append
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BOT: ${{ steps.token.outputs.app-slug }}[bot]
+        run: |
+          git config --global user.name "$BOT"
+          git config --global user.email "$(gh api "/users/$BOT" --jq .id)+$BOT@users.noreply.github.com"
+          gh auth setup-git
+          python3 scripts/hosted_fetch.py append --bundle bundle --archive data/raw --push
+
+  # Waits for the build, so the pull request can say whether the panel builds from its files.
+  pull-request:
+    needs: [fetch, build, archive]
+    if: ${{ always() && needs.archive.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: fetch-archive
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ needs.fetch.outputs.bundle }}
+          path: artifacts/bundle
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        continue-on-error: true  # the pull request says so when there was no build
+        with:
+          name: build-report
+          path: artifacts/build-report
+      # The App's token and not the workflow's own, whose pull requests do not start the tests.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        id: token
+        with:
+          client-id: ${{ vars.FETCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FETCH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: snap-county-panel
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Move data/raw to the archive's new commit
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BOT: ${{ steps.token.outputs.app-slug }}[bot]
+          COMMIT: ${{ needs.archive.outputs.commit }}
+        run: |
+          git config --global user.name "$BOT"
+          git config --global user.email "$(gh api "/users/$BOT" --jq .id)+$BOT@users.noreply.github.com"
+          gh auth setup-git
+          python3 scripts/hosted_fetch.py pull-request --repo "$GITHUB_REPOSITORY" --archive-repo "$ARCHIVE_REPO" \
+            --commit "$COMMIT" --bundle artifacts/bundle --build artifacts/build-report/build.json
+
+  # Uses the workflow's own token, so a broken App key is reported like any other failure.
+  report:
+    needs: [fetch, build, archive, pull-request]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        continue-on-error: true  # a fetch that never started left none, which the report says
+        with:
+          name: ${{ needs.fetch.outputs.bundle }}
+          path: artifacts/bundle
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        continue-on-error: true
+        with:
+          name: build-report
+          path: artifacts/build-report
+      - name: Report what failed and what is overdue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || '' }}
+        run: |
+          python3 scripts/hosted_fetch.py report --repo "$GITHUB_REPOSITORY" --needs "$NEEDS" ${DRY_RUN:+--dry-run} \
+            --bundle artifacts/bundle --build artifacts/build-report/build.json
