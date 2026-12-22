@@ -82,7 +82,8 @@ not compared.
 
 - The dataset is replaced in place when OTDA adds a month. Each fetch is a
   vintage; a fetch whose bytes match the last copy is logged and not stored
-  again.
+  again. The metadata carries download and view counters, so from 2026-12-22 it
+  is archived only beside a new copy of the export.
 - A district absent from a month that other months have would make the
   month partial (`partial_month` on every row, `not_reported` on the absent
   district). No month so far is partial.

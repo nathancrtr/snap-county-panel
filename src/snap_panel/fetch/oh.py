@@ -4,8 +4,8 @@ The PAMS page lists no links in its HTML. It embeds a table widget whose rows
 come from a CSV on dam.assets.ohio.gov (`csvUrl` in the page's serialized
 props), one row per month: Date (YYYY/MM), Month, URL. The CSV's own name
 changes when the table is edited (PAMS_6.18.26_7.csv on 2026-10-02), so it is
-discovered from the archived page, and archived itself as the listing of
-record. Report URLs do not follow one pattern: the folder alternates between
+discovered from the page, and archived itself as the listing of record. The
+page is stored only when it names another CSV (`archive_page`). Report URLs do not follow one pattern: the folder alternates between
 jfs.ohio.gov/pams and jfs.ohio.gov/PRC and later rows carry a version segment.
 
 The page answers the project agent with a 404 and serves browsers; archive()
@@ -25,7 +25,7 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page, filename_from_url
 from snap_panel.fetch.wayback import PDF
 from snap_panel.paths import RAW_DIR
 
@@ -83,18 +83,18 @@ def fetch_oh(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive the PAMS page, its report-list CSV and every monthly report from FIRST_MONTH on."""
+    """Archive the PAMS page's report-list CSV, every monthly report from FIRST_MONTH on, and the page when it changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     repo_root = raw_dir.parents[1]
     try:
-        page = archive(SOURCE_ID, index_url, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
-        listing = archive(SOURCE_ID, discover_listing((repo_root / page.path).read_text(encoding="utf-8", errors="replace")), raw_dir=raw_dir, fetch_date=fetch_date, client=client)
+        listing_url, page = archive_page(SOURCE_ID, index_url, discover_listing, raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client)
+        listing = archive(SOURCE_ID, listing_url, raw_dir=raw_dir, fetch_date=fetch_date, client=client)
         reports = discover_reports((repo_root / listing.path).read_text(encoding="utf-8-sig"))
         if not reports:
             raise RuntimeError(f"OH report list has no months from {FIRST_MONTH}")
-        records = [page, listing]
+        records = [*page, listing]
         for month, url in reports.items():
             records.append(archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=archive_filename(month, url), client=client, check=PDF))
         return records

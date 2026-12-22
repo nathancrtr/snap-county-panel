@@ -231,8 +231,15 @@ state's applications and closures (*Decision (2026-12-21)*).
   unchanged: Kentucky's captures, Utah's workbook, Iowa's and Georgia's
   tables, and Kansas's and Massachusetts's pages, which are stored only when
   the reports they link change. Idaho's page, which changes between most weekly
-  runs, is stored only when its link to the county PDF changes. Connecticut stores its datasets' metadata
-  only beside a new copy of the data.
+  runs, is stored only when its link to the county PDF changes. From 2026-12-22 the
+  same holds, through `archive_page`, for the pages of Alabama, California,
+  Colorado, Florida, Indiana, Louisiana, Maryland, Mississippi, New Jersey, Ohio,
+  Virginia and Wisconsin (the links the fetcher follows, every other document
+  linked and the dates printed), of Oregon (its words too) and of FNA (its "Page
+  updated" date too), and South Dakota's dashboard pull is stored, whole, only when a
+  figure in it changed. Connecticut, New York and Pennsylvania store their
+  datasets' metadata only beside a new copy of the data. A new fetcher that reads
+  a page for its links stores it with `archive_page`.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
   registers its own `fetch` and `parse` subcommands. Do not edit `cli.py`
   to add a source.

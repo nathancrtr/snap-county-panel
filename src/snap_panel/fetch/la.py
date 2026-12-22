@@ -18,8 +18,10 @@ The SFY files are cumulative and overwritten in place as months are added, so
 every fetch is a vintage; archive() stores a new copy only when the bytes
 change. Pages start at SFY 2025-26, which holds the July 2025 baseline, and
 continue a year at a time until a page answers 404, or through the year after
-the current SFY at most; the current year's page exists before the year is
-over and holds a partial file.
+the current SFY at most; the current year's page exists before the year is over
+and holds a partial file. A page prints the time it was generated, so it is
+stored only when a document it links or a date it prints changes
+(`archive_page`).
 
 ldh.la.gov answers the project agent with 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded.
@@ -52,7 +54,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive, archive_page, filename_from_url
 from snap_panel.fetch.wayback import PDF, Capture, archive_captures
 from snap_panel.paths import RAW_DIR
 
@@ -117,24 +119,22 @@ def fetch_la(
     first_sfy: int = FIRST_SFY,
     client: httpx.Client | None = None,
 ) -> list[FetchRecord]:
-    """Archive every SFY index page from first_sfy until one answers 404, and its four SNAP PDFs."""
+    """Archive the four SNAP PDFs of every SFY page from first_sfy until one answers 404, and each page that changed."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     last_sfy = fetch_date.year + (1 if fetch_date.month >= 7 else 0) + 1
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
-    repo_root = raw_dir.parents[1]
     records: list[FetchRecord] = []
     try:
         for sfy in range(first_sfy, last_sfy + 1):
             url = index_url(sfy)
             try:
-                page = archive(SOURCE_ID, url, raw_dir=raw_dir, fetch_date=fetch_date, filename=index_filename(sfy), client=client)
+                reports, page = archive_page(SOURCE_ID, url, lambda t: discover_reports(t, url), raw_dir=raw_dir, fetch_date=fetch_date, filename=index_filename(sfy), client=client)
             except httpx.HTTPStatusError as e:
                 if e.response.status_code == 404 and sfy > first_sfy:
                     break
                 raise
-            records.append(page)
-            reports = discover_reports((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), url)
+            records += page
             for pdf_url in reports.values():
                 records.append(archive(SOURCE_ID, pdf_url, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename_from_url(pdf_url), client=client, check=_is_pdf))
         return records

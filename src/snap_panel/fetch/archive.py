@@ -1,15 +1,18 @@
 """Archive raw downloads untouched, with a fetch log.
 
 Layout: data/raw/<source_id>/<fetch-date>/<filename>, plus one
-append-only data/raw/fetch_log.jsonl covering every fetch.
+append-only data/raw/fetch_log.jsonl.
 
 Vintages are never overwritten. If a URL's bytes are identical to the most
 recent copy already archived for that source and URL, the file is not written
 again; the log still records the fetch, with `stored: false` and `same_as`
-pointing at the earlier path. So the log is complete and the archive holds one
-copy per URL and distinct content: the same bytes served at two URLs are
-stored under each, since which address served them is a fact worth keeping
-(decided 2026-11-03).
+pointing at the earlier path. So the archive holds one copy per URL and
+distinct content: the same bytes served at two URLs are stored under each, since
+which address served them is a fact worth keeping (decided 2026-11-03).
+
+Something whose bytes change with nothing new in it (an index page, a dashboard,
+a dataset's metadata) is compared by its content instead, in `archive_page` or in
+its own fetcher, and leaves no line in the log when that has not changed.
 
 `archive()` fetches and stores; `archive_bytes()` stores bytes already in
 hand, which is how a file downloaded by hand (fetch/importer.py) or by a
@@ -22,17 +25,21 @@ from __future__ import annotations
 import datetime as dt
 import gzip
 import hashlib
+import html
 import io
 import json
+import re
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, TypeVar
 from urllib.parse import unquote, urlparse
 
 import httpx
 
 from snap_panel.paths import RAW_DIR, REPO_ROOT
+
+T = TypeVar("T")
 
 USER_AGENT = "snap-county-panel/0.1 (research archive; github.com/nathancrtr/snap-county-panel)"
 # Some government hosts refuse unfamiliar user agents. Tried second, logged when used.
@@ -234,3 +241,87 @@ def archive_with_retries(source_id: str, url: str, *, tries: int = 4, wait: floa
                 raise
         time.sleep(wait * (attempt + 1))
     raise AssertionError("unreachable")
+
+
+_UNSEEN = re.compile(r"<(script|style|noscript|head)\b.*?</\1>|<!--.*?-->", re.IGNORECASE | re.DOTALL)
+_TAG = re.compile(r"<[^>]+>")
+_DOCUMENT = re.compile(r"""["']([^"'<>]+\.(?:pdf|docx?|xlsx?|xlsm|csv|zip))(?:[?#][^"'<>]*)?["']""", re.IGNORECASE)
+_GOOGLE_FILE = re.compile(r"https://(?:docs|drive)\.google\.com/[a-z]+/d/[A-Za-z0-9_-]+")
+_DATE = re.compile(r"\b\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})\b")
+
+
+def page_words(page: str) -> str:
+    """The words a page shows, without its scripts, comments and tags."""
+    return " ".join(html.unescape(_TAG.sub(" ", _UNSEEN.sub(" ", page))).split())
+
+
+def documents_and_dates(page: str) -> tuple[list[str], list[str]]:
+    """The documents a page links, whatever their names, and the dates it prints as 7/29/2026.
+
+    A document is a PDF, Word, Excel, CSV or zip file, by its address without the query, or a
+    file on Google Docs or Drive, by its id."""
+    files = {html.unescape(d).replace("\\/", "/") for d in _DOCUMENT.findall(page)}
+    return sorted(files | set(_GOOGLE_FILE.findall(page))), sorted(_DATE.findall(page_words(page)))
+
+
+def archive_page(
+    source_id: str,
+    url: str,
+    read: Callable[[str], T],
+    *,
+    filename: str,
+    raw_dir: Path = RAW_DIR,
+    fetch_date: dt.date | None = None,
+    client: httpx.Client | None = None,
+    tries: int = 4,
+    wait: float = 30.0,
+) -> tuple[T, list[FetchRecord]]:
+    """What `read` finds on a page, and the page's record when it was stored (an empty list when not).
+
+    For an index page or listing that a fetcher reads for its links. Such a page changes without
+    its links changing (a token or a counter on every visit, a stylesheet's address when the site
+    is rebuilt), so it is stored only when `read` finds something else on it than on the last
+    archived copy, or when there is no copy on disk that `read` accepts. The documents the page
+    links and the dates it prints are compared too: a file under a name the fetcher passes over,
+    and the date a file was replaced in place, show nowhere else. A page `read` refuses is
+    stored before its error is raised, since it is the evidence of what changed. Retried as
+    archive_with_retries is."""
+    for attempt in range(tries):
+        try:
+            resp, agent = download(url, client=client)
+            resp.raise_for_status()
+            break
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code not in RETRY_STATUSES or attempt == tries - 1:
+                raise
+        except httpx.TransportError:
+            if attempt == tries - 1:
+                raise
+        time.sleep(wait * (attempt + 1))
+
+    def store() -> FetchRecord:
+        return archive_bytes(
+            source_id, url, resp.content, raw_dir=raw_dir, fetch_date=fetch_date, filename=filename, status=resp.status_code,
+            content_type=resp.headers.get("content-type"), etag=resp.headers.get("etag"),
+            last_modified=resp.headers.get("last-modified"), user_agent=agent,
+        )
+
+    page = resp.content.decode("utf-8", errors="replace")
+    try:
+        found = read(page)
+    except Exception:
+        try:
+            store()
+        except FileExistsError:
+            pass  # a page was stored earlier the same day; what `read` refused matters more
+        raise
+    prior = latest_archived(read_log(raw_dir / "fetch_log.jsonl"), source_id, url)
+    path = raw_dir.parents[1] / prior.path if prior else None
+    if path is not None and path.exists():
+        try:
+            last = path.read_text(encoding="utf-8", errors="replace")
+            if read(last) == found and documents_and_dates(last) == documents_and_dates(page):
+                return found, []
+        except Exception:  # noqa: BLE001 - a copy today's `read` refuses is no copy to compare with
+            pass
+    return found, [store()]

@@ -595,9 +595,9 @@ def test_fetch_archives_the_listing_and_each_fiscal_year(tmp_path):
     assert [Path(r.path).name for r in recs] == ["listing.html", *(Path(u).name.replace("%20", " ") for u in discover_reports(LISTING.read_text(encoding="utf-8")).values())]
     assert len(recs) == 6 and all(r.stored and r.source_id == "md" for r in recs)
     assert (raw / "md" / "2026-12-02" / SFY2027.name).read_bytes().startswith(b"%PDF")
-    # A second fetch the same day finds the same bytes at the same URLs and stores nothing.
+    # A second fetch the same day finds the same reports listed, and the same bytes at their URLs, and stores nothing.
     again = fetch_md(raw_dir=raw, fetch_date=dt.date(2026, 12, 2), client=_client(LISTING.read_text(encoding="utf-8")))
-    assert [r.stored for r in again] == [False] * 6
+    assert [r.stored for r in again] == [False] * 5
 
 
 def test_fetch_refuses_a_report_that_is_not_a_pdf(tmp_path):

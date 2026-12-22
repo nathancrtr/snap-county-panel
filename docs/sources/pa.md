@@ -79,7 +79,7 @@ The historical workbook (downloaded, read with openpyxl read-only, then deleted)
 
 ## Parser brief
 
-1. Fetch with the existing `fetch/socrata.py` (`fetch_socrata("pa", "data.pa.gov", "kd9x-cq7y")`): the CSV export and the `.meta.json`. Each fetch is a vintage.
+1. Fetch with the existing `fetch/socrata.py` (`fetch_socrata("pa", "data.pa.gov", "kd9x-cq7y")`): the CSV export and the `.meta.json` (which counts downloads and views, so from 2026-12-22 it is archived only beside a new copy of the export). Each fetch is a vintage.
 2. Check the header equals the fifteen names in section 7 exactly; refuse otherwise.
 3. Keep rows from 2023-01; month from `Calendar Year` and `Month`, checked against `Date` (`MM/YYYY`). Refuse a month with other than 68 rows, a repeated county-month, or a blank or non-integer count.
 4. Units: `County Code` `00` with `County Name` `Statewide` becomes `pa:state` with flag `state_total`; the rest map `42` + `FIPS County Code` to `county_fips`, checked against the 67 Census names.

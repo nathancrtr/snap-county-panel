@@ -8,7 +8,9 @@ the link text, never from the file name, and the href is taken as linked. The
 year directory in the href (`/pdf/cps/<YYYY>/`) must agree with the heading.
 
 Each PDF is archived as `<YYYY-MM>_<original name>`; the parser checks that
-label against the month printed in Table 7.
+label against the month printed in Table 7. The page carries a number that
+differs on every visit, so it is stored only when a document it links or a date
+it prints changes (`archive_page`).
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from snap_panel.fetch.archive import FetchRecord, archive_with_retries, filename_from_url
+from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries, filename_from_url
 from snap_panel.fetch.wayback import PDF, RefusedBytes
 from snap_panel.paths import RAW_DIR
 
@@ -79,20 +81,17 @@ def fetch_nj(
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the CPS index page and every monthly report from FIRST_MONTH on.
+    """Archive every monthly report from FIRST_MONTH on, and the CPS index page when it changed.
 
     A report that still fails after retries is passed over so the rest are
     archived; the run then raises FetchIncomplete naming it."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
-    repo_root = raw_dir.parents[1]
     try:
-        page = archive_with_retries(SOURCE_ID, index_url, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="cps.shtml", client=client)
-        reports = discover_reports((repo_root / page.path).read_text(encoding="utf-8", errors="replace"), index_url)
+        reports, records = archive_page(SOURCE_ID, index_url, lambda t: discover_reports(t, index_url), wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename="cps.shtml", client=client)
         if not reports:
             raise RuntimeError(f"{index_url}: no reports from {FIRST_MONTH}")
-        records = [page]
         failed = []
         for month, url in reports.items():
             if pause:

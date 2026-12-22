@@ -10,17 +10,19 @@ Two routes (docs/sources/sd.md):
   query endpoint, since the report's own export is switched off. A fetch
   archives the report definition (it carries the model's `LastRefreshTime`
   and the county page's filters), one statewide query grouped by benefit
-  month, which lists the months, then one county query per month. Each
-  fetch stores the whole series again as a new vintage (below); no past
-  month has been seen to change (docs/sources/sd.md, In brief).
+  month, which lists the months, then one county query per month. When any
+  figure differs from the last pull's, the whole series is stored as a new
+  vintage; otherwise nothing is (below). No past month has been seen to
+  change (docs/sources/sd.md, In brief).
 
 The query endpoint takes a POST, so a response is archived with
 `archive_bytes` and logged against the endpoint's URL with a fragment naming
 the query (`#benefit_period=2025-07`, `#benefit_period=all`). The fragment is
 never sent; it keeps 64 different queries to one URL apart in the log, which
 is what lets the archiver compare a month's bytes with that month's previous
-copy. A response carries a job id and a timestamp, so a later pull is stored
-again even when its figures are unchanged.
+copy. A response carries a job id and timestamps, so its bytes differ on every
+pull; `figures` is what two pulls are compared by. A pull is stored whole or not
+at all, because the parser reads one pull and refuses one that lacks a month.
 """
 
 from __future__ import annotations
@@ -34,7 +36,7 @@ from typing import Callable
 
 import httpx
 
-from snap_panel.fetch.archive import RETRY_STATUSES, USER_AGENT, FetchRecord, archive_bytes, archive_with_retries, read_log
+from snap_panel.fetch.archive import RETRY_STATUSES, USER_AGENT, FetchRecord, archive_bytes, archive_with_retries, latest_archived, read_log
 from snap_panel.fetch.wayback import PDF, Capture, archive_captures
 from snap_panel.paths import RAW_DIR
 
@@ -136,25 +138,23 @@ def _require_dsr(data: bytes) -> None:
         raise RefusedBytes(f"not a querydata result: {data[:120]!r}") from e
 
 
-def archive_query(
-    name: str, month: str | None, *, client: httpx.Client, raw_dir: Path, fetch_date: dt.date, tries: int = 4, wait: float = 10.0
-) -> FetchRecord:
-    """POST one query and archive the response, retrying a rate limit, gateway error or dropped connection with a growing wait."""
+def figures(data: bytes) -> tuple[object, object]:
+    """What a querydata response says, without the ids and times of the request that got it."""
+    result = json.loads(data)["results"][0]["result"]["data"]
+    return result["descriptor"], result["dsr"]
+
+
+def post_query(month: str | None, *, client: httpx.Client, tries: int = 4, wait: float = 10.0) -> httpx.Response:
+    """POST one query, retrying a rate limit, gateway error or dropped connection with a growing wait; refuses an answer with no figures."""
     headers = {"X-PowerBI-ResourceKey": RESOURCE_KEY, "User-Agent": USER_AGENT, "Content-Type": "application/json"}
     body = json.dumps(query_body(month)).encode()
     for attempt in range(tries):
         try:
             resp = client.post(QUERY_URL, content=body, headers=headers)
-            if resp.status_code not in RETRY_STATUSES:
+            if resp.status_code not in RETRY_STATUSES or attempt == tries - 1:
                 resp.raise_for_status()
-                return archive_bytes(
-                    SOURCE_ID, query_url(name), resp.content, raw_dir=raw_dir, fetch_date=fetch_date,
-                    filename=query_filename(name), status=resp.status_code, content_type=resp.headers.get("content-type"),
-                    etag=resp.headers.get("etag"), last_modified=resp.headers.get("last-modified"), user_agent=USER_AGENT,
-                    check=_require_dsr,
-                )
-            if attempt == tries - 1:
-                resp.raise_for_status()
+                _require_dsr(resp.content)
+                return resp
         except httpx.TransportError:
             if attempt == tries - 1:
                 raise
@@ -162,31 +162,46 @@ def archive_query(
     raise AssertionError("unreachable")
 
 
+def unchanged_since(raw_dir: Path, pull: dict[str, httpx.Response]) -> str | None:
+    """The fetch date of the last archived pull when it holds every query of `pull` with the same figures, else None."""
+    log = read_log(raw_dir / "fetch_log.jsonl")
+    state = latest_archived(log, SOURCE_ID, query_url(STATE_QUERY))
+    if state is None:
+        return None
+    last = {r.url: raw_dir.parents[1] / r.path for r in log if r.source_id == SOURCE_ID and r.fetch_date == state.fetch_date and r.path}
+    for name, resp in pull.items():
+        path = last.get(query_url(name))
+        if path is None or not path.exists() or figures(path.read_bytes()) != figures(resp.content):
+            return None
+    return state.fetch_date
+
+
 def fetch_dashboard(
     *, raw_dir: Path = RAW_DIR, fetch_date: dt.date, client: httpx.Client, pause: float = 1.0, log: Callable[[str], None] = lambda msg: None
 ) -> list[FetchRecord]:
-    """Archive the report definition, the statewide query and one county query per month it lists.
+    """Pull the statewide query and one county query per month it lists, and archive them with the report definition when any figure changed.
 
-    Anything already archived under this fetch date is reused, so a rerun the
-    same day resumes rather than meeting its own earlier copy with new bytes."""
-    repo_root = raw_dir.parents[1]
-    today = {
-        r.url: r for r in read_log(raw_dir / "fetch_log.jsonl")
-        if r.source_id == SOURCE_ID and r.fetch_date == fetch_date.isoformat() and r.path
-    }
-    report = today.get(REPORT_URL) or archive_with_retries(
+    Nothing is stored until every request has been answered, so a pull that fails leaves nothing behind."""
+    pull = {STATE_QUERY: post_query(None, client=client, wait=pause * 10)}
+    months = months_in_state_response(pull[STATE_QUERY].content)
+    log(f"{SOURCE_ID}: dashboard lists {len(months)} months {months[0]}..{months[-1]}")
+    for i, month in enumerate(months, 1):
+        time.sleep(pause)
+        pull[month] = post_query(month, client=client, wait=pause * 10)
+        log(f"{SOURCE_ID}: dashboard {i}/{len(months)} {month}")
+    if since := unchanged_since(raw_dir, pull):
+        log(f"{SOURCE_ID}: every figure is as in the pull of {since}; nothing stored")
+        return []
+    records = [archive_with_retries(
         SOURCE_ID, REPORT_URL, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date,
         filename="modelsAndExploration.json", client=client, headers={"X-PowerBI-ResourceKey": RESOURCE_KEY},
-    )
-    state = today.get(query_url(STATE_QUERY)) or archive_query(STATE_QUERY, None, client=client, raw_dir=raw_dir, fetch_date=fetch_date, wait=pause * 10)
-    records = [report, state]
-    months = months_in_state_response((repo_root / state.path).read_bytes())
-    todo = [m for m in months if query_url(m) not in today]
-    log(f"{SOURCE_ID}: dashboard lists {len(months)} months {months[0]}..{months[-1]}, {len(months) - len(todo)} already archived today")
-    for i, month in enumerate(todo, 1):
-        time.sleep(pause)
-        records.append(archive_query(month, month, client=client, raw_dir=raw_dir, fetch_date=fetch_date, wait=pause * 10))
-        log(f"{SOURCE_ID}: dashboard {i}/{len(todo)} {month}")
+    )]
+    for name, resp in pull.items():
+        records.append(archive_bytes(
+            SOURCE_ID, query_url(name), resp.content, raw_dir=raw_dir, fetch_date=fetch_date,
+            filename=query_filename(name), status=resp.status_code, content_type=resp.headers.get("content-type"),
+            etag=resp.headers.get("etag"), last_modified=resp.headers.get("last-modified"), user_agent=USER_AGENT,
+        ))
     return records
 
 
@@ -198,7 +213,7 @@ def fetch_sd(
     pause: float = 2.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive every Wayback capture of the monthly PDFs from FIRST_PDF_MONTH, then one pull of the dashboard.
+    """Archive every Wayback capture of the monthly PDFs from FIRST_PDF_MONTH, then one pull of the dashboard when it changed.
 
     Requests run one at a time with `pause` seconds between them; the Wayback
     side backs off a minute and more on a rate limit (`fetch/wayback.py`)."""
