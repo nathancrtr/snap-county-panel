@@ -2403,6 +2403,10 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # The rest of "Get the data" is the data's too: the download's words and three sentences,
     # each opening with its link.
     assert home["data"]["download"] == "Download panel.parquet"
+    assert home["data"]["csv"] == {
+        "sentence": "For a spreadsheet, the same rows are in a zip of CSV files, one for each of the 6 states with county data and "
+                    "one for FNA's figures, with each county's or office's name added.",
+        "download": "Download panel-csv.zip"}
     assert [(g["file"], g["link"], g["rest"]) for g in home["data"]["guide"]] == [
         ("dictionary.json", "The dictionary", "defines every column, measure and flag."),
         ("methods", "The methods note", "says how the dataset is built."),

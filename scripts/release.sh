@@ -21,8 +21,8 @@
 #     the release is of (scripts/check_manifest_links.py);
 #   - CITATION.cff's `version` is the release's, YYYY.MM.DD of today, and its
 #     `date-released` is today; the tag is v<version> and must not exist.
-# Assets: panel.parquet, dictionary.json, manifest.json, fetch_log.jsonl,
-# site-data.tar.gz (data/site whole, geometry included) and SHA256SUMS. The
+# Assets: panel.parquet, panel-csv.zip, dictionary.json, manifest.json,
+# fetch_log.jsonl, site-data.tar.gz (data/site whole, geometry included) and SHA256SUMS. The
 # notes open with the version's section of CHANGELOG.md (required: the release
 # PR renames its Unreleased heading to the version), then the figures generated
 # from the build: FNA's data date, the panel's hash, the commit, and each
@@ -66,7 +66,7 @@ fi
 built="$(sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' data/site/built-from.json 2>/dev/null || true)"
 [ -n "$built" ] || fail "no data/site/built-from.json; run scripts/refresh-site-data.sh"
 [ "$built" = "$head" ] || fail "data/site was built from ${built:0:7}, HEAD is ${head:0:7}; run scripts/refresh-site-data.sh"
-for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl national.json; do
+for f in panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl national.json; do
   [ -s "data/site/$f" ] || fail "data/site/$f is missing; the build predates \`site data\` publishing the downloads"
 done
 pinned="$(git rev-parse HEAD:data/raw)" || fail "HEAD pins no archive commit at data/raw"
@@ -90,10 +90,10 @@ fi
 # --- the assets ---------------------------------------------------------------
 stage="$(mktemp -d "${TMPDIR:-/tmp}/snap-release.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl; do cp "data/site/$f" "$stage/"; done
+for f in panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl; do cp "data/site/$f" "$stage/"; done
 tar -czf "$stage/site-data.tar.gz" -C data site
 printf '%s\n' "$changes" >"$stage/changes.md"
-(cd "$stage" && shasum -a 256 panel.parquet dictionary.json manifest.json fetch_log.jsonl site-data.tar.gz >SHA256SUMS)
+(cd "$stage" && shasum -a 256 panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl site-data.tar.gz >SHA256SUMS)
 
 # --- the notes, from the build ---------------------------------------------------
 uv run --quiet python - "$stage" "$version" "$head" <<'EOF'
@@ -132,6 +132,7 @@ lines = [
     "**Assets**",
     "",
     f"- `panel.parquet` ({mb(sizes['panel.parquet'])}): the panel, one row per unit, month and measure, with flags, source and the hash of the archived file.",
+    f"- `panel-csv.zip` ({mb(sizes['panel-csv.zip'])}): the same rows as CSV for a spreadsheet, one file per state and one for FNA's totals, with each unit's name added.",
     "- `dictionary.json`: every column, measure and flag, one sentence each.",
     f"- `fetch_log.jsonl` ({mb(sizes['fetch_log.jsonl'])}): every archived file with its URL, fetch date and SHA-256.",
     "- `site-data.tar.gz`: the page's data whole (national, states, units, geometry, search, manifest).",
@@ -157,7 +158,7 @@ EOF
 args=(--title "SNAP County Panel $version" --notes-file "$stage/notes.md" --target "$head")
 [ "$DRAFT" = 1 ] && args+=(--draft)
 url="$(gh release create "$tag" "${args[@]}" \
-  "$stage/panel.parquet" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \
+  "$stage/panel.parquet" "$stage/panel-csv.zip" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \
   "$stage/site-data.tar.gz" "$stage/SHA256SUMS")"
 echo "$url"
 [ "$DRAFT" = 1 ] && echo "draft: no tag yet; publish or delete it on GitHub"

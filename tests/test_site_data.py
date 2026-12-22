@@ -1122,6 +1122,9 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(real_build, tmp_
     assert hashlib.sha256(panel_bytes).hexdigest() == manifest_doc["built_from"]["panel_sha256"]
     assert manifest_doc["downloads"]["panel.parquet"] == {"bytes": len(panel_bytes), "sha256": manifest_doc["built_from"]["panel_sha256"]}
     assert (full / "fetch_log.jsonl").read_bytes() == (commands.RAW_DIR / "fetch_log.jsonl").read_bytes()
+    zipped = (full / "panel-csv.zip").read_bytes()
+    assert manifest_doc["downloads"]["panel-csv.zip"] == {"bytes": len(zipped), "sha256": hashlib.sha256(zipped).hexdigest()}
+    assert not (one / "panel-csv.zip").exists()
     assert not (one / "panel.parquet").exists() and not (one / "fetch_log.jsonl").exists()
     # The links name the archive at the commit checked out under data/raw, which holds every
     # file the JSON links, and this repository at its HEAD, where the checkout is that commit
