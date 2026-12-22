@@ -41,6 +41,9 @@ def test_socrata_archives_the_export_in_both_header_styles_and_refuses_anything_
     raw = tmp_path / "wider" / "data" / "raw"
     assert fetch(raw_dir=raw, fetch_date=DAY, client=_client({rows: head.rstrip() + b',"New Column"\n' + rest, meta: good_meta}))[0].stored
 
+    raw = tmp_path / "bom" / "data" / "raw"  # a byte-order mark before the header changes nothing
+    assert fetch(raw_dir=raw, fetch_date=DAY, client=_client({rows: b"\xef\xbb\xbf" + (FIX / fixtures[1]).read_bytes(), meta: good_meta}))[0].stored
+
     for j, bad in enumerate((ERROR_PAGE, b"", b'{"error": true, "message": "Too many requests"}')):
         raw = tmp_path / f"bad{j}" / "data" / "raw"
         with pytest.raises(RefusedBytes, match="CSV export opening with"):
