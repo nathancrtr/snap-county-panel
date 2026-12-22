@@ -793,7 +793,7 @@ identical, so her figures there are the states' published figures. All 24 of
 Maryland's jurisdictions differ in June 2024, her file's last month for the
 state; 37 of Iowa's 99 counties differ by less than 2 percent in January
 2020, and its benefit dollars in four later months as well; and California's
-application counts other than denials differ in 18 of the 44 months
+application counts other than denials differ in 17 of the 44 months
 compared. None of these is explained yet. In four states the data shows the
 cause: the panel reads South Dakota's dashboard, whose counts differ slightly
 from the state's PDFs, and her file the PDFs; her California denials

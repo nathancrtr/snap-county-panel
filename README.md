@@ -106,7 +106,7 @@ inventory CSV has the evidence for each row.
   South Dakota: the two files define or place a count differently. Not yet
   explained: Maryland's June 2024; Iowa's January 2020, and its benefit
   dollars in four later months; and California's other application counts
-  in 18 of the 44 months compared (`docs/validation/pukelis-comparison.md`).
+  in 17 of the 44 months compared (`docs/validation/pukelis-comparison.md`).
 - **The latest months will change.** FNA revises its recent months and
   labels them initial or preliminary until it does; the panel carries those
   labels as the flags `fns_initial` and `fns_preliminary`.
