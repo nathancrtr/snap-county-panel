@@ -1,0 +1,303 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "querydata_YYYY-MM.json (64 files, 2021-07 to 2026-10) and querydata_all.json",
+   "where": "column M0, which the query file itself names only by the alias \"households\" (no heading text in the file). In modelsAndExploration.json the page \"Monthly SNAP Data by County\" has a table with rows \"County Name\" and a column headed \"Households\" = distinct count of AllSNAPData.\"CASE NUMBER\"; the page carries the filters \"RECEIVED BENEFIT\" = 'Y' and \"ELIG STATUS\" = 'E'.",
+   "month_rule": "The file name month equals the single \"benefit_period\" value in the file (G0, epoch ms of the 1st of the month, format \"MMMM yyyy\"; checked in all 64 files). The dashboard slicer on that field is headed \"Eligibility Month/Year\". The question month is that month, no shift.",
+   "fit": "exact",
+   "why": "Cases with eligible status that received a benefit for the month. The query result does not name the underlying measure; the match to the dashboard column rests on the alias and on county values summing exactly to the statewide series in every month."
+  },
+  {
+   "measure": "households",
+   "files": "the 39 PDFs (January 2023 to March 2026)",
+   "where": "column \"Totals / Households\" under the title \"Supplemental Nutrition Assistance Program Data / Households Participating\"",
+   "month_rule": "The title line \"<Month> <Year> Data\" (e.g. \"January 2023 Data\", \"Aug 2024 Data\") gives the month. The file name has only the month name after the collection timestamp, so the year comes from the title (20240222121406_August.pdf is \"August 2023 Data\"; 20240518012735_September.pdf is \"September 2023 Data\"). No shift.",
+   "fit": "exact",
+   "why": "Not asked from the PDFs here. A point-in-time count: the dashboard for the same month and county is usually within a few households but not equal."
+  },
+  {
+   "measure": "persons",
+   "files": "querydata_YYYY-MM.json (64 files, 2021-07 to 2026-10) and querydata_all.json",
+   "where": "column M1, alias \"persons\". Dashboard county table column headed \"Individuals\" (measure AllSNAPData.\"RID\"), same page filters \"RECEIVED BENEFIT\" = 'Y' and \"ELIG STATUS\" = 'E'.",
+   "month_rule": "Same as households: file month = \"benefit_period\" = slicer \"Eligibility Month/Year\".",
+   "fit": "exact",
+   "why": "Distinct individuals: county values sum to the statewide figure except for a difference of 1 in 2021-11 and 2026-05, as expected of an unduplicated count."
+  },
+  {
+   "measure": "persons",
+   "files": "the 39 PDFs (January 2023 to March 2026)",
+   "where": "column \"Totals / Persons\"",
+   "month_rule": "Title \"<Month> <Year> Data\"; no shift.",
+   "fit": "exact",
+   "why": "Not asked from the PDFs here. Equals \"Adults 18 & Over\" + \"Children Under 18\" in every row of every file."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "querydata_YYYY-MM.json (64 files, 2021-07 to 2026-10) and querydata_all.json",
+   "where": "column M2, alias \"benefits_usd\". The dashboard county table's third column is headed \"Average Payment\" (measure AllSNAPData.\"MatrixPaymentDisplay\", format \"$#,0\"); the statewide chart of \"Total Distinct Payment Monthly\" is titled \"Total Benefits Issued Per Month\".",
+   "month_rule": "Same as households: file month = \"benefit_period\" = slicer \"Eligibility Month/Year\" (the month the benefit is for).",
+   "fit": "exact",
+   "why": "Values are county totals in whole dollars, not averages (they sum exactly to the statewide monthly total in all 64 months), so I read M2 as total benefits for the benefit month despite the \"Average Payment\" heading on the county table. The dashboard has no note on emergency allotments, but the series has no drop of a fifth anywhere from 2021-07 on, and in January 2023 to March 2026 it is within 0.1-0.2% of the PDF totals, which state \"~SNAP Emergency Allotment & P-EBT expenditures are not included.\" That matches the definition for South Dakota. The PDF column \"Total\" fits about as well for its months."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "the 39 PDFs (January 2023 to March 2026)",
+   "where": "last column, headed \"Total\" with dollar values; header line \"Average Monthly Benefit per Household is $…\"; footnote \"~SNAP Emergency Allotment & P-EBT expenditures are not included.\"",
+   "month_rule": "Title \"<Month> <Year> Data\"; no shift.",
+   "fit": "exact",
+   "why": "Not asked from the PDFs here. Excludes emergency allotments by its own footnote, as the definition says for South Dakota. State Totals / Households reproduces the printed average in every file."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "the 39 PDFs (January 2023 to March 2026)",
+   "where": "column \"Adults / 18 & Over\"",
+   "month_rule": "Title \"<Month> <Year> Data\" gives the month; the year is only in the title, not the file name. No shift.",
+   "fit": "exact",
+   "why": "Stated as 18 and over, as the definition gives for South Dakota. Not available in the dashboard query files."
+  },
+  {
+   "measure": "persons_children",
+   "files": "the 39 PDFs (January 2023 to March 2026)",
+   "where": "column \"Children / Under 18\"",
+   "month_rule": "Title \"<Month> <Year> Data\" gives the month; the year is only in the title. No shift.",
+   "fit": "exact",
+   "why": "Stated as under 18. Not available in the dashboard query files. (The dashboard cards speak of a \"child 18 and under\", a different cut, but no such count is in the query files.)"
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column. PDFs print only \"Households\", \"Persons\", \"Adults 18 & Over\", \"Children Under 18\", \"Total\"; query files hold only households, persons, benefits_usd.",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in any file counts households new to SNAP. \"Households\" is all participating households; the dashboard's \"Case Status Information\" (Active/Closed/Denied) is not in the collected data and is not a first-time count either."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 24,
+   "where": "querydata_2021-09.json: DS0/DM0 row county (G1) \"Jerauld\", benefit_period (G0) 2021-09-01; column M0 \"households\""
+  },
+  {
+   "id": "q002",
+   "value": 5030,
+   "where": "querydata_2023-09.json: DS0/DM0 row county (G1) \"Pennington\", benefit_period (G0) 2023-09-01; column M0 \"households\""
+  },
+  {
+   "id": "q003",
+   "value": 1447,
+   "where": "querydata_2022-02.json: DS0/DM0 row county (G1) \"Roberts\", benefit_period (G0) 2022-02-01; column M1 \"persons\""
+  },
+  {
+   "id": "q004",
+   "value": 188,
+   "where": "20240414011122_January.pdf (\"January 2024 Data\"), page 1, row \"Day\", column \"Children Under 18\""
+  },
+  {
+   "id": "q005",
+   "value": 227,
+   "where": "20250710070137_May.pdf (\"May 2025 Data\"), page 1, row \"Brule\", column \"Adults 18 & Over\""
+  },
+  {
+   "id": "q006",
+   "value": 12218,
+   "where": "querydata_2025-09.json: DS0/DM0 row county (G1) \"Potter\", benefit_period (G0) 2025-09-01; column M2 \"benefits_usd\""
+  },
+  {
+   "id": "q007",
+   "value": 218,
+   "where": "querydata_2024-06.json: DS0/DM0 row county (G1) \"Marshall\", benefit_period (G0) 2024-06-01; column M1 \"persons\""
+  },
+  {
+   "id": "q008",
+   "value": 12825,
+   "where": "querydata_2023-04.json: DS0/DM0 row county (G1) \"Douglas\", benefit_period (G0) 2023-04-01; column M2 \"benefits_usd\""
+  },
+  {
+   "id": "q009",
+   "value": 1267,
+   "where": "querydata_2025-12.json: DS0/DM0 row county (G1) \"Corson\", benefit_period (G0) 2025-12-01; column M1 \"persons\""
+  },
+  {
+   "id": "q010",
+   "value": 70,
+   "where": "20230430174943_March.pdf (\"March 2023 Data\"), page 1, row \"Hamlin\", column \"Adults 18 & Over\""
+  },
+  {
+   "id": "q011",
+   "value": null,
+   "where": "20241013144735_August.pdf (\"Aug 2024 Data\"): no column for first-time households; the table prints only Households, Persons, Adults 18 & Over, Children Under 18 and Total ($) (row \"Dewey\", page 1: 917 households)"
+  },
+  {
+   "id": "q012",
+   "value": 264,
+   "where": "querydata_2024-09.json: DS0/DM0 row county (G1) \"Mellette\", benefit_period (G0) 2024-09-01; column M0 \"households\""
+  },
+  {
+   "id": "q013",
+   "value": 681,
+   "where": "20260515202515_March.pdf (\"March 2026 Data\"), page 1, row \"Charles Mix\", column \"Children Under 18\""
+  },
+  {
+   "id": "q014",
+   "value": null,
+   "where": "20250901201128_July.pdf (\"July 2025 Data\"): no column for first-time households; the table prints only Households, Persons, Adults 18 & Over, Children Under 18 and Total ($) (row \"Tripp\", page 2: 275 households)"
+  },
+  {
+   "id": "q015",
+   "value": 50851,
+   "where": "querydata_2021-08.json: DS0/DM0 row county (G1) \"Grant\", benefit_period (G0) 2021-08-01; column M2 \"benefits_usd\""
+  },
+  {
+   "id": "q016",
+   "value": 100,
+   "where": "20240222121406_August.pdf (\"August 2023 Data\"), page 1, row \"Marshall\", column \"Adults 18 & Over\""
+  },
+  {
+   "id": "q017",
+   "value": 960,
+   "where": "querydata_2025-11.json: DS0/DM0 row county (G1) \"Codington\", benefit_period (G0) 2025-11-01; column M0 \"households\""
+  },
+  {
+   "id": "q018",
+   "value": 10050,
+   "where": "querydata_2026-03.json: DS0/DM0 row county (G1) \"Faulk\", benefit_period (G0) 2026-03-01; column M2 \"benefits_usd\""
+  },
+  {
+   "id": "q019",
+   "value": 202315,
+   "where": "querydata_2023-09.json: DS0/DM0 row county (G1) \"Ziebach\", benefit_period (G0) 2023-09-01; column M2 \"benefits_usd\""
+  },
+  {
+   "id": "q020",
+   "value": 497,
+   "where": "querydata_2022-11.json: DS0/DM0 row county (G1) \"Fall River\", benefit_period (G0) 2022-11-01; column M1 \"persons\""
+  },
+  {
+   "id": "q021",
+   "value": 308,
+   "where": "querydata_2023-07.json: DS0/DM0 row county (G1) \"Fall River\", benefit_period (G0) 2023-07-01; column M0 \"households\""
+  },
+  {
+   "id": "q022",
+   "value": 1504,
+   "where": "querydata_2025-09.json: DS0/DM0 row county (G1) \"Charles Mix\", benefit_period (G0) 2025-09-01; column M1 \"persons\""
+  },
+  {
+   "id": "q023",
+   "value": 28,
+   "where": "20230529070527_April.pdf (\"April 2023 Data\"), page 1, row \"Aurora\", column \"Children Under 18\""
+  },
+  {
+   "id": "q024",
+   "value": 432,
+   "where": "20260410151649_February.pdf (\"February 2026 Data\"), page 1, row \"Bennett\", column \"Adults 18 & Over\""
+  },
+  {
+   "id": "q025",
+   "value": 4698,
+   "where": "20241013144735_August.pdf (\"Aug 2024 Data\"), page 2, row \"Pennington\", column \"Children Under 18\""
+  },
+  {
+   "id": "q026",
+   "value": 289,
+   "where": "20250901201128_July.pdf (\"July 2025 Data\"), page 2, row \"Tripp\", column \"Children Under 18\""
+  },
+  {
+   "id": "q027",
+   "value": 1048,
+   "where": "20241013144735_August.pdf (\"Aug 2024 Data\"), page 1, row \"Dewey\", column \"Adults 18 & Over\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "No first-time household figure exists in any file; the PDF \"Households\" column is all participating households and must not stand in for it.",
+   "unit": "all counties",
+   "month": "2023-01 to 2026-03",
+   "columns": "households_first_time",
+   "evidence": "PDF column headings in all 39 files: \"County | Households | Persons | 18 & Over | Under 18 | Total\". E.g. Dewey Aug 2024 row: 917, 1,934, 1,048, 886, $427,929; Tripp July 2025: 275, 594, 305, 289, $110,573.",
+   "weight": "high"
+  },
+  {
+   "what": "Dashboard benefit column: heading does not fit content. The county table's third column is headed \"Average Payment\", but the values collected as \"benefits_usd\" are county totals. The query files do not name the measure behind M2 at all.",
+   "unit": "all counties",
+   "month": "2021-07 to 2026-10",
+   "columns": "benefits_usd (M2)",
+   "evidence": "Aurora 2021-07: 38 households, 84 persons, 10,978 dollars (289 per household). County M2 values sum exactly to the statewide M2 in querydata_all.json in all 64 months (e.g. 2021-07: 11,418,181).",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell has a letter instead of a number: Sully's benefit total in the October 2025 PDF is printed \"a\". State Totals still include it.",
+   "unit": "Sully",
+   "month": "2025-10",
+   "columns": "PDF \"Total\" (benefits)",
+   "evidence": "Row prints \"Sully 5 15 7 8 a\". State Totals minus the other 65 counties: 5 households, 15 persons, 7 adults, 8 children, $2,025. The dashboard has Sully 2025-10 = 5, 15, 2,025.",
+   "weight": "medium"
+  },
+  {
+   "what": "The PDFs and the dashboard are not the same figures for the same county and month. The dashboard is a later extract and runs slightly higher statewide, but single counties differ in either direction, sometimes by 10% or more in small counties. Do not mix the two sources in one county series.",
+   "unit": "all counties; examples Gregory, Campbell, McPherson, Hyde",
+   "month": "2023-01 to 2026-03",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "Statewide dashboard minus PDF: +26 to +121 households and +$7,919 to +$33,972 each month (e.g. 2023-01: 34,564 vs 34,507; $13,901,547 vs $13,882,437). Gregory 2024-06: dashboard 132 / 251 / $47,097 vs PDF 121 / 223 / $41,408. Campbell 2025-02: 17 / 42 / $8,390 vs 18 / 51 / $10,366. McPherson 2023-06: persons 111 vs 100, $19,056 vs $17,078. Hyde 2023-08: $9,950 vs $8,423.",
+   "weight": "medium"
+  },
+  {
+   "what": "Offsetting difference between neighbouring counties: in May 2023 the dashboard has 28 fewer households in Minnehaha and 28 more in Lincoln than the PDF, which suggests cases assigned to a different county in the two sources.",
+   "unit": "Minnehaha, Lincoln",
+   "month": "2023-05",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "Minnehaha: dashboard 7,722 / 14,963 / $2,830,619 vs PDF 7,750 / 15,009 / $2,839,808. Lincoln: dashboard 568 / 1,364 / $240,454 vs PDF 540 / 1,331 / $234,531. April and June differ by 0 to +27 with no such pairing.",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide level drops in November 2025, in both sources, and unevenly across counties. Beadle falls far more than others, almost entirely in children.",
+   "unit": "State Totals; Beadle",
+   "month": "2025-11",
+   "columns": "households, persons, persons_children, benefits_usd",
+   "evidence": "PDF State Totals Oct to Nov 2025: households 36,890 to 35,890 (-2.7%), persons 73,138 to 70,961, children 32,715 to 31,299, total $15,062,540 to $14,485,569. Beadle: households 1,033 to 943 (-8.7%), children 1,108 to 938, adults 1,052 to 1,031, $412,309 to $363,847; dashboard Beadle 1,035 to 946. Pennington -1.2%, Codington +0.4%, Union +3.7%.",
+   "weight": "low"
+  },
+  {
+   "what": "Benefit totals step up every October (cost-of-living adjustment), so October is not comparable with September; the step is in the same month for every sizeable county, so no county appears to be dated differently.",
+   "unit": "all counties",
+   "month": "2021-10, 2022-10, 2023-10, 2025-10, 2026-10",
+   "columns": "benefits_usd",
+   "evidence": "Dashboard statewide dollars per person: 155.4 to 170.8 (Sep to Oct 2021), 168.5 to 197.7 (2022), 193.9 to 202.6 (2023), 198.2 to 205.9 (2025), 200.7 to 209.6 (2026). Statewide 2022-09 $11,914,934 to 2022-10 $14,067,164 with households 33,940 to 34,129.",
+   "weight": "low"
+  },
+  {
+   "what": "The latest dashboard months may still be revised: the dashboard text says \"Most Recent Refresh: November 13, 2026\" and the newest month is October 2026. For closed months the dashboard already differs from the PDF published at the time.",
+   "unit": "all counties",
+   "month": "2026-10",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "Query timestamps 2026-12-03; slicer default \"2026-10-01\". Statewide 2026-10: 35,764 households, 69,679 persons, $14,606,768.",
+   "weight": "low"
+  },
+  {
+   "what": "PDF file names give a month but no year, and collection dates run well after the month; every month name occurs three or four times (January, February and March four times: 2023 to 2026). Only the title line identifies the year.",
+   "unit": "all",
+   "month": "2023-08, 2023-09, 2023-12",
+   "columns": "all PDF columns",
+   "evidence": "20240222121406_August.pdf is titled \"August 2023 Data\"; 20240518012735_September.pdf \"September 2023 Data\"; 20240225072621_December.pdf \"December 2023 Data\". Titles also switch to abbreviations (\"Aug 2024\", \"Sept 2024\", \"Oct 2024\" … \"Apr 2025\").",
+   "weight": "low"
+  },
+  {
+   "what": "Very small counties repeat an identical row in consecutive months. With 5 to 20 households this can be true, but it cannot be told apart from a carried-forward row.",
+   "unit": "Harding, Sully, Hyde",
+   "month": "2024-07 to 2024-09 (Harding) and others",
+   "columns": "households, persons, adults, children, benefits",
+   "evidence": "PDF Harding 9 / 12 / 9 / 3 / $2,587 in Jul, Aug and Sep 2024 (same in the dashboard), then 9 / 12 / 9 / 3 / $2,669 in Oct and Nov 2024. Sully 8 / 13 / 9 / 4 / $1,968 in Feb and Mar 2023; Hyde 18 / 39 / 19 / 20 / $8,100 in Apr and May 2024.",
+   "weight": "low"
+  },
+  {
+   "what": "First dashboard month is high in a few counties relative to the months that follow; no earlier month exists to judge it against.",
+   "unit": "Bennett, Oglala Lakota",
+   "month": "2021-07",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "Bennett 415 / 1,107 / $175,953 in 2021-07, then 392 / 1,036 / $164,002 and 384 / 1,013 / $157,904. Oglala Lakota 2,580 / 6,234 then 2,485 / 6,029 then 2,445 / 5,939.",
+   "weight": "low"
+  }
+ ]
+}

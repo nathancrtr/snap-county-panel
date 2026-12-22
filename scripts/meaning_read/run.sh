@@ -10,7 +10,7 @@ id=$(print -n "$pack $model" | shasum | cut -c1-8)
 run=$root/runs/$id
 [[ ! -s $run/out.json ]] || { echo "$pack $model: done already"; exit 0; }
 rm -rf $run; mkdir -p $root/runs $root/logs
-cp -R $root/$pack $run
+cp -Rc $root/$pack $run
 [[ -e $root/runs/venv ]] || ln -sn ../venv $root/runs/venv 2>/dev/null || true
 echo "$id\t$pack\t$model" >> $root/logs/runs.tsv
 cat > $root/logs/$id.sb <<SB
@@ -24,6 +24,7 @@ cat > $root/logs/$id.sb <<SB
 (allow file-read* file-write* (subpath "$run"))
 SB
 cd $run
+mkdir -p work; export TMPPREFIX=$run/work/zsh  # zsh writes here-documents to /tmp otherwise, which is denied
 sandbox-exec -f $root/logs/$id.sb claude -p "$(cat PROMPT.md)" --safe-mode --strict-mcp-config --tools Bash,Read,Write \
   --allowedTools Bash,Read,Write --no-session-persistence --model $model --output-format stream-json --verbose \
   </dev/null >$root/logs/$id.jsonl 2>$root/logs/$id.err || echo "$pack $model: exit $?"

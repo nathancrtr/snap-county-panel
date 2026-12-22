@@ -1,0 +1,330 @@
+[
+ {
+  "file": "2026-05_CaseloadSummaryReportMay2026.pdf",
+  "unit": "Sandusky",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 2833,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-07_CaseloadSummaryReportJuly2025.pdf",
+  "unit": "Washington",
+  "month": "2025-07",
+  "measure": "persons_adults",
+  "value": 4969,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2025-12_CaseloadSummaryReportDecember2025.pdf",
+  "unit": "Clinton",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 4355,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2026-09_Caseload_Summary_Report_September_2026.pdf",
+  "unit": "Pickaway",
+  "month": "2026-09",
+  "measure": "persons_children",
+  "value": 2543,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2025-01_CaseloadSummaryReportJanuary2025.pdf",
+  "unit": "Logan",
+  "month": "2025-01",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-03_CaseloadSummaryReportMarch2025.pdf",
+  "unit": "Lorain",
+  "month": "2025-03",
+  "measure": "persons_adults",
+  "value": 19224,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2025-11_CaseloadSummaryReportNovember2025.pdf",
+  "unit": "Muskingum",
+  "month": "2025-11",
+  "measure": "households",
+  "value": 7679,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2026-01_CaseloadSummaryReportJanuary2026.pdf",
+  "unit": "Statewide",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 249241004,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2026-07_Caseload_Summary_Report_July_2026.pdf",
+  "unit": "Warren",
+  "month": "2026-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q009"
+ },
+ {
+  "file": "2025-06_CaseloadSummaryReportJune2025.pdf",
+  "unit": "Statewide",
+  "month": "2025-06",
+  "measure": "benefits_usd",
+  "value": 261070963,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2025-12_CaseloadSummaryReportDecember2025.pdf",
+  "unit": "Holmes",
+  "month": "2025-12",
+  "measure": "persons_children",
+  "value": 393,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2025-03_CaseloadSummaryReportMarch2025.pdf",
+  "unit": "Statewide",
+  "month": "2025-03",
+  "measure": "persons_children",
+  "value": 577023,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2026-11_Caseload_Summary_Report_November_2026.pdf",
+  "unit": "Belmont",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 4143,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2025-07_CaseloadSummaryReportJuly2025.pdf",
+  "unit": "Butler",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 17883,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-05_CaseloadSummaryReportMay2025.pdf",
+  "unit": "Hamilton",
+  "month": "2025-05",
+  "measure": "persons",
+  "value": 97878,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2026-03_CaseloadSummaryReportMarch2026.pdf",
+  "unit": "Madison",
+  "month": "2026-03",
+  "measure": "persons_children",
+  "value": 1685,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2026-10_Caseload_Summary_Report_October_2026.pdf",
+  "unit": "Geauga",
+  "month": "2026-10",
+  "measure": "persons_adults",
+  "value": 1482,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2025-12_CaseloadSummaryReportDecember2025.pdf",
+  "unit": "Mercer",
+  "month": "2025-12",
+  "measure": "persons_adults",
+  "value": 1084,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2025-08_CaseloadSummaryReportAugust2025.pdf",
+  "unit": "Stark",
+  "month": "2025-08",
+  "measure": "persons_children",
+  "value": 19324,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2026-06_PAMS_6.18.26_7.csv.pdf",
+  "unit": "Statewide",
+  "month": "2026-06",
+  "measure": "benefits_usd",
+  "value": 235022261,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2026-08_Caseload_Summary_Report_August_2026.pdf",
+  "unit": "Statewide",
+  "month": "2026-08",
+  "measure": "benefits_usd",
+  "value": 237184366,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2026-02_CaseloadSummaryReportFebruary2026.pdf",
+  "unit": "Muskingum",
+  "month": "2026-02",
+  "measure": "persons",
+  "value": 13119,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2026-06_PAMS_6.18.26_7.csv.pdf",
+  "unit": "Lake",
+  "month": "2026-06",
+  "measure": "persons_adults",
+  "value": 9388,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-03_CaseloadSummaryReportMarch2025.pdf",
+  "unit": "Statewide",
+  "month": "2025-03",
+  "measure": "benefits_usd",
+  "value": 265023164,
+  "flags": [
+   "state_total",
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2025-01_CaseloadSummaryReportJanuary2025.pdf",
+  "unit": "Noble",
+  "month": "2025-01",
+  "measure": "persons",
+  "value": 1268,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2026-07_Caseload_Summary_Report_July_2026.pdf",
+  "unit": "Warren",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 9047,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "2025-01_CaseloadSummaryReportJanuary2025.pdf",
+  "unit": "Logan",
+  "month": "2025-01",
+  "measure": "households",
+  "value": 2346,
+  "flags": [
+   "issuance_month"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ }
+]

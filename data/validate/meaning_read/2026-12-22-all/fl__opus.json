@@ -1,0 +1,406 @@
+{
+ "readings": [
+  {
+   "measure": "applications",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'RFAs Received' (heading A703, dates in row 704); county = Lookup code 1-67 in column A, rows 705-771",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "RFA = request for assistance: the publisher's page describes 'Monthly request for assistance numbers and caseload information for cash and Food Assistance families and individuals, as well as Medicaid individuals'. It is therefore all-program, not SNAP applications, which is what the definition says of Florida. The file does not itself say which programs an RFA covers or whether recertifications count. The state total also includes an unlabelled-county row coded 99 (row 799)."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance Issuance' (heading A603, dates in row 604); county = Lookup code 1-67 in column A, rows 605-671",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "partial",
+   "why": "Dollars, but the file's note reads 'Food Assistance Issuance includes benefits authorized by the FLORIDA system for the month and does not account for benefits rejected or held in pending status by the EBT contract provider': authorized, not strictly issued. Some months hold another month's money: the Report note says April 2020 includes supplements for March and April 2020, and 2019-01/2019-02 look like February paid in January. The Report note says allotments 'return to normal' August 1, 2021, so in this file the large drop is 2021-08, not after 2023-02. No other SNAP dollar block exists. Some cells carry cents; rounded half up."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance Households' (heading A403, dates in row 404); county = Lookup code 1-67 in column A, rows 405-471",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "No definition beyond the heading; the page says data 'may vary from official federal caseload data due to federal reporting protocols'."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No block. The blocks in Data are TANF Families, TANF Clients, TANF Issuance, Medicaid Clients, Food Assistance Households, Food Assistance Clients, Food Assistance Issuance, RFAs Received, Food Assistance Adults, Food Assistance Children, Unemployment Compensation Claims, Food Assistance \"Only\" Clients, Total Clients (Unduplicated), TANF Adults, Miscellaneous",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing counts households new to SNAP. The nearest, 'Food Assistance Adults Approved' and 'Food Assistance Children Approved' (rows 1409-1410), are statewide only, count people, and do not say first-time."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance Clients' (heading A503, dates in row 504); county = Lookup code 1-67 in column A, rows 505-571",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "Heading only, no definition. For 2017-01 to 2018-08 and 2018-10 to 2019-02 it exceeds Adults + Children, so it counts something more in those months (see concerns). 'Total Clients (Unduplicated)' (A1203) spans programs and is not this."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance Adults' (heading A803, dates in row 804); county = Lookup code 1-67 in column A, rows 805-871",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "The file gives no age cut-off, as the definition says. Not selectable in the visible Report sheet; only in hidden Data."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance Children' (heading A903, dates in row 904); county = Lookup code 1-67 in column A, rows 905-971",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "No age cut-off given. Through 2002-12 the county cells are formulas, Clients minus Adults, so they are residuals and not counts; typed values after that. Not selectable in the visible Report sheet."
+  },
+  {
+   "measure": "persons_fa_only",
+   "files": "all",
+   "where": "Hidden sheet 'Data', block headed 'Food Assistance \"Only\" Clients' (heading A1103, dates in row 1104); county = Lookup code 1-67 in column A, rows 1105-1171",
+   "month_rule": "Each block's own header row (first cell 'County') holds first-of-month dates, one column per month; the question's month is the column with that date, no lag. Every header runs unbroken from 1993-01. No text says as-of date or during-month, so 'the month' rests on the date header and the Report sheet's 'Month' selector alone. The file was updated 12/10/2026 and ends at 2026-11.",
+   "fit": "exact",
+   "why": "The state does not define 'Only' (presumably clients with no cash assistance or Medicaid). Only in the hidden Data sheet."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 14691,
+   "where": "Data!NP807: block 'Food Assistance Adults', county code 3 (Bay), column dated 2024-07"
+  },
+  {
+   "id": "q002",
+   "value": 7435,
+   "where": "Data!OM756: block 'RFAs Received', county code 52 (Pinellas), column dated 2026-06"
+  },
+  {
+   "id": "q003",
+   "value": 369077,
+   "where": "Data!NZ417: block 'Food Assistance Households', county code 13 (Miami-Dade), column dated 2025-05"
+  },
+  {
+   "id": "q004",
+   "value": 20756,
+   "where": "Data!OC1109: block 'Food Assistance \"Only\" Clients', county code 5 (Brevard), column dated 2025-08"
+  },
+  {
+   "id": "q005",
+   "value": 28548915,
+   "where": "Data!NB620: block 'Food Assistance Issuance', county code 16 (Duval), column dated 2023-05; printed 28548914.97, rounded"
+  },
+  {
+   "id": "q006",
+   "value": 15868,
+   "where": "Data!NF1121: block 'Food Assistance \"Only\" Clients', county code 17 (Escambia), column dated 2023-09"
+  },
+  {
+   "id": "q007",
+   "value": 759,
+   "where": "Data!NS1111: block 'Food Assistance \"Only\" Clients', county code 7 (Calhoun), column dated 2024-10"
+  },
+  {
+   "id": "q008",
+   "value": 16381,
+   "where": "Data!OG841: block 'Food Assistance Adults', county code 37 (Leon), column dated 2025-12"
+  },
+  {
+   "id": "q009",
+   "value": 13023,
+   "where": "Data!OH516: block 'Food Assistance Clients', county code 12 (Columbia), column dated 2026-01"
+  },
+  {
+   "id": "q010",
+   "value": 12528,
+   "where": "Data!OG431: block 'Food Assistance Households', county code 27 (Hernando), column dated 2025-12"
+  },
+  {
+   "id": "q011",
+   "value": 2014,
+   "where": "Data!NC451: block 'Food Assistance Households', county code 47 (Okeechobee), column dated 2023-06"
+  },
+  {
+   "id": "q012",
+   "value": 1610,
+   "where": "Data!NM437: block 'Food Assistance Households', county code 33 (Jefferson), column dated 2024-04"
+  },
+  {
+   "id": "q013",
+   "value": 1675389,
+   "where": "Data!NW624: block 'Food Assistance Issuance', county code 20 (Gadsden), column dated 2025-02"
+  },
+  {
+   "id": "q014",
+   "value": 164,
+   "where": "Data!NF725: block 'RFAs Received', county code 21 (Gilchrist), column dated 2023-09"
+  },
+  {
+   "id": "q015",
+   "value": null,
+   "where": "No block or column in the workbook counts first-time households"
+  },
+  {
+   "id": "q016",
+   "value": 87656,
+   "where": "Data!OE556: block 'Food Assistance Clients', county code 52 (Pinellas), column dated 2025-10"
+  },
+  {
+   "id": "q017",
+   "value": 9001,
+   "where": "Data!OD720: block 'RFAs Received', county code 16 (Duval), column dated 2025-09"
+  },
+  {
+   "id": "q018",
+   "value": 2904,
+   "where": "Data!NQ715: block 'RFAs Received', county code 11 (Collier), column dated 2024-08"
+  },
+  {
+   "id": "q019",
+   "value": 147595,
+   "where": "Data!NL557: block 'Food Assistance Clients', county code 53 (Polk), column dated 2024-03"
+  },
+  {
+   "id": "q020",
+   "value": 1176,
+   "where": "Data!OA944: block 'Food Assistance Children', county code 40 (Madison), column dated 2025-06"
+  },
+  {
+   "id": "q021",
+   "value": 14137,
+   "where": "Data!NC832: block 'Food Assistance Adults', county code 28 (Highlands), column dated 2023-06"
+  },
+  {
+   "id": "q022",
+   "value": 18959,
+   "where": "Data!OG960: block 'Food Assistance Children', county code 56 (St Lucie), column dated 2025-12"
+  },
+  {
+   "id": "q023",
+   "value": null,
+   "where": "No block or column in the workbook counts first-time households"
+  },
+  {
+   "id": "q024",
+   "value": 43683,
+   "where": "Data!OH1120: block 'Food Assistance \"Only\" Clients', county code 16 (Duval), column dated 2026-01"
+  },
+  {
+   "id": "q025",
+   "value": 1924,
+   "where": "Data!OB869: block 'Food Assistance Adults', county code 65 (Wakulla), column dated 2025-07"
+  },
+  {
+   "id": "q026",
+   "value": 855785,
+   "where": "Data!OM664: block 'Food Assistance Issuance', county code 60 (Sumter), column dated 2026-06"
+  },
+  {
+   "id": "q027",
+   "value": 21562,
+   "where": "Data!NL921: block 'Food Assistance Children', county code 17 (Escambia), column dated 2024-03"
+  },
+  {
+   "id": "q028",
+   "value": 1553449,
+   "where": "Data!NL642: block 'Food Assistance Issuance', county code 38 (Levy), column dated 2024-03"
+  },
+  {
+   "id": "q029",
+   "value": 19509,
+   "where": "Data!NA939: block 'Food Assistance Children', county code 35 (Lake), column dated 2023-04"
+  },
+  {
+   "id": "q030",
+   "value": 3583,
+   "where": "Data!NC569: block 'Food Assistance Clients', county code 65 (Wakulla), column dated 2023-06"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "September 2018 repeats August 2018. Treat September as not reported.",
+   "unit": "all 67 counties",
+   "month": "2018-09",
+   "columns": "households, applications, persons_adults, persons_children, persons_fa_only, benefits_usd, persons",
+   "evidence": "Identical to 2018-08 in 67 of 67 counties for households, applications, adults, children and FA-only (state 1,620,979 households and 173,437 applications in both). Benefits identical in 33 counties and within 0.04% in the rest (349,846,608 vs 349,874,349). Persons differs from August's persons (3,160,617 vs 3,012,312) but equals August's adults + children within 4 in every county.",
+   "weight": "high"
+  },
+  {
+   "what": "Clients counts more people than Adults + Children for about two years, so the persons level steps up and then down with no change in caseload.",
+   "unit": "all counties, very unevenly",
+   "month": "2017-01 to 2018-08 and 2018-10 to 2019-02",
+   "columns": "persons (against persons_adults + persons_children)",
+   "evidence": "State 2016-12 to 2017-01: persons 3,315,735 to 3,433,639 while households fell 1,759,551 to 1,743,239 and adults and children both fell. State excess 4.4-4.7% through 2018-12, 0.4% in 2019-01/02, zero from 2019-03. 2017-01 by county: Miami-Dade 1.2%, median 6.8%, Sumter 24.0%. 2018-01: Sumter 27.6%, Taylor 26.6%, Holmes 24.8%.",
+   "weight": "high"
+  },
+  {
+   "what": "Applications were booked to too few counties until a statewide re-allocation in January 2012. County series before 2012 are not comparable with later ones.",
+   "unit": "many counties",
+   "month": "2000-01 to 2011-12",
+   "columns": "applications",
+   "evidence": "At least one county is zero or blank in 130 of the months from 2000-01 to 2011-12. In 2011-12, 25 counties are under 10% of the state's applications-per-household rate, in 2012-01 none. 2011-12 to 2012-01: Dixie 1 to 200, Hernando 31 to 1,711, Manatee 351 to 2,627, Marion 457 to 3,706, St Lucie 4,105 to 2,996. Sumter was 13 times the state rate in 2011-12 (6,736).",
+   "weight": "high"
+  },
+  {
+   "what": "February 2019 benefits look to have been paid in January. Neither month is a month's benefits; use the two together.",
+   "unit": "all counties",
+   "month": "2019-01 and 2019-02",
+   "columns": "benefits_usd",
+   "evidence": "State 352,801,963 (2018-12), 613,876,259 (2019-01), 59,395,924 (2019-02), 329,414,890 (2019-03). February is 7.5% to 13% of January in every county. The workbook has no note about it; early issuance is an inference from the numbers.",
+   "weight": "high"
+  },
+  {
+   "what": "Level shifts at single counties that hold afterwards, often opposite in neighbouring counties. They look like cases re-assigned between counties, not caseload change; the file does not explain them.",
+   "unit": "Okeechobee, Highlands; Gilchrist, Levy, Columbia, Alachua; Citrus, Hernando, Jefferson, Baker; Lake, Sumter, Flagler, St Johns; Holmes, Washington, Taylor, Madison",
+   "month": "2018-11, 2022-12, 2023-10, 2023-11, 2024-12",
+   "columns": "households, persons, adults, children, persons_fa_only, benefits_usd",
+   "evidence": "Households: 2022-12 Okeechobee 4,134 to 2,149, Highlands 9,962 to 12,715. 2023-10 Gilchrist 1,378 to 2,026, Levy 3,841 to 4,482, Alachua 16,813 to 15,105. 2023-11 Hernando 15,757 to 13,219, Citrus 11,536 to 14,099, Jefferson 1,062 to 1,675, Baker 1,981 to 1,545. 2024-12 Lake 24,462 to 28,572, Sumter 4,432 to 3,629. 2018-11 Taylor 1,784 to 2,464, Holmes 1,635 to 2,067, Madison 1,867 to 1,496. State moved 7% in 2022-12 and about 1% or less in the others.",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits include one-off supplements in some counties. Dates fit hurricane months, but the workbook does not label them.",
+   "unit": "2017: most counties outside the Panhandle (48 at least 40% above the next month in 2017-10); 2018: Panhandle; 2023: Big Bend and nearby; 2024-10: 29 counties at least 40% above the month before",
+   "month": "2017-09, 2017-10, 2018-10, 2023-09, 2024-08, 2024-10",
+   "columns": "benefits_usd",
+   "evidence": "2017-10 state 714,729,836 between 515,135,964 and 401,524,872; Miami-Dade 81.3m (Aug), 111.6m, 147.5m, 83.8m (Nov) while Leon stayed near 4.5m. 2018-10 Leon 4,114,191 to 7,832,522 to 4,161,079. 2023-09 Jefferson 306,529 to 640,068 to 331,943. 2024-10 state 738,681,614 against 572,734,930 and 583,996,866; Pinellas 16.8m to 32.3m.",
+   "weight": "high"
+  },
+  {
+   "what": "Pandemic supplements: April 2020 holds two months of them, and they stop in August 2021, not after February 2023.",
+   "unit": "all counties",
+   "month": "2020-04 to 2021-07",
+   "columns": "benefits_usd",
+   "evidence": "Report note: 'April 2020 issuance amounts include a supplemental benefit issuance ... for the months of March 2020 and April 2020' and 'August 1, 2021 monthly benefits allotments for Food Assistance return to normal'. State 319,956,042 (2020-03), 728,541,629 (2020-04); 708,571,403 (2021-07), 472,185,895 (2021-08), -33%. No such fall in early 2023: 565,055,077 (2023-02), 564,838,147 (2023-03).",
+   "weight": "high"
+  },
+  {
+   "what": "State, Northeast and Circuit 8 cells for children are broken formulas. The county values are present.",
+   "unit": "State, Northeast region, Circuit 8",
+   "month": "2024-07",
+   "columns": "persons_children",
+   "evidence": "Data!NP979, NP993 and NP998 show #REF!. The 67 counties sum to 1,156,666; persons minus adults is 1,156,658.",
+   "weight": "medium"
+  },
+  {
+   "what": "October 2004 applications are out of scale, and caseloads jump for one month in some counties in September 2004.",
+   "unit": "Leon, Charlotte, DeSoto, Hardee, Highlands, Lee, Osceola, Polk and others",
+   "month": "2004-09 and 2004-10",
+   "columns": "applications, households, persons, persons_adults, persons_children, persons_fa_only",
+   "evidence": "State applications 107,662 (Aug), 146,689, 522,000 (Oct), 91,243 (Nov). Persons: DeSoto 3,036 to 16,019 to 3,131, Hardee 4,379 to 14,676 to 4,861. FA-only DeSoto 940 to 12,433 to 991. State benefits barely moved in 2004-09 (106.1m to 106.5m).",
+   "weight": "medium"
+  },
+  {
+   "what": "Food Assistance Only for October 2002 repeats February 2002.",
+   "unit": "all counties",
+   "month": "2002-10",
+   "columns": "persons_fa_only",
+   "evidence": "All 67 counties equal 2002-02, state 308,643 in both; neighbours are 326,425 (2002-09) and 332,362 (2002-11).",
+   "weight": "medium"
+  },
+  {
+   "what": "One county's applications are far out of scale for one month.",
+   "unit": "Escambia",
+   "month": "2005-07",
+   "columns": "applications",
+   "evidence": "2005-05 2,300; 2005-06 2,372; 2005-07 45,121; 2005-08 3,283; 2005-09 3,574. The state total, 147,832, includes it.",
+   "weight": "medium"
+  },
+  {
+   "what": "Glades has no real data for most of the early years.",
+   "unit": "Glades",
+   "month": "1993-01 to 2004-11",
+   "columns": "households, persons, persons_adults, persons_children, persons_fa_only, applications",
+   "evidence": "Households are blank or 0-1 through 2004-11, then 226 in 2004-12, yet benefits are printed (35,026 in 2004-10). Its cases were presumably counted elsewhere.",
+   "weight": "medium"
+  },
+  {
+   "what": "County levels move together in December 2004 and partly reverse in August 2005.",
+   "unit": "Seminole, Okeechobee, Martin, Gilchrist, Madison, Bradford, Calhoun and others",
+   "month": "2004-12 and 2005-08",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "Households 2004-11 to 2004-12: Seminole 5,907 to 9,432, Okeechobee 1,220 to 734, Gilchrist 560 to 910, Martin 2,140 to 2,805. 2005-07 to 2005-08: Okeechobee 711 to 1,317, Martin 2,671 to 2,079, Gilchrist 825 to 606.",
+   "weight": "medium"
+  },
+  {
+   "what": "A single month nearly empty.",
+   "unit": "Jefferson",
+   "month": "2004-11",
+   "columns": "households, persons, persons_adults, persons_children, persons_fa_only",
+   "evidence": "Households 864, 3, 729; persons 1,786, 6, 1,410; benefits normal at 110,099.",
+   "weight": "medium"
+  },
+  {
+   "what": "County shifts of about a fifth.",
+   "unit": "Collier, Holmes, Walton, Osceola, Lee",
+   "month": "2013-06",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "Households: Collier 20,549 to 16,548, Holmes 2,466 to 1,935, Walton 3,503 to 4,348, Osceola 38,501 to 34,483, Lee 55,509 to 60,279; state +0.3%.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month spike in applications.",
+   "unit": "St Lucie",
+   "month": "2026-02",
+   "columns": "applications",
+   "evidence": "2025-11 2,720; 2025-12 3,423; 2026-01 3,021; 2026-02 7,564; 2026-03 2,669; 2026-04 2,743. Households show no such change.",
+   "weight": "low"
+  },
+  {
+   "what": "State applications exceed the sum of the 67 counties.",
+   "unit": "State",
+   "month": "2005-05 to 2025-06, 147 months by more than 1",
+   "columns": "applications",
+   "evidence": "State formula adds row 799, coded 99 with no name: 10,022 in 2005-06 (state 120,468, counties 110,446), 3 in 2025-06. The Report2 cell comment says 'County 99 data excluded from this table.'",
+   "weight": "low"
+  },
+  {
+   "what": "Counties near zero until a jump in July 1993.",
+   "unit": "Baker, Clay, Nassau, St Johns",
+   "month": "1993-01 to 1993-06",
+   "columns": "households, persons, persons_children",
+   "evidence": "Households 1993-06 to 1993-07: Clay 804 to 2,769, St Johns 942 to 3,304, Nassau 587 to 1,840, Baker 464 to 1,305; Duval fell at the same time.",
+   "weight": "low"
+  },
+  {
+   "what": "Children computed as Clients minus Adults turns negative or absurd when one input is blank or wrong.",
+   "unit": "Citrus, Clay, Calhoun, Jackson",
+   "month": "1994-01, 1994-10, 1996-02, 1998-02 to 1998-04",
+   "columns": "persons_children, persons, households",
+   "evidence": "Citrus 1994-10 children -6,021 (persons blank, adults 6,021); Clay 1998-02 to 04 children -753, -860, -577 with persons 453, 342, 616 against 1,593 and 3,865 around them. Citrus 1994-01 households 8,981 between 4,608 and 4,571. 1996-02 Calhoun 1,470 and Jackson 1,766 households against about 920 and 2,300 either side.",
+   "weight": "low"
+  },
+  {
+   "what": "Persons drops and returns while adults do not.",
+   "unit": "Clay, Nassau, Osceola, Seminole, Baker",
+   "month": "1998-11, 1998-12, 1999-08",
+   "columns": "persons, persons_children, persons_adults",
+   "evidence": "Seminole persons 12,332, 5,059, 5,063, 11,714 for 1998-10 to 1999-01, and 10,801, 5,006, 10,246 for 1999-07 to 1999-09. Seminole adults step from 2,240 to 5,579 in 1999-01.",
+   "weight": "low"
+  },
+  {
+   "what": "Adults + children do not match persons.",
+   "unit": "nearly all counties",
+   "month": "2003-03 and 2003-04",
+   "columns": "persons, persons_adults, persons_children",
+   "evidence": "Adults + children exceed persons by 0.5% (62 counties off by more than 2) and 2.4% (66 counties). Outside this and 2017-2019 the state gap is tens of people or fewer, except 172 in 2025-12 and 192 in 2026-11, the latest month (Volusia 53, St Lucie 50), which may be preliminary.",
+   "weight": "low"
+  },
+  {
+   "what": "Applications surge that is real in time but mixes programs.",
+   "unit": "all counties",
+   "month": "2020-04, 2023-12, 2025-12, 2026-11",
+   "columns": "applications",
+   "evidence": "State 264,201 to 672,485 to 278,176 (2020-03 to 05); 308,540 to 446,478 to 303,360 (2023-11 to 2024-01); 168,080 to 223,696 (2025-12); 162,257 to 255,587 (2026-11). SNAP households do not move in step; requests cover cash and Medicaid too.",
+   "weight": "low"
+  },
+  {
+   "what": "Benefits begin in 2002 and applications in 2000, though the date headers start in 1993. Headers also run past the data to 2028, with totals of 0.",
+   "unit": "all counties",
+   "month": "1993-01 to 2001-12; 2026-12 onward",
+   "columns": "benefits_usd, applications",
+   "evidence": "First benefits column 2002-01, first applications column 2000-01. State households for 2026-12 onward print 0 while county cells are blank.",
+   "weight": "low"
+  }
+ ]
+}

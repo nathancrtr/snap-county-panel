@@ -1,0 +1,298 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "'Current Month' > 'Households' (1st number column)",
+   "month_rule": "Month in the page title (e.g. 'JANUARY 2025') over the heading 'Current Month'; the question month equals the title month and the date in the file name. The footer 'Run Date' is normally the last day or so of that month, so it does not shift the month.",
+   "fit": "exact",
+   "why": "The files give no definition beyond the heading; the only other household column is the fiscal-year 'Monthly Average'."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "'Current Month' > 'Persons' (2nd number column)",
+   "month_rule": "Month in the page title (e.g. 'JANUARY 2025') over the heading 'Current Month'; the question month equals the title month and the date in the file name. The footer 'Run Date' is normally the last day or so of that month, so it does not shift the month.",
+   "fit": "exact",
+   "why": "The files give no definition beyond the heading; the only other persons column is the fiscal-year 'Monthly Average'."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "'Current Month' > 'Benefits' (3rd number column)",
+   "month_rule": "Month in the page title (e.g. 'JANUARY 2025') over the heading 'Current Month'; the question month equals the title month and the date in the file name. The footer 'Run Date' is normally the last day or so of that month, so it does not shift the month.",
+   "fit": "exact",
+   "why": "Whole dollars. The files do not say whether 'Benefits' is gross issuance or net of returns, nor whether supplements or replacements are included; July 2025 suggests something extra is (see concerns)."
+  },
+  {
+   "measure": "benefits_usd_fytd",
+   "files": "all",
+   "where": "'Fiscal Year (July YYYY to Date)' > 'Total Benefits' (6th number column)",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "exact",
+   "why": "Each issue equals the previous issue plus the current month for every row, restarting in July."
+  },
+  {
+   "measure": "households_fytd_avg",
+   "files": "all except 2025-08 and 2025-12",
+   "where": "'Fiscal Year (July YYYY to Date)' > 'Monthly Average' > 'Households' (4th number column)",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "exact",
+   "why": "Matches the mean of the monthly figures to within rounding wherever it can be tested. January 2025 cannot be tested because July-December 2024 are not in the folder; February-June 2025 are tested only by rolling forward from it."
+  },
+  {
+   "measure": "households_fytd_avg",
+   "files": "2025-08_august-2025-snap-tab13.pdf",
+   "where": "same column, 'Monthly Average' > 'Households'",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "partial",
+   "why": "The definition asks for the figure as printed, and this is it, but it is not an average: 45 counties show July + August added and not divided by 2. Only Abbeville is a true average, and State Total adds up the mixed column."
+  },
+  {
+   "measure": "households_fytd_avg",
+   "files": "2025-12_december-2025-snap-tab13.pdf",
+   "where": "same column, 'Monthly Average' > 'Households'",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "partial",
+   "why": "The definition asks for the figure as printed, and this is it, but every row is the July-December sum divided by 5 instead of 6, so it is 20% too high."
+  },
+  {
+   "measure": "persons_fytd_avg",
+   "files": "all except 2025-08 and 2025-12",
+   "where": "'Fiscal Year (July YYYY to Date)' > 'Monthly Average' > 'Persons' (5th number column)",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "exact",
+   "why": "Matches the mean of the monthly figures to within rounding wherever it can be tested. January 2025 cannot be tested because July-December 2024 are not in the folder; February-June 2025 are tested only by rolling forward from it."
+  },
+  {
+   "measure": "persons_fytd_avg",
+   "files": "2025-08_august-2025-snap-tab13.pdf",
+   "where": "same column, 'Monthly Average' > 'Persons'",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "partial",
+   "why": "The definition asks for the figure as printed, and this is it, but it is not an average: 45 counties show July + August added and not divided by 2. Only Abbeville is a true average, and State Total adds up the mixed column."
+  },
+  {
+   "measure": "persons_fytd_avg",
+   "files": "2025-12_december-2025-snap-tab13.pdf",
+   "where": "same column, 'Monthly Average' > 'Persons'",
+   "month_rule": "Runs from the July named in the heading 'Fiscal Year (July YYYY to Date)' through the title month; the question month is the title month. The state fiscal year starts in July.",
+   "fit": "partial",
+   "why": "The definition asks for the figure as printed, and this is it, but every row is the July-December sum divided by 5 instead of 6, so it is 20% too high."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "The files print only Households, Persons and Benefits, for the current month and fiscal year to date. No column separates households new to SNAP; 'Households' is the whole caseload."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 110102011,
+   "where": "page 1, row Greenville, column Fiscal Year (July 2024 to Date) > Total Benefits"
+  },
+  {
+   "id": "q002",
+   "value": 9472,
+   "where": "page 1, row Aiken, column Current Month > Households"
+  },
+  {
+   "id": "q003",
+   "value": 4183,
+   "where": "page 1, row Union, column Current Month > Persons"
+  },
+  {
+   "id": "q004",
+   "value": null,
+   "where": "Not printed: the page has only Households, Persons and Benefits (current month and fiscal year to date); nothing on first-time households"
+  },
+  {
+   "id": "q005",
+   "value": 8786,
+   "where": "page 1, row Berkeley, column Fiscal Year (July 2024 to Date) > Monthly Average > Households"
+  },
+  {
+   "id": "q006",
+   "value": 4112,
+   "where": "page 1, row Lee, column Fiscal Year (July 2025 to Date) > Monthly Average > Persons; as printed, but it is the six-month sum divided by 5, not 6 (see concerns)"
+  },
+  {
+   "id": "q007",
+   "value": 4314189,
+   "where": "page 1, row Lee, column Fiscal Year (July 2025 to Date) > Total Benefits"
+  },
+  {
+   "id": "q008",
+   "value": 5666,
+   "where": "page 1, row Marlboro, column Fiscal Year (July 2025 to Date) > Monthly Average > Persons"
+  },
+  {
+   "id": "q009",
+   "value": null,
+   "where": "Not printed: the page has only Households, Persons and Benefits (current month and fiscal year to date); nothing on first-time households"
+  },
+  {
+   "id": "q010",
+   "value": 2609,
+   "where": "page 1, row Saluda, column Current Month > Persons"
+  },
+  {
+   "id": "q011",
+   "value": 8058,
+   "where": "page 1, row Berkeley, column Current Month > Households"
+  },
+  {
+   "id": "q012",
+   "value": 1639,
+   "where": "page 1, row Lee, column Current Month > Households"
+  },
+  {
+   "id": "q013",
+   "value": 4728,
+   "where": "page 1, row Pickens, column Fiscal Year (July 2024 to Date) > Monthly Average > Households"
+  },
+  {
+   "id": "q014",
+   "value": 4244,
+   "where": "page 1, row Laurens, column Fiscal Year (July 2025 to Date) > Monthly Average > Households"
+  },
+  {
+   "id": "q015",
+   "value": 7927056,
+   "where": "page 1, row Newberry, column Fiscal Year (July 2024 to Date) > Total Benefits"
+  },
+  {
+   "id": "q016",
+   "value": 1534070,
+   "where": "page 1, row Beaufort, column Current Month > Benefits"
+  },
+  {
+   "id": "q017",
+   "value": 24243,
+   "where": "page 1, row Lexington, column Fiscal Year (July 2025 to Date) > Monthly Average > Persons"
+  },
+  {
+   "id": "q018",
+   "value": 3824,
+   "where": "page 1, row Lancaster, column Fiscal Year (July 2026 to Date) > Monthly Average > Households"
+  },
+  {
+   "id": "q019",
+   "value": 5588302,
+   "where": "page 1, row Edgefield, column Fiscal Year (July 2025 to Date) > Total Benefits"
+  },
+  {
+   "id": "q020",
+   "value": 1054335,
+   "where": "page 1, row Colleton, column Current Month > Benefits"
+  },
+  {
+   "id": "q021",
+   "value": 7180221,
+   "where": "page 1, row Spartanburg, column Current Month > Benefits"
+  },
+  {
+   "id": "q022",
+   "value": 3152,
+   "where": "page 1, row Abbeville, column Fiscal Year (July 2024 to Date) > Monthly Average > Persons"
+  },
+  {
+   "id": "q023",
+   "value": 4170,
+   "where": "page 1, row Cherokee, column Current Month > Households"
+  },
+  {
+   "id": "q024",
+   "value": 2798,
+   "where": "page 1, row Bamberg, column Current Month > Persons"
+  },
+  {
+   "id": "q025",
+   "value": 535209,
+   "where": "page 1, row Edgefield, column Current Month > Benefits"
+  },
+  {
+   "id": "q026",
+   "value": 22198,
+   "where": "page 1, row Lexington, column Current Month > Persons"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Fiscal-year 'Monthly Average' is a two-month sum, not an average, in every county but Abbeville; State Total adds up that mixed column",
+   "unit": "State Total and 45 of 46 counties",
+   "month": "2025-08",
+   "columns": "Monthly Average Households, Persons",
+   "evidence": "State Total prints 536,700 households and 1,122,616 persons, against 268,158 and 560,790 in the current month; the true averages are 269,132 and 562,845. Aiken prints 18,790 households = 9,441 (July) + 9,349 (August). Abbeville alone is right: 1,565 / 3,075. September's averages are correct again.",
+   "weight": "high"
+  },
+  {
+   "what": "Fiscal-year 'Monthly Average' is divided by 5 months instead of 6, so it is 20% too high",
+   "unit": "State Total and all 46 counties",
+   "month": "2025-12",
+   "columns": "Monthly Average Households, Persons",
+   "evidence": "State Total prints 315,038 households and 657,501 persons; July-December sums divided by 6 are 262,532 and 547,917, and divided by 5 are 315,038 and 657,501. Every row matches division by 5 to within rounding. Lee persons prints 4,112; the true mean is 3,427. The printed state average exceeds every month in the year. January 2026 is correct again (260,371 / 543,193).",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits jump for one month with no rise in caseload, by very different amounts by county; the file gives no reason. Looks like an extra or one-time issuance, not a change in regular benefits",
+   "unit": "State Total and all counties",
+   "month": "2025-07",
+   "columns": "Current Month Benefits; Total Benefits for July 2025 to June 2026",
+   "evidence": "State benefits $106,979,639 (June), $116,871,627 (July, +9.2%), $104,602,408 (August, -10.5%), while persons fell 1.0% in July. Benefits per person 187.46, 206.89, 186.53. The July rise runs from +5.0% (Lexington), +5.2% (Horry) and +6.2% (Berkeley) to +19.9% (Marion) and +21.2% (Clarendon). It stays in every later total for that fiscal year; the excess is about $11.2 million statewide against the June/August per-person level.",
+   "weight": "high"
+  },
+  {
+   "what": "Fiscal-year benefits through January 2025 imply July-December 2024 benefits well above the January level in some counties and not others, so an extra issuance is probably included. Those months are not in the folder, so the timing and cause cannot be checked",
+   "unit": "State Total; most of the 46 counties",
+   "month": "2025-01 to 2025-06",
+   "columns": "Total Benefits",
+   "evidence": "Year-to-date benefits / 7 / average persons, divided by January benefits per person: 0.99-1.01 in 16 counties (e.g. Horry 0.996, Charleston 1.001, Florence 1.006), but 1.10-1.19 in 27 (e.g. Greenville 1.120, Aiken 1.128, Laurens 1.153, McCormick 1.186); State Total 1.079. Implied July-December 2024 mean is $120.5 million a month against $107.1 million in January 2025, with persons only about 3% higher.",
+   "weight": "medium"
+  },
+  {
+   "what": "Run dates in the footer are wrong or impossible; the data themselves are not repeats",
+   "unit": "whole page",
+   "month": "2025-03, 2026-01, 2026-03",
+   "columns": "footer Run Date (dating of all columns)",
+   "evidence": "March 2025 prints 'Run Date 2/28/2025', the same as February's; January 2026 prints '1/31/2025'; March 2026 prints '2/321/2026'. In all three the figures differ from the month before, and year-to-date benefits rise by exactly the current month's benefits, so the title month holds.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits per person step up in October, statewide, so benefits rise while caseload falls. The timing fits the annual federal benefit adjustment, but the files do not say so",
+   "unit": "State Total and nearly all counties",
+   "month": "2025-10, 2026-10",
+   "columns": "Current Month Benefits",
+   "evidence": "State benefits per person rose 2.0% in October 2025 (186.58 to 190.38) and 4.3% in October 2026 (186.63 to 194.63), when persons fell 0.5%. In October 2026 McCormick (-0.1%) and Chester (+1.8%) rose much less than the other counties, and Hampton (+6.4%), Saluda (+6.4%) and Bamberg (+6.3%) more.",
+   "weight": "low"
+  },
+  {
+   "what": "Caseload falls steadily and by different amounts by county; no break in any single month, but the start and end are not comparable levels",
+   "unit": "State Total and all counties",
+   "month": "2025-01 to 2026-10",
+   "columns": "Current Month Households, Persons",
+   "evidence": "State persons 569,075 to 464,890 (-18.3%); counties run from -12.6% (Darlington) to -23.8% (Georgetown). Largest single state drop is November 2025 (persons -3.0%, households -2.9%), whose run date, 11/26/2025, is also before the month ended.",
+   "weight": "low"
+  },
+  {
+   "what": "State Total averages differ slightly from the sum of the counties; this is rounding, not an error",
+   "unit": "State Total",
+   "month": "various",
+   "columns": "Monthly Average Households, Persons",
+   "evidence": "Differences are at most 12 (August 2026: counties sum to 228,300 households against 228,288 printed). Current-month columns and Total Benefits add up exactly in all 22 files.",
+   "weight": "low"
+  },
+  {
+   "what": "Stray second page: hidden text lists county names without Williamsburg and carries no figures; the page looks blank apart from a line",
+   "unit": "whole file",
+   "month": "2025-11",
+   "columns": "none (page 2)",
+   "evidence": "Page 2's text layer has State Total and 45 county names with no numbers. Page 1 is complete, with all 46 counties. A program that reads both pages could misalign rows.",
+   "weight": "low"
+  }
+ ]
+}

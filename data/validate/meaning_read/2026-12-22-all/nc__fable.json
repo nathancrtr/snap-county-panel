@@ -1,0 +1,306 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx (all 71 month tabs 202101-202611; same four-column layout throughout)",
+   "where": "month tab named YYYYMM, column C headed \"CASES\"; county in column B \"COUNTYNAME\". Publisher's page: \"This data displays a statewide count of FNS cases and participants by month, in addition to counts by county.\"",
+   "month_rule": "The tab name YYYYMM and the \"REPORTMONTH\" value in column A are the month; the question month YYYY-MM is tab YYYYMM. The only words are \"REPORTMONTH\" / \"Report Month\" and \"by month\"; nothing states a lag or an as-of day.",
+   "fit": "exact",
+   "why": "FNS cases are SNAP households and the definition accepts cases. The file does not say whether a case is counted because it was active on a day or because it was issued a benefit in the month; the Summary tab's dates carry days such as the 21st-25th for most months, which may mean a point-in-time count."
+  },
+  {
+   "measure": "persons",
+   "files": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx (all 71 month tabs)",
+   "where": "month tab YYYYMM, column D headed \"PARTICIPANTS\". Page: \"statewide count of FNS cases and participants by month\"; its note calls the earlier version \"Number of Individuals on Active Cases By Month\".",
+   "month_rule": "Same as households: tab name YYYYMM = \"REPORTMONTH\" = the question's month; no lag stated.",
+   "fit": "exact",
+   "why": "Participants are the people on FNS cases. Same unstated point: individuals on active cases, not stated to be people issued a benefit in the month."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx and FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+   "where": "no column. Cases workbook prints only \"REPORTMONTH\", \"COUNTYNAME\", \"CASES\", \"PARTICIPANTS\" (Summary adds \"Change in Cases\", \"Change in Participants\"); ABAWD workbook prints only \"COUNTY\", \"ACTIVE COUNT\", \"CLOSED COUNT\".",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in either workbook counts households new to SNAP. \"Change in Cases\" is a statewide net month-to-month difference, not first-time households. The page links an applications-by-county file that is not among the supplied files, and applications are not first-time recipients either."
+  },
+  {
+   "measure": "abawd_active",
+   "files": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx (all 71 month tabs 202101-202611; same three-column layout)",
+   "where": "month tab YYYYMM, column B headed \"ACTIVE COUNT\"; county in column A \"COUNTY\"; row 102 \"Grand Total\". Page: \"a statewide count of active ABAWD (Able-Bodied Adults Without Dependents) participants\".",
+   "month_rule": "The tab name YYYYMM is the month (these tabs have no month column); the Summary tab's \"REPORT MONTH\" row for the same month carries the same total. No lag stated.",
+   "fit": "exact",
+   "why": "The measure is defined as this column. What makes a participant \"active\" is not defined, and the level changes by orders of magnitude between periods (see concerns), so the column is not one consistent count over time."
+  },
+  {
+   "measure": "abawd_closed",
+   "files": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx (all 71 month tabs)",
+   "where": "month tab YYYYMM, column C headed \"CLOSED COUNT\". Page: \"includes a count of closed ABAWD participants\".",
+   "month_rule": "Tab name YYYYMM is the month; Summary \"REPORT MONTH\" agrees. No lag stated.",
+   "fit": "exact",
+   "why": "The measure is defined as this column. The file does not say whether it is closures during the month or a stock of closed participants, nor the reason for closure."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": null,
+   "where": "tab 202308 of the cases workbook has only REPORTMONTH, COUNTYNAME, CASES, PARTICIPANTS; no column counts first-time households, so no value is printed"
+  },
+  {
+   "id": "q002",
+   "value": 486,
+   "where": "tab 202401, row 75 \"Pitt\", column B \"ACTIVE COUNT\" (cell B75)."
+  },
+  {
+   "id": "q003",
+   "value": 1453,
+   "where": "tab 202401, row 39 \"Graham\", column D \"PARTICIPANTS\" (cell D39)."
+  },
+  {
+   "id": "q004",
+   "value": 32,
+   "where": "tab 202409, row 25 \"Columbus\", column C \"CLOSED COUNT\" (cell C25). Columbus's row this month (131, 32) is identical to Iredell's; see concerns."
+  },
+  {
+   "id": "q005",
+   "value": 470,
+   "where": "tab 202309, row 64 \"Moore\", column B \"ACTIVE COUNT\" (cell B64). Falls in Jul-Oct 2023, when ACTIVE COUNT is about four times the later level."
+  },
+  {
+   "id": "q006",
+   "value": 10860,
+   "where": "tab 202607, row 92 \"Vance\", column D \"PARTICIPANTS\" (cell D92)."
+  },
+  {
+   "id": "q007",
+   "value": 9889,
+   "where": "tab 202603, row 13 \"Burke\", column D \"PARTICIPANTS\" (cell D13)."
+  },
+  {
+   "id": "q008",
+   "value": 67,
+   "where": "tab 202310, row 65 \"Nash\", column C \"CLOSED COUNT\" (cell C65). Falls in Jul-Oct 2023, when ACTIVE COUNT is inflated; CLOSED is on its usual scale."
+  },
+  {
+   "id": "q009",
+   "value": 6259,
+   "where": "tab 202504, row 98 \"Wilkes\", column C \"CASES\" (cell C98)."
+  },
+  {
+   "id": "q010",
+   "value": 15,
+   "where": "tab 202601, row 16 \"Camden\", column B \"ACTIVE COUNT\" (cell B16)."
+  },
+  {
+   "id": "q011",
+   "value": 9012,
+   "where": "tab 202404, row 32 \"Duplin\", column D \"PARTICIPANTS\" (cell D32)."
+  },
+  {
+   "id": "q012",
+   "value": 3477,
+   "where": "tab 202508, row 17 \"Carteret\", column C \"CASES\" (cell C17)."
+  },
+  {
+   "id": "q013",
+   "value": 29589,
+   "where": "tab 202506, row 75 \"Pitt\", column D \"PARTICIPANTS\" (cell D75)."
+  },
+  {
+   "id": "q014",
+   "value": 18937,
+   "where": "tab 202303, row 80 \"Rockingham\", column D \"PARTICIPANTS\" (cell D80)."
+  },
+  {
+   "id": "q015",
+   "value": null,
+   "where": "tab 202410 of the cases workbook has only REPORTMONTH, COUNTYNAME, CASES, PARTICIPANTS; no column counts first-time households, so no value is printed"
+  },
+  {
+   "id": "q016",
+   "value": 5,
+   "where": "tab 202111, row 20 \"Chatham\", column B \"ACTIVE COUNT\" (cell B20). The cases workbook has a Chatham spike this month, but this ABAWD cell is in line with its neighbours (3, 5, 4)."
+  },
+  {
+   "id": "q017",
+   "value": 35,
+   "where": "tab 202507, row 15 \"Caldwell\", column C \"CLOSED COUNT\" (cell C15)."
+  },
+  {
+   "id": "q018",
+   "value": 23,
+   "where": "tab 202208, row 102 \"Grand Total\", column B \"ACTIVE COUNT\" (cell B102). Cell holds =SUM(B2:B101); cached result 23, equal to my sum of the 100 county rows and to Summary B53. Falls in the Jan 2022-Jun 2023 near-zero period."
+  },
+  {
+   "id": "q019",
+   "value": 322,
+   "where": "tab 202507, row 52 \"Johnston\", column B \"ACTIVE COUNT\" (cell B52)."
+  },
+  {
+   "id": "q020",
+   "value": 4,
+   "where": "tab 202112, row 50 \"Iredell\", column C \"CLOSED COUNT\" (cell C50)."
+  },
+  {
+   "id": "q021",
+   "value": 2083,
+   "where": "tab 202605, row 21 \"Cherokee\", column C \"CASES\" (cell C21)."
+  },
+  {
+   "id": "q022",
+   "value": 3440,
+   "where": "tab 202307, row 47 \"Hertford\", column C \"CASES\" (cell C47)."
+  },
+  {
+   "id": "q023",
+   "value": 1,
+   "where": "tab 202104, row 53 \"Jones\", column C \"CLOSED COUNT\" (cell C53)."
+  },
+  {
+   "id": "q024",
+   "value": 2,
+   "where": "tab 202610, row 49 \"Hyde\", column C \"CLOSED COUNT\" (cell C49)."
+  },
+  {
+   "id": "q025",
+   "value": 1199,
+   "where": "tab 202410, row 96 \"Watauga\", column C \"CASES\" (cell C96)."
+  },
+  {
+   "id": "q026",
+   "value": 7817,
+   "where": "tab 202308, row 11 \"Brunswick\", column C \"CASES\" (cell C11)."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "ABAWD counts are effectively zero for 18 months, for every county: not a usable count of ABAWDs in that period",
+   "unit": "all 100 counties and Grand Total",
+   "month": "2022-01 to 2023-06",
+   "columns": "ACTIVE COUNT, CLOSED COUNT",
+   "evidence": "Statewide active: 2021-12 2,561; 2022-01 0; then 5, 1, 3, 9, 15, 21, 23, 14, 9, 4, 0, 0, 0, 1, 1, 0, 11 through 2023-06; 2023-07 94,084. 97-100 counties are zero each month; the few non-zero rows are mostly Mecklenburg (e.g. 2022-07 21 active, 8 closed). FNS participants in the same months are 1.47-1.74 million.",
+   "weight": "high"
+  },
+  {
+   "what": "ACTIVE COUNT has four different levels over the file; Jul-Oct 2023 is about four times what follows, and 2021 is about a tenth of 2024",
+   "unit": "all counties and Grand Total",
+   "month": "2023-07 to 2023-10 (and 2021-01 to 2021-12)",
+   "columns": "ACTIVE COUNT",
+   "evidence": "Statewide active: 2021 2,083-2,738; 2023-07 94,084; 2023-08 89,107; 2023-09 81,253; 2023-10 70,071; 2023-11 19,201; 2023-12 23,650; 2024 17,177-25,155. Nash 2023-09 1,004, 2023-10 866, 2023-11 248. CLOSED does not move with it (2023-10 5,161; 2023-11 3,967). No note explains the change in who is counted.",
+   "weight": "high"
+  },
+  {
+   "what": "2025-11 ABAWD tab is out of scale for every county, about 6% of the months either side",
+   "unit": "all 100 counties and Grand Total",
+   "month": "2025-11",
+   "columns": "ACTIVE COUNT, CLOSED COUNT",
+   "evidence": "Statewide active 18,573 (2025-10), 1,245 (2025-11), 21,014 (2025-12); closed 4,832, 112, 4,317. Mecklenburg 1,722/432, 82/5, 2,121/440; Wake 1,284/383, 69/7, 1,485/316; 50 counties show 0 closed. Summary dates this row 2025-11-25 while the cases Summary dates it 2025-11-01.",
+   "weight": "high"
+  },
+  {
+   "what": "CLOSED COUNT collapses in three months of 2025 and rebounds between them, while ACTIVE COUNT surges; CLOSED is not one consistent count",
+   "unit": "all counties and Grand Total",
+   "month": "2025-01, 2025-02, 2025-05 (and 2025-02 to 2025-03 for active)",
+   "columns": "CLOSED COUNT, ACTIVE COUNT",
+   "evidence": "Statewide closed: 2024-11 4,734; 2024-12 4,182; 2025-01 1,133; 2025-02 853; 2025-03 9,237; 2025-04 7,805; 2025-05 225; 2025-06 5,472. Active: 2024-12 18,436; 2025-01 21,833; 2025-02 30,901; 2025-03 35,270; 2025-04 23,101. Mecklenburg closed 782, 52, 37, 607, 689, 10, 485. In 2025-05, 40 counties show 0 closed.",
+   "weight": "high"
+  },
+  {
+   "what": "The CLOSED COUNT drop starts a month early for some counties and not others",
+   "unit": "Anson, Cabarrus, Franklin, Iredell, Johnston, Pitt, Stanly, Stokes, Wayne, Wilson (low); Mecklenburg, Columbus, Edgecombe, Martin (high)",
+   "month": "2024-12",
+   "columns": "CLOSED COUNT",
+   "evidence": "2024-11 to 2024-12 closed: Pitt 84 to 21, Iredell 54 to 7, Johnston 79 to 26, Wayne 110 to 36, Cabarrus 68 to 21, Wilson 55 to 24; but Mecklenburg 466 to 782, Columbus 37 to 77, Martin 21 to 53. Ten counties are below 40% of their Jun-Nov 2024 median while 61 are unchanged, so the statewide 4,182 looks normal and hides it. By 2025-01, 57 of 75 sizeable counties are at the low level.",
+   "weight": "medium"
+  },
+  {
+   "what": "Rows dated one month behind the rest of their tab: REPORTMONTH in column A does not match the tab",
+   "unit": "Sampson; Jackson (twice); Orange (twice); Pasquotank; Caldwell (twice); Washington (twice); Macon",
+   "month": "tabs 2022-10; 2023-09, 2024-10; 2023-10, 2024-01; 2023-10; 2023-12, 2024-09; 2024-05, 2025-02; 2025-09",
+   "columns": "REPORTMONTH (with CASES, PARTICIPANTS on the same rows)",
+   "evidence": "11 rows print the prior month: e.g. tab 202410 row 51 Jackson says 202409; tab 202310 rows 69 and 71 Orange and Pasquotank say 202309; tab 202509 row 57 Macon says 202508. The values are not copies of the prior tab (Jackson 2024-09 2,076/4,121; this row 2,159/4,262; 2024-11 2,230/4,415), so I cannot tell whether the label or the figures belong to the earlier month. No questioned cell is on these rows.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month spike in a single county, about 24% above the months either side, in both columns",
+   "unit": "Chatham",
+   "month": "2021-11",
+   "columns": "CASES, PARTICIPANTS",
+   "evidence": "Cases 2,847, 2,900, 3,595, 2,961, 2,960 (2021-09 to 2022-01); participants 5,655, 5,782, 7,378, 5,841, 5,816. The median county rose 1.3% that month. The tab total and the Summary include the spike.",
+   "weight": "medium"
+  },
+  {
+   "what": "Summary tab Cases differs from the month tab's total in three months; Participants agree",
+   "unit": "Statewide Total",
+   "month": "2022-02, 2023-04, 2025-03",
+   "columns": "Summary \"Cases\" and \"Change in Cases\" vs tab CASES total",
+   "evidence": "2022-02: Summary 847,649, tab total and sum of counties 847,689. 2023-04: Summary 820,522, tab 820,552. 2025-03: Summary 735,466, tab 735,446. Each looks like a mistyped digit; \"Change in Cases\" for these and the following months inherits the error. All other Summary rows in both workbooks equal the county sums.",
+   "weight": "medium"
+  },
+  {
+   "what": "ABAWD active count doubles for two months in two counties while the state is flat",
+   "unit": "Vance; Washington",
+   "month": "2025-06, 2025-07",
+   "columns": "ACTIVE COUNT (and CLOSED COUNT for Vance)",
+   "evidence": "Vance active 184, 144, 300, 290, 146, 146 (2025-04 to 2025-09), closed 74, 1, 98, 76, 35, 42. Washington active 46, 38, 84, 108, 52, 42. Statewide active 20,165, 20,291, 20,797, 20,410 over 2025-05 to 2025-08.",
+   "weight": "medium"
+  },
+  {
+   "what": "Steeper falls than the rest of the state in single counties, which move the statewide change",
+   "unit": "Mecklenburg (also Pender, Iredell, Rowan, Dare)",
+   "month": "2022-02, 2022-03, 2023-06, 2023-07 (Mecklenburg); 2024-01 (Pender, Iredell); 2023-10 (Rowan); 2025-05 (Dare)",
+   "columns": "CASES, PARTICIPANTS",
+   "evidence": "Mecklenburg cases 86,924, 80,777, 75,343 (2022-01 to 2022-03), about -7% a month against a county median of -2.6% and -2.1%; participants 157,675, 150,680, 142,542 over 2023-05 to 2023-07. Pender participants 7,220 to 6,727 in 2024-01 (-6.9% vs -1.9%), back to 6,608 in 2024-05. Rowan cases 10,458, 9,834, 10,116. Dare participants 2,364 to 2,175 in 2025-05. These may be real; nothing in the file says.",
+   "weight": "low"
+  },
+  {
+   "what": "A county's row repeats its own previous month exactly in both columns",
+   "unit": "Alleghany; Madison (cases workbook); Hertford; Warren (ABAWD workbook)",
+   "month": "2021-03; 2025-09; 2025-08; 2025-07",
+   "columns": "CASES and PARTICIPANTS; ACTIVE COUNT and CLOSED COUNT",
+   "evidence": "Alleghany 2021-02 and 2021-03 both 824/1,676; Madison 2025-08 and 2025-09 both 1,489/2,826. Hertford 2025-07 and 2025-08 both 69/15; Warren 2025-06 and 2025-07 both 68/16. Could be coincidence in small counties, or a row carried forward. No whole tab repeats another.",
+   "weight": "low"
+  },
+  {
+   "what": "Two counties share an identical ABAWD row in the same month",
+   "unit": "Lincoln and Lenoir (adjacent rows); Iredell and Columbus; Rutherford and Craven; Lenoir and Beaufort; Burke and Beaufort; Hoke and Duplin; Person and Lee; Chatham and Alexander",
+   "month": "2024-10; 2024-09; 2025-05; 2025-05; 2026-10; 2024-07; 2025-01; 2026-05",
+   "columns": "ACTIVE COUNT, CLOSED COUNT",
+   "evidence": "Lincoln = Lenoir 169/39; Iredell = Columbus 131/32; Rutherford = Craven 228/1; Lenoir = Beaufort 159/4; Burke = Beaufort 132/29; Hoke = Duplin 121/37; Person = Lee 101/6; Chatham = Alexander 100/13. Each value is in line with that county's neighbouring months (Columbus 124/33, 131/32, 157/38), so these read as coincidences among 100 similar-sized counts rather than copied rows; no such pairs exist in the cases workbook.",
+   "weight": "low"
+  },
+  {
+   "what": "Summary dates carry a day of the month that differs by period and between the two workbooks; nothing says whether counts are as of that day",
+   "unit": "Summary tabs",
+   "month": "2021-01 to 2025-10 (mid-month days); 2022-12, 2024-05, 2025-09, 2025-11 (workbooks disagree)",
+   "columns": "REPORT MONTH / Report Month",
+   "evidence": "Days printed: 21st for 2021, 22nd for 2022, 23rd for 2023-03 on, 24th for 2024, 25th for 2025, 1st for 2023-01, 2023-02 and from 2025-12. ABAWD vs cases: 2022-12-22 vs 2022-12-01; 2024-05-23 vs 2024-05-24; 2025-09-26 vs 2025-09-25; 2025-11-25 vs 2025-11-01. Month and year always match the tab.",
+   "weight": "low"
+  },
+  {
+   "what": "Total rows are not uniform: labels vary and some ABAWD totals are typed values, not sums",
+   "unit": "Statewide Total / Grand Total rows",
+   "month": "cases 2022-06, 2022-11, 2023-07, 2025-12; ABAWD 2022-01, 2022-02, 2022-03, 2025-09",
+   "columns": "total row label and formulas",
+   "evidence": "Cases labels: \"Staatewide Total\" (202206), \"TOTAL\" (202211), \"Total\" (202307), \"Statewide Totals\" (202512). ABAWD row 102 is typed 19474 / 5073 in 202509 and 0 / 0 in 202201, and closed is typed 0 in 202202 and 202203; elsewhere =SUM(B2:B101). All printed totals currently equal the sum of the 100 county rows in every tab of both workbooks.",
+   "weight": "low"
+  },
+  {
+   "what": "REPORTMONTH is stored as text in some tabs and as a number in others; stray values sit outside the tables",
+   "unit": "whole tabs",
+   "month": "text: 2022-12, 2025-11, 2025-12, 2026-03 to 2026-08; stray: ABAWD 2023-07 to 2024-04, 2025-02, 2025-03",
+   "columns": "REPORTMONTH; ABAWD cells E78 and L92",
+   "evidence": "Nine cases tabs hold '202212' etc. as strings. ABAWD tabs 202307-202404 have a lone 2 in E78 (Robeson's row) and tabs 202502-202503 a lone 34 in L92 (Vance's row), with no heading. Blank-space strings in M98, K61, I66, N107. None of this changes a county value.",
+   "weight": "low"
+  },
+  {
+   "what": "Publisher's own caveats: the two ABAWD columns are undefined, and participants were once under-counted",
+   "unit": "all",
+   "month": "all",
+   "columns": "ACTIVE COUNT, CLOSED COUNT, PARTICIPANTS",
+   "evidence": "The page says only \"a statewide count of active ABAWD ... participants and includes a count of closed ABAWD participants\". Its note says the participant series was withdrawn on January 25, 2018 because \"there were participants in some FNS cases who were not being counted\"; it does not say from which month the republished figures are corrected. All 71 months, 100 counties and both columns are present in both workbooks, with no blanks or non-numeric values.",
+   "weight": "low"
+  }
+ ]
+}

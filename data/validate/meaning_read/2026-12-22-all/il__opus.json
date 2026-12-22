@@ -1,0 +1,234 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "column 3, headed 'Households', in the table whose first columns are 'Office Number' and 'Office'",
+   "month_rule": "The report month is the question month. Each page's title and heading name one month, e.g. 'January 2023 - SNAP Data by Servicing Office'. All 47 headings match their file names, 2023-01 to 2026-11, with no gap. No page gives an as-of date or says how the month is cut.",
+   "fit": "exact",
+   "why": "The pages do not define the column. The hidden table summaries call the same figures 'SNAP Cases and Persons' in most months and 'SNAP Households and Persons' in others, which supports households = cases. Counts are by servicing office, not county of residence. No other column competes."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "column 4, headed 'Persons', in the same table",
+   "month_rule": "The report month is the question month. Each page's title and heading name one month, e.g. 'January 2023 - SNAP Data by Servicing Office'. All 47 headings match their file names, 2023-01 to 2026-11, with no gap. No page gives an as-of date or says how the month is cut.",
+   "fit": "exact",
+   "why": "The pages do not define 'Persons' beyond the heading and the 'SNAP Cases and Persons' table summaries. Counts are by servicing office. No other column competes."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column; the only data columns are 'Households' and 'Persons'",
+   "month_rule": "Does not apply: no such figure is printed.",
+   "fit": "none",
+   "why": "No heading, note or table in any of the 47 files counts households that had never received SNAP. 'Households' counts all households, so it cannot stand in for this measure."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 9314,
+   "where": "main table, row '098 Tazewell', column 'Households'"
+  },
+  {
+   "id": "q002",
+   "value": 23720,
+   "where": "main table, row '024 Mid Illinois FCRC', column 'Persons'"
+  },
+  {
+   "id": "q003",
+   "value": 40670,
+   "where": "main table, row '080 Peoria', column 'Persons'"
+  },
+  {
+   "id": "q004",
+   "value": 14867,
+   "where": "main table, row '047 Jackson', column 'Persons'"
+  },
+  {
+   "id": "q005",
+   "value": 12921,
+   "where": "main table, row '027 DeKalb County FCRC', column 'Persons'"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "main table, row 'TOTAL STATE': no value; the table has only 'Households' and 'Persons' columns, and nothing in the file counts households new to SNAP"
+  },
+  {
+   "id": "q007",
+   "value": 10357,
+   "where": "main table, row '065 Madison County Granite City FCRC', column 'Households'"
+  },
+  {
+   "id": "q008",
+   "value": 10706,
+   "where": "main table, row '071 McHenry', column 'Households'"
+  },
+  {
+   "id": "q009",
+   "value": 1957510,
+   "where": "main table, row 'TOTAL STATE', column 'Persons'"
+  },
+  {
+   "id": "q010",
+   "value": 16087,
+   "where": "main table, row '010 Adams', column 'Persons'"
+  },
+  {
+   "id": "q011",
+   "value": 36212,
+   "where": "main table, row '091 Sangamon', column 'Persons'"
+  },
+  {
+   "id": "q012",
+   "value": 3146,
+   "where": "main table, row '015 Bureau County FCRC', column 'Households'"
+  },
+  {
+   "id": "q013",
+   "value": 10713,
+   "where": "main table, row '036 Franklin', column 'Persons'"
+  },
+  {
+   "id": "q014",
+   "value": 3590,
+   "where": "main table, row '070 McDonough County FCRC', column 'Persons'"
+  },
+  {
+   "id": "q015",
+   "value": 28771,
+   "where": "main table, row '111 St. Clair - E. St. Louis', column 'Households'"
+  },
+  {
+   "id": "q016",
+   "value": 51727,
+   "where": "main table, row '107 Will County FCRC', column 'Persons'"
+  },
+  {
+   "id": "q017",
+   "value": 22155,
+   "where": "main table, row '080 Peoria', column 'Households'"
+  },
+  {
+   "id": "q018",
+   "value": 2088,
+   "where": "main table, row '102 Warren County FCRC', column 'Households'"
+  },
+  {
+   "id": "q019",
+   "value": 2904,
+   "where": "main table, row '050 Jersey', column 'Households'"
+  },
+  {
+   "id": "q020",
+   "value": 4999,
+   "where": "main table, row '090 Saline', column 'Households'"
+  },
+  {
+   "id": "q021",
+   "value": 26590,
+   "where": "main table, row '063 Macon', column 'Persons'"
+  },
+  {
+   "id": "q022",
+   "value": null,
+   "where": "main table, row '069 Massac': no value; the table has only 'Households' and 'Persons' columns, and nothing in the file counts households new to SNAP"
+  },
+  {
+   "id": "q023",
+   "value": 27373,
+   "where": "main table, row '107 Will County FCRC', column 'Households'"
+  },
+  {
+   "id": "q024",
+   "value": 18938,
+   "where": "main table, row '114 Kane - Elgin', column 'Households'"
+  },
+  {
+   "id": "q025",
+   "value": 4249,
+   "where": "main table, row '069 Massac', column 'Persons'"
+  },
+  {
+   "id": "q026",
+   "value": 1094191,
+   "where": "main table, row 'TOTAL STATE', column 'Households'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "A 'SPECIALTY OFFICES' line appears for the first time in July 2025, in the same month that every office and Cook County drop by about 2% to 4%. This suggests some cases were moved out of the ordinary office lines, but no page says so. Office, DOWNSTATE and COOK COUNTY figures may not be comparable across June/July 2025. TOTAL STATE includes the new line, but the files do not say whether those cases were in the total before.",
+   "unit": "all offices, DOWNSTATE, COOK COUNTY, SPECIALTY OFFICES, TOTAL STATE",
+   "month": "2025-07",
+   "columns": "Households, Persons",
+   "evidence": "June to July 2025 households: DOWNSTATE 547,527 to 531,032 (-3.0%), COOK COUNTY 514,649 to 500,867 (-2.7%), SPECIALTY OFFICES none to 8,818, TOTAL STATE 1,062,176 to 1,040,717 (-2.0%). All 53 offices fell, by 1.7% to 3.8%; the median office change had stayed within 1% in every earlier month. Persons: total 1,928,098 to 1,887,917 (-2.1%), with 18,008 in the new line. The new line is smaller than the combined fall in DOWNSTATE and COOK COUNTY (30,277 households), so it does not account for all of it.",
+   "weight": "high"
+  },
+  {
+   "what": "Sharp fall in May 2026, much larger for households than for persons, and uneven across offices. The files give no explanation. Smaller households leaving would produce this pattern, and so would a change in how cases are counted.",
+   "unit": "all offices and totals",
+   "month": "2026-05",
+   "columns": "Households, Persons",
+   "evidence": "April to May 2026: TOTAL STATE households 918,453 to 852,495 (-7.2%), persons 1,653,845 to 1,565,308 (-5.4%). Persons per household had drifted from 1.815 (2025-06) to 1.801 (2026-04), then jumped to 1.836. Office household changes range from -3.2% (Ogle) and -3.3% (Warren) to -8.8% (Sangamon) and -8.5% (Madison East Alton). Most offices have their largest one-month move in persons per household in this month.",
+   "weight": "high"
+  },
+  {
+   "what": "Long decline from July 2025 that is much steeper in some offices than others, with further steps down in December 2025 and November 2026. Comparisons between offices depend heavily on the months chosen.",
+   "unit": "all offices and totals",
+   "month": "2025-07 to 2026-11",
+   "columns": "Households, Persons",
+   "evidence": "TOTAL STATE June 2025 to November 2026: households 1,062,176 to 767,039 (-27.8%), persons 1,928,098 to 1,399,011 (-27.4%). Households by office: DuPage -32.6%, Will -31.7%, Kane Aurora -31.6%, against Massac -15.5%, Franklin -16.1%, Union -16.3%. TOTAL STATE households fell 3.0% in December 2025 and 2.6% in November 2026, after a 0.6% rise in October 2026.",
+   "weight": "medium"
+  },
+  {
+   "what": "The SPECIALTY OFFICES line moves differently from the rest of the state and has no breakdown by office. The page lists seven specialty offices only from July 2025 to January 2026; from February 2026 the line is still printed but the list is gone.",
+   "unit": "SPECIALTY OFFICES",
+   "month": "2025-07 to 2026-11",
+   "columns": "Households, Persons",
+   "evidence": "Persons rose from 18,008 (2025-07) to 21,238 (2025-08) and 22,371 (2025-12) while the state fell, then dropped 19,404, 17,900, 14,712, 11,713 from May to August 2026. Persons per household went 2.04, 2.46 (2026-02), 2.08 (2026-08). Listed offices: 163, 180, 197, 200, 209, 238, 244.",
+   "weight": "medium"
+  },
+  {
+   "what": "Rows are servicing offices, not counties. Many rows include neighbouring counties, two counties are split over two rows each, and Cook County is one line. An office row should not be read as the county of that name.",
+   "unit": "for example Adams, Mid Illinois, Kane, Madison, St. Clair, Cook",
+   "month": "all months",
+   "columns": "Households, Persons",
+   "evidence": "The second table, 'Office Consolidated With', folds 31 offices into others, e.g. Hancock and Pike into Adams, Kendall into Kane-Aurora, Boone into Winnebago, and Coles, Douglas, Edgar, Effingham and Shelby into Mid Illinois. Kane has rows 053 and 114; Madison has rows 065 and 115.",
+   "weight": "high"
+  },
+  {
+   "what": "The consolidation table is incomplete and in one place points to an office that has no data row, so counties cannot be fully mapped to offices from these files.",
+   "unit": "Moultrie; counties not listed",
+   "month": "all months",
+   "columns": "Office, Office Consolidated With",
+   "evidence": "Moultrie is 'consolidated with' Douglas, which is itself consolidated with Mid Illinois. A name search of every table finds no mention of 19 Illinois counties: Calhoun, Clark, Cumberland, De Witt, Edwards, Gallatin, Grundy, Hardin, Jasper, Johnson, Lee, Menard, Monroe, Piatt, Putnam, Scott, Stark, Washington, Wayne. Woodford appears only in the row name 'Peoria Woodford County FCRC' from July 2025. The list of counties is general knowledge, not from the files.",
+   "weight": "medium"
+  },
+  {
+   "what": "All office names change in July 2025, and some are misspelled afterwards. Join on Office Number, which stays the same, not on the name.",
+   "unit": "all offices; 065, 080, 111",
+   "month": "2025-07 and 2026-01",
+   "columns": "Office",
+   "evidence": "'Adams' becomes 'Adams County FCRC', and so on for all 53. 111: 'St. Clair - E. St. Louis' to 'St. Claire County FCRC' (2025-07 to 2025-12) to 'St. Clari County FCRC' (from 2026-01). 065: 'Madison-Granite City' to 'Madison County Granite City FCRC' to 'Madions County Granite City FCRC' (from 2026-01). 080: 'Peoria' to 'Peoria Woodford County FCRC'. The renames bring no separate jump: from June to July 2025 households changed -3.3% in 080, -3.1% in 111 and -3.6% in 065, in line with other offices.",
+   "weight": "medium"
+  },
+  {
+   "what": "The pages do not say how the month is measured: no as-of date, no definition of 'Households' or 'Persons', and no revision note. The month rests on the title alone.",
+   "unit": "all",
+   "month": "all months",
+   "columns": "Households, Persons",
+   "evidence": "Outside the tables, the content area of the 47 monthly pages has no text. The hidden table summaries switch between 'SNAP Cases and Persons' and 'SNAP Households and Persons' with no change in the visible headings.",
+   "weight": "low"
+  },
+  {
+   "what": "One office prints the same pair of figures in two months. The months are not adjacent and the values fit the level around them, so this is probably chance.",
+   "unit": "Madison-Granite City (065)",
+   "month": "2024-06 and 2024-10",
+   "columns": "Households, Persons",
+   "evidence": "11,258 households and 20,637 persons in both months; the months between are 2024-07 11,277/20,656, 2024-08 11,258/20,657, 2024-09 11,275/20,727. It is the only repeated pair for any office over the 47 months, and no two offices share a pair in any month.",
+   "weight": "low"
+  }
+ ]
+}

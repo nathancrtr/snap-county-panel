@@ -1,0 +1,263 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Table 19 \"FOOD ASSISTANCE PROGRAM\" (printed pages 32-33), last column \"TOTAL BENEFITS ISSUED\"",
+   "month_rule": "Same month as the file name and the table: Table 19 is headed with one month and year (e.g. \"TABLE 19. FOOD ASSISTANCE PROGRAM / MAY 2024\"), and it equals the file-name month in all 43 files. No lag is stated. Table 1 repeats the household total under the same month, and its prior-month and year-earlier columns agree with the other files.",
+   "fit": "exact",
+   "why": "Dollars issued for the month, printed with .00 cents. January and February 2023 are about 47% higher per person than later months, consistent with the emergency allotments the definition describes. County rows leave out benefits of AESAP cases, which have their own row."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "Table 19 \"FOOD ASSISTANCE PROGRAM\" (printed pages 32-33), first column \"HOUSE-HOLDS 1/\"; the total also appears in Table 1 as \"FOOD ASSISTANCE TOTAL\", Number of Cases",
+   "month_rule": "Same month as the file name and the table: Table 19 is headed with one month and year (e.g. \"TABLE 19. FOOD ASSISTANCE PROGRAM / MAY 2024\"), and it equals the file-name month in all 43 files. No lag is stated. Table 1 repeats the household total under the same month, and its prior-month and year-earlier columns agree with the other files.",
+   "fit": "exact",
+   "why": "Footnote 1/ only gives the public / non-public assistance percentages of households. County rows leave out AESAP households, which have their own row."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. The only SNAP figures are in Table 19 and the \"FOOD ASSISTANCE TOTAL\" line of Table 1",
+   "month_rule": "Not applicable: no such figure is printed.",
+   "fit": "none",
+   "why": "Nothing in any file counts households that had never received SNAP before. A text search of all 43 files for \"first time\" and \"never\" finds nothing, and Table 10 (applications in process) is not a SNAP table."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Table 19 \"FOOD ASSISTANCE PROGRAM\" (printed pages 32-33), column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\"",
+   "month_rule": "Same month as the file name and the table: Table 19 is headed with one month and year (e.g. \"TABLE 19. FOOD ASSISTANCE PROGRAM / MAY 2024\"), and it equals the file-name month in all 43 files. No lag is stated. Table 1 repeats the household total under the same month, and its prior-month and year-earlier columns agree with the other files.",
+   "fit": "exact",
+   "why": "Equals public plus non-public assistance recipients in every row of every file. County rows leave out AESAP recipients."
+  },
+  {
+   "measure": "persons_non_pa",
+   "files": "all",
+   "where": "Table 19 \"FOOD ASSISTANCE PROGRAM\" (printed pages 32-33), column \"NON-PUBLIC ASSISTANCE\" under \"FOOD ASSISTANCE RECIPIENTS\"",
+   "month_rule": "Same month as the file name and the table: Table 19 is headed with one month and year (e.g. \"TABLE 19. FOOD ASSISTANCE PROGRAM / MAY 2024\"), and it equals the file-name month in all 43 files. No lag is stated. Table 1 repeats the household total under the same month, and its prior-month and year-earlier columns agree with the other files.",
+   "fit": "partial",
+   "why": "The heading matches, but the files never define \"public assistance\", and it is much wider than the cash aid this agency pays. In May 2024 it counts 101,160 recipients, while Table 6 Family Assistance has 13,164 recipients and State Supplementation 20 cases; 33,183 of the 101,160 are in AESAP, the elderly project. It probably includes SSI, but that is an inference. The heading is also over recipients, so whether it counts everyone in a mixed household or only the people on assistance is not said. This column is the remainder, so it has the same uncertainty. No other column fits."
+  },
+  {
+   "measure": "persons_pa",
+   "files": "all",
+   "where": "Table 19 \"FOOD ASSISTANCE PROGRAM\" (printed pages 32-33), column \"PUBLIC ASSISTANCE\" under \"FOOD ASSISTANCE RECIPIENTS\"",
+   "month_rule": "Same month as the file name and the table: Table 19 is headed with one month and year (e.g. \"TABLE 19. FOOD ASSISTANCE PROGRAM / MAY 2024\"), and it equals the file-name month in all 43 files. No lag is stated. Table 1 repeats the household total under the same month, and its prior-month and year-earlier columns agree with the other files.",
+   "fit": "partial",
+   "why": "The heading matches, but the files never define \"public assistance\", and it is much wider than the cash aid this agency pays. In May 2024 it counts 101,160 recipients, while Table 6 Family Assistance has 13,164 recipients and State Supplementation 20 cases; 33,183 of the 101,160 are in AESAP, the elderly project. It probably includes SSI, but that is an inference. The heading is also over recipients, so whether it counts everyone in a mixed household or only the people on assistance is not said. Table 6 \"Family Assistance\" recipients is a narrower alternative, but it counts cash-aid recipients whether or not they get SNAP."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 2677,
+   "where": "PDF page 38, Table 19 Food Assistance Program, row Autauga, column \"HOUSE-HOLDS 1/\" (1st number)"
+  },
+  {
+   "id": "q002",
+   "value": 372,
+   "where": "PDF page 41, Table 19 Food Assistance Program, row Winston, column \"PUBLIC ASSISTANCE\" (2nd number)"
+  },
+  {
+   "id": "q003",
+   "value": 851977,
+   "where": "PDF page 35, Table 19 Food Assistance Program, row Butler, column \"TOTAL BENEFITS ISSUED\" (5th number)"
+  },
+  {
+   "id": "q004",
+   "value": 7727,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Walker, column \"NON-PUBLIC ASSISTANCE\" (3rd number)"
+  },
+  {
+   "id": "q005",
+   "value": 463,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Randolph, column \"PUBLIC ASSISTANCE\" (2nd number)"
+  },
+  {
+   "id": "q006",
+   "value": 2254,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Monroe, column \"NON-PUBLIC ASSISTANCE\" (3rd number)"
+  },
+  {
+   "id": "q007",
+   "value": 4138,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Lawrence, column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\" (4th number)"
+  },
+  {
+   "id": "q008",
+   "value": 1986,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Henry, column \"NON-PUBLIC ASSISTANCE\" (3rd number)"
+  },
+  {
+   "id": "q009",
+   "value": 2339,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Cleburne, column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\" (4th number)"
+  },
+  {
+   "id": "q010",
+   "value": 27455,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Madison, column \"NON-PUBLIC ASSISTANCE\" (3rd number)"
+  },
+  {
+   "id": "q011",
+   "value": 11324,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Shelby, column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\" (4th number)"
+  },
+  {
+   "id": "q012",
+   "value": 728,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Coosa, column \"HOUSE-HOLDS 1/\" (1st number)"
+  },
+  {
+   "id": "q013",
+   "value": 4710,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Talladega, column \"HOUSE-HOLDS 1/\" (1st number)"
+  },
+  {
+   "id": "q014",
+   "value": 1766,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Butler, column \"HOUSE-HOLDS 1/\" (1st number)"
+  },
+  {
+   "id": "q015",
+   "value": 2178656,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Talladega, column \"TOTAL BENEFITS ISSUED\" (5th number)"
+  },
+  {
+   "id": "q016",
+   "value": 15458,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Lee, column \"NON-PUBLIC ASSISTANCE\" (3rd number)"
+  },
+  {
+   "id": "q017",
+   "value": 1360576,
+   "where": "PDF page 33, Table 19 Food Assistance Program, row Autauga, column \"TOTAL BENEFITS ISSUED\" (5th number)"
+  },
+  {
+   "id": "q018",
+   "value": 1304636,
+   "where": "PDF page 33, Table 19 Food Assistance Program, row Coffee, column \"TOTAL BENEFITS ISSUED\" (5th number)"
+  },
+  {
+   "id": "q019",
+   "value": 1602900,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Elmore, column \"TOTAL BENEFITS ISSUED\" (5th number)"
+  },
+  {
+   "id": "q020",
+   "value": 16460,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Calhoun, column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\" (4th number)"
+  },
+  {
+   "id": "q021",
+   "value": 3968,
+   "where": "PDF page 42, Table 19 Food Assistance Program, row Dale, column \"HOUSE-HOLDS 1/\" (1st number)"
+  },
+  {
+   "id": "q022",
+   "value": null,
+   "where": "Not printed. Table 19 has only households, recipients (public assistance, non-public assistance, total) and benefits issued; no table in the file counts households new to SNAP."
+  },
+  {
+   "id": "q023",
+   "value": 2597,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Tuscaloosa, column \"PUBLIC ASSISTANCE\" (2nd number)"
+  },
+  {
+   "id": "q024",
+   "value": 6655,
+   "where": "PDF page 39, Table 19 Food Assistance Program, row Chilton, column \"Total\" under \"FOOD ASSISTANCE RECIPIENTS\" (4th number)"
+  },
+  {
+   "id": "q025",
+   "value": 640,
+   "where": "PDF page 34, Table 19 Food Assistance Program, row Limestone, column \"PUBLIC ASSISTANCE\" (2nd number)"
+  },
+  {
+   "id": "q026",
+   "value": 6522,
+   "where": "PDF page 40, Table 19 Food Assistance Program, row Mobile, column \"PUBLIC ASSISTANCE\" (2nd number)"
+  },
+  {
+   "id": "q027",
+   "value": null,
+   "where": "Not printed. Table 19 has only households, recipients (public assistance, non-public assistance, total) and benefits issued; no table in the file counts households new to SNAP."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The county rows are not whole-county figures. A separate last row, \"AESAP\" (Alabama Elderly Simplified Application Project), holds about a quarter of SNAP households and is not assigned to any county. TOTAL equals the 67 counties plus AESAP, so summing counties falls short, and county levels are understated by an amount that cannot be recovered from the files.",
+   "unit": "All 67 counties; AESAP",
+   "month": "2023-01 to 2026-07, every month",
+   "columns": "households, persons, persons_pa, persons_non_pa, benefits_usd",
+   "evidence": "2023-01: TOTAL 392,726 households = counties 301,611 + AESAP 91,115 (23.2%); persons 778,885 = 684,597 + 94,288 (12.1%); public assistance persons 104,158 = 72,099 + 32,059 (30.8%); benefits 216,913,039 = 188,658,499 + 28,254,540 (13.0%). AESAP households have 1.03 persons each, against 2.27 in the county rows.",
+   "weight": "high"
+  },
+  {
+   "what": "Level shift in one month: AESAP drops by about a quarter while households rise in all 67 counties. This looks like cases moved from AESAP to the counties, plus a real net loss. The files give no note. County changes across April-May 2026 should not be read as caseload growth.",
+   "unit": "AESAP and all 67 counties",
+   "month": "2026-05",
+   "columns": "households, persons, persons_pa, persons_non_pa, benefits_usd",
+   "evidence": "2026-04 to 2026-05. AESAP: households 91,260 to 69,633 (-23.7%), persons 94,187 to 71,557 (-24.0%), public assistance 31,278 to 23,200 (-25.8%), benefits 14,807,792 to 10,635,107 (-28.2%). Counties together: households 243,943 to 251,112 (+2.9%; range Jefferson +0.7% to Bullock +7.4%), public assistance 64,809 to 69,770 (+7.7%; Washington 259 to 302), persons 573,272 to 577,363 (+0.7%). State households fell 335,203 to 320,745 (-4.3%). The new level holds in June and July.",
+   "weight": "high"
+  },
+  {
+   "what": "AESAP's share grows steadily before that, so county trends overstate the decline in households.",
+   "unit": "AESAP against counties",
+   "month": "2023-01 to 2025-11",
+   "columns": "households, persons, benefits_usd",
+   "evidence": "AESAP share of households: 23.2% (2023-01), 25.6% (2023-12), 26.4% (2024-12), 27.5% (2025-11). Over 2023-01 to 2025-11 AESAP households rose 91,115 to 97,651 while the counties fell 301,611 to 257,044.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits fall by about a third with no fall in caseload. It fits the end of emergency allotments, which the files do not mention. January and February 2023 are not comparable with later months, and the size of the fall differs by unit.",
+   "unit": "All",
+   "month": "2023-03",
+   "columns": "benefits_usd",
+   "evidence": "TOTAL 217,839,165 (2023-02) to 148,461,903 (2023-03), -31.8%; persons 778,546 to 779,187. Per person $279.80 to $190.53. AESAP -50.7% (28,467,492 to 14,043,323); counties -26.5% (Baldwin) to -34.6% (Cullman).",
+   "weight": "high"
+  },
+  {
+   "what": "\"Public assistance\" is not defined and is about seven times the agency's own cash-aid recipients. It cannot be read as cash welfare (Family Assistance) alone.",
+   "unit": "All",
+   "month": "2023-01 to 2026-07",
+   "columns": "persons_pa, persons_non_pa",
+   "evidence": "2024-05: 101,160 public assistance recipients in Table 19, against 13,164 Family Assistance recipients in Table 6. 2026-07: 93,683 against 13,049. Footnote 1/ puts 18.21% of 374,697 households (about 68,200) on public assistance in 2024-05, against 5,733 financial assistance cases in Table 2.",
+   "weight": "medium"
+  },
+  {
+   "what": "The county rows step down while AESAP rises in the same month. No note explains it.",
+   "unit": "Counties against AESAP",
+   "month": "2023-10",
+   "columns": "households, persons, persons_non_pa",
+   "evidence": "2023-09 to 2023-10: county households 294,195 to 283,865 (-3.5%; range Perry -7.9% to Clay +3.0%), persons 673,770 to 657,745 (-2.4%); AESAP households 94,767 to 95,545 (+0.8%).",
+   "weight": "low"
+  },
+  {
+   "what": "One-month spike in benefits with no change in caseload.",
+   "unit": "Wilcox",
+   "month": "2023-06",
+   "columns": "benefits_usd",
+   "evidence": "697,917 (2023-05), 764,282 (2023-06), 701,121 (2023-07); persons 3,573, 3,570, 3,580. Per person $195, $214, $196. It is the largest one-month departure of any county from the state pattern. The county figures still add to the TOTAL, so it is as recorded.",
+   "weight": "low"
+  },
+  {
+   "what": "A county's recipient counts repeat from one month to the next. Households and benefits do change, so it may be chance and is not a copied row.",
+   "unit": "Perry",
+   "month": "2025-03",
+   "columns": "persons, persons_pa, persons_non_pa",
+   "evidence": "2025-02 and 2025-03 both print 456 / 2,040 / 2,496; households 1,193 and 1,197, benefits 500,721 and 501,045. The total is 2,496 again in 2025-04, with a different split (454 / 2,042). It is the only such repeat in the 43 files.",
+   "weight": "low"
+  },
+  {
+   "what": "Most of the PDFs are not the original issues, so earlier versions could have differed. No revision is noted, and none shows up between files.",
+   "unit": "All",
+   "month": "2023-01 to 2025-07",
+   "columns": "all",
+   "evidence": "PDF creation dates are 17 or 20 April 2026 for all 31 files from 2023-01 to 2025-07; later files are dated about two to four months after their month. Two files carry a \"-2\" suffix (STAT1124-2, STAT1224-2). The prior-month and year-earlier household totals in Table 1 match Table 19 of the corresponding file wherever that file is present.",
+   "weight": "low"
+  }
+ ]
+}

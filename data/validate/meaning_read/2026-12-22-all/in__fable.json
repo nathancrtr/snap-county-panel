@@ -1,0 +1,298 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all (788 county files, 34 statewide files; row wording identical in all 822)",
+   "where": "Table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)' - PDF page 6 in the 788 county files and in statewide files from the September 2024 report on, PDF page 5 in statewide files January-August 2024 (the printed 'Page n of m' is one less). Row 'Total issuance', printed in whole dollars (e.g. '$124,391,914').",
+   "month_rule": "The SNAP table has three month columns headed by name: the reporting month (same as 'Reporting Month:' in the page header and the month on the cover), the month before it, and the same month a year earlier, then 'Annual Change' (a percent, not a month). Example heading: 'September 2025 | August 2025 | September 2024 | Annual Change'. The question's month picks the column with that heading, so one file answers three months. The files state no lag: the figure is dated to the column's month as printed. The date or timestamp in front of a county file's name is when it was collected and does not tell the month (2026-10-03 files are the March 2026 report, 2026-10-24 files the August 2026 report); statewide file names carry the reporting month. 'Published <month>' on the cover and 'Run Date:' in the footer are production dates, normally the month after the reporting month.",
+   "fit": "exact",
+   "why": "The row is the dollar total of SNAP issuance for the column's month. The files carry no note or dictionary for the SNAP section (the only notes are about TANF and IMPACT), so they do not say whether supplements, retroactive issuance or returned benefits are in or out. The earliest month printed is January 2023; statewide February to March 2023 goes $113,385,367 to $114,795,213, so no emergency-allotment fall is visible inside the files' span. Not to be confused with 'Total payments' (TANF pages) or with the two average rows beneath it."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "Table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)' - PDF page 6 in the 788 county files and in statewide files from the September 2024 report on, PDF page 5 in statewide files January-August 2024 (the printed 'Page n of m' is one less). Row 'Number of households receiving SNAP benefits'.",
+   "month_rule": "The SNAP table has three month columns headed by name: the reporting month (same as 'Reporting Month:' in the page header and the month on the cover), the month before it, and the same month a year earlier, then 'Annual Change' (a percent, not a month). Example heading: 'September 2025 | August 2025 | September 2024 | Annual Change'. The question's month picks the column with that heading, so one file answers three months. The files state no lag: the figure is dated to the column's month as printed. The date or timestamp in front of a county file's name is when it was collected and does not tell the month (2026-10-03 files are the March 2026 report, 2026-10-24 files the August 2026 report); statewide file names carry the reporting month. 'Published <month>' on the cover and 'Run Date:' in the footer are production dates, normally the month after the reporting month.",
+   "fit": "exact",
+   "why": "Wording matches the definition. In county files the reporting-month value equals the 'Totals' row of 'SNAP - RECIPIENTS BY ZIP CODE' (Households column) in all 788 files. TANF 'Number of families receiving TANF Grants' and IMPACT 'cases' are other programs."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)' - PDF page 6 in the 788 county files and in statewide files from the September 2024 report on, PDF page 5 in statewide files January-August 2024 (the printed 'Page n of m' is one less). Row 'Number of recipients'.",
+   "month_rule": "The SNAP table has three month columns headed by name: the reporting month (same as 'Reporting Month:' in the page header and the month on the cover), the month before it, and the same month a year earlier, then 'Annual Change' (a percent, not a month). Example heading: 'September 2025 | August 2025 | September 2024 | Annual Change'. The question's month picks the column with that heading, so one file answers three months. The files state no lag: the figure is dated to the column's month as printed. The date or timestamp in front of a county file's name is when it was collected and does not tell the month (2026-10-03 files are the March 2026 report, 2026-10-24 files the August 2026 report); statewide file names carry the reporting month. 'Published <month>' on the cover and 'Run Date:' in the footer are production dates, normally the month after the reporting month.",
+   "fit": "exact",
+   "why": "The SNAP section's recipients row. Equals the ZIP table 'Totals' Recipients column in all 788 county files. Do not use 'Total number of grant recipients' (TANF) or 'HIP Members also SNAP Recipients' (a subset, on the 'HIP 2.0 and SNAP' page)."
+  },
+  {
+   "measure": "applications",
+   "files": "all except the June 2024 statewide file (same row, see next entry)",
+   "where": "Table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)' - PDF page 6 in the 788 county files and in statewide files from the September 2024 report on, PDF page 5 in statewide files January-August 2024 (the printed 'Page n of m' is one less). Last row of the SNAP table, 'Number of Applications'.",
+   "month_rule": "The SNAP table has three month columns headed by name: the reporting month (same as 'Reporting Month:' in the page header and the month on the cover), the month before it, and the same month a year earlier, then 'Annual Change' (a percent, not a month). Example heading: 'September 2025 | August 2025 | September 2024 | Annual Change'. The question's month picks the column with that heading, so one file answers three months. The files state no lag: the figure is dated to the column's month as printed. The date or timestamp in front of a county file's name is when it was collected and does not tell the month (2026-10-03 files are the March 2026 report, 2026-10-24 files the August 2026 report); statewide file names carry the reporting month. 'Published <month>' on the cover and 'Run Date:' in the footer are production dates, normally the month after the reporting month. Nothing says whether an application is counted in the month received, registered or decided.",
+   "fit": "partial",
+   "why": "This is the only SNAP applications row and it is the count the definition points to, but the files never define it: no word on received versus processed or approved, on whether an application also filed for TANF or health coverage counts here, or on the month rule. So it cannot be confirmed as 'applications received in the month'. A row with the identical label 'Number of Applications' stands under 'TANF - APPLICATIONS' two or three pages earlier (statewide January 2024: TANF 8,991, SNAP 48,117); it must not be taken instead. In no file do the two rows print the same three values."
+  },
+  {
+   "measure": "applications",
+   "files": "MMR-STATEWIDE-en-us-June-24.pdf",
+   "where": "PDF page 5, same SNAP table and row 'Number of Applications'. On the rendered page the row reads 38,951 | 41,483 | 43,258 | -9.96%. In the text layer the labels 'Average issuance per recipient' and 'Number of Applications' come first with no numbers, then the two rows' values interleaved ('$199.97 38,951 $200.37 41,483 $192.55 43,258 3.86% -9.96%').",
+   "month_rule": "The SNAP table has three month columns headed by name: the reporting month (same as 'Reporting Month:' in the page header and the month on the cover), the month before it, and the same month a year earlier, then 'Annual Change' (a percent, not a month). Example heading: 'September 2025 | August 2025 | September 2024 | Annual Change'. The question's month picks the column with that heading, so one file answers three months. The files state no lag: the figure is dated to the column's month as printed. The date or timestamp in front of a county file's name is when it was collected and does not tell the month (2026-10-03 files are the March 2026 report, 2026-10-24 files the August 2026 report); statewide file names carry the reporting month. 'Published <month>' on the cover and 'Run Date:' in the footer are production dates, normally the month after the reporting month.",
+   "fit": "partial",
+   "why": "Same meaning and same caveat as in the other files; only the extraction differs. A line-by-line reader gets no value, or takes the $ figures of the row above."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No row, column, chart or note. The SNAP table has exactly six rows: 'Total issuance', 'Number of households receiving SNAP benefits', 'Number of recipients', 'Average issuance per household', 'Average issuance per recipient', 'Number of Applications'.",
+   "month_rule": "Not applicable: nothing in the files is dated for this measure.",
+   "fit": "none",
+   "why": "The files never count households new to SNAP. 'Number of Applications' counts applications, not households that began receiving, and includes people who received before; 'Number of households receiving SNAP benefits' is the whole caseload. Neither is a fit, and the month-to-month change in households is a net change, not first-time entrants."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 114176037,
+   "where": "PDF page 5 (printed 'Page 4'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: January 2024, Location: Statewide; row 'Total issuance', third (same month a year earlier) column headed 'January 2023' (printed $114,176,037)"
+  },
+  {
+   "id": "q002",
+   "value": null,
+   "where": "No row for first-time households anywhere in the file; the SNAP table on PDF page 6 (Reporting Month: September 2025, Location: Kosciusko County) has only Total issuance, Number of households receiving SNAP benefits, Number of recipients, the two averages and Number of Applications."
+  },
+  {
+   "id": "q003",
+   "value": 96,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: July 2025, Location: Fulton County; row 'Number of Applications', first (reporting month) column headed 'July 2025' (printed 96)"
+  },
+  {
+   "id": "q004",
+   "value": 55558,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: February 2025, Location: Ohio County; row 'Total issuance', first (reporting month) column headed 'February 2025' (printed $55,558)"
+  },
+  {
+   "id": "q005",
+   "value": 598704,
+   "where": "PDF page 5 (printed 'Page 4'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: July 2024, Location: Statewide; row 'Number of recipients', third (same month a year earlier) column headed 'July 2023' (printed 598,704)"
+  },
+  {
+   "id": "q006",
+   "value": 914,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: January 2025, Location: Vigo County; row 'Number of Applications', first (reporting month) column headed 'January 2025' (printed 914)"
+  },
+  {
+   "id": "q007",
+   "value": 204,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: September 2025, Location: Boone County; row 'Number of Applications', third (same month a year earlier) column headed 'September 2024' (printed 204)"
+  },
+  {
+   "id": "q008",
+   "value": 4717,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: December 2024, Location: Henry County; row 'Number of recipients', third (same month a year earlier) column headed 'December 2023' (printed 4,717)"
+  },
+  {
+   "id": "q009",
+   "value": 43258,
+   "where": "PDF page 5 (printed 'Page 4'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: June 2024, Location: Statewide; row 'Number of Applications', third (same month a year earlier) column headed 'June 2023' (printed 43,258)"
+  },
+  {
+   "id": "q010",
+   "value": 1642,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: November 2024, Location: Adams County; row 'Number of recipients', second (prior month) column headed 'October 2024' (printed 1,642)"
+  },
+  {
+   "id": "q011",
+   "value": 251543,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: March 2026, Location: Parke County; row 'Total issuance', second (prior month) column headed 'February 2026' (printed $251,543)"
+  },
+  {
+   "id": "q012",
+   "value": 570,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: March 2026, Location: Franklin County; row 'Number of households receiving SNAP benefits', second (prior month) column headed 'February 2026' (printed 570)"
+  },
+  {
+   "id": "q013",
+   "value": 170,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: August 2026, Location: Jefferson County; row 'Number of Applications', first (reporting month) column headed 'August 2026' (printed 170)"
+  },
+  {
+   "id": "q014",
+   "value": 654,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: September 2025, Location: Whitley County; row 'Number of households receiving SNAP benefits', third (same month a year earlier) column headed 'September 2024' (printed 654)"
+  },
+  {
+   "id": "q015",
+   "value": 4258,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: July 2025, Location: Knox County; row 'Number of recipients', first (reporting month) column headed 'July 2025' (printed 4,258)"
+  },
+  {
+   "id": "q016",
+   "value": 285100,
+   "where": "PDF page 5 (printed 'Page 4'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: July 2024, Location: Statewide; row 'Number of households receiving SNAP benefits', third (same month a year earlier) column headed 'July 2023' (printed 285,100)"
+  },
+  {
+   "id": "q017",
+   "value": 2398,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: February 2025, Location: Jennings County; row 'Number of recipients', first (reporting month) column headed 'February 2025' (printed 2,398)"
+  },
+  {
+   "id": "q018",
+   "value": null,
+   "where": "No row for first-time households anywhere in the file; the SNAP table on PDF page 6 (Reporting Month: March 2026, Location: Hamilton County) has only Total issuance, Number of households receiving SNAP benefits, Number of recipients, the two averages and Number of Applications."
+  },
+  {
+   "id": "q019",
+   "value": 107938,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: March 2026, Location: Marion County; row 'Number of recipients', first (reporting month) column headed 'March 2026' (printed 107,938)"
+  },
+  {
+   "id": "q020",
+   "value": 1453,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: August 2026, Location: Hancock County; row 'Number of households receiving SNAP benefits', second (prior month) column headed 'July 2026' (printed 1,453)"
+  },
+  {
+   "id": "q021",
+   "value": 882,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: February 2025, Location: Ripley County; row 'Number of households receiving SNAP benefits', third (same month a year earlier) column headed 'February 2024' (printed 882)"
+  },
+  {
+   "id": "q022",
+   "value": 493692,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: December 2024, Location: Greene County; row 'Total issuance', third (same month a year earlier) column headed 'December 2023' (printed $493,692)"
+  },
+  {
+   "id": "q023",
+   "value": 28465,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: February 2025, Location: Lake County; row 'Number of households receiving SNAP benefits', first (reporting month) column headed 'February 2025' (printed 28,465)"
+  },
+  {
+   "id": "q024",
+   "value": 87,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: January 2025, Location: Fountain County; row 'Number of Applications', third (same month a year earlier) column headed 'January 2024' (printed 87)"
+  },
+  {
+   "id": "q025",
+   "value": 878206,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: September 2025, Location: Kosciusko County; row 'Total issuance', third (same month a year earlier) column headed 'September 2024' (printed $878,206)"
+  },
+  {
+   "id": "q026",
+   "value": 1343460,
+   "where": "PDF page 6 (printed 'Page 5'), table 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)', Reporting Month: March 2026, Location: Hamilton County; row 'Total issuance', first (reporting month) column headed 'March 2026' (printed $1,343,460)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "One place, one month out of scale every year: Adams County's August figures jump and fall back in September, in 2024, 2025 and 2026. It is in the state's own totals (county sums equal statewide in those months), so it is not a transcription slip, but an August value for Adams is not comparable with its other months, and a 'latest month' reading from the August 2026 files overstates it.",
+   "unit": "Adams County",
+   "month": "2025-08 (also 2024-08, 2026-08)",
+   "columns": "Number of households receiving SNAP benefits; Number of recipients; Total issuance; Number of Applications",
+   "evidence": "Households Jul/Aug/Sep 2025: 756 / 911 / 746; recipients 1,616 / 1,806 / 1,599; issuance $276,170 / $322,449 / $277,076; applications 89 / 269 / 90. 2026: Jul 651 households, 1,284 recipients, $219,400, 111 applications; Aug 802, 1,438, $256,279, 278. 2024 (August from the chart): households 759 / about 930 / 792, issuance $282,339 / about $331,400 / $294,637. Statewide households moved +1.1%, -0.7% and -2.2% in those Augusts. No other county moves more than 10% against the state in a month except the small-county items below.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two rows carry the same label 'Number of Applications', one for TANF and one for SNAP, on different pages; and the SNAP one is nowhere defined (no note, footnote or dictionary for the SNAP section in any of the 822 files). The count's meaning (received, registered or decided; SNAP-only or combined applications) has to be taken on trust.",
+   "unit": "all",
+   "month": "all",
+   "columns": "'Number of Applications' under 'TANF - APPLICATIONS' and under 'SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)'",
+   "evidence": "Statewide January 2024: TANF 8,991 / 7,038 / 7,371; SNAP 48,117 / 37,293 / 44,248. The only notes in the files concern TANF one-time payments, TANF two-parent cases and IMPACT.",
+   "weight": "medium"
+  },
+  {
+   "what": "County files do not cover every month and a collection is not always one month. County reports exist as the reporting month only for 2024-11, 2024-12, 2025-01, 2025-02 (89 counties), 2025-03 (3), 2025-04 (1), 2025-07, 2025-09 (88), 2025-10 (54), 2026-01 (1), 2026-03 and 2026-08. Other county months are reachable only through a prior-month or year-ago column, or through the 13-month charts, which print issuance to the nearest $100 and households and recipients to the nearest 10. Statewide has every month January 2024 to October 2026 as a report, and back to January 2023 through year-ago columns.",
+   "unit": "counties",
+   "month": "2025-02, 2025-09, 2025-10 and the months between collections",
+   "columns": "all SNAP rows",
+   "evidence": "February 2025 reports are missing for Wells, White and Whitley; March 2025 reports exist only for Huntington, Montgomery and Washington; April 2025 only Franklin; January 2026 only Tipton. No September 2025 report for Jackson, Knox, Parke and Putnam; Parke and Putnam have no October 2025 report either. No county report at all for 2025-05, 2025-06, 2025-08, 2025-11, 2025-12, 2026-02, 2026-04 to 2026-07, 2026-09, 2026-10.",
+   "weight": "medium"
+  },
+  {
+   "what": "Files collected together are not all the same month, and the collection stamp can contradict the content. Reading a batch as one cross-section, or dating a file from its name, misdates some counties by a month.",
+   "unit": "Jackson County, Knox County (and Huntington, Montgomery, Washington, Franklin, Tipton)",
+   "month": "2025-10 against 2025-09",
+   "columns": "file-name date prefix; cover month; Reporting Month; Run Date",
+   "evidence": "Of 90 files stamped 20251030, 88 are the September 2025 report (Run Date Oct 12, 2025) but 20251030231220_MMR-Jackson and 20251030231220_MMR-Knox are the October 2025 report, 'Published November 2025', Run Date Nov 12, 2025 - later than the stamp. Files stamped 20250414 (3) are March 2025 while the 89 stamped 20250331-20250403 are February 2025. Files stamped 2026-10-03 are the March 2026 report (Run Date Apr 14, 2026) and those stamped 2026-10-24 the August 2026 report (Run Date Sep 11, 2026).",
+   "weight": "medium"
+  },
+  {
+   "what": "Statewide September 2026 issuance rises while households fall, then drops in October: the autumn step in the average benefit that came in October in 2023, 2024 and 2025 appears a month early and partly reverses. Only statewide files exist for these two months, so county files cannot confirm it.",
+   "unit": "Statewide",
+   "month": "2026-09",
+   "columns": "Total issuance; Average issuance per household; Average issuance per recipient",
+   "evidence": "Aug / Sep / Oct 2026: issuance $91,236,759 / $94,221,216 / $90,310,018; households 227,503 / 225,885 / 219,813; average per household $401.04 / $417.12 / $410.85; per recipient $197.76 / $206.11 / $204.61. Earlier years: Sep to Oct 2023 $405.54 to $423.05, 2024 $418.39 to $423.21, 2025 $406.99 to $413.50. The October 2026 file's prior-month column repeats the September figures.",
+   "weight": "medium"
+  },
+  {
+   "what": "June 2024 statewide file: the text layer of the SNAP table is out of row order for its last two rows, so automated extraction leaves 'Average issuance per recipient' and 'Number of Applications' empty or assigns the dollar averages to applications. The rendered page is correct.",
+   "unit": "Statewide",
+   "month": "2024-06",
+   "columns": "Average issuance per recipient; Number of Applications",
+   "evidence": "Text layer: '$199.97 38,951 $200.37 41,483 $192.55 43,258 3.86% -9.96%' after both labels. Rendered: applications 38,951 / 41,483 / 43,258. The 38,951 agrees with the July 2024 file's prior-month column and 43,258 is the June 2023 value used for q009.",
+   "weight": "medium"
+  },
+  {
+   "what": "Level falls steeply from late 2025, and faster in some counties than others. Not an error on the evidence in the files (county sums still equal statewide), but year-on-year comparisons across counties are uneven and no note explains the change.",
+   "unit": "Statewide; Daviess, Dubois, Cass, Elkhart, Lagrange Counties",
+   "month": "2025-11 to 2026-10",
+   "columns": "Number of households receiving SNAP benefits; Number of recipients; Total issuance",
+   "evidence": "Statewide households 273,834 (Oct 2025), 264,392 (Dec 2025), 249,367 (Apr 2026), 227,503 (Aug 2026), 219,813 (Oct 2026); recipients 570,325 to 441,381; issuance $113,230,343 to $90,310,018. Aug 2025 to Aug 2026 households: statewide -17.0%, Elkhart -24.8%, Lagrange -23.6%, Cass -23.3%, Scott -7.5%. Earlier, Sep 2024 to Sep 2025: statewide -6.5%, Daviess 1,237 to 938 (-24.2%), Dubois 828 to 638 (-22.9%).",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide applications dip sharply in November 2025, the lowest month in the series, and are volatile month to month generally (swings of 20-39%), so a single month is a weak guide to level.",
+   "unit": "Statewide",
+   "month": "2025-11",
+   "columns": "Number of Applications",
+   "evidence": "Oct / Nov / Dec 2025: 31,058 / 23,711 / 32,916. Next lowest month in January 2023-October 2026 is 29,864 (Feb 2026). Other swings: Dec 2023 to Jan 2024 37,293 to 48,117 (+29%); Jan to Feb 2025 43,651 to 32,005 (-27%).",
+   "weight": "low"
+  },
+  {
+   "what": "One-month bump in November 2025 in two small counties, visible only in the charts (no table prints that month for them), against a statewide fall.",
+   "unit": "Martin County, Pike County",
+   "month": "2025-11",
+   "columns": "SNAP Issuance chart; SNAP Households and Recipients chart",
+   "evidence": "Martin issuance (thousands) Oct / Nov / Dec 2025: 106.9 / 121.0 / 100.2, recipients about 620 / 670 / 570. Pike issuance $171,077 / about $180,000 / about $153,000, households 479 / about 520 / about 450. Statewide households fell 1.9% in November and 1.6% in December.",
+   "weight": "low"
+  },
+  {
+   "what": "Several statewide reports were produced months late, some out of order; 'Published' and 'Run Date' are not a guide to the reporting month. The figures nevertheless match the same months printed in files run earlier or later, so they look like fixed month-end counts that are not revised.",
+   "unit": "Statewide",
+   "month": "2024-09, 2025-10 to 2026-02, 2026-04 to 2026-07",
+   "columns": "cover Published line; Run Date footer",
+   "evidence": "September 2024 report: 'Published December 2024', Run Date Dec 18, 2024 (the October 2024 report ran Nov 12, 2024). October 2025: run Feb 19, 2026; November 2025: Mar 4, 2026; December 2025: May 11, 2026 (after January 2026, run Mar 5, 2026); February 2026: May 21, 2026; April 2026: Aug 31, 2026; May and June 2026: Sep 1, 2026; July 2026: Nov 17, 2026 (after August 2026, run Sep 11, 2026). Across all files 3,048 unit-month-row cells are printed in two or more files (6,234 printings) with no difference in any.",
+   "weight": "low"
+  },
+  {
+   "what": "A county's figures are by the county the case is attached to, not strictly by residence: the ZIP table under each county lists ZIP codes far outside it and a 'None' row, and its total is the county's SNAP households and recipients.",
+   "unit": "counties (e.g. Hamilton County)",
+   "month": "2026-03",
+   "columns": "'SNAP - RECIPIENTS BY ZIP CODE' Totals; Number of households receiving SNAP benefits; Number of recipients",
+   "evidence": "Hamilton March 2026: ZIP rows include 46205, 46401, 47119, 47960 with 1 household each and 'None 4 10'; Totals 3,149 / 6,571 equal the SNAP table. 554 of 788 county files have a 'None' row. ZIP totals equal the table and the ZIP rows sum to the totals in all 788 files.",
+   "weight": "low"
+  },
+  {
+   "what": "Two counties print the same households and recipients in the same month. Issuance and applications differ and the statewide total is consistent, so it reads as coincidence, but it is the one same-month repeat across places.",
+   "unit": "Starke County, Wabash County",
+   "month": "2025-02",
+   "columns": "Number of households receiving SNAP benefits; Number of recipients",
+   "evidence": "Both 1,166 households and 2,389 recipients in February 2025; issuance $447,791 against $445,578, applications 101 against 96; January 2025 differs (1,199 / 2,443 against 1,155 / 2,357). Counties plus chart values for the three missing ones sum to 284,132 households against statewide 284,142, inside chart rounding.",
+   "weight": "low"
+  },
+  {
+   "what": "Text layer of the 2026 covers and footers is clipped, and nine statewide files have charts with no text layer. This affects only automated reading of the cover and charts; the SNAP table text is intact.",
+   "unit": "all 92 counties in the 2026-10-24 files; Statewide April-October 2026",
+   "month": "2026-04 to 2026-10",
+   "columns": "cover 'Published' line; 'Source:' footer; SNAP charts",
+   "evidence": "Cover text extracts as 'Pu 026' and 'blished September 2' where the rendered page reads 'Published September 2026'; chart axis labels extract as 'Aug-2'. Statewide files for July 2024, December 2024, February, March, July, August, September, October and November 2025 return no chart numbers.",
+   "weight": "low"
+  },
+  {
+   "what": "Checks that found nothing, for the record: county sums equal the statewide figure exactly for issuance, households, recipients and applications in all 16 months where every county prints a table value (2023-11, 2023-12, 2024-01, 2024-07, 2024-10 to 2025-01, 2025-03, 2025-06 to 2025-08, 2026-02, 2026-03, 2026-07, 2026-08) and within chart rounding in the other 18 months from 2024-02 to 2026-06; the two averages equal issuance over households and recipients and 'Annual Change' equals the year-on-year percent in all 822 files; every file's location and month agree between name, cover, page headers and column headings; chart values agree with table values wherever both exist.",
+   "unit": "all",
+   "month": "2023-11 to 2026-08",
+   "columns": "all SNAP rows",
+   "evidence": "Example: January 2025 county sum $118,389,284, 286,243 households, 600,442 recipients, 43,651 applications, identical to the statewide file. Months before 2023-11 and after 2026-08 are statewide only and cannot be checked this way.",
+   "weight": "low"
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+[
+ {
+  "file": "2024-10_item-171285.html",
+  "unit": "Tazewell",
+  "month": "2024-10",
+  "measure": "households",
+  "value": 9314,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2026-01_item-177667.html",
+  "unit": "Mid Illinois FCRC",
+  "month": "2026-01",
+  "measure": "persons",
+  "value": 23720,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2025-04_item-173117.html",
+  "unit": "Peoria",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 40670,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2024-08_item-167281.html",
+  "unit": "Jackson",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 14867,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2025-09_item-175366.html",
+  "unit": "DeKalb County FCRC",
+  "month": "2025-09",
+  "measure": "persons",
+  "value": 12921,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2024-07_item-166854.html",
+  "unit": "TOTAL STATE",
+  "month": "2024-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "2025-09_item-175366.html",
+  "unit": "Madison County Granite City FCRC",
+  "month": "2025-09",
+  "measure": "households",
+  "value": 10357,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2023-05_item-154052.html",
+  "unit": "McHenry",
+  "month": "2023-05",
+  "measure": "households",
+  "value": 10706,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2025-01_item-171903.html",
+  "unit": "TOTAL STATE",
+  "month": "2025-01",
+  "measure": "persons",
+  "value": 1957510,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2024-07_item-166854.html",
+  "unit": "Adams",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 16087,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2023-11_item-159724.html",
+  "unit": "Sangamon",
+  "month": "2023-11",
+  "measure": "persons",
+  "value": 36212,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2025-12_item-177663.html",
+  "unit": "Bureau County FCRC",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 3146,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2024-02_item-163479.html",
+  "unit": "Franklin",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 10713,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2026-07_item-180127.html",
+  "unit": "McDonough County FCRC",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 3590,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2023-09_item-155815.html",
+  "unit": "St. Clair - E. St. Louis",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 28771,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2026-10_item-181287.html",
+  "unit": "Will County FCRC",
+  "month": "2026-10",
+  "measure": "persons",
+  "value": 51727,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2023-12_item-160739.html",
+  "unit": "Peoria",
+  "month": "2023-12",
+  "measure": "households",
+  "value": 22155,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2026-11_item-183610.html",
+  "unit": "Warren County FCRC",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 2088,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2024-12_item-171292.html",
+  "unit": "Jersey",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 2904,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2023-02_item-150419.html",
+  "unit": "Saline",
+  "month": "2023-02",
+  "measure": "households",
+  "value": 4999,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2023-06_item-154644.html",
+  "unit": "Macon",
+  "month": "2023-06",
+  "measure": "persons",
+  "value": 26590,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2023-02_item-150419.html",
+  "unit": "Massac",
+  "month": "2023-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q022"
+ },
+ {
+  "file": "2026-07_item-180127.html",
+  "unit": "Will County FCRC",
+  "month": "2026-07",
+  "measure": "households",
+  "value": 27373,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-05_item-173647.html",
+  "unit": "Kane - Elgin",
+  "month": "2025-05",
+  "measure": "households",
+  "value": 18938,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2023-02_item-150419.html",
+  "unit": "Massac",
+  "month": "2023-02",
+  "measure": "persons",
+  "value": 4249,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2024-07_item-166854.html",
+  "unit": "TOTAL STATE",
+  "month": "2024-07",
+  "measure": "households",
+  "value": 1094191,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

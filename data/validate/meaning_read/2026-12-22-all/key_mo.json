@@ -1,0 +1,420 @@
+[
+ {
+  "file": "2025-03_0325-family-support-mohealthnet-report.pdf",
+  "unit": "MISSISSIPPI",
+  "month": "2025-03",
+  "measure": "persons_age_60plus",
+  "value": 447,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-03_0325-family-support-mohealthnet-report.pdf",
+  "unit": "ADAIR",
+  "month": "2025-03",
+  "measure": "persons_children",
+  "value": 917,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2025-05_0525-family-support-mohealthnet-report.pdf",
+  "unit": "LINCOLN",
+  "month": "2025-05",
+  "measure": "benefits_usd",
+  "value": 980755,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2026-05_FSD_MMR_May_2026.pdf",
+  "unit": "PIKE",
+  "month": "2026-05",
+  "measure": "applications_approved",
+  "value": 63,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2023-04_fsd-mohealthnet-report-0423.pdf",
+  "unit": "MONITEAU",
+  "month": "2023-04",
+  "measure": "persons_disabled",
+  "value": 126,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-01_0125-family-support-mohealthnet-report.pdf",
+  "unit": "CALLAWAY",
+  "month": "2025-01",
+  "measure": "applications_received",
+  "value": 330,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2025-09_0925-family-support-mohealthnet-report.pdf",
+  "unit": "HICKORY",
+  "month": "2025-09",
+  "measure": "persons",
+  "value": 999,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2023-11_fsd-mohealthnet-report-1123.pdf",
+  "unit": "HOLT",
+  "month": "2023-11",
+  "measure": "persons_age_60plus",
+  "value": 47,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2025-10_1025-family-support-mohealthnet-report.pdf",
+  "unit": "BUCHANAN",
+  "month": "2025-10",
+  "measure": "households",
+  "value": 6073,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2026-04_FSD_MMR_April_2026.pdf",
+  "unit": "GRUNDY",
+  "month": "2026-04",
+  "measure": "applications_processed",
+  "value": 59,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2023-09_fsd-mohealthnet-report-0923.pdf",
+  "unit": "CRAWFORD",
+  "month": "2023-09",
+  "measure": "persons_children",
+  "value": 1216,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2024-09_0924-family-support-mohealthnet-report.pdf",
+  "unit": "TEXAS",
+  "month": "2024-09",
+  "measure": "applications_processed",
+  "value": 230,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2024-06_0624-family-support-mohealthnet-report.pdf",
+  "unit": "DENT",
+  "month": "2024-06",
+  "measure": "applications_rejected",
+  "value": 40,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2025-03_0325-family-support-mohealthnet-report.pdf",
+  "unit": "LAFAYETTE",
+  "month": "2025-03",
+  "measure": "persons_adults",
+  "value": 1656,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-01_0125-family-support-mohealthnet-report.pdf",
+  "unit": "AUDRAIN",
+  "month": "2025-01",
+  "measure": "persons",
+  "value": 2703,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2023-08_fsd-mohealthnet-report-0823.pdf",
+  "unit": "MERCER",
+  "month": "2023-08",
+  "measure": "benefits_usd",
+  "value": 35540,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2024-08_0824-family-support-mohealthnet-report.pdf",
+  "unit": "STE GENEVIEVE",
+  "month": "2024-08",
+  "measure": "applications_expedited",
+  "value": 18,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2024-05_0524-family-support-mohealthnet-report.pdf",
+  "unit": "SCOTT",
+  "month": "2024-05",
+  "measure": "households",
+  "value": 3502,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2023-04_fsd-mohealthnet-report-0423.pdf",
+  "unit": "CAPE GIRARDEAU",
+  "month": "2023-04",
+  "measure": "applications_approved",
+  "value": 411,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2025-03_0325-family-support-mohealthnet-report.pdf",
+  "unit": "DALLAS",
+  "month": "2025-03",
+  "measure": "applications_approved",
+  "value": 83,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2025-10_1025-family-support-mohealthnet-report.pdf",
+  "unit": "BOLLINGER",
+  "month": "2025-10",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q021"
+ },
+ {
+  "file": "2023-09_fsd-mohealthnet-report-0923.pdf",
+  "unit": "CAPE GIRARDEAU",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 4479,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2024-09_0924-family-support-mohealthnet-report.pdf",
+  "unit": "JOHNSON",
+  "month": "2024-09",
+  "measure": "persons_disabled",
+  "value": 530,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-07_0725-family-support-mohealthnet-report.pdf",
+  "unit": "ST LOUIS CITY",
+  "month": "2025-07",
+  "measure": "applications_received",
+  "value": 4607,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2023-10_fsd-mohealthnet-report-1023.pdf",
+  "unit": "OREGON",
+  "month": "2023-10",
+  "measure": "persons_age_18_59",
+  "value": 633,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2025-12_1225-family-support-mohealthnet-report.pdf",
+  "unit": "RANDOLPH",
+  "month": "2025-12",
+  "measure": "persons_disabled",
+  "value": 480,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "2025-07_0725-family-support-mohealthnet-report.pdf",
+  "unit": "WASHINGTON",
+  "month": "2025-07",
+  "measure": "persons_adults",
+  "value": 2676,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "2026-04_FSD_MMR_April_2026.pdf",
+  "unit": "ST CHARLES",
+  "month": "2026-04",
+  "measure": "persons_age_60plus",
+  "value": 1900,
+  "flags": [],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "2023-03_fsd-mohealthnet-report-0323.pdf",
+  "unit": "JASPER",
+  "month": "2023-03",
+  "measure": "persons_adults",
+  "value": 9939,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "2026-03_March_2026__1_.pdf",
+  "unit": "JOHNSON",
+  "month": "2026-03",
+  "measure": "applications_expedited",
+  "value": 59,
+  "flags": [],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "2023-04_fsd-mohealthnet-report-0423.pdf",
+  "unit": "JASPER",
+  "month": "2023-04",
+  "measure": "applications_processed",
+  "value": 1119,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "2026-01_0126-family-support-mohealthnet-report.pdf",
+  "unit": "MILLER",
+  "month": "2026-01",
+  "measure": "applications_rejected",
+  "value": 53,
+  "flags": [],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "2023-09_fsd-mohealthnet-report-0923.pdf",
+  "unit": "DADE",
+  "month": "2023-09",
+  "measure": "applications_received",
+  "value": 65,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "2024-04_0424-family-support-mohealthnet-report.pdf",
+  "unit": "DAVIESS",
+  "month": "2024-04",
+  "measure": "benefits_usd",
+  "value": 128983,
+  "flags": [],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "2025-11_1125-family-support-mohealthnet-report.pdf",
+  "unit": "OREGON",
+  "month": "2025-11",
+  "measure": "persons_children",
+  "value": 753,
+  "flags": [],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "2023-08_fsd-mohealthnet-report-0823.pdf",
+  "unit": "BUTLER",
+  "month": "2023-08",
+  "measure": "applications_expedited",
+  "value": 174,
+  "flags": [],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "2023-05_fsd-mohealthnet-report-0523.pdf",
+  "unit": "IRON",
+  "month": "2023-05",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q037"
+ },
+ {
+  "file": "2024-06_0624-family-support-mohealthnet-report.pdf",
+  "unit": "MONROE",
+  "month": "2024-06",
+  "measure": "persons_age_18_59",
+  "value": 235,
+  "flags": [],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "2023-09_fsd-mohealthnet-report-0923.pdf",
+  "unit": "HENRY",
+  "month": "2023-09",
+  "measure": "applications_rejected",
+  "value": 72,
+  "flags": [],
+  "discriminates": true,
+  "id": "q039"
+ },
+ {
+  "file": "2025-10_1025-family-support-mohealthnet-report.pdf",
+  "unit": "BOLLINGER",
+  "month": "2025-10",
+  "measure": "persons_age_18_59",
+  "value": 543,
+  "flags": [],
+  "discriminates": true,
+  "id": "q040"
+ },
+ {
+  "file": "2023-05_fsd-mohealthnet-report-0523.pdf",
+  "unit": "IRON",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 1808,
+  "flags": [],
+  "discriminates": true,
+  "id": "q041"
+ }
+]

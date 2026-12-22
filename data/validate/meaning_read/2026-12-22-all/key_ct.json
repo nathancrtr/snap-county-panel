@@ -1,0 +1,331 @@
+[
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northeastern Connecticut Planning Region",
+  "month": "2025-06",
+  "measure": "persons",
+  "value": 8157,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2026-09",
+  "measure": "persons",
+  "value": 57006,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Western Connecticut Planning Region",
+  "month": "2026-06",
+  "measure": "persons",
+  "value": 23975,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Naugatuck Valley Planning Region",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 62539,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Greater Bridgeport Planning Region",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 41951,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2026-05",
+  "measure": "persons",
+  "value": 58958,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Western Connecticut Planning Region",
+  "month": "2023-11",
+  "measure": "persons",
+  "value": 30788,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 70192,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Capitol Planning Region",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 120292,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northeastern Connecticut Planning Region",
+  "month": "2023-07",
+  "measure": "persons",
+  "value": 9397,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Lower Connecticut River Valley Planning Region",
+  "month": "2023-04",
+  "measure": "persons",
+  "value": 10853,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2025-11",
+  "measure": "persons",
+  "value": 65621,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northwest Hills Planning Region",
+  "month": "2025-09",
+  "measure": "persons",
+  "value": 8459,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "sx77-vjbh.csv",
+  "unit": "Statewide",
+  "month": "2023-08",
+  "measure": "persons",
+  "value": 398553,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northwest Hills Planning Region",
+  "month": "2024-11",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q015"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Southeastern Connecticut Planning Region",
+  "month": "2023-02",
+  "measure": "persons",
+  "value": 33191,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northwest Hills Planning Region",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 9235,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Naugatuck Valley Planning Region",
+  "month": "2026-11",
+  "measure": "persons",
+  "value": 47186,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Capitol Planning Region",
+  "month": "2024-09",
+  "measure": "persons",
+  "value": 120125,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2024-01",
+  "measure": "persons",
+  "value": 74029,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Greater Bridgeport Planning Region",
+  "month": "2024-12",
+  "measure": "persons",
+  "value": 42902,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Western Connecticut Planning Region",
+  "month": "2026-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q022"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Southeastern Connecticut Planning Region",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 27481,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "South Central Connecticut Planning Region",
+  "month": "2025-03",
+  "measure": "persons",
+  "value": 70594,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Northwest Hills Planning Region",
+  "month": "2024-11",
+  "measure": "persons",
+  "value": 9043,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "g7bd-zbqw.csv.gz",
+  "unit": "Western Connecticut Planning Region",
+  "month": "2026-02",
+  "measure": "persons",
+  "value": 25046,
+  "flags": [
+   "derived",
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

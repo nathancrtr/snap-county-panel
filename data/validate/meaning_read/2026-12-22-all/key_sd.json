@@ -1,0 +1,294 @@
+[
+ {
+  "file": "querydata_2021-09.json",
+  "unit": "Jerauld",
+  "month": "2021-09",
+  "measure": "households",
+  "value": 24,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "querydata_2023-09.json",
+  "unit": "Pennington",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 5030,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "querydata_2022-02.json",
+  "unit": "Roberts",
+  "month": "2022-02",
+  "measure": "persons",
+  "value": 1447,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "20240414011122_January.pdf",
+  "unit": "Day",
+  "month": "2024-01",
+  "measure": "persons_children",
+  "value": 188,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "20250710070137_May.pdf",
+  "unit": "Brule",
+  "month": "2025-05",
+  "measure": "persons_adults",
+  "value": 227,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "querydata_2025-09.json",
+  "unit": "Potter",
+  "month": "2025-09",
+  "measure": "benefits_usd",
+  "value": 12218,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "querydata_2024-06.json",
+  "unit": "Marshall",
+  "month": "2024-06",
+  "measure": "persons",
+  "value": 218,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "querydata_2023-04.json",
+  "unit": "Douglas",
+  "month": "2023-04",
+  "measure": "benefits_usd",
+  "value": 12825,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "querydata_2025-12.json",
+  "unit": "Corson",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 1267,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "20230430174943_March.pdf",
+  "unit": "Hamlin",
+  "month": "2023-03",
+  "measure": "persons_adults",
+  "value": 70,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "20241013144735_August.pdf",
+  "unit": "Dewey",
+  "month": "2024-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q011"
+ },
+ {
+  "file": "querydata_2024-09.json",
+  "unit": "Mellette",
+  "month": "2024-09",
+  "measure": "households",
+  "value": 264,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "20260515202515_March.pdf",
+  "unit": "Charles Mix",
+  "month": "2026-03",
+  "measure": "persons_children",
+  "value": 681,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "20250901201128_July.pdf",
+  "unit": "Tripp",
+  "month": "2025-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q014"
+ },
+ {
+  "file": "querydata_2021-08.json",
+  "unit": "Grant",
+  "month": "2021-08",
+  "measure": "benefits_usd",
+  "value": 50851,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "20240222121406_August.pdf",
+  "unit": "Marshall",
+  "month": "2023-08",
+  "measure": "persons_adults",
+  "value": 100,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "querydata_2025-11.json",
+  "unit": "Codington",
+  "month": "2025-11",
+  "measure": "households",
+  "value": 960,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "querydata_2026-03.json",
+  "unit": "Faulk",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 10050,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "querydata_2023-09.json",
+  "unit": "Ziebach",
+  "month": "2023-09",
+  "measure": "benefits_usd",
+  "value": 202315,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "querydata_2022-11.json",
+  "unit": "Fall River",
+  "month": "2022-11",
+  "measure": "persons",
+  "value": 497,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "querydata_2023-07.json",
+  "unit": "Fall River",
+  "month": "2023-07",
+  "measure": "households",
+  "value": 308,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "querydata_2025-09.json",
+  "unit": "Charles Mix",
+  "month": "2025-09",
+  "measure": "persons",
+  "value": 1504,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "20230529070527_April.pdf",
+  "unit": "Aurora",
+  "month": "2023-04",
+  "measure": "persons_children",
+  "value": 28,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "20260410151649_February.pdf",
+  "unit": "Bennett",
+  "month": "2026-02",
+  "measure": "persons_adults",
+  "value": 432,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "20241013144735_August.pdf",
+  "unit": "Pennington",
+  "month": "2024-08",
+  "measure": "persons_children",
+  "value": 4698,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "20250901201128_July.pdf",
+  "unit": "Tripp",
+  "month": "2025-07",
+  "measure": "persons_children",
+  "value": 289,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "20241013144735_August.pdf",
+  "unit": "Dewey",
+  "month": "2024-08",
+  "measure": "persons_adults",
+  "value": 1048,
+  "flags": [
+   "pdf_series"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ }
+]

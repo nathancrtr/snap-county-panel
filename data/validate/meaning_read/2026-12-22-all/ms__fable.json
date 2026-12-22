@@ -1,0 +1,250 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all (21 monthly PDFs, December 2024 - August 2026; same layout throughout, the August 2026 file comes from a different PDF producer but has identical headings and columns)",
+   "where": "Column headed 'TOTAL CASES' (first numeric column), one row per county DHS office. Heading on every page: 'Report : FS300A  SNAP CASELOAD DATA REPORT', month line (e.g. 'DECEMBER 2024'), columns 'COUNTY | TOTAL CASES | INDIVIDUALS | FS ISSUANCES'.",
+   "month_rule": "The month printed under the report title (e.g. 'MAY 2025') is taken as the question's month; it agrees with the month in each file name in all 21 files. 'Run Date' in the header is 2-3 days into the following month (01/08/2026 for DECEMBER 2025), i.e. the report is run once just after the month closes. The files have no note, footnote or dictionary saying whether counts are month-end or any-time-in-month, so the mapping rests on the month heading alone.",
+   "fit": "exact",
+   "why": "'Cases' is the definition's own alternative to households and the report is the SNAP caseload report. The file does not define 'TOTAL' (e.g. whether cases opened only for a one-off issuance are included): in February 2026 the count rises 2-8% for one month in about 16 counties whose issuances also spike, so 'total' appears to take in whatever cases were issued to that month."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Column headed 'INDIVIDUALS' (second numeric column). Heading on every page: 'Report : FS300A  SNAP CASELOAD DATA REPORT', month line (e.g. 'DECEMBER 2024'), columns 'COUNTY | TOTAL CASES | INDIVIDUALS | FS ISSUANCES'.",
+   "month_rule": "The month printed under the report title (e.g. 'MAY 2025') is taken as the question's month; it agrees with the month in each file name in all 21 files. 'Run Date' in the header is 2-3 days into the following month (01/08/2026 for DECEMBER 2025), i.e. the report is run once just after the month closes. The files have no note, footnote or dictionary saying whether counts are month-end or any-time-in-month, so the mapping rests on the month heading alone.",
+   "fit": "exact",
+   "why": "Individuals on the SNAP cases counted in 'TOTAL CASES' (1.98-2.04 per case statewide, every month); no other person column exists. Not defined further in the file."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Column headed 'FS ISSUANCES' (third numeric column), printed as dollars with '.00' cents in every row of every file. Heading on every page: 'Report : FS300A  SNAP CASELOAD DATA REPORT', month line (e.g. 'DECEMBER 2024'), columns 'COUNTY | TOTAL CASES | INDIVIDUALS | FS ISSUANCES'.",
+   "month_rule": "The month printed under the report title (e.g. 'MAY 2025') is taken as the question's month; it agrees with the month in each file name in all 21 files. 'Run Date' in the header is 2-3 days into the following month (01/08/2026 for DECEMBER 2025), i.e. the report is run once just after the month closes. The files have no note, footnote or dictionary saying whether counts are month-end or any-time-in-month, so the mapping rests on the month heading alone.",
+   "fit": "exact",
+   "why": "Food-stamp (SNAP) issuances for the report month, i.e. benefits issued, gross (nothing says returned or expunged benefits are netted). All months are after emergency allotments ended, so that caveat in the definition does not arise. The file does not say what kinds of issuance are included; one-month county spikes of 20-80% (January 2025, February 2026 and a few others) show the column carries more than regular monthly allotments in those county-months - still benefits issued, but not comparable with neighbouring months."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. The report prints only 'TOTAL CASES', 'INDIVIDUALS' and 'FS ISSUANCES'; there is no applications, approvals, new-case or first-time column and no second table.",
+   "month_rule": "Not applicable - nothing to date.",
+   "fit": "none",
+   "why": "'TOTAL CASES' is the whole caseload, not households new to SNAP, and it cannot be differenced into first-time households (a month-to-month change nets openings against closures and says nothing about prior receipt). No other column comes closer."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 3595,
+   "where": "page 1, row '60 EAST AND WEST BOLIVAR DHS 60+830', column 'TOTAL CASES', report month heading 2025-05; printed 3,595"
+  },
+  {
+   "id": "q002",
+   "value": 2834,
+   "where": "page 1, row '160 COVINGTON COUNTY DHS', column 'INDIVIDUALS', report month heading 2025-05; printed 2,834"
+  },
+  {
+   "id": "q003",
+   "value": 314974,
+   "where": "page 1, row '120 CLARKE COUNTY DHS', column 'FS ISSUANCES', report month heading 2026-01; printed 314,974.00"
+  },
+  {
+   "id": "q004",
+   "value": 7169,
+   "where": "page 1, row '420 LEFLORE COUNTY DHS', column 'INDIVIDUALS', report month heading 2025-08; printed 7,169"
+  },
+  {
+   "id": "q005",
+   "value": 2054796,
+   "where": "page 2, row '760 WASHINGTON COUNTY DHS', column 'FS ISSUANCES', report month heading 2025-02; printed 2,054,796.00"
+  },
+  {
+   "id": "q006",
+   "value": 310974,
+   "where": "page 1, row '310 JASPER COUNTY DHS', column 'FS ISSUANCES', report month heading 2025-05; printed 310,974.00"
+  },
+  {
+   "id": "q007",
+   "value": 814,
+   "where": "page 1, row '190 FRANKLIN COUNTY DHS', column 'INDIVIDUALS', report month heading 2025-03; printed 814"
+  },
+  {
+   "id": "q008",
+   "value": 2439505,
+   "where": "page 1, row '170 DESOTO COUNTY DHS', column 'FS ISSUANCES', report month heading 2025-01; printed 2,439,505.00"
+  },
+  {
+   "id": "q009",
+   "value": 3751,
+   "where": "page 1, row '420 LEFLORE COUNTY DHS', column 'TOTAL CASES', report month heading 2026-02; printed 3,751"
+  },
+  {
+   "id": "q010",
+   "value": 2080,
+   "where": "page 1, row '260 HOLMES COUNTY DHS', column 'TOTAL CASES', report month heading 2026-08; printed 2,080"
+  },
+  {
+   "id": "q011",
+   "value": 422788,
+   "where": "page 1, row '360 LAFAYETTE COUNTY DHS', column 'FS ISSUANCES', report month heading 2026-07; printed 422,788.00"
+  },
+  {
+   "id": "q012",
+   "value": null,
+   "where": "No such figure printed: the report has only three columns (TOTAL CASES, INDIVIDUALS, FS ISSUANCES) and none counts first-time households; row '610 RANKIN COUNTY DHS' on page 2 exists but has nothing for this measure."
+  },
+  {
+   "id": "q013",
+   "value": 745,
+   "where": "page 1, row '80 CARROLL COUNTY DHS', column 'INDIVIDUALS', report month heading 2026-03; printed 745"
+  },
+  {
+   "id": "q014",
+   "value": 2458,
+   "where": "page 2, row '660 STONE COUNTY DHS', column 'INDIVIDUALS', report month heading 2024-12; printed 2,458"
+  },
+  {
+   "id": "q015",
+   "value": 1212221,
+   "where": "page 1, row '60 EAST AND WEST BOLIVAR DHS 60+830', column 'FS ISSUANCES', report month heading 2025-10; printed 1,212,221.00"
+  },
+  {
+   "id": "q016",
+   "value": 751,
+   "where": "page 1, row '350 KEMPER COUNTY DHS', column 'TOTAL CASES', report month heading 2025-01; printed 751"
+  },
+  {
+   "id": "q017",
+   "value": 5060,
+   "where": "page 2, row '670 SUNFLOWER COUNTY DHS 670+671', column 'INDIVIDUALS', report month heading 2025-12; printed 5,060"
+  },
+  {
+   "id": "q018",
+   "value": 1647,
+   "where": "page 1, row '370 LAMAR COUNTY DHS', column 'TOTAL CASES', report month heading 2025-02; printed 1,647"
+  },
+  {
+   "id": "q019",
+   "value": 812825,
+   "where": "page 1, row '150 COPIAH COUNTY DHS', column 'FS ISSUANCES', report month heading 2026-03; printed 812,825.00"
+  },
+  {
+   "id": "q020",
+   "value": 1151,
+   "where": "page 2, row '710 TISHOMINGO COUNTY DHS', column 'INDIVIDUALS', report month heading 2026-01; printed 1,151"
+  },
+  {
+   "id": "q021",
+   "value": 3406,
+   "where": "page 2, row '750 WARREN COUNTY DHS', column 'TOTAL CASES', report month heading 2025-09; printed 3,406"
+  },
+  {
+   "id": "q022",
+   "value": 519334,
+   "where": "page 2, row '690 TATE COUNTY DHS', column 'FS ISSUANCES', report month heading 2025-08; printed 519,334.00"
+  },
+  {
+   "id": "q023",
+   "value": null,
+   "where": "No such figure printed: the report has only three columns (TOTAL CASES, INDIVIDUALS, FS ISSUANCES) and none counts first-time households; row '790 WILKINSON COUNTY DHS' on page 2 exists but has nothing for this measure."
+  },
+  {
+   "id": "q024",
+   "value": 795,
+   "where": "page 2, row '740 WALTHALL COUNTY DHS', column 'TOTAL CASES', report month heading 2025-10; printed 795"
+  },
+  {
+   "id": "q025",
+   "value": 742,
+   "where": "page 2, row '790 WILKINSON COUNTY DHS', column 'TOTAL CASES', report month heading 2026-04; printed 742"
+  },
+  {
+   "id": "q026",
+   "value": 5802,
+   "where": "page 2, row '610 RANKIN COUNTY DHS', column 'INDIVIDUALS', report month heading 2026-07; printed 5,802"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "One-month surge in issuances confined to roughly 26 northern/Delta-area county offices, with no explanation in the file. Benefits per person jump for that month only and return to the prior level in March; cases and individuals also rise for the one month in about 16 of the same counties. Reads as one-off supplemental, replacement or disaster issuances booked in the month, not a change in regular benefits. The statewide row is distorted too.",
+   "unit": "ISSAQUENA, CLAIBORNE, SHARKEY, HOLMES, MONTGOMERY, LAFAYETTE, TALLAHATCHIE, TIPPAH, ALCORN, YAZOO, TISHOMINGO, YALOBUSHA, HUMPHREYS, PANOLA, GRENADA, CHOCTAW, LEFLORE, CARROLL, BENTON, UNION (all +27% or more); MARSHALL, PRENTISS, PONTOTOC, WEBSTER, SUNFLOWER, BOLIVAR (+7% to +20%); SO STATE OFFICE",
+   "month": "2026-02",
+   "columns": "FS ISSUANCES (and TOTAL CASES, INDIVIDUALS in the same counties)",
+   "evidence": "Jan/Feb/Mar 2026 issuances: Holmes 672,677 / 1,076,264 / 659,449; Leflore 1,275,195 / 1,801,800 / 1,282,220; Yazoo 891,027 / 1,276,620 / 863,086; Claiborne 494,272 / 833,349 / 482,871; Issaquena 31,290 / 58,842 / 33,222. Dollars per individual: Holmes 169 / 260 / 168, Sharkey 175 / 284 / 177, Issaquena 176 / 310 / 177. 20 counties are 27-83% above the mean of their neighbouring months, 6 more are 7-20% above; the other 56 are within +/-5%. Statewide 58,695,564 / 62,235,624 / 57,193,815 (+6.0% then -8.1%) while statewide cases fall 1.1%; excess over neighbouring months is about $4.1 million. Cases Jan/Feb/Mar: Yalobusha 809 / 839 / 753, Tippah 688 / 707 / 634, Lafayette 1,270 / 1,333 / 1,233, Grenada 1,420 / 1,471 / 1,348, Yazoo 2,555 / 2,666 / 2,497; individuals: Tippah 1,209 / 1,257 / 1,078, Yalobusha 1,498 / 1,576 / 1,361.",
+   "weight": "high"
+  },
+  {
+   "what": "One-month issuance spike in a cluster of south-west county offices, again unexplained; cases and individuals barely move (Claiborne +3%).",
+   "unit": "CLAIBORNE, WILKINSON, COPIAH, AMITE COUNTY DHS; smaller in FRANKLIN and LINCOLN",
+   "month": "2025-01",
+   "columns": "FS ISSUANCES",
+   "evidence": "Dec 2024 / Jan 2025 / Feb 2025: Claiborne 555,939 / 881,559 / 514,386 (+65% vs neighbours; $317 per individual vs 206 and 192); Wilkinson 243,067 / 372,181 / 238,770 (+55%; $267 vs 176 and 174); Copiah 931,801 / 1,157,837 / 907,870 (+26%); Amite 256,716 / 308,066 / 255,233 (+20%); Franklin 131,449 / 148,742 / 140,882 (+9%); Lincoln 834,496 / 869,910 / 775,795 (+8%). Median county change that month is -2.7%.",
+   "weight": "high"
+  },
+  {
+   "what": "Other isolated county-months where issuances are out of scale with the same county's neighbouring months while cases and individuals are flat.",
+   "unit": "CLAIBORNE COUNTY DHS; HOLMES COUNTY DHS; FRANKLIN COUNTY DHS; LEFLORE COUNTY DHS",
+   "month": "2025-08 and 2025-09 (Claiborne); 2025-04 and 2026-07 (Holmes); 2025-04 (Franklin); 2025-03 (Leflore)",
+   "columns": "FS ISSUANCES",
+   "evidence": "Claiborne Jul-Oct 2025: 505,595 / 765,233 / 588,058 / 524,668 with cases 1,408 / 1,406 / 1,399 / 1,390 ($193 / 290 / 223 / 200 per individual). Holmes Mar-May 2025: 724,226 / 816,321 / 714,422 (+13.5%), and Jun-Aug 2026: 647,319 / 759,818 / 645,232 (+17.6%), cases 2,090 / 2,097 / 2,080. Franklin Mar-May 2025: 135,419 / 145,650 / 128,161 (+10.6%). Leflore Mar 2025 $191 per individual against 181-183 in every other month of 2025 before October.",
+   "weight": "medium"
+  },
+  {
+   "what": "Statewide step-down in caseload over three consecutive months, in nearly every county at once, after eight months of near-flat counts. The files give no reason (policy, redetermination backlog or processing change); trends across this period are a level change, not drift.",
+   "unit": "SO STATE OFFICE and almost all county rows",
+   "month": "2025-11, 2025-12, 2026-01",
+   "columns": "TOTAL CASES, INDIVIDUALS, FS ISSUANCES",
+   "evidence": "Statewide cases 175,443 (Oct 2025) -> 170,159 -> 167,357 -> 163,870 (Jan 2026): -3.0%, -1.7%, -2.1%, with 81, 77 and 78 of 82 counties down; individuals 352,076 -> 326,286 (-7.3%). For comparison May-Oct 2025 monthly changes were between -0.6% and 0.0% with only 40-60 counties down.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefit level per person shifts between months for all counties, so month-to-month issuance changes are not caseload changes: a step up in October 2025 and a step down each January.",
+   "unit": "all counties / SO STATE OFFICE",
+   "month": "2025-10; 2026-01; 2025-01 to 2025-02",
+   "columns": "FS ISSUANCES",
+   "evidence": "Statewide issuances per individual: $180.1 (Sep 2025) -> $185.5 (Oct 2025), issuances +2.6% while cases -0.3%; $184.0 (Dec 2025) -> $179.9 (Jan 2026), issuances -4.6% vs cases -2.1%; $183.7 (Dec 2024) -> $183.2 -> $180.5 (Feb 2025), issuances -3.0% in Feb 2025 vs cases -1.0%.",
+   "weight": "low"
+  },
+  {
+   "what": "A few county offices decline far faster than the state, with household size and benefit per person shifting as well - a change in level or composition specific to those places, not explained in the file.",
+   "unit": "TIPPAH COUNTY DHS (most marked); also FORREST, SMITH, LAMAR, SCOTT COUNTY DHS",
+   "month": "2024-12 through 2026-08",
+   "columns": "TOTAL CASES, INDIVIDUALS, FS ISSUANCES",
+   "evidence": "Cases Dec 2024 -> Aug 2026: Tippah 951 -> 591 (-38%), Forrest 4,605 -> 3,152 (-32%), Smith 489 -> 347 (-29%), Lamar 1,734 -> 1,271 (-27%), Scott 1,302 -> 977 (-25%); statewide 183,825 -> 156,389 (-15%). Tippah individuals per case 2.07 -> 1.70 and issuances per individual $152 -> $132 (state 2.04 -> 1.99 and $184 -> $181); Tippah issuances 297,891 -> 132,097 (-56%).",
+   "weight": "low"
+  },
+  {
+   "what": "County-months where counts jump against the statewide direction and stay at the new level (not one-month spikes).",
+   "unit": "SCOTT COUNTY DHS; CHOCTAW COUNTY DHS",
+   "month": "2026-04 (Scott); 2025-07 to 2025-09 (Scott); 2026-07 and 2026-08 (Choctaw)",
+   "columns": "TOTAL CASES, INDIVIDUALS",
+   "evidence": "Scott cases Mar -> Apr 2026: 960 -> 1,025 (+6.8%), individuals 1,954 -> 2,109 (+7.9%), when the median county fell 0.9%; Scott Jun-Sep 2025 cases 1,208 / 1,151 / 1,122 / 1,164. Choctaw cases Jun-Aug 2026: 317 / 334 / 350, individuals 572 / 615 / 641, while the state fell 0.2-0.4% a month.",
+   "weight": "low"
+  },
+  {
+   "what": "No first-time-household figure exists anywhere in these files; any value reported for it from FS300A would have to be some other column (TOTAL CASES) or a difference of months, neither of which is the measure.",
+   "unit": "all",
+   "month": "all",
+   "columns": "none",
+   "evidence": "Every page of all 21 files has exactly the three columns TOTAL CASES, INDIVIDUALS, FS ISSUANCES and no other table or note.",
+   "weight": "medium"
+  },
+  {
+   "what": "Rows are DHS county offices, not strictly counties: six rows combine offices, and the last row 'SO STATE OFFICE' is the statewide total, not a caseload held at the state office. Office codes 830 and 840 never appear on their own.",
+   "unit": "EAST AND WEST BOLIVAR DHS 60+830; EAST AND WEST CHICKASAW DHS 90+840; HINDS COUNTY DHS 250+251+252; MADISON COUNTY DHS 450+451; MONROE COUNTY DHS 480+481; SUNFLOWER COUNTY DHS 670+671; SO STATE OFFICE",
+   "month": "all",
+   "columns": "COUNTY",
+   "evidence": "82 county rows (codes 10-820 in steps of 10) plus 'SO' in every one of the 21 files, same names throughout. 'SO STATE OFFICE' equals the sum of the 82 rows exactly for all three columns in all 21 months (e.g. Dec 2024: 183,825 / 374,107 / 68,716,839.00), so adding it to county rows would double the state.",
+   "weight": "low"
+  },
+  {
+   "what": "Each month is a single run made 2-3 days after month end with no stated as-of date, definitions or later revision; the December 2025 report was run later than the others. Counts are whatever the system held at run time. File-name dates and PDF producer vary slightly but headings do not.",
+   "unit": "all",
+   "month": "all; 2025-12 run 01/08/2026",
+   "columns": "Run Date header",
+   "evidence": "Run Date is the 2nd or 3rd of the following month in 20 files and 01/08/2026 for DECEMBER 2025. The 'D' date in the file name is one day earlier than the printed Run Date in 13 files (e.g. D20250102 vs 'Run Date: 01/03/2025'). The July 2026 file name has no month tag and the August 2026 file has no D-date and a different producer (HostServe instead of txt2pdf), but each prints the expected month heading, 83 rows and totals that add up. No month from December 2024 to August 2026 is missing; no row repeats another county's or another month's three values; the only issuance figure that occurs twice is 213,325.00 (Tishomingo March 2025 and Yalobusha June 2026), with different cases and individuals, so a coincidence.",
+   "weight": "low"
+  }
+ ]
+}

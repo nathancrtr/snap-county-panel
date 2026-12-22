@@ -1,0 +1,334 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all (same layout in all 45 files)",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'TOTAL' under the band 'HOUSEHOLDS' (= 'WFNJ/TANF' + 'Other low income')",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Households that received a SNAP issuance in the month; the printed TOTAL equals WFNJ/TANF + Other low income in every row of every file, and the 21 county rows sum to NJ TOTAL in every file."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column: the SNAP tables (5, 6, 7) print only 'WFNJ/TANF', 'Other low income', 'TOTAL', '% Chng (1 Yr)', 'Adults', 'Children', 'TOTAL', '% Chng (1 Yr)', 'Age 60+', 'People with a disability'",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in any file counts SNAP households that never received SNAP before, or even SNAP applications/openings. The only flow columns are 'Cases Added'/'Cases Closed' in Tables 1 and 2, which are WFNJ/TANF cash-assistance families (not SNAP) and are additions in the month, not first-ever receipt. Cells are null."
+  },
+  {
+   "measure": "households_tanf",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'WFNJ/ TANF' under the band 'HOUSEHOLDS'",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Heading is the only definition: SNAP households split into 'WFNJ/TANF' and 'Other low income'. Two cautions, not enough to change the fit: (1) the files' glossary says WFNJ has two segments, WFNJ/TANF and WFNJ/GA (General Assistance); this column is the TANF segment only, GA households fall under 'Other low income'. (2) Statewide the column exceeds the number of TANF families the same issue prints in Table 1 in 34 of 45 months (e.g. Mar 2023 12,027 vs 11,153), so it is not a strict subset of that month's TANF caseload."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'TOTAL' under the band 'PERSONS' (= 'Adults' + 'Children')",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Persons in households that received a SNAP issuance in the month ('persons receiving NJ SNAP benefits' in the highlights). Adults + Children = TOTAL in every row of every file; county rows sum to NJ TOTAL."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'Adults' under the band 'PERSONS'",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "The definition says New Jersey's adults are undefined, and the files indeed give no age cut-off anywhere (headings, footnotes, acronyms, explanatory notes). Adults and Children partition PERSONS TOTAL exactly."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'Children' under the band 'PERSONS'",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Undefined in the files, as the definition allows; complement of 'Adults' within PERSONS TOTAL."
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'Age 60+' (to the right of the PERSONS band); footnote '* Age 60+ and People with a disablity columns are independent subsets of total persons. An individual might appear in both columns'",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Matches the definition's New Jersey wording (a subset that can overlap the disabled). It is not part of the Adults/Children split and must not be added to 'People with a disability'."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "all",
+   "where": "Table 7 'NJ SNAP NUMBER OF PARTICIPATING HOUSEHOLDS, PERSONS, ADULTS AND CHILDREN BY COUNTRY [sic] FOR <MONTH YEAR>' (PDF page 12, printed 'Page 8'); the same columns statewide by month are in Table 5 (PDF page 10, printed 'Page 6'): column 'People with a disability' (last column); same footnote: 'independent subsets of total persons. An individual might appear in both columns'",
+   "month_rule": "Report month = question month, no shift. Each file is one monthly 'Current Program Statistics' issue; cover date, Table 7 title ('... BY COUNTRY FOR MAY 2024') and chart title ('MAY 2024 by County') all name the same month in all 45 files (Jan 2023 - Sep 2026, none missing), and it equals the question's month. Table 5 says what the month means: 'This Table is based on those Households & Persons that recived SNAP issuances (benefits) during the month'; the highlights say 'In May 2024, there were 442,979 households receiving NJ SNAP benefits'. Table 7's NJ TOTAL equals Table 5's row for the report month in every file, so the county table is the same issuance-month count. The date prefix of the file name happens to equal the report month here, but the month was taken from the titles.",
+   "fit": "exact",
+   "why": "Matches the definition (a subset that can overlap the age groups). The files do not say how disability is determined."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 411525,
+   "where": "2023-10_cps_oct23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'NJ TOTAL', column 'HOUSEHOLDS > TOTAL', printed 411,525. Same figure in Table 5 row 'OCT' 2023 and in the highlights ('411,525 households'); equals the sum of the 21 county rows."
+  },
+  {
+   "id": "q002",
+   "value": 57737,
+   "where": "2025-01_CPS_January2025.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'MIDDLESEX', column 'PERSONS > TOTAL', printed 57,737."
+  },
+  {
+   "id": "q003",
+   "value": 15697,
+   "where": "2024-10_CPS_October2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'BERGEN', column 'Age 60+', printed 15,697."
+  },
+  {
+   "id": "q004",
+   "value": 34246,
+   "where": "2024-05_CPS_May2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'ATLANTIC', column 'PERSONS > TOTAL', printed 34,246."
+  },
+  {
+   "id": "q005",
+   "value": 71477,
+   "where": "2026-06_CPS_June2026.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CAMDEN', column 'PERSONS > TOTAL', printed 71,477."
+  },
+  {
+   "id": "q006",
+   "value": 42992,
+   "where": "2024-02_CPS_February2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'PASSAIC', column 'PERSONS > Adults', printed 42,992."
+  },
+  {
+   "id": "q007",
+   "value": 9817,
+   "where": "2023-06_cps_june23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'MORRIS', column 'PERSONS > Adults', printed 9,817."
+  },
+  {
+   "id": "q008",
+   "value": 127,
+   "where": "2024-12_CPS_Dec2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'MORRIS', column 'HOUSEHOLDS > WFNJ/TANF', printed 127."
+  },
+  {
+   "id": "q009",
+   "value": 8245,
+   "where": "2023-01_cps_jan23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'BURLINGTON', column 'PERSONS > Children', printed 8,245."
+  },
+  {
+   "id": "q010",
+   "value": 285,
+   "where": "2026-08_CPS_August2026.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CUMBERLAND', column 'HOUSEHOLDS > WFNJ/TANF', printed 285. (WFNJ/TANF 285, Other 13,041, TOTAL 13,326 are identical to this county's March 2026 row; see concerns.)"
+  },
+  {
+   "id": "q011",
+   "value": null,
+   "where": "2026-07_CPS_July2026.pdf: no column for first-time SNAP households in Table 7 (or anywhere in the file); row SALEM prints only WFNJ/TANF, Other low income, TOTAL households and person columns, so nothing is printed for this measure."
+  },
+  {
+   "id": "q012",
+   "value": 34066,
+   "where": "2024-11_CPS_November2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'MIDDLESEX', column 'PERSONS > Adults', printed 34,066."
+  },
+  {
+   "id": "q013",
+   "value": 13854,
+   "where": "2023-12_cps_dec23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CUMBERLAND', column 'PERSONS > Children', printed 13,854."
+  },
+  {
+   "id": "q014",
+   "value": 36181,
+   "where": "2023-01_cps_jan23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'MERCER', column 'PERSONS > TOTAL', printed 36,181."
+  },
+  {
+   "id": "q015",
+   "value": 12338,
+   "where": "2025-12_CPS_December2025.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'OCEAN', column 'People with a disability', printed 12,338."
+  },
+  {
+   "id": "q016",
+   "value": 1307,
+   "where": "2025-08_CPS_August2025.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'SUSSEX', column 'PERSONS > Children', printed 1,307."
+  },
+  {
+   "id": "q017",
+   "value": 26491,
+   "where": "2026-01_CPS_January2026.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'UNION', column 'PERSONS > Adults', printed 26,491."
+  },
+  {
+   "id": "q018",
+   "value": 1815,
+   "where": "2023-08_cps_aug23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'HUDSON', column 'HOUSEHOLDS > WFNJ/TANF', printed 1,815."
+  },
+  {
+   "id": "q019",
+   "value": 18123,
+   "where": "2024-12_CPS_Dec2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'ATLANTIC', column 'HOUSEHOLDS > TOTAL', printed 18,123."
+  },
+  {
+   "id": "q020",
+   "value": 8907,
+   "where": "2024-04_CPS_April2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'GLOUCESTER', column 'HOUSEHOLDS > TOTAL', printed 8,907."
+  },
+  {
+   "id": "q021",
+   "value": null,
+   "where": "2023-05_cps_may23.pdf: no column for first-time SNAP households in Table 7 (or anywhere in the file); row BURLINGTON prints only WFNJ/TANF, Other low income, TOTAL households and person columns, so nothing is printed for this measure."
+  },
+  {
+   "id": "q022",
+   "value": 270,
+   "where": "2024-08_CPS_August2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'GLOUCESTER', column 'HOUSEHOLDS > WFNJ/TANF', printed 270."
+  },
+  {
+   "id": "q023",
+   "value": 10111,
+   "where": "2024-07_CPS_July2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'ATLANTIC', column 'People with a disability', printed 10,111."
+  },
+  {
+   "id": "q024",
+   "value": 20821,
+   "where": "2025-08_CPS_August2025.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CAMDEN', column 'People with a disability', printed 20,821."
+  },
+  {
+   "id": "q025",
+   "value": 13218,
+   "where": "2026-06_CPS_June2026.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CUMBERLAND', column 'HOUSEHOLDS > TOTAL', printed 13,218."
+  },
+  {
+   "id": "q026",
+   "value": 7122,
+   "where": "2023-05_cps_may23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'CUMBERLAND', column 'People with a disability', printed 7,122."
+  },
+  {
+   "id": "q027",
+   "value": 4722,
+   "where": "2025-10_CPS_October2025.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'SOMERSET', column 'PERSONS > Children', printed 4,722."
+  },
+  {
+   "id": "q028",
+   "value": 3025,
+   "where": "2024-11_CPS_November2024.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'SOMERSET', column 'Age 60+', printed 3,025."
+  },
+  {
+   "id": "q029",
+   "value": 1435,
+   "where": "2026-07_CPS_July2026.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'SALEM', column 'Age 60+', printed 1,435."
+  },
+  {
+   "id": "q030",
+   "value": 3817,
+   "where": "2023-05_cps_may23.pdf, PDF page 12 (printed 'Page 8'), Table 7, row 'BURLINGTON', column 'Age 60+', printed 3,817."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "One-month dip in July 2025 confined to eight counties, in every column, fully reversed in August: looks like part of these counties' July issuances is missing from the July count. It also pulls the statewide July 2025 figures down. Later issues of Table 5 still print the same July 2025 values (no month's statewide figure is ever revised in any later issue).",
+   "unit": "MIDDLESEX, MONMOUTH, MORRIS, PASSAIC (all columns incl. Age 60+ and disabled); BURLINGTON, CAMDEN, CUMBERLAND, MERCER (mainly households, adults, children); NJ TOTAL",
+   "month": "2025-07",
+   "columns": "HOUSEHOLDS TOTAL, Other low income, Adults, Children, PERSONS TOTAL, Age 60+, People with a disability",
+   "evidence": "Households Jun/Jul/Aug 2025: Middlesex 31,746/30,664/32,346; Monmouth 17,300/16,553/17,632; Morris 10,364/9,825/10,522; Passaic 39,978/38,642/40,408; Camden 40,538/38,615/40,864; Mercer 20,754/19,788/20,711; Cumberland 14,017/13,336/14,066. Age 60+ (normally moves <1% a month): Middlesex 15,928/15,090/15,844; Monmouth 7,772/7,299/7,601; Morris 5,736/5,400/5,688; Passaic 17,342/16,617/17,322. Disabled: Monmouth 10,368/9,792/10,162; Morris 6,312/5,940/6,251. Median change of the other counties in July: households -0.5%, Age 60+ 0.0%. NJ TOTAL households 435,351/426,161/436,452; Age 60+ 176,636/173,635/176,706.",
+   "weight": "high"
+  },
+  {
+   "what": "Recurring one-month dips of 3-5% shared by the same four counties and by no others, each followed by a rebound; Age 60+ and disabled barely move in those months, so the swing is in other (largely child) cases. The four counties' deviations from the other counties correlate 0.76-0.92 with each other. Suggests these counties' cases are issued or counted on a different cut-off from the rest, so their month-to-month changes and the affected months' levels are not comparable with other counties.",
+   "unit": "BURLINGTON, CAMDEN, CUMBERLAND, MERCER",
+   "month": "2025-04, 2025-07, 2026-04, 2026-09 (dips); also 2023-09 and 2024-02; rebounds 2023-10/11, 2024-03, 2025-05, 2025-08, 2026-05",
+   "columns": "HOUSEHOLDS TOTAL, Other low income, Adults, Children, PERSONS TOTAL",
+   "evidence": "Households m/m %, Burlington/Camden/Cumberland/Mercer vs median of other counties: Apr 2025 -1.5/-4.1/-4.1/-4.1 vs -0.1; May 2025 +8.7/+6.8/+5.2/+5.0 vs +1.0; Jul 2025 -2.6/-4.7/-4.9/-4.7 vs -0.6; Aug 2025 +5.2/+5.8/+5.5/+4.7 vs +0.9; Apr 2026 -2.6/-3.0/-2.9/-3.3 vs 0.0; May 2026 +5.6/+5.2/+5.1/+4.6 vs +0.6; Sep 2026 -4.0/-3.9/-3.9/-3.5 vs -0.6; Feb 2024 -1.7/-2.8/-1.4/-1.7 vs +1.0; Mar 2024 +3.4/+5.1/+4.2/+5.8 vs +1.5. Camden households Mar-May 2025: 40,065/38,423/41,053; Aug-Sep 2026: 38,035/36,556. Children Sep 2026: Burlington -6.0%, Camden -6.1%, Cumberland -5.5%, Mercer -5.6% (others about -1%). Share of Age 60+ among adults jumps 5-6% in the dip months (Camden Apr 2025 0.303 vs 0.286 in neighbouring months).",
+   "weight": "high"
+  },
+  {
+   "what": "Level shift in Adults (and so PERSONS TOTAL) in May 2026 that households do not show until June 2026: in May adults fall (or fail to rise with households) so that adults per household is 2-7% below the neighbouring months in 16 of 21 counties, while households and children rise; households then fall in June. Either the person columns and the household columns of May 2026 do not describe the same set of cases, or adults were removed from continuing households. Adults per household is out of line in May 2026 only.",
+   "unit": "NJ TOTAL and 16 counties (largest: ESSEX, ATLANTIC, SALEM, HUDSON, UNION, MONMOUTH); not CAPE MAY, MERCER, MORRIS, SUSSEX, WARREN",
+   "month": "2026-05 (households 2026-06)",
+   "columns": "Adults, PERSONS TOTAL vs HOUSEHOLDS TOTAL",
+   "evidence": "NJ TOTAL Apr/May/Jun 2026: Adults 447,388/432,344/428,977 (-3.4% in May); Households 412,019/417,336/402,893 (+1.3% then -3.5%); Children 310,140/315,780/310,616. Adults per household 1.086/1.036/1.065. Essex adults 65,099/59,434/58,902 (-8.7%) with households 61,768/61,579/57,971; Atlantic adults 18,380/17,413/17,269 with households 16,364/16,547/15,868; Hudson adults 56,594/53,863/53,676 with households 52,081/52,174/50,301. Printed 1-yr change for persons drops to -9.2% in May 2026 from -6.0% in April.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide spikes in March-April 2023 and July 2023 (and August 2022 in Table 5's history): households, children and WFNJ/TANF households jump and fall back while Age 60+ hardly moves. The table counts whoever 'recived SNAP issuances (benefits) during the month', so these months appear to include extra or one-off issuances rather than a larger ongoing caseload. In the spike months the SNAP 'WFNJ/TANF' household count exceeds all TANF families in Table 1 by about 8%.",
+   "unit": "NJ TOTAL and all counties; strongest in UNION, BURLINGTON, MIDDLESEX, SUSSEX, GLOUCESTER",
+   "month": "2023-03, 2023-04, 2023-07 (also 2022-08 in Table 5)",
+   "columns": "Children, PERSONS TOTAL, HOUSEHOLDS TOTAL, WFNJ/TANF",
+   "evidence": "NJ TOTAL Children Feb-Aug 2023: 336,772/373,470/370,535/341,774/343,009/363,129/340,718 (+10.9% in March, -7.8% in May, +5.9% in July, -6.2% in August). Households 399,019/419,941/420,615/408,204/410,859/419,983/410,272. WFNJ/TANF households 10,806/12,027/11,987/11,026 against TANF families (Table 1) 11,102/11,153/11,077/11,084. Age 60+ 154,374/156,031/156,584/157,317. Union children 16,739 -> 20,620 (+23.2%) in March 2023; Burlington 8,175 -> 9,746 (+19.2%). Table 5: Aug 2022 children 401,190 between 343,730 (Jul) and 348,303 (Sep).",
+   "weight": "high"
+  },
+  {
+   "what": "Level shift for one county: Union rises about 20% in three months at the end of 2023 while other counties rise 1-2% a month, then falls back in Aug-Sep 2024. The files' own highlights flag Union's +26.4% one-year change in May 2024 without explanation.",
+   "unit": "UNION",
+   "month": "2023-10 to 2023-12; 2024-08 to 2024-09",
+   "columns": "HOUSEHOLDS TOTAL, Other low income, Adults, Children, PERSONS TOTAL",
+   "evidence": "Union households Sep 2023-Jan 2024: 22,503/23,405/24,939/27,086/26,878 (+4.0%, +6.6%, +8.6%; median of other counties +1.3%, +1.3%, +1.8%). Children Nov->Dec 2023 18,984 -> 21,339 (+12.4%); persons 44,982 -> 49,723. Jul-Sep 2024: 28,468/28,043/26,710 (-1.5%, -4.8% while others +2.3%, -1.5%).",
+   "weight": "medium"
+  },
+  {
+   "what": "Essex moves on its own several times: a steady rise Jan-Apr 2024 not seen elsewhere, a drop in Jan 2025, the largest adult drop in May 2026 and the largest household drop in June 2026.",
+   "unit": "ESSEX",
+   "month": "2024-01 to 2024-04; 2025-01; 2026-05; 2026-06",
+   "columns": "HOUSEHOLDS TOTAL, Adults, PERSONS TOTAL",
+   "evidence": "Essex households Dec 2023-Apr 2024: 63,845/65,725/67,778/70,187/71,525 (+2.9%, +3.1%, +3.6%, +1.9% against other-county medians of -0.9%, +0.2%, +1.8%, -0.7%). Jan 2025 -3.9% (others -0.2%). Jun 2026 61,579 -> 57,971 (-5.9%, others -2.6%). Adults May 2026 65,099 -> 59,434 (-8.7%).",
+   "weight": "medium"
+  },
+  {
+   "what": "'People with a disability' has a bump every December that is mostly gone in January, in nearly all counties, and that no other column shows; a December figure overstates the level of the neighbouring months by about 2%.",
+   "unit": "NJ TOTAL and most counties",
+   "month": "2023-12, 2024-12, 2025-12 (also 2021-12 and 2022-12 in Table 5)",
+   "columns": "People with a disability",
+   "evidence": "NJ TOTAL Nov/Dec/Jan: 227,481/233,859/231,669 (2023-24); 237,983/242,096/239,748 (2024-25); 241,919/247,182/244,394 (2025-26). Table 5: 233,050/238,680/236,238 (2021-22). Age 60+ in the same Decembers: +1.3%, -0.1%, +0.3%. Essex 30,560/31,661/31,525 and 32,530/33,398/32,760.",
+   "weight": "medium"
+  },
+  {
+   "what": "The 'WFNJ/TANF' household column is not bounded by the TANF caseload printed in the same issue, and the glossary's WFNJ also includes General Assistance, which this column leaves in 'Other low income'. Treat it as 'SNAP households flagged WFNJ/TANF', not as a count of TANF families on SNAP.",
+   "unit": "NJ TOTAL (same pattern in counties, e.g. ESSEX May 2024: 1,905 SNAP WFNJ/TANF households vs 1,752 TANF families in Table 2)",
+   "month": "2023-01 to 2026-09",
+   "columns": "HOUSEHOLDS > WFNJ/TANF",
+   "evidence": "SNAP WFNJ/TANF households / TANF families (Table 1): 12,027/11,153 = 1.078 (Mar 2023); 11,987/11,077 = 1.082 (Apr 2023); 12,360/11,861 = 1.042 (Dec 2023); 9,212/8,760 = 1.052 (May 2026); below 1 only in 11 of 45 months (e.g. 9,895/10,292 = 0.961 in Apr 2025). Glossary: 'WFNJ includes two segments, WFNJ/TANF for families with children, and WFNJ/GA (General Assistance)'; GA cases were 15,333 in May 2024.",
+   "weight": "medium"
+  },
+  {
+   "what": "Adults and Children are never defined (no age cut-off in headings, notes or glossary), and 'Age 60+' and 'People with a disability' are overlapping subsets printed beside the PERSONS band. They cannot be added to each other or to Adults/Children, and adults are not comparable with states that use 18+.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Adults, Children, Age 60+, People with a disability",
+   "evidence": "Footnote in every file: '* Age 60+ and People with a disablity columns are independent subsets of total persons. An individual might appear in both columns'. Adults + Children = PERSONS TOTAL in all 990 printed rows; The two subsets together can exceed all adults (Bergen Jun 2023: Age 60+ 14,450 + disabled 16,401 = 30,851 against 26,508 adults).",
+   "weight": "medium"
+  },
+  {
+   "what": "The statewide history in Table 5 shows a jump in Age 60+ between December 2021 and January 2022 that no other column shares, so Age 60+ before 2022 (printed in the 2023 issues) is on a different basis from the months asked about.",
+   "unit": "NJ TOTAL (Table 5)",
+   "month": "2021-12 to 2022-01",
+   "columns": "Age 60+",
+   "evidence": "Age 60+ Nov 2021 129,292, Dec 2021 129,744, Jan 2022 157,425 (+21%), Feb 2022 156,540; adults in the same months 506,476/510,116/509,801/503,693.",
+   "weight": "low"
+  },
+  {
+   "what": "Yearly 'Average' rows in Table 5 are not averages of the months shown: they are full-calendar-year averages even when only some of that year's months are in the window, and for Age 60+ and disabled they do not match even a full year printed in the table; the 2025 'Average To Date' for Age 60+ in the Sep 2025 issue is just the September value. Do not use the average rows.",
+   "unit": "NJ TOTAL (Table 5)",
+   "month": "average rows for 2021-2025",
+   "columns": "all, especially Age 60+ and People with a disability",
+   "evidence": "2022 Average Age 60+ printed 154,511, mean of the twelve printed months 154,477.5; disabled 227,191 vs 227,045.8. 2025 Average (issues Dec 2025 onward) Age 60+ 178,768 vs 176,658.5; disabled 241,920 vs 240,965.9. Sep 2025 issue: '2025 Average To Date' Age 60+ 177,916 = the SEP row. Mar 2024 issue: 2024 average-to-date cells for Age 60+ and disabled are blank.",
+   "weight": "low"
+  },
+  {
+   "what": "Printing and text-layer defects that can mislead an automated reading although the rendered tables are right: digits split from numbers in the text layer of about half the files; NJ TOTAL persons printed without a thousands separator in some issues; '#' strings or a spreadsheet date beside NJ TOTAL's household % change; a stray '3' beside NJ TOTAL children; Age 60+ and disabled in reversed order in the text layer of one row; one cell with decimals; county names clipped; title says 'BY COUNTRY'.",
+   "unit": "NJ TOTAL row mostly; all counties for split digits",
+   "month": "2023-02, 2023-06, 2023-08, 2023-10, 2024-05, 2024-07, 2025-06, 2025-10, 2026-07 and others",
+   "columns": "all",
+   "evidence": "Feb 2023 text layer: ATLANTIC '... 6 ,775 1 0,540' for 6,775 and 10,540. Feb 2023, Oct 2023, Feb 2024, Feb/Mar/May/Jul/Nov 2025, Aug 2026: NJ TOTAL persons '774604', '787242', '813496', '817023', '817040', '824020', '793116', '799352', '733309'. NJ TOTAL rows: '-6.6% 4/1/2023', '4.1% 10/1/2023', '-8.6% 8/1/2026', '###'. Jun 2025: '340,031 3 810,939'. Jul 2026 text order '244,285 176,874' while the page shows Age 60+ 176,874, disabled 244,285. Oct 2025 Table 5, May 2025 households total '441199.00'. Rendered names 'BURLINGTON'/'CUMBERLAN'/'GLOUCESTEI' cut by the cell border. After repair all county sums equal NJ TOTAL and Table 7 equals Table 5 in every file.",
+   "weight": "low"
+  },
+  {
+   "what": "A county's household figures repeat an earlier month's exactly. Could be coincidence (the printed 1-yr % changes are consistent with them), but the three household cells match together.",
+   "unit": "CAPE MAY; CUMBERLAND",
+   "month": "2025-05 (= 2025-04); 2026-08 (= 2026-03)",
+   "columns": "WFNJ/TANF, Other low income, HOUSEHOLDS TOTAL (Cape May also PERSONS TOTAL)",
+   "evidence": "Cape May Apr 2025 and May 2025 both 88 / 4,329 / 4,417 households and 8,125 persons (adults 4,945 vs 4,951, children 3,180 vs 3,174 differ). Cumberland Mar 2026 and Aug 2026 both 285 / 13,041 / 13,326 (person columns differ: 26,169 vs 26,030).",
+   "weight": "low"
+  },
+  {
+   "what": "No measure of first-time SNAP households exists in these files; the only 'Cases Added' columns are for WFNJ/TANF families (Tables 1 and 2) and must not be used for it.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Tables 1-2 'Cases Added' (TANF), none for SNAP",
+   "evidence": "May 2024: Table 1 'Cases Added' 805 is under 'TABLE 1: WFNJ/TANF PROGRAM ... NUMBER OF APPLICATIONS AND TERMINATIONS'; Tables 5-7 (NJ SNAP) have no additions column.",
+   "weight": "low"
+  }
+ ]
+}

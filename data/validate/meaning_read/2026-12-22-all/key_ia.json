@@ -1,0 +1,264 @@
+[
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Montgomery",
+  "month": "2020-12",
+  "measure": "benefits_usd",
+  "value": 253739,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Wright",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 981,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Clarke",
+  "month": "2023-08",
+  "measure": "households",
+  "value": 391,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Fayette",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 1798,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Muscatine",
+  "month": "2026-04",
+  "measure": "households",
+  "value": 2020,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Dallas",
+  "month": "2024-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Sac",
+  "month": "2023-09",
+  "measure": "persons",
+  "value": 539,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Plymouth",
+  "month": "2023-02",
+  "measure": "benefits_usd",
+  "value": 164758,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Delaware",
+  "month": "2020-08",
+  "measure": "persons",
+  "value": 1017,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Cass",
+  "month": "2026-08",
+  "measure": "persons",
+  "value": 1353,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Carroll",
+  "month": "2021-11",
+  "measure": "households",
+  "value": 696,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Adams",
+  "month": "2025-11",
+  "measure": "persons",
+  "value": 259,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Jones",
+  "month": "2021-09",
+  "measure": "persons",
+  "value": 1380,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Cass",
+  "month": "2026-10",
+  "measure": "benefits_usd",
+  "value": 218251,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "O'Brien",
+  "month": "2020-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q015"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Fremont",
+  "month": "2023-01",
+  "measure": "households",
+  "value": 298,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Buchanan",
+  "month": "2024-11",
+  "measure": "households",
+  "value": 605,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Scott",
+  "month": "2021-05",
+  "measure": "households",
+  "value": 11018,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Humboldt",
+  "month": "2021-08",
+  "measure": "benefits_usd",
+  "value": 150215,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Floyd",
+  "month": "2025-04",
+  "measure": "households",
+  "value": 663,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Wapello",
+  "month": "2023-09",
+  "measure": "benefits_usd",
+  "value": 806752,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Washington",
+  "month": "2020-02",
+  "measure": "persons",
+  "value": 1660,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Fayette",
+  "month": "2020-02",
+  "measure": "benefits_usd",
+  "value": 237252,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Decatur",
+  "month": "2025-12",
+  "measure": "benefits_usd",
+  "value": 105471,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "O'Brien",
+  "month": "2020-02",
+  "measure": "households",
+  "value": 401,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "iowa_food_assistance_program_statistics_by_month_and_county_956_rows.zip",
+  "unit": "Dallas",
+  "month": "2024-08",
+  "measure": "benefits_usd",
+  "value": 610006,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

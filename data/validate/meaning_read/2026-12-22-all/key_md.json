@@ -1,0 +1,284 @@
+[
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "State Totals",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 371840,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "SFY-2023-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2023.pdf",
+  "unit": "Montgomery",
+  "month": "2023-04",
+  "measure": "persons",
+  "value": 66115,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Frederick",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 3508016,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "Howard",
+  "month": "2025-03",
+  "measure": "persons",
+  "value": 18382,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Caroline",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 5276,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Harford",
+  "month": "2025-11",
+  "measure": "persons",
+  "value": 22186,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "Frederick",
+  "month": "2025-04",
+  "measure": "households",
+  "value": 10013,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Carroll",
+  "month": "2023-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q008"
+ },
+ {
+  "file": "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf",
+  "unit": "Queen Anne's",
+  "month": "2026-10",
+  "measure": "persons",
+  "value": 3254,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Calvert",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 6772,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Saint Mary's",
+  "month": "2023-12",
+  "measure": "households",
+  "value": 6391,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "Queen Anne's",
+  "month": "2025-01",
+  "measure": "benefits_usd",
+  "value": 549002,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "Montgomery",
+  "month": "2024-08",
+  "measure": "benefits_usd",
+  "value": 12292189,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf",
+  "unit": "Kent",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 346117,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "SFY-2023-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2023.pdf",
+  "unit": "Baltimore Co",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 27357399,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "Worcester",
+  "month": "2024-11",
+  "measure": "households",
+  "value": 3750,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "SFY-2023-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2023.pdf",
+  "unit": "Washington",
+  "month": "2023-02",
+  "measure": "households",
+  "value": 12454,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Carroll",
+  "month": "2026-03",
+  "measure": "households",
+  "value": 4955,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "SFY-2025-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2025.pdf",
+  "unit": "State Totals",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 689026,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf",
+  "unit": "Cecil",
+  "month": "2026-08",
+  "measure": "households",
+  "value": 6658,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Washington",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 3963369,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Howard",
+  "month": "2023-12",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q022"
+ },
+ {
+  "file": "SFY-2026-All-Prg-MoStat-Public-Web-w-Charts-June-2026.pdf",
+  "unit": "Anne Arundel",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 22139,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Wicomico",
+  "month": "2023-08",
+  "measure": "persons",
+  "value": 21484,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Carroll",
+  "month": "2023-08",
+  "measure": "benefits_usd",
+  "value": 1507314,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf",
+  "unit": "Howard",
+  "month": "2023-12",
+  "measure": "benefits_usd",
+  "value": 3560201,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

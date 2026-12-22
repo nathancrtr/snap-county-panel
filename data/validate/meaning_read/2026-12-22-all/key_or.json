@@ -1,0 +1,403 @@
+[
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Jefferson",
+  "month": "2026-02",
+  "measure": "persons_children",
+  "value": 1866,
+  "flags": [
+   "component_mismatch",
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Harney",
+  "month": "2025-10",
+  "measure": "persons_age_60plus",
+  "value": 350,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Tillamook",
+  "month": "2026-04",
+  "measure": "persons_homeless",
+  "value": 327,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Multnomah",
+  "month": "2025-08",
+  "measure": "persons_children",
+  "value": 35768,
+  "flags": [
+   "component_mismatch",
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Harney",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 742,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Umatilla",
+  "month": "2025-09",
+  "measure": "households",
+  "value": 8537,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Curry",
+  "month": "2025-08",
+  "measure": "persons_homeless",
+  "value": 549,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Jackson",
+  "month": "2025-12",
+  "measure": "persons_age_5_17",
+  "value": 10075,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Yamhill",
+  "month": "2025-10",
+  "measure": "persons_age_18_59",
+  "value": 7931,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Washington",
+  "month": "2026-01",
+  "measure": "persons_students",
+  "value": 2923,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Deschutes",
+  "month": "2026-08",
+  "measure": "persons_age_18_59",
+  "value": 10963,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Tillamook",
+  "month": "2025-10",
+  "measure": "persons_adults",
+  "value": 3303,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Tillamook",
+  "month": "2026-03",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q013"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Oregon",
+  "month": "2026-09",
+  "measure": "benefits_usd",
+  "value": 121639201,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Morrow",
+  "month": "2026-02",
+  "measure": "persons_adults",
+  "value": 1146,
+  "flags": [
+   "component_mismatch",
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Union",
+  "month": "2026-08",
+  "measure": "persons_students",
+  "value": 434,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Umatilla",
+  "month": "2026-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q017"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Jackson",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 46158,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Curry",
+  "month": "2026-06",
+  "measure": "persons_children",
+  "value": 1037,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Curry",
+  "month": "2026-08",
+  "measure": "persons_disabled",
+  "value": 1450,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Clackamas",
+  "month": "2026-10",
+  "measure": "persons_age_0_4",
+  "value": 3510,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Jackson",
+  "month": "2026-04",
+  "measure": "benefits_usd",
+  "value": 8231613,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Sherman",
+  "month": "2025-09",
+  "measure": "persons_students",
+  "value": 7,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Marion",
+  "month": "2026-11",
+  "measure": "persons_age_60plus",
+  "value": 9841,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Josephine",
+  "month": "2026-02",
+  "measure": "persons_age_5_17",
+  "value": 4833,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Union",
+  "month": "2026-08",
+  "measure": "persons",
+  "value": 5078,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Clackamas",
+  "month": "2026-05",
+  "measure": "persons_age_60plus",
+  "value": 9022,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Oregon",
+  "month": "2026-03",
+  "measure": "persons_age_0_4",
+  "value": 47203,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Union",
+  "month": "2026-06",
+  "measure": "households",
+  "value": 3133,
+  "flags": [],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Linn",
+  "month": "2026-06",
+  "measure": "persons_adults",
+  "value": 17175,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Clackamas",
+  "month": "2025-09",
+  "measure": "benefits_usd",
+  "value": 9654532,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Multnomah",
+  "month": "2026-02",
+  "measure": "persons",
+  "value": 131685,
+  "flags": [],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Columbia",
+  "month": "2025-11",
+  "measure": "persons_age_0_4",
+  "value": 526,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Clackamas",
+  "month": "2025-11",
+  "measure": "persons_disabled",
+  "value": 12032,
+  "flags": [],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Clatsop",
+  "month": "2026-10",
+  "measure": "persons_age_5_17",
+  "value": 1119,
+  "flags": [],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Hood River",
+  "month": "2026-07",
+  "measure": "persons_homeless",
+  "value": 113,
+  "flags": [],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Tillamook",
+  "month": "2026-03",
+  "measure": "persons_age_18_59",
+  "value": 2092,
+  "flags": [],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "snap_2071_dashboard.html",
+  "unit": "Umatilla",
+  "month": "2026-02",
+  "measure": "persons_disabled",
+  "value": 3296,
+  "flags": [],
+  "discriminates": true,
+  "id": "q038"
+ }
+]

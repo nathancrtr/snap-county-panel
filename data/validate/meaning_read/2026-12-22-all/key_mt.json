@@ -1,0 +1,264 @@
+[
+ {
+  "file": "172651_021_categorical-filter_Recipients_Granite.json",
+  "unit": "Granite",
+  "month": "2026-04",
+  "measure": "persons",
+  "value": 119,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "172651_064_categorical-filter_Households_Broadwater.json",
+  "unit": "Broadwater",
+  "month": "2023-05",
+  "measure": "households",
+  "value": 173,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "172651_172_categorical-filter_Benefits_Valley.json",
+  "unit": "Valley",
+  "month": "2023-09",
+  "measure": "benefits_usd",
+  "value": 125311,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "172651_173_categorical-filter_Benefits_Wheatland.json",
+  "unit": "Wheatland",
+  "month": "2024-09",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q004"
+ },
+ {
+  "file": "172651_108_categorical-filter_Households_Stillwater.json",
+  "unit": "Stillwater",
+  "month": "2019-10",
+  "measure": "households",
+  "value": 198,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "172651_075_categorical-filter_Households_Flathead.json",
+  "unit": "Flathead",
+  "month": "2021-02",
+  "measure": "households",
+  "value": 4330,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "172651_006_categorical-filter_Recipients_Carbon.json",
+  "unit": "Carbon",
+  "month": "2022-11",
+  "measure": "persons",
+  "value": 477,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "172651_107_categorical-filter_Households_Silver-Bow.json",
+  "unit": "Silver Bow",
+  "month": "2023-03",
+  "measure": "households",
+  "value": 2238,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "172651_140_categorical-filter_Benefits_Hill.json",
+  "unit": "Hill",
+  "month": "2018-03",
+  "measure": "benefits_usd",
+  "value": 381289,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "172651_078_categorical-filter_Households_Glacier.json",
+  "unit": "Glacier",
+  "month": "2020-10",
+  "measure": "households",
+  "value": 1713,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "172651_171_categorical-filter_Benefits_Treasure.json",
+  "unit": "Treasure",
+  "month": "2019-02",
+  "measure": "benefits_usd",
+  "value": 4474,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "172651_087_categorical-filter_Households_Lincoln.json",
+  "unit": "Lincoln",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 1301,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "172651_051_categorical-filter_Recipients_Teton.json",
+  "unit": "Teton",
+  "month": "2020-06",
+  "measure": "persons",
+  "value": 424,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "172651_076_categorical-filter_Households_Gallatin.json",
+  "unit": "Gallatin",
+  "month": "2017-07",
+  "measure": "households",
+  "value": 2233,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "172651_024_categorical-filter_Recipients_Judith-Basin.json",
+  "unit": "Judith Basin",
+  "month": "2021-03",
+  "measure": "persons",
+  "value": 94,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "172651_088_categorical-filter_Households_Madison.json",
+  "unit": "Madison",
+  "month": "2025-01",
+  "measure": "households",
+  "value": 163,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "172651_009_categorical-filter_Recipients_Chouteau.json",
+  "unit": "Chouteau",
+  "month": "2017-10",
+  "measure": "persons",
+  "value": 329,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "172651_145_categorical-filter_Benefits_Liberty.json",
+  "unit": "Liberty",
+  "month": "2026-02",
+  "measure": "benefits_usd",
+  "value": 9138,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "172651_012_categorical-filter_Recipients_Dawson.json",
+  "unit": "Dawson",
+  "month": "2019-02",
+  "measure": "persons",
+  "value": 496,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "172651_155_categorical-filter_Benefits_Phillips.json",
+  "unit": "Phillips",
+  "month": "2021-06",
+  "measure": "benefits_usd",
+  "value": 94528,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "172651_055_categorical-filter_Recipients_Wheatland.json",
+  "unit": "Wheatland",
+  "month": "2023-08",
+  "measure": "persons",
+  "value": 178,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "172651_156_categorical-filter_Benefits_Pondera.json",
+  "unit": "Pondera",
+  "month": "2022-08",
+  "measure": "benefits_usd",
+  "value": 96179,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "172651_138_categorical-filter_Benefits_Golden-Valley.json",
+  "unit": "Golden Valley",
+  "month": "2020-03",
+  "measure": "benefits_usd",
+  "value": 5416,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "172651_036_categorical-filter_Recipients_Petroleum.json",
+  "unit": "Petroleum",
+  "month": "2024-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q024"
+ },
+ {
+  "file": "172651_036_categorical-filter_Recipients_Petroleum.json",
+  "unit": "Petroleum",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 19,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "172651_173_categorical-filter_Benefits_Wheatland.json",
+  "unit": "Wheatland",
+  "month": "2024-09",
+  "measure": "benefits_usd",
+  "value": 25977,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

@@ -1,0 +1,298 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all; 2023-01 to 2023-07 have 8 columns, 2023-08 onward add LOCAL_OFFICE, with the same meaning",
+   "where": "Sheet 'Reported Month Caseload Data', column 'CASES', rows with AU_PGM_CD 'SNAP', ACTIVE and CLOSED member status added together, summed by COUNTY. Metadata: 'Case refers to the number of Massachusetts Head of Households that received benefits'.",
+   "month_rule": "CYCLE_MONTH (first of the month, e.g. 2023-01-01) is the month the figure is about: 'Cases or clients program benefit cycle month'. It equals the file-name month in all 45 files and the cover's 'Data in this report represents caseload and clients during month of'. The cover's 'Date' and 'Date Published' are later release dates. No shift.",
+   "fit": "exact",
+   "why": "The wording matches the definition. Limits: totals are counts 'active at any point for the reported month', so households whose status is CLOSED (1.7% to 5.9% of SNAP cases statewide) are included, and the metadata does not define CLOSED or say outright that they were paid that month. The ACTIVE rows alone are the nearest alternative and give a lower figure. Small counts are blank, so a county sum is slightly low."
+  },
+  {
+   "measure": "households",
+   "files": "County table: 2023-01 to 2024-04 all programs; 2024-05, 2024-06, 2024-08 to 2025-04 and 2025-06 onward SNAP; 2024-07 EAEDC; 2025-05 TAFDC",
+   "where": "Sheet 'County Caseload Summary' (to 2023-07) or 'County Summary' (from 2023-08), column 'CASES'. Not used as the source; used only to check the sums where it holds SNAP.",
+   "month_rule": "CYCLE_MONTH (first of the month, e.g. 2023-01-01) is the month the figure is about: 'Cases or clients program benefit cycle month'. It equals the file-name month in all 45 files and the cover's 'Data in this report represents caseload and clients during month of'. The cover's 'Date' and 'Date Published' are later release dates. No shift.",
+   "fit": "partial",
+   "why": "The title names no program. Matching each table to the detail rows shows which program it holds. It equals the SNAP sums only in the SNAP files; elsewhere it counts other programs, or counts cash programs instead of SNAP."
+  },
+  {
+   "measure": "persons",
+   "files": "all; 2023-01 to 2023-07 have 8 columns, 2023-08 onward add LOCAL_OFFICE, with the same meaning",
+   "where": "Sheet 'Reported Month Caseload Data', column 'CLIENTS', rows with AU_PGM_CD 'SNAP', ACTIVE and CLOSED member status added together, summed by COUNTY. Metadata: 'A Client refers to a Massachusetts resident who received benefits'.",
+   "month_rule": "CYCLE_MONTH (first of the month, e.g. 2023-01-01) is the month the figure is about: 'Cases or clients program benefit cycle month'. It equals the file-name month in all 45 files and the cover's 'Data in this report represents caseload and clients during month of'. The cover's 'Date' and 'Date Published' are later release dates. No shift.",
+   "fit": "exact",
+   "why": "The wording matches the definition. Limits: totals are counts 'active at any point for the reported month', so people whose status is CLOSED (1.7% to 5.9% of SNAP cases statewide) are included, and the metadata does not define CLOSED or say outright that they were paid that month. The ACTIVE rows alone are the nearest alternative and give a lower figure. Small counts are blank, so a county sum is slightly low."
+  },
+  {
+   "measure": "persons",
+   "files": "County table: 2023-01 to 2024-04 all programs; 2024-05, 2024-06, 2024-08 to 2025-04 and 2025-06 onward SNAP; 2024-07 EAEDC; 2025-05 TAFDC",
+   "where": "Sheet 'County Caseload Summary' (to 2023-07) or 'County Summary' (from 2023-08), column 'CLIENTS'. Not used as the source; used only to check the sums where it holds SNAP.",
+   "month_rule": "CYCLE_MONTH (first of the month, e.g. 2023-01-01) is the month the figure is about: 'Cases or clients program benefit cycle month'. It equals the file-name month in all 45 files and the cover's 'Data in this report represents caseload and clients during month of'. The cover's 'Date' and 'Date Published' are later release dates. No shift.",
+   "fit": "partial",
+   "why": "The title names no program. Matching each table to the detail rows shows which program it holds. It equals the SNAP sums only in the SNAP files; elsewhere it counts other programs, or counts cash programs instead of SNAP."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. The headings are CYCLE_MONTH, AU_PGM_CD, CITY, MEMB_STAT_CD, ZIP_CODE, COUNTY, CASES, CLIENTS and, from 2023-08, LOCAL_OFFICE.",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "Nothing in the headings, metadata, cover or instructions refers to new, first-time or never-before households. MEMB_STAT_CD takes only ACTIVE and CLOSED. CASES counts all households, so it is not a substitute."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 67598,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 76 rows between 874 and 1965 with AU_PGM_CD=SNAP and COUNTY=NORFOLK, MEMB_STAT_CD ACTIVE (64704) plus CLOSED (2894). 9 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 10 prints the same figure."
+  },
+  {
+   "id": "q002",
+   "value": 81056,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 91 rows between 844 and 1954 with AU_PGM_CD=SNAP and COUNTY=HAMPDEN, MEMB_STAT_CD ACTIVE (79037) plus CLOSED (2019). 21 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 7 prints the same figure."
+  },
+  {
+   "id": "q003",
+   "value": 115727,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 175 rows between 839 and 1944 with AU_PGM_CD=SNAP and COUNTY=WORCESTER, MEMB_STAT_CD ACTIVE (111312) plus CLOSED (4415). 26 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 7 prints the same figure."
+  },
+  {
+   "id": "q004",
+   "value": 405,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 5 rows between 1168 and 1736 with AU_PGM_CD=SNAP and COUNTY=NANTUCKET, MEMB_STAT_CD ACTIVE (378) plus CLOSED (27). 3 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q005",
+   "value": 135132,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 70 rows between 894 and 1962 with AU_PGM_CD=SNAP and COUNTY=SUFFOLK, MEMB_STAT_CD ACTIVE (128945) plus CLOSED (6187). 11 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 3 prints the same figure."
+  },
+  {
+   "id": "q006",
+   "value": 94734,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 180 rows between 842 and 1951 with AU_PGM_CD=SNAP and COUNTY=MIDDLESEX, MEMB_STAT_CD ACTIVE (92288) plus CLOSED (2446). 38 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 6 prints 4985, which is TAFDC only in this file, not SNAP."
+  },
+  {
+   "id": "q007",
+   "value": 110182,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 74 rows between 882 and 1940 with AU_PGM_CD=SNAP and COUNTY=SUFFOLK, MEMB_STAT_CD ACTIVE (107360) plus CLOSED (2822). 15 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 3 prints the same figure."
+  },
+  {
+   "id": "q008",
+   "value": 139459,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 89 rows between 842 and 1939 with AU_PGM_CD=SNAP and COUNTY=HAMPDEN, MEMB_STAT_CD ACTIVE (136217) plus CLOSED (3242). 19 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 7 prints the same figure."
+  },
+  {
+   "id": "q009",
+   "value": 68602,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 83 rows between 854 and 2007 with AU_PGM_CD=SNAP and COUNTY=BRISTOL, MEMB_STAT_CD ACTIVE (64649) plus CLOSED (3953). 15 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 8 prints the same figure."
+  },
+  {
+   "id": "q010",
+   "value": 12022,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 62 rows between 846 and 1961 with AU_PGM_CD=SNAP and COUNTY=BERKSHIRE, MEMB_STAT_CD ACTIVE (11631) plus CLOSED (391). 28 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 12 prints the same figure."
+  },
+  {
+   "id": "q011",
+   "value": 17982,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 53 rows between 839 and 1928 with AU_PGM_CD=SNAP and COUNTY=HAMPSHIRE, MEMB_STAT_CD ACTIVE (17597) plus CLOSED (385). 17 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q012",
+   "value": 37893,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 79 rows between 846 and 1923 with AU_PGM_CD=SNAP and COUNTY=NORFOLK, MEMB_STAT_CD ACTIVE (36727) plus CLOSED (1166). 17 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 10 prints the same figure."
+  },
+  {
+   "id": "q013",
+   "value": 15156,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 94 rows between 859 and 1954 with AU_PGM_CD=SNAP and COUNTY=BARNSTABLE, MEMB_STAT_CD ACTIVE (14954) plus CLOSED (202). 41 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q014",
+   "value": 1014,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 11 rows between 972 and 1920 with AU_PGM_CD=SNAP and COUNTY=DUKES, MEMB_STAT_CD ACTIVE (1014) plus CLOSED (0). 6 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q015",
+   "value": 74051,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 90 rows between 805 and 1907 with AU_PGM_CD=SNAP and COUNTY=PLYMOUTH, MEMB_STAT_CD ACTIVE (72155) plus CLOSED (1896). 28 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q016",
+   "value": 45209,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 92 rows between 820 and 1942 with AU_PGM_CD=SNAP and COUNTY=PLYMOUTH, MEMB_STAT_CD ACTIVE (43829) plus CLOSED (1380). 33 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q017",
+   "value": 280,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 5 rows between 1177 and 1740 with AU_PGM_CD=SNAP and COUNTY=NANTUCKET, MEMB_STAT_CD ACTIVE (280) plus CLOSED (0). 4 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q018",
+   "value": 154055,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 180 rows between 851 and 1973 with AU_PGM_CD=SNAP and COUNTY=MIDDLESEX, MEMB_STAT_CD ACTIVE (148947) plus CLOSED (5108). 33 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 4 prints the same figure."
+  },
+  {
+   "id": "q019",
+   "value": null,
+   "where": "No sheet or column in the file separates households that had never received SNAP before; the only counts are CASES and CLIENTS by program, city, member status (ACTIVE/CLOSED), ZIP, county and local office."
+  },
+  {
+   "id": "q020",
+   "value": 23053,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 63 rows between 840 and 1959 with AU_PGM_CD=SNAP and COUNTY=BERKSHIRE, MEMB_STAT_CD ACTIVE (22211) plus CLOSED (842). 21 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 12 prints the same figure."
+  },
+  {
+   "id": "q021",
+   "value": 735,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 10 rows between 953 and 1894 with AU_PGM_CD=SNAP and COUNTY=DUKES, MEMB_STAT_CD ACTIVE (735) plus CLOSED (0). 5 of these rows are blank (suppressed) and add nothing."
+  },
+  {
+   "id": "q022",
+   "value": 122742,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 81 rows between 831 and 1954 with AU_PGM_CD=SNAP and COUNTY=BRISTOL, MEMB_STAT_CD ACTIVE (119654) plus CLOSED (3088). 11 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 8 prints the same figure."
+  },
+  {
+   "id": "q023",
+   "value": 7675,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 53 rows between 850 and 1917 with AU_PGM_CD=SNAP and COUNTY=FRANKLIN, MEMB_STAT_CD ACTIVE (7565) plus CLOSED (110). 23 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 14 prints the same figure."
+  },
+  {
+   "id": "q024",
+   "value": 11738,
+   "where": "Sheet 'Reported Month Caseload Data', column G (CASES): sum of the 52 rows between 844 and 1972 with AU_PGM_CD=SNAP and COUNTY=HAMPSHIRE, MEMB_STAT_CD ACTIVE (11391) plus CLOSED (347). 18 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 13 prints the same figure."
+  },
+  {
+   "id": "q025",
+   "value": null,
+   "where": "No sheet or column in the file separates households that had never received SNAP before; the only counts are CASES and CLIENTS by program, city, member status (ACTIVE/CLOSED), ZIP, county and local office."
+  },
+  {
+   "id": "q026",
+   "value": 136801,
+   "where": "Sheet 'Reported Month Caseload Data', column H (CLIENTS): sum of the 93 rows between 846 and 1926 with AU_PGM_CD=SNAP and COUNTY=ESSEX, MEMB_STAT_CD ACTIVE (131974) plus CLOSED (4827). 14 of these rows are blank (suppressed) and add nothing. Sheet 'County Summary' row 5 prints the same figure."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Two files' summary sheets are left filtered to a cash program, with nothing in the title to say so. Reading them as SNAP gives figures far too small.",
+   "unit": "All counties, towns, ZIPs, local offices",
+   "month": "2024-07; 2025-05",
+   "columns": "County Summary, City-Town Summary, Postal ZIP Codes Summary, DTA Local Offices Summary: CASES, CLIENTS",
+   "evidence": "2024-07 County Summary total is 29,827 cases / 29,989 clients, equal to the EAEDC rows; SNAP rows sum to 682,976 / 1,121,468. 2025-05 total is 40,064 / 104,484, equal to the TAFDC rows; SNAP rows sum to 661,409 / 1,078,963. Middlesex 2025-05 shows 4,985 cases against 94,734 for SNAP. Every county in both files matches the cash program exactly.",
+   "weight": "high"
+  },
+  {
+   "what": "The summary sheets change scope from all programs to SNAP only between April and May 2024 under the same title. This looks like a sudden fall in caseload.",
+   "unit": "All counties",
+   "month": "2024-04 to 2024-05",
+   "columns": "County Summary (and County Caseload Summary before 2023-08), City-Town, ZIP and Local Offices summaries: CASES, CLIENTS",
+   "evidence": "County Summary total goes from 748,209 / 1,252,572 (2024-04) to 681,545 / 1,119,393 (2024-05), while the SNAP detail rows go from 677,570 / 1,113,513 to 681,545 / 1,119,393. Suffolk cases go 121,731 to 110,182 in the table, 109,550 to 110,182 in SNAP rows. All 2023-01 to 2024-04 tables equal SNAP+TAFDC+EAEDC, so a household on two programs is counted once in each.",
+   "weight": "high"
+  },
+  {
+   "what": "Blank cells are suppressed small counts, not zeros or missing. A county sum leaves them out and is a floor. The effect is negligible for large counties but material for Nantucket and Dukes.",
+   "unit": "All counties; Nantucket and Dukes most",
+   "month": "2023-01 to 2026-09",
+   "columns": "CASES, CLIENTS",
+   "evidence": "The notes say counts fewer than 12 (later 11) 'appear as Blank' and give statewide suppressed totals, e.g. 2023-01 SNAP 1,595 cases and 1,242 clients, about 0.2% and 0.1% of the printed sums 646,656 and 1,068,558. The note is statewide only, so it cannot be split by county. In 2024-02 Nantucket has 4 of 5 case rows blank against a printed sum of 280; Dukes has 6 of 11 blank in 2023-12 against a printed sum of 719.",
+   "weight": "medium"
+  },
+  {
+   "what": "Suppression moves small counties' sums from month to month as rows cross the threshold, and hides cases more often than clients, which raises persons per household.",
+   "unit": "Nantucket, Dukes",
+   "month": "2023-01 to 2026-09",
+   "columns": "CASES, CLIENTS",
+   "evidence": "Nantucket ZIP 02554 CLOSED cases read blank, 14, blank, 17, 14, 25 over 2025-07 to 2025-12. In every file some SNAP rows have CASES blank and CLIENTS printed (57 to 88 rows) and none the reverse. Nantucket persons per case ranges 1.62 to 1.89, against 1.55 to 1.59 in Suffolk.",
+   "weight": "medium"
+  },
+  {
+   "what": "Foxborough and Wrentham are coded to Bristol County. They belong to Norfolk County (general knowledge, not stated in the files), so Bristol sums are high and Norfolk sums low by the same amount.",
+   "unit": "Bristol, Norfolk",
+   "month": "2023-01 to 2026-09",
+   "columns": "COUNTY with CASES, CLIENTS",
+   "evidence": "All rows for FOXBOROUGH 02035 and WRENTHAM 02070/02093 have COUNTY=BRISTOL in all 45 files. In 2025-10 they print 996+490 cases and 1,641+758 clients, 2,399 people, about 3.5% of the Norfolk figure of 67,598. Consistent over time, so trends are unaffected.",
+   "weight": "medium"
+  },
+  {
+   "what": "CLOSED households are part of the totals and vary much more than ACTIVE ones, so month-to-month change in the total partly reflects closures.",
+   "unit": "All counties",
+   "month": "2023-01 to 2026-09; peak 2025-12",
+   "columns": "MEMB_STAT_CD, CASES, CLIENTS",
+   "evidence": "CLOSED share of SNAP cases runs from 1.7% (2023-02) to 5.9% (2025-12). CLOSED cases go 22,610, 36,850, 26,270 over 2025-11 to 2026-01 while ACTIVE goes 609,285, 586,141, 576,260. The rise appears in every county. The metadata only calls the field 'Member status code'.",
+   "weight": "medium"
+  },
+  {
+   "what": "Month labels are wrong on some sheets, though the data rows carry the right month.",
+   "unit": "Whole file",
+   "month": "2024-09; 2024-10; 2025-01; 2026-07",
+   "columns": "Report Dashboard title; text boxes giving the report month",
+   "evidence": "The 2024-10 dashboard title says 'September 2024' and the 2026-07 title says 'June 2026', while County Summary titles and CYCLE_MONTH give the file's month. A text box in 2024-09 says 'August 2024' and one in 2025-01 says 'January 2054'. The rows differ from the prior month's, so the data were updated.",
+   "weight": "low"
+  },
+  {
+   "what": "Release dates on the cover are mistyped or incomplete, so they should not be used to date the data.",
+   "unit": "Whole file",
+   "month": "2024-11; 2024-12; 2025-12; 2026-04",
+   "columns": "Cover 'Date' and 'Date Published'",
+   "evidence": "2024-12 says January 23, 2024 for both dates; 2025-12 says 'Date: February 2, 2025' but published February 2, 2026; 2024-11 says 'December , 2024'; 2026-04 says 'May 00, 2026'.",
+   "weight": "low"
+  },
+  {
+   "what": "The suppressed-count note was not updated on one sheet and shows the previous month's numbers.",
+   "unit": "Statewide note",
+   "month": "2024-04; 2025-08",
+   "columns": "Text box 'Suppressed Counts': SNAP Cases, SNAP Clients",
+   "evidence": "2024-04: one sheet says 1,433 / 1,119 (the 2024-03 figures), the others 1,354 / 1,132. 2025-08: one sheet says 1,406 / 1,105 (the 2025-07 figures), the others 1,350 / 1,128.",
+   "weight": "low"
+  },
+  {
+   "what": "The suppression threshold changed from 12 to 11 in 2023-06, so slightly more cells are printed afterwards.",
+   "unit": "All counties",
+   "month": "2023-06",
+   "columns": "CASES, CLIENTS",
+   "evidence": "Smallest printed count is 12 in 2023-01 to 2023-05 and 11 in every later file. The 2023-06 file's own text gives both 'fewer than 12' and 'fewer than 11'.",
+   "weight": "low"
+  },
+  {
+   "what": "Three ZIPs are paired with a town in a different county from their COUNTY code. Summing by town and by county gives slightly different answers.",
+   "unit": "Cambridge (Middlesex/Suffolk), Westport (Bristol/Plymouth), Nantucket (Nantucket/Dukes)",
+   "month": "2023-01 to 2026-09; Nantucket 02552 to 2024-12 only",
+   "columns": "CITY, ZIP_CODE, COUNTY",
+   "evidence": "CAMBRIDGE 02163 is coded SUFFOLK (2026-09 ACTIVE 16 clients), WESTPORT 02381 PLYMOUTH (blank in every file), NANTUCKET 02552 DUKES (blank in every file). Very small numbers.",
+   "weight": "low"
+  },
+  {
+   "what": "The town name Maynard is corrupted in the town summary, apparently by a find-and-replace of the month name. A lookup by town will miss it.",
+   "unit": "Maynard (Middlesex)",
+   "month": "2024-06 to 2025-08",
+   "columns": "City-Town Summary, CITY/TOWN",
+   "evidence": "Prints 'JuneNARD' (2024-06), 'JulyNARD' (2024-07 to 2025-07) and 'AugustNARD' (2025-08), e.g. 539 / 848 in 2024-06, equal to the MAYNARD detail rows. The detail sheet is correct, so county sums are unaffected.",
+   "weight": "low"
+  },
+  {
+   "what": "Two ZIPs show temporary swings that other places do not share.",
+   "unit": "Bourne 02542 (Barnstable); Norfolk 02056 (Norfolk)",
+   "month": "2023-06 to 2024-01; 2024-07 to 2025-05",
+   "columns": "CLIENTS, CASES (ACTIVE)",
+   "evidence": "Bourne 02542 clients: 16, 45, 226, 245, 261, 264, 255, 187, 51 over 2023-05 to 2024-01. Norfolk 02056 clients: 330 in 2024-06, 442 in 2024-07, a peak of 603 in 2025-02, 329 by 2025-08. Each is under 1.2% of its county.",
+   "weight": "low"
+  },
+  {
+   "what": "Only 335 town names appear, and the state has 351 cities and towns (general knowledge). The smallest towns are absent as names, so town lists are incomplete; whether their residents are counted under a neighbour's ZIP is not stated.",
+   "unit": "e.g. Alford, Egremont, Hancock, Peru (Berkshire); Aquinnah, Gosnold (Dukes)",
+   "month": "2023-01 to 2026-09",
+   "columns": "CITY",
+   "evidence": "335 distinct CITY values over all 45 files. The files say only that a 'ZIP Code having no counts do not appear'.",
+   "weight": "low"
+  },
+  {
+   "what": "Boston and Brookline ZIPs moved to a new local office in January 2025, so local office series break there. County figures do not.",
+   "unit": "Nubian Square TAO, Jackson Square TAO",
+   "month": "2025-01",
+   "columns": "LOCAL_OFFICE",
+   "evidence": "22 town/ZIP pairs switch office. Nubian Square SNAP cases go from 73,421 (2024-12) to 40,952 (2025-04) while Jackson Square appears with 31,242. Suffolk goes 108,290 to 106,588.",
+   "weight": "low"
+  }
+ ]
+}

@@ -1,0 +1,453 @@
+{
+ "readings": [
+  {
+   "measure": "applications_received",
+   "files": "all",
+   "where": "Table 8 'SNAP APPLICATIONS', column 'RECEIVED' (statewide also Table 7 'APPLICATIONS RECEIVED')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "applications_approved",
+   "files": "all",
+   "where": "Table 8, column 'APPROVED' (Table 7 'APPLICATIONS APPROVED')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "applications_rejected",
+   "files": "all",
+   "where": "Table 8, column 'REJECTED' (Table 7 'APPLICATIONS REJECTED')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "The report does not say whether withdrawn applications are inside REJECTED; for MAGI it lists 'APPLICATIONS WITHDRAWN' separately, for SNAP it does not."
+  },
+  {
+   "measure": "applications_processed",
+   "files": "all",
+   "where": "Table 8, column 'PROCESSED' (not in Table 7)",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "PROCESSED = APPROVED + REJECTED in every row of every file, so it is applications decided. They need not have been received that month."
+  },
+  {
+   "measure": "applications_expedited",
+   "files": "all",
+   "where": "Table 8, column 'EXPEDITED APPLICATIONS' (Table 7 'APPLICATIONS EXPEDITED')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "partial",
+   "why": "The heading is undefined: neither the tables nor the glossary says whether it counts applications received, screened, approved or processed under expedited service, or whether they met the deadline. It is never larger than APPROVED in any row, which does not settle it."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Table 9 'SNAP PARTICIPATION', column 'TOTAL BENEFITS ISSUED' (Table 7 'TOTAL BENEFITS ISSUED')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated. 'ISSUED' could mean issued in, rather than for, the month; the files do not say. The benefit per person steps up in the October reports (190.73 to 200.23 in 2023, 197.20 to 200.42 in 2024, 196.94 to 202.38 in 2025), consistent with issuance for the labeled month.",
+   "fit": "exact",
+   "why": "Whole dollars in Table 9. The report notes 'Payment data is for informational purposes only and is not meant to provide an auditable account of expenditures.' It does not say whether replacement or disaster benefits are included; one-month jumps in some counties suggest supplements are (see concerns). No emergency-allotment drop is visible in the files."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "Table 9, column 'HOUSEHOLDS' (Table 7 'HOUSEHOLDS RECEIVING')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Table 9, column 'PERSONS' (Table 7 'PERSONS RECEIVING')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "Table 10 'TOTAL PERSONS' fits equally well and is the same number everywhere except April 2025 (Phelps 4,754 v 4,755; statewide 652,427 v 652,428)."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "Table 10 'SNAP PERSONS', column 'CHILDREN'",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "partial",
+   "why": "No age limit is given. CHILDREN, DISABLED, ADULTS AGE 18-59 and ADULTS AGE 60+ add exactly to TOTAL PERSONS, so the groups are exclusive and a disabled child is presumably under DISABLED, not here. The report does not say so."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "all",
+   "where": "Table 10, column 'DISABLED'",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "One of four exclusive groups (they sum to TOTAL PERSONS in every row), as the definition says. No definition of disability or age is printed."
+  },
+  {
+   "measure": "persons_age_18_59",
+   "files": "all",
+   "where": "Table 10, column 'ADULTS AGE 18-59' (Table 7 'ADULTS AGES 18-59')",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "Exact for the definition's Missouri wording (those not counted as disabled); it is not everyone aged 18-59. The exclusion follows from the four groups summing to the total, not from a note."
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "all",
+   "where": "Table 10, column 'ADULTS AGE 60+'",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "exact",
+   "why": "Exact for the definition's Missouri wording (those not counted as disabled); it is not everyone aged 60 and over."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "No printed column. Table 10 'TOTAL PERSONS' less 'CHILDREN', which equals DISABLED + ADULTS AGE 18-59 + ADULTS AGE 60+",
+   "month_rule": "The report's own month: cover 'Monthly Management Report <Month Year>' and the same month over each table (e.g. 'TABLE 8 SNAP APPLICATIONS MARCH 2025'). It equals the month in the file name in all 41 files; no lag is stated.",
+   "fit": "partial",
+   "why": "Follows the definition's rule for Missouri (persons less children), but DISABLED has no stated age and can include disabled children, so it can overstate adults. The other candidate, the two columns the report itself heads 'ADULTS' (18-59 plus 60+), leaves out disabled adults."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "None. Tables 7-10 are the only SNAP tables and none counts first-time households",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "HOUSEHOLDS is all receiving households. APPROVED counts applications, which can include returning households, so it is not a substitute."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 447,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row MISSISSIPPI, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q002",
+   "value": 917,
+   "where": "Table 10 SNAP PERSONS, PDF page 26 (printed page 22), row ADAIR, column CHILDREN"
+  },
+  {
+   "id": "q003",
+   "value": 980755,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row LINCOLN, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q004",
+   "value": 63,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 23 (printed page 19), row PIKE, column APPROVED"
+  },
+  {
+   "id": "q005",
+   "value": 126,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row MONITEAU, column DISABLED"
+  },
+  {
+   "id": "q006",
+   "value": 330,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row CALLAWAY, column RECEIVED"
+  },
+  {
+   "id": "q007",
+   "value": 999,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row HICKORY, column PERSONS"
+  },
+  {
+   "id": "q008",
+   "value": 47,
+   "where": "Table 10 SNAP PERSONS, PDF page 26 (printed page 22), row HOLT, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q009",
+   "value": 6073,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row BUCHANAN, column HOUSEHOLDS"
+  },
+  {
+   "id": "q010",
+   "value": 59,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row GRUNDY, column PROCESSED"
+  },
+  {
+   "id": "q011",
+   "value": 1216,
+   "where": "Table 10 SNAP PERSONS, PDF page 26 (printed page 22), row CRAWFORD, column CHILDREN"
+  },
+  {
+   "id": "q012",
+   "value": 230,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 23 (printed page 19), row TEXAS, column PROCESSED"
+  },
+  {
+   "id": "q013",
+   "value": 40,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row DENT, column REJECTED"
+  },
+  {
+   "id": "q014",
+   "value": 1656,
+   "where": "Table 10 SNAP PERSONS, PDF page 26, row LAFAYETTE: computed, TOTAL PERSONS 2,830 less CHILDREN 1,174 (= DISABLED 379 + ADULTS AGE 18-59 877 + ADULTS AGE 60+ 400)"
+  },
+  {
+   "id": "q015",
+   "value": 2703,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row AUDRAIN, column PERSONS"
+  },
+  {
+   "id": "q016",
+   "value": 35540,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 25 (printed page 21), row MERCER, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q017",
+   "value": 18,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 23 (printed page 19), row STE GENEVIEVE, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q018",
+   "value": 3502,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 25 (printed page 21), row SCOTT, column HOUSEHOLDS"
+  },
+  {
+   "id": "q019",
+   "value": 411,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row CAPE GIRARDEAU, column APPROVED"
+  },
+  {
+   "id": "q020",
+   "value": 83,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row DALLAS, column APPROVED"
+  },
+  {
+   "id": "q021",
+   "value": null,
+   "where": "Not printed. The SNAP tables (7-10, PDF pages 21-27) have no count of first-time households."
+  },
+  {
+   "id": "q022",
+   "value": 4479,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row CAPE GIRARDEAU, column HOUSEHOLDS"
+  },
+  {
+   "id": "q023",
+   "value": 530,
+   "where": "Table 10 SNAP PERSONS, PDF page 26 (printed page 22), row JOHNSON, column DISABLED"
+  },
+  {
+   "id": "q024",
+   "value": 4607,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 23 (printed page 19), row ST LOUIS CITY, column RECEIVED"
+  },
+  {
+   "id": "q025",
+   "value": 633,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row OREGON, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q026",
+   "value": 480,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row RANDOLPH, column DISABLED"
+  },
+  {
+   "id": "q027",
+   "value": 2676,
+   "where": "Table 10 SNAP PERSONS, PDF page 27, row WASHINGTON: computed, TOTAL PERSONS 4,334 less CHILDREN 1,658 (= DISABLED 647 + ADULTS AGE 18-59 1,416 + ADULTS AGE 60+ 613)"
+  },
+  {
+   "id": "q028",
+   "value": 1900,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row ST CHARLES, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q029",
+   "value": 9939,
+   "where": "Table 10 SNAP PERSONS, PDF page 26, row JASPER: computed, TOTAL PERSONS 16,915 less CHILDREN 6,976 (= DISABLED 2,519 + ADULTS AGE 18-59 5,454 + ADULTS AGE 60+ 1,966)"
+  },
+  {
+   "id": "q030",
+   "value": 59,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row JOHNSON, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q031",
+   "value": 1119,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row JASPER, column PROCESSED"
+  },
+  {
+   "id": "q032",
+   "value": 53,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 23 (printed page 19), row MILLER, column REJECTED"
+  },
+  {
+   "id": "q033",
+   "value": 65,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row DADE, column RECEIVED"
+  },
+  {
+   "id": "q034",
+   "value": 128983,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row DAVIESS, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q035",
+   "value": 753,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row OREGON, column CHILDREN"
+  },
+  {
+   "id": "q036",
+   "value": 174,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row BUTLER, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q037",
+   "value": null,
+   "where": "Not printed. The SNAP tables (7-10, PDF pages 21-27) have no count of first-time households."
+  },
+  {
+   "id": "q038",
+   "value": 235,
+   "where": "Table 10 SNAP PERSONS, PDF page 27 (printed page 23), row MONROE, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q039",
+   "value": 72,
+   "where": "Table 8 SNAP APPLICATIONS, PDF page 22 (printed page 18), row HENRY, column REJECTED"
+  },
+  {
+   "id": "q040",
+   "value": 543,
+   "where": "Table 10 SNAP PERSONS, PDF page 26 (printed page 22), row BOLLINGER, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q041",
+   "value": 1808,
+   "where": "Table 9 SNAP PARTICIPATION, PDF page 24 (printed page 20), row IRON, column PERSONS"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Jefferson's caseload balloons and then falls back, while the statewide total hardly moves. Looks like cases of other counties being recorded under Jefferson, not a real change. The files print no note about it. Jefferson is unusable as a county series from June 2025, and the other counties are probably too low by amounts the files do not show.",
+   "unit": "JEFFERSON (and, by subtraction, all other counties)",
+   "month": "2025-06 to 2025-11",
+   "columns": "Table 9 HOUSEHOLDS, PERSONS, TOTAL BENEFITS ISSUED; Table 10 all columns",
+   "evidence": "Households May-Dec 2025: 7,862; 8,578; 10,954; 16,769; 20,500; 15,477; 11,670; 12,317. Persons 16,472 (May) to 42,863 (Sep). Benefits $3,237,901 to $8,221,349. Statewide households only 322,265 to 329,021 (May-Sep), while the state less Jefferson went 314,403 to 308,521. Jefferson's share of households: 2.4% to 6.2%. From April to September 2025 the median county changed -2.1%, Jefferson +161.7%.",
+   "weight": "high"
+  },
+  {
+   "what": "Jefferson's application counts jump several-fold in June-September and again in November 2025, back near normal in October. Same likely cause: applications assigned to Jefferson by default or by processing site.",
+   "unit": "JEFFERSON",
+   "month": "2025-06 to 2025-12",
+   "columns": "Table 8 all columns",
+   "evidence": "RECEIVED May-Dec 2025: 1,037; 4,939; 7,949; 5,654; 5,232; 1,405; 4,736; 1,555. APPROVED: 649; 2,591; 5,310; 3,501; 4,482; 1,096; 2,553; 1,393. PROCESSED: 1,084; 3,415; 7,297; 5,093; 6,634; 2,153; 3,338; 2,827. Share of state RECEIVED: 2.2% in May, 14.9% in July, 3.3% in October, 14.4% in November. In November Jefferson rose 3,331 while the median county fell 33.5%.",
+   "weight": "high"
+  },
+  {
+   "what": "Jefferson never returns to its earlier level: a lasting step that other counties do not share.",
+   "unit": "JEFFERSON",
+   "month": "2025-12 to 2026-05",
+   "columns": "Tables 8, 9 and 10",
+   "evidence": "Households 11,129-12,317 in Dec 2025-May 2026 against 7,832-7,880 in Jan-May 2025, about 41-57% higher, while the state fell from 322,265 (May 2025) to 300,721 (May 2026). Share 3.7-3.9% against 2.4%. The mix also changed: persons per household 2.21-2.25 against 2.09; benefit per household $435-$451 against about $410.",
+   "weight": "high"
+  },
+  {
+   "what": "April 2024 expedited applications appear with two statewide values. The later value equals May 2024's own figure, so it looks like a copying error in the later reports; the April 2024 report's county rows add to its own figure.",
+   "unit": "STATEWIDE",
+   "month": "2024-04",
+   "columns": "Table 7 APPLICATIONS EXPEDITED; Table 8 EXPEDITED APPLICATIONS",
+   "evidence": "April 2024 report: 14,275 (Table 8 rows sum to 14,275). The May 2024, June 2024 and April 2025 reports print 13,377 for Apr-2024; May 2024 is itself 13,377.",
+   "weight": "medium"
+  },
+  {
+   "what": "In the December 2025 report Table 7's 'Dec-2024' column holds November 2024's figures, and the percentage changes were carried over from the November 2025 report. Only the monthly columns for Dec, Nov and Oct 2025 are right.",
+   "unit": "STATEWIDE",
+   "month": "2025-12",
+   "columns": "Table 7, Dec-2024 column and all three CHANGE columns",
+   "evidence": "Dec-2024 column: received 48,421, households 328,603, benefits $133,359,388, which are the November 2024 report's figures; the December 2024 report has 60,551, 328,068 and $132,907,379. Received is printed as -23.9% from last month, but 32,875 to 45,585 is +38.7%.",
+   "weight": "medium"
+  },
+  {
+   "what": "In the May 2025 report Table 7's year-ago column holds March 2024's age and disability figures instead of May 2024's.",
+   "unit": "STATEWIDE",
+   "month": "2025-05",
+   "columns": "Table 7 CHILDREN, DISABLED, ADULTS AGES 18-59, ADULTS AGE 60+, year-ago column",
+   "evidence": "Printed 273,344 / 87,840 / 208,416 / 86,070 = March 2024 report. May 2024 report: 270,899 / 87,248 / 204,999 / 86,153.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits rise for one to three months with no matching rise in households, in neighbouring places, then return. Probably replacement or disaster supplements included in TOTAL BENEFITS ISSUED; the files do not explain it. Not a change in regular benefits.",
+   "unit": "ST LOUIS CITY, ST LOUIS COUNTY, MISSISSIPPI, SCOTT, NEW MADRID, STODDARD, RIPLEY, GREENE",
+   "month": "2023-07, 2023-08, 2024-04 to 2024-06, 2025-04 to 2025-06",
+   "columns": "Table 9 TOTAL BENEFITS ISSUED and both averages",
+   "evidence": "Benefit per household: St Louis County 401.76 (Jun 2023), 439.21, 437.22, 408.50; St Louis City 347.68, 372.08, 369.73, 352.83. Mississippi 365.18 (Mar 2024), 416.91, 370.29. Scott 382.71 (Apr 2024), 428.05, 454.76, 391.52. New Madrid 393.50 (May 2024), 451.59, 378.84. Ripley 380.42, 439.02, 381.30. Stoddard 359.67 (Apr 2024), 385.38, 420.60, 363.49, and 394.03 in Apr 2025 between 354.16 and 351.76. Greene 412.27 in May 2025 between 383.60 and 385.43. St Louis City 402.39 in Jun 2025 between 380.91 and 382.55.",
+   "weight": "medium"
+  },
+  {
+   "what": "Applications fall sharply in nearly every county for one month and rebound; every count column is affected. A one-month low, not a trend. The report gives no reason.",
+   "unit": "STATEWIDE and nearly all counties",
+   "month": "2025-11",
+   "columns": "Table 8 all columns",
+   "evidence": "RECEIVED 43,224 (Oct), 32,875 (Nov), 45,585 (Dec); APPROVED 29,988, 21,490, 31,730; REJECTED 15,518, 10,317, 13,991. RECEIVED fell in 111 of 116 county-level rows. Without Jefferson the state fell from 41,819 to 28,139 (-33%), so the statewide -23.9% understates it.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two places climb in early 2023 while the state and their neighbours decline, so January-February 2023 look low for them.",
+   "unit": "ST FRANCOIS, ADAIR",
+   "month": "2023-01 to 2023-06",
+   "columns": "Table 9 HOUSEHOLDS, PERSONS, BENEFITS; Table 10",
+   "evidence": "Households Jan to May 2023: St Francois 5,130 to 5,623 (+9.6%), Adair 1,192 to 1,310 (+9.9%). Median county -2.0%, state -1.7%; Washington -0.4%, Iron -0.8%, Madison -4.0%.",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide step down in households with almost no change in children: the drop is almost wholly among adults 18-59, and it is broad across counties. A series read across this month mixes a break with trend; the files do not explain it.",
+   "unit": "STATEWIDE and most counties",
+   "month": "2023-10",
+   "columns": "Table 9 HOUSEHOLDS; Table 10 ADULTS AGE 18-59",
+   "evidence": "Households 332,154 to 322,638 (-2.9%, the largest monthly change in the files). Adults 18-59 219,459 to 206,959 (-5.7%; median county -5.5%). Children 272,814 to 272,709.",
+   "weight": "low"
+  },
+  {
+   "what": "Table 9 and Table 10 disagree by one person.",
+   "unit": "PHELPS and STATEWIDE",
+   "month": "2025-04",
+   "columns": "Table 9 PERSONS; Table 10 TOTAL PERSONS",
+   "evidence": "Phelps 4,754 v 4,755; statewide 652,427 v 652,428. Every other row and month agrees.",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide benefits differ by $2 between tables, and later reports repeat the Table 7 value.",
+   "unit": "STATEWIDE",
+   "month": "2023-09",
+   "columns": "TOTAL BENEFITS ISSUED",
+   "evidence": "Table 7 $127,327,145; Table 9 $127,327,143.",
+   "weight": "low"
+  },
+  {
+   "what": "Year or month typed wrongly in Table 7's comparison column headings. The figures beneath match the month that should have been named (apart from the errors listed separately).",
+   "unit": "STATEWIDE",
+   "month": "2024-04, 2024-07, 2025-01, 2025-05, 2025-09",
+   "columns": "Table 7 column headings",
+   "evidence": "Year-ago column headed 'Feb-2023' in April 2024 (should be Apr-2023), 'Jun-2023' in July 2024 (Jul-2023), 'May-2025' in May 2025 (May-2024), 'Sep-2025' in September 2025 (Sep-2024). January 2025 heads its prior months 'Dec-2025 Nov-2025' (Dec-2024, Nov-2024).",
+   "weight": "low"
+  },
+  {
+   "what": "The average-benefit rows in Table 7 slipped up a line, so the row labels are wrong. Use Table 9's averages.",
+   "unit": "STATEWIDE",
+   "month": "2025-04, 2025-12",
+   "columns": "Table 7 AVERAGE VALUE OF BENEFITS, PER HOUSEHOLD, PER PERSON",
+   "evidence": "April 2025: PER HOUSEHOLD $195.57 (the per-person value; $398.58 is on the heading line) and PER PERSON $195.94 (March's). December 2025: PER HOUSEHOLD $200.77, PER PERSON $202.26 (November's). Table 9: $398.58 / $195.57 and $406.49 / $200.77.",
+   "weight": "low"
+  },
+  {
+   "what": "116 local rows include one that is not a county: 'NOT AVAILABLE'. It is part of the statewide total and has nearly doubled, so counties alone do not add to the state.",
+   "unit": "NOT AVAILABLE",
+   "month": "2023-01 to 2026-05",
+   "columns": "Tables 8, 9 and 10",
+   "evidence": "Households 95 (Jan 2023) to 184 (May 2026); persons 260 to 464.",
+   "weight": "low"
+  },
+  {
+   "what": "Many county application cells are very small, and expedited counts are sometimes zero; month-to-month percentages there mean little. The report itself warns about bases under 100.",
+   "unit": "KNOX, WORTH, MERCER, PUTNAM, ATCHISON, HOLT, SCOTLAND and similar",
+   "month": "various",
+   "columns": "Table 8, chiefly EXPEDITED APPLICATIONS",
+   "evidence": "Expedited is 0 in 19 county-months, e.g. Worth 2023-02, 2023-10, 2024-04, 2025-11, 2026-05; Knox 2024-08, 2024-09, 2026-01, 2026-05; Mercer 2023-11, 2025-03, 2025-08.",
+   "weight": "low"
+  }
+ ]
+}

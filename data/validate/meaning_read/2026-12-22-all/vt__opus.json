@@ -1,0 +1,258 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "column 'Monthly Allotments' (dollars), under the title 'Households, Recipients and Benefits'",
+   "month_rule": "title 'Households, Recipients and Benefits By Vermont County for <Month Year>'; the month in the title is the question's month. The footer date (e.g. '11/16/2026' on the October 2026 file) is the preparation date, and the date or version number in the file name is not the data month.",
+   "fit": "exact",
+   "why": "The only dollar column. Caveats: the files call it allotments and do not say 'issued', and the footer says 'These figures are not fully reconciled with accounting totals', so it is not a final accounting figure. The earliest file is April 2023, after the emergency-allotment period named in the definition."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "column 'Households'",
+   "month_rule": "title 'Households, Recipients and Benefits By Vermont County for <Month Year>'; the month in the title is the question's month. The footer date (e.g. '11/16/2026' on the October 2026 file) is the preparation date, and the date or version number in the file name is not the data month.",
+   "fit": "exact",
+   "why": "The files give no further definition of a household."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column",
+   "month_rule": "title 'Households, Recipients and Benefits By Vermont County for <Month Year>'; the month in the title is the question's month. The footer date (e.g. '11/16/2026' on the October 2026 file) is the preparation date, and the date or version number in the file name is not the data month.",
+   "fit": "none",
+   "why": "No column counts households that had never received SNAP before. 'Households' counts all households in the month and must not be used in its place; no other column is close."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "column 'Recipients'",
+   "month_rule": "title 'Households, Recipients and Benefits By Vermont County for <Month Year>'; the month in the title is the question's month. The footer date (e.g. '11/16/2026' on the October 2026 file) is the preparation date, and the date or version number in the file name is not the data month.",
+   "fit": "exact",
+   "why": "The files give no further definition of a recipient."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "column 'Children Under 18'",
+   "month_rule": "title 'Households, Recipients and Benefits By Vermont County for <Month Year>'; the month in the title is the question's month. The footer date (e.g. '11/16/2026' on the October 2026 file) is the preparation date, and the date or version number in the file name is not the data month.",
+   "fit": "exact",
+   "why": "The heading states the age limit in the definition. It is a subset of Recipients, not an addition to it."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 34,
+   "where": "page 1, row 'UNKNOWN COUNTY', column 'Children Under 18'"
+  },
+  {
+   "id": "q002",
+   "value": 4197,
+   "where": "page 1, row 'ORLEANS COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q003",
+   "value": 5302,
+   "where": "page 1, row 'WINDHAM COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q004",
+   "value": 7625,
+   "where": "page 1, row 'RUTLAND COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q005",
+   "value": 1498,
+   "where": "page 1, row 'ADDISON COUNTY', column 'Households'"
+  },
+  {
+   "id": "q006",
+   "value": 1026463,
+   "where": "page 1, row 'FRANKLIN COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q007",
+   "value": 700816,
+   "where": "page 1, row 'CALEDONIA COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q008",
+   "value": 23972,
+   "where": "page 1, row 'UNKNOWN COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q009",
+   "value": 1150259,
+   "where": "page 1, row 'WINDHAM COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q010",
+   "value": 1003029,
+   "where": "page 1, row 'WINDSOR COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q011",
+   "value": 1987,
+   "where": "page 1, row 'RUTLAND COUNTY', column 'Children Under 18'"
+  },
+  {
+   "id": "q012",
+   "value": 136,
+   "where": "page 1, row 'UNKNOWN COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q013",
+   "value": null,
+   "where": "Not printed: page 1's only columns are Households, Recipients, Children Under 18, Monthly Allotments and Allotments Percentage; nothing separates households new to SNAP"
+  },
+  {
+   "id": "q014",
+   "value": 1347,
+   "where": "page 1, row 'WINDSOR COUNTY', column 'Children Under 18'"
+  },
+  {
+   "id": "q015",
+   "value": 4840,
+   "where": "page 1, row 'BENNINGTON COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q016",
+   "value": 538,
+   "where": "page 1, row 'ESSEX COUNTY', column 'Households'"
+  },
+  {
+   "id": "q017",
+   "value": 258,
+   "where": "page 1, row 'GRAND ISLE COUNTY', column 'Children Under 18'"
+  },
+  {
+   "id": "q018",
+   "value": 2355,
+   "where": "page 1, row 'ORLEANS COUNTY', column 'Households'"
+  },
+  {
+   "id": "q019",
+   "value": 887,
+   "where": "page 1, row 'ESSEX COUNTY', column 'Recipients'"
+  },
+  {
+   "id": "q020",
+   "value": 2991,
+   "where": "page 1, row 'BENNINGTON COUNTY', column 'Households'"
+  },
+  {
+   "id": "q021",
+   "value": 384703,
+   "where": "page 1, row 'LAMOILLE COUNTY', column 'Monthly Allotments'"
+  },
+  {
+   "id": "q022",
+   "value": 113,
+   "where": "page 1, row 'UNKNOWN COUNTY', column 'Households'"
+  },
+  {
+   "id": "q023",
+   "value": 3077,
+   "where": "page 1, row 'WINDSOR COUNTY', column 'Households'"
+  },
+  {
+   "id": "q024",
+   "value": null,
+   "where": "Not printed: page 1's only columns are Households, Recipients, Children Under 18, Monthly Allotments and Allotments Percentage; nothing separates households new to SNAP"
+  },
+  {
+   "id": "q025",
+   "value": 1631,
+   "where": "page 1, row 'WINDHAM COUNTY', column 'Children Under 18'"
+  },
+  {
+   "id": "q026",
+   "value": 17145,
+   "where": "page 1, row 'State Total', column 'Children Under 18'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "No file counts households receiving SNAP for the first time, so households_first_time cannot be filled from this source.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Households",
+   "evidence": "The five headings in all 18 files are Households, Recipients, Children Under 18, Monthly Allotments, Allotments Percentage.",
+   "weight": "high"
+  },
+  {
+   "what": "The files are not a continuous monthly series: 25 of the 43 months from April 2023 to October 2026 are missing. Before December 2025 neighbouring files are two to seventeen months apart, except December 2024 to January 2025.",
+   "unit": "all",
+   "month": "2023-05, 2023-06, 2023-07, 2023-08, 2023-09, 2023-10, 2023-11, 2023-12, 2024-01, 2024-02, 2024-03, 2024-04, 2024-05, 2024-06, 2024-07, 2024-08, 2024-10, 2024-11, 2025-02, 2025-03, 2025-05, 2025-06, 2025-08, 2025-10, 2025-11",
+   "columns": "all",
+   "evidence": "Months present: 2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-09, 2025-12, 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits rise about 5% in one month in nearly every county while households and recipients hardly move. The files do not explain it. The timing fits the annual October benefit adjustment, but that is an inference; it should not be read as caseload growth.",
+   "unit": "all counties; UNKNOWN COUNTY is the exception",
+   "month": "2026-10",
+   "columns": "Monthly Allotments",
+   "evidence": "State Total 2026-09 to 2026-10: allotments $11,443,080 to $12,006,504 (+4.9%), households 36492 to 36606 (+0.3%), recipients 58626 to 58770 (+0.2%); per household $313.6 to $328.0. The 14 named counties rise 3.4% (Grand Isle) to 6.9% (Lamoille); UNKNOWN falls 3.7%. No such step shows between 2025-09 and 2025-12 ($319.3 to $320.1 per household).",
+   "weight": "medium"
+  },
+  {
+   "what": "Households, recipients and allotments drop in one month in all 14 named counties, far more than in the months on either side. Children fall less than adults. The files give no reason, so it could be a real change or a processing change.",
+   "unit": "all named counties",
+   "month": "2026-03",
+   "columns": "Households, Recipients, Children Under 18, Monthly Allotments",
+   "evidence": "State Total 2026-02 to 2026-03: households 37782 to 36768 (-2.7%), recipients 61039 to 59305 (-2.8%), children 17397 to 17145 (-1.4%), other recipients 43642 to 42160 (-3.4%), allotments -3.3%. County household changes run from -1.8% to -4.9%. The month before was 0.0% and the month after -0.5% for households.",
+   "weight": "medium"
+  },
+  {
+   "what": "A row 'UNKNOWN COUNTY' appears in every file without explanation, presumably cases with no county recorded. It is included in State Total, so the 14 named counties do not add to the state. It is small and erratic, and its changes should not be read as a trend.",
+   "unit": "UNKNOWN COUNTY",
+   "month": "all",
+   "columns": "Households, Recipients, Children Under 18, Monthly Allotments",
+   "evidence": "Households range 65 to 113, recipients 89 to 220 (0.15% to 0.34% of the state). Children: 31 in 2025-04, 84 in 2025-07, 45 in 2025-09; 17 in 2026-01, 35 in 2026-02; 64 in 2026-09, 34 in 2026-10.",
+   "weight": "medium"
+  },
+  {
+   "what": "The publisher says the figures are not final accounting numbers. No file shows a later revision of a month, so the size of any correction is unknown.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Monthly Allotments",
+   "evidence": "Every footer: 'These figures are not fully reconciled with accounting totals.' Each month appears in one file only, prepared 16 to 23 days after the month ended.",
+   "weight": "medium"
+  },
+  {
+   "what": "File names do not give the data month. Collection dates run one to two months later than the month reported, 'version-NN' is not a month, and one file has no date at all. Use the title.",
+   "unit": "all",
+   "month": "all",
+   "columns": "all",
+   "evidence": "20250207135654 is December 2024; 20250321081715 is January 2025; 20251031190501 is September 2025; version-43.0 is December 2025; 3SqVT-County.pdf is October 2026. The embedded document title (e.g. '2026-10.docx') agrees with the printed month in all 18.",
+   "weight": "low"
+  },
+  {
+   "what": "Allotments Percentage is rounded to whole percents, so the printed parts do not add to the printed 100% and UNKNOWN COUNTY shows 0% although it has allotments. Shares should be computed from the dollars.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Allotments Percentage",
+   "evidence": "Printed county percentages add to 98% in 2024-12 and 2025-01 and to 99% in the other 16 files; each agrees with its dollars after rounding. The other four columns add exactly to State Total in all 18 files.",
+   "weight": "low"
+  },
+  {
+   "what": "Small counties move sharply in the children column, so one month's change there is weak evidence.",
+   "unit": "ESSEX COUNTY, GRAND ISLE COUNTY",
+   "month": "several",
+   "columns": "Children Under 18",
+   "evidence": "Essex: 332 in 2025-01, 287 in 2025-04 (-13.6%, state -3.2%); 203 in 2026-09, 216 in 2026-10 (+6.4%, state +0.2%). Grand Isle: 251 in 2025-09, 268 in 2025-12 (+6.8%, state -4.5%); 235 in 2026-07, 249 in 2026-08 (+6.0%, state -0.2%).",
+   "weight": "low"
+  },
+  {
+   "what": "One county repeats two figures in consecutive months. The other columns change, so this looks like coincidence and not a copied row; it is the only case of two or more matching columns.",
+   "unit": "LAMOILLE COUNTY",
+   "month": "2026-05, 2026-06",
+   "columns": "Recipients, Children Under 18",
+   "evidence": "Recipients 1999 and children 577 in both months; households 1240 then 1235, allotments $382,099 then $383,029.",
+   "weight": "low"
+  }
+ ]
+}

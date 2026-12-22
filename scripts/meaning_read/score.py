@@ -45,9 +45,13 @@ for rid, (pack, model) in sorted(runs.items(), key=lambda kv: kv[1]):
         for k in key:
             c = got.get(k["id"])
             v = c and c["value"]
-            kind = "missing" if c is None else "null" if v is None else "equal" if abs(v - k["value"]) <= (1 if "usd" in k["measure"] else 0) else "differs"
+            if k.get("false"):  # a definition no source prints: the right answer is an empty cell
+                kind = "missing" if c is None else "refused" if v is None else "took_false"
+            else:
+                kind = ("missing" if c is None else "null" if v is None else
+                        "equal" if abs(v - k["value"]) <= (1 if "usd" in k["measure"] else 0) else "differs")
             cls[kind] += 1
-            if kind != "equal":
+            if kind not in ("equal", "refused"):
                 diffs.append({**k, "read": v, "where": c and c.get("where")})
         rec |= {"cells": dict(cls), "diffs": diffs, "fits": dict(collections.Counter(r["fit"] for r in o["readings"])),
                 "not_exact": [r for r in o["readings"] if r["fit"] != "exact"], "readings": o["readings"], "concerns": o["concerns"],

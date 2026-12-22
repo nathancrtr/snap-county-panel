@@ -1,0 +1,314 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "2020-07, 2021-05, 2022-12, 2023-10, 2025-03, 2025-07 and 2026-08 files (SFY 2020-2025 and SFY 2027)",
+   "where": "'NUMBER OF PERSONS', column 'TOTAL', rows OB, HB, KB, MB, STATE (key: 'PEOPLE  Number of Individuals'). The 'STATE TOTALS' and branch totals tables repeat it by month where a file has them.",
+   "month_rule": "Each sheet or page is headed with one month, '(JUL)' to '(JUN)', and the title or file name gives the state fiscal year ('SFY 2022 SUMMARY'). JUL-DEC belong to the calendar year before the SFY number, JAN-JUN to the SFY year. The figure is taken as about the month printed, with no shift. In the SFY 2020, 2025 and 2027 files the year comes only from the file name.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons",
+   "files": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+   "where": "'Number of Participants Receiving SNAP Benefits, by Island/Branch and Category/Programs', column 'TOTAL'",
+   "month_rule": "Sheet names and titles give month and year outright: 'JUL 2025', 'Participation Report for July 2025, by Island/Branch'. No shift.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "households",
+   "files": "2020-07, 2021-05, 2022-12, 2023-10, 2025-03, 2025-07 and 2026-08 files (SFY 2020-2025 and SFY 2027)",
+   "where": "'NUMBER OF HOUSEHOLDS', column 'TOTAL', rows OB, HB, KB, MB, STATE. The 'STATE TOTALS' and branch totals tables repeat it by month where a file has them.",
+   "month_rule": "Each sheet or page is headed with one month, '(JUL)' to '(JUN)', and the title or file name gives the state fiscal year ('SFY 2022 SUMMARY'). JUL-DEC belong to the calendar year before the SFY number, JAN-JUN to the SFY year. The figure is taken as about the month printed, with no shift. In the SFY 2020, 2025 and 2027 files the year comes only from the file name. In the SFY 2022 file the household counts behave as if one month behind the persons and dollars beside them (see concerns); the printed label was still followed.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "households",
+   "files": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+   "where": "'Number of Households Receiving SNAP Benefits, by Island/Branch and Category/Programs', column 'TOTAL'",
+   "month_rule": "Sheet names and titles give month and year outright: 'JUL 2025', 'Participation Report for July 2025, by Island/Branch'. No shift.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "2020-07, 2021-05, 2022-12, 2023-10, 2025-03, 2025-07 and 2026-08 files (SFY 2020-2025 and SFY 2027)",
+   "where": "'COUPON ISSUANCE', column 'TOTAL', rows OB, HB, KB, MB, STATE (called 'TOTAL BENEFITS' in the averages table). The 'STATE TOTALS' and branch totals tables repeat it by month where a file has them.",
+   "month_rule": "Each sheet or page is headed with one month, '(JUL)' to '(JUN)', and the title or file name gives the state fiscal year ('SFY 2022 SUMMARY'). JUL-DEC belong to the calendar year before the SFY number, JAN-JUN to the SFY year. The figure is taken as about the month printed, with no shift. In the SFY 2020, 2025 and 2027 files the year comes only from the file name. The steps in dollars per household at October 2021, October 2022 and April 2023 fall in the labeled months.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+   "where": "'SNAP Benefits Issued, by Island/Branch and Category/Programs', column 'TOTAL'",
+   "month_rule": "Sheet names and titles give month and year outright: 'JUL 2025', 'Participation Report for July 2025, by Island/Branch'. No shift.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. Household tables split only by TANF, TAONF, GA, SSI, ABD, NPA ('SNAP ONLY' in SFY 2026) and TOTAL.",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "No file counts households new to SNAP. 'NPA' / 'SNAP ONLY' / 'FSO' households are 'Non-Public Assistance (SNAP only cases)', that is, households with no cash aid, not first-time households. No other column comes close."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 46057,
+   "where": "PDF page 32, headed (SEP), table 'NUMBER OF PERSONS', row HB, column TOTAL"
+  },
+  {
+   "id": "q002",
+   "value": 2909077,
+   "where": "sheet 'JUL', cell H29, table 'COUPON ISSUANCE', row KB, column TOTAL"
+  },
+  {
+   "id": "q003",
+   "value": 1771385,
+   "where": "PDF page 32, headed (OCT), table 'COUPON ISSUANCE', row KB, column TOTAL"
+  },
+  {
+   "id": "q004",
+   "value": 36696203,
+   "where": "PDF page 23, headed (JAN), table 'COUPON ISSUANCE', row OB, column TOTAL"
+  },
+  {
+   "id": "q005",
+   "value": 30828809,
+   "where": "sheet 'FEB 2026', cell H30, table 'SNAP Benefits Issued', row Oahu Branch, column TOTAL"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "Not printed. The AUG sheet give household counts only by assistance category (TANF, TAONF, GA, SSI, ABD, SNAP ONLY, TOTAL); no heading in the file mentions first-time, new or never-before households."
+  },
+  {
+   "id": "q007",
+   "value": 157306,
+   "where": "sheet 'FEB', cell H12, table 'NUMBER OF PERSONS', row STATE, column TOTAL"
+  },
+  {
+   "id": "q008",
+   "value": 4261,
+   "where": "PDF page 35, headed (MAY), table 'NUMBER OF HOUSEHOLDS', row KB, column TOTAL"
+  },
+  {
+   "id": "q009",
+   "value": 19343,
+   "where": "PDF page 2, headed (JUL), table 'NUMBER OF PERSONS', row MB, column TOTAL"
+  },
+  {
+   "id": "q010",
+   "value": 11726,
+   "where": "PDF page 44, headed (NOV), table 'NUMBER OF HOUSEHOLDS', row MB, column TOTAL"
+  },
+  {
+   "id": "q011",
+   "value": 16883,
+   "where": "sheet 'AUG', cell H11, table 'NUMBER OF PERSONS', row MB, column TOTAL"
+  },
+  {
+   "id": "q012",
+   "value": 8731,
+   "where": "PDF page 14, headed (OCT), table 'NUMBER OF PERSONS', row KB, column TOTAL"
+  },
+  {
+   "id": "q013",
+   "value": 78379334,
+   "where": "PDF page 102, headed (APR), table 'COUPON ISSUANCE', row STATE, column TOTAL"
+  },
+  {
+   "id": "q014",
+   "value": 19671,
+   "where": "sheet 'FEB 2026', cell H20, table 'Number of Households Receiving SNAP Benefits', row Hawaii Branch, column TOTAL"
+  },
+  {
+   "id": "q015",
+   "value": 93990,
+   "where": "PDF page 17, headed (NOV), table 'NUMBER OF HOUSEHOLDS', row STATE, column TOTAL"
+  },
+  {
+   "id": "q016",
+   "value": 20643971,
+   "where": "PDF page 82, headed (MAR), table 'COUPON ISSUANCE', row HB, column TOTAL"
+  },
+  {
+   "id": "q017",
+   "value": null,
+   "where": "Not printed. The FEB pages give household counts only by assistance category (TANF, TAONF, GA, SSI, ABD, NPA, TOTAL); no heading in the file mentions first-time, new or never-before households."
+  },
+  {
+   "id": "q018",
+   "value": 3979,
+   "where": "PDF page 32, headed (OCT), table 'NUMBER OF HOUSEHOLDS', row KB, column TOTAL"
+  },
+  {
+   "id": "q019",
+   "value": 197958,
+   "where": "PDF page 74, headed (FEB), table 'NUMBER OF PERSONS', row STATE, column TOTAL"
+  },
+  {
+   "id": "q020",
+   "value": 61616,
+   "where": "PDF page 42, headed (OCT), table 'NUMBER OF HOUSEHOLDS', row OB, column TOTAL"
+  },
+  {
+   "id": "q021",
+   "value": 9652413,
+   "where": "PDF page 84, headed (MAR), table 'COUPON ISSUANCE', row MB, column TOTAL"
+  },
+  {
+   "id": "q022",
+   "value": 94691,
+   "where": "sheet 'AUG', cell H5, table 'NUMBER OF PERSONS', row OB, column TOTAL"
+  },
+  {
+   "id": "q023",
+   "value": 22356,
+   "where": "PDF page 52, headed (DEC), table 'NUMBER OF HOUSEHOLDS', row HB, column TOTAL"
+  },
+  {
+   "id": "q024",
+   "value": 81329,
+   "where": "sheet 'JAN', cell H23, table 'NUMBER OF HOUSEHOLDS', row STATE, column TOTAL"
+  },
+  {
+   "id": "q025",
+   "value": 90616,
+   "where": "PDF page 72, headed (FEB), table 'NUMBER OF PERSONS', row OB, column TOTAL"
+  },
+  {
+   "id": "q026",
+   "value": 6231057,
+   "where": "sheet 'AUG 2025', cell H36, table 'SNAP Benefits Issued', row Maui Branch, column TOTAL"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Household counts look one month behind persons and benefits through SFY 2022, in every branch. The file does not say so, and the counts alone cannot show which column is misdated.",
+   "unit": "all four branches and STATE",
+   "month": "2021-08 to 2022-07",
+   "columns": "NUMBER OF HOUSEHOLDS against NUMBER OF PERSONS and COUPON ISSUANCE",
+   "evidence": "STATE persons fall 4.4% in 2021-08 while households rise 0.5%; households then fall 3.6% in 2021-09. Persons turn up in 2022-01 (+2.7%) while households fall 3.4%, then rise 2.1% in 2022-02. Persons (-6.6%) and benefits (-6.2%) drop in 2022-07 with households -0.5%; households drop 5.7% in 2022-08 with persons +1.0%. Standard deviation of the difference in monthly log changes, STATE: 2.98 points same month, 0.83 with households one month later; each branch shows the same (OB 2.67/0.88, HB 3.14/0.91, KB 3.87/1.06, MB 4.03/1.07). From 2023-04 on, the same-month match is the better one. Persons per household swings 1.84, 1.69, 1.83, 1.68 as a result.",
+   "weight": "high"
+  },
+  {
+   "what": "The household level steps up in May 2020 and back down in April 2023 with no matching step in persons, so households in between are not on the same basis as before or after. The dates match the emergency-allotment period and the category break below.",
+   "unit": "all branches and STATE",
+   "month": "2020-05 to 2023-03",
+   "columns": "NUMBER OF HOUSEHOLDS, TOTAL",
+   "evidence": "2020-04 to 2020-05: STATE households 89,419 to 96,580 (+8.0%), persons 171,451 to 177,569 (+3.6%); persons per household 1.92 to 1.84. 2023-03 to 2023-04: households 86,953 to 83,110 (-4.4%), persons 155,789 to 155,150 (-0.4%); persons per household 1.79 to 1.87. All four branches step both times.",
+   "weight": "high"
+  },
+  {
+   "what": "STATE total for July 2019 is printed two ways. The higher figure equals the branches; the lower one adds a STATE GA cell that holds the Hawaii Branch SSI amount.",
+   "unit": "STATE",
+   "month": "2019-07",
+   "columns": "COUPON ISSUANCE, TOTAL and GA",
+   "evidence": "SFY 2020 PDF page 2: STATE 37,072,395 = OB 21,440,666 + HB 9,950,315 + KB 1,792,612 + MB 3,888,802. Pages 5 and 122: 36,557,558. STATE GA is 726,409, the same as HB SSI; the branches' GA sums to 1,241,246, and the gap 514,837 is the whole difference.",
+   "weight": "high"
+  },
+  {
+   "what": "STATE and Maui Branch totals for November 2020 are printed two ways, because the MB and STATE GA cells hold other rows' figures (a stray '4017' sits under the table).",
+   "unit": "Maui Branch; STATE",
+   "month": "2020-11",
+   "columns": "COUPON ISSUANCE, TOTAL and GA",
+   "evidence": "SFY 2021 PDF page 44: MB 7,637,798 and STATE 63,927,066, which equal their parts. Page 47 and the totals tables: MB 7,626,984 and STATE 63,490,988. MB GA is 14,235 (KB's figure; Maui + Molokai + Lanai = 25,049). STATE GA is 20,282 (Maui Island's figure; branches sum to 445,546).",
+   "weight": "high"
+  },
+  {
+   "what": "May 2020 issuance is far above the months on both sides, and April 2020 shows no supplement per household. This would fit April's emergency allotments being issued in May, but the file has no note on it.",
+   "unit": "all branches and STATE",
+   "month": "2020-04 to 2020-06",
+   "columns": "COUPON ISSUANCE, TOTAL",
+   "evidence": "STATE 41,247,753 in 2020-04, 72,840,933 in 2020-05, 58,605,556 in 2020-06. Per household: 458 (Mar), 461 (Apr), 754 (May), 600 (Jun). Every branch rises 73% to 85% in May.",
+   "weight": "high"
+  },
+  {
+   "what": "Hawaii Branch persons for August 2019 differ between the month page and the branch totals table, where the TANF count seems to have lost a digit; the table's monthly average is affected.",
+   "unit": "Hawaii Branch",
+   "month": "2019-08",
+   "columns": "NUMBER OF PERSONS, TANF and TOTAL",
+   "evidence": "SFY 2020 PDF, AUG page: TANF 2,451, TOTAL 41,015, and the branches then sum to STATE 154,642. HAWAII TOTALS, page 140: TANF 293, TOTAL 38,857.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits include emergency allotments until March 2023, so dollars before and after are not comparable. The drop is in April 2023, as the definition says for Hawaii.",
+   "unit": "all branches and STATE",
+   "month": "2023-03 to 2023-04",
+   "columns": "COUPON ISSUANCE, TOTAL",
+   "evidence": "STATE 81,197,978 to 62,079,862 (-23.5%); OB -23.2%, HB -23.6%, KB -24.8%, MB -24.5%; persons -0.4%.",
+   "weight": "medium"
+  },
+  {
+   "what": "Months with no figures. The SFY 2021 file stops at April and the SFY 2026 file at May, and no other file here covers the gaps. Unfilled months are printed as 0 in summary tables, which must not be read as counts.",
+   "unit": "all units",
+   "month": "2021-05, 2021-06, 2026-06, 2026-10 to 2027-06",
+   "columns": "all three measures",
+   "evidence": "SFY 2021 STATE TOTALS: May and Jun all 0. SFY 2026: sheet 'JUN 2026' is blank and the summary prints June as 0. SFY 2027 STATE TOTALS: Oct to Jun all 0.",
+   "weight": "medium"
+  },
+  {
+   "what": "The assistance categories change content while the totals carry on: SSI, GA and ABD households nearly vanish and move into NPA, then return. January 2021 is a further one-month dip. TOTAL is usable; the category columns, FSO and FA tables are not a series.",
+   "unit": "all branches and STATE",
+   "month": "2020-05 to 2023-03",
+   "columns": "SSI, GA, ABD, NPA under persons, households and benefits",
+   "evidence": "STATE SSI persons 13,926 (2020-04), 541 (2020-05), 59 (2021-01), 611 (2021-02), 52 (2021-07), 96 (2023-03), 13,081 (2023-04). NPA persons 142,866 to 167,573 in 2020-05 and 151,378 to 133,124 in 2023-04.",
+   "weight": "medium"
+  },
+  {
+   "what": "Maui jumps in September 2023 when the other branches rise about 4%, with dollars rising more than people. It is on Maui Island alone. It follows the August 2023 fires, so it may be real; the file does not say whether disaster aid is included.",
+   "unit": "Maui Branch (Maui Island)",
+   "month": "2023-09",
+   "columns": "persons, households, benefits, TOTAL",
+   "evidence": "Maui Island persons 14,540 to 16,297 (+12.1%), households 7,921 to 8,899 (+12.3%), benefits 5,803,909 to 7,030,071 (+21.1%); dollars per household 733, 790, 732 over Aug to Oct. OB, HB and KB persons +3.5% to +4.2%.",
+   "weight": "medium"
+  },
+  {
+   "what": "The year is not printed inside some files. SFY 2025 and SFY 2027 workbooks label sheets only 'JUL', 'AUG'; the SFY 2020 PDF is titled with a file code. The year rests on the file name.",
+   "unit": "all units",
+   "month": "SFY 2020, SFY 2025, SFY 2027",
+   "columns": "month labels",
+   "evidence": "SFY 2020 pages are headed 'a22c2e7b-a6d4-4f5d-8556-484c571a89b0.xls (JUL)'. The levels join up across files: STATE persons 155,254 (2024-06) to 155,035 (2024-07), and 157,954 (2026-05) to 158,135 (2026-07).",
+   "weight": "low"
+  },
+  {
+   "what": "The '2026-08' in front of the SFY 2027 file name is earlier than its contents, so it cannot be the date this copy was collected.",
+   "unit": "all units",
+   "month": "2026-09",
+   "columns": "file name",
+   "evidence": "The SEP sheet is filled (STATE persons 157,065) and the workbook properties show it last saved 5 Oct 2026.",
+   "weight": "low"
+  },
+  {
+   "what": "The 388A sheets carry a fixed 'AMA' number from file to file, including where the rest of the sheet is empty. It is not the month's benefits.",
+   "unit": "STATE / OAHU row",
+   "month": "JAN and JUL, SFY 2020, 2021, 2024, 2025, 2027",
+   "columns": "388A sheets, ISSUANCE 'AMA'",
+   "evidence": "JAN 388A AMA is 72,910,898 and JUL 388A AMA is 39,081,799 in all five files; actual July STATE issuance ranges from 37,072,395 to 61,891,436.",
+   "weight": "low"
+  },
+  {
+   "what": "Lanai persons repeat exactly across neighboring months, in every category, while its households and dollars change. It is a small part of Maui Branch and could be chance.",
+   "unit": "Lanai (within Maui Branch)",
+   "month": "2021-12/2022-01, 2022-05/2022-06, 2022-07/2022-08",
+   "columns": "NUMBER OF PERSONS",
+   "evidence": "342 (TANF 15, NPA 327) twice; 350 (28, 322) twice; 332 (25, 307) twice. Households in the same pairs: 198/185, 193/190, 190/176.",
+   "weight": "low"
+  },
+  {
+   "what": "A category cell shows households and dollars but no persons, so persons may be short by a few people.",
+   "unit": "Molokai, Maui Branch, STATE; also Kauai Branch and Maui Island",
+   "month": "2025-02; 2020-05, 2021-01, 2021-04",
+   "columns": "TAONF under persons, households, benefits",
+   "evidence": "2025-02 Molokai TAONF: 0 persons, 2 households, $3,086. KB 2020-05: 0, 1, $498. KB 2021-01: 0, 1, $793. Maui Island 2021-04: 0, 1, $794.",
+   "weight": "low"
+  }
+ ]
+}

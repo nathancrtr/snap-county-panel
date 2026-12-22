@@ -1,0 +1,264 @@
+[
+ {
+  "file": "2025-07_July_2025_Participation_Report.xls",
+  "unit": "Bristol City",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 4359,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2024-10_Oct_2024_Participation_Report.xls",
+  "unit": "Loudoun County",
+  "month": "2024-10",
+  "measure": "benefits_usd",
+  "value": 2396917,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2026-02_Feb_2026_Participation_Report.xls",
+  "unit": "Culpeper County",
+  "month": "2026-02",
+  "measure": "persons",
+  "value": 3959,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "20230622212414_April_2023_Participation_Report.xls",
+  "unit": "Buena Vista City",
+  "month": "2023-04",
+  "measure": "households",
+  "value": 536,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2026-11_Nov_2026_Participation_Report.xls",
+  "unit": "Page County",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 1250,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2024-12_Dec_2024-Participation_Report.xls",
+  "unit": "Dickenson County",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 1719,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2024-07_July_2024_Participation_Report.xls",
+  "unit": "Accomack County",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 5656,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2024-11_Nov_2024_Participation_Report.xls",
+  "unit": "Emporia City",
+  "month": "2024-11",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q008"
+ },
+ {
+  "file": "20240218055401_June_2023_Participation_Report.xls",
+  "unit": "Washington County",
+  "month": "2023-06",
+  "measure": "persons",
+  "value": 7461,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "20230726144641_May_2023_Participation_Report.xls",
+  "unit": "Rockingham County",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 5824,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-10_Oct_2026_Participation_Report.xls",
+  "unit": "Hanover County",
+  "month": "2026-10",
+  "measure": "persons",
+  "value": 5226,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2025-11_Nov_2025_Participation_Report.xls",
+  "unit": "Colonial Heights City",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 511909,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2025-08_Aug_2025_Participation_Report.xls",
+  "unit": "Amherst County",
+  "month": "2025-08",
+  "measure": "benefits_usd",
+  "value": 583101,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "20240218055535_Sept_2023_Participation_Report.xls",
+  "unit": "Fauquier County",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 1764,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-04_Apr_2025_Participation_Report.xls",
+  "unit": "Lee County",
+  "month": "2025-04",
+  "measure": "benefits_usd",
+  "value": 850232,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2026-02_Feb_2026_Participation_Report.xls",
+  "unit": "Fairfax City",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 575,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "20230509071226_Mar_2023_Report.xls",
+  "unit": "Washington County",
+  "month": "2023-03",
+  "measure": "benefits_usd",
+  "value": 1184195,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2025-06_June_2025_Participation_Report.xls",
+  "unit": "Rockbridge County",
+  "month": "2025-06",
+  "measure": "households",
+  "value": 1240,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "20240218055508_Nov_2023_Participation_Report.xls",
+  "unit": "Russell County",
+  "month": "2023-11",
+  "measure": "benefits_usd",
+  "value": 875893,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2024-05_May_2024_Participation_Report.xls",
+  "unit": "Smyth County",
+  "month": "2024-05",
+  "measure": "benefits_usd",
+  "value": 1006647,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2024-02_Feb_2024_Participation_Report.xls",
+  "unit": "Poquoson City",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 491,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "20240218055433_Dec_2023_Participation_Report.xls",
+  "unit": "Albemarle County",
+  "month": "2023-12",
+  "measure": "households",
+  "value": 3149,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2025-04_Apr_2025_Participation_Report.xls",
+  "unit": "Alleghany County",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 2409,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2026-07_July_2026_Participation_Report.xls",
+  "unit": "Northampton County",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 279480,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2026-07_July_2026_Participation_Report.xls",
+  "unit": "Northampton County",
+  "month": "2026-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q025"
+ },
+ {
+  "file": "2024-11_Nov_2024_Participation_Report.xls",
+  "unit": "Emporia City",
+  "month": "2024-11",
+  "measure": "households",
+  "value": 1002,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

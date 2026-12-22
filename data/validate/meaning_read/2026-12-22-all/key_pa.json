@@ -1,0 +1,266 @@
+[
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Venango",
+  "month": "2024-07",
+  "measure": "benefits_usd",
+  "value": 1605391,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Tioga",
+  "month": "2023-02",
+  "measure": "persons",
+  "value": 6262,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Carbon",
+  "month": "2025-01",
+  "measure": "persons",
+  "value": 10313,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Carbon",
+  "month": "2023-09",
+  "measure": "benefits_usd",
+  "value": 1482120,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Lycoming",
+  "month": "2023-04",
+  "measure": "persons",
+  "value": 17996,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Potter",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 2246,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Lehigh",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 61724,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Montour",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 284754,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Statewide",
+  "month": "2025-03",
+  "measure": "benefits_usd",
+  "value": 357584575,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Wyoming",
+  "month": "2025-12",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q010"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Northumberland",
+  "month": "2026-10",
+  "measure": "benefits_usd",
+  "value": 2861003,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Cambria",
+  "month": "2024-10",
+  "measure": "persons",
+  "value": 26040,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Adams",
+  "month": "2024-07",
+  "measure": "persons",
+  "value": 9173,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Westmoreland",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 12863694,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Berks",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 65211,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Lancaster",
+  "month": "2024-11",
+  "measure": "benefits_usd",
+  "value": 10130011,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "York",
+  "month": "2026-06",
+  "measure": "benefits_usd",
+  "value": 9249168,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Greene",
+  "month": "2026-11",
+  "measure": "persons",
+  "value": 6003,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Clarion",
+  "month": "2023-10",
+  "measure": "persons",
+  "value": 5423,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Huntingdon",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 850088,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Crawford",
+  "month": "2025-05",
+  "measure": "benefits_usd",
+  "value": 2108893,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Crawford",
+  "month": "2025-08",
+  "measure": "persons",
+  "value": 12709,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Lawrence",
+  "month": "2024-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q023"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Bedford",
+  "month": "2023-05",
+  "measure": "benefits_usd",
+  "value": 988114,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Wyoming",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 3813,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "kd9x-cq7y.csv",
+  "unit": "Lawrence",
+  "month": "2024-04",
+  "measure": "benefits_usd",
+  "value": 2926585,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

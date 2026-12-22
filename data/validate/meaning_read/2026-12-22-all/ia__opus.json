@@ -1,0 +1,266 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "column 'allotments'",
+   "month_rule": "report_month (first of the month, repeated in report_period_label and record_id) is the month the figure is about; no shift. The metadata says reports were moved from the 1st to the 17th from January 2017 'to better capture Food Assistance households that received benefits for the prior month', i.e. the run follows the month reported; the latest month, 2026-11, sits in a file updated 2026-12-21. The data agree: allotments per recipient change in the months policy changed (2013-11 down 6.9%, 2020-04 up 60%, 2021-01 up 14%, 2022-04 down 42%), in all 99 counties at once.",
+   "fit": "exact",
+   "why": "No data dictionary defines 'allotments'; the metadata calls it 'cash assistance provided through the Food Assistance Program'. Whole dollars. It includes emergency allotments (2020-04 to 2022-03) and appears to include one-off extra issuance in August 2020. The file does not say whether returned or expunged benefits are taken out. No other column is in dollars."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "column 'households'",
+   "month_rule": "report_month (first of the month, repeated in report_period_label and record_id) is the month the figure is about; no shift. The metadata says reports were moved from the 1st to the 17th from January 2017 'to better capture Food Assistance households that received benefits for the prior month', i.e. the run follows the month reported; the latest month, 2026-11, sits in a file updated 2026-12-21. The data agree: allotments per recipient change in the months policy changed (2013-11 down 6.9%, 2020-04 up 60%, 2021-01 up 14%, 2022-04 down 42%), in all 99 counties at once.",
+   "fit": "exact",
+   "why": "Metadata: 'number of households, recipients and cash assistance provided through the Food Assistance Program'. The FA/FIP, FA/Medical Assistance, FA/hawk-i and FA Only categories it describes are not in the file, so this is the all-household count. Before January 2017 the publisher says some cases were missed."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "column 'recipients'",
+   "month_rule": "report_month (first of the month, repeated in report_period_label and record_id) is the month the figure is about; no shift. The metadata says reports were moved from the 1st to the 17th from January 2017 'to better capture Food Assistance households that received benefits for the prior month', i.e. the run follows the month reported; the latest month, 2026-11, sits in a file updated 2026-12-21. The data agree: allotments per recipient change in the months policy changed (2013-11 down 6.9%, 2020-04 up 60%, 2021-01 up 14%, 2022-04 down 42%), in all 99 counties at once.",
+   "fit": "exact",
+   "why": "Metadata: 'number of ... recipients'. Before January 2017 the publisher says some cases were missed."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column; the measure columns are households, recipients, allotments",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in the file or metadata counts households new to SNAP. 'households' is every household receiving in the month and must not be used in its place."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 253739,
+   "where": "CSV inside the zip, line 11899 (header is line 1), record_id 19137202012, county_name 'Montgomery', report_month 2020-12-01, column 'allotments'"
+  },
+  {
+   "id": "q002",
+   "value": 981,
+   "where": "CSV inside the zip, line 14429 (header is line 1), record_id 19197202301, county_name 'Wright', report_month 2023-01-01, column 'recipients'"
+  },
+  {
+   "id": "q003",
+   "value": 391,
+   "where": "CSV inside the zip, line 15050 (header is line 1), record_id 19039202308, county_name 'Clarke', report_month 2023-08-01, column 'households'"
+  },
+  {
+   "id": "q004",
+   "value": 1798,
+   "where": "CSV inside the zip, line 16263 (header is line 1), record_id 19065202408, county_name 'Fayette', report_month 2024-08-01, column 'recipients'"
+  },
+  {
+   "id": "q005",
+   "value": 2020,
+   "where": "CSV inside the zip, line 18300 (header is line 1), record_id 19139202604, county_name 'Muscatine', report_month 2026-04-01, column 'households'"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "CSV inside the zip, line 16255 (header is line 1), record_id 19049202408, county_name 'Dallas', report_month 2024-08-01: the file has no column for first-time households, only 'households' (1532), 'recipients' and 'allotments'"
+  },
+  {
+   "id": "q007",
+   "value": 539,
+   "where": "CSV inside the zip, line 15211 (header is line 1), record_id 19161202309, county_name 'Sac', report_month 2023-09-01, column 'recipients'"
+  },
+  {
+   "id": "q008",
+   "value": 164758,
+   "where": "CSV inside the zip, line 14505 (header is line 1), record_id 19149202302, county_name 'Plymouth', report_month 2023-02-01, column 'allotments'"
+  },
+  {
+   "id": "q009",
+   "value": 1017,
+   "where": "CSV inside the zip, line 11458 (header is line 1), record_id 19055202008, county_name 'Delaware', report_month 2020-08-01, column 'recipients'"
+  },
+  {
+   "id": "q010",
+   "value": 1353,
+   "where": "CSV inside the zip, line 18645 (header is line 1), record_id 19029202608, county_name 'Cass', report_month 2026-08-01, column 'recipients'"
+  },
+  {
+   "id": "q011",
+   "value": 696,
+   "where": "CSV inside the zip, line 12944 (header is line 1), record_id 19027202111, county_name 'Carroll', report_month 2021-11-01, column 'households'"
+  },
+  {
+   "id": "q012",
+   "value": 259,
+   "where": "CSV inside the zip, line 17732 (header is line 1), record_id 19003202511, county_name 'Adams', report_month 2025-11-01, column 'recipients'"
+  },
+  {
+   "id": "q013",
+   "value": 1380,
+   "where": "CSV inside the zip, line 12783 (header is line 1), record_id 19105202109, county_name 'Jones', report_month 2021-09-01, column 'recipients'"
+  },
+  {
+   "id": "q014",
+   "value": 218251,
+   "where": "CSV inside the zip, line 18845 (header is line 1), record_id 19029202610, county_name 'Cass', report_month 2026-10-01, column 'allotments'"
+  },
+  {
+   "id": "q015",
+   "value": null,
+   "where": "CSV inside the zip, line 10901 (header is line 1), record_id 19141202002, county_name 'O Brien', report_month 2020-02-01: the file has no column for first-time households, only 'households' (401), 'recipients' and 'allotments'"
+  },
+  {
+   "id": "q016",
+   "value": 298,
+   "where": "CSV inside the zip, line 14366 (header is line 1), record_id 19071202301, county_name 'Fremont', report_month 2023-01-01, column 'households'"
+  },
+  {
+   "id": "q017",
+   "value": 605,
+   "where": "CSV inside the zip, line 16540 (header is line 1), record_id 19019202411, county_name 'Buchanan', report_month 2024-11-01, column 'households'"
+  },
+  {
+   "id": "q018",
+   "value": 11018,
+   "where": "CSV inside the zip, line 12412 (header is line 1), record_id 19163202105, county_name 'Scott', report_month 2021-05-01, column 'households'"
+  },
+  {
+   "id": "q019",
+   "value": 150215,
+   "where": "CSV inside the zip, line 12676 (header is line 1), record_id 19091202108, county_name 'Humboldt', report_month 2021-08-01, column 'allotments'"
+  },
+  {
+   "id": "q020",
+   "value": 663,
+   "where": "CSV inside the zip, line 17064 (header is line 1), record_id 19067202504, county_name 'Floyd', report_month 2025-04-01, column 'households'"
+  },
+  {
+   "id": "q021",
+   "value": 806752,
+   "where": "CSV inside the zip, line 15220 (header is line 1), record_id 19179202309, county_name 'Wapello', report_month 2023-09-01, column 'allotments'"
+  },
+  {
+   "id": "q022",
+   "value": 1660,
+   "where": "CSV inside the zip, line 10922 (header is line 1), record_id 19183202002, county_name 'Washington', report_month 2020-02-01, column 'recipients'"
+  },
+  {
+   "id": "q023",
+   "value": 237252,
+   "where": "CSV inside the zip, line 10863 (header is line 1), record_id 19065202002, county_name 'Fayette', report_month 2020-02-01, column 'allotments'"
+  },
+  {
+   "id": "q024",
+   "value": 105471,
+   "where": "CSV inside the zip, line 17857 (header is line 1), record_id 19053202512, county_name 'Decatur', report_month 2025-12-01, column 'allotments'"
+  },
+  {
+   "id": "q025",
+   "value": 401,
+   "where": "CSV inside the zip, line 10901 (header is line 1), record_id 19141202002, county_name 'O Brien', report_month 2020-02-01, column 'households'"
+  },
+  {
+   "id": "q026",
+   "value": 610006,
+   "where": "CSV inside the zip, line 16255 (header is line 1), record_id 19049202408, county_name 'Dallas', report_month 2024-08-01, column 'allotments'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "households_first_time is not published in this file; any value given for it would really be all households.",
+   "unit": "all",
+   "month": "2011-01 to 2026-11",
+   "columns": "none",
+   "evidence": "Columns are record_id, report_period_filtering, report_period_label, report_month, fips_county_code, county_name, households, recipients, allotments. Example: Dallas 2024-08 has households 1532, which is the full caseload.",
+   "weight": "high"
+  },
+  {
+   "what": "One-month jump in benefits in a band of counties, with caseloads barely changed. The size and places suggest extra or replacement issuance after the 10 August 2020 windstorm (my inference; the file does not say). Not a usual monthly level.",
+   "unit": "Linn, Marshall, Tama, Poweshiek, Jasper, Scott, Benton, Clinton, Cedar, Johnson, Polk, Story, Grundy, Iowa",
+   "month": "2020-08",
+   "columns": "allotments",
+   "evidence": "Allotments per recipient against the mean of July and September: Linn +25.8%, Marshall +18.0%, Tama +17.1%, Poweshiek +15.1%, Jasper +13.8%, Scott +13.5%, Benton +13.3%, Clinton +13.0%, Cedar +9.8%, Johnson +8.6%, Polk +8.4%, Story +7.9%, Grundy +7.3%, Iowa +6.0%; median county +0.4%. Linn allotments 3,939,298 / 5,232,108 / 4,320,303 in July/August/September. About $3.4 million of the state's $57.2 million.",
+   "weight": "high"
+  },
+  {
+   "what": "Emergency allotments are in the figures, and in Iowa they stop after March 2022, 11 months before the February 2023 date in the definition. Benefits are not comparable across these months. The effect also differs by county.",
+   "unit": "all",
+   "month": "2020-04 to 2022-03",
+   "columns": "allotments",
+   "evidence": "Sum of rows: 2020-03 $31,977,438 to 2020-04 $56,786,878 (+77.6%); 2022-03 $69,032,508 to 2022-04 $39,456,546 (-42.8%). No drop in 2023-03 ($43,171,380 to $42,796,212, -0.9%). Per recipient, counties fell between 39% (Scott) and 51% (Calhoun, Clayton) in 2022-04.",
+   "weight": "high"
+  },
+  {
+   "what": "Break in method at January 2017. The run date moved from the 1st to the 17th and earlier reports missed cases, so earlier household and person counts are somewhat low; a rise here is not real growth.",
+   "unit": "all",
+   "month": "2017-01",
+   "columns": "households, recipients",
+   "evidence": "Metadata: 'This may give the impression that caseloads have increased when in reality, under the previous approach, cases were missed.' Sum of 99 counties 2016-12 to 2017-01: households +1.1%, recipients +1.0%, after falls of 0.3% and 0.5% the month before; households rose in 75 counties. Allotments fell 1.4%.",
+   "weight": "medium"
+  },
+  {
+   "what": "A non-county row named 'DHS', with blank fips_county_code and a record_id starting 19000, appears only from January 2017. The code looks like a state total but the row is tiny. A state sum needs it; a county list should leave it out. The file has no state total row, so sums cannot be checked against a printed total.",
+   "unit": "DHS",
+   "month": "2017-01 to 2026-11",
+   "columns": "households, recipients, allotments",
+   "evidence": "119 rows, one a month; households 3 to 19, recipients 3 to 38, allotments $733 to $6,512. January 2017: 7, 17, $2,219. Months before 2017 have 99 rows, later months 100.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month bump across the whole state that reverses the next month. It coincides with the federal shutdown and early issue of February 2019 benefits (my inference). Not a real caseload change.",
+   "unit": "all counties",
+   "month": "2019-02",
+   "columns": "households, recipients, allotments",
+   "evidence": "Households 159,002 / 164,229 / 156,570 and recipients 330,352 / 340,687 / 324,431 in January/February/March; allotments +5.1% then -6.2%. Households rose in all 99 counties in February and fell in all 99 in March.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month jump in benefits in two counties without a change in recipients; probably extra issuance rather than the usual level.",
+   "unit": "Marshall, Benton",
+   "month": "2011-07",
+   "columns": "allotments",
+   "evidence": "Marshall allotments 782,717 / 896,053 / 816,656 with recipients 6,511 / 6,545 / 6,858 in June/July/August; Benton 297,226 / 335,046 / 294,062 with recipients 2,537 / 2,521 / 2,514. Per recipient about 13% above neighbouring months; median county near zero.",
+   "weight": "medium"
+  },
+  {
+   "what": "Caseload steps up in early summer and down in late autumn or winter in most years to 2019, unlike other counties. The levels repeat from year to year, so it looks like a local seasonal pattern, but the file does not explain it.",
+   "unit": "Monona",
+   "month": "2011-07 to 2019-12",
+   "columns": "households, recipients, allotments",
+   "evidence": "Households: 2011-06 476, 2011-07 561, 2011-11 496; 2013-06 549, 2013-07 640, 2013-10 636, 2013-11 521; 2016-11 542, 2016-12 473; 2018-11 539, 2018-12 471. The November 2013 fall of 18.1% compares with 1.2% statewide.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two-month early-summer bumps in caseload, not explained in the file, with a smaller change in persons or benefits than in households.",
+   "unit": "Iowa (county)",
+   "month": "2018-06 to 2018-07, 2019-06 to 2019-07",
+   "columns": "households, recipients, allotments",
+   "evidence": "Households 2018-05 to 2018-08: 427, 483, 515, 438; 2019-05 to 2019-08: 399, 484, 524, 423. In June 2019 households rose 21% and allotments 7.6% (88,234 to 94,972). Persons per household 1.99 in 2019-07 and 2.16 in 2019-08.",
+   "weight": "medium"
+  },
+  {
+   "what": "Sharp one-month fall in caseload during the pandemic, larger for persons than for households, followed by a partial rebound. Counts move with program rules here and are not a smooth series.",
+   "unit": "all counties",
+   "month": "2020-06",
+   "columns": "households, recipients",
+   "evidence": "Recipients 338,140 (May), 308,353 (June, -8.8%), 301,546 (July), 312,576 (August); households -6.7% in June. Recipients fell in 97 of 99 counties.",
+   "weight": "low"
+  },
+  {
+   "what": "The county is printed 'O Brien', without the apostrophe, so an exact match on O'Brien finds nothing.",
+   "unit": "O'Brien",
+   "month": "2011-01 to 2026-11",
+   "columns": "county_name",
+   "evidence": "All 191 rows read 'O Brien', fips_county_code 19141.",
+   "weight": "low"
+  },
+  {
+   "what": "The metadata describes household and individual categories (FA/FIP, FA/Medical Assistance, FA/hawk-i, FA Only) that the file does not carry.",
+   "unit": "all",
+   "month": "2011-01 to 2026-11",
+   "columns": "households, recipients",
+   "evidence": "The file has one households and one recipients column and one row per county and month.",
+   "weight": "low"
+  }
+ ]
+}

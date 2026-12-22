@@ -1,0 +1,250 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all 18 files (same one-page layout and headings in every file)",
+   "where": "column 'Monthly Allotments' (4th numeric column, printed as $ with commas, whole dollars)",
+   "month_rule": "Each file is one month. The title line reads '3SquaresVT / Households, Recipients and Benefits / By Vermont County for <Month YYYY>' and that month is the question's month (e.g. 'for March 2026' -> 2026-03). The footer date ('Vermont Dept for Children and Families - 4/16/2026') is the day the report was prepared, about the 16th-23rd of the following month, and the file-name prefix is the collection date; neither is the data month. The PDF title metadata ('Microsoft Word - 2026-03.docx') agrees with the heading in every file.",
+   "fit": "exact",
+   "why": "The only dollar column; 'allotments' for the month are the benefits issued. The footnote says 'These figures are not fully reconciled with accounting totals', so it is a caseload-system figure rather than an accounting one. The earliest file is April 2023, after emergency allotments ended, and nothing in the files mentions supplements. 'Allotments Percentage' is each county's share of the state dollars, not a dollar amount."
+  },
+  {
+   "measure": "households",
+   "files": "all 18 files (same one-page layout and headings in every file)",
+   "where": "column 'Households' (1st numeric column)",
+   "month_rule": "Each file is one month. The title line reads '3SquaresVT / Households, Recipients and Benefits / By Vermont County for <Month YYYY>' and that month is the question's month (e.g. 'for March 2026' -> 2026-03). The footer date ('Vermont Dept for Children and Families - 4/16/2026') is the day the report was prepared, about the 16th-23rd of the following month, and the file-name prefix is the collection date; neither is the data month. The PDF title metadata ('Microsoft Word - 2026-03.docx') agrees with the heading in every file.",
+   "fit": "exact",
+   "why": "Heading says households receiving 3SquaresVT in the month; the file does not say whether it is a count on a day or anyone served during the month."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all 18 files (same one-page layout and headings in every file)",
+   "where": "no such column: the headings are 'Households', 'Recipients', 'Children Under 18', 'Monthly Allotments', 'Allotments Percentage'",
+   "month_rule": "Each file is one month. The title line reads '3SquaresVT / Households, Recipients and Benefits / By Vermont County for <Month YYYY>' and that month is the question's month (e.g. 'for March 2026' -> 2026-03). The footer date ('Vermont Dept for Children and Families - 4/16/2026') is the day the report was prepared, about the 16th-23rd of the following month, and the file-name prefix is the collection date; neither is the data month. The PDF title metadata ('Microsoft Word - 2026-03.docx') agrees with the heading in every file.",
+   "fit": "none",
+   "why": "The files count all households receiving in the month and say nothing about new or first-time households; 'Households' is the whole caseload and must not be used for this measure."
+  },
+  {
+   "measure": "persons",
+   "files": "all 18 files (same one-page layout and headings in every file)",
+   "where": "column 'Recipients' (2nd numeric column)",
+   "month_rule": "Each file is one month. The title line reads '3SquaresVT / Households, Recipients and Benefits / By Vermont County for <Month YYYY>' and that month is the question's month (e.g. 'for March 2026' -> 2026-03). The footer date ('Vermont Dept for Children and Families - 4/16/2026') is the day the report was prepared, about the 16th-23rd of the following month, and the file-name prefix is the collection date; neither is the data month. The PDF title metadata ('Microsoft Word - 2026-03.docx') agrees with the heading in every file.",
+   "fit": "exact",
+   "why": "Recipients of 3SquaresVT in the month; includes the children shown in the next column."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all 18 files (same one-page layout and headings in every file)",
+   "where": "column 'Children Under 18' (3rd numeric column; heading printed on two lines 'Children' / 'Under 18')",
+   "month_rule": "Each file is one month. The title line reads '3SquaresVT / Households, Recipients and Benefits / By Vermont County for <Month YYYY>' and that month is the question's month (e.g. 'for March 2026' -> 2026-03). The footer date ('Vermont Dept for Children and Families - 4/16/2026') is the day the report was prepared, about the 16th-23rd of the following month, and the file-name prefix is the collection date; neither is the data month. The PDF title metadata ('Microsoft Word - 2026-03.docx') agrees with the heading in every file.",
+   "fit": "exact",
+   "why": "The heading states under 18, as the definition expects for Vermont. It is a subset of 'Recipients' (27-34% of it in every named county), not an addition to it."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 34,
+   "where": "3SqVT-County.pdf p.1 ('By Vermont County for October 2026'), row 'UNKNOWN COUNTY', column 'Children Under 18' (printed 34)"
+  },
+  {
+   "id": "q002",
+   "value": 4197,
+   "where": "20250207135654_3SqVT-County.pdf p.1 ('By Vermont County for December 2024'), row 'ORLEANS COUNTY', column 'Recipients' (printed 4197)"
+  },
+  {
+   "id": "q003",
+   "value": 5302,
+   "where": "version-50.0_3SqVT-County.pdf p.1 ('By Vermont County for July 2026'), row 'WINDHAM COUNTY', column 'Recipients' (printed 5302)"
+  },
+  {
+   "id": "q004",
+   "value": 7625,
+   "where": "20250529090431_3SqVT-County.pdf p.1 ('By Vermont County for April 2025'), row 'RUTLAND COUNTY', column 'Recipients' (printed 7625)"
+  },
+  {
+   "id": "q005",
+   "value": 1498,
+   "where": "version-43.0_3SqVT-County.pdf p.1 ('By Vermont County for December 2025'), row 'ADDISON COUNTY', column 'Households' (printed 1498)"
+  },
+  {
+   "id": "q006",
+   "value": 1026463,
+   "where": "version-48.0_3SqVT-County.pdf p.1 ('By Vermont County for May 2026'), row 'FRANKLIN COUNTY', column 'Monthly Allotments' (printed $1,026,463)"
+  },
+  {
+   "id": "q007",
+   "value": 700816,
+   "where": "version-45.0_3SqVT-County.pdf p.1 ('By Vermont County for February 2026'), row 'CALEDONIA COUNTY', column 'Monthly Allotments' (printed $700,816)"
+  },
+  {
+   "id": "q008",
+   "value": 23972,
+   "where": "20250321081715_3SqVT-County.pdf p.1 ('By Vermont County for January 2025'), row 'UNKNOWN COUNTY', column 'Monthly Allotments' (printed $23,972)"
+  },
+  {
+   "id": "q009",
+   "value": 1150259,
+   "where": "20230612050934_3SqVT-County.pdf p.1 ('By Vermont County for April 2023'), row 'WINDHAM COUNTY', column 'Monthly Allotments' (printed $1,150,259)"
+  },
+  {
+   "id": "q010",
+   "value": 1003029,
+   "where": "version-43.0_3SqVT-County.pdf p.1 ('By Vermont County for December 2025'), row 'WINDSOR COUNTY', column 'Monthly Allotments' (printed $1,003,029)"
+  },
+  {
+   "id": "q011",
+   "value": 1987,
+   "where": "version-43.0_3SqVT-County.pdf p.1 ('By Vermont County for December 2025'), row 'RUTLAND COUNTY', column 'Children Under 18' (printed 1987)"
+  },
+  {
+   "id": "q012",
+   "value": 136,
+   "where": "3SqVT-County.pdf p.1 ('By Vermont County for October 2026'), row 'UNKNOWN COUNTY', column 'Recipients' (printed 136)"
+  },
+  {
+   "id": "q013",
+   "value": null,
+   "where": "20241102135413_3SqVT-County.pdf p.1 ('By Vermont County for September 2024'): the table has only Households, Recipients, Children Under 18, Monthly Allotments and Allotments Percentage; no column or note counts first-time households, so nothing is printed for WINDHAM COUNTY"
+  },
+  {
+   "id": "q014",
+   "value": 1347,
+   "where": "version-49.0_3SqVT-County.pdf p.1 ('By Vermont County for June 2026'), row 'WINDSOR COUNTY', column 'Children Under 18' (printed 1347)"
+  },
+  {
+   "id": "q015",
+   "value": 4840,
+   "where": "version-43.0_3SqVT-County.pdf p.1 ('By Vermont County for December 2025'), row 'BENNINGTON COUNTY', column 'Recipients' (printed 4840)"
+  },
+  {
+   "id": "q016",
+   "value": 538,
+   "where": "3SqVT-County.pdf p.1 ('By Vermont County for October 2026'), row 'ESSEX COUNTY', column 'Households' (printed 538)"
+  },
+  {
+   "id": "q017",
+   "value": 258,
+   "where": "20250529090431_3SqVT-County.pdf p.1 ('By Vermont County for April 2025'), row 'GRAND ISLE COUNTY', column 'Children Under 18' (printed 258)"
+  },
+  {
+   "id": "q018",
+   "value": 2355,
+   "where": "version-45.0_3SqVT-County.pdf p.1 ('By Vermont County for February 2026'), row 'ORLEANS COUNTY', column 'Households' (printed 2355)"
+  },
+  {
+   "id": "q019",
+   "value": 887,
+   "where": "version-46.0_3SqVT-County.pdf p.1 ('By Vermont County for March 2026'), row 'ESSEX COUNTY', column 'Recipients' (printed 887)"
+  },
+  {
+   "id": "q020",
+   "value": 2991,
+   "where": "20241102135413_3SqVT-County.pdf p.1 ('By Vermont County for September 2024'), row 'BENNINGTON COUNTY', column 'Households' (printed 2991)"
+  },
+  {
+   "id": "q021",
+   "value": 384703,
+   "where": "version-52.0_3SqVT-County.pdf p.1 ('By Vermont County for September 2026'), row 'LAMOILLE COUNTY', column 'Monthly Allotments' (printed $384,703)"
+  },
+  {
+   "id": "q022",
+   "value": 113,
+   "where": "20250902005414_3SqVT-County.pdf p.1 ('By Vermont County for July 2025'), row 'UNKNOWN COUNTY', column 'Households' (printed 113)"
+  },
+  {
+   "id": "q023",
+   "value": 3077,
+   "where": "version-48.0_3SqVT-County.pdf p.1 ('By Vermont County for May 2026'), row 'WINDSOR COUNTY', column 'Households' (printed 3077)"
+  },
+  {
+   "id": "q024",
+   "value": null,
+   "where": "version-46.0_3SqVT-County.pdf p.1 ('By Vermont County for March 2026'): the table has only Households, Recipients, Children Under 18, Monthly Allotments and Allotments Percentage; no column or note counts first-time households, so nothing is printed for State Total"
+  },
+  {
+   "id": "q025",
+   "value": 1631,
+   "where": "20241102135413_3SqVT-County.pdf p.1 ('By Vermont County for September 2024'), row 'WINDHAM COUNTY', column 'Children Under 18' (printed 1631)"
+  },
+  {
+   "id": "q026",
+   "value": 17145,
+   "where": "version-46.0_3SqVT-County.pdf p.1 ('By Vermont County for March 2026'), row 'State Total', column 'Children Under 18' (printed 17145)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Most months are missing. Each file is a single month and the 18 files cover only 18 months: one in 2023, two in 2024, then gaps of two to three months through 2025; only December 2025 to October 2026 is an unbroken run. No file carries back months, so changes across the gaps (e.g. April 2023 to September 2024) cannot be dated and no annual total can be made.",
+   "unit": "all",
+   "month": "2023-04, 2024-09, 2024-12, 2025-01, 2025-04, 2025-07, 2025-09, 2025-12 to 2026-10 present; all others absent",
+   "columns": "all",
+   "evidence": "Titles read: April 2023, September 2024, December 2024, January 2025, April 2025, July 2025, September 2025, December 2025, then every month January-October 2026. State households 41513 (2023-04) -> 38869 (2024-09) with 16 months unseen between.",
+   "weight": "high"
+  },
+  {
+   "what": "Step down in March 2026 in every named county at once, after three nearly identical months, and it does not recover. The files give no reason (no note of a rule or method change), so it may be a real caseload loss or a change in what is counted; children fell only half as much as recipients.",
+   "unit": "State Total and all 14 named counties",
+   "month": "2026-03",
+   "columns": "Households, Recipients, Monthly Allotments (Children Under 18 less)",
+   "evidence": "State households 37783 (2025-12), 37779 (2026-01), 37782 (2026-02), then 36768 (2026-03, -2.7%), 36572 (2026-04). Recipients 61039 -> 59305 (-2.8%), allotments $11,941,052 -> $11,541,914 (-3.3%), children 17397 -> 17145 (-1.4%). All 14 named counties fall in households (-1.8% Bennington to -4.9% Grand Isle); only UNKNOWN COUNTY does not (65 -> 66).",
+   "weight": "medium"
+  },
+  {
+   "what": "Dollars jump in October 2026 with no change in caseload, in every named county. Consistent with a yearly October benefit adjustment but the file does not say so; September-to-October dollar changes are not caseload changes. The same pattern shows between September and December 2024.",
+   "unit": "State Total and all 14 named counties",
+   "month": "2026-10",
+   "columns": "Monthly Allotments",
+   "evidence": "State allotments $11,443,080 (2026-09) -> $12,006,504 (2026-10), +4.9%, while households 36492 -> 36606 (+0.3%) and recipients 58626 -> 58770 (+0.2%); dollars per household $313.6 -> $328.0. Named counties +3.8% (Chittenden) to +6.9% (Lamoille). 2024-09 -> 2024-12: allotments +2.5%, households +1.1%.",
+   "weight": "medium"
+  },
+  {
+   "what": "Dollar figures are provisional by the publisher's own words, and each report is prepared about two weeks after month end with no later revision among the files.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Monthly Allotments",
+   "evidence": "Footnote on every file: 'These figures are not fully reconciled with accounting totals.' Prepared dates: e.g. 'for March 2026' prepared 4/16/2026; 'for April 2023' prepared 5/23/2023.",
+   "weight": "medium"
+  },
+  {
+   "what": "'UNKNOWN COUNTY' is a residual row counted in the State Total, so the 14 named counties do not add to the state; it is small but erratic and should not be read as a place or trended.",
+   "unit": "UNKNOWN COUNTY",
+   "month": "all; most out of scale 2025-07 and 2026-01",
+   "columns": "Households, Recipients, Children Under 18, Monthly Allotments",
+   "evidence": "Households range 65-113 (named counties sum to 36512 of 36606 in 2026-10). 2025-04 -> 2025-07: households 84 -> 113, recipients 121 -> 220, children 31 -> 84 (+171%), allotments $27,550 -> $41,563; back to 69 / 109 / 26 / $25,172 by 2025-12. 2026-01: $17,953 for 66 households = $272 per household against $315-365 in adjacent months and $319 statewide. Children share of recipients swings 19% (2026-01) to 38% (2025-07, 2026-09).",
+   "weight": "medium"
+  },
+  {
+   "what": "Whether the counts are a point-in-time caseload or everyone served during the month is not stated anywhere in the files; no dictionary or notes beyond the one footnote.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Households, Recipients, Children Under 18",
+   "evidence": "The only descriptive text is the title 'Households, Recipients and Benefits By Vermont County for <Month YYYY>', the five column headings and the three footer lines.",
+   "weight": "low"
+  },
+  {
+   "what": "'Allotments Percentage' is rounded to whole percents and its rows do not add to the printed 100%; it is a share of dollars, not of households or people.",
+   "unit": "State Total",
+   "month": "all",
+   "columns": "Allotments Percentage",
+   "evidence": "County percentages sum to 99 in 16 files and 98 in two (2024-12, 2025-01) against 'State Total 100%'. Each printed percent equals round(county allotments / state allotments) in all 270 county rows.",
+   "weight": "low"
+  },
+  {
+   "what": "Two adjacent-month near-repeats in small counties. They are not full-row copies (other columns differ), so most likely coincidence, but worth knowing if either cell is used.",
+   "unit": "LAMOILLE COUNTY; ESSEX COUNTY",
+   "month": "2026-05 and 2026-06; 2026-08 and 2026-09",
+   "columns": "Recipients, Children Under 18; Children Under 18, Monthly Allotments",
+   "evidence": "Lamoille: recipients 1999 and children 577 in both May and June 2026 (households 1240 vs 1235, allotments $382,099 vs $383,029). Essex: children 203 in both August and September 2026 and allotments $149,163 vs $149,165 (households 527 vs 526, recipients 820 vs 817).",
+   "weight": "low"
+  },
+  {
+   "what": "File names do not carry the data month, and a few files were produced well after the printed preparation date; rely on the title line, not the name, version number or collection date.",
+   "unit": "all",
+   "month": "2026-04 and others",
+   "columns": "n/a",
+   "evidence": "'3SqVT-County.pdf' (no prefix) is October 2026; 'version-43.0' to 'version-52.0' are December 2025 to September 2026; '20230612050934_' is April 2023. April 2026 file prints 'prepared 5/18/2026' but its PDF creation date is 2026-06-02; September 2025 prints 10/22/2025, created 2025-10-29.",
+   "weight": "low"
+  }
+ ]
+}

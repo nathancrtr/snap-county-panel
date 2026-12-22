@@ -1,0 +1,270 @@
+[
+ {
+  "file": "fs-benefits-cy25.xlsx",
+  "unit": "Sokaogon Tribe",
+  "month": "2025-11",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q001"
+ },
+ {
+  "file": "fs-benefits-cy23.xls",
+  "unit": "Menominee",
+  "month": "2023-10",
+  "measure": "benefits_usd",
+  "value": 387387,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "fs-assistance-cy26.xlsx",
+  "unit": "Jackson",
+  "month": "2026-01",
+  "measure": "households",
+  "value": 1225,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "fs-recipients-cy26.xlsx",
+  "unit": "Calumet",
+  "month": "2026-09",
+  "measure": "persons",
+  "value": 2416,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "fs-recipients-cy25.xlsx",
+  "unit": "Racine",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 28848,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "fs-benefits-cy23.xls",
+  "unit": "Vernon",
+  "month": "2023-12",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "fs-recipients-cy23.xls",
+  "unit": "St.Croix",
+  "month": "2023-03",
+  "measure": "persons",
+  "value": 4545,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "fs-benefits-cy25.xlsx",
+  "unit": "State Total",
+  "month": "2025-04",
+  "measure": "benefits_usd",
+  "value": 112846064,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "fs-benefits-cy24.xls",
+  "unit": "Grant",
+  "month": "2024-06",
+  "measure": "benefits_usd",
+  "value": 639495,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "fs-recipients-cy23.xls",
+  "unit": "Price",
+  "month": "2023-07",
+  "measure": "persons",
+  "value": 1878,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "fs-assistance-cy24.xls",
+  "unit": "Washington",
+  "month": "2024-04",
+  "measure": "households",
+  "value": 3738,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "fs-assistance-cy23.xls",
+  "unit": "Rock",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 12867,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "fs-assistance-cy24.xls",
+  "unit": "Dane",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 25661,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "fs-benefits-cy23.xls",
+  "unit": "La Crosse",
+  "month": "2023-04",
+  "measure": "benefits_usd",
+  "value": 1659574,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "fs-recipients-cy26.xlsx",
+  "unit": "Wood",
+  "month": "2026-05",
+  "measure": "persons",
+  "value": 9034,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "fs-assistance-cy24.xls",
+  "unit": "Iowa",
+  "month": "2024-10",
+  "measure": "households",
+  "value": 1010,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "fs-assistance-cy23.xls",
+  "unit": "Kewaunee",
+  "month": "2023-03",
+  "measure": "households",
+  "value": 743,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "fs-recipients-cy24.xls",
+  "unit": "Lincoln",
+  "month": "2024-09",
+  "measure": "persons",
+  "value": 3100,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "fs-benefits-cy26.xlsx",
+  "unit": "Washburn",
+  "month": "2026-08",
+  "measure": "benefits_usd",
+  "value": 370503,
+  "flags": [
+   "unexplained_spike"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "fs-recipients-cy24.xls",
+  "unit": "Dane",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 45352,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "fs-assistance-cy25.xlsx",
+  "unit": "Ozaukee",
+  "month": "2025-10",
+  "measure": "households",
+  "value": 1845,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "fs-assistance-cy26.xlsx",
+  "unit": "Chippewa",
+  "month": "2026-10",
+  "measure": "households",
+  "value": 3033,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "fs-benefits-cy26.xlsx",
+  "unit": "Dane",
+  "month": "2026-04",
+  "measure": "benefits_usd",
+  "value": 7831689,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "fs-recipients-cy25.xlsx",
+  "unit": "State Total*",
+  "month": "2025-05",
+  "measure": "persons",
+  "value": 687348,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "fs-benefits-cy25.xlsx",
+  "unit": "Sokaogon Tribe",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 31408,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "fs-benefits-cy23.xls",
+  "unit": "Vernon",
+  "month": "2023-12",
+  "measure": "benefits_usd",
+  "value": 373522,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

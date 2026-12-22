@@ -1,0 +1,279 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Table 24 \"Food Assistance Program (FAP): Cases, Recipients and Payments\" (PDF pages 77-79), column \"Payments\"; footnote \"Payments are the total amount paid based for eligible cases.\"",
+   "month_rule": "Same month: the cover and every table are headed with one month and year, it equals the month in the file name in all 47 files, and the footnote says \"for the report month\". No lag.",
+   "fit": "exact",
+   "why": "The files do not say whether the total is net of recoupments, returns or expungements, or whether it includes supplements; the FIP tables say this about their own payments, Table 24 does not. January and February 2023 stand far above March 2023, consistent with emergency allotments being included, though no file says so. Table 2 (pages 7-9), FAP \"Payments\", prints the same amounts to the dollar. Some amounts carry cents."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "Table 24 \"Food Assistance Program (FAP): Cases, Recipients and Payments\" (PDF pages 77-79), column \"Cases\"; footnote \"Case and recipient totals are based on those eligible to receive benefits for the report month.\"",
+   "month_rule": "Same month: the cover and every table are headed with one month and year, it equals the month in the file name in all 47 files, and the footnote says \"for the report month\". No lag.",
+   "fit": "exact",
+   "why": "The unit is a FAP case, and the footnote says \"eligible to receive\", not \"received\". Table 2 FAP \"Cases\" (whose footnote says \"received assistance during the month\") and Table 25 \"Total FAP Cases\" print the same numbers in every row and month. Table 25 \"FAP Only Cases\" is a subset and is not this measure."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. Table 24 has \"Cases\" only; Table 25 splits cases by other programs received (FIP, SDA, SSI, MA Only, FAP Only).",
+   "month_rule": "Not applicable: no such figure is printed in any month.",
+   "fit": "none",
+   "why": "Nothing in the Green Book separates new or first-time FAP cases from continuing ones. \"FAP Only Cases\" in Table 25 means cases with no other program, not cases new to FAP. Total \"Cases\" would overstate the measure many times over."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "Table 24 \"Food Assistance Program (FAP): Cases, Recipients and Payments\" (PDF pages 77-79), column \"Recipients\"; footnote \"Case and recipient totals are based on those eligible to receive benefits for the report month.\"",
+   "month_rule": "Same month: the cover and every table are headed with one month and year, it equals the month in the file name in all 47 files, and the footnote says \"for the report month\". No lag.",
+   "fit": "exact",
+   "why": "The wording is \"eligible to receive\", not \"received\". Table 1 \"Food Assistance Program (FAP)\", Table 2 FAP \"Recips\" and Table 25 \"Total FAP Recipients\" print the same numbers in every row and month."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "Table 24 \"Food Assistance Program (FAP): Cases, Recipients and Payments\" (PDF pages 77-79), column \"Adult Recipients\"",
+   "month_rule": "Same month: the cover and every table are headed with one month and year, it equals the month in the file name in all 47 files, and the footnote says \"for the report month\". No lag.",
+   "fit": "exact",
+   "why": "It is what the source counts as adults, and equals Recipients less Child Recipients in every row. Table 24 gives no age. Table 68 shows some recipients aged 18 and over are counted as children, so this is not everyone aged 18 and over. No other FAP column gives adults."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "Table 24 \"Food Assistance Program (FAP): Cases, Recipients and Payments\" (PDF pages 77-79), column \"Child Recipients\"",
+   "month_rule": "Same month: the cover and every table are headed with one month and year, it equals the month in the file name in all 47 files, and the footnote says \"for the report month\". No lag.",
+   "fit": "exact",
+   "why": "It is what the source counts as children, but not simply those under 18: Table 68 (pages 116-118) has columns \"Age 18\" and \"Age >18\" and the note \"A recipient over the age of 18 may be classified as a child depending on the circumstances of the case.\" Table 68 \"County Total Children\" fits nearly as well but is 75 to 160 lower statewide each month. Table 24 is chosen because its adults and children add to Recipients."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 68604,
+   "where": "PDF page 78, Table 24, row Macomb, column \"Adult Recipients\""
+  },
+  {
+   "id": "q002",
+   "value": 180040,
+   "where": "PDF page 79, Table 24, row Wayne, column \"Child Recipients\""
+  },
+  {
+   "id": "q003",
+   "value": 4000,
+   "where": "PDF page 77, Table 24, row Gladwin, column \"Recipients\""
+  },
+  {
+   "id": "q004",
+   "value": 596986,
+   "where": "PDF page 79, Table 24, row Roscommon, column \"Payments\""
+  },
+  {
+   "id": "q005",
+   "value": 911,
+   "where": "PDF page 78, Table 24, row Missaukee, column \"Cases\""
+  },
+  {
+   "id": "q006",
+   "value": 46604,
+   "where": "PDF page 77, Table 24, row Genesee, column \"Adult Recipients\""
+  },
+  {
+   "id": "q007",
+   "value": 20785784,
+   "where": "PDF page 78, Table 24, row Macomb, column \"Payments\""
+  },
+  {
+   "id": "q008",
+   "value": 10919,
+   "where": "PDF page 79, Table 24, row Muskegon, column \"Child Recipients\""
+  },
+  {
+   "id": "q009",
+   "value": 3151,
+   "where": "PDF page 78, Table 24, row Livingston, column \"Child Recipients\""
+  },
+  {
+   "id": "q010",
+   "value": 540,
+   "where": "PDF page 77, Table 24, row Alger, column \"Adult Recipients\""
+  },
+  {
+   "id": "q011",
+   "value": null,
+   "where": "No table in the file counts households that never received FAP before; Table 24 (PDF page 77, row Cass) prints only total Cases, Recipients, Adult and Child Recipients and Payments"
+  },
+  {
+   "id": "q012",
+   "value": 483190,
+   "where": "PDF page 78, Table 24, row Manistee, column \"Payments\""
+  },
+  {
+   "id": "q013",
+   "value": 3889,
+   "where": "PDF page 79, Table 24, row Ogemaw, column \"Recipients\""
+  },
+  {
+   "id": "q014",
+   "value": 1979,
+   "where": "PDF page 78, Table 24, row Missaukee, column \"Recipients\""
+  },
+  {
+   "id": "q015",
+   "value": 224,
+   "where": "PDF page 77, Table 24, row Alger, column \"Child Recipients\""
+  },
+  {
+   "id": "q016",
+   "value": 8978,
+   "where": "PDF page 79, Table 24, row Ottawa, column \"Cases\""
+  },
+  {
+   "id": "q017",
+   "value": 1716623,
+   "where": "PDF page 78, Table 24, row Lenawee, column \"Payments\""
+  },
+  {
+   "id": "q018",
+   "value": 467,
+   "where": "PDF page 78, Table 24, row Leelanau, column \"Adult Recipients\""
+  },
+  {
+   "id": "q019",
+   "value": 17254,
+   "where": "PDF page 79, Table 24, row Muskegon, column \"Cases\""
+  },
+  {
+   "id": "q020",
+   "value": 2983,
+   "where": "PDF page 78, Table 24, row Midland, column \"Child Recipients\""
+  },
+  {
+   "id": "q021",
+   "value": null,
+   "where": "No table in the file counts households that never received FAP before; Table 24 (PDF page 78, row Menominee) prints only total Cases, Recipients, Adult and Child Recipients and Payments"
+  },
+  {
+   "id": "q022",
+   "value": 1449,
+   "where": "PDF page 77, Table 24, row Gogebic, column \"Cases\""
+  },
+  {
+   "id": "q023",
+   "value": 562295,
+   "where": "PDF page 78, Table 24, row Huron, column \"Payments\""
+  },
+  {
+   "id": "q024",
+   "value": 4630,
+   "where": "PDF page 77, Table 24, row Clare, column \"Adult Recipients\""
+  },
+  {
+   "id": "q025",
+   "value": 16050,
+   "where": "PDF page 79, Table 24, row Washtenaw, column \"Cases\""
+  },
+  {
+   "id": "q026",
+   "value": 2483,
+   "where": "PDF page 78, Table 24, row Menominee, column \"Recipients\""
+  },
+  {
+   "id": "q027",
+   "value": 5250,
+   "where": "PDF page 77, Table 24, row Cass, column \"Recipients\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Payments fall by more than a third in one month while cases and people do not move. This fits the end of emergency allotments after February 2023, but no file or footnote mentions them. January and February 2023 are not comparable with later months.",
+   "unit": "All 83 counties, x-Unassigned and Entire State",
+   "month": "2023-01 to 2023-03",
+   "columns": "Payments (Table 24)",
+   "evidence": "Entire State $368,784,668 (Jan), $372,448,420 (Feb), $234,908,564 (Mar): -36.9%; cases 740,279 to 741,743. Average per case $503.12 to $316.70. Every county falls, from -32.9% (Wayne) to -51.4% (Keweenaw).",
+   "weight": "high"
+  },
+  {
+   "what": "Children and adults are not divided at 18. The child column includes recipients aged 18 and older, so the adult column is smaller than the number aged 18 and over.",
+   "unit": "All",
+   "month": "2023-01 to 2026-11",
+   "columns": "Adult Recipients, Child Recipients (Table 24); Table 68",
+   "evidence": "Table 68 note: \"A recipient over the age of 18 may be classified as a child depending on the circumstances of the case.\" July 2024: 16,043 aged 18 and 22,159 aged >18 among 544,792 children (7.0%). The share runs from 6.3% to 7.4% over the 47 months.",
+   "weight": "high"
+  },
+  {
+   "what": "A large one-month drop that is concentrated in adults and very uneven between counties. The files give no reason. County comparisons across this month mix a sharp step in most counties with almost none in others.",
+   "unit": "Most counties; little or no drop in Mackinac, Iosco, Schoolcraft, Roscommon, Alger, Presque Isle, Luce, Oceana, Keweenaw, Ogemaw",
+   "month": "2026-03",
+   "columns": "Cases, Recipients, Adult Recipients, Payments (Table 24)",
+   "evidence": "Entire State cases 718,845 to 687,556 (-4.4%), adults 819,749 to 779,585 (-4.9%), children 518,139 to 509,269 (-1.7%). Adults: Washtenaw -8.7%, Kalamazoo -7.8%, Monroe -7.7%; Mackinac +1.6%, Iosco +1.4%, Schoolcraft +0.7%, Roscommon 0.0%. The spread of county case changes is 1.85 points, against 0.58 to 0.91 in every earlier month (counties over 1,000 cases). Table 68 age >18 also falls 21,185 to 19,222.",
+   "weight": "medium"
+  },
+  {
+   "what": "Adults step up without a matching rise in cases or children, which looks like more adults being counted within existing cases. No footnote explains it.",
+   "unit": "Entire State and 72 of 83 counties",
+   "month": "2024-10",
+   "columns": "Adult Recipients, Recipients (Table 24)",
+   "evidence": "September to October 2024: adults 841,870 to 855,542 (+1.6%), cases 749,223 to 750,829 (+0.2%), children 549,356 to 549,537 (0.0%). Adults per case 1.1237 to 1.1395 (+1.4%), the largest monthly change in the series (next is -0.6%), and it stays up (1.1434 in November). All 52 counties with over 2,000 cases rise on this ratio.",
+   "weight": "medium"
+  },
+  {
+   "what": "Payments jump for one month in a cluster of neighboring northern counties and fall back the next month, with no matching rise in cases. This looks like one-time supplemental or replacement benefits; the files do not say.",
+   "unit": "Emmet, Cheboygan, Presque Isle, Mackinac, Montmorency, Charlevoix, Otsego",
+   "month": "2025-04",
+   "columns": "Payments and the averages (Table 24)",
+   "evidence": "March, April, May 2025: Emmet $380,546, $454,038, $391,807; Cheboygan $535,392, $632,219, $531,598; Presque Isle $249,928, $280,234, $240,353. April changes: +19.3%, +18.1%, +12.1%, Mackinac +11.3%, Montmorency +6.8%, Charlevoix +6.7%, Otsego +5.4%, against +0.9% statewide.",
+   "weight": "medium"
+  },
+  {
+   "what": "Payments dip for two months and then rise again while cases are nearly level, so a benefit change in these months is not a caseload change. The files give no reason for the August drop.",
+   "unit": "Entire State and nearly all counties",
+   "month": "2026-08 to 2026-10",
+   "columns": "Payments, Average Per Case (Table 24)",
+   "evidence": "Payments $222,554,374 (Jul), $214,499,844 (Aug, -3.6%), $214,415,904 (Sep), $227,806,147 (Oct, +6.2%); cases 664,446, 665,251, 664,303, 658,906. Average per case $334.95, $322.43, $322.77, $345.73. In August 82 of 83 counties fall; in October all 83 rise.",
+   "weight": "medium"
+  },
+  {
+   "what": "One row is not a county, and its cases may lack an address. It must be kept for counties to add to the state, and its small numbers and high averages are erratic.",
+   "unit": "x-Unassigned",
+   "month": "2023-01 to 2026-11",
+   "columns": "All Table 24 columns",
+   "evidence": "Footnote: \"Cases listed in Unassigned county may not have a residential address available at time of report.\" 302 to 518 cases a month, 0.04% to 0.07% of the state. Payments $195,097 (Oct 2025), $274,195 (Nov), $169,289 (Dec) on 458, 428 and 441 cases; the November average of $640.64 per case compares with $352.35 statewide.",
+   "weight": "low"
+  },
+  {
+   "what": "Two tables give slightly different child totals for the same month, with no explanation. Table 68 is always the lower.",
+   "unit": "Entire State; largest gaps in Wayne",
+   "month": "2023-01 to 2026-11",
+   "columns": "Child Recipients (Table 24) and County Total Children (Table 68)",
+   "evidence": "Statewide gap 75 to 160 every month, e.g. July 2024: 544,935 against 544,792; Wayne 174,795 against 174,752. No county is ever higher in Table 68. Ages in Table 68 add to its own total in every row.",
+   "weight": "low"
+  },
+  {
+   "what": "The same column is described as \"eligible to receive\" in one table and \"received assistance\" in another. The files do not show whether cases eligible for zero benefit are counted.",
+   "unit": "All",
+   "month": "2023-01 to 2026-11",
+   "columns": "Cases, Recipients (Tables 2, 24)",
+   "evidence": "Table 24: \"based on those eligible to receive benefits for the report month\". Table 2: \"unduplicated cases and recipients that received assistance during the month\". The FAP counts are identical in all 85 rows of all 47 files.",
+   "weight": "low"
+  },
+  {
+   "what": "An identical payment total in two consecutive months for one county. The other columns differ, so it is probably coincidence and not a copied row.",
+   "unit": "Alpena",
+   "month": "2024-05 and 2024-06",
+   "columns": "Payments (Table 24)",
+   "evidence": "$659,997 in both months, the only such repeat among 85 rows over 47 months; cases 2,394 and 2,418, recipients 4,164 and 4,224. No full row repeats between counties or months.",
+   "weight": "low"
+  },
+  {
+   "what": "Very small counties swing by large percentages from month to month, so percentage changes there mean little.",
+   "unit": "Keweenaw (also Alger, Leelanau, Ontonagon)",
+   "month": "2023-01 to 2026-11",
+   "columns": "All Table 24 columns",
+   "evidence": "Keweenaw cases 115 to 127 (Nov 2023, +10%), children 51 to 65 (+27%); cases 123 to 110 (Oct 2025, -11%).",
+   "weight": "low"
+  }
+ ]
+}

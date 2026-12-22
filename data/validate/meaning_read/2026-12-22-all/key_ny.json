@@ -1,0 +1,294 @@
+[
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Essex",
+  "month": "2019-10",
+  "measure": "households_ta",
+  "value": 629,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Clinton",
+  "month": "2005-10",
+  "measure": "persons_ta",
+  "value": 2477,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Dutchess",
+  "month": "2018-05",
+  "measure": "benefits_usd",
+  "value": 2284605,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Herkimer",
+  "month": "2009-05",
+  "measure": "benefits_usd",
+  "value": 1072954,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Genesee",
+  "month": "2015-11",
+  "measure": "persons_ta",
+  "value": 1195,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Steuben",
+  "month": "2018-07",
+  "measure": "persons_ta",
+  "value": 2440,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "St. Lawrence",
+  "month": "2003-12",
+  "measure": "benefits_usd_ta",
+  "value": 248360,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Monroe",
+  "month": "2022-01",
+  "measure": "benefits_usd",
+  "value": 28675574,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Chenango",
+  "month": "2026-04",
+  "measure": "households_non_ta",
+  "value": 2759,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Seneca",
+  "month": "2014-11",
+  "measure": "persons_non_ta",
+  "value": 2811,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Fulton",
+  "month": "2002-05",
+  "measure": "persons",
+  "value": 4289,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Otsego",
+  "month": "2012-09",
+  "measure": "persons",
+  "value": 6000,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Clinton",
+  "month": "2006-04",
+  "measure": "households_non_ta",
+  "value": 2258,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Columbia",
+  "month": "2010-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q014"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Ulster",
+  "month": "2018-08",
+  "measure": "benefits_usd_ta",
+  "value": 649218,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Yates",
+  "month": "2008-11",
+  "measure": "persons_non_ta",
+  "value": 1820,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Jefferson",
+  "month": "2021-08",
+  "measure": "households",
+  "value": 8121,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Westchester",
+  "month": "2002-07",
+  "measure": "households_ta",
+  "value": 9743,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Oswego",
+  "month": "2016-12",
+  "measure": "households",
+  "value": 9421,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Tompkins",
+  "month": "2023-07",
+  "measure": "persons_non_ta",
+  "value": 6022,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Ontario",
+  "month": "2013-05",
+  "measure": "benefits_usd_ta",
+  "value": 346994,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Westchester",
+  "month": "2002-12",
+  "measure": "households",
+  "value": 16196,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Herkimer",
+  "month": "2014-01",
+  "measure": "households_ta",
+  "value": 1190,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Schoharie",
+  "month": "2015-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q024"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Nassau",
+  "month": "2005-09",
+  "measure": "benefits_usd_non_ta",
+  "value": 1158041,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Saratoga",
+  "month": "2023-08",
+  "measure": "persons",
+  "value": 13934,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Livingston",
+  "month": "2021-09",
+  "measure": "benefits_usd_non_ta",
+  "value": 999277,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Schoharie",
+  "month": "2015-08",
+  "measure": "benefits_usd_non_ta",
+  "value": 349971,
+  "flags": [],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "dq6j-8u8z.csv",
+  "unit": "Columbia",
+  "month": "2010-08",
+  "measure": "households_non_ta",
+  "value": 1617,
+  "flags": [],
+  "discriminates": true,
+  "id": "q029"
+ }
+]

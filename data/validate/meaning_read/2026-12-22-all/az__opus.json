@@ -1,0 +1,311 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "County table titled '<Month Year> SNAP Detail': page 6 in most files, page 7 in 2-2026, page 5 in 3-2026 to 8-2026. Column 'Total Issuance' (fifth figure).",
+   "month_rule": "Same month as the report: cover, 'SNAP Summary <Month Year>' and '<Month Year> SNAP Detail' all name the month, and agree with the file name in all 47 files (e.g. '-10-2024' = 'October 2024 SNAP Detail'). The footnote '2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers' (printed through October 2025) puts an early payment in the month it is for. No shift.",
+   "fit": "exact",
+   "why": "The state total carries '*Includes prior month totals', not explained further (June and July 2026: 'include comparisons to prior month totals'). So some issuance for earlier months may be inside the figure. P-EBT and S-EBT dollars are excluded by note. Emergency allotments: the notes say they ended in April 2022, not February 2023; only $198 of catch-up is reported, in January 2023. Whether replaced (skimmed) benefits are inside is not stated. Average Issuance columns are this column divided by Households and Persons."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "County table titled '<Month Year> SNAP Detail': page 6 in most files, page 7 in 2-2026, page 5 in 3-2026 to 8-2026. Column 'Households' (first figure). The SNAP Summary page calls the same total 'Families' and the chart 'SNAP Cases'.",
+   "month_rule": "Same month as the report: cover, 'SNAP Summary <Month Year>' and '<Month Year> SNAP Detail' all name the month, and agree with the file name in all 47 files (e.g. '-10-2024' = 'October 2024 SNAP Detail'). The footnote '2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers' (printed through October 2025) puts an early payment in the month it is for. No shift.",
+   "fit": "exact",
+   "why": "The state total carries '*Includes prior month totals', not explained further (June and July 2026: 'include comparisons to prior month totals'). The notes also say 'P-EBT/S-EBT families also receiving SNAP are included in families, persons, and children, but benefits issued are excluded'; read as SNAP recipients who also got those benefits."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. SNAP Detail has only Households, Persons, Adults, Children, Total Issuance and two averages.",
+   "month_rule": "None: not published.",
+   "fit": "none",
+   "why": "Nothing counts households new to SNAP or never on it before. 'Cases vs Prior Month' is a net change, and 'SNAP Dispositions' / 'Expedite Dispositions' (January 2026 on, statewide only) count application decisions; neither is a substitute."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "County table titled '<Month Year> SNAP Detail': page 6 in most files, page 7 in 2-2026, page 5 in 3-2026 to 8-2026. Column 'Persons' (second figure).",
+   "month_rule": "Same month as the report: cover, 'SNAP Summary <Month Year>' and '<Month Year> SNAP Detail' all name the month, and agree with the file name in all 47 files (e.g. '-10-2024' = 'October 2024 SNAP Detail'). The footnote '2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers' (printed through October 2025) puts an early payment in the month it is for. No shift.",
+   "fit": "exact",
+   "why": "Equals Adults + Children in every row of every file. The state total carries '*Includes prior month totals', not explained further (June and July 2026: 'include comparisons to prior month totals'). The notes also say 'P-EBT/S-EBT families also receiving SNAP are included in families, persons, and children, but benefits issued are excluded'; read as SNAP recipients who also got those benefits."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "County table titled '<Month Year> SNAP Detail': page 6 in most files, page 7 in 2-2026, page 5 in 3-2026 to 8-2026. Column 'Adults' (third figure).",
+   "month_rule": "Same month as the report: cover, 'SNAP Summary <Month Year>' and '<Month Year> SNAP Detail' all name the month, and agree with the file name in all 47 files (e.g. '-10-2024' = 'October 2024 SNAP Detail'). The footnote '2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers' (printed through October 2025) puts an early payment in the month it is for. No shift.",
+   "fit": "exact",
+   "why": "The files give no age limit for 'Adults', as the definition says for Arizona. The state total carries '*Includes prior month totals', not explained further (June and July 2026: 'include comparisons to prior month totals'). "
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "County table titled '<Month Year> SNAP Detail': page 6 in most files, page 7 in 2-2026, page 5 in 3-2026 to 8-2026. Column 'Children' (fourth figure).",
+   "month_rule": "Same month as the report: cover, 'SNAP Summary <Month Year>' and '<Month Year> SNAP Detail' all name the month, and agree with the file name in all 47 files (e.g. '-10-2024' = 'October 2024 SNAP Detail'). The footnote '2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers' (printed through October 2025) puts an early payment in the month it is for. No shift.",
+   "fit": "exact",
+   "why": "The files give no age limit for 'Children', as the definition says for Arizona. The state total carries '*Includes prior month totals', not explained further (June and July 2026: 'include comparisons to prior month totals'). The notes also say 'P-EBT/S-EBT families also receiving SNAP are included in families, persons, and children, but benefits issued are excluded'; read as SNAP recipients who also got those benefits."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 34349,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Pinal', column 'Adults'"
+  },
+  {
+   "id": "q002",
+   "value": null,
+   "where": "Not printed: the SNAP Detail table (page 6) and SNAP Summary (page 3) have no column or note for households that never received SNAP before"
+  },
+  {
+   "id": "q003",
+   "value": 769,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Greenlee', column 'Persons'"
+  },
+  {
+   "id": "q004",
+   "value": 2278,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'La Paz', column 'Adults'"
+  },
+  {
+   "id": "q005",
+   "value": 2475,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Graham', column 'Children'"
+  },
+  {
+   "id": "q006",
+   "value": 7088,
+   "where": "page 5, '<Month Year> SNAP Detail' table, row 'Cochise', column 'Households'"
+  },
+  {
+   "id": "q007",
+   "value": 11048,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Santa Cruz', column 'Persons'"
+  },
+  {
+   "id": "q008",
+   "value": null,
+   "where": "Not printed: the SNAP Detail table (page 5) and SNAP Summary (page 3) have no column or note for households that never received SNAP before"
+  },
+  {
+   "id": "q009",
+   "value": 8279,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Coconino', column 'Households'"
+  },
+  {
+   "id": "q010",
+   "value": 10485,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Apache', column 'Households'"
+  },
+  {
+   "id": "q011",
+   "value": 1131,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'La Paz', column 'Children'"
+  },
+  {
+   "id": "q012",
+   "value": 6651062,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Pinal', column 'Total Issuance'"
+  },
+  {
+   "id": "q013",
+   "value": 8140,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Coconino', column 'Adults'"
+  },
+  {
+   "id": "q014",
+   "value": 3621799,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Cochise', column 'Total Issuance'"
+  },
+  {
+   "id": "q015",
+   "value": 61184,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Pinal', column 'Persons'"
+  },
+  {
+   "id": "q016",
+   "value": 11932,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Navajo', column 'Children'"
+  },
+  {
+   "id": "q017",
+   "value": 2220,
+   "where": "page 5, '<Month Year> SNAP Detail' table, row 'Gila', column 'Children'"
+  },
+  {
+   "id": "q018",
+   "value": 3483,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Santa Cruz', column 'Children'"
+  },
+  {
+   "id": "q019",
+   "value": 1950,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'La Paz', column 'Households'"
+  },
+  {
+   "id": "q020",
+   "value": 12967,
+   "where": "page 5, '<Month Year> SNAP Detail' table, row 'Mohave', column 'Adults'"
+  },
+  {
+   "id": "q021",
+   "value": 4133034,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Apache', column 'Total Issuance'"
+  },
+  {
+   "id": "q022",
+   "value": 8165144,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Yuma', column 'Total Issuance'"
+  },
+  {
+   "id": "q023",
+   "value": 17809,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Yuma', column 'Households'"
+  },
+  {
+   "id": "q024",
+   "value": 18824,
+   "where": "page 5, '<Month Year> SNAP Detail' table, row 'Mohave', column 'Persons'"
+  },
+  {
+   "id": "q025",
+   "value": 276964,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Maricopa', column 'Adults'"
+  },
+  {
+   "id": "q026",
+   "value": 2810082,
+   "where": "page 5, '<Month Year> SNAP Detail' table, row 'Navajo', column 'Total Issuance'"
+  },
+  {
+   "id": "q027",
+   "value": 22005,
+   "where": "page 6, '<Month Year> SNAP Detail' table, row 'Yavapai', column 'Persons'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Gila's split of adults and children is broken in one month: about 800 people appear to have moved from Children to Adults, then back. Issuance dips with it.",
+   "unit": "Gila",
+   "month": "2024-08",
+   "columns": "Adults, Children, Total Issuance",
+   "evidence": "Jul/Aug/Sep 2024: Adults 6,486 / 7,108 / 6,465; Children 4,032 / 3,193 / 3,997; Persons 10,518 / 10,301 / 10,462; issuance $1,891,944 / $1,754,952 / $1,888,664. Child share 38.3% / 31.0% / 38.2%; no other county moves like this.",
+   "weight": "high"
+  },
+  {
+   "what": "The same break in Gila again: children too low, adults too high, issuance low for one month.",
+   "unit": "Gila",
+   "month": "2026-05",
+   "columns": "Adults, Children, Total Issuance",
+   "evidence": "Apr/May/Jun 2026: Adults 3,518 / 4,120 / 3,533; Children 1,985 / 1,550 / 2,034; Persons 5,503 / 5,670 / 5,567; issuance $946,292 / $878,173 / $949,926. Child share 36.1% / 27.3% / 36.5%. Statewide issuance rose 3.7% in May.",
+   "weight": "high"
+  },
+  {
+   "what": "Gila is out of line for two months running: a drop almost wholly in children in August, then a rise in every column in September while every other county fell.",
+   "unit": "Gila",
+   "month": "2025-08 and 2025-09",
+   "columns": "Households, Persons, Adults, Children, Total Issuance",
+   "evidence": "Jul/Aug/Sep/Oct 2025: Households 5,294 / 5,019 / 5,423 / 4,658; Persons 10,311 / 9,445 / 10,985 / 8,717; Adults 6,410 / 6,315 / 7,359 / 5,560; Children 3,901 / 3,130 / 3,626 / 3,157; issuance $1,857,425 / $1,675,136 / $1,925,720 / $1,635,645. State households fell 3.9% in September; Gila rose 8.0%.",
+   "weight": "high"
+  },
+  {
+   "what": "No county or state figure exists for households receiving SNAP for the first time, so households_first_time cannot be filled from these files.",
+   "unit": "all",
+   "month": "2023-01 to 2026-11",
+   "columns": "none",
+   "evidence": "All 47 SNAP Detail tables have the same seven columns; none concerns first receipt.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide caseload falls by about half in eight months, in every county. It is consistent across pages and across bulletins, so it is what the state reports, but the files give no explanation.",
+   "unit": "all",
+   "month": "2025-08 to 2026-04",
+   "columns": "all",
+   "evidence": "Households 455,652 (Jul 2025), 401,994 (Oct), 348,822 (Nov), 286,612 (Jan 2026), 235,162 (Apr 2026); Persons 908,989 to 435,196; issuance $162,481,089 to $73,236,413. Partial recovery to 263,782 households in Nov 2026.",
+   "weight": "high"
+  },
+  {
+   "what": "The steepest adult loss comes three months earlier in Maricopa than in most other counties. This could be a policy applied at different dates or rows dated differently; the files do not say. County comparisons between these months mislead.",
+   "unit": "Maricopa against the other 14 counties",
+   "month": "2025-11 and 2026-02",
+   "columns": "Households, Adults, Children, Total Issuance",
+   "evidence": "Change in households, Maricopa / other 14 together: Nov 2025 -19.7% / -6.6%; Feb 2026 -4.9% / -14.8%. Adults: Nov -20.9% / -7.0%; Feb -5.1% / -15.9%. Maricopa's child share jumps 42.3% to 45.3% in Nov 2025; most others jump in Feb 2026 (Pima 32.6% to 36.3%). Apache (-3.7% households) and Navajo (-7.4%) also fall less in Feb 2026. In the other months the two series mostly move together.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two earlier level shifts of the same kind in Maricopa alone, almost all in adults.",
+   "unit": "Maricopa",
+   "month": "2024-01 and 2025-04",
+   "columns": "Households, Adults, Total Issuance",
+   "evidence": "Jan 2024: Maricopa households 246,374 to 239,209 (-2.9%), other 14 +0.4%; adults -3.6% against +0.2%. Apr 2025: households -2.1% against -0.3%; adults -2.4% against -0.2%.",
+   "weight": "medium"
+  },
+  {
+   "what": "The benefits definition expects emergency allotments through February 2023 and a drop when they stopped. In Arizona they ended in April 2022, before the first file, so there is no such break here.",
+   "unit": "all",
+   "month": "2023-01 to 2023-03",
+   "columns": "Total Issuance",
+   "evidence": "Note: 'emergency allotment benefits ending in April 2022'; January 2023 includes only $198 of catch-up. Issuance: Jan $158,859,382, Feb $153,402,958, Mar $156,672,255. 2022 totals implied by the 'vs Prior Year' figures: Apr 2022 $198,613,525, May 2022 $132,625,956 (-33%).",
+   "weight": "medium"
+  },
+  {
+   "what": "'*Includes prior month totals' is attached to the SNAP state totals without saying how much, or which columns, are for earlier months. The county table equals those totals but does not repeat the footnote.",
+   "unit": "all",
+   "month": "2023-01 to 2026-11",
+   "columns": "all",
+   "evidence": "Footnote on the SNAP Summary page of 45 files; June and July 2026 instead say '*SNAP Grand Totals above include comparisons to prior month totals', which is a different statement; the county rows add to the starred Grand Total in every column and month. The clarifying '2/19' example is dropped from November 2025.",
+   "weight": "medium"
+  },
+  {
+   "what": "The note on P-EBT/S-EBT families can be read as adding them to the counts. The numbers do not support large-scale adding, but the wording is unclear.",
+   "unit": "all",
+   "month": "2023-01 to 2026-11",
+   "columns": "Households, Persons, Children",
+   "evidence": "June 2026: S-EBT 397,663 families and 562,958 children, against 244,588 SNAP households and 192,013 SNAP children. June 2024: 292,391 S-EBT children, while SNAP children fell from 400,824 to 399,996.",
+   "weight": "low"
+  },
+  {
+   "what": "Greenlee is very small and jumps by 10% to 27% in single months; its monthly changes are weak evidence of anything.",
+   "unit": "Greenlee",
+   "month": "2023-08, 2026-08, 2026-10",
+   "columns": "Households, Persons, Children",
+   "evidence": "Children Jul/Aug/Sep 2023: 299 / 363 / 325; Jul/Aug 2026: 215 / 158. Households Sep/Oct/Nov 2026: 203 / 179 / 207; Persons 406 / 359 / 430.",
+   "weight": "low"
+  },
+  {
+   "what": "Replacement of stolen (skimmed) benefits is reported in notes, without saying whether Total Issuance includes it. One quarter's 'final' count was also changed later.",
+   "unit": "all",
+   "month": "2023-06 to 2025-05",
+   "columns": "Total Issuance",
+   "evidence": "Jul-Sep 2023: 1,982 claims, $792,685, about 0.2% of the quarter's issuance. Oct-Dec 2023 is 1,094 claims in the December 2023 file and 1,091 in January 2024, both $479,249.",
+   "weight": "low"
+  },
+  {
+   "what": "The 13-month chart on the SNAP Summary page skips its first month. The tables are not affected.",
+   "unit": "state",
+   "month": "2025-03",
+   "columns": "chart only",
+   "evidence": "The axis runs 04/24 to 03/25 (12 months) and starts at $362.10, April 2024's average; every other file starts with the same month a year earlier.",
+   "weight": "low"
+  },
+  {
+   "what": "The county table changes page, so reading by page number picks up another program's table. The May 2025 PDF also has a text layer without normal word spacing, so text searches for 'SNAP Detail' miss it.",
+   "unit": "all",
+   "month": "2025-05, 2026-02 to 2026-08",
+   "columns": "all",
+   "evidence": "SNAP Detail is on page 7 in 2-2026 and page 5 in 3-2026 to 8-2026, page 6 elsewhere; page 6 of 5-2026 is Tuberculosis Control.",
+   "weight": "low"
+  },
+  {
+   "what": "Checks that found no fault, for context: totals, labels, repeats and later revisions.",
+   "unit": "all",
+   "month": "2023-01 to 2026-11",
+   "columns": "all",
+   "evidence": "All 47 months are present with 15 counties each. Counties add to region and state totals, Adults + Children = Persons, and both averages recompute in every row. No county row repeats another. Every printed change from the prior month or year equals the difference between the bulletins, so no revision is visible.",
+   "weight": "low"
+  }
+ ]
+}

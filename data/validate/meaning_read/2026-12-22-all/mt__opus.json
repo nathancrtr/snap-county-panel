@@ -1,0 +1,250 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "172651_002 to 059 (Recipients files); 001 is the opening page with the same type selected",
+   "where": "Title 'SNAP and TANF Participation / Recipients / <county>'; worksheet AL300_Recips, Program = 'SNAP', 'AGG(AdjustedTotals)'; tooltip 'Totals: ... Individuals'",
+   "month_rule": "The mark's 'Month of Reporting Month' (e.g. 'Oct 2026') is taken as the month itself, no shift. The files do not define 'Reporting Month'. The numbers support it: state benefits per household jump in Apr 2020 (228.7 to 341.1) and step up in Oct 2022, Oct 2025 and Oct 2026, when benefit rates are adjusted; all 56 counties jump in Apr 2020 and drop in Aug 2021, so no county looks dated differently.",
+   "fit": "exact",
+   "why": "Recipients or individuals on SNAP in the month. The files give no fuller definition. 'AdjustedTotals' carries a privacy floor of 5, which no SNAP value reaches. The same files' applications chart (ChimesApps) also has a SNAP series, but it counts applications and does not fit."
+  },
+  {
+   "measure": "households",
+   "files": "172651_060 to 118 (Households files)",
+   "where": "Title 'SNAP and TANF Participation / Households / <county>'; worksheet AL300_House, Program = 'SNAP', 'AGG(AdjustedTotals)'; tooltip 'Totals: ... Households'",
+   "month_rule": "The mark's 'Month of Reporting Month' (e.g. 'Oct 2026') is taken as the month itself, no shift. The files do not define 'Reporting Month'. The numbers support it: state benefits per household jump in Apr 2020 (228.7 to 341.1) and step up in Oct 2022, Oct 2025 and Oct 2026, when benefit rates are adjusted; all 56 counties jump in Apr 2020 and drop in Aug 2021, so no county looks dated differently.",
+   "fit": "exact",
+   "why": "Households on SNAP in the month. The files give no fuller definition. The SNAP applications series in ChimesApps is not caseload."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "172651_119 to 177 (Benefits files)",
+   "where": "Title 'SNAP and TANF Participation / Benefits / <county>'; worksheet AL300_Expend, Program = 'SNAP', 'AGG(AdjustedTotals)'; tooltip 'Totals: $...'",
+   "month_rule": "The mark's 'Month of Reporting Month' (e.g. 'Oct 2026') is taken as the month itself, no shift. The files do not define 'Reporting Month'. The numbers support it: state benefits per household jump in Apr 2020 (228.7 to 341.1) and step up in Oct 2022, Oct 2025 and Oct 2026, when benefit rates are adjusted; all 56 counties jump in Apr 2020 and drop in Aug 2021, so no county looks dated differently.",
+   "fit": "exact",
+   "why": "Fits by its heading 'Benefits', whole dollars. One caveat: the files never say issued, or net of returned or expunged benefits, and the worksheet's internal name is AL300_Expend, which could mean expenditure. The size and timing of the April 2020 to July 2021 rise show emergency allotments are included."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No column. The worksheets are AL300_Recips, AL300_House, AL300_Expend and ChimesApps ('Montana Public Assistance Applications')",
+   "month_rule": "Not applicable: no column.",
+   "fit": "none",
+   "why": "Nothing counts households new to SNAP. The nearest is the SNAP series in ChimesApps, but it counts applications, not recipient households, and does not say whether the applicant had SNAP before."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 119,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Granite'), Program = SNAP, Reporting Month = Apr 2026 (mark 7), column AGG(AdjustedTotals), shown as 119"
+  },
+  {
+   "id": "q002",
+   "value": 173,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Broadwater'), Program = SNAP, Reporting Month = May 2023 (mark 42), column AGG(AdjustedTotals), shown as 173"
+  },
+  {
+   "id": "q003",
+   "value": 125311,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Valley'), Program = SNAP, Reporting Month = Sep 2023 (mark 75), column AGG(AdjustedTotals), shown as 125,311"
+  },
+  {
+   "id": "q004",
+   "value": null,
+   "where": "Not printed. The file holds only SNAP/TANF totals for the selected type and an applications chart (SNAP, TANF, MEDICAID); nothing separates households that had never received SNAP before."
+  },
+  {
+   "id": "q005",
+   "value": 198,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Stillwater'), Program = SNAP, Reporting Month = Oct 2019 (mark 85), column AGG(AdjustedTotals), shown as 198"
+  },
+  {
+   "id": "q006",
+   "value": 4330,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Flathead'), Program = SNAP, Reporting Month = Feb 2021 (mark 69), column AGG(AdjustedTotals), shown as 4,330"
+  },
+  {
+   "id": "q007",
+   "value": 477,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Carbon'), Program = SNAP, Reporting Month = Nov 2022 (mark 48), column AGG(AdjustedTotals), shown as 477"
+  },
+  {
+   "id": "q008",
+   "value": 2238,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Silver Bow'), Program = SNAP, Reporting Month = Mar 2023 (mark 44), column AGG(AdjustedTotals), shown as 2,238"
+  },
+  {
+   "id": "q009",
+   "value": 381289,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Hill'), Program = SNAP, Reporting Month = Mar 2018 (mark 9), column AGG(AdjustedTotals), shown as 381,289"
+  },
+  {
+   "id": "q010",
+   "value": 1713,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Glacier'), Program = SNAP, Reporting Month = Oct 2020 (mark 73), column AGG(AdjustedTotals), shown as 1,713"
+  },
+  {
+   "id": "q011",
+   "value": 4474,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Treasure'), Program = SNAP, Reporting Month = Feb 2019 (mark 20), column AGG(AdjustedTotals), shown as 4,474"
+  },
+  {
+   "id": "q012",
+   "value": 1301,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Lincoln'), Program = SNAP, Reporting Month = Dec 2025 (mark 11), column AGG(AdjustedTotals), shown as 1,301"
+  },
+  {
+   "id": "q013",
+   "value": 424,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Teton'), Program = SNAP, Reporting Month = Jun 2020 (mark 77), column AGG(AdjustedTotals), shown as 424"
+  },
+  {
+   "id": "q014",
+   "value": 2233,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Gallatin'), Program = SNAP, Reporting Month = Jul 2017 (mark 112), column AGG(AdjustedTotals), shown as 2,233"
+  },
+  {
+   "id": "q015",
+   "value": 94,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Judith Basin'), Program = SNAP, Reporting Month = Mar 2021 (mark 68), column AGG(AdjustedTotals), shown as 94"
+  },
+  {
+   "id": "q016",
+   "value": 163,
+   "where": "worksheet AL300_House (title 'SNAP and TANF Participation / Households / Madison'), Program = SNAP, Reporting Month = Jan 2025 (mark 22), column AGG(AdjustedTotals), shown as 163"
+  },
+  {
+   "id": "q017",
+   "value": 329,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Chouteau'), Program = SNAP, Reporting Month = Oct 2017 (mark 109), column AGG(AdjustedTotals), shown as 329"
+  },
+  {
+   "id": "q018",
+   "value": 9138,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Liberty'), Program = SNAP, Reporting Month = Feb 2026 (mark 104), column AGG(AdjustedTotals), shown as 9,138"
+  },
+  {
+   "id": "q019",
+   "value": 496,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Dawson'), Program = SNAP, Reporting Month = Feb 2019 (mark 93), column AGG(AdjustedTotals), shown as 496"
+  },
+  {
+   "id": "q020",
+   "value": 94528,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Phillips'), Program = SNAP, Reporting Month = Jun 2021 (mark 48), column AGG(AdjustedTotals), shown as 94,528"
+  },
+  {
+   "id": "q021",
+   "value": 178,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Wheatland'), Program = SNAP, Reporting Month = Aug 2023 (mark 39), column AGG(AdjustedTotals), shown as 178"
+  },
+  {
+   "id": "q022",
+   "value": 96179,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Pondera'), Program = SNAP, Reporting Month = Aug 2022 (mark 62), column AGG(AdjustedTotals), shown as 96,179"
+  },
+  {
+   "id": "q023",
+   "value": 5416,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Golden Valley'), Program = SNAP, Reporting Month = Mar 2020 (mark 33), column AGG(AdjustedTotals), shown as 5,416"
+  },
+  {
+   "id": "q024",
+   "value": null,
+   "where": "Not printed. The file holds only SNAP/TANF totals for the selected type and an applications chart (SNAP, TANF, MEDICAID); nothing separates households that had never received SNAP before."
+  },
+  {
+   "id": "q025",
+   "value": 19,
+   "where": "worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Petroleum'), Program = SNAP, Reporting Month = Jul 2024 (mark 28), column AGG(AdjustedTotals), shown as 19"
+  },
+  {
+   "id": "q026",
+   "value": 25977,
+   "where": "worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Wheatland'), Program = SNAP, Reporting Month = Sep 2024 (mark 87), column AGG(AdjustedTotals), shown as 25,977"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The 'All' selection double counts: 'State Totals' is itself one of the values of County, so 'All' adds the statewide figure to the 56 counties. Use the State Totals files for the state.",
+   "unit": "All",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "In all 112 months and all three measures All = State Totals + sum of counties exactly. 2026-10 persons: All 139,688 = 69,897 + 69,791. Files 059, 060, 118, 119, 177.",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits include emergency allotments from the April 2020 figure to the July 2021 figure, and drop in August 2021, not after February 2023. The level is not comparable across those dates.",
+   "unit": "State Totals and all 56 counties",
+   "month": "2020-04 to 2021-08",
+   "columns": "benefits_usd",
+   "evidence": "State: 2020-03 $12,063,956, 2020-04 $18,547,062; 2021-07 $21,649,574, 2021-08 $12,770,605 (-41%) with households down 1.6%. 2023-02 to 2023-03 shows no fall ($14,396,262 to $14,444,164). March 2020 shows no supplement. The files do not mention the allotments.",
+   "weight": "high"
+  },
+  {
+   "what": "Every file also holds an applications chart with its own 'SNAP' program and the same column name (AdjustedTotals). Selecting on Program = SNAP alone would pick up applications as caseload.",
+   "unit": "all",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "Worksheet ChimesApps, tooltip 'applications': statewide SNAP applications 2026-10 = 4,097, against 69,897 recipients and 37,009 households. The applications series is the same in the Recipients, Households and Benefits files of each county.",
+   "weight": "medium"
+  },
+  {
+   "what": "State Totals exceed the sum of the 56 counties in every month, so some cases belong to no listed county. The files do not explain it; the gap is widest in summer.",
+   "unit": "State Totals",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "Persons gap 47 (2025-02) to 523 (2017-08), 0.06% to 0.44%. 2017-08: state 119,880, counties 119,357; benefits gap $69,775.",
+   "weight": "medium"
+  },
+  {
+   "what": "Roosevelt's SNAP level falls sharply over four months while the state barely moves, and stays lower. The files give no reason.",
+   "unit": "Roosevelt",
+   "month": "2023-10 to 2024-01",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "2023-09: 2662 persons, 1128 households, $520,711; 2023-10: 2423 persons, 998 households, $489,526; 2024-01: 2154 persons, 839 households, $413,850. Households -26% against -1.6% statewide.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month jump in Missoula's benefits with no matching rise in people or households.",
+   "unit": "Missoula",
+   "month": "2024-07",
+   "columns": "benefits_usd",
+   "evidence": "2024-06: 8369 persons, 4798 households, $1,451,270; 2024-07: 8432 persons, 4825 households, $1,545,871; 2024-08: 8426 persons, 4853 households, $1,459,090. Benefits per household 302.5, 320.4, 300.7. The state total includes the jump.",
+   "weight": "medium"
+  },
+  {
+   "what": "Hill prints the same dollar amount in two consecutive months although its persons, households and TANF figures change. It could be chance or a carried-over figure.",
+   "unit": "Hill",
+   "month": "2024-03",
+   "columns": "benefits_usd",
+   "evidence": "2024-02: 2579 persons, 1093 households, $479,589; 2024-03: 2572 persons, 1090 households, $479,589; 2024-04: 2558 persons, 1085 households, $472,830. It is the only consecutive-month repeat of benefits above $25,000 in any county.",
+   "weight": "low"
+  },
+  {
+   "what": "In very small counties all three SNAP figures repeat exactly from one month to the next. Stable small caseloads may explain it, but the files cannot rule out carried-over rows.",
+   "unit": "Carter, Daniels, Garfield, Golden Valley, Liberty, McCone, Petroleum, Wibaux",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "34 consecutive-month pairs: Carter 2019-01=2019-02, Carter 2020-08=2020-09, Carter 2021-02=2021-03, Carter 2021-04=2021-05, Daniels 2020-06=2020-07, Garfield 2017-10=2017-11, Garfield 2020-02=2020-03, Garfield 2020-10=2020-11, Garfield 2021-08=2021-09, Garfield 2023-11=2023-12, Golden Valley 2020-06=2020-07, Liberty 2020-06=2020-07, McCone 2017-07=2017-08, McCone 2017-10=2017-11, McCone 2024-08=2024-09, McCone 2026-05=2026-06, McCone 2026-07=2026-08, Petroleum 2018-06=2018-07, Petroleum 2018-10=2018-11, Petroleum 2019-04=2019-05, Petroleum 2019-05=2019-06, Petroleum 2020-07=2020-08, Petroleum 2020-11=2020-12, Petroleum 2021-02=2021-03, Petroleum 2022-01=2022-02, Petroleum 2022-06=2022-07, Petroleum 2023-06=2023-07, Petroleum 2023-07=2023-08, Petroleum 2025-07=2025-08, Petroleum 2026-03=2026-04, Petroleum 2026-04=2026-05, Petroleum 2026-07=2026-08, Wibaux 2020-05=2020-06, Wibaux 2020-06=2020-07.",
+   "weight": "low"
+  },
+  {
+   "what": "Values are 'AdjustedTotals' with a floor: a printed 5 can mean 5 or fewer. It does not affect SNAP here but does affect TANF in the same worksheets.",
+   "unit": "all counties",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "Note: '*Due to privacy concerns all monthly counts for the individual counties will have a minimum of 5 recipients reported' (likewise 5 households, 5 dollars). Lowest SNAP values: 7 persons (Petroleum 2022-01), 6 households, $844. TANF prints exactly 5 in 2,233 county-months of recipients.",
+   "weight": "low"
+  },
+  {
+   "what": "Tiny caseloads swing widely, so percentage changes and averages mean little.",
+   "unit": "Wibaux, Petroleum, Prairie, Powder River and similar",
+   "month": "2017-07 to 2026-10",
+   "columns": "persons, households, benefits_usd",
+   "evidence": "2017-08: 46 persons, 18 households, $5,493; 2017-09: 28 persons, 15 households, $2,565. Powder River 2024-09: 60 persons, 31 households, $10,025; 2024-10: 43 persons, 26 households, $6,341. Petroleum 2025-08: 19 persons, 14 households, $2,731; 2025-09: 12 persons, 12 households, $1,945; 2025-10: 17 persons, 12 households, $2,980. Nine counties fall below 20 households in some month.",
+   "weight": "low"
+  }
+ ]
+}

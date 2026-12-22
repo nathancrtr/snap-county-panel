@@ -1,0 +1,258 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "column 11, 'SNAP Dollars'",
+   "month_rule": "Date (MM/YYYY), Calendar Year, Month and Month Name always agree (checked on all 18,700 rows) and are used as printed, no shift. The column's metadata says 'Benefits issued for SNAP for a given month'. The month behaves as the month of issuance: the dataset note says 'February 2019 benefits were issued to EBT cards on or before Jan. 18, 2019', and those dollars sit in 01/2019.",
+   "fit": "exact",
+   "why": "Whole dollars issued. The dataset description calls the same column 'the dollars spent for a given month', but the column's own description says issued. No other dollar column. Emergency allotments are not mentioned in the file, but the levels show they are included (2020-04 to 2023-02, with some 2023-03)."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "column 10, 'SNAP Individuals'",
+   "month_rule": "Date (MM/YYYY), Calendar Year, Month and Month Name always agree (checked on all 18,700 rows) and are used as printed, no shift. Dataset description: 'Persons enrolled in Supplemental Nutrition Assistance Program (SNAP) for a given month'.",
+   "fit": "exact",
+   "why": "Metadata: 'A SNAP person is an individual who is applying for SNAP benefits and have been deemed eligible for SNAP benefits. These numbers include adults & children.' So it counts eligible or enrolled individuals, which the definition accepts; it does not say each was issued a benefit that month. No other count of people."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column; the only measures are 'SNAP Individuals' and 'SNAP Dollars'",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "The file has no count of households or cases, and nothing on new or first-time receipt. No column is a near substitute."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 1605391,
+   "where": "kd9x-cq7y.csv line 1967 (header is line 1), Date 07/2024, County Name Venango, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q002",
+   "value": 6262,
+   "where": "kd9x-cq7y.csv line 3121 (header is line 1), Date 02/2023, County Name Tioga, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q003",
+   "value": 10313,
+   "where": "kd9x-cq7y.csv line 1511 (header is line 1), Date 01/2025, County Name Carbon, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q004",
+   "value": 1482120,
+   "where": "kd9x-cq7y.csv line 2599 (header is line 1), Date 09/2023, County Name Carbon, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q005",
+   "value": 17996,
+   "where": "kd9x-cq7y.csv line 2967 (header is line 1), Date 04/2023, County Name Lycoming, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q006",
+   "value": 2246,
+   "where": "kd9x-cq7y.csv line 327 (header is line 1), Date 07/2026, County Name Potter, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q007",
+   "value": 61724,
+   "where": "kd9x-cq7y.csv line 1129 (header is line 1), Date 07/2025, County Name Lehigh, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q008",
+   "value": 284754,
+   "where": "kd9x-cq7y.csv line 593 (header is line 1), Date 03/2026, County Name Montour, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q009",
+   "value": 357584575,
+   "where": "kd9x-cq7y.csv line 1362 (header is line 1), Date 03/2025, County Name Statewide, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q010",
+   "value": null,
+   "where": "kd9x-cq7y.csv line 816 (header is line 1), Date 12/2025, County Name Wyoming: no column for households, new or otherwise; the row prints only SNAP Individuals and SNAP Dollars"
+  },
+  {
+   "id": "q011",
+   "value": 2861003,
+   "where": "kd9x-cq7y.csv line 119 (header is line 1), Date 10/2026, County Name Northumberland, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q012",
+   "value": 26040,
+   "where": "kd9x-cq7y.csv line 1713 (header is line 1), Date 10/2024, County Name Cambria, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q013",
+   "value": 9173,
+   "where": "kd9x-cq7y.csv line 1907 (header is line 1), Date 07/2024, County Name Adams, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q014",
+   "value": 12863694,
+   "where": "kd9x-cq7y.csv line 3195 (header is line 1), Date 01/2023, County Name Westmoreland, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q015",
+   "value": 65211,
+   "where": "kd9x-cq7y.csv line 2252 (header is line 1), Date 02/2024, County Name Berks, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q016",
+   "value": 10130011,
+   "where": "kd9x-cq7y.csv line 1670 (header is line 1), Date 11/2024, County Name Lancaster, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q017",
+   "value": 9249168,
+   "where": "kd9x-cq7y.csv line 409 (header is line 1), Date 06/2026, County Name York, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q018",
+   "value": 6003,
+   "where": "kd9x-cq7y.csv line 32 (header is line 1), Date 11/2026, County Name Greene, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q019",
+   "value": 5423,
+   "where": "kd9x-cq7y.csv line 2534 (header is line 1), Date 10/2023, County Name Clarion, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q020",
+   "value": 850088,
+   "where": "kd9x-cq7y.csv line 917 (header is line 1), Date 10/2025, County Name Huntingdon, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q021",
+   "value": 2108893,
+   "where": "kd9x-cq7y.csv line 1246 (header is line 1), Date 05/2025, County Name Crawford, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q022",
+   "value": 12709,
+   "where": "kd9x-cq7y.csv line 1042 (header is line 1), Date 08/2025, County Name Crawford, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q023",
+   "value": null,
+   "where": "kd9x-cq7y.csv line 2147 (header is line 1), Date 04/2024, County Name Lawrence: no column for households, new or otherwise; the row prints only SNAP Individuals and SNAP Dollars"
+  },
+  {
+   "id": "q024",
+   "value": 988114,
+   "where": "kd9x-cq7y.csv line 2863 (header is line 1), Date 05/2023, County Name Bedford, column 11 'SNAP Dollars'"
+  },
+  {
+   "id": "q025",
+   "value": 3813,
+   "where": "kd9x-cq7y.csv line 816 (header is line 1), Date 12/2025, County Name Wyoming, column 10 'SNAP Individuals'"
+  },
+  {
+   "id": "q026",
+   "value": 2926585,
+   "where": "kd9x-cq7y.csv line 2147 (header is line 1), Date 04/2024, County Name Lawrence, column 11 'SNAP Dollars'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "January 2024 dollars are less than half the normal level, and the shortfall differs by group of counties. Persons are normal and neither neighbouring month holds the missing money, so the dollars look incomplete. The metadata does not mention it.",
+   "unit": "Statewide and 54 of 67 counties",
+   "month": "2024-01",
+   "columns": "SNAP Dollars",
+   "evidence": "Statewide $365,666,919 (2023-12), $165,131,072 (2024-01), $359,487,718 (2024-02); persons 2,010,363 / 2,027,407 / 2,029,738. Against the mean of the two neighbouring months: 23 counties at 5-12% (Warren $969,740 / $51,492 / $956,358; Beaver $4,475,206 / $268,554 / $4,382,533; Adams 12%); 31 at 44-56% (Philadelphia $98,941,319 / $43,152,177 / $97,109,269); 13 at 98-104% (Susquehanna, Wyoming, Union, Northumberland, Crawford, Indiana, Sullivan, Somerset, Wayne, Bradford, Montour, Forest, Cameron). The counties still add to the statewide row.",
+   "weight": "high"
+  },
+  {
+   "what": "December 2004 persons repeat November 2004 for every county and the state, while the dollars change: one month's count was carried into the other.",
+   "unit": "Statewide and all 67 counties",
+   "month": "2004-12",
+   "columns": "SNAP Individuals",
+   "evidence": "67 of 67 counties and Statewide (1,026,438 in both) are identical; no other month has more than 3 counties equal to the month before. Dollars differ in all 67 ($89,529,963, then $90,488,825).",
+   "weight": "high"
+  },
+  {
+   "what": "February 2019 benefits were issued in January because of the federal shutdown, so January is about double and February almost empty. The dataset note explains it.",
+   "unit": "Statewide and all counties",
+   "month": "2019-01, 2019-02",
+   "columns": "SNAP Dollars",
+   "evidence": "Statewide $213,509,381 (2018-12), $411,278,684 (2019-01), $13,410,217 (2019-02), $209,105,292 (2019-03). January plus February is $424.7 million, about two normal months. Persons are normal (1,789,010; 1,756,328).",
+   "weight": "high"
+  },
+  {
+   "what": "In four counties, and slightly in others, part of the dollars moves from one month to the next, three times during the emergency-allotment period. The dip and the rebound are timing, not a change in need.",
+   "unit": "Indiana, Jefferson, Clearfield, Luzerne (large)",
+   "month": "2020-11/2020-12, 2022-02/2022-03, 2023-02/2023-03",
+   "columns": "SNAP Dollars",
+   "evidence": "Indiana: $1,939,766 (2020-10), $1,171,347 (2020-11), $2,690,700 (2020-12); $2,828,062 (2022-01), $1,636,381 (2022-02), $4,093,667 (2022-03); $3,433,314 (2023-01), $1,942,346 (2023-02), $3,402,770 (2023-03), $1,911,388 (2023-04). Persons steady at 10-13 thousand. The median county's 2023-02 was 0.985 of January; Indiana 0.566, Clearfield 0.768, Jefferson 0.770, Luzerne 0.818. Philadelphia, Allegheny, Erie, Bucks, York and others show the same pattern more weakly, about 3-5% below the median county in 2022-02 and 2023-02.",
+   "weight": "high"
+  },
+  {
+   "what": "The fall when emergency allotments ended comes in different months for different counties; some March 2023 figures still appear to carry supplement money, so March 2023 is not a clean first month without it.",
+   "unit": "Indiana, Jefferson, Clearfield, Luzerne; smaller in Philadelphia, Allegheny and other counties",
+   "month": "2023-03, 2023-04",
+   "columns": "SNAP Dollars",
+   "evidence": "Statewide $517,981,101 (2023-02), $365,680,523 (2023-03, -29%), $342,507,222 (2023-04). 2023-03 over 2023-02: median county 0.61, Forest 0.49, Philadelphia 0.75, Luzerne 1.02, Indiana 1.75. 2023-04 over 2023-03: median county 0.97, Luzerne 0.78, Clearfield 0.71, Jefferson 0.69, Indiana 0.56.",
+   "weight": "high"
+  },
+  {
+   "what": "May and June 2021 dollars are far above the months around them with no change in persons, which looks like retroactive supplements paid in those months. April 2021 is also raised. The file does not say why.",
+   "unit": "Statewide and all counties",
+   "month": "2021-04 to 2021-06",
+   "columns": "SNAP Dollars",
+   "evidence": "Statewide $379,555,205 (2021-03), $470,683,514 (04), $802,257,680 (05, the file's maximum), $622,737,167 (06), $415,347,032 (07); persons 1.78-1.80 million throughout. Dollars per person in 2021-05 range from about $346 to $503 by county; Philadelphia $226,426,693 against $121,057,316 the month before.",
+   "weight": "high"
+  },
+  {
+   "what": "Dollars include pandemic emergency allotments, though neither the column nor the note says so. The level is not comparable with months before or after, and April 2020 holds more than one month's worth.",
+   "unit": "Statewide and all counties",
+   "month": "2020-04 to 2023-02 (part of 2023-03)",
+   "columns": "SNAP Dollars",
+   "evidence": "Dollars per person, statewide: 117.6 (2020-03), 220.6 (2020-04), 171.8 (2020-05), 262.7 (2023-02), 185.8 (2023-03), 174.5 (2023-04). Statewide dollars $206,390,171 (2020-03), $410,553,622 (2020-04), $327,573,573 (2020-05).",
+   "weight": "medium"
+  },
+  {
+   "what": "Eleven counties' dollars rise by 41-45% for one month while the other 56 move by under 7%, with persons steady. This may be disaster or replacement issuance after the late October 2012 storm, but the file does not say.",
+   "unit": "Northampton, Monroe, Bucks, Montgomery, Chester, Delaware, Lehigh, Clearfield, Cameron, Pike, Juniata",
+   "month": "2012-11",
+   "columns": "SNAP Dollars",
+   "evidence": "Northampton $3,905,559 / $5,631,019 / $3,842,691 for 2012-10 / 11 / 12; Bucks $4,940,535 / $7,081,660 / $4,853,225; Delaware $8,747,166 / $12,496,401 / $8,672,772. Statewide $229,808,975 / $252,707,364 / $228,962,084.",
+   "weight": "medium"
+  },
+  {
+   "what": "Persons jump or drop for single counties while their dollars do not follow, so the count is doubtful in these months.",
+   "unit": "York, Indiana, Adams",
+   "month": "2009-05, 2011-11, 2026-02, 2026-07",
+   "columns": "SNAP Individuals",
+   "evidence": "York 32,387 to 29,901 in 2009-05 while dollars rose from $4,127,893 to $4,227,839; York 46,900 to 51,604 in 2011-11 (+10%) and it stayed there, dollars +2% ($6,388,245 to $6,524,967). Indiana 10,825 / 10,107 / 10,668 for 2026-06 / 07 / 08, dollars $1,748,960 / $1,717,779 / $1,703,797. Adams 8,370 / 7,767 / 8,190 for 2026-01 / 02 / 03, dollars $1,361,666 / $1,315,038 / $1,295,502.",
+   "weight": "medium"
+  },
+  {
+   "what": "Montour's level shifts up in one month and stays, in persons and dollars together, with no such change elsewhere.",
+   "unit": "Montour",
+   "month": "2008-05",
+   "columns": "SNAP Individuals, SNAP Dollars",
+   "evidence": "Persons 1,143 (2008-04) to 1,344 (2008-05), +18%, then 1,328 and 1,310; dollars $95,820 to $115,197. The state's persons rose 0.5%.",
+   "weight": "low"
+  },
+  {
+   "what": "The statewide dollars differ from the sum of the counties by more than rounding in one month.",
+   "unit": "Statewide",
+   "month": "2020-02",
+   "columns": "SNAP Dollars",
+   "evidence": "Counties add to $200,870,473; Statewide prints $200,870,178, $295 less. In 67 other months the gap is $1 to $5, and in 207 it is zero. Persons add exactly in all 275 months.",
+   "weight": "low"
+  },
+  {
+   "what": "The metadata reports a change in counting from July 2014, so county persons before then can count a person who moved in two counties. The effect cannot be seen in the totals.",
+   "unit": "all counties",
+   "month": "2014-07",
+   "columns": "SNAP Individuals",
+   "evidence": "Metadata: 'In July 2014, duplication of persons moving from county to county was eliminated.' Statewide 1,816,172 (2014-06), 1,826,746 (2014-07): no fall. The statewide row equals the sum of the counties both before and after, so earlier statewide figures would carry any duplicates too.",
+   "weight": "low"
+  }
+ ]
+}

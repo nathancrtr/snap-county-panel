@@ -1,0 +1,266 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all (PublicAssist_extended.twbx; the html and json files carry no figures)",
+   "where": "Extract 'Public Assistance (TableauLegislative).hyper', table Extract, rows with BENEFIT_TYPE 'SNAP (Food Stamps)', column NUM_CASES (caption 'Num Cases'); plotted on the sheet titled 'Households by Month'",
+   "month_rule": "The row's MONTH_CAPTION (first day of month) and MONTH_ID (YYYYMM) are the question's month with no shift; they agree with each other and with YEAR on all 20,642 rows. The dashboard tooltip says '<BENEFIT_TYPE> Recipients for <MONTH_CAPTION>'. The file does not say whether the month is that of benefit, issue or processing. The data run 2012-07 to 2026-10 and the dashboard is marked 'Updated: Dec 1st, 2026'.",
+   "fit": "exact",
+   "why": "The column says cases and the sheet that plots it says households; the definition takes either. That sheet's tooltip mislabels the same number as 'Recipients in <month>'."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all (PublicAssist_extended.twbx; the html and json files carry no figures)",
+   "where": "No column. The Public Assistance table has only NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN, 'Annual Estimate', Percent_Individuals and Note as data fields",
+   "month_rule": "Not applicable: no column.",
+   "fit": "none",
+   "why": "Nothing separates households new to SNAP from the rest. NUM_CASES is all cases. The workbook's other table, HEAT, holds annual energy-assistance (HEAT) household counts and is not about SNAP."
+  },
+  {
+   "measure": "persons",
+   "files": "all (PublicAssist_extended.twbx; the html and json files carry no figures)",
+   "where": "Extract 'Public Assistance (TableauLegislative).hyper', table Extract, rows with BENEFIT_TYPE 'SNAP (Food Stamps)', column NUM_INDIVIDUALS (caption 'Num Individuals'); plotted on 'Recipient Counts by County' as '<BENEFIT_TYPE> Recipients for <month>'",
+   "month_rule": "The row's MONTH_CAPTION (first day of month) and MONTH_ID (YYYYMM) are the question's month with no shift; they agree with each other and with YEAR on all 20,642 rows. The dashboard tooltip says '<BENEFIT_TYPE> Recipients for <MONTH_CAPTION>'. The file does not say whether the month is that of benefit, issue or processing. The data run 2012-07 to 2026-10 and the dashboard is marked 'Updated: Dec 1st, 2026'.",
+   "fit": "exact",
+   "why": "The number of individual recipients. The Note about counting all eligible household members applies to Child Care rows only; it is blank on SNAP rows."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all (PublicAssist_extended.twbx; the html and json files carry no figures)",
+   "where": "Extract 'Public Assistance (TableauLegislative).hyper', table Extract, rows with BENEFIT_TYPE 'SNAP (Food Stamps)', column NUM_CHILDREN (caption 'Num Children')",
+   "month_rule": "The row's MONTH_CAPTION (first day of month) and MONTH_ID (YYYYMM) are the question's month with no shift; they agree with each other and with YEAR on all 20,642 rows. The dashboard tooltip says '<BENEFIT_TYPE> Recipients for <MONTH_CAPTION>'. The file does not say whether the month is that of benefit, issue or processing. The data run 2012-07 to 2026-10 and the dashboard is marked 'Updated: Dec 1st, 2026'.",
+   "fit": "exact",
+   "why": "Fits the definition, which itself says Utah leaves 'children' undefined. No age limit is given for SNAP; only the Child Care note mentions 'children under age 18'. The column is not shown on any dashboard sheet."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all (PublicAssist_extended.twbx; the html and json files carry no figures)",
+   "where": "Extract 'Public Assistance (TableauLegislative).hyper', table Extract, rows with BENEFIT_TYPE 'SNAP (Food Stamps)', NUM_INDIVIDUALS minus NUM_CHILDREN; no adult column is printed",
+   "month_rule": "The row's MONTH_CAPTION (first day of month) and MONTH_ID (YYYYMM) are the question's month with no shift; they agree with each other and with YEAR on all 20,642 rows. The dashboard tooltip says '<BENEFIT_TYPE> Recipients for <MONTH_CAPTION>'. The file does not say whether the month is that of benefit, issue or processing. The data run 2012-07 to 2026-10 and the dashboard is marked 'Updated: Dec 1st, 2026'.",
+   "fit": "exact",
+   "why": "Derived, as the definition says for Utah (persons less children). It takes in anyone not counted as a child, including older people, and inherits the undefined age limit."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 796,
+   "where": "Public Assistance extract, row 12293 (extract order, header = row 1): COUNTY_NAME Millard, MONTH_ID 202405, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  },
+  {
+   "id": "q002",
+   "value": 6689,
+   "where": "Public Assistance extract, row 15304 (extract order, header = row 1): COUNTY_NAME Davis, MONTH_ID 202403, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q003",
+   "value": 644,
+   "where": "Public Assistance extract, row 13400 (extract order, header = row 1): COUNTY_NAME Grand, MONTH_ID 202503, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  },
+  {
+   "id": "q004",
+   "value": 2573,
+   "where": "Public Assistance extract, row 13367 (extract order, header = row 1): COUNTY_NAME San Juan, MONTH_ID 202306, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  },
+  {
+   "id": "q005",
+   "value": 143,
+   "where": "Public Assistance extract, row 14068 (extract order, header = row 1): COUNTY_NAME Kane, MONTH_ID 202303, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q006",
+   "value": 1309,
+   "where": "Public Assistance extract, row 13418 (extract order, header = row 1): COUNTY_NAME San Juan, MONTH_ID 202509, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 2373 - 1064 (derived, not printed)"
+  },
+  {
+   "id": "q007",
+   "value": 2613,
+   "where": "Public Assistance extract, row 11290 (extract order, header = row 1): COUNTY_NAME Box Elder, MONTH_ID 202608, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  },
+  {
+   "id": "q008",
+   "value": 2404,
+   "where": "Public Assistance extract, row 14235 (extract order, header = row 1): COUNTY_NAME Iron, MONTH_ID 202606, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 4326 - 1922 (derived, not printed)"
+  },
+  {
+   "id": "q009",
+   "value": 1129,
+   "where": "Public Assistance extract, row 14908 (extract order, header = row 1): COUNTY_NAME Uintah, MONTH_ID 202606, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q010",
+   "value": null,
+   "where": "Not printed: the workbook has no column for households new to SNAP. Looked at Public Assistance extract, row 12430 (extract order, header = row 1): COUNTY_NAME Sanpete, MONTH_ID 202602, BENEFIT_TYPE SNAP (Food Stamps), which has NUM_CASES, NUM_INDIVIDUALS and NUM_CHILDREN only"
+  },
+  {
+   "id": "q011",
+   "value": 9927,
+   "where": "Public Assistance extract, row 15362 (extract order, header = row 1): COUNTY_NAME Weber, MONTH_ID 202501, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q012",
+   "value": 2285,
+   "where": "Public Assistance extract, row 15679 (extract order, header = row 1): COUNTY_NAME Tooele, MONTH_ID 202404, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q013",
+   "value": null,
+   "where": "Not printed: the workbook has no column for households new to SNAP. Looked at Public Assistance extract, row 12449 (extract order, header = row 1): COUNTY_NAME Wayne, MONTH_ID 202601, BENEFIT_TYPE SNAP (Food Stamps), which has NUM_CASES, NUM_INDIVIDUALS and NUM_CHILDREN only"
+  },
+  {
+   "id": "q014",
+   "value": 989,
+   "where": "Public Assistance extract, row 11597 (extract order, header = row 1): COUNTY_NAME Carbon, MONTH_ID 202503, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q015",
+   "value": 303,
+   "where": "Public Assistance extract, row 13426 (extract order, header = row 1): COUNTY_NAME Grand, MONTH_ID 202605, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q016",
+   "value": 40061,
+   "where": "Public Assistance extract, row 15668 (extract order, header = row 1): COUNTY_NAME Salt Lake, MONTH_ID 202405, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 71108 - 31047 (derived, not printed)"
+  },
+  {
+   "id": "q017",
+   "value": 219,
+   "where": "Public Assistance extract, row 14128 (extract order, header = row 1): COUNTY_NAME Kane, MONTH_ID 202403, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 358 - 139 (derived, not printed)"
+  },
+  {
+   "id": "q018",
+   "value": 35394,
+   "where": "Public Assistance extract, row 15697 (extract order, header = row 1): COUNTY_NAME Salt Lake, MONTH_ID 202510, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q019",
+   "value": 8001,
+   "where": "Public Assistance extract, row 15338 (extract order, header = row 1): COUNTY_NAME Davis, MONTH_ID 202501, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 15098 - 7097 (derived, not printed)"
+  },
+  {
+   "id": "q020",
+   "value": 600,
+   "where": "Public Assistance extract, row 13016 (extract order, header = row 1): COUNTY_NAME Wasatch, MONTH_ID 202402, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  },
+  {
+   "id": "q021",
+   "value": 222,
+   "where": "Public Assistance extract, row 12946 (extract order, header = row 1): COUNTY_NAME Summit, MONTH_ID 202304, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q022",
+   "value": 398,
+   "where": "Public Assistance extract, row 12234 (extract order, header = row 1): COUNTY_NAME Millard, MONTH_ID 202306, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS - NUM_CHILDREN = 765 - 367 (derived, not printed)"
+  },
+  {
+   "id": "q023",
+   "value": 116,
+   "where": "Public Assistance extract, row 14051 (extract order, header = row 1): COUNTY_NAME Garfield, MONTH_ID 202310, BENEFIT_TYPE SNAP (Food Stamps), NUM_CASES"
+  },
+  {
+   "id": "q024",
+   "value": 7857,
+   "where": "Public Assistance extract, row 15331 (extract order, header = row 1): COUNTY_NAME Weber, MONTH_ID 202406, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q025",
+   "value": 729,
+   "where": "Public Assistance extract, row 12430 (extract order, header = row 1): COUNTY_NAME Sanpete, MONTH_ID 202602, BENEFIT_TYPE SNAP (Food Stamps), NUM_CHILDREN"
+  },
+  {
+   "id": "q026",
+   "value": 126,
+   "where": "Public Assistance extract, row 12449 (extract order, header = row 1): COUNTY_NAME Wayne, MONTH_ID 202601, BENEFIT_TYPE SNAP (Food Stamps), NUM_INDIVIDUALS"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The statewide row leaves out the Bear River counties (Box Elder, Cache, Rich). Use the sum of counties.",
+   "unit": "State of Utah",
+   "month": "2022-12",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "State 73,815 / 154,955 / 70,717; the 29 counties sum to 77,395 / 163,322 / 74,827. The gap, 3,580 / 8,367 / 4,110, is exactly Box Elder + Cache + Rich in all three columns. State persons are 162,346 the month before and 163,947 the month after. The other programs' state rows match their counties that month.",
+   "weight": "high"
+  },
+  {
+   "what": "The statewide case count is too low while persons and children are right. Use the sum of counties.",
+   "unit": "State of Utah",
+   "month": "2022-10",
+   "columns": "NUM_CASES",
+   "evidence": "State 69,371; counties sum to 75,605 (6,234 more). State is 74,933 in 2022-09 and 76,735 in 2022-11. Persons (160,427) and children (73,973) equal the county sums, so persons per case jumps to 2.31 from 2.12. Medical (254,387 v 274,421), Financial Assistance (2,669 v 2,837) and Child Care (6,972 v 7,497) case counts are short too. I found no set of up to seven counties that explains it.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide rows for two adjacent months disagree with the counties in opposite directions; the county series is smooth.",
+   "unit": "State of Utah",
+   "month": "2014-06 and 2014-07",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "2014-06: state 94,876 / 239,431 / 127,100 v counties 93,157 / 234,810 / 124,591. 2014-07: state 91,153 / 230,041 / 122,262 v counties 92,694 / 234,081 / 124,363. County persons run 236,495, 234,810, 234,081, 236,287 from May to August.",
+   "weight": "high"
+  },
+  {
+   "what": "The statewide row is above the sum of the 29 counties in every month, by an amount that grows and then shrinks. Some cases seem to have no county; the file has no row or note for them.",
+   "unit": "State of Utah",
+   "month": "2012-07 to 2014-05",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "Persons gap: 17 in 2012-07, 289 in 2013-06, 952 in 2013-12, 1,238 in 2014-01 (235,980 v 234,742, 0.5%), 624 in 2014-05. Cases gap peaks at 375 and children at 763, both 2014-01.",
+   "weight": "medium"
+  },
+  {
+   "what": "The benefit type is spelled 'sNAP (Food Stamps)' on the statewide row, so an exact match on 'SNAP (Food Stamps)' loses the state for that month.",
+   "unit": "State of Utah",
+   "month": "2018-04",
+   "columns": "BENEFIT_TYPE",
+   "evidence": "Row 15732: 79,934 cases, 193,732 persons, 100,966 children, which equal the county sums. It is the only SNAP row spelled so; 5,159 others use 'SNAP (Food Stamps)'. Seven Child Care rows have the same fault ('child Care').",
+   "weight": "medium"
+  },
+  {
+   "what": "Small mismatches between the state row and the counties that look like keying errors, one column at a time.",
+   "unit": "State of Utah",
+   "month": "2021-01, 2021-08, 2021-12, 2025-04",
+   "columns": "NUM_CASES (2021-01, 2021-08); NUM_INDIVIDUALS (2021-12, 2025-04)",
+   "evidence": "State v county sum: 2021-01 cases 76,411 v 76,441; 2021-08 cases 74,201 v 74,021; 2021-12 persons 161,583 v 161,563; 2025-04 persons 181,446 v 181,466. Each pair differs by one digit or two swapped digits, and the other two columns match. The county or the state figure could be the wrong one.",
+   "weight": "medium"
+  },
+  {
+   "what": "Small mismatches between the state row and the counties in both directions.",
+   "unit": "State of Utah",
+   "month": "2014-08 to 2015-01",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "Persons, counties less state: -14, +18, +232, +65, +49, +485. From 2015-02 on, the two agree in all three columns except in the months listed in the other entries.",
+   "weight": "low"
+  },
+  {
+   "what": "'Children' has no stated age limit for SNAP, so the child and derived adult counts cannot be tied to an age.",
+   "unit": "all",
+   "month": "all",
+   "columns": "NUM_CHILDREN; NUM_INDIVIDUALS - NUM_CHILDREN",
+   "evidence": "The only age wording is the Note on Child Care rows ('children under age 18 living in the home'). The Note is blank on every SNAP row. The dashboard points to aboutpubassist.pdf, which is not among the files.",
+   "weight": "medium"
+  },
+  {
+   "what": "The dashboard's household chart labels case counts as recipients in its tooltip.",
+   "unit": "all",
+   "month": "all",
+   "columns": "NUM_CASES",
+   "evidence": "Sheet 'Households' is titled 'Households by Month' and plots NUM_CASES, but its tooltip reads '<BENEFIT_TYPE> Recipients in <month>'. For the state in 2026-10 that is 72,008 cases, against 148,635 individuals.",
+   "weight": "low"
+  },
+  {
+   "what": "A one-month bulge in most counties at once. It is in the county rows as well as the state row, so it does not look like a file error, but it distorts month-to-month change.",
+   "unit": "26 of 29 counties and State of Utah",
+   "month": "2020-04",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "State persons 170,583, 177,232, 166,387 from March to May 2020. Persons in April are above both neighbours in every county but Carbon, Garfield and Rich. Grand goes 674, 730, 591.",
+   "weight": "low"
+  },
+  {
+   "what": "The smallest counties swing widely and often repeat a figure from one month to the next. I read this as small numbers, not copied rows.",
+   "unit": "Daggett, Piute, Rich, Wayne",
+   "month": "various",
+   "columns": "NUM_CASES, NUM_INDIVIDUALS, NUM_CHILDREN",
+   "evidence": "Daggett persons 17, 32, 21 from 2016-12 to 2017-02, and the same 8 / 27 / 15 in 2016-04, 2016-05 and 2016-06. Among counties with 150 or more cases, no row repeats all three SNAP columns of another row.",
+   "weight": "low"
+  }
+ ]
+}

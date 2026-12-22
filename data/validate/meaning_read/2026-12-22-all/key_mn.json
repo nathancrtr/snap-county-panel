@@ -1,0 +1,314 @@
+[
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "JACKSON",
+  "month": "2024-04",
+  "measure": "households",
+  "value": 361,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "RAMSEY",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 12145791,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "NORMAN",
+  "month": "2023-09",
+  "measure": "benefits_usd",
+  "value": 98053,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "BECKER",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 2329,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "STEVENS",
+  "month": "2024-06",
+  "measure": "benefits_usd",
+  "value": 82545,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "snap-cy2026-0326_tcm1053-742429.xlsx",
+  "unit": "TOTAL",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 70675839,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "RICE",
+  "month": "2023-02",
+  "measure": "persons",
+  "value": 4341,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "PINE",
+  "month": "2025-02",
+  "measure": "households",
+  "value": 1554,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "OTTER TAIL",
+  "month": "2024-11",
+  "measure": "persons",
+  "value": 4027,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "HENNEPIN",
+  "month": "2024-03",
+  "measure": "persons",
+  "value": 108299,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "BIG STONE",
+  "month": "2023-12",
+  "measure": "benefits_usd",
+  "value": 53690,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "ANOKA",
+  "month": "2023-02",
+  "measure": "benefits_usd",
+  "value": 5594410,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "BECKER",
+  "month": "2024-10",
+  "measure": "households",
+  "value": 1202,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "STEVENS",
+  "month": "2023-05",
+  "measure": "households",
+  "value": 324,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "snap-cy2023-1223v3_tcm1053-606518.xlsx",
+  "unit": "MILLE LACS",
+  "month": "2023-03",
+  "measure": "households",
+  "value": 1342,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "ROCK",
+  "month": "2025-05",
+  "measure": "benefits_usd",
+  "value": 83513,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "PINE",
+  "month": "2025-02",
+  "measure": "persons",
+  "value": 2738,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "LAKE OF THE WOODS",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 284,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "WILKIN",
+  "month": "2024-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q019"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "GOODHUE",
+  "month": "2024-08",
+  "measure": "benefits_usd",
+  "value": 387701,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "ROCK",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 552,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "BROWN",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 750,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "snap-cy2025_tcm1053-725257.xlsx",
+  "unit": "TOTAL",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 231053,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "snap-cy2026-0326_tcm1053-742429.xlsx",
+  "unit": "STEARNS",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 13583,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "snap-cy2026-0326_tcm1053-742429.xlsx",
+  "unit": "STEARNS",
+  "month": "2026-03",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q025"
+ },
+ {
+  "file": "snap-cy2024v2_tcm1053-718684.xlsx",
+  "unit": "WILKIN",
+  "month": "2024-02",
+  "measure": "households",
+  "value": 304,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

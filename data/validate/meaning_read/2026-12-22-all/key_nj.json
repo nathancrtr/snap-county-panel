@@ -1,0 +1,306 @@
+[
+ {
+  "file": "2023-10_cps_oct23.pdf",
+  "unit": "NJ TOTAL",
+  "month": "2023-10",
+  "measure": "households",
+  "value": 411525,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-01_CPS_January2025.pdf",
+  "unit": "MIDDLESEX",
+  "month": "2025-01",
+  "measure": "persons",
+  "value": 57737,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2024-10_CPS_October2024.pdf",
+  "unit": "BERGEN",
+  "month": "2024-10",
+  "measure": "persons_age_60plus",
+  "value": 15697,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2024-05_CPS_May2024.pdf",
+  "unit": "ATLANTIC",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 34246,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2026-06_CPS_June2026.pdf",
+  "unit": "CAMDEN",
+  "month": "2026-06",
+  "measure": "persons",
+  "value": 71477,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2024-02_CPS_February2024.pdf",
+  "unit": "PASSAIC",
+  "month": "2024-02",
+  "measure": "persons_adults",
+  "value": 42992,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2023-06_cps_june23.pdf",
+  "unit": "MORRIS",
+  "month": "2023-06",
+  "measure": "persons_adults",
+  "value": 9817,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2024-12_CPS_Dec2024.pdf",
+  "unit": "MORRIS",
+  "month": "2024-12",
+  "measure": "households_tanf",
+  "value": 127,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2023-01_cps_jan23.pdf",
+  "unit": "BURLINGTON",
+  "month": "2023-01",
+  "measure": "persons_children",
+  "value": 8245,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2026-08_CPS_August2026.pdf",
+  "unit": "CUMBERLAND",
+  "month": "2026-08",
+  "measure": "households_tanf",
+  "value": 285,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-07_CPS_July2026.pdf",
+  "unit": "SALEM",
+  "month": "2026-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q011"
+ },
+ {
+  "file": "2024-11_CPS_November2024.pdf",
+  "unit": "MIDDLESEX",
+  "month": "2024-11",
+  "measure": "persons_adults",
+  "value": 34066,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2023-12_cps_dec23.pdf",
+  "unit": "CUMBERLAND",
+  "month": "2023-12",
+  "measure": "persons_children",
+  "value": 13854,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2023-01_cps_jan23.pdf",
+  "unit": "MERCER",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 36181,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-12_CPS_December2025.pdf",
+  "unit": "OCEAN",
+  "month": "2025-12",
+  "measure": "persons_disabled",
+  "value": 12338,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2025-08_CPS_August2025.pdf",
+  "unit": "SUSSEX",
+  "month": "2025-08",
+  "measure": "persons_children",
+  "value": 1307,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2026-01_CPS_January2026.pdf",
+  "unit": "UNION",
+  "month": "2026-01",
+  "measure": "persons_adults",
+  "value": 26491,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2023-08_cps_aug23.pdf",
+  "unit": "HUDSON",
+  "month": "2023-08",
+  "measure": "households_tanf",
+  "value": 1815,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2024-12_CPS_Dec2024.pdf",
+  "unit": "ATLANTIC",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 18123,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2024-04_CPS_April2024.pdf",
+  "unit": "GLOUCESTER",
+  "month": "2024-04",
+  "measure": "households",
+  "value": 8907,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2023-05_cps_may23.pdf",
+  "unit": "BURLINGTON",
+  "month": "2023-05",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q021"
+ },
+ {
+  "file": "2024-08_CPS_August2024.pdf",
+  "unit": "GLOUCESTER",
+  "month": "2024-08",
+  "measure": "households_tanf",
+  "value": 270,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2024-07_CPS_July2024.pdf",
+  "unit": "ATLANTIC",
+  "month": "2024-07",
+  "measure": "persons_disabled",
+  "value": 10111,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-08_CPS_August2025.pdf",
+  "unit": "CAMDEN",
+  "month": "2025-08",
+  "measure": "persons_disabled",
+  "value": 20821,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2026-06_CPS_June2026.pdf",
+  "unit": "CUMBERLAND",
+  "month": "2026-06",
+  "measure": "households",
+  "value": 13218,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2023-05_cps_may23.pdf",
+  "unit": "CUMBERLAND",
+  "month": "2023-05",
+  "measure": "persons_disabled",
+  "value": 7122,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "2025-10_CPS_October2025.pdf",
+  "unit": "SOMERSET",
+  "month": "2025-10",
+  "measure": "persons_children",
+  "value": 4722,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "2024-11_CPS_November2024.pdf",
+  "unit": "SOMERSET",
+  "month": "2024-11",
+  "measure": "persons_age_60plus",
+  "value": 3025,
+  "flags": [],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "2026-07_CPS_July2026.pdf",
+  "unit": "SALEM",
+  "month": "2026-07",
+  "measure": "persons_age_60plus",
+  "value": 1435,
+  "flags": [],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "2023-05_cps_may23.pdf",
+  "unit": "BURLINGTON",
+  "month": "2023-05",
+  "measure": "persons_age_60plus",
+  "value": 3817,
+  "flags": [],
+  "discriminates": true,
+  "id": "q030"
+ }
+]

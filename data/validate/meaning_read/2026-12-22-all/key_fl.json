@@ -1,0 +1,304 @@
+[
+ {
+  "file": "57226.xlsx",
+  "unit": "Bay",
+  "month": "2024-07",
+  "measure": "persons_adults",
+  "value": 14691,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Pinellas",
+  "month": "2026-06",
+  "measure": "applications",
+  "value": 7435,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Miami-Dade",
+  "month": "2025-05",
+  "measure": "households",
+  "value": 369077,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Brevard",
+  "month": "2025-08",
+  "measure": "persons_fa_only",
+  "value": 20756,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Duval",
+  "month": "2023-05",
+  "measure": "benefits_usd",
+  "value": 28548915,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Escambia",
+  "month": "2023-09",
+  "measure": "persons_fa_only",
+  "value": 15868,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Calhoun",
+  "month": "2024-10",
+  "measure": "persons_fa_only",
+  "value": 759,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Leon",
+  "month": "2025-12",
+  "measure": "persons_adults",
+  "value": 16381,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Columbia",
+  "month": "2026-01",
+  "measure": "persons",
+  "value": 13023,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Hernando",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 12528,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Okeechobee",
+  "month": "2023-06",
+  "measure": "households",
+  "value": 2014,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Jefferson",
+  "month": "2024-04",
+  "measure": "households",
+  "value": 1610,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Gadsden",
+  "month": "2025-02",
+  "measure": "benefits_usd",
+  "value": 1675389,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Gilchrist",
+  "month": "2023-09",
+  "measure": "applications",
+  "value": 164,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Lake",
+  "month": "2023-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q015"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Pinellas",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 87656,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Duval",
+  "month": "2025-09",
+  "measure": "applications",
+  "value": 9001,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Collier",
+  "month": "2024-08",
+  "measure": "applications",
+  "value": 2904,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Polk",
+  "month": "2024-03",
+  "measure": "persons",
+  "value": 147595,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Madison",
+  "month": "2025-06",
+  "measure": "persons_children",
+  "value": 1176,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Highlands",
+  "month": "2023-06",
+  "measure": "persons_adults",
+  "value": 14137,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "St Lucie",
+  "month": "2025-12",
+  "measure": "persons_children",
+  "value": 18959,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Wakulla",
+  "month": "2023-06",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q023"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Duval",
+  "month": "2026-01",
+  "measure": "persons_fa_only",
+  "value": 43683,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Wakulla",
+  "month": "2025-07",
+  "measure": "persons_adults",
+  "value": 1924,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Sumter",
+  "month": "2026-06",
+  "measure": "benefits_usd",
+  "value": 855785,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Escambia",
+  "month": "2024-03",
+  "measure": "persons_children",
+  "value": 21562,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Levy",
+  "month": "2024-03",
+  "measure": "benefits_usd",
+  "value": 1553449,
+  "flags": [],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Lake",
+  "month": "2023-04",
+  "measure": "persons_children",
+  "value": 19509,
+  "flags": [],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "57226.xlsx",
+  "unit": "Wakulla",
+  "month": "2023-06",
+  "measure": "persons",
+  "value": 3583,
+  "flags": [],
+  "discriminates": true,
+  "id": "q030"
+ }
+]

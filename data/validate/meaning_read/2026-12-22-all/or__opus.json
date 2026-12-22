@@ -1,0 +1,374 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Sum of Benefit Amount\" (short heading \"Total issued\", field ben_sum): \"All SNAP benefits issued during the month.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Benefits issued, matching the definition. The file does not say whether returned or expunged benefits are netted out. All months are after emergency allotments ended. Some months are stored with cents; the page shows whole dollars."
+  },
+  {
+   "measure": "households",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Total Number of Households\" (short heading \"Households\", field hh): \"SNAP households, sometimes called cases, receiving benefits during the month.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "no column",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "none",
+   "why": "The 12 measures are households, individuals, four age bands, students, unhoused, disabilities, average benefit, total benefits and unemployment. None counts households new to SNAP or new in the month."
+  },
+  {
+   "measure": "persons",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Total Number of Individuals\" (short heading \"Individuals\", field ind): \"Everyone included on a SNAP case during the month, counted once.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "Computed: \"Total Number of Individuals\" (short heading \"Individuals\", field ind): \"Everyone included on a SNAP case during the month, counted once.\" less \"Children less than 5\" (age0_4) and \"Individuals aged 5-17\" (age5_17)",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "No adult total is printed; the definition gives Oregon as persons less those under 18. Adding \"Individuals aged 18-59\" and \"Individuals over 60\" fits about as well, but is higher by up to 92 statewide and 18 in a county because the bands sum to slightly more than individuals. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off."
+  },
+  {
+   "measure": "persons_age_0_4",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Children less than 5\" (short heading \"Under 5\", field age0_4): \"People served who were younger than 5.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Exact by the wording. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off. This column is the most affected."
+  },
+  {
+   "measure": "persons_age_5_17",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Individuals aged 5-17\" (short heading \"5 to 17\", field age5_17): \"People served who were aged 5 through 17.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Exact by the wording. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off."
+  },
+  {
+   "measure": "persons_age_18_59",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Individuals aged 18-59\" (short heading \"18 to 59\", field age18_59): \"People served who were aged 18 through 59.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Exact by the wording; includes people with disabilities. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off."
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Individuals over 60\" (short heading \"60 and over\", field age60p): \"People served who were 60 or older. The extract reports 60 to 64 and 65 and older separately, and they are added together here.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "The heading \"over 60\" would leave out people aged 60, but the short heading \"60 and over\" and the help text \"60 or older\" settle it. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "Computed: \"Children less than 5\" (short heading \"Under 5\", field age0_4): \"People served who were younger than 5.\" plus \"Individuals aged 5-17\" (short heading \"5 to 17\", field age5_17): \"People served who were aged 5 through 17.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "No total for under 18 is printed; it is the sum of the two printed bands. In content, the age columns look as if age was worked out at one late date instead of in each month (see concerns), so earlier months may be off."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Individuals with Disabilities\" (short heading \"Disabilities\", field disabled): \"People served with a recorded disability. Disability affects both eligibility rules and how benefits are calculated.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "A \"recorded disability\", a subset that overlaps the age bands, which already sum to all individuals. The file does not say which disability standard is used."
+  },
+  {
+   "measure": "persons_homeless",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Individuals-Unhoused\" (short heading \"Unhoused\", field homeless): \"People served who were recorded as unhoused.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Oregon's word is unhoused; a subset that overlaps the age bands. Counts individuals, not households."
+  },
+  {
+   "measure": "persons_students",
+   "files": "all (snap_2071_dashboard.html; index.html repeats only the statewide November 2026 headline figures)",
+   "where": "\"Students of Higher Education\" (short heading \"Students\", field students): \"People served who were enrolled in higher education. Students must meet extra conditions to qualify for SNAP.\"",
+   "month_rule": "The page's own month is the month of the figure: months are listed as \"August 2025\" to \"November 2026\" (YYYYMM 202508-202611), the page says \"Data for <month>\", and the help text says \"during the month\". No shift. The October benefit rise falls in the rows labeled October in both 2025 and 2026, which agrees.",
+   "fit": "exact",
+   "why": "Higher education only, not school pupils; a subset that overlaps the age bands."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 1866,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Jefferson (cty), sum of \"Children less than 5\" (age0_4) 446 + \"Individuals aged 5-17\" (age5_17) 1420"
+  },
+  {
+   "id": "q002",
+   "value": 350,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2025 (202510), row Harney (cty), column \"Individuals over 60\" (age60p)"
+  },
+  {
+   "id": "q003",
+   "value": 327,
+   "where": "embedded snap-data JSON / \"All counties\" table, month April 2026 (202604), row Tillamook (cty), column \"Individuals-Unhoused\" (homeless)"
+  },
+  {
+   "id": "q004",
+   "value": 35768,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2025 (202508), row Multnomah (cty), sum of \"Children less than 5\" (age0_4) 7979 + \"Individuals aged 5-17\" (age5_17) 27789"
+  },
+  {
+   "id": "q005",
+   "value": 742,
+   "where": "embedded snap-data JSON / \"All counties\" table, month May 2026 (202605), row Harney (cty), column \"Total Number of Households\" (hh)"
+  },
+  {
+   "id": "q006",
+   "value": 8537,
+   "where": "embedded snap-data JSON / \"All counties\" table, month September 2025 (202509), row Umatilla (cty), column \"Total Number of Households\" (hh)"
+  },
+  {
+   "id": "q007",
+   "value": 549,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2025 (202508), row Curry (cty), column \"Individuals-Unhoused\" (homeless)"
+  },
+  {
+   "id": "q008",
+   "value": 10075,
+   "where": "embedded snap-data JSON / \"All counties\" table, month December 2025 (202512), row Jackson (cty), column \"Individuals aged 5-17\" (age5_17)"
+  },
+  {
+   "id": "q009",
+   "value": 7931,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2025 (202510), row Yamhill (cty), column \"Individuals aged 18-59\" (age18_59)"
+  },
+  {
+   "id": "q010",
+   "value": 2923,
+   "where": "embedded snap-data JSON / \"All counties\" table, month January 2026 (202601), row Washington (cty), column \"Students of Higher Education\" (students)"
+  },
+  {
+   "id": "q011",
+   "value": 10963,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2026 (202608), row Deschutes (cty), column \"Individuals aged 18-59\" (age18_59)"
+  },
+  {
+   "id": "q012",
+   "value": 3303,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2025 (202510), row Tillamook (cty), \"Total Number of Individuals\" (ind) 4517 less age0_4 259 less age5_17 955; the printed 18-59 plus 60+ columns give 3303"
+  },
+  {
+   "id": "q013",
+   "value": null,
+   "where": "embedded snap-data JSON / \"All counties\" table, month March 2026 (202603), row Tillamook (cty): null, the file has no column for households new to SNAP; none of its 12 measures counts first-time households"
+  },
+  {
+   "id": "q014",
+   "value": 121639201,
+   "where": "embedded snap-data JSON / \"All counties\" table, month September 2026 (202609), row \"Oregon, statewide\" (sw), column \"Sum of Benefit Amount\" (ben_sum)"
+  },
+  {
+   "id": "q015",
+   "value": 1146,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Morrow (cty), \"Total Number of Individuals\" (ind) 1879 less age0_4 205 less age5_17 528; the printed 18-59 plus 60+ columns give 1147"
+  },
+  {
+   "id": "q016",
+   "value": 434,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2026 (202608), row Union (cty), column \"Students of Higher Education\" (students)"
+  },
+  {
+   "id": "q017",
+   "value": null,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Umatilla (cty): null, the file has no column for households new to SNAP; none of its 12 measures counts first-time households"
+  },
+  {
+   "id": "q018",
+   "value": 46158,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2025 (202510), row Jackson (cty), column \"Total Number of Individuals\" (ind)"
+  },
+  {
+   "id": "q019",
+   "value": 1037,
+   "where": "embedded snap-data JSON / \"All counties\" table, month June 2026 (202606), row Curry (cty), sum of \"Children less than 5\" (age0_4) 234 + \"Individuals aged 5-17\" (age5_17) 803"
+  },
+  {
+   "id": "q020",
+   "value": 1450,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2026 (202608), row Curry (cty), column \"Individuals with Disabilities\" (disabled)"
+  },
+  {
+   "id": "q021",
+   "value": 3510,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2026 (202610), row Clackamas (cty), column \"Children less than 5\" (age0_4)"
+  },
+  {
+   "id": "q022",
+   "value": 8231613,
+   "where": "embedded snap-data JSON / \"All counties\" table, month April 2026 (202604), row Jackson (cty), column \"Sum of Benefit Amount\" (ben_sum)"
+  },
+  {
+   "id": "q023",
+   "value": 7,
+   "where": "embedded snap-data JSON / \"All counties\" table, month September 2025 (202509), row Sherman (cty), column \"Students of Higher Education\" (students)"
+  },
+  {
+   "id": "q024",
+   "value": 9841,
+   "where": "embedded snap-data JSON / \"All counties\" table, month November 2026 (202611), row Marion (cty), column \"Individuals over 60\" (age60p)"
+  },
+  {
+   "id": "q025",
+   "value": 4833,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Josephine (cty), column \"Individuals aged 5-17\" (age5_17)"
+  },
+  {
+   "id": "q026",
+   "value": 5078,
+   "where": "embedded snap-data JSON / \"All counties\" table, month August 2026 (202608), row Union (cty), column \"Total Number of Individuals\" (ind)"
+  },
+  {
+   "id": "q027",
+   "value": 9022,
+   "where": "embedded snap-data JSON / \"All counties\" table, month May 2026 (202605), row Clackamas (cty), column \"Individuals over 60\" (age60p)"
+  },
+  {
+   "id": "q028",
+   "value": 47203,
+   "where": "embedded snap-data JSON / \"All counties\" table, month March 2026 (202603), row \"Oregon, statewide\" (sw), column \"Children less than 5\" (age0_4)"
+  },
+  {
+   "id": "q029",
+   "value": 3133,
+   "where": "embedded snap-data JSON / \"All counties\" table, month June 2026 (202606), row Union (cty), column \"Total Number of Households\" (hh)"
+  },
+  {
+   "id": "q030",
+   "value": 17175,
+   "where": "embedded snap-data JSON / \"All counties\" table, month June 2026 (202606), row Linn (cty), \"Total Number of Individuals\" (ind) 24530 less age0_4 1859 less age5_17 5496; the printed 18-59 plus 60+ columns give 17175"
+  },
+  {
+   "id": "q031",
+   "value": 9654532,
+   "where": "embedded snap-data JSON / \"All counties\" table, month September 2025 (202509), row Clackamas (cty), column \"Sum of Benefit Amount\" (ben_sum)"
+  },
+  {
+   "id": "q032",
+   "value": 131685,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Multnomah (cty), column \"Total Number of Individuals\" (ind)"
+  },
+  {
+   "id": "q033",
+   "value": 526,
+   "where": "embedded snap-data JSON / \"All counties\" table, month November 2025 (202511), row Columbia (cty), column \"Children less than 5\" (age0_4)"
+  },
+  {
+   "id": "q034",
+   "value": 12032,
+   "where": "embedded snap-data JSON / \"All counties\" table, month November 2025 (202511), row Clackamas (cty), column \"Individuals with Disabilities\" (disabled)"
+  },
+  {
+   "id": "q035",
+   "value": 1119,
+   "where": "embedded snap-data JSON / \"All counties\" table, month October 2026 (202610), row Clatsop (cty), column \"Individuals aged 5-17\" (age5_17)"
+  },
+  {
+   "id": "q036",
+   "value": 113,
+   "where": "embedded snap-data JSON / \"All counties\" table, month July 2026 (202607), row Hood River (cty), column \"Individuals-Unhoused\" (homeless)"
+  },
+  {
+   "id": "q037",
+   "value": 2092,
+   "where": "embedded snap-data JSON / \"All counties\" table, month March 2026 (202603), row Tillamook (cty), column \"Individuals aged 18-59\" (age18_59)"
+  },
+  {
+   "id": "q038",
+   "value": 3296,
+   "where": "embedded snap-data JSON / \"All counties\" table, month February 2026 (202602), row Umatilla (cty), column \"Individuals with Disabilities\" (disabled)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The age bands behave as if every month's recipients were sorted by age at one late date (about the end of the series), not by age in that month. If so, ages 0-4 and all under 18 are understated in earlier months, most in the earliest, and the older bands are overstated. This is inferred from the numbers; the file does not state it.",
+   "unit": "statewide and 35 of 36 counties",
+   "month": "2025-08 to 2026-11",
+   "columns": "\"Children less than 5\"; also \"Individuals aged 5-17\", \"Individuals aged 18-59\", \"Individuals over 60\", and children and adults derived from them",
+   "evidence": "Under 5 rises every month from 43,168 (Aug 2025) to 51,382 (Oct 2026), then 51,048 in Nov: +18.3% overall, while individuals fall 15.1% (726,627 to 617,136) and ages 5-17 fall 15.2% (159,264 to 135,078). It rises in every county but Gilliam (19 to 14), e.g. Multnomah 7,979 to 9,011, Washington 4,757 to 5,571. Its share of individuals climbs from 5.94% to 8.27%. Losing 1/60 of the group for each month before Nov 2026, as children turn 5, accounts for it: dividing by (1 - months/60) gives a nearly flat share, 7.92% in Aug 2025 and 8.27% in Nov 2026.",
+   "weight": "high"
+  },
+  {
+   "what": "No measure of households receiving SNAP for the first time is in the files.",
+   "unit": "all",
+   "month": "2025-08 to 2026-11",
+   "columns": "households_first_time",
+   "evidence": "The metric list has 12 entries: hh, ind, age0_4, age5_17, age18_59, age60p, students, homeless, disabled, ben_avg, ben_sum, unemp.",
+   "weight": "medium"
+  },
+  {
+   "what": "The level drops at different times in different counties because federal work rules were phased in, so county trends are not comparable across Jan-Apr 2026. The file explains this; it is not a data error.",
+   "unit": "Multnomah, Washington, Clackamas, Yamhill, Benton, Hood River versus the other 30 counties",
+   "month": "2026-01 to 2026-04",
+   "columns": "\"Individuals aged 18-59\", \"Total Number of Households\", \"Total Number of Individuals\", \"Individuals-Unhoused\"",
+   "evidence": "Ages 18-59, six early counties together: -3.2% in Jan, -2.6% in Mar, -0.3% in Apr. Other 30 together: -0.5%, -0.6%, -5.8%. April alone: Josephine -8.4% (12,293 to 11,258), Curry -8.8%, Coos -7.7%, Multnomah -0.1%. Unhoused: early six -7.1% in Mar, others -8.9% in Apr. The key dates list rules from October 1, 2025 in those six counties, January 1, 2026 statewide, and first benefits ending April 1, 2026.",
+   "weight": "medium"
+  },
+  {
+   "what": "The four age bands add to slightly more than total individuals, never less, though the help text says individuals are \"counted once\". Some people seem to be counted in two bands. The gap is concentrated in 2025-08 to 2026-02.",
+   "unit": "134 of 576 county-months, and statewide in every month but 2026-05",
+   "month": "2025-08 to 2026-11",
+   "columns": "\"Total Number of Individuals\" against the four age columns",
+   "evidence": "Statewide excess: Aug 2025 20, Sep 48, Oct 92, Nov 67, Dec 62, Jan 2026 39, Feb 21, Mar 10, then 0 to 5. Largest in Oct 2025: Multnomah 18, Jefferson 11, Klamath 8, Lane 8. Adults therefore differ slightly by method, e.g. Morrow Feb 2026: 1,146 by subtraction, 1,147 by adding bands.",
+   "weight": "low"
+  },
+  {
+   "what": "The printed county average benefit is a little below total benefits divided by households in many counties and never above it, so the two columns are not on quite the same household count or rounding. Use the printed totals, not average times households.",
+   "unit": "19 or more counties in most months (14 to 25 of 36)",
+   "month": "2025-08 to 2026-11",
+   "columns": "\"Average Benefit Amount per HH\" against \"Sum of Benefit Amount\" and \"Total Number of Households\"",
+   "evidence": "Sherman Sep 2026: printed $293.51, 53,712/182 = $295.12; same gap of about $1.50 in Jul and Aug 2026 and at most a cent in its other months. Morrow Nov 2025 is $0.32 low; Multnomah Aug 2025 $310.48 against $310.52. The statewide average does equal total over households in every month.",
+   "weight": "low"
+  },
+  {
+   "what": "Students jump at the start of the 2025 school year but not in 2026, so the column has no steady seasonal pattern; the file gives no reason.",
+   "unit": "statewide; up in 32 of 36 counties in Sep 2025, 7 of 36 in Sep 2026",
+   "month": "2025-09 and 2026-09",
+   "columns": "\"Students of Higher Education\"",
+   "evidence": "31,071 to 35,108 (+13.0%) Aug to Sep 2025; 30,663 to 29,791 (-2.8%) Aug to Sep 2026, then 30,025 in Oct. Individuals changed -0.6% and -1.1% in those Septembers.",
+   "weight": "low"
+  },
+  {
+   "what": "Benefit totals are stored with cents in some months and whole dollars in others, a sign the monthly extracts were not all prepared alike. The effect on the values is under a dollar per county.",
+   "unit": "35 counties in Dec 2025 (all but Washington); 33 in Feb 2026 (all but Harney, Sherman, Wheeler); Washington only in Aug 2025",
+   "month": "2025-08, 2025-12, 2026-02",
+   "columns": "\"Sum of Benefit Amount\"",
+   "evidence": "Washington Aug 2025 12,494,782.42; Multnomah Dec 2025 28,473,329.48; all other county-months are whole dollars.",
+   "weight": "low"
+  },
+  {
+   "what": "Counts are not suppressed, so very small counties carry tiny numbers whose percentage changes mean little.",
+   "unit": "Wheeler, Sherman, Gilliam",
+   "month": "2025-08 to 2026-11",
+   "columns": "\"Students of Higher Education\", \"Individuals-Unhoused\", \"Children less than 5\"",
+   "evidence": "The suppression setting is 0. Wheeler has 1 student in Oct and Nov 2026, 2 unhoused in many months, and under-5s going 13 to 19 (+46%) from May to Jun 2026. Total individuals there are 165 to 192.",
+   "weight": "low"
+  },
+  {
+   "what": "The publisher's web page does not fully agree with the dashboard on coverage and typical benefits, and the dashboard says figures may be revised, so a later copy may differ.",
+   "unit": "statewide",
+   "month": "2025-08 to 2026-11",
+   "columns": "months covered; \"Sum of Benefit Amount\"",
+   "evidence": "index.html: \"Data is available from January 2026\", but the dashboard starts at August 2025. It says \"Each month, more than $123 million\", but September 2026 is $121,639,201. Its November 2026 headlines (617,136 people, 382,239 households, $124.1 million, -1.88%, -11.88%) do match. Dashboard: \"may be revised as records are updated\"; generated December 07, 2026.",
+   "weight": "low"
+  }
+ ]
+}

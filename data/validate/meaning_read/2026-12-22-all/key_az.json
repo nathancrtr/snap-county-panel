@@ -1,0 +1,274 @@
+[
+ {
+  "file": "dbme-statistical_bulletin-10-2024.pdf",
+  "unit": "Pinal",
+  "month": "2024-10",
+  "measure": "persons_adults",
+  "value": 34349,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "dbme-statistical_bulletin-04-2025.pdf",
+  "unit": "Yavapai",
+  "month": "2025-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q002"
+ },
+ {
+  "file": "dbme-statistical_bulletin-05-2023.pdf",
+  "unit": "Greenlee",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 769,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "dbme-statistical_bulletin-03-2024.pdf",
+  "unit": "La Paz",
+  "month": "2024-03",
+  "measure": "persons_adults",
+  "value": 2278,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "dbme-statistical_bulletin-11-2023.pdf",
+  "unit": "Graham",
+  "month": "2023-11",
+  "measure": "persons_children",
+  "value": 2475,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "dbme-StatisticalBulletin-8-2026.pdf",
+  "unit": "Cochise",
+  "month": "2026-08",
+  "measure": "households",
+  "value": 7088,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "dbme-statistical_bulletin-08-2025.pdf",
+  "unit": "Santa Cruz",
+  "month": "2025-08",
+  "measure": "persons",
+  "value": 11048,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "dbme-statistical_bulletin-4-2026.pdf",
+  "unit": "Navajo",
+  "month": "2026-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q008"
+ },
+ {
+  "file": "dbme-statistical_bulletin-06-2023.pdf",
+  "unit": "Coconino",
+  "month": "2023-06",
+  "measure": "households",
+  "value": 8279,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "dbme-statistical_bulletin-09-2024.pdf",
+  "unit": "Apache",
+  "month": "2024-09",
+  "measure": "households",
+  "value": 10485,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "dbme-statistical_bulletin-01-2023.pdf",
+  "unit": "La Paz",
+  "month": "2023-01",
+  "measure": "persons_children",
+  "value": 1131,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "dbme-statistical_bulletin-1-2026.pdf",
+  "unit": "Pinal",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 6651062,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "dbme-statistical_bulletin-11-2025.pdf",
+  "unit": "Coconino",
+  "month": "2025-11",
+  "measure": "persons_adults",
+  "value": 8140,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "dbme-statistical_bulletin-03-2023.pdf",
+  "unit": "Cochise",
+  "month": "2023-03",
+  "measure": "benefits_usd",
+  "value": 3621799,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "dbme-statistical_bulletin-11-2023.pdf",
+  "unit": "Pinal",
+  "month": "2023-11",
+  "measure": "persons",
+  "value": 61184,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "dbme-statistical_bulletin-08-2024.pdf",
+  "unit": "Navajo",
+  "month": "2024-08",
+  "measure": "persons_children",
+  "value": 11932,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "dbme-StatisticalBulletin-8-2026.pdf",
+  "unit": "Gila",
+  "month": "2026-08",
+  "measure": "persons_children",
+  "value": 2220,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "dbme-statistical_bulletin-11-2025.pdf",
+  "unit": "Santa Cruz",
+  "month": "2025-11",
+  "measure": "persons_children",
+  "value": 3483,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "dbme-statistical_bulletin-03-2024.pdf",
+  "unit": "La Paz",
+  "month": "2024-03",
+  "measure": "households",
+  "value": 1950,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "dbme-statistical_bulletin-5-2026.pdf",
+  "unit": "Mohave",
+  "month": "2026-05",
+  "measure": "persons_adults",
+  "value": 12967,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "dbme-statistical_bulletin-08-2024.pdf",
+  "unit": "Apache",
+  "month": "2024-08",
+  "measure": "benefits_usd",
+  "value": 4133034,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "dbme-statistical_bulletin-01-2024.pdf",
+  "unit": "Yuma",
+  "month": "2024-01",
+  "measure": "benefits_usd",
+  "value": 8165144,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "dbme-statistical_bulletin-1-2026.pdf",
+  "unit": "Yuma",
+  "month": "2026-01",
+  "measure": "households",
+  "value": 17809,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "dbme-statistical_bulletin-3-2026.pdf",
+  "unit": "Mohave",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 18824,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "dbme-statistical_bulletin-06-2023.pdf",
+  "unit": "Maricopa",
+  "month": "2023-06",
+  "measure": "persons_adults",
+  "value": 276964,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "dbme-statistical_bulletin-4-2026.pdf",
+  "unit": "Navajo",
+  "month": "2026-04",
+  "measure": "benefits_usd",
+  "value": 2810082,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "dbme-statistical_bulletin-04-2025.pdf",
+  "unit": "Yavapai",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 22005,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ }
+]

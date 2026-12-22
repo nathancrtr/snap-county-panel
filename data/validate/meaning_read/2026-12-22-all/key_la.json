@@ -1,0 +1,1927 @@
+[
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-09",
+  "measure": "closures_total",
+  "value": 10862,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "redets_extended_storm"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_failed_resource_transfer",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q002"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-12",
+  "measure": "closures_unearned_income_total",
+  "value": 512,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q003"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "households_lacap",
+  "value": 5641,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-08",
+  "measure": "closures_failed_redetermination",
+  "value": 6248,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-02",
+  "measure": "closures_lacap_not_one_person",
+  "value": 9,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-03",
+  "measure": "closures_case_name_deceased",
+  "value": 552,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-06",
+  "measure": "closures_incarcerated",
+  "value": 31,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_failed_residency",
+  "value": 894,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_failed_simplified_report",
+  "value": 5287,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "East Baton Rouge",
+  "month": "2025-01",
+  "measure": "applications_certified",
+  "value": 1758,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-09",
+  "measure": "closures_et_sanction",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "redets_extended_storm"
+  ],
+  "discriminates": false,
+  "id": "q012"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_failed_interview",
+  "value": 937,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_failed_resource_test",
+  "value": 27,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-06",
+  "measure": "closures_out_of_home",
+  "value": 39,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-06",
+  "measure": "closures_ipv_disqualified",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q016"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-09",
+  "measure": "closures_other_reasons_total",
+  "value": 566,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "redets_extended_storm"
+  ],
+  "discriminates": false,
+  "id": "q017"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-02",
+  "measure": "closures_failed_redetermination",
+  "value": 8126,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "Concordia",
+  "month": "2024-07",
+  "measure": "benefits_usd",
+  "value": 959314,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-06",
+  "measure": "closures_failed_simplified_report",
+  "value": 2493,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "fy2027_FS_Part_Reg.pdf",
+  "unit": "Grant",
+  "month": "2026-09",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q021"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-10",
+  "measure": "closures_no_eligible_children",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q022"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-12",
+  "measure": "closures_ipv_disqualified",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q023"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-12",
+  "measure": "closures_work_registration",
+  "value": 2,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Iberia",
+  "month": "2026-02",
+  "measure": "applications_lacap",
+  "value": 22,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "fy2027_FS_Part_Reg.pdf",
+  "unit": "Lincoln",
+  "month": "2026-11",
+  "measure": "households_lacap",
+  "value": 34,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "closures_failed_to_provide_information",
+  "value": 8779,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-06",
+  "measure": "closures_failed_residency",
+  "value": 282,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-09",
+  "measure": "closures_age_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": false,
+  "id": "q029"
+ },
+ {
+  "file": "fy2026_FS_Part_Reg.pdf",
+  "unit": "Bienville",
+  "month": "2026-05",
+  "measure": "households_snap",
+  "value": 1199,
+  "flags": [],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Lafayette",
+  "month": "2025-01",
+  "measure": "applications_lacap",
+  "value": 26,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-09",
+  "measure": "closures_et_sanction",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q032"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "East Baton Rouge",
+  "month": "2025-03",
+  "measure": "applications_rejected_lacap",
+  "value": 9,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "St. Tammany",
+  "month": "2024-12",
+  "measure": "applications",
+  "value": 910,
+  "flags": [],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "fy2026_FS_Part_Reg.pdf",
+  "unit": "Lasalle",
+  "month": "2025-07",
+  "measure": "benefits_usd",
+  "value": 356565,
+  "flags": [],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-11",
+  "measure": "closures_failed_resource_test",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q036"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-10",
+  "measure": "closures_qc_noncooperation",
+  "value": 2,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-08",
+  "measure": "closures_work_registration",
+  "value": 2,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_abawd_work_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q039"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_benefits_in_another_case",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q040"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-08",
+  "measure": "closures_client_request",
+  "value": 559,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q041"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-08",
+  "measure": "closures_other_eligibility_other",
+  "value": 4019,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q042"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-03",
+  "measure": "closures_et_sanction",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q043"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-01",
+  "measure": "closures_failed_net_income_test",
+  "value": 1357,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q044"
+ },
+ {
+  "file": "fy2027_FS_Age.pdf",
+  "unit": "Plaquemines",
+  "month": "2026-10",
+  "measure": "persons_adults",
+  "value": 995,
+  "flags": [],
+  "discriminates": true,
+  "id": "q045"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Concordia",
+  "month": "2026-04",
+  "measure": "applications_certified_lacap",
+  "value": 2,
+  "flags": [],
+  "discriminates": true,
+  "id": "q046"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-09",
+  "measure": "closures_failed_resource_test",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": false,
+  "id": "q047"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Catahoula",
+  "month": "2025-10",
+  "measure": "applications_snap",
+  "value": 51,
+  "flags": [],
+  "discriminates": true,
+  "id": "q048"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_voluntary_withdrawal",
+  "value": 1,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q049"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-09",
+  "measure": "closures_age_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q050"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-01",
+  "measure": "closures_abawd_work_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q051"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Lafourche",
+  "month": "2026-02",
+  "measure": "applications_snap",
+  "value": 536,
+  "flags": [],
+  "discriminates": true,
+  "id": "q052"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_other_eligibility_total",
+  "value": 4016,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q053"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "Bienville",
+  "month": "2025-06",
+  "measure": "households",
+  "value": 1485,
+  "flags": [],
+  "discriminates": true,
+  "id": "q054"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "Other/Virtual Totals",
+  "month": "2024-07",
+  "measure": "households_snap",
+  "value": 190,
+  "flags": [],
+  "discriminates": true,
+  "id": "q055"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-04",
+  "measure": "closures_ipv_disqualified",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q056"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_not_purchase_prepare_together",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q057"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-07",
+  "measure": "closures_program_requirement",
+  "value": 1743,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q058"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Calcasieu",
+  "month": "2026-01",
+  "measure": "applications_certified_lacap",
+  "value": 12,
+  "flags": [],
+  "discriminates": true,
+  "id": "q059"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-06",
+  "measure": "closures_client_request",
+  "value": 537,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q060"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-10",
+  "measure": "closures_not_purchase_prepare_together",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q061"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Rapides",
+  "month": "2025-08",
+  "measure": "applications_lacap",
+  "value": 7,
+  "flags": [],
+  "discriminates": true,
+  "id": "q062"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-07",
+  "measure": "closures_no_eligible_children",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q063"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-11",
+  "measure": "closures_program_requirement",
+  "value": 1091,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q064"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "closures_failed_gross_income_test",
+  "value": 532,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q065"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Lafourche",
+  "month": "2026-02",
+  "measure": "applications_certified",
+  "value": 179,
+  "flags": [],
+  "discriminates": true,
+  "id": "q066"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Rapides",
+  "month": "2025-07",
+  "measure": "applications",
+  "value": 1112,
+  "flags": [],
+  "discriminates": true,
+  "id": "q067"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_failed_net_income_test",
+  "value": 1220,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q068"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Ascension",
+  "month": "2026-02",
+  "measure": "applications_rejected_lacap",
+  "value": 3,
+  "flags": [],
+  "discriminates": true,
+  "id": "q069"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_age_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q070"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Bossier",
+  "month": "2025-02",
+  "measure": "applications_snap",
+  "value": 639,
+  "flags": [],
+  "discriminates": true,
+  "id": "q071"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Bienville",
+  "month": "2024-10",
+  "measure": "applications_certified_snap",
+  "value": 78,
+  "flags": [],
+  "discriminates": true,
+  "id": "q072"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-09",
+  "measure": "closures_earned_income_total",
+  "value": 1309,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q073"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-04",
+  "measure": "closures_voluntary_withdrawal",
+  "value": 2,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q074"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "Bossier",
+  "month": "2025-02",
+  "measure": "persons",
+  "value": 16798,
+  "flags": [],
+  "discriminates": true,
+  "id": "q075"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "closures_sanction_total",
+  "value": 3,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q076"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-09",
+  "measure": "closures_failed_simplified_report",
+  "value": 4023,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q077"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_application_withdrawal",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q078"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Terrebonne",
+  "month": "2026-01",
+  "measure": "applications_certified_snap",
+  "value": 13,
+  "flags": [],
+  "discriminates": true,
+  "id": "q079"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-12",
+  "measure": "closures_benefits_in_another_case",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q080"
+ },
+ {
+  "file": "fy2026_FS_Age.pdf",
+  "unit": "Vermilion",
+  "month": "2026-01",
+  "measure": "persons_children",
+  "value": 4662,
+  "flags": [],
+  "discriminates": true,
+  "id": "q081"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_program_requirement",
+  "value": 98,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q082"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-04",
+  "measure": "closures_failed_citizenship",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q083"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-05",
+  "measure": "closures_failed_net_income_test",
+  "value": 1135,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q084"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_unearned_income_total",
+  "value": 528,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q085"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Bossier",
+  "month": "2026-03",
+  "measure": "applications",
+  "value": 668,
+  "flags": [],
+  "discriminates": true,
+  "id": "q086"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-10",
+  "measure": "closures_procedural_total",
+  "value": 18715,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q087"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_work_registration",
+  "value": 2,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q088"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_procedural_total",
+  "value": 17466,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q089"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_other_eligibility_total",
+  "value": 3521,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q090"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-06",
+  "measure": "closures_other_reasons_total",
+  "value": 618,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q091"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_earned_income_total",
+  "value": 829,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q092"
+ },
+ {
+  "file": "fy2025_fs_Age.pdf",
+  "unit": "Washington",
+  "month": "2025-05",
+  "measure": "persons_adults",
+  "value": 6780,
+  "flags": [],
+  "discriminates": true,
+  "id": "q093"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-07",
+  "measure": "closures_failed_gross_income_test",
+  "value": 426,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q094"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-12",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q095"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Grant",
+  "month": "2025-10",
+  "measure": "applications_rejected_lacap",
+  "value": 2,
+  "flags": [],
+  "discriminates": true,
+  "id": "q096"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-12",
+  "measure": "closures_not_receiving_ssi",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q097"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "West Carroll",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 1247,
+  "flags": [],
+  "discriminates": true,
+  "id": "q098"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "closures_unearned_income_total",
+  "value": 532,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q099"
+ },
+ {
+  "file": "fy2026_FS_Age.pdf",
+  "unit": "Washington",
+  "month": "2026-02",
+  "measure": "persons_children",
+  "value": 4054,
+  "flags": [],
+  "discriminates": true,
+  "id": "q100"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-01",
+  "measure": "closures_other_eligibility_other",
+  "value": 1994,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q101"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Webster",
+  "month": "2025-01",
+  "measure": "applications_rejected",
+  "value": 112,
+  "flags": [],
+  "discriminates": true,
+  "id": "q102"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-01",
+  "measure": "closures_abawd_work_requirement",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q103"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-10",
+  "measure": "closures_earned_income_total",
+  "value": 856,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": false,
+  "id": "q104"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-12",
+  "measure": "closures_sanction_total",
+  "value": 8,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q105"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Claiborne",
+  "month": "2025-12",
+  "measure": "applications_rejected",
+  "value": 26,
+  "flags": [],
+  "discriminates": true,
+  "id": "q106"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-11",
+  "measure": "closures_failed_resource_transfer",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q107"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-08",
+  "measure": "closures_failed_interview",
+  "value": 902,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q108"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-07",
+  "measure": "closures_qc_noncooperation",
+  "value": 7,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q109"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-04",
+  "measure": "closures_failed_residency",
+  "value": 169,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q110"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-11",
+  "measure": "closures_other_eligibility_total",
+  "value": 1922,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q111"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-01",
+  "measure": "closures_application_withdrawal",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q112"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-10",
+  "measure": "closures_sanction_total",
+  "value": 8,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q113"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-12",
+  "measure": "closures_out_of_home",
+  "value": 36,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q114"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Livingston",
+  "month": "2025-04",
+  "measure": "applications_rejected_snap",
+  "value": 373,
+  "flags": [],
+  "discriminates": true,
+  "id": "q115"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_benefits_in_another_case",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": false,
+  "id": "q116"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-05",
+  "measure": "closures_not_receiving_ssi",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q117"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-07",
+  "measure": "closures_not_purchase_prepare_together",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q118"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_lacap_not_one_person",
+  "value": 14,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q119"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-10",
+  "measure": "closures_lacap_not_one_person",
+  "value": 14,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q120"
+ },
+ {
+  "file": "fy2026_FS_Part_Reg.pdf",
+  "unit": "Allen",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 4024,
+  "flags": [],
+  "discriminates": true,
+  "id": "q121"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-03",
+  "measure": "closures_no_eligible_children",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q122"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-01",
+  "measure": "closures_failed_gross_income_test",
+  "value": 465,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q123"
+ },
+ {
+  "file": "fy2027_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-10",
+  "measure": "closures_failed_to_provide_information",
+  "value": 8177,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q124"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_case_name_deceased",
+  "value": 456,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q125"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-03",
+  "measure": "closures_qc_noncooperation",
+  "value": 4,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q126"
+ },
+ {
+  "file": "fy2027_FS_Part_Reg.pdf",
+  "unit": "Vernon",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 820772,
+  "flags": [
+   "cents_rounded"
+  ],
+  "discriminates": true,
+  "id": "q127"
+ },
+ {
+  "file": "fy2026_FS_Part_Reg.pdf",
+  "unit": "Beauregard",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 2329,
+  "flags": [],
+  "discriminates": true,
+  "id": "q128"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-06",
+  "measure": "closures_procedural_total",
+  "value": 17713,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q129"
+ },
+ {
+  "file": "fy2025_fs_Age.pdf",
+  "unit": "Winn",
+  "month": "2024-09",
+  "measure": "persons_adults",
+  "value": 1569,
+  "flags": [],
+  "discriminates": true,
+  "id": "q130"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "St. James",
+  "month": "2026-05",
+  "measure": "applications_rejected_snap",
+  "value": 61,
+  "flags": [],
+  "discriminates": true,
+  "id": "q131"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-08",
+  "measure": "closures_failed_citizenship",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q132"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-12",
+  "measure": "closures_failed_citizenship",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q133"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-03",
+  "measure": "closures_incarcerated",
+  "value": 15,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q134"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-02",
+  "measure": "closures_voluntary_withdrawal",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q135"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-10",
+  "measure": "closures_failed_interview",
+  "value": 241,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q136"
+ },
+ {
+  "file": "fy2025_fs_Age.pdf",
+  "unit": "East Baton Rouge",
+  "month": "2025-01",
+  "measure": "persons_children",
+  "value": 37429,
+  "flags": [],
+  "discriminates": true,
+  "id": "q137"
+ },
+ {
+  "file": "fy2026_FS_Part_Reg.pdf",
+  "unit": "Tensas",
+  "month": "2025-08",
+  "measure": "households_snap",
+  "value": 575,
+  "flags": [],
+  "discriminates": true,
+  "id": "q138"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-01",
+  "measure": "closures_failed_resource_transfer",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q139"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-08",
+  "measure": "closures_other_reasons_total",
+  "value": 559,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q140"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Caddo",
+  "month": "2026-04",
+  "measure": "applications_rejected",
+  "value": 1059,
+  "flags": [],
+  "discriminates": true,
+  "id": "q141"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-07",
+  "measure": "closures_failed_to_provide_information",
+  "value": 8193,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q142"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-08",
+  "measure": "closures_not_receiving_ssi",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q143"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_case_name_deceased",
+  "value": 425,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q144"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-05",
+  "measure": "closures_client_request",
+  "value": 650,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q145"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2026-05",
+  "measure": "closures_application_withdrawal",
+  "value": 0,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": false,
+  "id": "q146"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-08",
+  "measure": "closures_other_eligibility_other",
+  "value": 54,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q147"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "Orleans",
+  "month": "2024-12",
+  "measure": "applications_rejected_snap",
+  "value": 1509,
+  "flags": [],
+  "discriminates": true,
+  "id": "q148"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-11",
+  "measure": "closures_total",
+  "value": 23254,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q149"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Livingston",
+  "month": "2026-02",
+  "measure": "applications_certified_snap",
+  "value": 231,
+  "flags": [],
+  "discriminates": true,
+  "id": "q150"
+ },
+ {
+  "file": "fy2026_FS_Apps.pdf",
+  "unit": "Concordia",
+  "month": "2025-11",
+  "measure": "applications_certified",
+  "value": 54,
+  "flags": [],
+  "discriminates": true,
+  "id": "q151"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-02",
+  "measure": "closures_incarcerated",
+  "value": 17,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q152"
+ },
+ {
+  "file": "fy2026_FS_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-09",
+  "measure": "closures_failed_redetermination",
+  "value": 5890,
+  "flags": [
+   "state_total",
+   "closure_effective_month",
+   "effective_month_disputed"
+  ],
+  "discriminates": true,
+  "id": "q153"
+ },
+ {
+  "file": "fy2025_fs_Apps.pdf",
+  "unit": "St. Tammany",
+  "month": "2025-03",
+  "measure": "applications_certified_lacap",
+  "value": 6,
+  "flags": [],
+  "discriminates": true,
+  "id": "q154"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2025-02",
+  "measure": "closures_out_of_home",
+  "value": 43,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q155"
+ },
+ {
+  "file": "fy2025_fs_Part_Reg.pdf",
+  "unit": "Caddo",
+  "month": "2024-08",
+  "measure": "households_lacap",
+  "value": 433,
+  "flags": [],
+  "discriminates": true,
+  "id": "q156"
+ },
+ {
+  "file": "fy2027_FS_Part_Reg.pdf",
+  "unit": "Grant",
+  "month": "2026-09",
+  "measure": "persons",
+  "value": 2777,
+  "flags": [],
+  "discriminates": true,
+  "id": "q157"
+ },
+ {
+  "file": "fy2025_fs_Closures.pdf",
+  "unit": "STATE TOTALS",
+  "month": "2024-12",
+  "measure": "closures_total",
+  "value": 5502,
+  "flags": [
+   "state_total",
+   "closure_effective_month"
+  ],
+  "discriminates": true,
+  "id": "q158"
+ }
+]

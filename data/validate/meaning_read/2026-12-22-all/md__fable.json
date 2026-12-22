@@ -1,0 +1,290 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all five files (SFY-2023 to SFY-2027); same layout, page 18",
+   "where": "Page 18 (FSP2-18), table headed 'SNAP Cases' under the page title 'Supplemental Nutrition Assistance Program: Cases, Participants, & Issuances' ('... & Net Issuances' in the SFY-2027 file); one row per jurisdiction plus 'State Totals'",
+   "month_rule": "Direct: each column is headed with a calendar year over a month name (e.g. '2023' / 'September'), twelve columns July-June for the state fiscal year plus 'FY 'NN Average'; the question's YYYY-MM is the column with that year and month. The month in the file name ('data-through-June-2024', 'October-2026') is only the last month included, and the listing's 'Last Modified' date is the publication date. No lag is stated for cases.",
+   "fit": "exact",
+   "why": "'SNAP Cases' by month is the households/cases measure. The file does not say whether a case is counted when active or when paid, and unlike the TCA pages there is no 'Unduplicated' monthly version. Not to be confused with page 61 of the SFY-2026 and SFY-2027 files, 'Total Number of Cases by Benefit Program (Unduplicated Count)' (SNAP 500,157 as of June 30, 2026), which is a year-to-date count, or with page 22 'Households with Children Under Age 18'. SFY-2023 footnote: 'SNAP data contains regular ongoing SNAP and Emergency Assistance SNAP.'"
+  },
+  {
+   "measure": "persons",
+   "files": "SFY-2023, SFY-2024, SFY-2025, SFY-2026",
+   "where": "Page 19 (FSP2-19), table headed 'SNAP Participants' under 'Supplemental Nutrition Assistance Program: Cases, Participants, & Issuances'",
+   "month_rule": "Direct: each column is headed with a calendar year over a month name (e.g. '2023' / 'September'), twelve columns July-June for the state fiscal year plus 'FY 'NN Average'; the question's YYYY-MM is the column with that year and month. The month in the file name ('data-through-June-2024', 'October-2026') is only the last month included, and the listing's 'Last Modified' date is the publication date. ",
+   "fit": "exact",
+   "why": "Monthly participants by jurisdiction. Other person counts in the files are not the measure: page 59 'Average Annual Monthly Recipient Counts' is a fiscal-year average, page 60 'Total Number of Benefit Recipients by Program (Unduplicated Count)' is a year-to-date unduplicated count (SNAP 886,531 for SFY 2026), and pages 23, 25, 27 are age subsets."
+  },
+  {
+   "measure": "persons",
+   "files": "SFY-2027 (October 2026)",
+   "where": "Page 19 (FSP2-19), table headed 'SNAP Recipients' (the heading was 'SNAP Participants' in earlier files; page title still says 'Cases, Participants, & Net Issuances'; chart retitled 'TOTAL SNAP RECIPIENTS')",
+   "month_rule": "Direct: each column is headed with a calendar year over a month name (e.g. '2023' / 'September'), twelve columns July-June for the state fiscal year plus 'FY 'NN Average'; the question's YYYY-MM is the column with that year and month. The month in the file name ('data-through-June-2024', 'October-2026') is only the last month included, and the listing's 'Last Modified' date is the publication date. Only July-October 2026 are filled; November-June columns are blank and 'FY '27 Average' is a four-month average.",
+   "fit": "exact",
+   "why": "Same table position and scale as 'SNAP Participants' (June 2026 624,548, July 2026 629,934); the file gives no note that the change of word changes the count."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "SFY-2023, SFY-2024, SFY-2025, SFY-2026",
+   "where": "Page 20 (FSP2-20), table headed 'Net Expenditures' under 'Supplemental Nutrition Assistance Program: Cases, Participants, & Issuances'; dollars and cents",
+   "month_rule": "Direct: each column is headed with a calendar year over a month name (e.g. '2023' / 'September'), twelve columns July-June for the state fiscal year plus 'FY 'NN Average'; the question's YYYY-MM is the column with that year and month. The month in the file name ('data-through-June-2024', 'October-2026') is only the last month included, and the listing's 'Last Modified' date is the publication date. The SFY-2023 footnote dates the dollars by benefit month: 'February 2023 was the last month of Emergency Assistance SNAP', and State Totals fall from $192,959,506.86 in the February 2023 column to $118,644,893.81 in March 2023.",
+   "fit": "partial",
+   "why": "The only SNAP dollar column, but it is a 'Net' figure and the file never says net of what (returned, expunged or cancelled benefits are the likely deductions), so it is not plainly gross benefits issued. It includes emergency allotments through February 2023 ('SNAP data contains regular ongoing SNAP and Emergency Assistance SNAP'). It also includes state-funded money: the SFY-2026 footnote says October 2025 carries 'the full $50 supplemental SNAP benefit' paid by DHS to MSS recipients and 'November 2025 includes $2,685,524 in state funds'. No other column fits."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "SFY-2027 (October 2026)",
+   "where": "Page 20 (FSP2-20), table headed 'Net Issuances' under 'Supplemental Nutrition Assistance Program: Cases, Participants, & Net Issuances' (heading was 'Net Expenditures' before)",
+   "month_rule": "Direct: each column is headed with a calendar year over a month name (e.g. '2023' / 'September'), twelve columns July-June for the state fiscal year plus 'FY 'NN Average'; the question's YYYY-MM is the column with that year and month. The month in the file name ('data-through-June-2024', 'October-2026') is only the last month included, and the listing's 'Last Modified' date is the publication date. Only July-October 2026 are filled.",
+   "fit": "partial",
+   "why": "Renamed from 'Net Expenditures' to 'Net Issuances' with no note; level is continuous ($114,928,788.04 June 2026, $116,653,534.85 July 2026). Still a net figure with 'net' undefined; whether state-funded supplements are in it is not said."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all five files",
+   "where": "No table. Nearest are page 16 'Applications Approved' and page 15 'Applications Received'",
+   "month_rule": "Not applicable; if the applications tables were used their columns are the same calendar year / month headings.",
+   "fit": "none",
+   "why": "Nothing in the files counts households that had never received SNAP before. 'Applications Approved' counts applications, not households on the rolls, and includes households returning after a break; the file does not separate first-time from repeat applicants. Cells are left null."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 371840,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'State Totals', column '2023 September'"
+  },
+  {
+   "id": "q002",
+   "value": 66115,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Montgomery', column '2023 April'"
+  },
+  {
+   "id": "q003",
+   "value": 3508016,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Frederick', column '2025 October'; printed $3,508,015.95, rounded half up"
+  },
+  {
+   "id": "q004",
+   "value": 18382,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Howard', column '2025 March'"
+  },
+  {
+   "id": "q005",
+   "value": 5276,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Caroline', column '2025 October'"
+  },
+  {
+   "id": "q006",
+   "value": 22186,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Harford', column '2025 November'"
+  },
+  {
+   "id": "q007",
+   "value": 10013,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Frederick', column '2025 April'"
+  },
+  {
+   "id": "q008",
+   "value": null,
+   "where": "No table in this file counts households new to SNAP: the SNAP pages are Applications Received / Approved / Not Approved (pp. 15-17), SNAP Cases, Participants, Net Expenditures (pp. 18-20) and households/recipients by age (pp. 22-27). Nothing printed for Carroll, 2023-08."
+  },
+  {
+   "id": "q009",
+   "value": 3254,
+   "where": "page 19 (FSP2-19), table 'SNAP Recipients', row 'Queen Anne's', column '2026 October'"
+  },
+  {
+   "id": "q010",
+   "value": 6772,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Calvert', column '2024 February'"
+  },
+  {
+   "id": "q011",
+   "value": 6391,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Saint Mary's', column '2023 December'"
+  },
+  {
+   "id": "q012",
+   "value": 549002,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Queen Anne's', column '2025 January'; printed $549,001.59, rounded half up"
+  },
+  {
+   "id": "q013",
+   "value": 12292189,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Montgomery', column '2024 August'; printed $12,292,188.70, rounded half up"
+  },
+  {
+   "id": "q014",
+   "value": 346117,
+   "where": "page 20 (FSP2-20), table 'Net Issuances', row 'Kent', column '2026 July'; printed $346,117.18, rounded half up"
+  },
+  {
+   "id": "q015",
+   "value": 27357399,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Baltimore Co', column '2023 January'; printed $27,357,399.06, rounded half up"
+  },
+  {
+   "id": "q016",
+   "value": 3750,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Worcester', column '2024 November'"
+  },
+  {
+   "id": "q017",
+   "value": 12454,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Washington', column '2023 February'"
+  },
+  {
+   "id": "q018",
+   "value": 4955,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Carroll', column '2026 March'"
+  },
+  {
+   "id": "q019",
+   "value": 689026,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'State Totals', column '2024 July'"
+  },
+  {
+   "id": "q020",
+   "value": 6658,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Cecil', column '2026 August'"
+  },
+  {
+   "id": "q021",
+   "value": 3963369,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Washington', column '2026 March'; printed $3,963,369.15, rounded half up"
+  },
+  {
+   "id": "q022",
+   "value": null,
+   "where": "No table in this file counts households new to SNAP: the SNAP pages are Applications Received / Approved / Not Approved (pp. 15-17), SNAP Cases, Participants, Net Expenditures (pp. 18-20) and households/recipients by age (pp. 22-27). Nothing printed for Howard, 2023-12."
+  },
+  {
+   "id": "q023",
+   "value": 22139,
+   "where": "page 18 (FSP2-18), table 'SNAP Cases', row 'Anne Arundel', column '2025 July'"
+  },
+  {
+   "id": "q024",
+   "value": 21484,
+   "where": "page 19 (FSP2-19), table 'SNAP Participants', row 'Wicomico', column '2023 August'"
+  },
+  {
+   "id": "q025",
+   "value": 1507314,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Carroll', column '2023 August'; printed $1,507,314.19, rounded half up"
+  },
+  {
+   "id": "q026",
+   "value": 3560201,
+   "where": "page 20 (FSP2-20), table 'Net Expenditures', row 'Howard', column '2023 December'; printed $3,560,201.41, rounded half up"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Participants are distributed wrongly between Baltimore City and the other jurisdictions in August and September 2023 (SFY-2024 file, page 19). Baltimore City's participants fall while its cases do not, and nearly every county's participants-per-case rises for exactly those two months, then all snap back in October. Cases and Net Expenditures show no such move. County Participants for 2023-08 and 2023-09 should not be taken at face value (this includes Wicomico 2023-08, q024); the state total looks sound.",
+   "unit": "Baltimore City; counter-movement in Frederick, Talbot, Saint Mary's, Montgomery, Queen Anne's, Caroline, Wicomico and most others",
+   "month": "2023-08, 2023-09",
+   "columns": "SNAP Participants (vs SNAP Cases, Net Expenditures)",
+   "evidence": "Baltimore City participants Jul-Nov 2023: 147,824 / 144,718 / 137,265 / 152,293 / 153,055 while cases run 89,698 / 90,775 / 90,464 / 92,363; participants per case 1.65 / 1.59 / 1.52 / 1.65. Frederick participants 18,815 / 19,586 / 20,018 / 19,134 on cases 9,763 / 9,871 / 9,846 / 9,938 (2.03 per case in Sep vs 1.93 before and after). Talbot 4,214 / 4,439 / 4,482 / 4,141 on cases 2,435 / 2,399 / 2,392 (1.87 vs 1.73). Wicomico 20,908 / 21,484 / 21,445 / 21,427 on cases 10,734 / 10,837 / 10,689 / 11,043 (1.98, 2.01 vs 1.94). Net Expenditures per participant in Baltimore City jumps to $185 and $194 (from $176) and drops elsewhere (Frederick $164 to $157). State participants per case stays 1.84 / 1.84 / 1.83 / 1.84.",
+   "weight": "high"
+  },
+  {
+   "what": "Level shift in January 2023 for five jurisdictions and not the rest, in all three measures at once: Anne Arundel, Kent and Somerset step down, Queen Anne's and Worcester step up, and none returns to the old level. It looks like cases being re-assigned between jurisdictions or a change in how they are attributed; the file has no note. Series for these places are not comparable across December 2022 / January 2023.",
+   "unit": "Anne Arundel, Kent, Somerset, Queen Anne's, Worcester",
+   "month": "2023-01",
+   "columns": "SNAP Cases, SNAP Participants, Net Expenditures (SFY-2023 file)",
+   "evidence": "Cases Dec 2022 to Jan 2023: Anne Arundel 25,684 to 22,012 (-14.3%); Kent 1,658 to 1,486 (-10.4%); Somerset 3,163 to 2,968 (-6.2%); Queen Anne's 1,716 to 1,907 (+11.1%); Worcester 3,663 to 3,921 (+7.0%); State Totals 362,322 to 364,256 (+0.5%). Participants: Anne Arundel 48,068 to 40,987; Kent 2,953 to 2,608; Queen Anne's 3,082 to 3,480. Net Expenditures: Anne Arundel $13,471,875.91 to $11,511,179.54 (-14.6%); Queen Anne's $844,378.35 to $940,342.41 (+11.4%).",
+   "weight": "high"
+  },
+  {
+   "what": "Net Expenditures include emergency allotments through February 2023, so the dollar series breaks by more than a third in March 2023; cases and participants do not. The footnote is only in the SFY-2023 file. The size of the drop differs a lot by place.",
+   "unit": "all jurisdictions",
+   "month": "2023-02 to 2023-03",
+   "columns": "Net Expenditures",
+   "evidence": "Footnote: '* SNAP data contains regular ongoing SNAP and Emergency Assistance SNAP. February 2023 was the last month of Emergency Assistance SNAP.' State Totals $192,959,506.86 (Feb 2023) to $118,644,893.81 (Mar 2023), -38.5%; Garrett -50.9% ($1,145,178.33 to $562,399.44), Kent -47.4%, Prince George's -34.2%. Per participant $283 to $175.",
+   "weight": "medium"
+  },
+  {
+   "what": "October and November 2025 Net Expenditures include state-funded benefits issued because of the federal shutdown, so they are not only federal SNAP benefits and may later be restated or reimbursed. The footnote gives only a statewide amount; the county split is not shown.",
+   "unit": "all jurisdictions (State Totals footnote)",
+   "month": "2025-10, 2025-11",
+   "columns": "Net Expenditures (SFY-2026 file, page 20)",
+   "evidence": "Footnote: 'DHS provided the full $50 supplemental SNAP benefit typically paid in partnership with the federal government to MSS recipients at the end of October 2025. November 2025 includes $2,685,524 in state funds ... The state's typical share would have been $706,902.' State Totals: $123,028,215.31 (Sep), $125,287,878.17 (Oct), $123,266,519.94 (Nov), $121,637,442.54 (Dec).",
+   "weight": "medium"
+  },
+  {
+   "what": "'Net' is never defined, and the dollar column changes name from 'Net Expenditures' (SFY-2023 to SFY-2026) to 'Net Issuances' (SFY-2027) without a note; the person column changes from 'SNAP Participants' to 'SNAP Recipients' in the same file. Levels are continuous across the change, but the files do not say the meaning is unchanged.",
+   "unit": "all",
+   "month": "2026-07 onward",
+   "columns": "Net Expenditures / Net Issuances; SNAP Participants / SNAP Recipients",
+   "evidence": "State Totals June 2026 (SFY-2026 file) vs July 2026 (SFY-2027 file): $114,928,788.04 vs $116,653,534.85; 624,548 participants vs 629,934 recipients; 350,968 vs 355,363 cases.",
+   "weight": "medium"
+  },
+  {
+   "what": "A statewide spike in August 2022 in all three measures that is reversed in September: July 2022 looks low or August high. Garrett does not share it. No note.",
+   "unit": "State Totals and most jurisdictions; not Garrett",
+   "month": "2022-07 to 2022-09",
+   "columns": "SNAP Cases, SNAP Participants, Net Expenditures (SFY-2023 file)",
+   "evidence": "State cases 342,648 / 364,288 / 351,715 (+6.3%, -3.5%); participants 621,151 / 664,741 / 641,780; Net Expenditures $156,069,036.84 / $168,121,522.36 / $159,455,730.08. Baltimore City cases 78,309 / 84,793 / 81,884; Prince George's 54,597 / 57,786 / 54,003. Garrett 2,107 / 2,123 / 2,149.",
+   "weight": "medium"
+  },
+  {
+   "what": "The figures are as first published and some months were revised only in passing. The SFY-2024 file says two months were revised after first release; each file is posted within weeks of the last month it covers, and unlike 2018-2020 (which have PRELIMINARY and FINAL files in the listing) these carry no such label. The latest months of each file may be provisional, and the files do not overlap, so revisions cannot be seen.",
+   "unit": "all",
+   "month": "2023-07, 2023-10; last months of each file",
+   "columns": "SNAP Cases, SNAP Participants, Net Expenditures",
+   "evidence": "SFY-2024 pages 18-20: '* Data for July 2023 was revised at the time of publishing the August 2023 statistical report and data for October 2023 was revised at the time of publishing the November 2023 statistical report.' listing.html: data through June 2025 last modified 07-09-2025; June 2024 file 07-17-2024; October 2026 file 11-30-2026.",
+   "weight": "medium"
+  },
+  {
+   "what": "June 2024 cases and participants drop about 3% in most counties but not in Baltimore City, Prince George's, Wicomico, Somerset or Carroll: a one-month level shift for some places and not others.",
+   "unit": "most counties; not Baltimore City, Prince George's, Wicomico, Somerset, Carroll",
+   "month": "2024-06",
+   "columns": "SNAP Cases, SNAP Participants (SFY-2024 file)",
+   "evidence": "Cases May to June 2024: Allegany 8,230 to 7,977 (-3.1%); Charles 8,598 to 8,153 (-5.2%); Saint Mary's 6,345 to 6,087 (-4.1%); Dorchester -4.0%; Anne Arundel -3.5%; versus Baltimore City 93,550 to 93,505 (0.0%); Prince George's 59,397 to 59,590 (+0.3%); Wicomico 11,947 to 12,067 (+1.0%); State Totals 386,556 to 380,745 (-1.5%).",
+   "weight": "medium"
+  },
+  {
+   "what": "Wicomico drifts away from the state: it grows faster than the state through mid-2024 and then loses about 2% of its cases in most months from November 2024 to November 2025. Prince George's has a one-month step down in October 2024. Neither is explained.",
+   "unit": "Wicomico; Prince George's",
+   "month": "2024-10 to 2026-03",
+   "columns": "SNAP Cases, SNAP Participants, Net Expenditures",
+   "evidence": "Wicomico cases 12,067 (Jun 2024), 12,005 (Oct 2024), 10,286 (Jun 2025), 9,777 (Oct 2025), 9,161 (Mar 2026): -24% against State Totals 380,745 to 354,169 (-7%). Prince George's cases 60,046 (Sep 2024) to 58,163 (Oct 2024), -3.1% while the state is -0.2%.",
+   "weight": "low"
+  },
+  {
+   "what": "One printed total does not equal its parts: September 2023 State Totals for Participants is 5 less than the sum of the 24 jurisdictions. Every other SNAP column total in all five files (pages 15-20 and 22-27) equals its parts, and every 'FY Average' equals the mean of its months.",
+   "unit": "State Totals",
+   "month": "2023-09",
+   "columns": "SNAP Participants (SFY-2024 file, page 19)",
+   "evidence": "Sum of 24 rows 681,830; printed State Totals 681,825.",
+   "weight": "low"
+  },
+  {
+   "what": "The fiscal-year summary on page 59 disagrees between files and with the monthly tables, so the annual SNAP averages there should not be used in place of the monthly table. In the SFY-2026 and SFY-2027 files the 'SFY 2025' row is the July 2024 monthly value, not the year's average, and the SFY 2024 figure differs in one digit.",
+   "unit": "State (page 59 'Average Annual Monthly Recipient Counts')",
+   "month": "SFY 2024, SFY 2025",
+   "columns": "SNAP column of page 59",
+   "evidence": "SFY 2025 SNAP: 681,165 in the SFY-2025 file (equals page 19 'FY '25 Average') but 689,026 in the SFY-2026 and SFY-2027 files (equals July 2024 participants; TCA 44,813 there is likewise the July 2024 value against an average of 43,003). SFY 2024 SNAP: 692,966 in the SFY-2024 file (equals page 19 average) but 692,996 in later files. SFY 2026 total 962,307 vs 962,306.",
+   "weight": "low"
+  },
+  {
+   "what": "The SFY-2027 file is a part-year: only July-October 2026 are filled, November 2026-June 2027 are blank, and 'FY '27 Average' is a four-month average that is not comparable with the full-year averages in the other files.",
+   "unit": "all",
+   "month": "2026-11 to 2027-06",
+   "columns": "all SNAP tables in SFY-2027",
+   "evidence": "Page 19 State Totals: 629,934 / 639,073 / 638,607 / 630,399, then blanks, average 634,503 = mean of the four.",
+   "weight": "low"
+  },
+  {
+   "what": "Year-to-date unduplicated counts on pages 60-61 are far larger than any month and are not monthly measures; a reader looking for 'cases' or 'recipients' could pick them up by mistake.",
+   "unit": "State Totals",
+   "month": "SFY 2026, SFY 2027 to date",
+   "columns": "'Total Number of Benefit Recipients by Program (Unduplicated Count)', 'Total Number of Cases by Benefit Program (Unduplicated Count)'",
+   "evidence": "SFY 2026: SNAP 886,531 unduplicated recipients and 500,157 unduplicated paid cases, against monthly averages of 647,279 participants and 361,503 cases.",
+   "weight": "low"
+  }
+ ]
+}

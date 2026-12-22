@@ -1,0 +1,398 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Total Number of Households' (hh), tip: 'SNAP households, sometimes called cases, receiving benefits during the month.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Total Number of Individuals' (ind), tip: 'Everyone included on a SNAP case during the month, counted once.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "'Included on a SNAP case' is the file's wording for recipients; no other person total is printed."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Sum of Benefit Amount' (ben_sum), group 'Benefits issued', tip: 'All SNAP benefits issued during the month.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "Printed in whole dollars except December 2025 and February 2026 (cents). The file does not say whether returned or expunged benefits are netted out. 'Average Benefit Amount per HH' is a different column and is not used."
+  },
+  {
+   "measure": "persons_age_0_4",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Children less than 5' (age0_4), tip: 'People served who were younger than 5.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "Heading fits the definition, but the column climbs month after month while every other group falls; see concerns."
+  },
+  {
+   "measure": "persons_age_5_17",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Individuals aged 5-17' (age5_17), tip: 'People served who were aged 5 through 17.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons_age_18_59",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Individuals aged 18-59' (age18_59), tip: 'People served who were aged 18 through 59.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Individuals over 60' (age60p), tip: 'People served who were 60 or older. The extract reports 60 to 64 and 65 and older separately, and they are added together here.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "The heading says 'over 60' but the tip says 60 or older, which is the definition."
+  },
+  {
+   "measure": "persons_students",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Students of Higher Education' (students), tip: 'People served who were enrolled in higher education.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "A subset that can overlap the other groups."
+  },
+  {
+   "measure": "persons_homeless",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Individuals-Unhoused' (homeless), tip: 'People served who were recorded as unhoused.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "A subset that can overlap the other groups."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "'Individuals with Disabilities' (disabled), tip: 'People served with a recorded disability.'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "A subset that can overlap the age groups."
+  },
+  {
+   "measure": "persons_children",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "No under-18 column is printed; sum of 'Children less than 5' + 'Individuals aged 5-17'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "exact",
+   "why": "The two bands together are exactly under 18, the definition for Oregon, but the figure is a sum of two printed columns, not a printed one, and it inherits the odd trend of 'Children less than 5'."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "No adult column is printed; 'Total Number of Individuals' less ('Children less than 5' + 'Individuals aged 5-17'), as the definition states for Oregon",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "partial",
+   "why": "Derived, not printed. 'Individuals aged 18-59' + 'Individuals over 60' fits about as well and is the same or up to 18 higher per county-month (up to 92 statewide), because the four age bands sum to more than the total in 134 of 576 county-months."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "snap_2071_dashboard.html (source/index.html is the publisher's page and holds only the November 2026 headline figures)",
+   "where": "none: the only household column is 'Total Number of Households'",
+   "month_rule": "The month is taken as printed: each record carries YYYYMM (202508-202611), shown as 'August 2025' ... 'November 2026' in the Month list and in 'Data for <month>'; the tips say 'during the month' and nothing in the file says a figure refers to an earlier or later month. So question month YYYY-MM = record YYYYMM. All 16 months come from one page 'generated December 07, 2026'.",
+   "fit": "none",
+   "why": "The file has no count of first-time, new or newly approved households in the tiles, the trend cards, the county table or the embedded data. Cells are null."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 1866,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Jefferson' (data block 'cty'), YYYYMM 202602 ('February 2026'); no under-18 column is printed, so this is the sum of 'Children less than 5' (446) + 'Individuals aged 5-17' (1420)"
+  },
+  {
+   "id": "q002",
+   "value": 350,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Harney' (data block 'cty'), YYYYMM 202510 ('October 2025'), column 'Individuals over 60' (age60p)"
+  },
+  {
+   "id": "q003",
+   "value": 327,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Tillamook' (data block 'cty'), YYYYMM 202604 ('April 2026'), column 'Individuals-Unhoused' (homeless)"
+  },
+  {
+   "id": "q004",
+   "value": 35768,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Multnomah' (data block 'cty'), YYYYMM 202508 ('August 2025'); no under-18 column is printed, so this is the sum of 'Children less than 5' (7979) + 'Individuals aged 5-17' (27789)"
+  },
+  {
+   "id": "q005",
+   "value": 742,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Harney' (data block 'cty'), YYYYMM 202605 ('May 2026'), column 'Total Number of Households' (hh)"
+  },
+  {
+   "id": "q006",
+   "value": 8537,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Umatilla' (data block 'cty'), YYYYMM 202509 ('September 2025'), column 'Total Number of Households' (hh)"
+  },
+  {
+   "id": "q007",
+   "value": 549,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Curry' (data block 'cty'), YYYYMM 202508 ('August 2025'), column 'Individuals-Unhoused' (homeless)"
+  },
+  {
+   "id": "q008",
+   "value": 10075,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Jackson' (data block 'cty'), YYYYMM 202512 ('December 2025'), column 'Individuals aged 5-17' (age5_17)"
+  },
+  {
+   "id": "q009",
+   "value": 7931,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Yamhill' (data block 'cty'), YYYYMM 202510 ('October 2025'), column 'Individuals aged 18-59' (age18_59)"
+  },
+  {
+   "id": "q010",
+   "value": 2923,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Washington' (data block 'cty'), YYYYMM 202601 ('January 2026'), column 'Students of Higher Education' (students)"
+  },
+  {
+   "id": "q011",
+   "value": 10963,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Deschutes' (data block 'cty'), YYYYMM 202608 ('August 2026'), column 'Individuals aged 18-59' (age18_59)"
+  },
+  {
+   "id": "q012",
+   "value": 3303,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Tillamook' (data block 'cty'), YYYYMM 202510 ('October 2025'); no adult column is printed, so per the definition this is 'Total Number of Individuals' (4517) less 'Children less than 5' (259) and 'Individuals aged 5-17' (955); 'Individuals aged 18-59' + 'Individuals over 60' gives 3303 (same)"
+  },
+  {
+   "id": "q013",
+   "value": null,
+   "where": "snap_2071_dashboard.html prints no count of first-time or new households in any view; the only household column is 'Total Number of Households'"
+  },
+  {
+   "id": "q014",
+   "value": 121639201,
+   "where": "snap-data JSON in snap_2071_dashboard.html, statewide row 'Oregon, statewide' (data block 'sw'), YYYYMM 202609 ('September 2026'), column 'Sum of Benefit Amount' (ben_sum)"
+  },
+  {
+   "id": "q015",
+   "value": 1146,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Morrow' (data block 'cty'), YYYYMM 202602 ('February 2026'); no adult column is printed, so per the definition this is 'Total Number of Individuals' (1879) less 'Children less than 5' (205) and 'Individuals aged 5-17' (528); 'Individuals aged 18-59' + 'Individuals over 60' gives 1147 (differs by 1: the age bands sum to more than the total)"
+  },
+  {
+   "id": "q016",
+   "value": 434,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Union' (data block 'cty'), YYYYMM 202608 ('August 2026'), column 'Students of Higher Education' (students)"
+  },
+  {
+   "id": "q017",
+   "value": null,
+   "where": "snap_2071_dashboard.html prints no count of first-time or new households in any view; the only household column is 'Total Number of Households'"
+  },
+  {
+   "id": "q018",
+   "value": 46158,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Jackson' (data block 'cty'), YYYYMM 202510 ('October 2025'), column 'Total Number of Individuals' (ind)"
+  },
+  {
+   "id": "q019",
+   "value": 1037,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Curry' (data block 'cty'), YYYYMM 202606 ('June 2026'); no under-18 column is printed, so this is the sum of 'Children less than 5' (234) + 'Individuals aged 5-17' (803)"
+  },
+  {
+   "id": "q020",
+   "value": 1450,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Curry' (data block 'cty'), YYYYMM 202608 ('August 2026'), column 'Individuals with Disabilities' (disabled)"
+  },
+  {
+   "id": "q021",
+   "value": 3510,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Clackamas' (data block 'cty'), YYYYMM 202610 ('October 2026'), column 'Children less than 5' (age0_4)"
+  },
+  {
+   "id": "q022",
+   "value": 8231613,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Jackson' (data block 'cty'), YYYYMM 202604 ('April 2026'), column 'Sum of Benefit Amount' (ben_sum)"
+  },
+  {
+   "id": "q023",
+   "value": 7,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Sherman' (data block 'cty'), YYYYMM 202509 ('September 2025'), column 'Students of Higher Education' (students)"
+  },
+  {
+   "id": "q024",
+   "value": 9841,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Marion' (data block 'cty'), YYYYMM 202611 ('November 2026'), column 'Individuals over 60' (age60p)"
+  },
+  {
+   "id": "q025",
+   "value": 4833,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Josephine' (data block 'cty'), YYYYMM 202602 ('February 2026'), column 'Individuals aged 5-17' (age5_17)"
+  },
+  {
+   "id": "q026",
+   "value": 5078,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Union' (data block 'cty'), YYYYMM 202608 ('August 2026'), column 'Total Number of Individuals' (ind)"
+  },
+  {
+   "id": "q027",
+   "value": 9022,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Clackamas' (data block 'cty'), YYYYMM 202605 ('May 2026'), column 'Individuals over 60' (age60p)"
+  },
+  {
+   "id": "q028",
+   "value": 47203,
+   "where": "snap-data JSON in snap_2071_dashboard.html, statewide row 'Oregon, statewide' (data block 'sw'), YYYYMM 202603 ('March 2026'), column 'Children less than 5' (age0_4)"
+  },
+  {
+   "id": "q029",
+   "value": 3133,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Union' (data block 'cty'), YYYYMM 202606 ('June 2026'), column 'Total Number of Households' (hh)"
+  },
+  {
+   "id": "q030",
+   "value": 17175,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Linn' (data block 'cty'), YYYYMM 202606 ('June 2026'); no adult column is printed, so per the definition this is 'Total Number of Individuals' (24530) less 'Children less than 5' (1859) and 'Individuals aged 5-17' (5496); 'Individuals aged 18-59' + 'Individuals over 60' gives 17175 (same)"
+  },
+  {
+   "id": "q031",
+   "value": 9654532,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Clackamas' (data block 'cty'), YYYYMM 202509 ('September 2025'), column 'Sum of Benefit Amount' (ben_sum)"
+  },
+  {
+   "id": "q032",
+   "value": 131685,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Multnomah' (data block 'cty'), YYYYMM 202602 ('February 2026'), column 'Total Number of Individuals' (ind)"
+  },
+  {
+   "id": "q033",
+   "value": 526,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Columbia' (data block 'cty'), YYYYMM 202511 ('November 2025'), column 'Children less than 5' (age0_4)"
+  },
+  {
+   "id": "q034",
+   "value": 12032,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Clackamas' (data block 'cty'), YYYYMM 202511 ('November 2025'), column 'Individuals with Disabilities' (disabled)"
+  },
+  {
+   "id": "q035",
+   "value": 1119,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Clatsop' (data block 'cty'), YYYYMM 202610 ('October 2026'), column 'Individuals aged 5-17' (age5_17)"
+  },
+  {
+   "id": "q036",
+   "value": 113,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Hood River' (data block 'cty'), YYYYMM 202607 ('July 2026'), column 'Individuals-Unhoused' (homeless)"
+  },
+  {
+   "id": "q037",
+   "value": 2092,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Tillamook' (data block 'cty'), YYYYMM 202603 ('March 2026'), column 'Individuals aged 18-59' (age18_59)"
+  },
+  {
+   "id": "q038",
+   "value": 3296,
+   "where": "snap-data JSON in snap_2071_dashboard.html, county row 'Umatilla' (data block 'cty'), YYYYMM 202602 ('February 2026'), column 'Individuals with Disabilities' (disabled)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "'Children less than 5' rises almost every month while every other group and the total fall, so its content may not match its heading across time (the pattern is what age taken at a later date than the month would produce, but the file does not say so). It also feeds persons_children and persons_adults.",
+   "unit": "Oregon and 35 of 36 counties (all but Gilliam)",
+   "month": "2025-08 to 2026-11",
+   "columns": "Children less than 5; derived children and adults",
+   "evidence": "Statewide under-5: 43,168 (2025-08) to 51,048 (2026-11), +18.3%, while individuals go 726,627 to 617,136 (-15.1%) and ages 5-17 go 159,264 to 135,078 (-15.2%). Under-5 as a share of under-18 climbs steadily from 21.3% to 27.4%. County under-5 rose in 396 of 540 month-to-month steps; individuals rose in 62.",
+   "weight": "high"
+  },
+  {
+   "what": "A level drop that hits most counties in April 2026 hits six counties earlier and five not at all, so county comparisons and the statewide trend mix differently timed breaks. The file's key dates explain the six (work rules from October 1, 2025 in Multnomah, Washington, Clackamas, Yamhill, Benton and Hood River; statewide from January 1, 2026; 'first benefits end' April 1, 2026); it gives no reason for Crook, Jefferson, Lake, Morrow and Wheeler.",
+   "unit": "Six early counties; Crook, Jefferson, Lake, Morrow, Wheeler; the other 25",
+   "month": "2026-01, 2026-03, 2026-04",
+   "columns": "Individuals aged 18-59; Individuals-Unhoused; Total Number of Households; Total Number of Individuals; Sum of Benefit Amount",
+   "evidence": "Ages 18-59, April 2026: other 30 counties together -5.8% (e.g. Josephine 12,293 to 11,258, Marion 30,692 to 29,020); six early counties -0.3% (Multnomah 69,455 to 69,362). The six fall instead in January (-3.2%; Multnomah 74,289 to 71,641) and March (-2.6%). Unhoused: six -7.1% in March (Multnomah 14,378 to 13,360), others -8.9% in April. Households April: others -4.0%, six -0.2%. No April drop in ages 18-59 for Crook (2,192 to 2,195), Jefferson (3,026 to 3,009), Lake (914 to 912), Morrow (803 to 788), Wheeler (70 to 73).",
+   "weight": "medium"
+  },
+  {
+   "what": "The four age bands add up to more than 'Total Number of Individuals' in many county-months, never less, although the total is described as 'counted once'. The excess is concentrated in the earlier months, so the two ways of deriving adults disagree there.",
+   "unit": "26 counties and Oregon (none in Clatsop, Crook, Gilliam, Grant, Hood River, Lake, Sherman, Wallowa, Wasco, Wheeler)",
+   "month": "2025-08 to 2026-03 mainly",
+   "columns": "Children less than 5; Individuals aged 5-17; Individuals aged 18-59; Individuals over 60; Total Number of Individuals",
+   "evidence": "134 of 576 county-months have an excess, 0 a shortfall. Statewide excess by month from 2025-08: 20, 48, 92, 67, 62, 39, 21, 10, 5, 0, 3, 1, 1, 1, 2, 1. Largest: Multnomah 2025-10, bands 140,664 against total 140,646 (+18); Jefferson 2025-10, 6,168 against 6,157 (+11).",
+   "weight": "medium"
+  },
+  {
+   "what": "'Sum of Benefit Amount' is not 'Average Benefit Amount per HH' times 'Total Number of Households' at county level: the printed average is always the lower one, so benefits and households do not rest on quite the same set of cases. The statewide average is recomputed and does equal sum over households.",
+   "unit": "30 counties; exact throughout only in Baker, Gilliam, Harney, Hood River, Wallowa and Wheeler; never exact in Clackamas, Coos, Deschutes, Douglas, Jackson, Josephine, Lane, Lincoln, Linn, Marion, Multnomah and Washington",
+   "month": "all 16 months",
+   "columns": "Sum of Benefit Amount; Average Benefit Amount per HH; Total Number of Households",
+   "evidence": "347 of 576 county-months differ by more than rounding, every one with the printed average below sum/households. Multnomah 2026-09: 25,203,261 / 82,165 = 306.74 against printed 306.64 (8,185 dollars); Sherman 2026-09: 295.12 against 293.51 (0.55% of the sum).",
+   "weight": "low"
+  },
+  {
+   "what": "Benefits step up every October and fall back in January in every county, and people and benefits fall in November 2025 with the rule changes the file lists, so month-to-month benefit changes are not caseload changes. Not an error, but a level shift to allow for.",
+   "unit": "Oregon and all counties except Sherman",
+   "month": "2025-10, 2025-11, 2026-01, 2026-10",
+   "columns": "Sum of Benefit Amount; Average Benefit Amount per HH",
+   "evidence": "Statewide benefits 139,249,373 (2025-09) to 143,377,096 (2025-10) while households fall 445,441 to 441,254; average 312.61 to 324.93 (+3.9%), then 321.02 to 314.58 in 2026-01, and 311.07 to 324.77 in 2026-10. The other 35 counties' averages rise 1.5% to 5.6% in 2025-10 and 2.7% to 8.3% in 2026-10.",
+   "weight": "low"
+  },
+  {
+   "what": "Sherman's benefit figures do not step up in October in either year as the other 35 counties' do; the step appears a month later. This could be benefit rows dated one month late or noise in a county of about 200 households; the counts do not show a matching offset.",
+   "unit": "Sherman",
+   "month": "2025-10, 2025-11, 2026-10, 2026-11",
+   "columns": "Average Benefit Amount per HH; Sum of Benefit Amount",
+   "evidence": "Sherman average: 299.50 (2025-09), 288.07 (2025-10, -3.8%), 298.37 (2025-11, +3.6%); 293.51 (2026-09), 296.24 (2026-10, +0.9%), 312.81 (2026-11, +5.6%). Other counties: +1.5% to +5.6% in 2025-10 and +2.7% to +8.3% in 2026-10. Sherman's month-to-month changes correlate with the other counties' at 0.61 when lagged a month and -0.25 unlagged.",
+   "weight": "low"
+  },
+  {
+   "what": "Students follow the academic year, so the first month is not comparable with the rest, and Benton (a university county) falls much faster than the state in summer 2026, taking its households, people and benefits with it.",
+   "unit": "Oregon; Benton",
+   "month": "2025-09; 2026-07 to 2026-09",
+   "columns": "Students of Higher Education; Total Number of Households; Sum of Benefit Amount",
+   "evidence": "Statewide students 31,071 (2025-08) to 35,108 (2025-09), +13.0%, with individuals down 0.6%. Benton students 3,748 (2026-06), 3,455, 3,232, 3,073 (2026-09); Benton households 8,779 to 7,946 over the same months (-9.5%; state -3.3%); Benton benefits 2,490,932 to 2,326,718 in 2026-07 (-6.6%; state -1.3%).",
+   "weight": "low"
+  },
+  {
+   "what": "Very small counties move against the state and by large steps; single cells there carry little weight. Wheeler in particular grows while the state shrinks.",
+   "unit": "Wheeler, Gilliam, Sherman",
+   "month": "2026-06 (Wheeler); all months",
+   "columns": "Total Number of Individuals; Children less than 5; Average Benefit Amount per HH; Individuals-Unhoused",
+   "evidence": "Wheeler individuals 165 (2026-05) to 181 (2026-06) and 184 in 2026-11 against 181 in 2025-08 (state -15.1%); Wheeler under-5 8 to 18; Wheeler average benefit 238.95 to 308.57 (+29%; state +3.6%). Gilliam under-5 falls 27 (2026-05) to 14 (2026-11), the one county where it falls. Sherman students 2 to 8, Wheeler unhoused 2 to 5.",
+   "weight": "low"
+  },
+  {
+   "what": "Benefit sums are printed to the cent in two months and in whole dollars in the others, which suggests those months came from a differently prepared extract.",
+   "unit": "35 counties (2025-12), 33 counties (2026-02), Washington (2025-08); statewide in the same months",
+   "month": "2025-12, 2026-02, 2025-08",
+   "columns": "Sum of Benefit Amount",
+   "evidence": "Statewide 138,138,061.80 (2025-12), 133,803,045.60 (2026-02), 140,277,772.42 (2025-08); the other 13 months are whole numbers. Washington 2025-08 is 12,494,782.42.",
+   "weight": "low"
+  },
+  {
+   "what": "The publisher's page and the dashboard disagree on coverage, and all months are one later snapshot. The page says 'Data is available from January 2026 through the most recent reporting month'; the dashboard carries August 2025 to November 2026, was generated December 07, 2026 under build 2071.2026-10-16.12, and says figures 'may be revised as records are updated'. Earlier months may differ from what was first published.",
+   "unit": "all",
+   "month": "2025-08 to 2025-12 especially",
+   "columns": "all",
+   "evidence": "index.html headline for November 2026 (617,136 people, 382,239 households, $124.1 million, -1.88% on the month, -11.88% on the year) agrees with the dashboard (617,136; 382,239; 124,116,171; October 628,982; November 2025 700,356). No earlier month can be checked against a second copy.",
+   "weight": "low"
+  },
+  {
+   "what": "Three measures have no column of their own. First-time households are not published at all; children and adults are derived from age bands and the total, and the two derivations of adults can differ by a few people.",
+   "unit": "all",
+   "month": "all",
+   "columns": "none for households_first_time; age bands and Total Number of Individuals for children and adults",
+   "evidence": "Morrow 2026-02: individuals 1,879 less under-18 (205 + 528) = 1,146, but ages 18-59 + over 60 = 813 + 334 = 1,147.",
+   "weight": "low"
+  },
+  {
+   "what": "Checks that found nothing: every month has all 36 counties (576 records, no duplicates, names match codes); no county row repeats another county's or another month's; statewide counts and benefits equal the sum of the 36 counties in every month; no subset exceeds its total; no single value is out of scale with its neighbours.",
+   "unit": "all",
+   "month": "2025-08 to 2026-11",
+   "columns": "all count and benefit columns",
+   "evidence": "Largest gap between statewide and summed counties is 0 for every count and under 1 dollar for benefits; largest one-month spike against neighbouring months is the September student rise.",
+   "weight": "low"
+  }
+ ]
+}

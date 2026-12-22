@@ -1,0 +1,274 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all (snap-cy2023-1223v3, snap-cy2024v2, snap-cy2025, snap-cy2026-0326: same layout on every monthly tab)",
+   "where": "monthly tab, column C headed 'Nbr_of_Cases' (row 4), one row per county agency, 'TOTAL' in row 93; the same statewide figure is repeated as 'Nbr Cases' on 'Summary by Month'",
+   "month_rule": "The tab name and cell E3 give the month and D3 the year ('– statewide and county level statistics, by month' | '2023' | 'January'); 'Summary by Month' calls it 'Report Month'. The 2024 workbook's notes speak of 'cases paid in the report month' and 'Payments Made during Calendar Year 2024', so the tab month is the month of payment and is taken as the question's month with no shift. File names carry only the calendar year.",
+   "fit": "partial",
+   "why": "It is the only case count and is the natural column, but each tab's note says 'Data includes stand-alone food issued through SNAP (federally-funded) and MFAP (state-funded), and SNAP and state-funded food issued through MFIP': the count therefore includes cases on the state-funded food programme, which are not SNAP, and they cannot be separated. It counts cases with a payment in the report month, by 'Case County' / 'County of Financial Responsibility', with tribal agencies as their own rows. No other column fits."
+  },
+  {
+   "measure": "persons",
+   "files": "all (same layout on every monthly tab)",
+   "where": "monthly tab, column D headed 'Nbr_of_People' (row 4), 'TOTAL' in row 93; repeated as 'Nbr People' on 'Summary by Month'",
+   "month_rule": "Tab name / E3 month and D3 year = 'Report Month' = the question's month, no shift (same wording as for households).",
+   "fit": "partial",
+   "why": "Only person count in the files, but by the tabs' own note it covers 'SNAP (federally-funded) and MFAP (state-funded)' and the food portion of MFIP, so it includes people on state-funded food who are not SNAP recipients; not separable. No other column fits."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all (same layout on every monthly tab); the meaning of the heading is spelled out only in snap-cy2024v2, sheet 'Summary by County', rows 1-2",
+   "where": "monthly tab, column E headed 'Net Expenditure' (row 4), 'TOTAL' in row 93; repeated as 'Net Expenditure' on 'Summary by Month'",
+   "month_rule": "Tab name / E3 month and D3 year = report month = month the payments were made ('Payments Made during Calendar Year 2024'); taken as the question's month with no shift. Cancels are subtracted in 'the calendar month' they were cancelled, 'regardless of the benefit month for which the original issuance was intended to cover'.",
+   "fit": "partial",
+   "why": "The column is net, not gross, issuance: 'Net Expenditures = Gross Payments minus Cancels', and 'Cancels are not tied to cases paid in the report month'. Gross issuance ('Gross_Food_Issuance') and 'Cancel Total' appear only as calendar-2024 sums by county on the 2024 workbook's 'Summary by County' sheet (statewide gross 885,951,853 vs net 877,670,216, cancels 0.93%), never by month, so no monthly column is gross benefits issued. The column also includes state-funded food (MFAP and the state-funded part of MFIP food). January-March 2023 include emergency allotments (statewide 121.4M in March 2023, 70.6M in April 2023)."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column: every monthly tab has only 'Nbr_of_Cases', 'Nbr_of_People', 'Net Expenditure'; the summary sheets add only averages, 'Gross_Food_Issuance' and 'Cancel Total'",
+   "month_rule": "not applicable - nothing in the files is dated as first receipt",
+   "fit": "none",
+   "why": "No file counts households that had never received SNAP before, new cases, openings or applications. 'Nbr_of_Cases' is all cases paid in the month and must not be used for it."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 361,
+   "where": "sheet 'April' (D3 '2024', E3 'April'), row 34 JACKSON, column C 'Nbr_of_Cases' (cell C34)"
+  },
+  {
+   "id": "q002",
+   "value": 12145791,
+   "where": "sheet 'October' (D3 '2025', E3 'October'), row 64 RAMSEY, column E 'Net Expenditure' (cell E64)"
+  },
+  {
+   "id": "q003",
+   "value": 98053,
+   "where": "sheet 'September' (D3 '2023', E3 'September'), row 56 NORMAN, column E 'Net Expenditure' (cell E56)"
+  },
+  {
+   "id": "q004",
+   "value": 2329,
+   "where": "sheet 'May' (D3 '2023', E3 'May'), row 7 BECKER, column D 'Nbr_of_People' (cell D7)"
+  },
+  {
+   "id": "q005",
+   "value": 82545,
+   "where": "sheet 'June' (D3 '2024', E3 'June'), row 77 STEVENS, column E 'Net Expenditure' (cell E77)"
+  },
+  {
+   "id": "q006",
+   "value": 70675839,
+   "where": "sheet 'January' (D3 '2026', E3 'January'), row 93 TOTAL, column E 'Net Expenditure' (cell E93); printed TOTAL row, formula =SUM(E5:E92) over the 88 rows above (87 agency rows plus OTHER), stored value 70675839.39"
+  },
+  {
+   "id": "q007",
+   "value": 4341,
+   "where": "sheet 'February' (D3 '2023', E3 'February'), row 68 RICE, column D 'Nbr_of_People' (cell D68)"
+  },
+  {
+   "id": "q008",
+   "value": 1554,
+   "where": "sheet 'February' (D3 '2025', E3 'February'), row 60 PINE, column C 'Nbr_of_Cases' (cell C60)"
+  },
+  {
+   "id": "q009",
+   "value": 4027,
+   "where": "sheet 'November' (D3 '2024', E3 'November'), row 58 OTTER TAIL, column D 'Nbr_of_People' (cell D58)"
+  },
+  {
+   "id": "q010",
+   "value": 108299,
+   "where": "sheet 'March' (D3 '2024', E3 'March'), row 29 HENNEPIN, column D 'Nbr_of_People' (cell D29)"
+  },
+  {
+   "id": "q011",
+   "value": 53690,
+   "where": "sheet 'December' (D3 '2023', E3 'December'), row 10 BIG STONE, column E 'Net Expenditure' (cell E10)"
+  },
+  {
+   "id": "q012",
+   "value": 5594410,
+   "where": "sheet 'February' (D3 '2023', E3 'February'), row 6 ANOKA, column E 'Net Expenditure' (cell E6)"
+  },
+  {
+   "id": "q013",
+   "value": 1202,
+   "where": "sheet 'October' (D3 '2024', E3 'October'), row 7 BECKER, column C 'Nbr_of_Cases' (cell C7)"
+  },
+  {
+   "id": "q014",
+   "value": 324,
+   "where": "sheet 'May' (D3 '2023', E3 'May'), row 77 STEVENS, column C 'Nbr_of_Cases' (cell C77)"
+  },
+  {
+   "id": "q015",
+   "value": 1342,
+   "where": "sheet 'March' (D3 '2023', E3 'March'), row 50 MILLE LACS, column C 'Nbr_of_Cases' (cell C50)"
+  },
+  {
+   "id": "q016",
+   "value": 83513,
+   "where": "sheet 'May' (D3 '2025', E3 'May'), row 69 ROCK, column E 'Net Expenditure' (cell E69)"
+  },
+  {
+   "id": "q017",
+   "value": 2738,
+   "where": "sheet 'February' (D3 '2025', E3 'February'), row 60 PINE, column D 'Nbr_of_People' (cell D60)"
+  },
+  {
+   "id": "q018",
+   "value": 284,
+   "where": "sheet 'October' (D3 '2025', E3 'October'), row 41 LAKE OF THE WOODS, column D 'Nbr_of_People' (cell D41)"
+  },
+  {
+   "id": "q019",
+   "value": null,
+   "where": "sheet 'February' (2024), row 85 WILKIN: no value — the sheet has only Nbr_of_Cases, Nbr_of_People and Net Expenditure; no column anywhere in the workbook counts first-time households"
+  },
+  {
+   "id": "q020",
+   "value": 387701,
+   "where": "sheet 'August' (D3 '2024', E3 'August'), row 28 GOODHUE, column E 'Net Expenditure' (cell E28)"
+  },
+  {
+   "id": "q021",
+   "value": 552,
+   "where": "sheet 'February' (D3 '2024', E3 'February'), row 69 ROCK, column D 'Nbr_of_People' (cell D69)"
+  },
+  {
+   "id": "q022",
+   "value": 750,
+   "where": "sheet 'December' (D3 '2025', E3 'December'), row 12 BROWN, column C 'Nbr_of_Cases' (cell C12)"
+  },
+  {
+   "id": "q023",
+   "value": 231053,
+   "where": "sheet 'July' (D3 '2025', E3 'July'), row 93 TOTAL, column C 'Nbr_of_Cases' (cell C93); printed TOTAL row, formula =SUM(C5:C92) over the 88 rows above (87 agency rows plus OTHER), stored value 231053"
+  },
+  {
+   "id": "q024",
+   "value": 13583,
+   "where": "sheet 'March' (D3 '2026', E3 'March'), row 75 STEARNS, column D 'Nbr_of_People' (cell D75)"
+  },
+  {
+   "id": "q025",
+   "value": null,
+   "where": "sheet 'March' (2026), row 75 STEARNS: no value — the sheet has only Nbr_of_Cases, Nbr_of_People and Net Expenditure; no column anywhere in the workbook counts first-time households"
+  },
+  {
+   "id": "q026",
+   "value": 304,
+   "where": "sheet 'February' (D3 '2024', E3 'February'), row 85 WILKIN, column C 'Nbr_of_Cases' (cell C85)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Cases, people and dollars move back and forth between six adjacent south-west county rows while their combined total stays flat: LINCOLN loses about half its cases and two thirds of its people for three-month spells (2023-07..09, 2024-04..06, 2024-12..2025-02, 2025-10..12) and REDWOOD does the same from 2025-09 to 2026-01, while MURRAY, PIPESTONE, ROCK (and LYON in late 2025) rise by the matching amount. The files give no note. Single-county figures for these rows are not comparable month to month; the six-row sum is.",
+   "unit": "LINCOLN, REDWOOD, MURRAY, PIPESTONE, ROCK, LYON",
+   "month": "2023-07 to 2023-09; 2024-04 to 2024-06; 2024-12 to 2025-02; 2025-09 to 2026-01",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure",
+   "evidence": "LINCOLN cases/people/$: 2023-06 168/307/42,074 -> 2023-07 75/97/11,152 (PIPESTONE 320->360, MURRAY 256->295 cases); 2024-03 150/272/35,942 -> 2024-04 71/85/9,984 -> 2024-07 144/264/36,849 (ROCK 288->339->323, PIPESTONE 308->346->315); 2024-11 165/291 -> 2024-12 86/98; 2025-09 138/233 -> 2025-10 89/99 -> 2026-01 134/214. REDWOOD 2025-08 479/1,060/152,246 -> 2025-09 356/534/72,142 -> 2026-03 426/885/126,197, while ROCK people go 667->889 and MURRAY 441->588 in 2025-09. People per case in LINCOLN falls from about 1.8 to 1.1-1.3 in the low spells and in REDWOOD from 2.2 to 1.5. Six-row sum of cases: 2,795 (2023-06), 2,755 (2023-07); 2,737 (2024-03), 2,729 (2024-04); 2,651 (2025-08), 2,681 (2025-09).",
+   "weight": "high"
+  },
+  {
+   "what": "'Net Expenditure' is gross payments minus cancels, and the cancels are dated by the month of cancellation, not the benefit month, and 'are not tied to cases paid in the report month'. It is below benefits issued and can be negative; it is not a count of dollars issued to the month's cases. Gross issuance is published only as a 2024 annual sum by county.",
+   "unit": "all",
+   "month": "all (2023-01 to 2026-03)",
+   "columns": "Net Expenditure; Gross_Food_Issuance and Cancel Total on 2024 'Summary by County'",
+   "evidence": "2024 'Summary by County' rows 1-2 state the rule. 2024 statewide: gross 885,951,853.44, cancels 8,281,636.96 (0.93%), net 877,670,216.48 = sum of the twelve tabs. Cancel share by county row runs from 0.01% (RED LAKE) to 2.7% (AITKIN), median 0.85% (OTHER aside). Negative net: OTHER -516 with 1 case in 2023-03, -291 with 0 cases in 2024-10, -184 in 2025-09.",
+   "weight": "high"
+  },
+  {
+   "what": "Emergency allotments are inside 'Net Expenditure' for January-March 2023 and gone from April 2023, a level break of about 42% statewide, of very different size by row. In the same month cases and people also step down in nearly every row, so 2023-03 and 2023-04 are not comparable on any of the three columns.",
+   "unit": "all; extremes RED LAKE INDIAN RESV, DAKOTA, HENNEPIN, RAMSEY (small drop), MILLE-LACS-BAND TRIBE, MARSHALL, MURRAY (large drop)",
+   "month": "2023-03 to 2023-04",
+   "columns": "Net Expenditure, Nbr_of_Cases, Nbr_of_People",
+   "evidence": "TOTAL net expenditure 121,377,237.56 (2023-03) -> 70,592,625.62 (2023-04), ratio 0.58; median row ratio 0.52, range 0.30 (MILLE-LACS-BAND TRIBE) to 0.72 (RED LAKE INDIAN RESV 979,240 -> 701,584), DAKOTA 0.66, HENNEPIN 0.62. TOTAL cases 238,072 -> 225,626 (-5.2%), people 466,996 -> 440,333 (-5.7%); cases fall in 86 of 87 rows, people in all 87. The step is in April for every row (no row has it in March or May), so the rows are dated alike.",
+   "weight": "medium"
+  },
+  {
+   "what": "All three columns cover more than SNAP: each tab says the data include state-funded food (MFAP) and the SNAP and state-funded food issued through MFIP. The state-funded part is not shown separately anywhere.",
+   "unit": "all",
+   "month": "all",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure",
+   "evidence": "Rows 95-96 of every monthly tab: 'Data includes stand-alone food issued through SNAP (federally-funded) and MFAP (state-funded), and SNAP and state-funded food issued through MFIP'; titles read 'Supplemental Nutrition Assistance Program (SNAP) and State-Funded Food'.",
+   "weight": "medium"
+  },
+  {
+   "what": "Rows are servicing agencies, not the 87 counties. Three tribal agencies have their own rows, so the surrounding county rows leave those cases out; five counties have no row because they are merged into two combined agencies; and the basis is 'Case County' / 'County of Financial Responsibility', not residence. TOTAL also includes an OTHER row.",
+   "unit": "WHITE EARTH NATION, RED LAKE INDIAN RESV, MILLE-LACS-BAND TRIBE (and BECKER, MAHNOMEN, CLEARWATER, BELTRAMI, MILLE LACS beside them); MNPRAIRIE (Dodge, Steele, Waseca); WPHS (Grant, Pope); OTHER",
+   "month": "all",
+   "columns": "County, County_Name and every measure",
+   "evidence": "Each tab has 84 county-agency rows, 3 tribal rows (codes 88, 92, 93) and OTHER; codes 20, 26 and 81 are absent, 74 is labelled MNPRAIRIE and 61 WPHS. Footnotes: 'Dodge, Steele, and Waseca county human services are now combined in the Minnesota Prairie County Alliance', 'Grant and Pope counties are now combined in the Western Prairie Human Services (WPHS)', 'Red Lake Indian Resv Began August 2015'. E.g. 2023-01 WHITE EARTH NATION 1,276 cases beside BECKER 1,220 and MAHNOMEN 165; RED LAKE INDIAN RESV 1,761 beside BELTRAMI 2,312.",
+   "weight": "medium"
+  },
+  {
+   "what": "The 2026 workbook holds data only for January-March; the April-December tabs are empty templates whose TOTAL row computes to 0, and 'Summary by Month' prints 0 cases, 0 people and 0 dollars for April-December 2026. These are months not yet reported, not zeros.",
+   "unit": "all (TOTAL shown as 0)",
+   "month": "2026-04 to 2026-12",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure; 'Summary by Month' B5:D13",
+   "evidence": "snap-cy2026-0326: tabs April-December have no values in C5:E92 and C93:E93 = 0; 'Summary by Month' rows 'April 2026'…'December 2026' = 0, 0, 0. The file name carries '0326' and the workbook was last saved 2026-04-20, so March 2026 is a first publication; earlier years' names carry 'v3' and 'v2', which shows that files are reissued.",
+   "weight": "medium"
+  },
+  {
+   "what": "Net expenditure jumps for one or two months in three northern rows with no matching rise in cases or people, and the amounts carry cents; dollars per person are out of line with the same rows' other months.",
+   "unit": "BELTRAMI, WHITE EARTH NATION, RED LAKE INDIAN RESV",
+   "month": "2025-06 and 2025-07",
+   "columns": "Net Expenditure",
+   "evidence": "BELTRAMI 594,895 (2025-05) -> 737,671.51 (2025-06) -> 657,777.73 (2025-07) -> 609,027 (2025-08) with cases 2,070 / 2,091 / 2,071 / 2,052; $198 per person in June against about $161 in other months. WHITE EARTH NATION 435,047 -> 519,874.55 -> 486,955 -> 443,828 with cases 1,193 / 1,215 / 1,213 / 1,201. RED LAKE INDIAN RESV 699,850 -> 735,212.35 -> 799,232 -> 692,746 with cases 1,627 / 1,621 / 1,613 / 1,617.",
+   "weight": "medium"
+  },
+  {
+   "what": "Statewide cases and people step down after October 2025 across most rows, a break in level rather than a single odd row; the files give no reason.",
+   "unit": "TOTAL and 75 of 87 rows",
+   "month": "2025-10 to 2026-01",
+   "columns": "Nbr_of_Cases, Nbr_of_People",
+   "evidence": "TOTAL people 440,137 (2025-10) -> 430,809 (2025-11) -> 426,189 (2025-12) -> 422,196 (2026-01); cases 232,168 -> 228,320 -> 226,399 -> 225,259. From 2025-10 to 2025-11 people fall in 74 of 87 rows (median -2.0%). Net expenditure 75,223,597.54 -> 73,208,973.83.",
+   "weight": "low"
+  },
+  {
+   "what": "On the 2024 workbook's 'Summary by County' sheet the STATEWIDE row averages the county rows instead of adding them, so it shows about 2,612 monthly cases and 4,997 people for the state; only its dollar columns are sums. The sheet's formulas (and those of 'CY 2024') point to an external workbook with a different row layout, so the stored values cannot be recomputed from this file, though they do agree with the monthly tabs.",
+   "unit": "STATEWIDE",
+   "month": "calendar 2024 (annual)",
+   "columns": "Monthly Average Cases, Monthly Average Persons, Avg Benefit per Case per Mo, Avg Benefit per Person per Mo",
+   "evidence": "'Summary by County' C92 '=AVERAGE(C4:C91)' = 2,612.04, D92 = 4,996.79, F92 = 297.59; 'CY 2024' 'State Total' = 229,859.67 cases, 439,717.42 persons, 318.19 per case. County formulas read '=AVERAGE([1]January:December!C2)'. All 88 county rows' stored values match the monthly tabs (cases, persons, net).",
+   "weight": "low"
+  },
+  {
+   "what": "The OTHER row is nearly always zero but now and then holds one to three cases and a small positive or negative amount; it is included in TOTAL. A negative amount with no cases is a cancel of an earlier month's payment.",
+   "unit": "OTHER",
+   "month": "2023-03, 2023-06, 2023-08, 2023-12, 2024-04, 2024-10, 2024-12, 2025-09",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure",
+   "evidence": "cases/people/$: 2023-03 1/2/-516; 2023-06 1/1/281; 2023-08 2/2/103; 2023-12 1/1/291; 2024-04 1/1/58; 2024-10 0/0/-291; 2024-12 3/3/649; 2025-09 1/1/-184. The -291 in 2024-10 equals the 291 paid in 2023-12.",
+   "weight": "low"
+  },
+  {
+   "what": "Very small rows swing widely from month to month, so single-month figures and ratios for them are noisy.",
+   "unit": "MILLE-LACS-BAND TRIBE (also LAKE OF THE WOODS, COOK, KITTSON, BIG STONE)",
+   "month": "all",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure",
+   "evidence": "MILLE-LACS-BAND TRIBE cases range 18-40 and people 54-116: 2023-03 40/114/27,919 -> 2023-04 27/72/8,340; 2024-07 26/77/10,555 -> 2024-08 33/113/18,050. LAKE OF THE WOODS net expenditure 36,736 / 32,772 / 39,442 in 2025-03..05.",
+   "weight": "low"
+  },
+  {
+   "what": "A one-month bump in DAKOTA on all three columns, larger than the statewide October increase.",
+   "unit": "DAKOTA",
+   "month": "2025-10",
+   "columns": "Nbr_of_Cases, Nbr_of_People, Net Expenditure",
+   "evidence": "cases 11,047 / 11,335 / 11,115, people 21,997 / 22,630 / 22,075, net expenditure 3,761,233.10 / 4,030,617.01 / 3,802,175 for 2025-09 / 10 / 11 (+7.2% then -5.7%; TOTAL +3.2% then -2.7%).",
+   "weight": "low"
+  },
+  {
+   "what": "Net expenditure is stored in whole dollars for most rows but with cents for a few (HENNEPIN, RAMSEY, DAKOTA and others, 0 to 16 rows a month), and TOTAL carries the cents and floating-point residue; rounding is needed and county figures rounded separately need not add to the rounded TOTAL.",
+   "unit": "TOTAL, HENNEPIN, RAMSEY, DAKOTA and others",
+   "month": "all",
+   "columns": "Net Expenditure",
+   "evidence": "2023-01 HENNEPIN 30,108,039.76, RAMSEY 17,903,869.4; TOTAL 2023-02 stored as 119360604.96999998; TOTAL 2026-01 70,675,839.39.",
+   "weight": "low"
+  }
+ ]
+}

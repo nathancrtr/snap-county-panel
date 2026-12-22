@@ -1,0 +1,264 @@
+[
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Effingham",
+  "month": "2020-05",
+  "measure": "households",
+  "value": 2815,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "McIntosh",
+  "month": "2024-05",
+  "measure": "benefits_usd",
+  "value": 336078,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Jeff Davis",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 1335,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Morgan",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 437652,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Long",
+  "month": "2020-10",
+  "measure": "benefits_usd",
+  "value": 587288,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Meriwether",
+  "month": "2023-05",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Liberty",
+  "month": "2023-10",
+  "measure": "households",
+  "value": 4031,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Lee",
+  "month": "2024-07",
+  "measure": "households",
+  "value": 1819,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Bibb",
+  "month": "2025-03",
+  "measure": "households",
+  "value": 18305,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Fulton",
+  "month": "2023-07",
+  "measure": "households",
+  "value": 77380,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Quitman",
+  "month": "2024-03",
+  "measure": "benefits_usd",
+  "value": 102927,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Wilcox",
+  "month": "2025-02",
+  "measure": "benefits_usd",
+  "value": 276339,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "McDuffie",
+  "month": "2020-01",
+  "measure": "benefits_usd",
+  "value": 584065,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Seminole",
+  "month": "2021-03",
+  "measure": "benefits_usd",
+  "value": 497726,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Atkinson",
+  "month": "2021-08",
+  "measure": "benefits_usd",
+  "value": 374150,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Ware",
+  "month": "2022-02",
+  "measure": "benefits_usd",
+  "value": 2172194,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Stewart",
+  "month": "2025-11",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q017"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Wilkinson",
+  "month": "2025-09",
+  "measure": "households",
+  "value": 899,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Pierce",
+  "month": "2021-10",
+  "measure": "households",
+  "value": 1667,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "McIntosh",
+  "month": "2022-09",
+  "measure": "households",
+  "value": 1148,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Stephens",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 782714,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Jefferson",
+  "month": "2020-11",
+  "measure": "households",
+  "value": 2006,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Bartow",
+  "month": "2019-11",
+  "measure": "households",
+  "value": 5311,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Sumter",
+  "month": "2022-05",
+  "measure": "households",
+  "value": 4619,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Meriwether",
+  "month": "2023-05",
+  "measure": "benefits_usd",
+  "value": 730039,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+  "unit": "Stewart",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 160863,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

@@ -1,0 +1,276 @@
+[
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Millard",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 796,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Davis",
+  "month": "2024-03",
+  "measure": "persons_children",
+  "value": 6689,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Grand",
+  "month": "2025-03",
+  "measure": "persons",
+  "value": 644,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "San Juan",
+  "month": "2023-06",
+  "measure": "persons",
+  "value": 2573,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Kane",
+  "month": "2023-03",
+  "measure": "persons_children",
+  "value": 143,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "San Juan",
+  "month": "2025-09",
+  "measure": "persons_adults",
+  "value": 1309,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Box Elder",
+  "month": "2026-08",
+  "measure": "persons",
+  "value": 2613,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Iron",
+  "month": "2026-06",
+  "measure": "persons_adults",
+  "value": 2404,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Uintah",
+  "month": "2026-06",
+  "measure": "persons_children",
+  "value": 1129,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Sanpete",
+  "month": "2026-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q010"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Weber",
+  "month": "2025-01",
+  "measure": "households",
+  "value": 9927,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Tooele",
+  "month": "2024-04",
+  "measure": "households",
+  "value": 2285,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Wayne",
+  "month": "2026-01",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q013"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Carbon",
+  "month": "2025-03",
+  "measure": "persons_children",
+  "value": 989,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Grand",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 303,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Salt Lake",
+  "month": "2024-05",
+  "measure": "persons_adults",
+  "value": 40061,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Kane",
+  "month": "2024-03",
+  "measure": "persons_adults",
+  "value": 219,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Salt Lake",
+  "month": "2025-10",
+  "measure": "households",
+  "value": 35394,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Davis",
+  "month": "2025-01",
+  "measure": "persons_adults",
+  "value": 8001,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Wasatch",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 600,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Summit",
+  "month": "2023-04",
+  "measure": "households",
+  "value": 222,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Millard",
+  "month": "2023-06",
+  "measure": "persons_adults",
+  "value": 398,
+  "flags": [
+   "derived"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Garfield",
+  "month": "2023-10",
+  "measure": "households",
+  "value": 116,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Weber",
+  "month": "2024-06",
+  "measure": "persons_children",
+  "value": 7857,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Sanpete",
+  "month": "2026-02",
+  "measure": "persons_children",
+  "value": 729,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "PublicAssist_extended.twbx",
+  "unit": "Wayne",
+  "month": "2026-01",
+  "measure": "persons",
+  "value": 126,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

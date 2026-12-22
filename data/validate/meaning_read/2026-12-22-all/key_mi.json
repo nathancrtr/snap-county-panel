@@ -1,0 +1,274 @@
+[
+ {
+  "file": "2023-01_2023_01_GreenBook.pdf",
+  "unit": "Macomb",
+  "month": "2023-01",
+  "measure": "persons_adults",
+  "value": 68604,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2023-02_2023_02_GreenBook.pdf",
+  "unit": "Wayne",
+  "month": "2023-02",
+  "measure": "persons_children",
+  "value": 180040,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2025-08_2025_08_GreenBook.pdf",
+  "unit": "Gladwin",
+  "month": "2025-08",
+  "measure": "persons",
+  "value": 4000,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2026-09_2026_09_GreenBook.pdf",
+  "unit": "Roscommon",
+  "month": "2026-09",
+  "measure": "benefits_usd",
+  "value": 596986,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2026-06_2026_06_GreenBook.pdf",
+  "unit": "Missaukee",
+  "month": "2026-06",
+  "measure": "households",
+  "value": 911,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2026-05_2026_05_GreenBook.pdf",
+  "unit": "Genesee",
+  "month": "2026-05",
+  "measure": "persons_adults",
+  "value": 46604,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2024-07_2024_07_GreenBook.pdf",
+  "unit": "Macomb",
+  "month": "2024-07",
+  "measure": "benefits_usd",
+  "value": 20785784,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2026-09_2026_09_GreenBook.pdf",
+  "unit": "Muskegon",
+  "month": "2026-09",
+  "measure": "persons_children",
+  "value": 10919,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2025-08_2025_08_GreenBook.pdf",
+  "unit": "Livingston",
+  "month": "2025-08",
+  "measure": "persons_children",
+  "value": 3151,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2025-05_2025_05_GreenBook.pdf",
+  "unit": "Alger",
+  "month": "2025-05",
+  "measure": "persons_adults",
+  "value": 540,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-06_2026_06_GreenBook.pdf",
+  "unit": "Cass",
+  "month": "2026-06",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-01_2026_01_GreenBook.pdf",
+  "unit": "Manistee",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 483190,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2024-09_2024_09_GreenBook.pdf",
+  "unit": "Ogemaw",
+  "month": "2024-09",
+  "measure": "persons",
+  "value": 3889,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2023-05_2023_05_GreenBook.pdf",
+  "unit": "Missaukee",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 1979,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2023-10_2023_10_GreenBook.pdf",
+  "unit": "Alger",
+  "month": "2023-10",
+  "measure": "persons_children",
+  "value": 224,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2023-06_2023_06_GreenBook.pdf",
+  "unit": "Ottawa",
+  "month": "2023-06",
+  "measure": "households",
+  "value": 8978,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2023-03_2023_03_GreenBook.pdf",
+  "unit": "Lenawee",
+  "month": "2023-03",
+  "measure": "benefits_usd",
+  "value": 1716623,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2024-04_2024_04_GreenBook.pdf",
+  "unit": "Leelanau",
+  "month": "2024-04",
+  "measure": "persons_adults",
+  "value": 467,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2026-01_2026_01_GreenBook.pdf",
+  "unit": "Muskegon",
+  "month": "2026-01",
+  "measure": "households",
+  "value": 17254,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2024-12_2024_12_GreenBook.pdf",
+  "unit": "Midland",
+  "month": "2024-12",
+  "measure": "persons_children",
+  "value": 2983,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2024-02_2024_02_GreenBook.pdf",
+  "unit": "Menominee",
+  "month": "2024-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q021"
+ },
+ {
+  "file": "2024-05_2024_05_GreenBook.pdf",
+  "unit": "Gogebic",
+  "month": "2024-05",
+  "measure": "households",
+  "value": 1449,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2024-05_2024_05_GreenBook.pdf",
+  "unit": "Huron",
+  "month": "2024-05",
+  "measure": "benefits_usd",
+  "value": 562295,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-03_2025_03_GreenBook.pdf",
+  "unit": "Clare",
+  "month": "2025-03",
+  "measure": "persons_adults",
+  "value": 4630,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2025-04_2025_04_GreenBook.pdf",
+  "unit": "Washtenaw",
+  "month": "2025-04",
+  "measure": "households",
+  "value": 16050,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2024-02_2024_02_GreenBook.pdf",
+  "unit": "Menominee",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 2483,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "2026-06_2026_06_GreenBook.pdf",
+  "unit": "Cass",
+  "month": "2026-06",
+  "measure": "persons",
+  "value": 5250,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ }
+]

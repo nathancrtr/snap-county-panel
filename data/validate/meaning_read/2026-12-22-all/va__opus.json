@@ -1,0 +1,290 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "All files except 2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column L, heading 'ISSUANCE (TOTAL)' in row 4, sheet 'Sheet1'",
+   "month_rule": "Question month = report month, no shift. Title line 3 reads e.g. 'For the Month of:  January' and gives no year (only February 2024's does); the year comes from the file name and agrees with 'Run Date:', which is the 2nd of the following month.",
+   "fit": "exact",
+   "why": "The file does not define issuance: nothing says whether it is gross of returned or expunged benefits, or whether supplements and disaster aid are in it. The size of Jan-Feb 2023 (about $267-274 a person against $168 in March 2023) shows emergency allotments are included through February 2023. ISSUANCE (PA) and ISSUANCE (NPA) are parts of this total, not alternatives. Some cells carry cents."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column L, heading 'ISSUANCE (TOTAL)' in row 3, sheet 'Table 1' (data start one row higher)",
+   "month_rule": "These two files have no 'For the Month of' line. The month comes from the file name only; the run dates (12/24/2025 and 01/09/2026) are consistent with it.",
+   "fit": "exact",
+   "why": "Same column and meaning as in the other files."
+  },
+  {
+   "measure": "households",
+   "files": "All files except 2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column F, heading 'HOUSEHOLDS (TOTAL)' in row 4, sheet 'Sheet1'",
+   "month_rule": "Question month = report month, no shift. Title line 3 reads e.g. 'For the Month of:  January' and gives no year (only February 2024's does); the year comes from the file name and agrees with 'Run Date:', which is the 2nd of the following month.",
+   "fit": "exact",
+   "why": "HOUSEHOLDS (PA) and (NPA) are parts of this total. The file does not spell out PA/NPA or say whether a household is counted by issuance in the month or by status on the run date."
+  },
+  {
+   "measure": "households",
+   "files": "2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column F, heading 'HOUSEHOLDS (TOTAL)' in row 3, sheet 'Table 1' (data start one row higher)",
+   "month_rule": "These two files have no 'For the Month of' line. The month comes from the file name only; the run dates (12/24/2025 and 01/09/2026) are consistent with it.",
+   "fit": "exact",
+   "why": "Same column and meaning as in the other files."
+  },
+  {
+   "measure": "persons",
+   "files": "All files except 2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column I, heading 'PERSONS (TOTAL)' in row 4, sheet 'Sheet1'",
+   "month_rule": "Question month = report month, no shift. Title line 3 reads e.g. 'For the Month of:  January' and gives no year (only February 2024's does); the year comes from the file name and agrees with 'Run Date:', which is the 2nd of the following month.",
+   "fit": "exact",
+   "why": "PERSONS (PA) and (NPA) are parts of this total. The file gives no counting rule beyond the heading."
+  },
+  {
+   "measure": "persons",
+   "files": "2025-11_Nov_2025_Participation_Report.xls and 2025-12_Dec_2025_Participation_Report.xls",
+   "where": "Column I, heading 'PERSONS (TOTAL)' in row 3, sheet 'Table 1' (data start one row higher)",
+   "month_rule": "These two files have no 'For the Month of' line. The month comes from the file name only; the run dates (12/24/2025 and 01/09/2026) are consistent with it.",
+   "fit": "exact",
+   "why": "Same column and meaning as in the other files."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No such column. The only headings are REGION, LOCALITY, FIPS and HOUSEHOLDS, PERSONS, ISSUANCE, each (PA), (NPA), (TOTAL).",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "Nothing in the files separates new or never-before-served households. PA and NPA split the caseload by type, not by whether it is new, so neither is a stand-in."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 4359,
+   "where": "Sheet 'Sheet1', row 116 (Bristol City), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q002",
+   "value": 2396917,
+   "where": "Sheet 'Sheet1', row 70 (Loudoun County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q003",
+   "value": 3959,
+   "where": "Sheet 'Sheet1', row 60 (Culpeper County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q004",
+   "value": 536,
+   "where": "Sheet 'Sheet1', row 93 (Buena Vista City), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q005",
+   "value": 1250,
+   "where": "Sheet 'Sheet1', row 76 (Page County), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q006",
+   "value": 1719,
+   "where": "Sheet 'Sheet1', row 119 (Dickenson County), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q007",
+   "value": 5656,
+   "where": "Sheet 'Sheet1', row 32 (Accomack County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q008",
+   "value": null,
+   "where": "No column in the file counts first-time households. Sheet 'Sheet1', row 36 (Emporia City) has only households, persons and issuance, each split PA / NPA / TOTAL."
+  },
+  {
+   "id": "q009",
+   "value": 7461,
+   "where": "Sheet 'Sheet1', row 134 (Washington County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q010",
+   "value": 5824,
+   "where": "Sheet 'Sheet1', row 79 (Rockingham County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q011",
+   "value": 5226,
+   "where": "Sheet 'Sheet1', row 15 (Hanover County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q012",
+   "value": 511909,
+   "where": "Sheet 'Table 1', row 9 (Colonial Heights City), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q013",
+   "value": 583101,
+   "where": "Sheet 'Sheet1', row 87 (Amherst County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q014",
+   "value": 1764,
+   "where": "Sheet 'Sheet1', row 64 (Fauquier County), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q015",
+   "value": 850232,
+   "where": "Sheet 'Sheet1', row 124 (Lee County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q016",
+   "value": 575,
+   "where": "Sheet 'Sheet1', row 61 (Fairfax City), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q017",
+   "value": 1184195,
+   "where": "Sheet 'Sheet1', row 134 (Washington County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q018",
+   "value": 1240,
+   "where": "Sheet 'Sheet1', row 112 (Rockbridge County), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q019",
+   "value": 875893,
+   "where": "Sheet 'Sheet1', row 130 (Russell County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q020",
+   "value": 1006647,
+   "where": "Sheet 'Sheet1', row 132 (Smyth County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q021",
+   "value": 491,
+   "where": "Sheet 'Sheet1', row 47 (Poquoson City), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q022",
+   "value": 3149,
+   "where": "Sheet 'Sheet1', row 85 (Albemarle County), column F 'HOUSEHOLDS (TOTAL)'"
+  },
+  {
+   "id": "q023",
+   "value": 2409,
+   "where": "Sheet 'Sheet1', row 86 (Alleghany County), column I 'PERSONS (TOTAL)'"
+  },
+  {
+   "id": "q024",
+   "value": 279480,
+   "where": "Sheet 'Sheet1', row 46 (Northampton County), column L 'ISSUANCE (TOTAL)'"
+  },
+  {
+   "id": "q025",
+   "value": null,
+   "where": "No column in the file counts first-time households. Sheet 'Sheet1', row 46 (Northampton County) has only households, persons and issuance, each split PA / NPA / TOTAL."
+  },
+  {
+   "id": "q026",
+   "value": 1002,
+   "where": "Sheet 'Sheet1', row 36 (Emporia City), column F 'HOUSEHOLDS (TOTAL)'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "August 2026 issuance is about 2.9 times the neighbouring months in every locality, while households and persons barely move. The report does not explain it. It is either extra benefits or an error in the issuance columns, and should not be read as a normal month.",
+   "unit": "All 132 localities, all regions, Statewide",
+   "month": "2026-08",
+   "columns": "ISSUANCE (PA), (NPA), (TOTAL)",
+   "evidence": "Statewide ISSUANCE (TOTAL): Jul $122,733,373; Aug $356,289,434; Sep $119,557,136. Persons 740,660 / 751,352 / 746,655. Issuance per person $166 / $474 / $160. Aug/Jul ratio by locality runs from 2.18 (Highland) to 3.57 (Rappahannock). Statewide NPA rises 3.0 times, PA 2.2 times. Parts still add to totals.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide ISSUANCE (NPA) is printed exactly $100,000,000 too low: a leading digit is missing. ISSUANCE (TOTAL) is right.",
+   "unit": "Statewide",
+   "month": "2025-11, 2025-12",
+   "columns": "ISSUANCE (NPA)",
+   "evidence": "Nov 2025: printed 26,506,576.85, regions sum to 126,506,576.85, TOTAL 142,941,734.85 less PA 16,435,158 = 126,506,576.85. Dec 2025: printed 20,696,842, regions sum to 120,696,842, TOTAL 136,528,472 less PA 15,831,630 = 120,696,842.",
+   "weight": "high"
+  },
+  {
+   "what": "Issuance jumps for one month in eight far-southwest localities with no matching rise in households or persons, then returns to normal. This looks like one-off extra benefits, possibly disaster related; the files do not say.",
+   "unit": "Carroll County, Grayson County, Scott County, Smyth County, Tazewell County, Washington County, Wise County, Wythe County; Western region",
+   "month": "2024-11",
+   "columns": "ISSUANCE (PA), (NPA), (TOTAL)",
+   "evidence": "ISSUANCE (TOTAL) Sep / Oct / Nov / Dec 2024: Carroll 691,260 / 814,396 / 1,226,874 / 711,000; Grayson 386,766 / 506,483 / 700,395 / 387,137; Scott 559,265 / 677,336 / 967,478 / 544,879; Smyth 987,859 / 1,133,350 / 1,629,964 / 994,969; Tazewell 1,127,726 / 1,251,136 / 1,990,013 / 1,116,671; Washington 1,183,041 / 1,258,117 / 1,918,586 / 1,196,161; Wise 1,263,590 / 1,405,145 / 2,071,751 / 1,294,830; Wythe 670,937 / 714,285 / 1,183,593 / 699,238. Tazewell persons 7,578 / 7,676 / 7,610 / 7,548.",
+   "weight": "high"
+  },
+  {
+   "what": "A smaller one-month rise in the same corner of the state in October 2024, partly in places that do not rise in November.",
+   "unit": "Bland County, Buchanan County, Carroll County, Galax City, Grayson County, Russell County, Scott County, Smyth County, Tazewell County, Wise County",
+   "month": "2024-10",
+   "columns": "ISSUANCE (TOTAL)",
+   "evidence": "Sep to Oct 2024 change, against a median of +0.4% for all localities: Bland County +10.7%; Buchanan County +7.7%; Carroll County +17.8%; Galax City +20.5%; Grayson County +31.0%; Russell County +17.5%; Scott County +21.1%; Smyth County +14.7%; Tazewell County +10.9%; Wise County +11.2%.",
+   "weight": "medium"
+  },
+  {
+   "what": "January and February 2023 issuance sits on a higher level, consistent with emergency allotments that the definition says run through February 2023. Not comparable with later months.",
+   "unit": "All localities, Statewide",
+   "month": "2023-01, 2023-02",
+   "columns": "ISSUANCE (TOTAL)",
+   "evidence": "Statewide $244,032,265 and $251,596,215, then $152,223,524 in March 2023 (-39.5%), with persons 917,514 to 907,661. Every locality falls in March, none later.",
+   "weight": "medium"
+  },
+  {
+   "what": "PA issuance rises for one month in March 2025, most in Northern Virginia, with PA persons flat. It lifts the total for some places more than others.",
+   "unit": "Statewide; largest in the Northern region (Fairfax County, Arlington, Loudoun, Fairfax City, Falls Church)",
+   "month": "2025-03",
+   "columns": "ISSUANCE (PA), and through it ISSUANCE (TOTAL)",
+   "evidence": "Statewide ISSUANCE (PA) Feb / Mar / Apr 2025: 16,453,184 / 19,635,262 / 16,436,193; PA persons 106,684 / 106,381 / 105,924. Northern PA 4,284,431 / 5,695,962 / 4,366,872. Fairfax County PA 1,279,759 to 1,881,569 (+47%). Northern ISSUANCE (TOTAL) 36,890,853 / 38,408,353 / 36,909,644.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two files were run later than the usual 2nd of the next month, have a different layout (sheet 'Table 1', header in row 3, numeric FIPS without leading zeros) and omit the 'For the Month of' line. If counts depend on the run date, these two months are not taken on the same footing, and code using fixed rows will be off by one.",
+   "unit": "All",
+   "month": "2025-11, 2025-12",
+   "columns": "All",
+   "evidence": "Run Date 12/24/2025 and 01/09/2026; the other 45 files all show the 2nd of the following month. FIPS prints as 7 instead of 007. Statewide persons Oct 2025 to Jan 2026: 836,597 / 826,068 / 794,346 / 777,246.",
+   "weight": "medium"
+  },
+  {
+   "what": "Salem City has no row in any file and no note says where its cases are counted. It may be inside Roanoke County, but the files do not say so. A map or join on all 133 Virginia counties and cities will have a gap.",
+   "unit": "Salem City (FIPS 775)",
+   "month": "2023-01 to 2026-11, every month",
+   "columns": "LOCALITY, FIPS",
+   "evidence": "Each file lists the same 132 localities (95 county codes and 37 city codes); 775 is absent, as is any name containing Salem.",
+   "weight": "medium"
+  },
+  {
+   "what": "Nine 'Multi FIPS' rows, five region rows and a Statewide row follow the localities and repeat them. Summing the whole sheet overcounts.",
+   "unit": "Multi FIPS rows, regions, Statewide",
+   "month": "every month",
+   "columns": "All measures",
+   "evidence": "January 2023 households: the 132 localities sum to 467,008, equal to Statewide; the nine Multi FIPS rows repeat 72,805 of these.",
+   "weight": "medium"
+  },
+  {
+   "what": "Locality names that are easy to confuse. Richmond County is printed as 'WARSAW AREA -Richmond County', and several county and city pairs share a name, so match on FIPS.",
+   "unit": "Richmond County (159) and Richmond City (760); Fairfax (059/600), Franklin (067/620), Roanoke (161/770)",
+   "month": "every month",
+   "columns": "LOCALITY",
+   "evidence": "Nov 2025 persons: Richmond City 36,664 against 'WARSAW AREA -Richmond County' 1,123; Fairfax County 53,646 against Fairfax City 1,099.",
+   "weight": "low"
+  },
+  {
+   "what": "The title line gives the month without a year in all but one of the files that have it, so the year rests on the file name and run date.",
+   "unit": "All",
+   "month": "every month except 2024-02, 2025-11 and 2025-12",
+   "columns": "Title line 'For the Month of:'",
+   "evidence": "'For the Month of:  January' appears in the 2023, 2024, 2025 and 2026 files alike; only 'February 2024' has a year. File name, title month and run date agree in every file that has all three.",
+   "weight": "low"
+  },
+  {
+   "what": "Issuance is in whole dollars except for a few localities that carry cents in many months, and their region and state totals with them. Rounding is needed; the amounts are otherwise in scale.",
+   "unit": "e.g. Chesapeake City, Newport News City, Norfolk City",
+   "month": "e.g. 2023-01, 2024-07, 2025-11, 2026-03",
+   "columns": "ISSUANCE (PA), (NPA), (TOTAL)",
+   "evidence": "Chesapeake City Nov 2025 3,476,822.40; Newport News City Jan 2023 9,910,253.13; Norfolk City Mar 2026 5,722,194.81.",
+   "weight": "low"
+  }
+ ]
+}

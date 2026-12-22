@@ -1,0 +1,266 @@
+[
+ {
+  "file": "3SqVT-County.pdf",
+  "unit": "UNKNOWN COUNTY",
+  "month": "2026-10",
+  "measure": "persons_children",
+  "value": 34,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "20250207135654_3SqVT-County.pdf",
+  "unit": "ORLEANS COUNTY",
+  "month": "2024-12",
+  "measure": "persons",
+  "value": 4197,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "version-50.0_3SqVT-County.pdf",
+  "unit": "WINDHAM COUNTY",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 5302,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "20250529090431_3SqVT-County.pdf",
+  "unit": "RUTLAND COUNTY",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 7625,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "version-43.0_3SqVT-County.pdf",
+  "unit": "ADDISON COUNTY",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 1498,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "version-48.0_3SqVT-County.pdf",
+  "unit": "FRANKLIN COUNTY",
+  "month": "2026-05",
+  "measure": "benefits_usd",
+  "value": 1026463,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "version-45.0_3SqVT-County.pdf",
+  "unit": "CALEDONIA COUNTY",
+  "month": "2026-02",
+  "measure": "benefits_usd",
+  "value": 700816,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "20250321081715_3SqVT-County.pdf",
+  "unit": "UNKNOWN COUNTY",
+  "month": "2025-01",
+  "measure": "benefits_usd",
+  "value": 23972,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "20230612050934_3SqVT-County.pdf",
+  "unit": "WINDHAM COUNTY",
+  "month": "2023-04",
+  "measure": "benefits_usd",
+  "value": 1150259,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "version-43.0_3SqVT-County.pdf",
+  "unit": "WINDSOR COUNTY",
+  "month": "2025-12",
+  "measure": "benefits_usd",
+  "value": 1003029,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "version-43.0_3SqVT-County.pdf",
+  "unit": "RUTLAND COUNTY",
+  "month": "2025-12",
+  "measure": "persons_children",
+  "value": 1987,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "3SqVT-County.pdf",
+  "unit": "UNKNOWN COUNTY",
+  "month": "2026-10",
+  "measure": "persons",
+  "value": 136,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "20241102135413_3SqVT-County.pdf",
+  "unit": "WINDHAM COUNTY",
+  "month": "2024-09",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q013"
+ },
+ {
+  "file": "version-49.0_3SqVT-County.pdf",
+  "unit": "WINDSOR COUNTY",
+  "month": "2026-06",
+  "measure": "persons_children",
+  "value": 1347,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "version-43.0_3SqVT-County.pdf",
+  "unit": "BENNINGTON COUNTY",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 4840,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "3SqVT-County.pdf",
+  "unit": "ESSEX COUNTY",
+  "month": "2026-10",
+  "measure": "households",
+  "value": 538,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "20250529090431_3SqVT-County.pdf",
+  "unit": "GRAND ISLE COUNTY",
+  "month": "2025-04",
+  "measure": "persons_children",
+  "value": 258,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "version-45.0_3SqVT-County.pdf",
+  "unit": "ORLEANS COUNTY",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 2355,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "version-46.0_3SqVT-County.pdf",
+  "unit": "ESSEX COUNTY",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 887,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "20241102135413_3SqVT-County.pdf",
+  "unit": "BENNINGTON COUNTY",
+  "month": "2024-09",
+  "measure": "households",
+  "value": 2991,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "version-52.0_3SqVT-County.pdf",
+  "unit": "LAMOILLE COUNTY",
+  "month": "2026-09",
+  "measure": "benefits_usd",
+  "value": 384703,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "20250902005414_3SqVT-County.pdf",
+  "unit": "UNKNOWN COUNTY",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 113,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "version-48.0_3SqVT-County.pdf",
+  "unit": "WINDSOR COUNTY",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 3077,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "version-46.0_3SqVT-County.pdf",
+  "unit": "State Total",
+  "month": "2026-03",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q024"
+ },
+ {
+  "file": "20241102135413_3SqVT-County.pdf",
+  "unit": "WINDHAM COUNTY",
+  "month": "2024-09",
+  "measure": "persons_children",
+  "value": 1631,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "version-46.0_3SqVT-County.pdf",
+  "unit": "State Total",
+  "month": "2026-03",
+  "measure": "persons_children",
+  "value": 17145,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

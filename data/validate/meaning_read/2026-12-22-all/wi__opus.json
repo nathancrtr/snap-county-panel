@@ -1,0 +1,314 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "fs-benefits-cy23.xls",
+   "where": "Title row 3 \"BENEFITS*\", under \"STATE FOOD STAMP/FOOD SHARE BENEFITS AND PARTICIPATION DATA\"; monthly columns B-M, one row per \"County/Tribe\"",
+   "month_rule": "Row 5 columns B-M are dates on the first of each month, January to December 2023; used as the benefit month with no shift. The file gives no other statement of the month.",
+   "fit": "exact",
+   "why": "The footnote speaks of \"the statewide monthly issuance of FoodShare benefits\", so these are benefits issued, and says emergency allotments \"have been issued\", so they are included; they show in January and February 2023. Values carry cents. Not to be used: columns N \"Calendar YTD Monthly Avg.\" and O \"Calendar YTD Total\"."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "fs-benefits-cy24.xls, fs-benefits-cy25.xlsx, fs-benefits-cy26.xlsx",
+   "where": "Title row 3 \"BENEFITS\" (no asterisk, no footnote); monthly columns B-M",
+   "month_rule": "Row 5 columns B-M are first-of-month dates in the file year; no shift.",
+   "fit": "exact",
+   "why": "Same table as 2023. These files do not themselves say \"issued\"; that wording is only in the 2023 footnote, and nothing says whether returned or expunged benefits are netted out."
+  },
+  {
+   "measure": "households",
+   "files": "fs-assistance-cy23.xls, -cy24.xls, -cy25.xlsx, -cy26.xlsx",
+   "where": "Title row 3 \"ASSISTANCE GROUPS\"; monthly columns B-M; \"State Total*\" in row 86",
+   "month_rule": "Columns B to M of row 5 are dates on the first of each month, January to December of the file's year; that month is the question's month, no shift. The state-total footnote speaks of groups/recipients who \"move within the month\", so the counts are for the calendar month.",
+   "fit": "exact",
+   "why": "An assistance group is the FoodShare case, which the definition allows (\"Households, or cases\"); the footnote describes them as \"receiving benefits\". The files do not define the term or say whether one household can hold two groups. State Total is an unduplicated count, while county and tribe rows can count a mover twice. Column N is a year-to-date average, not a month."
+  },
+  {
+   "measure": "persons",
+   "files": "fs-recipients-cy23.xls, -cy24.xls, -cy25.xlsx, -cy26.xlsx",
+   "where": "Title row 3 \"RECIPIENTS\"; monthly columns B-M; \"State Total*\" in row 86",
+   "month_rule": "Columns B to M of row 5 are dates on the first of each month, January to December of the file's year; that month is the question's month, no shift. The state-total footnote speaks of groups/recipients who \"move within the month\", so the counts are for the calendar month.",
+   "fit": "exact",
+   "why": "Recipients is one of the words the definition names. State Total is \"an unduplicated count of recipients\"; county and tribe rows can count a mover twice. Column N is a year-to-date average."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No heading, column, sheet or note in any of the 12 files",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "The files hold only BENEFITS (dollars), ASSISTANCE GROUPS (all receiving) and RECIPIENTS (all receiving). None separates new or first-time households. ASSISTANCE GROUPS is the nearest, but counts every household, whether new or not; the benefits files named in the questions hold dollars only."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": null,
+   "where": "No such figure in the file: its only sheet holds BENEFITS dollars by month. The cell at row 83 (Sokaogon Tribe), column L (header date 2025-11-01) is 31408.00, benefit dollars, not a count of first-time households."
+  },
+  {
+   "id": "q002",
+   "value": 387387,
+   "where": "sheet fs-benefits-cy2023, row 77 (Menominee), column K (header date 2023-10-01)"
+  },
+  {
+   "id": "q003",
+   "value": 1225,
+   "where": "sheet fs-assistance-cy2026, row 32 (Jackson), column B (header date 2026-01-01)"
+  },
+  {
+   "id": "q004",
+   "value": 2416,
+   "where": "sheet fs-recipients-cy2026, row 13 (Calumet), column J (header date 2026-09-01)"
+  },
+  {
+   "id": "q005",
+   "value": 28848,
+   "where": "sheet fs-recipients-cy2025, row 56 (Racine), column K (header date 2025-10-01)"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "No such figure in the file: its only sheet holds BENEFITS dollars by month. The cell at row 67 (Vernon), column M (header date 2023-12-01) is 373521.80, benefit dollars, not a count of first-time households."
+  },
+  {
+   "id": "q007",
+   "value": 4545,
+   "where": "sheet fs-recipients-cy2023, row 60 (St.Croix), column D (header date 2023-03-01)"
+  },
+  {
+   "id": "q008",
+   "value": 112846064,
+   "where": "sheet fs-benefits-cy2025, row 86 (State Total), column E (header date 2025-04-01); stored as 112846063.63, rounded; the publisher's State Total row, not summed by me"
+  },
+  {
+   "id": "q009",
+   "value": 639495,
+   "where": "sheet fs-benefits-cy2024, row 27 (Grant), column G (header date 2024-06-01)"
+  },
+  {
+   "id": "q010",
+   "value": 1878,
+   "where": "sheet fs-recipients-cy2023, row 55 (Price), column H (header date 2023-07-01)"
+  },
+  {
+   "id": "q011",
+   "value": 3738,
+   "where": "sheet fs-assistance-cy2024, row 71 (Washington), column E (header date 2024-04-01)"
+  },
+  {
+   "id": "q012",
+   "value": 12867,
+   "where": "sheet fs-assistance-cy2023, row 58 (Rock), column J (header date 2023-09-01)"
+  },
+  {
+   "id": "q013",
+   "value": 25661,
+   "where": "sheet fs-assistance-cy2024, row 18 (Dane), column M (header date 2024-12-01)"
+  },
+  {
+   "id": "q014",
+   "value": 1659574,
+   "where": "sheet fs-benefits-cy2023, row 37 (La Crosse), column E (header date 2023-04-01); stored as 1659574.49, rounded"
+  },
+  {
+   "id": "q015",
+   "value": 9034,
+   "where": "sheet fs-recipients-cy2026, row 76 (Wood), column F (header date 2026-05-01)"
+  },
+  {
+   "id": "q016",
+   "value": 1010,
+   "where": "sheet fs-assistance-cy2024, row 30 (Iowa), column K (header date 2024-10-01)"
+  },
+  {
+   "id": "q017",
+   "value": 743,
+   "where": "sheet fs-assistance-cy2023, row 36 (Kewaunee), column D (header date 2023-03-01)"
+  },
+  {
+   "id": "q018",
+   "value": 3100,
+   "where": "sheet fs-recipients-cy2024, row 40 (Lincoln), column J (header date 2024-09-01)"
+  },
+  {
+   "id": "q019",
+   "value": 370503,
+   "where": "sheet fs-benefits-cy2026, row 70 (Washburn), column I (header date 2026-08-01)"
+  },
+  {
+   "id": "q020",
+   "value": 45352,
+   "where": "sheet fs-recipients-cy2024, row 18 (Dane), column F (header date 2024-05-01)"
+  },
+  {
+   "id": "q021",
+   "value": 1845,
+   "where": "sheet fs-assistance-cy2025, row 50 (Ozaukee), column K (header date 2025-10-01)"
+  },
+  {
+   "id": "q022",
+   "value": 3033,
+   "where": "sheet fs-assistance-cy2026, row 14 (Chippewa), column K (header date 2026-10-01)"
+  },
+  {
+   "id": "q023",
+   "value": 7831689,
+   "where": "sheet fs-benefits-cy2026, row 18 (Dane), column E (header date 2026-04-01); stored as 7831688.74, rounded"
+  },
+  {
+   "id": "q024",
+   "value": 687348,
+   "where": "sheet fs-recipients-cy2025, row 86 (State Total*), column F (header date 2025-05-01); the publisher's State Total row, not summed by me"
+  },
+  {
+   "id": "q025",
+   "value": 31408,
+   "where": "sheet fs-benefits-cy2025, row 83 (Sokaogon Tribe), column L (header date 2025-11-01)"
+  },
+  {
+   "id": "q026",
+   "value": 373522,
+   "where": "sheet fs-benefits-cy2023, row 67 (Vernon), column M (header date 2023-12-01); stored as 373521.80, rounded"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "August 2026 caseload jumps for one month nearly everywhere and then reverses; county and tribe rows exceed the State Total by far more than usual. Movers or people counted in two places, or a one-off group of recipients, may be in it; the file does not explain it.",
+   "unit": "State Total and nearly all places",
+   "month": "2026-08",
+   "columns": "assistance and recipients cy26, column I",
+   "evidence": "State recipients Jul/Aug/Sep 652,645 / 674,442 / 647,734; assistance groups 353,604 / 361,804 / 352,272. Of 75 places with over 300 recipients, 74 rose in August and 74 fell in September (median +4.9%, -5.0%). Sum of places minus State Total: recipients 322 / 7,655 / 243, groups 88 / 1,132 / 67.",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits step up in July 2026 with no matching rise in people, spike in August, and stay high afterwards. The file has no note on why.",
+   "unit": "State Total and most places",
+   "month": "2026-07 to 2026-11",
+   "columns": "benefits cy26, columns H-L",
+   "evidence": "State benefits Jun-Nov 2026: 109,052,252; 117,238,738; 132,432,776; 116,161,712; 121,672,687; 120,900,871. Dollars per recipient 167.46, 179.64, 196.36, 179.34, 187.99, 187.28. July: benefits +7.5%, recipients +0.2%.",
+   "weight": "high"
+  },
+  {
+   "what": "Emergency allotments are in January and February 2023 benefits and end in March 2023, so those two months are not comparable with later ones. The 2023 yearly average and total mix both levels.",
+   "unit": "all",
+   "month": "2023-01 to 2023-03",
+   "columns": "benefits cy23, columns B-D, N, O",
+   "evidence": "State Total 193,217,213; 192,942,636; 111,570,807 (-42.2%) while recipients fell 1.1%. Every place fell; median -46.8%. The footnote says allotments \"can increase the statewide monthly issuance ... by more than 50%\".",
+   "weight": "high"
+  },
+  {
+   "what": "Milwaukee's benefits rise in August and September 2025 and fall back in October, without a matching change in people and without the same move elsewhere. This drives the State Total.",
+   "unit": "Milwaukee",
+   "month": "2025-08 to 2025-09",
+   "columns": "benefits cy25, columns I-J",
+   "evidence": "Milwaukee Jul-Oct 2025: 41,079,259; 44,733,357; 45,742,536; 41,286,524. Dollars per recipient 178.4, 191.7, 195.0, 182.2; rest of state 154.8, 155.9, 156.0, 160.4. Recipients 230,311; 233,306; 234,519; 226,558.",
+   "weight": "high"
+  },
+  {
+   "what": "The July 2026 benefits step is uneven: most counties jump about a tenth while some tribal rows do not.",
+   "unit": "Oneida Nation, Lac Courte Oreilles, Menominee and others",
+   "month": "2026-07",
+   "columns": "benefits cy26, columns G-H",
+   "evidence": "June to July: median place +10.3%; Oneida Nation 144,575 to 141,059 (-2.4%), Lac Courte Oreilles 124,984 to 123,506 (-1.2%), Menominee 376,942 to 389,996 (+3.5%); Marquette +18.2%, Vernon +16.1%.",
+   "weight": "medium"
+  },
+  {
+   "what": "State Total for January 2026 equals the plain sum of the county and tribe rows, though the footnote says it is unduplicated. In every other month the sum is larger. It probably is a sum, so slightly too high.",
+   "unit": "State Total*",
+   "month": "2026-01",
+   "columns": "assistance and recipients cy26, B86",
+   "evidence": "Assistance groups: total 353,449 = sum of rows 353,449. Recipients: 655,020 = 655,020. In the other 46 months the sum exceeds the total by 34 to 1,132 groups and by 134+ recipients (typically about 65 and 230).",
+   "weight": "medium"
+  },
+  {
+   "what": "State Total and the sum of places are different kinds of count for households and persons: the total is unduplicated, the rows are not. Do not add rows to get the state. The gap is unusually wide in some months besides August 2026.",
+   "unit": "State Total*",
+   "month": "2023-01, 2023-02, 2023-03, 2025-06, 2025-08, 2025-09, 2026-04 to 2026-06",
+   "columns": "assistance and recipients, row 86",
+   "evidence": "Sum minus total, recipients: 2,005 (2023-01), 2,065 (2023-02), 711 (2023-03), 662 (2025-06), 589 (2025-08), 1,384 (2025-09), 537, 833, 470 (2026-04 to 06); usual about 150-290. Groups: 908 and 923 in 2023-01 and 02, usual about 45-90.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month jumps in benefits for single places with no matching change in people or cases. Possibly supplements or corrections paid that month; not explained.",
+   "unit": "Forest, Racine, Menominee, Sokaogon Tribe",
+   "month": "2025-04, 2025-05, 2024-04, 2026-04",
+   "columns": "benefits cy24-cy26",
+   "evidence": "Forest 2025-03 to 05: 164,634; 203,262; 171,479 (recipients 1,215; 1,235; 1,236). Racine 2025-04 to 06: 5,104,666; 5,496,114; 5,119,195 (30,097; 29,877; 29,846). Menominee 2024-03 to 05: 380,459; 434,272; 392,560 (2,138; 2,189; 2,202); 2026-03 to 05: 375,468; 412,138; 377,905. Sokaogon 2025-03 to 05: 31,089; 38,847; 31,424 (189; 191; 196).",
+   "weight": "medium"
+  },
+  {
+   "what": "From December 2025 the benefits State Total is a typed number, not a formula, and is a little more than the sum of the places. A place figure was probably changed after the total was fixed, or the reverse.",
+   "unit": "State Total",
+   "month": "2025-12, 2026-02 to 2026-11",
+   "columns": "benefits cy25 M86; cy26 C86-L86",
+   "evidence": "Total minus sum: 24.00 (2025-12), 23.80, 23.98, 24.03, 48.15, 48.00, 47.58, 48.00, 48.00, 66.00, 66.00 (2026-02 to 2026-11). Zero in all other months; January 2024 to November 2025 are =SUM formulas.",
+   "weight": "low"
+  },
+  {
+   "what": "The year-to-date total for the state does not equal the sum of the monthly state totals.",
+   "unit": "State Total",
+   "month": "2025, 2026",
+   "columns": "benefits cy25 O86; cy26 O86",
+   "evidence": "2025: 1,356,428,525.52 against 1,356,428,549.52 for the twelve months. 2026: 1,265,693,217.39 against 1,265,693,660.93 for eleven months. O86 sums the places' totals, not row 86.",
+   "weight": "low"
+  },
+  {
+   "what": "Smaller Milwaukee benefit bumps that the rest of the state does not show.",
+   "unit": "Milwaukee",
+   "month": "2024-01, 2025-06, 2026-04, 2026-05",
+   "columns": "benefits cy24-cy26",
+   "evidence": "2023-12 to 2024-02: 42,586,475; 44,167,892; 42,373,660 (recipients 239,455; 239,368; 236,402). 2026-03 to 06: 40,637,200; 41,979,152; 42,342,571; 40,647,557, or $184.3, 190.0, 191.1, 183.4 per recipient, against 159.6, 159.1, 158.9, 159.0 elsewhere. 2025-05 to 07: $180.2, 184.8, 178.4.",
+   "weight": "low"
+  },
+  {
+   "what": "Caseload falls everywhere at once in October 2025, and does not come back.",
+   "unit": "all",
+   "month": "2025-10",
+   "columns": "assistance and recipients cy25, column K",
+   "evidence": "Recipients 682,493 to 664,986 (-2.6%), groups 365,656 to 357,045 (-2.4%). None of 76 places with over 300 recipients rose. Largest falls: Red Cliff -11.7% and Lac du Flambeau -7.9% of recipients.",
+   "weight": "low"
+  },
+  {
+   "what": "December 2026 is a dated but empty column, and the 2026 averages and totals cover eleven months. Blank is not zero.",
+   "unit": "all",
+   "month": "2026-12",
+   "columns": "all cy26 files, column M; N and O",
+   "evidence": "Column M rows 6-86 are empty in all three files; N is AVERAGE(B:M) over the eleven filled months.",
+   "weight": "low"
+  },
+  {
+   "what": "July 2024 assistance groups for places are lookups to an outside workbook that is not supplied, so only stored results can be read; recalculating may give errors.",
+   "unit": "all places",
+   "month": "2024-07",
+   "columns": "assistance cy24, H6-H85",
+   "evidence": "H6 is =VLOOKUP(A6,'[1]202407'!$B$1:$C$83,2,0), stored 1953; same in all 80 rows. Stored values look normal: their sum exceeds the State Total by 79.",
+   "weight": "low"
+  },
+  {
+   "what": "Similar names for different rows. \"Menominee\" sits below the alphabetical county list, at the head of the tribes, with no separate county and tribe rows. \"Oneida\" (county) and \"Oneida Nation\" are different.",
+   "unit": "Menominee, Oneida, Oneida Nation",
+   "month": "all",
+   "columns": "column A, rows 48, 77, 84",
+   "evidence": "Rows 6-76 run Adams to Wood without Menominee; row 77 is Menominee, followed by Red Cliff and other tribes. January 2025 recipients: Oneida 3,528, Oneida Nation 1,129. Benefits rows add to the State Total, so tribe rows are not also inside county rows.",
+   "weight": "low"
+  },
+  {
+   "what": "Red Cliff prints the same benefits in two months with different caseloads. It may be chance at this size.",
+   "unit": "Red Cliff",
+   "month": "2026-05, 2026-07",
+   "columns": "benefits cy26, F78 and H78",
+   "evidence": "51,091 in both; recipients 283 and 270, groups 132 and 124; June is 49,417.",
+   "weight": "low"
+  },
+  {
+   "what": "October benefit steps recur, so September to October changes are not caseload changes.",
+   "unit": "all",
+   "month": "2023-10, 2024-10, 2026-10",
+   "columns": "benefits, column K",
+   "evidence": "State benefits +6.7% (2023), +1.2% (2024), +4.7% (2026) while recipients moved +0.6%, -0.3%, -0.1%.",
+   "weight": "low"
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+[
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Brunswick",
+  "month": "2023-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q001"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Pitt",
+  "month": "2024-01",
+  "measure": "abawd_active",
+  "value": 486,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Graham",
+  "month": "2024-01",
+  "measure": "persons",
+  "value": 1453,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Columbus",
+  "month": "2024-09",
+  "measure": "abawd_closed",
+  "value": 32,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Moore",
+  "month": "2023-09",
+  "measure": "abawd_active",
+  "value": 470,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Vance",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 10860,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Burke",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 9889,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Nash",
+  "month": "2023-10",
+  "measure": "abawd_closed",
+  "value": 67,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Wilkes",
+  "month": "2025-04",
+  "measure": "households",
+  "value": 6259,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Camden",
+  "month": "2026-01",
+  "measure": "abawd_active",
+  "value": 15,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Duplin",
+  "month": "2024-04",
+  "measure": "persons",
+  "value": 9012,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Carteret",
+  "month": "2025-08",
+  "measure": "households",
+  "value": 3477,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Pitt",
+  "month": "2025-06",
+  "measure": "persons",
+  "value": 29589,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Rockingham",
+  "month": "2023-03",
+  "measure": "persons",
+  "value": 18937,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Watauga",
+  "month": "2024-10",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q015"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Chatham",
+  "month": "2021-11",
+  "measure": "abawd_active",
+  "value": 5,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Caldwell",
+  "month": "2025-07",
+  "measure": "abawd_closed",
+  "value": 35,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Grand Total",
+  "month": "2022-08",
+  "measure": "abawd_active",
+  "value": 23,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Johnston",
+  "month": "2025-07",
+  "measure": "abawd_active",
+  "value": 322,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Iredell",
+  "month": "2021-12",
+  "measure": "abawd_closed",
+  "value": 4,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Cherokee",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 2083,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Hertford",
+  "month": "2023-07",
+  "measure": "households",
+  "value": 3440,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Jones",
+  "month": "2021-04",
+  "measure": "abawd_closed",
+  "value": 1,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx",
+  "unit": "Hyde",
+  "month": "2026-10",
+  "measure": "abawd_closed",
+  "value": 2,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Watauga",
+  "month": "2024-10",
+  "measure": "households",
+  "value": 1199,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "FNS-Cases-and-Participants-Website-Data-thru-11-2026.xlsx",
+  "unit": "Brunswick",
+  "month": "2023-08",
+  "measure": "households",
+  "value": 7817,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

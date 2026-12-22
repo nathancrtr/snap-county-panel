@@ -1,0 +1,533 @@
+{
+ "readings": [
+  {
+   "measure": "applications_received",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'RECEIVED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading matches the definition. Caveat: from June 2025 a large block of applications is recorded under JEFFERSON (see concerns), so other counties' rows undercount in Jun-Sep and Nov 2025."
+  },
+  {
+   "measure": "applications_received",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'RECEIVED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading matches the definition. Caveat: from June 2025 a large block of applications is recorded under JEFFERSON (see concerns), so other counties' rows undercount in Jun-Sep and Nov 2025."
+  },
+  {
+   "measure": "applications_approved",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'APPROVED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading matches the definition; same Jefferson caveat from June 2025."
+  },
+  {
+   "measure": "applications_approved",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'APPROVED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading matches the definition; same Jefferson caveat from June 2025."
+  },
+  {
+   "measure": "applications_rejected",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'REJECTED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading is 'REJECTED', the definition's own word. Unlike the MAGI table (Table 13) the SNAP table has no WITHDRAWN column, and APPROVED + REJECTED = PROCESSED exactly in every row of every file, so withdrawn or otherwise closed applications, if any are counted, sit inside REJECTED."
+  },
+  {
+   "measure": "applications_rejected",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'REJECTED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Heading is 'REJECTED', the definition's own word. Unlike the MAGI table (Table 13) the SNAP table has no WITHDRAWN column, and APPROVED + REJECTED = PROCESSED exactly in every row of every file, so withdrawn or otherwise closed applications, if any are counted, sit inside REJECTED."
+  },
+  {
+   "measure": "applications_processed",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'PROCESSED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. PROCESSED equals APPROVED + REJECTED in all 117 rows of all 41 files, i.e. applications decided. It is not RECEIVED (the two differ every month)."
+  },
+  {
+   "measure": "applications_processed",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'PROCESSED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. PROCESSED equals APPROVED + REJECTED in all 117 rows of all 41 files, i.e. applications decided. It is not RECEIVED (the two differ every month)."
+  },
+  {
+   "measure": "applications_expedited",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'EXPEDITED APPLICATIONS' (Table 7 row 'APPLICATIONS EXPEDITED')",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "Exact only in the sense the definition allows: it is the report's heading, which the report does not define. The files do not say whether it counts expedited applications received, approved or processed in the month (it is below RECEIVED and PROCESSED in every row). The series has a level break at November 2024 (see concerns), so the heading may not mean the same thing before and after."
+  },
+  {
+   "measure": "applications_expedited",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 8 'SNAP APPLICATIONS' (pp.22-23, county rows; statewide also in Table 7 'SNAP PROGRAM PARTICIPATION' p.21), column 'EXPEDITED APPLICATIONS' (Table 7 row 'APPLICATIONS EXPEDITED'). Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "Exact only in the sense the definition allows: it is the report's heading, which the report does not define. The files do not say whether it counts expedited applications received, approved or processed in the month (it is below RECEIVED and PROCESSED in every row). The series has a level break at November 2024 (see concerns), so the heading may not mean the same thing before and after."
+  },
+  {
+   "measure": "households",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'HOUSEHOLDS RECEIVING'), column 'HOUSEHOLDS'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Table 7 calls the same statewide figure 'HOUSEHOLDS RECEIVING'. Jefferson caveat from June 2025 (see concerns)."
+  },
+  {
+   "measure": "households",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'HOUSEHOLDS RECEIVING'), column 'HOUSEHOLDS'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Table 7 calls the same statewide figure 'HOUSEHOLDS RECEIVING'. Jefferson caveat from June 2025 (see concerns)."
+  },
+  {
+   "measure": "persons",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'PERSONS RECEIVING'), column 'PERSONS'; identical to Table 10 column 'TOTAL PERSONS'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Table 9 PERSONS equals Table 10 TOTAL PERSONS in every row of every file except PHELPS April 2025 (4,754 vs 4,755)."
+  },
+  {
+   "measure": "persons",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'PERSONS RECEIVING'), column 'PERSONS'; identical to Table 10 column 'TOTAL PERSONS'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Table 9 PERSONS equals Table 10 TOTAL PERSONS in every row of every file except PHELPS April 2025 (4,754 vs 4,755)."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'TOTAL BENEFITS ISSUED'), column 'TOTAL BENEFITS ISSUED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Printed in whole dollars; divided by HOUSEHOLDS and PERSONS it reproduces the printed averages, so it is the month's issuance for the households counted. No emergency-allotment step is visible in these files (statewide $124.76M Feb 2023, $125.67M Mar 2023). The report does not say whether supplemental, replacement or retroactive issuances are included; a few county-months jump 12-18% for one month with no change in households (see concerns), which suggests they are."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 9 'SNAP PARTICIPATION' (pp.24-25, county rows; statewide also in Table 7 p.21 as 'TOTAL BENEFITS ISSUED'), column 'TOTAL BENEFITS ISSUED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "The glossary (p.5) only expands the acronym SNAP; no SNAP column is defined anywhere in the report. Printed in whole dollars; divided by HOUSEHOLDS and PERSONS it reproduces the printed averages, so it is the month's issuance for the households counted. No emergency-allotment step is visible in these files (statewide $124.76M Feb 2023, $125.67M Mar 2023). The report does not say whether supplemental, replacement or retroactive issuances are included; a few county-months jump 12-18% for one month with no change in households (see concerns), which suggests they are."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "none: no table, row or column in any of the 41 reports counts households receiving SNAP for the first time; 'first time', 'new' or 'never received' does not occur in the SNAP section",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "none",
+   "why": "Tables 7-10 give applications (received, approved, rejected, processed, expedited), households, persons, benefits, averages and four person categories only. APPROVED applications is not a substitute: it counts applications, including reapplications by former recipients."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "none: no table, row or column in any of the 41 reports counts households receiving SNAP for the first time; 'first time', 'new' or 'never received' does not occur in the SNAP section. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "none",
+   "why": "Tables 7-10 give applications (received, approved, rejected, processed, expedited), households, persons, benefits, averages and four person categories only. APPROVED applications is not a substitute: it counts applications, including reapplications by former recipients."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'CHILDREN'), column 'CHILDREN'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "Exact as 'recipients the source counts as children'. No age cutoff is printed. CHILDREN + DISABLED + ADULTS AGE 18-59 + ADULTS AGE 60+ = TOTAL PERSONS exactly in every row of every file, so the four columns are exclusive, and DISABLED is the only one not headed with an age or 'ADULTS': disabled children are therefore probably in DISABLED and not here, so this is likely below the number of recipients under 18."
+  },
+  {
+   "measure": "persons_children",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'CHILDREN'), column 'CHILDREN'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "Exact as 'recipients the source counts as children'. No age cutoff is printed. CHILDREN + DISABLED + ADULTS AGE 18-59 + ADULTS AGE 60+ = TOTAL PERSONS exactly in every row of every file, so the four columns are exclusive, and DISABLED is the only one not headed with an age or 'ADULTS': disabled children are therefore probably in DISABLED and not here, so this is likely below the number of recipients under 18."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'DISABLED'), column 'DISABLED'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "One of four exclusive columns that sum to TOTAL PERSONS in every row. 'DISABLED' is not defined and has no age band, so it can include children and people 60 and over."
+  },
+  {
+   "measure": "persons_disabled",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'DISABLED'), column 'DISABLED'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "One of four exclusive columns that sum to TOTAL PERSONS in every row. 'DISABLED' is not defined and has no age band, so it can include children and people 60 and over."
+  },
+  {
+   "measure": "persons_age_18_59",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'ADULTS AGES 18-59'), column 'ADULTS AGE 18-59'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "Exclusive of DISABLED (the four columns sum to the total), as the definition says for Missouri. Level drops 5.7% statewide in October 2023 with children and 60+ flat (see concerns)."
+  },
+  {
+   "measure": "persons_age_18_59",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'ADULTS AGES 18-59'), column 'ADULTS AGE 18-59'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "Exclusive of DISABLED (the four columns sum to the total), as the definition says for Missouri. Level drops 5.7% statewide in October 2023 with children and 60+ flat (see concerns)."
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'ADULTS AGE 60+'), column 'ADULTS AGE 60+'",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "exact",
+   "why": "Exclusive of DISABLED (the four columns sum to the total), as the definition says for Missouri; not all recipients aged 60 and over."
+  },
+  {
+   "measure": "persons_age_60plus",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "Table 10 'SNAP PERSONS' (pp.26-27, county rows; statewide also in Table 7 p.21 as 'ADULTS AGE 60+'), column 'ADULTS AGE 60+'. Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "exact",
+   "why": "Exclusive of DISABLED (the four columns sum to the total), as the definition says for Missouri; not all recipients aged 60 and over."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all 41 reports except 2026-02 (same tables, pages, row order and column order in every one: STATEWIDE, 114 counties, ST LOUIS CITY, NOT AVAILABLE)",
+   "where": "not printed; computed as Table 10 'TOTAL PERSONS' minus 'CHILDREN' (= 'DISABLED' + 'ADULTS AGE 18-59' + 'ADULTS AGE 60+')",
+   "month_rule": "Report month = question month. Each SNAP table page is headed with the report month (e.g. 'MARCH 2025'), the cover says 'Monthly Management Report March 2025', and Table 7's first column is headed 'Mar-2025'. In all 41 files the YYYY-MM in front of the file name equals that printed month (it is the report month here, not a later collection date). No table states a reference period other than the report month.",
+   "fit": "partial",
+   "why": "This is the definition's rule for Missouri (persons less children) and the subtraction is exact, but no column is headed adults in total, and the remainder includes the whole DISABLED column, which has no age band and probably holds disabled children. So it overstates adults by the unknown number of disabled children. 'ADULTS AGE 18-59' + 'ADULTS AGE 60+' alone would be non-disabled adults only and would understate."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "2026-02_0226-family-support-mohealthnet-report.pdf (re-typeset: table number, title and month printed above the table instead of below; Table 7 dollars printed with cents)",
+   "where": "not printed; computed as Table 10 'TOTAL PERSONS' minus 'CHILDREN' (= 'DISABLED' + 'ADULTS AGE 18-59' + 'ADULTS AGE 60+'). Same columns in the same order under the same headings; only the page layout differs.",
+   "month_rule": "Report month = question month; pages headed 'FEBRUARY 2026', Table 7 first column 'Feb-2026'.",
+   "fit": "partial",
+   "why": "This is the definition's rule for Missouri (persons less children) and the subtraction is exact, but no column is headed adults in total, and the remainder includes the whole DISABLED column, which has no age band and probably holds disabled children. So it overstates adults by the unknown number of disabled children. 'ADULTS AGE 18-59' + 'ADULTS AGE 60+' alone would be non-disabled adults only and would understate."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 447,
+   "where": "p.27 Table 10 SNAP PERSONS (MARCH 2025), row MISSISSIPPI, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q002",
+   "value": 917,
+   "where": "p.26 Table 10 SNAP PERSONS (MARCH 2025), row ADAIR, column CHILDREN"
+  },
+  {
+   "id": "q003",
+   "value": 980755,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (MAY 2025), row LINCOLN, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q004",
+   "value": 63,
+   "where": "p.23 Table 8 SNAP APPLICATIONS (MAY 2026), row PIKE, column APPROVED"
+  },
+  {
+   "id": "q005",
+   "value": 126,
+   "where": "p.27 Table 10 SNAP PERSONS (APRIL 2023), row MONITEAU, column DISABLED"
+  },
+  {
+   "id": "q006",
+   "value": 330,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (JANUARY 2025), row CALLAWAY, column RECEIVED"
+  },
+  {
+   "id": "q007",
+   "value": 999,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (SEPTEMBER 2025), row HICKORY, column PERSONS"
+  },
+  {
+   "id": "q008",
+   "value": 47,
+   "where": "p.26 Table 10 SNAP PERSONS (NOVEMBER 2023), row HOLT, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q009",
+   "value": 6073,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (OCTOBER 2025), row BUCHANAN, column HOUSEHOLDS"
+  },
+  {
+   "id": "q010",
+   "value": 59,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (APRIL 2026), row GRUNDY, column PROCESSED"
+  },
+  {
+   "id": "q011",
+   "value": 1216,
+   "where": "p.26 Table 10 SNAP PERSONS (SEPTEMBER 2023), row CRAWFORD, column CHILDREN"
+  },
+  {
+   "id": "q012",
+   "value": 230,
+   "where": "p.23 Table 8 SNAP APPLICATIONS (SEPTEMBER 2024), row TEXAS, column PROCESSED"
+  },
+  {
+   "id": "q013",
+   "value": 40,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (JUNE 2024), row DENT, column REJECTED"
+  },
+  {
+   "id": "q014",
+   "value": 1656,
+   "where": "p.26 Table 10 SNAP PERSONS (MARCH 2025), row LAFAYETTE: computed, not printed = TOTAL PERSONS 2830 - CHILDREN 1174 (= DISABLED 379 + ADULTS AGE 18-59 877 + ADULTS AGE 60+ 400)"
+  },
+  {
+   "id": "q015",
+   "value": 2703,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (JANUARY 2025), row AUDRAIN, column PERSONS"
+  },
+  {
+   "id": "q016",
+   "value": 35540,
+   "where": "p.25 Table 9 SNAP PARTICIPATION (AUGUST 2023), row MERCER, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q017",
+   "value": 18,
+   "where": "p.23 Table 8 SNAP APPLICATIONS (AUGUST 2024), row STE GENEVIEVE, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q018",
+   "value": 3502,
+   "where": "p.25 Table 9 SNAP PARTICIPATION (MAY 2024), row SCOTT, column HOUSEHOLDS"
+  },
+  {
+   "id": "q019",
+   "value": 411,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (APRIL 2023), row CAPE GIRARDEAU, column APPROVED"
+  },
+  {
+   "id": "q020",
+   "value": 83,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (MARCH 2025), row DALLAS, column APPROVED"
+  },
+  {
+   "id": "q021",
+   "value": null,
+   "where": "not printed: the report's SNAP tables (7-10) have no column or row for households receiving for the first time; Table 9 BOLLINGER row has only HOUSEHOLDS, PERSONS, TOTAL BENEFITS ISSUED and two averages"
+  },
+  {
+   "id": "q022",
+   "value": 4479,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (SEPTEMBER 2023), row CAPE GIRARDEAU, column HOUSEHOLDS"
+  },
+  {
+   "id": "q023",
+   "value": 530,
+   "where": "p.26 Table 10 SNAP PERSONS (SEPTEMBER 2024), row JOHNSON, column DISABLED"
+  },
+  {
+   "id": "q024",
+   "value": 4607,
+   "where": "p.23 Table 8 SNAP APPLICATIONS (JULY 2025), row ST LOUIS CITY, column RECEIVED"
+  },
+  {
+   "id": "q025",
+   "value": 633,
+   "where": "p.27 Table 10 SNAP PERSONS (OCTOBER 2023), row OREGON, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q026",
+   "value": 480,
+   "where": "p.27 Table 10 SNAP PERSONS (DECEMBER 2025), row RANDOLPH, column DISABLED"
+  },
+  {
+   "id": "q027",
+   "value": 2676,
+   "where": "p.27 Table 10 SNAP PERSONS (JULY 2025), row WASHINGTON: computed, not printed = TOTAL PERSONS 4334 - CHILDREN 1658 (= DISABLED 647 + ADULTS AGE 18-59 1416 + ADULTS AGE 60+ 613)"
+  },
+  {
+   "id": "q028",
+   "value": 1900,
+   "where": "p.27 Table 10 SNAP PERSONS (APRIL 2026), row ST CHARLES, column ADULTS AGE 60+"
+  },
+  {
+   "id": "q029",
+   "value": 9939,
+   "where": "p.26 Table 10 SNAP PERSONS (MARCH 2023), row JASPER: computed, not printed = TOTAL PERSONS 16915 - CHILDREN 6976 (= DISABLED 2519 + ADULTS AGE 18-59 5454 + ADULTS AGE 60+ 1966)"
+  },
+  {
+   "id": "q030",
+   "value": 59,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (MARCH 2026), row JOHNSON, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q031",
+   "value": 1119,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (APRIL 2023), row JASPER, column PROCESSED"
+  },
+  {
+   "id": "q032",
+   "value": 53,
+   "where": "p.23 Table 8 SNAP APPLICATIONS (JANUARY 2026), row MILLER, column REJECTED"
+  },
+  {
+   "id": "q033",
+   "value": 65,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (SEPTEMBER 2023), row DADE, column RECEIVED"
+  },
+  {
+   "id": "q034",
+   "value": 128983,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (APRIL 2024), row DAVIESS, column TOTAL BENEFITS ISSUED"
+  },
+  {
+   "id": "q035",
+   "value": 753,
+   "where": "p.27 Table 10 SNAP PERSONS (NOVEMBER 2025), row OREGON, column CHILDREN"
+  },
+  {
+   "id": "q036",
+   "value": 174,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (AUGUST 2023), row BUTLER, column EXPEDITED APPLICATIONS"
+  },
+  {
+   "id": "q037",
+   "value": null,
+   "where": "not printed: the report's SNAP tables (7-10) have no column or row for households receiving for the first time; Table 9 IRON row has only HOUSEHOLDS, PERSONS, TOTAL BENEFITS ISSUED and two averages"
+  },
+  {
+   "id": "q038",
+   "value": 235,
+   "where": "p.27 Table 10 SNAP PERSONS (JUNE 2024), row MONROE, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q039",
+   "value": 72,
+   "where": "p.22 Table 8 SNAP APPLICATIONS (SEPTEMBER 2023), row HENRY, column REJECTED"
+  },
+  {
+   "id": "q040",
+   "value": 543,
+   "where": "p.26 Table 10 SNAP PERSONS (OCTOBER 2025), row BOLLINGER, column ADULTS AGE 18-59"
+  },
+  {
+   "id": "q041",
+   "value": 1808,
+   "where": "p.24 Table 9 SNAP PARTICIPATION (MAY 2023), row IRON, column PERSONS"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Jefferson County's level jumps from June 2025 while the state total stays smooth: cases and applications from the rest of the state appear to be recorded under JEFFERSON, so Jefferson is overstated and every other county understated, and a new, higher Jefferson level persists afterwards.",
+   "unit": "JEFFERSON (and, by subtraction, all other counties)",
+   "month": "2025-06 to 2025-11 at its worst; still shifted through 2026-05",
+   "columns": "Table 9 HOUSEHOLDS, PERSONS, TOTAL BENEFITS ISSUED; Table 10 all columns; Table 8 all columns",
+   "evidence": "Jefferson households 7,862 (May 2025), 8,578, 10,954, 16,769, 20,500 (Sep), 15,477, 11,670 (Nov), then 11,129-12,317 through May 2026, against 7,832-8,272 in every month Jan 2023-May 2025. Persons 16,472 -> 42,863 (Sep 2025) -> 24,600 (May 2026); benefits $3,237,901 -> $8,221,349 -> $4,846,663; ADULTS AGE 60+ 2,030 -> 5,828 -> 2,830. Statewide households move only 322,265 -> 329,021 over May-Sep 2025, so the state less Jefferson falls 314,403 -> 308,521 and the median county falls 1.4% in Aug 2025 while the state rises 0.7%. Applications RECEIVED in Jefferson: 1,037 (May), 4,939, 7,949, 5,654, 5,232, 1,405 (Oct), 4,736 (Nov), 1,555 (Dec) = 10-15% of the state in Jun-Sep and Nov 2025 against 2.2-2.7% before; PROCESSED 1,084 -> 7,297 (Jul). Totals still add to STATEWIDE, so this is how the state tabulated, not a transcription slip. Cells for other counties in these months (e.g. Hickory 2025-09, Buchanan and Bollinger 2025-10, St Louis City and Washington 2025-07, Oregon 2025-11) are printed values but probably low by a few percent (participation) to roughly a tenth (applications).",
+   "weight": "high"
+  },
+  {
+   "what": "'EXPEDITED APPLICATIONS' has a level break at November 2024 in every county; the heading is undefined and the series is not comparable across the break.",
+   "unit": "all units",
+   "month": "2024-11 onward",
+   "columns": "Table 8 EXPEDITED APPLICATIONS; Table 7 APPLICATIONS EXPEDITED",
+   "evidence": "Statewide 14,405 (Oct 2024) -> 9,114 (Nov) -> 9,284 (Dec) while RECEIVED was 59,385, 48,421, 60,551. Expedited/received was 24-29% in Jul-Oct 2024 and 15-20% from Nov 2024. Comparing the 12 months before with the 12 after, the ratio fell in all 103 counties with enough volume (median to 0.70 of its earlier level; range 0.53-0.89). Statewide never returns above 11,346 afterwards (range 11,764-16,879 before).",
+   "weight": "medium"
+  },
+  {
+   "what": "TOTAL BENEFITS ISSUED jumps 12-18% for one or two months in a cluster of south-east counties with no matching change in households, then returns: the column evidently includes something beyond the regular monthly allotment in those months.",
+   "unit": "MISSISSIPPI, SCOTT, NEW MADRID, RIPLEY, STODDARD",
+   "month": "2024-04 to 2024-06; 2025-04",
+   "columns": "Table 9 TOTAL BENEFITS ISSUED, AVERAGE BENEFITS PER HOUSEHOLD / PER PERSON",
+   "evidence": "Mississippi: $506,876 (Mar 2024, 1,388 households), $573,253 (Apr, 1,375), $504,332 (May, 1,362). New Madrid: $626,460, $739,711 (Jun 2024), $610,313 with households 1,592, 1,638, 1,611. Scott: $1,349,444 (Apr 2024), $1,499,030, $1,630,300 (Jun), $1,412,983 with households 3,526-3,609. Ripley: $490,356, $575,549 (Jun 2024), $499,880. Stoddard: $792,613, $873,166 (Apr 2025), $787,935, households 2,238, 2,216, 2,240; also +7% in each of May and Jun 2024. Average per person reaches $228.66 in New Madrid in June 2024 against $197.32 statewide. Scott May 2024 households (3,502) is unaffected.",
+   "weight": "medium"
+  },
+  {
+   "what": "ADULTS AGE 18-59 drops in one month across nearly all counties while the other three person categories barely move; households and persons shift down with it.",
+   "unit": "all units",
+   "month": "2023-10",
+   "columns": "Table 10 ADULTS AGE 18-59, TOTAL PERSONS; Table 9 HOUSEHOLDS, PERSONS",
+   "evidence": "Statewide ADULTS AGE 18-59 219,459 (Sep 2023) -> 206,959 (Oct), -5.7%; CHILDREN 272,814 -> 272,709; ADULTS AGE 60+ 84,832 -> 85,089; DISABLED 90,472 -> 89,526; HOUSEHOLDS 332,154 -> 322,638. County median change for 18-59 is -5.5% (10th-90th percentile -9% to -2%), for children +0.2%. The report gives no explanation; values on either side of October 2023 are not on the same footing for this category.",
+   "weight": "medium"
+  },
+  {
+   "what": "Applications fall by about a quarter for the single month of November 2025 in nearly every county, then recover; out of scale with the same counties' other months but consistent across the state.",
+   "unit": "all units",
+   "month": "2025-11",
+   "columns": "Table 8 RECEIVED, APPROVED, REJECTED, PROCESSED, EXPEDITED APPLICATIONS",
+   "evidence": "Statewide RECEIVED 43,224 (Oct), 32,875 (Nov), 45,585 (Dec); APPROVED 29,988, 21,490, 31,730; PROCESSED 45,506, 31,807, 45,721. Of the 78 counties with 80 or more applications, 77 have their Oct-Dec low in November; the exception is Jefferson (1,405 in Oct, 4,736 in Nov). Benefits per household do not dip (county median Nov/Oct 0.997).",
+   "weight": "low"
+  },
+  {
+   "what": "Table 7 (statewide summary) carries mislabelled and stale comparison columns; take prior-month and prior-year statewide figures from the earlier report's own tables, not from these columns.",
+   "unit": "STATEWIDE",
+   "month": "2025-12, 2025-05, 2025-01, 2025-09, 2024-07, 2024-04, 2023-04",
+   "columns": "Table 7 comparison columns and CHANGE FROM columns",
+   "evidence": "Dec 2025 report: column headed 'Dec-2024' holds November 2024's figures (received 48,421, approved 30,375, households 328,603, benefits $133,359,388; the Dec 2024 report prints 60,551, 35,753, 328,068, $132,907,379), and its CHANGE columns are November's (received 'LAST MONTH -23.9%' although 45,585 vs 32,875 is +38.7%). May 2025 report: prior-year column is headed 'May-2025' and its four age rows (273,344; 87,840; 208,416; 86,070) are March 2024's and sum to 655,670, not the 649,299 persons printed above them. Jan 2025 report: columns holding Dec and Nov 2024 are headed 'Dec-2025 Nov-2025'. Prior-year column headed 'Sep-2025' (Sep 2025 report), 'Jun-2023' (Jul 2024), 'Feb-2023' (Apr 2024), 'Mar-2022' (Apr 2023); where an earlier report exists the values are the correct month's.",
+   "weight": "low"
+  },
+  {
+   "what": "Average-benefit rows in Table 7 are shifted one line in two reports, so 'PER HOUSEHOLD' prints the per-person figure.",
+   "unit": "STATEWIDE",
+   "month": "2025-04, 2025-12",
+   "columns": "Table 7 AVERAGE VALUE OF BENEFITS PER HOUSEHOLD / PER PERSON",
+   "evidence": "Apr 2025: 'AVERAGE VALUE OF BENEFITS $398.58', 'PER HOUSEHOLD $195.57', 'PER PERSON $195.94' (Table 9 statewide: $398.58 per household, $195.57 per person; $195.94 is March's). Dec 2025: 'PER HOUSEHOLD $200.77', 'PER PERSON $202.26' (Table 9: $406.49 and $200.77; $202.26 is November's). Table 9 county rows are unaffected: benefits/households and benefits/persons reproduce the printed averages in every row of every file.",
+   "weight": "low"
+  },
+  {
+   "what": "April 2024 expedited applications: the April report's figure differs from what three later reports show for April 2024, and the later figure is identical to May 2024's.",
+   "unit": "STATEWIDE",
+   "month": "2024-04",
+   "columns": "Table 7 APPLICATIONS EXPEDITED; Table 8 EXPEDITED APPLICATIONS",
+   "evidence": "April 2024 report: 14,275 (Table 7, Table 8 STATEWIDE and the sum of county rows agree). May 2024 report prints 'May-2024 13,377, Apr-2024 13,377, 0.0%'; June 2024 and April 2025 reports also give 13,377 for April 2024. Either April was revised to exactly May's value or the later column copies May. All other prior-month and prior-year columns (apart from those listed above) match the earlier reports exactly, so figures are otherwise not revised after publication.",
+   "weight": "low"
+  },
+  {
+   "what": "No measure of first-time households exists in the files; cells for households_first_time cannot be filled.",
+   "unit": "all units",
+   "month": "all",
+   "columns": "none",
+   "evidence": "Tables 7-10 in all 41 reports have the same 15 columns; none counts new or first-time households. Affects q021 (Bollinger 2025-10) and q037 (Iron 2023-05).",
+   "weight": "low"
+  },
+  {
+   "what": "The person categories have no printed definitions: CHILDREN has no age cutoff and DISABLED no age band, so 'persons less children' is not strictly adults.",
+   "unit": "all units",
+   "month": "all",
+   "columns": "Table 10 CHILDREN, DISABLED, ADULTS AGE 18-59, ADULTS AGE 60+, TOTAL PERSONS",
+   "evidence": "The four columns sum to TOTAL PERSONS in all 117 rows of all 41 files (e.g. Adair Mar 2025: 917 + 391 + 777 + 327 = 2,412), so they are mutually exclusive; DISABLED (84,639 statewide in Mar 2025, 13% of persons) is taken out of the age groups and may include children and people 60+.",
+   "weight": "low"
+  },
+  {
+   "what": "A 'NOT AVAILABLE' row (no county) is part of the statewide total and has nearly doubled; county rows alone do not sum to STATEWIDE.",
+   "unit": "NOT AVAILABLE",
+   "month": "all",
+   "columns": "all Table 8, 9, 10 columns",
+   "evidence": "Households 95 (Jan 2023) -> 184 (May 2026); persons 260 -> 464; benefits $52,198 -> $97,069. With this row included, county rows sum exactly to STATEWIDE for every count column in every file.",
+   "weight": "low"
+  },
+  {
+   "what": "Small arithmetic mismatches between tables and between statewide and county rows.",
+   "unit": "PHELPS; STATEWIDE",
+   "month": "2025-04; most months",
+   "columns": "Table 9 PERSONS vs Table 10 TOTAL PERSONS; Table 9 TOTAL BENEFITS ISSUED",
+   "evidence": "Phelps April 2025: Table 9 PERSONS 4,754, Table 10 TOTAL PERSONS 4,755 (statewide 652,427 vs 652,428; Table 7 prints 652,427). Statewide TOTAL BENEFITS ISSUED differs from the sum of the county rows by $1-$8 in 35 of 41 files (rounding of cents, e.g. Mar 2026: $121,289,031 vs $121,289,023), and Table 7 differs from Table 9 statewide by $2 in Sep 2023 and $1 in Nov 2023.",
+   "weight": "low"
+  }
+ ]
+}

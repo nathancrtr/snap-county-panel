@@ -1,0 +1,264 @@
+[
+ {
+  "file": "2025-06_june-2025-snap-tab13.pdf",
+  "unit": "Greenville",
+  "month": "2025-06",
+  "measure": "benefits_usd_fytd",
+  "value": 110102011,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-02_febtab13.pdf",
+  "unit": "Aiken",
+  "month": "2025-02",
+  "measure": "households",
+  "value": 9472,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2026-03_march-2026-snap-tab13.pdf",
+  "unit": "Union",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 4183,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2026-06_june-2026-snap-tab13.pdf",
+  "unit": "Lexington",
+  "month": "2026-06",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q004"
+ },
+ {
+  "file": "2025-06_june-2025-snap-tab13.pdf",
+  "unit": "Berkeley",
+  "month": "2025-06",
+  "measure": "households_fytd_avg",
+  "value": 8786,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-12_december-2025-snap-tab13.pdf",
+  "unit": "Lee",
+  "month": "2025-12",
+  "measure": "persons_fytd_avg",
+  "value": 4112,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2026-01_january-2026-snap-tab-13.pdf",
+  "unit": "Lee",
+  "month": "2026-01",
+  "measure": "benefits_usd_fytd",
+  "value": 4314189,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2025-10_october-2025-snap-tab13.pdf",
+  "unit": "Marlboro",
+  "month": "2025-10",
+  "measure": "persons_fytd_avg",
+  "value": 5666,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2025-10_october-2025-snap-tab13.pdf",
+  "unit": "Edgefield",
+  "month": "2025-10",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q009"
+ },
+ {
+  "file": "2025-04_april-2025-snap-tab-13.pdf",
+  "unit": "Saluda",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 2609,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-01_january-2026-snap-tab-13.pdf",
+  "unit": "Berkeley",
+  "month": "2026-01",
+  "measure": "households",
+  "value": 8058,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-06_june-2026-snap-tab13.pdf",
+  "unit": "Lee",
+  "month": "2026-06",
+  "measure": "households",
+  "value": 1639,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2025-05_may-2025-snap-tab13.pdf",
+  "unit": "Pickens",
+  "month": "2025-05",
+  "measure": "households_fytd_avg",
+  "value": 4728,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2026-03_march-2026-snap-tab13.pdf",
+  "unit": "Laurens",
+  "month": "2026-03",
+  "measure": "households_fytd_avg",
+  "value": 4244,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-01_january-2025-snap-tab13.pdf",
+  "unit": "Newberry",
+  "month": "2025-01",
+  "measure": "benefits_usd_fytd",
+  "value": 7927056,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2026-04_april-2026-snap-tab13.pdf",
+  "unit": "Beaufort",
+  "month": "2026-04",
+  "measure": "benefits_usd",
+  "value": 1534070,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2026-06_june-2026-snap-tab13.pdf",
+  "unit": "Lexington",
+  "month": "2026-06",
+  "measure": "persons_fytd_avg",
+  "value": 24243,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2026-08_august-2026-snap-tab13.pdf",
+  "unit": "Lancaster",
+  "month": "2026-08",
+  "measure": "households_fytd_avg",
+  "value": 3824,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2026-05_may-2026-snap-tab13.pdf",
+  "unit": "Edgefield",
+  "month": "2026-05",
+  "measure": "benefits_usd_fytd",
+  "value": 5588302,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2026-10_october-2026-snap-tab13.pdf",
+  "unit": "Colleton",
+  "month": "2026-10",
+  "measure": "benefits_usd",
+  "value": 1054335,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2025-03_march-2025-snap-tab13.pdf",
+  "unit": "Spartanburg",
+  "month": "2025-03",
+  "measure": "benefits_usd",
+  "value": 7180221,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2025-04_april-2025-snap-tab-13.pdf",
+  "unit": "Abbeville",
+  "month": "2025-04",
+  "measure": "persons_fytd_avg",
+  "value": 3152,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2025-08_august-2025-snap-tab13.pdf",
+  "unit": "Cherokee",
+  "month": "2025-08",
+  "measure": "households",
+  "value": 4170,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-08_august-2025-snap-tab13.pdf",
+  "unit": "Bamberg",
+  "month": "2025-08",
+  "measure": "persons",
+  "value": 2798,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2025-10_october-2025-snap-tab13.pdf",
+  "unit": "Edgefield",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 535209,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2026-06_june-2026-snap-tab13.pdf",
+  "unit": "Lexington",
+  "month": "2026-06",
+  "measure": "persons",
+  "value": 22198,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

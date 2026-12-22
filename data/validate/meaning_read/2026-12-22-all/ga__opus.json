@@ -1,0 +1,258 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+   "where": "query column 'households' (M0), which is model column 'CountOfCase_Ct' in table SRC_TRANS_OFI_SNAP_FS_CASES (conceptualschema.json); the same table has a display measure 'Households receiving SNAP1'",
+   "month_rule": "Each row carries Year (calendar year) and Month (name); the question's month is that calendar month, with no lag. MonthYear is state fiscal year + fiscal month number (July = 01), not calendar YYYYMM: 'SFY 2018, Year 2017, 2018 Q2, December, 201806' is December 2017.",
+   "fit": "exact",
+   "why": "Count of SNAP (FS) cases by county and month. Confirmed as the denominator of PerHousehold: statewide Issuance / CountOfCase_Ct equals the printed PerHousehold to within rounding in all but December 2021, April 2024 and (by under $1) three other months of the 104. No text in the files defines a case, or says whether disaster SNAP cases are included; the October 2024 and November 2018 jumps suggest they are."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+   "where": "query column 'benefits_usd' (M1), which is model column 'Issuance' in table SRC_TRANS_OFI_SNAP_FS_CASES",
+   "month_rule": "Each row carries Year (calendar year) and Month (name); the question's month is that calendar month, with no lag. MonthYear is state fiscal year + fiscal month number (July = 01), not calendar YYYYMM: 'SFY 2018, Year 2017, 2018 Q2, December, 201806' is December 2017.",
+   "fit": "exact",
+   "why": "Whole dollars issued, by county and month. PerHousehold is a statewide average repeated on every county row, so it must not be used to rebuild a county's issuance. The files do not say whether returned or expunged benefits are netted. Emergency allotments appear to be in the figure from March 2020 (issuance per household 260 to 363) through May 2022 (490 to 322 in June 2022); there is no such fall in March 2023. Values printed for December 2021 and April 2024 are not usable (see concerns)."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "querydata_SRC_TRANS_OFI_SNAP_FS_CASES.json",
+   "where": "no column; nearest is 'SNAP Approved' (query column snap_approved, M3)",
+   "month_rule": "Each row carries Year (calendar year) and Month (name); the question's month is that calendar month, with no lag. MonthYear is state fiscal year + fiscal month number (July = 01), not calendar YYYYMM: 'SFY 2018, Year 2017, 2018 Q2, December, 201806' is December 2017.",
+   "fit": "none",
+   "why": "The table has only SNAP Approved, Denied, Processed and Renewals Approved, Terminated, Received. SNAP Approved counts applications approved in the month, which includes households that had SNAP before and came back, and nothing in the files says first time or never received. Before January 2020 the headings of these columns also do not match their contents, so even as a proxy it is not one series."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 2815,
+   "where": "DM0 row county=Effingham, year=2020, month=May, month_year=202011 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q002",
+   "value": 336078,
+   "where": "DM0 row county=McIntosh, year=2024, month=May, month_year=202411 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q003",
+   "value": 1335,
+   "where": "DM0 row county=Jeff Davis, year=2026, month=February, month_year=202608 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q004",
+   "value": 437652,
+   "where": "DM0 row county=Morgan, year=2023, month=January, month_year=202307 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q005",
+   "value": 587288,
+   "where": "DM0 row county=Long, year=2020, month=October, month_year=202104 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "null: the file prints no count of households that never received SNAP before. DM0 row county=Meriwether, year=2023, month=May, month_year=202311 (state fiscal year + fiscal month) has only application and renewal counts; nearest is snap_approved (M3) = 77, which is approved applications, not first-ever households"
+  },
+  {
+   "id": "q007",
+   "value": 4031,
+   "where": "DM0 row county=Liberty, year=2023, month=October, month_year=202404 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q008",
+   "value": 1819,
+   "where": "DM0 row county=Lee, year=2024, month=July, month_year=202501 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q009",
+   "value": 18305,
+   "where": "DM0 row county=Bibb, year=2025, month=March, month_year=202509 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q010",
+   "value": 77380,
+   "where": "DM0 row county=Fulton, year=2023, month=July, month_year=202401 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q011",
+   "value": 102927,
+   "where": "DM0 row county=Quitman, year=2024, month=March, month_year=202409 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q012",
+   "value": 276339,
+   "where": "DM0 row county=Wilcox, year=2025, month=February, month_year=202508 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q013",
+   "value": 584065,
+   "where": "DM0 row county=McDuffie, year=2020, month=January, month_year=202007 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q014",
+   "value": 497726,
+   "where": "DM0 row county=Seminole, year=2021, month=March, month_year=202109 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q015",
+   "value": 374150,
+   "where": "DM0 row county=Atkinson, year=2021, month=August, month_year=202202 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q016",
+   "value": 2172194,
+   "where": "DM0 row county=Ware, year=2022, month=February, month_year=202208 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q017",
+   "value": null,
+   "where": "null: the file prints no count of households that never received SNAP before. DM0 row county=Stewart, year=2025, month=November, month_year=202605 (state fiscal year + fiscal month) has only application and renewal counts; nearest is snap_approved (M3) = 11, which is approved applications, not first-ever households"
+  },
+  {
+   "id": "q018",
+   "value": 899,
+   "where": "DM0 row county=Wilkinson, year=2025, month=September, month_year=202603 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q019",
+   "value": 1667,
+   "where": "DM0 row county=Pierce, year=2021, month=October, month_year=202204 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q020",
+   "value": 1148,
+   "where": "DM0 row county=McIntosh, year=2022, month=September, month_year=202303 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q021",
+   "value": 782714,
+   "where": "DM0 row county=Stephens, year=2026, month=January, month_year=202607 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q022",
+   "value": 2006,
+   "where": "DM0 row county=Jefferson, year=2020, month=November, month_year=202105 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q023",
+   "value": 5311,
+   "where": "DM0 row county=Bartow, year=2019, month=November, month_year=202005 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q024",
+   "value": 4619,
+   "where": "DM0 row county=Sumter, year=2022, month=May, month_year=202211 (state fiscal year + fiscal month), column households (M0, CountOfCase_Ct)"
+  },
+  {
+   "id": "q025",
+   "value": 730039,
+   "where": "DM0 row county=Meriwether, year=2023, month=May, month_year=202311 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  },
+  {
+   "id": "q026",
+   "value": 160863,
+   "where": "DM0 row county=Stewart, year=2025, month=November, month_year=202605 (state fiscal year + fiscal month), column benefits_usd (M1, Issuance)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "December 2021 issuance is a copy of November 2021 in every county",
+   "unit": "all 159 counties",
+   "month": "2021-12",
+   "columns": "Issuance",
+   "evidence": "All 159 values equal November's; both months total 379,227,750, while cases differ (762,758 and 779,283). PerHousehold printed for November is 497 = 379,227,750/762,758, but for December it is 495 against 486.6 computed. So November is the original; 495 x 779,283 implies about $385.7 million for December. Fulton prints 40,198,912 in both.",
+   "weight": "high"
+  },
+  {
+   "what": "April 2024 issuance is a copy of May 2024 in every county",
+   "unit": "all 159 counties",
+   "month": "2024-04",
+   "columns": "Issuance",
+   "evidence": "All 159 values are the same in both months, total 250,892,968, while cases differ (646,189 and 655,741). PerHousehold for May is 383 = 250,892,968/655,741 (382.6); for April it is 381 against 388.3 computed. So May looks right and April wrong; 381 x 646,189 implies about $246.2 million. Fulton prints 24,496,609 in both.",
+   "weight": "high"
+  },
+  {
+   "what": "No rows for April 2023",
+   "unit": "all 159 counties",
+   "month": "2023-04",
+   "columns": "all",
+   "evidence": "104 of the 105 months from October 2017 to June 2026 are present, each with 159 counties; MonthYear goes from 202309 to 202311. Across the gap cases fall from 759,262 (March) to 688,157 (May).",
+   "weight": "high"
+  },
+  {
+   "what": "MonthYear looks like a calendar YYYYMM but is state fiscal year plus fiscal month",
+   "unit": "all 159 counties",
+   "month": "all months",
+   "columns": "MonthYear, SFY, SFY Qtr",
+   "evidence": "202006 is on rows with Year 2019, Month December, 2020 Q2; 202001 is July 2019. Reading it as a calendar month puts every figure six months off (January to June shift one way, July to December the other). Year and Month agree with SFY and SFY Qtr in all 16,536 rows.",
+   "weight": "high"
+  },
+  {
+   "what": "Before January 2020 the application and renewal columns hold different things from their headings",
+   "unit": "all 159 counties",
+   "month": "2017-10 to 2019-12",
+   "columns": "SNAP Approved, SNAP Denied, SNAP Processed, SNAP Renewals Approved, SNAP Renewals Terminated, SNAP Renewals Received",
+   "evidence": "From 2020-01 Approved + Denied = Processed and Renewals Approved + Terminated = Received (a few rows off in October and November 2024). Before that, Approved + Renewals Approved = Denied and Processed + Renewals Terminated = Renewals Received in every row with no blanks. Appling, December 2017: 16 + 45 = 61 'Denied'; 131 + 58 = 189 'Received'. Statewide SNAP Approved jumps from 10,305 in December 2019 to 26,681 in January 2020 and Denied falls from 34,105 to 9,177. This is the nearest column to households_first_time.",
+   "weight": "high"
+  },
+  {
+   "what": "One-month surge in cases and issuance in 51 counties, a third or more above both neighbouring months in the hardest hit. The pattern fits disaster SNAP after Hurricane Helene; the files do not say so",
+   "unit": "51 counties, among them Chatham, Richmond, Lowndes, Columbia, Coffee, Laurens, Ware, Toombs, Bulloch, Glascock, Lincoln",
+   "month": "2024-10",
+   "columns": "CountOfCase_Ct, Issuance",
+   "evidence": "State cases 687,664, 789,169, 710,069 for September, October, November. Richmond 20,038, 32,438, 20,747; Chatham 18,024, 29,270, 18,651; Lowndes 10,057, 16,364, 10,303. Issuance rises less than cases (Chatham 6,945,989 to 9,494,581), so dollars per case dip. Fulton is unaffected (71,384 to 72,731). 51 = counties more than 15% above both neighbours.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month surge in cases and issuance in 20 southwest and south-central counties. The pattern fits disaster SNAP after Hurricane Michael; the files do not say so",
+   "unit": "Baker, Calhoun, Clay, Crisp, Decatur, Dougherty, Early, Grady, Laurens, Lee, Miller, Mitchell, Randolph, Seminole, Sumter, Terrell, Thomas, Tift, Turner, Worth",
+   "month": "2018-11",
+   "columns": "CountOfCase_Ct, Issuance",
+   "evidence": "Dougherty 12,468, 23,027, 12,530 cases for October, November, December and $4,109,951, $7,934,271, $3,386,877; Miller 735, 1,659, 757. State cases 666,061, 702,398, 656,117. Chatham and Fulton show no rise.",
+   "weight": "medium"
+  },
+  {
+   "what": "Issuance rises without cases a month before that surge, consistent with replacement or supplemental benefits",
+   "unit": "28 counties, among them Calhoun, Terrell, Early, Mitchell, Dougherty, Seminole",
+   "month": "2018-10",
+   "columns": "Issuance",
+   "evidence": "Issuance is more than 12% above September in 28 counties while the median county is about 1% up. Dollars per case: Calhoun 225 to 309, Terrell 235 to 320, Dougherty 268 to 329.",
+   "weight": "low"
+  },
+  {
+   "what": "PerHousehold is one statewide figure repeated on every county row",
+   "unit": "all 159 counties",
+   "month": "all months",
+   "columns": "PerHousehold",
+   "evidence": "One distinct value in each of the 104 months, equal to statewide Issuance / cases. Stewart, November 2025: 393 printed, 160,863/579 = 278. Dollars per case in a county run from about 30% below the printed figure to 40% above it.",
+   "weight": "medium"
+  },
+  {
+   "what": "Pandemic supplements end in June 2022 here, not after February 2023",
+   "unit": "all 159 counties",
+   "month": "2022-06",
+   "columns": "Issuance",
+   "evidence": "State issuance 380,387,534 in May 2022 to 250,768,409 in June 2022 (-34%) with cases flat (776,796 and 777,832); every county falls 30% to 45%. February to March 2023 moves only from 290,189,641 to 279,306,468. The rise is in March 2020: 156,425,341 to 222,649,375.",
+   "weight": "medium"
+  },
+  {
+   "what": "Issuance and PerHousehold do not quite agree in a third month",
+   "unit": "statewide",
+   "month": "2024-12",
+   "columns": "Issuance, PerHousehold",
+   "evidence": "288,170,000 / 729,564 = 394.99 but 394 is printed; the county issuance values add to an exact 288,170,000. The gap is about $0.7 million at most and may be only truncation or a later revision.",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide case count drops sharply in one month across most counties",
+   "unit": "most counties",
+   "month": "2018-09",
+   "columns": "CountOfCase_Ct",
+   "evidence": "707,839 in August to 674,882 in September 2018 (-4.7%), against changes of about 1% or less in most months nearby; Hancock -12.7%, Johnson -12.2%, while Pierce and Stewart are flat. No note explains it.",
+   "weight": "low"
+  }
+ ]
+}

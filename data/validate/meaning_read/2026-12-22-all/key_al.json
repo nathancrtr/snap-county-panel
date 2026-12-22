@@ -1,0 +1,276 @@
+[
+ {
+  "file": "2025-03_STAT0325.pdf",
+  "unit": "Autauga",
+  "month": "2025-03",
+  "measure": "households",
+  "value": 2677,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2023-02_STAT0223.pdf",
+  "unit": "Winston",
+  "month": "2023-02",
+  "measure": "persons_pa",
+  "value": 372,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2023-07_STAT0723.pdf",
+  "unit": "Butler",
+  "month": "2023-07",
+  "measure": "benefits_usd",
+  "value": 851977,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2024-05_STAT0524.pdf",
+  "unit": "Walker",
+  "month": "2024-05",
+  "measure": "persons_non_pa",
+  "value": 7727,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2024-12_STAT1224-2.pdf",
+  "unit": "Randolph",
+  "month": "2024-12",
+  "measure": "persons_pa",
+  "value": 463,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-11_STAT1125.pdf",
+  "unit": "Monroe",
+  "month": "2025-11",
+  "measure": "persons_non_pa",
+  "value": 2254,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2026-05_STAT0526.pdf",
+  "unit": "Lawrence",
+  "month": "2026-05",
+  "measure": "persons",
+  "value": 4138,
+  "flags": [
+   "series_break"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2024-06_STAT0624.pdf",
+  "unit": "Henry",
+  "month": "2024-06",
+  "measure": "persons_non_pa",
+  "value": 1986,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2023-03_STAT0323.pdf",
+  "unit": "Cleburne",
+  "month": "2023-03",
+  "measure": "persons",
+  "value": 2339,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2025-09_STAT0925.pdf",
+  "unit": "Madison",
+  "month": "2025-09",
+  "measure": "persons_non_pa",
+  "value": 27455,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2024-08_STAT0824.pdf",
+  "unit": "Shelby",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 11324,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2023-09_STAT0923.pdf",
+  "unit": "Coosa",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 728,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2026-03_STAT0326.pdf",
+  "unit": "Talladega",
+  "month": "2026-03",
+  "measure": "households",
+  "value": 4710,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2024-06_STAT0624.pdf",
+  "unit": "Butler",
+  "month": "2024-06",
+  "measure": "households",
+  "value": 1766,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2024-03_STAT0324.pdf",
+  "unit": "Talladega",
+  "month": "2024-03",
+  "measure": "benefits_usd",
+  "value": 2178656,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2023-08_STAT0823.pdf",
+  "unit": "Lee",
+  "month": "2023-08",
+  "measure": "persons_non_pa",
+  "value": 15458,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2025-11_STAT1125.pdf",
+  "unit": "Autauga",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 1360576,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2025-10_STAT1025.pdf",
+  "unit": "Coffee",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 1304636,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2024-08_STAT0824.pdf",
+  "unit": "Elmore",
+  "month": "2024-08",
+  "measure": "benefits_usd",
+  "value": 1602900,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2025-07_STAT0725.pdf",
+  "unit": "Calhoun",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 16460,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2023-01_STAT0123.pdf",
+  "unit": "Dale",
+  "month": "2023-01",
+  "measure": "households",
+  "value": 3968,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2023-11_STAT1123.pdf",
+  "unit": "Mobile",
+  "month": "2023-11",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q022"
+ },
+ {
+  "file": "2025-12_STAT1225.pdf",
+  "unit": "Tuscaloosa",
+  "month": "2025-12",
+  "measure": "persons_pa",
+  "value": 2597,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2024-02_STAT0224.pdf",
+  "unit": "Chilton",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 6655,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2025-10_STAT1025.pdf",
+  "unit": "Limestone",
+  "month": "2025-10",
+  "measure": "persons_pa",
+  "value": 640,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2023-11_STAT1123.pdf",
+  "unit": "Mobile",
+  "month": "2023-11",
+  "measure": "persons_pa",
+  "value": 6522,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "2025-10_STAT1025.pdf",
+  "unit": "Limestone",
+  "month": "2025-10",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q027"
+ }
+]

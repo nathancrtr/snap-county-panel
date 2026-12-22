@@ -1,0 +1,1366 @@
+{
+ "readings": [
+  {
+   "measure": "applications",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Applications Received\", sub-column \"Total\" (= \"SNAP\" + \"LaCAP\" in every row)",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "The column group is headed \"Applications Received\" but the report title is \"SNAP APPLICATIONS PROCESSED\" and the files carry no definition. Counts SNAP and LaCAP applications only, by parish, with region, \"Other/Virtual\" and \"STATE TOTALS\" rows."
+  },
+  {
+   "measure": "applications_snap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Applications Received\", sub-column \"SNAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "The column group is headed \"Applications Received\" but the report title is \"SNAP APPLICATIONS PROCESSED\" and the files carry no definition. "
+  },
+  {
+   "measure": "applications_lacap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Applications Received\", sub-column \"LaCAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "The column group is headed \"Applications Received\" but the report title is \"SNAP APPLICATIONS PROCESSED\" and the files carry no definition. The column is 0 for every parish from June 2026 on and is far below LaCAP certifications in several months (see concerns)."
+  },
+  {
+   "measure": "applications_certified",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Certifications\", sub-column \"Total\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "applications_certified_snap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Certifications\", sub-column \"SNAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "applications_certified_lacap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Certifications\", sub-column \"LaCAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "applications_rejected",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Rejections\", sub-column \"Total\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "applications_rejected_snap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Rejections\", sub-column \"SNAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "applications_rejected_lacap",
+   "files": "fy2025_fs_Apps.pdf, fy2026_FS_Apps.pdf, fy2027_FS_Apps.pdf (same layout in all)",
+   "where": "column group \"Rejections\", sub-column \"LaCAP\"",
+   "month_rule": "Page heading \"SNAP APPLICATIONS PROCESSED\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "Certifications and rejections are counts of decisions dated to the report month, not outcomes of that month's receipts: \"Certifications\"+\"Rejections\" differs from \"Applications Received\" in every month and exceeds it in 12 of 29 (Oct 2024: received 34,927, certified+rejected 41,266), and \"% Certified\"/\"% Rejected\" are shares of certified+rejected."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "fy2025_fs_Part_Reg.pdf, fy2026_FS_Part_Reg.pdf, fy2027_FS_Part_Reg.pdf (same layout in all)",
+   "where": "column \"BENEFITS\" (fifth numeric column), printed in dollars and cents; rounded half up to whole dollars",
+   "month_rule": "Page heading \"REGIONAL SNAP PARTICIPATION REPORT\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Each file is a state fiscal year (fy2025 = July 2024-June 2025, fy2027 so far July-November 2026), two pages a month, newest month first. No other date is printed.",
+   "fit": "exact",
+   "why": "The file does not say \"issued\" or define the column; it is the gross figure beside \"REINSTATED BENEFITS\" and \"BENEFITS MINUS REINSTATED\". \"BENEFITS MINUS REINSTATED\" fits equally well in practice: \"REINSTATED BENEFITS\" is $0.00 in every row of all 29 months, so the two columns are identical (except two Shreveport region-total rows that differ by cents). February 2026 parish figures are misplaced between parishes (see concerns)."
+  },
+  {
+   "measure": "households",
+   "files": "fy2025_fs_Part_Reg.pdf, fy2026_FS_Part_Reg.pdf, fy2027_FS_Part_Reg.pdf (same layout in all)",
+   "where": "column \"TOTAL HH\" (= \"SNAP\" + \"LACAP\" in every row)",
+   "month_rule": "Page heading \"REGIONAL SNAP PARTICIPATION REPORT\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Each file is a state fiscal year (fy2025 = July 2024-June 2025, fy2027 so far July-November 2026), two pages a month, newest month first. No other date is printed.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "households_snap",
+   "files": "fy2025_fs_Part_Reg.pdf, fy2026_FS_Part_Reg.pdf, fy2027_FS_Part_Reg.pdf (same layout in all)",
+   "where": "column \"SNAP\" (first numeric column, households on regular SNAP)",
+   "month_rule": "Page heading \"REGIONAL SNAP PARTICIPATION REPORT\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Each file is a state fiscal year (fy2025 = July 2024-June 2025, fy2027 so far July-November 2026), two pages a month, newest month first. No other date is printed.",
+   "fit": "exact",
+   "why": "The heading is only \"SNAP\"; that it counts households outside LaCAP follows from \"SNAP\" + \"LACAP\" = \"TOTAL HH\" in every row. The totals row for the Other/Virtual group is labelled \"Other/Virtual Totals\" on July-December pages and \"Others Totals\" on January-June pages of fy2025 and fy2026."
+  },
+  {
+   "measure": "households_lacap",
+   "files": "fy2025_fs_Part_Reg.pdf, fy2026_FS_Part_Reg.pdf, fy2027_FS_Part_Reg.pdf (same layout in all)",
+   "where": "column \"LACAP\"",
+   "month_rule": "Page heading \"REGIONAL SNAP PARTICIPATION REPORT\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Each file is a state fiscal year (fy2025 = July 2024-June 2025, fy2027 so far July-November 2026), two pages a month, newest month first. No other date is printed.",
+   "fit": "exact",
+   "why": "The file does not describe LaCAP; the column is the LaCAP part of \"TOTAL HH\"."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all twelve files",
+   "where": "no column or row: the participation report prints \"SNAP\", \"LACAP\", \"TOTAL HH\", \"RECIPIENTS\", \"BENEFITS\", \"REINSTATED BENEFITS\", \"BENEFITS MINUS REINSTATED\"; nothing in any file counts households new to SNAP",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "No file distinguishes first-time households. The nearest printed things count something else: \"Certifications\" in the applications report are approved applications (including people who received before), and the closures report counts cases leaving. Cells are null."
+  },
+  {
+   "measure": "persons",
+   "files": "fy2025_fs_Part_Reg.pdf, fy2026_FS_Part_Reg.pdf, fy2027_FS_Part_Reg.pdf (same layout in all)",
+   "where": "column \"RECIPIENTS\"",
+   "month_rule": "Page heading \"REGIONAL SNAP PARTICIPATION REPORT\" followed by the month, e.g. \"NOVEMBER 2026\"; the question month is that printed month. Each file is a state fiscal year (fy2025 = July 2024-June 2025, fy2027 so far July-November 2026), two pages a month, newest month first. No other date is printed.",
+   "fit": "exact",
+   "why": "\"TOTAL RECIPIENTS\" in the Age files is the same number for every parish and month (all 29 months agree row for row)."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "fy2025_fs_Age.pdf, fy2026_FS_Age.pdf, fy2027_FS_Age.pdf (same layout in all)",
+   "where": "column \"ADULTS\"",
+   "month_rule": "Page heading \"SNAP RECIPIENTS BY CHILDREN AND ADULTS\" followed by the month, e.g. \"November 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": "The file labels only the other column with an age, \"CHILDREN (UNDER AGE 18)\"; \"ADULTS\" is not given an age but is the remainder (\"CHILDREN\" + \"ADULTS\" = \"TOTAL RECIPIENTS\" in every row), i.e. 18 and over."
+  },
+  {
+   "measure": "persons_children",
+   "files": "fy2025_fs_Age.pdf, fy2026_FS_Age.pdf, fy2027_FS_Age.pdf (same layout in all)",
+   "where": "column \"CHILDREN (UNDER AGE 18)\"",
+   "month_rule": "Page heading \"SNAP RECIPIENTS BY CHILDREN AND ADULTS\" followed by the month, e.g. \"November 2026\"; the question month is that printed month. Fiscal-year files, two pages a month, newest first.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_abawd_work_requirement",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_age_requirement",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual does not meet Age Requirement\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_application_withdrawal",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Application Withdrawal\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "A heading-style row of its own between \"Sanction Reasons Total\" and \"Other Reasons Total\", with no components; 0 on all 29 pages. \"Failure due to Voluntary Withdrawal\" (under Other Eligibility) is a different row and is closures_voluntary_withdrawal."
+  },
+  {
+   "measure": "closures_benefits_in_another_case",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual is Receiving Benefits in Another Case\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_case_name_deceased",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Case Name Deceased\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_client_request",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Client Request\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Equal to \"Other Reasons Total\" on every page."
+  },
+  {
+   "measure": "closures_earned_income_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Earned Income Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Heading row \"Earned Income Total\"; its only component is \"Failed Net Income Test\" and the two are equal on every page, so the \"earned income\" total is really the net-income-test count."
+  },
+  {
+   "measure": "closures_et_sanction",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failure due to E&T Sanction\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_failed_citizenship",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed Citizenship Requirement\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_failed_gross_income_test",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed Gross Income Test\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Equal to \"Unearned Income Total\" on every page."
+  },
+  {
+   "measure": "closures_failed_interview",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed to complete interview\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_failed_net_income_test",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed Net Income Test\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Equal to \"Earned Income Total\" on every page."
+  },
+  {
+   "measure": "closures_failed_redetermination",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failure to complete redet\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Printed as \"redet\"."
+  },
+  {
+   "measure": "closures_failed_residency",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed Residency Requirement\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_failed_resource_test",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed Resource Test\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "0 on 27 pages, then 27 and 24 on the last two (effective November and December 2026)."
+  },
+  {
+   "measure": "closures_failed_resource_transfer",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed due to Resource Transfer\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_failed_simplified_report",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failure to complete SR\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The table says only \"SR\"; the one place the files expand on it is the red footnote on the August 2026 report, \"*August REDETS & SRs were extended one month due to Tropical Storm Arthur*\". The midpoint/simplified-report meaning is the definition's, not the file's."
+  },
+  {
+   "measure": "closures_failed_to_provide_information",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed to Provide required information within specific timeframe\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_incarcerated",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failed due to Incarcerated Applicant\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_ipv_disqualified",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Disqualified due to an IPV\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_lacap_not_one_person",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Not a One Person Household Ineligible for LaCAP\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_no_eligible_children",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"No Eligible Children\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_not_purchase_prepare_together",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual does not Purchase and Prepare Meals Together\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_not_receiving_ssi",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual is Not receiving SSI\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The row is printed as 0 with 0.00% on all 29 pages (effective August 2024-December 2026), so the label matches but the row may simply not be populated."
+  },
+  {
+   "measure": "closures_other_eligibility_other",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Other\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Row \"Other\" inside the \"Other Eligibility Total\" block (not \"Other Reasons Total\"). Its level jumps from 30-82 a month in the fy2025 file to 800-9,500 in the fy2026 and fy2027 files while \"Individual does not meet Program Requirement\" drops by about the same amount (see concerns)."
+  },
+  {
+   "measure": "closures_other_eligibility_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Other Eligibility Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Heading row \"Other Eligibility Total\", the sum of the 17 rows beneath it on every page."
+  },
+  {
+   "measure": "closures_other_reasons_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Other Reasons Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Heading row \"Other Reasons Total\"; its only component is \"Client Request\" and the two are equal on every page."
+  },
+  {
+   "measure": "closures_out_of_home",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual is Out of Home\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_procedural_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Procedural Reasons Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_program_requirement",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Individual does not meet Program Requirement\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Level drops from 880-2,500 a month in the fy2025 file to 2-300 in the fy2026 and fy2027 files while \"Other\" rises by about the same amount; the row does not hold the same content across files (see concerns)."
+  },
+  {
+   "measure": "closures_qc_noncooperation",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failure due to non cooperation with Quality Control\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "closures_sanction_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Sanction Reasons Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Heading row; sum of the three rows beneath it. On the two May Report pages a fourth label, \"Failure to comply with SIEVS\", is printed under it with no number."
+  },
+  {
+   "measure": "closures_sievs_noncompliance",
+   "files": "fy2025_fs_Closures.pdf p.2 (\"May Report - Closures Effective JUNE 2025\") and fy2026_FS_Closures.pdf p.2 (\"May Report - Closures Effective JUNE 2026\")",
+   "where": "row label \"Failure to comply with SIEVS\" under \"Sanction Reasons Total\", with the \"TOTAL\" and \"PERCENTAGE OF TOTAL\" cells blank",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "none",
+   "why": "The label is printed on these two pages only and carries no number; \"Sanction Reasons Total\" on both pages equals the three numbered rows (9 = 0+8+1; 7 = 0+7+0), so nothing is hidden in it."
+  },
+  {
+   "measure": "closures_sievs_noncompliance",
+   "files": "all other closures pages (27 of 29, including all of fy2027_FS_Closures.pdf)",
+   "where": "no row: the sanction block lists only \"Failure due to E&T Sanction\", \"Failure due to non cooperation with Quality Control\", \"Fail to register for Work - HiRE\"",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "none",
+   "why": "The reason is not listed at all on these pages."
+  },
+  {
+   "measure": "closures_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"State Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "First row of the table, \"State Total\"; it equals the sum of the six group totals plus \"Application Withdrawal\" on every page. Statewide only: the closures files have no parish rows."
+  },
+  {
+   "measure": "closures_unearned_income_total",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Unearned Income Total\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Heading row \"Unearned Income Total\" = \"Failed Gross Income Test\" + \"Individual is Not receiving SSI\"; the SSI row is 0 on every page, so it equals the gross-income-test count."
+  },
+  {
+   "measure": "closures_voluntary_withdrawal",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Failure due to Voluntary Withdrawal\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "Under \"Other Eligibility Total\". Distinct from the heading row \"Application Withdrawal\"."
+  },
+  {
+   "measure": "closures_work_registration",
+   "files": "fy2025_fs_Closures.pdf, fy2026_FS_Closures.pdf, fy2027_FS_Closures.pdf (same layout in all)",
+   "where": "row \"Fail to register for Work - HiRE\", column \"TOTAL\" (the \"PERCENTAGE OF TOTAL\" column beside it is its share of \"State Total\")",
+   "month_rule": "Each page is headed \"SNAP - Cases Closed by Reason\" and e.g. \"November Report - Closures Effective DECEMBER 2026\": two months, the report month and the month the closures take effect, always one month later. The question month is the EFFECTIVE month (fy2025 file = effective August 2024-July 2025, fy2026 = August 2025-July 2026, fy2027 = August-December 2026), not the report month, and not the fiscal year in the file name: the \"June Report\" in each file is effective July of the next fiscal year.",
+   "fit": "exact",
+   "why": "The file says \"HiRE\" but does not name the Louisiana Workforce Commission."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 10862,
+   "where": "fy2027_FS_Closures.pdf p.4 (page headed \"August Report - Closures Effective SEPTEMBER 2026\"), row \"State Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q002",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Failed due to Resource Transfer\", column \"TOTAL\""
+  },
+  {
+   "id": "q003",
+   "value": 512,
+   "where": "fy2027_FS_Closures.pdf p.1 (page headed \"November Report - Closures Effective DECEMBER 2026\"), row \"Unearned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q004",
+   "value": 5641,
+   "where": "fy2025_fs_Part_Reg.pdf p.6 (page headed \"APRIL 2025\"), row \"STATE TOTALS\", column \"LACAP\""
+  },
+  {
+   "id": "q005",
+   "value": 6248,
+   "where": "fy2027_FS_Closures.pdf p.5 (page headed \"July Report - Closures Effective AUGUST 2026\"), row \"Failure to complete redet\", column \"TOTAL\""
+  },
+  {
+   "id": "q006",
+   "value": 9,
+   "where": "fy2025_fs_Closures.pdf p.6 (page headed \"January Report - Closures Effective FEBRUARY 2025\"), row \"Not a One Person Household Ineligible for LaCAP\", column \"TOTAL\""
+  },
+  {
+   "id": "q007",
+   "value": 552,
+   "where": "fy2025_fs_Closures.pdf p.5 (page headed \"February Report - Closures Effective MARCH 2025\"), row \"Case Name Deceased\", column \"TOTAL\""
+  },
+  {
+   "id": "q008",
+   "value": 31,
+   "where": "fy2026_FS_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2026\"), row \"Failed due to Incarcerated Applicant\", column \"TOTAL\""
+  },
+  {
+   "id": "q009",
+   "value": 894,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Failed Residency Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q010",
+   "value": 5287,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"Failure to complete SR\", column \"TOTAL\""
+  },
+  {
+   "id": "q011",
+   "value": 1758,
+   "where": "fy2025_fs_Apps.pdf p.11 (page headed \"JANUARY 2025\"), row \"East Baton Rouge\", column \"Certifications\" > \"Total\""
+  },
+  {
+   "id": "q012",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.4 (page headed \"August Report - Closures Effective SEPTEMBER 2026\"), row \"Failure due to E&T Sanction\", column \"TOTAL\""
+  },
+  {
+   "id": "q013",
+   "value": 937,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Failed to complete interview\", column \"TOTAL\""
+  },
+  {
+   "id": "q014",
+   "value": 27,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Failed Resource Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q015",
+   "value": 39,
+   "where": "fy2025_fs_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2025\"), row \"Individual is Out of Home\", column \"TOTAL\""
+  },
+  {
+   "id": "q016",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2025\"), row \"Disqualified due to an IPV\", column \"TOTAL\""
+  },
+  {
+   "id": "q017",
+   "value": 566,
+   "where": "fy2027_FS_Closures.pdf p.4 (page headed \"August Report - Closures Effective SEPTEMBER 2026\"), row \"Other Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q018",
+   "value": 8126,
+   "where": "fy2025_fs_Closures.pdf p.6 (page headed \"January Report - Closures Effective FEBRUARY 2025\"), row \"Failure to complete redet\", column \"TOTAL\""
+  },
+  {
+   "id": "q019",
+   "value": 959314,
+   "where": "fy2025_fs_Part_Reg.pdf p.24 (page headed \"JULY 2024\"), row \"Concordia\", column \"BENEFITS\"; printed $959,314.00"
+  },
+  {
+   "id": "q020",
+   "value": 2493,
+   "where": "fy2026_FS_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2026\"), row \"Failure to complete SR\", column \"TOTAL\""
+  },
+  {
+   "id": "q021",
+   "value": null,
+   "where": "fy2027_FS_Part_Reg.pdf prints no first-time-household column or row; no file in source/ has one, so there is nothing to read for \"Grant\" 2026-09"
+  },
+  {
+   "id": "q022",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.3 (page headed \"September Report - Closures Effective OCTOBER 2026\"), row \"No Eligible Children\", column \"TOTAL\""
+  },
+  {
+   "id": "q023",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.8 (page headed \"November Report - Closures Effective DECEMBER 2024\"), row \"Disqualified due to an IPV\", column \"TOTAL\""
+  },
+  {
+   "id": "q024",
+   "value": 2,
+   "where": "fy2027_FS_Closures.pdf p.1 (page headed \"November Report - Closures Effective DECEMBER 2026\"), row \"Fail to register for Work - HiRE\", column \"TOTAL\""
+  },
+  {
+   "id": "q025",
+   "value": 22,
+   "where": "fy2026_FS_Apps.pdf p.9 (page headed \"FEBRUARY 2026\"), row \"Iberia\", column \"Applications Received\" > \"LaCAP\""
+  },
+  {
+   "id": "q026",
+   "value": 34,
+   "where": "fy2027_FS_Part_Reg.pdf p.2 (page headed \"NOVEMBER 2026\"), row \"Lincoln\", column \"LACAP\""
+  },
+  {
+   "id": "q027",
+   "value": 8779,
+   "where": "fy2025_fs_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2025\"), row \"Failed to Provide required information within specific timeframe\", column \"TOTAL\""
+  },
+  {
+   "id": "q028",
+   "value": 282,
+   "where": "fy2026_FS_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2026\"), row \"Failed Residency Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q029",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2025\"), row \"Individual does not meet Age Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q030",
+   "value": 1199,
+   "where": "fy2026_FS_Part_Reg.pdf p.4 (page headed \"MAY 2026\"), row \"Bienville\", column \"SNAP\""
+  },
+  {
+   "id": "q031",
+   "value": 26,
+   "where": "fy2025_fs_Apps.pdf p.11 (page headed \"JANUARY 2025\"), row \"Lafayette\", column \"Applications Received\" > \"LaCAP\""
+  },
+  {
+   "id": "q032",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2024\"), row \"Failure due to E&T Sanction\", column \"TOTAL\""
+  },
+  {
+   "id": "q033",
+   "value": 9,
+   "where": "fy2025_fs_Apps.pdf p.7 (page headed \"MARCH 2025\"), row \"East Baton Rouge\", column \"Rejections\" > \"LaCAP\""
+  },
+  {
+   "id": "q034",
+   "value": 910,
+   "where": "fy2025_fs_Apps.pdf p.13 (page headed \"DECEMBER 2024\"), row \"St. Tammany\", column \"Applications Received\" > \"Total\""
+  },
+  {
+   "id": "q035",
+   "value": 356565,
+   "where": "fy2026_FS_Part_Reg.pdf p.24 (page headed \"JULY 2025\"), row \"Lasalle\", column \"BENEFITS\"; printed $356,565.00"
+  },
+  {
+   "id": "q036",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2024\"), row \"Failed Resource Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q037",
+   "value": 2,
+   "where": "fy2027_FS_Closures.pdf p.3 (page headed \"September Report - Closures Effective OCTOBER 2026\"), row \"Failure due to non cooperation with Quality Control\", column \"TOTAL\""
+  },
+  {
+   "id": "q038",
+   "value": 2,
+   "where": "fy2025_fs_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2024\"), row \"Fail to register for Work - HiRE\", column \"TOTAL\""
+  },
+  {
+   "id": "q039",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week\", column \"TOTAL\""
+  },
+  {
+   "id": "q040",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Individual is Receiving Benefits in Another Case\", column \"TOTAL\""
+  },
+  {
+   "id": "q041",
+   "value": 559,
+   "where": "fy2025_fs_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2024\"), row \"Client Request\", column \"TOTAL\""
+  },
+  {
+   "id": "q042",
+   "value": 4019,
+   "where": "fy2027_FS_Closures.pdf p.5 (page headed \"July Report - Closures Effective AUGUST 2026\"), row \"Other\", column \"TOTAL\""
+  },
+  {
+   "id": "q043",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.5 (page headed \"February Report - Closures Effective MARCH 2026\"), row \"Failure due to E&T Sanction\", column \"TOTAL\""
+  },
+  {
+   "id": "q044",
+   "value": 1357,
+   "where": "fy2025_fs_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2025\"), row \"Failed Net Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q045",
+   "value": 995,
+   "where": "fy2027_FS_Age.pdf p.3 (page headed \"October 2026\"), row \"Plaquemines\", column \"ADULTS\""
+  },
+  {
+   "id": "q046",
+   "value": 2,
+   "where": "fy2026_FS_Apps.pdf p.6 (page headed \"APRIL 2026\"), row \"Concordia\", column \"Certifications\" > \"LaCAP\""
+  },
+  {
+   "id": "q047",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2025\"), row \"Failed Resource Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q048",
+   "value": 51,
+   "where": "fy2026_FS_Apps.pdf p.18 (page headed \"OCTOBER 2025\"), row \"Catahoula\", column \"Applications Received\" > \"SNAP\""
+  },
+  {
+   "id": "q049",
+   "value": 1,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Failure due to Voluntary Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q050",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2024\"), row \"Individual does not meet Age Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q051",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2026\"), row \"ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week\", column \"TOTAL\""
+  },
+  {
+   "id": "q052",
+   "value": 536,
+   "where": "fy2026_FS_Apps.pdf p.9 (page headed \"FEBRUARY 2026\"), row \"Lafourche\", column \"Applications Received\" > \"SNAP\""
+  },
+  {
+   "id": "q053",
+   "value": 4016,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Other Eligibility Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q054",
+   "value": 1485,
+   "where": "fy2025_fs_Part_Reg.pdf p.2 (page headed \"JUNE 2025\"), row \"Bienville\", column \"TOTAL HH\""
+  },
+  {
+   "id": "q055",
+   "value": 190,
+   "where": "fy2025_fs_Part_Reg.pdf p.24 (page headed \"JULY 2024\"), row \"Other/Virtual Totals\", column \"SNAP\""
+  },
+  {
+   "id": "q056",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2026\"), row \"Disqualified due to an IPV\", column \"TOTAL\""
+  },
+  {
+   "id": "q057",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Individual does not Purchase and Prepare Meals Together\", column \"TOTAL\""
+  },
+  {
+   "id": "q058",
+   "value": 1743,
+   "where": "fy2025_fs_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2025\"), row \"Individual does not meet Program Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q059",
+   "value": 12,
+   "where": "fy2026_FS_Apps.pdf p.12 (page headed \"JANUARY 2026\"), row \"Calcasieu\", column \"Certifications\" > \"LaCAP\"; January 2026 page has misplaced rows for other parishes (see concerns), this row is in line with its own neighbours"
+  },
+  {
+   "id": "q060",
+   "value": 537,
+   "where": "fy2026_FS_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2026\"), row \"Client Request\", column \"TOTAL\""
+  },
+  {
+   "id": "q061",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2024\"), row \"Individual does not Purchase and Prepare Meals Together\", column \"TOTAL\""
+  },
+  {
+   "id": "q062",
+   "value": 7,
+   "where": "fy2026_FS_Apps.pdf p.22 (page headed \"AUGUST 2025\"), row \"Rapides\", column \"Applications Received\" > \"LaCAP\""
+  },
+  {
+   "id": "q063",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2025\"), row \"No Eligible Children\", column \"TOTAL\""
+  },
+  {
+   "id": "q064",
+   "value": 1091,
+   "where": "fy2025_fs_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2024\"), row \"Individual does not meet Program Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q065",
+   "value": 532,
+   "where": "fy2025_fs_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2025\"), row \"Failed Gross Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q066",
+   "value": 179,
+   "where": "fy2026_FS_Apps.pdf p.9 (page headed \"FEBRUARY 2026\"), row \"Lafourche\", column \"Certifications\" > \"Total\""
+  },
+  {
+   "id": "q067",
+   "value": 1112,
+   "where": "fy2026_FS_Apps.pdf p.24 (page headed \"JULY 2025\"), row \"Rapides\", column \"Applications Received\" > \"Total\""
+  },
+  {
+   "id": "q068",
+   "value": 1220,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Failed Net Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q069",
+   "value": 3,
+   "where": "fy2026_FS_Apps.pdf p.9 (page headed \"FEBRUARY 2026\"), row \"Ascension\", column \"Rejections\" > \"LaCAP\""
+  },
+  {
+   "id": "q070",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Individual does not meet Age Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q071",
+   "value": 639,
+   "where": "fy2025_fs_Apps.pdf p.10 (page headed \"FEBRUARY 2025\"), row \"Bossier\", column \"Applications Received\" > \"SNAP\""
+  },
+  {
+   "id": "q072",
+   "value": 78,
+   "where": "fy2025_fs_Apps.pdf p.18 (page headed \"OCTOBER 2024\"), row \"Bienville\", column \"Certifications\" > \"SNAP\""
+  },
+  {
+   "id": "q073",
+   "value": 1309,
+   "where": "fy2025_fs_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2024\"), row \"Earned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q074",
+   "value": 2,
+   "where": "fy2026_FS_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2026\"), row \"Failure due to Voluntary Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q075",
+   "value": 16798,
+   "where": "fy2025_fs_Part_Reg.pdf p.10 (page headed \"FEBRUARY 2025\"), row \"Bossier\", column \"RECIPIENTS\""
+  },
+  {
+   "id": "q076",
+   "value": 3,
+   "where": "fy2025_fs_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2025\"), row \"Sanction Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q077",
+   "value": 4023,
+   "where": "fy2025_fs_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2024\"), row \"Failure to complete SR\", column \"TOTAL\""
+  },
+  {
+   "id": "q078",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Application Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q079",
+   "value": 13,
+   "where": "fy2026_FS_Apps.pdf p.11 (page headed \"JANUARY 2026\"), row \"Terrebonne\", column \"Certifications\" > \"SNAP\"; CAUTION: this row sits in the block of January 2026 rows that carry another parish's figures (see concerns); value is as printed"
+  },
+  {
+   "id": "q080",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.8 (page headed \"November Report - Closures Effective DECEMBER 2024\"), row \"Individual is Receiving Benefits in Another Case\", column \"TOTAL\""
+  },
+  {
+   "id": "q081",
+   "value": 4662,
+   "where": "fy2026_FS_Age.pdf p.11 (page headed \"January 2026\"), row \"Vermilion\", column \"CHILDREN (UNDER AGE 18)\""
+  },
+  {
+   "id": "q082",
+   "value": 98,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Individual does not meet Program Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q083",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2026\"), row \"Failed Citizenship Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q084",
+   "value": 1135,
+   "where": "fy2025_fs_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2025\"), row \"Failed Net Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q085",
+   "value": 528,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Unearned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q086",
+   "value": 668,
+   "where": "fy2026_FS_Apps.pdf p.8 (page headed \"MARCH 2026\"), row \"Bossier\", column \"Applications Received\" > \"Total\""
+  },
+  {
+   "id": "q087",
+   "value": 18715,
+   "where": "fy2025_fs_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2024\"), row \"Procedural Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q088",
+   "value": 2,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"Fail to register for Work - HiRE\", column \"TOTAL\""
+  },
+  {
+   "id": "q089",
+   "value": 17466,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"Procedural Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q090",
+   "value": 3521,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Other Eligibility Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q091",
+   "value": 618,
+   "where": "fy2025_fs_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2025\"), row \"Other Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q092",
+   "value": 829,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Earned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q093",
+   "value": 6780,
+   "where": "fy2025_fs_Age.pdf p.3 (page headed \"May 2025\"), row \"Washington\", column \"ADULTS\""
+  },
+  {
+   "id": "q094",
+   "value": 426,
+   "where": "fy2026_FS_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2026\"), row \"Failed Gross Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q095",
+   "value": null,
+   "where": "fy2025_fs_Closures.pdf prints no first-time-household column or row; no file in source/ has one, so there is nothing to read for \"STATE TOTALS\" 2024-12"
+  },
+  {
+   "id": "q096",
+   "value": 2,
+   "where": "fy2026_FS_Apps.pdf p.18 (page headed \"OCTOBER 2025\"), row \"Grant\", column \"Rejections\" > \"LaCAP\""
+  },
+  {
+   "id": "q097",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.1 (page headed \"November Report - Closures Effective DECEMBER 2026\"), row \"Individual is Not receiving SSI\", column \"TOTAL\""
+  },
+  {
+   "id": "q098",
+   "value": 1247,
+   "where": "fy2025_fs_Part_Reg.pdf p.14 (page headed \"DECEMBER 2024\"), row \"West Carroll\", column \"TOTAL HH\""
+  },
+  {
+   "id": "q099",
+   "value": 532,
+   "where": "fy2025_fs_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2025\"), row \"Unearned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q100",
+   "value": 4054,
+   "where": "fy2026_FS_Age.pdf p.9 (page headed \"February 2026\"), row \"Washington\", column \"CHILDREN (UNDER AGE 18)\""
+  },
+  {
+   "id": "q101",
+   "value": 1994,
+   "where": "fy2026_FS_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2026\"), row \"Other\", column \"TOTAL\""
+  },
+  {
+   "id": "q102",
+   "value": 112,
+   "where": "fy2025_fs_Apps.pdf p.12 (page headed \"JANUARY 2025\"), row \"Webster\", column \"Rejections\" > \"Total\""
+  },
+  {
+   "id": "q103",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2025\"), row \"ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week\", column \"TOTAL\""
+  },
+  {
+   "id": "q104",
+   "value": 856,
+   "where": "fy2026_FS_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2025\"), row \"Earned Income Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q105",
+   "value": 8,
+   "where": "fy2027_FS_Closures.pdf p.1 (page headed \"November Report - Closures Effective DECEMBER 2026\"), row \"Sanction Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q106",
+   "value": 26,
+   "where": "fy2026_FS_Apps.pdf p.14 (page headed \"DECEMBER 2025\"), row \"Claiborne\", column \"Rejections\" > \"Total\""
+  },
+  {
+   "id": "q107",
+   "value": 0,
+   "where": "fy2027_FS_Closures.pdf p.2 (page headed \"October Report - Closures Effective NOVEMBER 2026\"), row \"Failed due to Resource Transfer\", column \"TOTAL\""
+  },
+  {
+   "id": "q108",
+   "value": 902,
+   "where": "fy2027_FS_Closures.pdf p.5 (page headed \"July Report - Closures Effective AUGUST 2026\"), row \"Failed to complete interview\", column \"TOTAL\""
+  },
+  {
+   "id": "q109",
+   "value": 7,
+   "where": "fy2025_fs_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2025\"), row \"Failure due to non cooperation with Quality Control\", column \"TOTAL\""
+  },
+  {
+   "id": "q110",
+   "value": 169,
+   "where": "fy2025_fs_Closures.pdf p.4 (page headed \"March Report - Closures Effective APRIL 2025\"), row \"Failed Residency Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q111",
+   "value": 1922,
+   "where": "fy2025_fs_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2024\"), row \"Other Eligibility Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q112",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2025\"), row \"Application Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q113",
+   "value": 8,
+   "where": "fy2026_FS_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2025\"), row \"Sanction Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q114",
+   "value": 36,
+   "where": "fy2027_FS_Closures.pdf p.1 (page headed \"November Report - Closures Effective DECEMBER 2026\"), row \"Individual is Out of Home\", column \"TOTAL\""
+  },
+  {
+   "id": "q115",
+   "value": 373,
+   "where": "fy2025_fs_Apps.pdf p.5 (page headed \"APRIL 2025\"), row \"Livingston\", column \"Rejections\" > \"SNAP\""
+  },
+  {
+   "id": "q116",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"Individual is Receiving Benefits in Another Case\", column \"TOTAL\""
+  },
+  {
+   "id": "q117",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2025\"), row \"Individual is Not receiving SSI\", column \"TOTAL\""
+  },
+  {
+   "id": "q118",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2025\"), row \"Individual does not Purchase and Prepare Meals Together\", column \"TOTAL\""
+  },
+  {
+   "id": "q119",
+   "value": 14,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Not a One Person Household Ineligible for LaCAP\", column \"TOTAL\""
+  },
+  {
+   "id": "q120",
+   "value": 14,
+   "where": "fy2026_FS_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2025\"), row \"Not a One Person Household Ineligible for LaCAP\", column \"TOTAL\""
+  },
+  {
+   "id": "q121",
+   "value": 4024,
+   "where": "fy2026_FS_Part_Reg.pdf p.24 (page headed \"JULY 2025\"), row \"Allen\", column \"RECIPIENTS\""
+  },
+  {
+   "id": "q122",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.5 (page headed \"February Report - Closures Effective MARCH 2025\"), row \"No Eligible Children\", column \"TOTAL\""
+  },
+  {
+   "id": "q123",
+   "value": 465,
+   "where": "fy2026_FS_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2026\"), row \"Failed Gross Income Test\", column \"TOTAL\""
+  },
+  {
+   "id": "q124",
+   "value": 8177,
+   "where": "fy2027_FS_Closures.pdf p.3 (page headed \"September Report - Closures Effective OCTOBER 2026\"), row \"Failed to Provide required information within specific timeframe\", column \"TOTAL\""
+  },
+  {
+   "id": "q125",
+   "value": 456,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Case Name Deceased\", column \"TOTAL\""
+  },
+  {
+   "id": "q126",
+   "value": 4,
+   "where": "fy2025_fs_Closures.pdf p.5 (page headed \"February Report - Closures Effective MARCH 2025\"), row \"Failure due to non cooperation with Quality Control\", column \"TOTAL\""
+  },
+  {
+   "id": "q127",
+   "value": 820772,
+   "where": "fy2027_FS_Part_Reg.pdf p.10 (page headed \"JULY 2026\"), row \"Vernon\", column \"BENEFITS\"; printed $820,772.42"
+  },
+  {
+   "id": "q128",
+   "value": 2329,
+   "where": "fy2026_FS_Part_Reg.pdf p.10 (page headed \"FEBRUARY 2026\"), row \"Beauregard\", column \"TOTAL HH\""
+  },
+  {
+   "id": "q129",
+   "value": 17713,
+   "where": "fy2026_FS_Closures.pdf p.2 (page headed \"May Report - Closures Effective JUNE 2026\"), row \"Procedural Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q130",
+   "value": 1569,
+   "where": "fy2025_fs_Age.pdf p.20 (page headed \"September 2024\"), row \"Winn\", column \"ADULTS\""
+  },
+  {
+   "id": "q131",
+   "value": 61,
+   "where": "fy2026_FS_Apps.pdf p.3 (page headed \"MAY 2026\"), row \"St. James\", column \"Rejections\" > \"SNAP\""
+  },
+  {
+   "id": "q132",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2025\"), row \"Failed Citizenship Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q133",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.8 (page headed \"November Report - Closures Effective DECEMBER 2024\"), row \"Failed Citizenship Requirement\", column \"TOTAL\""
+  },
+  {
+   "id": "q134",
+   "value": 15,
+   "where": "fy2026_FS_Closures.pdf p.5 (page headed \"February Report - Closures Effective MARCH 2026\"), row \"Failed due to Incarcerated Applicant\", column \"TOTAL\""
+  },
+  {
+   "id": "q135",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.6 (page headed \"January Report - Closures Effective FEBRUARY 2025\"), row \"Failure due to Voluntary Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q136",
+   "value": 241,
+   "where": "fy2025_fs_Closures.pdf p.10 (page headed \"September Report - Closures Effective OCTOBER 2024\"), row \"Failed to complete interview\", column \"TOTAL\""
+  },
+  {
+   "id": "q137",
+   "value": 37429,
+   "where": "fy2025_fs_Age.pdf p.11 (page headed \"January 2025\"), row \"East Baton Rouge\", column \"CHILDREN (UNDER AGE 18)\""
+  },
+  {
+   "id": "q138",
+   "value": 575,
+   "where": "fy2026_FS_Part_Reg.pdf p.22 (page headed \"AUGUST 2025\"), row \"Tensas\", column \"SNAP\""
+  },
+  {
+   "id": "q139",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.7 (page headed \"December Report - Closures Effective JANUARY 2025\"), row \"Failed due to Resource Transfer\", column \"TOTAL\""
+  },
+  {
+   "id": "q140",
+   "value": 559,
+   "where": "fy2025_fs_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2024\"), row \"Other Reasons Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q141",
+   "value": 1059,
+   "where": "fy2026_FS_Apps.pdf p.6 (page headed \"APRIL 2026\"), row \"Caddo\", column \"Rejections\" > \"Total\""
+  },
+  {
+   "id": "q142",
+   "value": 8193,
+   "where": "fy2025_fs_Closures.pdf p.1 (page headed \"June Report - Closures Effective July 2025\"), row \"Failed to Provide required information within specific timeframe\", column \"TOTAL\""
+  },
+  {
+   "id": "q143",
+   "value": 0,
+   "where": "fy2025_fs_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2024\"), row \"Individual is Not receiving SSI\", column \"TOTAL\""
+  },
+  {
+   "id": "q144",
+   "value": 425,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"Case Name Deceased\", column \"TOTAL\""
+  },
+  {
+   "id": "q145",
+   "value": 650,
+   "where": "fy2025_fs_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2025\"), row \"Client Request\", column \"TOTAL\""
+  },
+  {
+   "id": "q146",
+   "value": 0,
+   "where": "fy2026_FS_Closures.pdf p.3 (page headed \"April Report - Closures Effective MAY 2026\"), row \"Application Withdrawal\", column \"TOTAL\""
+  },
+  {
+   "id": "q147",
+   "value": 54,
+   "where": "fy2025_fs_Closures.pdf p.12 (page headed \"July Report - Closures Effective AUGUST 2024\"), row \"Other\", column \"TOTAL\""
+  },
+  {
+   "id": "q148",
+   "value": 1509,
+   "where": "fy2025_fs_Apps.pdf p.13 (page headed \"DECEMBER 2024\"), row \"Orleans\", column \"Rejections\" > \"SNAP\""
+  },
+  {
+   "id": "q149",
+   "value": 23254,
+   "where": "fy2026_FS_Closures.pdf p.9 (page headed \"October Report - Closures Effective NOVEMBER 2025\"), row \"State Total\", column \"TOTAL\""
+  },
+  {
+   "id": "q150",
+   "value": 231,
+   "where": "fy2026_FS_Apps.pdf p.9 (page headed \"FEBRUARY 2026\"), row \"Livingston\", column \"Certifications\" > \"SNAP\""
+  },
+  {
+   "id": "q151",
+   "value": 54,
+   "where": "fy2026_FS_Apps.pdf p.16 (page headed \"NOVEMBER 2025\"), row \"Concordia\", column \"Certifications\" > \"Total\""
+  },
+  {
+   "id": "q152",
+   "value": 17,
+   "where": "fy2025_fs_Closures.pdf p.6 (page headed \"January Report - Closures Effective FEBRUARY 2025\"), row \"Failed due to Incarcerated Applicant\", column \"TOTAL\""
+  },
+  {
+   "id": "q153",
+   "value": 5890,
+   "where": "fy2026_FS_Closures.pdf p.11 (page headed \"August Report - Closures Effective SEPTEMBER 2025\"), row \"Failure to complete redet\", column \"TOTAL\""
+  },
+  {
+   "id": "q154",
+   "value": 6,
+   "where": "fy2025_fs_Apps.pdf p.7 (page headed \"MARCH 2025\"), row \"St. Tammany\", column \"Certifications\" > \"LaCAP\""
+  },
+  {
+   "id": "q155",
+   "value": 43,
+   "where": "fy2025_fs_Closures.pdf p.6 (page headed \"January Report - Closures Effective FEBRUARY 2025\"), row \"Individual is Out of Home\", column \"TOTAL\""
+  },
+  {
+   "id": "q156",
+   "value": 433,
+   "where": "fy2025_fs_Part_Reg.pdf p.22 (page headed \"AUGUST 2024\"), row \"Caddo\", column \"LACAP\""
+  },
+  {
+   "id": "q157",
+   "value": 2777,
+   "where": "fy2027_FS_Part_Reg.pdf p.6 (page headed \"SEPTEMBER 2026\"), row \"Grant\", column \"RECIPIENTS\""
+  },
+  {
+   "id": "q158",
+   "value": 5502,
+   "where": "fy2025_fs_Closures.pdf p.8 (page headed \"November Report - Closures Effective DECEMBER 2024\"), row \"State Total\", column \"TOTAL\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "February 2026 participation page: the benefits figures of 29 units are each printed against the wrong unit. From Plaquemines to Winn in alphabetical order, each parish shows the amount that belongs to the parish just before it alphabetically; \"Other\" shows Winn's and Plaquemines shows Other's. Household and recipient columns on the same rows are not affected, and the state total is right, but 9 of the 10 region/other totals (all except Lake Charles) are sums of misplaced amounts. Parishes alphabetically before Plaquemines (Acadia-Ouachita) are fine.",
+   "unit": "Plaquemines, Pointe Coupee, Rapides, Red River, Richland, Sabine, the ten St. parishes, Tangipahoa, Tensas, Terrebonne, Union, Vermilion, Vernon, Washington, Webster, West Baton Rouge, West Carroll, West Feliciana, Winn, Other; and the region totals that contain them",
+   "month": "2026-02",
+   "columns": "\"BENEFITS\" and \"BENEFITS MINUS REINSTATED\" (fy2026_FS_Part_Reg.pdf pp.9-10)",
+   "evidence": "Jan / Feb / Mar 2026 benefits: Tensas $175,441 / $4,617,381 / $162,607 with 959 recipients ($4,815 a person; Tangipahoa was $4,758,006 in Jan); Terrebonne $3,258,491 / $168,920 / $3,164,608 (17,424 recipients, $9.69 a person); Red River $297,083 / $3,908,697 / $293,935 (Rapides was $3,999,341 in Jan); Rapides $3,999,341 / $560,867 / $3,816,608; Plaquemines $379,844 / $255 / $372,628; Other $0 / $397,032 / $1,189 with 215 recipients. Every one of the 29 printed amounts is within a few percent of the alphabetically preceding unit's expected amount. Region totals: Monroe $12.36M / $18.95M / $11.83M, Alexandria $8.83M / $5.84M / $8.43M, Thibodaux $11.41M / $7.65M / $11.01M. State total $127,691,339.45 equals the sum of printed rows.",
+   "weight": "high"
+  },
+  {
+   "what": "January 2026 applications page: whole rows are printed against the wrong unit. From Ouachita to Winn in alphabetical order (30 units with Other), each parish row carries the figures of the alphabetically preceding parish; \"Other\" carries Winn's and Ouachita carries Other's. All nine count columns and the percentages move together. State total unaffected; Orleans, Baton Rouge, Covington, Thibodaux, Lafayette, Alexandria, Shreveport, Monroe and Other totals are sums of misplaced rows.",
+   "unit": "Ouachita, Plaquemines, Pointe Coupee, Rapides, Red River, Richland, Sabine, the ten St. parishes, Tangipahoa, Tensas, Terrebonne, Union, Vermilion, Vernon, Washington, Webster, West Baton Rouge, West Carroll, West Feliciana, Winn, Other",
+   "month": "2026-01",
+   "columns": "all \"Applications Received\", \"Certifications\", \"Rejections\" columns (fy2026_FS_Apps.pdf pp.11-12)",
+   "evidence": "\"Applications Received Total\" Dec 2025 / Jan 2026 / Feb 2026: Ouachita 1,289 / 18 / 1,674; Plaquemines 78 / 1,568 / 121; Tensas 25 / 1,069 / 35 (Tangipahoa is normally about 1,000); Terrebonne 576 / 27 / 814; Rapides 716 / 125 / 1,075; Red River 48 / 873 / 69; Union 135 / 610 / 170; Other 24 / 70 / 27. Alexandria region received 1,577 / 1,230 / 2,385. Parishes alphabetically before Ouachita are in line with their neighbours.",
+   "weight": "high"
+  },
+  {
+   "what": "November 2024 applications page: eight parishes are printed with 0 in every column and \"-\" for both percentages, and the state and region totals are simply the sum of the remaining rows, so they are understated. These parishes took about 18% of applications in October and December 2024 and their caseloads were normal in November.",
+   "unit": "Jefferson, Pointe Coupee, Tangipahoa, Ascension, St. Landry, Vermilion, Allen, East Carroll; STATE TOTALS and the Orleans, Baton Rouge, Covington, Thibodaux, Lafayette, Lake Charles and Monroe region totals",
+   "month": "2024-11",
+   "columns": "all \"Applications Received\", \"Certifications\", \"Rejections\" columns (fy2025_fs_Apps.pdf pp.15-16)",
+   "evidence": "\"Applications Received Total\" Oct / Nov / Dec 2024: Jefferson 2,856 / 0 / 2,173; Tangipahoa 1,195 / 0 / 942; St. Landry 713 / 0 / 625; Ascension 642 / 0 / 505; Vermilion 406 / 0 / 305; Allen 187 / 0 / 119; Pointe Coupee 137 / 0 / 111; East Carroll 88 / 0 / 38. Jefferson had 33,247 households that month. State received 34,927 / 23,206 / 27,236; the eight were 17.8% of the state in October and 17.7% in December.",
+   "weight": "high"
+  },
+  {
+   "what": "Closures: the page \"January Report - Closures Effective FEBRUARY 2026\" repeats the page \"November Report - Closures Effective DECEMBER 2025\". 33 of 35 rows are identical, including the State Total and every percentage; only \"Individual does not meet Program Requirement\" and \"Other\" differ, and their sum is the same (2,399). One of the two months is not that month's data; the files do not show which.",
+   "unit": "STATE TOTALS (closures are statewide only)",
+   "month": "2025-12 and 2026-02 (effective months; November and January reports)",
+   "columns": "every row of fy2026_FS_Closures.pdf p.8 and p.6",
+   "evidence": "Both pages: State Total 27,643; Earned Income 680; Unearned Income 339; Other Eligibility 3,589; Residency 591; Case Name Deceased 542; Procedural 22,448 (information 7,938, redet 6,397, interview 1,353, SR 6,760); Sanction 7; Client Request 580. Differences: Program Requirement 2 (Dec) vs 2,336 (Feb); Other 2,397 (Dec) vs 63 (Feb). No other pair of months shares more than one coincident value. Neighbouring months: Jan 2026 29,466, Mar 2026 33,335.",
+   "weight": "high"
+  },
+  {
+   "what": "Closures are dated twice and the usable month is the second one. Each page reads \"<month> Report - Closures Effective <next month>\"; a reader who keys on the report month, or on the fiscal year in the file name, is a month early. Each file's first page (June Report) is effective July of the following fiscal year, and fy2027 closures already run to effective December 2026 while the other three fy2027 reports stop at November 2026.",
+   "unit": "STATE TOTALS",
+   "month": "all 29 closures pages (effective 2024-08 to 2026-12)",
+   "columns": "page heading of the Closures files",
+   "evidence": "fy2025_fs_Closures.pdf p.1 \"June Report - Closures Effective July 2025\", p.12 \"July Report - Closures Effective AUGUST 2024\"; fy2027_FS_Closures.pdf p.1 \"November Report - Closures Effective DECEMBER 2026\". The 29 effective months are consecutive with no gap or repeat in the labels.",
+   "weight": "medium"
+  },
+  {
+   "what": "Closures: \"Individual does not meet Program Requirement\" and \"Other\" (under Other Eligibility) trade levels at the change of file. Through the fy2025 file Program Requirement is the large row and Other the small one; from the first page of the fy2026 file it is the reverse. The cases look reclassified, so neither row is a consistent series, and the February 2026 page reverts to the old pattern.",
+   "unit": "STATE TOTALS",
+   "month": "from 2025-08 (effective), first page of the fy2026 file",
+   "columns": "\"Individual does not meet Program Requirement\"; \"Other\"",
+   "evidence": "Program Requirement effective Aug 2024-Jul 2025: 883 to 2,492 (10,409 in Jan 2025), Jul 2025 = 1,743; then Aug 2025 = 10, Sep 8, Oct 15, Nov 3, Dec 2, Jan 2026 5. \"Other\" Aug 2024-Jul 2025: 30 to 82, Jul 2025 = 63; then Aug 2025 = 2,029, Sep 2,465, Oct 2,657, Nov 2,764. Feb 2026 page: Program Requirement 2,336, Other 63.",
+   "weight": "medium"
+  },
+  {
+   "what": "Closures: procedural closures almost stop in some months and pile up afterwards, so monthly totals are not comparable. Only one of these months is explained in the file (red footnote on the August 2026 report: \"*August REDETS & SRs were extended one month due to Tropical Storm Arthur*\"); effective November-December 2024 and the March 2026 SR figure have no note.",
+   "unit": "STATE TOTALS",
+   "month": "2024-11, 2024-12, 2025-01, 2026-03, 2026-09, 2026-10 (effective)",
+   "columns": "\"State Total\", \"Procedural Reasons Total\", \"Failure to complete redet\", \"Failed to complete interview\", \"Failure to complete SR\"",
+   "evidence": "State Total effective Oct 2024 23,098; Nov 9,535; Dec 5,502; Jan 2025 40,012. \"Failure to complete redet\" 6,654 / 183 / 2 / 10,042; \"Failure to complete SR\" 5,026 / 67 / 0 / 6,066; \"Failed to complete interview\" 241 / 909 / 2 / 1,799. Effective Sep 2026: State Total 10,862 with redet 56 and SR 42, then Oct 2026 30,899 with redet 9,158 and SR 5,718. Effective Mar 2026: SR 123 against 6,760-8,291 in the months around it.",
+   "weight": "medium"
+  },
+  {
+   "what": "Closures: single rows far out of scale with their own other months (possibly batch actions, but unexplained in the files).",
+   "unit": "STATE TOTALS",
+   "month": "2025-01, 2025-08 to 2026-04, 2025-10, 2026-03, 2026-07 (effective)",
+   "columns": "\"Individual does not meet Program Requirement\", \"Other\", \"Failed Residency Requirement\", \"Individual is Out of Home\", \"Failed due to Incarcerated Applicant\"",
+   "evidence": "Program Requirement 10,409 in Jan 2025 (other fy2025 months 883-2,492). \"Other\" 9,537 in Mar 2026 and 7,557 in Jul 2026 (neighbours 810-4,019). Residency 147-245 a month through Jul 2025, then 894 (Aug 2025), 1,196 (Sep), 1,170 (Jan 2026), 2,934 (Mar 2026), 1,641 (Apr 2026), 511 (May 2026), then back to 157-291. Out of Home 426 in Oct 2025 (all other months 20-77). Incarcerated 500 in Oct 2025 (all other months 12-78).",
+   "weight": "medium"
+  },
+  {
+   "what": "Statewide participation level moves that a user should not read as smooth trend: a one-month dip in November 2025 (every parish, -4% to -11% in recipients) that half reverses in December, not matched by benefits or by closures; a one-month bump in September 2026 that coincides with the storm extension noted in the closures file; and a rise in November-December 2024 followed by a fall in January 2025 that mirrors the months when procedural closures stopped. Overall households fall 25% over the files.",
+   "unit": "STATE TOTALS (and every parish, same direction)",
+   "month": "2025-11; 2026-09; 2024-11 to 2025-01",
+   "columns": "\"TOTAL HH\", \"SNAP\", \"RECIPIENTS\", \"BENEFITS\"; Age \"CHILDREN\", \"ADULTS\"",
+   "evidence": "TOTAL HH Oct 2025 387,703; Nov 361,823; Dec 371,568; RECIPIENTS 785,992 / 721,294 / 756,072; BENEFITS $149.4M / $143.8M / $144.1M, so benefits per recipient jump to $199 in Nov 2025 from $190 (range otherwise $182-$196); closures effective Nov 2025 were an ordinary 23,254. TOTAL HH Aug 2026 311,341; Sep 324,244; Oct 311,072 (closures effective Sep 10,862, Oct 30,899). TOTAL HH Oct 2024 413,256; Nov 424,632; Dec 433,314; Jan 2025 412,754. July 2024 418,110 to November 2026 314,527.",
+   "weight": "medium"
+  },
+  {
+   "what": "LaCAP application columns do not behave like a count of applications received. Receipts spike about fourfold in January 2025 and February 2026; LaCAP certifications exceed LaCAP receipts statewide in six months and on most parish rows in January 2026; and receipts fall to 0 in every parish from June 2026 while 4,000-5,000 LaCAP households remain on the participation report.",
+   "unit": "STATE TOTALS and all parishes",
+   "month": "2025-01, 2025-02, 2026-01 to 2026-04, 2026-06 onward",
+   "columns": "\"Applications Received\" > \"LaCAP\"; \"Certifications\" > \"LaCAP\"; \"Rejections\" > \"LaCAP\"",
+   "evidence": "LaCAP received: 148-258 a month in 2024-25, but 839 in Jan 2025 and 816 in Feb 2026. Received vs certified: Feb 2025 285 vs 342; Jan 2026 321 vs 462 (45 parish rows with certified above received); Mar 2026 170 vs 197; Apr 2026 39 vs 104; Jun 2026 0 vs 2; Jul 2026 0 vs 1. Received May 2026 12, then 0 for June-November 2026, with certified 2, 1, 0 and LACAP households 4,995 (Jun 2026) to 4,089 (Nov 2026).",
+   "weight": "medium"
+  },
+  {
+   "what": "Totals that do not equal their parts. Apart from these, every region total equals its parishes, every state total equals the region totals, TOTAL HH = SNAP + LACAP, CHILDREN + ADULTS = TOTAL RECIPIENTS = RECIPIENTS, and every closures subtotal and percentage checks, on all pages.",
+   "unit": "Other, Other/Virtual Totals (printed \"Others Totals\"), STATE TOTALS; Shreveport Region Totals",
+   "month": "2026-01 (applications); 2024-12 and 2025-01 (participation)",
+   "columns": "\"Certifications\" > \"Total\"; \"BENEFITS\" vs \"BENEFITS MINUS REINSTATED\"",
+   "evidence": "Applications Jan 2026: Other certifications SNAP 34 + LaCAP 1 but Total 36; the same extra 1 carries to Others Totals (36) and STATE TOTALS (11,605 + 462 = 12,067, printed 12,068). Participation: Shreveport Region Totals BENEFITS printed $17,739,340.00 (Jan 2025) and $19,294,934.00 (Dec 2024) while the parishes sum to, and BENEFITS MINUS REINSTATED shows, $17,739,340.49 and $19,294,934.07; the state totals $152,618,848.11 and $168,685,894.00 are off by the same cents.",
+   "weight": "low"
+  },
+  {
+   "what": "Closure reasons that are printed but never populated, and one that is printed without a number. Ten reason rows are 0 on every one of 29 pages, \"Application Withdrawal\" is 0 on every page, \"Failed Resource Test\" is 0 for 27 months and then appears, and \"Failure to comply with SIEVS\" is a label with blank cells on two pages and absent elsewhere. A zero here cannot be told from \"not recorded\".",
+   "unit": "STATE TOTALS",
+   "month": "all (effective 2024-08 to 2026-12); SIEVS on effective 2025-06 and 2026-06 only",
+   "columns": "\"Individual is Not receiving SSI\", \"Failed due to Resource Transfer\", \"No Eligible Children\", \"Failed Citizenship Requirement\", \"Individual does not Purchase and Prepare Meals Together\", \"Disqualified due to an IPV\", \"Individual does not meet Age Requirement\", \"Individual is Receiving Benefits in Another Case\", \"ABAWD Individual Failed to Meet Requirements to Work 20 Hrs/Week\", \"Failure due to E&T Sanction\", \"Application Withdrawal\", \"Failed Resource Test\", \"Failure to comply with SIEVS\"",
+   "evidence": "All ten rows and \"Application Withdrawal\": 0 and 0.00% on all 29 pages. \"Failure due to Voluntary Withdrawal\": 0-2. \"Failed Resource Test\": 0 through effective Oct 2026, then 27 (Nov 2026) and 24 (Dec 2026). SIEVS label with no figures on fy2025 p.2 and fy2026 p.2 (both \"May Report\"); Sanction Reasons Total there is 9 and 7, equal to the numbered rows.",
+   "weight": "low"
+  },
+  {
+   "what": "Closure group headings say more than their contents. \"Earned Income Total\" is only \"Failed Net Income Test\" and \"Unearned Income Total\" is in effect only \"Failed Gross Income Test\"; \"Other Reasons Total\" is only \"Client Request\". The income-type labels are not supported by any earned/unearned detail.",
+   "unit": "STATE TOTALS",
+   "month": "all closures pages",
+   "columns": "\"Earned Income Total\", \"Unearned Income Total\", \"Other Reasons Total\"",
+   "evidence": "On all 29 pages Earned Income Total = Failed Net Income Test (e.g. 1,094 = 1,094, effective Dec 2026), Unearned Income Total = Failed Gross Income Test (512 = 512) with \"Individual is Not receiving SSI\" 0, and Other Reasons Total = Client Request (362 = 362).",
+   "weight": "low"
+  },
+  {
+   "what": "\"REINSTATED BENEFITS\" is $0.00 in every row of every month, so \"BENEFITS MINUS REINSTATED\" adds nothing and the reinstated column appears unpopulated. The \"Other\" row carries households but almost no benefits, and three small parishes run at well over the state benefit per recipient in every month.",
+   "unit": "all rows; Other; Cameron, St. Helena, East Feliciana",
+   "month": "all 29 months",
+   "columns": "\"REINSTATED BENEFITS\", \"BENEFITS MINUS REINSTATED\", \"BENEFITS\"",
+   "evidence": "REINSTATED BENEFITS $0.00 in all 2,291 printed rows. Other: 87-244 households a month with BENEFITS of $0 to $2,713 in every month but the misplaced February 2026 figure (e.g. July 2024: 193 households, $291; November 2026: 91 households, $165). Median BENEFITS per recipient: state about $186; Cameron $421, St. Helena $321, East Feliciana $311; every other parish $166-$204.",
+   "weight": "low"
+  },
+  {
+   "what": "Percentages printed as \"-\" on rows that have counts, and row labels that change within a file.",
+   "unit": "Pointe Coupee, Beauregard, Franklin; Other/Virtual Totals",
+   "month": "2024-07 (percentages); January-June pages of fy2025 and fy2026 (label)",
+   "columns": "\"% Certified\", \"% Rejected\"; row label of the Other/Virtual total",
+   "evidence": "July 2024 applications: Pointe Coupee certified 83, rejected 92; Beauregard 125 and 148; Franklin 121 and 100, each with \"-\" in both percentage columns (the same parishes have percentages in August 2024). Participation reports label the row \"Other/Virtual Totals\" on July-December pages and \"Others Totals\" on January-June pages of fy2025 and fy2026; the Age reports use \"Others Totals\" throughout; applications reports use \"Other/Virtual Totals\" throughout.",
+   "weight": "low"
+  },
+  {
+   "what": "Coverage: the fy2027 files are a part year (July-November 2026; closures effective August-December 2026). No parish, region or month is missing from any file: 64 parishes, 9 regions, Other, Virtual 1-3 (always 0) on every monthly page, 29 consecutive months in each report. Closures have no parish detail at all.",
+   "unit": "all",
+   "month": "2026-07 to 2026-11 (2026-12 for closures)",
+   "columns": "all",
+   "evidence": "fy2025 and fy2026 Part_Reg/Apps/Age: 24 pages, 12 months each; fy2027: 10 pages, 5 months. Closures: 12, 12 and 5 pages. 79 rows per month in each parish report.",
+   "weight": "low"
+  }
+ ]
+}

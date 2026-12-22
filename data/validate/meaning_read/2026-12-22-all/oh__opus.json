@@ -1,0 +1,343 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "Page 3 'Summary Data', row 'SNAP', column 'Total Monthly Issuance' (statewide only)",
+   "month_rule": "The month in the file name equals the month printed on the cover and page foot, and the question's month equals it. Key Terms call it 'the reporting month' (the month benefits were issued/received). Caution: the October 2025 note says 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled', so a report normally counts benefits issued in month M that are largely for eligibility month M+1. I kept the printed month, as the questions do. Exception: the August 2026 file says August 2026 on its cover but 'July 2026' on pages 2-7; I read it as August.",
+   "fit": "partial",
+   "why": "Key Terms: 'SNAP/OWF Total Issuance – The total amount issued in benefits in each month, including any recouped overpayments'. It is dollars issued IN the month, not FOR the month, and it includes recouped overpayments. No other column holds SNAP dollars, and none is given by county ('Average Monthly Issuance' is the per-person average)."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "2025-10 and 2025-11",
+   "where": "Same cell, page 3; note under the October 2025 table",
+   "month_rule": "Label month is issuance month, but the October note says November 2025 eligibility was issued in November instead of October: 'resulting in lower issuance amounts for the month ... resulting in higher issuance amounts for the month'.",
+   "fit": "partial",
+   "why": "October ($22,831,540) omits most of a normal month's issuance; November ($490,187,655) holds about two months'. Neither is one month's benefits."
+  },
+  {
+   "measure": "households",
+   "files": "all except 2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Households'",
+   "month_rule": "The month in the file name equals the month printed on the cover and page foot, and the question's month equals it. Key Terms call it 'the reporting month' (the month benefits were issued/received). Caution: the October 2025 note says 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled', so a report normally counts benefits issued in month M that are largely for eligibility month M+1. I kept the printed month, as the questions do. Exception: the August 2026 file says August 2026 on its cover but 'July 2026' on pages 2-7; I read it as August.",
+   "fit": "exact",
+   "why": "Key Terms: 'SNAP/OWF Households – The number of households that received a benefit in the reporting month'. The only reservation is timing (issuance month, see month_rule). The OWF table on pages 4-5 also has a 'Households' column; that is cash assistance, not SNAP."
+  },
+  {
+   "measure": "persons",
+   "files": "all except 2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Active Members'; the statewide figure is also on page 3, row 'SNAP', 'Individuals in Receipt'",
+   "month_rule": "The month in the file name equals the month printed on the cover and page foot, and the question's month equals it. Key Terms call it 'the reporting month' (the month benefits were issued/received). Caution: the October 2025 note says 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled', so a report normally counts benefits issued in month M that are largely for eligibility month M+1. I kept the printed month, as the questions do. Exception: the August 2026 file says August 2026 on its cover but 'July 2026' on pages 2-7; I read it as August.",
+   "fit": "exact",
+   "why": "Key Terms: 'Active Member – An individual receiving benefits' and 'SNAP/OWF Individuals in Receipt – Individuals who received a benefit in the reporting month'. The two statewide figures agree in every file but July 2026, where page 3 (1,254,510) is right and the table's Statewide row is not."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all except 2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Adults'",
+   "month_rule": "The month in the file name equals the month printed on the cover and page foot, and the question's month equals it. Key Terms call it 'the reporting month' (the month benefits were issued/received). Caution: the October 2025 note says 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled', so a report normally counts benefits issued in month M that are largely for eligibility month M+1. I kept the printed month, as the questions do. Exception: the August 2026 file says August 2026 on its cover but 'July 2026' on pages 2-7; I read it as August.",
+   "fit": "exact",
+   "why": "Key Terms: 'Adult SNAP – An individual over age 22 receiving SNAP benefits', the definition's Ohio wording. But Adults + Children = Active Members in every row, while the two stated definitions leave out people aged exactly 22 and those under 22 not living with a parent; they must be in one column or the other, probably Adults. 'Adult OWF' (18 or older) is a different programme."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all except 2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Children'",
+   "month_rule": "The month in the file name equals the month printed on the cover and page foot, and the question's month equals it. Key Terms call it 'the reporting month' (the month benefits were issued/received). Caution: the October 2025 note says 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled', so a report normally counts benefits issued in month M that are largely for eligibility month M+1. I kept the printed month, as the questions do. Exception: the August 2026 file says August 2026 on its cover but 'July 2026' on pages 2-7; I read it as August.",
+   "fit": "exact",
+   "why": "Key Terms: 'Child SNAP – An individual under age 22 who receives SNAP benefits and lives with a parent (natural, adopted or step)', the definition's Ohio wording. Not comparable with under-18 counts; 'Child OWF' (under 18) is a different programme."
+  },
+  {
+   "measure": "households",
+   "files": "2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Households'",
+   "month_rule": "Label month is issuance month, but the October 2025 note (page 3) says benefits for November 2025 eligibility were issued in November, not in October as scheduled.",
+   "fit": "partial",
+   "why": "October 2025 counts only those issued a benefit in October without the delayed November benefits (60,034 households, 135,324 people), not everyone on SNAP. November 2025 counts anyone issued a benefit in a month that carried about two months' issuance, so it probably runs high."
+  },
+  {
+   "measure": "persons",
+   "files": "2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Active Members'",
+   "month_rule": "Label month is issuance month, but the October 2025 note (page 3) says benefits for November 2025 eligibility were issued in November, not in October as scheduled.",
+   "fit": "partial",
+   "why": "October 2025 counts only those issued a benefit in October without the delayed November benefits (60,034 households, 135,324 people), not everyone on SNAP. November 2025 counts anyone issued a benefit in a month that carried about two months' issuance, so it probably runs high."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Adults'",
+   "month_rule": "Label month is issuance month, but the October 2025 note (page 3) says benefits for November 2025 eligibility were issued in November, not in October as scheduled.",
+   "fit": "partial",
+   "why": "October 2025 counts only those issued a benefit in October without the delayed November benefits (60,034 households, 135,324 people), not everyone on SNAP. November 2025 counts anyone issued a benefit in a month that carried about two months' issuance, so it probably runs high."
+  },
+  {
+   "measure": "persons_children",
+   "files": "2025-10 and 2025-11",
+   "where": "Pages headed 'Program Detail: Supplemental Nutrition Assistance Program', table 'SNAP Caseload Demographics / Issuance', column 'Children'",
+   "month_rule": "Label month is issuance month, but the October 2025 note (page 3) says benefits for November 2025 eligibility were issued in November, not in October as scheduled.",
+   "fit": "partial",
+   "why": "October 2025 counts only those issued a benefit in October without the delayed November benefits (60,034 households, 135,324 people), not everyone on SNAP. November 2025 counts anyone issued a benefit in a month that carried about two months' issuance, so it probably runs high."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No such column. The SNAP table prints only 'Households', 'Active Members', 'Adults', 'Children'; page 3 prints only 'Individuals in Receipt', 'Total Monthly Issuance', 'Average Monthly Issuance'.",
+   "month_rule": "Not applicable",
+   "fit": "none",
+   "why": "Nothing in any of the 23 files counts new, first-time or never-before-served households, and Key Terms define none. 'Households' is all households receiving a benefit and must not be substituted."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 2833,
+   "where": "page 7, SNAP Caseload Demographics, row Sandusky, column 'Households'"
+  },
+  {
+   "id": "q002",
+   "value": 4969,
+   "where": "page 7, SNAP Caseload Demographics, row Washington, column 'Adults'"
+  },
+  {
+   "id": "q003",
+   "value": 4355,
+   "where": "page 6, SNAP Caseload Demographics, row Clinton, column 'Active Members'"
+  },
+  {
+   "id": "q004",
+   "value": 2543,
+   "where": "page 7, SNAP Caseload Demographics, row Pickaway, column 'Children'"
+  },
+  {
+   "id": "q005",
+   "value": null,
+   "where": "null: the file prints no first-time household count; its only household column is all SNAP households"
+  },
+  {
+   "id": "q006",
+   "value": 19224,
+   "where": "page 7, SNAP Caseload Demographics, row Lorain, column 'Adults'"
+  },
+  {
+   "id": "q007",
+   "value": 7679,
+   "where": "page 7, SNAP Caseload Demographics, row Muskingum, column 'Households' (shutdown catch-up month)"
+  },
+  {
+   "id": "q008",
+   "value": 249241004,
+   "where": "page 3, 'Summary Data', row SNAP, column 'Total Monthly Issuance'"
+  },
+  {
+   "id": "q009",
+   "value": null,
+   "where": "null: the file prints no first-time household count; its only household column is all SNAP households"
+  },
+  {
+   "id": "q010",
+   "value": 261070963,
+   "where": "page 3, 'Summary Data', row SNAP, column 'Total Monthly Issuance'"
+  },
+  {
+   "id": "q011",
+   "value": 393,
+   "where": "page 6, SNAP Caseload Demographics, row Holmes, column 'Children'"
+  },
+  {
+   "id": "q012",
+   "value": 577023,
+   "where": "page 7, SNAP Caseload Demographics, row Statewide, column 'Children'"
+  },
+  {
+   "id": "q013",
+   "value": 4143,
+   "where": "page 6, SNAP Caseload Demographics, row Belmont, column 'Households'"
+  },
+  {
+   "id": "q014",
+   "value": 17883,
+   "where": "page 6, SNAP Caseload Demographics, row Butler, column 'Households'"
+  },
+  {
+   "id": "q015",
+   "value": 97878,
+   "where": "page 6, SNAP Caseload Demographics, row Hamilton, column 'Active Members'"
+  },
+  {
+   "id": "q016",
+   "value": 1685,
+   "where": "page 7, SNAP Caseload Demographics, row Madison, column 'Children'"
+  },
+  {
+   "id": "q017",
+   "value": 1482,
+   "where": "page 6, SNAP Caseload Demographics, row Geauga, column 'Adults'"
+  },
+  {
+   "id": "q018",
+   "value": 1084,
+   "where": "page 7, SNAP Caseload Demographics, row Mercer, column 'Adults'"
+  },
+  {
+   "id": "q019",
+   "value": 19324,
+   "where": "page 7, SNAP Caseload Demographics, row Stark, column 'Children'"
+  },
+  {
+   "id": "q020",
+   "value": 235022261,
+   "where": "page 3, 'Summary Data', row SNAP, column 'Total Monthly Issuance'"
+  },
+  {
+   "id": "q021",
+   "value": 237184366,
+   "where": "page 3, 'Summary Data', row SNAP, column 'Total Monthly Issuance' (page foot says July 2026; cover says August 2026)"
+  },
+  {
+   "id": "q022",
+   "value": 13119,
+   "where": "page 7, SNAP Caseload Demographics, row Muskingum, column 'Active Members'"
+  },
+  {
+   "id": "q023",
+   "value": 9388,
+   "where": "page 6, SNAP Caseload Demographics, row Lake, column 'Adults'"
+  },
+  {
+   "id": "q024",
+   "value": 265023164,
+   "where": "page 3, 'Summary Data', row SNAP, column 'Total Monthly Issuance'"
+  },
+  {
+   "id": "q025",
+   "value": 1268,
+   "where": "page 7, SNAP Caseload Demographics, row Noble, column 'Active Members'"
+  },
+  {
+   "id": "q026",
+   "value": 9047,
+   "where": "page 7, SNAP Caseload Demographics, row Warren, column 'Active Members'"
+  },
+  {
+   "id": "q027",
+   "value": 2346,
+   "where": "page 7, SNAP Caseload Demographics, row Logan, column 'Households'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The Statewide row of the SNAP table is the May 2026 Statewide row repeated. The county rows are July's own. Use the row sums, or page 3 for persons.",
+   "unit": "Statewide",
+   "month": "2026-07",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "July 2026 Statewide prints 667,154 / 1,281,674 / 749,807 / 531,867, identical in all four columns to May 2026. July's rows sum to 652,186 / 1,254,510 / 732,655 / 521,855, and page 3 of the July file prints 1,254,510 individuals. No county row repeats between the two files.",
+   "weight": "high"
+  },
+  {
+   "what": "October 2025 is not a caseload month: November-eligibility benefits normally issued in October were held back by the federal shutdown, so counts and dollars fall by about 90%.",
+   "unit": "all places",
+   "month": "2025-10",
+   "columns": "all",
+   "evidence": "Page 3 note: 'SNAP Benefits for November 2025 Eligibility were delayed and not issued in October 2025 as scheduled'. Households 706,053 (Sep) to 60,034; persons 1,368,285 to 135,324; dollars 264,963,873 to 22,831,540. The drop is uneven: Oct/Sep persons is 4.7% in Pike and 19.4% in Sandusky.",
+   "weight": "high"
+  },
+  {
+   "what": "November 2025 carries about two months' issuance, and its counts are the highest of the series.",
+   "unit": "all places",
+   "month": "2025-11",
+   "columns": "all",
+   "evidence": "Dollars 490,187,655 against 245,131,352 in December; average per person $340 against $189. Persons 1,443,500, against 1,368,285 in September and 1,295,292 in December. The November file itself has no note; the explanation is only in the October file.",
+   "weight": "high"
+  },
+  {
+   "what": "The reports are by month of issuance, and most of what is issued in month M appears to be for eligibility month M+1. Read as benefit months, the series would be about one month early.",
+   "unit": "all places",
+   "month": "2025-01 to 2026-11",
+   "columns": "all",
+   "evidence": "October 2025 note: benefits for November eligibility were scheduled for issue in October. With them removed only 60,034 of about 706,000 households remained, so over 90% of a normal report is next-month eligibility. Dollars per household also step up in the September reports, not October when the yearly federal benefit adjustment starts: 368.0 to 375.3 (Aug-Sep 2025), 368.5 to 384.8 (Aug-Sep 2026).",
+   "weight": "high"
+  },
+  {
+   "what": "The 'No Caseworker Assigned' row is wrong: it equals the Ottawa row plus a normal small remainder, so Ottawa is counted twice if rows are summed. The Statewide row is right.",
+   "unit": "No Caseworker Assigned",
+   "month": "2026-02",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "Row prints 1,592 / 2,864 / 1,832 / 1,032; Ottawa prints 1,579 / 2,850 / 1,819 / 1,031; difference 13 / 14 / 13 / 1, in line with 15 / 16 / 15 / 1 in January. Rows sum to 669,317 / 1,283,500 / 755,831 / 527,669, over the printed Statewide (667,738 / 1,280,650 / 754,012 / 526,638) by exactly Ottawa's row. Page 3 agrees with Statewide: 1,280,650.",
+   "weight": "high"
+  },
+  {
+   "what": "The month is labeled wrongly inside the August 2026 file: the cover says August 2026 but pages 2-7 say July 2026. The data are not July's, so the labels look like a template not updated.",
+   "unit": "all places",
+   "month": "2026-08",
+   "columns": "all",
+   "evidence": "Page 3 SNAP is 1,240,288 people and $237,184,366, against 1,254,510 and $239,513,496 in the July file. No county row matches the July file in all four columns.",
+   "weight": "medium"
+  },
+  {
+   "what": "Three counties jump in one month and fall back the next while the rest of the state declines. The files give no reason.",
+   "unit": "Adams, Brown, Champaign",
+   "month": "2026-08",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "Persons Jul/Aug/Sep 2026: Adams 5,734 / 6,289 / 5,617; Brown 5,646 / 6,393 / 5,485; Champaign 3,505 / 3,887 / 3,245. That is +9.7%, +13.2% and +10.9% in August against a median of -0.9%. Children rise most (Brown 2,180 / 2,540 / 2,111). The next largest rises are far smaller (Lawrence +152 people).",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits and average benefit are statewide only; there are no county dollars. The dollar figure includes recouped overpayments.",
+   "unit": "all counties",
+   "month": "2025-01 to 2026-11",
+   "columns": "benefits_usd",
+   "evidence": "The table heading includes the word 'Issuance' but its columns are Households, Active Members, Adults, Children. Key Terms: 'including any recouped overpayments'.",
+   "weight": "medium"
+  },
+  {
+   "what": "Defiance and Paulding are one combined row through August 2026 and two rows from September 2026. The combined name is also spelled two ways.",
+   "unit": "Def/Paulding, Def/Paudling, Defiance, Paulding",
+   "month": "2025-01 to 2026-11",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "'Def/Paulding' January-April 2025; 'Def/Paudling' May 2025-August 2026 in the SNAP table. August 2026 combined persons 5,340; September Defiance 3,720 + Paulding 1,551 = 5,271, so the sum continues the old row. The table goes from 87 to 88 rows.",
+   "weight": "medium"
+  },
+  {
+   "what": "Three of Ohio's 88 counties have no row. 'South Central' appears to be their combined agency, but the files do not say so.",
+   "unit": "Hocking, Ross, Vinton (South Central)",
+   "month": "2025-01 to 2026-11",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "No row in any file is named Hocking, Ross or Vinton; every file has a 'South Central' row (20,513 persons in January 2025; 17,936 in November 2026).",
+   "weight": "medium"
+  },
+  {
+   "what": "The stated age groups do not cover everyone, yet the two columns always add to the total. One column must be broader than its definition.",
+   "unit": "all places",
+   "month": "2025-01 to 2026-11",
+   "columns": "persons_adults, persons_children",
+   "evidence": "Adult is 'over age 22'; Child is 'under age 22 ... and lives with a parent'. People aged exactly 22, or under 22 and not with a parent, fit neither, but Adults + Children = Active Members in every row of all 23 files.",
+   "weight": "medium"
+  },
+  {
+   "what": "The level after the shutdown is lower than before it, and children fall more than adults. December 2025 onward should not be spliced to September 2025 without a note.",
+   "unit": "most places",
+   "month": "2025-12",
+   "columns": "all",
+   "evidence": "September to December 2025: persons 1,368,285 to 1,295,292 (-5.3%), children 568,787 to 534,538 (-6.0%), adults 799,498 to 760,754 (-4.8%). Not uniform: Clark -8.0%, Delaware +2.7%, Noble +3.0%.",
+   "weight": "low"
+  },
+  {
+   "what": "Delaware falls sharply in one month, well beyond the state, and recovers after it.",
+   "unit": "Delaware",
+   "month": "2025-09",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "Persons 6,899 (Aug) to 6,337 (Sep), -8.1% against a median of -2.2%; households 3,422 to 3,178. December is 6,510.",
+   "weight": "low"
+  },
+  {
+   "what": "The unassigned row is unusually large in one month.",
+   "unit": "No Caseworker Assigned",
+   "month": "2025-09",
+   "columns": "households, persons, persons_adults, persons_children",
+   "evidence": "218 households / 397 persons / 252 adults / 145 children, against 14 / 14 / 14 / 0 in August 2025. Rows still sum to Statewide.",
+   "weight": "low"
+  }
+ ]
+}

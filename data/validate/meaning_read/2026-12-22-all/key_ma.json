@@ -1,0 +1,312 @@
+[
+ {
+  "file": "2025-10_DTA_ZIPCODE_Report_OCT_2025.xlsx",
+  "unit": "Norfolk",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 67598,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-07_DTA_ZIPCODE_Report_JUL_2025.xlsx",
+  "unit": "Hampden",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 81056,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2026-05_DTA_ZIPCODE_Report_MAY_2026.xlsx",
+  "unit": "Worcester",
+  "month": "2026-05",
+  "measure": "persons",
+  "value": 115727,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2023-08_DTA_ZIPCODE_Report_AUG_2023.v1.xlsx",
+  "unit": "Nantucket",
+  "month": "2023-08",
+  "measure": "persons",
+  "value": 405,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2026-09_DTA_ZIPCODE_Report_SEP_2026.xlsx",
+  "unit": "Suffolk",
+  "month": "2026-09",
+  "measure": "persons",
+  "value": 135132,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-05_DTA_ZIPCODE_Report_MAY_2025.xlsx",
+  "unit": "Middlesex",
+  "month": "2025-05",
+  "measure": "households",
+  "value": 94734,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2024-05_DTA_ZIPCODE_Report_MAY_2024.v1.xlsx",
+  "unit": "Suffolk",
+  "month": "2024-05",
+  "measure": "households",
+  "value": 110182,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2025-06_DTA_ZIPCODE_Report_JUN_2025.xlsx",
+  "unit": "Hampden",
+  "month": "2025-06",
+  "measure": "persons",
+  "value": 139459,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2025-12_DTA_ZIPCODE_Report_DEC_2025.xlsx",
+  "unit": "Bristol",
+  "month": "2025-12",
+  "measure": "households",
+  "value": 68602,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2026-09_DTA_ZIPCODE_Report_SEP_2026.xlsx",
+  "unit": "Berkshire",
+  "month": "2026-09",
+  "measure": "households",
+  "value": 12022,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2023-01_DTA_ZIPCODE_Report_JAN_2023.v2.xlsx",
+  "unit": "Hampshire",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 17982,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-05_DTA_ZIPCODE_Report_MAY_2026.xlsx",
+  "unit": "Norfolk",
+  "month": "2026-05",
+  "measure": "households",
+  "value": 37893,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2023-02_DTA_ZIPCODE_Report_FEB_2023.v2.xlsx",
+  "unit": "Barnstable",
+  "month": "2023-02",
+  "measure": "households",
+  "value": 15156,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2024-02_DTA_ZIPCODE_Report_FEB_2024.v1.xlsx",
+  "unit": "Dukes",
+  "month": "2024-02",
+  "measure": "persons",
+  "value": 1014,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2023-05_DTA_ZIPCODE_Report_MAY_2023.v1 1.xlsx",
+  "unit": "Plymouth",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 74051,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2023-09_DTA_ZIPCODE_Report_SEPT_2023.v1.xlsx",
+  "unit": "Plymouth",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 45209,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2024-02_DTA_ZIPCODE_Report_FEB_2024.v1.xlsx",
+  "unit": "Nantucket",
+  "month": "2024-02",
+  "measure": "households",
+  "value": 280,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2024-12_DTA_ZIPCODE_Report_DEC_2024.v1.xlsx",
+  "unit": "Middlesex",
+  "month": "2024-12",
+  "measure": "persons",
+  "value": 154055,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2025-09_DTA_ZIPCODE_Report_SEP_2025.xlsx",
+  "unit": "Essex",
+  "month": "2025-09",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q019"
+ },
+ {
+  "file": "2024-10_DTA_ZIPCODE_Report_OCT_2024.v1.xlsx",
+  "unit": "Berkshire",
+  "month": "2024-10",
+  "measure": "persons",
+  "value": 23053,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2023-05_DTA_ZIPCODE_Report_MAY_2023.v1 1.xlsx",
+  "unit": "Dukes",
+  "month": "2023-05",
+  "measure": "households",
+  "value": 735,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2024-05_DTA_ZIPCODE_Report_MAY_2024.v1.xlsx",
+  "unit": "Bristol",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 122742,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2025-02_DTA_ZIPCODE_Report_FEB_2025.xlsx",
+  "unit": "Franklin",
+  "month": "2025-02",
+  "measure": "households",
+  "value": 7675,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2024-10_DTA_ZIPCODE_Report_OCT_2024.v1.xlsx",
+  "unit": "Hampshire",
+  "month": "2024-10",
+  "measure": "households",
+  "value": 11738,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2024-10_DTA_ZIPCODE_Report_OCT_2024.v1.xlsx",
+  "unit": "Hampshire",
+  "month": "2024-10",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q025"
+ },
+ {
+  "file": "2025-09_DTA_ZIPCODE_Report_SEP_2025.xlsx",
+  "unit": "Essex",
+  "month": "2025-09",
+  "measure": "persons",
+  "value": 136801,
+  "flags": [
+   "omits_withheld"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

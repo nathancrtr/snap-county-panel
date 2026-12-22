@@ -1,0 +1,250 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "all 58 Recipients files (172651_002 … 172651_059, one per county plus State-Totals and all); same layout in each",
+   "where": "Dashboard title \"SNAP and TANF Participation / Recipients / <county>\" (Select Type = \"Recipients\"), worksheet AL300_Recips: marks with Program = \"SNAP\", column \"AGG(AdjustedTotals)\" by \"MONTH(Reporting Month)\"",
+   "month_rule": "The mark's \"MONTH(Reporting Month)\" (e.g. 2024-07-01, shown \"Jul 2024\") is taken as the question's month with no offset. The files give no other wording than the field name \"Reporting Month\"; the month box (TextInfo) shows \"October 2026\", the latest month in the series (Jul 2017–Oct 2026, 112 months).",
+   "fit": "exact",
+   "why": "Counts SNAP recipients per month. Two cautions: the figure is a calculated \"AdjustedTotals\", and the tooltip says \"Due to privacy concerns all monthly counts for the individual counties will have a minimum of 5 recipients reported\", so a county value of 5 would mean 5 or fewer; no SNAP county-month is at that floor (lowest is 7, Petroleum). TANF marks in the same sheet must be excluded."
+  },
+  {
+   "measure": "households",
+   "files": "all 58 Households county files (172651_061 … 172651_118) and 172651_060_set-parameter-value_Households.json; same layout in each",
+   "where": "Dashboard title \"SNAP and TANF Participation / Households / <county>\" (Select Type = \"Households\"), worksheet AL300_House: marks with Program = \"SNAP\", column \"AGG(AdjustedTotals)\" by \"MONTH(Reporting Month)\"",
+   "month_rule": "\"MONTH(Reporting Month)\" as labeled (\"Jul 2017\" … \"Oct 2026\") is the question's month, no offset; the files say nothing beyond the field name \"Reporting Month\".",
+   "fit": "exact",
+   "why": "Counts SNAP households per month. Same privacy floor wording (\"a minimum of 5 households reported\" for individual counties); no SNAP county-month is at the floor (lowest is 6, Carter and Petroleum)."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all 58 Benefits county files (172651_120 … 172651_177) and 172651_119_set-parameter-value_Benefits.json; same layout in each",
+   "where": "Dashboard title \"SNAP and TANF Participation / Benefits / <county>\" (Select Type = \"Benefits\", whose underlying parameter value is \"Expenditures\"), worksheet AL300_Expend: marks with Program = \"SNAP\", column \"AGG(AdjustedTotals)\" by \"MONTH(Reporting Month)\", whole dollars",
+   "month_rule": "\"MONTH(Reporting Month)\" as labeled is the question's month, no offset; no wording in the files says otherwise. The data agree: the state SNAP amount steps up in Apr 2020 (12,063,956 to 18,547,062) and down in Aug 2021 (21,649,574 to 12,770,605), and rises each October (e.g. Sep to Oct 2022 12,630,325 to 14,850,768), i.e. the label is the benefit month.",
+   "fit": "exact",
+   "why": "Monthly SNAP benefit dollars, printed as whole numbers. The files do not say whether this is issuance or net expenditure (the display name is \"Benefits\", the internal value \"Expenditures\"), and no definition is given. Emergency allotments are included: every one of the 56 counties has its largest fall in benefits per household in Aug 2021. Tooltip: \"all monthly amounts for the individual counties will have a minimum of 5 dollars reported\"; no SNAP county-month is near it."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "No heading, sheet or column. The only sheets are AL300_Recips, AL300_House, AL300_Expend (Recipients, Households, Benefits by Program) and ChimesApps (\"Montana Public Assistance Applications\" by Program).",
+   "month_rule": "Not applicable; no such figure for any month.",
+   "fit": "none",
+   "why": "Nothing in the files counts households new to SNAP. The nearest item, the ChimesApps \"Applications\" line for SNAP, counts applications filed (approved or not, new or returning), not households receiving for the first time, and should not be used."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 119,
+   "where": "172651_021_categorical-filter_Recipients_Granite.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Granite'), mark Program=SNAP, MONTH(Reporting Month)=Apr 2026, AGG(AdjustedTotals) shown as '119'"
+  },
+  {
+   "id": "q002",
+   "value": 173,
+   "where": "172651_064_categorical-filter_Households_Broadwater.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Broadwater'), mark Program=SNAP, MONTH(Reporting Month)=May 2023, AGG(AdjustedTotals) shown as '173'"
+  },
+  {
+   "id": "q003",
+   "value": 125311,
+   "where": "172651_172_categorical-filter_Benefits_Valley.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Valley'), mark Program=SNAP, MONTH(Reporting Month)=Sep 2023, AGG(AdjustedTotals) shown as '125,311'"
+  },
+  {
+   "id": "q004",
+   "value": null,
+   "where": "No first-time-household figure is published: 172651_173_categorical-filter_Benefits_Wheatland.json holds only sheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Wheatland', SNAP and TANF marks of AGG(AdjustedTotals) by Reporting Month) and the ChimesApps applications chart; neither counts households new to SNAP."
+  },
+  {
+   "id": "q005",
+   "value": 198,
+   "where": "172651_108_categorical-filter_Households_Stillwater.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Stillwater'), mark Program=SNAP, MONTH(Reporting Month)=Oct 2019, AGG(AdjustedTotals) shown as '198'"
+  },
+  {
+   "id": "q006",
+   "value": 4330,
+   "where": "172651_075_categorical-filter_Households_Flathead.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Flathead'), mark Program=SNAP, MONTH(Reporting Month)=Feb 2021, AGG(AdjustedTotals) shown as '4,330'"
+  },
+  {
+   "id": "q007",
+   "value": 477,
+   "where": "172651_006_categorical-filter_Recipients_Carbon.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Carbon'), mark Program=SNAP, MONTH(Reporting Month)=Nov 2022, AGG(AdjustedTotals) shown as '477'"
+  },
+  {
+   "id": "q008",
+   "value": 2238,
+   "where": "172651_107_categorical-filter_Households_Silver-Bow.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Silver Bow'), mark Program=SNAP, MONTH(Reporting Month)=Mar 2023, AGG(AdjustedTotals) shown as '2,238'"
+  },
+  {
+   "id": "q009",
+   "value": 381289,
+   "where": "172651_140_categorical-filter_Benefits_Hill.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Hill'), mark Program=SNAP, MONTH(Reporting Month)=Mar 2018, AGG(AdjustedTotals) shown as '381,289'"
+  },
+  {
+   "id": "q010",
+   "value": 1713,
+   "where": "172651_078_categorical-filter_Households_Glacier.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Glacier'), mark Program=SNAP, MONTH(Reporting Month)=Oct 2020, AGG(AdjustedTotals) shown as '1,713'"
+  },
+  {
+   "id": "q011",
+   "value": 4474,
+   "where": "172651_171_categorical-filter_Benefits_Treasure.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Treasure'), mark Program=SNAP, MONTH(Reporting Month)=Feb 2019, AGG(AdjustedTotals) shown as '4,474'"
+  },
+  {
+   "id": "q012",
+   "value": 1301,
+   "where": "172651_087_categorical-filter_Households_Lincoln.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Lincoln'), mark Program=SNAP, MONTH(Reporting Month)=Dec 2025, AGG(AdjustedTotals) shown as '1,301'"
+  },
+  {
+   "id": "q013",
+   "value": 424,
+   "where": "172651_051_categorical-filter_Recipients_Teton.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Teton'), mark Program=SNAP, MONTH(Reporting Month)=Jun 2020, AGG(AdjustedTotals) shown as '424'"
+  },
+  {
+   "id": "q014",
+   "value": 2233,
+   "where": "172651_076_categorical-filter_Households_Gallatin.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Gallatin'), mark Program=SNAP, MONTH(Reporting Month)=Jul 2017, AGG(AdjustedTotals) shown as '2,233'"
+  },
+  {
+   "id": "q015",
+   "value": 94,
+   "where": "172651_024_categorical-filter_Recipients_Judith-Basin.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Judith Basin'), mark Program=SNAP, MONTH(Reporting Month)=Mar 2021, AGG(AdjustedTotals) shown as '94'"
+  },
+  {
+   "id": "q016",
+   "value": 163,
+   "where": "172651_088_categorical-filter_Households_Madison.json: worksheet AL300_House (title 'SNAP and TANF Participation / Households / Madison'), mark Program=SNAP, MONTH(Reporting Month)=Jan 2025, AGG(AdjustedTotals) shown as '163'"
+  },
+  {
+   "id": "q017",
+   "value": 329,
+   "where": "172651_009_categorical-filter_Recipients_Chouteau.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Chouteau'), mark Program=SNAP, MONTH(Reporting Month)=Oct 2017, AGG(AdjustedTotals) shown as '329'"
+  },
+  {
+   "id": "q018",
+   "value": 9138,
+   "where": "172651_145_categorical-filter_Benefits_Liberty.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Liberty'), mark Program=SNAP, MONTH(Reporting Month)=Feb 2026, AGG(AdjustedTotals) shown as '9,138'"
+  },
+  {
+   "id": "q019",
+   "value": 496,
+   "where": "172651_012_categorical-filter_Recipients_Dawson.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Dawson'), mark Program=SNAP, MONTH(Reporting Month)=Feb 2019, AGG(AdjustedTotals) shown as '496'"
+  },
+  {
+   "id": "q020",
+   "value": 94528,
+   "where": "172651_155_categorical-filter_Benefits_Phillips.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Phillips'), mark Program=SNAP, MONTH(Reporting Month)=Jun 2021, AGG(AdjustedTotals) shown as '94,528'"
+  },
+  {
+   "id": "q021",
+   "value": 178,
+   "where": "172651_055_categorical-filter_Recipients_Wheatland.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Wheatland'), mark Program=SNAP, MONTH(Reporting Month)=Aug 2023, AGG(AdjustedTotals) shown as '178'"
+  },
+  {
+   "id": "q022",
+   "value": 96179,
+   "where": "172651_156_categorical-filter_Benefits_Pondera.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Pondera'), mark Program=SNAP, MONTH(Reporting Month)=Aug 2022, AGG(AdjustedTotals) shown as '96,179'"
+  },
+  {
+   "id": "q023",
+   "value": 5416,
+   "where": "172651_138_categorical-filter_Benefits_Golden-Valley.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Golden Valley'), mark Program=SNAP, MONTH(Reporting Month)=Mar 2020, AGG(AdjustedTotals) shown as '5,416'"
+  },
+  {
+   "id": "q024",
+   "value": null,
+   "where": "No first-time-household figure is published: 172651_036_categorical-filter_Recipients_Petroleum.json holds only sheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Petroleum', SNAP and TANF marks of AGG(AdjustedTotals) by Reporting Month) and the ChimesApps applications chart; neither counts households new to SNAP."
+  },
+  {
+   "id": "q025",
+   "value": 19,
+   "where": "172651_036_categorical-filter_Recipients_Petroleum.json: worksheet AL300_Recips (title 'SNAP and TANF Participation / Recipients / Petroleum'), mark Program=SNAP, MONTH(Reporting Month)=Jul 2024, AGG(AdjustedTotals) shown as '19'"
+  },
+  {
+   "id": "q026",
+   "value": 25977,
+   "where": "172651_173_categorical-filter_Benefits_Wheatland.json: worksheet AL300_Expend (title 'SNAP and TANF Participation / Benefits / Wheatland'), mark Program=SNAP, MONTH(Reporting Month)=Sep 2024, AGG(AdjustedTotals) shown as '25,977'"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Selecting \"All\" in the county filter adds the \"State Totals\" row to the 56 counties, so the \"all\" files (and the two set-parameter-value files, which are in the \"All\" state) show about twice the state figure. They are not a state total.",
+   "unit": "all (172651_059, _060, _118, _119, _177)",
+   "month": "every month, e.g. 2026-10",
+   "columns": "AGG(AdjustedTotals), SNAP and TANF, all three types",
+   "evidence": "Oct 2026 SNAP recipients: All = 139,688 = State Totals 69,897 + sum of 56 counties 69,791. Households All 73,950 = 37,009 + 36,941. Benefits All 25,190,133 = 12,603,180 + 12,586,953. For SNAP the identity All = State Totals + counties holds exactly in all 112 months for all three types; for TANF All is 35 to 132 below that sum, because the county files are floored at 5 and the All figure is not.",
+   "weight": "high"
+  },
+  {
+   "what": "Privacy floor: county values are \"adjusted\" so nothing below 5 is shown (\"all monthly counts for the individual counties will have a minimum of 5 recipients/households/dollars reported\"). A printed 5 means 5 or fewer, possibly zero. It does not touch any SNAP county-month in these files, but it fills the TANF marks that sit beside them, and it makes county sums exceed the state for TANF.",
+   "unit": "small counties (e.g. Petroleum, Carter, Prairie, Chouteau)",
+   "month": "all",
+   "columns": "AGG(AdjustedTotals); tooltip fields LessThan5Label / LessThan5Label_AL300",
+   "evidence": "SNAP minimums: recipients 7 (Petroleum), households 6 (Carter, Petroleum), benefits 844 (Petroleum); no SNAP value equals 5. TANF: 35 of 56 counties show exactly 5 recipients in some month, 38 show 5 households, 25 show 5 dollars; TANF county sums exceed State Totals by 3 to 109 recipients and 51 to 131 households in every month.",
+   "weight": "medium"
+  },
+  {
+   "what": "State Totals is not the sum of the county files: for SNAP it is a little larger every month, so some recipients are not assigned to any of the 56 counties. A user summing counties will be slightly under the state figure.",
+   "unit": "State Totals vs 56 counties",
+   "month": "all; largest 2017-08, smallest 2025-02",
+   "columns": "AGG(AdjustedTotals), SNAP, all three types",
+   "evidence": "State minus county sum, SNAP recipients: 47 (2025-02) to 523 (2017-08), e.g. 2017-08 119,880 vs 119,357. Households: 32 to 204. Benefits: $6,141 to $69,775 (2017-08 14,274,762 vs 14,204,987). Gap is 0.06% to 0.5% and widest each July and August.",
+   "weight": "low"
+  },
+  {
+   "what": "Benefits include pandemic emergency allotments from April 2020 through July 2021, so that span is not comparable with the months around it; the stop is August 2021, not February 2023. Reservation counties show a smaller step than the rest.",
+   "unit": "State Totals and all 56 counties",
+   "month": "2020-04 to 2021-07",
+   "columns": "Benefits (AL300_Expend) AGG(AdjustedTotals), SNAP",
+   "evidence": "State: Mar 2020 12,063,956, Apr 2020 18,547,062 (+54%) with households up 3%; Jul 2021 21,649,574, Aug 2021 12,770,605 (-41%). Largest one-month fall in benefits per household is Aug 2021 in all 56 counties; largest rise is Apr 2020 in 54 (the other two are Petroleum and Prairie, 10 to 30 households). Roosevelt Apr 2020 406,973 to 522,479 (+28%) against Custer 90,813 to 168,249 (+85%).",
+   "weight": "medium"
+  },
+  {
+   "what": "Roosevelt County steps down over four months while the state is flat: a level shift in one county not seen in the others.",
+   "unit": "Roosevelt",
+   "month": "2023-10 to 2024-01",
+   "columns": "Recipients, Households, Benefits, SNAP",
+   "evidence": "Households 1,128 (2023-09), 998, 937, 889, 839 (2024-01), -26%; recipients 2,662 to 2,154, -19%; benefits 520,711 to 413,850. State households over the same months 42,038 to 41,363 (-1.6%). The level then stays near 840 to 850.",
+   "weight": "medium"
+  },
+  {
+   "what": "Statewide step down in November 2025 in all three measures, then a lower level; trends across it are not like for like.",
+   "unit": "State Totals (most counties)",
+   "month": "2025-11",
+   "columns": "Recipients, Households, Benefits, SNAP",
+   "evidence": "Recipients 76,898 (2025-10) to 73,894 (-3.9%); households 40,242 to 38,943 (-3.2%); benefits 13,596,236 to 12,983,550 (-4.5%). County falls range from -9.3% (Mineral) to +1.6% (Dawson) among counties over 300 recipients.",
+   "weight": "low"
+  },
+  {
+   "what": "The latest month may be incomplete or preliminary: recipients and households drop while benefits rise, and the workbook was published 2026-11-17, soon after the month closed.",
+   "unit": "State Totals; Powell, Chouteau",
+   "month": "2026-10",
+   "columns": "Recipients, Households, Benefits, SNAP",
+   "evidence": "State recipients 71,677 to 69,897 (-2.5%), households 37,908 to 37,009 (-2.4%), benefits 12,393,903 to 12,603,180 (+1.7%, October adjustment). Powell recipients 399 to 353 (-11.5%). Chouteau recipients 220 to 204 with households unchanged at 100 and benefits up 29,913 to 35,064 (+17%).",
+   "weight": "low"
+  },
+  {
+   "what": "Identical benefit amount in two consecutive months for a large county while its recipients and households changed; possibly a carried-forward value.",
+   "unit": "Hill",
+   "month": "2024-02 and 2024-03",
+   "columns": "Benefits (AL300_Expend) AGG(AdjustedTotals), SNAP",
+   "evidence": "479,589 in both months; recipients 2,579 then 2,572, households 1,093 then 1,090; TANF benefits differ (4,090 then 3,285). It is the only county over $100,000 a month with an exact repeat. Similar repeats in very small counties (Petroleum 1,790 for 2026-03 to 2026-05 with 11 recipients and 10 households each month) are consistent with an unchanged caseload.",
+   "weight": "low"
+  },
+  {
+   "what": "Each file carries both programs and a second chart: SNAP and TANF marks share the column AGG(AdjustedTotals), and the ChimesApps chart (applications for MEDICAID, SNAP, TANF) is in every response. Reading the column without the Program field, or reading the applications chart, gives the wrong measure. The type is also not in the data marks, only in the title and sheet name.",
+   "unit": "all files",
+   "month": "all",
+   "columns": "Program; worksheets AL300_Recips / AL300_House / AL300_Expend / ChimesApps",
+   "evidence": "Each county file has 224 marks = 112 months x 2 programs. Oct 2026 State Totals recipients: SNAP 69,897, TANF 2,590. ChimesApps State Totals SNAP applications run 2,595 to 5,810 a month, a different thing from participation. Title and sheet match the file name in all 177 data files.",
+   "weight": "low"
+  },
+  {
+   "what": "No definitions are published with the dashboard: \"Reporting Month\", \"AdjustedTotals\" and \"Benefits\" (internally \"Expenditures\") are not explained, so whether benefits are issuance or net of returns, and whether counts are as of month end or any time in the month, cannot be read from the files.",
+   "unit": "all",
+   "month": "all",
+   "columns": "MONTH(Reporting Month), AGG(AdjustedTotals), TypeParameter",
+   "evidence": "Parameter control: valuesAliases [[\"Recipients\",\"\"],[\"Households\",\"\"],[\"Expenditures\",\"Benefits\"]]; the only explanatory text in any file is the privacy tooltip.",
+   "weight": "low"
+  }
+ ]
+}

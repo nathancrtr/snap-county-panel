@@ -1,0 +1,308 @@
+[
+ {
+  "file": "MMR-STATEWIDE-en-us-Jan-24.pdf",
+  "unit": "Statewide",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 114176037,
+  "flags": [
+   "from_year_ago_column",
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "20251030231211_MMR-Kosciusko-en-us.pdf",
+  "unit": "Kosciusko County",
+  "month": "2024-09",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q002"
+ },
+ {
+  "file": "20250831033023_MMR-Fulton-en-us.pdf",
+  "unit": "Fulton County",
+  "month": "2025-07",
+  "measure": "applications",
+  "value": 96,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "20250401001956_MMR-Ohio-en-us.pdf",
+  "unit": "Ohio County",
+  "month": "2025-02",
+  "measure": "benefits_usd",
+  "value": 55558,
+  "flags": [
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "MMR-STATEWIDE-en-us-July-24.pdf",
+  "unit": "Statewide",
+  "month": "2023-07",
+  "measure": "persons",
+  "value": 598704,
+  "flags": [
+   "from_year_ago_column",
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "20250218215018_MMR-Vigo-en-us.pdf",
+  "unit": "Vigo County",
+  "month": "2025-01",
+  "measure": "applications",
+  "value": 914,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "20251030231222_MMR-Boone-en-us.pdf",
+  "unit": "Boone County",
+  "month": "2024-09",
+  "measure": "applications",
+  "value": 204,
+  "flags": [
+   "from_year_ago_column",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "20250210191514_MMR-Henry-en-us.pdf",
+  "unit": "Henry County",
+  "month": "2023-12",
+  "measure": "persons",
+  "value": 4717,
+  "flags": [
+   "from_year_ago_column"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "MMR-STATEWIDE-en-us-June-24.pdf",
+  "unit": "Statewide",
+  "month": "2023-06",
+  "measure": "applications",
+  "value": 43258,
+  "flags": [
+   "from_year_ago_column",
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "20250111004827_MMR-Adams-en-us.pdf",
+  "unit": "Adams County",
+  "month": "2024-10",
+  "measure": "persons",
+  "value": 1642,
+  "flags": [
+   "from_prior_month_column"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-10-03_MMR-Parke-en-us.pdf",
+  "unit": "Parke County",
+  "month": "2026-02",
+  "measure": "benefits_usd",
+  "value": 251543,
+  "flags": [
+   "from_prior_month_column"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-10-03_MMR-Franklin-en-us.pdf",
+  "unit": "Franklin County",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 570,
+  "flags": [
+   "from_prior_month_column"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2026-10-24_MMR-Jefferson-en-us.pdf",
+  "unit": "Jefferson County",
+  "month": "2026-08",
+  "measure": "applications",
+  "value": 170,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "20251030231214_MMR-Whitley-en-us.pdf",
+  "unit": "Whitley County",
+  "month": "2024-09",
+  "measure": "households",
+  "value": 654,
+  "flags": [
+   "from_year_ago_column",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "20250831033026_MMR-Knox-en-us.pdf",
+  "unit": "Knox County",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 4258,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "MMR-STATEWIDE-en-us-July-24.pdf",
+  "unit": "Statewide",
+  "month": "2023-07",
+  "measure": "households",
+  "value": 285100,
+  "flags": [
+   "from_year_ago_column",
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "20250401001943_MMR-Jennings-en-us.pdf",
+  "unit": "Jennings County",
+  "month": "2025-02",
+  "measure": "persons",
+  "value": 2398,
+  "flags": [
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2026-10-03_MMR-Hamilton-en-us.pdf",
+  "unit": "Hamilton County",
+  "month": "2026-03",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q018"
+ },
+ {
+  "file": "2026-10-03_MMR-Marion-en-us.pdf",
+  "unit": "Marion County",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 107938,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2026-10-24_MMR-Hancock-en-us.pdf",
+  "unit": "Hancock County",
+  "month": "2026-07",
+  "measure": "households",
+  "value": 1453,
+  "flags": [
+   "from_prior_month_column"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "20250401203209_MMR-Ripley-en-us.pdf",
+  "unit": "Ripley County",
+  "month": "2024-02",
+  "measure": "households",
+  "value": 882,
+  "flags": [
+   "from_year_ago_column",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "20250210191456_MMR-Greene-en-us.pdf",
+  "unit": "Greene County",
+  "month": "2023-12",
+  "measure": "benefits_usd",
+  "value": 493692,
+  "flags": [
+   "from_year_ago_column"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "20250401203152_MMR-Lake-en-us.pdf",
+  "unit": "Lake County",
+  "month": "2025-02",
+  "measure": "households",
+  "value": 28465,
+  "flags": [
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "20250218224739_MMR-Fountain-en-us.pdf",
+  "unit": "Fountain County",
+  "month": "2024-01",
+  "measure": "applications",
+  "value": 87,
+  "flags": [
+   "from_year_ago_column"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "20251030231211_MMR-Kosciusko-en-us.pdf",
+  "unit": "Kosciusko County",
+  "month": "2024-09",
+  "measure": "benefits_usd",
+  "value": 878206,
+  "flags": [
+   "from_year_ago_column",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2026-10-03_MMR-Hamilton-en-us.pdf",
+  "unit": "Hamilton County",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 1343460,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

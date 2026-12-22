@@ -1,0 +1,242 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "g7bd-zbqw.csv.gz",
+   "where": "column \"count\" where toa = \"TP09\" (description \"SNAP - Supplemental Nutritional Assistance Program - Federal\") plus toa = \"TBA\" (description \"SNAP TBA - Transitional Benefits Alternative\"), summed over the towns of the region in the Census crosswalk",
+   "month_rule": "Columns \"year\" and \"month\" are the month of receipt, taken as printed: \"active recipients who received benefits from a type of assistance (TOA) in that calendar year and month\". No shift.",
+   "fit": "exact",
+   "why": "Exact in concept (a recipient count for the month), but slightly low because counts under five are printed as 0. SNAP is split over two TOA codes: TP09 + TBA falls short of the statewide file's SNAP figure by only 31 to 95 people in all 47 months, in line with the suppressed zeros, whereas TP09 alone falls short by 135 to 619. TP09 alone is the nearest alternative; TBA is 88 to 577 people statewide and at most 128 in any region asked about."
+  },
+  {
+   "measure": "persons",
+   "files": "sx77-vjbh.csv",
+   "where": "column \"active_recipients\" where program = \"SNAP\"",
+   "month_rule": "Column \"year_month\" is the month of receipt, taken as printed: \"number of active recipients who received benefits under a program in that calendar year and month\". No shift.",
+   "fit": "exact",
+   "why": "Printed statewide total. It includes transitional benefits (TBA) and recipients listed as Out of State in the town file."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column or category",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Both files count recipients (people), not households, and show everyone active in the month with no split by new, first-time or prior receipt. The only SNAP items are TP09 and TBA in the town file and program \"SNAP\" in the state file. TBA is transitional benefits, not first receipt. Nothing comes close, and the month-to-month change in recipients is a net figure for people, so it cannot stand in."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 8157,
+   "where": "column count, rows year 2025 month 6: sum over the region's 16 towns of toa TP09 (8157, 16 rows) plus toa TBA (0, 2 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q002",
+   "value": 57006,
+   "where": "column count, rows year 2026 month 9: sum over the region's 15 towns of toa TP09 (56980, 15 rows) plus toa TBA (26, 7 rows, 5 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q003",
+   "value": 23975,
+   "where": "column count, rows year 2026 month 6: sum over the region's 18 towns of toa TP09 (23962, 18 rows) plus toa TBA (13, 3 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q004",
+   "value": 62539,
+   "where": "column count, rows year 2024 month 2: sum over the region's 19 towns of toa TP09 (62444, 19 rows) plus toa TBA (95, 7 rows, 3 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q005",
+   "value": 41951,
+   "where": "column count, rows year 2023 month 1: sum over the region's 6 towns of toa TP09 (41922, 6 rows) plus toa TBA (29, 3 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q006",
+   "value": 58958,
+   "where": "column count, rows year 2026 month 5: sum over the region's 15 towns of toa TP09 (58923, 15 rows) plus toa TBA (35, 6 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q007",
+   "value": 30788,
+   "where": "column count, rows year 2023 month 11: sum over the region's 18 towns of toa TP09 (30732, 18 rows) plus toa TBA (56, 5 rows, 3 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q008",
+   "value": 70192,
+   "where": "column count, rows year 2025 month 4: sum over the region's 15 towns of toa TP09 (70158, 15 rows) plus toa TBA (34, 4 rows, 0 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q009",
+   "value": 120292,
+   "where": "column count, rows year 2024 month 7: sum over the region's 38 towns of toa TP09 (120164, 38 rows) plus toa TBA (128, 15 rows, 5 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q010",
+   "value": 9397,
+   "where": "column count, rows year 2023 month 7: sum over the region's 16 towns of toa TP09 (9389, 16 rows) plus toa TBA (8, 3 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q011",
+   "value": 10853,
+   "where": "column count, rows year 2023 month 4: sum over the region's 17 towns of toa TP09 (10853, 17 rows) plus toa TBA (0, 0 rows, 0 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q012",
+   "value": 65621,
+   "where": "column count, rows year 2025 month 11: sum over the region's 15 towns of toa TP09 (65573, 15 rows) plus toa TBA (48, 6 rows, 3 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q013",
+   "value": 8459,
+   "where": "column count, rows year 2025 month 9: sum over the region's 21 towns of toa TP09 (8459, 21 rows) plus toa TBA (0, 1 rows, 1 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q014",
+   "value": 398553,
+   "where": "line 1991: year_month \"2023-08\", program \"SNAP\", column active_recipients, printed \"398,553\""
+  },
+  {
+   "id": "q015",
+   "value": null,
+   "where": "Not printed: the file has only year, month, toa, township, description, count (recipients). No household count and no first-time or new-to-SNAP category exists."
+  },
+  {
+   "id": "q016",
+   "value": 33191,
+   "where": "column count, rows year 2023 month 2: sum over the region's 19 towns of toa TP09 (33162, 19 rows) plus toa TBA (29, 6 rows, 3 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q017",
+   "value": 9235,
+   "where": "column count, rows year 2024 month 5: sum over the region's 21 towns of toa TP09 (9224, 21 rows) plus toa TBA (11, 2 rows, 0 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q018",
+   "value": 47186,
+   "where": "column count, rows year 2026 month 11: sum over the region's 19 towns of toa TP09 (47157, 19 rows) plus toa TBA (29, 4 rows, 3 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q019",
+   "value": 120125,
+   "where": "column count, rows year 2024 month 9: sum over the region's 38 towns of toa TP09 (120060, 38 rows) plus toa TBA (65, 11 rows, 5 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q020",
+   "value": 74029,
+   "where": "column count, rows year 2024 month 1: sum over the region's 15 towns of toa TP09 (73956, 15 rows) plus toa TBA (73, 6 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q021",
+   "value": 42902,
+   "where": "column count, rows year 2024 month 12: sum over the region's 6 towns of toa TP09 (42889, 6 rows) plus toa TBA (13, 3 rows, 1 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q022",
+   "value": null,
+   "where": "Not printed: the file has only year, month, toa, township, description, count (recipients). No household count and no first-time or new-to-SNAP category exists."
+  },
+  {
+   "id": "q023",
+   "value": 27481,
+   "where": "column count, rows year 2025 month 12: sum over the region's 19 towns of toa TP09 (27473, 19 rows) plus toa TBA (8, 3 rows, 2 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q024",
+   "value": 70594,
+   "where": "column count, rows year 2025 month 3: sum over the region's 15 towns of toa TP09 (70559, 15 rows) plus toa TBA (35, 4 rows, 0 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q025",
+   "value": 9043,
+   "where": "column count, rows year 2024 month 11: sum over the region's 21 towns of toa TP09 (9043, 21 rows) plus toa TBA (0, 1 rows, 1 of them printed 0 for fewer than five)"
+  },
+  {
+   "id": "q026",
+   "value": 25046,
+   "where": "column count, rows year 2026 month 2: sum over the region's 18 towns of toa TP09 (25031, 18 rows) plus toa TBA (15, 3 rows, 2 of them printed 0 for fewer than five)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "households_first_time is not in either file. Any value given for it would be a different thing, such as all SNAP recipients.",
+   "unit": "all",
+   "month": "all",
+   "columns": "count; active_recipients",
+   "evidence": "The town file's 6 columns are year, month, toa, township, description, count; the state file's 3 are year_month, program, active_recipients. No toa description or program mentions households, new or first-time cases for SNAP.",
+   "weight": "high"
+  },
+  {
+   "what": "SNAP is split across two TOA codes in the town file, so taking only the row labeled Federal SNAP leaves out transitional-benefit recipients.",
+   "unit": "all towns; 100 towns and Out of State have a TBA row in at least one month",
+   "month": "2023-01 to 2026-11",
+   "columns": "count for toa TP09 and TBA",
+   "evidence": "2023-01: TP09 392,489 + TBA 472 = 392,961 against statewide SNAP 393,029. 2024-03: 393,450 + 577 = 394,027 against 394,069. The remaining gap is 31 to 95 in every month, about 2 to 3 people per suppressed row.",
+   "weight": "medium"
+  },
+  {
+   "what": "The level drops in one month for some towns and not others, and the same towns then barely move when the rest of the state drops. This looks like a rule or its start date applying to places at different times; the files do not explain it. Comparisons between regions across these months mix that with real change.",
+   "unit": "Middletown, Vernon (2024-03); Stamford, Norwalk, Danbury, Groton, Enfield (2025-03); most other towns (2026-04); so Lower Connecticut River Valley and Western regions",
+   "month": "2024-03, 2025-03, 2026-04",
+   "columns": "count, toa TP09",
+   "evidence": "2024-03, towns together +0.15%: Middletown 5,934 to 5,792 (-2.4%), Vernon 4,036 to 3,942 (-2.3%); Lower CT River Valley -2.7%. 2025-03, towns -1.0%: Groton -4.0%, Danbury and Norwalk -3.3%, Stamford -3.1%; Western -3.0%. 2026-04, towns -4.2%: New Haven -5.2%, Hartford -5.1%, West Haven -6.1%, but Middletown -0.8%, Danbury -1.2%, Groton and Enfield -1.6%, Vernon and Norwalk -2.1%, Stamford -2.5%.",
+   "weight": "medium"
+  },
+  {
+   "what": "The latest months are provisional. The publisher refreshes a month as later ones are published, then freezes it, so the newest figures may still change and are not on the same footing as older ones.",
+   "unit": "all",
+   "month": "2026-10 and 2026-11 (2026-09 refreshed in the latest release, by the stated rule)",
+   "columns": "count; active_recipients",
+   "evidence": "Metadata: \"when March data is published the data in January and February will be refreshed. When April data is published, February and March data will be refreshed, but January will not change.\" The file was last updated 2026-12-10 and ends at 2026-11 (statewide SNAP 294,525, -1.8% on 2026-10). Affects q018.",
+   "weight": "medium"
+  },
+  {
+   "what": "A printed 0 means fewer than five people, not none. It affects small TBA counts, so region sums are slightly low. A town with no TBA row is a different case from a town with a 0.",
+   "unit": "towns with small TBA counts",
+   "month": "2023-01 to 2026-11",
+   "columns": "count, toa TBA",
+   "evidence": "Metadata: \"a count of zero is used for counts less than five\". The smallest nonzero SNAP count is 5. Each month has 12 to 31 TBA zeros. No real town has a TP09 zero. In the cells asked about there are at most 5 zeros per region, so at most 20 people missing.",
+   "weight": "low"
+  },
+  {
+   "what": "Two township values are not towns and fall in no planning region, so the nine regions do not add up to the state.",
+   "unit": "Out of State; Unknown",
+   "month": "2023-01 to 2026-11 (Out of State, all 47); 30 months for Unknown",
+   "columns": "count, toa TP09 and TBA",
+   "evidence": "Out of State TP09 runs from 169 (2026-11) to 422 (2023-09) and jumps around, e.g. 298 to 403 in 2023-03 and 178 to 263 in 2026-07. Unknown is 0 (under five) in every SNAP row it has. 2023-01: regions 392,658 + Out of State 303 = 392,961; state file 393,029.",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide drops of unusual size inside a slow trend. They appear in both files, so they are not a fault of one file, but the notes do not explain them.",
+   "unit": "Statewide and most towns",
+   "month": "2026-04, 2026-07",
+   "columns": "active_recipients; count",
+   "evidence": "326,686 (2026-03) to 313,092 (2026-04), -4.2%; 308,440 (2026-06) to 301,986 (2026-07), -2.1%, then flat at 302,230 and 302,015. Neighbouring months mostly change by 0.5% to 1.5%.",
+   "weight": "low"
+  },
+  {
+   "what": "Older statewide counts were revised after first publication, so they will not match copies taken earlier or other reports from the time.",
+   "unit": "Statewide",
+   "month": "2012-01 to 2015-12; 2019-01 and 2019-02",
+   "columns": "active_recipients",
+   "evidence": "Metadata: on February 14 2019 counts for 2012-2015 were updated, up \"13% for 2012, 10% for 2013, 8% for 2014 and 4% for 2015\" across all programs, while 2016-2018 \"remain unchanged\"; January and February 2019 were \"adjusted upward\", SNAP being named. No break shows in the file now: 439,995 (2015-12) to 440,269 (2016-01).",
+   "weight": "low"
+  },
+  {
+   "what": "Sudden changes in very small towns. The numbers are too small to tell an error from a few households moving.",
+   "unit": "Union; Bethany; Chaplin",
+   "month": "2026-07, 2026-10; 2024-04; 2026-07",
+   "columns": "count, toa TP09",
+   "evidence": "Union 17 to 5 (2026-07), then 6 to 18 (2026-10). Bethany 120 to 93 (2024-04), then 95, 92, 89. Chaplin 137 to 110 (2026-07) and stays near 110.",
+   "weight": "low"
+  },
+  {
+   "what": "Leftovers in the state file: rows with a blank program name, and a note that no longer holds. Neither changes a SNAP figure.",
+   "unit": "Statewide",
+   "month": "2012-09 to 2013-10; 2021",
+   "columns": "program; active_recipients",
+   "evidence": "14 rows, one a month, have an empty program and 0 recipients. The description says \"2021 is a partial year\", but SNAP is printed for all 12 months of 2021.",
+   "weight": "low"
+  }
+ ]
+}

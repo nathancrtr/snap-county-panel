@@ -1,0 +1,264 @@
+[
+ {
+  "file": "2025-05_May25_D20250602_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "EAST AND WEST BOLIVAR DHS 60+830",
+  "month": "2025-05",
+  "measure": "households",
+  "value": 3595,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2025-05_May25_D20250602_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "COVINGTON COUNTY DHS",
+  "month": "2025-05",
+  "measure": "persons",
+  "value": 2834,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2026-01_Jan26_D20260202_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "CLARKE COUNTY DHS",
+  "month": "2026-01",
+  "measure": "benefits_usd",
+  "value": 314974,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2025-08_Aug25_D20250902_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "LEFLORE COUNTY DHS",
+  "month": "2025-08",
+  "measure": "persons",
+  "value": 7169,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2025-02_Feb25_D20250302_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "WASHINGTON COUNTY DHS",
+  "month": "2025-02",
+  "measure": "benefits_usd",
+  "value": 2054796,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2025-05_May25_D20250602_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "JASPER COUNTY DHS",
+  "month": "2025-05",
+  "measure": "benefits_usd",
+  "value": 310974,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "2025-03_Mar25_D20250402_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "FRANKLIN COUNTY DHS",
+  "month": "2025-03",
+  "measure": "persons",
+  "value": 814,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2025-01_Jan25_D20250202_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "DESOTO COUNTY DHS",
+  "month": "2025-01",
+  "measure": "benefits_usd",
+  "value": 2439505,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2026-02_Feb26_D20260302_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "LEFLORE COUNTY DHS",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 3751,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2026-08_Aug26_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "HOLMES COUNTY DHS",
+  "month": "2026-08",
+  "measure": "households",
+  "value": 2080,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2026-07_D20260802_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "LAFAYETTE COUNTY DHS",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 422788,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-07_D20260802_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "RANKIN COUNTY DHS",
+  "month": "2026-07",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q012"
+ },
+ {
+  "file": "2026-03_MAR26_D20260402_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "CARROLL COUNTY DHS",
+  "month": "2026-03",
+  "measure": "persons",
+  "value": 745,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2024-12_Dec24_D20250102_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "STONE COUNTY DHS",
+  "month": "2024-12",
+  "measure": "persons",
+  "value": 2458,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2025-10_Oct25_D20251102_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "EAST AND WEST BOLIVAR DHS 60+830",
+  "month": "2025-10",
+  "measure": "benefits_usd",
+  "value": 1212221,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2025-01_Jan25_D20250202_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "KEMPER COUNTY DHS",
+  "month": "2025-01",
+  "measure": "households",
+  "value": 751,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2025-12_Dec25_D20260108_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "SUNFLOWER COUNTY DHS 670+671",
+  "month": "2025-12",
+  "measure": "persons",
+  "value": 5060,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2025-02_Feb25_D20250302_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "LAMAR COUNTY DHS",
+  "month": "2025-02",
+  "measure": "households",
+  "value": 1647,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2026-03_MAR26_D20260402_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "COPIAH COUNTY DHS",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 812825,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "2026-01_Jan26_D20260202_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "TISHOMINGO COUNTY DHS",
+  "month": "2026-01",
+  "measure": "persons",
+  "value": 1151,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2025-09_Sep25_D20251002_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "WARREN COUNTY DHS",
+  "month": "2025-09",
+  "measure": "households",
+  "value": 3406,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2025-08_Aug25_D20250902_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "TATE COUNTY DHS",
+  "month": "2025-08",
+  "measure": "benefits_usd",
+  "value": 519334,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2026-04_APR26_D20260502_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "WILKINSON COUNTY DHS",
+  "month": "2026-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q023"
+ },
+ {
+  "file": "2025-10_Oct25_D20251102_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "WALTHALL COUNTY DHS",
+  "month": "2025-10",
+  "measure": "households",
+  "value": 795,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2026-04_APR26_D20260502_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "WILKINSON COUNTY DHS",
+  "month": "2026-04",
+  "measure": "households",
+  "value": 742,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2026-07_D20260802_SNAP_CASE_LOAD_FS300A.pdf",
+  "unit": "RANKIN COUNTY DHS",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 5802,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

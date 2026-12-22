@@ -1,0 +1,274 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "all (2023-03.xlsx to 2026-10.xlsx; same layout, sheet renamed from 'Sheet1' to 'Table 1' from 2026-07.xlsx)",
+   "where": "row 3 heading 'Individuals' (columns B, E, H) under the month label in row 2; one row per county under 'COUNTY', rows 4-98",
+   "month_rule": "Each workbook prints three month blocks, labelled in row 2 over merged cells B2:D2, E2:G2 and H2:J2 (e.g. 'May 2026', 'June 2026', 'July 2026') and again in row 101; the file name and the row-1 title ('July 2026') are the last of the three. The month of a figure is the label of its block, not the file name or title. Every question asks for file month minus two, i.e. the first block, columns B-D, whose row-2 label is the question's month (checked for all 26; 2024-04.xlsx spells it 'Febuary 2024'). The files say nothing more about timing (no note on whether counts are as-of a date or issuance by benefit month).",
+   "fit": "exact",
+   "why": "'Individuals' in a workbook titled 'SNAP' / 'SNAP Participation' is the people count; the files carry no definition, note or dictionary. Caveat: from March 2025 the column drops about 7% in every county with Issuance unchanged, so what is counted may have changed without a change of heading (see concerns)."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "row 3 heading 'Caseloads' (columns C, F, I) under the month label in row 2",
+   "month_rule": "Each workbook prints three month blocks, labelled in row 2 over merged cells B2:D2, E2:G2 and H2:J2 (e.g. 'May 2026', 'June 2026', 'July 2026') and again in row 101; the file name and the row-1 title ('July 2026') are the last of the three. The month of a figure is the label of its block, not the file name or title. Every question asks for file month minus two, i.e. the first block, columns B-D, whose row-2 label is the question's month (checked for all 26; 2024-04.xlsx spells it 'Febuary 2024'). The files say nothing more about timing (no note on whether counts are as-of a date or issuance by benefit month).",
+   "fit": "exact",
+   "why": "'Caseloads' = cases, which the definition accepts as households; no definition in the files. Same March 2025 step as Individuals."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "row 3 heading 'Issuance' (columns D, G, J, dollar format) under the month label in row 2",
+   "month_rule": "Each workbook prints three month blocks, labelled in row 2 over merged cells B2:D2, E2:G2 and H2:J2 (e.g. 'May 2026', 'June 2026', 'July 2026') and again in row 101; the file name and the row-1 title ('July 2026') are the last of the three. The month of a figure is the label of its block, not the file name or title. Every question asks for file month minus two, i.e. the first block, columns B-D, whose row-2 label is the question's month (checked for all 26; 2024-04.xlsx spells it 'Febuary 2024'). The files say nothing more about timing (no note on whether counts are as-of a date or issuance by benefit month).",
+   "fit": "exact",
+   "why": "'Issuance' is benefits issued, in whole dollars (six cells for October 2023 carry cents). The files do not say whether it is gross or net of returned/expunged benefits, nor whether supplements, replacement or disaster benefits are included. It shows no emergency-allotment step: statewide Feb 2023 $159,738,577 -> Mar 2023 $156,686,742 (-1.9%), about $195 a person in both months, so either the allotments are left out or they are not visible in these files, which start at January 2023. Several county-months are far above the county's normal level (see concerns)."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column: the only headings are 'Individuals', 'Caseloads', 'Issuance'",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in any file counts households new to SNAP (no applications, approvals or first-time column). 'Caseloads' is all cases in the month, not first-time ones, and must not be used for it."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 298417,
+   "where": "2026-07.xlsx sheet 'Table 1', row 62 (Meigs), cell D62: column 'Issuance' under the 'May 2026' block (first of three)"
+  },
+  {
+   "id": "q002",
+   "value": 1135,
+   "where": "2026-06.xlsx sheet 'Sheet1', row 44 (Hickman), cell C44: column 'Caseloads' under the 'April 2026' block (first of three)"
+  },
+  {
+   "id": "q003",
+   "value": 1255,
+   "where": "2023-11.xlsx sheet 'Sheet1', row 70 (Overton), cell C70: column 'Caseloads' under the 'September 2023' block (first of three)"
+  },
+  {
+   "id": "q004",
+   "value": 1010,
+   "where": "2024-10.xlsx sheet 'Sheet1', row 45 (Houston), cell B45: column 'Individuals' under the 'August 2024' block (first of three)"
+  },
+  {
+   "id": "q005",
+   "value": 779878,
+   "where": "2023-05.xlsx sheet 'Sheet1', row 39 (Hardin), cell D39: column 'Issuance' under the 'March 2023' block (first of three)"
+  },
+  {
+   "id": "q006",
+   "value": null,
+   "where": "no such column: 2026-08.xlsx prints only Individuals, Caseloads and Issuance for each month; nothing counts first-time households"
+  },
+  {
+   "id": "q007",
+   "value": 444227,
+   "where": "2025-04.xlsx sheet 'Sheet1', row 80 (Sequatchie), cell D80: column 'Issuance' under the 'February 2025' block (first of three)"
+  },
+  {
+   "id": "q008",
+   "value": 5350,
+   "where": "2025-05.xlsx sheet 'Sheet1', row 77 (Robertson), cell B77: column 'Individuals' under the 'March 2025' block (first of three)"
+  },
+  {
+   "id": "q009",
+   "value": 334244,
+   "where": "2023-08.xlsx sheet 'Sheet1', row 47 (Jackson), cell D47: column 'Issuance' under the 'June 2023' block (first of three)"
+  },
+  {
+   "id": "q010",
+   "value": 996,
+   "where": "2025-02.xlsx sheet 'Sheet1', row 46 (Humphreys), cell C46: column 'Caseloads' under the 'December 2024' block (first of three)"
+  },
+  {
+   "id": "q011",
+   "value": 707,
+   "where": "2024-07.xlsx sheet 'Sheet1', row 72 (Pickett), cell B72: column 'Individuals' under the 'May 2024' block (first of three)"
+  },
+  {
+   "id": "q012",
+   "value": 1371,
+   "where": "2026-04.xlsx sheet 'Sheet1', row 94 (Wayne), cell B94: column 'Individuals' under the 'February 2026' block (first of three)"
+  },
+  {
+   "id": "q013",
+   "value": 3208,
+   "where": "2023-06.xlsx sheet 'Sheet1', row 32 (Grainger), cell B32: column 'Individuals' under the 'April 2023' block (first of three)"
+  },
+  {
+   "id": "q014",
+   "value": 9774270,
+   "where": "2026-01.xlsx sheet 'Sheet1', row 36 (Hamilton), cell D36: column 'Issuance' under the 'November 2025' block (first of three)"
+  },
+  {
+   "id": "q015",
+   "value": 859,
+   "where": "2024-09.xlsx sheet 'Sheet1', row 54 (Lewis), cell C54: column 'Caseloads' under the 'July 2024' block (first of three)"
+  },
+  {
+   "id": "q016",
+   "value": 8508,
+   "where": "2024-02.xlsx sheet 'Sheet1', row 64 (Montgomery), cell C64: column 'Caseloads' under the 'December 2023' block (first of three)"
+  },
+  {
+   "id": "q017",
+   "value": 3391,
+   "where": "2025-12.xlsx sheet 'Sheet1', row 40 (Hawkins), cell C40: column 'Caseloads' under the 'October 2025' block (first of three)"
+  },
+  {
+   "id": "q018",
+   "value": 2437,
+   "where": "2023-11.xlsx sheet 'Sheet1', row 66 (Morgan), cell B66: column 'Individuals' under the 'September 2023' block (first of three)"
+  },
+  {
+   "id": "q019",
+   "value": null,
+   "where": "no such column: 2023-06.xlsx prints only Individuals, Caseloads and Issuance for each month; nothing counts first-time households"
+  },
+  {
+   "id": "q020",
+   "value": 320722,
+   "where": "2024-04.xlsx sheet 'Sheet1', row 15 (Chester), cell D15: column 'Issuance' under the 'Febuary 2024' block (first of three)"
+  },
+  {
+   "id": "q021",
+   "value": 735603,
+   "where": "2025-07.xlsx sheet 'Sheet1', row 29 (Franklin), cell D29: column 'Issuance' under the 'May 2025' block (first of three)"
+  },
+  {
+   "id": "q022",
+   "value": 144773,
+   "where": "2025-12.xlsx sheet 'Sheet1', row 82 (Shelby), cell B82: column 'Individuals' under the 'October 2025' block (first of three)"
+  },
+  {
+   "id": "q023",
+   "value": 2950,
+   "where": "2026-10.xlsx sheet 'Table 1', row 56 (Loudon), cell B56: column 'Individuals' under the 'August 2026' block (first of three)"
+  },
+  {
+   "id": "q024",
+   "value": 823142,
+   "where": "2024-08.xlsx sheet 'Sheet1', row 52 (Lauderdale), cell D52: column 'Issuance' under the 'June 2024' block (first of three)"
+  },
+  {
+   "id": "q025",
+   "value": 362,
+   "where": "2023-06.xlsx sheet 'Sheet1', row 91 (Van Buren), cell C91: column 'Caseloads' under the 'April 2023' block (first of three)"
+  },
+  {
+   "id": "q026",
+   "value": 2112,
+   "where": "2026-08.xlsx sheet 'Table 1', row 53 (Lawrence), cell C53: column 'Caseloads' under the 'June 2026' block (first of three)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Break in the count columns at March 2025: Individuals and Caseloads fall in every one of the 95 counties in the same month while Issuance does not move, and the lower level stays. Reads like a change in who is counted, not a change in participation; the headings do not change and no note explains it. Months before and after are not comparable. Question q008 (Robertson, March 2025, 5,350) is the first month at the lower level; Robertson printed 5,717 for February 2025.",
+   "unit": "all 95 counties",
+   "month": "2025-03",
+   "columns": "Individuals, Caseloads",
+   "evidence": "State Individuals Feb 2025 743,940 -> Mar 2025 688,670 (-7.4%); Caseloads 368,435 -> 341,023 (-7.4%); Issuance $142,404,471 -> $142,595,599 (+0.1%). County change in Individuals -11.6% to -3.2% (median -7.3%); in Caseloads -9.5% to -4.5% (median -6.9%). Issuance per case $387 -> $418. Same values in 2025-03, 2025-04 and 2025-05.xlsx.",
+   "weight": "high"
+  },
+  {
+   "what": "June 2023 is about 1.5 times the neighbouring months in all three columns for 20 counties and not for the other 75; July 2023 is still above May for the 20 while the rest fall. Inside the group two cells do not follow: Henderson's Individuals is not raised (fewer than 1.4 people per case) and Montgomery's Caseloads is below May while its Individuals is 1.5 times May.",
+   "unit": "Benton, Cheatham, Decatur, Dickson, Giles, Hardin, Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson, Stewart, Wayne",
+   "month": "2023-06 (and 2023-07)",
+   "columns": "Individuals, Caseloads, Issuance",
+   "evidence": "20 counties together, Individuals May 82,517 -> Jun 123,323 -> Jul 86,943 -> Aug 79,339; other 75 counties 696,489 -> 671,736 -> 634,352 -> 635,168. Caseloads 20 counties 41,583 -> 58,848 -> 43,859; Issuance $15,721,680 -> $23,286,865 -> $16,584,425. Jun/May Individuals ratio across the 20: 1.46 to 1.56 except Henderson 1.06 (4,059 Individuals on 3,090 Caseloads; May 3,842 on 1,967). Montgomery Jun: 30,668 Individuals on 8,340 Caseloads (May 20,532 on 9,446; Jul 21,620 on 9,936). Same values in 2023-06, 2023-07 and 2023-08.xlsx.",
+   "weight": "high"
+  },
+  {
+   "what": "Shelby's September 2023 row in 2023-09.xlsx is about 1.5 times its level in every other month and in the two later files for the same month; it lifts that file's state total by about 54,000 people.",
+   "unit": "Shelby",
+   "month": "2023-09",
+   "columns": "Individuals, Caseloads, Issuance (2023-09.xlsx H82:J82)",
+   "evidence": "2023-09.xlsx Shelby Sep 2023: 222,792 / 114,273 / $45,891,553; 2023-10.xlsx and 2023-11.xlsx Shelby Sep 2023: 151,644 / 75,218 / $30,343,991. Shelby Aug 2023 154,428 (159,425 in 2023-10.xlsx), Oct 2023 151,298. State total Sep 2023: 753,214 in 2023-09.xlsx against 698,818 in the later files.",
+   "weight": "high"
+  },
+  {
+   "what": "The same month is printed with different numbers in different files for August to November 2023, for nearly every county; in all other months the three files that carry a month agree exactly. Files 2023-10.xlsx and 2023-11.xlsx form their own version: they disagree both with the earlier files (Aug, Sep) and with the later ones (Oct, Nov), and their last-modified date (2024-06-11) is later than that of 2023-12 to 2024-03.xlsx (2024-05-13), so which print is the final one is not clear. September 2023 moves most: the first print is about 2% lower for most counties and up to 10% lower for some. August Issuance for the 20 June-2023 counties is cut about 6% in 2023-10.xlsx while other counties barely change. Questions q003 and q018 read September 2023 from 2023-11.xlsx.",
+   "unit": "all 95 counties",
+   "month": "2023-08 to 2023-11",
+   "columns": "Individuals, Caseloads, Issuance",
+   "evidence": "State Individuals: Aug 2023 708,685 (2023-08, 2023-09.xlsx) vs 714,507 (2023-10.xlsx); Sep 2023 753,214 (2023-09.xlsx) vs 698,818 (2023-10, 2023-11.xlsx); Oct 2023 693,578 (2023-10, 2023-11.xlsx) vs 691,671 (2023-12.xlsx); Nov 2023 702,080 (2023-11.xlsx) vs 700,250 (2023-12, 2024-01.xlsx). Sep 2023 first print vs later, Individuals: median county +2.4% later, Maury 6,839 -> 7,589, Montgomery 18,179 -> 19,898. Overton Caseloads Sep 2023: 1,227 in 2023-09.xlsx, 1,255 in 2023-11.xlsx (q003). Morgan Individuals Sep 2023: 2,368 vs 2,437 (q018). Aug 2023 Issuance, 2023-09 -> 2023-10.xlsx: median -5.6% for the 20 counties (Cheatham -9.2%), +0.1% for the others.",
+   "weight": "high"
+  },
+  {
+   "what": "November 2025 Issuance is about 40% above the months on either side in every county, with only a small rise in people; it is out of scale as a month's regular benefits (possibly more than one month's issuance, or a supplement, landing in the month - the file does not say). Question q014 (Hamilton, $9,774,270) is this month.",
+   "unit": "all 95 counties",
+   "month": "2025-11",
+   "columns": "Issuance",
+   "evidence": "State Issuance Oct 2025 $135,260,168 -> Nov 2025 $194,288,277 -> Dec 2025 $131,001,531; Individuals 660,488 -> 706,961 -> 629,537. Issuance per person $205 -> $275 -> $208. County change Oct->Nov +38.0% to +55.1% (median +44.7%). Hamilton: Oct $6,846,088, Nov $9,774,270, Dec $6,607,357.",
+   "weight": "high"
+  },
+  {
+   "what": "February 2026 Issuance jumps for one month in 23 counties and not in the others, with Individuals and Caseloads flat, so the column holds something beyond the regular monthly benefit there (replacement or disaster benefits would look like this; the file does not say).",
+   "unit": "Bledsoe, Cheatham, Chester, Cumberland, Davidson, Decatur, Dickson, Hardeman, Hardin, Henderson, Hickman, Lewis, Macon, Meigs, McNairy, Perry, Pickett, Polk, Rhea, Sequatchie, Wayne, White, Williamson",
+   "month": "2026-02",
+   "columns": "Issuance",
+   "evidence": "Issuance vs the mean of Jan and Mar 2026 in these counties: +10% to +51%. Davidson $11,483,286 (Jan) -> $16,403,859 (Feb) -> $11,044,129 (Mar) with Individuals 51,381 -> 50,473 -> 50,346 ($325 a person against $219-223). Henderson $599,737 -> $860,728 -> $576,879. State Issuance $126,450,229 -> $135,207,886 -> $123,746,722 while Individuals fall 606,649 -> 599,430 -> 593,128.",
+   "weight": "medium"
+  },
+  {
+   "what": "October 2024 Issuance jumps for one month in five north-east counties only, with no change in people or cases.",
+   "unit": "Carter, Hawkins, Johnson, Unicoi, Washington",
+   "month": "2024-10",
+   "columns": "Issuance",
+   "evidence": "Sep -> Oct -> Nov 2024 Issuance: Carter $1,189,282 -> $1,713,905 -> $1,222,920; Hawkins $1,377,228 -> $1,930,610 -> $1,375,570; Johnson $394,286 -> $599,331 -> $394,381; Unicoi $343,487 -> $503,026 -> $347,076; Washington $2,115,918 -> $2,924,969 -> $2,115,977. Change Sep->Oct in the five: +38.2% to +52.0% (median +44.1%); in the other 90: -3.8% to +4.2% (median +1.2%). Johnson Individuals 2,327 -> 2,320 -> 2,310.",
+   "weight": "medium"
+  },
+  {
+   "what": "Shelby Issuance is raised in August and September 2026 with people and cases flat; it accounts for most of the statewide September 2026 bump. A smaller one-month rise appears in Shelby and neighbouring Fayette in July 2023.",
+   "unit": "Shelby; Fayette",
+   "month": "2026-08, 2026-09; 2023-07",
+   "columns": "Issuance",
+   "evidence": "Shelby Issuance Jul 2026 $29,682,489 -> Aug $33,030,371 -> Sep $35,371,350 -> Oct $30,133,756; Individuals 135,730 -> 136,687 -> 136,324 -> 135,887 ($219 -> $242 -> $259 -> $222 a person). State Issuance Aug $128,681,633, Sep $134,978,656, Oct $130,387,129. July 2023: Shelby $34,206,169 (Jun) -> $35,708,364 (Jul) -> $33,202,865 (Aug) while Individuals fall 165,372 -> 158,891 ($207 -> $225 a person); Fayette $784,585 -> $833,464 -> $732,386 ($194 -> $215 -> $194 a person).",
+   "weight": "medium"
+  },
+  {
+   "what": "Sumner's Caseloads for February 2023 is about 900 below the months on either side while its Individuals and Issuance are in line; looks like a keying error in one cell (6,374 would fit).",
+   "unit": "Sumner",
+   "month": "2023-02",
+   "columns": "Caseloads (2023-03.xlsx F86, 2023-04.xlsx C86)",
+   "evidence": "Sumner Caseloads Jan 2023 6,267, Feb 5,374, Mar 6,320; Individuals 13,016, 13,166, 13,125; people per case 2.08, 2.45, 2.08. The state total rows include the 5,374.",
+   "weight": "medium"
+  },
+  {
+   "what": "Large statewide steps in the counts that hit every county in the same month; real or not, they are not explained in the files and should be checked before reading them as trends.",
+   "unit": "all 95 counties",
+   "month": "2023-07; 2025-10 to 2026-01",
+   "columns": "Individuals, Caseloads",
+   "evidence": "Individuals: Jun 2023 795,059 -> Jul 2023 721,295 (other-75-county median -5.8%; part of the state fall is the 20 June-2023 counties coming back). Sep 2025 690,629 -> Oct 660,488 -> Nov 706,961 -> Dec 629,537 -> Jan 2026 606,649; county change Nov->Dec 2025 -13.2% to -5.9% (median -10.8%); Caseloads 345,135 -> 332,881 -> 351,434 -> 319,992 -> 308,066.",
+   "weight": "medium"
+  },
+  {
+   "what": "Issuance does not show the end of emergency allotments that the definition expects around February/March 2023, so this state's Issuance appears to leave them out (or they ended before the first month in these files, January 2023). January 2024 Issuance also steps down about 5.5% with people down 1.5%.",
+   "unit": "all 95 counties",
+   "month": "2023-02 to 2023-03; 2024-01",
+   "columns": "Issuance",
+   "evidence": "State Issuance Jan 2023 $156,504,513, Feb $159,738,577, Mar $156,686,742, Apr $148,947,838; per person $195, $195, $195, $193. Dec 2023 $134,079,866 -> Jan 2024 $126,669,714 (-5.5%) with Individuals 691,447 -> 681,053 (-1.5%).",
+   "weight": "low"
+  },
+  {
+   "what": "Six Issuance cells carry cents; they display as whole dollars. The same month in 2023-12.xlsx is a different whole number.",
+   "unit": "Hardin, Lawrence, Sumner",
+   "month": "2023-10",
+   "columns": "Issuance (2023-10.xlsx J39, J53, J86; 2023-11.xlsx G39, G53, G86)",
+   "evidence": "Hardin 741793.35, Lawrence 918671.16, Sumner 2248058.5; 2023-12.xlsx prints Sumner 2,245,541.",
+   "weight": "low"
+  },
+  {
+   "what": "Labels and layout: small inconsistencies, none changing the reading. Row 1 title is missing in 2023-05.xlsx, is 'November' without a year in 2023-11.xlsx, and varies in wording ('SNAP - March 2023', 'SNAP Participation July 2023', 'April 2023'); 2024-04.xlsx labels its first block 'Febuary 2024' in B2 (row 101 has 'February 2024'); from 2026-07.xlsx the sheet is 'Table 1' and the title sits in A1. County names are constant ('Dekalb'; McMinn and McNairy listed after Morgan). The 'Total' row 99 and 'TOTAL' row 103 are formulas over rows 4-98, so they repeat whatever is wrong in the county rows.",
+   "unit": "all",
+   "month": "all",
+   "columns": "headings, total rows",
+   "evidence": "Checked in all 44 files: 95 county rows, same order, no blanks or text in number cells; cached totals in rows 99 and 103 equal the sum of the 95 counties for all 9 columns; block labels run file month minus 2, minus 1, minus 0 with no gap, covering January 2023 to October 2026 (46 months). No county row repeats another county's or another month's row (no shared Individuals/Caseloads/Issuance triple anywhere).",
+   "weight": "low"
+  }
+ ]
+}

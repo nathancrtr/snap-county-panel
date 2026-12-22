@@ -1,0 +1,274 @@
+[
+ {
+  "file": "main-2022-12_SFY-2022-SUMMARY.pdf",
+  "unit": "Hawaii Branch",
+  "month": "2021-09",
+  "measure": "persons",
+  "value": 46057,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "main-2025-07_SFY-2025-SUMMARY.xls",
+  "unit": "Kauai Branch",
+  "month": "2024-07",
+  "measure": "benefits_usd",
+  "value": 2909077,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "main-2020-07_SFY-2020-PART-SUMMARY.pdf",
+  "unit": "Kauai Branch",
+  "month": "2019-10",
+  "measure": "benefits_usd",
+  "value": 1771385,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "main-2025-03_SFY-2024-SUMMARY.pdf",
+  "unit": "Oahu Branch",
+  "month": "2024-01",
+  "measure": "benefits_usd",
+  "value": 36696203,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+  "unit": "Oahu Branch",
+  "month": "2026-02",
+  "measure": "benefits_usd",
+  "value": 30828809,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+  "unit": "Maui Branch",
+  "month": "2025-08",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "main-2025-07_SFY-2025-SUMMARY.xls",
+  "unit": "STATE",
+  "month": "2025-02",
+  "measure": "persons",
+  "value": 157306,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "main-2025-03_SFY-2024-SUMMARY.pdf",
+  "unit": "Kauai Branch",
+  "month": "2024-05",
+  "measure": "households",
+  "value": 4261,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "main-2021-05_SFY-2021-SUMMARY.pdf",
+  "unit": "Maui Branch",
+  "month": "2020-07",
+  "measure": "persons",
+  "value": 19343,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "main-2021-05_SFY-2021-SUMMARY.pdf",
+  "unit": "Maui Branch",
+  "month": "2020-11",
+  "measure": "households",
+  "value": 11726,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "main-2025-07_SFY-2025-SUMMARY.xls",
+  "unit": "Maui Branch",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 16883,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "main-2025-03_SFY-2024-SUMMARY.pdf",
+  "unit": "Kauai Branch",
+  "month": "2023-10",
+  "measure": "persons",
+  "value": 8731,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "main-2022-12_SFY-2022-SUMMARY.pdf",
+  "unit": "STATE",
+  "month": "2022-04",
+  "measure": "benefits_usd",
+  "value": 78379334,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+  "unit": "Hawaii Branch",
+  "month": "2026-02",
+  "measure": "households",
+  "value": 19671,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "main-2025-03_SFY-2024-SUMMARY.pdf",
+  "unit": "STATE",
+  "month": "2023-11",
+  "measure": "households",
+  "value": 93990,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "main-2023-10_SFY-2023-SUMMARY.pdf",
+  "unit": "Hawaii Branch",
+  "month": "2023-03",
+  "measure": "benefits_usd",
+  "value": 20643971,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "main-2023-10_SFY-2023-SUMMARY.pdf",
+  "unit": "Oahu Branch",
+  "month": "2023-02",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q017"
+ },
+ {
+  "file": "main-2020-07_SFY-2020-PART-SUMMARY.pdf",
+  "unit": "Kauai Branch",
+  "month": "2019-10",
+  "measure": "households",
+  "value": 3979,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "main-2021-05_SFY-2021-SUMMARY.pdf",
+  "unit": "STATE",
+  "month": "2021-02",
+  "measure": "persons",
+  "value": 197958,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "main-2022-12_SFY-2022-SUMMARY.pdf",
+  "unit": "Oahu Branch",
+  "month": "2021-10",
+  "measure": "households",
+  "value": 61616,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "main-2021-05_SFY-2021-SUMMARY.pdf",
+  "unit": "Maui Branch",
+  "month": "2021-03",
+  "measure": "benefits_usd",
+  "value": 9652413,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "bessd-2026-08_SFY-2027-SUMMARY.xls",
+  "unit": "Oahu Branch",
+  "month": "2026-08",
+  "measure": "persons",
+  "value": 94691,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "main-2023-10_SFY-2023-SUMMARY.pdf",
+  "unit": "Hawaii Branch",
+  "month": "2022-12",
+  "measure": "households",
+  "value": 22356,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "main-2025-07_SFY-2025-SUMMARY.xls",
+  "unit": "STATE",
+  "month": "2025-01",
+  "measure": "households",
+  "value": 81329,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "main-2023-10_SFY-2023-SUMMARY.pdf",
+  "unit": "Oahu Branch",
+  "month": "2023-02",
+  "measure": "persons",
+  "value": 90616,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "main-2026-06_Partic-SFY-2026-WCAG.xlsx",
+  "unit": "Maui Branch",
+  "month": "2025-08",
+  "measure": "benefits_usd",
+  "value": 6231057,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

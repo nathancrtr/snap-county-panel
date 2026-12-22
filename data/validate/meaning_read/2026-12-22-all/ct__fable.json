@@ -1,0 +1,266 @@
+{
+ "readings": [
+  {
+   "measure": "persons",
+   "files": "g7bd-zbqw.csv.gz (town file)",
+   "where": "column \"count\", rows with toa \"TP09\" / description \"SNAP - Supplemental Nutritional Assistance Program - Federal\" plus rows with toa \"TBA\" / description \"SNAP TBA - Transitional Benefits Alternative\"; region = sum over its towns (\"township\") per ct_cou_to_cousub_crosswalk.txt (NEW_COUNTY_NAMELSAD, COUSUB_NAMELSAD less \" town\")",
+   "month_rule": "columns \"year\" and \"month\" give the month directly (year=2025, month=6 -> 2025-06). Dataset description: \"The data represents number of active recipients who received benefits from a type of assistance (TOA) in that calendar year and month.\" No lag or report-month offset.",
+   "fit": "exact",
+   "why": "count is people (\"active recipients\"), which is the definition. SNAP is printed under two codes; the statewide file's single SNAP figure equals TP09 + TBA summed over all townships plus 31 to 95 a month (e.g. 2023-01: 392,489 + 472 = 392,961 vs 393,029), so both are SNAP recipients and I sum them. TP09 alone fits nearly as well (99.8-99.97% of the total) and is the reading if \"SNAP\" is taken as the federal line only; it is given in each cell's \"where\". Caveats: counts under 5 are shown as 0 or the row is missing (affects TBA, not TP09 for any of the 169 towns), and a person in both codes in one month would be counted twice (\"counted more than once\")."
+  },
+  {
+   "measure": "persons",
+   "files": "sx77-vjbh.csv (statewide file)",
+   "where": "column \"active_recipients\", rows with program \"SNAP\"",
+   "month_rule": "column \"year_month\" is the month (2023-08 -> 2023-08). Description: \"number of active recipients who received benefits under a program in that calendar year and month.\"",
+   "fit": "exact",
+   "why": "One SNAP row per month, 2012-01 to 2026-11, people not households. It includes recipients the town file lists as \"Out of State\" or \"Unknown\" and small counts the town file suppresses, so it is 400-900 above the sum of the nine regions."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no column. g7bd-zbqw.csv.gz has \"year\",\"month\",\"toa\",\"township\",\"description\",\"count\"; sx77-vjbh.csv has \"year_month\",\"program\",\"active_recipients\"",
+   "month_rule": "not applicable; if a column existed the month would be year/month (or year_month) as printed",
+   "fit": "none",
+   "why": "Both files count individual recipients (\"People Served\", \"active recipients\"), never households or cases, and neither separates first-time or new recipients from continuing ones. \"SNAP TBA - Transitional Benefits Alternative\" is not it: those are people keeping SNAP after leaving TFA cash assistance, not first-time households. No other column comes close."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 8157,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=6, column count, summed over the 16 towns the Census crosswalk places in Northeastern Connecticut Planning Region: toa=TP09 (SNAP - Federal) 16 rows = 8157, plus toa=TBA (SNAP TBA) 2 rows printed, 0 above zero = 0. TP09 alone would be 8157. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q002",
+   "value": 57006,
+   "where": "g7bd-zbqw.csv.gz, rows year=2026, month=9, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 56980, plus toa=TBA (SNAP TBA) 7 rows printed, 2 above zero = 26. TP09 alone would be 56980. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q003",
+   "value": 23975,
+   "where": "g7bd-zbqw.csv.gz, rows year=2026, month=6, column count, summed over the 18 towns the Census crosswalk places in Western Connecticut Planning Region: toa=TP09 (SNAP - Federal) 18 rows = 23962, plus toa=TBA (SNAP TBA) 3 rows printed, 1 above zero = 13. TP09 alone would be 23962. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q004",
+   "value": 62539,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=2, column count, summed over the 19 towns the Census crosswalk places in Naugatuck Valley Planning Region: toa=TP09 (SNAP - Federal) 19 rows = 62444, plus toa=TBA (SNAP TBA) 7 rows printed, 4 above zero = 95. TP09 alone would be 62444. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q005",
+   "value": 41951,
+   "where": "g7bd-zbqw.csv.gz, rows year=2023, month=1, column count, summed over the 6 towns the Census crosswalk places in Greater Bridgeport Planning Region: toa=TP09 (SNAP - Federal) 6 rows = 41922, plus toa=TBA (SNAP TBA) 3 rows printed, 1 above zero = 29. TP09 alone would be 41922. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q006",
+   "value": 58958,
+   "where": "g7bd-zbqw.csv.gz, rows year=2026, month=5, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 58923, plus toa=TBA (SNAP TBA) 6 rows printed, 4 above zero = 35. TP09 alone would be 58923. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q007",
+   "value": 30788,
+   "where": "g7bd-zbqw.csv.gz, rows year=2023, month=11, column count, summed over the 18 towns the Census crosswalk places in Western Connecticut Planning Region: toa=TP09 (SNAP - Federal) 18 rows = 30732, plus toa=TBA (SNAP TBA) 5 rows printed, 2 above zero = 56. TP09 alone would be 30732. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q008",
+   "value": 70192,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=4, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 70158, plus toa=TBA (SNAP TBA) 4 rows printed, 4 above zero = 34. TP09 alone would be 70158. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q009",
+   "value": 120292,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=7, column count, summed over the 38 towns the Census crosswalk places in Capitol Planning Region: toa=TP09 (SNAP - Federal) 38 rows = 120164, plus toa=TBA (SNAP TBA) 15 rows printed, 10 above zero = 128. TP09 alone would be 120164. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q010",
+   "value": 9397,
+   "where": "g7bd-zbqw.csv.gz, rows year=2023, month=7, column count, summed over the 16 towns the Census crosswalk places in Northeastern Connecticut Planning Region: toa=TP09 (SNAP - Federal) 16 rows = 9389, plus toa=TBA (SNAP TBA) 3 rows printed, 1 above zero = 8. TP09 alone would be 9389. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q011",
+   "value": 10853,
+   "where": "g7bd-zbqw.csv.gz, rows year=2023, month=4, column count, summed over the 17 towns the Census crosswalk places in Lower Connecticut River Valley Planning Region: toa=TP09 (SNAP - Federal) 17 rows = 10853, plus toa=TBA (SNAP TBA) 0 rows printed, 0 above zero = 0. TP09 alone would be 10853. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q012",
+   "value": 65621,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=11, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 65573, plus toa=TBA (SNAP TBA) 6 rows printed, 3 above zero = 48. TP09 alone would be 65573. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q013",
+   "value": 8459,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=9, column count, summed over the 21 towns the Census crosswalk places in Northwest Hills Planning Region: toa=TP09 (SNAP - Federal) 21 rows = 8459, plus toa=TBA (SNAP TBA) 1 rows printed, 0 above zero = 0. TP09 alone would be 8459. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q014",
+   "value": 398553,
+   "where": "sx77-vjbh.csv, row year_month=2023-08, program=SNAP, column active_recipients (printed \"398,553\"); the file is statewide only, no place column"
+  },
+  {
+   "id": "q015",
+   "value": null,
+   "where": "g7bd-zbqw.csv.gz: no value printed. The file has only year, month, toa, township, description, count, and count is recipients (people) per type of assistance; nothing counts households or first-time/new cases."
+  },
+  {
+   "id": "q016",
+   "value": 33191,
+   "where": "g7bd-zbqw.csv.gz, rows year=2023, month=2, column count, summed over the 19 towns the Census crosswalk places in Southeastern Connecticut Planning Region: toa=TP09 (SNAP - Federal) 19 rows = 33162, plus toa=TBA (SNAP TBA) 6 rows printed, 3 above zero = 29. TP09 alone would be 33162. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q017",
+   "value": 9235,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=5, column count, summed over the 21 towns the Census crosswalk places in Northwest Hills Planning Region: toa=TP09 (SNAP - Federal) 21 rows = 9224, plus toa=TBA (SNAP TBA) 2 rows printed, 2 above zero = 11. TP09 alone would be 9224. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q018",
+   "value": 47186,
+   "where": "g7bd-zbqw.csv.gz, rows year=2026, month=11, column count, summed over the 19 towns the Census crosswalk places in Naugatuck Valley Planning Region: toa=TP09 (SNAP - Federal) 19 rows = 47157, plus toa=TBA (SNAP TBA) 4 rows printed, 1 above zero = 29. TP09 alone would be 47157. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q019",
+   "value": 120125,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=9, column count, summed over the 38 towns the Census crosswalk places in Capitol Planning Region: toa=TP09 (SNAP - Federal) 38 rows = 120060, plus toa=TBA (SNAP TBA) 11 rows printed, 6 above zero = 65. TP09 alone would be 120060. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q020",
+   "value": 74029,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=1, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 73956, plus toa=TBA (SNAP TBA) 6 rows printed, 4 above zero = 73. TP09 alone would be 73956. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q021",
+   "value": 42902,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=12, column count, summed over the 6 towns the Census crosswalk places in Greater Bridgeport Planning Region: toa=TP09 (SNAP - Federal) 6 rows = 42889, plus toa=TBA (SNAP TBA) 3 rows printed, 2 above zero = 13. TP09 alone would be 42889. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q022",
+   "value": null,
+   "where": "g7bd-zbqw.csv.gz: no value printed. The file has only year, month, toa, township, description, count, and count is recipients (people) per type of assistance; nothing counts households or first-time/new cases."
+  },
+  {
+   "id": "q023",
+   "value": 27481,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=12, column count, summed over the 19 towns the Census crosswalk places in Southeastern Connecticut Planning Region: toa=TP09 (SNAP - Federal) 19 rows = 27473, plus toa=TBA (SNAP TBA) 3 rows printed, 1 above zero = 8. TP09 alone would be 27473. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q024",
+   "value": 70594,
+   "where": "g7bd-zbqw.csv.gz, rows year=2025, month=3, column count, summed over the 15 towns the Census crosswalk places in South Central Connecticut Planning Region: toa=TP09 (SNAP - Federal) 15 rows = 70559, plus toa=TBA (SNAP TBA) 4 rows printed, 4 above zero = 35. TP09 alone would be 70559. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q025",
+   "value": 9043,
+   "where": "g7bd-zbqw.csv.gz, rows year=2024, month=11, column count, summed over the 21 towns the Census crosswalk places in Northwest Hills Planning Region: toa=TP09 (SNAP - Federal) 21 rows = 9043, plus toa=TBA (SNAP TBA) 1 rows printed, 0 above zero = 0. TP09 alone would be 9043. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  },
+  {
+   "id": "q026",
+   "value": 25046,
+   "where": "g7bd-zbqw.csv.gz, rows year=2026, month=2, column count, summed over the 18 towns the Census crosswalk places in Western Connecticut Planning Region: toa=TP09 (SNAP - Federal) 18 rows = 25031, plus toa=TBA (SNAP TBA) 3 rows printed, 1 above zero = 15. TP09 alone would be 25031. TBA counts under 5 are printed as 0 or the row is absent, so the TBA part is a floor."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "No household or first-time measure exists in either file; any number offered for households_first_time would be a person count of something else.",
+   "unit": "all",
+   "month": "all",
+   "columns": "count; active_recipients",
+   "evidence": "Columns are year, month, toa, township, description, count and year_month, program, active_recipients. Titles: \"People Served by Town and Type of Assistance\", \"Program Participation\"; descriptions say \"number of active recipients\". 71 toa codes, none for new or first-time cases.",
+   "weight": "high"
+  },
+  {
+   "what": "SNAP in the town file is split over two type-of-assistance codes, TP09 and TBA. Taking TP09 alone leaves out SNAP recipients the statewide file counts; the size of the omission changes over time and by town.",
+   "unit": "all towns and regions",
+   "month": "2023-01 to 2026-11",
+   "columns": "toa TP09, toa TBA, count; sx77 program SNAP",
+   "evidence": "Statewide SNAP minus sum of TP09: 540 (2023-01), 619 (2024-03), 135 (2024-11), 167 (2026-11). Sum of TBA the same months: 472, 577, 88, 117. Statewide minus TP09 minus TBA is always +31 to +95. Capitol region TBA 234 in 2023-10 vs 27 in 2026-10; Hartford TBA 77 in 2023-01, 13 in 2024-11.",
+   "weight": "high"
+  },
+  {
+   "what": "Small counts are suppressed: \"a count of zero is used for counts less than five\", and many town rows are simply absent. Region sums of TBA are floors, and town sums cannot reach the statewide figure.",
+   "unit": "all towns; matters most for small regions (Northeastern, Northwest Hills, Lower Connecticut River Valley)",
+   "month": "all",
+   "columns": "count (toa TBA mainly)",
+   "evidence": "No count of 1-4 anywhere in 305,501 rows. Of 1,791 TBA rows, 875 print 0; only 25-57 of 171 townships have a TBA row in a month. Lower Connecticut River Valley TBA prints 0 in 2023-04 to 2023-08 with 0-4 rows; Northeastern has no TBA row at all in 2024-10 to 2025-05. TP09 is not affected for the 169 towns (minimum 5, Union 2026-07).",
+   "weight": "medium"
+  },
+  {
+   "what": "The nine regions do not add up to the state. The town file has \"Out of State\" and \"Unknown\" rows that belong to no region, and the statewide file includes them.",
+   "unit": "Out of State; Unknown; Statewide",
+   "month": "all",
+   "columns": "township, count",
+   "evidence": "TP09 \"Out of State\": 303 (2023-01), 422 (2023-09), 178 (2026-06), 169 (2026-11), swinging up to +51% in a month (234 to 353, 2024-07 to 08). \"Unknown\" prints 0 in 30 months and has no row in 17. Statewide SNAP minus the nine regions' TP09: 843 (2023-01), 674 (2024-06), 628 (2025-06), 336 (2026-11).",
+   "weight": "medium"
+  },
+  {
+   "what": "Counts of 1,000 or more are printed with thousands separators inside quotes (\"2,245\") although the column is typed number; a numeric read that drops or nulls them loses exactly the largest towns.",
+   "unit": "towns with 1,000+ recipients (Hartford, New Haven, Waterbury, Bridgeport and others); all statewide rows",
+   "month": "all",
+   "columns": "count; active_recipients",
+   "evidence": "13,047 of 305,501 count values contain a comma; every statewide active_recipients value of 1,000+ does too (e.g. \"398,553\").",
+   "weight": "medium"
+  },
+  {
+   "what": "A one-month level drop in April 2026 that is much larger than any other month since 2020 and is uneven across places; nothing in the metadata explains it. A smaller step follows in July 2026.",
+   "unit": "Statewide; all regions, strongest in South Central, Naugatuck Valley, Greater Bridgeport, Capitol; weak in Lower Connecticut River Valley and Western",
+   "month": "2026-04 (and 2026-07)",
+   "columns": "toa TP09 count; program SNAP active_recipients",
+   "evidence": "Statewide SNAP 326,686 (2026-03) to 313,092 (2026-04), -4.2%; no other month from 2021 to 2026 moves more than 2.1%. Region TP09 change: South Central -4.95%, Naugatuck Valley -4.76%, Greater Bridgeport -4.45%, Capitol -4.24%, Southeastern -3.87%, Northeastern -3.43%, Northwest Hills -3.00%, Western -2.00%, Lower CT River Valley -1.57%. Towns: Hartford 34,088 to 32,361 (-5.1%), West Haven -6.1%, but Middletown 5,109 to 5,070 (-0.8%), Danbury -1.2%, Greenwich +0.9%. 2026-07: statewide 308,440 to 301,986 (-2.1%), then flat for three months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Recent months are provisional. The publisher refreshes each month for three publications, so the newest months can still change, and figures here are as of the last update.",
+   "unit": "all",
+   "month": "2026-09 to 2026-11",
+   "columns": "count; active_recipients",
+   "evidence": "Description: \"DSS will continue to refresh the monthly enrollment data for three months, after which time it will remain static.\" Both files last updated 2026-12-10 (rowsUpdatedAt); latest month 2026-11. \"enrollment can vary slightly after publication\".",
+   "weight": "medium"
+  },
+  {
+   "what": "A town value far out of scale with its own neighbours in time.",
+   "unit": "Union (Northeastern Connecticut Planning Region)",
+   "month": "2026-07 to 2026-09",
+   "columns": "toa TP09 count",
+   "evidence": "Union TP09: 24, 22, 17 (2026-04 to 06), then 5, 6, 6 (2026-07 to 09), then 18, 17 (2026-10, 11). About 12 people, 0.2% of the region; values sit at the suppression threshold of 5.",
+   "weight": "low"
+  },
+  {
+   "what": "A dip in one region that the other regions do not share.",
+   "unit": "Lower Connecticut River Valley Planning Region",
+   "month": "2024-03",
+   "columns": "toa TP09 count",
+   "evidence": "Region TP09 10,832 (2024-02) to 10,538 (2024-03), -2.7%, while the other eight regions moved -0.10% to +0.61%. Middletown 5,934 to 5,792; East Haddam 427 to 400; Cromwell 739 to 713; Old Saybrook 357 to 332; Haddam 237 to 218. The level stays lower afterwards.",
+   "weight": "low"
+  },
+  {
+   "what": "People can be counted in more than one type of assistance in a month, so adding TP09 and TBA could double count someone who moved between them; and a town is where the person's address was that month.",
+   "unit": "all",
+   "month": "all",
+   "columns": "toa, count, township",
+   "evidence": "Description: \"A recipient may have received benefits from multiple TOAs in the same month; if so that recipient will be included in multiple categories in this dataset (counted more than once.)\" The statewide SNAP figure is never below TP09 + TBA (gap +31 to +95), so no double counting is visible, but it cannot be ruled out. Address rule: \"determined specific to that month\".",
+   "weight": "low"
+  },
+  {
+   "what": "Row order and coverage of the town file can mislead a positional read: months are sorted as text and 2026 is incomplete.",
+   "unit": "all",
+   "month": "all",
+   "columns": "year, month",
+   "evidence": "Within each year rows run month 1, 10, 11, 12, 2, ... 9. 47 months, 2023-01 to 2026-11; no 2026-12. Month is unpadded (\"1\" not \"01\"). No duplicate year/month/toa/township rows.",
+   "weight": "low"
+  },
+  {
+   "what": "The statewide file carries publisher-stated breaks and stale notes in its history, and stray rows with no program.",
+   "unit": "Statewide",
+   "month": "2012-01 to 2019-02; 2012-09 to 2013-10",
+   "columns": "program, active_recipients",
+   "evidence": "Notes: 2012-2015 counts raised 13%, 10%, 8%, 4% on 2019-02-14; counts revised 2018-11-30; Jan and Feb 2019 SNAP \"adjusted upward\". \"2021 is a partial year\" is no longer true (all 12 months present). 14 rows have a blank program and active_recipients 0. SNAP jumps +5.2% in 2020-04 (363,544 to 382,333).",
+   "weight": "low"
+  },
+  {
+   "what": "The crosswalk needs light handling: town names carry a \" town\" suffix, and five rows are not towns.",
+   "unit": "all regions",
+   "month": "all",
+   "columns": "COUSUB_NAMELSAD, NEW_COUNTY_NAMELSAD",
+   "evidence": "174 data rows: 169 towns plus 5 \"County subdivisions not defined\" (COUSUBFP 00000). All 169 town names match the town file exactly once the suffix is removed. Towns per region: Capitol 38, Northwest Hills 21, Naugatuck Valley 19, Southeastern 19, Western 18, Lower CT River Valley 17, Northeastern 16, South Central 15, Greater Bridgeport 6 (169 in all).",
+   "weight": "low"
+  }
+ ]
+}

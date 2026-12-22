@@ -1,0 +1,314 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column C 'Case Count' — Definitions: 'Case count: Distinct count of the number of cases receiving SNAP benefits in a month'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "Cases are the state's household unit; the definition accepts cases."
+  },
+  {
+   "measure": "persons",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column D 'Client Count' — Definitions: 'Client count: Distinct count of the number of clients receiving SNAP benefits in a month'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column B 'Issuance Amount' — Definitions: 'Benefit issuance: Total amount of SNAP benefits issued to cases in a month'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "Printed in dollars and cents (currency format), rounded half up here. The file says benefits issued 'in a month', not 'for' the month, so supplements or retroactive issuances made in a month would be counted in the month issued; it is gross issuance, with no mention of returned or expunged benefits. All files are 2024 onward, after emergency allotments ended."
+  },
+  {
+   "measure": "households_non_pa",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column E 'Non-Public Assistance Cases' — Definitions: 'SNAP cases that are not receiving cash assistance'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "Footnote: non-public assistance and public assistance cases are 'mutually exclusive subgroups of the total case count'; E+G=C holds in every printed row but one (Denver, 1126 sheet)."
+  },
+  {
+   "measure": "households_pa",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column G 'Public Assistance Cases' — Definitions: 'SNAP cases that are receiving cash assistance'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "A few cells print '-' instead of a number (Hinsdale 0125; San Juan 0125, 0925, 1225, 0126); there E=C, so '-' stands for zero."
+  },
+  {
+   "measure": "persons_non_pa",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column F 'Non-Public Assistance Clients' — Definitions: 'SNAP clients that are not receiving cash assistance'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "The file words it as clients 'not receiving cash assistance' and does not say whether cash receipt is judged for the person or for the case; the footnote only says the two client groups are 'mutually exclusive subgroups of the total client count'. Read as the client counterpart of the case split (F+H=D in every printed row but Denver, 1026 sheet)."
+  },
+  {
+   "measure": "persons_pa",
+   "files": "2024_caseload.xlsx, 2025_caseload.xlsx, 2026_caseload.xlsx (all monthly sheets; same column order in every sheet, the '02' sheets print the headings in capitals with line breaks)",
+   "where": "Column H 'Public Assistance Clients' — Definitions: 'SNAP clients that are receiving cash assistance'",
+   "month_rule": "Each workbook is one calendar year with one sheet per month named MMYY (e.g. '0324' = March 2024, in 2024_*.xlsx); the sheet name is the month the counts are about. The Definitions sheet says each figure is for 'a month' ('...in a month'). Nothing in the caseload files says a tab is dated otherwise; the date the files were collected plays no part.",
+   "fit": "exact",
+   "why": "Same wording caveat as persons_non_pa: the file does not say whether a client counts because the person or the case receives cash assistance. '-' printed in the same five cells as column G means zero."
+  },
+  {
+   "measure": "applications",
+   "files": "2024_applications.xlsx, 2025_applications.xlsx, 2026_applications.xlsx (all monthly sheets; identical layout)",
+   "where": "Column B 'Applications Count' — Definitions: 'Applications Count*: The number of new SNAP applications processed for regular food assistance benefits, reported based on enter date. This includes applications for various outcomes, such as approved, denied, and withdrawn, but pending applications are excluded.'",
+   "month_rule": "Sheet MMYY is the month the applications were entered ('reported based on enter date'), so sheet '0324' = 2024-03. The footnote 'The data are posted by the end of the first full week of each month. Counts are lagged one month to account for time alloted to process applications' is read as a lag in publication, not in labeling: in the 2026 file, collected 22 Dec 2026, the last filled sheet is '1026' and '1126' is empty, while the caseload file is filled through '1126'. The November 2025 dip also falls in sheet '1125' in both the applications and the caseload files.",
+   "fit": "exact",
+   "why": "Matches the Colorado clause of the definition (applications processed, by month entered, lagged a month). It is not applications received: pending applications are left out, expedited or other non-'regular' applications may be, and 'Applications are not reflected in these counts if they were processed and entered or reassigned after the date data are posted online'. County is 'the most up-to-date information about a case's assigned caseload and office', not necessarily the county at application. Cells under 30 are blank (suppressed)."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all six workbooks",
+   "where": "No column. Caseload sheets have only 'Issuance Amount', 'Case Count', 'Client Count', 'Non-Public Assistance Cases', 'Non-Public Assistance Clients', 'Public Assistance Cases', 'Public Assistance Clients'; applications sheets have only 'Applications Count'.",
+   "month_rule": "Not applicable; no figure for any month.",
+   "fit": "none",
+   "why": "Nothing in the files counts households that had never received SNAP before. The nearest heading is 'Applications Count' ('new SNAP applications processed'), but that counts applications (approved, denied and withdrawn alike), not households receiving for the first time; 'Case Count' is all cases receiving. Neither should be substituted."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 4088,
+   "where": "2026_caseload.xlsx, sheet '0226', row 24 (FREMONT), column C 'Case Count' = cell C24"
+  },
+  {
+   "id": "q002",
+   "value": 210,
+   "where": "2025_caseload.xlsx, sheet '0925', row 52 (PROWERS), column H 'Public Assistance Clients' = cell H52"
+  },
+  {
+   "id": "q003",
+   "value": null,
+   "where": "2024_caseload.xlsx: no sheet has a first-time/never-before column (headers are 'County', 'Issuance Amount', 'Case Count', 'Client Count', Non-Public/Public Assistance Cases and Clients); nothing printed for this measure"
+  },
+  {
+   "id": "q004",
+   "value": 17235,
+   "where": "2026_caseload.xlsx, sheet '0526', row 64 (WELD), column E 'Non-Public Assistance Cases' = cell E64"
+  },
+  {
+   "id": "q005",
+   "value": 3116,
+   "where": "2025_caseload.xlsx, sheet '0425', row 38 (LAS ANIMAS), column D 'Client Count' = cell D38"
+  },
+  {
+   "id": "q006",
+   "value": 313,
+   "where": "2025_caseload.xlsx, sheet '0225', row 20 (DOUGLAS), column G 'Public Assistance Cases' = cell G20"
+  },
+  {
+   "id": "q007",
+   "value": 48,
+   "where": "2024_caseload.xlsx, sheet '0224', row 39 (LINCOLN), column H 'Public Assistance Clients' = cell H39"
+  },
+  {
+   "id": "q008",
+   "value": 283370,
+   "where": "2024_caseload.xlsx, sheet '0824', row 13 (CONEJOS), column B 'Issuance Amount' = cell B13"
+  },
+  {
+   "id": "q009",
+   "value": 19208,
+   "where": "2025_caseload.xlsx, sheet '0925', row 41 (MESA), column F 'Non-Public Assistance Clients' = cell F41"
+  },
+  {
+   "id": "q010",
+   "value": 48,
+   "where": "2024_applications.xlsx, sheet '0324', row 52 (PROWERS), column B 'Applications Count' = cell B52"
+  },
+  {
+   "id": "q011",
+   "value": 1294,
+   "where": "2024_caseload.xlsx, sheet '0124', row 55 (RIO GRANDE), column C 'Case Count' = cell C55"
+  },
+  {
+   "id": "q012",
+   "value": 567921,
+   "where": "2025_caseload.xlsx, sheet '0425', row 38 (LAS ANIMAS), column B 'Issuance Amount' = cell B38"
+  },
+  {
+   "id": "q013",
+   "value": 134,
+   "where": "2026_caseload.xlsx, sheet '0826', row 14 (COSTILLA), column H 'Public Assistance Clients' = cell H14"
+  },
+  {
+   "id": "q014",
+   "value": 33,
+   "where": "2024_caseload.xlsx, sheet '0124', row 7 (BENT), column G 'Public Assistance Cases' = cell G7"
+  },
+  {
+   "id": "q015",
+   "value": 30022,
+   "where": "2024_caseload.xlsx, sheet '0224', row 32 (JEFFERSON), column F 'Non-Public Assistance Clients' = cell F32"
+  },
+  {
+   "id": "q016",
+   "value": 109,
+   "where": "2026_caseload.xlsx, sheet '0426', row 38 (LAS ANIMAS), column G 'Public Assistance Cases' = cell G38"
+  },
+  {
+   "id": "q017",
+   "value": 4108,
+   "where": "2024_caseload.xlsx, sheet '0224', row 25 (GARFIELD), column D 'Client Count' = cell D25"
+  },
+  {
+   "id": "q018",
+   "value": 19803,
+   "where": "2026_caseload.xlsx, sheet '0426', row 41 (MESA), column D 'Client Count' = cell D41"
+  },
+  {
+   "id": "q019",
+   "value": 1362,
+   "where": "2025_caseload.xlsx, sheet '0525', row 52 (PROWERS), column C 'Case Count' = cell C52"
+  },
+  {
+   "id": "q020",
+   "value": null,
+   "where": "2024_applications.xlsx: no sheet has a first-time/never-before column (headers are 'County', 'Applications Count'); nothing printed for this measure"
+  },
+  {
+   "id": "q021",
+   "value": 52999,
+   "where": "2024_caseload.xlsx, sheet '1224', row 18 (DENVER), column E 'Non-Public Assistance Cases' = cell E18"
+  },
+  {
+   "id": "q022",
+   "value": 63,
+   "where": "2026_applications.xlsx, sheet '0326', row 56 (ROUTT), column B 'Applications Count' = cell B56"
+  },
+  {
+   "id": "q023",
+   "value": 731,
+   "where": "2026_caseload.xlsx, sheet '0926', row 15 (CROWLEY), column F 'Non-Public Assistance Clients' = cell F15"
+  },
+  {
+   "id": "q024",
+   "value": 7353775,
+   "where": "2026_caseload.xlsx, sheet '0326', row 64 (WELD), column B 'Issuance Amount' = cell B64"
+  },
+  {
+   "id": "q025",
+   "value": 10642,
+   "where": "2024_caseload.xlsx, sheet '0324', row 41 (MESA), column E 'Non-Public Assistance Cases' = cell E41"
+  },
+  {
+   "id": "q026",
+   "value": 59,
+   "where": "2024_applications.xlsx, sheet '1224', row 49 (PARK), column B 'Applications Count' = cell B49"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "One-month drop in every caseload measure in November 2025, across nearly all counties, fully reversed in December. The tab is not a copy of another month and totals still add up, so it reads as a real or processing-driven dip in who was issued benefits that month, not a trend; the files give no explanation. Applications dip the same month.",
+   "unit": "STATEWIDE TOTAL and 62 of 64 counties (not Custer or Dolores)",
+   "month": "2025-11",
+   "columns": "Issuance Amount, Case Count, Client Count, NPA/PA Cases and Clients; Applications Count",
+   "evidence": "Statewide Case Count Oct/Nov/Dec 2025: 324,413 / 297,050 / 322,126 (-8.4% then +8.4%); Client Count 596,066 / 548,153 / 590,753; Issuance 119,546,154 / 111,034,757 / 119,733,014; PA Cases 25,476 / 22,105 / 24,940. County Nov cases as a ratio to the Oct-Dec mean: median 0.918; e.g. Denver 57,268 / 51,916 / 56,546, Mesa 11,171 / 10,256 / 11,005. Custer (ratio 0.986) and Dolores (0.992) show no dip. Sum of printed Applications Count 22,724 / 20,023 / 26,341.",
+   "weight": "high"
+  },
+  {
+   "what": "Applications are blank for about a third of counties every month: 'Cells with <30 counts have been suppressed per Department policy'. A blank is an unknown count from 0 to 29, not zero; there is no statewide total row in the applications files, so adding the printed counties understates the state and the set of counties printed changes from month to month.",
+   "unit": "17 to 25 of 64 counties each month; 13 counties are never printed (Baca, Cheyenne, Crowley, Custer, Dolores, Jackson, Kiowa, Ouray, Phillips, San Juan, San Miguel, Sedgwick, Washington)",
+   "month": "2024-01 to 2026-10",
+   "columns": "Applications Count",
+   "evidence": "Printed counties per month range 39 (2025-10) to 47 (2025-01); e.g. Costilla is printed in 23 of 34 months, Kit Carson 15, Lake 22, Yuma some months only (35 in 0224, blank in 0324).",
+   "weight": "high"
+  },
+  {
+   "what": "Sheets for months not yet published exist but are empty; they must be read as not available, not zero. The applications file runs one month behind the caseload file ('Counts are lagged one month').",
+   "unit": "all counties",
+   "month": "2026-11, 2026-12 (applications); 2026-12 (caseload)",
+   "columns": "all",
+   "evidence": "2026_applications.xlsx sheets '1126' and '1226': 64 county names, column B empty. 2026_caseload.xlsx sheet '1226': all 455 cells in B2:H66 empty, including STATEWIDE TOTAL. The 2026 'CY AVG' sheets therefore average 10 (applications) or 11 (caseload) months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Parts do not add to the whole for Denver, and the STATEWIDE TOTAL row disagrees with the sum of the county rows in the same column and month. The printed Denver sub-group figure looks mistyped; the statewide total is consistent with the corrected figure.",
+   "unit": "DENVER; STATEWIDE TOTAL",
+   "month": "2026-10 and 2026-11",
+   "columns": "Non-Public Assistance Clients (1026); Non-Public Assistance Cases (1126)",
+   "evidence": "1026: Denver Client Count 93,255, PA Clients 9,360, NPA Clients printed 83,995 (93,255-9,360 = 83,895); STATEWIDE TOTAL NPA Clients 525,470 but counties sum to 525,570 (100 more). 1126: Denver Case Count 54,987, PA Cases 5,724, NPA Cases printed 49,262 (difference is 49,263); STATEWIDE TOTAL 289,569 but counties sum to 289,568. Every other county row and every other total in all 35 filled months adds up exactly (benefits within $0.09, 2025-06).",
+   "weight": "medium"
+  },
+  {
+   "what": "Issuance per case steps up about 3 to 4 percent in March 2025 in nearly every county with no change in caseload, and stays up; a level shift in the benefit column the files do not explain. A similar step in October 2026 (and a smaller one in October 2024) fits the annual benefit adjustment, but March does not.",
+   "unit": "STATEWIDE TOTAL and most counties (median county step 1.034; among counties over 800 cases Park, Conejos, Huerfano, Costilla and Broomfield show little or none, Delta 1.08)",
+   "month": "2025-03",
+   "columns": "Issuance Amount (against Case Count)",
+   "evidence": "Statewide Issuance 117,110,450 (2025-02) to 121,930,815 (2025-03) while Case Count 333,638 to 334,834: $351.0 to $364.2 per case. Denver $345.8 to $365.6; Mesa $329.1 to $348.9. October 2026: $358.4 to $370.6 per case while Case Count fell 319,378 to 314,824.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefit amount out of scale with the same county's adjoining months and with its caseload.",
+   "unit": "JEFFERSON",
+   "month": "2024-05",
+   "columns": "Issuance Amount",
+   "evidence": "Issuance 6,757,067 (2024-04), 7,875,174 (2024-05), 7,414,547 (2024-06): +16.5% in a month while Case Count rose 4.4% (18,480 to 19,301); $408 per case against $366 before and $376 after, and $339-$368 in every later month. Jefferson's cases also dip 5% over 2024-01 to 2024-04 (19,445 to 18,480) and recover, unlike the state.",
+   "weight": "medium"
+  },
+  {
+   "what": "What the applications column counts is narrower and less stable than 'applications received': processed applications only (pending excluded), dated by entry, revised after posting, and assigned to the case's current county rather than the county at the time. Recent months in particular are incomplete when first posted.",
+   "unit": "all counties",
+   "month": "all, most for the latest months (2026-09, 2026-10)",
+   "columns": "Applications Count",
+   "evidence": "Definitions sheet: 'new SNAP applications processed for regular food assistance benefits, reported based on enter date ... pending applications are excluded'; 'Applications are not reflected in these counts if they were processed and entered or reassigned after the date data are posted online'; 'County represents the most up-to-date information about a case's assigned caseload and office.'",
+   "weight": "medium"
+  },
+  {
+   "what": "Zeros are printed in an applications column where everything under 30 is said to be suppressed; these cells break the suppression rule and should not be taken as true zeros (the same counties are blank in every other month).",
+   "unit": "HINSDALE; MINERAL",
+   "month": "2024-03, 2025-12, 2026-01, 2026-06 (Hinsdale); 2026-10 (Mineral)",
+   "columns": "Applications Count",
+   "evidence": "Hinsdale B29 = 0 in sheets '0324', '1225', '0126', '0626' and blank in the other 30 filled months; Mineral B42 = 0 in '1026' and blank otherwise. No other printed value is below 30.",
+   "weight": "low"
+  },
+  {
+   "what": "Text '-' in place of a number in the public-assistance columns; it stands for zero (non-PA equals the total in those rows), while other months print 0 for the same county. A parser expecting numbers will drop or mis-type these cells. Unlike applications, caseload counts are not suppressed, so very small counties print counts of 0 to 2 that swing by 100% month to month.",
+   "unit": "HINSDALE; SAN JUAN (also Mineral, Jackson for small counts)",
+   "month": "2025-01 (Hinsdale, San Juan); 2025-09, 2025-12, 2026-01 (San Juan)",
+   "columns": "Public Assistance Cases, Public Assistance Clients",
+   "evidence": "2025_caseload '0125' G29, H29 (Hinsdale: cases 16, NPA 16) and G58, H58 (San Juan: cases 32, NPA 32); '0925' and '1225' G58/H58; 2026_caseload '0126' G58/H58. Hinsdale PA Cases print 0.0 in 2024-03, 2026-03, 2026-08. Mineral PA Cases alternate 1 and 2; Kit Carson PA Clients 21, 6, 16 over 2026-05 to 2026-07.",
+   "weight": "low"
+  },
+  {
+   "what": "Level shifts in single small or mid-size counties that the state does not share; possibly real, but a user comparing months should check them.",
+   "unit": "COSTILLA; BENT; PUEBLO; SAN JUAN",
+   "month": "2024-02 to 2024-08 (Costilla); 2026-03 (Bent); 2024-05 (Pueblo); 2024-05 to 2025-08 (San Juan)",
+   "columns": "Case Count, Client Count, Non-Public Assistance Cases/Clients, Issuance Amount",
+   "evidence": "Costilla Case Count 788, 749, 691, 705, 699, 698, 751, 806 (2024-01 to 2024-08), issuance per case $311 to $391. Bent Case Count 517, 517, 482, 479 (2026-01 to 2026-04) and stays near 475. Pueblo Client Count 40,386 / 38,640 / 39,508 (2024-04 to 2024-06), Issuance 7,948,789 / 7,447,332 / 7,877,268. San Juan Issuance falls from 17,394 (2024-01) to 5,433 (2025-08) as cases fall 42 to 22.",
+   "weight": "low"
+  },
+  {
+   "what": "Applications spike every June in one county at about twice its usual level; recurring, so probably seasonal, but out of scale with adjoining months.",
+   "unit": "ROUTT",
+   "month": "2024-06, 2025-06, 2026-06",
+   "columns": "Applications Count",
+   "evidence": "141 (2024-06) against 84 in May and 49 in July; 109 (2025-06) against 70 and 63; 121 (2026-06) against 71 and 50. Median over all months 57.",
+   "weight": "low"
+  },
+  {
+   "what": "'CY AVG' sheets are formulas, not printed values, and the applications averages do not follow their own note ('Monthly averages not calculated for counties with suppressed data'): averages exist for counties with suppressed months and skip the blanks, so they average only the months of 30 or more. The 2026 file has a formula for every county.",
+   "unit": "e.g. Hinsdale, Lincoln, Pitkin, Yuma, Gilpin (2024); all 64 counties (2026)",
+   "month": "calendar-year averages 2024, 2025, 2026",
+   "columns": "Average Applications per Month; all caseload columns on CY AVG",
+   "evidence": "2024_applications CY AVG has formulas for 12 counties with 1 to 11 suppressed months (Hinsdale's would average its single printed 0); 2025 for 11 such counties; 2026 for 25, including Baca and Cheyenne with no printed month (the formula returns an error). Formulas are =AVERAGE('01YY'!Bn,...,'12YY'!Bn) and ignore empty cells, so 2026 averages cover January to October or November only.",
+   "weight": "low"
+  },
+  {
+   "what": "Layout differences that do not change the data: the February sheets in each caseload file print the headings in capitals with line breaks; January and February 2024/2025 sheets have hidden empty rows 67-266 and (January) a hidden empty column I; the June applications sheets extend to an empty column C and row 67. Column order and the 64 county rows plus STATEWIDE TOTAL are the same on every sheet.",
+   "unit": "all",
+   "month": "2024-02, 2025-02, 2026-02 (headings)",
+   "columns": "all caseload headings",
+   "evidence": "'0224' row 1: 'ISSUANCE AMOUNT', 'CASE COUNT', 'CLIENT COUNT', 'NON-PUBLIC \\nASSISTANCE CASES', ...; other sheets: 'Issuance Amount', 'Case Count', ... . No value found in any hidden row or column.",
+   "weight": "low"
+  }
+ ]
+}

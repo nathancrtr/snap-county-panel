@@ -1,0 +1,401 @@
+{
+ "readings": [
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "column \"Total SNAP Benefits\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "Same concept, whole dollars. The files never say \"issued\": the column is \"Benefits\" and the dataset title and description say \"Expenditures\"/\"expenditures\". Nothing says it is net of returned or expunged benefits. One-month surges in disaster months suggest it includes replacement or supplemental issuances. No other column is a total."
+  },
+  {
+   "measure": "benefits_usd_non_ta",
+   "files": "all",
+   "where": "column \"Non-Temporary Assistance SNAP Benefits\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files never say \"issued\": the column is \"Benefits\" and the dataset title and description say \"Expenditures\"/\"expenditures\". Nothing says it is net of returned or expunged benefits. One-month surges in disaster months suggest it includes replacement or supplemental issuances. The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  },
+  {
+   "measure": "benefits_usd_ta",
+   "files": "all",
+   "where": "column \"Temporary Assistance SNAP Benefits\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files never say \"issued\": the column is \"Benefits\" and the dataset title and description say \"Expenditures\"/\"expenditures\". Nothing says it is net of returned or expunged benefits. One-month surges in disaster months suggest it includes replacement or supplemental issuances. The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  },
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "column \"Total SNAP Households\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "Described only as \"Total Households\" from \"Table 16 Supplemental Nutrition Assistance Program\"; the monthly caseload. No competing column."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column; the household columns are \"Total SNAP Households\", \"Temporary Assistance SNAP Households\" and \"Non-Temporary Assistance SNAP Households\"",
+   "month_rule": "Not applicable: no column.",
+   "fit": "none",
+   "why": "Nothing in the file or its metadata counts households new to SNAP or never on it before. The household columns are the whole caseload or its split by cash-assistance status, so none is a substitute."
+  },
+  {
+   "measure": "households_non_ta",
+   "files": "all",
+   "where": "column \"Non-Temporary Assistance SNAP Households\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  },
+  {
+   "measure": "households_ta",
+   "files": "all",
+   "where": "column \"Temporary Assistance SNAP Households\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "column \"Total SNAP Persons\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "Described only as \"Total Persons\" from Table 16; the dataset description calls them \"recipients\". No competing column."
+  },
+  {
+   "measure": "persons_non_ta",
+   "files": "all",
+   "where": "column \"Non-Temporary Assistance SNAP Persons\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  },
+  {
+   "measure": "persons_ta",
+   "files": "all",
+   "where": "column \"Temporary Assistance SNAP Persons\"",
+   "month_rule": "The row's own Year and Month (Month Code) are the month of the figure, with no offset. Metadata: Year is \"Year data pertains to\"; Month is \"Month data pertains to. Caseloads are reported on a monthly basis. Day is always the first day of the reference month.\"",
+   "fit": "exact",
+   "why": "The files print the label \"Temporary Assistance\" without defining it (the metadata lists overview and data-dictionary PDFs that are not in source/), so the inclusion of all-SSI cases cannot be confirmed here. The columns match by label. What the label covers in New York City appears to change in 2004-11, 2007-07 and 2008-01 (see concerns)."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 629,
+   "where": "dq6j-8u8z.csv, line 12998 (header is line 1): Year 2019, Month October, District Essex; column \"Temporary Assistance SNAP Households\""
+  },
+  {
+   "id": "q002",
+   "value": 2477,
+   "where": "dq6j-8u8z.csv, line 1904 (header is line 1): Year 2005, Month October, District Clinton; column \"Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q003",
+   "value": 2284605,
+   "where": "dq6j-8u8z.csv, line 13424 (header is line 1): Year 2018, Month May, District Dutchess; column \"Total SNAP Benefits\""
+  },
+  {
+   "id": "q004",
+   "value": 1072954,
+   "where": "dq6j-8u8z.csv, line 11369 (header is line 1): Year 2009, Month May, District Herkimer; column \"Total SNAP Benefits\""
+  },
+  {
+   "id": "q005",
+   "value": 1195,
+   "where": "dq6j-8u8z.csv, line 12285 (header is line 1): Year 2015, Month November, District Genesee; column \"Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q006",
+   "value": 2440,
+   "where": "dq6j-8u8z.csv, line 5583 (header is line 1): Year 2018, Month July, District Steuben; column \"Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q007",
+   "value": 248360,
+   "where": "dq6j-8u8z.csv, line 6739 (header is line 1): Year 2003, Month December, District St. Lawrence; column \"Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q008",
+   "value": 28675574,
+   "where": "dq6j-8u8z.csv, line 788 (header is line 1): Year 2022, Month January, District Monroe; column \"Total SNAP Benefits\""
+  },
+  {
+   "id": "q009",
+   "value": 2759,
+   "where": "dq6j-8u8z.csv, line 16887 (header is line 1): Year 2026, Month April, District Chenango; column \"Non-Temporary Assistance SNAP Households\""
+  },
+  {
+   "id": "q010",
+   "value": 2811,
+   "where": "dq6j-8u8z.csv, line 5761 (header is line 1): Year 2014, Month November, District Seneca; column \"Non-Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q011",
+   "value": 4289,
+   "where": "dq6j-8u8z.csv, line 12345 (header is line 1): Year 2002, Month May, District Fulton; column \"Total SNAP Persons\""
+  },
+  {
+   "id": "q012",
+   "value": 6000,
+   "where": "dq6j-8u8z.csv, line 7906 (header is line 1): Year 2012, Month September, District Otsego; column \"Total SNAP Persons\""
+  },
+  {
+   "id": "q013",
+   "value": 2258,
+   "where": "dq6j-8u8z.csv, line 1910 (header is line 1): Year 2006, Month April, District Clinton; column \"Non-Temporary Assistance SNAP Households\""
+  },
+  {
+   "id": "q014",
+   "value": null,
+   "where": "dq6j-8u8z.csv, line 13998 (header is line 1): Year 2010, Month August, District Columbia; the file prints no count of households receiving SNAP for the first time"
+  },
+  {
+   "id": "q015",
+   "value": 649218,
+   "where": "dq6j-8u8z.csv, line 4302 (header is line 1): Year 2018, Month August, District Ulster; column \"Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q016",
+   "value": 1820,
+   "where": "dq6j-8u8z.csv, line 2852 (header is line 1): Year 2008, Month November, District Yates; column \"Non-Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q017",
+   "value": 8121,
+   "where": "dq6j-8u8z.csv, line 1083 (header is line 1): Year 2021, Month August, District Jefferson; column \"Total SNAP Households\""
+  },
+  {
+   "id": "q018",
+   "value": 9743,
+   "where": "dq6j-8u8z.csv, line 3220 (header is line 1): Year 2002, Month July, District Westchester; column \"Temporary Assistance SNAP Households\""
+  },
+  {
+   "id": "q019",
+   "value": 9421,
+   "where": "dq6j-8u8z.csv, line 8179 (header is line 1): Year 2016, Month December, District Oswego; column \"Total SNAP Households\""
+  },
+  {
+   "id": "q020",
+   "value": 6022,
+   "where": "dq6j-8u8z.csv, line 14957 (header is line 1): Year 2023, Month July, District Tompkins; column \"Non-Temporary Assistance SNAP Persons\""
+  },
+  {
+   "id": "q021",
+   "value": 346994,
+   "where": "dq6j-8u8z.csv, line 8802 (header is line 1): Year 2013, Month May, District Ontario; column \"Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q022",
+   "value": 16196,
+   "where": "dq6j-8u8z.csv, line 3225 (header is line 1): Year 2002, Month December, District Westchester; column \"Total SNAP Households\""
+  },
+  {
+   "id": "q023",
+   "value": 1190,
+   "where": "dq6j-8u8z.csv, line 11425 (header is line 1): Year 2014, Month January, District Herkimer; column \"Temporary Assistance SNAP Households\""
+  },
+  {
+   "id": "q024",
+   "value": null,
+   "where": "dq6j-8u8z.csv, line 6212 (header is line 1): Year 2015, Month August, District Schoharie; the file prints no count of households receiving SNAP for the first time"
+  },
+  {
+   "id": "q025",
+   "value": 1158041,
+   "where": "dq6j-8u8z.csv, line 9771 (header is line 1): Year 2005, Month September, District Nassau; column \"Non-Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q026",
+   "value": 13934,
+   "where": "dq6j-8u8z.csv, line 15006 (header is line 1): Year 2023, Month August, District Saratoga; column \"Total SNAP Persons\""
+  },
+  {
+   "id": "q027",
+   "value": 999277,
+   "where": "dq6j-8u8z.csv, line 1022 (header is line 1): Year 2021, Month September, District Livingston; column \"Non-Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q028",
+   "value": 349971,
+   "where": "dq6j-8u8z.csv, line 6212 (header is line 1): Year 2015, Month August, District Schoharie; column \"Non-Temporary Assistance SNAP Benefits\""
+  },
+  {
+   "id": "q029",
+   "value": 1617,
+   "where": "dq6j-8u8z.csv, line 13998 (header is line 1): Year 2010, Month August, District Columbia; column \"Non-Temporary Assistance SNAP Households\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Break in the Temporary/Non-Temporary Assistance split: many cases move from TA to non-TA in one month while the totals barely move. Looks like relabeling, not caseload change; the files do not mention it.",
+   "unit": "New York City",
+   "month": "2004-11",
+   "columns": "all Temporary Assistance and Non-Temporary Assistance columns",
+   "evidence": "2004-10 to 2004-11: TA households 451,892 to 404,439 and non-TA 102,467 to 157,994; TA persons 812,624 to 702,975 and non-TA 229,864 to 348,619; TA benefits 94,376,484 to 77,597,717 and non-TA 21,400,048 to 38,482,244 (+80%). Total households 554,359 to 562,433, total benefits +0.3%. The sum of the other 57 districts shows no such shift.",
+   "weight": "high"
+  },
+  {
+   "what": "Second break in the split, again TA to non-TA with totals flat.",
+   "unit": "New York City",
+   "month": "2007-07",
+   "columns": "all Temporary Assistance and Non-Temporary Assistance columns",
+   "evidence": "2007-06 to 2007-07: TA households 428,743 to 332,578 (-22%) and non-TA 167,489 to 261,311 (+56%); TA persons 731,980 to 609,466; TA benefits 84,523,167 to 70,513,295. Total households 596,232 to 593,889. Elsewhere TA households went 159,367 to 158,875.",
+   "weight": "high"
+  },
+  {
+   "what": "Third break: TA households jump and non-TA households fall while non-TA persons rise, and total households and persons step up with almost no added benefits. Both the split and the total caseload look to be counted on a changed basis from this month.",
+   "unit": "New York City",
+   "month": "2008-01",
+   "columns": "all household and person columns; benefits split less so",
+   "evidence": "2007-12 to 2008-01: TA households 336,119 to 408,537 (+22%), TA persons only 615,506 to 645,424 and TA benefits down 74,913,735 to 73,798,190; non-TA households 280,612 to 249,796 but non-TA persons 513,862 to 555,573. Total households 616,731 to 658,333 (+6.7%), persons 1,129,368 to 1,200,997 (+6.3%), benefits +0.2%. The other districts together: households +1.5%, persons +1.5%.",
+   "weight": "high"
+  },
+  {
+   "what": "The TA/non-TA split shifts the other way everywhere except New York City: a one-month move of cases from non-TA to TA, with totals flat.",
+   "unit": "the 57 districts outside New York City",
+   "month": "2015-01",
+   "columns": "all Temporary Assistance and Non-Temporary Assistance columns",
+   "evidence": "2014-12 to 2015-01, 57 districts summed: TA households 218,171 to 238,777 (+9.4%), non-TA 491,571 to 471,354; TA persons 315,930 to 362,760 (+14.8%), non-TA 1,017,060 to 970,326; TA benefits 48,515,610 to 53,888,236 (+11%). Total households 709,742 to 710,131. New York City TA households 438,565 to 440,295 (+0.4%). The new level persists.",
+   "weight": "high"
+  },
+  {
+   "what": "One-month surge in benefits, and in households and persons, in 24 districts, reversed the next month. Benefits per person then settle below their 2013-10 level from 2013-12 on. The files give no reason; the month should not be read as normal caseload or issuance.",
+   "unit": "Wyoming, Yates, Allegany, Genesee, Orleans, Cattaraugus, Cayuga, Monroe, Seneca, Ontario, Franklin, Broome, Sullivan, Montgomery, Delaware, Fulton, Herkimer, Cortland, Dutchess, Onondaga, Jefferson, Greene, Albany, New York City",
+   "month": "2013-11",
+   "columns": "Total, TA and Non-TA households, persons and benefits",
+   "evidence": "2013-10, 11, 12. Wyoming benefits 415,256 / 738,013 / 382,952, households 1,780 / 2,090 / 1,768. Yates benefits 318,523 / 474,883 / 297,523. Monroe households 64,265 / 71,144 / 64,379, benefits 16,754,283 / 22,446,376 / 15,703,484. New York City households 1,020,034 / 1,058,616 / 1,014,963, benefits 286,939,971 / 330,854,642 / 266,277,004. Sum of districts: households 1,712,225 / 1,778,279 / 1,708,904. Each listed district gained over 3% in households and lost over 3% the next month.",
+   "weight": "high"
+  },
+  {
+   "what": "New York City's benefits seem to carry pandemic supplements partly a month later than other districts', so a change of month in the supplements shows up late or spread over two months. In particular 2023-03 still looks to include some supplement money there, so the last supplement month is not clean. Inferred from timing; ordinary October and April changes in other years fall in the same month for the city and the rest.",
+   "unit": "New York City (Rockland, Westchester and Suffolk partly alike in 2020-04)",
+   "month": "2020-04, 2020-10, 2020-11, 2023-03, 2023-04",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "2023-02/03/04: New York City 526,430,287 / 442,977,142 / 396,334,939 (-15.9%, then -10.5%); other 57 summed 336,602,956 / 231,394,308 / 224,304,786 (-31.3%, then -3.1%). 2020-09/10/11: city 304,069,609 / 316,916,213 / 333,372,568 (+4.2%, +5.2%); others 181,129,970 / 216,439,373 / 205,265,388 (+19.5%, -5.2%). 2020-03/04/05: city +48.8% then -11.1%; others +82.5% then -18.9%.",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits run about half again above neighbouring months in eight downstate districts for one month (Westchester and New York City also high in 2012-12), with a smaller rise in persons. Consistent with one-time storm replacement or disaster benefits, which the files do not flag.",
+   "unit": "Nassau, Suffolk, Westchester, Rockland, Orange, Putnam, Sullivan, New York City",
+   "month": "2012-11 (and 2012-12)",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "2012-10, 11, 12: Suffolk 16,538,083 / 25,138,188 / 17,035,206; Nassau 9,915,360 / 14,726,349 / 10,098,477; Westchester 11,415,422 / 18,002,084 / 14,629,518 (then 11,460,704); Sullivan 1,785,438 / 2,713,011 / 1,828,217; New York City 286,945,410 / 346,461,255 / 307,101,161. Westchester persons 79,073 / 85,924 / 80,946.",
+   "weight": "high"
+  },
+  {
+   "what": "Benefits out of scale for one month with no change in caseload; one-time money or an error, not flagged.",
+   "unit": "Erie",
+   "month": "2006-10",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "2006-09, 10, 11: total 9,206,155 / 16,202,993 / 9,545,230; TA 3,394,586 / 6,143,674 / 3,589,594; non-TA 5,811,569 / 10,059,319 / 5,955,636. Persons 95,871 / 95,547 / 95,914; dollars per person 96 / 170 / 100.",
+   "weight": "high"
+  },
+  {
+   "what": "The first pandemic month is far above the months after it, which suggests more than one month of supplements booked in it. Do not use it as a monthly level.",
+   "unit": "all districts",
+   "month": "2020-04",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "Sum of districts 355,020,610 (2020-03), 574,510,120 (2020-04), 491,237,360 (2020-05). Lewis 291,982 / 680,999 / 505,042; Wyoming 262,028 / 597,572 / 419,909. Benefits per person rose by a median 89% then fell 22%.",
+   "weight": "medium"
+  },
+  {
+   "what": "Two-month bulge in benefits, with caseload also up in Tioga, then a fall back. Not flagged; consistent with flood-related disaster benefits.",
+   "unit": "Tioga, Schoharie, Greene, Ulster (Schenectady 2011-09 only)",
+   "month": "2011-09 to 2011-10",
+   "columns": "Total, TA and Non-TA benefits; Tioga households and persons",
+   "evidence": "2011-08, 09, 10, 11. Tioga benefits 784,644 / 1,243,030 / 1,400,084 / 783,100, persons 6,240 / 7,714 / 8,025 / 6,123. Ulster 2,788,707 / 3,614,838 / 3,650,738 / 2,791,921. Greene 823,666 / 1,073,079 / 1,076,879 / 834,440. Schenectady 3,307,614 / 3,834,425 / 3,341,161.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month rise in benefits and caseload, mostly in the non-TA columns, reversed the next month.",
+   "unit": "Delaware, Tioga, Broome, Montgomery, Chenango",
+   "month": "2006-07",
+   "columns": "Total and Non-TA households, persons and benefits",
+   "evidence": "2006-06, 07, 08. Delaware benefits 232,582 / 316,896 / 240,171, persons 2,848 / 3,381 / 2,895. Tioga benefits 365,537 / 468,803 / 361,258, persons 3,941 / 4,521 / 3,876. Broome benefits 1,813,030 / 2,072,761 / 1,831,954.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits jump for one month with no matching change in caseload.",
+   "unit": "New York City",
+   "month": "2016-05",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "2016-04, 05, 06: 247,073,909 / 277,480,600 / 249,162,091 (+12%); persons 1,677,093 / 1,694,747 / 1,693,156. The other districts together fell 164,930,624 to 162,784,457.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits jump about 6 to 8% in isolated months in New York City only, then drop back; month-to-month change there is not all real change in need.",
+   "unit": "New York City",
+   "month": "2021-06, 2021-11, 2022-03, 2022-07",
+   "columns": "Total, Temporary Assistance and Non-Temporary Assistance SNAP Benefits",
+   "evidence": "2021-05/06/07: 434,424,088 / 463,703,812 / 432,142,995. 2021-10/11/12: 448,840,609 / 476,404,550 / 452,620,096. 2022-02/03/04: 458,968,204 / 496,545,946 / 463,266,879. 2022-06/07/08: 463,805,344 / 493,404,447 / 469,825,983. Median district benefits per person moved under 1% in 2021-06, 2021-11 and 2022-03.",
+   "weight": "medium"
+  },
+  {
+   "what": "One-month spikes in benefits confined to one or two districts, caseload flat.",
+   "unit": "Chenango, Fulton (TA benefits, 2012-03); Orange (2021-08); Chemung (2024-07)",
+   "month": "2012-03, 2021-08, 2024-07",
+   "columns": "Temporary Assistance SNAP Benefits (2012-03); Total and Non-TA benefits (Orange); all benefit columns (Chemung)",
+   "evidence": "Chenango TA benefits 192,034 / 315,931 / 190,491 and Fulton 250,067 / 376,536 / 245,033 for 2012-02/03/04. Orange total 8,736,495 / 9,863,671 / 8,640,139 for 2021-07/08/09. Chemung total 2,819,777 / 3,249,933 / 2,847,214 for 2024-06/07/08.",
+   "weight": "medium"
+  },
+  {
+   "what": "The one printed total that does not equal its parts. Persons and benefits in the same row do add, so the total or one household part is off by 400.",
+   "unit": "New York City",
+   "month": "2005-07",
+   "columns": "Total, TA and Non-TA SNAP Households",
+   "evidence": "Total 570,541; TA 410,270 + non-TA 160,671 = 570,941. All other household, person and benefit totals in the 17,226 rows equal TA plus non-TA exactly.",
+   "weight": "medium"
+  },
+  {
+   "what": "No statewide row, although the metadata says there is one. A state figure must be summed from the 58 districts, and no printed state total is available to check against.",
+   "unit": "New York State",
+   "month": "2002-01 to 2026-09",
+   "columns": "all",
+   "evidence": "District Code description: \"NYS Totals = 99\"; District description: \"Text name of each social services district and New York State\". The file has 58 districts (codes 1 to 57 and 66) in each of 297 months, 17,226 rows, and no code 99.",
+   "weight": "medium"
+  },
+  {
+   "what": "TA households climb steeply over a few months in mid to late 2004 while persons per TA household fall, i.e. mostly one-person cases are added. A growth in what the TA label takes in rather than in cash assistance is likely.",
+   "unit": "Nassau most; also Suffolk, Putnam, Ulster, Saratoga, Schoharie",
+   "month": "2004-07 to 2004-12",
+   "columns": "Temporary Assistance households and persons; Total households",
+   "evidence": "Nassau TA households 6,692 (2004-06) to 11,332 (2004-12), TA persons 10,474 to 15,216, persons per TA household 1.57 to 1.34. Saratoga TA households 1,011 to 1,403. The 57 districts outside the city: TA households 144,325 (2004-08) to 169,735 (2004-12).",
+   "weight": "medium"
+  },
+  {
+   "what": "Caseload dips for about five months and returns abruptly, unlike other districts.",
+   "unit": "Orange",
+   "month": "2020-12 to 2021-05",
+   "columns": "Total and Non-TA households and persons",
+   "evidence": "Households 16,397 (2020-11), 15,934, 15,147, 14,701, 14,894, 14,923 (2021-04), then 16,308 (2021-05). Persons 38,435 to 34,135 (2021-02), then 37,336 (2021-05). TA households show no rebound.",
+   "weight": "low"
+  },
+  {
+   "what": "TA benefits rise for one month in New York City only, then fall; may be timing.",
+   "unit": "New York City",
+   "month": "2019-01",
+   "columns": "Temporary Assistance SNAP Benefits",
+   "evidence": "2018-12, 2019-01, 02: 100,904,907 / 106,193,134 / 99,491,421, with TA households 424,990 / 426,279 / 424,872. Non-TA benefits 129,864,309 / 130,187,199 / 126,740,657.",
+   "weight": "low"
+  },
+  {
+   "what": "District codes are written two ways and rows are not in date order, so joins on code or reading by position can fail. Match on name and Year/Month.",
+   "unit": "codes 1 to 9 (Albany to Clinton)",
+   "month": "2002-01 to 2026-09",
+   "columns": "District Code; row order",
+   "evidence": "Codes are \"1\" to \"9\" through 2020-06 and \"01\" to \"09\" from 2020-07. The file starts with 2023-02 and has stray rows, e.g. Albany 2023-03 at line 556 among 2022-04 rows. No district-month is missing or duplicated.",
+   "weight": "low"
+  },
+  {
+   "what": "Very small counts, so percentages swing and adjacent months can repeat.",
+   "unit": "Hamilton",
+   "month": "2021-06 and 2021-07",
+   "columns": "Temporary Assistance columns",
+   "evidence": "Both months print 48 households, 49 persons and 14,462 dollars; the non-TA columns differ (137 / 230 / 53,282 against 133 / 216 / 52,287), so this may be chance. It is the only district whose TA triple repeats at all.",
+   "weight": "low"
+  }
+ ]
+}

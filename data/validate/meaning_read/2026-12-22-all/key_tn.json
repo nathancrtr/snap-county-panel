@@ -1,0 +1,264 @@
+[
+ {
+  "file": "2026-07.xlsx",
+  "unit": "Meigs",
+  "month": "2026-05",
+  "measure": "benefits_usd",
+  "value": 298417,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "2026-06.xlsx",
+  "unit": "Hickman",
+  "month": "2026-04",
+  "measure": "households",
+  "value": 1135,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "2023-11.xlsx",
+  "unit": "Overton",
+  "month": "2023-09",
+  "measure": "households",
+  "value": 1255,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "2024-10.xlsx",
+  "unit": "Houston",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 1010,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "2023-05.xlsx",
+  "unit": "Hardin",
+  "month": "2023-03",
+  "measure": "benefits_usd",
+  "value": 779878,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "2026-08.xlsx",
+  "unit": "Lawrence",
+  "month": "2026-06",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q006"
+ },
+ {
+  "file": "2025-04.xlsx",
+  "unit": "Sequatchie",
+  "month": "2025-02",
+  "measure": "benefits_usd",
+  "value": 444227,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "2025-05.xlsx",
+  "unit": "Robertson",
+  "month": "2025-03",
+  "measure": "persons",
+  "value": 5350,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "2023-08.xlsx",
+  "unit": "Jackson",
+  "month": "2023-06",
+  "measure": "benefits_usd",
+  "value": 334244,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "2025-02.xlsx",
+  "unit": "Humphreys",
+  "month": "2024-12",
+  "measure": "households",
+  "value": 996,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "2024-07.xlsx",
+  "unit": "Pickett",
+  "month": "2024-05",
+  "measure": "persons",
+  "value": 707,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "2026-04.xlsx",
+  "unit": "Wayne",
+  "month": "2026-02",
+  "measure": "persons",
+  "value": 1371,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "2023-06.xlsx",
+  "unit": "Grainger",
+  "month": "2023-04",
+  "measure": "persons",
+  "value": 3208,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "2026-01.xlsx",
+  "unit": "Hamilton",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 9774270,
+  "flags": [],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "2024-09.xlsx",
+  "unit": "Lewis",
+  "month": "2024-07",
+  "measure": "households",
+  "value": 859,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "2024-02.xlsx",
+  "unit": "Montgomery",
+  "month": "2023-12",
+  "measure": "households",
+  "value": 8508,
+  "flags": [],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "2025-12.xlsx",
+  "unit": "Hawkins",
+  "month": "2025-10",
+  "measure": "households",
+  "value": 3391,
+  "flags": [],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "2023-11.xlsx",
+  "unit": "Morgan",
+  "month": "2023-09",
+  "measure": "persons",
+  "value": 2437,
+  "flags": [],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "2023-06.xlsx",
+  "unit": "Van Buren",
+  "month": "2023-04",
+  "measure": "households_first_time",
+  "value": null,
+  "flags": [],
+  "discriminates": true,
+  "false": true,
+  "id": "q019"
+ },
+ {
+  "file": "2024-04.xlsx",
+  "unit": "Chester",
+  "month": "2024-02",
+  "measure": "benefits_usd",
+  "value": 320722,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "2025-07.xlsx",
+  "unit": "Franklin",
+  "month": "2025-05",
+  "measure": "benefits_usd",
+  "value": 735603,
+  "flags": [],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "2025-12.xlsx",
+  "unit": "Shelby",
+  "month": "2025-10",
+  "measure": "persons",
+  "value": 144773,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "2026-10.xlsx",
+  "unit": "Loudon",
+  "month": "2026-08",
+  "measure": "persons",
+  "value": 2950,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "2024-08.xlsx",
+  "unit": "Lauderdale",
+  "month": "2024-06",
+  "measure": "benefits_usd",
+  "value": 823142,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "2023-06.xlsx",
+  "unit": "Van Buren",
+  "month": "2023-04",
+  "measure": "households",
+  "value": 362,
+  "flags": [],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "2026-08.xlsx",
+  "unit": "Lawrence",
+  "month": "2026-06",
+  "measure": "households",
+  "value": 2112,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ }
+]

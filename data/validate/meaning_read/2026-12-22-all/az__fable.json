@@ -1,0 +1,271 @@
+{
+ "readings": [
+  {
+   "measure": "households",
+   "files": "all",
+   "where": "'<Month YYYY> SNAP Detail' table (page 6 in most files; page 5 in 3-2026 to 8-2026; page 7 in 2-2026, where page 6 is the TANF Detail; page 6 in 9-2026, where page 5 is the TANF Detail), county rows under Region / Northern / Central / Southern, column 'Households' (the SNAP Summary page prints the same statewide figure under 'Families', with 'SNAP Cases (Bars)' on the chart)",
+   "month_rule": "The bulletin's own month is the month of the figure: cover 'STATISTICAL BULLETIN <Month YYYY>', page heading 'SNAP Summary <Month YYYY>' and table title '<Month YYYY> SNAP Detail' agree with the month in the file name (…-MM-YYYY.pdf) in all 47 files, so file 10-2024 = 2024-10. No lag is stated for SNAP (the '180-day lag' note belongs to the TANF Grant Diversion table). The file names carry no collection-date prefix.",
+   "fit": "exact",
+   "why": "Column is the count of SNAP households/cases for the bulletin month; the file gives no further definition. The summary's '*Includes prior month totals' asterisk is explained in the 6-2026 and 7-2026 files as '*SNAP Grand Totals above include comparisons to prior month totals', i.e. it refers to the vs-prior-month columns, not to the count."
+  },
+  {
+   "measure": "persons",
+   "files": "all",
+   "where": "'<Month YYYY> SNAP Detail' table (page 6 in most files; page 5 in 3-2026 to 8-2026; page 7 in 2-2026, where page 6 is the TANF Detail; page 6 in 9-2026, where page 5 is the TANF Detail), county rows under Region / Northern / Central / Southern, column 'Persons'",
+   "month_rule": "The bulletin's own month is the month of the figure: cover 'STATISTICAL BULLETIN <Month YYYY>', page heading 'SNAP Summary <Month YYYY>' and table title '<Month YYYY> SNAP Detail' agree with the month in the file name (…-MM-YYYY.pdf) in all 47 files, so file 10-2024 = 2024-10. No lag is stated for SNAP (the '180-day lag' note belongs to the TANF Grant Diversion table). The file names carry no collection-date prefix.",
+   "fit": "exact",
+   "why": "'Persons' = Adults + Children in every row of every file (checked). Note says P-EBT/S-EBT families also receiving SNAP 'are included in families, persons, and children', i.e. they are counted because they receive SNAP."
+  },
+  {
+   "measure": "persons_adults",
+   "files": "all",
+   "where": "'<Month YYYY> SNAP Detail' table (page 6 in most files; page 5 in 3-2026 to 8-2026; page 7 in 2-2026, where page 6 is the TANF Detail; page 6 in 9-2026, where page 5 is the TANF Detail), county rows under Region / Northern / Central / Southern, column 'Adults'",
+   "month_rule": "The bulletin's own month is the month of the figure: cover 'STATISTICAL BULLETIN <Month YYYY>', page heading 'SNAP Summary <Month YYYY>' and table title '<Month YYYY> SNAP Detail' agree with the month in the file name (…-MM-YYYY.pdf) in all 47 files, so file 10-2024 = 2024-10. No lag is stated for SNAP (the '180-day lag' note belongs to the TANF Grant Diversion table). The file names carry no collection-date prefix.",
+   "fit": "exact",
+   "why": "Heading is 'Adults' with no age cut-off stated anywhere in the files, which is what the definition says for Arizona (undefined)."
+  },
+  {
+   "measure": "persons_children",
+   "files": "all",
+   "where": "'<Month YYYY> SNAP Detail' table (page 6 in most files; page 5 in 3-2026 to 8-2026; page 7 in 2-2026, where page 6 is the TANF Detail; page 6 in 9-2026, where page 5 is the TANF Detail), county rows under Region / Northern / Central / Southern, column 'Children'",
+   "month_rule": "The bulletin's own month is the month of the figure: cover 'STATISTICAL BULLETIN <Month YYYY>', page heading 'SNAP Summary <Month YYYY>' and table title '<Month YYYY> SNAP Detail' agree with the month in the file name (…-MM-YYYY.pdf) in all 47 files, so file 10-2024 = 2024-10. No lag is stated for SNAP (the '180-day lag' note belongs to the TANF Grant Diversion table). The file names carry no collection-date prefix.",
+   "fit": "exact",
+   "why": "Heading is 'Children' with no age cut-off stated anywhere in the files, which is what the definition says for Arizona (undefined)."
+  },
+  {
+   "measure": "benefits_usd",
+   "files": "all",
+   "where": "'<Month YYYY> SNAP Detail' table (page 6 in most files; page 5 in 3-2026 to 8-2026; page 7 in 2-2026, where page 6 is the TANF Detail; page 6 in 9-2026, where page 5 is the TANF Detail), county rows under Region / Northern / Central / Southern, column 'Total Issuance' (whole dollars)",
+   "month_rule": "The bulletin's own month is the month of the figure: cover 'STATISTICAL BULLETIN <Month YYYY>', page heading 'SNAP Summary <Month YYYY>' and table title '<Month YYYY> SNAP Detail' agree with the month in the file name (…-MM-YYYY.pdf) in all 47 files, so file 10-2024 = 2024-10. No lag is stated for SNAP (the '180-day lag' note belongs to the TANF Grant Diversion table). The file names carry no collection-date prefix. For benefits the summary footnote through 10-2025 adds '(2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers.)', i.e. issuance is attributed to the benefit month, not the payment date.",
+   "fit": "exact",
+   "why": "Gross SNAP issuance for the month; equals Households x 'Average Issuance / Household' in every row. Notes say P-EBT and S-EBT (Sun Bucks) benefits 'are not SNAP benefits and are excluded'. Arizona's emergency allotments ended April 2022 by the files' own note, so nothing in 2023+ carries EA except 'Catch-up Emergency Allotments ... totaled $198 issued, 1 family' in the 01-2023 file; there is no EA break in Feb/Mar 2023. Files do not say whether replacement of skimmed benefits (reported 6/2023-5/2025) is inside Total Issuance."
+  },
+  {
+   "measure": "households_first_time",
+   "files": "all",
+   "where": "no such column: the SNAP Detail table has only 'Households', 'Persons', 'Adults', 'Children', 'Total Issuance', 'Average Issuance / Household', 'Average Issuance / Person'; the SNAP Summary has 'Families', 'Persons', 'Adults', 'Children', 'Total Issuance' and vs-prior-month / vs-prior-year changes",
+   "month_rule": "not applicable",
+   "fit": "none",
+   "why": "Nothing in any of the 47 bulletins counts households new to SNAP or never served before. 'Cases vs Prior Month' is a net change in caseload, and the 'SNAP Dispositions' / 'Expedite Dispositions' timeliness counts added in the 2026 files are application decisions; neither is first-time households. No other column comes close."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 34349,
+   "where": "page 6, 'October 2024 SNAP Detail' table, row 'Pinal', column 'Adults' (printed 34,349)"
+  },
+  {
+   "id": "q002",
+   "value": null,
+   "where": "null: the bulletin prints no first-time-household figure; page 6 'April 2025 SNAP Detail' has only Households, Persons, Adults, Children, Total Issuance and two averages for row 'Yavapai'"
+  },
+  {
+   "id": "q003",
+   "value": 769,
+   "where": "page 6, 'May 2023 SNAP Detail' table, row 'Greenlee', column 'Persons' (printed 769)"
+  },
+  {
+   "id": "q004",
+   "value": 2278,
+   "where": "page 6, 'March 2024 SNAP Detail' table, row 'La Paz', column 'Adults' (printed 2,278)"
+  },
+  {
+   "id": "q005",
+   "value": 2475,
+   "where": "page 6, 'November 2023 SNAP Detail' table, row 'Graham', column 'Children' (printed 2,475)"
+  },
+  {
+   "id": "q006",
+   "value": 7088,
+   "where": "page 5, 'August 2026 SNAP Detail' table, row 'Cochise', column 'Households' (printed 7,088)"
+  },
+  {
+   "id": "q007",
+   "value": 11048,
+   "where": "page 6, 'August 2025 SNAP Detail' table, row 'Santa Cruz', column 'Persons' (printed 11,048)"
+  },
+  {
+   "id": "q008",
+   "value": null,
+   "where": "null: the bulletin prints no first-time-household figure; page 5 'April 2026 SNAP Detail' has only Households, Persons, Adults, Children, Total Issuance and two averages for row 'Navajo'"
+  },
+  {
+   "id": "q009",
+   "value": 8279,
+   "where": "page 6, 'June 2023 SNAP Detail' table, row 'Coconino', column 'Households' (printed 8,279)"
+  },
+  {
+   "id": "q010",
+   "value": 10485,
+   "where": "page 6, 'September 2024 SNAP Detail' table, row 'Apache', column 'Households' (printed 10,485)"
+  },
+  {
+   "id": "q011",
+   "value": 1131,
+   "where": "page 6, 'January 2023 SNAP Detail' table, row 'La Paz', column 'Children' (printed 1,131)"
+  },
+  {
+   "id": "q012",
+   "value": 6651062,
+   "where": "page 6, 'January 2026 SNAP Detail' table, row 'Pinal', column 'Total Issuance' (printed $6,651,062)"
+  },
+  {
+   "id": "q013",
+   "value": 8140,
+   "where": "page 6, 'November 2025 SNAP Detail' table, row 'Coconino', column 'Adults' (printed 8,140)"
+  },
+  {
+   "id": "q014",
+   "value": 3621799,
+   "where": "page 6, 'March 2023 SNAP Detail' table, row 'Cochise', column 'Total Issuance' (printed $3,621,799)"
+  },
+  {
+   "id": "q015",
+   "value": 61184,
+   "where": "page 6, 'November 2023 SNAP Detail' table, row 'Pinal', column 'Persons' (printed 61,184)"
+  },
+  {
+   "id": "q016",
+   "value": 11932,
+   "where": "page 6, 'August 2024 SNAP Detail' table, row 'Navajo', column 'Children' (printed 11,932)"
+  },
+  {
+   "id": "q017",
+   "value": 2220,
+   "where": "page 5, 'August 2026 SNAP Detail' table, row 'Gila', column 'Children' (printed 2,220)"
+  },
+  {
+   "id": "q018",
+   "value": 3483,
+   "where": "page 6, 'November 2025 SNAP Detail' table, row 'Santa Cruz', column 'Children' (printed 3,483)"
+  },
+  {
+   "id": "q019",
+   "value": 1950,
+   "where": "page 6, 'March 2024 SNAP Detail' table, row 'La Paz', column 'Households' (printed 1,950)"
+  },
+  {
+   "id": "q020",
+   "value": 12967,
+   "where": "page 5, 'May 2026 SNAP Detail' table, row 'Mohave', column 'Adults' (printed 12,967)"
+  },
+  {
+   "id": "q021",
+   "value": 4133034,
+   "where": "page 6, 'August 2024 SNAP Detail' table, row 'Apache', column 'Total Issuance' (printed $4,133,034)"
+  },
+  {
+   "id": "q022",
+   "value": 8165144,
+   "where": "page 6, 'January 2024 SNAP Detail' table, row 'Yuma', column 'Total Issuance' (printed $8,165,144)"
+  },
+  {
+   "id": "q023",
+   "value": 17809,
+   "where": "page 6, 'January 2026 SNAP Detail' table, row 'Yuma', column 'Households' (printed 17,809)"
+  },
+  {
+   "id": "q024",
+   "value": 18824,
+   "where": "page 5, 'March 2026 SNAP Detail' table, row 'Mohave', column 'Persons' (printed 18,824)"
+  },
+  {
+   "id": "q025",
+   "value": 276964,
+   "where": "page 6, 'June 2023 SNAP Detail' table, row 'Maricopa', column 'Adults' (printed 276,964)"
+  },
+  {
+   "id": "q026",
+   "value": 2810082,
+   "where": "page 5, 'April 2026 SNAP Detail' table, row 'Navajo', column 'Total Issuance' (printed $2,810,082)"
+  },
+  {
+   "id": "q027",
+   "value": 22005,
+   "where": "page 6, 'April 2025 SNAP Detail' table, row 'Yavapai', column 'Persons' (printed 22,005)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Level drop arrives in different months for different counties. Maricopa takes a one-month step down in November 2025 that no other county shows; ten other counties (Mohave, Pima, Pinal, Graham, Yavapai, Yuma, Gila, Cochise, La Paz, Greenlee) take a step in February 2026 that Maricopa, Apache and Navajo do not. County comparisons and county shares for Nov 2025-Jan 2026 are not like-for-like; looks like a change (policy, system or processing) applied to Maricopa three months before the rest. No note in any bulletin explains it.",
+   "unit": "Maricopa vs. Mohave, Pima, Pinal, Graham, Yavapai, Yuma, Gila, Cochise, La Paz, Greenlee",
+   "month": "2025-11 and 2026-02",
+   "columns": "Households, Persons, Adults, Children, Total Issuance",
+   "evidence": "Households Oct->Nov 2025: Maricopa 203,334->163,295 (-19.7%), every other county between -3.5% and -7.9% (Greenlee -11.6% on 346). Maricopa Adults 230,184->182,106 (-20.9%) but Children 168,870->150,813 (-10.7%); Issuance $75,914,454->$60,865,884 (-19.8%). Maricopa share of state households 50.6% (Oct) -> 46.8% (Nov) -> 46.3% (Jan) -> 49.0% (Feb 2026). Households Jan->Feb 2026: Mohave 15,285->12,521 (-18.1%), Pima 52,410->43,124 (-17.7%), Pinal -15.7%, Graham -15.7%, Yavapai -15.4%, Yuma -14.5%, Gila -13.9%, Cochise -13.9% versus Maricopa 132,573->126,028 (-4.9%), Apache -3.7%, Navajo -7.4%; Issuance Mohave $4,029,096->$3,058,828 (-24.1%), Yavapai -22.1%, Pima -21.2% versus Maricopa -7.9%, Apache -3.2%.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide series roughly halves between August 2025 and April 2026 and only partly recovers; every county falls. The bulletins give no explanation (the SNAP notes are unchanged boilerplate about P-EBT/S-EBT). Any trend, year-over-year or per-capita use spanning this period needs the cause established before the figures are compared with earlier months or with FNS totals.",
+   "unit": "Grand Total and all 15 counties",
+   "month": "2025-09 through 2026-04 (level stays low through 2026-11)",
+   "columns": "Households, Persons, Adults, Children, Total Issuance, Average Issuance / Household",
+   "evidence": "Grand Total Households 450,594 (Aug 2025) -> 433,164 -> 401,994 -> 348,822 -> 324,981 -> 286,612 -> 257,194 -> 240,252 -> 235,162 (Apr 2026), -47.8%; Persons 897,162 -> 435,196 (-51.5%); Total Issuance $161,123,645 -> $73,236,413 (-54.5%); Average Issuance / Household $357.58 -> $311.43. County household falls range from -35.2% (Apache) to -50.2% (Maricopa). Nov 2026: 263,782 households, $92,780,327. For 2023-01 to 2025-08 the statewide household count stayed within 429,991-474,272.",
+   "weight": "high"
+  },
+  {
+   "what": "Gila County August and September 2025 look mis-dated against each other: August is low and September high in every column while all other counties fall smoothly, as if part of Gila's August caseload was reported in September.",
+   "unit": "Gila",
+   "month": "2025-08 and 2025-09",
+   "columns": "Households, Persons, Adults, Children, Total Issuance",
+   "evidence": "Gila Households Jul-Oct 2025: 5,294, 5,019, 5,423, 4,658; Persons 10,311, 9,445, 10,985, 8,717; Adults 6,410, 6,315, 7,359, 5,560; Total Issuance $1,857,425, $1,675,136, $1,925,720, $1,635,645. Sept change: Gila households +8.0%, persons +16.3%, issuance +15.0% while the other 14 counties are -2.5% to -5.2% (households). Persons per household 1.948, 1.882, 2.026, 1.871. Aug+Sep average (5,221 households, 10,215 persons) sits on the July-October trend.",
+   "weight": "high"
+  },
+  {
+   "what": "Gila County Adults and Children are out of line with the county's other months in three bulletins: Adults jump and Children drop by several hundred with Persons unchanged in trend, and Total Issuance dips about 7% the same month. Looks like children counted as adults (or a different age rule) for that month. Region and Grand totals include these values as printed (they add up), so Central totals carry the same distortion.",
+   "unit": "Gila (and Central Total)",
+   "month": "2024-08, 2026-05 (also Children in 2025-08)",
+   "columns": "Adults, Children, Total Issuance, Average Issuance / Household",
+   "evidence": "2024-07/08/09: Adults 6,486 / 7,108 / 6,465; Children 4,032 / 3,193 / 3,997; Persons 10,518 / 10,301 / 10,462; Issuance $1,891,944 / $1,754,952 / $1,888,664; avg per household $351.73 / $331.87 / $353.02; children share of persons 38.3% / 31.0% / 38.2%. 2026-04/05/06: Adults 3,518 / 4,120 / 3,533; Children 1,985 / 1,550 / 2,034; Persons 5,503 / 5,670 / 5,567; Issuance $946,292 / $878,173 / $949,926; avg per household $316.17 / $288.87 / $318.45; children share 36.1% / 27.3% / 36.5%. 2025-07/08: Children 3,901 -> 3,130 (share 37.8% -> 33.1%).",
+   "weight": "high"
+  },
+  {
+   "what": "The SNAP Detail and TANF Detail tables have identical row labels and column headings and their page positions change, so reading by page number picks up TANF figures. Identify the table by its title '<Month YYYY> SNAP Detail'. From 3-2026 the chart above it is a 'rolling 5 year view' instead of 10, and two header layouts exist ('Average Issuance / Household' wraps differently in 11 files); column order is unchanged.",
+   "unit": "all counties",
+   "month": "2026-02, 2026-09 (order swapped); 2026-03 to 2026-08 (SNAP Detail on page 5)",
+   "columns": "all SNAP Detail columns",
+   "evidence": "SNAP Detail is page 6 and TANF Detail page 7 in 39 files. 2-2026: TANF Detail on page 6 (Pinal 193 households, $48,077), SNAP Detail on page 7 (Pinal 15,308, $5,433,490). 9-2026: TANF Detail page 5 (Pinal 178), SNAP Detail page 6 (Pinal 15,909). 3-2026 to 8-2026: SNAP Detail page 5, TANF Detail page 7.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits do not follow the definition's emergency-allotment pattern: Arizona's EA ended April 2022 by the bulletins' own note, so there is no fall of a fifth in February or March 2023, and the only EA inside 2023 issuance is a trivial catch-up amount. The October 2023 rise is the cost-of-living adjustment.",
+   "unit": "Grand Total",
+   "month": "2023-01 to 2023-03",
+   "columns": "Total Issuance",
+   "evidence": "01-2023 note: 'Catch-up Emergency Allotments ... totaled $198 issued, 1 family, and 2 persons' and 'emergency allotment benefits ending in April 2022'. Total Issuance $158,859,382 (Jan 2023), $153,402,958 (Feb, -3.4%), $156,672,255 (Mar). Average Issuance / Household $359.29 (Sep 2023) -> $371.10 (Oct 2023).",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits exclude P-EBT and Summer EBT by the notes, and these are large in some months, so the figure will not match any source that adds them; the files also do not say whether replacement of skimmed (stolen) benefits, reported separately from June 2023 to May 2025, is inside Total Issuance. Persons/Children are not affected (the note says such families are counted only if 'also receiving SNAP').",
+   "unit": "Grand Total",
+   "month": "2023-05, 2023-06, 2023-08, 2024-06, 2024-07, 2026-06",
+   "columns": "Total Issuance",
+   "evidence": "Excluded P-EBT: $21,894,080 (May 2023), $21,555,073 (Jun 2023), $38,382,120 (Aug 2023). Excluded S-EBT: $35,087,220 (Jun 2024), $38,844,240 (Jul 2024), $67,588,680 to 397,663 families (Jun 2026, when SNAP households were 244,588 and SNAP issuance $79,072,660). Skimming replacements: e.g. $239,139 approved in Oct 2023 against $173,228,504 issuance.",
+   "weight": "low"
+  },
+  {
+   "what": "The asterisk on the summary 'Grand Total*' reads '*Includes prior month totals', which could be taken to mean the month's figures contain prior-month amounts. The 6-2026 and 7-2026 files word it '*SNAP Grand Totals above include comparisons to prior month totals', i.e. it refers to the vs-prior-month columns. The parenthesis '(2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers.)' is dropped from 11-2025 on.",
+   "unit": "Grand Total",
+   "month": "all (wording differs in 2026-06, 2026-07; parenthesis absent from 2025-11)",
+   "columns": "SNAP Summary: Families, Persons, Adults, Children, Total Issuance",
+   "evidence": "Summary Grand Total equals the SNAP Detail Grand Total in all 47 files, and every printed 'vs Prior Month' and 'vs Prior Year' change equals the difference from the earlier bulletin's printed total (no revisions between bulletins).",
+   "weight": "low"
+  },
+  {
+   "what": "Greenlee County is too small for month-to-month changes to mean much; it swings by 10-20% in single months, most sharply October-November 2026.",
+   "unit": "Greenlee",
+   "month": "2026-08, 2026-10, 2026-11 (also 2023-08)",
+   "columns": "Households, Persons, Adults, Children, Total Issuance",
+   "evidence": "Households 203 (Sep 2026), 179 (Oct), 207 (Nov); Persons 406, 359, 430; Children 215 (Jul 2026), 158 (Aug); Issuance $78,280 (Jul 2026), $65,591 (Aug); Persons 753 (Jul 2023) -> 852 (Aug 2023).",
+   "weight": "low"
+  },
+  {
+   "what": "Presentation defects that affect machine reading but not the detail figures: the 05-2025 file's text layer has no spaces between words (pypdfium2 gives 'SNAPSummary', 'May2025SNAPDetail', 'TotalIssuance', so a search for 'SNAP Detail' misses the page) and the 03-2025 SNAP Summary chart shows 12 months (04/24-03/25) instead of 13, so its left-hand label is April 2024's average, not March 2024's.",
+   "unit": "Grand Total",
+   "month": "2025-03, 2025-05",
+   "columns": "SNAP Summary chart labels; text layer",
+   "evidence": "03-2025 chart axis '04/24 ... 03/25' with end labels $362.10 and $357.22; March 2024 average was $360.87 and April 2024 $362.10. 05-2025 page 3 text: 'SNAPSummary May2025 ... TotalIssuance'; its numbers (455,549 families, $162,966,489) still match the detail table.",
+   "weight": "low"
+  }
+ ]
+}
