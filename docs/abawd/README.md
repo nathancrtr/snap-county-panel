@@ -94,7 +94,9 @@ letters. The FNA pages say every available letter is posted; some are missing
 
 Waivers that straddle a quarter boundary are read at the quarter's first day
 only. The dates on each row let an analysis move to a monthly variable, and
-they are the source to use. The starts and ends that fall inside a quarter,
+they are the source to use. `clock.py`'s `covered_in` answers for a month: it
+reads the row of the quarter that holds the month and, for a county that row
+does not cover, the next quarter's row and its dates. The starts and ends that fall inside a quarter,
 through September 2026, are: Alaska 2024-10-31/11-01 and 2025-10-31/11-01;
 Arizona 2026-03-01; California 2024-10-31/11-01, 2025-01-31/02-01 (statewide
 replaced by statewide), 2025-11-01 (the seven-county waiver starts while the

@@ -1,4 +1,7 @@
+import datetime as dt
+
 import polars as pl
+import pytest
 
 from snap_panel.clock import LOST_FLOOR, clock_month, clock_months, covered_in, on_the_clock, waiver_ends
 
@@ -42,7 +45,7 @@ def test_on_the_clock_counts_no_month_before_the_floor():
 
 
 def _w(rows):
-    return pl.DataFrame(rows, schema=["state_fips", "county_fips", "quarter_start", "waiver_status", "waiver_start", "waiver_end"], orient="row").with_columns(
+    return pl.DataFrame(rows, schema=["state_fips", "county_fips", "quarter_start", "waiver_status", "waiver_start", "waiver_end"], orient="row", schema_overrides={"waiver_start": pl.String, "waiver_end": pl.String}).with_columns(
         pl.col("waiver_start").str.to_date(), pl.col("waiver_end").str.to_date())
 
 
@@ -78,6 +81,42 @@ def test_a_waiver_starting_on_the_quarters_first_day_covers_that_month():
     w = _w([("01", "01001", "2025-07", "partial_covered", "2025-08-01", "2026-06-30")])
     assert covered_in(w, "2025-07")["covered"].to_list() == [False]
     assert covered_in(w, "2025-08")["covered"].to_list() == [True]
+
+
+def test_a_waiver_that_starts_inside_a_quarter_is_read_from_the_next_quarters_row():
+    none = ("01", "01001", "2026-01", "none", None, None)
+    w = _w([none, ("01", "01001", "2026-04", "partial_covered", "2026-03-01", "2027-02-28")])
+    assert [covered_in(w, m)["covered"].to_list() for m in ("2026-01", "2026-02", "2026-03", "2026-04")] == [[False], [False], [True], [True]]
+    assert covered_in(w, "2026-03")["waiver_end"].to_list() == [dt.date(2027, 2, 28)]
+    # The year turns: December's next quarter is January's.
+    w = _w([("01", "01001", "2025-10", "none", None, None), ("01", "01001", "2026-01", "partial_covered", "2025-12-01", "2026-11-30")])
+    assert covered_in(w, "2025-12")["covered"].to_list() == [True] and covered_in(w, "2025-11")["covered"].to_list() == [False]
+    # A next row that does not cover the county, or covers it with no dates, says nothing of this quarter.
+    for later in (("partial_not_covered", "2026-03-01", "2027-02-28"), ("partial_covered", None, None)):
+        w = _w([none, ("01", "01001", "2026-04", *later)])
+        assert covered_in(w, "2026-03")["covered"].to_list() == [False]
+    # A county its own row covers keeps that waiver's end.
+    w = _w([("01", "01001", "2026-01", "statewide", "2025-02-01", "2026-01-31"), ("01", "01001", "2026-04", "partial_covered", "2025-11-01", "2026-10-31")])
+    assert covered_in(w, "2026-01")["waiver_end"].to_list() == [dt.date(2026, 1, 31)]
+    assert covered_in(w, "2026-02").rows() == [("01", "01001", True, dt.date(2026, 10, 31))]
+
+
+def test_march_2026_covers_the_ten_counties_whose_waivers_begin_or_renew_inside_the_quarter():
+    # From docs/abawd/waiver_facts.yaml: Yuma, Arizona (2026-03-01); seven California counties (their own waiver
+    # after the statewide one ended 2026-01-31); Mineral, Nevada and Cape May, New Jersey (both renewed 2026-02-01).
+    from snap_panel.paths import INTERIM_DIR
+
+    path = INTERIM_DIR / "abawd_waivers.parquet"
+    if not path.exists():
+        pytest.skip("needs `snap-panel parse abawd`")
+    w = pl.read_parquet(path)
+    ten = {"04027", "06003", "06011", "06025", "06047", "06053", "06063", "06107", "32021", "34009"}
+    got = covered_in(w, "2026-03").filter(pl.col("county_fips").is_in(sorted(ten)))
+    assert set(got["county_fips"]) == ten and got["covered"].all()
+    # The two months the page compares are read as before: no county gains or loses coverage by the next row.
+    rows = w.filter(pl.col("county_fips").is_not_null())
+    for month, quarter in (("2025-07", "2025-07"), ("2026-06", "2026-04")):
+        assert covered_in(w, month).equals(covered_in(rows.filter(pl.col("quarter_start") == quarter), month))
 
 
 def test_clock_months_takes_the_states_floor():
