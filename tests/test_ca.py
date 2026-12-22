@@ -1,4 +1,5 @@
 import datetime as dt
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -254,7 +255,6 @@ def cf_june():
 
 
 def test_june_fixture_is_the_archived_bytes_trimmed():
-    import hashlib
 
     m = _meta(CF256_JUNE)
     assert hashlib.sha256(CF256_JUNE.read_bytes()).hexdigest() == m["fixture_sha256"]
@@ -305,7 +305,6 @@ def cf_april():
 
 
 def test_april_fixture_is_the_archived_bytes_trimmed():
-    import hashlib
 
     m = _meta(CF256_APRIL)
     assert hashlib.sha256(CF256_APRIL.read_bytes()).hexdigest() == m["fixture_sha256"]
@@ -350,6 +349,21 @@ def test_cf256_named_row_printing_other_values_refuses():
     rows[58][CF_CELL1_COL + 37] = 2071001  # Tehama June 2025, Cell 38 (AS59), as a corrected re-release might print it
     with pytest.raises(ParseError, match=r"row 59: Tehama 2025-06 is named in CF256_DEFECT_ROWS .* but prints \(2151, 3977, 4857, 8044, 2071001, 206734000, 366100\)"):
         parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
+
+
+def test_tulare_november_2025_is_null_and_the_state_with_it():
+    path = FIX / "ca" / "CF256_2025-10_2025-11.xlsx"
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    rows = parse_cf256(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Tulare rows 61 (October) and 120 (November): O 46,286, W 81,023, AS 24,625,397 in both. Statewide row 66 holds the copy.
+    null = [r for r in rows if r.value is None and "source_defect" in r.flags]
+    assert {(r.source_unit_id, r.month) for r in null} == {("ca:54", "2025-11"), ("ca:state", "2025-11")} and len(null) == 22
+    assert all(r.flags[-1] == "partial_month" for r in null)
+    assert {(r.source_unit_id, r.month) for r in rows if "partial_month" in r.flags} == {("ca:54", "2025-11"), ("ca:state", "2025-11")}
+    assert _one(rows, "ca:54", "persons", "2025-10").value == 46286 + 81023
+    # Statewide October, row 7: O 1,961,904, W 3,434,291.
+    assert _one(rows, "ca:state", "persons", "2025-10").value == 1961904 + 3434291
 
 
 def test_solano_april_2025_must_be_april_2026s_row():

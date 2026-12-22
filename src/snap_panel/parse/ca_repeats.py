@@ -43,7 +43,6 @@ class Repeat:
 KNOWN_REPEATS = frozenset({
     Repeat("CF 256", "Alpine", "2024-06", "2024-05"),
     Repeat("CF 256", "Monterey", "2024-06", "2024-05"),
-    Repeat("CF 256", "Tulare", "2025-11", "2025-10"),
     Repeat("CF 256", "Yolo", "2024-09", "2024-08"),
     Repeat("CF 296", "Glenn", "2021-12", "2021-11"),
     Repeat("CF 296", "Marin", "2020-10", "2020-09"),

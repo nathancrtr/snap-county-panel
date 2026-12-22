@@ -163,7 +163,8 @@ ca:
   copied_rows:
     "ca:48": {"2025-04": {copies: "2026-04"}}
     "ca:52": {"2025-06": {copies: "2025-07", issuances_times: 100}}
-  series: "Tulare County's November 2025 row in the CF 256 repeats its October 2025 row in every cell, and its counts here are as printed; the state's dashboard prints zero for Tulare that month."
+    "ca:54": {"2025-11": {copies: "2025-10"}}
+  series: null
   panels:
     ca_applications:
       - "Applications, approvals and denials are from the CF 296, the counties' monthly report of applications and caseload movement."

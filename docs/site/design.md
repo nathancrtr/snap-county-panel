@@ -679,7 +679,7 @@ Carolina's timeliness.
   statewide, since the statewide figure is the sum of those that did; the
   table names the months and the missing counties. A month whose one
   missing county row was printed by the source as a copy of another row
-  and left out (California's April and June 2025; `copied_rows` in
+  and left out (California's April, June and November 2025; `copied_rows` in
   `state-notes.yaml`) is not drawn statewide either, and the pages say the
   row is a copy and never that a county did not report. The month table
   names the row and the row it repeats, the chart's gap note counts the
