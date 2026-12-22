@@ -6,7 +6,7 @@ Kelsey Pukelis's *Supplemental Nutrition Assistance Program COVID-19 Policy and 
 
 **No median or percentile rests on differences in fewer than 10 months.** With the panel's values public, a percent difference in one month gives her count, and a median over two or three months nearly does. So a share is printed only over at least 10 pairs, and a median or percentile that is not zero only when at least 10 pairs differ and they fall in at least 10 different months; otherwise the cell reads "fewer than 10 months". A unit is named only where at least 10 of its months differ, with its median to a whole percent. Every other difference is counted by state, measure and month, never by unit, and a month's counts are printed only where at least 10 units are compared.
 
-Computed 2026-12-11 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `4554739d1a66eabd`).
+Computed 2026-12-22 (UTC) from her DS0002 (sha256 `d004b8c1368c8ba7`) and `data/panel/panel.parquet` (sha256 `1272a19c0075f065`).
 
 **In brief.** 23 states share pairs with her file. Persons or households are compared in 22 of them, and in 17 every pair of persons and households is equal (al, az, co, fl, ks, ma, mi, mo, mt, nc, nj, ny, pa, tn, tx, va, wi).
 
@@ -24,9 +24,9 @@ Shares are of pairs, in percent, each over every pair, so a pair that is exactly
 | az | persons | 14 | 2023-01 to 2024-05 | 238 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 238 | 100.0 | 14 of 15 |
 | az | persons_adults | 14 | 2023-01 to 2024-05 | 238 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 238 | 100.0 | 14 of 15 |
 | az | persons_children | 14 | 2023-01 to 2024-05 | 238 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 238 | 100.0 | 14 of 15 |
-| ca | applications | 58 | 2020-07 to 2024-02 | 2425 | 99.2 | 99.6 | 99.9 | 0.0 | 0.0 | 2425 | 100.0 | 58 of 58 |
-| ca | applications_approved | 57 | 2020-07 to 2024-02 | 2367 | 99.5 | 99.6 | 99.6 | 0.0 | 0.0 | 2383 | 99.3 | 57 of 58 |
-| ca | applications_disposed | 58 | 2020-07 to 2024-02 | 2420 | 99.5 | 99.7 | 99.7 | 0.0 | 0.0 | 2421 | 100.0 | 58 of 58 |
+| ca | applications | 58 | 2020-07 to 2024-02 | 2424 | 99.2 | 99.6 | 100.0 | 0.0 | 0.0 | 2425 | 100.0 | 58 of 58 |
+| ca | applications_approved | 57 | 2020-07 to 2024-02 | 2366 | 99.5 | 99.6 | 99.7 | 0.0 | 0.0 | 2383 | 99.3 | 57 of 58 |
+| ca | applications_disposed | 58 | 2020-07 to 2024-02 | 2419 | 99.5 | 99.8 | 99.8 | 0.0 | 0.0 | 2421 | 99.9 | 58 of 58 |
 | ca | denials | 58 | 2020-07 to 2024-02 | 2103 | 2.7 | 2.7 | 3.2 | 11.5 | 30.1 | 2447 | 85.9 | 58 of 58 |
 | ca | denials_ineligible | 58 | 2020-07 to 2024-02 | 2176 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2177 | 100.0 | 58 of 58 |
 | ca | denials_procedural | 58 | 2020-07 to 2024-02 | 2147 | 99.8 | 99.9 | 99.9 | 0.0 | 0.0 | 2148 | 100.0 | 58 of 58 |
@@ -98,7 +98,7 @@ Shares are of pairs, in percent, each over every pair, so a pair that is exactly
 
 Benefit dollars in co, mn, tx, va, wi differ in some pairs by a fraction of a dollar, less than a dollar a county: her file keeps cents there and the panel's dollars are whole.
 
-**ca.** Her `APPS_DENIED` is everything processed and not approved (in her file processed equals approved plus denied in every row that holds all three), so it includes withdrawn applications; the CF 296 counts denials and withdrawals separately, and the panel's `denials` is the denials alone. The data shows it: her denials equal the panel's denials plus `applications_withdrawn` in 99.1 percent of pairs. Her need-based and procedural denials match the panel's `denials_ineligible` and `denials_procedural` in 99.8 and 99.8 percent of pairs, and her processed the panel's `applications_disposed` in 99.5 percent. Not explained: on the other CF 296 counts, 55 pairs differ beyond rounding, in 18 of the 44 months compared, 24 of them by more than 2 percent; the tables below count them by month. A revision of the CF 296 files between the times the two read them is one possible cause, not checked.
+**ca.** Her `APPS_DENIED` is everything processed and not approved (in her file processed equals approved plus denied in every row that holds all three), so it includes withdrawn applications; the CF 296 counts denials and withdrawals separately, and the panel's `denials` is the denials alone. The data shows it: her denials equal the panel's denials plus `applications_withdrawn` in 99.1 percent of pairs. Her need-based and procedural denials match the panel's `denials_ineligible` and `denials_procedural` in 99.8 and 99.8 percent of pairs, and her processed the panel's `applications_disposed` in 99.5 percent. Not explained: on the other CF 296 counts, 52 pairs differ beyond rounding, in 17 of the 44 months compared, 21 of them by more than 2 percent; the tables below count them by month. A revision of the CF 296 files between the times the two read them is one possible cause, not checked.
 
 **sd.** The panel takes South Dakota's dashboard (decided 2026-10-15); her file reads the DSS statistics PDFs (`snap_data_availability.csv`: "convert pdf"). The dashboard's count runs 0.1 to 0.3 percent above the PDFs statewide and differs by county in both directions (`docs/sources/sd.md`), which is what this shows. The data shows which series her file holds: the panel's adults and children for South Dakota come from the PDFs (flag `pdf_series`), and those equal hers in every pair.
 
@@ -126,7 +126,6 @@ Every other difference, by state, measure and month, in months with at least 10 
 
 | state | measure | month | compared | differ | beyond 2% |
 | --- | --- | --- | ---: | ---: | ---: |
-| ca | applications | 2020-12 | 56 | 1 | 1 |
 | ca | applications | 2021-01 | 57 | 1 | 1 |
 | ca | applications | 2022-01 | 53 | 1 | 0 |
 | ca | applications | 2022-02 | 53 | 1 | 0 |
@@ -140,7 +139,6 @@ Every other difference, by state, measure and month, in months with at least 10 
 | ca | applications | 2024-01 | 56 | 3 | 0 |
 | ca | applications | 2024-02 | 54 | 4 | 0 |
 | ca | applications_approved | 2020-10 | 55 | 1 | 1 |
-| ca | applications_approved | 2020-12 | 55 | 1 | 1 |
 | ca | applications_approved | 2021-01 | 56 | 1 | 1 |
 | ca | applications_approved | 2021-02 | 54 | 1 | 0 |
 | ca | applications_approved | 2021-03 | 55 | 2 | 2 |
@@ -151,7 +149,6 @@ Every other difference, by state, measure and month, in months with at least 10 
 | ca | applications_approved | 2024-01 | 54 | 1 | 0 |
 | ca | applications_approved | 2024-02 | 52 | 1 | 0 |
 | ca | applications_disposed | 2020-10 | 57 | 1 | 1 |
-| ca | applications_disposed | 2020-12 | 56 | 1 | 1 |
 | ca | applications_disposed | 2021-01 | 57 | 1 | 1 |
 | ca | applications_disposed | 2021-02 | 56 | 1 | 0 |
 | ca | applications_disposed | 2021-03 | 57 | 2 | 2 |

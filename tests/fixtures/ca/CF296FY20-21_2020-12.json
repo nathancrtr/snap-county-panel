@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY20-21.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY20-21.xlsx",
+  "raw_sha256": "059c35e5b52ce062802fd0ff51173d432bca118dfc7ad6ab830b0ccfb9c1d142",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "e7ee32d2d879d7ff27560ebbacdf1581938344f7e403912e1a89e2a316626e6a",
+  "trimmed": "sheet Release Summary rows 1-4 plus the row for 2020-12; sheet Data_External rows 1-5 plus the rows dated 2020-12-01 (Plumas a copy of its December 2021 row) (59 data rows); DataDictionary dropped; values copied with openpyxl (data_only)"
+}

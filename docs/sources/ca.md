@@ -32,7 +32,7 @@ CDSS sums from it, are null with `source_defect` and carry `partial_month`, so t
 state's April, June and November 2025 are neither summed nor compared with FNA. The other 57
 counties' rows of those months carry neither flag and keep their counts
 (`CF256_DEFECT_ROWS` in `parse/ca.py`; decided 2026-12-04 for Tehama, 2026-12-08 for
-Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Rows
+Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Other CF 256 rows
 that repeat the same county's row of another month are otherwise kept as printed and listed
 there and under *Flags and refusals*.
 
@@ -58,7 +58,9 @@ printed wrong whole and the Statewide cells built from them (`DEFECT_ROWS` in
 March 2025 and March 2026, which print Ventura's, and 2026-12-22 for Contra Costa's of July
 and September 2026, Glenn's of September 2026, and Madera's and Mariposa's of January 2026 and
 Fresno's of January 2025, which print the county's own row of a distant month), with guards that refuse any other
-county month over five times the county's median and any other county row of zeros. Every parser also refuses a county row
+county month over five times the county's median and any other county row of zeros. One CF 296 county row
+is null the same way, with that month's Statewide row: Plumas's December 2020, which prints its December
+2021 row in all 123 cells (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). Every parser also refuses a county row
 equal to another county's in every cell unless it is named (decided 2026-12-04).
 CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
 months before the Report Month the form prints, through which it counts their outcomes
@@ -1084,14 +1086,17 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   neither null nor zero. A new one is named as new and stops nothing. The list misses a row copied only in
   part, and a CF 296 row copied across July 2025, when the new form added counts.
 - **Rows that repeat the same county's row of the month before or after are kept
-  as printed, and so are two of a distant month.** Both are in CF 296, were found 2026-12-22, and are
-  the earlier row of their pair, by the caseload each month brings forward (Item 4) from the month before
-  (Item 8). Plumas's December 2020 row is its December 2021 row in all 123 cells. December 2021 brings
-  forward the 1,179 cases November ended with and ends with the 1,249 January brings forward; December 2020
-  follows a month that ended with 1,161 and precedes one that brings forward 1,217. Napa's January 2021 row
-  holds much of its January 2022 row, applications disposed (478) among it, and January 2022 continues from
-  and into its neighbors (3,992 and 4,075) where January 2021 does not (3,989 after 3,758, and 4,207 before
-  3,890). Besides the CF 256 rows above, CF 296 FY 2021-22 prints Napa's June
+  as printed, and one of a distant month is not.** In CF 296, Plumas's December 2020 row is its December 2021
+  row in all 123 cells. The caseload each month brings forward (Item 4) from the month before (Item 8) says
+  which is the copy: December 2021 brings forward the 1,179 cases November ended with and ends with the
+  1,249 January brings forward, while December 2020 follows a month that ended with 1,161 and precedes one
+  that brings forward 1,217. The CF 18 agrees: Plumas ran a month late, and its January 2022 row prints the
+  same 173 applications disposed. The FY 2020-21 file gives September 16, 2021 as the row's release date, before
+  December 2021, but the workbook itself was made on June 23, 2026, so it could hold the later row. December 2020's row is null with `source_defect`, and so is the month's Statewide
+  row, which CDSS sums from it (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). Napa's January
+  2021 row holds much of its January 2022 row, applications disposed (478) among it, and by the same test is
+  the copy (3,989 brought forward after 3,758, and 4,207 at its end before 3,890, where January 2022 has 3,992 and
+  4,075 on both sides). It is a copy in part and is kept as printed. Besides the CF 256 rows above, CF 296 FY 2021-22 prints Napa's June
   2022 row as its May 2022 row (57 cells neither blank nor zero; 462 in Cell 1) and
   Tuolumne's the same way (52 cells; 315 in Cell 1). Four more CF 296 rows repeat the month before in
   every cell but Item 4.a and its adjustment (Cells 44 to 49): Marin October 2020, Glenn December 2021, Trinity
@@ -1174,7 +1179,8 @@ archived workbook's Release Summary and data sheet cut to those months, and
 copy), `CF256_2025-04_2026-04.xlsx` (the same CF 256, April 2025 and April 2026,
 Solano's copy), `CF256_2025-10_2025-11.xlsx` (the same CF 256, October and November 2025,
 Tulare's copy), `CF18FY24-25_2025-03.xlsx` (March 2025, Sacramento's copy of
-Ventura) and `CF18FY24-25_2025-01.xlsx` (January 2025, Fresno's copy), with a
+Ventura), `CF18FY24-25_2025-01.xlsx` (January 2025, Fresno's copy) and
+`CF296FY20-21_2020-12.xlsx` (December 2020, Plumas's copy), with a
 `.json` beside it naming the archive, its hash and the trim. The tests assert
 cells read from the workbook, not parser output.
 

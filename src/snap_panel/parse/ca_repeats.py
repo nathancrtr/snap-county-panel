@@ -5,8 +5,8 @@ against copies (`ca_common.check_copied_rows`) compares different counties and
 does not look for them. `parse ca` lists them with this module and stops for
 none (#93). A repeat of the month before or after is kept as printed, because
 the files seldom say which month is the copy, if either is; one a person has
-read and judged a copy is named in `ca.CF256_DEFECT_ROWS` or
-`ca_cf18.DEFECT_ROWS`, is null there, and so is not listed here.
+read and judged a copy is named in `ca.CF256_DEFECT_ROWS`,
+`ca_cf296.DEFECT_ROWS` or `ca_cf18.DEFECT_ROWS`, is null there, and so is not listed here.
 
 Rows are compared on the counts the panel carries: every count of the CF 256
 and the CF 296, and the CF 18's renewal counts (Items 1 to 16). The CF 18's
@@ -47,7 +47,6 @@ KNOWN_REPEATS = frozenset({
     Repeat("CF 296", "Glenn", "2021-12", "2021-11"),
     Repeat("CF 296", "Marin", "2020-10", "2020-09"),
     Repeat("CF 296", "Napa", "2022-06", "2022-05"),
-    Repeat("CF 296", "Plumas", "2021-12", "2020-12"),
     Repeat("CF 296", "Tehama", "2024-10", "2024-09"),
     Repeat("CF 296", "Trinity", "2023-03", "2023-02"),
     Repeat("CF 296", "Tuolumne", "2022-06", "2022-05"),
