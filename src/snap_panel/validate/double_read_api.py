@@ -203,16 +203,28 @@ def _send(out_dir: Path, key: str, requests: Iterable[dict], model: str, purpose
         print(f"batch {batch_id}: {len(ids):,} requests ({ids[0]} .. {ids[-1]})")
 
 
-def submit(sources: list[str] | None, all_pages: bool, confirm: bool, out_dir: Path = dr.OUT_DIR) -> int:
+def _result_types(out_dir: Path, batches: list[dict]) -> dict[str, str]:
+    """Request id -> result type, for the batches whose results `collect` has saved."""
+    return {line["custom_id"]: line.get("result", {}).get("type") for b in batches for line in dr.read_jsonl(out_dir / dr.RESULTS / f"{b['batch_id']}.jsonl")}
+
+
+def submit(sources: list[str] | None, all_pages: bool, confirm: bool, out_dir: Path = dr.OUT_DIR, retry_failed: bool = False) -> int:
+    """Send the pages no read batch holds. With `retry_failed`, also those whose newest request came back
+    errored, expired or canceled, each under a new id (`retry_ids`); `collect` keeps the newest result."""
     manifest = dr.load_manifest(out_dir / dr.MANIFEST)
     if not manifest:
         _say(f"no {out_dir / dr.MANIFEST}: run `snap-panel validate double-read plan` first")
         return 1
-    done = dr.submitted_ids(dr.read_jsonl(out_dir / dr.BATCHES), "read")
+    batches = dr.read_jsonl(out_dir / dr.BATCHES)
+    done = {dr.page_id(cid) for cid in dr.submitted_ids(batches, "read")}
+    failed = dr.retry_ids(batches, _result_types(out_dir, batches))
     chosen = [e for e in manifest if (all_pages or e.candidate) and (not sources or e.source_id in sources)]
-    todo = [e for e in chosen if e.custom_id not in done]
+    todo = [e for e in chosen if e.custom_id not in done or (retry_failed and e.custom_id in failed)]
     if len(todo) < len(chosen):
         print(f"{len(chosen) - len(todo):,} pages already in a read batch are not sent again")
+    n_failed = sum(e.custom_id in failed for e in chosen)
+    if n_failed:
+        print(f"{n_failed:,} pages came back unanswered: " + ("resent under a new id" if retry_failed else "add --retry-failed to send them again"))
     if not todo:
         print("nothing to send")
         return 0
@@ -232,7 +244,7 @@ def submit(sources: list[str] | None, all_pages: bool, confirm: bool, out_dir: P
     if not confirm:
         print(f"nothing sent: rerun with --confirm to send {len(todo):,} requests (about ${sum(r.usd for r in rows):.2f} at batch prices)")
         return 1
-    _send(out_dir, key, (dr.read_request(e, one) for e, one in _page_bytes(todo)), dr.READ_MODEL, "read")
+    _send(out_dir, key, (dr.read_request(e, one, failed.get(e.custom_id)) for e, one in _page_bytes(todo)), dr.READ_MODEL, "read")
     return 0
 
 
@@ -285,21 +297,21 @@ def collect(out_dir: Path = dr.OUT_DIR) -> int:
     if not manifest:
         _say(f"{out_dir / dr.MANIFEST} is missing or empty; run `plan` first (reads.parquet follows the manifest)")
         return 1
-    rows, dropped = [], []
+    by_page, dropped = {}, []  # page id -> its rows; a retry's result replaces the one before it
     for b in batches:
         for line in _result_lines(out_dir, b):
-            entry = manifest.get(line["custom_id"])
+            entry = manifest.get(dr.page_id(line["custom_id"]))
             if entry is None:
                 # A result page the manifest no longer lists (usually a file the parsers no
                 # longer use because a month's newer copy replaced it; `plan` dropped it):
                 # kept in its results file, left out of reads.parquet, which follows the manifest.
                 dropped.append(line["custom_id"])
                 continue
-            rows += dr.read_rows(line, entry, b["model"])
+            by_page[entry.custom_id] = dr.read_rows(line, entry, b["model"])
     if dropped:
         shown = ", ".join(dropped[:5]) + (", ..." if len(dropped) > 5 else "")
         print(f"{len(dropped):,} result page(s) are not in the manifest and are left out: {shown}")
-    reads = dr.reads_frame(rows)
+    reads = dr.reads_frame([r for rows in by_page.values() for r in rows])
     reads.write_parquet(out_dir / dr.READS)
     pages = reads.group_by("source_id", "custom_id").agg(pl.col("result_type").first())
     for (sid,), part in sorted(pages.group_by("source_id"), key=lambda kv: kv[0]):

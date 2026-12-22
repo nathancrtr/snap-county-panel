@@ -44,7 +44,7 @@ each source first.
 
 ```bash
 uv run snap-panel validate double-read plan [--source S ...] [--all-pages]
-uv run snap-panel validate double-read submit [--source S ...] [--all-pages] --confirm
+uv run snap-panel validate double-read submit [--source S ...] [--all-pages] [--retry-failed] --confirm
 uv run snap-panel validate double-read collect
 uv run snap-panel validate double-read diff
 uv run snap-panel validate double-read adjudicate submit --confirm
@@ -77,13 +77,16 @@ requests each, and creates them. It reprints the estimate for exactly what it
 is about to send, and without `--confirm` sends nothing. Each batch is
 appended to `batches.jsonl` as soon as it is created, with every custom id
 in it, so a second submit skips pages already sent. `--all-pages` sends the
-non-candidate pages too.
+non-candidate pages too. A request that came back `errored`, `expired` or
+`canceled` was never answered and is not billed; `submit` counts those pages,
+and `--retry-failed` sends them again under a new id (`...-p3-r2`). A page
+that came back `unparsed` was answered, and is not resent.
 
 **collect** asks each batch's status once. It does not poll: a batch still
 running is reported and collect exits non-zero; run it again later. An ended
 batch's results are saved line for line as the API sent them, in
 `results/<batch_id>.jsonl`, and once every batch has ended they are parsed
-into `reads.parquet`. A response that does not match the schema exactly is
+into `reads.parquet`, with the newest result of a page sent more than once. A response that does not match the schema exactly is
 `unparsed`, never repaired.
 
 **diff** joins the reads to the interim rows of every file the plan found for
@@ -93,7 +96,9 @@ name (`unit_norm`, one function applied to both sides). It writes
 
 **adjudicate** sends Opus 5.5 each `disagree` cell, on the page Haiku read it
 from, and each `parser_only` cell, on every page where Haiku read the same
-file, month and measure for another unit. Opus is told the unit, the month
+file, month and measure for another unit. A `parser_only` cell with no such
+page is reread on its file's own pages when the file holds one unit, as
+Indiana's reports do. In a file of several units it is not sent. Opus is told the unit, the month
 and the measure and shown neither earlier value. `adjudicate collect` writes
 `adjudications.parquet` and `hand_check.md`.
 
@@ -111,13 +116,17 @@ One table per source, one row per measure:
 | model_null | the model has null, the parser a value |
 | parser_only | an interim cell with no read: a model miss, or a page that was not a candidate or failed |
 | model_only | a read with no interim cell (see below) |
-| model_conflict | the model read one key twice with two values |
+| model_conflict | the model read a parser cell's key twice with two values |
 | agreement | agree / (agree + disagree) |
 
 `model_only` is expected and is not an alarm. The model reads rows and
 columns the parser does not emit: Louisiana's and Arizona's region totals,
 and Indiana's prior-month and year-ago columns wherever the parser kept that
-cell from the report whose own month it is. `model_conflict` is a key the
+cell from the report whose own month it is. A key the parser does not have is
+`model_only` even when the model read it with several values, as it does the
+`Total` Arizona prints under each region (until 2026-12-22 these counted as
+`model_conflict`, and the results below and the committed `summary.md` still
+count them so). `model_conflict` is a parser cell's key the
 model read twice in one file with two values: a figure printed twice
 (Michigan's `Entire State` is the first and last row of Table 24, and agrees
 when both are read right), or a second table read as if it were the wanted
@@ -238,7 +247,9 @@ were checked against the page instead (rechecked 2026-12-04 by text
 extraction of the archived PDFs). Three follow-ups came out of the run: the instruction should say a one-unit
 statewide table qualifies; `adjudicate` should reread a `parser_only` cell's
 own page when no other page has it; and a repeated label like Arizona's
-regional `Total` would be worth a hint.
+regional `Total` would be worth a hint. All three were done on 2026-12-22,
+the last by counting those rows as `model_only`; the pages already read keep
+their October answers.
 
 ## Results, 2026-11-03: South Dakota
 

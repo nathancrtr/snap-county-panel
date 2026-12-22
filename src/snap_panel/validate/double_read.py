@@ -238,6 +238,8 @@ Decide whether the page holds a SNAP table with one row per county, parish, offi
 - applications: SNAP applications received in the month (not approvals, rejections or applications processed)
 - benefits_usd: SNAP benefit dollars issued or paid (issuance, payments, benefits)
 
+A page that covers a single unit, one county or office or the whole state, counts too when its SNAP table gives these measures as rows rather than columns: the unit is then the one the page names, and every measure in every month column is one row of your answer.
+
 If it does, set table_found to true and emit one row for every row of the table and every one of those measures the table prints, including any statewide or total row under the name printed.
 - unit is the row label exactly as printed, codes and all.
 - month is the benefit month (YYYY-MM) that the column heading or the page heading names. If the table prints several month columns, each month's value is its own row.
@@ -552,8 +554,9 @@ def read_params(source_id: str, page_bytes: bytes) -> dict:
     }
 
 
-def read_request(entry: ManifestEntry, page_bytes: bytes) -> dict:
-    return {"custom_id": entry.custom_id, "params": read_params(entry.source_id, page_bytes)}
+def read_request(entry: ManifestEntry, page_bytes: bytes, request_id: str | None = None) -> dict:
+    """`request_id` is the id a retry is sent under (`retry_ids`); a first read goes under the page's own."""
+    return {"custom_id": request_id or entry.custom_id, "params": read_params(entry.source_id, page_bytes)}
 
 
 def month_words(month: str) -> str:
@@ -615,6 +618,35 @@ def batch_record(batch_id: str, created_at: str, model: str, custom_ids: list[st
 
 def submitted_ids(batches: list[dict], purpose: str) -> set[str]:
     return {cid for b in batches if b["purpose"] == purpose for cid in b["custom_ids"]}
+
+
+# A request that came back this way was never answered and is not billed, so its page is unread.
+# `unparsed` is left out: the model did answer, and the answer was billed.
+RETRY_TYPES = ("errored", "expired", "canceled")
+_RETRY = re.compile(r"-r(\d+)$")
+
+
+def page_id(custom_id: str) -> str:
+    """The manifest's id for the page a read request was about: a retry's id without its `-r<n>`."""
+    return _RETRY.sub("", custom_id)
+
+
+def retry_ids(batches: list[dict], results: dict[str, str]) -> dict[str, str]:
+    """Page id -> the id to resend it under, for each page whose newest read request came back unanswered.
+
+    `results` is request id -> result type, for the batches whose results are on disk. A page whose
+    newest request has no result yet is not a failure. The first request counts as attempt 1, so the
+    first retry is `-r2`; every id in batches.jsonl stays unique."""
+    newest: dict[str, str] = {}
+    for b in batches:  # in the order they were sent
+        if b["purpose"] == "read":
+            newest.update({page_id(cid): cid for cid in b["custom_ids"]})
+    out = {}
+    for page, cid in newest.items():
+        if results.get(cid) in RETRY_TYPES:
+            m = _RETRY.search(cid)
+            out[page] = f"{page}-r{int(m.group(1)) + 1 if m else 2}"
+    return out
 
 
 # ---------------------------------------------------------------- estimate
@@ -883,12 +915,14 @@ def model_cells(reads: pl.DataFrame) -> pl.DataFrame:
 
 
 def classify(measure: str, parser_side: bool, model_side: bool, conflict: bool, p: int | None, m: int | None) -> str:
-    if conflict:
-        return "model_conflict"
+    """A key the parser does not have is model_only however often the model read it: Arizona prints a `Total`
+    under each region, four values under one label, and there is no parser value for them to contradict."""
     if not model_side:
         return "parser_only"
     if not parser_side:
         return "model_only"
+    if conflict:
+        return "model_conflict"
     if p is None and m is None:
         return "agree"
     if p is None:
@@ -1007,16 +1041,24 @@ class Target:
 def adjudication_targets(d: pl.DataFrame, reads: pl.DataFrame, manifest: dict[str, ManifestEntry]) -> list[Target]:
     """A disagreement is reread on the page Haiku read it from. A parser_only cell is reread on every page
     where Haiku read the same file, month and measure for another unit: the page its table is on, if the
-    model saw the table at all. One that has no such page is a filtered page or a missed table, and is not sent."""
+    model saw the table at all. With no such page, a cell of a file in which the parser has one unit (Indiana's
+    county and statewide reports) is reread on every page of that file that was read, since no other unit
+    could have shown which page is its own. Any other cell without a page is a filtered page, a missed table
+    or a table read under another month, and is not sent: rereading a whole table one cell at a time costs
+    many times what reading the page did."""
     ok = reads.filter((pl.col("result_type") == "succeeded") & pl.col("unit").is_not_null())
     table_pages = ok.group_by("raw_sha256", "month", "measure").agg(pl.col("custom_id").unique().sort())
     pages_for = {(r[0], r[1], r[2]): r[3] for r in table_pages.iter_rows()}
+    parser_units = d.filter(pl.col("in_parser")).group_by("raw_sha256").agg(pl.col("unit_norm").n_unique())
+    one_unit = {sha for sha, n in parser_units.iter_rows() if n == 1}
+    read_pages = reads.filter((pl.col("result_type") == "succeeded") & pl.col("raw_sha256").is_in(list(one_unit)))
+    file_pages = dict(read_pages.group_by("raw_sha256").agg(pl.col("custom_id").unique().sort()).iter_rows())
     out: list[Target] = []
     for r in d.filter(pl.col("class").is_in(["disagree", "parser_only"])).iter_rows(named=True):
         if r["class"] == "disagree":
             pages = r["custom_ids"]
         else:
-            pages = pages_for.get((r["raw_sha256"], r["month"], r["measure"]), [])
+            pages = pages_for.get((r["raw_sha256"], r["month"], r["measure"])) or file_pages.get(r["raw_sha256"], [])
         key = "|".join(str(r[k]) for k in KEY)
         for cid in pages:
             e = manifest[cid]
