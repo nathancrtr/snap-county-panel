@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/JunGEOReport2026.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/JunGEOReport2026.pdf",
+  "raw_sha256": "9b8a322b396f9df1b23c6fb6edfd5a5a78d29eccbddb1c5e26a14b202ec9525a",
+  "fetch_date": "2026-12-09",
+  "filter": "page 1 of the report, the county summary, copied into a new file with pypdfium2; the town pages are left out",
+  "fixture_sha256": "a47cd01d622dabac5636f67c43761cad73e95260b6255e31684e376695edf41a",
+  "why_this_file": "SNAP for FS, no RCA columns, stray spaces inside figures and a \"$\" set apart from its figure"
+}

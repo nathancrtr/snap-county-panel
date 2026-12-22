@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/Aug GEO Report.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Aug%20GEO%20Report.pdf",
+  "raw_sha256": "90f1e9d0464f38d5554d5272095a9eae06db65e9e3742a5382d1b5868f86312c",
+  "fetch_date": "2026-12-09",
+  "why_this_file": "summary on the last page of 31, dollars with cents in every row, County Unknown included"
+}

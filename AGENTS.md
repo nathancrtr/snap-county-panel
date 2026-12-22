@@ -50,7 +50,7 @@ uv run snap-panel import tx     # dashboard months exported by hand (the County_
 uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
 uv run snap-panel import mi && uv run snap-panel parse mi   # Michigan: the Green Book search listing (JSON) and the Green Books it names, saved by hand into data/import/mi/, each dated and addressed by the listing; names the listed Green Books not yet archived; parse reads every archived month, the newest copy of each
-uv run snap-panel import me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report (archive only, no parser)
+uv run snap-panel import me && uv run snap-panel parse me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report; parse reads the county page of each month's report, the file the newest archived page links
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
@@ -138,7 +138,7 @@ without the waiver table). Nothing under `data/interim`, `data/panel` or
 The public page is designed in `docs/site/design.md` (2026-12-03 and
 2026-12-04, over the 2026-10-23 design): counts first, each with its month and two changes;
 a home page with the country's count and every state; a page for each of
-33 of the panel's 34 states (Georgia, households only, has none yet), for
+34 of the panel's 35 states (Georgia, households only, has none yet), for
 each of their counties, regions and offices, and for Louisiana's,
 California's and North Carolina's applications and closures; and a notes page, `/notes/`, with one address
 per state (`/notes/<st>/`), the one full account of every caveat. Its data
@@ -215,10 +215,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   county workbook are archived with no parser today. All three sites
   overwrite what they publish. Oklahoma's file is annual, but it keeps the
   monthly county counts behind its averages, and no other archive holds it
-  (decided 2026-12-08). Kentucky's parser is issue #18. Maine's monthly
-  county reports are archived with no parser too, by hand import (decided
-  2026-12-08), because OFI has replaced reports under new names and the
-  Wayback Machine holds only part of the series.
+  (decided 2026-12-08). Kentucky's parser is issue #18.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never
@@ -269,10 +266,12 @@ state's applications and closures (*Decision (2026-12-21)*).
   Carolina, New Jersey, Ohio, South Carolina, Tennessee, Wisconsin, and FNA's
   latest-month workbooks), and the comparison is with the largest earlier
   fetch. A source whose files each hold different months (Arizona,
-  California, Hawaii, Kansas, Maryland, Massachusetts, Michigan, Texas,
-  Virginia, Vermont) is read from the whole archive, the newest copy of each
-  month; Michigan's parse refuses a month missing between its first and
-  last, since its listing has none.
+  California, Hawaii, Kansas, Maine, Maryland, Massachusetts, Michigan,
+  Texas, Virginia, Vermont) is read from the whole archive, the newest copy of
+  each month; Michigan's and Maine's parses refuse a month missing between the
+  first and last, since their listings have none. Maine's reads, for each
+  month, the file the newest archived page links, because OFI replaces reports
+  under new names, and the older file until the new one is imported.
   Indiana's is read from the whole archive too, but each county-month
   comes from the most direct report that prints it, the month's own report
   first, then a later report's prior-month column, then its year-ago
@@ -281,7 +280,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   prints each cell that two reports print differently. A source of one
   file or one pull (Connecticut, Florida, Georgia, Iowa, Montana, New
   York, Oregon, Pennsylvania) reads its newest copy. None of these
-  nineteen calls `files_in_vintage`, so none runs the short-fetch check.
+  twenty calls `files_in_vintage`, so none runs the short-fetch check.
   Georgia's capture is five files (the page, the report
   definition, the schema, the card and the table), and its parse reads the
   newest logged table response without the check; that is accepted because
@@ -331,13 +330,14 @@ state's applications and closures (*Decision (2026-12-21)*).
   New York); neither FNA nor most states document it. As of 2026-12-04, 21
   of the 27 states with dollars have a median ratio of 1.001 to 1.022, and
   six run below FNA (Georgia, Michigan, Montana, Ohio, Tennessee and Texas,
-  medians 0.978 to 0.996). The guard reads the state's sum, so a missing
+  medians 0.978 to 0.996). Maine, added 2026-12-22, is the 28th and the
+  highest, at 1.041. The guard reads the state's sum, so a missing
   unit trips it only when the sum falls below 0.95 of FNA's figure. The
   share of the state's dollars that takes depends on where the state runs:
   about 5 to 7 percent in the 21 states a little above FNA, about 3 percent
-  in Texas, Georgia and Michigan, and about 4.5 percent in Montana and
-  Tennessee; Ohio's guard reads its printed statewide figure, which a
-  missing county does not move. A doubled unit trips it only above about 57 to 64 percent.
+  in Texas, Georgia and Michigan, about 4.5 percent in Montana and
+  Tennessee, and about 9 percent in Maine; Ohio's guard reads its printed statewide figure, which a
+  missing county does not move. A doubled unit trips it only above about 54 to 64 percent.
   Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
   the flag telling the truth. Indiana's April 2023, where FNA prints less
   than half the state's figure, is not compared, because Indiana's county
@@ -433,7 +433,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   its members listed in the crosswalk module. Do not allocate it across
   counties in the panel; that is an analysis choice.
 - The double read (`docs/validation/double-read.md`) has a language model
-  read the candidate pages of the PDFs the parsers use (all fifteen states with county counts in PDFs,
+  read the candidate pages of the PDFs the parsers use (fifteen of the sixteen states with county counts in PDFs, all but Maine,
   2026-12-22; issue #42 holds the pages it could not compare), without seeing
   their output, and counts county-month agreement with the parsers. It is a measurement of
   the parsers, not a second source: the parser's value is the panel's, a

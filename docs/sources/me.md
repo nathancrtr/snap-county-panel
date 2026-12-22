@@ -10,9 +10,43 @@ for 16 counties plus "County Unknown", a state row, and about 560 towns.
 January 2023 to September 2026 are online with no gaps, including July 2025.
 Status `confirmed`.
 
-**Archived by hand import, 2026-12-08.** The reports are archived ahead of a
-parser, because OFI has replaced files before (§6) and the Wayback Machine
-holds 33 of the 45. maine.gov refuses the project's agent (§6), so a person
+## In brief
+
+In the panel since 2026-12-22: 45 months, January 2023 to September 2026, 16
+counties and County Unknown, with persons, households and benefit dollars. The
+17 rows sum to the report's printed total on all three measures, to the cent,
+in every month. As a second check, each county's cases and individuals were
+looked for in the "County Totals" its town pages print, read with another PDF
+library, and all 765 county-months are there.
+
+- **Persons and households run above FNA in every month**: persons 1.036
+  (February 2023) to 1.078 (February 2024), median 1.061; households 1.025 to
+  1.063, median 1.045. Every month carries `fns_gap`. July 2025 is 173,157
+  against FNA's 163,108 (1.062). The cause is unconfirmed (§6).
+- **The two move together.** July 2025 to September 2026, persons fall 14.1
+  percent here and 13.7 percent in FNA's figures. February 2025's fall of
+  about 4 percent is in both.
+- **No series break.** The report's layout changes several times and its
+  column names in May 2026, and no count steps with them. The largest step
+  against FNA is June 2026, when persons fall 2.0 percent here, with falls of
+  0.6 to 3.5 percent in every county, and rise 0.6 percent in FNA's. The
+  persons ratio goes from 1.056 in April to 1.067 in May, 1.038 in June and
+  1.057 in August.
+- **Dollars run about 4 percent above FNA** (median 1.041), with spikes: July
+  2023 at 1.611 and June 2024 at 1.670 carry `fns_benefits_diverge`. January
+  2024's include replacement benefits, unevenly by county (§6).
+- **Cents are rounded** half up to the dollar, with `cents_rounded`: every
+  row in August 2023, most in September and October 2023, and a few others.
+- **FNA's county file is no check here.** Its January and July file gives
+  Maine as one statewide project, with no counties.
+
+`parse me` reads, for each month, the file the newest archived index page
+links, because OFI replaces a report under a new name. Until the new file is
+imported it reads the old one and says so. It refuses a month missing between
+the first and the last.
+
+**Archived by hand import, 2026-12-08.** OFI has replaced files before (§6)
+and the Wayback Machine holds 33 of the 45. maine.gov refuses the project's agent (§6), so a person
 saves the files in a browser into `data/import/me/` and runs `snap-panel
 import me`. The files to save are the Data & Reports page, as HTML only
 under any name ending `.html`, and each month's distribution report (the
@@ -29,7 +63,7 @@ January 2023 with no archived report, and the months whose file on the
 newest archived page is not yet archived. The first import archived the
 page and its 45 reports, January 2023 to September 2026, under
 `data/raw/me/2026-12-09/`; the page listed none for October or November
-2026. Nothing parses the reports yet (`fetch/me.py` has the rules).
+2026. `fetch/me.py` has the import's rules.
 
 ## 1. Index and file discovery
 
@@ -101,9 +135,10 @@ There are two layout eras, plus variants:
   - From July 2026 issuance prints with no "$" and no thousands separator
     ("3184332").
 - **Month label:**
-  - A month line ("July 2026") is under the title in era A, February to April
-    2024, and June 2026 onward.
-  - It is **absent** from May 2024 to May 2026. July 2025, for example, has
+  - A month line ("July 2026") is under the title in era A, in February and
+    March 2024, and from June 2026 onward.
+  - It is **absent** from April 2024 to May 2026, December 2024 apart
+    (corrected 2026-12-22; this note had April 2024 printing one). July 2025, for example, has
     only "Report run on: Aug 04, 2025".
 - The "Overflow A" companion (RE-PM001A) covers other programs: Cub Care,
   State Supp, EA, AA, Medical & Buy_In, TT, TCC. It has no SNAP figures and is
@@ -128,7 +163,8 @@ There are two layout eras, plus variants:
   files checked by script), the 17 county rows sum exactly to "Final Totals"
   and to the `Maine` row on SNAP cases, individuals and issuance. For example,
   July 2025 was 101,229 / 173,157 / $29,693,798.00 and September 2026 was
-  88,650 / 148,810 / 27546882. Earlier files were not sum-checked.
+  88,650 / 148,810 / 27546882. The parser checks
+  every file, and all 45 hold (2026-12-22).
 
 ## 4. Measures
 
@@ -173,7 +209,8 @@ There are two layout eras, plus variants:
 - **Run dates:** usually the 1st to 5th of the following month. The exception
   is February 2024, whose run date is "Mar 29, 2024".
 - **Upload timing:** the files' Last-Modified dates fall between the 2nd and
-  the 13th of the following month.
+  the 13th of the following month, except those of February and March 2024,
+  which are dated 13 May 2024 and appear to be replacements (§6).
 - **Wayback** was not needed for coverage. The CDX query
   `http://web.archive.org/cdx/search/cdx?url=maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/&matchType=prefix&collapse=urlkey&output=json&filter=original:.*[Gg][Ee][Oo].*`
   returned 118 distinct URLs. Their captures date from 2020 to 2025 and
@@ -191,9 +228,11 @@ There are two layout eras, plus variants:
   agent and a browser agent were not tried that day. On 2026-12-08 maine.gov
   answered the project's agent with 403 on the Data & Reports page and on a
   report (`fetch/archive.py` `download`); the archiver's fallback request
-  with a browser agent was answered 200. No Maine file is in `data/raw/`. The Wayback Machine holds 33 of the 45 reports (January 2023 to
+  with a browser agent was answered 200. The 45 reports in
+  `data/raw/me/` were saved by hand (top of this note). The Wayback Machine holds 33 of the 45 reports (January 2023 to
   September 2025) and none of October 2025 to September 2026.
-- **The month is not printed in May 2024 to May 2026 files.** Take it from
+- **The month is not printed in the April 2024 to May 2026 files, December
+  2024 apart.** Take it from
   the index (Year cell plus month link text), and cross-check that the run
   date is in the following month.
 - **Revisions and re-uploads:**
@@ -302,6 +341,9 @@ There are two layout eras, plus variants:
   dates and totals. Nothing was written under `data/`.
 
 ## Parser brief
+
+Built 2026-12-22 as `parse/me.py`, whose docstring has the layouts. Town rows
+(step 6) are not read.
 
 1. **Discover.** Scrape `data-reports` and walk the "Geographic Distribution
    of Programs and Benefits" table. Take the Year cell and the month link

@@ -259,9 +259,9 @@ once at the end.
 Never waived in the window: AL, AR, FL, GA, ID, IN, IA, KS, LA, MS, MO, NE,
 NC, OH, OK, SC, TN, TX, UT, VT, WV, WY.
 
-Of the panel's 34 states, 18 had a waiver in at least one quarter: Arizona,
-California, Colorado, Connecticut, Hawaii, Illinois, Maryland, Massachusetts,
-Michigan, Minnesota, Montana, New Jersey, New York, Oregon, Pennsylvania,
+Of the panel's 35 states, 19 had a waiver in at least one quarter: Arizona,
+California, Colorado, Connecticut, Hawaii, Illinois, Maine, Maryland,
+Massachusetts, Michigan, Minnesota, Montana, New Jersey, New York, Oregon, Pennsylvania,
 South Dakota, Virginia and Wisconsin. The other 16 had none in any quarter.
 New York was statewide to 2025-02-28, 61 of 62 counties (all but Saratoga) to
 2026-02-28, then two reservations. Ohio's last waiver (18 counties) expired
@@ -318,9 +318,8 @@ Island).
   covered at confidence high, since every town in its letter is mapped.
   Massachusetts's stay at confidence low: its towns are counted, but its
   two NECTAs (Athol and Lawrence-Methuen) are not mapped to towns.
-  Connecticut and Massachusetts are panel states (Connecticut by
-  planning region, which the eight 2020 counties here do not match), and
-  Maine is a confirmed source with no parser yet.
+  Connecticut, Maine and Massachusetts are panel states (Connecticut by
+  planning region, which the eight 2020 counties here do not match).
 - Reservations were not mapped to counties, except four mapped by hand
   (Tuscarora to Niagara and Poospatuck to Suffolk in New York, Muckleshoot
   to King in Washington, Eklutna to Anchorage in Alaska). The others, among

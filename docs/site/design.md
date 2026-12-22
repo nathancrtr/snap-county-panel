@@ -1094,7 +1094,7 @@ not drawn in the two months in which a county's row is a copy."
     which is still built:
     - `states/<st>.json` gains `page`: `opens_on`, the measure the page
       opens on (the first of the page's measures the state publishes;
-      persons for all 33); `measures`, each with its `key`, `label`, `noun`
+      persons for all 34); `measures`, each with its `key`, `label`, `noun`
       and `clause`, the 15 words or fewer printed beside the measure
       control where the source sets or leaves open who is an adult or a
       child (`site/dictionary.py` `DEFINITIONS`, from which the
@@ -1290,7 +1290,7 @@ not drawn in the two months in which a county's row is a copy."
       states a build names: `heading`, `opening`, `facts` and
       `coverage_line` (the facts count every state with county data in
       the download, say how many of them have a page, and give the share
-      of participants for all of them: "34 states with county data, 33 of
+      of participants for all of them: "35 states with county data, 34 of
       them with a page here"); `country` (FNA's national count: `title`, `measure`, `headline` with
       the two changes and its `files`, on a month no state's FNA row marks
       as a one-month event, and `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each

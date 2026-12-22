@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/SepGEOReport2026.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/SepGEOReport2026.pdf",
+  "raw_sha256": "24ca8cef90e42e365a28f8ee498f1b51cbc660b392f2bb18020d83ac028fb462",
+  "fetch_date": "2026-12-09",
+  "filter": "page 1 of the report, the county summary, copied into a new file with pypdfium2; the town pages are left out",
+  "fixture_sha256": "8fc63fc1987c740c02bfe7387ec66678f27decdfe527270a771366db7feb108c",
+  "why_this_file": "the newest report on file, dollars as bare whole numbers"
+}
