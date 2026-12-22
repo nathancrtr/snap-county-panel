@@ -351,7 +351,7 @@ and dollars include CFAP too, and every row of the three carries
 dollars separately, without the flag, but the federal persons are withheld
 for some small counties. The CF 296's caseload counts (cases open, added and closed)
 and its recertifications include CFAP cases and carry the flag as well; its
-application counts do not say whether they do, and carry none. Five of the
+application counts do not say whether they do, and carry none. Eight of the
 state's county rows are copies of other rows and are empty, flagged
 `source_defect`, as is the state's own row of each month, which is built from
 them. Tehama's June 2025 participation row is its July row with its benefit
@@ -375,7 +375,9 @@ report Alpine's October 2025 row prints Amador's, and Sacramento's rows in the
 March 2025 and March 2026 reports print Ventura's (the June 2025, November
 2024 and November 2025 cohorts), and Merced's and Contra Costa's rows in five
 reports print tens of times their usual counts, and Glenn's in September 2026
-prints zeros. Those counts are empty, flagged `source_defect`, as are the same
+prints zeros. Madera's and Mariposa's rows in January 2026 and Fresno's in
+January 2025 (the September 2025 and September 2024 cohorts) print rows of their
+own from six months to three years earlier. Those counts are empty, flagged `source_defect`, as are the same
 counts of the state's own row; the days to approve in four of the five
 inflated rows are at their usual size and are kept. Other rows that repeat the same county's
 row of another month are kept as printed, and the state's note lists them.

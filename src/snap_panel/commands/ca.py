@@ -113,12 +113,32 @@ def parse(args: argparse.Namespace) -> int:
     windows = check_alignment(cf18, cf296)
     print(f"CF 18 alignment: {windows} runs of a county's rows compared with CF 296, each on the month recorded for it")
 
+    print_repeats({"CF 256": rows, "CF 296": cf296, "CF 18": cf18})
+
     compared, bad = compare_with_dashboard(cf296, dashboard_counts)
     print(f"dashboard check: {compared} unit-month counts compared with CF 296, {len(bad)} differ" + ("" if not bad else ":\n  " + "\n  ".join(bad[:10])))
     status = report(SOURCE_ID, rows + cf296 + cf18)
     out = write_mechanism(SOURCE_ID, mechanism)
     print(f"{len(mechanism)} mechanism rows, measures {sorted({m.measure for m in mechanism})} -> {out}")
     return status
+
+
+def print_repeats(by_report, known=None) -> None:
+    """The county months whose counts all repeat an earlier month's of the same county (parse/ca_repeats.py).
+    The number known goes to stdout; a new one, or a known one no longer printed, to stderr, as
+    `parse fns` does. None stops the parse, because the values stand as printed."""
+    from snap_panel.parse.ca_repeats import KNOWN_REPEATS, repeated_rows
+
+    known = KNOWN_REPEATS if known is None else known
+    found = {r for report_name, rows in by_report.items() for r in repeated_rows(report_name, rows)}
+    print(f"repeated rows: {len(found)} county months print an earlier month's counts, {len(found & known)} of them known (KNOWN_REPEATS; kept as printed)")
+    for r in sorted(found - known):
+        print(f"ca: NEW repeated row, not in KNOWN_REPEATS: {r.report} {r.name} {r.month} repeats {r.repeats}", file=sys.stderr)
+    for r in sorted(known - found):
+        print(f"ca: NO LONGER REPEATED: KNOWN_REPEATS names {r.report} {r.name} {r.month} as repeating {r.repeats}", file=sys.stderr)
+    if found ^ known:
+        print("ca: the values stand as printed; read the row, then name a copy as a source defect or update KNOWN_REPEATS, "
+              "and docs/sources/ca.md to match", file=sys.stderr)
 
 
 def register(fetch_sub, parse_sub) -> None:
