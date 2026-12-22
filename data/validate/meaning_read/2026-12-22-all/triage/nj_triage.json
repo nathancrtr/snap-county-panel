@@ -1,0 +1,270 @@
+[
+ {
+  "item": "July 2025, the panel's baseline month, is about 4 to 6 percent low in eight counties, and pulls the state down",
+  "from": [
+   "f1",
+   "o4"
+  ],
+  "class": "new_fault",
+  "units": "Middlesex, Monmouth, Morris, Passaic, Burlington, Camden, Cumberland, Mercer; nj:state",
+  "months": "2025-07",
+  "measures": "all seven (clearest in households, persons, persons_age_60plus)",
+  "panel_value": "Flag fns_gap on the month only. Households Jun/Jul/Aug 2025: Camden 40,538/38,615/40,864; Morris 10,364/9,825/10,522; Monmouth 17,300/16,553/17,632; Middlesex 31,746/30,664/32,346; Passaic 39,978/38,642/40,408; Mercer 20,754/19,788/20,711; Cumberland 14,017/13,336/14,066; Burlington 13,184/12,836/13,509. State persons 810,939/793,116/812,966",
+  "source_check": "data/raw/nj/2026-10-07/2025-07_CPS_July2025.pdf, PDF page 12, Table 7: \"CAMDEN 1,110 37,505 38,615\", \"MORRIS 82 9,743 9,825\", \"NJ TOTAL 9,667 416,494 426,161 ... 793116\". Table 5 of the September 2026 issue still prints July 2025 as 426,161 and 793,116, so it was never corrected.",
+  "why": "The other 13 counties move -0.6% and +0.2%. FNA's figure does not dip (persons 821,038, 816,778, 814,196). Against the mean of June and August the eight counties are short 8,710 households and 16,615 persons; the July widening of the gap to FNA over the same neighbors is 9,168 and 17,997. So the eight counties explain nearly all of the 0.971. Simplest explanation: part of these counties' issuance is missing from the month's extract. A real one-month closure and reopening is possible but FNA does not show it. nj.md lists the month among fns_gap months and says of the gap \"The cause ... is unknown\" (nj.md:114-119).",
+  "size": "Unit -4 to -6%; state -2.0%. Every change from July 2025 in these counties is flattered: Morris households in September 2026 are +0.9% on July 2025 but -5.1% on the mean of June and August",
+  "suggest": "flag"
+ },
+ {
+  "item": "Four counties dip together by 3 to 5 percent in other months and rebound the next",
+  "from": [
+   "f2",
+   "o6"
+  ],
+  "class": "new_fault",
+  "units": "Burlington, Camden, Cumberland, Mercer",
+  "months": "2025-04, 2026-04, 2026-09 (weaker 2024-02); rebounds 2025-05, 2026-05",
+  "measures": "households, persons, persons_adults, persons_children",
+  "panel_value": "Flag fns_gap on persons in those months only. Camden persons Mar/Apr/May 2025 75,988/72,211/78,052; Cumberland households 14,211/13,634/14,337 and Mar/Apr/May 2026 13,326/12,941/13,599",
+  "source_check": "data/raw/nj/2026-12-22/2026-09_CPS_September2026.pdf page 12: \"CAMDEN 944 35,612 36,556\", \"CUMBERLAND 256 12,555 12,811\" as in the panel. 2025-04_CPS_April2025.pdf page 12: \"CAMDEN 1,143 37,280 38,423 ... 72,211\", \"CUMBERLAND 300 13,334 13,634\"; 2026-04_CPS_April2026.pdf page 12: \"CAMDEN 1,032 36,999 38,031\", \"CUMBERLAND 254 12,687 12,941\".",
+  "why": "Four-county households change -3.7% then +6.4% (April, May 2025), -3.0% then +5.1% (April, May 2026), -3.8% (September 2026); the 13 others stay within 0.7%. The ratio to FNA falls to 0.982, 0.983 and 0.983 in exactly these months and recovers. So these dips and July 2025 are four of the five persons fns_gap months since 2025. The size suggests a cut-off or extract problem shared by the four; the cause is not stated.",
+  "size": "Unit -3 to -5%; April 2025 4,333 households and 9,718 persons (1.2% of the state), April 2026 3,358 households",
+  "suggest": "note"
+ },
+ {
+  "item": "May 2026 adults (and so persons) fall sharply while households and children rise",
+  "from": [
+   "f3",
+   "o1"
+  ],
+  "class": "new_fault",
+  "units": "nj:state and 16 of 21 counties; largest Essex, Atlantic, Salem, Hudson, Union, Monmouth",
+  "months": "2026-05",
+  "measures": "persons_adults, persons",
+  "panel_value": "Flag fns_gap on persons. State Apr/May/Jun 2026: adults 447,388/432,344/428,977; households 412,019/417,336/402,893; children 310,140/315,780/310,616; persons 757,528/748,124/739,593. Essex adults 65,099/59,434/58,902",
+  "source_check": "data/raw/nj/2026-10-07/2026-05_CPS_May2026.pdf page 12: \"ESSEX 1,226 60,353 61,579 -7.5% 59,434 45,440 104,874\", \"NJ TOTAL 9,212 408,124 417,336 ... 432,344 315,780 748,124\". Panel equals print; later Table 5s repeat it.",
+  "why": "Adults per household is 1.080 to 1.097 in every month to April 2026, 1.036 in May and 1.065 to 1.070 after. FNA's households agree that month (418,319, ratio 0.998) while its persons are 773,170 (ratio 0.968), so the person column is short, by about 19,000 at April's persons per household. Likely adults dropped from cases counted one month before the households were; a different cut for the two columns fits equally. nj.md:110 gives \"May 2026 persons 3.2% below\" with no cause.",
+  "size": "State persons about -2.5%, adults about -4%; Essex adults -8.7% in the month",
+  "suggest": "flag"
+ },
+ {
+  "item": "Spikes in March, April and July 2023, mostly children and TANF households",
+  "from": [
+   "f4",
+   "o5"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "2023-03, 2023-04, 2023-07 (2022-08 not read)",
+  "measures": "persons_children, persons, households, households_tanf",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Early 2023 runs 2 to 8% above FNA, with the peak in March and April 2023\" (nj.md:107-109); fns_gap on the months. Missing: the excess is in children (+10.9% in March) and TANF households, in every county, with almost none in age 60+, and FNA shows no spike.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Union rises by a fifth in three months",
+  "from": [
+   "f5",
+   "o7"
+  ],
+  "class": "new_fact",
+  "units": "Union",
+  "months": "2023-10 to 2023-12",
+  "measures": "households, persons, persons_adults, persons_children",
+  "panel_value": "No flag. Households Sep 2023 to Jan 2024 22,503/23,405/24,939/27,086/26,878; persons Dec 49,723 against 41,090 in September",
+  "source_check": "data/raw/nj/2026-10-07/2023-09_cps_sept23.pdf, 2023-10_cps_oct23.pdf, 2023-11_cps_nov23.pdf, 2023-12_cps_dec23.pdf, page 12: \"UNION 602 21,901 22,503\" to \"UNION 733 26,353 27,086\". Panel equals print.",
+  "why": "The next largest rise over the same months is Cumberland +9.6% and the median +4.6%. It lasts until September 2024, so it is a level, not a spike. New arrivals or a cleared backlog would fit; the report gives no reason.",
+  "size": "+20%, about 4,600 households; roughly 3,500 above the median county, 0.8% of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "Essex moves on its own",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "Essex",
+  "months": "2024-01 to 2024-06, 2025-01, 2026-06",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Gradual rise and fall over two years in the largest county. The May 2026 adults part is in the May 2026 item.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Disabled count bumps up every December",
+  "from": [
+   "f7",
+   "o9"
+  ],
+  "class": "new_fact",
+  "units": "nj:state and most counties",
+  "months": "2023-12, 2024-12, 2025-12",
+  "measures": "persons_disabled",
+  "panel_value": "No flag. Nov/Dec/Jan: 227,481/233,859/231,669; 237,983/242,096/239,748; 241,919/247,182/244,394",
+  "source_check": "Table 5 (page 10) of the July 2025, May 2026 and September 2026 issues prints the same figures, and Table 7 of the December 2024 and 2025 issues prints 242,096 and 247,182.",
+  "why": "Adults, children and age 60+ do not move with it. Perhaps an annual update of the disability indicator; the report does not say.",
+  "size": "+1.7 to +2.8% for the month, about 4,000 to 6,000 people",
+  "suggest": "note"
+ },
+ {
+  "item": "\"WFNJ/TANF\" SNAP households exceed all TANF families in the same report",
+  "from": [
+   "f8",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "nj:state, Essex and others",
+  "months": "34 of 45 months 2023-01 to 2026-09",
+  "measures": "households_tanf",
+  "panel_value": "No flag. September 2026 8,504 state, 1,194 Essex; March 2023 12,027 state",
+  "source_check": "Table 2 (page 6, Total WFNJ/TANF Families) read in all 45 issues: 8,403 and 873 for September 2026, 11,153 for March 2023. State higher in 34 months (up to 1.082); Essex higher in all 45, by 2 to 47%.",
+  "why": "The dictionary defines the measure as \"Households also on Work First New Jersey (WFNJ), the state's TANF cash assistance\" (site/dictionary.py:225), which cannot be literally true where it exceeds every TANF family. A TANF marker kept after cash assistance ends, or a SNAP household and a TANF family being different units, would explain it.",
+  "size": "State up to +8%; Essex up to +47%",
+  "suggest": "note"
+ },
+ {
+  "item": "Adults and children undefined; 60+ and disabled overlap",
+  "from": [
+   "f9",
+   "o10"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_adults, persons_children, persons_age_60plus, persons_disabled",
+  "panel_value": "",
+  "source_check": "",
+  "why": "site/dictionary.py:155-157 and 171-173, \"undefined in ... New Jersey\"; :207 and :209, \"a subset that can overlap\". parse/nj.py docstring says the two are independent subsets.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Age 60+ jumps in January 2022",
+  "from": [
+   "f10",
+   "o2"
+  ],
+  "class": "not_in_panel",
+  "units": "state",
+  "months": "2022-01",
+  "measures": "persons_age_60plus",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Table 5 history; the panel reads Table 7 from January 2023.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Table 5 average rows are not averages of the months",
+  "from": [
+   "f11",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "state",
+  "months": "2022, 2025",
+  "measures": "averages",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The parser reads Table 7 only.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Text-layer defects, including two swapped cells in July 2026",
+  "from": [
+   "f12",
+   "o11",
+   "o12"
+  ],
+  "class": "known",
+  "units": "NJ TOTAL",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Text-layer hazards, all handled\" (nj.md:74). The July 2026 swap is not listed there, but the parser places values by position: the panel has 176,874 for 60+ and 244,285 disabled, as the rendered page shows.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "A county repeats an earlier household row",
+  "from": [
+   "f13"
+  ],
+  "class": "ordinary",
+  "units": "Cape May, Cumberland",
+  "months": "2025-05, 2026-08",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Cape May 4,417 sits in 4,432, 4,417, 4,417, 4,328 with its adults and children different; Cumberland's two months are five apart.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household measure",
+  "from": [
+   "f14"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel has no such measure for New Jersey.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Page 3 sentence contradicts the table",
+  "from": [
+   "o13"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2024-09, 2024-11",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Page 3 text is not read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Ocean has more children than adults",
+  "from": [
+   "o14"
+  ],
+  "class": "ordinary",
+  "units": "Ocean",
+  "months": "all",
+  "measures": "persons_adults, persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Steady in all 45 months.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State TANF figure 9,884 in two months; checks that found nothing",
+  "from": [
+   "o15",
+   "o16"
+  ],
+  "class": "ordinary",
+  "units": "state",
+  "months": "2025-09, 2025-10",
+  "measures": "households_tanf",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The county figures differ, so chance; o16 reports no fault.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

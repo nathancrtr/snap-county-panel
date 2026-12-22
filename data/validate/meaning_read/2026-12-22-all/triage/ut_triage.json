@@ -1,0 +1,176 @@
+[
+ {
+  "item": "State row for December 2022 omits Box Elder, Cache and Rich",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "not_in_panel",
+  "units": "ut:state",
+  "months": "2022-12",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The window starts in January 2023. docs/sources/ut.md:122 records '202212 state 73,815 cases against a county sum of 77,395'; the reader's finding that the gap is exactly the Bear River counties is new, but no panel value uses it.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State household count for October 2022 too low",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "not_in_panel",
+  "units": "ut:state",
+  "months": "2022-10",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before the window; docs/sources/ut.md:122 records '202210 69,371 against 75,605'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Small one-column differences between the state row and the county sum",
+  "from": [
+   "f3",
+   "o6"
+  ],
+  "class": "known",
+  "units": "ut:state",
+  "months": "2025-04 in the window; 2021-01, 2021-08, 2021-12 before it",
+  "measures": "persons (2025-04)",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ut.md:29-33 'the state row prints 181,446 and the counties add to 181,466', flagged component_mismatch; :122 lists the three earlier months.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State row and county sum part ways from 2012 to January 2015",
+  "from": [
+   "f4",
+   "o3",
+   "o4",
+   "o7"
+  ],
+  "class": "not_in_panel",
+  "units": "ut:state",
+  "months": "2012-07 to 2015-01",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before the window; docs/sources/ut.md:122 '31 of them from July 2012 to January 2015'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "One SNAP row spelled sNAP",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "known",
+  "units": "ut:state",
+  "months": "2018-04",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ut.md:100 names the row; the parser compares the label without case. The month is before the window.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Smallest counties repeat rows and swing",
+  "from": [
+   "f6",
+   "o11"
+  ],
+  "class": "ordinary",
+  "units": "Daggett, Rich, Wayne, Piute",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Counties of about 10 to 80 cases; ut.md:123 notes there is no suppression.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Population estimate column is stale",
+  "from": [
+   "f7"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2016-01 on",
+  "measures": "Annual Estimate",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel drops the column (docs/sources/ut.md:102, 'It is not a SNAP measure').",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Other programs' rows duplicated, missing or mislabeled",
+  "from": [
+   "f8"
+  ],
+  "class": "not_in_panel",
+  "units": "various",
+  "months": "various",
+  "measures": "other programs",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Only SNAP rows are read; ut.md:89 notes the other programs' row counts differ.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No definition of a case, an individual or a child",
+  "from": [
+   "f9",
+   "o8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_children persons_adults households persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ut.md:28 'The extract gives no age at which a SNAP recipient stops being a child', :104, and site/dictionary.py 'undefined in ... Utah'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dashboard tooltip calls cases recipients",
+  "from": [
+   "o9"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "NUM_CASES",
+  "panel_value": "",
+  "source_check": "",
+  "why": "A caption on the dashboard; the panel labels the column households (ut.md:101).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "April 2020 bulge",
+  "from": [
+   "o10"
+  ],
+  "class": "not_in_panel",
+  "units": "most counties",
+  "months": "2020-04",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before the window.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

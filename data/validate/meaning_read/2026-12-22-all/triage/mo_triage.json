@@ -1,0 +1,226 @@
+[
+ {
+  "item": "Expedited applications step down by about 30% in November 2024 and stay down in every county but one",
+  "from": [
+   "f2"
+  ],
+  "class": "new_fact",
+  "units": "all units",
+  "months": "2024-11 on",
+  "measures": "applications_expedited",
+  "panel_value": "STATEWIDE 2024-10 14,405; 2024-11 9,114; 2024-12 9,284 [state_total only]. 2024-09 12,630; 2025-01 11,145.",
+  "source_check": "data/raw/mo/2026-10-13/2024-11_1124-family-support-mohealthnet-report.pdf, page 22, Table 8 STATEWIDE: 48,421 received, 30,375 approved, 15,814 rejected, 46,189 processed, 9,114 expedited. October's report, page 22: 59,385, 36,472, 20,863, 57,335, 14,405.",
+  "why": "Expedited as a share of approved applications was 0.36 to 0.47 in every month to October 2024 and 0.26 to 0.345 in every month since, with no overlap, while applications received, approved and processed run on. All but one of the 115 counties fall, comparing the 12 months before with the 12 after; the exception is Worth, with about 150 applications a year. The report gives no note. Simplest reading: a change in what the state counts or screens as expedited. A real change in who applies would not step in one month everywhere. dictionary.py:241 says only that Missouri's is 'a heading the report does not define'.",
+  "size": "Expedited over received, 12 months before against 12 after: median county ratio 0.70 (0.53 to 0.89 in counties with 600 or more applications a year). St Louis City 1,783 to 1,072 and Jackson 2,694 to 1,753 in the month.",
+  "suggest": "flag (`series_break`, as California's CF 296 measures carry) and note"
+ },
+ {
+  "item": "Benefit dollars jump for one to three months in a few places with no change in caseload",
+  "from": [
+   "f3",
+   "o7"
+  ],
+  "class": "new_fact",
+  "units": "St Louis County and City; Scott, New Madrid, Stoddard, Ripley, Mississippi; Greene",
+  "months": "2023-07, 2023-08; 2024-04 to 2024-06; 2025-04 to 2025-06",
+  "measures": "benefits_usd",
+  "panel_value": "St Louis County $19,216,959 (2023-06), $21,179,622, $21,366,702, $20,136,828 (2023-09). New Madrid $626,460 (2024-05), $739,711, $610,313 (2024-07). Scott $1,349,444 (2024-04), $1,499,030, $1,630,300, $1,412,983. No flags.",
+  "source_check": "data/raw/mo/2026-10-13/2024-06_0624-family-support-mohealthnet-report.pdf, page 25, Table 9: NEW MADRID 1,638 households, $739,711, $451.59 a household; SCOTT 3,585, $1,630,300, $454.76. July's: $378.84 and $391.52. 2023-07 (fsd-mohealthnet-report-0723.pdf), page 25: ST LOUIS COUNTY 48,222, $21,179,622, $439.21, against $401.76 in June.",
+  "why": "The cells are printed that way, with matching averages, and households are flat. Extra issuance (replacement or disaster supplements) is the simplest reading; the report gives no reason and none was looked up. mo.md:10-11 and 185-189 cover the statewide ratio to FNA only, and no flag or note mentions a county. FNA's Missouri dollars hold the July and August 2023 extra too (ratios 0.998 and 1.001).",
+  "size": "Dollars per household against the months around: New Madrid +22%, Scott +19%, Stoddard and Ripley +17% (June 2024); Mississippi +13% (April 2024); Stoddard +11% (April 2025); St Louis County +8% and St Louis City +6% (July and August 2023), about $4.6M together; St Louis City (June 2025) and Greene (May 2025) +7%. The state moves +1.7% and +2.1% in July and August 2023 and 0.6% or less in the others.",
+  "suggest": "note"
+ },
+ {
+  "item": "Jefferson County's households, persons and dollars balloon from June 2025, and it stays higher",
+  "from": [
+   "f1",
+   "o1",
+   "o3"
+  ],
+  "class": "known",
+  "units": "Jefferson; the other 115 units slightly low",
+  "months": "2025-06 to 2026-05",
+  "measures": "households, persons, benefits_usd, person categories",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mo.md:15-26: 'The county prints 16,472 persons in May 2025 ... 42,863 in September ... and 24,600 in May 2026' and 'That would fit cases from many counties being counted in Jefferson for a time'; methods.md:633-635; state-notes.yaml:475. Kept as printed with no flag, a decision of 2026-12-22.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Jefferson County's application counts jump several-fold in the same months",
+  "from": [
+   "o2"
+  ],
+  "class": "known_in_part",
+  "units": "Jefferson; the rest of the state low by the same amount",
+  "months": "2025-06 to 2025-12",
+  "measures": "applications_received, _approved, _rejected, _processed, _expedited",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The notes (mo.md:15-26, methods.md:633, state-notes.yaml:475) speak of persons, households, children and dollars only. Missing: the five application measures. Table 8, page 22 of each report, prints Jefferson received 1,037 (May 2025), 4,939, 7,949, 5,654, 5,232, 1,405 (October), 4,736 (November), 1,555, with no flag but November's shutdown label, which is on every row. That is 10 to 15% of the state in June to September and November, against 2.2% in May. It moves on a different timetable from the caseload (normal in October, high again in November), and it hides the size of November's fall elsewhere: -33% without Jefferson against the printed -24%.",
+  "size": "",
+  "suggest": "note (the same paragraph)"
+ },
+ {
+  "item": "Adults 18 to 59 fall 5.7% in October 2023 while other groups hold",
+  "from": [
+   "f4",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "nearly all counties",
+  "months": "2023-10",
+  "measures": "persons_age_18_59, persons_adults, households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Working-age adults only (219,459 to 206,959), broad across counties, and the state equals FNA exactly that month. The shape fits a rule on working-age adults, such as the time limit; the report does not say, and it was not looked up.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Applications fall by about a quarter in November 2025 and recover",
+  "from": [
+   "f5",
+   "o8"
+  ],
+  "class": "ordinary",
+  "units": "nearly all units",
+  "months": "2025-11",
+  "measures": "applications_*",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The month of the federal funding lapse; every row of the month carries `shutdown_nov2025` (panel.py:36). Jefferson's part in it is in the Jefferson applications item.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "St Francois and Adair climb in early 2023 while the state slips",
+  "from": [
+   "o9"
+  ],
+  "class": "ordinary",
+  "units": "St Francois, Adair",
+  "months": "2023-01 to 2023-06",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Spread over several months (St Francois 5,130, 5,151, 5,402, 5,562, 5,623) and kept afterwards, with all groups moving. No arithmetic sign of a fault.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Many small counties have tiny or zero application counts",
+  "from": [
+   "o16"
+  ],
+  "class": "ordinary",
+  "units": "Knox, Worth, Mercer and similar",
+  "months": "various",
+  "measures": "applications_*",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Small-number noise; the zeros are printed.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "CHILDREN and DISABLED have no printed definition",
+  "from": [
+   "f10"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_children, persons_disabled, persons_adults",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mo.md:70 ('DISABLED stands beside CHILDREN with no age'); dictionary.py:174 and 209.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "NOT AVAILABLE is not a county and is in the state total",
+  "from": [
+   "f11",
+   "o15"
+  ],
+  "class": "known",
+  "units": "mo:not_available",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mo.md:60: '`NOT AVAILABLE` is inside `STATEWIDE`', with both ends of its rise; state-notes.yaml:477.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Phelps differs by one person between Tables 9 and 10; statewide dollars differ by a dollar or two",
+  "from": [
+   "f12",
+   "o11",
+   "o12"
+  ],
+  "class": "known",
+  "units": "Phelps, STATEWIDE",
+  "months": "2025-04; 2023-09 and others",
+  "measures": "persons categories, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mo.md:162-172: 'issuance differs by $1 in November 2023 and $2 in September 2023'; 'Phelps 4,755 in Table 10 against 4,754 in Table 9', flagged `component_mismatch`.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Table 7's comparison columns and average rows are mislabeled or stale in several reports",
+  "from": [
+   "f6",
+   "f7",
+   "o5",
+   "o6",
+   "o13",
+   "o14"
+  ],
+  "class": "not_in_panel",
+  "units": "STATEWIDE",
+  "months": "2023-04 to 2025-12, seven reports",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel takes nothing from Table 7; the parser only checks its report-month column (parse/mo.py:53-57). mo.md:160-161 records one of the mislabeled headings.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "April 2024 expedited applications are 14,275 in April's report and 13,377 in later ones",
+  "from": [
+   "f8",
+   "o4"
+  ],
+  "class": "not_in_panel",
+  "units": "STATEWIDE",
+  "months": "2024-04",
+  "measures": "applications_expedited",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel publishes 14,275, from Table 8 of April's own report, which the county rows sum to. The other figure is in Table 7's look-back columns, which are not read, and equals May's own count, so it is probably a copying slip.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No count of first-time households in the files",
+  "from": [
+   "f9"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel has no such measure for Missouri; the reader was answering a blank in the question list.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

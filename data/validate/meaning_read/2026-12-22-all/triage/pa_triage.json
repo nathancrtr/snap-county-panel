@@ -1,0 +1,224 @@
+[
+ {
+  "item": "January 2024 dollars incomplete",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2024-01",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"January 2024 dollars are wrong in the open data\" (pa.md:59); all 68 rows null with source_defect (pa.md:113-114).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Allotment money lands a month late in four counties, and partly in sixteen large ones, so March 2023 is not a clean first month without it",
+  "from": [
+   "f3",
+   "f4",
+   "o4",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "Indiana, Jefferson, Clearfield, Luzerne; smaller in Philadelphia, Allegheny, Delaware, Montgomery, Bucks, Chester, Dauphin, Erie, Lehigh, Lancaster, York, Northampton, Cambria, Blair, Fayette, Schuylkill",
+  "months": "2023-02, 2023-03 (2020 and 2022 repeats are outside the panel)",
+  "measures": "benefits_usd",
+  "panel_value": "No flag. Jan/Feb/Mar/Apr 2023: Indiana 3,433,314/1,942,346/3,402,770/1,911,388; Luzerne 18,840,022/15,402,546/15,642,473/12,160,944; Clearfield 3,846,032/2,953,500/2,936,186/2,087,065; Jefferson 1,840,451/1,416,532/1,407,363/967,970; Philadelphia 136,587,217/130,452,349/97,494,428/92,131,129",
+  "source_check": "data/raw/pa/2026-12-22/kd9x-cq7y.csv lines 3094, 3026, 2958 (Indiana February, March, April), 3102, 3034 and 2966 (Luzerne): the same.",
+  "why": "methods.md says \"In the panel the fall comes between February and March 2023 in ... Pennsylvania\". In these four it comes wholly or mostly in April; in the sixteen, March dollars per person run 6 to 9% above April against a median of 2%. Timing of issuance: persons are flat and the state's March ratio to FNA (1.029) matches April's (1.032), so the values are what was issued.",
+  "size": "Indiana February -43% on January, and March +77% per person over April; the four hold about $6.2 million extra in March, 1.7% of the state; the sixteen about $15 million, 4%",
+  "suggest": "note"
+ },
+ {
+  "item": "Regular allotments inside dollars to February 2023",
+  "from": [
+   "o7"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "pa.md:14-15 and methods.md, \"Benefit dollars through February 2023 can include emergency allotments\"; months before 2023 are not in the panel.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "May 2025 dollars up about a tenth in three western counties",
+  "from": [
+   "f10"
+  ],
+  "class": "new_fact",
+  "units": "Allegheny, Indiana, Armstrong (Union 2019 not in the panel)",
+  "months": "2025-05",
+  "measures": "benefits_usd",
+  "panel_value": "No flag. Apr/May/Jun 2025: Allegheny 30,282,974/33,534,030/30,225,133; Indiana 1,934,151/2,153,068/1,908,164; Armstrong 1,703,269/1,843,320/1,678,347",
+  "source_check": "data/raw/pa/2026-12-22/kd9x-cq7y.csv lines 1228 (Allegheny), 1258 (Indiana), 1229 (Armstrong): the same.",
+  "why": "Persons are flat and FNA's dollars rise with it (ratio 1.0109, as in April and June), so it was issued. Three neighboring counties point to replacement benefits after a local event; the dataset does not say. No other county of 2,000 or more is 7% off in 2025.",
+  "size": "+8 to +12%; about $3.6 million, 1.0% of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "One-month dips in persons that dollars do not follow",
+  "from": [
+   "f11",
+   "o9"
+  ],
+  "class": "new_fact",
+  "units": "Indiana (2026-07), Adams and Clarion (2026-02), Luzerne (2026-07, weaker); York 2009 and 2011 not in the panel",
+  "months": "2026-02, 2026-07",
+  "measures": "persons",
+  "panel_value": "No flag. Indiana Jun/Jul/Aug 2026 10,825/10,107/10,668; Adams Jan/Feb/Mar 2026 8,370/7,767/8,190; Clarion 4,889/4,611/4,825; Luzerne 63,997/61,624/62,860",
+  "source_check": "data/raw/pa/2026-12-22/kd9x-cq7y.csv lines 306 (Indiana July 2026, 10,107 persons, $1,717,779), 615 (Adams February 2026, 7,767, $1,315,038), 314 (Luzerne July 2026): the same.",
+  "why": "Dollars per person jump for the month and return: Indiana $162, $170, $160; Adams $163, $169, $158. So the person count is probably short in that month. Late renewals reopened in the month would look the same. Nothing in the file settles it.",
+  "size": "Indiana -6%, Adams -5%, Clarion -4%; Luzerne about 1,800 people; at most 0.1% of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "Statewide persons fall 9 percent September 2025 to February 2026",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "state",
+  "months": "2025-10 to 2026-02",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA's figures fall with it (every month since February 2024 is within 1.9 percent of FNA, pa.md:8-9). The 2020 months are not in the panel.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "February 2019 benefits issued in January",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2019-01, 2019-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel starts January 2023; pa.md:61 mentions the footnote.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Lumpy allotments 2020 to 2021",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2020-04 to 2021-07",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "December 2004 persons repeat November 2004",
+  "from": [
+   "f6",
+   "o2"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2004-11, 2004-12",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2012 dollar jump in eleven counties",
+  "from": [
+   "f7",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "eleven counties",
+  "months": "2012-11",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "York and Montour level shifts",
+  "from": [
+   "f8",
+   "o10"
+  ],
+  "class": "not_in_panel",
+  "units": "York, Montour",
+  "months": "2008 to 2011",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "July 2014 change in counting movers",
+  "from": [
+   "f9",
+   "o12"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2014-07",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023; recorded at pa.md:61.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide dollars differ from the county sum by a few dollars",
+  "from": [
+   "f13",
+   "o11"
+  ],
+  "class": "not_in_panel",
+  "units": "pa:state",
+  "months": "2011-11 to 2020-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Before January 2023; in the panel window the sums agree exactly.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Coverage checks that found nothing",
+  "from": [
+   "f14"
+  ],
+  "class": "ordinary",
+  "units": "",
+  "months": "",
+  "measures": "",
+  "panel_value": "",
+  "source_check": "",
+  "why": "No fault reported.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

@@ -1,0 +1,258 @@
+[
+ {
+  "item": "One-month benefit jumps in single units with flat caseloads, Milwaukee in August and September 2025 the largest",
+  "from": [
+   "f6",
+   "o4",
+   "o8",
+   "o11"
+  ],
+  "class": "new_fact",
+  "units": "Milwaukee; Forest, Racine, Menominee, Sokaogon Tribe",
+  "months": "2025-08, 2025-09 (Milwaukee); smaller: 2024-01, 2025-06, 2026-04, 2026-05 (Milwaukee), 2025-04 (Forest, Sokaogon), 2025-05 (Racine), 2024-04, 2024-07, 2026-04 (Menominee)",
+  "measures": "benefits_usd",
+  "panel_value": "Milwaukee 41,079,259 / 44,733,357 / 45,742,536 / 41,286,524 (Jul to Oct 2025); Forest 164,634 / 203,262 / 171,479 (Mar to May 2025); Racine 5,104,666 / 5,496,114 / 5,119,195 (Apr to Jun 2025); Menominee 380,459 / 434,272 / 392,560 (Mar to May 2024); no flags",
+  "source_check": "wi/2026-10-07/fs-benefits-cy25.xlsx H45:K45 41079258.59, 44733357.30, 45742536.28, 41286523.62; E26 203262; F56 5496114.07; E83 38847; fs-benefits-cy24.xls E77 434271.56",
+  "why": "Milwaukee's dollars per household go $333, $359, $367, $341 from July to October 2025 while the rest of the state stays at $289 to $291 before the October adjustment. The state's August and September figures, and FNA's, carry it. Replacement or disaster benefits after Milwaukee's August 2025 flooding are the simplest reading, from memory and not checked; a correction or supplement would look the same. wi.md and the notes mention none of these.",
+  "size": "Milwaukee +8.6 and +11.1 percent, about $3.6 and $4.6 million, 3.1 and 3.9 percent of the state; Forest +21, Sokaogon +24, Menominee +12, Racine +7.5 percent, each under 0.4 percent of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "Benefits step up in July 2026 and stay up, with no change in caseload",
+  "from": [
+   "f2",
+   "o2",
+   "o5"
+  ],
+  "class": "known_in_part",
+  "units": "71 counties most; tribal units less",
+  "months": "2026-07 to 2026-11",
+  "measures": "benefits_usd",
+  "panel_value": "State 109,052,252 / 117,238,738 / 132,432,776 / 116,161,712 / 121,672,687 / 120,900,871 (Jun to Nov 2026); only August carries unexplained_spike",
+  "source_check": "wi/2026-12-22/fs-benefits-cy26.xlsx G86:L86, as in the panel; Oneida Nation G84 144575, H84 141059",
+  "why": "docs/sources/wi.md:97 says only 'July 2026 benefits ($117.2M against $109.1M in June) are also high', as part of the August spike. Missing: the level stays. Dollars per household are $308 in June, $331 in July, $330 in September and $345 in October 2026 with households flat, so it is a step and not part of a one-month spike. It is uneven: the median unit is +10 percent in July, while Oneida Nation is -2 and Lac Courte Oreilles -1. FNA's dollars step with it, so it is real issuance; the cause is unknown (a change in a deduction or allowance would look like this).",
+  "size": "State +7.5 percent in July and +6.5 percent from June to September",
+  "suggest": "note"
+ },
+ {
+  "item": "One-month dip in July 2025, and lasting falls in February 2024 and October 2025",
+  "from": [
+   "f5",
+   "o12"
+  ],
+  "class": "known_in_part",
+  "units": "all units",
+  "months": "2025-07; 2024-02; 2025-10",
+  "measures": "persons households benefits_usd",
+  "panel_value": "State persons 685,340 / 674,250 / 682,135; households 367,080 / 361,464 / 365,268; dollars 113,494,406 / 109,818,243 / 114,776,878 (Jun / Jul / Aug 2025); no flags",
+  "source_check": "wi/2026-10-07/fs-benefits-cy25.xlsx H86 109818242.69, I86 114776877.91; persons and households from the panel",
+  "why": "docs/sources/wi.md:97 records the July 2025 dip ('persons dipped 11,000 (685,340 to 674,250) and benefits $3.7M below June, then recovered in August'). Missing: July 2025 is the panel's baseline, so every Wisconsin change from July 2025 starts from a low month. Persons fell in 75 of 80 units and rose in 68 the next month. FNA has the same dip, so the value is not wrong. February 2024 and October 2025 are in FNA's figures too and are ordinary.",
+  "size": "About 1.4 percent on persons, 1.3 on households and 3.8 on dollars, against the mean of June and August",
+  "suggest": "note"
+ },
+ {
+  "item": "August 2026 spike in every measure",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "nearly all units",
+  "months": "2026-08",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Flag unexplained_spike; docs/sources/wi.md:88-97 and docs/methods.md Wisconsin paragraph, including the 7,655 excess.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "January and February 2023 dollars include emergency allotments",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:159-161 names Wisconsin; docs/sources/wi.md:111. The year-to-date columns are not read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "January 2026 State Total equals the plain sum of the rows",
+  "from": [
+   "f4",
+   "o6"
+  ],
+  "class": "known",
+  "units": "wi:state",
+  "months": "2026-01",
+  "measures": "persons households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md:86 'January 2026 is the only month with no duplication, which is odd ...; nothing in the file explains it', and Open questions.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Sum of rows exceeds the State Total by an uneven amount",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "known",
+  "units": "wi:state",
+  "months": "2023-01, 2023-02, 2025-09 and others",
+  "measures": "persons households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md:84-86 gives the excess month by month, and site/state-notes.yaml statewide_reason explains it.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household count",
+  "from": [
+   "f8"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md, Parser brief 6: the first-time count 'has no file' and is left out.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "December 2026 is blank and the year columns cover eleven months",
+  "from": [
+   "f9",
+   "o13"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-12",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "wi.py:16-19 'Months not yet published are None in every unit ... rows are not emitted for them'; the year columns are not read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefits State Total is typed from December 2025 and a few dollars above the rows",
+  "from": [
+   "f10",
+   "o9",
+   "o10"
+  ],
+  "class": "known",
+  "units": "wi:state",
+  "months": "2025-12 to 2026-11",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md:80 'From December 2025 the total is a typed number, not a formula', up to $66. November 2026 is $66 as well; the year-to-date cells are not read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefit cells stored with cents",
+  "from": [
+   "f11"
+  ],
+  "class": "known",
+  "units": "many",
+  "months": "all",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md:80 'cents in some unit cells ... Stored as whole dollars, half up'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "2024 files are .xlsx named .xls; July 2024 cases are lookups to an outside workbook",
+  "from": [
+   "f12",
+   "o14"
+  ],
+  "class": "known_in_part",
+  "units": "all 80 units",
+  "months": "2024-07",
+  "measures": "households",
+  "panel_value": "370,739 summed, no flags",
+  "source_check": "The formula cells were not reopened",
+  "why": "docs/sources/wi.md:77 records the file format. The July 2024 lookups are not recorded, but the saved values are in line (sum 370,739 v State Total 370,660; FNA 370,657).",
+  "size": "None",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Menominee listed once among the tribes; Oneida and Oneida Nation are different rows",
+  "from": [
+   "f13",
+   "o15"
+  ],
+  "class": "known",
+  "units": "Menominee, Oneida, Oneida Nation, St. Croix",
+  "months": "all",
+  "measures": "names",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/wi.md:35 and :121; docs/methods.md:71-79.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Tribal rows are small and swing; Red Cliff prints 51,091 dollars twice",
+  "from": [
+   "f14",
+   "o16"
+  ],
+  "class": "ordinary",
+  "units": "Potawatomi, Red Cliff, Lac du Flambeau, Stockbridge-Munsee",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Small numbers; the persons and household columns differ between Red Cliff's two months.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Checks that found nothing",
+  "from": [
+   "f15"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Not a concern: the reader reports no repeated rows, missing months or misdated rows.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars step up each October",
+  "from": [
+   "o17"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2023-10, 2024-10, 2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The yearly cost-of-living adjustment.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

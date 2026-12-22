@@ -1,0 +1,348 @@
+[
+ {
+  "item": "February 2026 benefits are printed one row down the alphabet: from Plaquemines to Winn each parish carries the parish before it, Plaquemines carries Other's and Other carries Winn's",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "new_fault",
+  "units": "27 parishes, Plaquemines through Winn, and la:other_virtual (28 units)",
+  "months": "2026-02",
+  "measures": "benefits_usd",
+  "panel_value": "Tensas 175,441 / 4,617,381 / 162,607 (2026-01/02/03), Terrebonne 3,258,491 / 168,920 / 3,164,608, Red River 297,083 / 3,908,697 / 293,935, Rapides 3,999,341 / 560,867 / 3,816,608, Plaquemines 379,844 / 255 / 372,628, Other 0 / 397,032 / 1,189; flags []",
+  "source_check": "data/raw/la/2026-10-04/fy2026_FS_Part_Reg.pdf page 10 (rendered and read): 'Tensas 511 34 545 959 $4,617,381.00', 'Rapides ... 21,499 $560,867.00', 'Red River ... 1,687 $3,908,697.00', 'Other 112 0 112 215 $397,032.00', STATE TOTALS $127,691,339.45. The parser copies the page correctly; region totals sum the misplaced amounts, so its checks pass.",
+  "why": "Compared with each unit's share of the state in January and March, the 28 rows miss by $32.65 million as printed and by $0.25 million if each amount is moved back one row; the 37 parishes before Plaquemines miss by $0.55 million of $89.7 million. Households and persons on the same rows are in line. No flag on the cells, and la.md mentions February 2026 only for the bare Shreveport total and the state ratio of 0.990 (la.md:169, :217). A sorting slip in LDH's sheet is the simplest explanation; nothing else would reproduce 28 neighbors' amounts.",
+  "size": "Unit: Tensas 28 times its usual amount, Terrebonne about 5 percent of its own, Red River 13 times. State: none, the total is right. Suggest null with source_defect on the 28 rows; the reassigned values could go in the note.",
+  "suggest": "null"
+ },
+ {
+  "item": "January 2026 application, certification and rejection counts are printed one row down the alphabet from Ouachita to Winn, SNAP columns only; the LaCAP columns are not moved, so each Total adds two parishes",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "new_fault",
+  "units": "28 parishes, Ouachita through Winn, and la:other_virtual (29 units)",
+  "months": "2026-01",
+  "measures": "applications, applications_snap, applications_certified, applications_certified_snap, applications_rejected, applications_rejected_snap",
+  "panel_value": "applications: Ouachita 1,289 / 18 / 1,674 (2025-12, 2026-01, 2026-02), Plaquemines 78 / 1,568 / 121, Tensas 25 / 1,069 / 35, Terrebonne 576 / 27 / 814, Red River 48 / 873 / 69, Rapides 716 / 125 / 1,075; no flag (Other's certified total carries component_mismatch)",
+  "source_check": "data/raw/la/2026-10-04/fy2026_FS_Apps.pdf page 12 (rendered and read): 'Ouachita 10 8 18 | 6 12 18 | 17 5 22', 'Tensas 1,068 1 1,069 | 447 1 448 | 556 0 556', 'Red River 873 0 873', STATE TOTALS 29,307 321 29,628.",
+  "why": "Against December and February shares, SNAP applications miss by 9,609 as printed and 616 if moved back one row; certified 3,934 and 283; rejected 5,333 and 325. The LaCAP columns fit better where they stand (received 42 against 113, certified 93 against 189, rejected 24 against 44), so o2 is right and f2's 'all nine columns' is not. la.md:177-179 records only the 34 + 1 = 36 slip on this page.",
+  "size": "Unit: Tensas about 37 times its usual applications, Ouachita about 1 percent of its own. State: none. Suggest null with source_defect on the six measures; the three _lacap measures can stand.",
+  "suggest": "null"
+ },
+ {
+  "item": "November 2024: eight parishes print 0 in every application column and '-' for both percentages, and the state row is the sum without them",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "new_fault",
+  "units": "Allen, Ascension, East Carroll, Jefferson, Pointe Coupee, St. Landry, Tangipahoa, Vermilion; la:state",
+  "months": "2024-11",
+  "measures": "all nine applications measures",
+  "panel_value": "applications: Jefferson 2,856 / 0 / 2,173 (2024-10/11/12), Tangipahoa 1,195 / 0 / 942, St. Landry 713 / 0 / 625, Ascension 642 / 0 / 505; la:state 34,927 / 23,206 / 27,236; flags []",
+  "source_check": "data/raw/la/2026-10-24/fy2025_fs_Apps.pdf page 15 (rendered and read): 'Jefferson 0 0 0 0 0 0 0 0 0 - -', the same for Pointe Coupee, Tangipahoa, Ascension, St. Landry and Vermilion; Allen and East Carroll on page 16 (zeros confirmed through the parsed rows). Region and state totals sum the remaining rows.",
+  "why": "The eight held 17.8 percent of the state's applications in October and 17.7 in December, and their caseloads are normal in November. Missing cells printed as zero, against the project's rule that a missing cell is never zero (AGENTS.md, Conventions). Neither la.md nor a flag says so.",
+  "size": "Unit: the whole month for eight parishes. State, at their usual share: about 5,000 applications missing of about 28,200 (18 percent), 2,650 certifications and 2,850 rejections. The fall from October is partly real; without the gap it is about 19 percent, not 34. Suggest null with source_defect on the eight, and a flag on la:state for the month.",
+  "suggest": "null"
+ },
+ {
+  "item": "Cameron, East Feliciana and St. Helena: persons and households are far too low for the dollars on the same row, in every month. FNA's county file has the same dollars and 1.7 to 2.3 times the people",
+  "from": [
+   "f14",
+   "o11"
+  ],
+  "class": "new_fault",
+  "units": "Cameron, East Feliciana, St. Helena (smaller: Assumption, St. Martin; the opposite in Tangipahoa and Ascension)",
+  "months": "2024-07 to 2026-11",
+  "measures": "persons, households (and households_snap, persons_children, persons_adults) against benefits_usd",
+  "panel_value": "2025-07: Cameron 246 persons, 117 households, $104,235; East Feliciana 1,420, 754, $438,835; St. Helena 1,905, 903, $598,226. Dollars per person, median of all months but 2026-02: $421, $311 and $321, against $166 to $204 in the other 61 parishes. Flags [] apart from month flags",
+  "source_check": "data/raw/la/2026-10-04/fy2026_FS_Part_Reg.pdf pages 23-24 print the panel's figures ('Cameron 115 2 117 246 $104,235.00'). data/raw/fns_county_biannual/2026-10-02/snap-zip-fns388a-2.zip, JUL 2025.xlsx: Cameron 572 persons, 255 households, 104,235; East Feliciana 2,427, 1,293, 438,835; St. Helena 3,175, 1,547, 598,226.",
+  "why": "Checked against FNA's January and July county file, which the project archives and does not compare with the panel: benefits agree for all 64 parishes within 0.05 percent in 2024-07, 2025-01 and 2025-07, while persons are 0.43 to 0.51 of FNA's in Cameron, 0.59 in East Feliciana and 0.60 in St. Helena, against a median of 1.01. The likeliest reading is that LDH counts cases by one parish (such as the office that handles them) and dollars by another (such as residence): Tangipahoa, beside St. Helena, is 6 to 7 percent over FNA. That is an inference. Nothing in la.md, methods.md or a flag says this. The rest of f14, 'Benefits Reinstated is $0.00 in every row and month', is known (la.md:174); its 'Other' row is the next item.",
+  "size": "Unit: about 326, 1,007 and 1,270 persons short of FNA in July 2025 (57, 41 and 40 percent). State: 0.3 percent of persons, moved between parishes, not lost. A participation rate for these parishes would be about half its true size. Changes over time within a parish are less affected.",
+  "suggest": "note"
+ },
+ {
+  "item": "The Other row has households and persons but almost no dollars",
+  "from": [
+   "o12"
+  ],
+  "class": "new_fact",
+  "units": "la:other_virtual",
+  "months": "2024-07 to 2026-11",
+  "measures": "benefits_usd against households, persons",
+  "panel_value": "2025-07: 230 households, 417 persons, $292; 2025-10: 195, 393, $0; the most in any month but 2026-02 is $2,713 (2025-11)",
+  "source_check": "fy2026_FS_Part_Reg.pdf page 24, July 2025: 'Other 229 1 230 417 $292.00 $0.00 $292.00'",
+  "why": "la.md:73 says only that Other 'holds a few hundred cases with no parish'. The same split as the three parishes above would explain it: the dollars are credited to parishes and the cases are not. Not proved.",
+  "size": "Unit: dollars per person near zero. State: none.",
+  "suggest": "note"
+ },
+ {
+  "item": "June 2025: East Feliciana prints 0 in every application column",
+  "from": [
+   "o5"
+  ],
+  "class": "new_fault",
+  "units": "East Feliciana; la:state slightly",
+  "months": "2025-06",
+  "measures": "all nine applications measures",
+  "panel_value": "applications 51 / 0 / 51 (2025-05/06/07); flags []",
+  "source_check": "data/raw/la/2026-10-24/fy2025_fs_Apps.pdf page 1 (rendered and read): 'East Feliciana 0 0 0 0 0 0 0 0 0 - -'",
+  "why": "The parish has 51 applications in May and 51 in July, and about 740 households. The same printing as the eight parishes of November 2024, and as little recorded.",
+  "size": "Unit: the month. State: about 50 of 36,817 applications (0.1 percent).",
+  "suggest": "null"
+ },
+ {
+  "item": "Closures effective December 2025 and February 2026 are one page printed twice",
+  "from": [
+   "f4",
+   "o3"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2025-12, 2026-02",
+  "measures": "all closures",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:203-211 and :33-34: 'print the same page, so both are null with `source_defect`'; also docs/site/state-notes.yaml, la_closures.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Closures are dated by the effective month, one after the report",
+  "from": [
+   "f5",
+   "o17"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2024-08 to 2026-12",
+  "measures": "all closures",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Flag `closure_effective_month`; la.md:182 'The parser dates them by the effective month'; page note 'one after the month of the report that counts them'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "'Program Requirement' and 'Other' trade places from August 2025",
+  "from": [
+   "f6",
+   "o6"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2025-08 on",
+  "measures": "closures_program_requirement, closures_other_eligibility_other",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:291-298: 'Two reasons trade places in August 2025 ... This looks like a reclassification between the two rows.'",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Low closures in November and December 2024, rebound in January 2025; the storm extension in September 2026",
+  "from": [
+   "f7",
+   "o8",
+   "o9"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2024-11 to 2025-01, 2026-09 to 2026-10",
+  "measures": "closures_total, procedural reasons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:241-247 and :299 ('far below the months around them, and the files give no reason'); flag `redets_extended_storm`; la.md:189-202. f7's March 2026 point is in the item on that month.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "March 2026: closures for a missed simplified report nearly vanish while 'Other' jumps",
+  "from": [
+   "o10"
+  ],
+  "class": "known_in_part",
+  "units": "la:state",
+  "months": "2026-03",
+  "measures": "closures_failed_simplified_report, closures_procedural_total, closures_other_eligibility_other, closures_failed_residency",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The page note says 'March 2026's other-eligibility closures are several times those of the months around it; the source gives no reason'. Missing: simplified-report closures are 8,291 / 123 / 7,918 in January, March and April, and the sum of that row and 'Other' is 10,285 / 9,660 / 9,106, so about 8,000 closures look to be coded under the wrong heading. The procedural total (18,434) and the procedural share the page prints are then too low for the month. Residency (2,934) is high too.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "Other one-month spikes in single closure reasons: residency August 2025 to April 2026, incarcerated and out of home in October 2025, Other in July 2026",
+  "from": [
+   "f8",
+   "o18"
+  ],
+  "class": "known_in_part",
+  "units": "la:state",
+  "months": "2025-08 to 2026-07",
+  "measures": "closures_failed_residency, closures_incarcerated, closures_out_of_home",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Known: Program Requirement 10,409 in January 2025 (la.md:243), Other 9,537 and 7,557 (la.md:294). Missing: residency 894 to 2,934 in most months from August 2025 to April 2026 against 147 to 291 otherwise; incarcerated 22 / 500 / 61 and out of home 67 / 426 / 77 in September to November 2025. Printed as such; no arithmetic shows an error.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "The ABAWD work-requirement row is always zero",
+  "from": [
+   "o7"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2024-08 to 2026-12",
+  "measures": "closures_abawd_work_requirement",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:284-290: 'A zero here is therefore not evidence that no case closed for the time limit.'",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Eleven closure reasons are zero in every month; Failed Resource Test is first used in November 2026; SIEVS has no figure",
+  "from": [
+   "f12",
+   "o16"
+  ],
+  "class": "known_in_part",
+  "units": "la:state",
+  "months": "2024-08 to 2026-12",
+  "measures": "the closures_ reasons listed by o16",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Known for the ABAWD row and the E&T sanction (la.md:284-287) and for SIEVS (`not_reported`). Missing: nine more rows are zero in all months (SSI, resource transfer, no eligible children, citizenship, purchase and prepare, IPV, age, benefits in another case, application withdrawal), and Failed Resource Test is 0 until 27 and 24 in November and December 2026.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "SIEVS label printed without a number",
+  "from": [
+   "o20"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "2025-06, 2026-06",
+  "measures": "closures_sievs_noncompliance",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Both months are null with `not_reported`; la.md:188. That line's 'no other month prints that reason' is out of date: the May 2025 report (effective June 2025) prints it too, and the panel has it null.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Earned and unearned income totals each hold one test",
+  "from": [
+   "f13",
+   "o15"
+  ],
+  "class": "known",
+  "units": "la:state",
+  "months": "all",
+  "measures": "closures_earned_income_total, closures_unearned_income_total",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:262-263 lists `Earned Income Total`: `Failed Net Income Test`, and `Unearned Income Total`: `Failed Gross Income Test`, `Individual is Not receiving SSI`. The dictionary's 'cases closed for earned income' (dictionary.py:306) could say it is the net income test.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Participation in November 2025, September 2026 and November 2024 to January 2025 is not a smooth trend",
+  "from": [
+   "f9",
+   "o14"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-11, 2026-09, 2024-11 to 2025-01",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Flags `shutdown_nov2025` and `fns_gap` on November 2025; la.md:12-13; la.md:192-202 on September 2026; la.md:446-449 on January 2025 ('It carries no flag and has not been looked into').",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "LaCAP applications spike twice, run below LaCAP certifications, and stop in mid-2026",
+  "from": [
+   "f10",
+   "o13"
+  ],
+  "class": "known_in_part",
+  "units": "la:state and parishes",
+  "months": "2025-01, 2026-01 to 2026-11",
+  "measures": "applications_lacap, applications_certified_lacap, applications_rejected_lacap",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:306-308: 'LaCAP applications fall to 12 in May 2026 and 0 in June 2026 ... so the LaCAP columns are not a stable series'. Missing: the zeros continue to November 2026 while 4,089 to 4,995 LaCAP households remain; receipts of 839 (January 2025) and 816 (February 2026) against about 200; certifications above receipts in several months (462 against 321 in January 2026). The dictionary entry for applications_lacap says none of this.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "Printed totals off by one, and Shreveport benefits without cents",
+  "from": [
+   "f11",
+   "o21"
+  ],
+  "class": "known",
+  "units": "Other, la:state; Shreveport region",
+  "months": "2026-01; 2024-12, 2025-01",
+  "measures": "applications_certified; benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "`component_mismatch`, la.md:177-179; bare Shreveport cell, la.md:229-233 and the parser docstring. Region totals are not published.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dashes for percentages and two labels for the Other/Virtual total",
+  "from": [
+   "f15",
+   "o22"
+  ],
+  "class": "known",
+  "units": "Pointe Coupee, Beauregard, Franklin; Other",
+  "months": "2024-07; various",
+  "measures": "none published",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:231-233 ('a dash passes') and la.md:72 ('varying by month within one file'). The percentages are not in the panel and the unit id does not depend on the label.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Coverage of the fiscal-year files",
+  "from": [
+   "f16"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-07 on",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "la.md:7-12 and :98: closures are 'Not by parish'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefits per household rise more in five southern parishes in October 2024",
+  "from": [
+   "o19"
+  ],
+  "class": "new_fact",
+  "units": "St. James, St. Mary, Assumption, Terrebonne, St. Charles",
+  "months": "2024-10",
+  "measures": "benefits_usd",
+  "panel_value": "Dollars per household 2024-09 / 10 / 11: St. James 376 / 424 / 388, St. Mary 390 / 425 / 400, Terrebonne 375 / 406 / 390; flag fns_benefits_diverge on 2024-09 only",
+  "source_check": "data/raw/la/2026-10-24/fy2025_fs_Part_Reg.pdf, October 2024 page: 'St. James 1,812 37 1,849 3,793 $783,697.91', 'St. Mary 5,538 82 5,620 11,460 $2,390,747.63'",
+  "why": "la.md:238-240 records the state's gap from FNA after Hurricane Francine but not that the parishes' own dollars rise. Replacement or added issuance after the storm is the simplest reading and is not stated by the source. Small.",
+  "size": "Unit: 8 to 13 percent against 3.9 for the state. State: under 1 percent.",
+  "suggest": "note"
+ }
+]

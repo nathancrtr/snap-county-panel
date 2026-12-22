@@ -1,0 +1,192 @@
+[
+ {
+  "item": "July 2025, the panel's baseline month, holds about $11 million of extra issuance",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "all 46 counties and sc:state",
+  "months": "2025-07",
+  "measures": "benefits_usd; benefits_usd_fytd for 2025-07 to 2026-06",
+  "panel_value": "sc:state 2025-06/07/08: 106,979,639 / 116,871,627 / 104,602,408; persons 570,687 / 564,900 / 560,790. Clarendon 1,025,113 / 1,242,424 / 1,008,249. No flag but state_total.",
+  "source_check": "data/raw/sc/2026-10-03/2025-07_july-2025-snap-tab13.pdf: 'State Total 270,106 564,900 $116,871,627'; 2025-06 and 2025-08 files print 106,979,639 and 104,602,408.",
+  "why": "Dollars jump 9.2% and fall back 10.5% with persons down 1.0%. FNA's figure has the same jump (ratio 1.003), so it is real issuance, not a misprint; the cause is not in the report. Neither docs/sources/sc.md nor docs/methods.md mentions it, and AGENTS.md fixes July 2025 as the baseline, so any change in South Carolina's dollars from the baseline is overstated, by a different amount in each county. The page prints no dollars, so this affects users of the panel file.",
+  "size": "State +10.6% per person over the June and August mean; Lexington +6.6% to Clarendon +22.1%. July 2025 to September 2026 reads -25.4% on dollars; from the mean of June and August 2025 it is -17.6%.",
+  "suggest": "note"
+ },
+ {
+  "item": "Year-to-date columns for January to June 2025 include the months after Hurricane Helene",
+  "from": [
+   "f4",
+   "o4"
+  ],
+  "class": "new_fact",
+  "units": "sc:state and most counties",
+  "months": "2025-01 to 2025-06",
+  "measures": "benefits_usd_fytd",
+  "panel_value": "sc:state 2025-01 benefits_usd_fytd 830,349,330, benefits_usd 107,077,621, persons_fytd_avg 584,442. No flag but state_total.",
+  "source_check": "data/raw/sc/2026-10-03/2025-06_june-2025-snap-tab13.pdf: '$1,361,939,586' year to date, which chains back to January's. FNA rows from data/interim/fns_state_monthly.parquet.",
+  "why": "These columns start in July 2024, before the panel. Take January's month from its year to date and July to December 2024 total $723.3 million, $120.5 million a month against January's $107.1 million. FNA's file shows why: its South Carolina dollars are $148.2, $164.4 and $140.6 million in October to December 2024 against about $109 million before. The state's persons average stays near 587,000 for those months where FNA's averages 625,000, so the report seems to hold part of the storm issuance and none of the added people. The note says only that the columns are 'carried as printed'.",
+  "size": "Roughly $65 to 70 million of the $1,361.9 million fiscal-year total (5%); up to a third a month in some upstate counties, none on the coast (readers' figures).",
+  "suggest": "note"
+ },
+ {
+  "item": "McCormick's persons do not change for four months, then for two",
+  "from": [
+   "f7"
+  ],
+  "class": "new_fact",
+  "units": "McCormick",
+  "months": "2026-03 to 2026-06; 2026-07 to 2026-08",
+  "measures": "persons; persons_fytd_avg",
+  "panel_value": "2026-02 to 2026-09 persons 948 / 930 / 930 / 930 / 930 / 884 / 884 / 854; households 545 / 527 / 520 / 525 / 521 / 506 / 495 / 483. No flags.",
+  "source_check": "data/raw/sc/2026-10-03/2026-04_april-2026-snap-tab13.pdf 'McCormick 520 930 $156,676'; 2026-05 'McCormick 525 930 $155,981'; 2026-06 '521 930 $156,465'; 2026-07 '506 884'; 2026-08 '495 884'.",
+  "why": "Exactly 930 four months running and 884 twice, with households and dollars changing each month. Only one other repeat exists in the state's 22 months (Lancaster, two months). The county's usual monthly change is about 20 persons, so chance is unlikely but not excluded. A stale persons figure is the alternative; against it, the counties sum to the State Total and that equals FNA's, though FNA's figure is the same report.",
+  "size": "Possibly a few tens of persons in a county of 900; nothing at state level.",
+  "suggest": "note"
+ },
+ {
+  "item": "August 2025 averages are two-month sums",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all but Abbeville",
+  "months": "2025-08",
+  "measures": "households_fytd_avg, persons_fytd_avg",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sc.md:51-53 'every county but Abbeville prints the sum of July and August'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "December 2025 averages divide by five",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-12",
+  "measures": "households_fytd_avg, persons_fytd_avg",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sc.md:53-55 'each is the six-month sum divided by five'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Footer run dates are wrong",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "known",
+  "units": "none",
+  "months": "2025-03, 2026-01, 2026-03",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sc.md:68-71 'The footer's \"Run Date\" is wrong in several issues'; the parser does not use it.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2025 fall and the steady decline",
+  "from": [
+   "f6",
+   "o7"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-11; whole series",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Persons -3.0% in November 2025, equal to FNA's figure that month and flagged shutdown_nov2025. The run date of November 26 is not evidence of a short count when the total matches FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefits per person step up each October, McCormick excepted in 2026",
+  "from": [
+   "f8",
+   "f9",
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "all; McCormick",
+  "months": "2025-10, 2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The annual federal adjustment. McCormick is 459 households.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State Total averages differ from the county sum by up to 12",
+  "from": [
+   "f10",
+   "o8"
+  ],
+  "class": "ordinary",
+  "units": "sc:state",
+  "months": "various",
+  "measures": "households_fytd_avg, persons_fytd_avg",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Rounding of county averages; docs/sources/sc.md:60 says the columns are never compared.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Some PDFs were created well after their month",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "none",
+  "months": "2025-07 to 2025-09, 2026-06, 2026-07",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The one known replacement (June 2026) is recorded at docs/sources/sc.md:55-59, and the readers found every month chains to the next.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Stray second page in November 2025",
+  "from": [
+   "f12",
+   "o9"
+  ],
+  "class": "known",
+  "units": "none",
+  "months": "2025-11",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sc.md:72 'November 2025 has a stray second page of county names with no figures.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The report defines none of its columns",
+  "from": [
+   "f13"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sc.md:82-86 reads the dollars as gross. Missing: a plain statement that the report does not say whether households and persons are those issued benefits or those active on the run date. Equality with FNA from April 2025 suggests participation.",
+  "size": "",
+  "suggest": "note"
+ }
+]

@@ -1,0 +1,225 @@
+[
+ {
+  "item": "August and September 2023 participants are misprinted by jurisdiction: Baltimore City is far too low and nearly every county too high, while cases and dollars are normal",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "new_fault",
+  "units": "Baltimore City (low); Montgomery, Prince George's, Frederick, Anne Arundel, Wicomico, Washington, Saint Mary's, Talbot, Queen Anne's and most others (high)",
+  "months": "2023-08, 2023-09",
+  "measures": "persons",
+  "panel_value": "Baltimore City persons: 2023-07 147,824 [fns_gap]; 2023-08 144,718 [fns_gap]; 2023-09 137,265 [no flag]; 2023-10 152,293 [no flag]. Frederick: 18,815; 19,586; 20,018; 19,134. Talbot: 4,214; 4,439; 4,482; 4,141.",
+  "source_check": "data/raw/md/2026-12-02/SFY-2024-All-Prg-MoStat-Public-Web-w-Charts-data-through-June-2024.pdf, page 19, Participants, columns August and September 2023, read against page 18 (Baltimore City cases 89,698, 90,775, 90,464, 92,363), page 20 (dollars $26.08M, $26.79M, $26.67M, $28.69M), and pages 23 and 25.",
+  "why": "Baltimore City's persons per case run 1.648, 1.594, 1.517, 1.649 over July to October, and every other jurisdiction but Baltimore County and Howard runs high in September and returns in October. The city's under-18 and 60+ counts on pages 23 and 25 do not dip (51,425, 52,323, 51,955, 52,676 and 28,772, 29,058, 29,035, 29,417), so September's total leaves 56,275 people aged 18 to 59, against 67,627 in July and 70,200 in October, with steady cases and dollars. Our notes give only the state-level gap: md.md:9-11 (August 2023, persons 0.967 of FNA) and the 5-person total in September (md.md:38-41); August rows carry `fns_gap` because of the state sum, and September's carry nothing. Simplest explanation: persons were assigned to the wrong jurisdiction in those two editions and never revised; the footnote says July and October 2023 were revised and does not name these. Alternative: a different extract for the persons table only. No other edition of the months is in the archive, so the right values are not known.",
+  "size": "Against July and October's persons per case: Baltimore City about -4,900 (-3.3%) in August and -11,900 (-8.0%) in September; Talbot +5.0% and +7.6%, Frederick +3.0% and +5.5%, Montgomery +3.3% and +3.6%. The September State Totals row is about 2,800 low (-0.4%) by the same measure; August's is 3.3% under FNA.",
+  "suggest": "flag and note (null would also be defensible; the right figure is unknown)"
+ },
+ {
+  "item": "Level shift between December 2022 and January 2023 in Anne Arundel, Kent, Somerset, Queen Anne's and Worcester",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "not_in_panel",
+  "units": "five counties",
+  "months": "2022-12 to 2023-01",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Confirmed on page 18 of the SFY 2023 report (Anne Arundel 25,684 to 22,012; Queen Anne's 1,716 to 1,907), but the panel starts in January 2023 (md.md:43-45), already at the new level, so no published change crosses it. Worth a line in md.md in case the start is ever moved back.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "August 2022 spike in all three measures",
+  "from": [
+   "f6",
+   "o9"
+  ],
+  "class": "not_in_panel",
+  "units": "most jurisdictions",
+  "months": "2022-07 to 2022-09",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "July to December 2022 are 'read and checked but not emitted' (md.md:43-45).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars through February 2023 include emergency allotments",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:149-161 names Maryland among the states whose fall comes between February and March 2023; md.md:122 quotes the footnote and the fall from $192,959,506.86 to $118,644,893.81; md.md:175.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "October and November 2025 dollars include state money",
+  "from": [
+   "f4",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-10, 2025-11",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "md.md:30-34 and 124 quote the footnote; November's 25 dollar rows carry `state_funds_in_benefits`, and md.md:32-34 says some state money for the $50 supplement may be in other months.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "'Net' is undefined, and two labels change in the SFY 2027 report",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all; 2026-07 on",
+  "measures": "benefits_usd, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "md.md:19-25: it 'puts that label on every program's dollar table and does not define it for SNAP'; md.md:66-67 and 120: the report renames two labels 'and the numbers continue the series'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Some months were revised after first publication, and the editions do not overlap",
+  "from": [
+   "f7",
+   "o11"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-07, 2023-10; newest months",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "md.md:123 quotes the footnote; md.md:138 'the SFY 2024 footnote shows DHS does revise a month in the next edition at times (July and October 2023)'; md.md:15-17 on lost editions.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "September 2023 State Totals for participants is 5 under its rows",
+  "from": [
+   "f10",
+   "o13"
+  ],
+  "class": "known",
+  "units": "md:state",
+  "months": "2023-09",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "md.md:38-41 and parse/md.py:113-115; the row carries `component_mismatch`.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "June 2024 falls in most jurisdictions but not in Baltimore City, Prince George's or Wicomico; Prince George's falls 3.1% in October 2024",
+  "from": [
+   "f8",
+   "o8"
+  ],
+  "class": "ordinary",
+  "units": "most counties; Prince George's",
+  "months": "2024-06, 2024-10",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "State persons fall 8,371 in June 2024. Recipients under 18 fall 433 and those 60 and over rise 38 (pages 23 and 25), so nearly all of it is people aged 18 to 59; the level persists in the next report, and the state equals FNA. That pattern looks like a rule on working-age adults, which is unconfirmed. methods.md:792-797 already says that all 24 jurisdictions differ in June 2024 from Pukelis's file, unexplained; it does not mention the fall.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Wicomico rises against the state to mid-2024 and then loses about a quarter of its cases by March 2026",
+  "from": [
+   "f9",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "Wicomico",
+  "months": "2024-07 to 2026-03",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "A smooth decline in all three measures at once (12,149 cases in July 2024, 10,286 in June 2025, 9,161 in March 2026), including recipients under 18 (8,374 to 7,673 over SFY 2025). No arithmetic sign of a fault; the cause is not known.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The SFY 2027 report is a part-year with a four-month average",
+  "from": [
+   "f12",
+   "o14"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-11 to 2027-06",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "md.md:106: 'months not yet published are blank, so a row has one cell per published month plus the average'; the average is checked and dropped (parse/md.py:19-29).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Some March 2025, October 2025 and March 2026 dollar cells are whole dollars",
+  "from": [
+   "o12"
+  ],
+  "class": "ordinary",
+  "units": "21 of 24 places in 2025-03, fewer in the others",
+  "months": "2025-03, 2025-10, 2026-03",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel rounds dollars anyway (`cents_rounded`); the effect is under a dollar a cell.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The annual table on page 59 is wrong in later editions",
+  "from": [
+   "f11",
+   "o6"
+  ],
+  "class": "not_in_panel",
+  "units": "state",
+  "months": "SFY 2024, SFY 2025",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Page 59 is not read; the parser reads the three monthly tables only (parse/md.py:10-15).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Pages 60 and 61 are year-to-date unduplicated counts",
+  "from": [
+   "f13",
+   "o7"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "SFY 2024 to SFY 2027",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Those pages are not read.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

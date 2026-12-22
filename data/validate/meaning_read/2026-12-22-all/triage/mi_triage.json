@@ -1,0 +1,222 @@
+[
+ {
+  "item": "Michigan's children include recipients aged 18 and over, and the published definition says the report is silent on who is a child",
+  "from": [
+   "f6",
+   "o2"
+  ],
+  "class": "new_fact",
+  "units": "all 85 rows",
+  "months": "2023-01 to 2026-11",
+  "measures": "persons_children, persons_adults",
+  "panel_value": "2025-07 Entire State: persons_children 542,742 [state_total], persons_adults 858,515; no definition flag. 2025-06 children 544,951; 2025-08 544,455.",
+  "source_check": "data/raw/mi/2026-10-13/2025-07_2025_07_GreenBook.pdf, pages 116 to 118, Table 68: Entire State 'Age 18' 16,909, 'Age>18' 22,941, total 542,632; footnote 'A recipient over the age of 18 may be classified as a child depending on the circumstances of the case.'",
+  "why": "The Green Book itself says so, in Table 68. dictionary.py:146 and 155-173 tell the reader 'Michigan's report does not say who it counts as a child' (and 'as an adult'), and mi.md:46 says only 'Table 68 has FAP children by age'. The clause is therefore short of what the source prints. It still gives no rule for when an adult counts as a child, so 'undefined' is partly right; Ohio's under-22-with-a-parent rule is the likely shape and is not stated. The two tables' child totals also differ by 75 to 160 statewide (542,742 against 542,632 in July 2025); Table 68 is not a panel table.",
+  "size": "July 2025: 39,850 of 542,632 children (7.3%) are 18 or over; the readers give 6.3 to 7.4% over the 47 months. Under-18s are overstated by that much and adults understated by about 4.4%.",
+  "suggest": "note, and reword the two Michigan clauses in site/dictionary.py"
+ },
+ {
+  "item": "One-month jumps in benefit dollars in northern counties with no change in caseload",
+  "from": [
+   "f3",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "April 2025: Cheboygan, Emmet, Presque Isle, Montmorency, Charlevoix, Otsego, Alpena, Mackinac. March 2026: Roscommon, Alcona, Alpena",
+  "months": "2025-04, 2026-03",
+  "measures": "benefits_usd",
+  "panel_value": "Cheboygan $535,392, $632,219, $531,598 and Emmet $380,546, $454,038, $391,807 for 2025-03 to 2025-05; no flags.",
+  "source_check": "data/raw/mi/2026-10-13/2025-04_2025_04_GreenBook.pdf, page 77, Table 24: Cheboygan 1,884 cases, $632,219.00, $335.57 a case; Emmet 1,422, $454,038.00, $319.30; page 79: Presque Isle 902, $280,234.00. March prints $282.38 and May $285.96 a case for Cheboygan.",
+  "why": "No doubt about the cells: the printed averages and the state sum agree with them. The jump is in a cluster of neighbors and gone the next month, so extra issuance (replacement or supplemental benefits after a storm or outage) is the simplest reading; the file gives no reason and no cause was looked up. Nothing in mi.md, methods.md or the flags mentions it, and the definition is 'Benefits issued for the month' (dictionary.py:200).",
+  "size": "April 2025, dollars per case against March and May: Cheboygan +18%, Emmet +17%, Presque Isle +14%, Montmorency +8%, Charlevoix +7%; the state +1.7%. Those five hold about $238,000 of extra dollars, 0.1% of the state. March 2026: Roscommon and Alcona +7%, Alpena +6%, about $101,000.",
+  "suggest": "note"
+ },
+ {
+  "item": "Adults step up in October 2024 with cases and children flat",
+  "from": [
+   "f5",
+   "o4"
+  ],
+  "class": "new_fact",
+  "units": "Entire State; all 52 counties with more than 2,000 cases",
+  "months": "2024-10",
+  "measures": "persons_adults, persons",
+  "panel_value": "persons_adults, Entire State: 2024-09 841,870; 2024-10 855,542; 2024-11 860,811 [state_total].",
+  "source_check": "data/raw/mi/2026-10-13/2024-10_2024_10_GreenBook.pdf, page 77: Entire State 750,829 cases, 1,405,079 recipients, 855,542 adults, 549,537 children; September prints 749,223, 1,391,226, 841,870, 549,356.",
+  "why": "Adults per case jump once and stay up, which looks like more adults being counted inside existing cases. Possible causes are a policy or system change on who is in the case; none is documented, and it could be real growth. mi.md:157-161 notes FNA's 2.4% rise in persons that month and says the Green Book moves 'by 1% or less', without saying that the whole move is adults. It does not show a wrong cell. The weakest of the three Michigan items.",
+  "size": "+13,672 adults (+1.6%) with cases +0.2% and children +0.03%; adults per case 1.1237 to 1.1395 (+1.4%), up in every county of more than 2,000 cases.",
+  "suggest": "note, or nothing"
+ },
+ {
+  "item": "Dollars for January and February 2023 include emergency allotments",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:149-161: 'In the panel the fall comes between February and March 2023 in Maryland, Michigan, New York ...'. mi.md:63 gives the higher dollars per case without the reason.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "March 2026 fall in cases and adults, very uneven by county",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "ordinary",
+  "units": "most counties",
+  "months": "2026-02 to 2026-07",
+  "measures": "households, persons, persons_adults, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "It follows the end of a work-requirement waiver. waiver_facts.yaml has 80 counties waived to 2026-02-28 and 15 waived from 2025-11-01 to 2026-10-31. In March 2026 adults fall 0.6% across those 15 counties and 5.0% across the other rows, and nine of the ten counties o3 names as hardly moving are among the 15.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars per person dip in August and September 2026 and rise in October",
+  "from": [
+   "f4",
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2026-08 to 2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA's Michigan figure dips the same way ($172.68, $167.11, $166.94 a person for July to September) and the ratio stays at 0.98, so it is a change in what was issued. October rises are the usual yearly adjustment. The cause of the August dip was not looked for.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Counts are of those eligible for the month; one table says 'eligible', another 'received assistance'",
+  "from": [
+   "f7",
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mi.md:13-14 and 42 quote 'eligible to receive benefits for the report month'; methods.md:614-615; mi.md:62 on revisions (none seen).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "x-Unassigned is not a county, is in the state total, and has erratic dollars",
+  "from": [
+   "f8",
+   "o7"
+  ],
+  "class": "known",
+  "units": "mi:unassigned",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mi.md:14-15 and 38 quote the footnote; methods.md:618-619; state-notes.yaml:436 'not a county; cases with no county'. Its November 2025 dollars ($274,195) are a small-row swing of about $0.15M.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Payments are printed with cents and Table 2 rounds them",
+  "from": [
+   "f9"
+  ],
+  "class": "known",
+  "units": "Wayne, Oakland and others",
+  "months": "all",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "mi.md:42 and 138-141: rounded half up per row; 'most counties print `.00`, a few carry cents'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Alpena's dollars are $659,997 in both May and June 2024",
+  "from": [
+   "f10",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "Alpena",
+  "months": "2024-05, 2024-06",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Coincidence: the printed averages, as the readers quote them, fit each month's own recipients (659,997 / 4,164 = $158.50; / 4,224 = $156.25), and the units sum to the state to the cent in every month (mi.md:135-138).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Very small counties swing by large percentages",
+  "from": [
+   "f11",
+   "o11"
+  ],
+  "class": "ordinary",
+  "units": "Keweenaw and others",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "About 90 to 130 cases; small-number noise.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Table 24 and Table 68 give slightly different child totals",
+  "from": [
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Table 68 is not read. The gap is 0.02 to 0.03% statewide.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Medicaid and FIP pages from an older month in the April and May 2023 books",
+  "from": [
+   "f12"
+  ],
+  "class": "not_in_panel",
+  "units": "non-FAP tables",
+  "months": "2023-04, 2023-05",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Only Table 24 is read, and its month is checked on all three pages (parse/mi.py:26-27).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "How the PDFs were saved: cover text and document dates",
+  "from": [
+   "f13"
+  ],
+  "class": "not_in_panel",
+  "units": "whole file",
+  "months": "2025-06 on",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The month is taken from the listing and from Table 24, not from the cover or the metadata.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

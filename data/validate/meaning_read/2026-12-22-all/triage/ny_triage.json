@@ -1,0 +1,246 @@
+[
+ {
+  "item": "New York City's total caseload and TA split are on a new basis from January 2008",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "New York City",
+  "months": "2008-01",
+  "measures": "households, persons, households_ta, persons_ta, households_non_ta, persons_non_ta",
+  "panel_value": "2007-12 / 2008-01: households 616,731 / 658,333; persons 1,129,368 / 1,200,997; benefits 137,456,394 / 137,732,460; households_ta 336,119 / 408,537; persons_ta 615,506 / 645,424; households_non_ta 280,612 / 249,796. Flag fns_missing only.",
+  "source_check": "data/raw/ny/2026-12-03/dq6j-8u8z.csv lines 2441 and 2442: \"658,333\",\"1,200,997\",\"137,732,460\",\"408,537\",\"645,424\",\"73,798,190\",\"249,796\",\"555,573\",\"63,934,270\".",
+  "why": "Persons rise 71,629 in a month with benefits flat; TA households rise 72,418 while TA persons rise 29,918 and TA dollars fall. That is a change in how cases are counted or labeled rather than new cases, and it stays. The rest of the state rises 1.5%. No note, flag or series_break records it. The file gives no reason.",
+  "size": "City persons +6.3%, households +6.7%; about +4% on the state's households.",
+  "suggest": "note"
+ },
+ {
+  "item": "The TA and non-TA series break outside New York City in January 2015",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "new_fact",
+  "units": "the 57 districts other than New York City",
+  "months": "2015-01",
+  "measures": "households_ta, persons_ta, benefits_usd_ta and the three non-TA measures",
+  "panel_value": "57 districts summed, 2014-12 / 2015-01 / 02: persons_ta 315,930 / 362,760 / 360,576; persons_non_ta 1,017,060 / 970,326 / 968,030; persons 1,332,990 / 1,333,086 / 1,328,606. Flag fns_missing only.",
+  "source_check": "dq6j-8u8z.csv lines 14272 and 14273 (Albany): TA persons 8,762 then 9,913, total 36,790 then 36,833.",
+  "why": "All 57 districts gain TA persons in one month (5% in Nassau to 31% in Hamilton) with totals flat, and the new level holds. A relabeling is the simplest reading; the file does not explain it. City and rest-of-state TA series are on different footings from then on.",
+  "size": "TA persons +14.8%, TA dollars +11.1%; totals unchanged.",
+  "suggest": "note"
+ },
+ {
+  "item": "New York City's TA cases are relabeled as non-TA in November 2004 and July 2007",
+  "from": [
+   "f1",
+   "o1",
+   "o2",
+   "o17"
+  ],
+  "class": "new_fact",
+  "units": "New York City; Nassau and some others in late 2004",
+  "months": "2004-07 to 2004-12, 2007-07",
+  "measures": "the six TA and non-TA measures",
+  "panel_value": "New York City households_ta 2004-10/11: 451,892 / 404,439, non-TA 102,467 / 157,994; 2007-06/07: 428,743 / 332,578, non-TA 167,489 / 261,311. Total households 554,359 / 562,433 and 596,232 / 593,889. Flag fns_missing only.",
+  "source_check": "dq6j-8u8z.csv lines 2406, 2407, 2436, 2437.",
+  "why": "Two one-month moves from TA to non-TA with totals nearly flat. The note defines the TA label (docs/sources/ny.md:32-42) and does not say its use changed. Nassau's TA households climb in the other direction from 6,692 (2004-06) to 11,332 (2004-12) with fewer persons a case, which fits one-person SSI cases joining the label; that is an inference.",
+  "size": "City TA households -10.5% and -22.4%; totals +1.5% and -0.4%.",
+  "suggest": "note"
+ },
+ {
+  "item": "November 2013 spike, upstate mostly",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "about 20 districts over 15% on dollars per person; largest Wyoming, Yates, Allegany, Genesee, Orleans, Cayuga",
+  "months": "2013-11",
+  "measures": "benefits_usd, households, persons",
+  "panel_value": "2013-10/11/12: Wyoming benefits 415,256 / 738,013 / 382,952, households 1,780 / 2,090 / 1,768; Monroe 16,754,283 / 22,446,376 / 15,703,484. Flag fns_missing only.",
+  "source_check": "dq6j-8u8z.csv line 3134 (Wyoming): \"2,090\",\"3,723\",\"738,013\".",
+  "why": "One month up and back in dollars and caseload, in the month a federal benefit increase ended and per-person dollars otherwise fell. Extra or overlapping issuance booked in November is the simplest reading; not explained in the file. docs/notes/ny-benefits-gap.md starts in October 2019.",
+  "size": "State dollars about +17% on the mean of the months either side, households +4%; Wyoming dollars +85%.",
+  "suggest": "note"
+ },
+ {
+  "item": "One-month supplements after storms and other local spikes",
+  "from": [
+   "f4",
+   "o7",
+   "o8",
+   "o10",
+   "o11",
+   "o12",
+   "o14"
+  ],
+  "class": "new_fact",
+  "units": "Delaware, Tioga, Broome (2006-07); Erie (2006-10); Tioga, Schoharie, Greene, Ulster (2011-09, 2011-10); Nassau, Suffolk, Westchester, Rockland, Orange, Putnam, Sullivan, New York City (2012-11); New York City (2016-05); Orange (2021-08); Chemung (2024-07)",
+  "months": "as listed",
+  "measures": "benefits_usd; also households and persons in 2006-07 and 2011",
+  "panel_value": "Erie 2006-09/10/11: 9,206,155 / 16,202,993 / 9,545,230, persons flat. Suffolk 2012-10/11/12: 16,538,083 / 25,138,188 / 17,035,206. Tioga 2011-08 to 11: 784,644 / 1,243,030 / 1,400,084 / 783,100, persons 6,240 / 7,714 / 8,025 / 6,123. New York City 2016-05 277,480,600 (247,073,909 before). Chemung 2024-07 3,249,933 (2,819,777 before). Flag fns_missing before October 2019.",
+  "source_check": "dq6j-8u8z.csv lines 13064 (Erie), 5292 (Suffolk), 4836 (Tioga).",
+  "why": "Dates fit flooding, a snowstorm and Hurricane Sandy in the groups of 2006, 2011 and 2012; I matched them from general knowledge, not a fetched source, and the file labels none. The 2016, 2021 and 2024 cases have no such match. The amounts look like real one-off issuance, not misprints: several columns and districts move together. A user of the pre-2019 series is not told.",
+  "size": "Erie +73%, Suffolk +50%, Tioga +78% on dollars and +29% on persons, New York City May 2016 +12%, Chemung +15%.",
+  "suggest": "note"
+ },
+ {
+  "item": "Dollars step up 25% in October 2008",
+  "from": [
+   "f8"
+  ],
+  "class": "new_fact",
+  "units": "all districts",
+  "months": "2008-10",
+  "measures": "benefits_usd, benefits_usd_ta, benefits_usd_non_ta",
+  "panel_value": "Sum of districts 2008-09/10/11: 227,561,003 / 283,912,735 / 274,362,833; per person 109.5 / 134.3 / 128.4. Flag fns_missing only.",
+  "source_check": "Summed from the panel rows, which match the CSV everywhere I opened it; I did not open each 2008 row.",
+  "why": "Statewide dollars rise far more than caseload (persons +1.8%) and stay up. The annual federal adjustment and new farm-bill rules both start in October 2008, which may be all of it, but the size varies widely by district and New York City's TA dollars overshoot for one month. Low priority.",
+  "size": "State dollars per person +23% in the month, +17% held.",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Pandemic supplements timed differently in New York City",
+  "from": [
+   "f6",
+   "o6",
+   "o9"
+  ],
+  "class": "known_in_part",
+  "units": "New York City against the other 57",
+  "months": "2020-04, 2020-10, 2020-11, 2023-03, 2023-04",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:155-156 says the end 'falls over two months (12 and 9 percent)' in New York. Missing: the second step is the city's alone. 2023-02/03/04 per person: city 300 / 248 / 226, the rest 289 / 198 / 194, so the city's March 2023 still holds supplement money and other districts' does not. Also missing: April 2020 is high (221 a person outside the city, 177 in May).",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "July 2005 New York City households do not sum",
+  "from": [
+   "f7",
+   "o15"
+  ],
+  "class": "known",
+  "units": "New York City",
+  "months": "2005-07",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ny.md:69-71 'one row does (New York City's households, July 2005)'; flag component_mismatch. Total 570,541 against 570,941.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No statewide row",
+  "from": [
+   "f10",
+   "o16"
+  ],
+  "class": "known",
+  "units": "none",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ny.md:56 'The CSV has no statewide row.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "District codes padded two ways; rows out of order",
+  "from": [
+   "f11",
+   "f13",
+   "o20"
+  ],
+  "class": "known",
+  "units": "codes 1 to 9",
+  "months": "2002-01 to 2020-06",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/ny.md:42 'District codes are not consistently zero-padded'; crosswalk/ny.py normalise_code. The parser reads each row by its own year, month and district, so row order does not matter.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Non-TA fall in June 2026, a month later in the city",
+  "from": [
+   "f9"
+  ],
+  "class": "ordinary",
+  "units": "most districts; New York City",
+  "months": "2026-06 to 2026-09",
+  "measures": "households_non_ta, persons_non_ta",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Real decline; the state equals FNA in these months. Not checked against waiver dates.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "New York City dollars up 6 to 8% in single months",
+  "from": [
+   "o13"
+  ],
+  "class": "ordinary",
+  "units": "New York City",
+  "months": "2021-06, 2021-11, 2022-03, 2022-07",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Verified for 2021 (434,424,088 / 463,703,812 / 432,142,995). Reads as extra issuance during the supplement period; FNA's state figure rises with it in November 2021 and March 2022. docs/notes/ny-benefits-gap.md lists the state's figures by month but not the city's share.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Orange caseload dips for five months",
+  "from": [
+   "o18"
+  ],
+  "class": "ordinary",
+  "units": "Orange",
+  "months": "2020-12 to 2021-04",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Households 16,397 to 14,701 and back to 16,308. Unusual for its abrupt return, but no arithmetic points to an error and the state's sum equals FNA's in each month.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Hamilton's very small counts repeat",
+  "from": [
+   "f12",
+   "o21"
+  ],
+  "class": "ordinary",
+  "units": "Hamilton",
+  "months": "2019, 2021",
+  "measures": "households_ta, persons_ta, benefits_usd_ta",
+  "panel_value": "",
+  "source_check": "",
+  "why": "About 50 cases; the same cases probably stayed on.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "New York City TA dollars up 5% in January 2019",
+  "from": [
+   "o19"
+  ],
+  "class": "ordinary",
+  "units": "New York City",
+  "months": "2019-01",
+  "measures": "benefits_usd_ta",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Small one-month movement.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

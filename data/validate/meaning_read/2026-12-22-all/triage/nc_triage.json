@@ -1,0 +1,303 @@
+[
+ {
+  "item": "ABAWD counts are near zero January 2022 to June 2023",
+  "from": [
+   "f1",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2022-01 to 2023-06",
+  "measures": "abawd_active, abawd_closed",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"0 to 23 from January 2022 to June 2023\" (docs/sources/nc.md:285-286), with the suspension of the time limit as the likely cause. No flag, and methods.md does not mention the ABAWD series.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD active has different levels: 2021, July to October 2023, and after",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-01 to 2023-11",
+  "measures": "abawd_active",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"94,084 in July 2023, falling to about 19,000 by November 2023\" (nc.md:286-287) and the restart of the clock on July 1, 2023 (nc.md, Timeline).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2025 ABAWD counts collapse",
+  "from": [
+   "f3",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-11",
+  "measures": "abawd_active, abawd_closed",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"except November 2025: 1,245 active and 112 closed (the shutdown month; the panel flags it `shutdown_nov2025`)\" (nc.md:287-289).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD closed collapses in January, February and May 2025 while active surges in February and March",
+  "from": [
+   "f4",
+   "o5",
+   "o7"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "2025-01 to 2025-05",
+  "measures": "abawd_active, abawd_closed",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Closed is unusually low in January, February and May 2025 (1,133, 853, 225)\" (nc.md:289-290), with the clock reset. Missing: active rises from 18,436 (December 2024) to 35,270 (March 2025) and falls to 23,101 in April, which the note gives only as a range.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD closed drops a month early in some counties and jumps in others",
+  "from": [
+   "f5",
+   "o9"
+  ],
+  "class": "new_fact",
+  "units": "Pitt, Wayne, Johnston, Cabarrus, Wilson, Iredell, Franklin, Stanly, Stokes, Anson low; Mecklenburg, Columbus, Edgecombe, Martin high",
+  "months": "2024-12",
+  "measures": "abawd_closed",
+  "panel_value": "No flag. Dec 2024 against the median of Jun-Nov 2024: Pitt 21 (94), Wayne 36 (112), Johnston 26 (77), Iredell 7 (32); Mecklenburg 782 (499.5), Columbus 77 (32.5); state 4,182 (4,734 in November)",
+  "source_check": "data/raw/nc/2026-12-21/FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx, sheet 202412, column C: the same values.",
+  "why": "The state total looks normal and hides a split. Timing of when counties worked the end of the 36-month clock is the simplest reading; the column is undefined, so nothing confirms it.",
+  "size": "Counties fall to 22 to 45% of their level or rise to 1.6 to 3.2 times it; the state total moves little",
+  "suggest": "note"
+ },
+ {
+  "item": "Vance and Washington ABAWD active doubles for two months",
+  "from": [
+   "f9",
+   "o8"
+  ],
+  "class": "new_fact",
+  "units": "Vance, Washington",
+  "months": "2025-06, 2025-07",
+  "measures": "abawd_active, abawd_closed",
+  "panel_value": "No flag. Vance active Apr-Sep 2025 184/144/300/290/146/146, closed 74/1/98/76/35/42; Washington active 46/38/84/108/52/42",
+  "source_check": "data/raw/nc/2026-12-21/FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx, sheets 202504 to 202509, rows 92 (Vance) and 95 (Washington), columns B and C: the same values.",
+  "why": "No other county with 80 or more active doubles against the state after November 2023. Persons in the caseload do not explain it. Could be a local review or an entry backlog; the source says nothing.",
+  "size": "Vance +104%, Washington +150%; about 200 people, 1% of the state count",
+  "suggest": "note"
+ },
+ {
+  "item": "Robeson's ABAWD active returns from November 2025 a third lower",
+  "from": [
+   "o14"
+  ],
+  "class": "new_fact",
+  "units": "Robeson",
+  "months": "2025-12 on",
+  "measures": "abawd_active",
+  "panel_value": "No flag. 614 (2025-10), 70, 402 (2025-12), 432, 446, 407, 407 (2026-04)",
+  "source_check": "data/raw/nc/2026-12-21/FNS-ABAWDS-By-Month-By-County-thru-11-2026.xlsx, row 79, column B: the same values.",
+  "why": "The state rises 13% over the same two months (18,573 to 21,014). It holds, so it looks like a real reassessment or a new exemption in one county; no source says.",
+  "size": "-35%; about 210 people, 1% of the state count",
+  "suggest": "note"
+ },
+ {
+  "item": "Rows whose REPORTMONTH names the month before",
+  "from": [
+   "f6",
+   "o6"
+  ],
+  "class": "known",
+  "units": "Sampson (2022, not in the panel), Jackson, Orange, Pasquotank, Caldwell, Washington, Macon",
+  "months": "ten rows 2023-09 to 2025-09",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Ten rows name the month before their sheet\" (nc.md:22); flag reportmonth_mismatch on all ten.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Chatham spike in November 2021",
+  "from": [
+   "f7",
+   "o4"
+  ],
+  "class": "not_in_panel",
+  "units": "Chatham",
+  "months": "2021-11",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel reads persons and households from January 2023 (parse/nc.py FIRST_MONTH).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Summary sheet differs from the county sum",
+  "from": [
+   "f8",
+   "o10"
+  ],
+  "class": "known",
+  "units": "nc:state",
+  "months": "2023-04, 2025-03 (2022-02 not read)",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"March 2025 cases 735,466 against 735,446, April 2023 cases 820,522 against 820,552 (digit transpositions\" (nc.md:138-139); flag component_mismatch.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Single counties move faster than the state for some months",
+  "from": [
+   "f10",
+   "o12",
+   "o16"
+  ],
+  "class": "ordinary",
+  "units": "Mecklenburg, Durham, Wake, Pender, Rowan, Iredell, Dare",
+  "months": "2022 to 2026",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The 2022 months are outside the panel. In it the moves are 5 to 8 percent, persist or fade gradually, and the state stays within 1.2 percent of FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "A county row equals its previous month",
+  "from": [
+   "f11",
+   "o11"
+  ],
+  "class": "ordinary",
+  "units": "Madison (persons), Hertford and Warren (ABAWD); Alleghany 2021 not in the panel",
+  "months": "2025-07 to 2025-09",
+  "measures": "persons, households, abawd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Madison is 1,489/2,824, 1,487/2,813, 1,489/2,826, 1,489/2,826 for June to September 2025, so the repeat sits on a flat series; the state barely moves that month.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Two counties share an ABAWD pair",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "eight pairs",
+  "months": "various",
+  "measures": "abawd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Each is in line with its own neighbors, as the reader says.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dates, labels and stored types vary in the workbooks",
+  "from": [
+   "f13",
+   "f14",
+   "o19"
+  ],
+  "class": "known",
+  "units": "Summary and total rows",
+  "months": "various",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Summary `Report Month` dates carry odd days ... only year and month mean anything\" (nc.md:140-141); total-row spellings and string or integer months are in sections 3 and 6.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Stray numbers beside the ABAWD table",
+  "from": [
+   "f15",
+   "o18"
+  ],
+  "class": "known",
+  "units": "Richmond, Vance",
+  "months": "2023-07 to 2024-04, 2025-02, 2025-03",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Richmond has `2` in column E ... Vance has `34` in column L\" (nc.md:262-264). Reader f15 is wrong to call row 78 Robeson; A78 is Richmond.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD columns undefined; participants series withdrawn in 2018",
+  "from": [
+   "f16"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "abawd, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"No source defines `ACTIVE COUNT` or `CLOSED COUNT`\" (nc.md:310); the January 25, 2018 withdrawal at nc.md:94-96.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD closures do not account for the change in active",
+  "from": [
+   "o13"
+  ],
+  "class": "known",
+  "units": "state",
+  "months": "2023-07 to 2023-11, 2025-04",
+  "measures": "abawd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"active fell by 74,883 while closed summed to 21,814, so most of the fall is not in the closed column\" (nc.md:443-445).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide caseload rises September to December 2024 then falls",
+  "from": [
+   "o15"
+  ],
+  "class": "ordinary",
+  "units": "state",
+  "months": "2024-09 to 2025-06",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "October 2024 carries fns_gap and nc.md says \"the cause is not established\"; the other months agree with FNA within 1.2 percent, so the movement is in FNA's figures too.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ABAWD closed is mostly zero in 2021",
+  "from": [
+   "o17"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "2021-01 to 2021-12",
+  "measures": "abawd_closed",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The 2021 active level is discussed (nc.md:448-453). Missing: closed is 20 statewide in January 2021 and 469 in December, with most counties at 0.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

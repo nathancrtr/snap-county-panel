@@ -1,0 +1,220 @@
+[
+ {
+  "item": "No first-time household count in any file",
+  "from": [
+   "f1"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2023-01 to 2026-03",
+  "measures": "households_first_time",
+  "panel_value": "",
+  "source_check": "",
+  "why": "households_first_time is not a panel measure for this state; the panel's households are not presented as first-time households.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dashboard column captioned Average Payment, but the panel's dollars are county totals; query files do not name the measures or filters",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-07 to 2026-10",
+  "measures": "households persons benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:142-150 states the query, its filters (RECEIVED BENEFIT = 'Y', ELIG STATUS = 'E') and that dollars are the 'Total Distinct Payment Monthly' measure, checked against the PDF ($14,877,818 v $14,864,904).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Sully's October 2025 dollar cell in the PDF prints 'a'",
+  "from": [
+   "f3",
+   "o1"
+  ],
+  "class": "known",
+  "units": "Sully",
+  "months": "2025-10",
+  "measures": "PDF dollars",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:193-196 'October 2025 prints Sully's dollar cell as a lone \"a\" with no amount'. The panel's dollars come from the dashboard, which has $2,025.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "PDF and dashboard differ by county, in both directions; Minnehaha and Lincoln swap 28 households in May 2023",
+  "from": [
+   "f4",
+   "f5",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all; Minnehaha, Lincoln",
+  "months": "2023-01 to 2026-03",
+  "measures": "households persons benefits_usd persons_adults persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:163-172 gives the size of the gaps and says it 'looks like recipients reassigned between counties after publication'; no PDF month is spliced, and PDF adults and children carry pdf_series.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Emergency allotments and P-EBT are outside the dollars",
+  "from": [
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-07 to 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:173 'South Dakota's dashboard counts regular benefits only'; also site/dictionary.py:200 and sd.md:70.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Caseload falls in October and November 2025, most in Beadle and Minnehaha",
+  "from": [
+   "f6",
+   "o5"
+  ],
+  "class": "ordinary",
+  "units": "state; Beadle, Minnehaha",
+  "months": "2025-10 to 2025-11",
+  "measures": "persons households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Both state series and FNA show the fall (FNA persons 74,459, 73,138, 70,961 for September to November 2025), and it does not reverse. The months of the federal lapse and the new work rules.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefit dollars step up each October",
+  "from": [
+   "f7",
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "each October",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The yearly cost-of-living adjustment.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Newest dashboard month may be revised",
+  "from": [
+   "f8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-10",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:85 'Dashboard values are live' and the In brief paragraph: 'Whether DSS revises past months is not known'; each pull is archived as a vintage.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "PDF file names carry no year and titles abbreviate months",
+  "from": [
+   "f9",
+   "o8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01 to 2026-03",
+  "measures": "PDF columns",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:192 'The PDF title shortens the month from August 2024 to April 2025' and :113 'assert it matches the URL'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Very small counties repeat a row",
+  "from": [
+   "f10",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "Harding, Sully, Hyde",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Counties of 5 to 20 households; the PDF and the dashboard repeat alike. sd.md:91 notes there is no small-cell suppression.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "First dashboard month is high in Bennett and Oglala Lakota",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "Bennett, Oglala Lakota",
+  "months": "2021-07",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "A fall of 4 to 6 percent over one month in reservation counties, with nothing in the file to show an error and no earlier month to compare.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State persons one below the county sum in two months",
+  "from": [
+   "o7"
+  ],
+  "class": "known",
+  "units": "sd:state",
+  "months": "2021-11, 2026-05",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Flag component_mismatch; docs/sources/sd.md:189-192 'one person over (one recipient in two counties that month, presumably)'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Adults and children exist only for the PDF months",
+  "from": [
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-07 to 2022-12; from 2026-04",
+  "measures": "persons_adults persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:157-160 'carried into the panel table for its 39 months', flagged pdf_series; docs/methods.md South Dakota paragraph.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "PDF county order is not alphabetical",
+  "from": [
+   "o11"
+  ],
+  "class": "known",
+  "units": "Oglala Lakota and others",
+  "months": "all",
+  "measures": "PDF columns",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/sd.md:62 'parse by name, not by position'.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

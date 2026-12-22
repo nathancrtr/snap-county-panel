@@ -1,0 +1,225 @@
+[
+ {
+  "item": "Sumner County's February 2023 caseload is about 900 to 1,000 too low",
+  "from": [
+   "f9",
+   "o9"
+  ],
+  "class": "new_fault",
+  "units": "Sumner County (47165); the state sum and tn:state carry it",
+  "months": "2023-02",
+  "measures": "households",
+  "panel_value": "5,374, no flags; 6,267 in 2023-01 and 6,320 in 2023-03",
+  "source_check": "tn/2026-10-07/2023-04.xlsx C86 (the copy the panel reads) prints 5374; the same in 2023-02.xlsx and 2023-03.xlsx F86. Row Total is =SUM, 415,423; FNA 416,325",
+  "why": "Persons and dollars are in line, so persons per case is 2.45 between 2.08 and 2.08. FNA settles it: the state's households sum is within 18 of FNA's in January, March, April and May 2023 and 902 below it in February, while persons that month are 111 above. That arithmetic puts the cell near 6,270 to 6,380; a mistyped 6,374 fits. No other Tennessee cell outside June 2023 has a persons-per-case break this large. tn.md, tn.py and the notes do not mention it.",
+  "size": "About 15 percent of the county's households; 0.2 percent of the state's",
+  "suggest": "null"
+ },
+ {
+  "item": "Issuance 38 to 52 percent high for one month in five northeastern counties",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "new_fact",
+  "units": "Carter, Hawkins, Johnson, Unicoi, Washington Counties",
+  "months": "2024-10",
+  "measures": "benefits_usd",
+  "panel_value": "Carter 1,189,282 / 1,713,905 / 1,222,920; Hawkins 1,377,228 / 1,930,610 / 1,375,570; Johnson 394,286 / 599,331 / 394,381; Unicoi 343,487 / 503,026 / 347,076; Washington 2,115,918 / 2,924,969 / 2,115,977 (Sep / Oct / Nov 2024); October carries only fns_benefits_diverge",
+  "source_check": "tn/2026-10-07/2024-12.xlsx rows 13, 40, 49, 89, 93, column D: as in the panel; 2024-11.xlsx agrees for Carter and Unicoi",
+  "why": "Persons and cases are level, so the month holds something beyond regular benefits. The simplest reading is disaster or replacement benefits after Hurricane Helene (late September 2024), and FNA's dollars rise more ($147.2 to $157.9 million). Neither the workbook nor our notes say so; tn.md:94 leaves the month's low ratio unexplained, and the only flag, fns_benefits_diverge, is on all 95 counties. The cause was not checked against a source.",
+  "size": "+38 to +52 percent for the counties; about $2.23 million, 1.5 percent of the state's dollars",
+  "suggest": "note"
+ },
+ {
+  "item": "Issuance 10 to 51 percent high for one month in 23 counties, Davidson the largest",
+  "from": [
+   "f6",
+   "o6"
+  ],
+  "class": "new_fact",
+  "units": "Bledsoe, Cheatham, Chester, Cumberland, Davidson, Decatur, Dickson, Hardeman, Hardin, Henderson, Hickman, Lewis, Macon, McNairy, Meigs, Perry, Pickett, Polk, Rhea, Sequatchie, Wayne, White, Williamson Counties",
+  "months": "2026-02",
+  "measures": "benefits_usd",
+  "panel_value": "Davidson 11,483,286 / 16,403,859 / 11,044,129 (Jan / Feb / Mar 2026), no flag in February; Macon 595,688 / 886,074 / 596,208",
+  "source_check": "tn/2026-10-07/2026-04.xlsx row 22 column D prints Davidson 16403859 on 50,473 persons and 25,605 cases; Macon row 57, 886074; 2026-02.xlsx agrees",
+  "why": "Persons and cases do not move and none of the other 72 counties rises more than 8.5 percent. Replacement benefits after the late January 2026 ice storm are the simplest reading, but that is from memory and was not checked; a supplement or a posting shift would look the same. Nothing in tn.md, the methods page or a flag mentions it.",
+  "size": "+10 to +51 percent for the counties (Davidson +46); about $8.5 million, 6.3 percent of the state's dollars",
+  "suggest": "note"
+ },
+ {
+  "item": "Shelby's issuance raised in August and September 2026, and in July 2023 with Fayette",
+  "from": [
+   "f8",
+   "o10",
+   "o11"
+  ],
+  "class": "new_fact",
+  "units": "Shelby County; Fayette County in July 2023",
+  "months": "2026-08, 2026-09; 2023-07",
+  "measures": "benefits_usd",
+  "panel_value": "Shelby 29,682,489 (2026-07) / 33,030,371 / 35,371,350 / 30,133,756 (2026-10); 34,206,169 (2023-06) / 35,708,364 / 33,831,413 (2023-08); Fayette 784,585 / 833,464 / 734,459; none flagged but fns_missing in October 2026",
+  "source_check": "tn/2026-12-03/2026-10.xlsx row 82: 33030371, 35371350, 30133756; tn/2026-10-07/2023-09.xlsx rows 82 and 27, July 2023: 35708364 and 833464",
+  "why": "Persons and cases are flat (2026) or falling (2023), so these are extra dollars and not caseload. No cause is known; replacement benefits are one reading. In September 2026 dollars per person rise about 4 percent in the median county too, so only part of Shelby's September rise is its own. Not recorded anywhere.",
+  "size": "Shelby +10 and +18 percent, about $3.1 and $5.5 million, 2.4 and 4.0 percent of the state; July 2023 about +5 percent of Shelby, 1.2 percent of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "Persons and cases fall 7.4 percent in every county in March 2025 while dollars do not move",
+  "from": [
+   "f1",
+   "o4"
+  ],
+  "class": "known_in_part",
+  "units": "all 95 counties",
+  "months": "2025-03 (and all months before it)",
+  "measures": "persons households",
+  "panel_value": "State persons 743,940 (2025-02, fns_gap) / 688,670 (2025-03, no flag); households 368,435 / 341,023; dollars 142,404,471 / 142,595,599",
+  "source_check": "tn/2026-10-07/2025-04.xlsx, row Total: February 743940 / 368435 / 142404471, March 688670 / 341023 / 142595599; Robertson 5717 to 5350 persons, dollars 1135996 to 1147497. County ranges are from the built panel",
+  "why": "docs/sources/tn.md:94 says 'TN then falls 7.4% in March 2025 (743,940 to 688,670), in every county, to FNA's level', and November 2024 to February 2025 carry fns_gap. Missing: dollars are unchanged (+0.1 percent; median county 0.0), so dollars per person step from $191 to $207 and stay; they ran $186 to $200 in every month from January 2023 to February 2025 and about $205 or more in every month since. That is what a change in who is counted looks like, not a loss of participants. FNA's count makes the same kind of step in the fall of 2024. The notes call it an 'episode', and no series_break is set. The report gives no reason, so the cause is unconfirmed.",
+  "size": "County persons -3.2 to -11.6 percent; state -7.4 percent",
+  "suggest": "flag"
+ },
+ {
+  "item": "June 2023 jump in twenty counties, and July 2023 still high in the same twenty",
+  "from": [
+   "f2",
+   "o1",
+   "o2"
+  ],
+  "class": "known_in_part",
+  "units": "the twenty counties of JUNE_2023_COUNTIES",
+  "months": "2023-06, 2023-07",
+  "measures": "persons households benefits_usd",
+  "panel_value": "The twenty together: persons 82,517 / 123,323 / 86,943 / 79,339 (May to August 2023); dollars 15,721,680 / 23,286,865 / 16,584,425 / 14,581,054; July carries fns_gap only",
+  "source_check": "Compared in the built panel, which reads tn/2026-10-07/2023-09.xlsx and 2023-10.xlsx",
+  "why": "June, and the Henderson and Montgomery cells, are recorded (tn.md:12-26, tn.py:33-43, unexplained_spike). Missing: tn.md:16 and tn.py:36 say the counties 'are back in July', but July is still high in all twenty. Their persons are 6 to 15 percent above August (86,943 v 79,339) while the other 75 are level (634,352 v 635,168; highest single county +4.8 percent), and their dollars are 10 to 19 percent above.",
+  "size": "About 7,600 persons, 1.1 percent of the state, in July",
+  "suggest": "note"
+ },
+ {
+  "item": "First-printed September 2023 row for Shelby is half again too high",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "known",
+  "units": "Shelby County",
+  "months": "2023-09",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel takes the corrected copy (151,644 persons). docs/sources/tn.md:82 'September 2023: persons 753,214 as first printed against 698,818 corrected (FNA: 697,134)'; it does not name Shelby, whose row makes the difference.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "August to November 2023 printed differently in different reports",
+  "from": [
+   "f4",
+   "o8"
+  ],
+  "class": "known",
+  "units": "nearly all counties",
+  "months": "2023-08 to 2023-11",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/tn.md:82 'The August to November 2023 changes touch nearly every county'; the newest report's copy is kept and is nearer FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2025 issuance about 44 percent above October in every county",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "known",
+  "units": "all 95 counties",
+  "months": "2025-11",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/tn.md:94 'November 2025 is 1.377 ... which looks like issuance timing across the shutdown'; tn.md:10-12; flag shutdown_nov2025.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Large statewide steps in July 2023 and October 2025 to January 2026",
+  "from": [
+   "f10"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2023-07; 2025-10 to 2026-01",
+  "measures": "persons households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/tn.md:94 covers July 2023 and October and November 2025. December 2025 equals FNA to one person (629,537 v 629,538), so that fall is real or shared.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No emergency-allotment step; January 2024 dollars down 5.5 percent",
+  "from": [
+   "f11"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2023-02 to 2023-03; 2024-01",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:166-169 'Tennessee's series ... start in January 2023, after FNA's figure for each had already fallen, so they hold no allotments'. FNA's dollars fall 5.4 percent in January 2024 too.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Three October 2023 dollar cells carry cents",
+  "from": [
+   "f12",
+   "o12"
+  ],
+  "class": "known",
+  "units": "Hardin, Lawrence, Sumner Counties",
+  "months": "2023-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/tn.md:80 names all three cells; the panel reads the December 2023 report, which prints whole dollars.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Careless labels, titles and total rows",
+  "from": [
+   "f13",
+   "o13"
+  ],
+  "class": "known",
+  "units": "whole file",
+  "months": "various",
+  "measures": "headings",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/tn.md:80 (Febuary, Dekalb, formula totals, sheet names).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Very small counties swing",
+  "from": [
+   "o14"
+  ],
+  "class": "ordinary",
+  "units": "Moore, Van Buren, Pickett",
+  "months": "various",
+  "measures": "persons benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Small numbers.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

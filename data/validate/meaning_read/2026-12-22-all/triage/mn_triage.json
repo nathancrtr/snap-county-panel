@@ -1,0 +1,252 @@
+[
+ {
+  "item": "Cases move in blocks between six adjacent southwest counties while their sum stays level",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "new_fault",
+  "units": "Lincoln, Redwood (low); Murray, Pipestone, Rock and at times Lyon (high)",
+  "months": "2023-07 to 2023-09, 2024-04 to 2024-06, 2024-12 to 2025-02 (fading to 2025-08), 2025-09 to 2026-01 or later",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "Lincoln persons 272 / 85 (2024-03/04), 291 / 98 (2024-11/12), 233 / 99 / 101 / 100 / 214 (2025-09 to 2026-01); Redwood 1,060 / 534 / 518 / 474 / 613 / 760 / 874 (2025-08 to 2026-02); Rock 667 / 889 and Murray 441 / 588 (2025-08/09). Flags includes_state_funded and fns_gap only",
+  "source_check": "data/raw/mn/2026-10-13/snap-cy2025_tcm1053-725257.xlsx, September: '41 LINCOLN 138 233 30949', '64 REDWOOD 356 534 72142', '67 ROCK 375 889 126158'; October: '41 LINCOLN 89 99 13021', '64 REDWOOD 351 518 71414'",
+  "why": "The six-county sum moves about 1 percent as Lincoln loses two thirds of its people and Redwood half: persons 5,704 to 5,722 in 2024-04 and 5,561 to 5,621 in 2025-09. That is a change in which county a case is listed under. FNA's January and July county file prints the same Lincoln figures (97 in 2023-07, 105 in 2025-01), so it is in the state's own reporting. mn.md, methods.md and the flags do not mention it. The six are, from general knowledge, the counties of one joint agency (Southwest Health and Human Services), which would explain it; the workbooks do not say so.",
+  "size": "Unit: Lincoln down 58 to 69 percent, Redwood down 50 percent, Rock and Murray up 33 percent. State: none. Changes from July 2025 to March 2026 in these rows (Redwood down 15 percent, Murray up 20) are affected. A note telling users to add the six would do; the values are as printed.",
+  "suggest": "flag"
+ },
+ {
+  "item": "The dollars are net of cancels, which are booked in the month canceled",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "all",
+  "months": "2023-01 to 2026-03",
+  "measures": "benefits_usd",
+  "panel_value": "mn:state 2024 sum $877,670,216 net; mn:other -291 in 2024-10",
+  "source_check": "snap-cy2024v2_tcm1053-718684.xlsx, 'Summary by County' A1:A2: 'Cancels = program amounts canceled in the calendar month, regardless of the benefit month ... Net Expenditures = Gross Payments minus Cancels.' STATEWIDE row: gross 885,951,853.44, cancels 8,281,636.96, net 877,670,216.48",
+  "why": "The dictionary defines benefits_usd as 'Benefits issued for the month' (dictionary.py:200) and mn.md:42 only names the column. The 2024 workbook states the rule. It also answers mn.md's open question, 'What the negative OTHER expenditures adjust' (mn.md:149-150).",
+  "size": "State: 0.93 percent below gross in 2024. Units: 0.01 (Red Lake County) to 2.73 percent (Aitkin).",
+  "suggest": "note"
+ },
+ {
+  "item": "Dollars jump for one or two months in northern Minnesota with no change in people",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "new_fact",
+  "units": "Beltrami, White Earth Nation, Red Lake Indian Resv, Cass",
+  "months": "2025-06, 2025-07",
+  "measures": "benefits_usd",
+  "panel_value": "Beltrami 594,895 / 737,672 / 657,778 / 609,027 (2025-05 to 08), $161 / 198 / 178 / 166 a person; White Earth 435,047 / 519,875 / 486,955 / 443,828; Red Lake Indian Resv 699,850 / 735,212 / 799,232 / 692,746",
+  "source_check": "snap-cy2025_tcm1053-725257.xlsx, June: '4 BELTRAMI 2091 3724 737671.51'",
+  "why": "Extra or replacement issuance is the simplest reading (a severe storm struck Bemidji in June 2025, from general knowledge, not checked). July 2025 is the panel's baseline month, so a dollar comparison from it is a little high in these units.",
+  "size": "Units: up to 24 percent for a month. State: about 0.4 percent in June.",
+  "suggest": "note"
+ },
+ {
+  "item": "The rows are by case county, or county of financial responsibility, not stated as residence",
+  "from": [
+   "o12"
+  ],
+  "class": "new_fact",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "no value affected",
+  "source_check": "snap-cy2023-1223v3 'Summary by County' A3: 'by Case County for Calendar Year:'; snap-cy2024v2 'CY 2024' A3: 'Payments Made during Calendar Year 2024 by County of Financial Responsibility'",
+  "why": "mn.md does not record the basis. The two phrases probably mean one thing; neither workbook defines them, and the 2025 and 2026 files say neither.",
+  "size": "None measurable from the files.",
+  "suggest": "note"
+ },
+ {
+  "item": "Emergency allotments through March 2023",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01 to 2023-04",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "methods.md:160-163: 'between March and April 2023 in Hawaii and Minnesota ... March 2023 dollars still hold allotments'; mn.md:139-140.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Cases and people also fall in April 2023",
+  "from": [
+   "o5"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-04",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "methods.md:157: 'except Minnesota's April 2023 (down 5.7 percent)'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Counts include state-funded food",
+  "from": [
+   "f4",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Flag `includes_state_funded`; mn.md:7-8 and :42.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Joint agencies, tribal rows and OTHER",
+  "from": [
+   "f5",
+   "o9",
+   "o10"
+  ],
+  "class": "known",
+  "units": "MNPRAIRIE, WPHS, White Earth, Red Lake, Mille Lacs Band, OTHER",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "mn.md:11-15 and :36-37; methods.md:75-77 on Mahnomen and White Earth; dictionary.py:30.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Unpublished months print zero totals",
+  "from": [
+   "f6",
+   "o6"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-04 to 2026-12",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "mn.md:118-119: 'empty in every unit with TOTAL zeros and are skipped'. The panel ends at March 2026.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "OTHER is nearly empty and sometimes negative",
+  "from": [
+   "f10"
+  ],
+  "class": "known_in_part",
+  "units": "mn:other",
+  "months": "nine months",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "mn.md:107-110 records it. Missing: a negative amount is a cancel of an earlier payment. The -291 of 2024-10 equals the 291 paid in 2023-12 (both cells opened).",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "The STATEWIDE row of the 2024 county summary is an average",
+  "from": [
+   "f9",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "STATEWIDE",
+  "months": "2024",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "mn.md:110-112: the summary sheets 'are ignored'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Decline after October 2025",
+  "from": [
+   "f8"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-11 to 2026-01",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Real decline in the funding lapse and after; November carries `shutdown_nov2025`.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Small rows swing",
+  "from": [
+   "f11",
+   "o11"
+  ],
+  "class": "ordinary",
+  "units": "Mille Lacs Band and others",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Small-number noise.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "One-month bump in Dakota County",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "Dakota",
+  "months": "2025-10",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Persons 21,997 / 22,630 / 22,075, up 2.9 percent for one month; nothing shows an error.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Cents in some rows",
+  "from": [
+   "f13"
+  ],
+  "class": "known",
+  "units": "various",
+  "months": "all",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "mn.md:104 'rounded half up from cents'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Step down from December 2024 to January 2025 at the change of workbook",
+  "from": [
+   "o13"
+  ],
+  "class": "ordinary",
+  "units": "mn:state",
+  "months": "2025-01",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The ratio to FNA does not step: persons 0.9686 to 0.9663 and dollars 1.0070 to 1.0039, inside the usual monthly range.",
+  "size": null,
+  "suggest": "nothing"
+ }
+]

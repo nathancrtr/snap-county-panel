@@ -1,0 +1,252 @@
+[
+ {
+  "item": "December 2021 dollars copy November 2021 in every county.",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2021-12",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:18: 'December 2021 holds November's dollars and April 2024 holds May's.' Null with `source_defect`; methods.md:467-476.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "April 2024 dollars copy May 2024 in every county.",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2024-04",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:18 and 29: December 2021 and April 2024 have `benefits_usd` 'null with `source_defect` in every county'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "April 2023 has no rows.",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2023-04",
+  "measures": "households, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:17: 'April 2023 has no row in any county. Every county is null with `not_reported` on both measures, and the month is `fns_partial`.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "MonthYear is a fiscal-year code.",
+  "from": [
+   "f4",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "month",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:105: '`MonthYear` is the fiscal year followed by the month's place in it, July being 01'. The parser uses Year and Month.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "October 2024 surge in 51 counties.",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "known",
+  "units": "51 counties",
+  "months": "2024-10",
+  "measures": "households, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:11 and 174-175; both months carry `disaster_period` and `fns_gap`; methods.md:458.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2018 surge in 20 counties, with dollars up in October 2018.",
+  "from": [
+   "f6",
+   "o7",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "20 to 28 counties",
+  "months": "2018-10, 2018-11",
+  "measures": "households, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel starts in October 2019 (ga.md:25).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "September 2018 fall in cases.",
+  "from": [
+   "o12"
+  ],
+  "class": "not_in_panel",
+  "units": "most counties",
+  "months": "2018-09",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel starts in October 2019 (ga.md:25).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Pandemic supplements run from March 2020 and end at June 2022.",
+  "from": [
+   "f7",
+   "o10"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2020-03 to 2022-06",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:165-166: 'Georgia's dollars fall in June 2022'; ga.md:117 quotes the page's note on March 2020.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "PerHousehold is one statewide figure, stale before October 2019.",
+  "from": [
+   "f8",
+   "o9"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "all",
+  "measures": "not a panel measure",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:118: '`PerHousehold` is a statewide figure repeated on every county row ... Before October 2019 the table carried one figure unchanged for months at a time'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Application and renewal columns hold other things before January 2020; no first-time household column.",
+  "from": [
+   "f9",
+   "o5"
+  ],
+  "class": "not_in_panel",
+  "units": "all counties",
+  "months": "2017-10 to 2019-12",
+  "measures": "applications, renewals",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:27: 'The six applications and renewals columns are queried into every archived response and are not parsed.' The break is not recorded there; it would matter if they were ever parsed.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Renewal columns for February 2022 copy January 2022.",
+  "from": [
+   "f12"
+  ],
+  "class": "not_in_panel",
+  "units": "all counties",
+  "months": "2022-02",
+  "measures": "renewals",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Not parsed (ga.md:27, 120). Worth a line there if the columns are ever read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No state row; the state is the sum of 159 counties.",
+  "from": [
+   "f10"
+  ],
+  "class": "known",
+  "units": "state",
+  "months": "all",
+  "measures": "households, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:111: 'there is no statewide row: the statewide figure is the sum of the counties.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Abrupt statewide household moves.",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "all counties",
+  "months": "2020-04, 2020-10, 2021-03, 2022-10, 2022-11, 2024-03",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA moves the same way in every one: +17.0, -5.9, -5.2, -1.2, +2.5 and -2.8 percent against the state's +24.4, -5.9, -5.9, -3.6, +6.4 and -5.6. Where the state falls further (October 2022, ratio 0.952; March 2024, 0.948) the month carries `fns_gap`, and ga.md:9 says the cause of the shortfall is unconfirmed.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Catoosa's December 2025 dollars equal November's.",
+  "from": [
+   "f13"
+  ],
+  "class": "known",
+  "units": "Catoosa",
+  "months": "2025-12",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:20: 'one county its dollars (December 2025)'. One county and one household's change; chance is enough.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The public report shows state fiscal years 2021 to 2026 only, so the panel's first nine months are in the data model and not on the page.",
+  "from": [
+   "f14"
+  ],
+  "class": "new_fact",
+  "units": "all counties",
+  "months": "2019-10 to 2020-06",
+  "measures": "households, benefits_usd",
+  "panel_value": "For example 2020-03: 613,102 households, $222,649,375 summed over counties; published with no flag for this.",
+  "source_check": "data/raw/ga/2026-12-04/modelsAndExploration.json, report.json filterConfig, Filter6d5d277b9f6e42e1f9db: trans_ofi_sfy_dim.YEAR In (2021L, 2022L, 2023L, 2024L, 2025L, 2026L). Read from the definition; the page was not rendered.",
+  "why": "ga.md:44-48 and 128 describe the model and its months and not this filter. Someone checking those months against the public report will not find them there. YEAR is the state fiscal year (ga.md:106), so the cut is June 2020, not December 2020 as the reader said. The other half of the concern, that 'Data updated as of 2026 Q4' means April to June 2026, is known (ga.md:139).",
+  "size": "No value changes.",
+  "suggest": "note"
+ },
+ {
+  "item": "December 2024's dollars miss the per-household figure by a dollar and total exactly $288,170,000.",
+  "from": [
+   "o11"
+  ],
+  "class": "known",
+  "units": "state",
+  "months": "2024-12",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ga.md:19: '$394.99 a household against a figure of 394 ... The month's statewide total is exactly $288,170,000 ... that is unexplained.'",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

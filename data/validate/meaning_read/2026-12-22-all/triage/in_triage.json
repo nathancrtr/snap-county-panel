@@ -1,0 +1,281 @@
+[
+ {
+  "item": "Adams County jumps every August and falls back in September",
+  "from": [
+   "f1",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "Adams",
+  "months": "2025-08, 2026-08 (2024-08 is null in the panel)",
+  "measures": "households, persons, applications, benefits_usd",
+  "panel_value": "Households 756 / 911 / 746 (2025-07/08/09), 651 / 802 (2026-07/08); persons 1,616 / 1,806 / 1,599 and 1,284 / 1,438; applications 89 / 269 / 90 and 111 / 278. Flags: from_prior_month_column on 2025-08 and 2026-07",
+  "source_check": "data/raw/in/2026-10-24/MMR-Adams-en-us.pdf SNAP table: households '802 651 911', applications '278 111 269'; ZIP 46740 has 208 households and 298 recipients, against 62 to 76 households in the other eight reports read",
+  "why": "in.md and the flags do not mention it. The extra cases sit in one ZIP code and return each year, so a seasonal group is the simplest reading; the report does not say. August 2026 is the panel's latest county month, so the page's change from July 2025 is misleading for this county: households up 6 percent, against down 14 percent by July 2026.",
+  "size": "Unit: about 150 households (20 to 23 percent) and 154 to 190 persons (12 percent); applications about threefold. State: under 0.1 percent.",
+  "suggest": "note"
+ },
+ {
+  "item": "A county's cases are not strictly its residents, and Martin and Pike run well below FNA's county figures",
+  "from": [
+   "f11",
+   "o11"
+  ],
+  "class": "new_fact",
+  "units": "all; Martin and Pike most",
+  "months": "2024-01, 2024-07, 2025-01, 2025-07 compared",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "2025-07: Martin 623 persons, 334 households, $106,491; Pike 913, 457, $157,458; no flag that says this",
+  "source_check": "data/raw/in/2025-08-31 MMR-Martin and MMR-Pike print the panel's figures. snap-zip-fns388a-2.zip JUL 2025.xlsx: Martin 786 persons, 413 households, 139,905; Pike 1,134, 554, 206,556",
+  "why": "in.md:266 says the ZIP table is not parsed and does not mention its out-of-county ZIPs or 'None' row. Beyond the readers' point, FNA's county file has more people than the state's report for two counties in all four months compared, while the median county is within 0.05 percent and the state totals agree. The cause and which is right are unknown; the 'None' row (13 percent of Martin's households in September 2025) is inside the state's total and does not explain it.",
+  "size": "Unit: Martin 14 to 23 percent and Pike 13 to 20 percent below FNA on persons; Parke 3 to 6. State: under 0.1 percent.",
+  "suggest": "note"
+ },
+ {
+  "item": "Applications are not defined, and share a label with TANF's",
+  "from": [
+   "f2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "applications",
+  "panel_value": null,
+  "source_check": null,
+  "why": "dictionary.py:236: 'Indiana does not define its count.' The parser reads only the SNAP table (in_.py docstring).",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "County reports do not cover every month",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "counties",
+  "months": "2023-11 to 2026-08",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "in.md:175-208; flags `partial_month` and `not_reported`; methods.md:505-513.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "A file's stamp is not its month; Jackson and Knox differ from the rest of their batch",
+  "from": [
+   "f4",
+   "o2"
+  ],
+  "class": "known",
+  "units": "Jackson, Knox and others",
+  "months": "2025-10",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "in_.py docstring: 'the month printed in the report, never the capture date'; in.md:153-155.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "September 2026 dollars rise as households fall",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "in:state",
+  "months": "2026-09",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "FNA's September 2026 figure for Indiana is $94,221,913, against the report's $94,221,216, so the rise is in both. Only the statewide row is affected.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Row order in the June 2024 statewide file's text layer",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "in:state",
+  "months": "2024-06",
+  "measures": "applications",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The panel has 38,951, the figure the reader takes from the rendered page and from the July 2024 report, so no value is wrong.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Steep, uneven decline from late 2025",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-08 to 2026-10",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Real; the state matches FNA and the counties add to the state.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide applications dip in November 2025",
+  "from": [
+   "f8",
+   "o5"
+  ],
+  "class": "ordinary",
+  "units": "in:state",
+  "months": "2025-11",
+  "measures": "applications",
+  "panel_value": null,
+  "source_check": null,
+  "why": "31,058 / 23,711 / 32,916. The month carries `shutdown_nov2025`.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "One-month bump in Martin and Pike seen only in the charts",
+  "from": [
+   "f9",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "Martin, Pike",
+  "months": "2025-11",
+  "measures": "households, benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The panel does not read the charts, and November 2025 is `not_reported` for every county (in.md:208).",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide reports produced late and out of order",
+  "from": [
+   "f10",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "in:state",
+  "months": "2024-09, 2025-10 to 2026-07",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Dating comes from the report month, and in.md:171-173 records that every printing agrees. publication-lags.md:54 covers timing.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Starke and Wabash print the same pair",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "Starke, Wabash",
+  "months": "2025-02",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Dollars and applications differ; chance.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Clipped text on covers and charts without text",
+  "from": [
+   "f13"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2026-04 to 2026-10",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Affects no SNAP table cell.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "County sums equal the state report",
+  "from": [
+   "f14"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-11 to 2026-08",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "in.md:214: 'the county sum equals the statewide report in all 16, for all four measures'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Figures are never revised between reports",
+  "from": [
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "in.md:171-173: 'Across the archive none differ'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household count",
+  "from": [
+   "o1"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The panel publishes no such measure for Indiana.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Small counties move a lot",
+  "from": [
+   "o12"
+  ],
+  "class": "ordinary",
+  "units": "Ohio, Union, Warren, Martin",
+  "months": "all",
+  "measures": "applications",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Small-number noise.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "No emergency allotment step in 2023",
+  "from": [
+   "o13"
+  ],
+  "class": "known",
+  "units": "in:state",
+  "months": "2023-01 to 2023-04",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "methods.md:167-169: 'Indiana's statewide row, start in January 2023, after FNA's figure for each had already fallen, so they hold no allotments.'",
+  "size": null,
+  "suggest": "nothing"
+ }
+]

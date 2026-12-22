@@ -1,0 +1,313 @@
+[
+ {
+  "item": "Hawaii Branch TANF household cell for September 2021 is printed 362 where 632 fits (digits transposed); the branch and state totals sum over it, so both published household counts are 270 low.",
+  "from": [
+   "f9"
+  ],
+  "class": "new_fault",
+  "units": "Hawaii Branch; hi:state",
+  "months": "2021-09",
+  "measures": "households",
+  "panel_value": "Hawaii Branch households 26,422, no flags (August 27,601, October 25,896); hi:state 108,417, flag state_total only (112,461; 105,712).",
+  "source_check": "data/raw/hi/2026-12-04/main-2022-12_SFY-2022-SUMMARY.pdf, page 32, (SEP), NUMBER OF HOUSEHOLDS, row HB: '362 2 7 5 0 26,046 26,422'; row STATE: '2,322 14 61 32 2 105,986 108,417'. The 362 is repeated on page 34. It is the only archived edition that prints September 2021.",
+  "why": "FNA's September 2021 households are 108,687, exactly 270 above the state's 108,417, and 632 - 362 = 270. As printed, the branch's TANF households average 5.45 persons (1,972/362) against 3.11 in August and 3.03 in October; with 632 the average is 3.12, and dollars per household go from $2,072 to $1,187 (August $1,177). hi.md:31-32 lists September 2021 (0.998) as an unexplained month. The parser's sum checks cannot see it because the branch and state totals were computed from the wrong cell. Another explanation (a late correction sent only to FNA) would give the same corrected figure. Fable's f9 named the odd statewide TANF count (2,322) without tracing it to the branch; the rest of f9, on the category columns, is known (see the category item, o9).",
+  "size": "+270 households: 1.0 percent of the branch (26,692), 0.25 percent of the state (108,687, equal to FNA).",
+  "suggest": "flag"
+ },
+ {
+  "item": "Household counts from about August 2021 to July 2022 move one month after persons and benefits. The offset is in the SNAP-only (NPA) household count, which behaves as if it still holds the previous month's households. The sheet is not misdated.",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "new_fact",
+  "units": "all four branches; hi:state",
+  "months": "2021-08 to 2022-07 plainly; the same offset in level through 2023-03",
+  "measures": "households",
+  "panel_value": "hi:state households 95,437 (2022-06), 94,928 (2022-07), 89,558 (2022-08), beside persons 170,452, 159,234, 160,804; flag state_total only. Persons per household as published: 1.69 (2021-11) to 1.84 (2021-07), 1.68 (2022-07), 1.80 (2022-08).",
+  "source_check": "data/raw/hi/2026-12-04/main-2022-12_SFY-2022-SUMMARY.pdf page 2 (STATE TOTALS) and month pages; main-2023-10_SFY-2023-SUMMARY.pdf (JUL), (AUG). The one-month file posted 2022-08-11 prints the same July 2022 figures (persons 159,234, households 94,928), so no edition corrected it. FNA prints the same households, so its ratio is 1 and cannot show this.",
+  "why": "The readers' arithmetic is right; 'the household table is dated a month early' is not. (1) TANF, GA and SSI households on the same sheets follow their persons in the same month (January 2022 SSI 239 persons and 233 households, against 65/62 and 93/92 either side; Oahu TANF persons and households correlate 0.89 same month, 0.43 one month later), so only the NPA column, and through it TOTAL, is late. (2) Total persons against households, August 2021 to July 2022: 0.33 same month, 0.97 with the next month's households, the same in every branch (0.95 to 0.97); from May 2023 the same-month figure is 1.00. (3) Persons and benefits are dated right: FNA's dollars, its own cost figure, fall 4.2 percent in July 2022 with the state's persons and dollars, while households fall in August. (4) At 1.86 persons a household, the level after April 2023, each month's households from August 2021 to March 2023 equal the previous month's cases plus 1,600 to 4,500, a steady margin; a plain one-month shift would not leave the average household 4 percent small. (5) The effect ends in April 2023, the month emergency allotments leave Hawaii's dollars. The simplest reading is that a household which left the rolls was still counted the next month, perhaps because a supplement was paid to it then; that cause is an inference and no file states it. Alternatives: an NPA household count taken at another date in the month. hi.md:72-93 records the smaller average household from May 2020 to March 2023 but says nothing on timing.",
+  "size": "Month-to-month household changes are up to 7 points from the change in persons: July 2022 -0.5 percent against persons -6.6, then August -5.7 against +1.0. From July 2021 the level is about 1,000 to 9,300 households (1 to 11 percent) above persons divided by 1.86, most in 2021-11 and 2022-07.",
+  "suggest": "note"
+ },
+ {
+  "item": "Households step up in May 2020 and down in April 2023 with no matching step in persons.",
+  "from": [
+   "f6",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2020-05 to 2023-03",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:72-77: 'From May 2020 to March 2023 the summaries count households on another basis, and no file says why ... Households rose 8.0 percent into May 2020 while persons rose 3.6, and fell 4.4 percent into April 2023 while persons fell 0.4'. Also methods.md:491 and docs/site/state-notes.yaml:273.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State and Maui Branch benefit totals for July 2019 and November 2020 are printed two ways because GA cells repeat other rows' figures.",
+  "from": [
+   "f3",
+   "o3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "hi:state; Maui Branch",
+  "months": "2019-07, 2020-11",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "parse/hi.py:143-153 DEFECT_CELLS: 'July 2019's STATE GA prints the Hawaii Branch's SSI, November 2020's MB GA the Kauai Branch's GA and its STATE GA Maui's GA ... every TOTAL, the column the panel reads, sums'. hi.md:125-126 the same. The panel takes the month sheet's 63,927,066 and 7,637,798, the consistent figures; July 2019 is before the panel's window.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "May 2020 benefits are about double April's; April shows no supplement.",
+  "from": [
+   "f4",
+   "o5"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "2020-04 to 2020-06",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:149-150 and dictionary.py:200 say dollars 'can include emergency allotments ... paid from March or April 2020'. Missing: in Hawaii they first show in May 2020, and May looks like two months' worth. Dollars per household run $461 (April), $754 (May), $600 (June), so the excess over April is $293 in May and $139 in June, 2.1 times. FNA's dollars for May are the same (ratio 0.999), so nothing is misprinted.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "Benefits hold pandemic supplements to March 2023 and fall 24 percent in April 2023.",
+  "from": [
+   "f5",
+   "o7"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-01 to 2023-04",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:160-164: the fall comes 'between March and April 2023 in Hawaii and Minnesota, where FNA's figure falls a month later as well, so those two states' March 2023 dollars still hold allotments'. dictionary.py:200 says 'March 2023 in Hawaii and Minnesota'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Persons and benefits fall about 6 percent in July 2022, at the boundary between two files.",
+  "from": [
+   "f7"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2022-06 to 2022-07",
+  "measures": "persons, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA's dollars fall 4.2 percent the same month (75,329,044 to 72,160,116) and stay there in August, so the fall is not an artifact of the file boundary. Persons equal FNA's in both months. The household side of this is in the timing item.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Months with no figures, printed as zeros.",
+  "from": [
+   "f2",
+   "o8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2021-05, 2021-06, 2026-06; 2026-10 on",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:55-58: 'May and June 2021 and June 2026 are published nowhere ... Each of the three months is null with `not_reported` in every row.' parse/hi.py:175-178 ABSENT_MONTHS; zeros read as unreported, hi.md:324-325.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The SFY 2027 file named 2026-08 holds September.",
+  "from": [
+   "f8",
+   "o12"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-07 to 2026-09",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:301-304: '`bessd/files/2026/08/SFY-2027-SUMMARY.xls` has a media \"modified\" date of 2026-10-09 ... holding July to September 2026.' The date in the name is the upload folder's. The sheets are not mislabeled: persons and households for July and August 2026 equal FNA's.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Assistance categories change content from May 2020 to March 2023; January 2021 dips.",
+  "from": [
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2020-05 to 2023-03",
+  "measures": "category columns (not in the panel)",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:101 'The category columns are not parsed'; hi.md:326-332 'Category break in April 2023'; hi.md:73-75 gives the fall in GA and SSI. TOTAL is unaffected apart from the September 2021 cell reported as a fault.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Maui jumps in September 2023, dollars most.",
+  "from": [
+   "f10",
+   "o10"
+  ],
+  "class": "known",
+  "units": "Maui Branch",
+  "months": "2023-09",
+  "measures": "persons, households, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:26-31: 'Hawaii's count rose into September 2023 in every branch (persons from August: ... Maui Branch 10.4; households ... 10.9) ... Two leads have not been checked: disaster SNAP after the Maui wildfires of August 2023'. The month carries `fns_gap`.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Kauai dips in July and August 2020; Kauai and Maui rise faster in April 2020.",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "Kauai Branch; Maui Branch",
+  "months": "2020-04, 2020-07, 2020-08",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Persons, households and dollars move together, the branches sum to STATE, and STATE equals FNA to within 3 persons.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The (HAWAII TOTALS) page prints August 2019 persons with another row's TANF figure.",
+  "from": [
+   "f12",
+   "o6"
+  ],
+  "class": "not_in_panel",
+  "units": "Hawaii Branch",
+  "months": "2019-08",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The parser does not read totals pages (parse/hi.py:25-26, 108-110), the month sheet's 41,015 is right, and August 2019 is before the window.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Lanai rows repeat a neighboring month.",
+  "from": [
+   "f13",
+   "o14"
+  ],
+  "class": "not_in_panel",
+  "units": "Lanai (inside Maui Branch)",
+  "months": "several, 2020-11 to 2023-01",
+  "measures": "persons, households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Islands are not units (hi.md:68-69). About 340 people; the other table's figures change in each pair, which fits chance.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Stray and broken cells outside the three tables.",
+  "from": [
+   "f14"
+  ],
+  "class": "not_in_panel",
+  "units": "various",
+  "months": "SFY 2020, SFY 2021",
+  "measures": "side tables",
+  "panel_value": "",
+  "source_check": "",
+  "why": "None is in a cell the panel reads. The one blank cell inside a table, Lanai ABD in April 2021, is named in parse/hi.py:139-142 BLANK_CELLS.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "'STATE-WIDE' column of the FA benefits table counts Maui Island twice.",
+  "from": [
+   "f15"
+  ],
+  "class": "not_in_panel",
+  "units": "state",
+  "months": "all PDF and xls months",
+  "measures": "side table",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel does not read that table; its totals come from COUPON ISSUANCE.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Fewer cross-check tables in some files.",
+  "from": [
+   "f16"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "SFY 2022, SFY 2023, SFY 2026",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Concerns yearly pages the parser does not read. The formats are described in hi.md:177-206.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The year is not printed on some sheets.",
+  "from": [
+   "o11"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "SFY 2020, SFY 2025, SFY 2027",
+  "measures": "month labels",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:319-323: 'Year is not in the xls sheets ... the year comes only from the SFY in the file name'. parse/hi.py:37-44 states the rule and its checks.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Fixed 'AMA' figure on the 388A sheets.",
+  "from": [
+   "o13"
+  ],
+  "class": "known",
+  "units": "state",
+  "months": "JAN and JUL 388A sheets",
+  "measures": "not a panel measure",
+  "panel_value": "",
+  "source_check": "",
+  "why": "hi.md:267-269: 'an unlabelled-in-the-key `AMA` column (one value, 39,081,799 in July of both SFY 2025 and SFY 2027). Not needed.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "TAONF cells with one or two households and no persons.",
+  "from": [
+   "o15"
+  ],
+  "class": "ordinary",
+  "units": "Molokai, Kauai Branch, Maui Island",
+  "months": "2020-05, 2021-01, 2021-04, 2025-02",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "At most a few people. State persons equal FNA's in the first three months and are 8 below in February 2025.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

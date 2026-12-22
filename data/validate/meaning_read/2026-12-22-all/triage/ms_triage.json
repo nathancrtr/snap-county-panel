@@ -1,0 +1,164 @@
+[
+ {
+  "item": "February 2026: benefit dollars jump for one month in about 26 northern and Delta counties; cases and persons rise slightly there too, then drop in March",
+  "from": [
+   "f1",
+   "o1",
+   "o2",
+   "o6"
+  ],
+  "class": "new_fact",
+  "units": "Issaquena, Claiborne, Sharkey, Holmes, Montgomery, Lafayette, Tallahatchie, Tippah, Alcorn, Yazoo, Tishomingo, Humphreys, Yalobusha, Panola, Grenada, Choctaw, Leflore, Carroll, Benton, Union (+27 to +82% over the mean of January and March); Marshall, Pontotoc, Prentiss, Webster, Sunflower, Bolivar (+7 to +20%); ms:state",
+  "months": "2026-02",
+  "measures": "benefits_usd (persons, households slightly)",
+  "panel_value": "No flag. Jan/Feb/Mar 2026: Holmes 672,677/1,076,264/659,449; Leflore 1,275,195/1,801,800/1,282,220; Claiborne 494,272/833,349/482,871; ms:state 58,695,564/62,235,624/57,193,815 (state_total only)",
+  "source_check": "data/raw/ms/2026-10-07/2026-02_Feb26_D20260302_SNAP_CASE_LOAD_FS300A.pdf: printed rows \"260 HOLMES COUNTY DHS 2,273 4,134 1,076,264.00\", \"420 LEFLORE ... 1,801,800.00\", \"110 CLAIBORNE ... 833,349.00\", \"SO STATE OFFICE 162,139 322,372 62,235,624.00\". Panel equals print.",
+  "why": "Real issuance, since FNA's dollars rise with it (61,919,649; ratio 1.0051, as in every month). The simplest reading is replacement or supplemental benefits after a local disaster; the report gives no reason and a processing batch would look the same. Nothing in docs/sources/ms.md, methods.md or a flag mentions it. Tennessee's June 2023 has the same shape and carries unexplained_spike (parse/tn.py:107).",
+  "size": "Unit +7% to +82% of dollars; about $4.1 million, 7% of the state month",
+  "suggest": "flag"
+ },
+ {
+  "item": "January 2025: one-month dollar spike in south-west counties, persons flat",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "new_fact",
+  "units": "Claiborne, Wilkinson, Copiah, Amite, Franklin, Lincoln",
+  "months": "2025-01",
+  "measures": "benefits_usd",
+  "panel_value": "No flag. Dec/Jan/Feb: Claiborne 555,939/881,559/514,386; Wilkinson 243,067/372,181/238,770; Copiah 931,801/1,157,837/907,870; Amite 256,716/308,066/255,233",
+  "source_check": "data/raw/ms/2026-10-07/2025-01_Jan25_D20250202_SNAP_CASE_LOAD_FS300A.pdf: \"110 CLAIBORNE COUNTY DHS 1,473 2,778 881,559.00\", \"790 WILKINSON COUNTY DHS 837 1,394 372,181.00\". Panel equals print.",
+  "why": "FNA's dollars for the month keep the usual ratio (1.0073), so the money was issued. Likely replacement benefits; the report does not say. Not recorded anywhere.",
+  "size": "Claiborne +65%, Wilkinson +54%, Copiah +26%, Amite +20%, Franklin +9%, Lincoln +8%; about $0.85 million, 1.3% of the state",
+  "suggest": "flag"
+ },
+ {
+  "item": "Isolated one-county dollar spikes with flat persons",
+  "from": [
+   "f3",
+   "o4",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "Claiborne; Holmes; Franklin (Leflore 2025-03 is within noise)",
+  "months": "2025-08 and 2025-09 (Claiborne); 2025-04 and 2026-07 (Holmes); 2025-04 (Franklin)",
+  "measures": "benefits_usd",
+  "panel_value": "No flag. Claiborne Jul-Oct 2025 505,595/765,233/588,058/524,668; Holmes Mar-May 2025 724,226/816,321/714,422 and Jun-Aug 2026 647,319/759,818/645,232; Franklin Mar-May 2025 135,419/145,650/128,161",
+  "source_check": "data/raw/ms/2026-10-07/2025-08_Aug25_D20250902_SNAP_CASE_LOAD_FS300A.pdf: \"110 CLAIBORNE COUNTY DHS 1,406 2,639 765,233.00\". 2025-04: \"190 FRANKLIN COUNTY DHS 469 787 145,650.00\", \"260 HOLMES COUNTY DHS 2,296 4,190 816,321.00\"; 2026-07: \"260 HOLMES COUNTY DHS 2,097 3,843 759,818.00\".",
+  "why": "Same kind of event in one county. Could be replacement benefits after a local outage. Not recorded.",
+  "size": "Claiborne +40% (about $218,000, 0.3% of the state); Holmes +13% and +18%; Franklin +11%",
+  "suggest": "flag"
+ },
+ {
+  "item": "Statewide caseload steps down November 2025 to January 2026",
+  "from": [
+   "f4",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "state and nearly all counties",
+  "months": "2025-11 to 2026-03",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA's figures fall identically (ratios 1.000), in nearly every county, as in other states after the 2025 law and the funding lapse; November 2025 already carries shutdown_nov2025 (panel.py:36).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars per person step in October and January",
+  "from": [
+   "f5"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-10, 2026-01",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Annual benefit adjustment each October and January changes in income; same in FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "A few counties fall much faster than the state",
+  "from": [
+   "f6",
+   "o9"
+  ],
+  "class": "ordinary",
+  "units": "Tippah, Forrest, Smith, Lamar, Scott, Yalobusha",
+  "months": "2024-12 to 2026-08",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Gradual falls over 20 months with no step; nothing suggests a misprint.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Small counties move against the state for a month or two",
+  "from": [
+   "f7"
+  ],
+  "class": "ordinary",
+  "units": "Scott, Choctaw",
+  "months": "2025-07 to 2025-09, 2026-04, 2026-07, 2026-08",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Changes of 5 to 8 percent in counties of 300 to 1,200 cases.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household count in the report",
+  "from": [
+   "f8",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel publishes no such measure for Mississippi; it carries households, persons and benefits_usd (docs/sources/ms.md, Coverage).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Last row is the state total; some rows combine offices",
+  "from": [
+   "f9",
+   "o7",
+   "o12"
+  ],
+  "class": "known",
+  "units": "ms:state; Bolivar, Chickasaw, Hinds, Madison, Monroe, Sunflower",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"`SO STATE OFFICE` is the statewide total, not a separate unit\" (docs/sources/ms.md:61); combined office codes at ms.md:23 and \"single-county units\" at ms.md:63; flag state_total.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Run dates, no revisions; December 2025 was run on January 8",
+  "from": [
+   "f10",
+   "o11"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all; 2025-12",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"The run date in the header ... is the 2nd of the following month\" (docs/sources/ms.md:39). Missing: December 2025 was run 01/08/2026 (printed on both pages of the PDF), with no visible effect: that month's ratio to FNA is 1.0053, in the usual range.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

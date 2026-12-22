@@ -1,0 +1,195 @@
+[
+ {
+  "item": "Foxborough and Wrentham, two Norfolk County towns, are coded COUNTY=BRISTOL in every workbook, so Bristol is too high and Norfolk too low by their caseload",
+  "from": [
+   "f8",
+   "o5"
+  ],
+  "class": "new_fault",
+  "units": "Norfolk (ma:25021), Bristol (ma:25005)",
+  "months": "2023-01 to 2026-09 (all 45)",
+  "measures": "households, persons",
+  "panel_value": "2025-07: Norfolk 69,190 persons and 44,296 households; Bristol 118,786 and 71,793; flag omits_withheld only. 2025-06: Norfolk 69,502 / 44,400, Bristol 118,893 / 71,866. 2025-08: Norfolk 68,619 / 44,032, Bristol 118,648 / 71,682.",
+  "source_check": "data/raw/ma/2026-12-04/2025-07_DTA_ZIPCODE_Report_JUL_2025.xlsx, sheet 'Reported Month Caseload Data ', SNAP rows with COUNTY=BRISTOL: FOXBOROUGH 02035 ACTIVE 958 cases / 1,595 clients, CLOSED 24 / 48; WRENTHAM 02093 ACTIVE 480 / 744, CLOSED 17 / 28; WRENTHAM 02070 ACTIVE blank. The same COUNTY in all 45 files.",
+  "why": "Every other town in the files is under its own county (all 335 town names compared with the 14 counties from general knowledge); only these two are not. ma.md:127-128 says each row takes its ZIP's county, names three other odd rows, and says 'Which Massachusetts ZIP codes cross county lines was not checked'; nothing names Foxborough or Wrentham. Repo support that neither is a Bristol town: docs/abawd/waiver_facts.yaml (ma-fy2024) records that FNA's letter lists 'all 20 of Bristol County's towns ... counted against the Census town list', and a text search of the archived letter finds neither town. Simplest explanation is a wrong entry in DTA's ZIP-to-county lookup; the alternative, that DTA uses 'county' for a service catchment (County Summary's title says 'differentiated by County Catchments'), would not make the county figure right for a FIPS code. That the towns are in Norfolk County is general knowledge plus this indirect support; no Census town list for Massachusetts is in the archive. f8 also lists three towns whose rows sit in two counties; those are known (see the other item).",
+  "size": "July 2025: 1,479 households and 2,415 persons. Moving them raises Norfolk 3.3% on households and 3.5% on persons (3.1-3.5% and 3.4-3.7% over the 45 months) and lowers Bristol about 2.1% and 2.0%. State total unchanged; trends almost unchanged.",
+  "suggest": "note (then decide between a flag and a parser fix that moves ZIPs 02035, 02070 and 02093 to Norfolk as `derived`)"
+ },
+ {
+  "item": "Blank small cells make every county sum a floor, most of all in Nantucket and Dukes, and the sum steps as rows cross the threshold",
+  "from": [
+   "f1",
+   "o3",
+   "o4"
+  ],
+  "class": "known_in_part",
+  "units": "all counties; Nantucket and Dukes most",
+  "months": "2023-01 to 2026-09",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Known: ma.md:28-49 ('Every county value carries `omits_withheld`') and the statewide size, '0.17 to 0.27 percent of the households summed'; methods.md:583-591. Missing: the size in small counties. At the box's average of about 4.4 a blank cell the shortfall in households averages about 4.4% in Nantucket (3 to 7%), 2.8% in Dukes, 1.4% in Franklin and 1.1% in Barnstable, against 0.06% in Suffolk, and in Nantucket the blank cells could hold up to 7 to 16%. Also missing: no CLOSED case count is printed at all for Dukes in 25 of 45 months and Nantucket in 20, so a printed CLOSED row (Nantucket May 2024, 19 cases beside 280 active) steps the county 6% with no change in caseload.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "The totals add CLOSED rows to ACTIVE ones, and the closed share varies, peaking in December 2025",
+  "from": [
+   "f3",
+   "f5",
+   "o6"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2023-01 to 2026-09",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ma.md:165: 'CLOSED is 1.7 percent (February 2023) to 5.9 percent (December 2025) of the summed households'; methods.md:597-610: 'The panel takes the report's active and closed cases together' and 'December 2025 has the most closed cases and the highest ratio'. The steady fall from October 2025 is real and even across counties. The Dukes and Nantucket point in f3 is carried in the suppression item.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The summary sheets are pivots left on all programs, on EAEDC (July 2024) or on TAFDC (May 2025)",
+  "from": [
+   "f2",
+   "o1",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all counties",
+  "months": "2023-01 to 2024-04; 2024-07; 2025-05",
+  "measures": "none (not read)",
+  "panel_value": "",
+  "source_check": "",
+  "why": "parse/ma.py:9-12: 'the county summary shows all three programs together in some months, EAEDC alone in July 2024 and TAFDC alone in May 2025, under the same title. None of them is read.' Also ma.md:157-162. The panel sums the SNAP rows.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The blanking threshold falls from 12 to 11 in June 2023",
+  "from": [
+   "f4",
+   "o10"
+  ],
+  "class": "known",
+  "units": "small ZIP rows in every county",
+  "months": "2023-06",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ma.md:167 ('every copy says \"fewer than 12\" in 2023-01 to 2023-05 and \"fewer than 11\" in 2023-06 to 2026-09'), ma.md:172 (June's Metadata sheet still says 12), ma.md:60-63 (no step found at June 2023); words.py:360 tells the reader.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "One copy of the Suppressed Counts box is stale in April 2024 and August 2025",
+  "from": [
+   "f7",
+   "o9"
+  ],
+  "class": "known",
+  "units": "ma:suppressed",
+  "months": "2023-01, 2024-04, 2025-08",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ma.md:171: 'In two months one copy still holds the month before'. The parser reads the raw sheet's copy and requires most copies to agree. The mistyped EAEDC figure of January 2023 is not a SNAP line.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Three towns' ZIP codes sit in another county from the rest of the town (Cambridge 02163, Westport 02381, Nantucket 02552)",
+  "from": [
+   "o11"
+  ],
+  "class": "known",
+  "units": "Suffolk, Plymouth, Dukes",
+  "months": "all",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ma.md:128: 'a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK ...; WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Stale or mistyped month labels and cover dates",
+  "from": [
+   "f6",
+   "f10",
+   "o7",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "whole file",
+  "months": "2024-09 to 2026-07, various",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Dashboard titles and cover text are not read. The parser requires CYCLE_MONTH in every row to be the file's month (parse/ma.py:294), and both readers confirm that it is.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Short-lived surges in Bourne 02542 (2023-07 to 2023-12) and Norfolk 02056 (2024-07 to 2025-05); ZIP rows come and go",
+  "from": [
+   "f9",
+   "o13"
+  ],
+  "class": "ordinary",
+  "units": "Barnstable, Norfolk",
+  "months": "2023-06 to 2025-08",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Opened: 02542 ACTIVE clients 16, 45, 226, 245, 261, 264, 255, 187, 51 over 2023-05 to 2024-01, with cases moving in step. A temporary population is the simplest reading. Each is under about 1.2% of its county, and rows absent for having no count are recorded at ma.md:167.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Only 335 of the 351 towns appear by name",
+  "from": [
+   "o14"
+  ],
+  "class": "ordinary",
+  "units": "small towns, chiefly Berkshire",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Rows are by ZIP code, so a town with no ZIP of its own is counted under a neighbor's. The county sums do not depend on town names.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Maynard is misspelled JuneNARD, JulyNARD and AugustNARD on the town summary",
+  "from": [
+   "o12"
+  ],
+  "class": "not_in_panel",
+  "units": "Maynard",
+  "months": "2024-06 to 2025-08",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The City-Town Summary is not read; the reader found the detail rows correct.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "ZIP codes moved between DTA local offices in January 2025",
+  "from": [
+   "o15"
+  ],
+  "class": "not_in_panel",
+  "units": "DTA offices",
+  "months": "2025-01",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel does not carry the local office; county sums are unaffected.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

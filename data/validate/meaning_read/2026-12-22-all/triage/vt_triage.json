@@ -1,0 +1,175 @@
+[
+ {
+  "item": "Most months missing",
+  "from": [
+   "f1",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "25 of 43 months from 2023-04 to 2026-10",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/vt.md:13 '25 of the 43 months from April 2023 to October 2026 are in no archived copy'; null with not_reported.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Fall of 2.7 percent in every named county in March 2026",
+  "from": [
+   "f2",
+   "o4"
+  ],
+  "class": "ordinary",
+  "units": "all 14 counties",
+  "months": "2026-03",
+  "measures": "households persons benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA has the same fall, to the person (61,039 to 59,305), and it does not reverse. Dollars fall with people (-3.3 percent), so nothing suggests a change in the count; adults fall more than children, as a work-rule loss would. The cause is not stated by DCF.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars step up in October 2026",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "ordinary",
+  "units": "all counties",
+  "months": "2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The yearly cost-of-living adjustment.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Publisher says the figures are not reconciled with accounting totals",
+  "from": [
+   "f4",
+   "o6"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/vt.md:60 quotes the footer and :143 compares the figures with FNA's. vt.md says each month has one copy today.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Unknown County is a small, erratic residual row",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "known",
+  "units": "vt:unknown",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/vt.md:17 'which names no county (county_fips null; 65 to 113 households and 89 to 220 persons in the 18 copies)' and :122.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Files do not say whether counts are point-in-time or for the month",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "all",
+  "measures": "households persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "True, but persons equal FNA's participation count in all 17 months compared (vt.md In brief), so no user is misled.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Allotments Percentage is rounded",
+  "from": [
+   "f7",
+   "o8"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "Allotments Percentage",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/vt.md:17 'the Allotments Percentage column is not read'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Near-repeats in Lamoille and Essex",
+  "from": [
+   "f8",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "Lamoille, Essex Counties",
+  "months": "2026-05 to 2026-06; 2026-08 to 2026-09",
+  "measures": "persons persons_children benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The other columns change; coincidence at this size.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "File names do not give the data month",
+  "from": [
+   "f9",
+   "o7"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "dating",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/vt.md:66 'All months below were read from the title line' and :162 'Never use upload or capture dates as the month'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household count",
+  "from": [
+   "o1"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": "",
+  "source_check": "",
+  "why": "households_first_time is not a panel measure for this state; the panel's households are not presented as first-time households.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Children column moves sharply in small counties",
+  "from": [
+   "o9"
+  ],
+  "class": "ordinary",
+  "units": "Essex, Grand Isle Counties",
+  "months": "various",
+  "measures": "persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Small numbers.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

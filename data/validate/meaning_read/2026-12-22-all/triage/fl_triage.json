@@ -1,0 +1,240 @@
+[
+ {
+  "item": "St. Lucie's February 2026 applications",
+  "from": [
+   "f4",
+   "o16"
+  ],
+  "class": "new_fault",
+  "units": "St. Lucie",
+  "months": "2026-02",
+  "measures": "applications",
+  "panel_value": "2025-12 to 2026-04: 3,423 / 3,021 / 7,564 / 2,669 / 2,743. No flags.",
+  "source_check": "data/raw/fl/2026-12-22/57226.xlsx, sheet Data, RFAs Received block, OI760 = 7564 (OH760 = 3021, OJ760 = 2669).",
+  "why": "One value 2.7 times the mean of its neighbors in a month when the state total fell 12%, with no change in households. Simplest explanation is a typed first digit: 2,564 falls between January's 3,021 and March's 2,669. A one-month backlog entry is the other possibility. The State row is a sum formula, so it carries the value and cannot test it. The value is unchanged between the 2026-10-07 and 2026-12-22 workbooks.",
+  "size": "County about +5,000 applications (+166%); state about +3.3% (156,195 printed).",
+  "suggest": "note"
+ },
+ {
+  "item": "One-month issuance spikes in storm months, unflagged",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "new_fact",
+  "units": "2023-09: 13 or so Big Bend counties; 2024-08: about 10; 2024-10: about 30; 2024-05: Leon; 2026-10: Escambia, Santa Rosa and neighbors",
+  "months": "2023-09, 2024-05, 2024-08, 2024-10, 2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "fl:state 2024-09/10/11: 572,734,930 / 738,681,614 / 583,996,866. Hillsborough 44,401,046 / 82,126,168 / 46,036,646. Taylor 2023-09 1,686,583, twice its neighbors. Escambia 2026-09/10/11: 6,109,164 / 8,814,326 / 6,009,272. No flags in 2023-09 or 2024-10.",
+  "source_check": "data/raw/fl/2026-12-22/57226.xlsx, sheet Data, Food Assistance Issuance: Hillsborough NR633, NS633, NT633; Taylor NF666; Leon NN641 = 8475336; Escambia OQ621 = 8814326; Santa Rosa OQ661 = 2538010.",
+  "why": "Dollars double in some counties for one month with caseload flat. The timing fits supplements or replacements after storms (August and September 2023, August 2024, September and October 2024); the workbook labels none of them, and October 2026 has no cause I can check. FNA's October 2024 figure holds the same money (ratio 1.004), so it is real issuance. disaster_period is set only on November and December 2024 (parse/fl.py MONTH_FLAGS), so the month with the largest effect on Florida's dollars has no flag and docs/sources/fl.md does not mention it.",
+  "size": "Against the mean of the months either side. October 2024: state +28%, 27 counties +50 to +109%. September 2023: 10 counties +50 to +100%, state -0.7%.",
+  "suggest": "note"
+ },
+ {
+  "item": "A second round of lasting county steps, November and December 2024",
+  "from": [
+   "f3",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "Lake, Flagler, Jefferson (up); Sumter, St. Johns, Collier (down)",
+  "months": "2024-11, 2024-12",
+  "measures": "households, persons, persons_adults, persons_children, persons_fa_only, benefits_usd",
+  "panel_value": "Persons 2024-11/12: Lake 47,682 / 55,121; Flagler 11,987 / 13,583; Jefferson 3,004 / 3,524; Sumter 8,554 / 6,906; Collier 24,056 / 21,989; St. Johns 12,753 (October) / 11,388 / 9,864. Flags disaster_period and fns_gap (every county). Levels hold to March 2025 and beyond.",
+  "source_check": "data/raw/fl/2026-12-22/57226.xlsx, sheet Data, Food Assistance Households: Lake NT439 = 24462, NU439 = 28572; Sumter NT464 = 4432, NU464 = 3629; St. Johns NS459 = 6610, NU459 = 5200; Flagler NU422 = 7017; Jefferson NU437 = 1900.",
+  "why": "docs/sources/fl.md:209-215 and docs/methods.md:439-442 record the same kind of step for nine counties in October and November 2023 and say nothing of this one. (o5's 2018 and 2022 months are before the panel starts; its 2023 months are the recorded ones.) Neighbors move in opposite directions and hold, so reassignment of cases between county codes is the simplest reading; the file says nothing. These months carry disaster_period, which would lead a reader to blame the hurricanes.",
+  "size": "Lake +16%, Jefferson +17%, Flagler +13%, Sumter -19%, St. Johns -23% over two months, Collier -9%; state -0.7%.",
+  "suggest": "note"
+ },
+ {
+  "item": "County steps in October and November 2023",
+  "from": [
+   "f2"
+  ],
+  "class": "known",
+  "units": "Gilchrist, Levy, Columbia, Alachua, Jefferson, Citrus, Hernando, Baker, Lafayette",
+  "months": "2023-10, 2023-11",
+  "measures": "all caseload",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:209-215 'Nine counties' counts step in October or November 2023 and stay at the new level, with no flag'; docs/methods.md:439-442.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Emergency allotments ended in August 2021, before the panel's Florida series",
+  "from": [
+   "f6",
+   "o7"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2020-04 to 2021-08",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:167-169 says Florida's series holds no allotments; docs/sources/fl.md:87-89 quotes both workbook notes.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Adults plus children do not equal clients in some counties",
+  "from": [
+   "f10",
+   "o21"
+  ],
+  "class": "known_in_part",
+  "units": "2 to 24 counties a month",
+  "months": "2023-01 on",
+  "measures": "persons, persons_adults, persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:160-163 'exceed Clients by 1 to 25 persons', measured to August 2026. Missing: the workbook of 2026-12-22 exceeds that range in November 2026 (Volusia 53, St. Lucie 50; checked in the panel). Trivial in size. o21's 2003 months are before the panel.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "State children cell for July 2024 is #REF!",
+  "from": [
+   "f11",
+   "o8"
+  ],
+  "class": "known",
+  "units": "fl:state",
+  "months": "2024-07",
+  "measures": "persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:146-150; null with not_reported. County values stand.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Code 99 in RFAs Received",
+  "from": [
+   "f12",
+   "o17"
+  ],
+  "class": "known",
+  "units": "fl:99; fl:state",
+  "months": "2023-07, 2025-04, 2025-06 in the panel",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:45-46 and 150-152; docs/site/state-notes.yaml, fl, source.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide surges in applications",
+  "from": [
+   "f13",
+   "o22"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-12, 2025-12, 2026-11",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:78-80 'it rises in November and December of every year from 2023'; not limited to food assistance (:54-56).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Adults, children and 'Only' clients are undefined",
+  "from": [
+   "f15"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_adults, persons_children, persons_fa_only",
+  "panel_value": "",
+  "source_check": "",
+  "why": "site/dictionary.py:155, 171 'undefined in Arizona, Florida, ...' and :212; docs/sources/fl.md:18-19.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Issuance with cents; two mistyped Lookup labels",
+  "from": [
+   "f18"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "various",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/fl.md:157 'cents rounded half up'. The Lookup month list is not read.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Steady statewide decline since mid-2025",
+  "from": [
+   "f19"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-06 to 2026-11",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Real movement that the page shows.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Anomalies before January 2023",
+  "from": [
+   "f1",
+   "f7",
+   "f8",
+   "f9",
+   "f16",
+   "f17",
+   "o1",
+   "o2",
+   "o3",
+   "o4",
+   "o9",
+   "o10",
+   "o11",
+   "o12",
+   "o13",
+   "o14",
+   "o15",
+   "o18",
+   "o19",
+   "o20",
+   "o23"
+  ],
+  "class": "not_in_panel",
+  "units": "various",
+  "months": "1993 to 2022-12",
+  "measures": "various",
+  "panel_value": "",
+  "source_check": "",
+  "why": "parse/fl.py FIRST_MONTH = '2023-01'. Includes Okeechobee and Highlands (2022-12), the repeated September 2018, and the January and February 2019 issuance.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Region membership changes in 2013",
+  "from": [
+   "f14"
+  ],
+  "class": "not_in_panel",
+  "units": "region rows",
+  "months": "2013-02",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Region and circuit rows are never emitted.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

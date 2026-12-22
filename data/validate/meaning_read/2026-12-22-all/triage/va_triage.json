@@ -1,0 +1,208 @@
+[
+ {
+  "item": "Issuance 61 to 81 percent high in eight southwestern counties in November 2024, and 5 to 31 percent high in about ten localities in October",
+  "from": [
+   "f2",
+   "o3",
+   "o4"
+  ],
+  "class": "new_fact",
+  "units": "November: Carroll, Grayson, Scott, Smyth, Tazewell, Washington, Wise, Wythe Counties. October: Grayson, Scott, Carroll, Smyth, Tazewell, Wise, Russell, Bland, Buchanan, Craig Counties and Galax City",
+  "months": "2024-10, 2024-11",
+  "measures": "benefits_usd",
+  "panel_value": "Grayson 386,766 / 506,483 / 700,395 / 387,137; Tazewell 1,127,726 / 1,251,136 / 1,990,013 / 1,116,671; Washington 1,183,041 / 1,258,117 / 1,918,586 / 1,196,161 (Sep / Oct / Nov / Dec 2024); no flags",
+  "source_check": "va/2026-10-29/2024-11_Nov_2024_Participation_Report.xls Sheet1 rows 123, 133, 134, ISSUANCE (TOTAL): 700395, 1990013, 1918586; 2024-09, 2024-10 and 2024-12 files opened too; Galax City row 121 in October 321560",
+  "why": "Households and persons are flat, and both PA and NPA dollars rise. The simplest reading is replacement or disaster benefits after Hurricane Helene; it was not checked against a source. The state moves only 1 percent, so the statewide checks cannot see it. va.md, the methods page and the flags do not mention it (disaster_period is used for Florida and Georgia only).",
+  "size": "+61 to +81 percent for the eight counties in November; about $4.8 million, 3.1 percent of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "One-month rise in public-assistance issuance in March 2025, largest in Northern Virginia",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "new_fact",
+  "units": "91 localities; Fairfax County, Arlington, Loudoun, Fairfax City and Falls Church City most",
+  "months": "2025-03",
+  "measures": "benefits_usd",
+  "panel_value": "Fairfax County 9,762,702 / 10,371,556 / 9,769,144 (Feb / Mar / Apr 2025); Statewide 146,842,350 / 150,339,551 / 146,323,579; no flags",
+  "source_check": "va/2026-10-29/2025-03_Mar_2025_Participation_Report.xls Sheet1 row 62: PA 1881569, NPA 8489987, TOTAL 10371556; row 154 PA 19635262",
+  "why": "ISSUANCE (PA) rises 19 percent statewide and 47 percent in Fairfax County while PA persons are flat (106,684 / 106,381 / 105,924); NPA does not move. A one-time payment to public-assistance cases is the likely reading, cause unknown. FNA's dollars rise with it. The panel carries only the total, where the effect is small.",
+  "size": "+6 percent for Fairfax County; +2.6 percent for the state",
+  "suggest": "note"
+ },
+ {
+  "item": "August 2026 issuance about three times the months beside it",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all 132 localities",
+  "months": "2026-08",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Null with source_defect. docs/sources/va.md:46-57 'prints issuance at 2.2 to 3.6 times July's in every locality'; va.py ISSUANCE_DEFECT.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November and December 2025 files: other layout, late run dates, no month line, Statewide NPA $100,000,000 short",
+  "from": [
+   "f3",
+   "o2",
+   "o7"
+  ],
+  "class": "known",
+  "units": "Statewide; all",
+  "months": "2025-11, 2025-12",
+  "measures": "ISSUANCE (NPA), which the panel does not carry",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/va.md:242-252 'a different build (run late, after the shutdown months)' and 'exactly $100,000,000 below'; va.py STATEWIDE_NPA_SHORT and NO_MONTH_LINE.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "January and February 2023 dollars include emergency allotments",
+  "from": [
+   "f4",
+   "o5"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:159-161 'the fall comes between February and March 2023 in Maryland, Michigan, New York, Pennsylvania, Virginia and Wisconsin'; site/dictionary.py:200.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Caseload steps down from December 2025, unevenly",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "Statewide and most localities",
+  "months": "2025-12 on",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "FNA's count falls over the same months, and the fall continues in files run on the ordinary schedule in 2026, so the late run date does not explain it.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Multi FIPS, region and Statewide rows repeat the localities",
+  "from": [
+   "f7",
+   "o9"
+  ],
+  "class": "known",
+  "units": "nine Multi FIPS rows, five regions, Statewide",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/va.md:148 'They are memo rows, not extra units'; the parser skips them.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Smaller issuance moves in December 2024, October 2023, January 2025 and October 2026",
+  "from": [
+   "f8"
+  ],
+  "class": "ordinary",
+  "units": "Richmond City, Prince William County; Statewide",
+  "months": "various",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "October steps are the cost-of-living adjustment. December 2024 is 6 to 9 percent in a few localities, with households up 1 to 2 percent, and FNA moves with the state.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Month line carries no year; files are run on the 2nd",
+  "from": [
+   "f9",
+   "o11"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "dating",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/va.md:100 'The month is usually printed alone' and :208-210; the parser checks the file name, the month and the run date together. va.md:214-216 finds no month revised after posting.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Some issuance cells carry cents",
+  "from": [
+   "f10",
+   "o12"
+  ],
+  "class": "known",
+  "units": "Chesapeake City, Newport News City, Norfolk City and others",
+  "months": "various",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Flag cents_rounded; docs/sources/va.md:295-297.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "December 2026 not on file",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2026-12",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The month has not ended; the source is otherwise complete, as va.md says.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Richmond County printed under Warsaw; counties and cities sharing a name; PA and NPA undefined",
+  "from": [
+   "f12",
+   "o10"
+  ],
+  "class": "known",
+  "units": "Richmond, Fairfax, Franklin, Roanoke",
+  "months": "all",
+  "measures": "names",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/va.md:140 (Warsaw) and :157 'The workbook does not define them'; docs/site/design.md:344 on the shared names. Units are keyed on FIPS.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Salem City has no row",
+  "from": [
+   "o8"
+  ],
+  "class": "known",
+  "units": "Salem City (51775); Roanoke County",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/va.md:127 'Salem city (51775) has no row; Roanoke County carries it'; docs/methods.md Virginia paragraph.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

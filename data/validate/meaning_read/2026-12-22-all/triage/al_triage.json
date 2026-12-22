@@ -1,0 +1,175 @@
+[
+ {
+  "item": "The dictionary defines Alabama's public-assistance split as cash assistance, which the report's own tables contradict",
+  "from": [
+   "f4",
+   "o5"
+  ],
+  "class": "new_fault",
+  "units": "all 67 counties, al:aesap, al:state",
+  "months": "2023-01 to 2026-07",
+  "measures": "persons_pa, persons_non_pa",
+  "panel_value": "al:state persons_pa 101,160 in 2024-05, flag state_total only; al:aesap 33,183, no flags. The level is similar in every month (104,158 in 2023-01, 93,683 in 2026-07).",
+  "source_check": "data/raw/al/2026-12-02/2024-05_STAT0524.pdf: Table 19 (PDF p. 39) 'TOTAL 374,697 101,160 648,547 749,707'; Table 6 Family Assistance (p. 13) 'Total 2/ 5,713 13,164 10,560'; footnote 1/ 'Public Assistance - 18.21%' of households. By county, Baldwin has 1,293 public-assistance recipients in Table 19 against 183 Family Assistance recipients in Table 6.",
+  "why": "src/snap_panel/site/dictionary.py:213 says persons_pa is 'Recipients in households that also receive public (cash) assistance.' Table 19 does not define the column, and the same report counts about one cash-aid recipient for every seven or eight persons_pa. docs/sources/al.md:57 keeps the split without a definition. Simplest explanation: households whose members receive SSI are counted as public assistance, as New York's label does (docs/sources/ny.md:34-39); that is an inference, supported by AESAP, an elderly project, holding 33,183 of the 101,160. Another reading is that some non-cash TANF-funded service confers the label. The printed counts are not in doubt; the published meaning is.",
+  "size": "About 88,000 of the state's 101,160 persons_pa in May 2024 (87%) are not Family Assistance recipients.",
+  "suggest": "note"
+ },
+ {
+  "item": "AESAP row belongs to no county, so county rows are short",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "67 counties; al:aesap",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/al.md:19 'the 67 counties alone are 27 percent short of the state's households and 14 percent short of its persons'; docs/methods.md:80-82 and 313-318.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "May 2026 shift between AESAP and the counties",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "known",
+  "units": "67 counties; al:aesap",
+  "months": "2026-05",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/al.md:25 'May 2026 is a `series_break` on the 67 counties and AESAP'; panel.py:50 SERIES_BREAKS; docs/methods.md:318-325.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "AESAP grows while the counties shrink, so county trends overstate the state's decline",
+  "from": [
+   "o3"
+  ],
+  "class": "known_in_part",
+  "units": "67 counties; al:aesap",
+  "months": "2023-01 to 2025-11",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The note gives AESAP's share for July 2025 only (docs/sources/al.md:18-20). Missing: the share rises from 23.2% of households (91,115) in 2023-01 to 27.5% (97,651) in 2025-11, so county rows fall 14.8% (301,611 to 257,044) where the state falls 9.7% (392,726 to 354,695). Whether county cases moved into AESAP is not shown by the report.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "End of emergency allotments in March 2023",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01 to 2023-03",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:149-165 'Alabama's dollars fall in March 2023 and FNA's in April, so Alabama's March 2023 carries `fns_benefits_diverge`'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Single-month statewide step-downs (October 2023, November 2025, March and April 2026)",
+  "from": [
+   "f5",
+   "o6"
+  ],
+  "class": "known_in_part",
+  "units": "counties",
+  "months": "2023-10, 2025-11, 2026-03, 2026-04",
+  "measures": "households, persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/al.md:37-39 names the October 2023 (-2.46% households) and November 2025 (-2.10% persons) falls as the next largest after May 2026. Not said: in October 2023 AESAP rose 0.8% while counties fell 3.5%. Real, broad movement with the state equal to FNA; no fault.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Benefits per recipient are high October to December and fall in January",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "al:state, al:aesap, Mobile",
+  "months": "each January",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Fits the October federal adjustment and the January Social Security cost-of-living increase lowering benefits for elderly households. Not a source fault.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Wilcox dollars up for one month",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "ordinary",
+  "units": "Wilcox",
+  "months": "2023-06",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Opened 2023-06_STAT0623.pdf p. 36: 'Wilcox 1,711 566 3,004 3,570 764,282.00', as in the panel. It is 9.5% above its neighbors per person, the largest such departure in the state, but the next largest is 7.6%, and the counties sum to TOTAL. A 0 misprinted as 6 (704,282) would fit; so would a one-off issuance. Nothing shows which.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Table 19 crosses pages and has a garbled text layer in some files",
+  "from": [
+   "f8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01, 2023-05 to 2023-07",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/al.md:72-73 'Table 19 does not keep to its own pages'; parse/al.py docstring handles each case.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "PDFs re-uploaded in April 2026, two with a -2 suffix",
+  "from": [
+   "f9",
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01 to 2025-07",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/al.md:114 'Old files were re-uploaded in April 2026 ... Whether the contents changed in the re-upload is unknown'; :115 on the late-2024 duplicates.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Repeated figures in Tallapoosa and Perry",
+  "from": [
+   "f10",
+   "o8"
+  ],
+  "class": "ordinary",
+  "units": "Tallapoosa; Perry",
+  "months": "2023-05 and 2024-09; 2025-02 and 2025-03",
+  "measures": "benefits_usd; persons, persons_pa, persons_non_pa",
+  "panel_value": "",
+  "source_check": "",
+  "why": "One dollar amount equal 16 months apart, and one month of equal persons with different households and dollars. Coincidence in small counts; every other column differs.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

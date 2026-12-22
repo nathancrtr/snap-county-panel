@@ -1,0 +1,223 @@
+[
+ {
+  "item": "Gila's adults and children, with its dollars, go wrong for one month and return, twice",
+  "from": [
+   "f4",
+   "o1",
+   "o2"
+  ],
+  "class": "new_fault",
+  "units": "Gila",
+  "months": "2024-08, 2026-05",
+  "measures": "persons_adults, persons_children, benefits_usd",
+  "panel_value": "2024-07/08/09: adults 6,486 / 7,108 / 6,465; children 4,032 / 3,193 / 3,997; benefits 1,891,944 / 1,754,952 / 1,888,664. 2026-04/05/06: adults 3,518 / 4,120 / 3,533; children 1,985 / 1,550 / 2,034; benefits 946,292 / 878,173 / 949,926. No flags on any of these cells. Child share 38.3 / 31.0 / 38.2% and 36.1 / 27.3 / 36.5%.",
+  "source_check": "data/raw/az/2026-10-13/dbme-statistical_bulletin-08-2024.pdf p. 6: 'Central Gila 5,288 10,301 7,108 3,193 $1,754,952 $331.87 $170.37'. dbme-statistical_bulletin-5-2026.pdf p. 5: 'Central Gila 3,040 5,670 4,120 1,550 $878,173 $288.87 $154.88'. The panel reads both correctly.",
+  "why": "About 800 (2024-08) and 460 (2026-05) children leave and about 630 and 590 adults appear for one month, while persons and households stay on trend. These are the two largest one-month departures in child share of any Arizona county in 47 months. Simplest explanation: DES classed children as adults that month, or the row was cut on another basis; the 7 to 8% dollar dip suggests the row was a different extract rather than only a mislabeled column. No arithmetic check in the file can show it, because adults plus children still equal persons and the rows sum to the Central and Grand totals.",
+  "size": "Gila children -20% and -23%, adults +10% and +17%, dollars -7%. State children -0.2 to -0.3%, dollars under 0.1%.",
+  "suggest": "note"
+ },
+ {
+  "item": "Gila's August and September 2025 rows are out of line in every column",
+  "from": [
+   "f3",
+   "o3"
+  ],
+  "class": "new_fault",
+  "units": "Gila",
+  "months": "2025-08, 2025-09",
+  "measures": "households, persons, persons_adults, persons_children, benefits_usd",
+  "panel_value": "2025-07/08/09/10: households 5,294 / 5,019 / 5,423 / 4,658; persons 10,311 / 9,445 / 10,985 / 8,717; adults 6,410 / 6,315 / 7,359 / 5,560; children 3,901 / 3,130 / 3,626 / 3,157; benefits 1,857,425 / 1,675,136 / 1,925,720 / 1,635,645. Flag fns_gap on July and August persons and households (every county carries it); none in September and October.",
+  "source_check": "dbme-statistical_bulletin-08-2025.pdf p. 6: 'Central Gila 5,019 9,445 6,315 3,130 $1,675,136'; dbme-statistical_bulletin-09-2025.pdf p. 6: 'Central Gila 5,423 10,985 7,359 3,626 $1,925,720'.",
+  "why": "August is low and September high while the other 14 counties all fall smoothly in September. The average of the two months sits near the July to October path, which fits some of August's cases being counted in September; children stay low in both, so that is not the whole story. It follows the July 2025 baseline directly, so a first change from the baseline for Gila is misleading.",
+  "size": "Gila persons -11% and +21% against the mean of the months either side; state persons about -0.1% and +0.2%.",
+  "suggest": "note"
+ },
+ {
+  "item": "The decline reaches Maricopa in November 2025 and most other counties in February 2026",
+  "from": [
+   "f1",
+   "o6"
+  ],
+  "class": "new_fact",
+  "units": "Maricopa against the other 14 counties",
+  "months": "2025-11 and 2026-02",
+  "measures": "households, persons, persons_adults, benefits_usd",
+  "panel_value": "Households 2025-10/11: Maricopa 203,334 / 163,295 (-19.7%), the other 14 together -6.6%. 2026-01/02: Maricopa 132,573 / 126,028 (-4.9%), Mohave 15,285 / 12,521 (-18.1%), Pima 52,410 / 43,124 (-17.7%), others together -14.8%. shutdown_nov2025 on November rows, otherwise fns_gap where the state carries it.",
+  "source_check": "SNAP Detail pages of the November 2025 and February 2026 bulletins; the SNAP Summary pages (p. 3 of each) print no explanation.",
+  "why": "docs/sources/az.md:226-227 calls the fall 'the same roughly uniform pattern' and nothing records the timing. The panel's own waiver table offers the simplest explanation, unconfirmed: the FY2025 ABAWD waiver covered every county except Maricopa and expired 2025-09-30 (docs/abawd/waiver_facts.yaml, az-fy2025), and three countable months from November end at February. The drop is in adults. Other explanations: a processing change rolled out by office. Comparisons across counties between these months mislead.",
+  "size": "About 14,700 of Maricopa's households below the mean of October and December; Maricopa's share of the state's households 50.6% in October, 46.3% in January, 49.0% in February.",
+  "suggest": "note"
+ },
+ {
+  "item": "The bulletin's own dating rule: counted by benefit month, not by the month paid",
+  "from": [
+   "f8",
+   "o9"
+  ],
+  "class": "new_fact",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "No value affected.",
+  "source_check": "dbme-statistical_bulletin-10-2023.pdf p. 3: '*Includes prior month totals. (2/19 SNAP benefits paid out in 1/19 are included in 2/19 numbers.)'",
+  "why": "The footnote on the SNAP Summary states that benefits paid early are counted in the month they are for. docs/sources/az.md does not record it, and '*Includes prior month totals' beside it could be read as mixing months. June and July 2026 reword it as referring to the comparison columns. The example is from the 2019 shutdown and is dropped from November 2025.",
+  "size": "None.",
+  "suggest": "note"
+ },
+ {
+  "item": "Statewide fall by half from August 2025 to April 2026, unexplained",
+  "from": [
+   "f2",
+   "o5"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-08 to 2026-04",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/az.md:14-20 'Both series bottom in April 2026 and rise ... Cause unconfirmed'; docs/methods.md:331-342.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "SNAP and TANF detail pages move; May 2025 text layer lacks spaces",
+  "from": [
+   "f5",
+   "o14"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-05, 2026-02 to 2026-09",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/az.md:108-110 'Locate the page by the \"SNAPDetail\" heading, not by page number'; parse/az.py:3-9 accepts the spaceless form.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No emergency allotments in the Arizona series",
+  "from": [
+   "f6",
+   "o8"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2023-01 to 2023-03",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:167-169 'Arizona's, Florida's, Missouri's and Tennessee's series ... start in January 2023, after FNA's figure for each had already fallen, so they hold no allotments'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "P-EBT, Summer EBT and skimming replacements against Total Issuance",
+  "from": [
+   "f7",
+   "o12"
+  ],
+  "class": "known_in_part",
+  "units": "az:state",
+  "months": "2023-06 to 2025-05",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The P-EBT and S-EBT exclusion is recorded (docs/sources/az.md:69-74, 118). Missing: the bulletins report replacement of skimmed benefits separately (577 claims, $239,139 in October 2023) and do not say whether Total Issuance includes them. At about 0.15% of the month's issuance it cannot mislead much.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "P-EBT and S-EBT families counted only if also on SNAP",
+  "from": [
+   "o10"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "households, persons, persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/az.md:70-73 'the footnote does not say a family with Summer EBT and no SNAP is counted'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Greenlee swings by 10 to 20% in a month",
+  "from": [
+   "f9",
+   "o11"
+  ],
+  "class": "ordinary",
+  "units": "Greenlee",
+  "months": "2023-08, 2026-08, 2026-10",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "About 200 households; small-county noise.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Two earlier small steps in Maricopa",
+  "from": [
+   "o7"
+  ],
+  "class": "ordinary",
+  "units": "Maricopa",
+  "months": "2024-01, 2025-04",
+  "measures": "households, persons_adults",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Falls of 2.9% and 2.1%, within real movement; no arithmetic suggests a fault.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "SNAP Summary chart skips a month in March 2025",
+  "from": [
+   "f10",
+   "o13"
+  ],
+  "class": "not_in_panel",
+  "units": "az:state",
+  "months": "2025-03",
+  "measures": "chart labels",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The parser reads the SNAP Detail table only.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time-household measure",
+  "from": [
+   "o4"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel publishes no such measure for Arizona.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Checks that found nothing",
+  "from": [
+   "o15"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Reader's list of passed checks; agrees with docs/sources/az.md:191-194.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

@@ -1,0 +1,207 @@
+[
+ {
+  "item": "Falls that hit some towns and not others in March 2024, March 2025 and April 2026 line up with where Connecticut's waivers of the SNAP work-requirement time limit ended.",
+  "from": [
+   "o3",
+   "f6",
+   "f9"
+  ],
+  "class": "new_fact",
+  "units": "all regions; most visible in Lower Connecticut River Valley (2024-03), Western (2025-03) and South Central (2026-04)",
+  "months": "2024-03, 2025-03, 2026-04",
+  "measures": "persons",
+  "panel_value": "Lower Connecticut River Valley 10,846 (2024-02), 10,552 (2024-03), 10,552; Western 29,508 (2025-02), 28,631 (2025-03), 28,289; South Central 62,194 (2026-03), 59,110 (2026-04), 58,958; flags derived and omits_withheld.",
+  "source_check": "data/raw/ct/2026-12-22/g7bd-zbqw.csv.gz, toa TP09: Middletown 5,934 to 5,792 (2024-03); Stamford 9,775 to 9,469 and Norwalk 6,983 to 6,755 (2025-03); New Haven 28,384 to 26,908 against Middletown -0.8 percent (2026-04). Letters: data/raw/fns_abawd_waivers/2026-10-03/ct-abawd-response-fy2024.pdf and -fy2025.pdf. My name match found 67 of the 68 towns in the 2025 letter.",
+  "why": "FNA's letters waive the three-month limit in 137 towns from 2023-12-01 and in 68 from 2024-12-01, to 2025-11-30. Grouping the 169 towns by the two letters: in March 2024 towns in neither letter fall 2.6 percent (all 15 with 300 or more recipients fall) while the others rise 0.3 to 0.5; in March 2025 towns in the first letter only fall 2.8 percent and the rest 0.7; in April 2026 towns in the second letter fall 4.7 percent (49 of 49) and the rest 2.0 to 2.3. In every other month from October 2023 to March 2026 the three groups are within 1.1 points of each other. The first two falls come in the fourth month after coverage ended, as a three-month limit would give; April 2026 is the fifth. That the time limit caused them is an inference; April 2026 also falls outside the waived towns, so something else acts then (the 2025 federal work-rule changes are a candidate, not checked). ct.md:103 records the April 2026 step as 'no series break'; the letters are in docs/abawd/waiver_facts.yaml:283-314, where the 2025 towns are 'not mapped', and nothing connects the two.",
+  "size": "No value is wrong. Region falls of 2.7 percent (2024-03), 3.0 (2025-03) and 5.0 (2026-04); state -4.2 percent in April 2026.",
+  "suggest": "note"
+ },
+ {
+  "item": "Statewide falls in April and July 2026.",
+  "from": [
+   "o7"
+  ],
+  "class": "known",
+  "units": "ct:state and all regions",
+  "months": "2026-04, 2026-07",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:103: 'The step down from March 2026 (326,641, FNA 322,795) appears in both series and the ratio to FNA barely moves ... so it is no series break.' July 2026 (-2.1 percent) is not named there; it is even across towns (2.0 to 2.7 percent in each waiver group), so ordinary.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No household or first-time measure in the files.",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:87: 'No households, no cases and no benefit dollars at town level. Persons only.' The panel publishes none.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "SNAP is split over codes TP09 and TBA.",
+  "from": [
+   "f2",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:13-15: 'SNAP is two codes in the dataset, `TP09` and `TBA` ... and the panel adds them.' methods.md:402.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "A printed 0 means under five; TBA sums are floors.",
+  "from": [
+   "f3",
+   "o5"
+  ],
+  "class": "known",
+  "units": "regions",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:36-39: 'A count under five is printed as 0 ... A unit with a cell printed as 0 keeps the sum of the cells printed and carries `omits_withheld`'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Out of State and Unknown belong to no region.",
+  "from": [
+   "f4",
+   "o6"
+  ],
+  "class": "known",
+  "units": "ct:out_of_state; ct:unknown",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:12-13: 'Two more units have no county: `ct:out_of_state` (355 persons in July 2025) and `ct:unknown`, null in every month.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Counts print with thousands separators.",
+  "from": [
+   "f5"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:70: the export 'prints `count` grouped in threes (\"37,825\") ... The parser reads both.'",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "The newest months are provisional.",
+  "from": [
+   "f7",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-09 to 2026-11",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:29-36 and 109 quote the refresh rule and give the first figures' later rises; docs/site/state-notes.yaml, ct series: 'the latest months here can still change'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Jumps in very small towns (Union, Bethany, Chaplin).",
+  "from": [
+   "f8",
+   "o9"
+  ],
+  "class": "ordinary",
+  "units": "Union; Bethany; Chaplin",
+  "months": "2024-04, 2026-07, 2026-10",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Towns are not units; about 12 to 27 people. Stale wording only: ct.md:36-37 says Union 'has printed 5 or 6 since July 2026', but the copy of 2026-12-22 revises October from 6 to 18 and prints 17 for November.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "A person could be under both codes in a month.",
+  "from": [
+   "f10"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:73-77, 'Why TBA is added, and how far the evidence goes', which states 'The assumption left'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Row order and unpadded months.",
+  "from": [
+   "f11"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "A reading hazard only; the parser reads year and month by name and refuses a skipped month (ct.md:170).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Old revisions, blank-program rows and stale notes in the statewide file.",
+  "from": [
+   "f12",
+   "o8",
+   "o10"
+  ],
+  "class": "not_in_panel",
+  "units": "ct:state",
+  "months": "2012 to 2019",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel starts in January 2023. ct.md:50 already notes the 14 rows with an empty program.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Crosswalk names carry ' town' and five rows are not towns.",
+  "from": [
+   "f13"
+  ],
+  "class": "known",
+  "units": "all regions",
+  "months": "all",
+  "measures": "persons",
+  "panel_value": "",
+  "source_check": "",
+  "why": "ct.md:65: '169 rows are towns ... five are named \"County subdivisions not defined\"'.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

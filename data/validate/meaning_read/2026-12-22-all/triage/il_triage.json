@@ -1,0 +1,191 @@
+[
+ {
+  "item": "Rows are servicing offices, not counties",
+  "from": [
+   "f1",
+   "o5"
+  ],
+  "class": "known",
+  "units": "53 offices and Cook",
+  "months": "all",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:13-14; methods.md:499-503 and :84-90; the state notes' series_words.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "July 2025 break and the new Specialty Offices row",
+  "from": [
+   "f2",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-07",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Flags `series_break` and `before_series_break`; il.md:207-214: 'office figures before and after July 2025 are not like for like'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "May 2026: households fall more than persons in every office",
+  "from": [
+   "f3",
+   "o2"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2026-05",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Not recorded in il.md, but FNA prints the same state figures to the unit in April, May and June 2026 (852,495 households and 1,565,308 persons in May), so the count did not change its basis against FNA's. Small households leaving, as after the tightened work rules, is the simplest reading and is not confirmed.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Long decline from late 2025, uneven by office",
+  "from": [
+   "f5",
+   "o3"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-07 to 2026-11",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Real; the sum equals FNA's or is within 0.15 percent of it from July 2025 (il.md:193).",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "The pages define neither count and give no as-of date",
+  "from": [
+   "f6",
+   "o8"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:52 says 'SNAP cases and persons in the month'. Missing: no page states a definition, an as-of date or a revision rule, so that reading rests on the match with FNA.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "Office names change and are misspelled",
+  "from": [
+   "f7",
+   "o7"
+  ],
+  "class": "known",
+  "units": "065, 080, 111 and all",
+  "months": "2025-07 on",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:78-84: 'key on `Office Number`, not name'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Specialty Offices moves unlike the rest and its list of offices stops being printed",
+  "from": [
+   "f8",
+   "o4"
+  ],
+  "class": "known_in_part",
+  "units": "il:specialty",
+  "months": "2025-07 to 2026-11",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:32-36 and :88 record the seven offices and that the list is absent in some months. Missing: the list is last printed in January 2026, and the row rises from 18,008 persons (2025-07) to 22,371 (2025-12) as the state falls, then drops to 11,713 by 2026-08, so cases may be moving between it and the offices.",
+  "size": null,
+  "suggest": "note"
+ },
+ {
+  "item": "The consolidated-offices table is incomplete and has oddities",
+  "from": [
+   "f11",
+   "o6"
+  ],
+  "class": "known",
+  "units": "Moultrie, Coles, 19 counties",
+  "months": "all",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:164-171: 'Moultrie is listed under Douglas, itself merged into Mid Illinois', and the office locator is 'the only source for 19 counties'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Layout of the first two pages",
+  "from": [
+   "f10"
+  ],
+  "class": "known",
+  "units": "summary rows",
+  "months": "2023-01, 2023-02",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:150-151.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "One office prints the same pair in two months",
+  "from": [
+   "f9",
+   "o9"
+  ],
+  "class": "ordinary",
+  "units": "Madison-Granite City (065)",
+  "months": "2024-06, 2024-10",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "11,258 and 20,637 fit the months between, and the reader finds DOWNSTATE equal to the sum of the offices in both, which the parser also requires. Chance.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time or application counts",
+  "from": [
+   "f4"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": null,
+  "source_check": null,
+  "why": "il.md:52-53: 'No benefits, demographics, applications or timeliness'.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Checks that found nothing",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "No concern raised; agrees with il.md:203-205.",
+  "size": null,
+  "suggest": "nothing"
+ }
+]

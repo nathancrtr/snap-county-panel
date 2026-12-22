@@ -1,0 +1,177 @@
+[
+ {
+  "item": "Under-5 count rises 18 percent while every other group falls: ages look fixed at a late date, so earlier months are misclassified by age",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "new_fault",
+  "units": "or:state and 35 of 36 counties (all but Gilliam; Wasco is flat, 309 to 310)",
+  "months": "2025-08 to about 2026-09",
+  "measures": "persons_age_0_4, persons_age_5_17, persons_children, persons_adults (all age bands)",
+  "panel_value": "No flag (persons_children and persons_adults carry derived). State under 5: 43,168 (2025-08), 45,853 (2026-01), 50,327 (2026-08), 51,048 (2026-11); ages 5 to 17 159,264 to 135,078; persons 726,627 to 617,136",
+  "source_check": "data/raw/or/2026-12-22/snap_2071_dashboard.html, JSON sw.age0_4 and cty.age0_4: the same. The builds archived 2026-10-07, 10-24 and 12-03 print identical figures for the months they share, so later builds do not re-age old months.",
+  "why": "Under-5s rise from 21.3% to 27.4% of all children. If a child's age were taken at one late date, a sixtieth of the group would be lost for each month back; undoing that gives a flat 27 to 28% in all 16 months. Texas, the other state with an under-5 count in the panel, falls 22% over the same months. This is inference: the dashboard says \"People served who were younger than 5\". The unchanged older builds mean the date would have to be fixed when the history was first loaded (September 2026) or later in the year, and I cannot tell which.",
+  "size": "Under-5s in August 2025 low by roughly 12,000 to 14,000 (a fifth or more); all children low by perhaps 6% on the same reasoning. persons, households and dollars unaffected",
+  "suggest": "note"
+ },
+ {
+  "item": "Work rules reach six counties earlier than the rest",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "ordinary",
+  "units": "Multnomah, Washington, Clackamas, Yamhill, Benton, Hood River",
+  "months": "2026-01 to 2026-04",
+  "measures": "persons_age_18_59, persons, households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Policy, which the readers themselves found in the file's key dates. docs/abawd/waiver_facts.yaml:873 and :887 name the counties outside the waiver; or.md does not mention the timing, and a sentence would help.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Age bands add to slightly more than persons",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "many counties",
+  "months": "mostly 2025-08 to 2026-03",
+  "measures": "age bands, persons_adults, persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"The four age bands do not add to `ind`\" (or.md:110-118); flag component_mismatch on the derived rows.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Printed county average benefit is not dollars over households",
+  "from": [
+   "f4",
+   "o5"
+  ],
+  "class": "not_in_panel",
+  "units": "30 counties",
+  "months": "all",
+  "measures": "ben_avg",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"written ... to `data/interim/or_mechanism.parquet` ... never to the panel\" (or.md:75).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Dollars step in October and January",
+  "from": [
+   "f5"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-10, 2026-01, 2026-10",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Annual adjustment; dollars stay within about 1 percent of FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Sherman and other very small counties move oddly",
+  "from": [
+   "f6",
+   "f8",
+   "o8"
+  ],
+  "class": "ordinary",
+  "units": "Sherman, Wheeler, Gilliam",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "About 100 to 210 households each.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Students follow the academic year; Benton falls in summer 2026",
+  "from": [
+   "f7",
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "state, Benton",
+  "months": "2025-09, 2026-07 to 2026-09",
+  "measures": "persons_students, households",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Expected in a university county; the missing rise in September 2026 fits the tighter rules.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Cents in three months",
+  "from": [
+   "f9",
+   "o7"
+  ],
+  "class": "known",
+  "units": "most counties",
+  "months": "2025-08, 2025-12, 2026-02",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"`ben_sum` carries cents in August 2025, December 2025 and February 2026\" (or.md:77).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Landing page disagrees with the dashboard; figures may be revised",
+  "from": [
+   "f10",
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"The page text (\"from January 2026\") understates the file\" (or.md:44); or.md:52 and section 6, \"may be revised\". Four archived builds show no revision of the statewide counts.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Children and adults are derived; no first-time measure",
+  "from": [
+   "f11",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_children, persons_adults",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"both flagged `derived`\" (or.md:107-108); no first-time measure is published.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Checks that found nothing",
+  "from": [
+   "f12"
+  ],
+  "class": "ordinary",
+  "units": "",
+  "months": "",
+  "measures": "",
+  "panel_value": "",
+  "source_check": "",
+  "why": "No fault reported.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

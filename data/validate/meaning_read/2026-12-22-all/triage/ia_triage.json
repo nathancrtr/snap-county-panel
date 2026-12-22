@@ -1,0 +1,236 @@
+[
+ {
+  "item": "August 2020 dollars jump for one month in a band of counties, with people barely changed",
+  "from": [
+   "f4",
+   "o2"
+  ],
+  "class": "new_fact",
+  "units": "Linn, Marshall, Tama, Poweshiek, Jasper, Scott, Benton, Clinton; less in Cedar, Johnson, Polk, Story, Grundy, Iowa",
+  "months": "2020-08",
+  "measures": "benefits_usd",
+  "panel_value": "Linn 3,939,298 / 5,232,108 / 4,320,303 (2020-07/08/09); Marshall 723,312 / 882,322 / 780,602; Scott 3,979,904 / 4,748,974 / 4,318,198; no flag on August",
+  "source_check": "CSV in data/raw/ia/2026-12-04/..._956_rows.zip, line 11487: '19113202008,...,Linn,12191,24071,5232108'",
+  "why": "ia.md:26 names the August 2020 derecho only as a lead on FNA's September figure, and :113 gives the month's ratio (1.0304) with no cause. The band follows the storm, so replacement or added benefits are the likeliest reading; the file does not say. It also explains part of the 4 percent fall in the state's dollars in September.",
+  "size": "Unit: Linn 26 percent more per person than the months around it, Marshall 18, Tama 17. State: about $3.1 million of $57.2 million (5.5 percent).",
+  "suggest": "note"
+ },
+ {
+  "item": "Emergency allotments run April 2020 to March 2022",
+  "from": [
+   "f1",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2020-04 to 2022-03",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "methods.md:165-166: 'Iowa's in April 2022'; ia.md:113 gives both steps ('$69,032,508 in March 2022 to $39,456,546 in April 2022').",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "DHS row with no county, and no state total",
+  "from": [
+   "f6",
+   "o5"
+  ],
+  "class": "known",
+  "units": "ia:dhs",
+  "months": "2019-10 to 2026-11",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "ia.md:36-41 and :85; the state notes' not_places entry.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "O'Brien printed without its apostrophe",
+  "from": [
+   "f12",
+   "o11"
+  ],
+  "class": "known",
+  "units": "O'Brien",
+  "months": "all",
+  "measures": "none",
+  "panel_value": null,
+  "source_check": null,
+  "why": "ia.md:84: 'join on FIPS'; the panel's name is O'Brien.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Whether the month label trails the benefit month",
+  "from": [
+   "f11"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "ia.md:111 tests a shift of a month each way against FNA and finds it 'does not close the gap'. The reader also finds no shift.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "The metadata describes case types the file lacks",
+  "from": [
+   "o12"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "ia.md:92: 'The CSV carries only the totals.'",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Break in January 2017",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2017-01",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The window starts in October 2019; ia.md:116 records the break.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "February 2019 spike",
+  "from": [
+   "f2",
+   "o6"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2019-02",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Before the window.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "July 2011 dollars in Marshall and Benton",
+  "from": [
+   "o7"
+  ],
+  "class": "not_in_panel",
+  "units": "Marshall, Benton",
+  "months": "2011-07",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Before the window.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Seasonal steps in Monona and Iowa counties",
+  "from": [
+   "f7",
+   "o8",
+   "o9"
+  ],
+  "class": "not_in_panel",
+  "units": "Monona, Iowa",
+  "months": "2011 to 2019",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Before the window apart from the tail of Monona's 2019 season (475 / 444 / 442 households, October to December 2019). Neither pattern appears from 2020.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household count",
+  "from": [
+   "o1"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "households_first_time",
+  "panel_value": null,
+  "source_check": null,
+  "why": "The panel publishes no such measure for Iowa.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Spring 2020 rise and June 2020 fall",
+  "from": [
+   "f5",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2020-04 to 2020-06",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Pandemic movement in nearly every county.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Sustained moves in four small counties",
+  "from": [
+   "f8"
+  ],
+  "class": "ordinary",
+  "units": "Buena Vista, Lyon, Howard, Winnebago",
+  "months": "2024-06 to 2025-06",
+  "measures": "all",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Smooth over several months (Buena Vista 840, 944, 760 households); no sign of an error.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Decline from November 2025",
+  "from": [
+   "f9"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-10 to 2026-03",
+  "measures": "households, persons",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Real decline; November carries `shutdown_nov2025`.",
+  "size": null,
+  "suggest": "nothing"
+ },
+ {
+  "item": "Equal dollar amounts in a few pairs of rows",
+  "from": [
+   "f10"
+  ],
+  "class": "ordinary",
+  "units": "Scott, Fayette and Mahaska, Audubon, Grundy",
+  "months": "various",
+  "measures": "benefits_usd",
+  "panel_value": null,
+  "source_check": null,
+  "why": "Among about 8,600 dollar cells in the window some pairs will match, and households and persons differ in each.",
+  "size": null,
+  "suggest": "nothing"
+ }
+]

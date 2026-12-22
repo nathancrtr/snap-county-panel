@@ -1,0 +1,227 @@
+[
+ {
+  "item": "Jefferson's May 2024 dollars are about $0.7 million too high for its caseload",
+  "from": [
+   "f6",
+   "o7"
+  ],
+  "class": "new_fault",
+  "units": "Jefferson",
+  "months": "2024-05",
+  "measures": "benefits_usd",
+  "panel_value": "2024-04/05/06: 6,757,067 / 7,875,174 / 7,414,547; households 18,480 / 19,301 / 19,694. No flags.",
+  "source_check": "data/raw/co/2026-10-04/2024_caseload.xlsx, sheet 0524, B32 = 7875174 (0424: 6757067; 0624: 7414547). Statewide B66 = 112519888.27.",
+  "why": "Suspected, not proven. Dollars rise 16.5% while cases rise 4.4%; $408 a case is the county's highest in 35 months. FNA's state figure does not follow: the state-to-FNA ratio is 1.0165 that month, the highest of the series apart from April 2024 (FNA's own dip) and against 1.011 in March and June, an excess of about $0.6 million. Simplest explanation is a typed digit: 7,175,174 would be $372 a case, between April's and June's. A one-off issuance that FNA's net figure leaves out would look the same. The statewide cell is the sum of the counties to the cent, so it carries the excess and cannot test it.",
+  "size": "County about +10%; state +0.6%.",
+  "suggest": "note"
+ },
+ {
+  "item": "Crowley's October 2024 dollars are about $31,000 too high for one month",
+  "from": [
+   "o6"
+  ],
+  "class": "new_fault",
+  "units": "Crowley",
+  "months": "2024-10",
+  "measures": "benefits_usd",
+  "panel_value": "2024-09/10/11: 134,854 / 168,784 / 137,101; households 480 / 487 / 483; persons 840 / 844 / 835. No flags.",
+  "source_check": "data/raw/co/2026-10-04/2024_caseload.xlsx, sheet 1024, B15 = 168784 (0924: 134854; 1124: 137101).",
+  "why": "Suspected, not proven. Dollars per case 280.9 / 346.6 / 283.9 with cases and clients flat: 22% above the neighboring months, where the next largest departure from trend of any county over 400 cases is Jefferson's May 2024 at 9%. A typed 6 for 3 (138,784, $285.0 a case) would fit exactly; a one-off issuance in a county of 487 cases could too. The statewide cell equals the county sum, so it cannot decide.",
+  "size": "County +22%; state +0.03%.",
+  "suggest": "note"
+ },
+ {
+  "item": "Dollars per case step up 3.7% in March 2025 and stay up",
+  "from": [
+   "f5",
+   "o8"
+  ],
+  "class": "new_fact",
+  "units": "all counties",
+  "months": "2025-03",
+  "measures": "benefits_usd",
+  "panel_value": "co:state 2025-02 117,110,450; 2025-03 121,930,815; households 333,638 / 334,834. No flags.",
+  "source_check": "data/raw/co/2026-10-04/2025_caseload.xlsx, sheets 0225 and 0325, B66 = 117110449.96 and 121930814.71.",
+  "why": "The step is outside the usual October adjustment and the note does not mention it. It is real issuance, because FNA's figure moves with it (ratio 1.008 in February, 1.010 in March). All 32 counties over 800 cases rise, by 1.3 to 6.8%. The cause is not in the file; a change to a deduction or allowance in the benefit calculation is the likely kind. The October 2026 step (+3.4%) fits the annual adjustment.",
+  "size": "State dollars about +$4.4 million a month from then on, with caseload +0.4%.",
+  "suggest": "note"
+ },
+ {
+  "item": "November 2025 dip",
+  "from": [
+   "f1",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-11",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/methods.md:387-390 'the month of the federal funding lapse, when the county sum is 7 percent below on persons and 12 percent below on households'; flags shutdown_nov2025, fns_gap, fns_benefits_diverge; docs/sources/co.md:195-203.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Application counts under 30 are blank and there is no statewide row",
+  "from": [
+   "f2",
+   "o1"
+  ],
+  "class": "known",
+  "units": "17 to 25 counties a month",
+  "months": "2024-01 to 2026-10",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:72-74 and 183-184 'Suppressed application cells per month run 17 to 25 of 64'; :40 'Application sheets have no total row'; flag suppressed.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Empty sheets for months not yet published",
+  "from": [
+   "f3",
+   "o9"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-11, 2026-12",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:34-35 'Month sheets for months not yet published exist with county names and empty values'; parse/co.py skips them.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Denver's two wrong non-PA cells",
+  "from": [
+   "f4",
+   "o4",
+   "o5"
+  ],
+  "class": "known",
+  "units": "Denver",
+  "months": "2026-10, 2026-11",
+  "measures": "persons_non_pa, households_non_pa",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:148-155; parse/co.py DEFECT_CELLS; docs/methods.md:393-395; null with source_defect. The local build already has it.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "What the applications column counts",
+  "from": [
+   "f7",
+   "o2"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Processed only, by enter date, not updated later: docs/sources/co.md:54-59 and 176-182. Missing: the Definitions sheet also says 'County represents the most up-to-date information about a case's assigned caseload and office', so an application is filed under the case's current county, not the county where it was made.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "Zeros printed in a column that suppresses counts under 30",
+  "from": [
+   "f8"
+  ],
+  "class": "known_in_part",
+  "units": "Hinsdale; Mineral",
+  "months": "2024-03, 2025-12, 2026-01, 2026-06; 2026-10",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:174-175 'A printed 0 is kept as 0' names Hinsdale's four. Missing: Mineral's October 2026 (0 in the 2026-12-22 workbook, sheet 1026, and in the panel with no flag). A zero in a county of 32 cases is plausible.",
+  "size": "",
+  "suggest": "note"
+ },
+ {
+  "item": "Dashes in the public-assistance columns",
+  "from": [
+   "f9",
+   "o12"
+  ],
+  "class": "known",
+  "units": "San Juan; Hinsdale",
+  "months": "2025-01, 2025-09, 2025-12, 2026-01",
+  "measures": "households_pa, persons_pa",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:161-167 'it reads as zero, but it is stored as null with flag `not_reported`'.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Level changes and swings in small counties",
+  "from": [
+   "f10",
+   "o13",
+   "o14",
+   "o15"
+  ],
+  "class": "ordinary",
+  "units": "Costilla, Bent, Pueblo, San Juan, Mineral, Kiowa, Pitkin, Broomfield, Delta",
+  "months": "various",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Gradual movements over several months or a few percent in small counts; no digit, copy or sum check points to an error. Costilla's dollars per case (388 in August, 331 in September 2024) are the oddest, on about 800 cases.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Seasonal application peaks in resort counties",
+  "from": [
+   "f11",
+   "o16"
+  ],
+  "class": "ordinary",
+  "units": "Routt; Summit",
+  "months": "each spring",
+  "measures": "applications",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Repeats every year.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "CY AVG sheets",
+  "from": [
+   "f12",
+   "o10",
+   "o11"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "2024 to 2026",
+  "measures": "annual averages",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The parser reads the month sheets only.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Heading and layout differences between sheets",
+  "from": [
+   "f13"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "various",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/co.md:76-77 and 170-173; parse/co.py normalizes headers.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

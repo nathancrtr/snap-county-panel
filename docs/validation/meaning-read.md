@@ -58,6 +58,9 @@ scripts/meaning_read/run.sh ROOT ca_cf256 opus        # one reader; run several 
 python scripts/meaning_read/score.py ROOT KEYS scores.json
 ```
 
+`build_all.py ROOT KEYS SOURCE... --data CHECKOUT` makes the full run's packs in place of the first
+two commands: every file the panel reads for a source, with `PROMPT_ALL.md`.
+
 ## Pilot, 2026-12-22
 
 Three states, eight file sets, and two altered copies, each read once by Opus 5.6 and once
@@ -86,7 +89,8 @@ Both also reported that part of California's counties date their CF 18 rows a mo
 (issue #97).
 
 **They found faults the panel publishes with no flag.** Each was reported by both models,
-then checked in the workbook. None of these figures is in `docs/sources/ca.md`.
+then checked in the workbook. On 2026-12-22 `docs/sources/ca.md` described the last row of the
+table, the missing expedited approvals, and none of the others.
 
 | Report | County and month | What it prints | Beside it |
 |---|---|---|---|
@@ -117,3 +121,68 @@ mention the $0 cases.
   of every state.
 - One reader's transcript was lost to an edit of `run.sh` while it ran. That reader (Opus,
   Kansas's current layout) was run again, and the second run is the one kept.
+
+## The other 31 states, 2026-12-22
+
+Each of the 31 states was read once by Opus 5.6 and once by Fable 5.2: 62 readers. Each had every
+file the panel reads for the state, and one false definition. No figures were altered, so
+the pilot is the only measure of what the readers miss. The answers, keys, and the
+classification of every concern are in `data/validate/meaning_read/2026-12-22-all/`.
+
+**No measure is read from the wrong column or month.** All 1,838 cells the readers filled
+in equal the panel, and all 124 cells for the false definition were left empty. In
+Louisiana, 56 of the 158 questions have a neighboring value that is the same number, so
+they prove less.
+
+**The concerns.** The readers raised 817. Agents with the state notes and the files merged
+them into 442 and classed each one.
+
+| Class | Items |
+|---|---:|
+| Already in our notes, flags, or parser | 177 |
+| Recorded in part | 30 |
+| Ordinary movement | 100 |
+| About something the panel does not read | 63 |
+| New fact, no value wrong | 51 |
+| New fault | 21 |
+
+**The 21 new faults.** Both models raised 18 of them; Hawaii's, Crowley's, and East
+Feliciana's came from one. The figures were checked a second time, in the state's file for
+Hawaii, Louisiana, Massachusetts (Foxborough only), Ohio, and Tennessee, and in the built
+panel for the others, except Alabama's, which rests on one check.
+
+| State | Where | What is wrong |
+|---|---|---|
+| Louisiana | February 2026, benefit dollars, about 28 rows from Plaquemines or Pointe Coupee to the end | Each row prints the amount of the row before it. Tensas: 959 persons, $4,617,381 |
+| Louisiana | January 2026, SNAP applications, the same rows | The same slip. Tensas: 1,069 applications, against 25 and 35 |
+| Louisiana | November 2024, applications | Eight parishes print 0, Jefferson among them, and the state's row leaves them out |
+| Louisiana | June 2025, applications | East Feliciana prints 0 between 51 and 51 |
+| Louisiana | Cameron, East Feliciana, St. Helena, every month | Dollars equal FNA's county file; persons are 40 to 60 percent below it |
+| New Jersey | July 2025 | Eight counties are 3.7 to 6.0 percent below the mean of June and August; the others are within 1.2 |
+| New Jersey | May 2026, adults and persons | Adults fall by 15,044 while households rise by 5,317; persons are 0.968 of FNA |
+| New Jersey | April 2025, April 2026, September 2026 | Four of the eight counties dip together |
+| Ohio | February 2026, No Caseworker Assigned | It holds Ottawa's figures a second time. `docs/sources/oh.md` says the state's row is short instead |
+| Maryland | August and September 2023, persons | Baltimore City falls to 137,265 between 147,824 and 152,293 with households steady; most others run high |
+| Massachusetts | Every month | Foxborough and Wrentham, in Norfolk County, are coded to Bristol: 2,415 persons in July 2025 |
+| Minnesota | Lincoln, Redwood, Murray, Pipestone, Rock | Cases move between these rows for months at a time while their sum holds |
+| Tennessee | Sumner, February 2023 | 5,374 households between 6,267 and 6,320; the state's total is 902 below FNA |
+| Hawaii | Hawaii Branch, September 2021 | 362 TANF households where 632 fits; the state's total is 270 below FNA |
+| Arizona | Gila, August 2024 and May 2026 | About 600 to 800 recipients appear as adults instead of children |
+| Arizona | Gila, August and September 2025 | Persons run 10,311, 9,445, 10,985, 8,717 |
+| Florida | St. Lucie, February 2026 | 7,564 applications between about 3,021 and 2,669 |
+| Colorado | Jefferson, May 2024 | $7,875,174 in benefits between $6,757,067 and $7,414,547 with cases up 4 percent |
+| Colorado | Crowley, October 2024 | $168,784 in benefits between $134,854 and $137,101 |
+| Oregon | Age bands | Children under 5 rise 18 percent while persons fall 15; the ages look fixed at a late date |
+| Alabama | Our definition of `persons_pa` | We say cash assistance; the report's own cash program is about an eighth of the count |
+
+Two items recorded in part need a decision about a break. Tennessee's persons fall 7.4
+percent in March 2025 while dollars do not move. Missouri's expedited applications fall
+from 14,405 to 9,114 in November 2024 and stay down.
+
+**A check that needs no model.** Comparing the panel's counties with FNA's county file
+(six months, January 2023 to July 2025) finds counties that differ by more than 10 percent
+in every month after the state's own median is taken out. It found Louisiana's three
+parishes. It also shows Martin and Pike in Indiana, Baltimore City and Baltimore County,
+Kent and Queen Anne's, and Brule in South Dakota. Baltimore's two, Kent and Queen Anne's,
+and Brule with Buffalo sum to FNA's figure within 2 percent, so FNA appears to assign those
+cases differently. Nothing in the repository runs this comparison yet.

@@ -1,0 +1,190 @@
+[
+ {
+  "item": "\"All\" selection double counts State Totals",
+  "from": [
+   "f1",
+   "o1"
+  ],
+  "class": "known",
+  "units": "all members view",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"its total equals State Totals plus the 56 counties in every month and measure\" (docs/sources/mt.md:187-188); the view is never a row.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Privacy floor of 5",
+  "from": [
+   "f2",
+   "o9"
+  ],
+  "class": "known",
+  "units": "counties",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"minimum of 5 recipients\" (docs/sources/mt.md:190); methods.md, Montana: \"a printed 5 is read as withheld and flagged `suppressed`; none so far\".",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "State Totals exceeds the county sum",
+  "from": [
+   "f3",
+   "o4"
+  ],
+  "class": "known",
+  "units": "mt:state",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"The county sum is short of State Totals in every month and measure\" (docs/sources/mt.md:197); flag component_mismatch.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Emergency allotments in dollars, April 2020 to July 2021",
+  "from": [
+   "f4",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2020-04 to 2021-08",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "methods.md:166 dates the end: \"Montana's in August 2021\"; the dictionary says dollars through February 2023 can include allotments paid from March or April 2020. mt.md itself does not mention them.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Roosevelt County steps down by a quarter in four months and stays down",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "new_fact",
+  "units": "Roosevelt (mt:30085)",
+  "months": "2023-10 to 2024-01",
+  "measures": "households, persons, benefits_usd",
+  "panel_value": "No flag. Households Sep 2023 to Feb 2024: 1,128/998/937/889/839/841; persons 2,662/2,423/2,340/2,285/2,154/2,189; dollars 520,711/489,526/460,160/440,351/413,850/417,614",
+  "source_check": "data/raw/mt/2026-12-03/172651_103_categorical-filter_Households_Roosevelt.json (and _044_ Recipients, _162_ Benefits), replayed through the session: the same values, and the same in the October 24 session.",
+  "why": "The largest four-month fall in any Montana county with more than 300 households in the whole series (state households -1.6%). It holds, and dollars per household rise from $462 to $491, so smaller cases left. Could be people moving to a tribal food program, a recertification backlog or a change of county assignment; no neighboring county rises to match. Same kind of fact as Missouri's Jefferson County, which methods.md records.",
+  "size": "Households -26%, persons -19%; 508 persons, 0.6% of the state",
+  "suggest": "note"
+ },
+ {
+  "item": "Missoula dollars up 6 percent for one month",
+  "from": [
+   "o6"
+  ],
+  "class": "ordinary",
+  "units": "Missoula",
+  "months": "2024-07",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "$1,545,871 between $1,451,270 and $1,459,090. FNA's state dollars rise too (14,199,144, 14,305,657, 14,025,910), so it was issued; about $90,000, 0.6% of the state.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Statewide step down in November 2025",
+  "from": [
+   "f6"
+  ],
+  "class": "ordinary",
+  "units": "state",
+  "months": "2025-11",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Happens in every state; month carries shutdown_nov2025.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Latest month may be preliminary",
+  "from": [
+   "f7"
+  ],
+  "class": "ordinary",
+  "units": "state, Powell, Chouteau",
+  "months": "2026-10",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The October 24 and December 3, 2026 sessions agree in every one of the cells both hold (compared here), so the dashboard did not revise its then-latest month, September 2026. The October dollar rise is the annual adjustment.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Hill prints $479,589 in two consecutive months",
+  "from": [
+   "f8",
+   "o7"
+  ],
+  "class": "ordinary",
+  "units": "Hill",
+  "months": "2024-02, 2024-03",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Confirmed in both archived sessions, but persons and households move by 7 and 3 and dollars per household by 0.3 percent, so the figure is right or within a few thousand dollars; among several thousand county-month pairs one chance repeat is not surprising.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Very small counties repeat or swing",
+  "from": [
+   "o8",
+   "o10"
+  ],
+  "class": "ordinary",
+  "units": "Petroleum, Carter, Wibaux, Garfield and similar",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Caseloads of 6 to 60 households.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Files also hold TANF and applications",
+  "from": [
+   "f9",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The parser keeps Program SNAP on the AL300 worksheets only (parse/mt.py docstring); docs/sources/mt.md:83 describes the applications sheet as not covered.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No definitions published",
+  "from": [
+   "f10"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "docs/sources/mt.md:114: \"This may be issuance timing or a definitional difference. Unconfirmed.\" Missing: a plain statement that the dashboard defines neither its month, its recipients nor its \"Benefits\" (internally \"Expenditures\").",
+  "size": "",
+  "suggest": "nothing"
+ }
+]

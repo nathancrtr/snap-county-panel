@@ -1,0 +1,226 @@
+[
+ {
+  "item": "February 2026: No Caseworker Assigned contains Ottawa's row a second time",
+  "from": [
+   "f5",
+   "o5"
+  ],
+  "class": "new_fault",
+  "units": "oh:no_caseworker_assigned (and the unit sum)",
+  "months": "2026-02",
+  "measures": "households, persons, persons_adults, persons_children",
+  "panel_value": "No Caseworker Assigned 1,592/2,864/1,832/1,032, flags issuance_month and the month's fns_gap only (15/16/15/1 in January, 26/32/26/6 in March). component_mismatch is on oh:state, which is right",
+  "source_check": "data/raw/oh/2026-10-03/2026-02_CaseloadSummaryReportFebruary2026.pdf page 7: \"Ottawa 1,579 2,850 1,819 1,031\"; \"No Caseworker Assigned 1,592 2,864 1,832 1,032\"; \"Statewide 667,738 1,280,650 754,012 526,638\"; page 3 also prints 1,280,650.",
+  "why": "The row less Ottawa is 13/14/13/1, an ordinary month, and the units exceed Statewide by exactly Ottawa's four figures. Our note has it backwards: \"Most of No Caseworker Assigned (2,864 persons) is missing from the Statewide row\" (oh.md:121-122), and the mismatch flag points at the correct row. No other explanation fits four exact equalities.",
+  "size": "Unit 14 printed as 2,864; the unit sum +2,850 persons, +0.22%",
+  "suggest": "null"
+ },
+ {
+  "item": "July 2026 Statewide row repeats May 2026",
+  "from": [
+   "f3",
+   "o1"
+  ],
+  "class": "known",
+  "units": "oh:state",
+  "months": "2026-07",
+  "measures": "all four",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"The SNAP table's Statewide row repeats May 2026's\" (oh.md:116-118); null with source_defect.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "October 2025 is a tenth of a month",
+  "from": [
+   "f1",
+   "o2"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-10",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "oh.md:110; flag issuance_delayed; methods.md, Ohio.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "November 2025 holds about two months of dollars and raised counts",
+  "from": [
+   "f2",
+   "o3"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2025-11",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "oh.md:110-115 \"November 2025's are high\"; fns_benefits_diverge; methods.md gives 1.857 and 1.042.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Report month is the month of issuance, perhaps a month ahead of the benefit month",
+  "from": [
+   "f4",
+   "o4"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "all",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"each Ohio month is one month earlier than the month its benefits pay for\" (oh.md, section 4); flag issuance_month. The September step in dollars per household is further evidence, not cited in the note.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "August 2026 footers say July 2026",
+  "from": [
+   "f6",
+   "o6"
+  ],
+  "class": "known",
+  "units": "all",
+  "months": "2026-08",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Every footer says \"July 2026\" under an August title\" (oh.md:119).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Lower level after the shutdown, uneven by county",
+  "from": [
+   "f7",
+   "o12"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-12 on",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "A real fall seen in other states and in FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Units are not 88 counties; Defiance and Paulding split",
+  "from": [
+   "f8",
+   "o9",
+   "o10"
+  ],
+  "class": "known",
+  "units": "oh:def_paulding, South Central, No Caseworker Assigned",
+  "months": "all; 2026-09",
+  "measures": "all",
+  "panel_value": "",
+  "source_check": "",
+  "why": "oh.md section 3: \"South Central\" is Hocking, Ross and Vinton; Def/Paulding kept as a sum and flagged derived (oh.md:64-67).",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Three counties jump 10 to 15 percent for one month",
+  "from": [
+   "f9",
+   "o7"
+  ],
+  "class": "new_fact",
+  "units": "Adams, Brown, Champaign",
+  "months": "2026-08",
+  "measures": "households, persons, persons_adults, persons_children",
+  "panel_value": "Flags issuance_month and fns_gap only. Persons Jul/Aug/Sep 2026: Adams 5,734/6,289/5,617; Brown 5,646/6,393/5,485; Champaign 3,505/3,887/3,245",
+  "source_check": "data/raw/oh/2026-10-24/2026-08_Caseload_Summary_Report_August_2026.pdf page 6: \"Adams 2,971 6,289 4,078 2,211\", \"Brown 3,053 6,393 3,853 2,540\", \"Champaign 1,922 3,887 2,283 1,604\". Panel equals print.",
+  "why": "The median county falls 0.9%, and no other county of 1,000 or more is 5% off its neighbors that month. Because the report counts people paid in the month, supplements or replacement benefits to closed cases would do it; the report does not say. Tennessee's June 2023 is the precedent for a flag.",
+  "size": "+11%, +15% and +15% over neighbors; about 1,950 people, 0.16% of the state",
+  "suggest": "flag"
+ },
+ {
+  "item": "September 2025: about 400 Delaware people appear to sit in No Caseworker Assigned",
+  "from": [
+   "f10",
+   "o13",
+   "o14"
+  ],
+  "class": "new_fact",
+  "units": "Delaware; No Caseworker Assigned",
+  "months": "2025-09",
+  "measures": "households, persons, persons_adults, persons_children",
+  "panel_value": "No flag beyond issuance_month and fns_gap. Delaware 3,178 households and 6,337 persons (3,422 and 6,899 in August); No Caseworker Assigned 218 and 397 (14 and 14 in August)",
+  "source_check": "data/raw/oh/2026-10-03/2025-09_CaseloadSummaryReportSeptember2025.pdf page 6 \"Delaware 3,178 6,337 3,694 2,643\", page 7 \"No Caseworker Assigned 218 397 252 145\".",
+  "why": "At the median county's change Delaware is short 194 households, 414 persons, 233 adults and 177 children; the unassigned row is up 204, 383, 238 and 145. The close match on all four is the evidence; the report does not confirm it. The statewide total is unaffected.",
+  "size": "Delaware about -6%; state none",
+  "suggest": "note"
+ },
+ {
+  "item": "Dollars are statewide only and include recouped overpayments",
+  "from": [
+   "f11",
+   "o8"
+  ],
+  "class": "known_in_part",
+  "units": "oh:state",
+  "months": "all",
+  "measures": "benefits_usd",
+  "panel_value": "",
+  "source_check": "",
+  "why": "\"Counties have no dollar figure\" (oh.md:84). Missing: the key terms (PDF page 2) define total issuance as \"including any recouped overpayments\", which no document of ours says and which bears on the ratio to FNA.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Adults and children definitions leave some people out",
+  "from": [
+   "f12",
+   "o11"
+  ],
+  "class": "known_in_part",
+  "units": "all",
+  "months": "all",
+  "measures": "persons_adults, persons_children",
+  "panel_value": "",
+  "source_check": "",
+  "why": "Definitions given at oh.md:81-82 and site/dictionary.py:154, :170. Missing: a person of 22, or under 22 not living with a parent, fits neither, yet the two always sum to persons, so one column is a remainder.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "Some PDFs were created out of order",
+  "from": [
+   "f13"
+  ],
+  "class": "ordinary",
+  "units": "all",
+  "months": "2025-10, 2026-04, 2026-06",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The October 2025 file carries the shutdown note, so it is probably a reissue; the month and the values check. Creation dates not rechecked.",
+  "size": "",
+  "suggest": "nothing"
+ },
+ {
+  "item": "No first-time household figure",
+  "from": [
+   "f14"
+  ],
+  "class": "not_in_panel",
+  "units": "all",
+  "months": "all",
+  "measures": "none",
+  "panel_value": "",
+  "source_check": "",
+  "why": "The panel has no such measure for Ohio.",
+  "size": "",
+  "suggest": "nothing"
+ }
+]
