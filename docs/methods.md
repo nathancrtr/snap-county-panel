@@ -351,7 +351,7 @@ and dollars include CFAP too, and every row of the three carries
 dollars separately, without the flag, but the federal persons are withheld
 for some small counties. The CF 296's caseload counts (cases open, added and closed)
 and its recertifications include CFAP cases and carry the flag as well; its
-application counts do not say whether they do, and carry none. Nine of the
+application counts do not say whether they do, and carry none. Ten of the
 state's county rows are copies of other rows and are empty, flagged
 `source_defect`, as is the state's own row of each month, which is built from
 them. Tehama's June 2025 participation row is its July row with its benefit
@@ -359,7 +359,8 @@ dollars multiplied by 100, which put the state's June dollars about $205 million
 high, Solano's April 2025 row is its April 2026 row, and Tulare's November 2025
 row is its October row. April, June and November 2025 are therefore partial
 months, not drawn and not compared with FNA; the other 57 counties keep their
-counts for all three. The renewals report, the CF 18,
+counts for all three. Plumas's December 2020 row in the CF 296 is its December
+2021 row. The renewals report, the CF 18,
 prints each month, by its instructions, the households whose semi-annual
 report or recertification fell due four months earlier, with their outcomes
 through the month printed. The panel dates those rows by the month the

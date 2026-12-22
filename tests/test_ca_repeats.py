@@ -1,6 +1,7 @@
 import pytest
 
 from snap_panel.commands.ca import print_repeats
+from snap_panel.parse import ca_cf296
 from snap_panel.parse.ca_cf18 import DEFECT_ROWS, due_month
 from snap_panel.parse.ca_repeats import KNOWN_REPEATS, MIN_COUNTS, Repeat, repeated_rows
 from snap_panel.parse.common import StateRow
@@ -48,6 +49,9 @@ def test_no_row_is_both_kept_and_nulled():
     nulled = {(codes[c], m) for c, m in DEFECT_ROWS if c in codes}
     assert nulled == {("Madera", "2026-01"), ("Mariposa", "2026-01"), ("Fresno", "2025-01")}
     assert not nulled & {(r.name, r.month) for r in KNOWN_REPEATS if r.report == "CF 18"}
+    # Plumas's December 2020 is null, so its December 2021, which it copies, repeats nothing.
+    assert set(ca_cf296.DEFECT_ROWS) == {("32", "2020-12")}
+    assert not [r for r in KNOWN_REPEATS if (r.report, r.name) == ("CF 296", "Plumas")]
 
 
 def test_a_new_repeat_and_one_no_longer_printed_are_said(capsys):

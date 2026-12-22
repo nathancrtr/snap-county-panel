@@ -80,6 +80,14 @@ null with `source_defect`: FY 2022-23 prints −631 other approvals for San
 Luis Obispo in April 2023. A county row equal to another county's in every
 cell is refused (`ca_common.check_copied_rows`); no CF 296 file archived
 holds one.
+
+One county row prints the county's own row of another month, and DEFECT_ROWS
+names it: Plumas in December 2020 prints its December 2021 row in all 123
+cells (decided 2026-12-22). December 2021 is the month the row belongs to, by
+the caseload it brings forward (Item 4) and carries out (Item 8). Every measure
+of the named row is null with `source_defect`, and so is every measure of that
+month's Statewide row, which CDSS sums from the county rows. A named row
+printing other values raises, so a corrected re-release is taken up on purpose.
 """
 
 from __future__ import annotations
@@ -88,7 +96,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from snap_panel.parse.ca_common import KEY_COLUMNS, RELEASE_SHEET, Units, blank, check_copied_rows, check_not_reporting, check_units, count, count_flag, get, month, norm, parse_release_summary, sheet_rows, state_rows
+from snap_panel.parse.ca_common import KEY_COLUMNS, RELEASE_SHEET, STATE_CODE, Units, blank, check_copied_rows, check_not_reporting, check_units, count, count_flag, get, month, norm, parse_release_summary, sheet_rows, state_rows
 from snap_panel.parse.common import ParseError, StateRow
 
 SHEET = "Data_External"
@@ -166,6 +174,11 @@ ITEMS: tuple[Item, ...] = (
     Item("recertifications_overdue", "D", ("10. Overdue recertifications (CWD caused) during the month", 135), ("10. Overdue recertifications (CWD caused) during the month", 123)),
 )
 MEASURES = tuple(i.measure for i in ITEMS)
+
+DEFECT_FLAG = "source_defect"
+DEFECT_ROWS: dict[tuple[str, str], tuple[int, int]] = {  # (county code, month) -> Cells 1 and 2 as printed
+    ("32", "2020-12"): (100, 58),  # Plumas, printing its December 2021 row in every cell (#93)
+}
 BREAK_MEASURES = ("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue")
 # Parts C and D count pure state (CFAP) cases with the federal ones, so every measure of those
 # parts carries STATE_FUNDED but the ones the form limits to cases with federal funding.
@@ -249,6 +262,7 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
 
     codes_by_month: dict[str, list[str]] = defaultdict(list)
     blank_by_month: dict[str, set[str]] = defaultdict(set)
+    defect_months = {m for _, m in DEFECT_ROWS}
     printed: dict[tuple[str, str], tuple[str, tuple]] = {}
     recs: list[dict] = []
     for i, row in enumerate(data_rows[layout.header_row:], start=layout.header_row + 1):
@@ -266,6 +280,13 @@ def parse_cf296_sheets(data_rows: list[tuple], release_rows: list[tuple], *, vin
             blank_by_month[m].add(code)
             for measure in cols:
                 recs.append({"code": code, "month": m, "measure": measure, "value": None, "flags": ["not_reported"]})
+            continue
+        defect = DEFECT_ROWS.get((code, m))
+        if defect is not None and (got := (get(data, 0), get(data, 1))) != defect:
+            raise ParseError(f"{where}: {row[1]} {m} is named in DEFECT_ROWS with Cells 1 and 2 {defect}, but prints {got}; a corrected re-release?")
+        if defect is not None or (code == STATE_CODE and m in defect_months):
+            for measure in cols:
+                recs.append({"code": code, "month": m, "measure": measure, "value": None, "flags": [DEFECT_FLAG]})
             continue
         values: dict[str, int | None] = {}
         flags: dict[str, list[str]] = {}

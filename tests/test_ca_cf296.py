@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -270,6 +271,33 @@ def test_fy2425_not_reporting_county_and_partial_months(fy2425):
     assert _one(fy2425, "ca:21", "applications", "2024-09").value == 678
     assert _one(fy2425, "ca:21", "closures", "2024-09").value == 626
     assert not any("series_break" in r.flags for r in fy2425)
+
+
+def _december_2020():
+    return _sheets(FIX / "ca" / "CF296FY20-21_2020-12.xlsx")
+
+
+def test_plumas_december_2020_is_null_and_the_state_with_it():
+    path = FIX / "ca" / "CF296FY20-21_2020-12.xlsx"
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    rows = parse_cf296(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Plumas row 38: H 100, I 58, J 173, its December 2021 row's. Statewide row 6 is built from it.
+    null = [r for r in rows if "source_defect" in r.flags]
+    assert {r.source_unit_id for r in null} == {"ca:32", "ca:state"} and all(r.value is None for r in null)
+    assert len(null) == 2 * len({r.measure for r in rows})  # every measure of both rows
+    assert _one(rows, "ca:32", "cases_open", "2020-12").flags == ("source_defect", "includes_state_funded")
+    assert _one(rows, "ca:state", "cases_open", "2020-12").flags == ("state_total", "source_defect", "includes_state_funded")
+    # Placer row 37: H 1,032, J 711.
+    assert _one(rows, "ca:31", "applications", "2020-12").value == 1032
+    assert _one(rows, "ca:31", "applications_disposed", "2020-12").value == 711
+
+
+def test_plumas_named_row_printing_other_values_refuses():
+    data, release = _december_2020()
+    data[37][7] = 126  # Cell 1, as a corrected re-release might print it
+    with pytest.raises(ParseError, match=r"row 38: Plumas 2020-12 is named in DEFECT_ROWS with Cells 1 and 2 \(100, 58\), but prints \(126, 58\)"):
+        _parse(data, release)
 
 
 def test_july_2025_break_is_where_the_counts_change(rolling, fy2425):
