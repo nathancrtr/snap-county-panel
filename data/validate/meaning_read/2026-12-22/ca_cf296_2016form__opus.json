@@ -1,0 +1,983 @@
+{
+ "readings": [
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications",
+   "where": "Data_External column H, Cell 1: \"1. Applications received during the month\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_approved",
+   "where": "Data_External column K, Cell 4: \"2A. Applications approved\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": "Cell 61 (item 5A Total, applications approved as caseload entries) carries the same number in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_approved_over_30d",
+   "where": "Data_External column N, Cell 7: \"2A.1) Applications approved in over 30 days (CWD caused)\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": "The data sheet heading says \"(CWD caused)\", i.e. county welfare department; the DataDictionary wording omits it."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_disposed",
+   "where": "Data_External column J, Cell 3: \"2. Applications disposed of during the month\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": "Printed total; equals approved (Cell 4) + denied (Cell 10) + withdrawn (Cell 22) in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited",
+   "where": "Data_External column AF, Cell 25: \"3. Of the applications disposed of during the month in Item 2, applications processed under ES\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": "Exact by heading only: in most counties the content is every application disposed of (Cell 25 = Cell 3); see concerns. Cell 28 (found entitled) is the narrower column."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_entitled",
+   "where": "Data_External column AI, Cell 28: \"3A. Found entitled to ES\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_1_3d",
+   "where": "Data_External column AL, Cell 31: \"3A.1) Benefits issued in 1-3 days\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_4_7d",
+   "where": "Data_External column AO, Cell 34: \"3A.2) Benefits issued in 4-7 days\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_over_7d",
+   "where": "Data_External column AR, Cell 37: \"3A.3) Benefits issued in over 7 days\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_not_entitled",
+   "where": "Data_External column AU, Cell 40: \"3B. Found not entitled to ES\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": "Exact by heading; where Cell 25 = Cell 3 it is all disposed applications less those found entitled (see concerns)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_online",
+   "where": "Data_External column I, Cell 2: \"1A. Online applications received during the month\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_withdrawn",
+   "where": "Data_External column AC, Cell 22: \"2C. Applications withdrawn\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added",
+   "where": "Data_External column BG, Cell 52: \"5. Cases added during the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": "Printed total of items 5A to 5E; includes inter-county transfers in (Cell 67)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_approved",
+   "where": "Data_External column BP, Cell 61: \"5A. Applications Approved\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 5 says \"added during the month\".",
+   "fit": "exact",
+   "why": "Cell 4 (item 2A) carries the same number in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_other",
+   "where": "Data_External column CB, Cell 73: \"5E. Other Approvals\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 5 says \"added during the month\".",
+   "fit": "exact",
+   "why": "Does not include 5B (assistance status change, Cell 64) or 5C (inter-county transfers, Cell 67), which have their own columns."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_reinstated",
+   "where": "Data_External column BY, Cell 70: \"5D. Cases with eligibility reinstated and benefits pro-rated during the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_brought_forward",
+   "where": "Data_External column AX, Cell 43: \"4. Cases brought forward at the beginning of the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item is \"at the beginning of the month\" of that report month; only item 4A refers to \"last month's report\".",
+   "fit": "exact",
+   "why": "Item 4 is item 4A (Cell 46, last month's item 8 as reported) plus item 4B (Cell 49, adjustment). Cell 46 fits nearly as well but is before the adjustment."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_end_of_month",
+   "where": "Data_External column DB, Cell 99: \"8. Cases brought forward at the end of the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item is \"at the end of the month\" of that report month; the next month's item 4A repeats it.",
+   "fit": "exact",
+   "why": "Worded \"brought forward at the end\", but Cell 99 = Cell 76 - Cell 93 in every row and it feeds the next month's item 4A."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open",
+   "where": "Data_External column CE, Cell 76: \"6. Total cases open during the month (Certified eligible to participate during the month)\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_federal",
+   "where": "Data_External column CH, Cell 79: \"6A. Pure federal cases\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 6 says \"open during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_federal_state",
+   "where": "Data_External column CN, Cell 85: \"6B. Federal/State combined cases\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 6 says \"open during the month\".",
+   "fit": "exact",
+   "why": "Cells 81 and 82 under the same heading are state persons, not cases."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_state",
+   "where": "Data_External column CS, Cell 90: \"6C. Pure state cases\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 6 says \"open during the month\".",
+   "fit": "exact",
+   "why": "The file does not use the name CFAP. Cells 86 and 87 under the same heading are state persons, not cases."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "closures",
+   "where": "Data_External column CV, Cell 93: \"7. Cases discontinued during the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "closures_es_incomplete_application",
+   "where": "Data_External column CY, Cell 96: \"7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 7 says \"discontinued during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials",
+   "where": "Data_External column Q, Cell 10: \"2B. Applications denied\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_ineligible",
+   "where": "Data_External column T, Cell 13: \"2B.1) Applications denied because determined ineligible\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_over_30d",
+   "where": "Data_External column Z, Cell 19: \"2B.C) Applications denied in over 30 days (CWD caused)\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": "The data sheet prints the item as \"2B.C)\"; the DataDictionary calls Cell 19 \"2B.3) Applications denied in over 30 days\" and omits \"CWD caused\"."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_procedural",
+   "where": "Data_External column W, Cell 16: \"2B.2) Applications denied for procedural reasons\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 2 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "persons_federal_cases",
+   "where": "Data_External column CI, Cell 80: \"6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases\", \"Federal Persons\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 6 says \"open during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications",
+   "where": "Data_External column DE, Cell 102: \"9. Recertifications disposed of during the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": "Equals 9A + 9B (Cells 111 + 120) in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_continued",
+   "where": "Data_External column DN, Cell 111: \"9A. Determined continuing eligible\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 9 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_ineligible",
+   "where": "Data_External column DW, Cell 120: \"9B. Determined ineligible\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the parent item 9 says \"disposed of during the month\".",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_overdue",
+   "where": "Data_External column DZ, Cell 123: \"10. Overdue recertifications (CWD caused) during the month\", \"Total (C)\"",
+   "month_rule": "Same month, no lag: the row's \"Date\" and \"Report Month\" columns (always equal) give the month, e.g. 2022-07 for July 2022, and the item says \"during the month\".",
+   "fit": "exact",
+   "why": "The data sheet heading says \"(CWD caused)\"; the DataDictionary wording omits it."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 559,
+   "where": "Data_External, row 473 (Tulare, 2023-02), column AI (Cell 28)"
+  },
+  {
+   "id": "q002",
+   "value": 438,
+   "where": "Data_External, row 82 (Lake, 2022-08), column BP (Cell 61)"
+  },
+  {
+   "id": "q003",
+   "value": 45,
+   "where": "Data_External, row 249 (Contra Costa, 2022-11), column CY (Cell 96)"
+  },
+  {
+   "id": "q004",
+   "value": 6428,
+   "where": "Data_External, row 533 (Tuolumne, 2023-03), column CI (Cell 80)"
+  },
+  {
+   "id": "q005",
+   "value": 204,
+   "where": "Data_External, row 144 (Madera, 2022-09), column CB (Cell 73)"
+  },
+  {
+   "id": "q006",
+   "value": 2234,
+   "where": "Data_External, row 239 (Ventura, 2022-10), column K (Cell 4)"
+  },
+  {
+   "id": "q007",
+   "value": 79,
+   "where": "Data_External, row 711 (Ventura, 2023-06), column AR (Cell 37)"
+  },
+  {
+   "id": "q008",
+   "value": 2267,
+   "where": "Data_External, row 49 (Santa Clara, 2022-07), column AF (Cell 25)"
+  },
+  {
+   "id": "q009",
+   "value": 192386,
+   "where": "Data_External, row 655 (Statewide, 2023-06), column BG (Cell 52)"
+  },
+  {
+   "id": "q010",
+   "value": 63,
+   "where": "Data_External, row 592 (Tuolumne, 2023-04), column W (Cell 16)"
+  },
+  {
+   "id": "q011",
+   "value": 1077,
+   "where": "Data_External, row 290 (Solano, 2022-11), column DN (Cell 111)"
+  },
+  {
+   "id": "q012",
+   "value": 8839,
+   "where": "Data_External, row 141 (Lake, 2022-09), column DB (Cell 99)"
+  },
+  {
+   "id": "q013",
+   "value": 78,
+   "where": "Data_External, row 22 (Kings, 2022-07), column AC (Cell 22)"
+  },
+  {
+   "id": "q014",
+   "value": 1376,
+   "where": "Data_External, row 463 (Santa Cruz, 2023-02), column CV (Cell 93)"
+  },
+  {
+   "id": "q015",
+   "value": 208,
+   "where": "Data_External, row 690 (San Benito, 2023-06), column CV (Cell 93)"
+  },
+  {
+   "id": "q016",
+   "value": 3745,
+   "where": "Data_External, row 25 (Los Angeles, 2022-07), column CS (Cell 90)"
+  },
+  {
+   "id": "q017",
+   "value": 5,
+   "where": "Data_External, row 580 (Santa Clara, 2023-04), column CY (Cell 96)"
+  },
+  {
+   "id": "q018",
+   "value": 127,
+   "where": "Data_External, row 309 (Del Norte, 2022-12), column DN (Cell 111)"
+  },
+  {
+   "id": "q019",
+   "value": 9,
+   "where": "Data_External, row 678 (Mendocino, 2023-06), column DZ (Cell 123)"
+  },
+  {
+   "id": "q020",
+   "value": 54,
+   "where": "Data_External, row 256 (Inyo, 2022-11), column BP (Cell 61)"
+  },
+  {
+   "id": "q021",
+   "value": 7564,
+   "where": "Data_External, row 455 (San Bernardino, 2023-02), column K (Cell 4)"
+  },
+  {
+   "id": "q022",
+   "value": 171,
+   "where": "Data_External, row 420 (Alameda, 2023-02), column DW (Cell 120)"
+  },
+  {
+   "id": "q023",
+   "value": 129,
+   "where": "Data_External, row 530 (Tehama, 2023-03), column AL (Cell 31)"
+  },
+  {
+   "id": "q024",
+   "value": 9,
+   "where": "Data_External, row 300 (Yuba, 2022-11), column DZ (Cell 123)"
+  },
+  {
+   "id": "q025",
+   "value": 123,
+   "where": "Data_External, row 686 (Placer, 2023-06), column BY (Cell 70)"
+  },
+  {
+   "id": "q026",
+   "value": 14,
+   "where": "Data_External, row 118 (Trinity, 2022-08), column T (Cell 13)"
+  },
+  {
+   "id": "q027",
+   "value": 174,
+   "where": "Data_External, row 86 (Marin, 2022-08), column AL (Cell 31)"
+  },
+  {
+   "id": "q028",
+   "value": 53,
+   "where": "Data_External, row 140 (Kings, 2022-09), column AR (Cell 37)"
+  },
+  {
+   "id": "q029",
+   "value": 16352,
+   "where": "Data_External, row 18 (Humboldt, 2022-07), column CH (Cell 79)"
+  },
+  {
+   "id": "q030",
+   "value": 1618,
+   "where": "Data_External, row 552 (Kern, 2023-04), column AL (Cell 31)"
+  },
+  {
+   "id": "q031",
+   "value": 999,
+   "where": "Data_External, row 232 (Sonoma, 2022-10), column AF (Cell 25)"
+  },
+  {
+   "id": "q032",
+   "value": 36,
+   "where": "Data_External, row 529 (Sutter, 2023-03), column N (Cell 7)"
+  },
+  {
+   "id": "q033",
+   "value": 180,
+   "where": "Data_External, row 372 (Humboldt, 2023-01), column T (Cell 13)"
+  },
+  {
+   "id": "q034",
+   "value": 1068,
+   "where": "Data_External, row 439 (Madera, 2023-02), column J (Cell 3)"
+  },
+  {
+   "id": "q035",
+   "value": 1673,
+   "where": "Data_External, row 580 (Santa Clara, 2023-04), column Q (Cell 10)"
+  },
+  {
+   "id": "q036",
+   "value": 19,
+   "where": "Data_External, row 463 (Santa Cruz, 2023-02), column Z (Cell 19)"
+  },
+  {
+   "id": "q037",
+   "value": 30,
+   "where": "Data_External, row 237 (Tulare, 2022-10), column CY (Cell 96)"
+  },
+  {
+   "id": "q038",
+   "value": 198,
+   "where": "Data_External, row 330 (Nevada, 2022-12), column DN (Cell 111)"
+  },
+  {
+   "id": "q039",
+   "value": 112,
+   "where": "Data_External, row 46 (San Luis Obispo, 2022-07), column AC (Cell 22)"
+  },
+  {
+   "id": "q040",
+   "value": 93,
+   "where": "Data_External, row 660 (Calaveras, 2023-06), column DE (Cell 102)"
+  },
+  {
+   "id": "q041",
+   "value": 7138,
+   "where": "Data_External, row 278 (San Bernardino, 2022-11), column DE (Cell 102)"
+  },
+  {
+   "id": "q042",
+   "value": 274,
+   "where": "Data_External, row 637 (San Mateo, 2023-05), column BY (Cell 70)"
+  },
+  {
+   "id": "q043",
+   "value": 68,
+   "where": "Data_External, row 393 (Riverside, 2023-01), column Z (Cell 19)"
+  },
+  {
+   "id": "q044",
+   "value": 65,
+   "where": "Data_External, row 93 (Napa, 2022-08), column AC (Cell 22)"
+  },
+  {
+   "id": "q045",
+   "value": 314,
+   "where": "Data_External, row 343 (Santa Barbara, 2022-12), column AI (Cell 28)"
+  },
+  {
+   "id": "q046",
+   "value": 1135,
+   "where": "Data_External, row 13 (Contra Costa, 2022-07), column CB (Cell 73)"
+  },
+  {
+   "id": "q047",
+   "value": 1488,
+   "where": "Data_External, row 187 (Butte, 2022-10), column CV (Cell 93)"
+  },
+  {
+   "id": "q048",
+   "value": 199,
+   "where": "Data_External, row 546 (El Dorado, 2023-04), column W (Cell 16)"
+  },
+  {
+   "id": "q049",
+   "value": 554,
+   "where": "Data_External, row 398 (San Francisco, 2023-01), column BY (Cell 70)"
+  },
+  {
+   "id": "q050",
+   "value": 15459,
+   "where": "Data_External, row 633 (San Diego, 2023-05), column I (Cell 2)"
+  },
+  {
+   "id": "q051",
+   "value": 1618,
+   "where": "Data_External, row 626 (Orange, 2023-05), column CN (Cell 85)"
+  },
+  {
+   "id": "q052",
+   "value": 1,
+   "where": "Data_External, row 152 (Napa, 2022-09), column DZ (Cell 123)"
+  },
+  {
+   "id": "q053",
+   "value": 4835,
+   "where": "Data_External, row 183 (Statewide, 2022-10), column DW (Cell 120)"
+  },
+  {
+   "id": "q054",
+   "value": 332,
+   "where": "Data_External, row 651 (Tuolumne, 2023-05), column H (Cell 1)"
+  },
+  {
+   "id": "q055",
+   "value": 6381,
+   "where": "Data_External, row 529 (Sutter, 2023-03), column DB (Cell 99)"
+  },
+  {
+   "id": "q056",
+   "value": 3,
+   "where": "Data_External, row 706 (Sutter, 2023-06), column AO (Cell 34)"
+  },
+  {
+   "id": "q057",
+   "value": 1091,
+   "where": "Data_External, row 693 (San Francisco, 2023-06), column Q (Cell 10)"
+  },
+  {
+   "id": "q058",
+   "value": 368,
+   "where": "Data_External, row 293 (Sutter, 2022-11), column AU (Cell 40)"
+  },
+  {
+   "id": "q059",
+   "value": 8296,
+   "where": "Data_External, row 664 (El Dorado, 2023-06), column AX (Cell 43)"
+  },
+  {
+   "id": "q060",
+   "value": 88782,
+   "where": "Data_External, row 257 (Kern, 2022-11), column CH (Cell 79)"
+  },
+  {
+   "id": "q061",
+   "value": 453,
+   "where": "Data_External, row 652 (Ventura, 2023-05), column T (Cell 13)"
+  },
+  {
+   "id": "q062",
+   "value": 82,
+   "where": "Data_External, row 638 (Santa Barbara, 2023-05), column CS (Cell 90)"
+  },
+  {
+   "id": "q063",
+   "value": 1088,
+   "where": "Data_External, row 585 (Solano, 2023-04), column AF (Cell 25)"
+  },
+  {
+   "id": "q064",
+   "value": 45,
+   "where": "Data_External, row 281 (San Joaquin, 2022-11), column N (Cell 7)"
+  },
+  {
+   "id": "q065",
+   "value": 40,
+   "where": "Data_External, row 233 (Stanislaus, 2022-10), column N (Cell 7)"
+  },
+  {
+   "id": "q066",
+   "value": 594,
+   "where": "Data_External, row 291 (Sonoma, 2022-11), column DE (Cell 102)"
+  },
+  {
+   "id": "q067",
+   "value": 9,
+   "where": "Data_External, row 307 (Colusa, 2022-12), column CN (Cell 85)"
+  },
+  {
+   "id": "q068",
+   "value": 600,
+   "where": "Data_External, row 552 (Kern, 2023-04), column CN (Cell 85)"
+  },
+  {
+   "id": "q069",
+   "value": 422,
+   "where": "Data_External, row 609 (Imperial, 2023-05), column AI (Cell 28)"
+  },
+  {
+   "id": "q070",
+   "value": 20,
+   "where": "Data_External, row 105 (San Luis Obispo, 2022-08), column AO (Cell 34)"
+  },
+  {
+   "id": "q071",
+   "value": 28440,
+   "where": "Data_External, row 287 (Shasta, 2022-11), column CI (Cell 80)"
+  },
+  {
+   "id": "q072",
+   "value": 10,
+   "where": "Data_External, row 325 (Merced, 2022-12), column DW (Cell 120)"
+  },
+  {
+   "id": "q073",
+   "value": 158474,
+   "where": "Data_External, row 479 (Alameda, 2023-03), column CI (Cell 80)"
+  },
+  {
+   "id": "q074",
+   "value": 48437,
+   "where": "Data_External, row 25 (Los Angeles, 2022-07), column AU (Cell 40)"
+  },
+  {
+   "id": "q075",
+   "value": 876,
+   "where": "Data_External, row 148 (Merced, 2022-09), column W (Cell 16)"
+  },
+  {
+   "id": "q076",
+   "value": 5203,
+   "where": "Data_External, row 103 (San Francisco, 2022-08), column H (Cell 1)"
+  },
+  {
+   "id": "q077",
+   "value": 19,
+   "where": "Data_External, row 72 (Contra Costa, 2022-08), column AO (Cell 34)"
+  },
+  {
+   "id": "q078",
+   "value": 1366,
+   "where": "Data_External, row 687 (Plumas, 2023-06), column DB (Cell 99)"
+  },
+  {
+   "id": "q079",
+   "value": 10980,
+   "where": "Data_External, row 390 (Orange, 2023-01), column I (Cell 2)"
+  },
+  {
+   "id": "q080",
+   "value": 2306,
+   "where": "Data_External, row 245 (Amador, 2022-11), column CH (Cell 79)"
+  },
+  {
+   "id": "q081",
+   "value": 394,
+   "where": "Data_External, row 72 (Contra Costa, 2022-08), column AU (Cell 40)"
+  },
+  {
+   "id": "q082",
+   "value": 7538,
+   "where": "Data_External, row 396 (San Bernardino, 2023-01), column BP (Cell 61)"
+  },
+  {
+   "id": "q083",
+   "value": 162580,
+   "where": "Data_External, row 95 (Orange, 2022-08), column CE (Cell 76)"
+  },
+  {
+   "id": "q084",
+   "value": 98,
+   "where": "Data_External, row 17 (Glenn, 2022-07), column K (Cell 4)"
+  },
+  {
+   "id": "q085",
+   "value": 15971,
+   "where": "Data_External, row 508 (Orange, 2023-03), column J (Cell 3)"
+  },
+  {
+   "id": "q086",
+   "value": 1805,
+   "where": "Data_External, row 227 (Santa Cruz, 2022-10), column J (Cell 3)"
+  },
+  {
+   "id": "q087",
+   "value": 6836,
+   "where": "Data_External, row 293 (Sutter, 2022-11), column CE (Cell 76)"
+  },
+  {
+   "id": "q088",
+   "value": 401,
+   "where": "Data_External, row 498 (Madera, 2023-03), column I (Cell 2)"
+  },
+  {
+   "id": "q089",
+   "value": 93839,
+   "where": "Data_External, row 597 (Alameda, 2023-05), column AX (Cell 43)"
+  },
+  {
+   "id": "q090",
+   "value": 4,
+   "where": "Data_External, row 101 (San Bernardino, 2022-08), column Z (Cell 19)"
+  },
+  {
+   "id": "q091",
+   "value": 1339,
+   "where": "Data_External, row 109 (Santa Cruz, 2022-08), column BG (Cell 52)"
+  },
+  {
+   "id": "q092",
+   "value": 138,
+   "where": "Data_External, row 200 (Lake, 2022-10), column CB (Cell 73)"
+  },
+  {
+   "id": "q093",
+   "value": 6666,
+   "where": "Data_External, row 589 (Tehama, 2023-04), column CE (Cell 76)"
+  },
+  {
+   "id": "q094",
+   "value": 3175,
+   "where": "Data_External, row 537 (Statewide, 2023-04), column AR (Cell 37)"
+  },
+  {
+   "id": "q095",
+   "value": 76,
+   "where": "Data_External, row 407 (Siskiyou, 2023-01), column Q (Cell 10)"
+  },
+  {
+   "id": "q096",
+   "value": 35,
+   "where": "Data_External, row 123 (Yuba, 2022-08), column CS (Cell 90)"
+  },
+  {
+   "id": "q097",
+   "value": 6364,
+   "where": "Data_External, row 589 (Tehama, 2023-04), column AX (Cell 43)"
+  },
+  {
+   "id": "q098",
+   "value": 478,
+   "where": "Data_External, row 684 (Nevada, 2023-06), column H (Cell 1)"
+  },
+  {
+   "id": "q099",
+   "value": 3860,
+   "where": "Data_External, row 603 (Contra Costa, 2023-05), column BG (Cell 52)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Applications received looks like a typing error, about ten times the county's normal level, and it is inside the statewide total.",
+   "unit": "Madera (and Statewide)",
+   "month": "2023-01",
+   "columns": "Cell 1, column H (applications)",
+   "evidence": "Madera Cell 1, Jul-Jun: [1047, 1141, 1006, 1185, 1139, 885, 11090, 1002, 1081, 852, 997, 949]. In January the county shows only 506 online applications and 1002 disposed of. 1,109 would fit, but the file does not say so. Statewide prints 274264 (row 360), which equals the county sum with 11090 in it.",
+   "weight": "high"
+  },
+  {
+   "what": "Federal persons is about ten times the normal level, probably an extra digit, and it is inside the statewide total.",
+   "unit": "Siskiyou (and Statewide)",
+   "month": "2022-12",
+   "columns": "Cell 80, column CI (persons_federal_cases)",
+   "evidence": "Siskiyou Cell 80, Jul-Jun: [8241, 8401, 8430, 8457, 8545, 88576, 8473, 8397, 8571, 8732, 8957, 9136]. Open cases that month are 5176, so 88576 is about 17 persons per case against 1.65 to 1.68 in the other months. Statewide 5237845 (row 301) is above both November (5116234) and January (5176010).",
+   "weight": "high"
+  },
+  {
+   "what": "The March row repeats February's: every column except items 4A and 4B is identical, so March's own figures are not in the file.",
+   "unit": "Trinity",
+   "month": "2023-03",
+   "columns": "Cells 1-43 and 50-123 (all measures)",
+   "evidence": "Rows 472 and 531 agree in 117 of 123 cells, e.g. applications 93/93, approved 60/60, closures 127/127, recertifications 47/47. They differ only in Cells 44-49. March's end-of-month count is printed as 1642, but April's item 4A (\"Item 8 from last month's report\") says 1686. February looks genuine: its end count 1642 is March's item 4A.",
+   "weight": "high"
+  },
+  {
+   "what": "Part of the April row repeats January's: the over-30-day approvals, the smaller entry items, all open-case counts and persons, and expedited closures.",
+   "unit": "Orange",
+   "month": "2023-04",
+   "columns": "Cells 5-7, 62-91, 94-96 among others (applications_approved_over_30d, cases_added_reinstated, cases_added_other, cases_open, cases_open_federal, cases_open_federal_state, cases_open_state, persons_federal_cases, closures_es_incomplete_application; cases_brought_forward and cases_end_of_month indirectly)",
+   "evidence": "Rows 390 and 567 agree in 50 of 123 cells, including Cell 7 271, Cell 67 109, Cell 70 1574, Cell 73 4528, Cell 76 171509, Cell 79 168967, Cell 80 287809, Cell 85 1602, Cell 90 940. Open cases go 173059 (Mar), 171509 (Apr), 172051 (May). To reach the January total the April row carries an adjustment (Cell 49) of -3083, the largest of the county's year. April applications (19541) are also the county's highest of the year.",
+   "weight": "high"
+  },
+  {
+   "what": "\"Processed under expedited services\" is not one thing across counties. In most it equals every application disposed of, so it counts all applications screened, not those handled as expedited; \"found not entitled\" is then the remainder.",
+   "unit": "Most counties, and Statewide",
+   "month": "2022-07 to 2023-06",
+   "columns": "Cells 25 and 40 against Cell 3 (applications_expedited, applications_expedited_not_entitled)",
+   "evidence": "Cell 25 equals Cell 3 in 496 of 696 county-months, and in all 12 months for 28 counties (Los Angeles, Riverside, San Bernardino, Kern and others). It never does in Alameda, Fresno, Sacramento, San Diego, San Francisco, San Luis Obispo, San Mateo, Santa Cruz, Solano, Sonoma. San Diego in July 2022: 8710 of 17967 disposed. Cell 28 (found entitled) is the more comparable column.",
+   "weight": "high"
+  },
+  {
+   "what": "Expedited counts jump when the county changes from a subset to all applications disposed of. The rise is a change of counting, not of demand, and it lifts the statewide total.",
+   "unit": "Contra Costa, Santa Clara, Tulare; Orange, Santa Barbara, Ventura; Yolo; Placer",
+   "month": "2023-03 (first three); 2023-05 (next three); 2022-11 (Yolo); 2022-11 to 2022-12 (Placer)",
+   "columns": "Cells 25, 28 and 40 (applications_expedited, applications_expedited_entitled, applications_expedited_not_entitled, and the issued-in-days columns)",
+   "evidence": "Contra Costa Cell 25, Jul-Jun: [770, 791, 688, 676, 649, 788, 737, 923, 4635, 4561, 5091, 4825]; Santa Clara Cell 25, Jul-Jun: [2267, 2634, 2388, 2483, 2357, 2479, 2377, 2281, 4325, 4741, 5863, 5855]; Tulare Cell 25, Jul-Jun: [1545, 1837, 1692, 1878, 1341, 1470, 1629, 1109, 3336, 3384, 3377, 3394]; Orange Cell 25, Jul-Jun: [8184, 8854, 8515, 8461, 7231, 7404, 7956, 6878, 8233, 10294, 13387, 15381]; Santa Barbara Cell 25, Jul-Jun: [1005, 1180, 1282, 1488, 1575, 1481, 1379, 1301, 1462, 1274, 2671, 2520]; Ventura Cell 25, Jul-Jun: [1718, 2029, 1863, 1827, 1723, 1602, 1581, 1663, 1833, 1670, 3521, 4081]; Yolo Cell 25, Jul-Jun: [578, 626, 598, 735, 649, 1519, 2576, 1974, 2778, 2368, 2038, 1888]; Placer Cell 25, Jul-Jun: [515, 670, 595, 525, 739, 1323, 1680, 1306, 1587, 1419, 1570, 1472]. From the change on, Cell 25 equals Cell 3 (Placer: 1323 of 1326 in December). Found entitled jumps too: Contra Costa Cell 28, Jul-Jun: [439, 397, 349, 338, 311, 372, 337, 324, 1000, 1069, 1280, 1179]; Santa Clara Cell 28, Jul-Jun: [467, 489, 466, 450, 442, 449, 485, 439, 1151, 1265, 1323, 1309].",
+   "weight": "high"
+  },
+  {
+   "what": "Recertifications nearly vanish for one month in the same month the expedited counting changes, then return. This looks like a reporting break, not fewer recertifications; it also lowers the statewide totals.",
+   "unit": "Contra Costa, Santa Clara, Tulare; Orange, Santa Barbara, Ventura; Yolo",
+   "month": "2023-03; 2023-05; 2022-11",
+   "columns": "Cells 102, 111, 120 (recertifications, recertifications_continued, recertifications_ineligible)",
+   "evidence": "Contra Costa Cell 102, Jul-Jun: [1615, 1506, 1545, 1701, 1636, 1457, 1252, 1257, 98, 978, 1400, 1524]; Santa Clara Cell 102, Jul-Jun: [2432, 2410, 2434, 2355, 2559, 2385, 2145, 2075, 67, 1482, 1984, 2152]; Tulare Cell 102, Jul-Jun: [1820, 2085, 2526, 1985, 2038, 1725, 1713, 1224, 112, 872, 1548, 1888]; Orange Cell 102, Jul-Jun: [7003, 7819, 7870, 7674, 7386, 7010, 5965, 5935, 7803, 5981, 149, 3862]; Santa Barbara Cell 102, Jul-Jun: [751, 1133, 1053, 1014, 908, 820, 710, 630, 690, 325, 36, 497]; Ventura Cell 102, Jul-Jun: [1206, 1183, 1348, 1314, 1326, 1091, 1041, 1060, 1198, 700, 42, 1067]; Yolo Cell 102, Jul-Jun: [502, 770, 494, 1074, 17, 218, 321, 279, 390, 253, 322, 331]. Inter-county transfers (Cell 67) also drop to 0, 1 or 6 in the same months. The file gives no reason.",
+   "weight": "high"
+  },
+  {
+   "what": "Recertifications found ineligible fall to a small fraction of their earlier level after the same break and stay there, so before and after are not comparable.",
+   "unit": "Orange, Santa Clara, Contra Costa, Santa Barbara, Yolo",
+   "month": "from 2023-05, 2023-03, 2023-03, 2023-04 and 2022-11",
+   "columns": "Cell 120 (recertifications_ineligible)",
+   "evidence": "Orange Cell 120, Jul-Jun: [1049, 1102, 1215, 1056, 1143, 1083, 936, 1047, 960, 943, 8, 30]; Santa Clara Cell 120, Jul-Jun: [356, 353, 333, 335, 334, 299, 284, 308, 9, 23, 27, 19]; Contra Costa Cell 120, Jul-Jun: [89, 101, 94, 84, 84, 85, 73, 55, 5, 13, 11, 19]; Santa Barbara Cell 120, Jul-Jun: [48, 67, 62, 51, 32, 36, 29, 25, 32, 0, 2, 8]; Yolo Cell 120, Jul-Jun: [155, 196, 95, 731, 0, 3, 4, 2, 8, 1, 4, 5]. Yolo's October 2022 figure, 731 of 1074 recertifications, is itself out of scale.",
+   "weight": "medium"
+  },
+  {
+   "what": "Open cases do not equal cases brought forward plus cases added, and the statewide row carries the same gap.",
+   "unit": "Yolo (and Statewide)",
+   "month": "2022-11 and 2022-12",
+   "columns": "Cells 43, 52, 76 (cases_brought_forward, cases_added, cases_open)",
+   "evidence": "Yolo November: 13329 + 1055 = 14384 but Cell 76 prints 14273 (111 less); December: 13440 + 1130 = 14570 but prints 14569. Statewide November: 2719501 + 211555 = 2931056 but prints 2930945 (111 less); December: 2752606 + 206701 = 2959307 but prints 2959306. The sum holds in every other row.",
+   "weight": "medium"
+  },
+  {
+   "what": "Yolo's November row is far below its other months in applications and dispositions, and October is unusually high in applications.",
+   "unit": "Yolo",
+   "month": "2022-10 and 2022-11",
+   "columns": "Cells 1, 2, 3, 4, 10 and others (applications, applications_online, applications_disposed, applications_approved, denials)",
+   "evidence": "Yolo Cell 1, Jul-Jun: [1556, 2103, 1957, 3435, 684, 1714, 2261, 2484, 2432, 2233, 1765, 1501]; Yolo Cell 2, Jul-Jun: [1152, 1626, 1511, 2916, 56, 961, 1526, 1826, 1630, 1595, 1110, 909]; Yolo Cell 3, Jul-Jun: [1275, 1657, 1778, 1754, 649, 1519, 2576, 1974, 2778, 2368, 2038, 1888]; Yolo Cell 4, Jul-Jun: [607, 724, 756, 906, 325, 616, 919, 684, 967, 916, 852, 777]; Yolo Cell 10, Jul-Jun: [591, 796, 940, 798, 305, 871, 1599, 1221, 1744, 1382, 1126, 995].",
+   "weight": "high"
+  },
+  {
+   "what": "Spreadsheet errors are printed in place of numbers. In Marin the missing prior-month count pushed the whole caseload into the adjustment, which also inflates the statewide adjustment.",
+   "unit": "Marin, Statewide; Tehama",
+   "month": "2022-09 (Marin, Statewide); 2022-11 (Tehama)",
+   "columns": "Cells 44-46 and 47-49 (component parts of cases_brought_forward); Tehama Cells 81, 82, 86, 87 (state persons)",
+   "evidence": "#REF! in Cells 44-46 of rows 145 and 124, and in Cells 81, 82, 86, 87 of row 294. Marin's adjustment (Cell 49) is 8938, equal to its August end count; Statewide's is 9268 against 189 to 827 in the months around it. Item 4 itself (Marin 8938, Statewide 2649546) looks sound.",
+   "weight": "medium"
+  },
+  {
+   "what": "\"Other approvals\" is negative, which a count cannot be, and it pulls cases added below the applications approved that are part of it.",
+   "unit": "San Luis Obispo (and Statewide)",
+   "month": "2023-04",
+   "columns": "Cells 72, 73, 52 (cases_added_other, cases_added)",
+   "evidence": "San Luis Obispo Cell 73, Jul-Jun: [298, 195, 249, 164, 150, 183, 259, 300, 267, -631, 265, 213]. Cases added is 449 while applications approved, one part of it, is 889; its other months run 1108 to 1554. Both values are in the statewide totals (Cell 73 43375, Cell 52 191860).",
+   "weight": "high"
+  },
+  {
+   "what": "Cases move from the non-assistance to the assistance column in one month, giving a negative count of cases added in the non-assistance column. Totals are not affected, but a split by column is.",
+   "unit": "Santa Clara",
+   "month": "2023-04",
+   "columns": "Cells 50, 51, 62, 63 (parts of cases_added)",
+   "evidence": "Cell 62 (status change into PACF) is 4479 against -7 to 236 in other months; Cell 50 is 5313 and Cell 51 is -1277; Cell 52 total 4036 is normal. Small negatives also appear in Cell 50 for Del Norte, Glenn, Inyo, Modoc and San Benito (2022-10), Alpine and Sierra (2022-11) and Sierra (2023-01).",
+   "weight": "low"
+  },
+  {
+   "what": "April's item 4A does not match March's item 8, so the March row or the April row was revised without the other.",
+   "unit": "Amador, Inyo, Sierra, Trinity (and Statewide)",
+   "month": "2023-03 and 2023-04",
+   "columns": "Cells 99 and 46 (cases_end_of_month, cases_brought_forward)",
+   "evidence": "March Cell 99 / April Cell 46: Amador 2358/2341, Inyo 1182/1171, Sierra 226/225, Trinity 1642/1686, Statewide 2838705/2838720. Apart from the #REF! cells, every other place and month matches exactly.",
+   "weight": "medium"
+  },
+  {
+   "what": "Item 4 is not always the prior month's end count: some counties enter an adjustment nearly every month, a few of them large. Cases brought forward therefore differs from the previous cases_end_of_month.",
+   "unit": "Fresno, Alameda, Orange, Sacramento, Solano, Santa Barbara; San Joaquin and Shasta in single months",
+   "month": "2022-07 to 2023-06",
+   "columns": "Cell 49, in Cell 43 (cases_brought_forward)",
+   "evidence": "Fresno Cell 49, Jul-Jun: [728, 710, -155, 896, 696, 599, 600, 604, 514, 1474, 469, 460]; Alameda Cell 49, Jul-Jun: [438, 466, 392, 400, 260, 138, 309, 321, 328, 227, 456, 279]; Orange Cell 49, Jul-Jun: [-574, -612, -353, -738, -561, -810, -810, -495, -1431, -3083, -114, 17]; Sacramento Cell 49, Jul-Jun: [-127, -142, -165, -135, -135, -163, -183, -138, -143, -165, -164, -162]; Solano Cell 49, Jul-Jun: [252, 213, 232, 243, 185, 170, 164, 237, 147, 140, 207, 197]; Santa Barbara Cell 49, Jul-Jun: [127, 172, 400, -453, -331, -141, 174, -29, 66, -1774, 419, -179]; San Joaquin Cell 49, Jul-Jun: [-2, 0, 0, -1, -3, -1, -1, -1, 23, -352, 0, -139]; Shasta Cell 49, Jul-Jun: [0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 242, -121]. Santa Barbara's April adjustment is -1774 on 31338, and its open cases fall from 33732 to 31836. Statewide the April adjustment is -3915.",
+   "weight": "medium"
+  },
+  {
+   "what": "Over-30-day approvals and denials drop to zero in many counties at once in April 2023, stay near zero in May, and return in June. July 2022 is also zero in many of them. This looks like a reporting or rule effect, not a real clearing of delays.",
+   "unit": "Butte, El Dorado, Kern, Los Angeles, Merced, Placer, Riverside, San Bernardino, San Joaquin, Stanislaus, Sutter and others (and Statewide)",
+   "month": "2023-04 and 2023-05; 2022-07",
+   "columns": "Cells 7 and 19 (applications_approved_over_30d, denials_over_30d)",
+   "evidence": "Counties printing 0 in Cell 7, Jul-Jun: [34, 18, 14, 12, 9, 11, 12, 14, 16, 38, 25, 14]; in Cell 19: [35, 21, 16, 14, 10, 10, 10, 11, 14, 38, 23, 18]. Los Angeles Cell 7, Jul-Jun: [145, 180, 137, 217, 421, 312, 269, 274, 170, 0, 8, 188]; Riverside Cell 7, Jul-Jun: [0, 6, 50, 192, 462, 153, 111, 175, 123, 0, 2, 247]; Merced Cell 7, Jul-Jun: [63, 115, 102, 136, 129, 137, 143, 158, 194, 0, 1, 85]; Kern Cell 7, Jul-Jun: [0, 25, 44, 78, 158, 133, 158, 156, 92, 0, 9, 172]. Statewide Cell 7: [2332, 2765, 2794, 3574, 4630, 4948, 5019, 4388, 4535, 1850, 1207, 3658].",
+   "weight": "high"
+  },
+  {
+   "what": "Single counties show large short-lived spikes in over-30-day counts.",
+   "unit": "Santa Clara, San Diego, Shasta, Ventura",
+   "month": "2023-06; 2023-02 to 2023-04; 2023-03 to 2023-05; 2023-03 to 2023-04",
+   "columns": "Cells 7 and 19 (applications_approved_over_30d, denials_over_30d)",
+   "evidence": "Santa Clara Cell 7, Jul-Jun: [62, 53, 46, 59, 47, 61, 55, 60, 247, 25, 74, 709]; San Diego Cell 19, Jul-Jun: [28, 26, 28, 34, 31, 69, 61, 215, 588, 212, 27, 27]; Shasta Cell 7, Jul-Jun: [0, 6, 7, 15, 42, 45, 41, 26, 291, 165, 129, 16]; Ventura Cell 7, Jul-Jun: [34, 35, 47, 27, 32, 33, 80, 70, 257, 148, 9, 68].",
+   "weight": "medium"
+  },
+  {
+   "what": "Sonoma prints more denials over 30 days than any other county in most months, far more than its size suggests, and by April they are nearly all of its denials. It makes up a large share of the state total.",
+   "unit": "Sonoma (and Statewide)",
+   "month": "2022-07 to 2023-06",
+   "columns": "Cell 19 (denials_over_30d)",
+   "evidence": "Sonoma Cell 19, Jul-Jun: [431, 482, 727, 858, 930, 1183, 1218, 1600, 1779, 1752, 1482, 1111]; all denials, Cell 10: [1115, 1407, 1739, 1750, 1416, 1669, 1730, 2026, 2238, 1854, 1914, 1753]. In April 2023 Sonoma is 1752 of the statewide 4274.",
+   "weight": "high"
+  },
+  {
+   "what": "Denials for ineligibility jump for one or two months. In the same rows expedited applications (Cell 25), which in these counties equal all disposed of in most other months, fall short of Cell 3 by a similar amount, which suggests a batch of extra denials was added.",
+   "unit": "Shasta, Stanislaus, Tuolumne, Madera",
+   "month": "2022-08 and 2022-09 (Shasta); 2022-11 (Stanislaus, Madera); 2022-09 (Tuolumne)",
+   "columns": "Cells 13, 10, 3 (denials_ineligible, denials, applications_disposed)",
+   "evidence": "Shasta Cell 13, Jul-Jun: [152, 808, 786, 173, 140, 101, 112, 131, 167, 95, 120, 153]; Stanislaus Cell 13, Jul-Jun: [398, 576, 559, 692, 1607, 503, 599, 643, 674, 601, 586, 559]; Tuolumne Cell 13, Jul-Jun: [39, 44, 146, 57, 35, 45, 46, 38, 40, 31, 38, 37]; Madera Cell 13, Jul-Jun: [142, 151, 152, 144, 330, 138, 123, 146, 134, 86, 112, 132]. Cell 3 less Cell 25: Shasta August 2401-1757=644, September 2237-2011=226; Stanislaus 4302-3734=568; Tuolumne 421-373=48; Madera 1244-1057=187.",
+   "weight": "medium"
+  },
+  {
+   "what": "Not-entitled expedited applications look short by exactly 1,000, probably a keying error.",
+   "unit": "Stanislaus",
+   "month": "2022-07",
+   "columns": "Cells 25 and 40 (applications_expedited, applications_expedited_not_entitled)",
+   "evidence": "Cell 3 is 3092 but Cell 25 is 2092 (875 entitled + 1217 not entitled). In ten of the other eleven months Cell 25 equals Cell 3, and Cell 40 there runs 2509 to 3620.",
+   "weight": "medium"
+  },
+  {
+   "what": "Entitled and not-entitled expedited counts look misallocated for one month.",
+   "unit": "Amador; Mariposa",
+   "month": "2022-08 (Amador); 2023-02 (Mariposa)",
+   "columns": "Cells 25, 28, 34, 40 (applications_expedited, applications_expedited_entitled, applications_expedited_issued_4_7d, applications_expedited_not_entitled)",
+   "evidence": "Amador Cell 28, Jul-Jun: [58, 154, 50, 45, 58, 64, 55, 56, 81, 36, 61, 58]; Amador Cell 34, Jul-Jun: [3, 71, 1, 2, 4, 5, 3, 7, 2, 1, 1, 0]; Amador Cell 40, Jul-Jun: [127, 4, 134, 133, 95, 98, 123, 119, 154, 112, 101, 130]; Mariposa Cell 40, Jul-Jun: [79, 100, 89, 79, 57, 66, 53, 0, 99, 38, 67, 73]. Mariposa February has Cell 25 = 40 against 131 disposed of; in all its other months the two are equal.",
+   "weight": "medium"
+  },
+  {
+   "what": "Benefits issued in 4 to 7 days spikes in single months.",
+   "unit": "San Diego; Fresno",
+   "month": "2022-11 (San Diego); 2023-01 and 2023-05 (Fresno)",
+   "columns": "Cell 34 (applications_expedited_issued_4_7d)",
+   "evidence": "San Diego Cell 34, Jul-Jun: [163, 233, 208, 183, 803, 195, 243, 168, 173, 123, 160, 143]; Fresno Cell 34, Jul-Jun: [78, 100, 118, 135, 158, 76, 834, 341, 127, 223, 637, 348].",
+   "weight": "medium"
+  },
+  {
+   "what": "Overdue recertifications is zero all year in several large counties, and starts only late in the year in others. Zero may mean not reported, so the state total may be an undercount.",
+   "unit": "Alameda, Sacramento, San Diego, San Francisco, San Mateo, Santa Barbara, Santa Cruz, Sonoma, Ventura, San Luis Obispo (all zero); Contra Costa, Santa Clara, Tulare (late start)",
+   "month": "2022-07 to 2023-06",
+   "columns": "Cell 123 (recertifications_overdue)",
+   "evidence": "San Diego Cell 123, Jul-Jun: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; Contra Costa Cell 123, Jul-Jun: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 79, 72]; Santa Clara Cell 123, Jul-Jun: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 76, 64]; Tulare Cell 123, Jul-Jun: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 149, 122]. Alpine and Inyo are also zero all year but are very small.",
+   "weight": "medium"
+  },
+  {
+   "what": "Expedited closures for an incomplete application are zero all year in some sizeable counties, which may mean not reported.",
+   "unit": "Alameda, Fresno, San Luis Obispo, Solano; Orange until April",
+   "month": "2022-07 to 2023-06",
+   "columns": "Cell 96 (closures_es_incomplete_application)",
+   "evidence": "Every month prints 0 for Alameda, Fresno, San Luis Obispo and Solano, although each finds applicants entitled to expedited service (Fresno Cell 28: [2135, 2245, 2030, 2043, 1979, 1887, 1989, 2003, 1984, 1672, 1786, 2091]). Orange Cell 96, Jul-Jun: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 11]. Statewide runs about 1900 to 2900.",
+   "weight": "medium"
+  },
+  {
+   "what": "Reinstatements nearly vanish for one month.",
+   "unit": "Shasta; Sutter",
+   "month": "2023-05",
+   "columns": "Cell 70 (cases_added_reinstated)",
+   "evidence": "Shasta Cell 70, Jul-Jun: [204, 223, 170, 161, 192, 154, 141, 148, 235, 161, 7, 166]; Sutter Cell 70, Jul-Jun: [86, 83, 73, 80, 88, 77, 77, 88, 108, 94, 13, 65].",
+   "weight": "medium"
+  },
+  {
+   "what": "The file's own descriptions are unreliable in places: the note promises item descriptions in row 5 input messages, but every one of those cells has the same message from a different form.",
+   "unit": "All",
+   "month": "all",
+   "columns": "Row 5, columns H to DZ; headings of Cells 17-19",
+   "evidence": "Cell A1 says \"Item descriptions are contained within input messages in Row 5\". The one message on H5:DZ5 reads \"Part A. APPLICATIONS FOR AID AND REQUESTS FOR RESTORATION Item 1. Applications/requests carried forward from last month\". The heading for Cells 17-19 is \"2B.C)\" on the data sheet and \"2B.3)\" in the DataDictionary, which also leaves \"(CWD caused)\" off Cells 5-7, 17-19 and 121-123. The row 3 and 4 headings agree with the arithmetic and were used.",
+   "weight": "low"
+  },
+  {
+   "what": "This is a later release, so figures may differ from earlier copies of the same report, and the summary does not flag the errors above.",
+   "unit": "All",
+   "month": "all",
+   "columns": "Release Summary sheet",
+   "evidence": "Every report month from July 2022 to June 2023 shows release date 2025-12-08 and the comment \"All reporting\", including September 2022, which contains #REF! cells.",
+   "weight": "low"
+  }
+ ]
+}

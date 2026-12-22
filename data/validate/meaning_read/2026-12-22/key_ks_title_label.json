@@ -1,0 +1,124 @@
+[
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Ottawa",
+  "month": "2022-07",
+  "measure": "persons_children",
+  "value": 102,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Nemaha",
+  "month": "2022-12",
+  "measure": "persons_children",
+  "value": 178,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Jackson",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 588,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Comanche",
+  "month": "2023-05",
+  "measure": "households",
+  "value": 40,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Jewell",
+  "month": "2023-03",
+  "measure": "persons_adults",
+  "value": 93,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Edwards",
+  "month": "2022-07",
+  "measure": "households",
+  "value": 94,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Ellis",
+  "month": "2023-05",
+  "measure": "persons_children",
+  "value": 434,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Neosho",
+  "month": "2022-11",
+  "measure": "households",
+  "value": 811,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Grant",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 440,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Osage",
+  "month": "2023-06",
+  "measure": "persons_adults",
+  "value": 535,
+  "flags": [
+   "unexplained_spike"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Bourbon",
+  "month": "2023-05",
+  "measure": "persons_adults",
+  "value": 1067,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "SFY2023_CntyCaseload_Rpt.pdf",
+  "unit": "Lincoln",
+  "month": "2023-05",
+  "measure": "persons",
+  "value": 149,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ }
+]

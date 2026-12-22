@@ -1,0 +1,172 @@
+{
+ "readings": [
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "households",
+   "where": "Column \"Households\" under the heading \"Food Assistance (SNAP)\" in each month's \"County of Residence\" table, pages 6-29 (not the same-named column under \"Temporary Assistance for Needy Families (TANF)\" or \"Child Care Assistance (CC)\")",
+   "month_rule": "Same month, no shift: the month printed in the top-left box of each county table (\"July 2025\" ... \"June 2026\") is the month of the question. Page 2 prints the same regional household figures under \"7/1/2025\" ... \"6/1/2026\", titled \"Monthly SNAP (Food Assistance) Households in SFY2026\", and they equal the month tables. The file has no note on the day or period counted within the month, or on any lag.",
+   "fit": "exact",
+   "why": "The heading names SNAP households and the report is titled \"Caseload Detail\". The file does not say whether a household is counted when certified or when benefits are issued."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons",
+   "where": "Column \"Total Persons\" under the heading \"Food Assistance (SNAP)\" in each month's \"County of Residence\" table, pages 6-29 (not the same-named column under \"Temporary Assistance for Needy Families (TANF)\")",
+   "month_rule": "Same month, no shift: the month printed in the top-left box of each county table (\"July 2025\" ... \"June 2026\") is the month of the question. Page 2 prints the same regional household figures under \"7/1/2025\" ... \"6/1/2026\", titled \"Monthly SNAP (Food Assistance) Households in SFY2026\", and they equal the month tables. The file has no note on the day or period counted within the month, or on any lag.",
+   "fit": "exact",
+   "why": "\"Total Persons\" equals SNAP \"Adults\" + \"Children\" in all 1,260 county-month rows. The file does not define persons."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons_adults",
+   "where": "Column \"Adults\" under the heading \"Food Assistance (SNAP)\" in each month's \"County of Residence\" table, pages 6-29 (not the same-named column under \"Temporary Assistance for Needy Families (TANF)\")",
+   "month_rule": "Same month, no shift: the month printed in the top-left box of each county table (\"July 2025\" ... \"June 2026\") is the month of the question. Page 2 prints the same regional household figures under \"7/1/2025\" ... \"6/1/2026\", titled \"Monthly SNAP (Food Assistance) Households in SFY2026\", and they equal the month tables. The file has no note on the day or period counted within the month, or on any lag.",
+   "fit": "exact",
+   "why": "Matches the definition, which says adults are undefined for Kansas: the file gives no age cut-off or note. TANF has its own \"Adults\" column, which is a different programme."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons_children",
+   "where": "Column \"Children\" under the heading \"Food Assistance (SNAP)\" in each month's \"County of Residence\" table, pages 6-29 (not the same-named column under \"Temporary Assistance for Needy Families (TANF)\" or \"Child Care Assistance (CC)\")",
+   "month_rule": "Same month, no shift: the month printed in the top-left box of each county table (\"July 2025\" ... \"June 2026\") is the month of the question. Page 2 prints the same regional household figures under \"7/1/2025\" ... \"6/1/2026\", titled \"Monthly SNAP (Food Assistance) Households in SFY2026\", and they equal the month tables. The file has no note on the day or period counted within the month, or on any lag.",
+   "fit": "exact",
+   "why": "Matches the definition, which says children are undefined for Kansas: the file gives no age cut-off or note. TANF and Child Care also have \"Children\" columns, which are different programmes."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 63,
+   "where": "page 12, table \"October 2025\", row \"Hamilton\", column \"Food Assistance (SNAP)\" > \"Children\""
+  },
+  {
+   "id": "q002",
+   "value": 169,
+   "where": "page 18, table \"January 2026\", row \"Chautauqua\", column \"Food Assistance (SNAP)\" > \"Households\""
+  },
+  {
+   "id": "q003",
+   "value": 452,
+   "where": "page 25, table \"April 2026\", row \"Osage\", column \"Food Assistance (SNAP)\" > \"Households\""
+  },
+  {
+   "id": "q004",
+   "value": 361,
+   "where": "page 23, table \"March 2026\", row \"Wilson\", column \"Food Assistance (SNAP)\" > \"Households\""
+  },
+  {
+   "id": "q005",
+   "value": 99,
+   "where": "page 11, table \"September 2025\", row \"Republic\", column \"Food Assistance (SNAP)\" > \"Children\""
+  },
+  {
+   "id": "q006",
+   "value": 42,
+   "where": "page 22, table \"March 2026\", row \"Cheyenne\", column \"Food Assistance (SNAP)\" > \"Adults\""
+  },
+  {
+   "id": "q007",
+   "value": 2956,
+   "where": "page 14, table \"November 2025\", row \"Geary\", column \"Food Assistance (SNAP)\" > \"Total Persons\""
+  },
+  {
+   "id": "q008",
+   "value": 242,
+   "where": "page 19, table \"January 2026\", row \"Russell\", column \"Food Assistance (SNAP)\" > \"Adults\""
+  },
+  {
+   "id": "q009",
+   "value": 5104,
+   "where": "page 18, table \"January 2026\", row \"Johnson\", column \"Food Assistance (SNAP)\" > \"Children\""
+  },
+  {
+   "id": "q010",
+   "value": 2152,
+   "where": "page 24, table \"April 2026\", row \"Labette\", column \"Food Assistance (SNAP)\" > \"Total Persons\""
+  },
+  {
+   "id": "q011",
+   "value": 2244,
+   "where": "page 8, table \"August 2025\", row \"Crawford\", column \"Food Assistance (SNAP)\" > \"Adults\""
+  },
+  {
+   "id": "q012",
+   "value": 1769,
+   "where": "page 24, table \"April 2026\", row \"Barton\", column \"Food Assistance (SNAP)\" > \"Total Persons\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The cover page is labelled with the wrong fiscal year. Taking the year from the cover would date everything a year early.",
+   "unit": "whole file",
+   "month": "2025-07 to 2026-06",
+   "columns": "all",
+   "evidence": "Page 1 prints \"SFY2025\". Page 2 prints \"SFY2026\", its series run 7/1/2025 to 6/1/2026, the averages are headed \"July 2025 - June 2026\", and the month tables run July 2025 to June 2026. The file name also says SFY2026.",
+   "weight": "medium"
+  },
+  {
+   "what": "July 2025 is low against August in all three programmes at once, in most counties. That looks more like a change in how or when July was counted than a caseload change, but the file gives no reason and has no June 2025 to compare. Treat July-to-August change with caution.",
+   "unit": "statewide; all four regions",
+   "month": "2025-07",
+   "columns": "all SNAP columns; also TANF and Child Care",
+   "evidence": "July to August: SNAP households 90,218 to 94,530 (+4.8%), SNAP persons 180,687 to 189,588 (+4.9%), TANF households 2,616 to 2,912 (+11.3%), Child Care households 8,758 to 9,374 (+7.0%). SNAP households rose in 88 of 105 counties and fell in 12. Every later month-to-month change in SNAP households is a fall of 0.5% to 2.0%. Largest examples: Ford 926 to 1,050, Finney 1,192 to 1,318, Allen 607 to 673.",
+   "weight": "medium"
+  },
+  {
+   "what": "Three programmes share the same column names, so a column picked by name alone can come from TANF or Child Care.",
+   "unit": "all counties",
+   "month": "all months",
+   "columns": "Households, Adults, Children, Total Persons",
+   "evidence": "Each county row has \"Households\" three times, \"Children\" three times, and \"Adults\" and \"Total Persons\" twice. Example, Johnson 2026-01 (page 18): Households 168 (TANF), 6208 (SNAP), 989 (CC); Children 281, 5104, 1570.",
+   "weight": "medium"
+  },
+  {
+   "what": "\"Wichita\" is both a county and a management region, and the city of Wichita is in neither row by name (it is in Sedgwick County). Matching on the name without the table can mix them.",
+   "unit": "Wichita / WICHITA",
+   "month": "all months",
+   "columns": "all",
+   "evidence": "Yearly averages (pages 4-5): Wichita county, in the WEST region, 39 SNAP households and 64 persons; WICHITA region 28,033 households and 57,337 persons. Regional rows sit in a second table under the county table on each odd page.",
+   "weight": "medium"
+  },
+  {
+   "what": "The file never defines adults or children, so the age split should not be compared with states that state an age.",
+   "unit": "all counties",
+   "month": "all months",
+   "columns": "SNAP Adults, SNAP Children",
+   "evidence": "No footnote, dictionary or age appears on any of the 29 pages; the only labels are \"Adults\" and \"Children\".",
+   "weight": "medium"
+  },
+  {
+   "what": "Some rows have fewer adults than households. Some SNAP households there must have no counted adult, so \"Total Persons\" may be counted recipients rather than everyone living in the household. The file does not explain it.",
+   "unit": "Hamilton (all 12 months); Ford; Stevens; Wichita; Kearny",
+   "month": "2025-07 to 2026-06",
+   "columns": "SNAP Households, SNAP Adults",
+   "evidence": "26 of 1,260 county-month rows. Hamilton 2025-08: 60 households, 51 adults, 73 children; Hamilton 2026-06: 42, 35, 47. Ford 2026-03 to 2026-06: 867/861, 854/843, 844/828, 826/806. Stevens 2026-04 to 2026-06, Wichita 2025-12, 2026-01, 2026-04, 2026-06, and Kearny 2025-12 to 2026-02 show the same.",
+   "weight": "low"
+  },
+  {
+   "what": "The yearly average tables are not months and are rounded row by row, so they do not add exactly.",
+   "unit": "State Totals and regions",
+   "month": "Monthly Averages July 2025 - June 2026",
+   "columns": "all",
+   "evidence": "County averages sum to 8 more SNAP households, 7 more adults, 5 more children and 3 more persons than the printed totals (88,908; 97,197; 79,527; 176,723). Each county average agrees with the mean of its 12 months to within rounding. In the 12 month tables, counties sum exactly to the region and state totals in all ten columns.",
+   "weight": "low"
+  },
+  {
+   "what": "A few very small counties repeat a full row in another month. Counts this small can repeat by chance, so this is a flag and not a shown error.",
+   "unit": "Greeley; Wallace; Hodgeman",
+   "month": "2025-08 and 2025-09 (Greeley, Wallace); 2026-04 and 2026-06 (Hodgeman)",
+   "columns": "all ten columns",
+   "evidence": "SNAP households/adults/children/persons: Greeley 12/15/3/18 in both months; Wallace 25/30/16/46 in both; Hodgeman 25/25/21/46 in both, with 26/26/22/48 in May between them. TANF and Child Care columns repeat too.",
+   "weight": "low"
+  },
+  {
+   "what": "Lincoln drops sharply in one month and stays down.",
+   "unit": "Lincoln",
+   "month": "2026-05",
+   "columns": "SNAP Households, Children, Total Persons",
+   "evidence": "Persons 150, 139, 111, 112 for March to June 2026; children 59, 51, 36, 37; households 83, 81, 69, 67. June holds the new level, so it may be real.",
+   "weight": "low"
+  }
+ ]
+}

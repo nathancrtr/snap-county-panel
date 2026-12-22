@@ -1,0 +1,122 @@
+[
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Wilson",
+  "month": "2020-08",
+  "measure": "households",
+  "value": 452,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Ellsworth",
+  "month": "2020-10",
+  "measure": "households",
+  "value": 123,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Cheyenne",
+  "month": "2020-12",
+  "measure": "persons_children",
+  "value": 48,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Brown",
+  "month": "2020-12",
+  "measure": "persons_children",
+  "value": 381,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Cowley",
+  "month": "2020-10",
+  "measure": "persons",
+  "value": 4132,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Sedgwick",
+  "month": "2021-01",
+  "measure": "households",
+  "value": 26176,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Geary",
+  "month": "2021-03",
+  "measure": "persons_adults",
+  "value": 1423,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Washington",
+  "month": "2020-07",
+  "measure": "persons",
+  "value": 186,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Lincoln",
+  "month": "2020-11",
+  "measure": "persons_adults",
+  "value": 110,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "McPherson",
+  "month": "2021-03",
+  "measure": "persons",
+  "value": 1293,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Lyon",
+  "month": "2021-03",
+  "measure": "persons_adults",
+  "value": 1349,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "SFY2021_CntyCaseload_Rpt.pdf",
+  "unit": "Stanton",
+  "month": "2021-01",
+  "measure": "persons_children",
+  "value": 35,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ }
+]

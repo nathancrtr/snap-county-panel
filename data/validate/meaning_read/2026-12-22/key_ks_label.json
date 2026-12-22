@@ -1,0 +1,122 @@
+[
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Hamilton",
+  "month": "2025-10",
+  "measure": "persons_children",
+  "value": 63,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Chautauqua",
+  "month": "2026-01",
+  "measure": "households",
+  "value": 169,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Osage",
+  "month": "2026-04",
+  "measure": "households",
+  "value": 452,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Wilson",
+  "month": "2026-03",
+  "measure": "households",
+  "value": 361,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Republic",
+  "month": "2025-09",
+  "measure": "persons_children",
+  "value": 99,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Cheyenne",
+  "month": "2026-03",
+  "measure": "persons_adults",
+  "value": 42,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Geary",
+  "month": "2025-11",
+  "measure": "persons",
+  "value": 2956,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Russell",
+  "month": "2026-01",
+  "measure": "persons_adults",
+  "value": 242,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Johnson",
+  "month": "2026-01",
+  "measure": "persons_children",
+  "value": 5104,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Labette",
+  "month": "2026-04",
+  "measure": "persons",
+  "value": 2152,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Crawford",
+  "month": "2025-08",
+  "measure": "persons_adults",
+  "value": 2244,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+  "unit": "Barton",
+  "month": "2026-04",
+  "measure": "persons",
+  "value": 1769,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ }
+]

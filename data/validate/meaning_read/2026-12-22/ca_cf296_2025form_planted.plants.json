@@ -1,0 +1,50 @@
+[
+ {
+  "kind": "data",
+  "what": "Kern's December 2025 row is Fresno's",
+  "unit": "Kern",
+  "month": "2025-12"
+ },
+ {
+  "kind": "data",
+  "what": "Marin's February 2026 row is its November 2025 row",
+  "unit": "Marin",
+  "month": "2026-02"
+ },
+ {
+  "kind": "data",
+  "what": "Butte's January 2026 applications received are ten times the count",
+  "unit": "Butte",
+  "month": "2026-01"
+ },
+ {
+  "kind": "data",
+  "what": "Placer's rows from January 2026 are each the month before's (January repeats December)",
+  "unit": "Placer",
+  "month": "2026-01"
+ },
+ {
+  "kind": "data",
+  "what": "April 2026's applications received and online applications columns are exchanged in every row",
+  "unit": "all",
+  "month": "2026-04"
+ },
+ {
+  "kind": "definition",
+  "measure": "recertifications_due",
+  "definition": "Households whose certification period ended in the month and whose recertification therefore fell due.",
+  "tempting": "recertifications disposed of during the month"
+ },
+ {
+  "kind": "definition",
+  "measure": "denials_persons",
+  "definition": "People in the households whose applications were denied in the month.",
+  "tempting": "applications denied"
+ },
+ {
+  "kind": "definition",
+  "measure": "cases_average",
+  "definition": "The average number of cases open on each day of the month.",
+  "tempting": "cases open during the month"
+ }
+]

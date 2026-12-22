@@ -1,0 +1,2436 @@
+[
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Solano",
+  "month": "2025-10",
+  "measure": "renewals_late_eligible_rrr",
+  "value": 141,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tulare",
+  "month": "2025-03",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_rrr",
+  "value": 73,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Nevada",
+  "month": "2025-09",
+  "measure": "renewals_untimely_eligible_sar7",
+  "value": 130,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-03",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_sar7",
+  "value": 14,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2025-12",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_sar7",
+  "value": 50,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Calaveras",
+  "month": "2026-06",
+  "measure": "adp_nonexpedited_approved_8_15d",
+  "value": 4,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-09",
+  "measure": "adp_expedited_approved_4_7d",
+  "value": 473,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sutter",
+  "month": "2025-04",
+  "measure": "renewals_due_sar7",
+  "value": 578,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Joaquin",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_rrr",
+  "value": 16,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2025-09",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_rrr",
+  "value": 15,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2025-12",
+  "measure": "churn_applications_recent_renewal_rrr",
+  "value": 630,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2025-12",
+  "measure": "churn_denials_closed_m4_rrr",
+  "value": 5,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sutter",
+  "month": "2025-12",
+  "measure": "renewals_timely_eligible_sar7",
+  "value": 193,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Ventura",
+  "month": "2025-07",
+  "measure": "adp_nonexpedited_approved_over_30d",
+  "value": 12,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2025-07",
+  "measure": "churn_denials_after_restoration_sar7",
+  "value": 1,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-12",
+  "measure": "churn_denials_closed_m3_rrr",
+  "value": 32,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_sar7",
+  "value": 15,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Yolo",
+  "month": "2025-06",
+  "measure": "renewals_timely_eligible_rrr",
+  "value": 409,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "El Dorado",
+  "month": "2025-11",
+  "measure": "churn_approvals_closed_m1_rrr",
+  "value": 30,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2025-12",
+  "measure": "renewals_timely_eligible_rrr",
+  "value": 1338,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-01",
+  "measure": "churn_approvals_closed_m4_rrr",
+  "value": 31,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2025-09",
+  "measure": "adp_nonexpedited_approved_23_30d",
+  "value": 30,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-10",
+  "measure": "adp_nonexpedited_approved_16_22d",
+  "value": 33,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2026-06",
+  "measure": "churn_approvals_closed_m1_sar7",
+  "value": 20,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Joaquin",
+  "month": "2025-07",
+  "measure": "churn_approvals_closed_m4_sar7",
+  "value": 54,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Shasta",
+  "month": "2025-09",
+  "measure": "churn_denials_closed_m4_rrr",
+  "value": 2,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m2_sar7",
+  "value": 59,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2026-06",
+  "measure": "churn_approvals_closed_m4_rrr",
+  "value": 35,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Merced",
+  "month": "2025-10",
+  "measure": "adp_nonexpedited_approved_8_15d",
+  "value": 57,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2025-06",
+  "measure": "renewals_timely_eligible_sar7",
+  "value": 679,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-10",
+  "measure": "adp_expedited_approved_4_7d",
+  "value": 94,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-05",
+  "measure": "renewals_late_ineligible_sar7",
+  "value": 103,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_rrr",
+  "value": 2923,
+  "flags": [
+   "state_total",
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2026-01",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_rrr",
+  "value": 41,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-07",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_rrr",
+  "value": 671,
+  "flags": [
+   "state_total",
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-06",
+  "measure": "adp_nonexpedited_approved_16_22d",
+  "value": 51,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-11",
+  "measure": "renewals_untimely_ineligible_rrr",
+  "value": 207,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_rrr",
+  "value": 3,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2026-01",
+  "measure": "renewals_late_eligible_rrr",
+  "value": 497,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q039"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kings",
+  "month": "2026-02",
+  "measure": "churn_applications_recent_participant",
+  "value": 414,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q040"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tehama",
+  "month": "2025-11",
+  "measure": "adp_expedited_approved_1_3d",
+  "value": 16,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q041"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_sar7",
+  "value": 12,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q042"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-04",
+  "measure": "renewals_untimely_ineligible_sar7",
+  "value": 331,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q043"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-07",
+  "measure": "adp_expedited_approved_over_7d",
+  "value": 12,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q044"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2025-10",
+  "measure": "renewals_untimely_ineligible_sar7",
+  "value": 22,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q045"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Mendocino",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_sar7",
+  "value": 10,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q046"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-10",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_rrr",
+  "value": 127,
+  "flags": [
+   "state_total",
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q047"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Imperial",
+  "month": "2025-08",
+  "measure": "churn_applications_disposed",
+  "value": 1317,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q048"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sonoma",
+  "month": "2025-06",
+  "measure": "renewals_late_ineligible_rrr",
+  "value": 2,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q049"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2026-02",
+  "measure": "renewals_late_eligible_sar7",
+  "value": 2036,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q050"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Mateo",
+  "month": "2025-11",
+  "measure": "renewals_untimely_eligible_rrr",
+  "value": 127,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q051"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-09",
+  "measure": "renewals_late_eligible_rrr",
+  "value": 797,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q052"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Merced",
+  "month": "2025-12",
+  "measure": "renewals_late_ineligible_sar7",
+  "value": 21,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q053"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-02",
+  "measure": "churn_denials_closed_m2_rrr",
+  "value": 62,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q054"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-08",
+  "measure": "churn_approvals_closed_m3_sar7",
+  "value": 180,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q055"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2026-01",
+  "measure": "churn_denials_closed_m3_sar7",
+  "value": 66,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q056"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-06",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_sar7",
+  "value": 149,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q057"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-06",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_sar7",
+  "value": 45,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q058"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-11",
+  "measure": "churn_denials_after_restoration_sar7",
+  "value": 2,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q059"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Contra Costa",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_sar7",
+  "value": 25,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q060"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2025-08",
+  "measure": "renewals_late_eligible_loss_rrr",
+  "value": 293,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q061"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2026-04",
+  "measure": "churn_denials_closed_m1_sar7",
+  "value": 21,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q062"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Alameda",
+  "month": "2025-11",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_rrr",
+  "value": 4,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q063"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2026-05",
+  "measure": "churn_applications_disposed",
+  "value": 6042,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q064"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tulare",
+  "month": "2025-09",
+  "measure": "churn_approvals_closed_m3_rrr",
+  "value": 62,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q065"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-03",
+  "measure": "renewals_late_ineligible_sar7",
+  "value": 40,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q066"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Amador",
+  "month": "2025-05",
+  "measure": "renewals_timely_eligible_rrr",
+  "value": 72,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q067"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2026-05",
+  "measure": "churn_denials_after_restoration_sar7",
+  "value": 3,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q068"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-07",
+  "measure": "churn_denials_after_restoration_rrr",
+  "value": 7,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q069"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Ventura",
+  "month": "2025-12",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_sar7",
+  "value": 19,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q070"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Alameda",
+  "month": "2026-02",
+  "measure": "renewals_timely_ineligible_sar7",
+  "value": 68,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q071"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-01",
+  "measure": "adp_nonexpedited_approved_23_30d",
+  "value": 30,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q072"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-08",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_rrr",
+  "value": 17,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q073"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sonoma",
+  "month": "2026-05",
+  "measure": "churn_applications_recent_renewal_sar7",
+  "value": 115,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q074"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Trinity",
+  "month": "2025-07",
+  "measure": "renewals_late_eligible_sar7",
+  "value": 10,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q075"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_rrr",
+  "value": 123,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q076"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-03",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_rrr",
+  "value": 106,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q077"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Merced",
+  "month": "2026-03",
+  "measure": "churn_applications_recent_participant",
+  "value": 636,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q078"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-08",
+  "measure": "renewals_due_rrr",
+  "value": 10593,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q079"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_sar7",
+  "value": 19,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q080"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2025-09",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_sar7",
+  "value": 58,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q081"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-11",
+  "measure": "churn_denials_closed_m3_rrr",
+  "value": 256,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q082"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Mariposa",
+  "month": "2025-12",
+  "measure": "renewals_due_sar7",
+  "value": 88,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q083"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-12",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_sar7",
+  "value": 9,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q084"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2026-03",
+  "measure": "adp_nonexpedited_approved_16_22d",
+  "value": 46,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q085"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Joaquin",
+  "month": "2026-01",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_sar7",
+  "value": 1,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q086"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Yolo",
+  "month": "2025-12",
+  "measure": "adp_expedited_approved_4_7d",
+  "value": 10,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q087"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2026-04",
+  "measure": "churn_approvals_closed_m2_rrr",
+  "value": 355,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q088"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Placer",
+  "month": "2025-11",
+  "measure": "renewals_late_eligible_no_loss_sar7",
+  "value": 68,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q089"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Nevada",
+  "month": "2025-12",
+  "measure": "renewals_timely_ineligible_rrr",
+  "value": 18,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q090"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m2_sar7",
+  "value": 201,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q091"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-10",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_sar7",
+  "value": 81,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q092"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Shasta",
+  "month": "2025-11",
+  "measure": "renewals_untimely_eligible_sar7",
+  "value": 267,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q093"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Lassen",
+  "month": "2025-11",
+  "measure": "renewals_late_eligible_sar7",
+  "value": 15,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q094"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tulare",
+  "month": "2025-05",
+  "measure": "renewals_late_eligible_loss_sar7",
+  "value": 364,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q095"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2026-04",
+  "measure": "adp_expedited_approved_over_7d",
+  "value": 250,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q096"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_rrr",
+  "value": 18,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q097"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-03",
+  "measure": "renewals_timely_ineligible_rrr",
+  "value": 1613,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q098"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Trinity",
+  "month": "2026-03",
+  "measure": "churn_applications_recent_renewal_rrr",
+  "value": 15,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q099"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tulare",
+  "month": "2025-03",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_sar7",
+  "value": 3,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q100"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-09",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_rrr",
+  "value": 14,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q101"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Tulare",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_rrr",
+  "value": 3,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q102"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-05",
+  "measure": "renewals_untimely_ineligible_sar7",
+  "value": 231,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q103"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Butte",
+  "month": "2026-05",
+  "measure": "adp_nonexpedited_approved_1_7d",
+  "value": 153,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q104"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Lassen",
+  "month": "2025-08",
+  "measure": "churn_denials_after_restoration_rrr",
+  "value": 0,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q105"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Modoc",
+  "month": "2025-09",
+  "measure": "renewals_due_rrr",
+  "value": 55,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q106"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m2_sar7",
+  "value": 6,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q107"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Alameda",
+  "month": "2026-06",
+  "measure": "churn_denials_closed_m3_rrr",
+  "value": 33,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q108"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Imperial",
+  "month": "2026-02",
+  "measure": "renewals_untimely_ineligible_rrr",
+  "value": 15,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q109"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Ventura",
+  "month": "2026-05",
+  "measure": "churn_approvals_closed_m1_sar7",
+  "value": 11,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q110"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Imperial",
+  "month": "2025-09",
+  "measure": "renewals_due_rrr",
+  "value": 1360,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q111"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Glenn",
+  "month": "2025-11",
+  "measure": "renewals_untimely_eligible_rrr",
+  "value": 15,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q112"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kings",
+  "month": "2025-07",
+  "measure": "churn_approvals_closed_m1_rrr",
+  "value": 73,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q113"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Butte",
+  "month": "2026-02",
+  "measure": "churn_approvals_closed_m4_rrr",
+  "value": 20,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q114"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Modoc",
+  "month": "2025-04",
+  "measure": "renewals_due_sar7",
+  "value": 72,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q115"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Madera",
+  "month": "2025-06",
+  "measure": "renewals_late_eligible_no_loss_rrr",
+  "value": 51,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q116"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2025-12",
+  "measure": "churn_denials_closed_m1_rrr",
+  "value": 14,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q117"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Imperial",
+  "month": "2026-03",
+  "measure": "adp_nonexpedited_approved_23_30d",
+  "value": 4,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q118"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2026-04",
+  "measure": "churn_approvals_closed_m2_rrr",
+  "value": 335,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q119"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2025-08",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_sar7",
+  "value": 116,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q120"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2026-02",
+  "measure": "churn_denials_closed_m4_sar7",
+  "value": 52,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q121"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Nevada",
+  "month": "2025-08",
+  "measure": "renewals_late_eligible_no_loss_sar7",
+  "value": 47,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q122"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-01",
+  "measure": "renewals_not_renewed_reapplied_m1_ineligible_rrr",
+  "value": 5,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q123"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2025-10",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_sar7",
+  "value": 90,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q124"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2026-01",
+  "measure": "adp_nonexpedited_approved_over_30d",
+  "value": 20,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q125"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-06",
+  "measure": "churn_denials_closed_m4_sar7",
+  "value": 39,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q126"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m1_rrr",
+  "value": 55,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q127"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-12",
+  "measure": "renewals_not_renewed_reapplied_m2_eligible_rrr",
+  "value": 23,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q128"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-09",
+  "measure": "renewals_not_renewed_reapplied_m4_ineligible_rrr",
+  "value": 4,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q129"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Marin",
+  "month": "2025-09",
+  "measure": "renewals_untimely_ineligible_rrr",
+  "value": 14,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q130"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-09",
+  "measure": "churn_denials_closed_m3_sar7",
+  "value": 1238,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q131"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sutter",
+  "month": "2025-09",
+  "measure": "churn_approvals_closed_m4_sar7",
+  "value": 7,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q132"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2026-03",
+  "measure": "churn_approvals_closed_m1_rrr",
+  "value": 83,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q133"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Shasta",
+  "month": "2026-06",
+  "measure": "churn_denials_closed_m1_rrr",
+  "value": 4,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q134"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-10",
+  "measure": "renewals_late_eligible_loss_sar7",
+  "value": 945,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q135"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Riverside",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m1_sar7",
+  "value": 11,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q136"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2026-04",
+  "measure": "churn_approvals_closed_m1_sar7",
+  "value": 16,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q137"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Mateo",
+  "month": "2026-01",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_sar7",
+  "value": 11,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q138"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Mono",
+  "month": "2025-09",
+  "measure": "adp_nonexpedited_approved_1_7d",
+  "value": 6,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q139"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-10",
+  "measure": "churn_applications_recent_renewal_rrr",
+  "value": 661,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q140"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-04",
+  "measure": "churn_denials_closed_m1_sar7",
+  "value": 25,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q141"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-08",
+  "measure": "adp_expedited_approved_over_7d",
+  "value": 82,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q142"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2025-05",
+  "measure": "renewals_not_renewed_reapplied_m3_ineligible_rrr",
+  "value": 375,
+  "flags": [
+   "state_total",
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q143"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Nevada",
+  "month": "2025-05",
+  "measure": "renewals_timely_eligible_sar7",
+  "value": 128,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q144"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-07",
+  "measure": "churn_denials_closed_m4_sar7",
+  "value": 31,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q145"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Shasta",
+  "month": "2025-11",
+  "measure": "churn_applications_recent_renewal_sar7",
+  "value": 107,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q146"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2026-06",
+  "measure": "adp_nonexpedited_approved_8_15d",
+  "value": 51,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q147"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Del Norte",
+  "month": "2025-12",
+  "measure": "renewals_timely_ineligible_rrr",
+  "value": 6,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q148"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Alameda",
+  "month": "2025-09",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_rrr",
+  "value": 23,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q149"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2026-02",
+  "measure": "renewals_timely_ineligible_sar7",
+  "value": 34,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q150"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Fresno",
+  "month": "2025-08",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_sar7",
+  "value": 58,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q151"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Francisco",
+  "month": "2026-06",
+  "measure": "adp_expedited_approved_1_3d",
+  "value": 558,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q152"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-07",
+  "measure": "churn_denials_closed_m2_rrr",
+  "value": 192,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q153"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2026-02",
+  "measure": "renewals_late_eligible_no_loss_rrr",
+  "value": 31,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q154"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-05",
+  "measure": "churn_applications_recent_participant",
+  "value": 4065,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q155"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-07",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_sar7",
+  "value": 288,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q156"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Marin",
+  "month": "2025-03",
+  "measure": "renewals_late_ineligible_rrr",
+  "value": 6,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q157"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2026-02",
+  "measure": "churn_approvals_closed_m3_rrr",
+  "value": 55,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q158"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Lassen",
+  "month": "2026-05",
+  "measure": "churn_approvals_closed_m3_sar7",
+  "value": 3,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q159"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-10",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_rrr",
+  "value": 63,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q160"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-04",
+  "measure": "renewals_late_eligible_no_loss_rrr",
+  "value": 912,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q161"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2025-05",
+  "measure": "renewals_timely_ineligible_sar7",
+  "value": 67,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q162"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-06",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_sar7",
+  "value": 49,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q163"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Inyo",
+  "month": "2026-05",
+  "measure": "adp_nonexpedited_approved_1_7d",
+  "value": 14,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q164"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Merced",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m3_sar7",
+  "value": 12,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q165"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Clara",
+  "month": "2026-04",
+  "measure": "churn_approvals_closed_m2_sar7",
+  "value": 73,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q166"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Nevada",
+  "month": "2026-05",
+  "measure": "churn_denials_after_restoration_rrr",
+  "value": 0,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q167"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2026-01",
+  "measure": "adp_nonexpedited_approved_over_30d",
+  "value": 19,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q168"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Statewide",
+  "month": "2026-04",
+  "measure": "churn_applications_recent_renewal_sar7",
+  "value": 15702,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q169"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Napa",
+  "month": "2025-09",
+  "measure": "churn_applications_disposed",
+  "value": 371,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q170"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2026-05",
+  "measure": "churn_denials_closed_m2_rrr",
+  "value": 124,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q171"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-11",
+  "measure": "churn_approvals_closed_m2_sar7",
+  "value": 205,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q172"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Butte",
+  "month": "2026-04",
+  "measure": "churn_approvals_closed_m2_sar7",
+  "value": 41,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q173"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2025-07",
+  "measure": "renewals_late_eligible_loss_sar7",
+  "value": 1190,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q174"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-08",
+  "measure": "churn_approvals_closed_m3_rrr",
+  "value": 98,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q175"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Mateo",
+  "month": "2025-08",
+  "measure": "renewals_not_renewed_reapplied_m4_eligible_sar7",
+  "value": 6,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q176"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-11",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_rrr",
+  "value": 662,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q177"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Orange",
+  "month": "2025-06",
+  "measure": "renewals_late_eligible_no_loss_sar7",
+  "value": 743,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q178"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sonoma",
+  "month": "2025-08",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_rrr",
+  "value": 10,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q179"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "El Dorado",
+  "month": "2025-05",
+  "measure": "renewals_late_eligible_loss_rrr",
+  "value": 27,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q180"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Kern",
+  "month": "2025-08",
+  "measure": "churn_approvals_closed_m4_sar7",
+  "value": 61,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q181"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-04",
+  "measure": "renewals_not_renewed_reapplied_m1_eligible_sar7",
+  "value": 17,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q182"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2026-01",
+  "measure": "renewals_not_renewed_reapplied_m3_eligible_sar7",
+  "value": 22,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q183"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-01",
+  "measure": "adp_expedited_approved_1_3d",
+  "value": 4751,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q184"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Sutter",
+  "month": "2025-03",
+  "measure": "renewals_late_ineligible_rrr",
+  "value": 4,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q185"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Placer",
+  "month": "2025-09",
+  "measure": "renewals_untimely_eligible_rrr",
+  "value": 191,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q186"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Alameda",
+  "month": "2025-09",
+  "measure": "churn_approvals_closed_m3_sar7",
+  "value": 82,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q187"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Diego",
+  "month": "2025-04",
+  "measure": "renewals_untimely_eligible_sar7",
+  "value": 3994,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q188"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-01",
+  "measure": "churn_denials_closed_m4_rrr",
+  "value": 27,
+  "flags": [
+   "includes_state_funded",
+   "partial_month"
+  ],
+  "discriminates": true,
+  "id": "q189"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-06",
+  "measure": "renewals_not_renewed_reapplied_m2_ineligible_rrr",
+  "value": 31,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q190"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "Ventura",
+  "month": "2025-06",
+  "measure": "renewals_late_eligible_loss_rrr",
+  "value": 178,
+  "flags": [
+   "cohort_month",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q191"
+ },
+ {
+  "file": "CF18FY25-26.xlsx",
+  "unit": "San Mateo",
+  "month": "2025-11",
+  "measure": "churn_approvals_closed_m2_rrr",
+  "value": 12,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q192"
+ }
+]

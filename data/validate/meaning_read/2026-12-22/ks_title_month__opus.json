@@ -1,0 +1,156 @@
+{
+ "readings": [
+  {
+   "file": "SFY2021_CntyCaseload_Rpt.pdf",
+   "measure": "households",
+   "where": "County table, column \"Households\" under the group heading \"Food Assistance (SNAP)\" (number column 5 of 10; the \"TANF\" group to its left has a column of the same name)",
+   "month_rule": "The month printed under the title \"SFY 2021 CASELOAD DETAIL REPORT FOR SELECTED ASSISTANCE PROGRAMS\" on each county table (\"JULY 2020\" ... \"MARCH 2021\"; two PDF pages per month, the month printed only on the first) is taken as the month the figure is about, with no shift. The regional tables on p.2 carry the same figures under \"7/1/2020\" ... \"3/1/2021\" and call them \"Monthly SNAP (Food Assistance) Households\". The file has no note on whether a month counts everyone served during it or those open on a given day, and nothing in it suggests a lag.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "SFY2021_CntyCaseload_Rpt.pdf",
+   "measure": "persons",
+   "where": "County table, column \"Total Persons\" under the group heading \"Food Assistance (SNAP)\" (number column 8 of 10; the \"TANF\" group to its left has a column of the same name)",
+   "month_rule": "The month printed under the title \"SFY 2021 CASELOAD DETAIL REPORT FOR SELECTED ASSISTANCE PROGRAMS\" on each county table (\"JULY 2020\" ... \"MARCH 2021\"; two PDF pages per month, the month printed only on the first) is taken as the month the figure is about, with no shift. The regional tables on p.2 carry the same figures under \"7/1/2020\" ... \"3/1/2021\" and call them \"Monthly SNAP (Food Assistance) Households\". The file has no note on whether a month counts everyone served during it or those open on a given day, and nothing in it suggests a lag.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "SFY2021_CntyCaseload_Rpt.pdf",
+   "measure": "persons_adults",
+   "where": "County table, column \"Adults\" under the group heading \"Food Assistance (SNAP)\" (number column 6 of 10; the \"TANF\" group to its left has a column of the same name)",
+   "month_rule": "The month printed under the title \"SFY 2021 CASELOAD DETAIL REPORT FOR SELECTED ASSISTANCE PROGRAMS\" on each county table (\"JULY 2020\" ... \"MARCH 2021\"; two PDF pages per month, the month printed only on the first) is taken as the month the figure is about, with no shift. The regional tables on p.2 carry the same figures under \"7/1/2020\" ... \"3/1/2021\" and call them \"Monthly SNAP (Food Assistance) Households\". The file has no note on whether a month counts everyone served during it or those open on a given day, and nothing in it suggests a lag.",
+   "fit": "exact",
+   "why": "Fits the definition, which already says adults are undefined for Kansas: the file prints no age cut-off. Adults + Children = Total Persons in every monthly row. TANF has its own \"Adults\" column, which is a different program."
+  },
+  {
+   "file": "SFY2021_CntyCaseload_Rpt.pdf",
+   "measure": "persons_children",
+   "where": "County table, column \"Children\" under the group heading \"Food Assistance (SNAP)\" (number column 7 of 10; the \"TANF\" group to its left has a column of the same name)",
+   "month_rule": "The month printed under the title \"SFY 2021 CASELOAD DETAIL REPORT FOR SELECTED ASSISTANCE PROGRAMS\" on each county table (\"JULY 2020\" ... \"MARCH 2021\"; two PDF pages per month, the month printed only on the first) is taken as the month the figure is about, with no shift. The regional tables on p.2 carry the same figures under \"7/1/2020\" ... \"3/1/2021\" and call them \"Monthly SNAP (Food Assistance) Households\". The file has no note on whether a month counts everyone served during it or those open on a given day, and nothing in it suggests a lag.",
+   "fit": "exact",
+   "why": "Fits the definition, which already says children are undefined for Kansas: the file prints no age cut-off. Adults + Children = Total Persons in every monthly row. TANF and Child Care Assistance have their own \"Children\" columns, which are different programs."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 452,
+   "where": "PDF p.7, \"AUGUST 2020\" table, row \"Wilson\" (county row 47 on that page), Food Assistance (SNAP) \"Households\""
+  },
+  {
+   "id": "q002",
+   "value": 123,
+   "where": "PDF p.10, \"OCTOBER 2020\" table, row \"Ellsworth\" (county row 27 on that page), Food Assistance (SNAP) \"Households\""
+  },
+  {
+   "id": "q003",
+   "value": 48,
+   "where": "PDF p.14, \"DECEMBER 2020\" table, row \"Cheyenne\" (county row 12 on that page), Food Assistance (SNAP) \"Children\""
+  },
+  {
+   "id": "q004",
+   "value": 381,
+   "where": "PDF p.14, \"DECEMBER 2020\" table, row \"Brown\" (county row 7 on that page), Food Assistance (SNAP) \"Children\""
+  },
+  {
+   "id": "q005",
+   "value": 4132,
+   "where": "PDF p.10, \"OCTOBER 2020\" table, row \"Cowley\" (county row 18 on that page), Food Assistance (SNAP) \"Total Persons\""
+  },
+  {
+   "id": "q006",
+   "value": 26176,
+   "where": "PDF p.17, \"JANUARY 2021\" table, row \"Sedgwick\" (county row 31 on that page), Food Assistance (SNAP) \"Households\""
+  },
+  {
+   "id": "q007",
+   "value": 1423,
+   "where": "PDF p.20, \"MARCH 2021\" table, row \"Geary\" (county row 31 on that page), Food Assistance (SNAP) \"Adults\""
+  },
+  {
+   "id": "q008",
+   "value": 186,
+   "where": "PDF p.5, \"JULY 2020\" table, row \"Washington\" (county row 45 on that page), Food Assistance (SNAP) \"Total Persons\""
+  },
+  {
+   "id": "q009",
+   "value": 110,
+   "where": "PDF p.12, \"NOVEMBER 2020\" table, row \"Lincoln\" (county row 53 on that page), Food Assistance (SNAP) \"Adults\""
+  },
+  {
+   "id": "q010",
+   "value": 1293,
+   "where": "PDF p.21, \"MARCH 2021\" table, row \"Mcpherson\" (county row 3 on that page), Food Assistance (SNAP) \"Total Persons\""
+  },
+  {
+   "id": "q011",
+   "value": 1349,
+   "where": "PDF p.20, \"MARCH 2021\" table, row \"Lyon\" (county row 56 on that page), Food Assistance (SNAP) \"Adults\""
+  },
+  {
+   "id": "q012",
+   "value": 35,
+   "where": "PDF p.17, \"JANUARY 2021\" table, row \"Stanton\" (county row 38 on that page), Food Assistance (SNAP) \"Children\""
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The page headed \"MONTHLY AVERAGES (JULY 2020 - MARCH 2021)\" is not the nine-month average. Every figure on it is the mean of July 2020 and March 2021 only, halves rounded up; the seven months between are left out. Do not use pp.22-23 as an average or to check the monthly figures.",
+   "unit": "all 105 counties, 4 regions and the state",
+   "month": "2020-07 to 2021-03 (averages, pp.22-23)",
+   "columns": "all ten columns, including the four SNAP columns",
+   "evidence": "All 1,110 printed averages equal (July + March)/2 with no exceptions; 901 differ from the true nine-month mean by more than rounding (382 of the 420 county SNAP cells). State SNAP households: printed 98,736 = (99,111 + 98,361)/2, true mean 97,539.4. State SNAP persons: printed 206,493 = (207,893 + 205,092)/2, true mean 204,374.1. State child care households: printed 4,927 = (4,751 + 5,103)/2, although eight of the nine months are below 4,927; true mean 4,814.3. Greeley SNAP children: printed 14, months 17, 11, 10, 7, 7, 7, 7, 8, 11, true mean 9.4.",
+   "weight": "high"
+  },
+  {
+   "what": "April, May and June 2021 are printed as 0 in the regional tables and charts. These are months not yet reported, not zero caseloads; the report covers nine of the twelve months of SFY 2021 and has no county tables for those three.",
+   "unit": "KANSAS CITY, EAST, WEST, WICHITA",
+   "month": "2021-04, 2021-05, 2021-06",
+   "columns": "Monthly SNAP (Food Assistance) Households (also TANF and ChildCare), p.2, charted on p.3",
+   "evidence": "p.2 SNAP rows end \"21,050 0 0 0\", \"24,131 0 0 0\", \"20,807 0 0 0\", \"32,373 0 0 0\". County tables stop at \"MARCH 2021\", the averages page says \"JULY 2020 - MARCH 2021\", and the PDF was created 2021-04-21.",
+   "weight": "high"
+  },
+  {
+   "what": "The file does not define its counts: no notes, no age limit for \"Adults\" or \"Children\", no statement of whether a month is a point-in-time or whole-month count, or whether figures are final.",
+   "unit": "all",
+   "month": "2020-07 to 2021-03",
+   "columns": "SNAP Households, Adults, Children, Total Persons",
+   "evidence": "The text of all 23 pages holds only titles, column headings, place names and numbers.",
+   "weight": "medium"
+  },
+  {
+   "what": "On the averages page parts do not always add to totals, because each cell was rounded separately. In the nine monthly tables all sums hold exactly (counties to regions, counties to state, adults + children to persons).",
+   "unit": "state, WEST region and 18 counties for SNAP",
+   "month": "2020-07 to 2021-03 (averages, pp.22-23)",
+   "columns": "SNAP Adults + Children vs Total Persons; counties vs State Totals",
+   "evidence": "WEST: 24,495 + 19,585 = 44,080, printed 44,079. Geary: 1,445 + 1,330 = 2,775, printed 2,774. County averages sum to 98,761 households and 206,524 persons against State Totals of 98,736 and 206,493.",
+   "weight": "low"
+  },
+  {
+   "what": "Whole rows repeat between months in three very small counties: all ten columns are identical. With counts this small it can be chance, but a carried-forward row cannot be ruled out.",
+   "unit": "Hodgeman; Greeley; Wallace",
+   "month": "2020-11 and 2020-12 (Hodgeman); 2020-10, 2020-12 and 2021-01 (Greeley); 2021-01 and 2021-02 (Wallace)",
+   "columns": "all ten columns; SNAP Households, Adults, Children, Total Persons",
+   "evidence": "Hodgeman SNAP 27, 32, 37, 69 in Nov and Dec (the SNAP figures are the same in Oct too). Greeley 12, 17, 7, 24 in Oct, Dec and Jan, but 10, 15, 7, 22 in Nov. Wallace 30, 40, 36, 76 in Jan and Feb.",
+   "weight": "low"
+  },
+  {
+   "what": "All four SNAP figures repeat between months while the TANF or child care figures in the same row change.",
+   "unit": "Pratt; Rush; Morris",
+   "month": "2021-02 and 2021-03 (Pratt, Rush); 2020-10 and 2020-12 (Morris)",
+   "columns": "SNAP Households, Adults, Children, Total Persons",
+   "evidence": "Pratt 212, 254, 136, 390 in Feb and Mar; Rush 126, 163, 125, 288 in Feb and Mar; Morris 130, 166, 152, 318 in Oct and Dec. The rows are not whole copies, so chance is plausible.",
+   "weight": "low"
+  },
+  {
+   "what": "Large month-to-month percentage swings in small counties. They look like small-number movement rather than errors: adults + children still equals persons and the region and state totals include them.",
+   "unit": "Stanton; Wallace; Sheridan; Greeley; Wichita; Marshall",
+   "month": "2020-12 (Stanton); 2020-11 (Wallace); 2021-01 (Sheridan); 2020-08 (Greeley); 2021-02 (Wichita); 2020-09 (Marshall)",
+   "columns": "SNAP Total Persons, Children",
+   "evidence": "Persons: Stanton 41 to 59 (children 24 to 36), Wallace 69 to 85, Sheridan 73 to 89, Greeley 32 to 24. Children: Wichita 36 to 25 then 32, Marshall 186 to 226, after which it stays between 209 and 238.",
+   "weight": "low"
+  }
+ ]
+}

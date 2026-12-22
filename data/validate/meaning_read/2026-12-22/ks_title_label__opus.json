@@ -1,0 +1,180 @@
+{
+ "readings": [
+  {
+   "file": "SFY2023_CntyCaseload_Rpt.pdf",
+   "measure": "households",
+   "where": "Column 'Households' under the group heading 'Food Assistance (SNAP)' in each monthly county table ('County of Residence').",
+   "month_rule": "Use the county table whose page title and top-left table cell name the question's month, e.g. title 'July 2022' and corner cell 'July 2022'; no shift. Exception: the August 2022 table's corner cell says 'August 2021' (pp. 8-9) under the title 'August 2022'; it is August 2022 (see concerns). The file has no note saying whether counts are point-in-time or whole-month, and none suggesting a lag; its chart axes date the same series 7/1/2022 to 6/1/2023. The tables cornered 'Monthly Averages July 2022 - June 2023' are year-to-date averages and are not used.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "SFY2023_CntyCaseload_Rpt.pdf",
+   "measure": "persons",
+   "where": "Column 'Total Persons' under the group heading 'Food Assistance (SNAP)' in each monthly county table ('County of Residence'). It equals Adults + Children in every county row of all 12 months.",
+   "month_rule": "Use the county table whose page title and top-left table cell name the question's month, e.g. title 'July 2022' and corner cell 'July 2022'; no shift. Exception: the August 2022 table's corner cell says 'August 2021' (pp. 8-9) under the title 'August 2022'; it is August 2022 (see concerns). The file has no note saying whether counts are point-in-time or whole-month, and none suggesting a lag; its chart axes date the same series 7/1/2022 to 6/1/2023. The tables cornered 'Monthly Averages July 2022 - June 2023' are year-to-date averages and are not used.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "SFY2023_CntyCaseload_Rpt.pdf",
+   "measure": "persons_adults",
+   "where": "Column 'Adults' under the group heading 'Food Assistance (SNAP)' in each monthly county table ('County of Residence'). The file prints no age cutoff, which agrees with the definition's 'undefined in ... Kansas'.",
+   "month_rule": "Use the county table whose page title and top-left table cell name the question's month, e.g. title 'July 2022' and corner cell 'July 2022'; no shift. Exception: the August 2022 table's corner cell says 'August 2021' (pp. 8-9) under the title 'August 2022'; it is August 2022 (see concerns). The file has no note saying whether counts are point-in-time or whole-month, and none suggesting a lag; its chart axes date the same series 7/1/2022 to 6/1/2023. The tables cornered 'Monthly Averages July 2022 - June 2023' are year-to-date averages and are not used.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "SFY2023_CntyCaseload_Rpt.pdf",
+   "measure": "persons_children",
+   "where": "Column 'Children' under the group heading 'Food Assistance (SNAP)' in each monthly county table ('County of Residence'). The file prints no age cutoff, which agrees with the definition's 'undefined in ... Kansas'. Not the 'Children' under TANF or Child Care Assistance.",
+   "month_rule": "Use the county table whose page title and top-left table cell name the question's month, e.g. title 'July 2022' and corner cell 'July 2022'; no shift. Exception: the August 2022 table's corner cell says 'August 2021' (pp. 8-9) under the title 'August 2022'; it is August 2022 (see concerns). The file has no note saying whether counts are point-in-time or whole-month, and none suggesting a lag; its chart axes date the same series 7/1/2022 to 6/1/2023. The tables cornered 'Monthly Averages July 2022 - June 2023' are year-to-date averages and are not used.",
+   "fit": "exact",
+   "why": ""
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 102,
+   "where": "PDF page 3, monthly table 'July 2022', county row 'Ottawa' (WEST; county row 12 on that page), Food Assistance (SNAP) > Children"
+  },
+  {
+   "id": "q002",
+   "value": 178,
+   "where": "PDF page 34, monthly table 'December 2022', county row 'Nemaha' (EAST; county row 5 on that page), Food Assistance (SNAP) > Children"
+  },
+  {
+   "id": "q003",
+   "value": 588,
+   "where": "PDF page 39, monthly table 'January 2023', county row 'Jackson' (EAST; county row 43 on that page), Food Assistance (SNAP) > Total Persons"
+  },
+  {
+   "id": "q004",
+   "value": 40,
+   "where": "PDF page 63, monthly table 'May 2023', county row 'Comanche' (WEST; county row 17 on that page), Food Assistance (SNAP) > Households"
+  },
+  {
+   "id": "q005",
+   "value": 93,
+   "where": "PDF page 51, monthly table 'March 2023', county row 'Jewell' (WEST; county row 45 on that page), Food Assistance (SNAP) > Adults"
+  },
+  {
+   "id": "q006",
+   "value": 94,
+   "where": "PDF page 2, monthly table 'July 2022', county row 'Edwards' (WEST; county row 24 on that page), Food Assistance (SNAP) > Households"
+  },
+  {
+   "id": "q007",
+   "value": 434,
+   "where": "PDF page 63, monthly table 'May 2023', county row 'Ellis' (WEST; county row 26 on that page), Food Assistance (SNAP) > Children"
+  },
+  {
+   "id": "q008",
+   "value": 811,
+   "where": "PDF page 27, monthly table 'November 2022', county row 'Neosho' (EAST; county row 7 on that page), Food Assistance (SNAP) > Households"
+  },
+  {
+   "id": "q009",
+   "value": 440,
+   "where": "PDF page 39, monthly table 'January 2023', county row 'Grant' (WEST; county row 34 on that page), Food Assistance (SNAP) > Total Persons"
+  },
+  {
+   "id": "q010",
+   "value": 535,
+   "where": "PDF page 70, monthly table 'June 2023', county row 'Osage' (EAST; county row 10 on that page), Food Assistance (SNAP) > Adults"
+  },
+  {
+   "id": "q011",
+   "value": 1067,
+   "where": "PDF page 63, monthly table 'May 2023', county row 'Bourbon' (EAST; county row 6 on that page), Food Assistance (SNAP) > Adults"
+  },
+  {
+   "id": "q012",
+   "value": 149,
+   "where": "PDF page 63, monthly table 'May 2023', county row 'Lincoln' (WEST; county row 53 on that page), Food Assistance (SNAP) > Total Persons"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The August table is labeled with the wrong year: the page title says 'August 2022' but the table's corner cells say 'August 2021'. The numbers are August 2022.",
+   "unit": "all counties, regions and state",
+   "month": "2021-08",
+   "columns": "all",
+   "evidence": "Pp. 8-9. The next averages table (pp. 12-13) equals the mean of the July 2022 table and this one for all 105 counties and all 10 columns, within rounding: state SNAP households (97,567 + 97,671)/2 = 97,619 as printed. Reading the corner cell would date these rows a year early.",
+   "weight": "high"
+  },
+  {
+   "what": "Each month is followed by a 'Monthly Averages July 2022 - June 2023' county table with the same layout and column headings. These are year-to-date averages through the month just reported, not full-year averages and not monthly counts, except the last one. They are easily mistaken for a month's data.",
+   "unit": "all counties, regions and state",
+   "month": "2022-07 to 2023-06",
+   "columns": "all",
+   "evidence": "Tables starting on pp. 6, 12, 18, 24, 30, 37, 43, 49, 55, 61, 67, 73. Every county cell matches the mean of the monthly tables to date, within rounding. The first (pp. 6-7) simply repeats July 2022. State SNAP households printed under the same label run from 97,567 (p. 7) to 94,457 (p. 74). Example: Jackson persons for January 2023 are 588 in the monthly table and 606 in the average that follows.",
+   "weight": "medium"
+  },
+  {
+   "what": "June 2023, the last month, falls sharply and almost everywhere at once. The file gives no explanation, so it cannot be told from this file whether this is a real decline or an incomplete last month.",
+   "unit": "state; 99 of 105 counties fall in SNAP households, 96 in persons",
+   "month": "2023-06",
+   "columns": "SNAP households, adults, children, total persons (TANF and child care also fall)",
+   "evidence": "State SNAP households 94,189 to 88,768 (-5.8%); persons 188,298 to 177,161 (-5.9%). The largest earlier one-month change was December 2022 (-2.2% households, -3.1% persons). In June TANF households also fall 6.3% and child care households 4.4%. The PDF was created 9 July 2023. Osage adults, asked about here, go from 590 to 535.",
+   "weight": "medium"
+  },
+  {
+   "what": "The March 2023 county table's 'State Totals' row is blank for TANF and SNAP; only the child care totals are printed.",
+   "unit": "State Totals",
+   "month": "2023-03",
+   "columns": "TANF and SNAP, all columns",
+   "evidence": "P. 52: 'State Totals' prints only 7,280 and 12,342. The region table below it prints STATE TOTALS of 92,558 SNAP households, 103,953 adults, 80,528 children and 184,481 persons, which equal the sums of the 105 county rows. A parser that reads the row by position would put child care figures under TANF.",
+   "weight": "medium"
+  },
+  {
+   "what": "SNAP household charts are titled as TANF in the July 2022 to March 2023 sections.",
+   "unit": "regions",
+   "month": "2022-07 to 2023-03",
+   "columns": "chart 'Monthly TANF Households in SFY2023 by Management Region'",
+   "evidence": "Pp. 4, 10, 16, 22, 28, 35, 41, 47, 53: the second chart is titled TANF but its axis runs to 35,000 and its lines match SNAP households (July 2022 Wichita 31,819; TANF there is 1,188). From p. 59 the same chart is titled 'Monthly SNAP Households'.",
+   "weight": "low"
+  },
+  {
+   "what": "Charts draw months not yet reported as zero.",
+   "unit": "regions",
+   "month": "2022-08 to 2023-06",
+   "columns": "TANF, SNAP and child care charts",
+   "evidence": "E.g. p. 59, in the April 2023 section: all lines drop to 0 at 5/1/2023 and 6/1/2023, though the later tables print 94,189 and 88,768 SNAP households. These zeros are not data.",
+   "weight": "low"
+  },
+  {
+   "what": "The averages pages carry an old fiscal-year heading.",
+   "unit": "all",
+   "month": "2022-07 to 2023-06",
+   "columns": "heading only",
+   "evidence": "'Households in SFY2020 by Management Region (July/2022 - JUNE/2023)' is printed on 11 of the 12 averages tables (not p. 37, which has no title). The values are SFY2023, as they equal the means of the SFY2023 monthly tables.",
+   "weight": "low"
+  },
+  {
+   "what": "December 2022 shows a step down in SNAP that is larger for children than for adults and is not recovered. The file does not explain it.",
+   "unit": "state; 87 of 105 counties fall in persons",
+   "month": "2022-12",
+   "columns": "SNAP children, adults, total persons",
+   "evidence": "Children 85,315 to 81,975 (-3.9%); adults 108,436 to 105,816 (-2.4%). Children's share of persons goes from 44.0% to 43.7% and stays between 43.6% and 43.9% afterwards.",
+   "weight": "low"
+  },
+  {
+   "what": "Hamilton has fewer SNAP adults than SNAP households in every month, so adults cannot be read as at least one per household. This may be child-only cases; the file does not say.",
+   "unit": "Hamilton",
+   "month": "2022-07 to 2023-06",
+   "columns": "SNAP Households, Adults",
+   "evidence": "July 2022: 57 households, 46 adults, 75 children, 121 persons; December 2022: 59, 55, 69, 124. The parts add to Total Persons. The only other cases are two months for Stanton (e.g. December 2022: 20 households, 19 adults).",
+   "weight": "low"
+  },
+  {
+   "what": "Two very small counties print an identical row, in all 10 columns, in consecutive months. At these sizes it may be chance, but a carried-forward row cannot be ruled out.",
+   "unit": "Greeley; Stanton",
+   "month": "2022-12 and 2023-01; 2023-01 and 2023-02",
+   "columns": "all 10 columns",
+   "evidence": "Greeley: 2, 1, 3, 4, 18, 23, 14, 37, 1, 2 in both December 2022 and January 2023. Stanton: 2, 1, 3, 4, 19, 19, 24, 43, 1, 1 in both January and February 2023. No larger county repeats a row.",
+   "weight": "low"
+  }
+ ]
+}

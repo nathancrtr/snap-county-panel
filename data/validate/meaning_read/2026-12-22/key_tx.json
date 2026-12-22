@@ -1,0 +1,1155 @@
+[
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Jack",
+  "month": "2026-11",
+  "measure": "persons",
+  "value": 470,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Loving",
+  "month": "2025-07",
+  "measure": "persons_age_65p",
+  "value": 1,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Freestone",
+  "month": "2023-01",
+  "measure": "households",
+  "value": 1165,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Carson",
+  "month": "2026-07",
+  "measure": "households",
+  "value": 145,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Scurry",
+  "month": "2026-07",
+  "measure": "persons_age_65p",
+  "value": 181,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "State Total",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 3521957,
+  "flags": [
+   "state_total",
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Bexar",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 39070214,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "King",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 6,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Sabine",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 1832,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Gillespie",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 1191,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Val Verde",
+  "month": "2026-11",
+  "measure": "persons_age_60_64",
+  "value": 236,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Frio",
+  "month": "2026-07",
+  "measure": "persons_age_65p",
+  "value": 465,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Chambers",
+  "month": "2026-07",
+  "measure": "persons_age_lt5",
+  "value": 462,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Fort Bend",
+  "month": "2023-01",
+  "measure": "persons",
+  "value": 60929,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Fannin",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 544569,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Callahan",
+  "month": "2023-01",
+  "measure": "persons_age_lt5",
+  "value": 173,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Matagorda",
+  "month": "2023-01",
+  "measure": "persons_age_60_64",
+  "value": 250,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Wichita",
+  "month": "2026-11",
+  "measure": "persons",
+  "value": 14263,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Shackelford",
+  "month": "2023-01",
+  "measure": "households",
+  "value": 142,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Frio",
+  "month": "2026-07",
+  "measure": "persons_age_60_64",
+  "value": 133,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Kinney",
+  "month": "2025-07",
+  "measure": "persons_age_65p",
+  "value": 107,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Tom Green",
+  "month": "2025-07",
+  "measure": "benefits_usd",
+  "value": 2084498,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Angelina",
+  "month": "2023-01",
+  "measure": "persons_age_18_59",
+  "value": 5705,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Armstrong",
+  "month": "2025-07",
+  "measure": "persons_age_60_64",
+  "value": 2,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Young",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 644,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Mitchell",
+  "month": "2025-07",
+  "measure": "persons_age_18_59",
+  "value": 324,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Hale",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 2019,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Wheeler",
+  "month": "2025-07",
+  "measure": "persons_age_lt5",
+  "value": 58,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Presidio",
+  "month": "2026-11",
+  "measure": "persons_age_60_64",
+  "value": 43,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Bastrop",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 1592251,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Bosque",
+  "month": "2026-07",
+  "measure": "persons_age_18_59",
+  "value": 464,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Coke",
+  "month": "2023-01",
+  "measure": "persons_age_lt5",
+  "value": 42,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Childress",
+  "month": "2026-07",
+  "measure": "benefits_usd",
+  "value": 84140,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Denton",
+  "month": "2023-01",
+  "measure": "persons_age_60_64",
+  "value": 1146,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Robertson",
+  "month": "2025-07",
+  "measure": "persons_age_5_17",
+  "value": 933,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Galveston",
+  "month": "2026-11",
+  "measure": "persons_age_lt5",
+  "value": 4075,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Harris",
+  "month": "2026-11",
+  "measure": "persons_age_65p",
+  "value": 63889,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Smith",
+  "month": "2025-07",
+  "measure": "persons_age_65p",
+  "value": 2429,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Taylor",
+  "month": "2026-11",
+  "measure": "persons_age_65p",
+  "value": 1510,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q039"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Hartley",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 22925,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q040"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Brown",
+  "month": "2026-07",
+  "measure": "persons_age_lt5",
+  "value": 533,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q041"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Nolan",
+  "month": "2026-11",
+  "measure": "persons",
+  "value": 1533,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q042"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Navarro",
+  "month": "2026-11",
+  "measure": "persons_age_65p",
+  "value": 742,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q043"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Houston",
+  "month": "2025-07",
+  "measure": "persons",
+  "value": 3484,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q044"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Cochran",
+  "month": "2023-01",
+  "measure": "persons_age_60_64",
+  "value": 25,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q045"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Washington",
+  "month": "2023-01",
+  "measure": "persons_age_65p",
+  "value": 348,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q046"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Hood",
+  "month": "2023-01",
+  "measure": "persons_age_5_17",
+  "value": 1523,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q047"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Haskell",
+  "month": "2025-07",
+  "measure": "persons_age_60_64",
+  "value": 51,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q048"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Kimble",
+  "month": "2026-11",
+  "measure": "benefits_usd",
+  "value": 40336,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q049"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Madison",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 1399,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q050"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Culberson",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 177,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q051"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Stephens",
+  "month": "2025-07",
+  "measure": "persons_age_5_17",
+  "value": 332,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q052"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Donley",
+  "month": "2026-11",
+  "measure": "persons_age_5_17",
+  "value": 77,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q053"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Midland",
+  "month": "2026-11",
+  "measure": "persons_age_lt5",
+  "value": 1858,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q054"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Hill",
+  "month": "2023-01",
+  "measure": "persons_age_18_59",
+  "value": 1929,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q055"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Washington",
+  "month": "2026-11",
+  "measure": "persons_age_18_59",
+  "value": 914,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q056"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Comanche",
+  "month": "2026-07",
+  "measure": "persons_age_60_64",
+  "value": 64,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q057"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Shelby",
+  "month": "2025-07",
+  "measure": "persons_age_18_59",
+  "value": 1464,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q058"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Glasscock",
+  "month": "2026-11",
+  "measure": "persons_age_5_17",
+  "value": 15,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q059"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Ellis",
+  "month": "2026-11",
+  "measure": "persons_age_lt5",
+  "value": 1883,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q060"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Jasper",
+  "month": "2026-07",
+  "measure": "persons_age_18_59",
+  "value": 1818,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q061"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Howard",
+  "month": "2026-07",
+  "measure": "persons_age_18_59",
+  "value": 1199,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q062"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Clay",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 355,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q063"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Grayson",
+  "month": "2026-11",
+  "measure": "persons_age_18_59",
+  "value": 4011,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q064"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Nolan",
+  "month": "2025-07",
+  "measure": "benefits_usd",
+  "value": 316507,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q065"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Childress",
+  "month": "2026-11",
+  "measure": "benefits_usd",
+  "value": 70505,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q066"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Cochran",
+  "month": "2026-07",
+  "measure": "persons_age_5_17",
+  "value": 99,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q067"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Pecos",
+  "month": "2025-07",
+  "measure": "persons_age_lt5",
+  "value": 214,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q068"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Medina",
+  "month": "2023-01",
+  "measure": "persons_age_18_59",
+  "value": 2578,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q069"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Schleicher",
+  "month": "2026-07",
+  "measure": "households",
+  "value": 106,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q070"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Crockett",
+  "month": "2026-11",
+  "measure": "persons_age_18_59",
+  "value": 61,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q071"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Kenedy",
+  "month": "2026-11",
+  "measure": "benefits_usd",
+  "value": 3905,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q072"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "San Saba",
+  "month": "2023-01",
+  "measure": "persons_age_65p",
+  "value": 101,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q073"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Midland",
+  "month": "2023-01",
+  "measure": "benefits_usd",
+  "value": 2763302,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q074"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Erath",
+  "month": "2023-01",
+  "measure": "persons_age_5_17",
+  "value": 1202,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q075"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Coryell",
+  "month": "2023-01",
+  "measure": "households",
+  "value": 3639,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q076"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Maverick",
+  "month": "2026-11",
+  "measure": "households",
+  "value": 6050,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q077"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Angelina",
+  "month": "2025-07",
+  "measure": "persons_age_60_64",
+  "value": 634,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q078"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Ellis",
+  "month": "2026-07",
+  "measure": "persons_age_60_64",
+  "value": 529,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q079"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Coke",
+  "month": "2026-07",
+  "measure": "persons_age_5_17",
+  "value": 74,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q080"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Wilson",
+  "month": "2026-07",
+  "measure": "persons_age_65p",
+  "value": 414,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q081"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Cottle",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 123,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q082"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Floyd",
+  "month": "2023-01",
+  "measure": "persons_age_lt5",
+  "value": 109,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q083"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Bell",
+  "month": "2023-01",
+  "measure": "persons_age_65p",
+  "value": 3156,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q084"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Dallas",
+  "month": "2025-07",
+  "measure": "benefits_usd",
+  "value": 56375252,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q085"
+ },
+ {
+  "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+  "unit": "Duval",
+  "month": "2023-01",
+  "measure": "persons_age_5_17",
+  "value": 996,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q086"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Bell",
+  "month": "2026-07",
+  "measure": "persons_age_lt5",
+  "value": 5947,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q087"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Delta",
+  "month": "2026-07",
+  "measure": "households",
+  "value": 292,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q088"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Webb",
+  "month": "2026-11",
+  "measure": "persons_age_5_17",
+  "value": 21392,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q089"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Lamb",
+  "month": "2025-07",
+  "measure": "persons_age_18_59",
+  "value": 645,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q090"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Jackson",
+  "month": "2025-07",
+  "measure": "persons_age_lt5",
+  "value": 269,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q091"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Reeves",
+  "month": "2026-07",
+  "measure": "persons",
+  "value": 1328,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q092"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Wheeler",
+  "month": "2025-07",
+  "measure": "households",
+  "value": 205,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q093"
+ },
+ {
+  "file": "County_SNAP.csv",
+  "unit": "Camp",
+  "month": "2026-11",
+  "measure": "persons_age_60_64",
+  "value": 88,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q094"
+ },
+ {
+  "file": "County_Table_2026-07.csv",
+  "unit": "Gray",
+  "month": "2026-07",
+  "measure": "persons_age_5_17",
+  "value": 710,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q095"
+ },
+ {
+  "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+  "unit": "Matagorda",
+  "month": "2025-07",
+  "measure": "persons_age_5_17",
+  "value": 1920,
+  "flags": [
+   "month_end_count"
+  ],
+  "discriminates": true,
+  "id": "q096"
+ }
+]

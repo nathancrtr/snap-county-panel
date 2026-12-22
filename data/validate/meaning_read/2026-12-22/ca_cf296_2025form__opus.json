@@ -1,0 +1,1189 @@
+{
+ "readings": [
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications",
+   "where": "Data_External column H, Cell 1 [Item 1.]: \"Applications received during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_approved",
+   "where": "Data_External column M, Cell 6 [Item 2.a.]: \"Applications approved [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "Item 5.a (Cell 63) prints the same total under caseload movement; the two are equal in every row."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_approved_over_30d",
+   "where": "Data_External column P, Cell 9 [Item 2.a.1)]: \"Applications approved in over 30 days (CWD caused) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "'(CWD caused)' is the file's wording for a county-caused delay. Item 5.a.1 (Cell 64, overdue approvals with federal funding) is a different, larger count and is not limited to CWD-caused delay."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_disposed",
+   "where": "Data_External column J, Cell 3 [Item 2.]: \"Applications disposed of during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": "Item 2 is printed as one total and equals Items 2.a + 2.b + 2.c in every row."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited",
+   "where": "Data_External column AH, Cell 27 [Item 3.]: \"Of the applications disposed of during the month in Item 2, applications processed under ES [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited_entitled",
+   "where": "Data_External column AK, Cell 30 [Item 3.a.]: \"Found entitled to ES [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited_issued_1_3d",
+   "where": "Data_External column AN, Cell 33 [Item 3.a.1)]: \"Benefits issued in 1-3 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited_issued_4_7d",
+   "where": "Data_External column AQ, Cell 36 [Item 3.a.2)]: \"Benefits issued in 4-7 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited_issued_over_7d",
+   "where": "Data_External column AT, Cell 39 [Item 3.a.3)]: \"Benefits issued in over 7 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_expedited_not_entitled",
+   "where": "Data_External column AW, Cell 42 [Item 3.b.]: \"Found not entitled to ES [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_online",
+   "where": "Data_External column I, Cell 2 [Item 1.a.]: \"Online applications received during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "applications_withdrawn",
+   "where": "Data_External column AE, Cell 24 [Item 2.c.]: \"Applications withdrawn [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added",
+   "where": "Data_External column BI, Cell 54 [Item 5.]: \"Cases added during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": "The item also takes in 5.b change in assistance status (nets to zero in the total) and 5.c inter-county transfers, so in the Statewide row transfers between counties count as additions."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved",
+   "where": "Data_External column BR, Cell 63 [Item 5.a.]: \"Applications approved [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "Item 2.a (Cell 6) prints the same number in every row."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved_overdue_1_30d",
+   "where": "Data_External column BT, Cell 65 [Item 5.a.1)I.]: \"1-30 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved_overdue_31_60d",
+   "where": "Data_External column BU, Cell 66 [Item 5.a.1)II.]: \"31-60 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved_overdue_61_90d",
+   "where": "Data_External column BV, Cell 67 [Item 5.a.1)III.]: \"61-90 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved_overdue_91d_plus",
+   "where": "Data_External column BW, Cell 68 [Item 5.a.1)IV.]: \"91+days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_approved_overdue_federal",
+   "where": "Data_External column BS, Cell 64 [Item 5.a.1)]: \"Of those applications approved in Item 5a, those approved Overdue Applications with federal funding (derived from Cells 55, 56, 58, 59) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_other",
+   "where": "Data_External column CI, Cell 80 [Item 5.e.]: \"Other approvals [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_added_reinstated",
+   "where": "Data_External column CF, Cell 77 [Item 5.d.]: \"Cases with eligibility reinstated and benefits pro-rated during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_brought_forward",
+   "where": "Data_External column AZ, Cell 45 [Item 4.]: \"Cases brought forward at the beginning of the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('at the beginning of the month'); this stock is the prior month's Item 8 carried in, but it belongs to the report month.",
+   "fit": "exact",
+   "why": "Item 4 is Item 4.a plus Item 4.b. Item 4.a (Cell 48, 'Item 8 from last month's report, as reported to CDSS') is the unadjusted alternative and is 0 for 17 counties in July 2025, so it is not used."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_end_of_month",
+   "where": "Data_External column DI, Cell 106 [Item 8.]: \"Cases brought forward at the end of the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('at the end of the month'); the stock is dated by the month it closes.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_open",
+   "where": "Data_External column CL, Cell 83 [Item 6.]: \"Total cases open during the month (Certified eligible to participate during the month) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": "Equals Item 4 + Item 5, and 6.a + 6.b + 6.c, in every row."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_open_federal",
+   "where": "Data_External column CO, Cell 86 [Item 6.a.]: \"Pure federal cases [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_open_federal_state",
+   "where": "Data_External column CU, Cell 92 [Item 6.b.]: \"Federal/State combined cases [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "Cells 88 and 89 beside it are state persons, not cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "cases_open_state",
+   "where": "Data_External column CZ, Cell 97 [Item 6.c.]: \"Pure state cases [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The file says 'Pure state cases' and does not name CFAP. Cells 93 and 94 beside it are state persons, not cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "closures",
+   "where": "Data_External column DC, Cell 100 [Item 7.]: \"Cases discontinued during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "closures_es_incomplete_application",
+   "where": "Data_External column DF, Cell 103 [Item 7.a.]: \"Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The file says 'Households discontinued'; it is a sub-item of Item 7."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "denials",
+   "where": "Data_External column S, Cell 12 [Item 2.b.]: \"Applications denied [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "denials_ineligible",
+   "where": "Data_External column V, Cell 15 [Item 2.b.1)]: \"Applications denied because determined ineligible [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "denials_over_30d",
+   "where": "Data_External column AB, Cell 21 [Item 2.b.3)]: \"Applications denied in over 30 days (CWD caused) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "'(CWD caused)' is the file's wording for a county-caused delay."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "denials_procedural",
+   "where": "Data_External column Y, Cell 18 [Item 2.b.2)]: \"Applications denied for procedural reasons [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "persons_federal_cases",
+   "where": "Data_External column CP, Cell 87 [Item 6.a.1)]: \"Federal persons in Item 6a cases plus federal persons in Item 6b cases []\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "Only one column (no PACF/NACF split). It counts federal persons, leaving out the state-funded persons in combined cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications",
+   "where": "Data_External column DL, Cell 109 [Item 9.]: \"Recertifications disposed of during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": "'Disposed of' equals 9.a determined continuing eligible + 9.b determined ineligible in every row."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued",
+   "where": "Data_External column DU, Cell 118 [Item 9.a.]: \"Determined continuing eligible [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued_overdue_1_30d",
+   "where": "Data_External column DW, Cell 120 [Item 9.a.1)I.]: \"1-30 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued_overdue_31_60d",
+   "where": "Data_External column DX, Cell 121 [Item 9.a.1)II.]: \"31-60 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued_overdue_61_90d",
+   "where": "Data_External column DY, Cell 122 [Item 9.a.1)III.]: \"61-90 days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued_overdue_91d_plus",
+   "where": "Data_External column DZ, Cell 123 [Item 9.a.1)IV.]: \"91+days [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": "The heading gives only the day range under the 'approved Overdue' item; the file does not say in words that the days run from the due date. Read as days late because the parent item counts only overdue cases."
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_continued_overdue_federal",
+   "where": "Data_External column DV, Cell 119 [Item 9.a.1)]: \"Of the recertifications from Item 9a, those approved Overdue recertifications with federal funding (derived from Cells 110, 111, 113, 114) [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_ineligible",
+   "where": "Data_External column EI, Cell 132 [Item 9.b.]: \"Determined ineligible [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month; this sub-item sits under an item counted for the report month.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF296 July 2025 and Ongoing.xlsx",
+   "measure": "recertifications_overdue",
+   "where": "Data_External column EL, Cell 135 [Item 10.]: \"Overdue recertifications (CWD caused) during the month [TOTAL]\"",
+   "month_rule": "The row's date is the question's month, with no shift. Column A 'Date' and column G 'Report Month' agree on every row, and the item headings describe the report month ('during the month').",
+   "fit": "exact",
+   "why": "Item 10 is limited to '(CWD caused)'. Item 9.a.1 (Cell 119, overdue recertifications approved, federal funding) is a different and much larger count."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 10,
+   "where": "Data_External row 340 (San Francisco, 2025-12), column DY (Cell 122)"
+  },
+  {
+   "id": "q002",
+   "value": 11,
+   "where": "Data_External row 285 (Santa Barbara, 2025-11), column DZ (Cell 123)"
+  },
+  {
+   "id": "q003",
+   "value": 133,
+   "where": "Data_External row 17 (Fresno, 2025-07), column DX (Cell 121)"
+  },
+  {
+   "id": "q004",
+   "value": 43,
+   "where": "Data_External row 890 (Yolo, 2026-09), column BS (Cell 64)"
+  },
+  {
+   "id": "q005",
+   "value": 424,
+   "where": "Data_External row 617 (Madera, 2026-05), column I (Cell 2)"
+  },
+  {
+   "id": "q006",
+   "value": 115,
+   "where": "Data_External row 325 (Mendocino, 2025-12), column Y (Cell 18)"
+  },
+  {
+   "id": "q007",
+   "value": 552,
+   "where": "Data_External row 326 (Merced, 2025-12), column DV (Cell 119)"
+  },
+  {
+   "id": "q008",
+   "value": 159,
+   "where": "Data_External row 499 (Madera, 2026-03), column DW (Cell 120)"
+  },
+  {
+   "id": "q009",
+   "value": 4466,
+   "where": "Data_External row 512 (Riverside, 2026-03), column Y (Cell 18)"
+  },
+  {
+   "id": "q010",
+   "value": 1971,
+   "where": "Data_External row 630 (Riverside, 2026-05), column CI (Cell 80)"
+  },
+  {
+   "id": "q011",
+   "value": 86,
+   "where": "Data_External row 562 (Merced, 2026-04), column AB (Cell 21)"
+  },
+  {
+   "id": "q012",
+   "value": 10,
+   "where": "Data_External row 114 (Solano, 2025-08), column AB (Cell 21)"
+  },
+  {
+   "id": "q013",
+   "value": 87,
+   "where": "Data_External row 745 (Orange, 2026-07), column DX (Cell 121)"
+  },
+  {
+   "id": "q014",
+   "value": 285,
+   "where": "Data_External row 496 (Lake, 2026-03), column M (Cell 6)"
+  },
+  {
+   "id": "q015",
+   "value": 36,
+   "where": "Data_External row 356 (Tulare, 2025-12), column P (Cell 9)"
+  },
+  {
+   "id": "q016",
+   "value": 6895,
+   "where": "Data_External row 273 (Orange, 2025-11), column BI (Cell 54)"
+  },
+  {
+   "id": "q017",
+   "value": 1831,
+   "where": "Data_External row 228 (Santa Cruz, 2025-10), column BI (Cell 54)"
+  },
+  {
+   "id": "q018",
+   "value": 101878,
+   "where": "Data_External row 612 (Kern, 2026-05), column CL (Cell 83)"
+  },
+  {
+   "id": "q019",
+   "value": 227,
+   "where": "Data_External row 801 (Monterey, 2026-08), column V (Cell 15)"
+  },
+  {
+   "id": "q020",
+   "value": 9855,
+   "where": "Data_External row 24 (Lake, 2025-07), column DI (Cell 106)"
+  },
+  {
+   "id": "q021",
+   "value": 507,
+   "where": "Data_External row 36 (Nevada, 2025-07), column DC (Cell 100)"
+  },
+  {
+   "id": "q022",
+   "value": 28,
+   "where": "Data_External row 126 (Alameda, 2025-09), column AQ (Cell 36)"
+  },
+  {
+   "id": "q023",
+   "value": 572,
+   "where": "Data_External row 694 (San Francisco, 2026-06), column DW (Cell 120)"
+  },
+  {
+   "id": "q024",
+   "value": 18,
+   "where": "Data_External row 808 (Sacramento, 2026-08), column BU (Cell 66)"
+  },
+  {
+   "id": "q025",
+   "value": 47049,
+   "where": "Data_External row 411 (Stanislaus, 2026-01), column AZ (Cell 45)"
+  },
+  {
+   "id": "q026",
+   "value": 179227,
+   "where": "Data_External row 774 (Statewide, 2026-08), column J (Cell 3)"
+  },
+  {
+   "id": "q027",
+   "value": 401,
+   "where": "Data_External row 353 (Sutter, 2025-12), column DU (Cell 118)"
+  },
+  {
+   "id": "q028",
+   "value": 531,
+   "where": "Data_External row 495 (Kings, 2026-03), column DU (Cell 118)"
+  },
+  {
+   "id": "q029",
+   "value": 106,
+   "where": "Data_External row 690 (Sacramento, 2026-06), column EI (Cell 132)"
+  },
+  {
+   "id": "q030",
+   "value": 299,
+   "where": "Data_External row 579 (San Mateo, 2026-04), column CF (Cell 77)"
+  },
+  {
+   "id": "q031",
+   "value": 85,
+   "where": "Data_External row 816 (Santa Barbara, 2026-08), column BT (Cell 65)"
+  },
+  {
+   "id": "q032",
+   "value": 42,
+   "where": "Data_External row 803 (Nevada, 2026-08), column CF (Cell 77)"
+  },
+  {
+   "id": "q033",
+   "value": 2171,
+   "where": "Data_External row 277 (Sacramento, 2025-11), column S (Cell 12)"
+  },
+  {
+   "id": "q034",
+   "value": 117607,
+   "where": "Data_External row 872 (San Joaquin, 2026-09), column CP (Cell 87)"
+  },
+  {
+   "id": "q035",
+   "value": 5,
+   "where": "Data_External row 688 (Plumas, 2026-06), column AE (Cell 24)"
+  },
+  {
+   "id": "q036",
+   "value": 7322,
+   "where": "Data_External row 126 (Alameda, 2025-09), column DC (Cell 100)"
+  },
+  {
+   "id": "q037",
+   "value": 919,
+   "where": "Data_External row 241 (Yolo, 2025-10), column DL (Cell 109)"
+  },
+  {
+   "id": "q038",
+   "value": 56,
+   "where": "Data_External row 783 (El Dorado, 2026-08), column DW (Cell 120)"
+  },
+  {
+   "id": "q039",
+   "value": 16,
+   "where": "Data_External row 173 (Solano, 2025-09), column AT (Cell 39)"
+  },
+  {
+   "id": "q040",
+   "value": 103,
+   "where": "Data_External row 26 (Los Angeles, 2025-07), column DY (Cell 122)"
+  },
+  {
+   "id": "q041",
+   "value": 141,
+   "where": "Data_External row 690 (Sacramento, 2026-06), column AQ (Cell 36)"
+  },
+  {
+   "id": "q042",
+   "value": 33,
+   "where": "Data_External row 864 (Placer, 2026-09), column BT (Cell 65)"
+  },
+  {
+   "id": "q043",
+   "value": 2033,
+   "where": "Data_External row 775 (Alameda, 2026-08), column AH (Cell 27)"
+  },
+  {
+   "id": "q044",
+   "value": 1232,
+   "where": "Data_External row 339 (San Diego, 2025-12), column CZ (Cell 97)"
+  },
+  {
+   "id": "q045",
+   "value": 6475,
+   "where": "Data_External row 389 (Napa, 2026-01), column CL (Cell 83)"
+  },
+  {
+   "id": "q046",
+   "value": 2704,
+   "where": "Data_External row 538 (Statewide, 2026-04), column EL (Cell 135)"
+  },
+  {
+   "id": "q047",
+   "value": 6,
+   "where": "Data_External row 529 (Stanislaus, 2026-03), column DY (Cell 122)"
+  },
+  {
+   "id": "q048",
+   "value": 278,
+   "where": "Data_External row 20 (Imperial, 2025-07), column Y (Cell 18)"
+  },
+  {
+   "id": "q049",
+   "value": 30,
+   "where": "Data_External row 95 (Nevada, 2025-08), column V (Cell 15)"
+  },
+  {
+   "id": "q050",
+   "value": 129,
+   "where": "Data_External row 38 (Placer, 2025-07), column V (Cell 15)"
+  },
+  {
+   "id": "q051",
+   "value": 17,
+   "where": "Data_External row 380 (Los Angeles, 2026-01), column BV (Cell 67)"
+  },
+  {
+   "id": "q052",
+   "value": 63,
+   "where": "Data_External row 357 (Tuolumne, 2025-12), column S (Cell 12)"
+  },
+  {
+   "id": "q053",
+   "value": 97621,
+   "where": "Data_External row 258 (Kern, 2025-11), column DI (Cell 106)"
+  },
+  {
+   "id": "q054",
+   "value": 761,
+   "where": "Data_External row 43 (San Bernardino, 2025-07), column AE (Cell 24)"
+  },
+  {
+   "id": "q055",
+   "value": 2,
+   "where": "Data_External row 769 (Tulare, 2026-07), column BW (Cell 68)"
+  },
+  {
+   "id": "q056",
+   "value": 556,
+   "where": "Data_External row 616 (Los Angeles, 2026-05), column EI (Cell 132)"
+  },
+  {
+   "id": "q057",
+   "value": 110809,
+   "where": "Data_External row 7 (Statewide, 2025-07), column BR (Cell 63)"
+  },
+  {
+   "id": "q058",
+   "value": 15,
+   "where": "Data_External row 464 (Santa Cruz, 2026-02), column AT (Cell 39)"
+  },
+  {
+   "id": "q059",
+   "value": 2673,
+   "where": "Data_External row 486 (Contra Costa, 2026-03), column DU (Cell 118)"
+  },
+  {
+   "id": "q060",
+   "value": 202,
+   "where": "Data_External row 104 (San Francisco, 2025-08), column EL (Cell 135)"
+  },
+  {
+   "id": "q061",
+   "value": 100,
+   "where": "Data_External row 317 (Kern, 2025-12), column BS (Cell 64)"
+  },
+  {
+   "id": "q062",
+   "value": 22,
+   "where": "Data_External row 366 (Calaveras, 2026-01), column CF (Cell 77)"
+  },
+  {
+   "id": "q063",
+   "value": 266,
+   "where": "Data_External row 502 (Mendocino, 2026-03), column I (Cell 2)"
+  },
+  {
+   "id": "q064",
+   "value": 35,
+   "where": "Data_External row 705 (Sonoma, 2026-06), column EI (Cell 132)"
+  },
+  {
+   "id": "q065",
+   "value": 186,
+   "where": "Data_External row 394 (Riverside, 2026-01), column BT (Cell 65)"
+  },
+  {
+   "id": "q066",
+   "value": 1042,
+   "where": "Data_External row 167 (Santa Barbara, 2025-09), column AH (Cell 27)"
+  },
+  {
+   "id": "q067",
+   "value": 1304,
+   "where": "Data_External row 594 (Ventura, 2026-04), column S (Cell 12)"
+  },
+  {
+   "id": "q068",
+   "value": 9941,
+   "where": "Data_External row 500 (Marin, 2026-03), column AZ (Cell 45)"
+  },
+  {
+   "id": "q069",
+   "value": 244,
+   "where": "Data_External row 551 (Imperial, 2026-04), column CU (Cell 92)"
+  },
+  {
+   "id": "q070",
+   "value": 1073,
+   "where": "Data_External row 492 (Imperial, 2026-03), column DL (Cell 109)"
+  },
+  {
+   "id": "q071",
+   "value": 17,
+   "where": "Data_External row 196 (Humboldt, 2025-10), column DF (Cell 103)"
+  },
+  {
+   "id": "q072",
+   "value": 9223,
+   "where": "Data_External row 113 (Siskiyou, 2025-08), column CP (Cell 87)"
+  },
+  {
+   "id": "q073",
+   "value": 475,
+   "where": "Data_External row 699 (Santa Clara, 2026-06), column CZ (Cell 97)"
+  },
+  {
+   "id": "q074",
+   "value": 2655,
+   "where": "Data_External row 509 (Orange, 2026-03), column AK (Cell 30)"
+  },
+  {
+   "id": "q075",
+   "value": 192,
+   "where": "Data_External row 243 (Statewide, 2025-11), column DZ (Cell 123)"
+  },
+  {
+   "id": "q076",
+   "value": 2382,
+   "where": "Data_External row 631 (Sacramento, 2026-05), column AN (Cell 33)"
+  },
+  {
+   "id": "q077",
+   "value": 9,
+   "where": "Data_External row 718 (Amador, 2026-07), column DV (Cell 119)"
+  },
+  {
+   "id": "q078",
+   "value": 8,
+   "where": "Data_External row 174 (Sonoma, 2025-09), column DZ (Cell 123)"
+  },
+  {
+   "id": "q079",
+   "value": 562,
+   "where": "Data_External row 16 (El Dorado, 2025-07), column J (Cell 3)"
+  },
+  {
+   "id": "q080",
+   "value": 821,
+   "where": "Data_External row 728 (Imperial, 2026-07), column BR (Cell 63)"
+  },
+  {
+   "id": "q081",
+   "value": 126,
+   "where": "Data_External row 160 (San Benito, 2025-09), column M (Cell 6)"
+  },
+  {
+   "id": "q082",
+   "value": 0,
+   "where": "Data_External row 63 (Ventura, 2025-07), column BW (Cell 68)"
+  },
+  {
+   "id": "q083",
+   "value": 1533,
+   "where": "Data_External row 411 (Stanislaus, 2026-01), column I (Cell 2)"
+  },
+  {
+   "id": "q084",
+   "value": 21,
+   "where": "Data_External row 789 (Kern, 2026-08), column BV (Cell 67)"
+  },
+  {
+   "id": "q085",
+   "value": 856,
+   "where": "Data_External row 345 (Santa Clara, 2025-12), column AK (Cell 30)"
+  },
+  {
+   "id": "q086",
+   "value": 21,
+   "where": "Data_External row 297 (Tulare, 2025-11), column AQ (Cell 36)"
+  },
+  {
+   "id": "q087",
+   "value": 10243,
+   "where": "Data_External row 861 (Napa, 2026-09), column CP (Cell 87)"
+  },
+  {
+   "id": "q088",
+   "value": 31,
+   "where": "Data_External row 355 (Trinity, 2025-12), column DV (Cell 119)"
+  },
+  {
+   "id": "q089",
+   "value": 91,
+   "where": "Data_External row 618 (Marin, 2026-05), column CZ (Cell 97)"
+  },
+  {
+   "id": "q090",
+   "value": 17,
+   "where": "Data_External row 719 (Butte, 2026-07), column BU (Cell 66)"
+  },
+  {
+   "id": "q091",
+   "value": 238,
+   "where": "Data_External row 687 (Placer, 2026-06), column AN (Cell 33)"
+  },
+  {
+   "id": "q092",
+   "value": 382,
+   "where": "Data_External row 528 (Sonoma, 2026-03), column AW (Cell 42)"
+  },
+  {
+   "id": "q093",
+   "value": 7645,
+   "where": "Data_External row 449 (Nevada, 2026-02), column CL (Cell 83)"
+  },
+  {
+   "id": "q094",
+   "value": 92,
+   "where": "Data_External row 70 (Butte, 2025-08), column AB (Cell 21)"
+  },
+  {
+   "id": "q095",
+   "value": 6,
+   "where": "Data_External row 339 (San Diego, 2025-12), column BW (Cell 68)"
+  },
+  {
+   "id": "q096",
+   "value": 15,
+   "where": "Data_External row 107 (San Mateo, 2025-08), column EL (Cell 135)"
+  },
+  {
+   "id": "q097",
+   "value": 1867,
+   "where": "Data_External row 303 (Alameda, 2025-12), column CI (Cell 80)"
+  },
+  {
+   "id": "q098",
+   "value": 1197,
+   "where": "Data_External row 611 (Inyo, 2026-05), column CO (Cell 86)"
+  },
+  {
+   "id": "q099",
+   "value": 62,
+   "where": "Data_External row 420 (Statewide, 2026-02), column BV (Cell 67)"
+  },
+  {
+   "id": "q100",
+   "value": 32,
+   "where": "Data_External row 494 (Kern, 2026-03), column P (Cell 9)"
+  },
+  {
+   "id": "q101",
+   "value": 64,
+   "where": "Data_External row 214 (Orange, 2025-10), column AT (Cell 39)"
+  },
+  {
+   "id": "q102",
+   "value": 44,
+   "where": "Data_External row 213 (Nevada, 2025-10), column AW (Cell 42)"
+  },
+  {
+   "id": "q103",
+   "value": 157,
+   "where": "Data_External row 810 (San Bernardino, 2026-08), column AW (Cell 42)"
+  },
+  {
+   "id": "q104",
+   "value": 1790,
+   "where": "Data_External row 506 (Monterey, 2026-03), column H (Cell 1)"
+  },
+  {
+   "id": "q105",
+   "value": 3263,
+   "where": "Data_External row 14 (Contra Costa, 2025-07), column DC (Cell 100)"
+  },
+  {
+   "id": "q106",
+   "value": 29,
+   "where": "Data_External row 167 (Santa Barbara, 2025-09), column DX (Cell 121)"
+  },
+  {
+   "id": "q107",
+   "value": 6824,
+   "where": "Data_External row 185 (Alameda, 2025-10), column BI (Cell 54)"
+  },
+  {
+   "id": "q108",
+   "value": 1961,
+   "where": "Data_External row 155 (Orange, 2025-09), column CI (Cell 80)"
+  },
+  {
+   "id": "q109",
+   "value": 418,
+   "where": "Data_External row 616 (Los Angeles, 2026-05), column DF (Cell 103)"
+  },
+  {
+   "id": "q110",
+   "value": 123,
+   "where": "Data_External row 711 (Tuolumne, 2026-06), column DL (Cell 109)"
+  },
+  {
+   "id": "q111",
+   "value": 51,
+   "where": "Data_External row 755 (San Luis Obispo, 2026-07), column BS (Cell 64)"
+  },
+  {
+   "id": "q112",
+   "value": 3714,
+   "where": "Data_External row 809 (San Benito, 2026-08), column CO (Cell 86)"
+  },
+  {
+   "id": "q113",
+   "value": 1537,
+   "where": "Data_External row 688 (Plumas, 2026-06), column CO (Cell 86)"
+  },
+  {
+   "id": "q114",
+   "value": 616,
+   "where": "Data_External row 358 (Ventura, 2025-12), column AN (Cell 33)"
+  },
+  {
+   "id": "q115",
+   "value": 1576,
+   "where": "Data_External row 533 (Tulare, 2026-03), column AH (Cell 27)"
+  },
+  {
+   "id": "q116",
+   "value": 176,
+   "where": "Data_External row 853 (Madera, 2026-09), column AK (Cell 30)"
+  },
+  {
+   "id": "q117",
+   "value": 10554,
+   "where": "Data_External row 633 (San Bernardino, 2026-05), column H (Cell 1)"
+  },
+  {
+   "id": "q118",
+   "value": 102511,
+   "where": "Data_External row 598 (Alameda, 2026-05), column AZ (Cell 45)"
+  },
+  {
+   "id": "q119",
+   "value": 2420,
+   "where": "Data_External row 693 (San Diego, 2026-06), column CU (Cell 92)"
+  },
+  {
+   "id": "q120",
+   "value": 1049,
+   "where": "Data_External row 433 (Imperial, 2026-02), column J (Cell 3)"
+  },
+  {
+   "id": "q121",
+   "value": 18101,
+   "where": "Data_External row 550 (Humboldt, 2026-04), column DI (Cell 106)"
+  },
+  {
+   "id": "q122",
+   "value": 164,
+   "where": "Data_External row 723 (Del Norte, 2026-07), column H (Cell 1)"
+  },
+  {
+   "id": "q123",
+   "value": 11,
+   "where": "Data_External row 170 (Shasta, 2025-09), column DF (Cell 103)"
+  },
+  {
+   "id": "q124",
+   "value": 415,
+   "where": "Data_External row 774 (Statewide, 2026-08), column BU (Cell 66)"
+  },
+  {
+   "id": "q125",
+   "value": 1438,
+   "where": "Data_External row 476 (Ventura, 2026-02), column M (Cell 6)"
+  },
+  {
+   "id": "q126",
+   "value": 110,
+   "where": "Data_External row 385 (Merced, 2026-01), column P (Cell 9)"
+  },
+  {
+   "id": "q127",
+   "value": 82,
+   "where": "Data_External row 290 (Siskiyou, 2025-11), column BR (Cell 63)"
+  },
+  {
+   "id": "q128",
+   "value": 6,
+   "where": "Data_External row 72 (Colusa, 2025-08), column AE (Cell 24)"
+  },
+  {
+   "id": "q129",
+   "value": 252,
+   "where": "Data_External row 823 (Sonoma, 2026-08), column CU (Cell 92)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Recertification counts collapse for one month while the overdue sub-item does not, so a part exceeds its whole. The Item 9 block looks incomplete or misentered, and the Statewide row carries the error.",
+   "unit": "San Diego (and Statewide)",
+   "month": "2026-05",
+   "columns": "Item 9 (Cells 107-109), 9.a (110-118), 9.b (124-132) against 9.a.1 (119)",
+   "evidence": "Item 9 total is 376; the county's other months run 7,064-9,826. 9.a is 188 and 9.b is also 188; 9.a is otherwise 6,828-9,452. Item 9.a.1, a subset of 9.a, is 1,286. This is the only row in the file where 9.a.1 exceeds 9.a. Statewide Item 9 is 89,280 that month against 114,286 in April and 110,822 in June.",
+   "weight": "high"
+  },
+  {
+   "what": "Denial and withdrawal cells look entered in the wrong places: values that fit 'withdrawn' and 'procedural' appear under other items. Totals still add up, so arithmetic checks do not catch it.",
+   "unit": "Imperial (and Statewide for 2.b.3)",
+   "month": "2026-07",
+   "columns": "Items 2.b (12), 2.b.1 (15), 2.b.2 (18), 2.b.3 (21), 2.c (24)",
+   "evidence": "Denied in over 30 days (CWD caused) is 267; other months are 0-4. Determined ineligible is 371 (others 69-126), procedural 104 (others 150-278), withdrawn 6 (others 62-124), denied 475 (others 222-379). Statewide 2.b.3 is 1,162, its highest month, and 267 of it is Imperial.",
+   "weight": "high"
+  },
+  {
+   "what": "Federal persons nearly equal the number of cases for one month; the persons count looks wrong.",
+   "unit": "Santa Barbara (and Statewide)",
+   "month": "2025-08",
+   "columns": "Item 6.a.1 (Cell 87)",
+   "evidence": "34,340 persons for 34,197 + 143 = 34,340 pure federal and combined cases, exactly 1.00 per case. July is 56,663 and September 54,679, about 1.6 per case in every other month.",
+   "weight": "high"
+  },
+  {
+   "what": "Federal persons drop for one month with no drop in cases.",
+   "unit": "Yolo (and Statewide)",
+   "month": "2026-02",
+   "columns": "Item 6.a.1 (Cell 87)",
+   "evidence": "21,668 persons against 27,274 in January and 27,384 in March. Pure federal cases were 18,901, against 18,621 and 18,798. That is 1.14 persons per case; other months are 1.43-1.47.",
+   "weight": "high"
+  },
+  {
+   "what": "July 2025, the file's first month, is out of line with later months on expedited applications found not entitled. The rise from July to September should not be read as a trend.",
+   "unit": "Statewide and 25 counties",
+   "month": "2025-07",
+   "columns": "Items 3 (27), 3.a (30), 3.b (42)",
+   "evidence": "Statewide 3.b is 8,279 in July, 15,330 in August, 21,140 in September, then 15,085-23,541. In 25 counties July is below every later month, e.g. San Francisco 196 (later 935-2,332), Riverside 723 (later 2,724-4,438), Fresno 523 (later 1,524-2,475). The entitled share of expedited applications is inflated to match (San Diego 0.91, later 0.64-0.81).",
+   "weight": "high"
+  },
+  {
+   "what": "July 2025 overdue recertification counts are far below every later month in several counties, which suggests the item was only partly reported.",
+   "unit": "Sacramento, San Francisco, San Joaquin, Santa Barbara, Sonoma, Siskiyou, and small counties Del Norte, Tehama, Mariposa, Trinity, Mono",
+   "month": "2025-07",
+   "columns": "Item 9.a.1 and its day ranges (119-123); Item 10 (135) in Sacramento and San Francisco",
+   "evidence": "9.a.1 in July against the lowest later month: Sacramento 73 vs 1,029; San Francisco 123 vs 511; San Joaquin 87 vs 539; Santa Barbara 15 vs 214; Sonoma 20 vs 146; Siskiyou 6 vs 38. Item 10: Sacramento 2 vs 38; San Francisco 13 vs 74.",
+   "weight": "high"
+  },
+  {
+   "what": "Overdue recertifications 31-60 days late spike for one month.",
+   "unit": "San Joaquin",
+   "month": "2025-09",
+   "columns": "Item 9.a.1.II (121), and 9.a.1 (119)",
+   "evidence": "654 against 6-58 in every other month. The 1-30 day range is a normal 707. Item 9.a.1 is 1,371 against 87-884 in other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Overdue recertifications 31-60 days late spike for one month.",
+   "unit": "Imperial",
+   "month": "2025-09",
+   "columns": "Item 9.a.1.II (121)",
+   "evidence": "141 against 3-15 in every other month.",
+   "weight": "medium"
+  },
+  {
+   "what": "Overdue recertifications 91+ days late spike for one month.",
+   "unit": "Orange, Riverside",
+   "month": "2025-10 (Orange), 2026-07 (Riverside)",
+   "columns": "Item 9.a.1.IV (123)",
+   "evidence": "Orange 107 against 3-18 in other months; Riverside 79 against 3-22 in other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Smaller one-month spikes in the overdue day ranges.",
+   "unit": "Shasta, Sacramento, Stanislaus",
+   "month": "2026-08 (Shasta), 2026-09 (Sacramento), 2026-05 (Stanislaus)",
+   "columns": "Item 5.a.1.II (66) for Shasta and Sacramento; Item 9.a.1.III (122) for Stanislaus",
+   "evidence": "Shasta 45 (others 0-5); Sacramento 56 (others 1-18, with 18 in August); Stanislaus 40 (others 0-8).",
+   "weight": "low"
+  },
+  {
+   "what": "Overdue and over-30-day approvals step up and stay up, which looks like a change in counting or processing rather than month-to-month movement.",
+   "unit": "Sacramento",
+   "month": "2026-03 onward",
+   "columns": "Items 2.a.1 (9), 5.a.1 (64), 5.a.1.I (65)",
+   "evidence": "2.a.1 runs 32-60 through 2026-02, then 206, 195, 168, 146, 154, 157, 186. 5.a.1 runs 52-88, then 255, 249, 217, 203, 219, 202, 254.",
+   "weight": "medium"
+  },
+  {
+   "what": "County-caused late counts fall to zero while overdue approvals continue, so the zeros may be a reporting change.",
+   "unit": "Santa Clara",
+   "month": "2026-05 to 2026-09",
+   "columns": "Items 2.a.1 (9) and 2.b.3 (21), against 5.a.1 (64)",
+   "evidence": "2.a.1 is 42-120 through March 2026, then 54, 2, 3, 0, 0, 0. 2.b.3 is 4-52 through April 2026, then 0 in all five months. 5.a.1 is still 108, 135, 71, 58, 66 in May-September.",
+   "weight": "medium"
+  },
+  {
+   "what": "County-caused late counts are not comparable across counties: some report almost none while showing many overdue approvals.",
+   "unit": "Fresno, Monterey, San Benito, Contra Costa, San Bernardino, against Butte, Merced",
+   "month": "all months, summed",
+   "columns": "Items 2.a.1 (9), 2.b.3 (21), 5.a.1 (64)",
+   "evidence": "15-month sums of 2.a.1 against 5.a.1: Fresno 23 vs 2,302; Monterey 1 vs 241; San Benito 0 vs 144; Contra Costa 47 vs 2,060; San Bernardino 150 vs 7,738; but Butte 1,393 vs 2,925 and Merced 2,267 vs 3,122. 2.b.3 is 0 in every month for Monterey and San Benito. The items differ in scope (CWD-caused only), so this shows uneven attribution, not a proven error.",
+   "weight": "medium"
+  },
+  {
+   "what": "Last month's caseload is reported as 0 and the whole opening caseload is entered as an 'adjustment'. Use Item 4, not Item 4.a or 4.b.",
+   "unit": "Alameda, Amador, Butte, Kern, Lake, Madera, Mendocino, Merced, Placer, Plumas, Santa Cruz, Shasta, Siskiyou, Stanislaus, Sutter, Ventura, Yuba (and Statewide)",
+   "month": "2025-07",
+   "columns": "Items 4.a (46-48) and 4.b (49-51); Item 4 (45) is not affected",
+   "evidence": "Alameda 4.a is 0 and 4.b is 106,138. The Item 4 total for the 17 counties is 473,552. Statewide 4.a is 2,637,488 and 4.b 469,760, against a 4.b between -359 and -580 from September 2025 on.",
+   "weight": "medium"
+  },
+  {
+   "what": "Item 4.a does not match the prior month's Item 8, though Item 4 does after adjustment.",
+   "unit": "Ventura (and Statewide)",
+   "month": "2025-08",
+   "columns": "Items 4.a (48) and 4.b (51)",
+   "evidence": "4.a is 12,770 with 4.b of 30,697; July Item 8 is 43,470 and August Item 4 is 43,467. Statewide 4.a is therefore 3,075,892 against a July Item 8 of 3,106,593. 13 other county-months differ from the prior Item 8 by 1 to 36 cases.",
+   "weight": "medium"
+  },
+  {
+   "what": "State persons in combined cases are several times too high for the cases reported.",
+   "unit": "Sacramento, San Joaquin, San Francisco, Sonoma, Tehama (and Statewide)",
+   "month": "2025-07",
+   "columns": "Item 6.b state persons, families (Cell 89)",
+   "evidence": "July against August: Sacramento 11,295 vs 4,147; San Joaquin 1,731 vs 586; San Francisco 2,658 vs 1,034; Sonoma 1,248 vs 460; Tehama 50 vs 13. Combined cases barely moved (Sacramento 2,577 vs 2,527). The case counts used here (Cell 92) look normal.",
+   "weight": "low"
+  },
+  {
+   "what": "The PACF/NACF split is wrong in single months although the totals look normal. Use the TOTAL columns.",
+   "unit": "San Diego, Tuolumne",
+   "month": "2026-09 (San Diego), 2026-08 (Tuolumne)",
+   "columns": "San Diego Item 7 (98, 99); Tuolumne Items 9 and 9.a (107, 116)",
+   "evidence": "San Diego PACF discontinuances are 227 (others 1,916-2,374) while NACF is 14,578 and the total 14,805 is normal. Tuolumne PACF recertifications are 2 of 114, when PACF is otherwise 12-28 percent.",
+   "weight": "low"
+  },
+  {
+   "what": "Recertifications appear under the wrong funding column.",
+   "unit": "Tuolumne",
+   "month": "2026-09",
+   "columns": "Item 9.a NACF Federal (113) and NACF Fed/State (114)",
+   "evidence": "Federal is 0 and Fed/State is 93; in all 14 earlier months Fed/State is 0 and Federal is 72-121. The 9.a total of 115 is not affected.",
+   "weight": "low"
+  },
+  {
+   "what": "Expedited applications exceed applications disposed of in one split column.",
+   "unit": "Colusa",
+   "month": "2025-11",
+   "columns": "Item 3 PACF (25) against Items 2.a, 2.b and 2.c PACF (4, 10, 22)",
+   "evidence": "Item 3 PACF is 9 but only 4 + 2 + 0 = 6 PACF applications were disposed of. Totals are consistent (41 of 73).",
+   "weight": "low"
+  },
+  {
+   "what": "A zero that is out of pattern and may be a blank.",
+   "unit": "Sutter",
+   "month": "2025-08",
+   "columns": "Item 2.c withdrawn (24)",
+   "evidence": "0, against 31-62 in every other month.",
+   "weight": "medium"
+  },
+  {
+   "what": "Applications received jump well beyond applications disposed of. Yolo also peaked in September-October 2025, so part may be seasonal.",
+   "unit": "Yolo",
+   "month": "2026-09",
+   "columns": "Items 1 (1), 1.a (2), 2 (3)",
+   "evidence": "2,598 received and 2,112 online, against 1,909 and 1,316 in September 2025; disposed of is 1,619. The other months' maximum is 2,134 received.",
+   "weight": "low"
+  },
+  {
+   "what": "One month is low for nearly every county. The file gives no reason, so do not use it as a baseline.",
+   "unit": "Statewide and most counties",
+   "month": "2025-11",
+   "columns": "Items 1, 2, 3, 5, 9",
+   "evidence": "Statewide applications are 123,791 against 174,564 in October and 168,534 in December; approvals 70,696 against 111,893 and 100,543. 52 of 58 counties received fewer applications than in both neighboring months.",
+   "weight": "low"
+  },
+  {
+   "what": "Suppressed values are printed as '*', and only in the state-persons columns. No measure asked for here is masked, but these columns cannot be summed.",
+   "unit": "29 counties and Statewide",
+   "month": "all months",
+   "columns": "Cells 88, 89, 93, 94",
+   "evidence": "670 cells: Cell 93 has 246, Cell 94 has 245, Cell 89 has 175, Cell 88 has 4 (including Statewide 2026-07). The case counts beside them (Cells 92 and 97) are printed even when they are as low as 1.",
+   "weight": "low"
+  },
+  {
+   "what": "The cover sheet's title does not match the months in the file.",
+   "unit": "whole file",
+   "month": "2026-07 to 2026-09",
+   "columns": "Release Summary title; Data_External column E 'SFY'",
+   "evidence": "The title reads 'Fiscal Year 2025-26 Release Summary', but 177 rows (59 units in each of three months) are SFY 2026-27. All 15 months show the same release date of 2026-10-26 and 'All reporting', so the summary does not show which earlier months were revised.",
+   "weight": "low"
+  }
+ ]
+}

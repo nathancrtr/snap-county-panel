@@ -1,0 +1,386 @@
+[
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Joaquin",
+  "month": "2025-09",
+  "measure": "persons_state_only",
+  "value": 851,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Alpine",
+  "month": "2025-07",
+  "measure": "households_pa",
+  "value": 24,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Mateo",
+  "month": "2025-05",
+  "measure": "persons_federal",
+  "value": 34314,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Diego",
+  "month": "2026-01",
+  "measure": "persons_non_pa",
+  "value": 264029,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2025-02",
+  "measure": "persons_non_pa",
+  "value": 62466,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Madera",
+  "month": "2025-04",
+  "measure": "benefits_usd_federal",
+  "value": 6494489,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2026-06",
+  "measure": "households_non_pa",
+  "value": 27555,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2024-06",
+  "measure": "households",
+  "value": 41424,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Monterey",
+  "month": "2024-12",
+  "measure": "persons_pa",
+  "value": 13608,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2025-04",
+  "measure": "persons",
+  "value": 175009,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-01",
+  "measure": "persons_state_only",
+  "value": 17935,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Sonoma",
+  "month": "2024-07",
+  "measure": "persons_pa",
+  "value": 9133,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Yolo",
+  "month": "2024-12",
+  "measure": "persons_non_pa",
+  "value": 20643,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-07",
+  "measure": "benefits_usd_state",
+  "value": 75253,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Solano",
+  "month": "2024-06",
+  "measure": "benefits_usd_federal",
+  "value": 9970795,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2026-07",
+  "measure": "households_pa",
+  "value": 6465,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Fresno",
+  "month": "2025-04",
+  "measure": "households_pa",
+  "value": 40658,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Amador",
+  "month": "2026-05",
+  "measure": "households_non_pa",
+  "value": 2159,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Calaveras",
+  "month": "2025-08",
+  "measure": "households",
+  "value": 3980,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "El Dorado",
+  "month": "2025-04",
+  "measure": "benefits_usd_federal",
+  "value": 2817700,
+  "flags": [],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Placer",
+  "month": "2026-01",
+  "measure": "persons_state_only",
+  "value": 473,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-03",
+  "measure": "benefits_usd",
+  "value": 67194595,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2025-11",
+  "measure": "benefits_usd",
+  "value": 14302271,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Glenn",
+  "month": "2026-02",
+  "measure": "benefits_usd",
+  "value": 770149,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Joaquin",
+  "month": "2024-10",
+  "measure": "households_non_pa",
+  "value": 44157,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Madera",
+  "month": "2025-03",
+  "measure": "benefits_usd_state",
+  "value": 33068,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Shasta",
+  "month": "2024-08",
+  "measure": "persons",
+  "value": 30449,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2026-09",
+  "measure": "persons",
+  "value": 277155,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2025-04",
+  "measure": "benefits_usd_state",
+  "value": 17049,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "San Joaquin",
+  "month": "2025-06",
+  "measure": "households",
+  "value": 67409,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2024-11",
+  "measure": "persons_federal",
+  "value": 169780,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Butte",
+  "month": "2024-11",
+  "measure": "persons_pa",
+  "value": 12854,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "CF256 May 2024 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-12",
+  "measure": "persons_federal",
+  "value": 255511,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ }
+]

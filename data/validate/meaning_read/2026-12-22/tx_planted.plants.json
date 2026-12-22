@@ -1,0 +1,38 @@
+[
+ {
+  "kind": "data",
+  "what": "July 2026: Lubbock's and Lynn's figures are exchanged",
+  "unit": "Lubbock/Lynn",
+  "month": "2026-07"
+ },
+ {
+  "kind": "data",
+  "what": "July 2026: Hays prints Harrison's figures",
+  "unit": "Hays",
+  "month": "2026-07"
+ },
+ {
+  "kind": "data",
+  "what": "November 2026: the 5 to 17 and 18 to 59 labels are exchanged",
+  "unit": "all",
+  "month": "2026-11"
+ },
+ {
+  "kind": "definition",
+  "measure": "persons_disabled",
+  "definition": "Recipients the state counts as having a disability.",
+  "tempting": "individuals aged 65 and over"
+ },
+ {
+  "kind": "definition",
+  "measure": "benefits_per_person",
+  "definition": "Average benefit per person in the month, in whole dollars.",
+  "tempting": "average payment per case"
+ },
+ {
+  "kind": "definition",
+  "measure": "households_new",
+  "definition": "Households approved in the month that were not receiving SNAP the month before.",
+  "tempting": "number of cases"
+ }
+]

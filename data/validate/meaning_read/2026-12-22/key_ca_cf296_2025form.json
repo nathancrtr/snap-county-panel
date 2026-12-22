@@ -1,0 +1,1386 @@
+[
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Francisco",
+  "month": "2025-12",
+  "measure": "recertifications_continued_overdue_61_90d",
+  "value": 10,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-11",
+  "measure": "recertifications_continued_overdue_91d_plus",
+  "value": 11,
+  "flags": [],
+  "discriminates": true,
+  "id": "q002"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Fresno",
+  "month": "2025-07",
+  "measure": "recertifications_continued_overdue_31_60d",
+  "value": 133,
+  "flags": [],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Yolo",
+  "month": "2026-09",
+  "measure": "cases_added_approved_overdue_federal",
+  "value": 43,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Madera",
+  "month": "2026-05",
+  "measure": "applications_online",
+  "value": 424,
+  "flags": [],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Mendocino",
+  "month": "2025-12",
+  "measure": "denials_procedural",
+  "value": 115,
+  "flags": [],
+  "discriminates": true,
+  "id": "q006"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Merced",
+  "month": "2025-12",
+  "measure": "recertifications_continued_overdue_federal",
+  "value": 552,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Madera",
+  "month": "2026-03",
+  "measure": "recertifications_continued_overdue_1_30d",
+  "value": 159,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Riverside",
+  "month": "2026-03",
+  "measure": "denials_procedural",
+  "value": 4466,
+  "flags": [],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Riverside",
+  "month": "2026-05",
+  "measure": "cases_added_other",
+  "value": 1971,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Merced",
+  "month": "2026-04",
+  "measure": "denials_over_30d",
+  "value": 86,
+  "flags": [],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Solano",
+  "month": "2025-08",
+  "measure": "denials_over_30d",
+  "value": 10,
+  "flags": [],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2026-07",
+  "measure": "recertifications_continued_overdue_31_60d",
+  "value": 87,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Lake",
+  "month": "2026-03",
+  "measure": "applications_approved",
+  "value": 285,
+  "flags": [],
+  "discriminates": false,
+  "id": "q014"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tulare",
+  "month": "2025-12",
+  "measure": "applications_approved_over_30d",
+  "value": 36,
+  "flags": [],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2025-11",
+  "measure": "cases_added",
+  "value": 6895,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2025-10",
+  "measure": "cases_added",
+  "value": 1831,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kern",
+  "month": "2026-05",
+  "measure": "cases_open",
+  "value": 101878,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Monterey",
+  "month": "2026-08",
+  "measure": "denials_ineligible",
+  "value": 227,
+  "flags": [],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Lake",
+  "month": "2025-07",
+  "measure": "cases_end_of_month",
+  "value": 9855,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q020"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Nevada",
+  "month": "2025-07",
+  "measure": "closures",
+  "value": 507,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q021"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2025-09",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 28,
+  "flags": [],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Francisco",
+  "month": "2026-06",
+  "measure": "recertifications_continued_overdue_1_30d",
+  "value": 572,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-08",
+  "measure": "cases_added_approved_overdue_31_60d",
+  "value": 18,
+  "flags": [],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-01",
+  "measure": "cases_brought_forward",
+  "value": 47049,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2026-08",
+  "measure": "applications_disposed",
+  "value": 179227,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sutter",
+  "month": "2025-12",
+  "measure": "recertifications_continued",
+  "value": 401,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kings",
+  "month": "2026-03",
+  "measure": "recertifications_continued",
+  "value": 531,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-06",
+  "measure": "recertifications_ineligible",
+  "value": 106,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Mateo",
+  "month": "2026-04",
+  "measure": "cases_added_reinstated",
+  "value": 299,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2026-08",
+  "measure": "cases_added_approved_overdue_1_30d",
+  "value": 85,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Nevada",
+  "month": "2026-08",
+  "measure": "cases_added_reinstated",
+  "value": 42,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2025-11",
+  "measure": "denials",
+  "value": 2171,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Joaquin",
+  "month": "2026-09",
+  "measure": "persons_federal_cases",
+  "value": 117607,
+  "flags": [],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Plumas",
+  "month": "2026-06",
+  "measure": "applications_withdrawn",
+  "value": 5,
+  "flags": [],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2025-09",
+  "measure": "closures",
+  "value": 7322,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Yolo",
+  "month": "2025-10",
+  "measure": "recertifications",
+  "value": 919,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "El Dorado",
+  "month": "2026-08",
+  "measure": "recertifications_continued_overdue_1_30d",
+  "value": 56,
+  "flags": [],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Solano",
+  "month": "2025-09",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 16,
+  "flags": [],
+  "discriminates": true,
+  "id": "q039"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Los Angeles",
+  "month": "2025-07",
+  "measure": "recertifications_continued_overdue_61_90d",
+  "value": 103,
+  "flags": [],
+  "discriminates": true,
+  "id": "q040"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-06",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 141,
+  "flags": [],
+  "discriminates": true,
+  "id": "q041"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Placer",
+  "month": "2026-09",
+  "measure": "cases_added_approved_overdue_1_30d",
+  "value": 33,
+  "flags": [],
+  "discriminates": true,
+  "id": "q042"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2026-08",
+  "measure": "applications_expedited",
+  "value": 2033,
+  "flags": [],
+  "discriminates": true,
+  "id": "q043"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Diego",
+  "month": "2025-12",
+  "measure": "cases_open_state",
+  "value": 1232,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q044"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Napa",
+  "month": "2026-01",
+  "measure": "cases_open",
+  "value": 6475,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q045"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2026-04",
+  "measure": "recertifications_overdue",
+  "value": 2704,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q046"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-03",
+  "measure": "recertifications_continued_overdue_61_90d",
+  "value": 6,
+  "flags": [],
+  "discriminates": true,
+  "id": "q047"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Imperial",
+  "month": "2025-07",
+  "measure": "denials_procedural",
+  "value": 278,
+  "flags": [],
+  "discriminates": true,
+  "id": "q048"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Nevada",
+  "month": "2025-08",
+  "measure": "denials_ineligible",
+  "value": 30,
+  "flags": [],
+  "discriminates": true,
+  "id": "q049"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Placer",
+  "month": "2025-07",
+  "measure": "denials_ineligible",
+  "value": 129,
+  "flags": [],
+  "discriminates": true,
+  "id": "q050"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-01",
+  "measure": "cases_added_approved_overdue_61_90d",
+  "value": 17,
+  "flags": [],
+  "discriminates": true,
+  "id": "q051"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tuolumne",
+  "month": "2025-12",
+  "measure": "denials",
+  "value": 63,
+  "flags": [],
+  "discriminates": true,
+  "id": "q052"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kern",
+  "month": "2025-11",
+  "measure": "cases_end_of_month",
+  "value": 97621,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q053"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Bernardino",
+  "month": "2025-07",
+  "measure": "applications_withdrawn",
+  "value": 761,
+  "flags": [],
+  "discriminates": true,
+  "id": "q054"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tulare",
+  "month": "2026-07",
+  "measure": "cases_added_approved_overdue_91d_plus",
+  "value": 2,
+  "flags": [],
+  "discriminates": true,
+  "id": "q055"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-05",
+  "measure": "recertifications_ineligible",
+  "value": 556,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q056"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2025-07",
+  "measure": "cases_added_approved",
+  "value": 110809,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q057"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2026-02",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 15,
+  "flags": [],
+  "discriminates": true,
+  "id": "q058"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Contra Costa",
+  "month": "2026-03",
+  "measure": "recertifications_continued",
+  "value": 2673,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q059"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Francisco",
+  "month": "2025-08",
+  "measure": "recertifications_overdue",
+  "value": 202,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q060"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kern",
+  "month": "2025-12",
+  "measure": "cases_added_approved_overdue_federal",
+  "value": 100,
+  "flags": [],
+  "discriminates": true,
+  "id": "q061"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Calaveras",
+  "month": "2026-01",
+  "measure": "cases_added_reinstated",
+  "value": 22,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q062"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Mendocino",
+  "month": "2026-03",
+  "measure": "applications_online",
+  "value": 266,
+  "flags": [],
+  "discriminates": true,
+  "id": "q063"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sonoma",
+  "month": "2026-06",
+  "measure": "recertifications_ineligible",
+  "value": 35,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q064"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Riverside",
+  "month": "2026-01",
+  "measure": "cases_added_approved_overdue_1_30d",
+  "value": 186,
+  "flags": [],
+  "discriminates": true,
+  "id": "q065"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-09",
+  "measure": "applications_expedited",
+  "value": 1042,
+  "flags": [],
+  "discriminates": true,
+  "id": "q066"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2026-04",
+  "measure": "denials",
+  "value": 1304,
+  "flags": [],
+  "discriminates": true,
+  "id": "q067"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Marin",
+  "month": "2026-03",
+  "measure": "cases_brought_forward",
+  "value": 9941,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q068"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Imperial",
+  "month": "2026-04",
+  "measure": "cases_open_federal_state",
+  "value": 244,
+  "flags": [],
+  "discriminates": true,
+  "id": "q069"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Imperial",
+  "month": "2026-03",
+  "measure": "recertifications",
+  "value": 1073,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q070"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Humboldt",
+  "month": "2025-10",
+  "measure": "closures_es_incomplete_application",
+  "value": 17,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q071"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Siskiyou",
+  "month": "2025-08",
+  "measure": "persons_federal_cases",
+  "value": 9223,
+  "flags": [],
+  "discriminates": true,
+  "id": "q072"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Clara",
+  "month": "2026-06",
+  "measure": "cases_open_state",
+  "value": 475,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q073"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2026-03",
+  "measure": "applications_expedited_entitled",
+  "value": 2655,
+  "flags": [],
+  "discriminates": true,
+  "id": "q074"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2025-11",
+  "measure": "recertifications_continued_overdue_91d_plus",
+  "value": 192,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q075"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sacramento",
+  "month": "2026-05",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 2382,
+  "flags": [],
+  "discriminates": true,
+  "id": "q076"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Amador",
+  "month": "2026-07",
+  "measure": "recertifications_continued_overdue_federal",
+  "value": 9,
+  "flags": [],
+  "discriminates": true,
+  "id": "q077"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sonoma",
+  "month": "2025-09",
+  "measure": "recertifications_continued_overdue_91d_plus",
+  "value": 8,
+  "flags": [],
+  "discriminates": true,
+  "id": "q078"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "El Dorado",
+  "month": "2025-07",
+  "measure": "applications_disposed",
+  "value": 562,
+  "flags": [],
+  "discriminates": true,
+  "id": "q079"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Imperial",
+  "month": "2026-07",
+  "measure": "cases_added_approved",
+  "value": 821,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q080"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Benito",
+  "month": "2025-09",
+  "measure": "applications_approved",
+  "value": 126,
+  "flags": [],
+  "discriminates": false,
+  "id": "q081"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2025-07",
+  "measure": "cases_added_approved_overdue_91d_plus",
+  "value": 0,
+  "flags": [],
+  "discriminates": true,
+  "id": "q082"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Stanislaus",
+  "month": "2026-01",
+  "measure": "applications_online",
+  "value": 1533,
+  "flags": [],
+  "discriminates": true,
+  "id": "q083"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kern",
+  "month": "2026-08",
+  "measure": "cases_added_approved_overdue_61_90d",
+  "value": 21,
+  "flags": [],
+  "discriminates": true,
+  "id": "q084"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Clara",
+  "month": "2025-12",
+  "measure": "applications_expedited_entitled",
+  "value": 856,
+  "flags": [],
+  "discriminates": true,
+  "id": "q085"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tulare",
+  "month": "2025-11",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 21,
+  "flags": [],
+  "discriminates": true,
+  "id": "q086"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Napa",
+  "month": "2026-09",
+  "measure": "persons_federal_cases",
+  "value": 10243,
+  "flags": [],
+  "discriminates": true,
+  "id": "q087"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Trinity",
+  "month": "2025-12",
+  "measure": "recertifications_continued_overdue_federal",
+  "value": 31,
+  "flags": [],
+  "discriminates": true,
+  "id": "q088"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Marin",
+  "month": "2026-05",
+  "measure": "cases_open_state",
+  "value": 91,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q089"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Butte",
+  "month": "2026-07",
+  "measure": "cases_added_approved_overdue_31_60d",
+  "value": 17,
+  "flags": [],
+  "discriminates": true,
+  "id": "q090"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Placer",
+  "month": "2026-06",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 238,
+  "flags": [],
+  "discriminates": true,
+  "id": "q091"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sonoma",
+  "month": "2026-03",
+  "measure": "applications_expedited_not_entitled",
+  "value": 382,
+  "flags": [],
+  "discriminates": true,
+  "id": "q092"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Nevada",
+  "month": "2026-02",
+  "measure": "cases_open",
+  "value": 7645,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q093"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Butte",
+  "month": "2025-08",
+  "measure": "denials_over_30d",
+  "value": 92,
+  "flags": [],
+  "discriminates": true,
+  "id": "q094"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Diego",
+  "month": "2025-12",
+  "measure": "cases_added_approved_overdue_91d_plus",
+  "value": 6,
+  "flags": [],
+  "discriminates": true,
+  "id": "q095"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Mateo",
+  "month": "2025-08",
+  "measure": "recertifications_overdue",
+  "value": 15,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q096"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2025-12",
+  "measure": "cases_added_other",
+  "value": 1867,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q097"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Inyo",
+  "month": "2026-05",
+  "measure": "cases_open_federal",
+  "value": 1197,
+  "flags": [],
+  "discriminates": true,
+  "id": "q098"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2026-02",
+  "measure": "cases_added_approved_overdue_61_90d",
+  "value": 62,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q099"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Kern",
+  "month": "2026-03",
+  "measure": "applications_approved_over_30d",
+  "value": 32,
+  "flags": [],
+  "discriminates": true,
+  "id": "q100"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2025-10",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 64,
+  "flags": [],
+  "discriminates": true,
+  "id": "q101"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Nevada",
+  "month": "2025-10",
+  "measure": "applications_expedited_not_entitled",
+  "value": 44,
+  "flags": [],
+  "discriminates": true,
+  "id": "q102"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-08",
+  "measure": "applications_expedited_not_entitled",
+  "value": 157,
+  "flags": [],
+  "discriminates": true,
+  "id": "q103"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Monterey",
+  "month": "2026-03",
+  "measure": "applications",
+  "value": 1790,
+  "flags": [],
+  "discriminates": true,
+  "id": "q104"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Contra Costa",
+  "month": "2025-07",
+  "measure": "closures",
+  "value": 3263,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q105"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2025-09",
+  "measure": "recertifications_continued_overdue_31_60d",
+  "value": 29,
+  "flags": [],
+  "discriminates": true,
+  "id": "q106"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2025-10",
+  "measure": "cases_added",
+  "value": 6824,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q107"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Orange",
+  "month": "2025-09",
+  "measure": "cases_added_other",
+  "value": 1961,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q108"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Los Angeles",
+  "month": "2026-05",
+  "measure": "closures_es_incomplete_application",
+  "value": 418,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q109"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tuolumne",
+  "month": "2026-06",
+  "measure": "recertifications",
+  "value": 123,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q110"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2026-07",
+  "measure": "cases_added_approved_overdue_federal",
+  "value": 51,
+  "flags": [],
+  "discriminates": true,
+  "id": "q111"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Benito",
+  "month": "2026-08",
+  "measure": "cases_open_federal",
+  "value": 3714,
+  "flags": [],
+  "discriminates": true,
+  "id": "q112"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Plumas",
+  "month": "2026-06",
+  "measure": "cases_open_federal",
+  "value": 1537,
+  "flags": [],
+  "discriminates": true,
+  "id": "q113"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2025-12",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 616,
+  "flags": [],
+  "discriminates": true,
+  "id": "q114"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Tulare",
+  "month": "2026-03",
+  "measure": "applications_expedited",
+  "value": 1576,
+  "flags": [],
+  "discriminates": true,
+  "id": "q115"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Madera",
+  "month": "2026-09",
+  "measure": "applications_expedited_entitled",
+  "value": 176,
+  "flags": [],
+  "discriminates": true,
+  "id": "q116"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Bernardino",
+  "month": "2026-05",
+  "measure": "applications",
+  "value": 10554,
+  "flags": [],
+  "discriminates": true,
+  "id": "q117"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Alameda",
+  "month": "2026-05",
+  "measure": "cases_brought_forward",
+  "value": 102511,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q118"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "San Diego",
+  "month": "2026-06",
+  "measure": "cases_open_federal_state",
+  "value": 2420,
+  "flags": [],
+  "discriminates": true,
+  "id": "q119"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Imperial",
+  "month": "2026-02",
+  "measure": "applications_disposed",
+  "value": 1049,
+  "flags": [],
+  "discriminates": true,
+  "id": "q120"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Humboldt",
+  "month": "2026-04",
+  "measure": "cases_end_of_month",
+  "value": 18101,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q121"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Del Norte",
+  "month": "2026-07",
+  "measure": "applications",
+  "value": 164,
+  "flags": [],
+  "discriminates": true,
+  "id": "q122"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Shasta",
+  "month": "2025-09",
+  "measure": "closures_es_incomplete_application",
+  "value": 11,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q123"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Statewide",
+  "month": "2026-08",
+  "measure": "cases_added_approved_overdue_31_60d",
+  "value": 415,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q124"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Ventura",
+  "month": "2026-02",
+  "measure": "applications_approved",
+  "value": 1438,
+  "flags": [],
+  "discriminates": false,
+  "id": "q125"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Merced",
+  "month": "2026-01",
+  "measure": "applications_approved_over_30d",
+  "value": 110,
+  "flags": [],
+  "discriminates": true,
+  "id": "q126"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Siskiyou",
+  "month": "2025-11",
+  "measure": "cases_added_approved",
+  "value": 82,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q127"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Colusa",
+  "month": "2025-08",
+  "measure": "applications_withdrawn",
+  "value": 6,
+  "flags": [],
+  "discriminates": true,
+  "id": "q128"
+ },
+ {
+  "file": "CF296 July 2025 and Ongoing.xlsx",
+  "unit": "Sonoma",
+  "month": "2026-08",
+  "measure": "cases_open_federal_state",
+  "value": 252,
+  "flags": [],
+  "discriminates": true,
+  "id": "q129"
+ }
+]

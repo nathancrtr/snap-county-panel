@@ -1,0 +1,1784 @@
+{
+ "readings": [
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_1_3d",
+   "where": "Data_Internal column BO, 'Cell 60': 'Average Days to Process (ADP)' > 'Initial Applications with Expedited Service' > '30. Initial applications with expedited service approved within one to three days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_4_7d",
+   "where": "Data_Internal column BP, 'Cell 61': 'Average Days to Process (ADP)' > 'Initial Applications with Expedited Service' > '31. Initial applications with expedited service approved within four to seven days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_over_7d",
+   "where": "Data_Internal column BQ, 'Cell 62': 'Average Days to Process (ADP)' > 'Initial Applications with Expedited Service' > '32. Initial applications with expedited service approved after seven days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_16_22d",
+   "where": "Data_Internal column BU, 'Cell 66': 'Average Days to Process (ADP)' > 'Initial Applications with Non-Expedited Service' > '36. Initial applications with non-expedited service approved within sixteen to twenty-two days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_1_7d",
+   "where": "Data_Internal column BS, 'Cell 64': 'Average Days to Process (ADP)' > 'Initial Applications with Non-Expedited Service' > '34.  Initial applications non-expedited service approved within one to seven days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_23_30d",
+   "where": "Data_Internal column BV, 'Cell 67': 'Average Days to Process (ADP)' > 'Initial Applications with Non-Expedited Service' > '37. Initial applications with non-expedited service approved within twenty-three to thirty days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_8_15d",
+   "where": "Data_Internal column BT, 'Cell 65': 'Average Days to Process (ADP)' > 'Initial Applications with Non-Expedited Service' > '35. Initial applications with non-expedited service approved within eight to fifteen days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_over_30d",
+   "where": "Data_Internal column BW, 'Cell 68': 'Average Days to Process (ADP)' > 'Initial Applications with Non-Expedited Service' > '38. Initial applications with non-expedited service approved over thirty days' > 'TOTAL'",
+   "month_rule": "Question month = Report Month (columns A and G). Items 29-38 name no month of their own ('approved within ...'); the row's Report Month is the only date given.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_disposed",
+   "where": "Data_Internal column AR, 'Cell 37': 'CHURN MEASUREMENT #2' > 'All CalFresh applications disposed of during the Data Cohort Month' > '17. CalFresh and CFAP applications disposed of during the Data Cohort Month'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": "Exact. Note that the DataDictionary and the input message file items 17-18 under Measurement 1, while the sheet heading puts them under 'CHURN MEASUREMENT #2'; the data date them with Measurement 2."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_participant",
+   "where": "Data_Internal column AS, 'Cell 38': 'CHURN MEASUREMENT #2' > 'All CalFresh applications disposed of during the Data Cohort Month' > '18. CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who participated in CalFresh/CFAP within the prior four full calendar months'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": "Exact. Same Measurement 1 / Measurement 2 labelling conflict as item 17."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_renewal_rrr",
+   "where": "Data_Internal column AU, 'Cell 40': 'CHURN MEASUREMENT #2' > 'Total applications from households with a recent (Within the Prior Four Full Calendar Months)' > '19. CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who had a SAR 7 or RRR due within the prior four full calendar months' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_renewal_sar7",
+   "where": "Data_Internal column AT, 'Cell 39': 'CHURN MEASUREMENT #2' > 'Total applications from households with a recent (Within the Prior Four Full Calendar Months)' > '19. CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who had a SAR 7 or RRR due within the prior four full calendar months' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m1_rrr",
+   "where": "Data_Internal column BA, 'Cell 46': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)' > '22. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m1_sar7",
+   "where": "Data_Internal column AZ, 'Cell 45': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)' > '22. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m2_rrr",
+   "where": "Data_Internal column BE, 'Cell 50': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)' > '24. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m2_sar7",
+   "where": "Data_Internal column BD, 'Cell 49': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)' > '24. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m3_rrr",
+   "where": "Data_Internal column BI, 'Cell 54': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)' > '26. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m3_sar7",
+   "where": "Data_Internal column BH, 'Cell 53': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)' > '26. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m4_rrr",
+   "where": "Data_Internal column BM, 'Cell 58': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)' > '28. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m4_sar7",
+   "where": "Data_Internal column BL, 'Cell 57': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)' > '28. Approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_after_restoration_rrr",
+   "where": "Data_Internal column AW, 'Cell 42': 'CHURN MEASUREMENT #2' > 'Denied Applications with recent SAR 7 or RRR-related restoration' > '20. Denied CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was restored in the First Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_after_restoration_sar7",
+   "where": "Data_Internal column AV, 'Cell 41': 'CHURN MEASUREMENT #2' > 'Denied Applications with recent SAR 7 or RRR-related restoration' > '20. Denied CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was restored in the First Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m1_rrr",
+   "where": "Data_Internal column AY, 'Cell 44': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)' > '21. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m1_sar7",
+   "where": "Data_Internal column AX, 'Cell 43': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)' > '21. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m2_rrr",
+   "where": "Data_Internal column BC, 'Cell 48': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)' > '23. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m2_sar7",
+   "where": "Data_Internal column BB, 'Cell 47': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)' > '23. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m3_rrr",
+   "where": "Data_Internal column BG, 'Cell 52': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)' > '25. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m3_sar7",
+   "where": "Data_Internal column BF, 'Cell 51': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)' > '25. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m4_rrr",
+   "where": "Data_Internal column BK, 'Cell 56': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)' > '27. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m4_sar7",
+   "where": "Data_Internal column BJ, 'Cell 55': 'CHURN MEASUREMENT #2' > 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)' > '27. Denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = Report Month (columns A and G). The heading says 'disposed of during the Data Cohort Month'; for Measurement 2 that is the report month itself. Inferred, not stated: in most counties applications disposed fall in the Nov 2025 row, the month with fewest working days, and matching to items 9-16 only works if Part 1 is four months behind and these items are not.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_due_rrr",
+   "where": "Data_Internal column I, 'Cell 2': 'CHURN MEASUREMENT 1' > 'All SAR 7s and RRRs' > '1. CalFresh and CFAP households scheduled for submission within the Data Cohort Month' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_due_sar7",
+   "where": "Data_Internal column H, 'Cell 1': 'CHURN MEASUREMENT 1' > 'All SAR 7s and RRRs' > '1. CalFresh and CFAP households scheduled for submission within the Data Cohort Month' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_loss_rrr",
+   "where": "Data_Internal column W, 'Cell 16': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6b. Late submissions received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced a loss of benefits. (This includes prorated applications)' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_loss_sar7",
+   "where": "Data_Internal column V, 'Cell 15': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6b. Late submissions received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced a loss of benefits. (This includes prorated applications)' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_no_loss_rrr",
+   "where": "Data_Internal column U, 'Cell 14': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6a. Late submissions received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced no loss of benefits.' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_no_loss_sar7",
+   "where": "Data_Internal column T, 'Cell 13': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6a. Late submissions received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced no loss of benefits.' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_rrr",
+   "where": "Data_Internal column S, 'Cell 12': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6. Late submissions received from households within the First Month Following Data Cohort Month that were disposed and deemed eligible and experienced either no loss or loss of benefits.' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_sar7",
+   "where": "Data_Internal column R, 'Cell 11': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '6. Late submissions received from households within the First Month Following Data Cohort Month that were disposed and deemed eligible and experienced either no loss or loss of benefits.' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_ineligible_rrr",
+   "where": "Data_Internal column AA, 'Cell 20': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '8. Late submissions received from households within the First Month Following Data Cohort Month that were disposed and subsequently deemed ineligible' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_ineligible_sar7",
+   "where": "Data_Internal column Z, 'Cell 19': 'CHURN MEASUREMENT 1' > 'Late SAR 7s and RRRs' > '8. Late submissions received from households within the First Month Following Data Cohort Month that were disposed and subsequently deemed ineligible' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_eligible_rrr",
+   "where": "Data_Internal column AC, 'Cell 22': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '9. Households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_eligible_sar7",
+   "where": "Data_Internal column AB, 'Cell 21': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '9. Households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_ineligible_rrr",
+   "where": "Data_Internal column AE, 'Cell 24': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '10. Households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_ineligible_sar7",
+   "where": "Data_Internal column AD, 'Cell 23': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '10. Households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_eligible_rrr",
+   "where": "Data_Internal column AG, 'Cell 26': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '11. Households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_eligible_sar7",
+   "where": "Data_Internal column AF, 'Cell 25': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '11. Households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_ineligible_rrr",
+   "where": "Data_Internal column AI, 'Cell 28': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '12. Households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits.' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_ineligible_sar7",
+   "where": "Data_Internal column AH, 'Cell 27': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '12. Households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits.' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_eligible_rrr",
+   "where": "Data_Internal column AK, 'Cell 30': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '13. Households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_eligible_sar7",
+   "where": "Data_Internal column AJ, 'Cell 29': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '13. Households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_ineligible_rrr",
+   "where": "Data_Internal column AM, 'Cell 32': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '14. Households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_ineligible_sar7",
+   "where": "Data_Internal column AL, 'Cell 31': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '14. Households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_eligible_rrr",
+   "where": "Data_Internal column AO, 'Cell 34': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '15. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_eligible_sar7",
+   "where": "Data_Internal column AN, 'Cell 33': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '15. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_ineligible_rrr",
+   "where": "Data_Internal column AQ, 'Cell 36': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '16. Households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_ineligible_sar7",
+   "where": "Data_Internal column AP, 'Cell 35': 'CHURN MEASUREMENT 1' > 'SAR 7s and RRRs Not Renewed' > '16. Households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_eligible_rrr",
+   "where": "Data_Internal column K, 'Cell 4': 'CHURN MEASUREMENT 1' > 'Timely SAR 7s and RRRs' > '2. Timely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed eligible' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_eligible_sar7",
+   "where": "Data_Internal column J, 'Cell 3': 'CHURN MEASUREMENT 1' > 'Timely SAR 7s and RRRs' > '2. Timely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed eligible' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_ineligible_rrr",
+   "where": "Data_Internal column M, 'Cell 6': 'CHURN MEASUREMENT 1' > 'Timely SAR 7s and RRRs' > '3. Timely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_ineligible_sar7",
+   "where": "Data_Internal column L, 'Cell 5': 'CHURN MEASUREMENT 1' > 'Timely SAR 7s and RRRs' > '3. Timely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_eligible_rrr",
+   "where": "Data_Internal column O, 'Cell 8': 'CHURN MEASUREMENT 1' > 'Untimely SAR 7s and RRRs' > '4. Untimely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed eligible with no loss of benefits' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_eligible_sar7",
+   "where": "Data_Internal column N, 'Cell 7': 'CHURN MEASUREMENT 1' > 'Untimely SAR 7s and RRRs' > '4. Untimely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed eligible with no loss of benefits' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_ineligible_rrr",
+   "where": "Data_Internal column Q, 'Cell 10': 'CHURN MEASUREMENT 1' > 'Untimely SAR 7s and RRRs' > '5. Untimely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible' > 'RRR'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_ineligible_sar7",
+   "where": "Data_Internal column P, 'Cell 9': 'CHURN MEASUREMENT 1' > 'Untimely SAR 7s and RRRs' > '5. Untimely submissions received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible' > 'SAR 7'",
+   "month_rule": "Question month = cohort month = Report Month minus 4 (cohort 2025-03 is in the Jul 2025 rows, cohort 2026-02 in the Jun 2026 rows). The heading counts by 'Data Cohort Month', and the sheet dates rows only by 'Date'/'Report Month'; the file never states the four-month offset. It is inferred: items 15-16 count applications in the 'Fourth Month Following Data Cohort Month', and the Jun 2026 rows have them filled in (Statewide cell 33 = 2172) in a file released 2026-09-23, before a fourth month after June could have happened. The numbers agree: for the 14 count pairs that match items 9-16 to items 21-28, the mean county correlation is 0.77 at a four-month offset and at most 0.12 at any other offset from 0 to 7.",
+   "fit": "exact",
+   "why": ""
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 141,
+   "where": "Data_Internal row 468 (Solano, Report Month 2026-02), column S (Cell 12)"
+  },
+  {
+   "id": "q002",
+   "value": 73,
+   "where": "Data_Internal row 61 (Tulare, Report Month 2025-07), column AG (Cell 26)"
+  },
+  {
+   "id": "q003",
+   "value": 130,
+   "where": "Data_Internal row 390 (Nevada, Report Month 2026-01), column N (Cell 7)"
+  },
+  {
+   "id": "q004",
+   "value": 14,
+   "where": "Data_Internal row 22 (Kern, Report Month 2025-07), column AD (Cell 23)"
+  },
+  {
+   "id": "q005",
+   "value": 50,
+   "where": "Data_Internal row 581 (Santa Clara, Report Month 2026-04), column AJ (Cell 29)"
+  },
+  {
+   "id": "q006",
+   "value": 4,
+   "where": "Data_Internal row 661 (Calaveras, Report Month 2026-06), column BT (Cell 65)"
+  },
+  {
+   "id": "q007",
+   "value": 473,
+   "where": "Data_Internal row 125 (Statewide, Report Month 2025-09), column BP (Cell 61)"
+  },
+  {
+   "id": "q008",
+   "value": 578,
+   "where": "Data_Internal row 117 (Sutter, Report Month 2025-08), column H (Cell 1)"
+  },
+  {
+   "id": "q009",
+   "value": 16,
+   "where": "Data_Internal row 164 (San Joaquin, Report Month 2025-09), column AO (Cell 34)"
+  },
+  {
+   "id": "q010",
+   "value": 15,
+   "where": "Data_Internal row 371 (Fresno, Report Month 2026-01), column AI (Cell 28)"
+  },
+  {
+   "id": "q011",
+   "value": 630,
+   "where": "Data_Internal row 312 (Fresno, Report Month 2025-12), column AU (Cell 40)"
+  },
+  {
+   "id": "q012",
+   "value": 5,
+   "where": "Data_Internal row 352 (Stanislaus, Report Month 2025-12), column BK (Cell 56)"
+  },
+  {
+   "id": "q013",
+   "value": 193,
+   "where": "Data_Internal row 589 (Sutter, Report Month 2026-04), column J (Cell 3)"
+  },
+  {
+   "id": "q014",
+   "value": 12,
+   "where": "Data_Internal row 63 (Ventura, Report Month 2025-07), column BW (Cell 68)"
+  },
+  {
+   "id": "q015",
+   "value": 1,
+   "where": "Data_Internal row 44 (San Diego, Report Month 2025-07), column AV (Cell 41)"
+  },
+  {
+   "id": "q016",
+   "value": 32,
+   "where": "Data_Internal row 338 (San Bernardino, Report Month 2025-12), column BG (Cell 52)"
+  },
+  {
+   "id": "q017",
+   "value": 15,
+   "where": "Data_Internal row 135 (Fresno, Report Month 2025-09), column AP (Cell 35)"
+  },
+  {
+   "id": "q018",
+   "value": 409,
+   "where": "Data_Internal row 241 (Yolo, Report Month 2025-10), column K (Cell 4)"
+  },
+  {
+   "id": "q019",
+   "value": 30,
+   "where": "Data_Internal row 252 (El Dorado, Report Month 2025-11), column BA (Cell 46)"
+  },
+  {
+   "id": "q020",
+   "value": 1338,
+   "where": "Data_Internal row 588 (Stanislaus, Report Month 2026-04), column K (Cell 4)"
+  },
+  {
+   "id": "q021",
+   "value": 31,
+   "where": "Data_Internal row 411 (Stanislaus, Report Month 2026-01), column BM (Cell 58)"
+  },
+  {
+   "id": "q022",
+   "value": 30,
+   "where": "Data_Internal row 135 (Fresno, Report Month 2025-09), column BV (Cell 67)"
+  },
+  {
+   "id": "q023",
+   "value": 33,
+   "where": "Data_Internal row 199 (Kern, Report Month 2025-10), column BU (Cell 66)"
+  },
+  {
+   "id": "q024",
+   "value": 20,
+   "where": "Data_Internal row 694 (San Francisco, Report Month 2026-06), column AZ (Cell 45)"
+  },
+  {
+   "id": "q025",
+   "value": 54,
+   "where": "Data_Internal row 46 (San Joaquin, Report Month 2025-07), column BL (Cell 57)"
+  },
+  {
+   "id": "q026",
+   "value": 2,
+   "where": "Data_Internal row 170 (Shasta, Report Month 2025-09), column BK (Cell 56)"
+  },
+  {
+   "id": "q027",
+   "value": 59,
+   "where": "Data_Internal row 630 (Riverside, Report Month 2026-05), column BB (Cell 47)"
+  },
+  {
+   "id": "q028",
+   "value": 35,
+   "where": "Data_Internal row 694 (San Francisco, Report Month 2026-06), column BM (Cell 58)"
+  },
+  {
+   "id": "q029",
+   "value": 57,
+   "where": "Data_Internal row 208 (Merced, Report Month 2025-10), column BT (Cell 65)"
+  },
+  {
+   "id": "q030",
+   "value": 679,
+   "where": "Data_Internal row 227 (Santa Clara, Report Month 2025-10), column J (Cell 3)"
+  },
+  {
+   "id": "q031",
+   "value": 94,
+   "where": "Data_Internal row 217 (Riverside, Report Month 2025-10), column BP (Cell 61)"
+  },
+  {
+   "id": "q032",
+   "value": 103,
+   "where": "Data_Internal row 159 (Sacramento, Report Month 2025-09), column Z (Cell 19)"
+  },
+  {
+   "id": "q033",
+   "value": 2923,
+   "where": "Data_Internal row 66 (Statewide, Report Month 2025-08), column AG (Cell 26)"
+  },
+  {
+   "id": "q034",
+   "value": 41,
+   "where": "Data_Internal row 630 (Riverside, Report Month 2026-05), column AM (Cell 32)"
+  },
+  {
+   "id": "q035",
+   "value": 671,
+   "where": "Data_Internal row 243 (Statewide, Report Month 2025-11), column AO (Cell 34)"
+  },
+  {
+   "id": "q036",
+   "value": 51,
+   "where": "Data_Internal row 706 (Stanislaus, Report Month 2026-06), column BU (Cell 66)"
+  },
+  {
+   "id": "q037",
+   "value": 207,
+   "where": "Data_Internal row 509 (Orange, Report Month 2026-03), column Q (Cell 10)"
+  },
+  {
+   "id": "q038",
+   "value": 3,
+   "where": "Data_Internal row 106 (San Luis Obispo, Report Month 2025-08), column AE (Cell 24)"
+  },
+  {
+   "id": "q039",
+   "value": 497,
+   "where": "Data_Internal row 640 (Santa Clara, Report Month 2026-05), column S (Cell 12)"
+  },
+  {
+   "id": "q040",
+   "value": 414,
+   "where": "Data_Internal row 436 (Kings, Report Month 2026-02), column AS (Cell 38)"
+  },
+  {
+   "id": "q041",
+   "value": 16,
+   "where": "Data_Internal row 295 (Tehama, Report Month 2025-11), column BO (Cell 60)"
+  },
+  {
+   "id": "q042",
+   "value": 12,
+   "where": "Data_Internal row 96 (Orange, Report Month 2025-08), column AD (Cell 23)"
+  },
+  {
+   "id": "q043",
+   "value": 331,
+   "where": "Data_Internal row 99 (Riverside, Report Month 2025-08), column P (Cell 9)"
+  },
+  {
+   "id": "q044",
+   "value": 12,
+   "where": "Data_Internal row 37 (Orange, Report Month 2025-07), column BQ (Cell 62)"
+  },
+  {
+   "id": "q045",
+   "value": 22,
+   "where": "Data_Internal row 460 (San Luis Obispo, Report Month 2026-02), column P (Cell 9)"
+  },
+  {
+   "id": "q046",
+   "value": 10,
+   "where": "Data_Internal row 148 (Mendocino, Report Month 2025-09), column AF (Cell 25)"
+  },
+  {
+   "id": "q047",
+   "value": 127,
+   "where": "Data_Internal row 420 (Statewide, Report Month 2026-02), column AQ (Cell 36)"
+  },
+  {
+   "id": "q048",
+   "value": 1317,
+   "where": "Data_Internal row 79 (Imperial, Report Month 2025-08), column AR (Cell 37)"
+  },
+  {
+   "id": "q049",
+   "value": 2,
+   "where": "Data_Internal row 233 (Sonoma, Report Month 2025-10), column AA (Cell 20)"
+  },
+  {
+   "id": "q050",
+   "value": 2036,
+   "where": "Data_Internal row 686 (Orange, Report Month 2026-06), column R (Cell 11)"
+  },
+  {
+   "id": "q051",
+   "value": 127,
+   "where": "Data_Internal row 520 (San Mateo, Report Month 2026-03), column O (Cell 8)"
+  },
+  {
+   "id": "q052",
+   "value": 797,
+   "where": "Data_Internal row 395 (Sacramento, Report Month 2026-01), column S (Cell 12)"
+  },
+  {
+   "id": "q053",
+   "value": 21,
+   "where": "Data_Internal row 562 (Merced, Report Month 2026-04), column Z (Cell 19)"
+  },
+  {
+   "id": "q054",
+   "value": 62,
+   "where": "Data_Internal row 456 (San Bernardino, Report Month 2026-02), column BC (Cell 48)"
+  },
+  {
+   "id": "q055",
+   "value": 180,
+   "where": "Data_Internal row 102 (San Bernardino, Report Month 2025-08), column BH (Cell 53)"
+  },
+  {
+   "id": "q056",
+   "value": 66,
+   "where": "Data_Internal row 391 (Orange, Report Month 2026-01), column BF (Cell 51)"
+  },
+  {
+   "id": "q057",
+   "value": 149,
+   "where": "Data_Internal row 199 (Kern, Report Month 2025-10), column AF (Cell 25)"
+  },
+  {
+   "id": "q058",
+   "value": 45,
+   "where": "Data_Internal row 218 (Sacramento, Report Month 2025-10), column AL (Cell 31)"
+  },
+  {
+   "id": "q059",
+   "value": 2,
+   "where": "Data_Internal row 262 (Los Angeles, Report Month 2025-11), column AV (Cell 41)"
+  },
+  {
+   "id": "q060",
+   "value": 25,
+   "where": "Data_Internal row 132 (Contra Costa, Report Month 2025-09), column AB (Cell 21)"
+  },
+  {
+   "id": "q061",
+   "value": 293,
+   "where": "Data_Internal row 340 (San Francisco, Report Month 2025-12), column W (Cell 16)"
+  },
+  {
+   "id": "q062",
+   "value": 21,
+   "where": "Data_Internal row 553 (Kern, Report Month 2026-04), column AX (Cell 43)"
+  },
+  {
+   "id": "q063",
+   "value": 4,
+   "where": "Data_Internal row 480 (Alameda, Report Month 2026-03), column AE (Cell 24)"
+  },
+  {
+   "id": "q064",
+   "value": 6042,
+   "where": "Data_Internal row 607 (Fresno, Report Month 2026-05), column AR (Cell 37)"
+  },
+  {
+   "id": "q065",
+   "value": 62,
+   "where": "Data_Internal row 179 (Tulare, Report Month 2025-09), column BI (Cell 54)"
+  },
+  {
+   "id": "q066",
+   "value": 40,
+   "where": "Data_Internal row 49 (Santa Barbara, Report Month 2025-07), column Z (Cell 19)"
+  },
+  {
+   "id": "q067",
+   "value": 72,
+   "where": "Data_Internal row 128 (Amador, Report Month 2025-09), column K (Cell 4)"
+  },
+  {
+   "id": "q068",
+   "value": 3,
+   "where": "Data_Internal row 597 (Statewide, Report Month 2026-05), column AV (Cell 41)"
+  },
+  {
+   "id": "q069",
+   "value": 7,
+   "where": "Data_Internal row 7 (Statewide, Report Month 2025-07), column AW (Cell 42)"
+  },
+  {
+   "id": "q070",
+   "value": 19,
+   "where": "Data_Internal row 594 (Ventura, Report Month 2026-04), column AN (Cell 33)"
+  },
+  {
+   "id": "q071",
+   "value": 68,
+   "where": "Data_Internal row 657 (Alameda, Report Month 2026-06), column L (Cell 5)"
+  },
+  {
+   "id": "q072",
+   "value": 30,
+   "where": "Data_Internal row 395 (Sacramento, Report Month 2026-01), column BV (Cell 67)"
+  },
+  {
+   "id": "q073",
+   "value": 17,
+   "where": "Data_Internal row 336 (Sacramento, Report Month 2025-12), column AI (Cell 28)"
+  },
+  {
+   "id": "q074",
+   "value": 115,
+   "where": "Data_Internal row 646 (Sonoma, Report Month 2026-05), column AT (Cell 39)"
+  },
+  {
+   "id": "q075",
+   "value": 10,
+   "where": "Data_Internal row 296 (Trinity, Report Month 2025-11), column R (Cell 11)"
+  },
+  {
+   "id": "q076",
+   "value": 123,
+   "where": "Data_Internal row 103 (San Diego, Report Month 2025-08), column AK (Cell 30)"
+  },
+  {
+   "id": "q077",
+   "value": 106,
+   "where": "Data_Internal row 26 (Los Angeles, Report Month 2025-07), column AM (Cell 32)"
+  },
+  {
+   "id": "q078",
+   "value": 636,
+   "where": "Data_Internal row 503 (Merced, Report Month 2026-03), column AS (Cell 38)"
+  },
+  {
+   "id": "q079",
+   "value": 10593,
+   "where": "Data_Internal row 335 (Riverside, Report Month 2025-12), column I (Cell 2)"
+  },
+  {
+   "id": "q080",
+   "value": 19,
+   "where": "Data_Internal row 108 (Santa Barbara, Report Month 2025-08), column AN (Cell 33)"
+  },
+  {
+   "id": "q081",
+   "value": 58,
+   "where": "Data_Internal row 399 (San Francisco, Report Month 2026-01), column AF (Cell 25)"
+  },
+  {
+   "id": "q082",
+   "value": 256,
+   "where": "Data_Internal row 262 (Los Angeles, Report Month 2025-11), column BG (Cell 52)"
+  },
+  {
+   "id": "q083",
+   "value": 88,
+   "where": "Data_Internal row 560 (Mariposa, Report Month 2026-04), column H (Cell 1)"
+  },
+  {
+   "id": "q084",
+   "value": 9,
+   "where": "Data_Internal row 571 (Riverside, Report Month 2026-04), column AP (Cell 35)"
+  },
+  {
+   "id": "q085",
+   "value": 46,
+   "where": "Data_Internal row 517 (San Francisco, Report Month 2026-03), column BU (Cell 66)"
+  },
+  {
+   "id": "q086",
+   "value": 1,
+   "where": "Data_Internal row 636 (San Joaquin, Report Month 2026-05), column AD (Cell 23)"
+  },
+  {
+   "id": "q087",
+   "value": 10,
+   "where": "Data_Internal row 359 (Yolo, Report Month 2025-12), column BP (Cell 61)"
+  },
+  {
+   "id": "q088",
+   "value": 355,
+   "where": "Data_Internal row 575 (San Diego, Report Month 2026-04), column BE (Cell 50)"
+  },
+  {
+   "id": "q089",
+   "value": 68,
+   "where": "Data_Internal row 510 (Placer, Report Month 2026-03), column T (Cell 13)"
+  },
+  {
+   "id": "q090",
+   "value": 18,
+   "where": "Data_Internal row 567 (Nevada, Report Month 2026-04), column M (Cell 6)"
+  },
+  {
+   "id": "q091",
+   "value": 201,
+   "where": "Data_Internal row 616 (Los Angeles, Report Month 2026-05), column BB (Cell 47)"
+  },
+  {
+   "id": "q092",
+   "value": 81,
+   "where": "Data_Internal row 453 (Riverside, Report Month 2026-02), column AL (Cell 31)"
+  },
+  {
+   "id": "q093",
+   "value": 267,
+   "where": "Data_Internal row 524 (Shasta, Report Month 2026-03), column N (Cell 7)"
+  },
+  {
+   "id": "q094",
+   "value": 15,
+   "where": "Data_Internal row 497 (Lassen, Report Month 2026-03), column R (Cell 11)"
+  },
+  {
+   "id": "q095",
+   "value": 364,
+   "where": "Data_Internal row 179 (Tulare, Report Month 2025-09), column V (Cell 15)"
+  },
+  {
+   "id": "q096",
+   "value": 250,
+   "where": "Data_Internal row 538 (Statewide, Report Month 2026-04), column BQ (Cell 62)"
+  },
+  {
+   "id": "q097",
+   "value": 18,
+   "where": "Data_Internal row 104 (San Francisco, Report Month 2025-08), column AC (Cell 22)"
+  },
+  {
+   "id": "q098",
+   "value": 1613,
+   "where": "Data_Internal row 26 (Los Angeles, Report Month 2025-07), column M (Cell 6)"
+  },
+  {
+   "id": "q099",
+   "value": 15,
+   "where": "Data_Internal row 532 (Trinity, Report Month 2026-03), column AU (Cell 40)"
+  },
+  {
+   "id": "q100",
+   "value": 3,
+   "where": "Data_Internal row 61 (Tulare, Report Month 2025-07), column AP (Cell 35)"
+  },
+  {
+   "id": "q101",
+   "value": 14,
+   "where": "Data_Internal row 403 (Santa Barbara, Report Month 2026-01), column AC (Cell 22)"
+  },
+  {
+   "id": "q102",
+   "value": 3,
+   "where": "Data_Internal row 179 (Tulare, Report Month 2025-09), column AQ (Cell 36)"
+  },
+  {
+   "id": "q103",
+   "value": 231,
+   "where": "Data_Internal row 155 (Orange, Report Month 2025-09), column P (Cell 9)"
+  },
+  {
+   "id": "q104",
+   "value": 153,
+   "where": "Data_Internal row 601 (Butte, Report Month 2026-05), column BS (Cell 64)"
+  },
+  {
+   "id": "q105",
+   "value": 0,
+   "where": "Data_Internal row 84 (Lassen, Report Month 2025-08), column AW (Cell 42)"
+  },
+  {
+   "id": "q106",
+   "value": 55,
+   "where": "Data_Internal row 386 (Modoc, Report Month 2026-01), column I (Cell 2)"
+  },
+  {
+   "id": "q107",
+   "value": 6,
+   "where": "Data_Internal row 647 (Stanislaus, Report Month 2026-05), column BB (Cell 47)"
+  },
+  {
+   "id": "q108",
+   "value": 33,
+   "where": "Data_Internal row 657 (Alameda, Report Month 2026-06), column BG (Cell 52)"
+  },
+  {
+   "id": "q109",
+   "value": 15,
+   "where": "Data_Internal row 669 (Imperial, Report Month 2026-06), column Q (Cell 10)"
+  },
+  {
+   "id": "q110",
+   "value": 11,
+   "where": "Data_Internal row 653 (Ventura, Report Month 2026-05), column AZ (Cell 45)"
+  },
+  {
+   "id": "q111",
+   "value": 1360,
+   "where": "Data_Internal row 374 (Imperial, Report Month 2026-01), column I (Cell 2)"
+  },
+  {
+   "id": "q112",
+   "value": 15,
+   "where": "Data_Internal row 490 (Glenn, Report Month 2026-03), column O (Cell 8)"
+  },
+  {
+   "id": "q113",
+   "value": 73,
+   "where": "Data_Internal row 23 (Kings, Report Month 2025-07), column BA (Cell 46)"
+  },
+  {
+   "id": "q114",
+   "value": 20,
+   "where": "Data_Internal row 424 (Butte, Report Month 2026-02), column BM (Cell 58)"
+  },
+  {
+   "id": "q115",
+   "value": 72,
+   "where": "Data_Internal row 91 (Modoc, Report Month 2025-08), column H (Cell 1)"
+  },
+  {
+   "id": "q116",
+   "value": 51,
+   "where": "Data_Internal row 204 (Madera, Report Month 2025-10), column U (Cell 14)"
+  },
+  {
+   "id": "q117",
+   "value": 14,
+   "where": "Data_Internal row 352 (Stanislaus, Report Month 2025-12), column AY (Cell 44)"
+  },
+  {
+   "id": "q118",
+   "value": 4,
+   "where": "Data_Internal row 492 (Imperial, Report Month 2026-03), column BV (Cell 67)"
+  },
+  {
+   "id": "q119",
+   "value": 335,
+   "where": "Data_Internal row 571 (Riverside, Report Month 2026-04), column BE (Cell 50)"
+  },
+  {
+   "id": "q120",
+   "value": 116,
+   "where": "Data_Internal row 339 (San Diego, Report Month 2025-12), column AJ (Cell 29)"
+  },
+  {
+   "id": "q121",
+   "value": 52,
+   "where": "Data_Internal row 430 (Fresno, Report Month 2026-02), column BJ (Cell 55)"
+  },
+  {
+   "id": "q122",
+   "value": 47,
+   "where": "Data_Internal row 331 (Nevada, Report Month 2025-12), column T (Cell 13)"
+  },
+  {
+   "id": "q123",
+   "value": 5,
+   "where": "Data_Internal row 647 (Stanislaus, Report Month 2026-05), column AE (Cell 24)"
+  },
+  {
+   "id": "q124",
+   "value": 90,
+   "where": "Data_Internal row 453 (Riverside, Report Month 2026-02), column AB (Cell 21)"
+  },
+  {
+   "id": "q125",
+   "value": 20,
+   "where": "Data_Internal row 398 (San Diego, Report Month 2026-01), column BW (Cell 68)"
+  },
+  {
+   "id": "q126",
+   "value": 39,
+   "where": "Data_Internal row 690 (Sacramento, Report Month 2026-06), column BJ (Cell 55)"
+  },
+  {
+   "id": "q127",
+   "value": 55,
+   "where": "Data_Internal row 633 (San Bernardino, Report Month 2026-05), column AY (Cell 44)"
+  },
+  {
+   "id": "q128",
+   "value": 23,
+   "where": "Data_Internal row 580 (Santa Barbara, Report Month 2026-04), column AG (Cell 26)"
+  },
+  {
+   "id": "q129",
+   "value": 4,
+   "where": "Data_Internal row 376 (Kern, Report Month 2026-01), column AQ (Cell 36)"
+  },
+  {
+   "id": "q130",
+   "value": 14,
+   "where": "Data_Internal row 382 (Marin, Report Month 2026-01), column Q (Cell 10)"
+  },
+  {
+   "id": "q131",
+   "value": 1238,
+   "where": "Data_Internal row 125 (Statewide, Report Month 2025-09), column BF (Cell 51)"
+  },
+  {
+   "id": "q132",
+   "value": 7,
+   "where": "Data_Internal row 176 (Sutter, Report Month 2025-09), column BL (Cell 57)"
+  },
+  {
+   "id": "q133",
+   "value": 83,
+   "where": "Data_Internal row 489 (Fresno, Report Month 2026-03), column BA (Cell 46)"
+  },
+  {
+   "id": "q134",
+   "value": 4,
+   "where": "Data_Internal row 701 (Shasta, Report Month 2026-06), column AY (Cell 44)"
+  },
+  {
+   "id": "q135",
+   "value": 945,
+   "where": "Data_Internal row 456 (San Bernardino, Report Month 2026-02), column V (Cell 15)"
+  },
+  {
+   "id": "q136",
+   "value": 11,
+   "where": "Data_Internal row 630 (Riverside, Report Month 2026-05), column AX (Cell 43)"
+  },
+  {
+   "id": "q137",
+   "value": 16,
+   "where": "Data_Internal row 578 (San Luis Obispo, Report Month 2026-04), column AZ (Cell 45)"
+  },
+  {
+   "id": "q138",
+   "value": 11,
+   "where": "Data_Internal row 638 (San Mateo, Report Month 2026-05), column AL (Cell 31)"
+  },
+  {
+   "id": "q139",
+   "value": 6,
+   "where": "Data_Internal row 151 (Mono, Report Month 2025-09), column BS (Cell 64)"
+  },
+  {
+   "id": "q140",
+   "value": 661,
+   "where": "Data_Internal row 214 (Orange, Report Month 2025-10), column AU (Cell 40)"
+  },
+  {
+   "id": "q141",
+   "value": 25,
+   "where": "Data_Internal row 572 (Sacramento, Report Month 2026-04), column AX (Cell 43)"
+  },
+  {
+   "id": "q142",
+   "value": 82,
+   "where": "Data_Internal row 100 (Sacramento, Report Month 2025-08), column BQ (Cell 62)"
+  },
+  {
+   "id": "q143",
+   "value": 375,
+   "where": "Data_Internal row 125 (Statewide, Report Month 2025-09), column AM (Cell 32)"
+  },
+  {
+   "id": "q144",
+   "value": 128,
+   "where": "Data_Internal row 154 (Nevada, Report Month 2025-09), column J (Cell 3)"
+  },
+  {
+   "id": "q145",
+   "value": 31,
+   "where": "Data_Internal row 22 (Kern, Report Month 2025-07), column BJ (Cell 55)"
+  },
+  {
+   "id": "q146",
+   "value": 107,
+   "where": "Data_Internal row 288 (Shasta, Report Month 2025-11), column AT (Cell 39)"
+  },
+  {
+   "id": "q147",
+   "value": 51,
+   "where": "Data_Internal row 698 (Santa Barbara, Report Month 2026-06), column BT (Cell 65)"
+  },
+  {
+   "id": "q148",
+   "value": 6,
+   "where": "Data_Internal row 546 (Del Norte, Report Month 2026-04), column M (Cell 6)"
+  },
+  {
+   "id": "q149",
+   "value": 23,
+   "where": "Data_Internal row 362 (Alameda, Report Month 2026-01), column AK (Cell 30)"
+  },
+  {
+   "id": "q150",
+   "value": 34,
+   "where": "Data_Internal row 696 (San Luis Obispo, Report Month 2026-06), column L (Cell 5)"
+  },
+  {
+   "id": "q151",
+   "value": 58,
+   "where": "Data_Internal row 312 (Fresno, Report Month 2025-12), column AH (Cell 27)"
+  },
+  {
+   "id": "q152",
+   "value": 558,
+   "where": "Data_Internal row 694 (San Francisco, Report Month 2026-06), column BO (Cell 60)"
+  },
+  {
+   "id": "q153",
+   "value": 192,
+   "where": "Data_Internal row 26 (Los Angeles, Report Month 2025-07), column BC (Cell 48)"
+  },
+  {
+   "id": "q154",
+   "value": 31,
+   "where": "Data_Internal row 700 (Santa Cruz, Report Month 2026-06), column U (Cell 14)"
+  },
+  {
+   "id": "q155",
+   "value": 4065,
+   "where": "Data_Internal row 633 (San Bernardino, Report Month 2026-05), column AS (Cell 38)"
+  },
+  {
+   "id": "q156",
+   "value": 288,
+   "where": "Data_Internal row 262 (Los Angeles, Report Month 2025-11), column AH (Cell 27)"
+  },
+  {
+   "id": "q157",
+   "value": 6,
+   "where": "Data_Internal row 28 (Marin, Report Month 2025-07), column AA (Cell 20)"
+  },
+  {
+   "id": "q158",
+   "value": 55,
+   "where": "Data_Internal row 463 (Santa Clara, Report Month 2026-02), column BI (Cell 54)"
+  },
+  {
+   "id": "q159",
+   "value": 3,
+   "where": "Data_Internal row 615 (Lassen, Report Month 2026-05), column BH (Cell 53)"
+  },
+  {
+   "id": "q160",
+   "value": 63,
+   "where": "Data_Internal row 450 (Orange, Report Month 2026-02), column AO (Cell 34)"
+  },
+  {
+   "id": "q161",
+   "value": 912,
+   "where": "Data_Internal row 102 (San Bernardino, Report Month 2025-08), column U (Cell 14)"
+  },
+  {
+   "id": "q162",
+   "value": 67,
+   "where": "Data_Internal row 168 (Santa Clara, Report Month 2025-09), column L (Cell 5)"
+  },
+  {
+   "id": "q163",
+   "value": 49,
+   "where": "Data_Internal row 199 (Kern, Report Month 2025-10), column AH (Cell 27)"
+  },
+  {
+   "id": "q164",
+   "value": 14,
+   "where": "Data_Internal row 611 (Inyo, Report Month 2026-05), column BS (Cell 64)"
+  },
+  {
+   "id": "q165",
+   "value": 12,
+   "where": "Data_Internal row 621 (Merced, Report Month 2026-05), column BF (Cell 51)"
+  },
+  {
+   "id": "q166",
+   "value": 73,
+   "where": "Data_Internal row 581 (Santa Clara, Report Month 2026-04), column BD (Cell 49)"
+  },
+  {
+   "id": "q167",
+   "value": 0,
+   "where": "Data_Internal row 626 (Nevada, Report Month 2026-05), column AW (Cell 42)"
+  },
+  {
+   "id": "q168",
+   "value": 19,
+   "where": "Data_Internal row 376 (Kern, Report Month 2026-01), column BW (Cell 68)"
+  },
+  {
+   "id": "q169",
+   "value": 15702,
+   "where": "Data_Internal row 538 (Statewide, Report Month 2026-04), column AT (Cell 39)"
+  },
+  {
+   "id": "q170",
+   "value": 371,
+   "where": "Data_Internal row 153 (Napa, Report Month 2025-09), column AR (Cell 37)"
+  },
+  {
+   "id": "q171",
+   "value": 124,
+   "where": "Data_Internal row 634 (San Diego, Report Month 2026-05), column BC (Cell 48)"
+  },
+  {
+   "id": "q172",
+   "value": 205,
+   "where": "Data_Internal row 279 (San Bernardino, Report Month 2025-11), column BD (Cell 49)"
+  },
+  {
+   "id": "q173",
+   "value": 41,
+   "where": "Data_Internal row 542 (Butte, Report Month 2026-04), column BD (Cell 49)"
+  },
+  {
+   "id": "q174",
+   "value": 1190,
+   "where": "Data_Internal row 280 (San Diego, Report Month 2025-11), column V (Cell 15)"
+  },
+  {
+   "id": "q175",
+   "value": 98,
+   "where": "Data_Internal row 96 (Orange, Report Month 2025-08), column BI (Cell 54)"
+  },
+  {
+   "id": "q176",
+   "value": 6,
+   "where": "Data_Internal row 343 (San Mateo, Report Month 2025-12), column AN (Cell 33)"
+  },
+  {
+   "id": "q177",
+   "value": 662,
+   "where": "Data_Internal row 498 (Los Angeles, Report Month 2026-03), column AK (Cell 30)"
+  },
+  {
+   "id": "q178",
+   "value": 743,
+   "where": "Data_Internal row 214 (Orange, Report Month 2025-10), column T (Cell 13)"
+  },
+  {
+   "id": "q179",
+   "value": 10,
+   "where": "Data_Internal row 351 (Sonoma, Report Month 2025-12), column AC (Cell 22)"
+  },
+  {
+   "id": "q180",
+   "value": 27,
+   "where": "Data_Internal row 134 (El Dorado, Report Month 2025-09), column W (Cell 16)"
+  },
+  {
+   "id": "q181",
+   "value": 61,
+   "where": "Data_Internal row 81 (Kern, Report Month 2025-08), column BL (Cell 57)"
+  },
+  {
+   "id": "q182",
+   "value": 17,
+   "where": "Data_Internal row 108 (Santa Barbara, Report Month 2025-08), column AB (Cell 21)"
+  },
+  {
+   "id": "q183",
+   "value": 22,
+   "where": "Data_Internal row 637 (San Luis Obispo, Report Month 2026-05), column AJ (Cell 29)"
+  },
+  {
+   "id": "q184",
+   "value": 4751,
+   "where": "Data_Internal row 380 (Los Angeles, Report Month 2026-01), column BO (Cell 60)"
+  },
+  {
+   "id": "q185",
+   "value": 4,
+   "where": "Data_Internal row 58 (Sutter, Report Month 2025-07), column AA (Cell 20)"
+  },
+  {
+   "id": "q186",
+   "value": 191,
+   "where": "Data_Internal row 392 (Placer, Report Month 2026-01), column O (Cell 8)"
+  },
+  {
+   "id": "q187",
+   "value": 82,
+   "where": "Data_Internal row 126 (Alameda, Report Month 2025-09), column BH (Cell 53)"
+  },
+  {
+   "id": "q188",
+   "value": 3994,
+   "where": "Data_Internal row 103 (San Diego, Report Month 2025-08), column N (Cell 7)"
+  },
+  {
+   "id": "q189",
+   "value": 27,
+   "where": "Data_Internal row 397 (San Bernardino, Report Month 2026-01), column BK (Cell 56)"
+  },
+  {
+   "id": "q190",
+   "value": 31,
+   "where": "Data_Internal row 220 (San Bernardino, Report Month 2025-10), column AI (Cell 28)"
+  },
+  {
+   "id": "q191",
+   "value": 178,
+   "where": "Data_Internal row 240 (Ventura, Report Month 2025-10), column W (Cell 16)"
+  },
+  {
+   "id": "q192",
+   "value": 12,
+   "where": "Data_Internal row 284 (San Mateo, Report Month 2025-11), column BE (Cell 50)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Two groups of counties are dated one month apart. In one group the same statewide movements show up one report month later than in the rest. Working days suggest the later group's rows carry the previous month's content, but the file does not say which group is right; the size of the offset is well supported, its direction is inferred. Statewide mixes the two.",
+   "unit": "Later group: Alameda, Butte, Humboldt, Imperial, Kings, Lake, Los Angeles, Mendocino, Napa, Orange, San Bernardino, Santa Cruz, Shasta, Solano, Sonoma, Yolo, Yuba. Several very small counties are too noisy to place",
+   "month": "2025-07 to 2026-06",
+   "columns": "All; tested on cells 1-4, 7, 8, 11, 12, 37-40, 45, 46, 49, 50",
+   "evidence": "Median profiles of the two groups correlate 0.92 on average across 16 columns when one is moved a month, and 0.04 when not. Cell 37 has its low in Dec 2025 for Los Angeles (Nov 49079, Dec 32130), Orange (12678, 8121), San Bernardino (11949, 8129), Alameda (6908, 4185), but in Nov 2025 for San Diego (12900, 15049), Riverside (8741, 11368), Sacramento (5523, 7908), Kern (4300, 4954). November has the fewest working days. Expedited counts that drop to 0 do so after Aug 2025 in Alameda, Butte, Humboldt, Imperial, Sonoma, Shasta, Yuba and after Jul 2025 in Merced, Placer, San Joaquin, San Mateo, Santa Barbara, Nevada, Marin (Kern, Monterey and Siskiyou are exceptions, with some in Aug).",
+   "weight": "high"
+  },
+  {
+   "what": "Merced's row holds state-sized numbers in cells 1-58, while its cells 59-68 stay county-sized. Statewide adds the row in, so Statewide for this report month is overstated too. For cells 1-36 the affected cohort month is four months earlier.",
+   "unit": "Merced and Statewide",
+   "month": "2025-12",
+   "columns": "Cells 1-58 except the averages in 17-18 (H:BM)",
+   "evidence": "Row 326: cell 1 = 140872, cell 2 = 125722, cell 37 = 122444, cell 38 = 42154; other months 1735-2531 in cell 1 and 1461-2421 in cell 37. Statewide cell 1 = 331826, of which all other counties make 190954; Statewide cell 37 = 268702, others 146258.",
+   "weight": "high"
+  },
+  {
+   "what": "Contra Costa's row holds state-sized numbers in cells 1-58, while its cells 59-68 stay county-sized. Statewide adds the row in, so Statewide for this report month is overstated too. For cells 1-36 the affected cohort month is four months earlier.",
+   "unit": "Contra Costa and Statewide",
+   "month": "2026-06",
+   "columns": "Cells 1-58 except the averages in 17-18 (H:BM)",
+   "evidence": "Row 663: cell 1 = 148968, cell 2 = 110057, cell 37 = 127134, cell 38 = 39670; other months 3482-4379 in cell 1 and 1394-3993 in cell 37. Statewide cell 1 = 348945, of which all other counties make 199977; Statewide cell 37 = 288693, others 161559.",
+   "weight": "high"
+  },
+  {
+   "what": "Sacramento's whole row is a copy of Ventura's for the same month. It is out of scale for Sacramento and in scale for Ventura, so Sacramento's figures are the wrong ones; Statewide includes them.",
+   "unit": "Sacramento (copy of Ventura), Statewide",
+   "month": "2026-03",
+   "columns": "All 68 cells",
+   "evidence": "Rows 513 and 535 agree in 68 of 68 cells: cell 1 = 2519, cell 2 = 2261, cell 37 = 3316. Sacramento's neighbours: cell 1 8230 (Feb) and 8467 (Apr), cell 37 7434 and 8489.",
+   "weight": "high"
+  },
+  {
+   "what": "Alpine's whole row is a copy of Amador's for the same month and far out of scale for Alpine.",
+   "unit": "Alpine (copy of Amador), Statewide",
+   "month": "2025-10",
+   "columns": "All 68 cells",
+   "evidence": "Rows 186 and 187 agree in 68 of 68 cells: cell 1 = 163, cell 2 = 117, cell 37 = 159. Alpine's other months: cell 1 3-12, cell 37 1-6.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Sierra",
+   "month": "2025-08 and 2025-09",
+   "columns": "All 68 cells",
+   "evidence": "Rows 112 and 171 agree in 68 of 68 cells, e.g. cell 1 = 15, cell 2 = 5, cell 37 = 8, cell 38 = 2.",
+   "weight": "medium"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Trinity",
+   "month": "2025-08 and 2025-09",
+   "columns": "All 68 cells",
+   "evidence": "Rows 119 and 178 agree in 68 of 68 cells, e.g. cell 1 = 93, cell 2 = 90, cell 37 = 70, cell 38 = 29.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Glenn",
+   "month": "2025-09 and 2025-10",
+   "columns": "All 68 cells",
+   "evidence": "Rows 136 and 195 agree in 68 of 68 cells, e.g. cell 1 = 173, cell 2 = 132, cell 37 = 107, cell 38 = 36.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Calaveras",
+   "month": "2025-11 and 2025-12",
+   "columns": "All 68 cells",
+   "evidence": "Rows 248 and 307 agree in 68 of 68 cells, e.g. cell 1 = 269, cell 2 = 197, cell 37 = 175, cell 38 = 47.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Monterey",
+   "month": "2025-12 and 2026-01",
+   "columns": "All 68 cells",
+   "evidence": "Rows 329 and 388 agree in 68 of 68 cells, e.g. cell 1 = 1758, cell 2 = 1575, cell 37 = 3513, cell 38 = 1579.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Trinity",
+   "month": "2026-01 and 2026-02",
+   "columns": "All 68 cells",
+   "evidence": "Rows 414 and 473 agree in 68 of 68 cells, e.g. cell 1 = 103, cell 2 = 116, cell 37 = 90, cell 38 = 42.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Mendocino",
+   "month": "2026-02 and 2026-03",
+   "columns": "All 68 cells",
+   "evidence": "Rows 443 and 502 agree in 68 of 68 cells, e.g. cell 1 = 556, cell 2 = 576, cell 37 = 496, cell 38 = 194.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Alameda",
+   "month": "2026-04 and 2026-05",
+   "columns": "All 68 cells",
+   "evidence": "Rows 539 and 598 agree in 68 of 68 cells, e.g. cell 1 = 5997, cell 2 = 5583, cell 37 = 6285, cell 38 = 1692.",
+   "weight": "high"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Alpine",
+   "month": "2026-04 and 2026-05",
+   "columns": "All 68 cells",
+   "evidence": "Rows 540 and 599 agree in 68 of 68 cells, e.g. cell 1 = 6, cell 2 = 2, cell 37 = 6, cell 38 = 2.",
+   "weight": "medium"
+  },
+  {
+   "what": "The row repeats the same county's previous month in every cell, so at least one of the two months (and, for cells 1-36, one of the two cohorts four months earlier) is not that month's own data.",
+   "unit": "Kings",
+   "month": "2026-04 and 2026-05",
+   "columns": "All 68 cells",
+   "evidence": "Rows 554 and 613 agree in 68 of 68 cells, e.g. cell 1 = 1014, cell 2 = 940, cell 37 = 867, cell 38 = 285.",
+   "weight": "high"
+  },
+  {
+   "what": "The row nearly repeats the same county's previous month; the few differences do not look like a new month.",
+   "unit": "Napa",
+   "month": "2025-07 and 2025-08",
+   "columns": "All but the cells listed",
+   "evidence": "Rows 35 and 94 agree in 63 of 68 cells (cell 1 = 451 and 451, cell 37 = 437 and 437). Differences (cell, first, second): [(60, 10, 11), (63, 9, 12), (64, 17, 3), (65, 8, 6), (68, 1, 0)].",
+   "weight": "high"
+  },
+  {
+   "what": "The row nearly repeats the same county's previous month; the few differences do not look like a new month.",
+   "unit": "Siskiyou",
+   "month": "2025-07 and 2025-08",
+   "columns": "All but the cells listed",
+   "evidence": "Rows 54 and 113 agree in 63 of 68 cells (cell 1 = 353 and 353, cell 37 = 230 and 230). Differences (cell, first, second): [(39, 22, 17), (40, 17, 15), (45, 5, 0), (46, 3, 1), (63, 24.6875, 25)].",
+   "weight": "high"
+  },
+  {
+   "what": "The row nearly repeats the same county's previous month; the few differences do not look like a new month.",
+   "unit": "Fresno",
+   "month": "2025-10 and 2025-11",
+   "columns": "All but the cells listed",
+   "evidence": "Rows 194 and 253 agree in 61 of 68 cells (cell 1 = 10107 and 10110, cell 37 = 7333 and 7333). Differences (cell, first, second): [(1, 10107, 10110), (2, 6921, 6924), (11, 2228, 2231), (12, 969, 972), (15, 1136, 1139), (16, 410, 413), (63, 16, 17)].",
+   "weight": "high"
+  },
+  {
+   "what": "The row nearly repeats the same county's previous month; the few differences do not look like a new month.",
+   "unit": "Siskiyou",
+   "month": "2026-01 and 2026-02",
+   "columns": "All but the cells listed",
+   "evidence": "Rows 408 and 467 agree in 65 of 68 cells (cell 1 = 306 and 306, cell 37 = 227 and 227). Differences (cell, first, second): [(17, 12, 0), (18, 11, 0), (38, 87, 82)].",
+   "weight": "high"
+  },
+  {
+   "what": "The three expedited counts are the same in Orange and Yolo in two months running. One county's figures were probably entered for the other; the file does not show which.",
+   "unit": "Orange, Yolo",
+   "month": "2025-10 and 2025-11",
+   "columns": "Cells 60-62 (BO:BQ)",
+   "evidence": "Both print 335, 48, 31 in Oct 2025 and 360, 47, 93 in Nov 2025. Next month Orange prints 759, 8, 24 and Yolo 183, 10, 24.",
+   "weight": "high"
+  },
+  {
+   "what": "Non-expedited approval counts repeat the month before although the rest of the row changes.",
+   "unit": "San Luis Obispo; San Benito",
+   "month": "San Luis Obispo 2025-10 and 2025-11; San Benito 2025-11 and 2025-12",
+   "columns": "Cells 64-68 (BS:BW)",
+   "evidence": "San Luis Obispo prints 298, 97, 44, 28, 10 in both months while cell 37 goes from 3195 to 1516. San Benito prints 0, 12, 5, 10, 2 in both while cell 37 goes from 152 to 251, with an average of 1 day (cell 63), which those counts cannot give.",
+   "weight": "medium"
+  },
+  {
+   "what": "Expedited approvals are printed as 0 in most counties from Sep 2025, though the same counties printed positive counts in Jul or Aug. Their 1-7 day non-expedited counts rise as the expedited ones vanish, so expedited cases may be sitting in the non-expedited cells. Zeros here should not be read as no expedited approvals, and Statewide expedited counts cover only part of the state.",
+   "unit": "32 counties at 0 in every reported month from 2025-09, including Alameda, Butte, Humboldt, Imperial, Kern, Merced, Monterey, Placer, San Joaquin, San Mateo, Santa Barbara, Santa Cruz, Shasta, Sonoma; Statewide",
+   "month": "2025-08 to 2026-06",
+   "columns": "Cells 60-62 and 64-68",
+   "evidence": "Counties with 0 in cells 60-62 together: 2 in Jul 2025, 18 in Aug, 40 in Sep, 37 in Jun 2026. Alameda expedited total 196, 98, 0, 0 for Jul-Oct against non-expedited 1-7 days 253, 304, 489, 498. Some return later: Santa Clara 0 until Nov 2025 then 505; San Luis Obispo 0 until Jan 2026 then 255; Contra Costa 439 in Apr 2026 then 0.",
+   "weight": "high"
+  },
+  {
+   "what": "Approval counts change level abruptly between months, which points to changed reporting rather than changed caseload. Time comparisons, Statewide included, are unsafe.",
+   "unit": "Los Angeles, San Bernardino, San Diego, San Francisco, Santa Clara, Riverside, Statewide",
+   "month": "2025-07 to 2026-03",
+   "columns": "Cells 60-62 and 64-68",
+   "evidence": "Cell 60: Los Angeles 962, 554, then 5383 in Sep 2025; San Diego 182 then 1634; San Bernardino 151, 91, 0, then 1062; Statewide 4951, 7546, 12869. Cell 64: San Francisco 211, 93, 14, 7, 3, 10, 4, 6, then 178 in Mar 2026. Cell 62: Riverside 299 (Feb 2026) then 7; San Francisco 167 then 4.",
+   "weight": "high"
+  },
+  {
+   "what": "The row is empty. Statewide for this month is the sum of the other 57 counties, so it is short by a county that usually prints about 4000 households in cell 1 and 3500 applications in cell 37.",
+   "unit": "San Joaquin, Statewide",
+   "month": "2026-01",
+   "columns": "All 68 cells",
+   "evidence": "Row 400 is blank in all 68 cells. Release Summary: 'Not reporting:  San Joaquin'. Cell 1 is 4149 in Dec 2025 and 3736 in Feb 2026.",
+   "weight": "high"
+  },
+  {
+   "what": "The file does not say that Measurement 1 lags the Report Month. Reading 'Report Month' as the cohort month would put every renewal figure four months late.",
+   "unit": "All",
+   "month": "2025-07 to 2026-06",
+   "columns": "Cells 1-36 (H:AQ)",
+   "evidence": "'Data Cohort Month' is used in both Measurements with no offset given. Items 15-16 (fourth month after the cohort) are filled in for Jun 2026 in a file released 2026-09-23. Matching items 9-16 with items 21-28 gives a mean county correlation of 0.77 at four months and at most 0.12 at other offsets from 0 to 7.",
+   "weight": "high"
+  },
+  {
+   "what": "Items 17-18 are assigned to different Measurements in different places. Since Measurement 1 lags four months, the label matters for dating; the data support the report month.",
+   "unit": "All",
+   "month": "2025-07 to 2026-06",
+   "columns": "Cells 37-38 (AR:AS)",
+   "evidence": "Sheet heading over AR:BM is 'CHURN MEASUREMENT #2'; the DataDictionary and the input messages in AR6 and AS6 say Measurement 1.",
+   "weight": "medium"
+  },
+  {
+   "what": "Applications from recent participants are fewer than those from households with a recent renewal due, a group that should fall almost wholly inside it, and far below the county's other months. Cell 38 looks wrong.",
+   "unit": "Merced; Ventura; Santa Cruz",
+   "month": "2025-07 (Merced, Ventura); 2026-03 (Santa Cruz)",
+   "columns": "Cell 38 (AS) against cells 39+40 (AT:AU)",
+   "evidence": "Merced 80 against 97+116 = 213, next month 776. Ventura 310 against 254+196 = 450, next month 862. Santa Cruz 37 against 80+88 = 168, neighbours 397 and 312. No other county-month but Napa 2026-06 fails this test.",
+   "weight": "high"
+  },
+  {
+   "what": "Total applications are far below other months and smaller than the approvals counted in the same row.",
+   "unit": "Napa",
+   "month": "2026-06",
+   "columns": "Cells 37-38 (AR:AS)",
+   "evidence": "Cell 37 = 82 and cell 38 = 11; the other months run 299-437 and 79-128. Cells 60-62 and 64-68 sum to 90, more than 82; cells 39+40 = 28, more than 11.",
+   "weight": "high"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months. The cohort month is four months earlier.",
+   "unit": "San Mateo",
+   "month": "2025-12",
+   "columns": "Cell 4 (K)",
+   "evidence": "Cell 4 = 68, against 466-605 in its other months; households due (cell 2 = 970) are in line.",
+   "weight": "medium"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months. The cohort month is four months earlier.",
+   "unit": "Riverside",
+   "month": "2025-12",
+   "columns": "Cell 6 (M)",
+   "evidence": "Cell 6 = 53, against 441-641 in its other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months. The cohort month is four months earlier.",
+   "unit": "Stanislaus",
+   "month": "2026-04",
+   "columns": "Cell 22 (AC)",
+   "evidence": "Cell 22 = 196, against 5-17 in its other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months.",
+   "unit": "Ventura",
+   "month": "2025-12",
+   "columns": "Cell 44 (AY)",
+   "evidence": "Cell 44 = 58, against 3-13 in its other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months. The cohort month is four months earlier.",
+   "unit": "San Joaquin",
+   "month": "2026-02",
+   "columns": "Cell 10 (Q)",
+   "evidence": "Cell 10 = 7, against 45-72 in its other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "One value is out of scale with the same county's other months. The cohort month is four months earlier.",
+   "unit": "Siskiyou",
+   "month": "2025-11",
+   "columns": "Cell 7 (N)",
+   "evidence": "Cell 7 = 20, against 78-128 in its other months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Negative counts are printed.",
+   "unit": "Tehama; San Mateo; Statewide",
+   "month": "2026-01 (Tehama), 2026-02 and 2026-06 (San Mateo)",
+   "columns": "Cells 41-42 (AV:AW)",
+   "evidence": "Tehama cell 41 = -1 (row 413); San Mateo cell 41 = -1 (row 461) and cell 42 = -1 (row 697). Statewide sums include them.",
+   "weight": "medium"
+  },
+  {
+   "what": "Denials after a restoration are close to zero nearly everywhere, which looks like an item most counties do not fill in.",
+   "unit": "All",
+   "month": "2025-07 to 2026-06",
+   "columns": "Cells 41-42 (AV:AW)",
+   "evidence": "Statewide cell 41 is 10, 0, 1, 1, 2, 1, 0, 1, 1, 0, 3, 19 over the year. In Jun 2026 the state-sized Contra Costa row prints 19 and 14 and Statewide prints the same, so the other counties net to zero.",
+   "weight": "medium"
+  },
+  {
+   "what": "A count is printed with decimals and carries into Statewide.",
+   "unit": "Tehama, Statewide",
+   "month": "2025-11",
+   "columns": "Cell 61 (BP)",
+   "evidence": "Tehama = 4.63 (row 295); Statewide = 446.63 (row 243).",
+   "weight": "medium"
+  },
+  {
+   "what": "The word 'BLANK' is printed in place of a number; Statewide counts it as nothing.",
+   "unit": "Monterey",
+   "month": "2026-05",
+   "columns": "Cell 68 (BW)",
+   "evidence": "Row 624, column BW = 'BLANK'.",
+   "weight": "low"
+  }
+ ]
+}

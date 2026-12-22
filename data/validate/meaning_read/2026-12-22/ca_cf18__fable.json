@@ -1,0 +1,1792 @@
+{
+ "readings": [
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_1_3d",
+   "where": "Sheet 'Data_Internal', column BO, 'Cell 60', column 'TOTAL': DataDictionary Cell 60, part 'Initial Applications with Expedited Service', item \"30. The total number of initial applications with expedited service approved within one to three days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits. The content is another matter: 36-40 of 58 counties print 0 in all three expedited cells from 2025-09 on (see concerns), so the column undercounts in practice."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_4_7d",
+   "where": "Sheet 'Data_Internal', column BP, 'Cell 61', column 'TOTAL': DataDictionary Cell 61, part 'Initial Applications with Expedited Service', item \"31. The total number of initial applications with expedited service approved within four to seven days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits. The content is another matter: 36-40 of 58 counties print 0 in all three expedited cells from 2025-09 on (see concerns), so the column undercounts in practice."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_expedited_approved_over_7d",
+   "where": "Sheet 'Data_Internal', column BQ, 'Cell 62', column 'TOTAL': DataDictionary Cell 62, part 'Initial Applications with Expedited Service', item \"32. The total number of initial applications with expedited service approved after seven days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits. The content is another matter: 36-40 of 58 counties print 0 in all three expedited cells from 2025-09 on (see concerns), so the column undercounts in practice."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_16_22d",
+   "where": "Sheet 'Data_Internal', column BU, 'Cell 66', column 'TOTAL': DataDictionary Cell 66, part 'Initial Applications with Non-Expedited Service', item \"36. The total number of initial applications with non-expedited service approved within sixteen to twenty-two days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_1_7d",
+   "where": "Sheet 'Data_Internal', column BS, 'Cell 64', column 'TOTAL': DataDictionary Cell 64, part 'Initial Applications with Non-Expedited Service', item \"34. The total number of initial applications non-expedited service approved within one to seven days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_23_30d",
+   "where": "Sheet 'Data_Internal', column BV, 'Cell 67', column 'TOTAL': DataDictionary Cell 67, part 'Initial Applications with Non-Expedited Service', item \"37. The total number of initial applications with non-expedited service approved within twenty-three to thirty days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_8_15d",
+   "where": "Sheet 'Data_Internal', column BT, 'Cell 65', column 'TOTAL': DataDictionary Cell 65, part 'Initial Applications with Non-Expedited Service', item \"35. The total number of initial applications with non-expedited service approved within eight to fifteen days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "adp_nonexpedited_approved_over_30d",
+   "where": "Sheet 'Data_Internal', column BW, 'Cell 68', column 'TOTAL': DataDictionary Cell 68, part 'Initial Applications with Non-Expedited Service', item \"38. The total number of initial applications with non-expedited service approved over thirty days\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. Items 29-38 under 'Average Days to Process (ADP)' carry no month wording at all (no 'Data Cohort Month', no 'report month'); the only date on the row is 'Report Month', and the DataDictionary files these cells under Churn Measurement 2, so I take the approvals as those of the Report Month.",
+   "fit": "exact",
+   "why": "Heading and definition agree on the day band and on expedited vs non-expedited. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_disposed",
+   "where": "Sheet 'Data_Internal', column AR, 'Cell 37': DataDictionary Cell 37, part 'All CalFresh applications disposed of during the Data Cohort Month', item \"17. The total number of CalFresh and CFAP applications disposed of during the Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. Note the file is inconsistent about where items 17-18 belong: the DataDictionary and the row-6 input messages say 'Churn Measurement 1', the sheet band over AR:BM says 'CHURN MEASUREMENT #2'. The data settle the dating: cell 37 moves with cells 38-58 of the same row (correlation 0.67-0.78 at zero offset, -0.33 to -0.17 at four rows' offset), so it is a Report Month count."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_participant",
+   "where": "Sheet 'Data_Internal', column AS, 'Cell 38': DataDictionary Cell 38, part 'All CalFresh applications disposed of during the Data Cohort Month', item \"18. The total number of CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who participated in CalFresh/CFAP within the prior four full calendar months\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. Note the file is inconsistent about where items 17-18 belong: the DataDictionary and the row-6 input messages say 'Churn Measurement 1', the sheet band over AR:BM says 'CHURN MEASUREMENT #2'. The data settle the dating: cell 37 moves with cells 38-58 of the same row (correlation 0.67-0.78 at zero offset, -0.33 to -0.17 at four rows' offset), so it is a Report Month count."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_renewal_rrr",
+   "where": "Sheet 'Data_Internal', column AU, 'Cell 40', column 'RRR': DataDictionary Cell 40, part 'Total applications from households with a recent (Within the Prior Four Full Calendar Months) SAR 7 or RRR', item \"19. The total number of CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who had a SAR 7 or RRR due within the prior four full calendar months\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_applications_recent_renewal_sar7",
+   "where": "Sheet 'Data_Internal', column AT, 'Cell 39', column 'SAR 7': DataDictionary Cell 39, part 'Total applications from households with a recent (Within the Prior Four Full Calendar Months) SAR 7 or RRR', item \"19. The total number of CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who had a SAR 7 or RRR due within the prior four full calendar months\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m1_rrr",
+   "where": "Sheet 'Data_Internal', column BA, 'Cell 46', column 'RRR': DataDictionary Cell 46, part 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)', item \"22. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m1_sar7",
+   "where": "Sheet 'Data_Internal', column AZ, 'Cell 45', column 'SAR 7': DataDictionary Cell 45, part 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)', item \"22. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m2_rrr",
+   "where": "Sheet 'Data_Internal', column BE, 'Cell 50', column 'RRR': DataDictionary Cell 50, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)', item \"24. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m2_sar7",
+   "where": "Sheet 'Data_Internal', column BD, 'Cell 49', column 'SAR 7': DataDictionary Cell 49, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)', item \"24. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m3_rrr",
+   "where": "Sheet 'Data_Internal', column BI, 'Cell 54', column 'RRR': DataDictionary Cell 54, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)', item \"26. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m3_sar7",
+   "where": "Sheet 'Data_Internal', column BH, 'Cell 53', column 'SAR 7': DataDictionary Cell 53, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)', item \"26. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m4_rrr",
+   "where": "Sheet 'Data_Internal', column BM, 'Cell 58', column 'RRR': DataDictionary Cell 58, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)', item \"28. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_approvals_closed_m4_sar7",
+   "where": "Sheet 'Data_Internal', column BL, 'Cell 57', column 'SAR 7': DataDictionary Cell 57, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)', item \"28. The total number of approved CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_after_restoration_rrr",
+   "where": "Sheet 'Data_Internal', column AW, 'Cell 42', column 'RRR': DataDictionary Cell 42, part 'Denied Applications with recent SAR 7 or RRR-related restoration', item \"20. The total number of denied CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was restored in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_after_restoration_sar7",
+   "where": "Sheet 'Data_Internal', column AV, 'Cell 41', column 'SAR 7': DataDictionary Cell 41, part 'Denied Applications with recent SAR 7 or RRR-related restoration', item \"20. The total number of denied CalFresh and CFAP applications disposed of during the Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was restored in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m1_rrr",
+   "where": "Sheet 'Data_Internal', column AY, 'Cell 44', column 'RRR': DataDictionary Cell 44, part 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)', item \"21. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m1_sar7",
+   "where": "Sheet 'Data_Internal', column AX, 'Cell 43', column 'SAR 7': DataDictionary Cell 43, part 'Applications with recent SAR 7 or RRR correlated discontinuation (First Month Prior to Data Cohort Month)', item \"21. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the First Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m2_rrr",
+   "where": "Sheet 'Data_Internal', column BC, 'Cell 48', column 'RRR': DataDictionary Cell 48, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)', item \"23. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m2_sar7",
+   "where": "Sheet 'Data_Internal', column BB, 'Cell 47', column 'SAR 7': DataDictionary Cell 47, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Second Month Prior to Data Cohort Month)', item \"23. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Second Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m3_rrr",
+   "where": "Sheet 'Data_Internal', column BG, 'Cell 52', column 'RRR': DataDictionary Cell 52, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)', item \"25. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m3_sar7",
+   "where": "Sheet 'Data_Internal', column BF, 'Cell 51', column 'SAR 7': DataDictionary Cell 51, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Third Month Prior to Data Cohort Month)', item \"25. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Third Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m4_rrr",
+   "where": "Sheet 'Data_Internal', column BK, 'Cell 56', column 'RRR': DataDictionary Cell 56, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)', item \"27. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "churn_denials_closed_m4_sar7",
+   "where": "Sheet 'Data_Internal', column BJ, 'Cell 55', column 'SAR 7': DataDictionary Cell 55, part 'Applications with recent SAR 7 or RRR correlated discontinuation (Fourth Month Prior to Data Cohort Month)', item \"27. The total number of denied CalFresh and CFAP applications disposed of during Data Cohort Month from a household who was required to submit a SAR 7 or RRR and whose case was closed/discontinued in the Fourth Month Prior to Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G, same as 'Date' in column A) equals the question's month. The file's words: applications 'disposed of during the Data Cohort Month', looking back to the 'First/Second/Third/Fourth Month Prior to Data Cohort Month' or 'the prior four full calendar months'. The file does not say in words that this block's Data Cohort Month is the Report Month; I read it so because the block looks backward and needs no follow-up, and because its 'closed k months prior' counts line up with Measurement 1 rows read as cohort = Report Month - 4.",
+   "fit": "exact",
+   "why": "Heading and definition agree. No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_due_rrr",
+   "where": "Sheet 'Data_Internal', column I, 'Cell 2', column 'RRR': DataDictionary Cell 2, part 'All SAR 7s & RRRs', item \"1. The total number of CalFresh and CFAP households scheduled for SAR 7 & RRR submission within the Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_due_sar7",
+   "where": "Sheet 'Data_Internal', column H, 'Cell 1', column 'SAR 7': DataDictionary Cell 1, part 'All SAR 7s & RRRs', item \"1. The total number of CalFresh and CFAP households scheduled for SAR 7 & RRR submission within the Data Cohort Month\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_loss_rrr",
+   "where": "Sheet 'Data_Internal', column W, 'Cell 16', column 'RRR': DataDictionary Cell 16, part 'Late SAR 7s & RRRs', item \"6b.The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced a loss of benefits. (This includes prorated applications)\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6a = no loss, item 6b = loss, 'This includes prorated applications'). Items 6a + 6b equal item 6 on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_loss_sar7",
+   "where": "Sheet 'Data_Internal', column V, 'Cell 15', column 'SAR 7': DataDictionary Cell 15, part 'Late SAR 7s & RRRs', item \"6b.The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced a loss of benefits. (This includes prorated applications)\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6a = no loss, item 6b = loss, 'This includes prorated applications'). Items 6a + 6b equal item 6 on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_no_loss_rrr",
+   "where": "Sheet 'Data_Internal', column U, 'Cell 14', column 'RRR': DataDictionary Cell 14, part 'Late SAR 7s & RRRs', item \"6a. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced no loss of benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6a = no loss, item 6b = loss, 'This includes prorated applications'). Items 6a + 6b equal item 6 on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_no_loss_sar7",
+   "where": "Sheet 'Data_Internal', column T, 'Cell 13', column 'SAR 7': DataDictionary Cell 13, part 'Late SAR 7s & RRRs', item \"6a. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed, deemed eligible and experienced no loss of benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6a = no loss, item 6b = loss, 'This includes prorated applications'). Items 6a + 6b equal item 6 on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column S, 'Cell 12', column 'RRR': DataDictionary Cell 12, part 'Late SAR 7s & RRRs', item \"6. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed and deemed eligible and experienced either no loss or loss of benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6: 'either no loss or loss of benefits'). It is printed, not summed; it equals item 6a + item 6b on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column R, 'Cell 11', column 'SAR 7': DataDictionary Cell 11, part 'Late SAR 7s & RRRs', item \"6. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed and deemed eligible and experienced either no loss or loss of benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree (item 6: 'either no loss or loss of benefits'). It is printed, not summed; it equals item 6a + item 6b on every row of the file."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column AA, 'Cell 20', column 'RRR': DataDictionary Cell 20, part 'Late SAR 7s & RRRs', item \"8. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_late_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column Z, 'Cell 19', column 'SAR 7': DataDictionary Cell 19, part 'Late SAR 7s & RRRs', item \"8. The total number of late SAR 7s & RRRs received from households within the First Month Following Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column AC, 'Cell 22', column 'RRR': DataDictionary Cell 22, part 'SAR 7s & RRRs Not Renewed', item \"9. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column AB, 'Cell 21', column 'SAR 7': DataDictionary Cell 21, part 'SAR 7s & RRRs Not Renewed', item \"9. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column AE, 'Cell 24', column 'RRR': DataDictionary Cell 24, part 'SAR 7s & RRRs Not Renewed', item \"10. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m1_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column AD, 'Cell 23', column 'SAR 7': DataDictionary Cell 23, part 'SAR 7s & RRRs Not Renewed', item \"10. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the First Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column AG, 'Cell 26', column 'RRR': DataDictionary Cell 26, part 'SAR 7s & RRRs Not Renewed', item \"11. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column AF, 'Cell 25', column 'SAR 7': DataDictionary Cell 25, part 'SAR 7s & RRRs Not Renewed', item \"11. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column AI, 'Cell 28', column 'RRR': DataDictionary Cell 28, part 'SAR 7s & RRRs Not Renewed', item \"12. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m2_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column AH, 'Cell 27', column 'SAR 7': DataDictionary Cell 27, part 'SAR 7s & RRRs Not Renewed', item \"12. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Second Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits.\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column AK, 'Cell 30', column 'RRR': DataDictionary Cell 30, part 'SAR 7s & RRRs Not Renewed', item \"13. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column AJ, 'Cell 29', column 'SAR 7': DataDictionary Cell 29, part 'SAR 7s & RRRs Not Renewed', item \"13. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column AM, 'Cell 32', column 'RRR': DataDictionary Cell 32, part 'SAR 7s & RRRs Not Renewed', item \"14. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m3_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column AL, 'Cell 31', column 'SAR 7': DataDictionary Cell 31, part 'SAR 7s & RRRs Not Renewed', item \"14. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Third Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column AO, 'Cell 34', column 'RRR': DataDictionary Cell 34, part 'SAR 7s & RRRs Not Renewed', item \"15. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column AN, 'Cell 33', column 'SAR 7': DataDictionary Cell 33, part 'SAR 7s & RRRs Not Renewed', item \"15. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed eligible for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column AQ, 'Cell 36', column 'RRR': DataDictionary Cell 36, part 'SAR 7s & RRRs Not Renewed', item \"16. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_not_renewed_reapplied_m4_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column AP, 'Cell 35', column 'SAR 7': DataDictionary Cell 35, part 'SAR 7s & RRRs Not Renewed', item \"16. The total number of SAR 7 & RRR households who do not renew in the Data Cohort Month, but submit a new application in the Fourth Month Following Data Cohort Month were disposed and subsequently deemed ineligible (include withdrawals) for benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column K, 'Cell 4', column 'RRR': DataDictionary Cell 4, part 'Timely SAR 7s & RRRs', item \"2. The total number of timely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed eligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column J, 'Cell 3', column 'SAR 7': DataDictionary Cell 3, part 'Timely SAR 7s & RRRs', item \"2. The total number of timely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed eligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column M, 'Cell 6', column 'RRR': DataDictionary Cell 6, part 'Timely SAR 7s & RRRs', item \"3. The total number of timely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_timely_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column L, 'Cell 5', column 'SAR 7': DataDictionary Cell 5, part 'Timely SAR 7s & RRRs', item \"3. The total number of timely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_eligible_rrr",
+   "where": "Sheet 'Data_Internal', column O, 'Cell 8', column 'RRR': DataDictionary Cell 8, part 'Untimely SAR 7s & RRRs', item \"4. The total number of untimely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed eligible with no loss of benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_eligible_sar7",
+   "where": "Sheet 'Data_Internal', column N, 'Cell 7', column 'SAR 7': DataDictionary Cell 7, part 'Untimely SAR 7s & RRRs', item \"4. The total number of untimely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed eligible with no loss of benefits\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_ineligible_rrr",
+   "where": "Sheet 'Data_Internal', column Q, 'Cell 10', column 'RRR': DataDictionary Cell 10, part 'Untimely SAR 7s & RRRs', item \"5. The total number of untimely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  },
+  {
+   "file": "CF18FY25-26.xlsx",
+   "measure": "renewals_untimely_ineligible_sar7",
+   "where": "Sheet 'Data_Internal', column P, 'Cell 9', column 'SAR 7': DataDictionary Cell 9, part 'Untimely SAR 7s & RRRs', item \"5. The total number of untimely SAR 7s & RRRs received from households within the Data Cohort Month that were disposed and subsequently deemed ineligible\"",
+   "month_rule": "Use the row whose 'Report Month' (column G; identical to 'Date' in column A on every row) is the question's cohort month plus 4 months, e.g. cohort 2025-03 is the row labeled 2025-07. The file's words: cells 1-36 sit under 'CHURN MEASUREMENT 1' and count events 'within the Data Cohort Month', 'within the First Month Following Data Cohort Month' and on to the 'Fourth Month Following Data Cohort Month', all on one row. The file prints only 'Report Month' and never says in words how far the Data Cohort Month sits behind it; the 4-month offset is my inference, from (a) the row having to wait for the 'Fourth Month Following' and (b) a data test: reapplications in the k-th month following (items 9-16) track Measurement 2's applications from cases closed k months prior (items 21-28) only when the Measurement 1 row is read as cohort = Report Month - 4 (pooled within-county correlation 0.76 at k=4 same row, 0.68 at k=3 one row earlier, 0.77 at k=2 two rows earlier; near zero at other offsets).",
+   "fit": "exact",
+   "why": "Heading and definition agree: same event, same eligibility outcome, same SAR 7 / RRR split, counted for the Data Cohort Month's households (CalFresh and CFAP together). No other column fits."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 141,
+   "where": "Sheet 'Data_Internal', row 468 (Solano, Report Month 2026-02 = cohort month 2025-10 + 4), column S 'Cell 12' (item 6 RRR). note: Solano is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q002",
+   "value": 73,
+   "where": "Sheet 'Data_Internal', row 61 (Tulare, Report Month 2025-07 = cohort month 2025-03 + 4), column AG 'Cell 26' (item 11 RRR)."
+  },
+  {
+   "id": "q003",
+   "value": 130,
+   "where": "Sheet 'Data_Internal', row 390 (Nevada, Report Month 2026-01 = cohort month 2025-09 + 4), column N 'Cell 7' (item 4 SAR 7)."
+  },
+  {
+   "id": "q004",
+   "value": 14,
+   "where": "Sheet 'Data_Internal', row 22 (Kern, Report Month 2025-07 = cohort month 2025-03 + 4), column AD 'Cell 23' (item 10 SAR 7)."
+  },
+  {
+   "id": "q005",
+   "value": 50,
+   "where": "Sheet 'Data_Internal', row 581 (Santa Clara, Report Month 2026-04 = cohort month 2025-12 + 4), column AJ 'Cell 29' (item 13 SAR 7)."
+  },
+  {
+   "id": "q006",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 661 (Calaveras, Report Month 2026-06), column BT 'Cell 65' (item 35)."
+  },
+  {
+   "id": "q007",
+   "value": 473,
+   "where": "Sheet 'Data_Internal', row 125 (Statewide, Report Month 2025-09), column BP 'Cell 61' (item 31). note: most counties print 0 in the expedited cells from 2025-09 on, so this sum covers only the counties that report them; note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q008",
+   "value": 578,
+   "where": "Sheet 'Data_Internal', row 117 (Sutter, Report Month 2025-08 = cohort month 2025-04 + 4), column H 'Cell 1' (item 1 SAR 7)."
+  },
+  {
+   "id": "q009",
+   "value": 16,
+   "where": "Sheet 'Data_Internal', row 164 (San Joaquin, Report Month 2025-09 = cohort month 2025-05 + 4), column AO 'Cell 34' (item 15 RRR)."
+  },
+  {
+   "id": "q010",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 371 (Fresno, Report Month 2026-01 = cohort month 2025-09 + 4), column AI 'Cell 28' (item 12 RRR)."
+  },
+  {
+   "id": "q011",
+   "value": 630,
+   "where": "Sheet 'Data_Internal', row 312 (Fresno, Report Month 2025-12), column AU 'Cell 40' (item 19 RRR)."
+  },
+  {
+   "id": "q012",
+   "value": 5,
+   "where": "Sheet 'Data_Internal', row 352 (Stanislaus, Report Month 2025-12), column BK 'Cell 56' (item 27 RRR)."
+  },
+  {
+   "id": "q013",
+   "value": 193,
+   "where": "Sheet 'Data_Internal', row 589 (Sutter, Report Month 2026-04 = cohort month 2025-12 + 4), column J 'Cell 3' (item 2 SAR 7)."
+  },
+  {
+   "id": "q014",
+   "value": 12,
+   "where": "Sheet 'Data_Internal', row 63 (Ventura, Report Month 2025-07), column BW 'Cell 68' (item 38)."
+  },
+  {
+   "id": "q015",
+   "value": 1,
+   "where": "Sheet 'Data_Internal', row 44 (San Diego, Report Month 2025-07), column AV 'Cell 41' (item 20 SAR 7)."
+  },
+  {
+   "id": "q016",
+   "value": 32,
+   "where": "Sheet 'Data_Internal', row 338 (San Bernardino, Report Month 2025-12), column BG 'Cell 52' (item 25 RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q017",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 135 (Fresno, Report Month 2025-09 = cohort month 2025-05 + 4), column AP 'Cell 35' (item 16 SAR 7)."
+  },
+  {
+   "id": "q018",
+   "value": 409,
+   "where": "Sheet 'Data_Internal', row 241 (Yolo, Report Month 2025-10 = cohort month 2025-06 + 4), column K 'Cell 4' (item 2 RRR). note: Yolo is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q019",
+   "value": 30,
+   "where": "Sheet 'Data_Internal', row 252 (El Dorado, Report Month 2025-11), column BA 'Cell 46' (item 22 RRR)."
+  },
+  {
+   "id": "q020",
+   "value": 1338,
+   "where": "Sheet 'Data_Internal', row 588 (Stanislaus, Report Month 2026-04 = cohort month 2025-12 + 4), column K 'Cell 4' (item 2 RRR)."
+  },
+  {
+   "id": "q021",
+   "value": 31,
+   "where": "Sheet 'Data_Internal', row 411 (Stanislaus, Report Month 2026-01), column BM 'Cell 58' (item 28 RRR)."
+  },
+  {
+   "id": "q022",
+   "value": 30,
+   "where": "Sheet 'Data_Internal', row 135 (Fresno, Report Month 2025-09), column BV 'Cell 67' (item 37)."
+  },
+  {
+   "id": "q023",
+   "value": 33,
+   "where": "Sheet 'Data_Internal', row 199 (Kern, Report Month 2025-10), column BU 'Cell 66' (item 36)."
+  },
+  {
+   "id": "q024",
+   "value": 20,
+   "where": "Sheet 'Data_Internal', row 694 (San Francisco, Report Month 2026-06), column AZ 'Cell 45' (item 22 SAR 7)."
+  },
+  {
+   "id": "q025",
+   "value": 54,
+   "where": "Sheet 'Data_Internal', row 46 (San Joaquin, Report Month 2025-07), column BL 'Cell 57' (item 28 SAR 7)."
+  },
+  {
+   "id": "q026",
+   "value": 2,
+   "where": "Sheet 'Data_Internal', row 170 (Shasta, Report Month 2025-09), column BK 'Cell 56' (item 27 RRR). note: Shasta is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q027",
+   "value": 59,
+   "where": "Sheet 'Data_Internal', row 630 (Riverside, Report Month 2026-05), column BB 'Cell 47' (item 23 SAR 7)."
+  },
+  {
+   "id": "q028",
+   "value": 35,
+   "where": "Sheet 'Data_Internal', row 694 (San Francisco, Report Month 2026-06), column BM 'Cell 58' (item 28 RRR)."
+  },
+  {
+   "id": "q029",
+   "value": 57,
+   "where": "Sheet 'Data_Internal', row 208 (Merced, Report Month 2025-10), column BT 'Cell 65' (item 35)."
+  },
+  {
+   "id": "q030",
+   "value": 679,
+   "where": "Sheet 'Data_Internal', row 227 (Santa Clara, Report Month 2025-10 = cohort month 2025-06 + 4), column J 'Cell 3' (item 2 SAR 7)."
+  },
+  {
+   "id": "q031",
+   "value": 94,
+   "where": "Sheet 'Data_Internal', row 217 (Riverside, Report Month 2025-10), column BP 'Cell 61' (item 31)."
+  },
+  {
+   "id": "q032",
+   "value": 103,
+   "where": "Sheet 'Data_Internal', row 159 (Sacramento, Report Month 2025-09 = cohort month 2025-05 + 4), column Z 'Cell 19' (item 8 SAR 7)."
+  },
+  {
+   "id": "q033",
+   "value": 2923,
+   "where": "Sheet 'Data_Internal', row 66 (Statewide, Report Month 2025-08 = cohort month 2025-04 + 4), column AG 'Cell 26' (item 11 RRR). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q034",
+   "value": 41,
+   "where": "Sheet 'Data_Internal', row 630 (Riverside, Report Month 2026-05 = cohort month 2026-01 + 4), column AM 'Cell 32' (item 14 RRR)."
+  },
+  {
+   "id": "q035",
+   "value": 671,
+   "where": "Sheet 'Data_Internal', row 243 (Statewide, Report Month 2025-11 = cohort month 2025-07 + 4), column AO 'Cell 34' (item 15 RRR). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q036",
+   "value": 51,
+   "where": "Sheet 'Data_Internal', row 706 (Stanislaus, Report Month 2026-06), column BU 'Cell 66' (item 36)."
+  },
+  {
+   "id": "q037",
+   "value": 207,
+   "where": "Sheet 'Data_Internal', row 509 (Orange, Report Month 2026-03 = cohort month 2025-11 + 4), column Q 'Cell 10' (item 5 RRR). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q038",
+   "value": 3,
+   "where": "Sheet 'Data_Internal', row 106 (San Luis Obispo, Report Month 2025-08 = cohort month 2025-04 + 4), column AE 'Cell 24' (item 10 RRR)."
+  },
+  {
+   "id": "q039",
+   "value": 497,
+   "where": "Sheet 'Data_Internal', row 640 (Santa Clara, Report Month 2026-05 = cohort month 2026-01 + 4), column S 'Cell 12' (item 6 RRR)."
+  },
+  {
+   "id": "q040",
+   "value": 414,
+   "where": "Sheet 'Data_Internal', row 436 (Kings, Report Month 2026-02), column AS 'Cell 38' (item 18). note: Kings is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q041",
+   "value": 16,
+   "where": "Sheet 'Data_Internal', row 295 (Tehama, Report Month 2025-11), column BO 'Cell 60' (item 30). CAUTION: Tehama's ADP block in this row does not fit its headings (cell 61 holds 4.63, a non-integer 'count'; cell 59 'average' is 32 and cell 63 'average' is 1 against buckets that put it above 10), so the values may sit in the wrong columns; this cell is 0-42 in Tehama's other months."
+  },
+  {
+   "id": "q042",
+   "value": 12,
+   "where": "Sheet 'Data_Internal', row 96 (Orange, Report Month 2025-08 = cohort month 2025-04 + 4), column AD 'Cell 23' (item 10 SAR 7). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q043",
+   "value": 331,
+   "where": "Sheet 'Data_Internal', row 99 (Riverside, Report Month 2025-08 = cohort month 2025-04 + 4), column P 'Cell 9' (item 5 SAR 7)."
+  },
+  {
+   "id": "q044",
+   "value": 12,
+   "where": "Sheet 'Data_Internal', row 37 (Orange, Report Month 2025-07), column BQ 'Cell 62' (item 32). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q045",
+   "value": 22,
+   "where": "Sheet 'Data_Internal', row 460 (San Luis Obispo, Report Month 2026-02 = cohort month 2025-10 + 4), column P 'Cell 9' (item 5 SAR 7)."
+  },
+  {
+   "id": "q046",
+   "value": 10,
+   "where": "Sheet 'Data_Internal', row 148 (Mendocino, Report Month 2025-09 = cohort month 2025-05 + 4), column AF 'Cell 25' (item 11 SAR 7). note: Mendocino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q047",
+   "value": 127,
+   "where": "Sheet 'Data_Internal', row 420 (Statewide, Report Month 2026-02 = cohort month 2025-10 + 4), column AQ 'Cell 36' (item 16 RRR). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q048",
+   "value": 1317,
+   "where": "Sheet 'Data_Internal', row 79 (Imperial, Report Month 2025-08), column AR 'Cell 37' (item 17). note: Imperial is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q049",
+   "value": 2,
+   "where": "Sheet 'Data_Internal', row 233 (Sonoma, Report Month 2025-10 = cohort month 2025-06 + 4), column AA 'Cell 20' (item 8 RRR)."
+  },
+  {
+   "id": "q050",
+   "value": 2036,
+   "where": "Sheet 'Data_Internal', row 686 (Orange, Report Month 2026-06 = cohort month 2026-02 + 4), column R 'Cell 11' (item 6 SAR 7). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q051",
+   "value": 127,
+   "where": "Sheet 'Data_Internal', row 520 (San Mateo, Report Month 2026-03 = cohort month 2025-11 + 4), column O 'Cell 8' (item 4 RRR)."
+  },
+  {
+   "id": "q052",
+   "value": 797,
+   "where": "Sheet 'Data_Internal', row 395 (Sacramento, Report Month 2026-01 = cohort month 2025-09 + 4), column S 'Cell 12' (item 6 RRR)."
+  },
+  {
+   "id": "q053",
+   "value": 21,
+   "where": "Sheet 'Data_Internal', row 562 (Merced, Report Month 2026-04 = cohort month 2025-12 + 4), column Z 'Cell 19' (item 8 SAR 7)."
+  },
+  {
+   "id": "q054",
+   "value": 62,
+   "where": "Sheet 'Data_Internal', row 456 (San Bernardino, Report Month 2026-02), column BC 'Cell 48' (item 23 RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q055",
+   "value": 180,
+   "where": "Sheet 'Data_Internal', row 102 (San Bernardino, Report Month 2025-08), column BH 'Cell 53' (item 26 SAR 7). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q056",
+   "value": 66,
+   "where": "Sheet 'Data_Internal', row 391 (Orange, Report Month 2026-01), column BF 'Cell 51' (item 25 SAR 7). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q057",
+   "value": 149,
+   "where": "Sheet 'Data_Internal', row 199 (Kern, Report Month 2025-10 = cohort month 2025-06 + 4), column AF 'Cell 25' (item 11 SAR 7)."
+  },
+  {
+   "id": "q058",
+   "value": 45,
+   "where": "Sheet 'Data_Internal', row 218 (Sacramento, Report Month 2025-10 = cohort month 2025-06 + 4), column AL 'Cell 31' (item 14 SAR 7)."
+  },
+  {
+   "id": "q059",
+   "value": 2,
+   "where": "Sheet 'Data_Internal', row 262 (Los Angeles, Report Month 2025-11), column AV 'Cell 41' (item 20 SAR 7). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q060",
+   "value": 25,
+   "where": "Sheet 'Data_Internal', row 132 (Contra Costa, Report Month 2025-09 = cohort month 2025-05 + 4), column AB 'Cell 21' (item 9 SAR 7)."
+  },
+  {
+   "id": "q061",
+   "value": 293,
+   "where": "Sheet 'Data_Internal', row 340 (San Francisco, Report Month 2025-12 = cohort month 2025-08 + 4), column W 'Cell 16' (item 6b RRR)."
+  },
+  {
+   "id": "q062",
+   "value": 21,
+   "where": "Sheet 'Data_Internal', row 553 (Kern, Report Month 2026-04), column AX 'Cell 43' (item 21 SAR 7)."
+  },
+  {
+   "id": "q063",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 480 (Alameda, Report Month 2026-03 = cohort month 2025-11 + 4), column AE 'Cell 24' (item 10 RRR). note: Alameda is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q064",
+   "value": 6042,
+   "where": "Sheet 'Data_Internal', row 607 (Fresno, Report Month 2026-05), column AR 'Cell 37' (item 17)."
+  },
+  {
+   "id": "q065",
+   "value": 62,
+   "where": "Sheet 'Data_Internal', row 179 (Tulare, Report Month 2025-09), column BI 'Cell 54' (item 26 RRR)."
+  },
+  {
+   "id": "q066",
+   "value": 40,
+   "where": "Sheet 'Data_Internal', row 49 (Santa Barbara, Report Month 2025-07 = cohort month 2025-03 + 4), column Z 'Cell 19' (item 8 SAR 7)."
+  },
+  {
+   "id": "q067",
+   "value": 72,
+   "where": "Sheet 'Data_Internal', row 128 (Amador, Report Month 2025-09 = cohort month 2025-05 + 4), column K 'Cell 4' (item 2 RRR). note: Amador is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q068",
+   "value": 3,
+   "where": "Sheet 'Data_Internal', row 597 (Statewide, Report Month 2026-05), column AV 'Cell 41' (item 20 SAR 7). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q069",
+   "value": 7,
+   "where": "Sheet 'Data_Internal', row 7 (Statewide, Report Month 2025-07), column AW 'Cell 42' (item 20 RRR). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q070",
+   "value": 19,
+   "where": "Sheet 'Data_Internal', row 594 (Ventura, Report Month 2026-04 = cohort month 2025-12 + 4), column AN 'Cell 33' (item 15 SAR 7)."
+  },
+  {
+   "id": "q071",
+   "value": 68,
+   "where": "Sheet 'Data_Internal', row 657 (Alameda, Report Month 2026-06 = cohort month 2026-02 + 4), column L 'Cell 5' (item 3 SAR 7). note: Alameda is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q072",
+   "value": 30,
+   "where": "Sheet 'Data_Internal', row 395 (Sacramento, Report Month 2026-01), column BV 'Cell 67' (item 37)."
+  },
+  {
+   "id": "q073",
+   "value": 17,
+   "where": "Sheet 'Data_Internal', row 336 (Sacramento, Report Month 2025-12 = cohort month 2025-08 + 4), column AI 'Cell 28' (item 12 RRR)."
+  },
+  {
+   "id": "q074",
+   "value": 115,
+   "where": "Sheet 'Data_Internal', row 646 (Sonoma, Report Month 2026-05), column AT 'Cell 39' (item 19 SAR 7)."
+  },
+  {
+   "id": "q075",
+   "value": 10,
+   "where": "Sheet 'Data_Internal', row 296 (Trinity, Report Month 2025-11 = cohort month 2025-07 + 4), column R 'Cell 11' (item 6 SAR 7)."
+  },
+  {
+   "id": "q076",
+   "value": 123,
+   "where": "Sheet 'Data_Internal', row 103 (San Diego, Report Month 2025-08 = cohort month 2025-04 + 4), column AK 'Cell 30' (item 13 RRR)."
+  },
+  {
+   "id": "q077",
+   "value": 106,
+   "where": "Sheet 'Data_Internal', row 26 (Los Angeles, Report Month 2025-07 = cohort month 2025-03 + 4), column AM 'Cell 32' (item 14 RRR). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q078",
+   "value": 636,
+   "where": "Sheet 'Data_Internal', row 503 (Merced, Report Month 2026-03), column AS 'Cell 38' (item 18)."
+  },
+  {
+   "id": "q079",
+   "value": 10593,
+   "where": "Sheet 'Data_Internal', row 335 (Riverside, Report Month 2025-12 = cohort month 2025-08 + 4), column I 'Cell 2' (item 1 RRR)."
+  },
+  {
+   "id": "q080",
+   "value": 19,
+   "where": "Sheet 'Data_Internal', row 108 (Santa Barbara, Report Month 2025-08 = cohort month 2025-04 + 4), column AN 'Cell 33' (item 15 SAR 7)."
+  },
+  {
+   "id": "q081",
+   "value": 58,
+   "where": "Sheet 'Data_Internal', row 399 (San Francisco, Report Month 2026-01 = cohort month 2025-09 + 4), column AF 'Cell 25' (item 11 SAR 7)."
+  },
+  {
+   "id": "q082",
+   "value": 256,
+   "where": "Sheet 'Data_Internal', row 262 (Los Angeles, Report Month 2025-11), column BG 'Cell 52' (item 25 RRR). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q083",
+   "value": 88,
+   "where": "Sheet 'Data_Internal', row 560 (Mariposa, Report Month 2026-04 = cohort month 2025-12 + 4), column H 'Cell 1' (item 1 SAR 7). note: Mariposa is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q084",
+   "value": 9,
+   "where": "Sheet 'Data_Internal', row 571 (Riverside, Report Month 2026-04 = cohort month 2025-12 + 4), column AP 'Cell 35' (item 16 SAR 7)."
+  },
+  {
+   "id": "q085",
+   "value": 46,
+   "where": "Sheet 'Data_Internal', row 517 (San Francisco, Report Month 2026-03), column BU 'Cell 66' (item 36)."
+  },
+  {
+   "id": "q086",
+   "value": 1,
+   "where": "Sheet 'Data_Internal', row 636 (San Joaquin, Report Month 2026-05 = cohort month 2026-01 + 4), column AD 'Cell 23' (item 10 SAR 7)."
+  },
+  {
+   "id": "q087",
+   "value": 10,
+   "where": "Sheet 'Data_Internal', row 359 (Yolo, Report Month 2025-12), column BP 'Cell 61' (item 31). note: Yolo is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q088",
+   "value": 355,
+   "where": "Sheet 'Data_Internal', row 575 (San Diego, Report Month 2026-04), column BE 'Cell 50' (item 24 RRR)."
+  },
+  {
+   "id": "q089",
+   "value": 68,
+   "where": "Sheet 'Data_Internal', row 510 (Placer, Report Month 2026-03 = cohort month 2025-11 + 4), column T 'Cell 13' (item 6a SAR 7)."
+  },
+  {
+   "id": "q090",
+   "value": 18,
+   "where": "Sheet 'Data_Internal', row 567 (Nevada, Report Month 2026-04 = cohort month 2025-12 + 4), column M 'Cell 6' (item 3 RRR)."
+  },
+  {
+   "id": "q091",
+   "value": 201,
+   "where": "Sheet 'Data_Internal', row 616 (Los Angeles, Report Month 2026-05), column BB 'Cell 47' (item 23 SAR 7). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q092",
+   "value": 81,
+   "where": "Sheet 'Data_Internal', row 453 (Riverside, Report Month 2026-02 = cohort month 2025-10 + 4), column AL 'Cell 31' (item 14 SAR 7)."
+  },
+  {
+   "id": "q093",
+   "value": 267,
+   "where": "Sheet 'Data_Internal', row 524 (Shasta, Report Month 2026-03 = cohort month 2025-11 + 4), column N 'Cell 7' (item 4 SAR 7). note: Shasta is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q094",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 497 (Lassen, Report Month 2026-03 = cohort month 2025-11 + 4), column R 'Cell 11' (item 6 SAR 7)."
+  },
+  {
+   "id": "q095",
+   "value": 364,
+   "where": "Sheet 'Data_Internal', row 179 (Tulare, Report Month 2025-09 = cohort month 2025-05 + 4), column V 'Cell 15' (item 6b SAR 7)."
+  },
+  {
+   "id": "q096",
+   "value": 250,
+   "where": "Sheet 'Data_Internal', row 538 (Statewide, Report Month 2026-04), column BQ 'Cell 62' (item 32). note: most counties print 0 in the expedited cells from 2025-09 on, so this sum covers only the counties that report them; note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q097",
+   "value": 18,
+   "where": "Sheet 'Data_Internal', row 104 (San Francisco, Report Month 2025-08 = cohort month 2025-04 + 4), column AC 'Cell 22' (item 9 RRR)."
+  },
+  {
+   "id": "q098",
+   "value": 1613,
+   "where": "Sheet 'Data_Internal', row 26 (Los Angeles, Report Month 2025-07 = cohort month 2025-03 + 4), column M 'Cell 6' (item 3 RRR). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q099",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 532 (Trinity, Report Month 2026-03), column AU 'Cell 40' (item 19 RRR)."
+  },
+  {
+   "id": "q100",
+   "value": 3,
+   "where": "Sheet 'Data_Internal', row 61 (Tulare, Report Month 2025-07 = cohort month 2025-03 + 4), column AP 'Cell 35' (item 16 SAR 7)."
+  },
+  {
+   "id": "q101",
+   "value": 14,
+   "where": "Sheet 'Data_Internal', row 403 (Santa Barbara, Report Month 2026-01 = cohort month 2025-09 + 4), column AC 'Cell 22' (item 9 RRR)."
+  },
+  {
+   "id": "q102",
+   "value": 3,
+   "where": "Sheet 'Data_Internal', row 179 (Tulare, Report Month 2025-09 = cohort month 2025-05 + 4), column AQ 'Cell 36' (item 16 RRR)."
+  },
+  {
+   "id": "q103",
+   "value": 231,
+   "where": "Sheet 'Data_Internal', row 155 (Orange, Report Month 2025-09 = cohort month 2025-05 + 4), column P 'Cell 9' (item 5 SAR 7). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q104",
+   "value": 153,
+   "where": "Sheet 'Data_Internal', row 601 (Butte, Report Month 2026-05), column BS 'Cell 64' (item 34). note: Butte is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q105",
+   "value": 0,
+   "where": "Sheet 'Data_Internal', row 84 (Lassen, Report Month 2025-08), column AW 'Cell 42' (item 20 RRR)."
+  },
+  {
+   "id": "q106",
+   "value": 55,
+   "where": "Sheet 'Data_Internal', row 386 (Modoc, Report Month 2026-01 = cohort month 2025-09 + 4), column I 'Cell 2' (item 1 RRR). note: Modoc is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q107",
+   "value": 6,
+   "where": "Sheet 'Data_Internal', row 647 (Stanislaus, Report Month 2026-05), column BB 'Cell 47' (item 23 SAR 7)."
+  },
+  {
+   "id": "q108",
+   "value": 33,
+   "where": "Sheet 'Data_Internal', row 657 (Alameda, Report Month 2026-06), column BG 'Cell 52' (item 25 RRR). note: Alameda is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q109",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 669 (Imperial, Report Month 2026-06 = cohort month 2026-02 + 4), column Q 'Cell 10' (item 5 RRR). note: Imperial is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q110",
+   "value": 11,
+   "where": "Sheet 'Data_Internal', row 653 (Ventura, Report Month 2026-05), column AZ 'Cell 45' (item 22 SAR 7)."
+  },
+  {
+   "id": "q111",
+   "value": 1360,
+   "where": "Sheet 'Data_Internal', row 374 (Imperial, Report Month 2026-01 = cohort month 2025-09 + 4), column I 'Cell 2' (item 1 RRR). note: Imperial is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q112",
+   "value": 15,
+   "where": "Sheet 'Data_Internal', row 490 (Glenn, Report Month 2026-03 = cohort month 2025-11 + 4), column O 'Cell 8' (item 4 RRR)."
+  },
+  {
+   "id": "q113",
+   "value": 73,
+   "where": "Sheet 'Data_Internal', row 23 (Kings, Report Month 2025-07), column BA 'Cell 46' (item 22 RRR). note: Kings is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q114",
+   "value": 20,
+   "where": "Sheet 'Data_Internal', row 424 (Butte, Report Month 2026-02), column BM 'Cell 58' (item 28 RRR). note: Butte is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q115",
+   "value": 72,
+   "where": "Sheet 'Data_Internal', row 91 (Modoc, Report Month 2025-08 = cohort month 2025-04 + 4), column H 'Cell 1' (item 1 SAR 7). note: Modoc is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q116",
+   "value": 51,
+   "where": "Sheet 'Data_Internal', row 204 (Madera, Report Month 2025-10 = cohort month 2025-06 + 4), column U 'Cell 14' (item 6a RRR)."
+  },
+  {
+   "id": "q117",
+   "value": 14,
+   "where": "Sheet 'Data_Internal', row 352 (Stanislaus, Report Month 2025-12), column AY 'Cell 44' (item 21 RRR)."
+  },
+  {
+   "id": "q118",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 492 (Imperial, Report Month 2026-03), column BV 'Cell 67' (item 37). note: Imperial is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q119",
+   "value": 335,
+   "where": "Sheet 'Data_Internal', row 571 (Riverside, Report Month 2026-04), column BE 'Cell 50' (item 24 RRR)."
+  },
+  {
+   "id": "q120",
+   "value": 116,
+   "where": "Sheet 'Data_Internal', row 339 (San Diego, Report Month 2025-12 = cohort month 2025-08 + 4), column AJ 'Cell 29' (item 13 SAR 7)."
+  },
+  {
+   "id": "q121",
+   "value": 52,
+   "where": "Sheet 'Data_Internal', row 430 (Fresno, Report Month 2026-02), column BJ 'Cell 55' (item 27 SAR 7)."
+  },
+  {
+   "id": "q122",
+   "value": 47,
+   "where": "Sheet 'Data_Internal', row 331 (Nevada, Report Month 2025-12 = cohort month 2025-08 + 4), column T 'Cell 13' (item 6a SAR 7)."
+  },
+  {
+   "id": "q123",
+   "value": 5,
+   "where": "Sheet 'Data_Internal', row 647 (Stanislaus, Report Month 2026-05 = cohort month 2026-01 + 4), column AE 'Cell 24' (item 10 RRR)."
+  },
+  {
+   "id": "q124",
+   "value": 90,
+   "where": "Sheet 'Data_Internal', row 453 (Riverside, Report Month 2026-02 = cohort month 2025-10 + 4), column AB 'Cell 21' (item 9 SAR 7)."
+  },
+  {
+   "id": "q125",
+   "value": 20,
+   "where": "Sheet 'Data_Internal', row 398 (San Diego, Report Month 2026-01), column BW 'Cell 68' (item 38)."
+  },
+  {
+   "id": "q126",
+   "value": 39,
+   "where": "Sheet 'Data_Internal', row 690 (Sacramento, Report Month 2026-06), column BJ 'Cell 55' (item 27 SAR 7)."
+  },
+  {
+   "id": "q127",
+   "value": 55,
+   "where": "Sheet 'Data_Internal', row 633 (San Bernardino, Report Month 2026-05), column AY 'Cell 44' (item 21 RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q128",
+   "value": 23,
+   "where": "Sheet 'Data_Internal', row 580 (Santa Barbara, Report Month 2026-04 = cohort month 2025-12 + 4), column AG 'Cell 26' (item 11 RRR)."
+  },
+  {
+   "id": "q129",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 376 (Kern, Report Month 2026-01 = cohort month 2025-09 + 4), column AQ 'Cell 36' (item 16 RRR)."
+  },
+  {
+   "id": "q130",
+   "value": 14,
+   "where": "Sheet 'Data_Internal', row 382 (Marin, Report Month 2026-01 = cohort month 2025-09 + 4), column Q 'Cell 10' (item 5 RRR)."
+  },
+  {
+   "id": "q131",
+   "value": 1238,
+   "where": "Sheet 'Data_Internal', row 125 (Statewide, Report Month 2025-09), column BF 'Cell 51' (item 25 SAR 7). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q132",
+   "value": 7,
+   "where": "Sheet 'Data_Internal', row 176 (Sutter, Report Month 2025-09), column BL 'Cell 57' (item 28 SAR 7)."
+  },
+  {
+   "id": "q133",
+   "value": 83,
+   "where": "Sheet 'Data_Internal', row 489 (Fresno, Report Month 2026-03), column BA 'Cell 46' (item 22 RRR)."
+  },
+  {
+   "id": "q134",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 701 (Shasta, Report Month 2026-06), column AY 'Cell 44' (item 21 RRR). note: Shasta is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q135",
+   "value": 945,
+   "where": "Sheet 'Data_Internal', row 456 (San Bernardino, Report Month 2026-02 = cohort month 2025-10 + 4), column V 'Cell 15' (item 6b SAR 7). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q136",
+   "value": 11,
+   "where": "Sheet 'Data_Internal', row 630 (Riverside, Report Month 2026-05), column AX 'Cell 43' (item 21 SAR 7)."
+  },
+  {
+   "id": "q137",
+   "value": 16,
+   "where": "Sheet 'Data_Internal', row 578 (San Luis Obispo, Report Month 2026-04), column AZ 'Cell 45' (item 22 SAR 7)."
+  },
+  {
+   "id": "q138",
+   "value": 11,
+   "where": "Sheet 'Data_Internal', row 638 (San Mateo, Report Month 2026-05 = cohort month 2026-01 + 4), column AL 'Cell 31' (item 14 SAR 7)."
+  },
+  {
+   "id": "q139",
+   "value": 6,
+   "where": "Sheet 'Data_Internal', row 151 (Mono, Report Month 2025-09), column BS 'Cell 64' (item 34)."
+  },
+  {
+   "id": "q140",
+   "value": 661,
+   "where": "Sheet 'Data_Internal', row 214 (Orange, Report Month 2025-10), column AU 'Cell 40' (item 19 RRR). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q141",
+   "value": 25,
+   "where": "Sheet 'Data_Internal', row 572 (Sacramento, Report Month 2026-04), column AX 'Cell 43' (item 21 SAR 7)."
+  },
+  {
+   "id": "q142",
+   "value": 82,
+   "where": "Sheet 'Data_Internal', row 100 (Sacramento, Report Month 2025-08), column BQ 'Cell 62' (item 32)."
+  },
+  {
+   "id": "q143",
+   "value": 375,
+   "where": "Sheet 'Data_Internal', row 125 (Statewide, Report Month 2025-09 = cohort month 2025-05 + 4), column AM 'Cell 32' (item 14 RRR). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q144",
+   "value": 128,
+   "where": "Sheet 'Data_Internal', row 154 (Nevada, Report Month 2025-09 = cohort month 2025-05 + 4), column J 'Cell 3' (item 2 SAR 7)."
+  },
+  {
+   "id": "q145",
+   "value": 31,
+   "where": "Sheet 'Data_Internal', row 22 (Kern, Report Month 2025-07), column BJ 'Cell 55' (item 27 SAR 7)."
+  },
+  {
+   "id": "q146",
+   "value": 107,
+   "where": "Sheet 'Data_Internal', row 288 (Shasta, Report Month 2025-11), column AT 'Cell 39' (item 19 SAR 7). note: Shasta is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q147",
+   "value": 51,
+   "where": "Sheet 'Data_Internal', row 698 (Santa Barbara, Report Month 2026-06), column BT 'Cell 65' (item 35)."
+  },
+  {
+   "id": "q148",
+   "value": 6,
+   "where": "Sheet 'Data_Internal', row 546 (Del Norte, Report Month 2026-04 = cohort month 2025-12 + 4), column M 'Cell 6' (item 3 RRR)."
+  },
+  {
+   "id": "q149",
+   "value": 23,
+   "where": "Sheet 'Data_Internal', row 362 (Alameda, Report Month 2026-01 = cohort month 2025-09 + 4), column AK 'Cell 30' (item 13 RRR). note: Alameda is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q150",
+   "value": 34,
+   "where": "Sheet 'Data_Internal', row 696 (San Luis Obispo, Report Month 2026-06 = cohort month 2026-02 + 4), column L 'Cell 5' (item 3 SAR 7)."
+  },
+  {
+   "id": "q151",
+   "value": 58,
+   "where": "Sheet 'Data_Internal', row 312 (Fresno, Report Month 2025-12 = cohort month 2025-08 + 4), column AH 'Cell 27' (item 12 SAR 7)."
+  },
+  {
+   "id": "q152",
+   "value": 558,
+   "where": "Sheet 'Data_Internal', row 694 (San Francisco, Report Month 2026-06), column BO 'Cell 60' (item 30)."
+  },
+  {
+   "id": "q153",
+   "value": 192,
+   "where": "Sheet 'Data_Internal', row 26 (Los Angeles, Report Month 2025-07), column BC 'Cell 48' (item 23 RRR). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q154",
+   "value": 31,
+   "where": "Sheet 'Data_Internal', row 700 (Santa Cruz, Report Month 2026-06 = cohort month 2026-02 + 4), column U 'Cell 14' (item 6a RRR). note: Santa Cruz is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q155",
+   "value": 4065,
+   "where": "Sheet 'Data_Internal', row 633 (San Bernardino, Report Month 2026-05), column AS 'Cell 38' (item 18). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q156",
+   "value": 288,
+   "where": "Sheet 'Data_Internal', row 262 (Los Angeles, Report Month 2025-11 = cohort month 2025-07 + 4), column AH 'Cell 27' (item 12 SAR 7). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q157",
+   "value": 6,
+   "where": "Sheet 'Data_Internal', row 28 (Marin, Report Month 2025-07 = cohort month 2025-03 + 4), column AA 'Cell 20' (item 8 RRR)."
+  },
+  {
+   "id": "q158",
+   "value": 55,
+   "where": "Sheet 'Data_Internal', row 463 (Santa Clara, Report Month 2026-02), column BI 'Cell 54' (item 26 RRR)."
+  },
+  {
+   "id": "q159",
+   "value": 3,
+   "where": "Sheet 'Data_Internal', row 615 (Lassen, Report Month 2026-05), column BH 'Cell 53' (item 26 SAR 7)."
+  },
+  {
+   "id": "q160",
+   "value": 63,
+   "where": "Sheet 'Data_Internal', row 450 (Orange, Report Month 2026-02 = cohort month 2025-10 + 4), column AO 'Cell 34' (item 15 RRR). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q161",
+   "value": 912,
+   "where": "Sheet 'Data_Internal', row 102 (San Bernardino, Report Month 2025-08 = cohort month 2025-04 + 4), column U 'Cell 14' (item 6a RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q162",
+   "value": 67,
+   "where": "Sheet 'Data_Internal', row 168 (Santa Clara, Report Month 2025-09 = cohort month 2025-05 + 4), column L 'Cell 5' (item 3 SAR 7)."
+  },
+  {
+   "id": "q163",
+   "value": 49,
+   "where": "Sheet 'Data_Internal', row 199 (Kern, Report Month 2025-10 = cohort month 2025-06 + 4), column AH 'Cell 27' (item 12 SAR 7)."
+  },
+  {
+   "id": "q164",
+   "value": 14,
+   "where": "Sheet 'Data_Internal', row 611 (Inyo, Report Month 2026-05), column BS 'Cell 64' (item 34)."
+  },
+  {
+   "id": "q165",
+   "value": 12,
+   "where": "Sheet 'Data_Internal', row 621 (Merced, Report Month 2026-05), column BF 'Cell 51' (item 25 SAR 7)."
+  },
+  {
+   "id": "q166",
+   "value": 73,
+   "where": "Sheet 'Data_Internal', row 581 (Santa Clara, Report Month 2026-04), column BD 'Cell 49' (item 24 SAR 7)."
+  },
+  {
+   "id": "q167",
+   "value": 0,
+   "where": "Sheet 'Data_Internal', row 626 (Nevada, Report Month 2026-05), column AW 'Cell 42' (item 20 RRR)."
+  },
+  {
+   "id": "q168",
+   "value": 19,
+   "where": "Sheet 'Data_Internal', row 376 (Kern, Report Month 2026-01), column BW 'Cell 68' (item 38)."
+  },
+  {
+   "id": "q169",
+   "value": 15702,
+   "where": "Sheet 'Data_Internal', row 538 (Statewide, Report Month 2026-04), column AT 'Cell 39' (item 19 SAR 7). note: Statewide mixes counties whose rows appear to be dated a month apart."
+  },
+  {
+   "id": "q170",
+   "value": 371,
+   "where": "Sheet 'Data_Internal', row 153 (Napa, Report Month 2025-09), column AR 'Cell 37' (item 17). note: Napa is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q171",
+   "value": 124,
+   "where": "Sheet 'Data_Internal', row 634 (San Diego, Report Month 2026-05), column BC 'Cell 48' (item 23 RRR)."
+  },
+  {
+   "id": "q172",
+   "value": 205,
+   "where": "Sheet 'Data_Internal', row 279 (San Bernardino, Report Month 2025-11), column BD 'Cell 49' (item 24 SAR 7). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q173",
+   "value": 41,
+   "where": "Sheet 'Data_Internal', row 542 (Butte, Report Month 2026-04), column BD 'Cell 49' (item 24 SAR 7). note: Butte is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q174",
+   "value": 1190,
+   "where": "Sheet 'Data_Internal', row 280 (San Diego, Report Month 2025-11 = cohort month 2025-07 + 4), column V 'Cell 15' (item 6b SAR 7)."
+  },
+  {
+   "id": "q175",
+   "value": 98,
+   "where": "Sheet 'Data_Internal', row 96 (Orange, Report Month 2025-08), column BI 'Cell 54' (item 26 RRR). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q176",
+   "value": 6,
+   "where": "Sheet 'Data_Internal', row 343 (San Mateo, Report Month 2025-12 = cohort month 2025-08 + 4), column AN 'Cell 33' (item 15 SAR 7)."
+  },
+  {
+   "id": "q177",
+   "value": 662,
+   "where": "Sheet 'Data_Internal', row 498 (Los Angeles, Report Month 2026-03 = cohort month 2025-11 + 4), column AK 'Cell 30' (item 13 RRR). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q178",
+   "value": 743,
+   "where": "Sheet 'Data_Internal', row 214 (Orange, Report Month 2025-10 = cohort month 2025-06 + 4), column T 'Cell 13' (item 6a SAR 7). note: Orange is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q179",
+   "value": 10,
+   "where": "Sheet 'Data_Internal', row 351 (Sonoma, Report Month 2025-12 = cohort month 2025-08 + 4), column AC 'Cell 22' (item 9 RRR)."
+  },
+  {
+   "id": "q180",
+   "value": 27,
+   "where": "Sheet 'Data_Internal', row 134 (El Dorado, Report Month 2025-09 = cohort month 2025-05 + 4), column W 'Cell 16' (item 6b RRR)."
+  },
+  {
+   "id": "q181",
+   "value": 61,
+   "where": "Sheet 'Data_Internal', row 81 (Kern, Report Month 2025-08), column BL 'Cell 57' (item 28 SAR 7)."
+  },
+  {
+   "id": "q182",
+   "value": 17,
+   "where": "Sheet 'Data_Internal', row 108 (Santa Barbara, Report Month 2025-08 = cohort month 2025-04 + 4), column AB 'Cell 21' (item 9 SAR 7)."
+  },
+  {
+   "id": "q183",
+   "value": 22,
+   "where": "Sheet 'Data_Internal', row 637 (San Luis Obispo, Report Month 2026-05 = cohort month 2026-01 + 4), column AJ 'Cell 29' (item 13 SAR 7)."
+  },
+  {
+   "id": "q184",
+   "value": 4751,
+   "where": "Sheet 'Data_Internal', row 380 (Los Angeles, Report Month 2026-01), column BO 'Cell 60' (item 30). note: Los Angeles is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q185",
+   "value": 4,
+   "where": "Sheet 'Data_Internal', row 58 (Sutter, Report Month 2025-07 = cohort month 2025-03 + 4), column AA 'Cell 20' (item 8 RRR)."
+  },
+  {
+   "id": "q186",
+   "value": 191,
+   "where": "Sheet 'Data_Internal', row 392 (Placer, Report Month 2026-01 = cohort month 2025-09 + 4), column O 'Cell 8' (item 4 RRR)."
+  },
+  {
+   "id": "q187",
+   "value": 82,
+   "where": "Sheet 'Data_Internal', row 126 (Alameda, Report Month 2025-09), column BH 'Cell 53' (item 26 SAR 7). note: Alameda is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q188",
+   "value": 3994,
+   "where": "Sheet 'Data_Internal', row 103 (San Diego, Report Month 2025-08 = cohort month 2025-04 + 4), column N 'Cell 7' (item 4 SAR 7)."
+  },
+  {
+   "id": "q189",
+   "value": 27,
+   "where": "Sheet 'Data_Internal', row 397 (San Bernardino, Report Month 2026-01), column BK 'Cell 56' (item 27 RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q190",
+   "value": 31,
+   "where": "Sheet 'Data_Internal', row 220 (San Bernardino, Report Month 2025-10 = cohort month 2025-06 + 4), column AI 'Cell 28' (item 12 RRR). note: San Bernardino is one of 20 counties whose monthly pattern runs one month later than the other large counties' (see concerns)."
+  },
+  {
+   "id": "q191",
+   "value": 178,
+   "where": "Sheet 'Data_Internal', row 240 (Ventura, Report Month 2025-10 = cohort month 2025-06 + 4), column W 'Cell 16' (item 6b RRR)."
+  },
+  {
+   "id": "q192",
+   "value": 12,
+   "where": "Sheet 'Data_Internal', row 284 (San Mateo, Report Month 2025-11), column BE 'Cell 50' (item 24 RRR)."
+  }
+ ],
+ "concerns": [
+  {
+   "what": "The file never prints the Data Cohort Month, and Measurement 1 (cells 1-36) is not about the month the row is labeled with. Read at face value, every renewal figure is assigned to a month four months too late.",
+   "unit": "all",
+   "month": "2025-07 to 2026-06 (every row)",
+   "columns": "H:AQ, Cells 1-36 (items 1-16), against column G 'Report Month' / column A 'Date'",
+   "evidence": "The only dates on a row are 'Date' and 'Report Month', equal on all 708 rows. Items 1-16 are worded by 'Data Cohort Month' and follow it to the 'Fourth Month Following'. Pooled over 31 large counties, reapplications in the k-th month following (items 9-16) correlate with Measurement 2's applications from cases closed k months prior (items 21-28) at 0.76 (k=4, same row), 0.68 (k=3, M2 one row earlier), 0.77 (k=2, two rows earlier), 0.36 (k=1, three rows earlier), and between -0.37 and 0.27 at every other offset. That fits cohort = Report Month - 4 and no other offset. The offset is inferred, not stated; the file covers cohorts 2025-03 to 2026-02 on this reading.",
+   "weight": "high"
+  },
+  {
+   "what": "Rows for about a third of the counties look dated one month later than the rest. The same month-to-month pattern shows up one row later for 20 counties than for 27 others, in all three blocks. The file cannot say which group is labeled correctly.",
+   "unit": "Later group (20): Alameda, Amador, Butte, Humboldt, Imperial, Kings, Lake, Los Angeles, Mariposa, Mendocino, Modoc, Napa, Orange, Plumas, San Bernardino, Santa Cruz, Shasta, Solano, Yolo, Yuba. Reference group (27): Contra Costa, Del Norte, El Dorado, Fresno, Kern, Lassen, Madera, Marin, Merced, Nevada, Placer, Riverside, Sacramento, San Diego, San Francisco, San Joaquin, San Luis Obispo, San Mateo, Santa Barbara, Santa Clara, Siskiyou, Stanislaus, Sutter, Trinity, Tulare, Tuolumne, Ventura. Not classifiable (small or irregular, 11): Alpine, Calaveras, Colusa, Glenn, Inyo, Mono, Monterey, San Benito, Sierra, Sonoma, Tehama",
+   "month": "2025-07 to 2026-06",
+   "columns": "whole rows; tested on Cells 1-4, 7-8, 11-12, 37-40, 60, 64-65",
+   "evidence": "Applications disposed (Cell 37), summed over each group without the rows flagged elsewhere: reference group Oct-Dec 2025 = 76628, 53672, 63433 (trough in the row labeled 2025-11); later group Nov 2025-Jan 2026 = 94776, 61986, 78447 (trough in 2025-12). Expedited 1-3 day approvals (Cell 60) step up between 2025-07 and 2025-08 in the reference group (1412 to 4790) and between 2025-08 and 2025-09 in the later group (1227 to 5715). Normalised profiles of seven large later-group counties and eight large reference counties correlate 0.82-0.93 (eight Measurement 1 cells) and 0.93-0.96 (Cells 37-40) when the later group is slid back one month, against -0.28 to 0.71 and -0.10 to 0.08 unshifted. County by county, each of the 20 fits the one-month-later alignment best (0.35-0.82). One anchor only: the Release Summary's 'Not reporting: San Joaquin' for 2026-01 matches San Joaquin's blank row, and San Joaquin is in the reference group. Statewide rows add the two groups together as labeled.",
+   "weight": "high"
+  },
+  {
+   "what": "Merced's row is out of scale in every Measurement 1 and 2 cell, by a factor of roughly 40 to 200. The ADP cells of the same row are in scale.",
+   "unit": "Merced",
+   "month": "2025-12",
+   "columns": "H:BM, Cells 1-58",
+   "evidence": "Cell 1 = 140872 against 1735-2531 in Merced's other eleven months; Cell 2 = 125722 against 1606-2246; Cell 37 = 122444 against 1461-2421; Cell 64 = 122 against 51-121. The row equals no Statewide row.",
+   "weight": "high"
+  },
+  {
+   "what": "Contra Costa's row is out of scale in every Measurement 1 and 2 cell, by a factor of roughly 20 to 125. The ADP cells are in scale.",
+   "unit": "Contra Costa",
+   "month": "2026-06",
+   "columns": "H:BM, Cells 1-58",
+   "evidence": "Cell 1 = 148968 against 3482-4379 in its other months; Cell 2 = 110057 against 2838-3582; Cell 37 = 127134 against 1394-3993; Cell 64 = 300 against 119-353.",
+   "weight": "high"
+  },
+  {
+   "what": "Statewide is the plain sum of the county rows as printed (it matches in every count cell of all 12 months), so it carries every county fault. Two Statewide rows are inflated by about half by the Merced and Contra Costa rows.",
+   "unit": "Statewide",
+   "month": "2025-12, 2026-06",
+   "columns": "H:BM, Cells 1-58",
+   "evidence": "Statewide Cell 1 = 331826 (2025-12) and 348945 (2026-06) against 170163-222338 in the other ten months; without Merced and Contra Costa they would be 190954 and 199977. Cell 37 = 268702 and 288693 against 162070-192048. Smaller effects of the same kind: 2026-01 sums 57 counties (San Joaquin blank), 2026-03 has Sacramento at Ventura's size, 2025-10 counts Amador twice.",
+   "weight": "high"
+  },
+  {
+   "what": "Sacramento's row is a copy of Ventura's row for the same month: all 68 cells are equal, averages included.",
+   "unit": "Sacramento (copy), Ventura (source)",
+   "month": "2026-03",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 2519 in both; Sacramento's other months are 8230-9822, Ventura's 2572-3340. Cell 37 = 3316 in both; Sacramento elsewhere 5523-9299. Averages 1.41 and 28.1 repeat to the decimal. 65 of the 68 equal cells are non-zero.",
+   "weight": "high"
+  },
+  {
+   "what": "Alpine's row is a copy of Amador's row for the same month: all 68 cells are equal.",
+   "unit": "Alpine (copy), Amador (source)",
+   "month": "2025-10",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 163 in both; Alpine's other months are 3-12, Amador's 133-189. Cell 37 = 159; Alpine elsewhere 1-6. 48 of the 68 equal cells are non-zero.",
+   "weight": "high"
+  },
+  {
+   "what": "Alameda's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Alameda",
+   "month": "2026-04, 2026-05",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 5997, Cell 2 = 5583, Cell 37 = 6285, Cell 64 = 438 in both months; 62 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Monterey's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Monterey",
+   "month": "2025-12, 2026-01",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 1758, Cell 2 = 1575, Cell 37 = 3513, Cell 64 = 95 in both months; 61 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Kings's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Kings",
+   "month": "2026-04, 2026-05",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 1014, Cell 2 = 940, Cell 37 = 867, Cell 64 = 47 in both months; 61 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Mendocino's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Mendocino",
+   "month": "2026-02, 2026-03",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 556, Cell 2 = 576, Cell 37 = 496, Cell 64 = 29 in both months; 58 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Calaveras's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Calaveras",
+   "month": "2025-11, 2025-12",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 269, Cell 2 = 197, Cell 37 = 175, Cell 64 = 28 in both months; 45 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Glenn's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Glenn",
+   "month": "2025-09, 2025-10",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 173, Cell 2 = 132, Cell 37 = 107, Cell 64 = 11 in both months; 44 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Trinity's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Trinity",
+   "month": "2025-08, 2025-09",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 93, Cell 2 = 90, Cell 37 = 70, Cell 64 = 5 in both months; 37 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Trinity's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Trinity",
+   "month": "2026-01, 2026-02",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 103, Cell 2 = 116, Cell 37 = 90, Cell 64 = 4 in both months; 48 of the 68 equal cells are non-zero. Across the file only 2.7% of cells of 50 or more equal the previous month's value. The Release Summary says 'All reporting' for both months.",
+   "weight": "high"
+  },
+  {
+   "what": "Sierra's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Sierra",
+   "month": "2025-08, 2025-09",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 15, Cell 2 = 5, Cell 37 = 8, Cell 64 = 3 in both months; 14 of the 68 equal cells are non-zero. With counts this small a chance repeat is not ruled out.",
+   "weight": "low"
+  },
+  {
+   "what": "Alpine's rows for two consecutive report months are identical in all 68 cells, so one month is a repeat of the other. The file does not show which.",
+   "unit": "Alpine",
+   "month": "2026-04, 2026-05",
+   "columns": "H:BW, Cells 1-68",
+   "evidence": "Cell 1 = 6, Cell 2 = 2, Cell 37 = 6, Cell 64 = 2 in both months; 8 of the 68 equal cells are non-zero. With counts this small a chance repeat is not ruled out.",
+   "weight": "low"
+  },
+  {
+   "what": "Fresno's rows for two consecutive months are the same in 61 of 68 cells; six of the seven that differ are higher by exactly 3.",
+   "unit": "Fresno",
+   "month": "2025-10, 2025-11",
+   "columns": "Cells 3-10, 13-14, 17-62, 64-68 equal; Cells 1, 2, 11, 12, 15, 16 differ by 3",
+   "evidence": "Cell 37 = 7333 in both months, Cell 38 = 2604 in both; Cell 1 = 10107 then 10110, Cell 2 = 6921 then 6924, Cell 11 = 2228 then 2231. 59 of the equal cells are non-zero.",
+   "weight": "high"
+  },
+  {
+   "what": "Napa's first two rows are the same in every Measurement 1 and 2 cell; only five ADP cells differ.",
+   "unit": "Napa",
+   "month": "2025-07, 2025-08",
+   "columns": "Cells 1-59, 61-62, 66-67 equal",
+   "evidence": "Cell 1 = 451, Cell 2 = 311, Cell 37 = 437, Cell 38 = 106 in both months; Cell 64 = 17 then 3.",
+   "weight": "medium"
+  },
+  {
+   "what": "Siskiyou repeats most of a row twice: 2025-07 and 2025-08 agree in 63 of 68 cells, 2026-01 and 2026-02 in 65 of 68.",
+   "unit": "Siskiyou",
+   "month": "2025-07, 2025-08; 2026-01, 2026-02",
+   "columns": "2025-07/08: Cells 1-38, 41-44, 47-62, 64-68. 2026-01/02: Cells 1-16, 19-37, 39-68",
+   "evidence": "Cell 1 = 353 in 2025-07 and 2025-08, Cell 37 = 230 in both; Cell 1 = 306 in 2026-01 and 2026-02, Cell 37 = 227 in both, while Cell 38 goes 87 to 82.",
+   "weight": "medium"
+  },
+  {
+   "what": "Sutter's last two rows are the same in the whole Measurement 2 and ADP half (Cells 36-68) while Measurement 1 differs.",
+   "unit": "Sutter",
+   "month": "2026-05, 2026-06",
+   "columns": "AQ:BW, Cells 36-68",
+   "evidence": "Cell 37 = 445, Cell 38 = 128, Cell 64 = 78, Cell 65 = 9 in both months; Cell 1 = 506 then 503.",
+   "weight": "medium"
+  },
+  {
+   "what": "The ADP block (ten cells) repeats between consecutive months for two counties while the rest of the row changes.",
+   "unit": "San Luis Obispo; San Benito",
+   "month": "San Luis Obispo 2025-10, 2025-11; San Benito 2025-11, 2025-12",
+   "columns": "BN:BW, Cells 59-68",
+   "evidence": "San Luis Obispo Cells 63-68 = [8, 298, 97, 44, 28, 10] in both months (Cells 59-62 all 0). San Benito Cells 59-68 = [10, 19, 1, 9, 1, 0, 12, 5, 10, 2] in both months.",
+   "weight": "medium"
+  },
+  {
+   "what": "Most counties print 0 in every expedited-service cell from 2025-09 on while still printing non-expedited approvals, so the expedited columns and their Statewide sums cover only part of the state. The zeros look like 'not reported', not 'none'.",
+   "unit": "36-40 of 58 counties each month from 2025-09, among them Alameda, Kern, Merced, Monterey, San Joaquin, San Mateo, Santa Barbara, Sonoma; Statewide",
+   "month": "2025-08 to 2026-06",
+   "columns": "BN:BQ, Cells 59-62 (items 29-32)",
+   "evidence": "Counties with Cells 60-62 all 0, by month from 2025-07: 2, 18, 40, 40, 38, 38, 36, 36, 36, 36, 37, 37. Of these, counties with 50 or more approvals in Cell 64 the same month: 0, 9, 20, 21, 17, 20, 18, 18, 19, 19, 18, 19. Alameda: Cell 60 = [189, 90, 0, 0] for 2025-07 to 2025-10 and 0 after, with Cell 64 at 245-498 throughout. 32 counties are 0 in every month from 2025-09.",
+   "weight": "high"
+  },
+  {
+   "what": "The ADP counts change level early in the year, so July and August 2025 are not comparable with later months. Applications disposed do not move with them.",
+   "unit": "Statewide; Los Angeles, Riverside, San Diego, San Bernardino, Tulare, Ventura and others",
+   "month": "2025-07, 2025-08",
+   "columns": "BO:BQ and BU:BW, Cells 60-62, 66-68",
+   "evidence": "Statewide Cell 60 by month: [4951, 7546, 12869, 14859, 11707, 11233, 13424, 14024, 12957, 13567, 11854, 11358]; Cell 67: [519, 960, 1551, 1949, 2070, 1452, 1550, 1920, 2478, 2382, 2285, 2230]; Cell 37 over the same months: [186165, 182903, 178841, 192048]. Los Angeles Cell 60: [962, 554, 5383, 5802]; Riverside: [217, 1247, 1434, 1419].",
+   "weight": "medium"
+  },
+  {
+   "what": "Tehama's ADP block does not fit its headings: a count cell holds a decimal and the two averages contradict the buckets, as if the values sat in the wrong columns. The Statewide sum inherits the decimal.",
+   "unit": "Tehama; Statewide",
+   "month": "2025-11",
+   "columns": "BN:BW, Cells 59-68",
+   "evidence": "Tehama Cells 59-68 = [32, 16, 4.63, 24, 1, 7, 19, 4, 3, 2]. Cell 61 (a count) = 4.63. Cell 63 (non-expedited average days) = 1 although the buckets 7/19/4/3/2 put the average above 10. Cell 59 (expedited average) = 32 with 16 of the approvals in '1 to 3 days'. Statewide Cell 61 = 446.63.",
+   "weight": "medium"
+  },
+  {
+   "what": "A whole row is blank; the Release Summary confirms the county did not report. The Statewide row for the month is a 57-county sum and its averages are means over 57.",
+   "unit": "San Joaquin; Statewide",
+   "month": "2026-01",
+   "columns": "H:BW, Cells 1-68 (row 400)",
+   "evidence": "Row 400 has no value in any of the 68 cells. Release Summary, 2026-01: 'Not reporting: San Joaquin'. San Joaquin's Cell 1 is 3671-4578 in other months, about 2% of the Statewide figure of 194764.",
+   "weight": "medium"
+  },
+  {
+   "what": "Counts of -1 are printed in the restoration-denial cells and are added into the Statewide sums.",
+   "unit": "Tehama; San Mateo; Statewide",
+   "month": "Tehama 2026-01; San Mateo 2026-02 and 2026-06",
+   "columns": "AV:AW, Cells 41-42 (item 20)",
+   "evidence": "Tehama 2026-01 Cell 41 = -1 (Statewide 0, the other counties sum to 1). San Mateo 2026-02 Cell 41 = -1 (Statewide 1, others 2). San Mateo 2026-06 Cell 42 = -1 (Statewide 14, others 15). In each of these rows items 21-28 then exceed item 19 by 1. The column is otherwise almost always 0: 1,370 of 1,390 county cells.",
+   "weight": "medium"
+  },
+  {
+   "what": "A count cell holds the text 'BLANK'. The Statewide sum treats it as 0.",
+   "unit": "Monterey",
+   "month": "2026-05",
+   "columns": "BW, Cell 68 (item 38)",
+   "evidence": "Monterey Cell 68 by month: [1, 3, 3, 4, 4, 0, 0, 1, 1, 1, 'BLANK', 3].",
+   "weight": "low"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "Riverside",
+   "month": "2025-12",
+   "columns": "M, Cell 6 (timely, ineligible, RRR)",
+   "evidence": "53 against 441-641 in the other months; series [522, 495, 443, 481, 511, 53, 579, 540, 495, 641, 441, 472].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "San Mateo",
+   "month": "2025-12",
+   "columns": "K, Cell 4 (timely, eligible, RRR)",
+   "evidence": "68 against 466-605 in the other months; series [553, 584, 605, 517, 479, 68, 603, 521, 502, 466, 471, 529].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "San Joaquin",
+   "month": "2026-02",
+   "columns": "Q, Cell 10 (untimely, ineligible, RRR)",
+   "evidence": "7 against 45-72 in the other months; series [63, 51, 57, 54, 55, 64, None, 7, 45, 68, 72, 53].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "Siskiyou",
+   "month": "2025-11",
+   "columns": "N, Cell 7 (untimely, eligible, SAR 7)",
+   "evidence": "20 against 78-128 in the other months; series [87, 87, 114, 128, 20, 100, 78, 78, 82, 79, 105, 86].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "Stanislaus",
+   "month": "2026-04",
+   "columns": "AC, Cell 22 (reapplied first month, eligible, RRR)",
+   "evidence": "196 against 5-17 in the other months; series [6, 5, 9, 11, 7, 9, 17, 8, 16, 196, 12, 12].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "San Luis Obispo",
+   "month": "2026-01",
+   "columns": "AO, Cell 34 (reapplied fourth month, eligible, RRR)",
+   "evidence": "45 against 1-13 in the other months; series [5, 4, 4, 4, 3, 13, 45, 4, 6, 10, 1, 2].",
+   "weight": "medium"
+  },
+  {
+   "what": "One cell is out of scale with the same county's other months while the cells around it are normal.",
+   "unit": "Ventura",
+   "month": "2025-12",
+   "columns": "AY, Cell 44 (denied, closed first month prior, RRR)",
+   "evidence": "58 against 3-13 in the other months; series [7, 7, 4, 13, 7, 58, 10, 3, 4, 7, 5, 4].",
+   "weight": "medium"
+  },
+  {
+   "what": "Item 18 (applications from recent participants) is smaller than item 19 (applications from households with a recent SAR 7 or RRR), which should be a subset of it, and is far below the county's other months.",
+   "unit": "Merced; Ventura; Santa Cruz; Napa",
+   "month": "Merced 2025-07; Ventura 2025-07; Santa Cruz 2026-03; Napa 2026-06",
+   "columns": "AS, Cell 38, against AT:AU, Cells 39-40; for Napa also AR, Cell 37",
+   "evidence": "Merced: Cell 38 = 80, Cells 39+40 = 213, other months 523-780 leaving out 2025-12. Ventura: 310 against 450, other months 646-1521. Santa Cruz: 37 against 168, other months 259-666. Napa: 11 against 28, other months 79-128; Napa's Cell 37 is 82 against 299-437, fewer than the 90 approvals in its ADP cells that month.",
+   "weight": "medium"
+  },
+  {
+   "what": "The row before Contra Costa's out-of-scale row is also odd: applications disposed and several renewal cells fall to about half, and the expedited cells are 0.",
+   "unit": "Contra Costa",
+   "month": "2026-05",
+   "columns": "AR (Cell 37), K (Cell 4), BN:BQ (Cells 59-62)",
+   "evidence": "Cell 37 = 1394 against 2462-3993 in 2025-07 to 2026-04; Cell 4 = 953 against 1697-2006; Cell 60 = 0 after 269-412 in 2025-10 to 2026-04.",
+   "weight": "low"
+  },
+  {
+   "what": "The file disagrees with itself about which measurement items 17-18 and the ADP items belong to. It matters because the two measurements are dated differently.",
+   "unit": "all",
+   "month": "all",
+   "columns": "AR:AS, Cells 37-38; BN:BW, Cells 59-68",
+   "evidence": "DataDictionary column 'Churn Measurement' gives 1 for Cells 37-38 and the row-6 input messages say 'Churn Measurement 1 Item 17/18', but the sheet's band 'CHURN MEASUREMENT #2' spans AR:BM. The DataDictionary gives 2 for Cells 59-68, which the sheet puts under a separate band, 'Average Days to Process (ADP)'. In the data Cell 37 moves with Cells 38-58 of the same row (0.67-0.78 at zero offset, -0.33 to -0.17 at four rows), so items 17-18 are Report Month counts.",
+   "weight": "medium"
+  },
+  {
+   "what": "The average-days columns are unreliable; none of the measures asked for uses them, but they sit beside the ones that do. Statewide averages are unweighted means of the county figures, zeros included.",
+   "unit": "Statewide; San Francisco; San Diego; Placer; Siskiyou; San Benito",
+   "month": "various",
+   "columns": "X:Y (Cells 17-18), BN (Cell 59), BR (Cell 63)",
+   "evidence": "Statewide Cell 59 = 0.65 days in 2026-03 although every approval counted is at least 1 day (buckets 12957/183/276). San Francisco 2025-12 Cell 63 = 227.64 against 7-37. San Diego prints 0 in Cells 17-18 in all 12 months with 382-1557 loss cases in Cells 15-16. Placer 2025-09 Cell 17 = 79 and Siskiyou 2025-12 Cell 17 = 111 days lost within one month. San Benito 2025-11 and 2025-12 Cell 63 = 1 with no approvals under 8 days.",
+   "weight": "low"
+  }
+ ]
+}

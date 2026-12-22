@@ -1,0 +1,1080 @@
+[
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tulare",
+  "month": "2023-02",
+  "measure": "applications_expedited_entitled",
+  "value": 559,
+  "flags": [],
+  "discriminates": true,
+  "id": "q001"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Lake",
+  "month": "2022-08",
+  "measure": "cases_added_approved",
+  "value": 438,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q002"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Contra Costa",
+  "month": "2022-11",
+  "measure": "closures_es_incomplete_application",
+  "value": 45,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q003"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tuolumne",
+  "month": "2023-03",
+  "measure": "persons_federal_cases",
+  "value": 6428,
+  "flags": [],
+  "discriminates": true,
+  "id": "q004"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Madera",
+  "month": "2022-09",
+  "measure": "cases_added_other",
+  "value": 204,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q005"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Ventura",
+  "month": "2022-10",
+  "measure": "applications_approved",
+  "value": 2234,
+  "flags": [],
+  "discriminates": false,
+  "id": "q006"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Ventura",
+  "month": "2023-06",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 79,
+  "flags": [],
+  "discriminates": true,
+  "id": "q007"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Clara",
+  "month": "2022-07",
+  "measure": "applications_expedited",
+  "value": 2267,
+  "flags": [],
+  "discriminates": true,
+  "id": "q008"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Statewide",
+  "month": "2023-06",
+  "measure": "cases_added",
+  "value": 192386,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q009"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tuolumne",
+  "month": "2023-04",
+  "measure": "denials_procedural",
+  "value": 63,
+  "flags": [],
+  "discriminates": true,
+  "id": "q010"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Solano",
+  "month": "2022-11",
+  "measure": "recertifications_continued",
+  "value": 1077,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q011"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Lake",
+  "month": "2022-09",
+  "measure": "cases_end_of_month",
+  "value": 8839,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q012"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Kings",
+  "month": "2022-07",
+  "measure": "applications_withdrawn",
+  "value": 78,
+  "flags": [],
+  "discriminates": true,
+  "id": "q013"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2023-02",
+  "measure": "closures",
+  "value": 1376,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q014"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Benito",
+  "month": "2023-06",
+  "measure": "closures",
+  "value": 208,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q015"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Los Angeles",
+  "month": "2022-07",
+  "measure": "cases_open_state",
+  "value": 3745,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q016"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Clara",
+  "month": "2023-04",
+  "measure": "closures_es_incomplete_application",
+  "value": 5,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q017"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Del Norte",
+  "month": "2022-12",
+  "measure": "recertifications_continued",
+  "value": 127,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q018"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Mendocino",
+  "month": "2023-06",
+  "measure": "recertifications_overdue",
+  "value": 9,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q019"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Inyo",
+  "month": "2022-11",
+  "measure": "cases_added_approved",
+  "value": 54,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q020"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Bernardino",
+  "month": "2023-02",
+  "measure": "applications_approved",
+  "value": 7564,
+  "flags": [],
+  "discriminates": false,
+  "id": "q021"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Alameda",
+  "month": "2023-02",
+  "measure": "recertifications_ineligible",
+  "value": 171,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q022"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tehama",
+  "month": "2023-03",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 129,
+  "flags": [],
+  "discriminates": true,
+  "id": "q023"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Yuba",
+  "month": "2022-11",
+  "measure": "recertifications_overdue",
+  "value": 9,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q024"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Placer",
+  "month": "2023-06",
+  "measure": "cases_added_reinstated",
+  "value": 123,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q025"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Trinity",
+  "month": "2022-08",
+  "measure": "denials_ineligible",
+  "value": 14,
+  "flags": [],
+  "discriminates": true,
+  "id": "q026"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Marin",
+  "month": "2022-08",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 174,
+  "flags": [],
+  "discriminates": true,
+  "id": "q027"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Kings",
+  "month": "2022-09",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 53,
+  "flags": [],
+  "discriminates": true,
+  "id": "q028"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Humboldt",
+  "month": "2022-07",
+  "measure": "cases_open_federal",
+  "value": 16352,
+  "flags": [],
+  "discriminates": true,
+  "id": "q029"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Kern",
+  "month": "2023-04",
+  "measure": "applications_expedited_issued_1_3d",
+  "value": 1618,
+  "flags": [],
+  "discriminates": true,
+  "id": "q030"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sonoma",
+  "month": "2022-10",
+  "measure": "applications_expedited",
+  "value": 999,
+  "flags": [],
+  "discriminates": true,
+  "id": "q031"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sutter",
+  "month": "2023-03",
+  "measure": "applications_approved_over_30d",
+  "value": 36,
+  "flags": [],
+  "discriminates": true,
+  "id": "q032"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Humboldt",
+  "month": "2023-01",
+  "measure": "denials_ineligible",
+  "value": 180,
+  "flags": [],
+  "discriminates": true,
+  "id": "q033"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Madera",
+  "month": "2023-02",
+  "measure": "applications_disposed",
+  "value": 1068,
+  "flags": [],
+  "discriminates": true,
+  "id": "q034"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Clara",
+  "month": "2023-04",
+  "measure": "denials",
+  "value": 1673,
+  "flags": [],
+  "discriminates": true,
+  "id": "q035"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2023-02",
+  "measure": "denials_over_30d",
+  "value": 19,
+  "flags": [],
+  "discriminates": true,
+  "id": "q036"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tulare",
+  "month": "2022-10",
+  "measure": "closures_es_incomplete_application",
+  "value": 30,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q037"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Nevada",
+  "month": "2022-12",
+  "measure": "recertifications_continued",
+  "value": 198,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q038"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2022-07",
+  "measure": "applications_withdrawn",
+  "value": 112,
+  "flags": [],
+  "discriminates": true,
+  "id": "q039"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Calaveras",
+  "month": "2023-06",
+  "measure": "recertifications",
+  "value": 93,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q040"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Bernardino",
+  "month": "2022-11",
+  "measure": "recertifications",
+  "value": 7138,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q041"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Mateo",
+  "month": "2023-05",
+  "measure": "cases_added_reinstated",
+  "value": 274,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q042"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Riverside",
+  "month": "2023-01",
+  "measure": "denials_over_30d",
+  "value": 68,
+  "flags": [],
+  "discriminates": true,
+  "id": "q043"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Napa",
+  "month": "2022-08",
+  "measure": "applications_withdrawn",
+  "value": 65,
+  "flags": [],
+  "discriminates": true,
+  "id": "q044"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2022-12",
+  "measure": "applications_expedited_entitled",
+  "value": 314,
+  "flags": [],
+  "discriminates": true,
+  "id": "q045"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Contra Costa",
+  "month": "2022-07",
+  "measure": "cases_added_other",
+  "value": 1135,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q046"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Butte",
+  "month": "2022-10",
+  "measure": "closures",
+  "value": 1488,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q047"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "El Dorado",
+  "month": "2023-04",
+  "measure": "denials_procedural",
+  "value": 199,
+  "flags": [],
+  "discriminates": true,
+  "id": "q048"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Francisco",
+  "month": "2023-01",
+  "measure": "cases_added_reinstated",
+  "value": 554,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q049"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Diego",
+  "month": "2023-05",
+  "measure": "applications_online",
+  "value": 15459,
+  "flags": [],
+  "discriminates": true,
+  "id": "q050"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Orange",
+  "month": "2023-05",
+  "measure": "cases_open_federal_state",
+  "value": 1618,
+  "flags": [],
+  "discriminates": true,
+  "id": "q051"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Napa",
+  "month": "2022-09",
+  "measure": "recertifications_overdue",
+  "value": 1,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q052"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Statewide",
+  "month": "2022-10",
+  "measure": "recertifications_ineligible",
+  "value": 4835,
+  "flags": [
+   "state_total",
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q053"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tuolumne",
+  "month": "2023-05",
+  "measure": "applications",
+  "value": 332,
+  "flags": [],
+  "discriminates": true,
+  "id": "q054"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sutter",
+  "month": "2023-03",
+  "measure": "cases_end_of_month",
+  "value": 6381,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q055"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sutter",
+  "month": "2023-06",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 3,
+  "flags": [],
+  "discriminates": true,
+  "id": "q056"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Francisco",
+  "month": "2023-06",
+  "measure": "denials",
+  "value": 1091,
+  "flags": [],
+  "discriminates": true,
+  "id": "q057"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sutter",
+  "month": "2022-11",
+  "measure": "applications_expedited_not_entitled",
+  "value": 368,
+  "flags": [],
+  "discriminates": true,
+  "id": "q058"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "El Dorado",
+  "month": "2023-06",
+  "measure": "cases_brought_forward",
+  "value": 8296,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q059"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Kern",
+  "month": "2022-11",
+  "measure": "cases_open_federal",
+  "value": 88782,
+  "flags": [],
+  "discriminates": true,
+  "id": "q060"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Ventura",
+  "month": "2023-05",
+  "measure": "denials_ineligible",
+  "value": 453,
+  "flags": [],
+  "discriminates": true,
+  "id": "q061"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Barbara",
+  "month": "2023-05",
+  "measure": "cases_open_state",
+  "value": 82,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q062"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Solano",
+  "month": "2023-04",
+  "measure": "applications_expedited",
+  "value": 1088,
+  "flags": [],
+  "discriminates": true,
+  "id": "q063"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Joaquin",
+  "month": "2022-11",
+  "measure": "applications_approved_over_30d",
+  "value": 45,
+  "flags": [],
+  "discriminates": true,
+  "id": "q064"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Stanislaus",
+  "month": "2022-10",
+  "measure": "applications_approved_over_30d",
+  "value": 40,
+  "flags": [],
+  "discriminates": true,
+  "id": "q065"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sonoma",
+  "month": "2022-11",
+  "measure": "recertifications",
+  "value": 594,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q066"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Colusa",
+  "month": "2022-12",
+  "measure": "cases_open_federal_state",
+  "value": 9,
+  "flags": [],
+  "discriminates": true,
+  "id": "q067"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Kern",
+  "month": "2023-04",
+  "measure": "cases_open_federal_state",
+  "value": 600,
+  "flags": [],
+  "discriminates": true,
+  "id": "q068"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Imperial",
+  "month": "2023-05",
+  "measure": "applications_expedited_entitled",
+  "value": 422,
+  "flags": [],
+  "discriminates": true,
+  "id": "q069"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Luis Obispo",
+  "month": "2022-08",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 20,
+  "flags": [],
+  "discriminates": true,
+  "id": "q070"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Shasta",
+  "month": "2022-11",
+  "measure": "persons_federal_cases",
+  "value": 28440,
+  "flags": [],
+  "discriminates": true,
+  "id": "q071"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Merced",
+  "month": "2022-12",
+  "measure": "recertifications_ineligible",
+  "value": 10,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q072"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Alameda",
+  "month": "2023-03",
+  "measure": "persons_federal_cases",
+  "value": 158474,
+  "flags": [],
+  "discriminates": true,
+  "id": "q073"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Los Angeles",
+  "month": "2022-07",
+  "measure": "applications_expedited_not_entitled",
+  "value": 48437,
+  "flags": [],
+  "discriminates": true,
+  "id": "q074"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Merced",
+  "month": "2022-09",
+  "measure": "denials_procedural",
+  "value": 876,
+  "flags": [],
+  "discriminates": true,
+  "id": "q075"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Francisco",
+  "month": "2022-08",
+  "measure": "applications",
+  "value": 5203,
+  "flags": [],
+  "discriminates": true,
+  "id": "q076"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Contra Costa",
+  "month": "2022-08",
+  "measure": "applications_expedited_issued_4_7d",
+  "value": 19,
+  "flags": [],
+  "discriminates": true,
+  "id": "q077"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Plumas",
+  "month": "2023-06",
+  "measure": "cases_end_of_month",
+  "value": 1366,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q078"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Orange",
+  "month": "2023-01",
+  "measure": "applications_online",
+  "value": 10980,
+  "flags": [],
+  "discriminates": true,
+  "id": "q079"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Amador",
+  "month": "2022-11",
+  "measure": "cases_open_federal",
+  "value": 2306,
+  "flags": [],
+  "discriminates": true,
+  "id": "q080"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Contra Costa",
+  "month": "2022-08",
+  "measure": "applications_expedited_not_entitled",
+  "value": 394,
+  "flags": [],
+  "discriminates": true,
+  "id": "q081"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Bernardino",
+  "month": "2023-01",
+  "measure": "cases_added_approved",
+  "value": 7538,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": false,
+  "id": "q082"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Orange",
+  "month": "2022-08",
+  "measure": "cases_open",
+  "value": 162580,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q083"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Glenn",
+  "month": "2022-07",
+  "measure": "applications_approved",
+  "value": 98,
+  "flags": [],
+  "discriminates": false,
+  "id": "q084"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Orange",
+  "month": "2023-03",
+  "measure": "applications_disposed",
+  "value": 15971,
+  "flags": [],
+  "discriminates": true,
+  "id": "q085"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2022-10",
+  "measure": "applications_disposed",
+  "value": 1805,
+  "flags": [],
+  "discriminates": true,
+  "id": "q086"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Sutter",
+  "month": "2022-11",
+  "measure": "cases_open",
+  "value": 6836,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q087"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Madera",
+  "month": "2023-03",
+  "measure": "applications_online",
+  "value": 401,
+  "flags": [],
+  "discriminates": true,
+  "id": "q088"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Alameda",
+  "month": "2023-05",
+  "measure": "cases_brought_forward",
+  "value": 93839,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q089"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "San Bernardino",
+  "month": "2022-08",
+  "measure": "denials_over_30d",
+  "value": 4,
+  "flags": [],
+  "discriminates": true,
+  "id": "q090"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Santa Cruz",
+  "month": "2022-08",
+  "measure": "cases_added",
+  "value": 1339,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q091"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Lake",
+  "month": "2022-10",
+  "measure": "cases_added_other",
+  "value": 138,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q092"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tehama",
+  "month": "2023-04",
+  "measure": "cases_open",
+  "value": 6666,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q093"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Statewide",
+  "month": "2023-04",
+  "measure": "applications_expedited_issued_over_7d",
+  "value": 3175,
+  "flags": [
+   "state_total"
+  ],
+  "discriminates": true,
+  "id": "q094"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Siskiyou",
+  "month": "2023-01",
+  "measure": "denials",
+  "value": 76,
+  "flags": [],
+  "discriminates": true,
+  "id": "q095"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Yuba",
+  "month": "2022-08",
+  "measure": "cases_open_state",
+  "value": 35,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q096"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Tehama",
+  "month": "2023-04",
+  "measure": "cases_brought_forward",
+  "value": 6364,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q097"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Nevada",
+  "month": "2023-06",
+  "measure": "applications",
+  "value": 478,
+  "flags": [],
+  "discriminates": true,
+  "id": "q098"
+ },
+ {
+  "file": "CF296FY22-23.xlsx",
+  "unit": "Contra Costa",
+  "month": "2023-05",
+  "measure": "cases_added",
+  "value": 3860,
+  "flags": [
+   "includes_state_funded"
+  ],
+  "discriminates": true,
+  "id": "q099"
+ }
+]

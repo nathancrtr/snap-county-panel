@@ -1,0 +1,919 @@
+{
+ "readings": [
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications",
+   "where": "Sheet 'Data_External', column H, cell number '1' (row 5): \"1. Applications received during the month\" (single column, no PACF/NACF split)",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. Single column, no PACF/NACF split. Data caveat: Madera 2023-01 is about 11 times its other months (see concerns)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_online",
+   "where": "Sheet 'Data_External', column I, cell number '2' (row 5): \"1A. Online applications received during the month\" (single column, no PACF/NACF split)",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. Single column, no PACF/NACF split."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_disposed",
+   "where": "Sheet 'Data_External', column J, cell number '3' (row 5): \"2. Applications disposed of during the month\" (single column, no PACF/NACF split)",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded: in all 708 rows cell 3 equals 2A approved (cell 4) + 2B denied (cell 10) + 2C withdrawn (cell 22)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_approved",
+   "where": "Sheet 'Data_External', column K, cell number '4' (row 5): \"2A. Applications approved\" (single column, no PACF/NACF split)",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. Cell 61 (5A 'Applications Approved' Total, column BP) carries the identical number in all 708 rows."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_approved_over_30d",
+   "where": "Sheet 'Data_External', column N, cell number '7' (row 5): \"2A.1) Applications approved in over 30 days (CWD caused)\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits: the column heading carries '(CWD caused)', i.e. county-caused. The DataDictionary sheet drops those words ('2A.1) Applications approved in over 30 days'). PACF (cell 5) and NACF (cell 6) are the parts; Total (cell 7) is their sum in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials",
+   "where": "Sheet 'Data_External', column Q, cell number '10' (row 5): \"2B. Applications denied\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits. The DataDictionary calls it '2B. Applications denied (Item 2B1 plus Item 2B2)' and that sum holds in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_ineligible",
+   "where": "Sheet 'Data_External', column T, cell number '13' (row 5): \"2B.1) Applications denied because determined ineligible\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded (the source's own category)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_procedural",
+   "where": "Sheet 'Data_External', column W, cell number '16' (row 5): \"2B.2) Applications denied for procedural reasons\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "denials_over_30d",
+   "where": "Sheet 'Data_External', column Z, cell number '19' (row 5): \"2B.C) Applications denied in over 30 days (CWD caused)\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits: heading carries '(CWD caused)'. The column heading is mis-numbered '2B.C)'; the DataDictionary calls the same cells (17-19) '2B.3) Applications denied in over 30 days' and omits '(CWD caused)'."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_withdrawn",
+   "where": "Sheet 'Data_External', column AC, cell number '22' (row 5): \"2C. Applications withdrawn\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 2, 'Applications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited",
+   "where": "Sheet 'Data_External', column AF, cell number '25' (row 5): \"3. Of the applications disposed of during the month in Item 2, applications processed under ES\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits the definition's California wording (of those disposed of). Data caveat: in 496 of 696 county-months this cell equals Item 2 exactly, i.e. every disposed application is counted as processed under ES, and eight counties switch to that mid-year (see concerns), so it is not a count of expedited cases in most rows."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_entitled",
+   "where": "Sheet 'Data_External', column AI, cell number '28' (row 5): \"3A. Found entitled to ES\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 3, 'Of the applications disposed of during the month in Item 2, applications processed under ES'.",
+   "fit": "exact",
+   "why": "Fits as worded. 3A + 3B = Item 3 in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_1_3d",
+   "where": "Sheet 'Data_External', column AL, cell number '31' (row 5): \"3A.1) Benefits issued in 1-3 days\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 3, 'Of the applications disposed of during the month in Item 2, applications processed under ES'.",
+   "fit": "exact",
+   "why": "Fits as worded; a breakdown of 3A (3A.1 + 3A.2 + 3A.3 = 3A in every row)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_4_7d",
+   "where": "Sheet 'Data_External', column AO, cell number '34' (row 5): \"3A.2) Benefits issued in 4-7 days\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 3, 'Of the applications disposed of during the month in Item 2, applications processed under ES'.",
+   "fit": "exact",
+   "why": "Fits as worded; a breakdown of 3A."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_issued_over_7d",
+   "where": "Sheet 'Data_External', column AR, cell number '37' (row 5): \"3A.3) Benefits issued in over 7 days\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 3, 'Of the applications disposed of during the month in Item 2, applications processed under ES'.",
+   "fit": "exact",
+   "why": "Fits as worded; a breakdown of 3A."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "applications_expedited_not_entitled",
+   "where": "Sheet 'Data_External', column AU, cell number '40' (row 5): \"3B. Found not entitled to ES\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 3, 'Of the applications disposed of during the month in Item 2, applications processed under ES'.",
+   "fit": "exact",
+   "why": "Fits as worded. Where Item 3 equals Item 2 this is simply every disposed application not found entitled."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_brought_forward",
+   "where": "Sheet 'Data_External', column AX, cell number '43' (row 5): \"4. Cases brought forward at the beginning of the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'at the beginning of the month', so the start-of-month count for month M is Item 4 on month M's own row (not the prior row's Item 8).",
+   "fit": "exact",
+   "why": "Fits as worded. Item 4 = 4A ('Item 8 from last month's report, as reported to CDSS', cell 46) + 4B ('Adjustment', cell 49); cell 46 is the unadjusted alternative and differs from cell 43 wherever 4B is non-zero."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added",
+   "where": "Sheet 'Data_External', column BG, cell number '52' (row 5): \"5. Cases added during the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. It is the sum 5A + 5B + 5C + 5D + 5E in every row; 5B (change of status between PACF and NACF) nets to zero in the Total except Colusa 2023-02 and Lassen 2023-03."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_approved",
+   "where": "Sheet 'Data_External', column BP, cell number '61' (row 5): \"5A. Applications Approved\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 5, 'Cases added during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. Equals Item 2A (cell 4) in every row. The six Federal / Fed-State / State columns to its left (cells 53-58) are its parts."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_reinstated",
+   "where": "Sheet 'Data_External', column BY, cell number '70' (row 5): \"5D. Cases with eligibility reinstated and benefits pro-rated during the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_added_other",
+   "where": "Sheet 'Data_External', column CB, cell number '73' (row 5): \"5E. Other Approvals\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 5, 'Cases added during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. It is not 'all other additions': 5B status changes and 5C inter-county transfers are separate columns."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open",
+   "where": "Sheet 'Data_External', column CE, cell number '76' (row 5): \"6. Total cases open during the month (Certified eligible to participate during the month)\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded: Item 6 = Item 4 + Item 5 in every row except Yolo 2022-11 and 2022-12 (and the Statewide rows that include them); also equals 6A + 6B + 6C in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_federal",
+   "where": "Sheet 'Data_External', column CH, cell number '79' (row 5): \"6A. Pure federal cases\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 6, 'Total cases open during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded ('pure' = wholly federal)."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "persons_federal_cases",
+   "where": "Sheet 'Data_External', column CI, cell number '80' (row 5): \"6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases\", sub-column \"Federal Persons\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 6, 'Total cases open during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. It is a count of persons, a single column with no PACF/NACF split."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_federal_state",
+   "where": "Sheet 'Data_External', column CN, cell number '85' (row 5): \"6B. Federal/State combined cases\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 6, 'Total cases open during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. Under the same '6B' heading the first two columns (CJ, CK: 'State Persons: Single', 'State Persons: Families') are persons, not cases; the case count is Total (C), column CN."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_open_state",
+   "where": "Sheet 'Data_External', column CS, cell number '90' (row 5): \"6C. Pure state cases\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 6, 'Total cases open during the month'.",
+   "fit": "exact",
+   "why": "Fits: 'Pure state cases'. The file does not use the name CFAP. Under the same '6C' heading columns CO and CP are state persons, not cases; the case count is Total (C), column CS."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "closures",
+   "where": "Sheet 'Data_External', column CV, cell number '93' (row 5): \"7. Cases discontinued during the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "closures_es_incomplete_application",
+   "where": "Sheet 'Data_External', column CY, cell number '96' (row 5): \"7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 7, 'Cases discontinued during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded (the source's own category; the heading says 'Households' where the parent Item 7 says 'Cases')."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "cases_end_of_month",
+   "where": "Sheet 'Data_External', column DB, cell number '99' (row 5): \"8. Cases brought forward at the end of the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'at the end of the month', so the end-of-month count for month M is Item 8 on month M's own row.",
+   "fit": "exact",
+   "why": "Fits as worded: Item 8 = Item 6 - Item 7 in every row. 'Carried into the next' holds only before adjustment: next month's 4A repeats it, but next month's Item 4 differs by the 4B adjustment in 218 of 638 county-month steps."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications",
+   "where": "Sheet 'Data_External', column DE, cell number '102' (row 5): \"9. Recertifications disposed of during the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded: Item 9 = 9A + 9B in every row."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_continued",
+   "where": "Sheet 'Data_External', column DN, cell number '111' (row 5): \"9A. Determined continuing eligible\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 9, 'Recertifications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. The six Federal / Fed-State / State columns (cells 103-108) are its parts."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_ineligible",
+   "where": "Sheet 'Data_External', column DW, cell number '120' (row 5): \"9B. Determined ineligible\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item is a breakdown of Item 9, 'Recertifications disposed of during the month'.",
+   "fit": "exact",
+   "why": "Fits as worded. The six Federal / Fed-State / State columns (cells 112-117) are its parts."
+  },
+  {
+   "file": "CF296FY22-23.xlsx",
+   "measure": "recertifications_overdue",
+   "where": "Sheet 'Data_External', column DZ, cell number '123' (row 5): \"10. Overdue recertifications (CWD caused) during the month\", sub-column \"Total (C)\"",
+   "month_rule": "No lag: the question month is the row's 'Report Month'. Sheet Data_External has one row per county (or 'Statewide') per month; column A 'Date' and column G 'Report Month' hold the same first-of-month date in all 708 rows (Jul 2022 to Jun 2023, SFY '2022-23'), and the Release Summary lists the same twelve under 'REPORT MONTH'. The item reads 'during the month'.",
+   "fit": "exact",
+   "why": "Fits: heading carries '(CWD caused)', i.e. county-caused; the DataDictionary omits those words."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 559,
+   "where": "Sheet 'Data_External', cell AI473: row 473 (Tulare, Report Month Feb 2023), column AI = cell number 28, \"3A. Found entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q002",
+   "value": 438,
+   "where": "Sheet 'Data_External', cell BP82: row 82 (Lake, Report Month Aug 2022), column BP = cell number 61, \"5A. Applications Approved\" Total (C)"
+  },
+  {
+   "id": "q003",
+   "value": 45,
+   "where": "Sheet 'Data_External', cell CY249: row 249 (Contra Costa, Report Month Nov 2022), column CY = cell number 96, \"7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)\" Total (C)"
+  },
+  {
+   "id": "q004",
+   "value": 6428,
+   "where": "Sheet 'Data_External', cell CI533: row 533 (Tuolumne, Report Month Mar 2023), column CI = cell number 80, \"6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases\" Federal Persons"
+  },
+  {
+   "id": "q005",
+   "value": 204,
+   "where": "Sheet 'Data_External', cell CB144: row 144 (Madera, Report Month Sep 2022), column CB = cell number 73, \"5E. Other Approvals\" Total (C)"
+  },
+  {
+   "id": "q006",
+   "value": 2234,
+   "where": "Sheet 'Data_External', cell K239: row 239 (Ventura, Report Month Oct 2022), column K = cell number 4, \"2A. Applications approved\""
+  },
+  {
+   "id": "q007",
+   "value": 79,
+   "where": "Sheet 'Data_External', cell AR711: row 711 (Ventura, Report Month Jun 2023), column AR = cell number 37, \"3A.3) Benefits issued in over 7 days\" Total (C)"
+  },
+  {
+   "id": "q008",
+   "value": 2267,
+   "where": "Sheet 'Data_External', cell AF49: row 49 (Santa Clara, Report Month Jul 2022), column AF = cell number 25, \"3. Of the applications disposed of during the month in Item 2, applications processed under ES\" Total (C)"
+  },
+  {
+   "id": "q009",
+   "value": 192386,
+   "where": "Sheet 'Data_External', cell BG655: row 655 (Statewide, Report Month Jun 2023), column BG = cell number 52, \"5. Cases added during the month\" Total (C)"
+  },
+  {
+   "id": "q010",
+   "value": 63,
+   "where": "Sheet 'Data_External', cell W592: row 592 (Tuolumne, Report Month Apr 2023), column W = cell number 16, \"2B.2) Applications denied for procedural reasons\" Total (C)"
+  },
+  {
+   "id": "q011",
+   "value": 1077,
+   "where": "Sheet 'Data_External', cell DN290: row 290 (Solano, Report Month Nov 2022), column DN = cell number 111, \"9A. Determined continuing eligible\" Total (C)"
+  },
+  {
+   "id": "q012",
+   "value": 8839,
+   "where": "Sheet 'Data_External', cell DB141: row 141 (Lake, Report Month Sep 2022), column DB = cell number 99, \"8. Cases brought forward at the end of the month\" Total (C)"
+  },
+  {
+   "id": "q013",
+   "value": 78,
+   "where": "Sheet 'Data_External', cell AC22: row 22 (Kings, Report Month Jul 2022), column AC = cell number 22, \"2C. Applications withdrawn\" Total (C)"
+  },
+  {
+   "id": "q014",
+   "value": 1376,
+   "where": "Sheet 'Data_External', cell CV463: row 463 (Santa Cruz, Report Month Feb 2023), column CV = cell number 93, \"7. Cases discontinued during the month\" Total (C)"
+  },
+  {
+   "id": "q015",
+   "value": 208,
+   "where": "Sheet 'Data_External', cell CV690: row 690 (San Benito, Report Month Jun 2023), column CV = cell number 93, \"7. Cases discontinued during the month\" Total (C)"
+  },
+  {
+   "id": "q016",
+   "value": 3745,
+   "where": "Sheet 'Data_External', cell CS25: row 25 (Los Angeles, Report Month Jul 2022), column CS = cell number 90, \"6C. Pure state cases\" Total (C)"
+  },
+  {
+   "id": "q017",
+   "value": 5,
+   "where": "Sheet 'Data_External', cell CY580: row 580 (Santa Clara, Report Month Apr 2023), column CY = cell number 96, \"7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)\" Total (C)"
+  },
+  {
+   "id": "q018",
+   "value": 127,
+   "where": "Sheet 'Data_External', cell DN309: row 309 (Del Norte, Report Month Dec 2022), column DN = cell number 111, \"9A. Determined continuing eligible\" Total (C)"
+  },
+  {
+   "id": "q019",
+   "value": 9,
+   "where": "Sheet 'Data_External', cell DZ678: row 678 (Mendocino, Report Month Jun 2023), column DZ = cell number 123, \"10. Overdue recertifications (CWD caused) during the month\" Total (C)"
+  },
+  {
+   "id": "q020",
+   "value": 54,
+   "where": "Sheet 'Data_External', cell BP256: row 256 (Inyo, Report Month Nov 2022), column BP = cell number 61, \"5A. Applications Approved\" Total (C)"
+  },
+  {
+   "id": "q021",
+   "value": 7564,
+   "where": "Sheet 'Data_External', cell K455: row 455 (San Bernardino, Report Month Feb 2023), column K = cell number 4, \"2A. Applications approved\""
+  },
+  {
+   "id": "q022",
+   "value": 171,
+   "where": "Sheet 'Data_External', cell DW420: row 420 (Alameda, Report Month Feb 2023), column DW = cell number 120, \"9B. Determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q023",
+   "value": 129,
+   "where": "Sheet 'Data_External', cell AL530: row 530 (Tehama, Report Month Mar 2023), column AL = cell number 31, \"3A.1) Benefits issued in 1-3 days\" Total (C)"
+  },
+  {
+   "id": "q024",
+   "value": 9,
+   "where": "Sheet 'Data_External', cell DZ300: row 300 (Yuba, Report Month Nov 2022), column DZ = cell number 123, \"10. Overdue recertifications (CWD caused) during the month\" Total (C)"
+  },
+  {
+   "id": "q025",
+   "value": 123,
+   "where": "Sheet 'Data_External', cell BY686: row 686 (Placer, Report Month Jun 2023), column BY = cell number 70, \"5D. Cases with eligibility reinstated and benefits pro-rated during the month\" Total (C)"
+  },
+  {
+   "id": "q026",
+   "value": 14,
+   "where": "Sheet 'Data_External', cell T118: row 118 (Trinity, Report Month Aug 2022), column T = cell number 13, \"2B.1) Applications denied because determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q027",
+   "value": 174,
+   "where": "Sheet 'Data_External', cell AL86: row 86 (Marin, Report Month Aug 2022), column AL = cell number 31, \"3A.1) Benefits issued in 1-3 days\" Total (C)"
+  },
+  {
+   "id": "q028",
+   "value": 53,
+   "where": "Sheet 'Data_External', cell AR140: row 140 (Kings, Report Month Sep 2022), column AR = cell number 37, \"3A.3) Benefits issued in over 7 days\" Total (C)"
+  },
+  {
+   "id": "q029",
+   "value": 16352,
+   "where": "Sheet 'Data_External', cell CH18: row 18 (Humboldt, Report Month Jul 2022), column CH = cell number 79, \"6A. Pure federal cases\" Total (C)"
+  },
+  {
+   "id": "q030",
+   "value": 1618,
+   "where": "Sheet 'Data_External', cell AL552: row 552 (Kern, Report Month Apr 2023), column AL = cell number 31, \"3A.1) Benefits issued in 1-3 days\" Total (C)"
+  },
+  {
+   "id": "q031",
+   "value": 999,
+   "where": "Sheet 'Data_External', cell AF232: row 232 (Sonoma, Report Month Oct 2022), column AF = cell number 25, \"3. Of the applications disposed of during the month in Item 2, applications processed under ES\" Total (C)"
+  },
+  {
+   "id": "q032",
+   "value": 36,
+   "where": "Sheet 'Data_External', cell N529: row 529 (Sutter, Report Month Mar 2023), column N = cell number 7, \"2A.1) Applications approved in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q033",
+   "value": 180,
+   "where": "Sheet 'Data_External', cell T372: row 372 (Humboldt, Report Month Jan 2023), column T = cell number 13, \"2B.1) Applications denied because determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q034",
+   "value": 1068,
+   "where": "Sheet 'Data_External', cell J439: row 439 (Madera, Report Month Feb 2023), column J = cell number 3, \"2. Applications disposed of during the month\""
+  },
+  {
+   "id": "q035",
+   "value": 1673,
+   "where": "Sheet 'Data_External', cell Q580: row 580 (Santa Clara, Report Month Apr 2023), column Q = cell number 10, \"2B. Applications denied\" Total (C)"
+  },
+  {
+   "id": "q036",
+   "value": 19,
+   "where": "Sheet 'Data_External', cell Z463: row 463 (Santa Cruz, Report Month Feb 2023), column Z = cell number 19, \"2B.C) Applications denied in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q037",
+   "value": 30,
+   "where": "Sheet 'Data_External', cell CY237: row 237 (Tulare, Report Month Oct 2022), column CY = cell number 96, \"7A. Households discontinued due to recipient failure to complete application process for ongoing benefits (ES only)\" Total (C)"
+  },
+  {
+   "id": "q038",
+   "value": 198,
+   "where": "Sheet 'Data_External', cell DN330: row 330 (Nevada, Report Month Dec 2022), column DN = cell number 111, \"9A. Determined continuing eligible\" Total (C)"
+  },
+  {
+   "id": "q039",
+   "value": 112,
+   "where": "Sheet 'Data_External', cell AC46: row 46 (San Luis Obispo, Report Month Jul 2022), column AC = cell number 22, \"2C. Applications withdrawn\" Total (C)"
+  },
+  {
+   "id": "q040",
+   "value": 93,
+   "where": "Sheet 'Data_External', cell DE660: row 660 (Calaveras, Report Month Jun 2023), column DE = cell number 102, \"9. Recertifications disposed of during the month\" Total (C)"
+  },
+  {
+   "id": "q041",
+   "value": 7138,
+   "where": "Sheet 'Data_External', cell DE278: row 278 (San Bernardino, Report Month Nov 2022), column DE = cell number 102, \"9. Recertifications disposed of during the month\" Total (C)"
+  },
+  {
+   "id": "q042",
+   "value": 274,
+   "where": "Sheet 'Data_External', cell BY637: row 637 (San Mateo, Report Month May 2023), column BY = cell number 70, \"5D. Cases with eligibility reinstated and benefits pro-rated during the month\" Total (C)"
+  },
+  {
+   "id": "q043",
+   "value": 68,
+   "where": "Sheet 'Data_External', cell Z393: row 393 (Riverside, Report Month Jan 2023), column Z = cell number 19, \"2B.C) Applications denied in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q044",
+   "value": 65,
+   "where": "Sheet 'Data_External', cell AC93: row 93 (Napa, Report Month Aug 2022), column AC = cell number 22, \"2C. Applications withdrawn\" Total (C)"
+  },
+  {
+   "id": "q045",
+   "value": 314,
+   "where": "Sheet 'Data_External', cell AI343: row 343 (Santa Barbara, Report Month Dec 2022), column AI = cell number 28, \"3A. Found entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q046",
+   "value": 1135,
+   "where": "Sheet 'Data_External', cell CB13: row 13 (Contra Costa, Report Month Jul 2022), column CB = cell number 73, \"5E. Other Approvals\" Total (C)"
+  },
+  {
+   "id": "q047",
+   "value": 1488,
+   "where": "Sheet 'Data_External', cell CV187: row 187 (Butte, Report Month Oct 2022), column CV = cell number 93, \"7. Cases discontinued during the month\" Total (C)"
+  },
+  {
+   "id": "q048",
+   "value": 199,
+   "where": "Sheet 'Data_External', cell W546: row 546 (El Dorado, Report Month Apr 2023), column W = cell number 16, \"2B.2) Applications denied for procedural reasons\" Total (C)"
+  },
+  {
+   "id": "q049",
+   "value": 554,
+   "where": "Sheet 'Data_External', cell BY398: row 398 (San Francisco, Report Month Jan 2023), column BY = cell number 70, \"5D. Cases with eligibility reinstated and benefits pro-rated during the month\" Total (C)"
+  },
+  {
+   "id": "q050",
+   "value": 15459,
+   "where": "Sheet 'Data_External', cell I633: row 633 (San Diego, Report Month May 2023), column I = cell number 2, \"1A. Online applications received during the month\""
+  },
+  {
+   "id": "q051",
+   "value": 1618,
+   "where": "Sheet 'Data_External', cell CN626: row 626 (Orange, Report Month May 2023), column CN = cell number 85, \"6B. Federal/State combined cases\" Total (C)"
+  },
+  {
+   "id": "q052",
+   "value": 1,
+   "where": "Sheet 'Data_External', cell DZ152: row 152 (Napa, Report Month Sep 2022), column DZ = cell number 123, \"10. Overdue recertifications (CWD caused) during the month\" Total (C)"
+  },
+  {
+   "id": "q053",
+   "value": 4835,
+   "where": "Sheet 'Data_External', cell DW183: row 183 (Statewide, Report Month Oct 2022), column DW = cell number 120, \"9B. Determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q054",
+   "value": 332,
+   "where": "Sheet 'Data_External', cell H651: row 651 (Tuolumne, Report Month May 2023), column H = cell number 1, \"1. Applications received during the month\""
+  },
+  {
+   "id": "q055",
+   "value": 6381,
+   "where": "Sheet 'Data_External', cell DB529: row 529 (Sutter, Report Month Mar 2023), column DB = cell number 99, \"8. Cases brought forward at the end of the month\" Total (C)"
+  },
+  {
+   "id": "q056",
+   "value": 3,
+   "where": "Sheet 'Data_External', cell AO706: row 706 (Sutter, Report Month Jun 2023), column AO = cell number 34, \"3A.2) Benefits issued in 4-7 days\" Total (C)"
+  },
+  {
+   "id": "q057",
+   "value": 1091,
+   "where": "Sheet 'Data_External', cell Q693: row 693 (San Francisco, Report Month Jun 2023), column Q = cell number 10, \"2B. Applications denied\" Total (C)"
+  },
+  {
+   "id": "q058",
+   "value": 368,
+   "where": "Sheet 'Data_External', cell AU293: row 293 (Sutter, Report Month Nov 2022), column AU = cell number 40, \"3B. Found not entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q059",
+   "value": 8296,
+   "where": "Sheet 'Data_External', cell AX664: row 664 (El Dorado, Report Month Jun 2023), column AX = cell number 43, \"4. Cases brought forward at the beginning of the month\" Total (C)"
+  },
+  {
+   "id": "q060",
+   "value": 88782,
+   "where": "Sheet 'Data_External', cell CH257: row 257 (Kern, Report Month Nov 2022), column CH = cell number 79, \"6A. Pure federal cases\" Total (C)"
+  },
+  {
+   "id": "q061",
+   "value": 453,
+   "where": "Sheet 'Data_External', cell T652: row 652 (Ventura, Report Month May 2023), column T = cell number 13, \"2B.1) Applications denied because determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q062",
+   "value": 82,
+   "where": "Sheet 'Data_External', cell CS638: row 638 (Santa Barbara, Report Month May 2023), column CS = cell number 90, \"6C. Pure state cases\" Total (C)"
+  },
+  {
+   "id": "q063",
+   "value": 1088,
+   "where": "Sheet 'Data_External', cell AF585: row 585 (Solano, Report Month Apr 2023), column AF = cell number 25, \"3. Of the applications disposed of during the month in Item 2, applications processed under ES\" Total (C)"
+  },
+  {
+   "id": "q064",
+   "value": 45,
+   "where": "Sheet 'Data_External', cell N281: row 281 (San Joaquin, Report Month Nov 2022), column N = cell number 7, \"2A.1) Applications approved in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q065",
+   "value": 40,
+   "where": "Sheet 'Data_External', cell N233: row 233 (Stanislaus, Report Month Oct 2022), column N = cell number 7, \"2A.1) Applications approved in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q066",
+   "value": 594,
+   "where": "Sheet 'Data_External', cell DE291: row 291 (Sonoma, Report Month Nov 2022), column DE = cell number 102, \"9. Recertifications disposed of during the month\" Total (C)"
+  },
+  {
+   "id": "q067",
+   "value": 9,
+   "where": "Sheet 'Data_External', cell CN307: row 307 (Colusa, Report Month Dec 2022), column CN = cell number 85, \"6B. Federal/State combined cases\" Total (C)"
+  },
+  {
+   "id": "q068",
+   "value": 600,
+   "where": "Sheet 'Data_External', cell CN552: row 552 (Kern, Report Month Apr 2023), column CN = cell number 85, \"6B. Federal/State combined cases\" Total (C)"
+  },
+  {
+   "id": "q069",
+   "value": 422,
+   "where": "Sheet 'Data_External', cell AI609: row 609 (Imperial, Report Month May 2023), column AI = cell number 28, \"3A. Found entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q070",
+   "value": 20,
+   "where": "Sheet 'Data_External', cell AO105: row 105 (San Luis Obispo, Report Month Aug 2022), column AO = cell number 34, \"3A.2) Benefits issued in 4-7 days\" Total (C)"
+  },
+  {
+   "id": "q071",
+   "value": 28440,
+   "where": "Sheet 'Data_External', cell CI287: row 287 (Shasta, Report Month Nov 2022), column CI = cell number 80, \"6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases\" Federal Persons"
+  },
+  {
+   "id": "q072",
+   "value": 10,
+   "where": "Sheet 'Data_External', cell DW325: row 325 (Merced, Report Month Dec 2022), column DW = cell number 120, \"9B. Determined ineligible\" Total (C)"
+  },
+  {
+   "id": "q073",
+   "value": 158474,
+   "where": "Sheet 'Data_External', cell CI479: row 479 (Alameda, Report Month Mar 2023), column CI = cell number 80, \"6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases\" Federal Persons"
+  },
+  {
+   "id": "q074",
+   "value": 48437,
+   "where": "Sheet 'Data_External', cell AU25: row 25 (Los Angeles, Report Month Jul 2022), column AU = cell number 40, \"3B. Found not entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q075",
+   "value": 876,
+   "where": "Sheet 'Data_External', cell W148: row 148 (Merced, Report Month Sep 2022), column W = cell number 16, \"2B.2) Applications denied for procedural reasons\" Total (C)"
+  },
+  {
+   "id": "q076",
+   "value": 5203,
+   "where": "Sheet 'Data_External', cell H103: row 103 (San Francisco, Report Month Aug 2022), column H = cell number 1, \"1. Applications received during the month\""
+  },
+  {
+   "id": "q077",
+   "value": 19,
+   "where": "Sheet 'Data_External', cell AO72: row 72 (Contra Costa, Report Month Aug 2022), column AO = cell number 34, \"3A.2) Benefits issued in 4-7 days\" Total (C)"
+  },
+  {
+   "id": "q078",
+   "value": 1366,
+   "where": "Sheet 'Data_External', cell DB687: row 687 (Plumas, Report Month Jun 2023), column DB = cell number 99, \"8. Cases brought forward at the end of the month\" Total (C)"
+  },
+  {
+   "id": "q079",
+   "value": 10980,
+   "where": "Sheet 'Data_External', cell I390: row 390 (Orange, Report Month Jan 2023), column I = cell number 2, \"1A. Online applications received during the month\""
+  },
+  {
+   "id": "q080",
+   "value": 2306,
+   "where": "Sheet 'Data_External', cell CH245: row 245 (Amador, Report Month Nov 2022), column CH = cell number 79, \"6A. Pure federal cases\" Total (C)"
+  },
+  {
+   "id": "q081",
+   "value": 394,
+   "where": "Sheet 'Data_External', cell AU72: row 72 (Contra Costa, Report Month Aug 2022), column AU = cell number 40, \"3B. Found not entitled to ES\" Total (C)"
+  },
+  {
+   "id": "q082",
+   "value": 7538,
+   "where": "Sheet 'Data_External', cell BP396: row 396 (San Bernardino, Report Month Jan 2023), column BP = cell number 61, \"5A. Applications Approved\" Total (C)"
+  },
+  {
+   "id": "q083",
+   "value": 162580,
+   "where": "Sheet 'Data_External', cell CE95: row 95 (Orange, Report Month Aug 2022), column CE = cell number 76, \"6. Total cases open during the month\" Total (C)"
+  },
+  {
+   "id": "q084",
+   "value": 98,
+   "where": "Sheet 'Data_External', cell K17: row 17 (Glenn, Report Month Jul 2022), column K = cell number 4, \"2A. Applications approved\""
+  },
+  {
+   "id": "q085",
+   "value": 15971,
+   "where": "Sheet 'Data_External', cell J508: row 508 (Orange, Report Month Mar 2023), column J = cell number 3, \"2. Applications disposed of during the month\""
+  },
+  {
+   "id": "q086",
+   "value": 1805,
+   "where": "Sheet 'Data_External', cell J227: row 227 (Santa Cruz, Report Month Oct 2022), column J = cell number 3, \"2. Applications disposed of during the month\""
+  },
+  {
+   "id": "q087",
+   "value": 6836,
+   "where": "Sheet 'Data_External', cell CE293: row 293 (Sutter, Report Month Nov 2022), column CE = cell number 76, \"6. Total cases open during the month\" Total (C)"
+  },
+  {
+   "id": "q088",
+   "value": 401,
+   "where": "Sheet 'Data_External', cell I498: row 498 (Madera, Report Month Mar 2023), column I = cell number 2, \"1A. Online applications received during the month\""
+  },
+  {
+   "id": "q089",
+   "value": 93839,
+   "where": "Sheet 'Data_External', cell AX597: row 597 (Alameda, Report Month May 2023), column AX = cell number 43, \"4. Cases brought forward at the beginning of the month\" Total (C)"
+  },
+  {
+   "id": "q090",
+   "value": 4,
+   "where": "Sheet 'Data_External', cell Z101: row 101 (San Bernardino, Report Month Aug 2022), column Z = cell number 19, \"2B.C) Applications denied in over 30 days (CWD caused)\" Total (C)"
+  },
+  {
+   "id": "q091",
+   "value": 1339,
+   "where": "Sheet 'Data_External', cell BG109: row 109 (Santa Cruz, Report Month Aug 2022), column BG = cell number 52, \"5. Cases added during the month\" Total (C)"
+  },
+  {
+   "id": "q092",
+   "value": 138,
+   "where": "Sheet 'Data_External', cell CB200: row 200 (Lake, Report Month Oct 2022), column CB = cell number 73, \"5E. Other Approvals\" Total (C)"
+  },
+  {
+   "id": "q093",
+   "value": 6666,
+   "where": "Sheet 'Data_External', cell CE589: row 589 (Tehama, Report Month Apr 2023), column CE = cell number 76, \"6. Total cases open during the month\" Total (C)"
+  },
+  {
+   "id": "q094",
+   "value": 3175,
+   "where": "Sheet 'Data_External', cell AR537: row 537 (Statewide, Report Month Apr 2023), column AR = cell number 37, \"3A.3) Benefits issued in over 7 days\" Total (C)"
+  },
+  {
+   "id": "q095",
+   "value": 76,
+   "where": "Sheet 'Data_External', cell Q407: row 407 (Siskiyou, Report Month Jan 2023), column Q = cell number 10, \"2B. Applications denied\" Total (C)"
+  },
+  {
+   "id": "q096",
+   "value": 35,
+   "where": "Sheet 'Data_External', cell CS123: row 123 (Yuba, Report Month Aug 2022), column CS = cell number 90, \"6C. Pure state cases\" Total (C)"
+  },
+  {
+   "id": "q097",
+   "value": 6364,
+   "where": "Sheet 'Data_External', cell AX589: row 589 (Tehama, Report Month Apr 2023), column AX = cell number 43, \"4. Cases brought forward at the beginning of the month\" Total (C)"
+  },
+  {
+   "id": "q098",
+   "value": 478,
+   "where": "Sheet 'Data_External', cell H684: row 684 (Nevada, Report Month Jun 2023), column H = cell number 1, \"1. Applications received during the month\""
+  },
+  {
+   "id": "q099",
+   "value": 3860,
+   "where": "Sheet 'Data_External', cell BG603: row 603 (Contra Costa, Report Month May 2023), column BG = cell number 52, \"5. Cases added during the month\" Total (C)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Applications received is out of scale with the same county's other months (about 11 times), while the rest of the row is normal.",
+   "unit": "Madera",
+   "month": "2023-01",
+   "columns": "H (cell 1, '1. Applications received during the month')",
+   "evidence": "H380 = 11090; Madera's other eleven months run 852 to 1185 (median 1006). Same row: online applications 506, disposed 1002, approved 593. The Statewide 2023-01 figure (274264) equals the sum of the county rows, so it includes this value.",
+   "weight": "high"
+  },
+  {
+   "what": "Federal persons is out of scale with the same county's other months (about 10 times) and with its own case count.",
+   "unit": "Siskiyou",
+   "month": "2022-12",
+   "columns": "CI (cell 80, '6A.1) Federal persons in Item 6A cases plus federal persons in Item 6B cases')",
+   "evidence": "CI348 = 88576; 8545 the month before, 8473 the month after (range of other months 8241 to 9136). Cases in 6A + 6B that month are 5167, giving 17.1 persons per case against 1.65 to 1.68 in every other month. Statewide CI for 2022-12 (5237845) is the county sum and shows the same bump: 5116234 in November, 5176010 in January.",
+   "weight": "high"
+  },
+  {
+   "what": "A county's row repeats its own previous month almost cell for cell.",
+   "unit": "Trinity",
+   "month": "2023-03",
+   "columns": "All of H:DZ except AY:BD (4A and 4B)",
+   "evidence": "Row 531 (Mar 2023) equals row 472 (Feb 2023) in 117 of 123 cells: applications 93, disposed 88, Item 4 = 1665, Item 5 = 104, Item 6 = 1769, Item 7 = 127, Item 8 = 1642, recertifications 47 in both. Only 4A/4B differ (Mar 4A = 1642 with a +23 adjustment to hold Item 4 at 1665). April's 4A, 'Item 8 from last month's report', is 1686, not the 1642 printed for March, so the March row is not March's report.",
+   "weight": "high"
+  },
+  {
+   "what": "A block of one month's caseload columns repeats the same county's figures from three months earlier.",
+   "unit": "Orange",
+   "month": "2023-04",
+   "columns": "BQ:CT (cells 62-91: 5B, 5C, 5D, 5E, Item 6, 6A, 6A.1, 6B, 6C, Item 7 PACF), plus scattered others",
+   "evidence": "Row 567 (Apr 2023) equals row 390 (Jan 2023) in all 30 cells 62-91 and 50 of 123 overall: Item 6 total 171509, 6A 168967, federal persons 287809, 6B 1602, 6C 940, 5D 1574, 5E 4528 in both; February and March differ (Item 6 = 170759, 173059). April's Item 4 is made to fit by a -3083 adjustment (4A 160631, Item 4 157548; other months +17 to -1431).",
+   "weight": "high"
+  },
+  {
+   "what": "#REF! spreadsheet errors printed in place of numbers; the companion adjustment column then carries the whole caseload.",
+   "unit": "Marin, Statewide",
+   "month": "2022-09",
+   "columns": "AY:BA (cells 44-46, '4A. Item 8 from last month's report, as reported to CDSS'); BB:BD (4B Adjustment)",
+   "evidence": "AY145:BA145 (Marin) and AY124:BA124 (Statewide) hold the text '#REF!'. Marin's 4B adjustment that month is 2726 / 6212 / 8938, identical to its whole Item 4 (other months -44 to 0); Statewide 4B total is 9268 (other months -3915 to 1484), of which 8938 is Marin.",
+   "weight": "medium"
+  },
+  {
+   "what": "#REF! spreadsheet errors printed in place of numbers.",
+   "unit": "Tehama",
+   "month": "2022-11",
+   "columns": "CJ, CK, CO, CP (cells 81, 82, 86, 87: State Persons Single / Families under 6B and 6C)",
+   "evidence": "CJ294, CK294, CO294, CP294 hold the text '#REF!'; Tehama's other months print '*', 0 or 15 to 30 in those columns.",
+   "weight": "low"
+  },
+  {
+   "what": "Small counts are replaced by '*' with no note anywhere in the workbook saying so, so county values do not add to the Statewide row.",
+   "unit": "All counties",
+   "month": "2022-07 to 2023-06",
+   "columns": "CJ, CK, CO, CP (cells 81, 82, 86, 87: state persons)",
+   "evidence": "754 cells hold '*' (CJ 239, CK 151, CO 173, CP 191). The smallest non-zero number printed in those four columns is 11, while 14187 values of 1 to 10 are printed in other columns. Statewide exceeds the sum of printed county values by 33 to 112 every month in each of the four columns; in every other column Statewide equals the county sum exactly.",
+   "weight": "medium"
+  },
+  {
+   "what": "'Applications processed under ES' is, in most rows, simply every disposed application, and eight counties switch to that mid-year, so the column and its 'not entitled' part are not comparable across counties or months.",
+   "unit": "Placer, Yolo, Contra Costa, Santa Clara, Tulare, Orange, Santa Barbara, Ventura (step change); 37 to 39 other counties in every month",
+   "month": "2022-11, 2023-03, 2023-05 (months the step occurs)",
+   "columns": "AD:AF (cells 23-25, Item 3) and AS:AU (cells 38-40, 3B Found not entitled to ES); compare J (Item 2)",
+   "evidence": "Item 3 Total equals Item 2 exactly in 496 of 696 county-months (28 counties in all twelve months, incl. Los Angeles). Item 3 / Item 2 steps to 1.00: Placer 0.51 -> 1.00 and Yolo 0.42 -> 1.00 from 2022-11; Contra Costa 0.23 -> 1.00, Santa Clara 0.47 -> 1.00, Tulare 0.45 -> 1.00 from 2023-03; Orange, Santa Barbara, Ventura 0.55-0.64 -> 1.00 from 2023-05. Contra Costa AF: median 788 before, 4635 in 2023-03; AU: 400 before, 3635. Statewide share rises from 0.81 to 0.90 over the year. The file gives no explanation.",
+   "weight": "medium"
+  },
+  {
+   "what": "Recertification counts collapse for a single month in seven large counties (and, in Yolo, applications too); the values are out of scale with the same county's other months.",
+   "unit": "Yolo; Contra Costa, Santa Clara, Tulare; Orange, Santa Barbara, Ventura",
+   "month": "2022-11; 2023-03; 2023-05",
+   "columns": "DC:DW (cells 100-120, Items 9, 9A, 9B); also BT:BV (5C Inter-County Transfers); Yolo H, I, J",
+   "evidence": "Item 9 Total (DE): Yolo 2022-11 = 17 (other months 218 to 1074); Contra Costa 2023-03 = 98 (978 to 1701); Santa Clara 2023-03 = 67 (1482 to 2559); Tulare 2023-03 = 112 (872 to 2526); Orange 2023-05 = 149 (3862 to 7870); Ventura 2023-05 = 42 (700 to 1348); Santa Barbara 2023-05 = 36 (325 to 1133). 5C inter-county transfers (Total) fall to 0-6 in the same rows. Yolo 2022-11 also prints applications 684 (others 1501 to 3435), online 56 (909 to 2916), disposed 649. 9B stays low afterwards (e.g. Orange 8 and 30 against a median of 1049). These are the same counties and timing as the Item 3 step above.",
+   "weight": "medium"
+  },
+  {
+   "what": "Printed total does not equal its parts: Item 6 (cases open) is less than Item 4 + Item 5.",
+   "unit": "Yolo, Statewide",
+   "month": "2022-11, 2022-12",
+   "columns": "CC:CE (cells 74-76, Item 6) against AV:AX (Item 4) and BE:BG (Item 5)",
+   "evidence": "Yolo 2022-11: Item 6 Total 14273 but Item 4 + Item 5 = 13329 + 1055 = 14384 (short by 111; PACF by 8, NACF by 103). Yolo 2022-12: 14569 against 13440 + 1130 = 14570 (short by 1). Statewide inherits both gaps (2930945 against 2931056; 2959306 against 2959307). The identity holds in all other 694 county rows; 6A + 6B + 6C and Item 8 = 6 - 7 hold everywhere.",
+   "weight": "medium"
+  },
+  {
+   "what": "Negative and out-of-scale 'cases added' caused by large one-month PACF/NACF status changes (5B) or a negative 'Other Approvals'; the PACF and NACF parts are not usable as entries in those rows and one Total is depressed.",
+   "unit": "Santa Clara, San Luis Obispo, Orange, Ventura; several small counties; Statewide",
+   "month": "2023-04, 2023-06, 2022-10, 2023-05",
+   "columns": "BE:BG (Item 5), BQ:BS (5B Change in assistance status), BZ:CB (5E Other Approvals)",
+   "evidence": "Santa Clara 2023-04: Item 5 PACF 5313 (other months 415 to 1189), NACF -1277, 5B PACF +4479 / NACF -4479. Orange 2023-06: Item 5 PACF 6354 (707 to 1707), 5B PACF 4939. Ventura 2023-06: Item 5 PACF 828 (168 to 272), 5B 639. San Luis Obispo 2023-04: 5E NACF -633, 5E Total -631 (other months 150 to 300), pulling Item 5 Total to 449 (others 1108 to 1554). Item 5 PACF is negative for Del Norte -5, Glenn -17, Inyo -4, Modoc -8, San Benito -12 (2022-10), Alpine -1, Sierra -1 (2022-11), Sierra -5 (2023-01). Statewide 5B PACF flips sign in 2023-05 (-4865; other months +2707 to +7516).",
+   "weight": "medium"
+  },
+  {
+   "what": "5B (change of status between PACF and NACF) should net to zero in the Total but does not in two rows.",
+   "unit": "Colusa; Lassen; Statewide",
+   "month": "2023-02; 2023-03",
+   "columns": "BS (cell 64, 5B Total)",
+   "evidence": "Colusa 2023-02 BS = 9 and Lassen 2023-03 BS = 2; it is 0 in the other 694 county rows. Statewide prints 9 and 2 in those months.",
+   "weight": "low"
+  },
+  {
+   "what": "Start-of-month cases are not the previous month's end-of-month cases: Item 4 includes an adjustment, and in one month 4A does not repeat the prior Item 8 as its heading says.",
+   "unit": "Many counties; Amador, Inyo, Sierra, Trinity, Statewide for 4A",
+   "month": "2023-04 for the 4A breaks; all months for adjustments",
+   "columns": "AV:AX (Item 4), AY:BA (4A), BB:BD (4B Adjustment), CZ:DB (Item 8)",
+   "evidence": "Item 4 Total differs from the prior row's Item 8 Total in 218 of 638 county-month steps, by the 4B adjustment: Orange -561 to -3083 in eight months, Fresno +514 to +1474 in nine months, Santa Barbara -1774 in 2023-04, Shasta +242 and Sutter +103 in 2023-05. 4A itself differs from the prior Item 8 only in 2023-04: Amador 2341 vs 2358, Inyo 1171 vs 1182, Sierra 225 vs 226, Trinity 1686 vs 1642, Statewide 2838720 vs 2838705.",
+   "weight": "medium"
+  },
+  {
+   "what": "Expedited-service breakdown out of pattern for single months.",
+   "unit": "Amador; San Diego",
+   "month": "2022-08; 2022-11",
+   "columns": "AD:AU (cells 23-40, Part B)",
+   "evidence": "Amador 2022-08: Item 3 Total 158 against Item 2 = 240 (the two are equal in Amador's other eleven months); 3A entitled 154 (other months 36 to 81), 3B not entitled 4 (95 to 154), 3A.2 issued in 4-7 days 71 (3 and 1 in the adjacent months). San Diego 2022-11: 3A.2 issued in 4-7 days 803 (other months 123 to 243) with 3A.1 down to 1839 (2450 to 2936). Sub-totals still add in both rows.",
+   "weight": "low"
+  },
+  {
+   "what": "Reinstated cases (5D) nearly vanish for one month in two counties, alongside an unusual positive adjustment.",
+   "unit": "Shasta; Sutter",
+   "month": "2023-05",
+   "columns": "BW:BY (cells 68-70, 5D), BB:BD (4B)",
+   "evidence": "Shasta 5D Total 7 (other months 141 to 235) with 4B +242; Sutter 5D Total 13 (65 to 108) with 4B +103. Both counties' adjustments are 0 or -1 in the earlier months.",
+   "weight": "low"
+  },
+  {
+   "what": "Part D and Item 7 repeat the previous month exactly in a small county; could be coincidence at these sizes but every cell matches.",
+   "unit": "Colusa",
+   "month": "2022-11",
+   "columns": "DC:DZ (cells 100-123, Part D), CT:CV (Item 7)",
+   "evidence": "Colusa 2022-10 and 2022-11 both print recertifications 6 PACF / 34 NACF / 40 total, 40 continuing, 0 ineligible, 1 overdue, and discontinued 11 / 83 / 94. No other pair of Colusa months shares its PACF/NACF recertification split or its discontinuance counts (other months: discontinued totals 64 to 105; recertifications 23 to 57).",
+   "weight": "low"
+  },
+  {
+   "what": "Weak sign that one county's applications columns run a month ahead of the rest; no county shows a whole-row date shift.",
+   "unit": "Sutter",
+   "month": "2022-10 to 2023-03",
+   "columns": "H, I (cells 1, 2)",
+   "evidence": "Tested every county's monthly profile against the rest of the state at lags -1, 0, +1 for applications, dispositions, additions, closures and recertifications. Only Sutter's applications fit a shifted reading better: correlation 0.22 as labeled against 0.67 if Sutter's value is read as the following month's (median county 0.70 as labeled). Sutter peaks in 2022-12 (738) and 2023-02 (695) where the state peaks in 2023-01 and 2023-03. Sutter's disposed, caseload and closure columns line up as labeled and its Item 4 / Item 8 chain is unbroken, so this is suggestive only (eleven data points).",
+   "weight": "low"
+  },
+  {
+   "what": "Statewide rows are plain sums of the county rows and so carry every county anomaly above.",
+   "unit": "Statewide",
+   "month": "2022-07 to 2023-06",
+   "columns": "H:DZ",
+   "evidence": "Statewide equals the sum of the 58 county rows in every unmasked cell and month (0 differences outside CJ, CK, CO, CP and the #REF! cells). E.g. Statewide applications 2023-01 include Madera's 11090, federal persons 2022-12 include Siskiyou's 88576, and Statewide Item 6 is short of Item 4 + Item 5 by Yolo's 111 in 2022-11.",
+   "weight": "medium"
+  },
+  {
+   "what": "Headings and built-in documentation disagree or come from another form.",
+   "unit": "n/a (headings)",
+   "month": "n/a",
+   "columns": "Row 3 heading X3; row 5 input message on H5:DZ5; DataDictionary rows for cells 5-7, 17-19, 121-123; Release Summary",
+   "evidence": "Cell A1 says 'Item descriptions are contained within input messages in Row 5', but the single input message on H5:DZ5 reads 'Part A. APPLICATIONS FOR AID AND REQUESTS FOR RESTORATION / Item 1. Applications/requests carried forward from last month', which is not an item of this report. X3 is numbered '2B.C)' where the DataDictionary says '2B.3)'. The column headings say '(CWD caused)' for 2A.1, 2B.3 and Item 10; the DataDictionary omits it. The Release Summary marks all twelve months 'All reporting' with one release date (2025-12-08) although three rows contain #REF!.",
+   "weight": "low"
+  }
+ ]
+}

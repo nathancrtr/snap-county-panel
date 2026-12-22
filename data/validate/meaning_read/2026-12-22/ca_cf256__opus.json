@@ -1,0 +1,445 @@
+{
+ "readings": [
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "benefits_usd",
+   "where": "Sheet Data_External: 'Item 10. Total value of benefit issuances, excluding replacements (dollar amount)' (Cell 38, column AS)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Exact as the state's total issuance; it is federal plus state (10a + 10b) and says 'excluding replacements', so Item 11 replacements are left out, and the file does not say whether Disaster CalFresh (Items 14, 17) is inside it. Item 10a is the nearer column to federal SNAP cost."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "benefits_usd_federal",
+   "where": "Sheet Data_External: 'Item 10a. Value of federal benefit issuances (dollar amount)' (Cell 39, column AT)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Excludes replacements, like Item 10 of which it is a part."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "benefits_usd_state",
+   "where": "Sheet Data_External: 'Item 10b. Value of state benefit issuances (dollar amount)' (Cell 40, column AU)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Headed 'state benefit issuances'; the file does not use the name CFAP. Excludes replacements."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "households",
+   "where": "Sheet Data_External: 'Item 1. Public Assistance Households' (Cell 1, column H) + 'Item 3. Non-Public Assistance Households' (Cell 15, column V)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Sum of two printed columns (no total is printed). Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. Items 5 + 7 give the same number. Item 9 'EBT issuances' runs a few percent higher and counts issuances, not households."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "households_non_pa",
+   "where": "Sheet Data_External: 'Item 3. Non-Public Assistance Households' (Cell 15, column V)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Item 7 (Cell 27) is identical on every row. Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. "
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "households_pa",
+   "where": "Sheet Data_External: 'Item 1. Public Assistance Households' (Cell 1, column H)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Item 5 (Cell 17) is identical on every row. 'Public Assistance' here is broad: SSI/SSP, CalWORKs, Tribal TANF, GA/GR, multiple programs and 'Mixed Program' (Items a-f; the file does not define Mixed Program). The CalWORKs-only column (Item 1b/2b) would be far narrower and is not the measure. Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. "
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "persons",
+   "where": "Sheet Data_External: 'Item 2. Persons in Public Assistance Households' (Cell 8, column O) + 'Item 4. Persons in Non-Public Assistance Households' (Cell 16, column W)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Sum of two printed columns (no total is printed). Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. Items 6 + 8 give the same number."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "persons_federal",
+   "where": "Sheet Data_External: 'Item 6a. Persons in Item 6 participating in Federal Only' (Cell 22, column AC) + 'Item 6b1. Persons in Item 6b in Federal/State Households participating in Federal Only' (Cell 24, column AE) + 'Item 8a. Persons in Item 8 participating in Federal Only' (Cell 32, column AM) + 'Item 8b1. Persons in Item 8b in Federal/State Households participating in Federal Only' (Cell 34, column AO)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Sum of four printed columns. The persons in mixed Federal/State households are split by 6b1/8b1 (federal) and 6b2/8b2 (state), so 6b and 8b must not be added whole. No figure can be formed where any part is '*'."
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "persons_non_pa",
+   "where": "Sheet Data_External: 'Item 4. Persons in Non-Public Assistance Households' (Cell 16, column W)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Item 8 (Cell 31) is identical on every row. Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. "
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "persons_pa",
+   "where": "Sheet Data_External: 'Item 2. Persons in Public Assistance Households' (Cell 8, column O)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Item 6 (Cell 21) is identical on every row. 'Public Assistance' here is broad: SSI/SSP, CalWORKs, Tribal TANF, GA/GR, multiple programs and 'Mixed Program' (Items a-f; the file does not define Mixed Program). The CalWORKs-only column (Item 1b/2b) would be far narrower and is not the measure. Counts include households/persons in the state-only (CFAP) part, because Items 1-4 equal Items 5-8, which split into Federal Only, Federal/State and State Only. "
+  },
+  {
+   "file": "CF256 May 2024 and Ongoing.xlsx",
+   "measure": "persons_state_only",
+   "where": "Sheet Data_External: 'Item 6b2. Persons in Item 6b in Federal/State Households participating in State Only' (Cell 25, column AF) + 'Item 6c. Persons in Item 6 participating in State Only' (Cell 26, column AG) + 'Item 8b2. Persons in Item 8b in Federal/State Households participating in State Only' (Cell 35, column AP) + 'Item 8c. Persons in Item 8 participating in State Only' (Cell 36, column AQ)",
+   "month_rule": "No shift: the month in column G 'Report Month' (same date in column A 'Date' on every row) is the month of the figures. The section headings say 'Part A. Participation During the Month', 'PART B. PARTICIPATION DURING THE MONTH BY FEDERAL, FEDERAL/STATE AND STATE' and 'PART C. BENEFIT ISSUANCES DURING THE MONTH'.",
+   "fit": "exact",
+   "why": "Sum of four printed columns. The file says 'State Only', not CFAP. Items 6c + 8c alone would miss state-funded persons living in Federal/State households. No figure can be formed where any part is '*'."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 851,
+   "where": "Data_External, row 990 (San Joaquin, 2025-09), AF990 Item 6b2 = 197 + AG990 Item 6c = 13 + AP990 Item 8b2 = 403 + AQ990 Item 8c = 238; sum of printed columns"
+  },
+  {
+   "id": "q002",
+   "value": 24,
+   "where": "Data_External, row 835 (Alpine, 2025-07), H835 Item 1 = 24"
+  },
+  {
+   "id": "q003",
+   "value": 34314,
+   "where": "Data_External, row 756 (San Mateo, 2025-05), AC756 Item 6a = 8100 + AE756 Item 6b1 = 95 + AM756 Item 8a = 25558 + AO756 Item 8b1 = 561; sum of printed columns"
+  },
+  {
+   "id": "q004",
+   "value": 264029,
+   "where": "Data_External, row 1224 (San Diego, 2026-01), W1224 Item 4 = 264029"
+  },
+  {
+   "id": "q005",
+   "value": 62466,
+   "where": "Data_External, row 594 (Ventura, 2025-02), W594 Item 4 = 62466"
+  },
+  {
+   "id": "q006",
+   "value": 6494489,
+   "where": "Data_External, row 676 (Madera, 2025-04), AT676 Item 10a = 6494489"
+  },
+  {
+   "id": "q007",
+   "value": 27555,
+   "where": "Data_External, row 1524 (Santa Barbara, 2026-06), V1524 Item 3 = 27555"
+  },
+  {
+   "id": "q008",
+   "value": 41424,
+   "where": "Data_External, row 122 (Ventura, 2024-06), H122 Item 1 = 8743 + V122 Item 3 = 32681; sum of printed columns"
+  },
+  {
+   "id": "q009",
+   "value": 13608,
+   "where": "Data_External, row 447 (Monterey, 2024-12), O447 Item 2 = 13608"
+  },
+  {
+   "id": "q010",
+   "value": 175009,
+   "where": "Data_External, row 657 (Alameda, 2025-04), O657 Item 2 = 63528 + W657 Item 4 = 111481; sum of printed columns"
+  },
+  {
+   "id": "q011",
+   "value": 17935,
+   "where": "Data_External, row 1206 (Los Angeles, 2026-01), AF1206 Item 6b2 = 6522 + AG1206 Item 6c = 1057 + AP1206 Item 8b2 = 4477 + AQ1206 Item 8c = 5879; sum of printed columns"
+  },
+  {
+   "id": "q012",
+   "value": 9133,
+   "where": "Data_External, row 174 (Sonoma, 2024-07), O174 Item 2 = 9133"
+  },
+  {
+   "id": "q013",
+   "value": 20643,
+   "where": "Data_External, row 477 (Yolo, 2024-12), W477 Item 4 = 20643"
+  },
+  {
+   "id": "q014",
+   "value": 75253,
+   "where": "Data_External, row 1591 (Stanislaus, 2026-07), AU1591 Item 10b = 75253"
+  },
+  {
+   "id": "q015",
+   "value": 9970795,
+   "where": "Data_External, row 114 (Solano, 2024-06), AT114 Item 10a = 9970795"
+  },
+  {
+   "id": "q016",
+   "value": 6465,
+   "where": "Data_External, row 1583 (Santa Barbara, 2026-07), H1583 Item 1 = 6465"
+  },
+  {
+   "id": "q017",
+   "value": 40658,
+   "where": "Data_External, row 666 (Fresno, 2025-04), H666 Item 1 = 40658"
+  },
+  {
+   "id": "q018",
+   "value": 2159,
+   "where": "Data_External, row 1426 (Amador, 2026-05), V1426 Item 3 = 2159"
+  },
+  {
+   "id": "q019",
+   "value": 3980,
+   "where": "Data_External, row 897 (Calaveras, 2025-08), H897 Item 1 = 734 + V897 Item 3 = 3246; sum of printed columns"
+  },
+  {
+   "id": "q020",
+   "value": 2817700,
+   "where": "Data_External, row 665 (El Dorado, 2025-04), AT665 Item 10a = 2817700"
+  },
+  {
+   "id": "q021",
+   "value": 473,
+   "where": "Data_External, row 1218 (Placer, 2026-01), AF1218 Item 6b2 = 147 + AG1218 Item 6c = 29 + AP1218 Item 8b2 = 151 + AQ1218 Item 8c = 146; sum of printed columns"
+  },
+  {
+   "id": "q022",
+   "value": 67194595,
+   "where": "Data_External, row 1341 (San Bernardino, 2026-03), AS1341 Item 10 = 67194595"
+  },
+  {
+   "id": "q023",
+   "value": 14302271,
+   "where": "Data_External, row 1125 (Ventura, 2025-11), AS1125 Item 10 = 14302271"
+  },
+  {
+   "id": "q024",
+   "value": 770149,
+   "where": "Data_External, row 1257 (Glenn, 2026-02), AS1257 Item 10 = 770149"
+  },
+  {
+   "id": "q025",
+   "value": 44157,
+   "where": "Data_External, row 341 (San Joaquin, 2024-10), V341 Item 3 = 44157"
+  },
+  {
+   "id": "q026",
+   "value": 33068,
+   "where": "Data_External, row 617 (Madera, 2025-03), AU617 Item 10b = 33068"
+  },
+  {
+   "id": "q027",
+   "value": 30449,
+   "where": "Data_External, row 229 (Shasta, 2024-08), O229 Item 2 = 10016 + W229 Item 4 = 20433; sum of printed columns"
+  },
+  {
+   "id": "q028",
+   "value": 277155,
+   "where": "Data_External, row 1689 (Orange, 2026-09), O1689 Item 2 = 81997 + W1689 Item 4 = 195158; sum of printed columns"
+  },
+  {
+   "id": "q029",
+   "value": 17049,
+   "where": "Data_External, row 700 (Santa Cruz, 2025-04), AU700 Item 10b = 17049"
+  },
+  {
+   "id": "q030",
+   "value": 67409,
+   "where": "Data_External, row 813 (San Joaquin, 2025-06), H813 Item 1 = 21983 + V813 Item 3 = 45426; sum of printed columns"
+  },
+  {
+   "id": "q031",
+   "value": 169780,
+   "where": "Data_External, row 362 (Alameda, 2024-11), AC362 Item 6a = 61502 + AE362 Item 6b1 = 1031 + AM362 Item 8a = 104746 + AO362 Item 8b1 = 2501; sum of printed columns"
+  },
+  {
+   "id": "q032",
+   "value": 12854,
+   "where": "Data_External, row 365 (Butte, 2024-11), O365 Item 2 = 12854"
+  },
+  {
+   "id": "q033",
+   "value": 255511,
+   "where": "Data_External, row 1162 (Sacramento, 2025-12), AC1162 Item 6a = 115076 + AE1162 Item 6b1 = 4401 + AM1162 Item 8a = 134098 + AO1162 Item 8b1 = 1936; sum of printed columns"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "Solano's April 2025 row is identical to its April 2026 row. The April 2025 row is the one out of line with its neighbours, so it probably holds April 2026 figures.",
+   "unit": "Solano",
+   "month": "2025-04",
+   "columns": "all 50 data cells (H-BE), so every measure",
+   "evidence": "Rows 704 and 1412 match in all 50 cells. Persons (Items 2+4): 2025-03 54,325, 2025-04 52,088, 2025-05 54,616; 2026-03 52,396, 2026-04 52,088, 2026-05 52,158. Item 10: 2025-03 10,494,083, 2025-04 10,102,921, 2025-05 10,514,633.",
+   "weight": "high"
+  },
+  {
+   "what": "Tehama's June 2025 dollars are about 100 times too large, and the rest of the row is the same as July 2025.",
+   "unit": "Tehama",
+   "month": "2025-06",
+   "columns": "Items 10, 10a, 10b (AS, AT, AU); all other cells repeat July",
+   "evidence": "Item 10 207,100,100 against 2,104,549 in May and 2,071,001 in July; 10a and 10b are exactly 100 times July's (206,734,000 / 2,067,340; 366,100 / 3,661). The other 47 cells of rows 826 and 885 are equal, so one month's counts are also a repeat.",
+   "weight": "high"
+  },
+  {
+   "what": "The statewide June 2025 benefit totals carry Tehama's hundredfold error.",
+   "unit": "Statewide",
+   "month": "2025-06",
+   "columns": "Items 10, 10a, 10b",
+   "evidence": "Item 10: 2025-05 1,068,317,483, 2025-06 1,269,175,112, 2025-07 1,059,228,306. It equals the sum of the 58 county rows, including Tehama's 207,100,100, about 205 million too much.",
+   "weight": "high"
+  },
+  {
+   "what": "The September 2026 statewide row leaves out Mendocino, so it is not the sum of its counties and the drop from August is overstated.",
+   "unit": "Statewide",
+   "month": "2026-09",
+   "columns": "Items 1-10b (all unsuppressed totals)",
+   "evidence": "County sum minus the Statewide row equals Mendocino's own row exactly: Item 1 2,475, Item 2 4,084, Item 3 7,448, Item 4 11,443, Item 9 10,222, Item 10 2,919,051, Item 10a 2,907,085, Item 10b 11,966. In the other 28 months the Statewide row equals the county sum in these columns.",
+   "weight": "high"
+  },
+  {
+   "what": "Plumas's August 2024 benefits have lost a digit, and the rest of the row repeats September 2024.",
+   "unit": "Plumas",
+   "month": "2024-08",
+   "columns": "Items 10, 10a; all other cells repeat September",
+   "evidence": "Item 10: 2024-07 396,047, 2024-08 44,659, 2024-09 404,659; Item 10a 43,067 against 403,067 in September. The other 48 cells of rows 216 and 275 are equal.",
+   "weight": "high"
+  },
+  {
+   "what": "Marin's October 2024 state-funded issuance is about ten times too large and inflates the county total.",
+   "unit": "Marin",
+   "month": "2024-10",
+   "columns": "Items 10b and 10",
+   "evidence": "Item 10b: 2024-09 88,805, 2024-10 944,500, 2024-11 90,797. Item 10: 2024-09 3,190,866, 2024-10 4,121,437, 2024-11 3,262,712. State-only persons did not move in step (8b2 + 8c: 421 in September, 425 in October). The Statewide row includes it.",
+   "weight": "high"
+  },
+  {
+   "what": "Tulare's July 2024 state-funded issuance is about ten times too large and inflates the county total.",
+   "unit": "Tulare",
+   "month": "2024-07",
+   "columns": "Items 10b and 10",
+   "evidence": "Item 10b: 2024-06 141,469, 2024-07 1,438,010, 2024-08 146,393. Item 10: 2024-06 24,692,382, 2024-07 26,067,433, 2024-08 24,714,067. State-only persons were 833, 836 and 839. The Statewide row includes it (Item 10b 12,341,036 against 10,783,358 in June).",
+   "weight": "high"
+  },
+  {
+   "what": "Monterey's May and June 2024 rows are identical, so one month is a repeat. The file does not show which.",
+   "unit": "Monterey",
+   "month": "2024-05",
+   "columns": "all 50 data cells; also 2024-06",
+   "evidence": "Rows 34 and 93 match in all 50 cells (Item 10 11,414,706; Item 11 9,053). July is 10,473,472.",
+   "weight": "high"
+  },
+  {
+   "what": "Tulare's October and November 2025 rows are identical, so one month is a repeat. The file does not show which.",
+   "unit": "Tulare",
+   "month": "2025-11",
+   "columns": "all 50 data cells; also 2025-10",
+   "evidence": "Rows 1064 and 1123 match in all 50 cells (Item 10 24,625,397; persons 127,309). September persons 129,460, December 127,054.",
+   "weight": "high"
+  },
+  {
+   "what": "Yolo's August and September 2024 rows are the same except for Item 9, so one month is a repeat.",
+   "unit": "Yolo",
+   "month": "2024-08",
+   "columns": "49 of 50 data cells; also 2024-09",
+   "evidence": "Rows 241 and 300 differ only in Item 9 (18,285 and 18,527). Item 10 is 5,368,576 and Item 11 is 26,071 in both.",
+   "weight": "high"
+  },
+  {
+   "what": "Alpine's May and June 2024 rows are identical. The county is tiny, but matching dollars point to a repeat.",
+   "unit": "Alpine",
+   "month": "2024-05",
+   "columns": "all 50 data cells; also 2024-06",
+   "evidence": "Rows 9 and 68 match in all 50 cells, including Item 10 33,825. No other pair of Alpine months has the same Item 10.",
+   "weight": "medium"
+  },
+  {
+   "what": "Tulare's May 2024 participation looks undercounted, and its state-only persons overcounted.",
+   "unit": "Tulare",
+   "month": "2024-05",
+   "columns": "Items 1-4, 5-8 and their parts",
+   "evidence": "Households 55,249 in May and 63,266 in June; persons 111,623 and 131,979; but Item 10 25,037,969 and 24,692,382, and Item 9 67,438 and 66,304. State-only persons (6b2+6c+8b2+8c) 4,941 and then 833, while Item 10b stayed at 142,769 and 141,469.",
+   "weight": "high"
+  },
+  {
+   "what": "Ventura's May and June 2024 participation looks undercounted next to its issuance; the counts step up in July with no matching rise in dollars.",
+   "unit": "Ventura",
+   "month": "2024-06",
+   "columns": "Items 1-4 and 5-8; also 2024-05",
+   "evidence": "Ventura 2024-05: households 41,291 against 44,763 in 2024-07, Item 9 47,157 against 47,443, Item 10 14,625,128 against 14,578,945. Ventura 2024-06: households 41,424 against 44,763 in 2024-07, Item 9 46,841 against 47,443, Item 10 14,430,114 against 14,578,945. Persons 2024-05 70,154, 2024-06 70,388, 2024-07 77,730. State-only persons in public assistance households (6b2 + 6c) were 715 and 669, then 76 plus a suppressed cell in July.",
+   "weight": "high"
+  },
+  {
+   "what": "The same pattern (low household and person counts, normal issuances and dollars) appears in several smaller counties at the start of the file.",
+   "unit": "Tehama, Mendocino, Inyo, Yuba, Glenn, Nevada, Napa",
+   "month": "2024-05",
+   "columns": "Items 1-4 and 5-8; Tehama, Mendocino and Inyo in 2024-05 and 2024-06, Yuba in 2024-06 only, the others in 2024-05 only",
+   "evidence": "Tehama 2024-05: households 6,729 against 7,272 in 2024-07, Item 9 7,633 against 7,571, Item 10 2,188,527 against 2,194,442; Tehama 2024-06: households 6,850 against 7,272 in 2024-07, Item 9 7,512 against 7,571, Item 10 2,163,261 against 2,194,442; Mendocino 2024-05: households 9,927 against 10,573 in 2024-07, Item 9 11,097 against 10,986, Item 10 3,286,587 against 3,252,515; Mendocino 2024-06: households 9,956 against 10,573 in 2024-07, Item 9 10,978 against 10,986, Item 10 3,263,755 against 3,252,515; Inyo 2024-05: households 1,194 against 1,292 in 2024-07, Item 9 1,331 against 1,339, Item 10 398,713 against 399,235; Inyo 2024-06: households 1,184 against 1,292 in 2024-07, Item 9 1,339 against 1,339, Item 10 399,363 against 399,235; Yuba 2024-06: households 9,599 against 10,548 in 2024-07, Item 9 10,822 against 10,897, Item 10 3,574,400 against 3,592,935; Glenn 2024-05: households 2,214 against 2,438 in 2024-06, Item 9 2,515 against 2,522, Item 10 760,225 against 751,954; Nevada 2024-05: households 7,054 against 7,699 in 2024-06, Item 9 8,254 against 8,053, Item 10 2,324,293 against 2,283,053; Napa 2024-05: households 5,641 against 5,969 in 2024-06, Item 9 6,299 against 6,189, Item 10 1,760,150 against 1,749,034. Trends in these counties and in the state total across May-July 2024 are partly this step.",
+   "weight": "medium"
+  },
+  {
+   "what": "San Joaquin's July 2024 person counts dip for one month and come straight back, without a matching fall in dollars.",
+   "unit": "San Joaquin",
+   "month": "2024-07",
+   "columns": "Items 2, 4 (and 6, 8); Item 1 slightly",
+   "evidence": "Persons 2024-06 123,516, 2024-07 115,211, 2024-08 123,756; households 2024-06 65,589, 2024-07 64,852, 2024-08 65,889; Item 10 2024-06 22,346,465, 2024-07 22,438,849, 2024-08 22,426,730.",
+   "weight": "medium"
+  },
+  {
+   "what": "Kings prints the same state-funded issuance for 13 months in a row, which looks like a carried-forward figure.",
+   "unit": "Kings",
+   "month": "2025-09",
+   "columns": "Item 10b, 2025-09 to 2026-09",
+   "evidence": "Item 10b is 30,647 in every month from 2025-09 to 2026-09 (30,648 in 2025-08), while Item 8b2 state-only persons moved between 80 and 104 and Item 10a changed every month. Earlier values vary: 36,547, 36,200, 37,062 in 2025-05 to 2025-07.",
+   "weight": "medium"
+  },
+  {
+   "what": "Small counties also repeat Item 10b for runs of months. With few recipients this can be genuine, so treat it as a caution only.",
+   "unit": "Lassen, Modoc, Plumas, Inyo",
+   "month": "2026-02",
+   "columns": "Item 10b",
+   "evidence": "Lassen 2,028 from 2026-02 to 2026-07; Modoc 298 from 2025-12 to 2026-04; Plumas 1,108 from 2025-02 to 2025-07; Inyo 537 from 2026-04 to 2026-07.",
+   "weight": "low"
+  },
+  {
+   "what": "Many cells are printed as '*', with no note in the file saying what it means (it looks like small-number suppression). It must not be read as zero, and sums of the visible county cells fall short of the state.",
+   "unit": "counties, mostly small ones",
+   "month": "2024-05 to 2026-09",
+   "columns": "Items 5a-8c, so persons_federal and persons_state_only; Items 1a-2f",
+   "evidence": "11,101 of 85,550 data cells are '*'. At least one part is '*' for persons_federal in 625 and for persons_state_only in 1,065 of 1,682 county-months. Items 1-4, 10, 10a and 10b are never '*'.",
+   "weight": "medium"
+  },
+  {
+   "what": "Item 9 (EBT issuances) has apparent keying errors. It is not one of the measures, but it should not be used as a check on households in these months.",
+   "unit": "Solano, Del Norte, Lake, Mariposa, Trinity",
+   "month": "2024-07",
+   "columns": "Item 9",
+   "evidence": "Solano 2024-07 3,374 against 33,571 in August; Del Norte 2025-09 387 against 3,877 in August. Unusually high: Lake 2024-10 14,662, Mariposa 2024-08 3,233, Trinity 2024-11 3,491 and 2025-03 3,628, in months that also have large Item 11 replacements.",
+   "weight": "low"
+  },
+  {
+   "what": "Issuance excludes replacements, which are large in some months, so Item 10 is not all benefits issued.",
+   "unit": "Statewide",
+   "month": "2025-02",
+   "columns": "Items 10 and 11; Items 14 and 17",
+   "evidence": "Item 11 is 15,425,642 in 2025-02 and 11,641,984 in 2025-01, against 697,954 in 2025-08. Disaster CalFresh in Los Angeles in 2025-02 was 1,101,874 (Item 14) and 761,297 (Item 17); the file does not say whether Item 10 includes it.",
+   "weight": "low"
+  },
+  {
+   "what": "Small total error: Item 11 is one dollar less than its parts.",
+   "unit": "San Diego and Statewide",
+   "month": "2024-08",
+   "columns": "Items 11, 11a, 11b, 11c",
+   "evidence": "San Diego 401,452 against 4,864 + 0 + 396,589 = 401,453; Statewide 4,570,347 against 420,436 + 0 + 4,149,912 = 4,570,348. Every other unsuppressed total in the file equals its parts.",
+   "weight": "low"
+  },
+  {
+   "what": "The Release Summary lists June 2025 twice, and marks every month 'All reporting' even where a county's row is a repeat.",
+   "unit": "all",
+   "month": "2025-06",
+   "columns": "Release Summary, columns A-C",
+   "evidence": "30 lines (rows 5-34) for 29 report months, with Jun 2025 in rows 18 and 19. The data sheet itself has 59 rows (58 counties and Statewide) for each of the 29 months, none missing or doubled.",
+   "weight": "low"
+  },
+  {
+   "what": "Some pop-up item descriptions in row 6 disagree with the headings in row 5. The headings fit the data.",
+   "unit": "all",
+   "month": "2024-05 to 2026-09",
+   "columns": "Items 7a and 2a-2f",
+   "evidence": "The input message on AI6 calls Item 7a 'Federal/State' but the heading says 'Federal Only', and 7a is nearly all of Item 7 (statewide 2,086,981 of 2,119,940 in 2024-05). Messages for 2a-2f say 'Households in Item 2'; the headings say 'Persons', and they add up to Item 2 persons.",
+   "weight": "low"
+  }
+ ]
+}

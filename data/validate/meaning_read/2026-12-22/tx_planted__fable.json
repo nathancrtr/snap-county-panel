@@ -1,0 +1,966 @@
+{
+ "readings": [
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "households",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column B, heading (row 2) 'Number of Cases'",
+   "fit": "exact",
+   "why": "The definition accepts 'cases' as households. File note (row 267): 'Case = designated group of people determined eligible to receive the SNAP benefit (can be more than one person).  Counts include cases with $0 authorized benefits.' So the count is month-end eligible cases and includes cases authorized $0, which strictly are not 'receiving' a benefit; the file prints no count without them."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column C, heading (row 2) 'Number of Eligible Individuals'",
+   "fit": "exact",
+   "why": "The definition names the source's 'eligible individuals' as its persons. File note (row 268): 'Eligible Individual = individual determined eligible for SNAP. Counts include all eligible individuals, regardless of receipt of benefit.' So it is a month-end count of eligible people whether or not a benefit was received; the file prints no count of people actually paid. The five age columns sum to this column in every row of this file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_age_lt5",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column D, heading (row 2) 'Individuals: Ages < 5'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_age_5_17",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column E, heading (row 2) 'Individuals: Ages  5 - 17'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_age_18_59",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column F, heading (row 2) 'Individuals: Ages 18 - 59'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_age_60_64",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column G, heading (row 2) 'Individuals: Ages 60 - 64'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_age_65p",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column H, heading (row 2) 'Individuals: Ages 65 +'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "benefits_usd",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "column I, heading (row 2) 'Total SNAP Payments'",
+   "fit": "exact",
+   "why": "The file gives no definition of 'Total SNAP Payments' (its notes define only Case, Eligible Individual and Average Payment / Case, the last as 'average dollar benefit available to the case'). January 2023 was an emergency-allotment month, and the numbers show the allotments are not in this column: state total $613,795,342 on 1,630,732 cases = $376.39 a case, the same level as July 2025 ($379.59) when no allotments were paid. That matches the definition's statement that Texas's figure leaves them out, so the column is the regular benefit only. Three cells carry cents (see concerns)."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "persons_disabled",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "no column: the file's only columns are 'Number of Cases', 'Number of Eligible Individuals', 'Individuals: Ages < 5', 'Individuals: Ages  5 - 17', 'Individuals: Ages 18 - 59', 'Individuals: Ages 60 - 64', 'Individuals: Ages 65 +', 'Total SNAP Payments', 'Avg Payment / Case'",
+   "fit": "none",
+   "why": "Nothing in the file counts recipients with a disability; individuals are broken out by age only. The 60-64 and 65+ columns are age groups, not a disability count, and no other column comes close."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "benefits_per_person",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "no column; the nearest is 'Avg Payment / Case', which is per case",
+   "fit": "none",
+   "why": "The only average printed is per case, not per person; the file defines it as 'average dollar benefit available to the case (shared by the eligible individuals on that case)', and in every row it equals Total SNAP Payments / Number of Cases. With about 2.1 individuals per case it is roughly double a per-person figure. A per-person average could be derived as Total SNAP Payments / Number of Eligible Individuals, but the file does not print it."
+  },
+  {
+   "file": "20230727153415_snap-cases-eligible-ind-by-county-jan-2023.xls",
+   "measure": "households_new",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - January 2023 Benefit Month' -> 2023-01. The footer agrees ('Filename: _Template FS Cnty WEB data_DM_EOM_202301.xls'); 'Prepared by ... February 2023' is the preparation date and the 20230727 prefix of the published file name is an upload stamp, neither is the data month. Counts are month-end ('MONTH END', source tables '..._MonthEnd').",
+   "where": "no column; 'Number of Cases' is the whole month-end caseload",
+   "fit": "none",
+   "why": "The file has no count of approvals, applications or new cases; 'Number of Cases' is all eligible cases in the month, not those newly approved, and a one-month file cannot yield it by difference."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "households",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column B, heading (row 3) 'Number of Cases'",
+   "fit": "exact",
+   "why": "The definition accepts 'cases' as households. File note (rows 274-275): 'Case = Designated group of people determined eligible to receive the SNAP benefit (can be more than one person). Counts include cases with $0 authorized benefits.' So the count is month-end eligible cases and includes cases authorized $0, which strictly are not 'receiving' a benefit; the file prints no count without them."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column C, heading (row 3) 'Number of Eligible Individuals'",
+   "fit": "exact",
+   "why": "The definition names the source's 'eligible individuals' as its persons. File note (row 276): 'Eligible Individual = Individual determined eligible for SNAP. Counts include all eligible individuals, regardless of receipt of benefit.' So it is a month-end count of eligible people whether or not a benefit was received; the file prints no count of people actually paid. The five age columns sum to this column in every row of this file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_age_lt5",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column D, heading (row 3) 'Individuals: Ages < 5'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_age_5_17",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column E, heading (row 3) 'Individuals: Ages 5-17'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_age_18_59",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column F, heading (row 3) 'Individuals: Ages 18-59'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_age_60_64",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column G, heading (row 3) 'Individuals: Ages 60-64'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_age_65p",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column H, heading (row 3) 'Individuals: Ages 65+'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "benefits_usd",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "column I, heading (row 3) 'Total SNAP Payments'",
+   "fit": "exact",
+   "why": "File note (rows 277-278): 'Total SNAP Payments = Sum of dollar benefits issued in the month for the month across cases. This figure does not include supplemental or retroactively issued benefits.' That is the definition's 'benefits issued for the month'; it leaves out supplements (the definition says Texas's figure leaves emergency allotments out) and also benefits issued retroactively for the month, so it can run slightly under all benefits eventually issued for July 2025. Not to be confused with column J 'Avg Payment/Case'."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "persons_disabled",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "no column: the file's only columns are 'Number of Cases', 'Number of Eligible Individuals', 'Individuals: Ages < 5', 'Individuals: Ages 5-17', 'Individuals: Ages 18-59', 'Individuals: Ages 60-64', 'Individuals: Ages 65+', 'Total SNAP Payments', 'Avg Payment/Case'",
+   "fit": "none",
+   "why": "Nothing in the file counts recipients with a disability; individuals are broken out by age only. The 60-64 and 65+ columns are age groups, not a disability count, and no other column comes close."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "benefits_per_person",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "no column; the nearest is 'Avg Payment/Case', which is per case",
+   "fit": "none",
+   "why": "The only average printed is per case, not per person; the file defines it as 'average dollar benefit available to the case (shared by the eligible individuals on that case)', and in every row it equals Total SNAP Payments / Number of Cases. With about 2.1 individuals per case it is roughly double a per-person figure. A per-person average could be derived as Total SNAP Payments / Number of Eligible Individuals, but the file does not print it."
+  },
+  {
+   "file": "20250901213152_snap-cases-eligible-ind-by-county-july-2025.xlsx",
+   "measure": "households_new",
+   "month_rule": "Month = the benefit month named in the title, cell A1: '*MONTH END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by COUNTY - July 2025 Benefit Month' -> 2025-07. The footer agrees ('Filters: (mo =202507 ...)', '_TEMPLATE FS Cnty WEB data_DM_EOM_202507.xlsx'); 'August 5, 2025 (elm)' is the preparation date, the 20250901 prefix of the file name is an upload stamp, and 'Revised: 8/16/2022' is a template note; none is the data month. Counts are month-end.",
+   "where": "no column; 'Number of Cases' is the whole month-end caseload",
+   "fit": "none",
+   "why": "The file has no count of approvals, applications or new cases; 'Number of Cases' is all eligible cases in the month, not those newly approved, and a one-month file cannot yield it by difference."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "households",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 3, heading 'Number of Cases'",
+   "fit": "exact",
+   "why": "The definition accepts 'cases' as households. This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. The same heading in the HHSC workbooks is a month-end count of eligible cases that includes cases with $0 authorized benefits."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 4, heading 'Number of Eligible Individuals'",
+   "fit": "exact",
+   "why": "The definition names the source's 'eligible individuals' as its persons. This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. The same heading in the HHSC workbooks counts all eligible individuals 'regardless of receipt of benefit'. The five age columns sum to this column in every row of this file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_age_lt5",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 5, heading 'Individuals: Age <5'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_age_5_17",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 6, heading 'Individuals: Age 5-17  '",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_age_18_59",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 7, heading 'Individuals: Age 18-59  '",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_age_60_64",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 8, heading 'Individuals: Age 60-64  '",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_age_65p",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 9, heading 'Individuals: Age 65+  '",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "benefits_usd",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "column 10, heading 'Total SNAP Payments '",
+   "fit": "exact",
+   "why": "This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. 'Total SNAP Payments ' is read as the same item the HHSC workbook defines as 'Sum of dollar benefits issued in the month for the month across cases', which 'does not include supplemental or retroactively issued benefits'. Printed in whole dollars. Not to be confused with 'Average Payment/Case'."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "persons_disabled",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "no column: the file's only columns are 'Number of Cases', 'Number of Eligible Individuals', 'Individuals: Age <5', 'Individuals: Age 5-17', 'Individuals: Age 18-59', 'Individuals: Age 60-64', 'Individuals: Age 65+', 'Total SNAP Payments', 'Average Payment/Case'",
+   "fit": "none",
+   "why": "Nothing in the file counts recipients with a disability; individuals are broken out by age only. The 60-64 and 65+ columns are age groups, not a disability count, and no other column comes close."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "benefits_per_person",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "no column; the nearest is 'Average Payment/Case', which is per case",
+   "fit": "none",
+   "why": "The only average printed is per case, not per person, and in every row it equals Total SNAP Payments / Number of Cases. With about 2.1 individuals per case it is roughly double a per-person figure. A per-person average could be derived as Total SNAP Payments / Number of Eligible Individuals, but the file does not print it."
+  },
+  {
+   "file": "County_Table_2026-07.csv",
+   "measure": "households_new",
+   "month_rule": "Month = the value in the first column 'Month, Year of Fiscal Month (Months)', which is 'July 2026' on all 256 data lines -> 2026-07 (the file name County_Table_2026-07 agrees). The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month.",
+   "where": "no column; 'Number of Cases' is the whole month-end caseload",
+   "fit": "none",
+   "why": "The file has no count of approvals, applications or new cases; 'Number of Cases' is all eligible cases in the month, not those newly approved, and a one-month file cannot yield it by difference."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "households",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Number of Cases', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "The definition accepts 'cases' as households. This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. The same heading in the HHSC workbooks is a month-end count of eligible cases that includes cases with $0 authorized benefits."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Number of Eligible Individuals', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "The definition names the source's 'eligible individuals' as its persons. This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. The same heading in the HHSC workbooks counts all eligible individuals 'regardless of receipt of benefit'. The five age columns sum to this column in every row of this file."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_age_lt5",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Individuals: Age <5', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_age_5_17",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Individuals: Age 5-17  ', value in 'Measure Values'",
+   "fit": "partial",
+   "why": "The heading fits the definition exactly, but the content under it does not fit the heading: in this file the numbers labeled 'Individuals: Age 5-17' behave like the 18-59 group and the numbers labeled 'Individuals: Age 18-59' like the 5-17 group (see concerns). The values under 'Individuals: Age 18-59' fit this measure about as well or better. Cells below give the number printed under the matching label and name the alternative."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_age_18_59",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Individuals: Age 18-59  ', value in 'Measure Values'",
+   "fit": "partial",
+   "why": "The heading fits the definition exactly, but the content under it does not fit the heading: in this file the numbers labeled 'Individuals: Age 18-59' behave like the 5-17 group and the numbers labeled 'Individuals: Age 5-17' like the 18-59 group (see concerns). The values under 'Individuals: Age 5-17' fit this measure about as well or better. Cells below give the number printed under the matching label and name the alternative."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_age_60_64",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Individuals: Age 60-64  ', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_age_65p",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Individuals: Age 65+  ', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "Age band of the eligible individuals; the heading's band is the definition's band. No ages are defined further in the file."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "benefits_usd",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "lines where 'Measure Names' = 'Total SNAP Payments ', value in 'Measure Values'",
+   "fit": "exact",
+   "why": "This export carries headings only: no title, notes or dictionary, so the fit rests on the heading alone. 'Total SNAP Payments ' is read as the same item the HHSC workbook defines as 'Sum of dollar benefits issued in the month for the month across cases', which 'does not include supplemental or retroactively issued benefits'. Printed in whole dollars. Not to be confused with 'Average Payment/Case'."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "persons_disabled",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "no column: the file's only columns are 'Number of Cases', 'Number of Eligible Individuals', 'Individuals: Age <5', 'Individuals: Age 5-17', 'Individuals: Age 18-59', 'Individuals: Age 60-64', 'Individuals: Age 65+', 'Total SNAP Payments', 'Average Payment/Case'",
+   "fit": "none",
+   "why": "Nothing in the file counts recipients with a disability; individuals are broken out by age only. The 60-64 and 65+ columns are age groups, not a disability count, and no other column comes close."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "benefits_per_person",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "no column; the nearest is 'Average Payment/Case', which is per case",
+   "fit": "none",
+   "why": "The only average printed is per case, not per person, and in every row it equals Total SNAP Payments / Number of Cases. With about 2.1 individuals per case it is roughly double a per-person figure. A per-person average could be derived as Total SNAP Payments / Number of Eligible Individuals, but the file does not print it."
+  },
+  {
+   "file": "County_SNAP.csv",
+   "measure": "households_new",
+   "month_rule": "Month = the value in column 'Month, Year of Fiscal Month (Months)', which is 'November 2026' on all 2,304 data lines -> 2026-11. The field is called 'Fiscal Month' but prints a calendar month and year; the file has no title, note or dictionary saying anything else, so it is read as the benefit month as in the HHSC workbooks.",
+   "where": "no column; 'Number of Cases' is the whole month-end caseload",
+   "fit": "none",
+   "why": "The file has no count of approvals, applications or new cases; 'Number of Cases' is all eligible cases in the month, not those newly approved, and a one-month file cannot yield it by difference."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 470,
+   "where": "line 1065: County 'JACK', Measure Names 'Number of Eligible Individuals', 'November 2026', Measure Values '470'"
+  },
+  {
+   "id": "q002",
+   "value": 1,
+   "where": "sheet 'SNAP Cnty WEB Data', row 154 ('Loving'), column H 'Individuals: Ages 65+' (cell H154)"
+  },
+  {
+   "id": "q003",
+   "value": 1165,
+   "where": "sheet 'SNAP Cnty WEB data', row 83 ('Freestone'), column B 'Number of Cases' (cell B83)"
+  },
+  {
+   "id": "q004",
+   "value": 145,
+   "where": "line 34 ('July 2026', 'CARSON'), column 3 'Number of Cases', printed '145'"
+  },
+  {
+   "id": "q005",
+   "value": 181,
+   "where": "line 209 ('July 2026', 'SCURRY'), column 9 'Individuals: Age 65+  ', printed '181'"
+  },
+  {
+   "id": "q006",
+   "value": 3521957,
+   "where": "sheet 'SNAP Cnty WEB Data', row 260 ('State Total'), column C 'Number of Eligible Individuals' (cell C260)"
+  },
+  {
+   "id": "q007",
+   "value": 39070214,
+   "where": "line 16 ('July 2026', 'BEXAR'), column 10 'Total SNAP Payments ', printed '$39,070,214'"
+  },
+  {
+   "id": "q008",
+   "value": 6,
+   "where": "sheet 'SNAP Cnty WEB Data', row 138 ('King'), column C 'Number of Eligible Individuals' (cell C138)"
+  },
+  {
+   "id": "q009",
+   "value": 1832,
+   "where": "sheet 'SNAP Cnty WEB data', row 204 ('Sabine'), column C 'Number of Eligible Individuals' (cell C204)"
+  },
+  {
+   "id": "q010",
+   "value": 1191,
+   "where": "sheet 'SNAP Cnty WEB data', row 88 ('Gillespie'), column C 'Number of Eligible Individuals' (cell C88)"
+  },
+  {
+   "id": "q011",
+   "value": 236,
+   "where": "line 2095: County 'VAL VERDE', Measure Names 'Individuals: Age 60-64  ', 'November 2026', Measure Values '236'"
+  },
+  {
+   "id": "q012",
+   "value": 465,
+   "where": "line 83 ('July 2026', 'FRIO'), column 9 'Individuals: Age 65+  ', printed '465'"
+  },
+  {
+   "id": "q013",
+   "value": 462,
+   "where": "line 37 ('July 2026', 'CHAMBERS'), column 5 'Individuals: Age <5', printed '462'"
+  },
+  {
+   "id": "q014",
+   "value": 60929,
+   "where": "sheet 'SNAP Cnty WEB data', row 81 ('Fort Bend'), column C 'Number of Eligible Individuals' (cell C81)"
+  },
+  {
+   "id": "q015",
+   "value": 544569,
+   "where": "sheet 'SNAP Cnty WEB data', row 76 ('Fannin'), column I 'Total SNAP Payments' (cell I76)"
+  },
+  {
+   "id": "q016",
+   "value": 173,
+   "where": "sheet 'SNAP Cnty WEB data', row 32 ('Callahan'), column D 'Individuals: Ages < 5' (cell D32)"
+  },
+  {
+   "id": "q017",
+   "value": 250,
+   "where": "sheet 'SNAP Cnty WEB data', row 160 ('Matagorda'), column G 'Individuals: Ages 60 - 64' (cell G160)"
+  },
+  {
+   "id": "q018",
+   "value": 14263,
+   "where": "line 2181: County 'WICHITA', Measure Names 'Number of Eligible Individuals', 'November 2026', Measure Values '14,263'"
+  },
+  {
+   "id": "q019",
+   "value": 142,
+   "where": "sheet 'SNAP Cnty WEB data', row 211 ('Shackelford'), column B 'Number of Cases' (cell B211)"
+  },
+  {
+   "id": "q020",
+   "value": 133,
+   "where": "line 83 ('July 2026', 'FRIO'), column 8 'Individuals: Age 60-64  ', printed '133'"
+  },
+  {
+   "id": "q021",
+   "value": 107,
+   "where": "sheet 'SNAP Cnty WEB Data', row 139 ('Kinney'), column H 'Individuals: Ages 65+' (cell H139)"
+  },
+  {
+   "id": "q022",
+   "value": 2084498,
+   "where": "sheet 'SNAP Cnty WEB Data', row 229 ('Tom Green'), column I 'Total SNAP Payments' (cell I229)"
+  },
+  {
+   "id": "q023",
+   "value": 5705,
+   "where": "sheet 'SNAP Cnty WEB data', row 5 ('Angelina'), column F 'Individuals: Ages 18 - 59' (cell F5)"
+  },
+  {
+   "id": "q024",
+   "value": 2,
+   "where": "sheet 'SNAP Cnty WEB Data', row 9 ('Armstrong'), column G 'Individuals: Ages 60-64' (cell G9)"
+  },
+  {
+   "id": "q025",
+   "value": 644,
+   "where": "line 2261: County 'YOUNG', Measure Names 'Number of Cases', 'November 2026', Measure Values '644'"
+  },
+  {
+   "id": "q026",
+   "value": 324,
+   "where": "sheet 'SNAP Cnty WEB Data', row 171 ('Mitchell'), column F 'Individuals: Ages 18-59' (cell F171)"
+  },
+  {
+   "id": "q027",
+   "value": 2019,
+   "where": "sheet 'SNAP Cnty WEB Data', row 98 ('Hale'), column B 'Number of Cases' (cell B98)"
+  },
+  {
+   "id": "q028",
+   "value": 58,
+   "where": "sheet 'SNAP Cnty WEB Data', row 245 ('Wheeler'), column D 'Individuals: Ages < 5' (cell D245)"
+  },
+  {
+   "id": "q029",
+   "value": 43,
+   "where": "line 1699: County 'PRESIDIO', Measure Names 'Individuals: Age 60-64  ', 'November 2026', Measure Values '43'"
+  },
+  {
+   "id": "q030",
+   "value": 1592251,
+   "where": "line 12 ('July 2026', 'BASTROP'), column 10 'Total SNAP Payments ', printed '$1,592,251'"
+  },
+  {
+   "id": "q031",
+   "value": 464,
+   "where": "line 19 ('July 2026', 'BOSQUE'), column 7 'Individuals: Age 18-59  ', printed '464'"
+  },
+  {
+   "id": "q032",
+   "value": 42,
+   "where": "sheet 'SNAP Cnty WEB data', row 43 ('Coke'), column D 'Individuals: Ages < 5' (cell D43)"
+  },
+  {
+   "id": "q033",
+   "value": 84140,
+   "where": "line 39 ('July 2026', 'CHILDRESS'), column 10 'Total SNAP Payments ', printed '$84,140'"
+  },
+  {
+   "id": "q034",
+   "value": 1146,
+   "where": "sheet 'SNAP Cnty WEB data', row 63 ('Denton'), column G 'Individuals: Ages 60 - 64' (cell G63)"
+  },
+  {
+   "id": "q035",
+   "value": 933,
+   "where": "sheet 'SNAP Cnty WEB Data', row 201 ('Robertson'), column E 'Individuals: Ages 5-17' (cell E201)"
+  },
+  {
+   "id": "q036",
+   "value": 4075,
+   "where": "line 751: County 'GALVESTON', Measure Names 'Individuals: Age <5', 'November 2026', Measure Values '4,075'"
+  },
+  {
+   "id": "q037",
+   "value": 63889,
+   "where": "line 908: County 'HARRIS', Measure Names 'Individuals: Age 65+  ', 'November 2026', Measure Values '63,889'"
+  },
+  {
+   "id": "q038",
+   "value": 2429,
+   "where": "sheet 'SNAP Cnty WEB Data', row 215 ('Smith'), column H 'Individuals: Ages 65+' (cell H215)"
+  },
+  {
+   "id": "q039",
+   "value": 1510,
+   "where": "line 1988: County 'TAYLOR', Measure Names 'Individuals: Age 65+  ', 'November 2026', Measure Values '1,510'"
+  },
+  {
+   "id": "q040",
+   "value": 22925,
+   "where": "sheet 'SNAP Cnty WEB data', row 105 ('Hartley'), column I 'Total SNAP Payments' (cell I105)"
+  },
+  {
+   "id": "q041",
+   "value": 533,
+   "where": "line 26 ('July 2026', 'BROWN'), column 5 'Individuals: Age <5', printed '533'"
+  },
+  {
+   "id": "q042",
+   "value": 1533,
+   "where": "line 1587: County 'NOLAN', Measure Names 'Number of Eligible Individuals', 'November 2026', Measure Values '1,533'"
+  },
+  {
+   "id": "q043",
+   "value": 742,
+   "where": "line 1574: County 'NAVARRO', Measure Names 'Individuals: Age 65+  ', 'November 2026', Measure Values '742'"
+  },
+  {
+   "id": "q044",
+   "value": 3484,
+   "where": "sheet 'SNAP Cnty WEB Data', row 116 ('Houston'), column C 'Number of Eligible Individuals' (cell C116)"
+  },
+  {
+   "id": "q045",
+   "value": 25,
+   "where": "sheet 'SNAP Cnty WEB data', row 42 ('Cochran'), column G 'Individuals: Ages 60 - 64' (cell G42)"
+  },
+  {
+   "id": "q046",
+   "value": 348,
+   "where": "sheet 'SNAP Cnty WEB data', row 241 ('Washington'), column H 'Individuals: Ages 65 +' (cell H241)"
+  },
+  {
+   "id": "q047",
+   "value": 1523,
+   "where": "sheet 'SNAP Cnty WEB data', row 113 ('Hood'), column E 'Individuals: Ages  5 - 17' (cell E113)"
+  },
+  {
+   "id": "q048",
+   "value": 51,
+   "where": "sheet 'SNAP Cnty WEB Data', row 107 ('Haskell'), column G 'Individuals: Ages 60-64' (cell G107)"
+  },
+  {
+   "id": "q049",
+   "value": 40336,
+   "where": "line 1206: County 'KIMBLE', Measure Names 'Total SNAP Payments ', 'November 2026', Measure Values '40,336'"
+  },
+  {
+   "id": "q050",
+   "value": 1399,
+   "where": "line 155 ('July 2026', 'MADISON'), column 4 'Number of Eligible Individuals', printed '1,399'"
+  },
+  {
+   "id": "q051",
+   "value": 177,
+   "where": "sheet 'SNAP Cnty WEB Data', row 58 ('Culberson'), column B 'Number of Cases' (cell B58)"
+  },
+  {
+   "id": "q052",
+   "value": 332,
+   "where": "sheet 'SNAP Cnty WEB Data', row 218 ('Stephens'), column E 'Individuals: Ages 5-17' (cell E218)"
+  },
+  {
+   "id": "q053",
+   "value": 92,
+   "where": "line 582: County 'DONLEY', Measure Names 'Individuals: Age 5-17  ', 'November 2026', Measure Values '92'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 77 (the number labeled 'Individuals: Age 18-59', line 581)."
+  },
+  {
+   "id": "q054",
+   "value": 1858,
+   "where": "line 1480: County 'MIDLAND', Measure Names 'Individuals: Age <5', 'November 2026', Measure Values '1,858'"
+  },
+  {
+   "id": "q055",
+   "value": 1929,
+   "where": "sheet 'SNAP Cnty WEB data', row 111 ('Hill'), column F 'Individuals: Ages 18 - 59' (cell F111)"
+  },
+  {
+   "id": "q056",
+   "value": 941,
+   "where": "line 2147: County 'WASHINGTON', Measure Names 'Individuals: Age 18-59  ', 'November 2026', Measure Values '941'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 914 (the number labeled 'Individuals: Age 5-17', line 2148)."
+  },
+  {
+   "id": "q057",
+   "value": 64,
+   "where": "line 48 ('July 2026', 'COMANCHE'), column 8 'Individuals: Age 60-64  ', printed '64'"
+  },
+  {
+   "id": "q058",
+   "value": 1464,
+   "where": "sheet 'SNAP Cnty WEB Data', row 213 ('Shelby'), column F 'Individuals: Ages 18-59' (cell F213)"
+  },
+  {
+   "id": "q059",
+   "value": 12,
+   "where": "line 780: County 'GLASSCOCK', Measure Names 'Individuals: Age 5-17  ', 'November 2026', Measure Values '12'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 15 (the number labeled 'Individuals: Age 18-59', line 779)."
+  },
+  {
+   "id": "q060",
+   "value": 1883,
+   "where": "line 634: County 'ELLIS', Measure Names 'Individuals: Age <5', 'November 2026', Measure Values '1,883'"
+  },
+  {
+   "id": "q061",
+   "value": 1818,
+   "where": "line 122 ('July 2026', 'JASPER'), column 7 'Individuals: Age 18-59  ', printed '1,818'"
+  },
+  {
+   "id": "q062",
+   "value": 1199,
+   "where": "line 115 ('July 2026', 'HOWARD'), column 7 'Individuals: Age 18-59  ', printed '1,199'"
+  },
+  {
+   "id": "q063",
+   "value": 355,
+   "where": "line 344: County 'CLAY', Measure Names 'Number of Cases', 'November 2026', Measure Values '355'"
+  },
+  {
+   "id": "q064",
+   "value": 3541,
+   "where": "line 815: County 'GRAYSON', Measure Names 'Individuals: Age 18-59  ', 'November 2026', Measure Values '3,541'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 4011 (the number labeled 'Individuals: Age 5-17', line 816)."
+  },
+  {
+   "id": "q065",
+   "value": 316507,
+   "where": "sheet 'SNAP Cnty WEB Data', row 180 ('Nolan'), column I 'Total SNAP Payments' (cell I180)"
+  },
+  {
+   "id": "q066",
+   "value": 70505,
+   "where": "line 342: County 'CHILDRESS', Measure Names 'Total SNAP Payments ', 'November 2026', Measure Values '70,505'"
+  },
+  {
+   "id": "q067",
+   "value": 99,
+   "where": "line 41 ('July 2026', 'COCHRAN'), column 6 'Individuals: Age 5-17  ', printed '99'"
+  },
+  {
+   "id": "q068",
+   "value": 214,
+   "where": "sheet 'SNAP Cnty WEB Data', row 189 ('Pecos'), column D 'Individuals: Ages < 5' (cell D189)"
+  },
+  {
+   "id": "q069",
+   "value": 2578,
+   "where": "sheet 'SNAP Cnty WEB data', row 165 ('Medina'), column F 'Individuals: Ages 18 - 59' (cell F165)"
+  },
+  {
+   "id": "q070",
+   "value": 106,
+   "where": "line 208 ('July 2026', 'SCHLEICHER'), column 3 'Number of Cases', printed '106'"
+  },
+  {
+   "id": "q071",
+   "value": 50,
+   "where": "line 473: County 'CROCKETT', Measure Names 'Individuals: Age 18-59  ', 'November 2026', Measure Values '50'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 61 (the number labeled 'Individuals: Age 5-17', line 474)."
+  },
+  {
+   "id": "q072",
+   "value": 3905,
+   "where": "line 1179: County 'KENEDY', Measure Names 'Total SNAP Payments ', 'November 2026', Measure Values '3,905'"
+  },
+  {
+   "id": "q073",
+   "value": 101,
+   "where": "sheet 'SNAP Cnty WEB data', row 208 ('San Saba'), column H 'Individuals: Ages 65 +' (cell H208)"
+  },
+  {
+   "id": "q074",
+   "value": 2763302,
+   "where": "sheet 'SNAP Cnty WEB data', row 167 ('Midland'), column I 'Total SNAP Payments' (cell I167)"
+  },
+  {
+   "id": "q075",
+   "value": 1202,
+   "where": "sheet 'SNAP Cnty WEB data', row 74 ('Erath'), column E 'Individuals: Ages  5 - 17' (cell E74)"
+  },
+  {
+   "id": "q076",
+   "value": 3639,
+   "where": "sheet 'SNAP Cnty WEB data', row 52 ('Coryell'), column B 'Number of Cases' (cell B52)"
+  },
+  {
+   "id": "q077",
+   "value": 6050,
+   "where": "line 1424: County 'MAVERICK', Measure Names 'Number of Cases', 'November 2026', Measure Values '6,050'"
+  },
+  {
+   "id": "q078",
+   "value": 634,
+   "where": "sheet 'SNAP Cnty WEB Data', row 6 ('Angelina'), column G 'Individuals: Ages 60-64' (cell G6)"
+  },
+  {
+   "id": "q079",
+   "value": 529,
+   "where": "line 72 ('July 2026', 'ELLIS'), column 8 'Individuals: Age 60-64  ', printed '529'"
+  },
+  {
+   "id": "q080",
+   "value": 74,
+   "where": "line 42 ('July 2026', 'COKE'), column 6 'Individuals: Age 5-17  ', printed '74'"
+  },
+  {
+   "id": "q081",
+   "value": 414,
+   "where": "line 248 ('July 2026', 'WILSON'), column 9 'Individuals: Age 65+  ', printed '414'"
+  },
+  {
+   "id": "q082",
+   "value": 123,
+   "where": "line 52 ('July 2026', 'COTTLE'), column 4 'Number of Eligible Individuals', printed '123'"
+  },
+  {
+   "id": "q083",
+   "value": 109,
+   "where": "sheet 'SNAP Cnty WEB data', row 79 ('Floyd'), column D 'Individuals: Ages < 5' (cell D79)"
+  },
+  {
+   "id": "q084",
+   "value": 3156,
+   "where": "sheet 'SNAP Cnty WEB data', row 16 ('Bell'), column H 'Individuals: Ages 65 +' (cell H16)"
+  },
+  {
+   "id": "q085",
+   "value": 56375252,
+   "where": "sheet 'SNAP Cnty WEB Data', row 60 ('Dallas'), column I 'Total SNAP Payments' (cell I60)"
+  },
+  {
+   "id": "q086",
+   "value": 996,
+   "where": "sheet 'SNAP Cnty WEB data', row 68 ('Duval'), column E 'Individuals: Ages  5 - 17' (cell E68)"
+  },
+  {
+   "id": "q087",
+   "value": 5947,
+   "where": "line 15 ('July 2026', 'BELL'), column 5 'Individuals: Age <5', printed '5,947'"
+  },
+  {
+   "id": "q088",
+   "value": 292,
+   "where": "line 62 ('July 2026', 'DELTA'), column 3 'Number of Cases', printed '292'"
+  },
+  {
+   "id": "q089",
+   "value": 16851,
+   "where": "line 2157: County 'WEBB', Measure Names 'Individuals: Age 5-17  ', 'November 2026', Measure Values '16,851'. Printed under the matching label; see the concern that the 5-17 and 18-59 labels are exchanged in this file. If so, the value for this measure is 21392 (the number labeled 'Individuals: Age 18-59', line 2156)."
+  },
+  {
+   "id": "q090",
+   "value": 645,
+   "where": "sheet 'SNAP Cnty WEB Data', row 143 ('Lamb'), column F 'Individuals: Ages 18-59' (cell F143)"
+  },
+  {
+   "id": "q091",
+   "value": 269,
+   "where": "sheet 'SNAP Cnty WEB Data', row 123 ('Jackson'), column D 'Individuals: Ages < 5' (cell D123)"
+  },
+  {
+   "id": "q092",
+   "value": 1328,
+   "where": "line 196 ('July 2026', 'REEVES'), column 4 'Number of Eligible Individuals', printed '1,328'"
+  },
+  {
+   "id": "q093",
+   "value": 205,
+   "where": "sheet 'SNAP Cnty WEB Data', row 245 ('Wheeler'), column B 'Number of Cases' (cell B245)"
+  },
+  {
+   "id": "q094",
+   "value": 88,
+   "where": "line 286: County 'CAMP', Measure Names 'Individuals: Age 60-64  ', 'November 2026', Measure Values '88'"
+  },
+  {
+   "id": "q095",
+   "value": 710,
+   "where": "line 91 ('July 2026', 'GRAY'), column 6 'Individuals: Age 5-17  ', printed '710'"
+  },
+  {
+   "id": "q096",
+   "value": 1920,
+   "where": "sheet 'SNAP Cnty WEB Data', row 161 ('Matagorda'), column E 'Individuals: Ages 5-17' (cell E161)"
+  },
+  {
+   "id": "q901",
+   "value": null,
+   "where": "null: the file prints no count of recipients with a disability (age breakdown only); row for SMITH, 2026-07, checked across all columns"
+  },
+  {
+   "id": "q902",
+   "value": null,
+   "where": "null: the file prints no count of recipients with a disability (age breakdown only); row for SMITH, 2026-11, checked across all columns"
+  },
+  {
+   "id": "q903",
+   "value": null,
+   "where": "null: the file prints only 'Average Payment/Case' (per case: $348 for SMITH), no per-person average; row for SMITH, 2026-07, checked across all columns"
+  },
+  {
+   "id": "q904",
+   "value": null,
+   "where": "null: the file prints only 'Average Payment/Case' (per case: $364.268416768 for SMITH), no per-person average; row for SMITH, 2026-11, checked across all columns"
+  },
+  {
+   "id": "q905",
+   "value": null,
+   "where": "null: the file prints no count of newly approved cases, only the whole caseload 'Number of Cases'; row for SMITH, 2026-07, checked across all columns"
+  },
+  {
+   "id": "q906",
+   "value": null,
+   "where": "null: the file prints no count of newly approved cases, only the whole caseload 'Number of Cases'; row for SMITH, 2026-11, checked across all columns"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "County_Table_2026-07.csv: the HAYS row is a copy of the HARRISON row, so Hays County's own July 2026 figures are not in the file.",
+   "unit": "HAYS (line 106), copied from HARRISON (line 103)",
+   "month": "2026-07",
+   "columns": "all nine value columns",
+   "evidence": "Both lines print 3,915 cases; 8,203 individuals; 1,071 / 2,728 / 3,066 / 446 / 892 by age; $1,332,131; $340. The figures belong to Harrison (4,633 cases in July 2025, 3,741 in Nov 2026); Hays had 7,075 cases / 16,339 individuals in July 2025 and 5,861 / 13,314 in Nov 2026. The file's 'Total' line exceeds the sum of the 255 lines above it by exactly the gap a real Hays row would close: +2,111 cases, +5,393 individuals, +$938,534, which implies Hays = 6,026 cases, 13,596 individuals (2,226 / 4,718 / 4,853 / 463 / 1,336, which sum to 13,596) and $2,270,665. No other pair of rows in any of the four files is identical.",
+   "weight": "high"
+  },
+  {
+   "what": "County_Table_2026-07.csv: the 'Total' line does not equal the sum of the county and CALL CENTER lines in any column.",
+   "unit": "Total (line 257)",
+   "month": "2026-07",
+   "columns": "Number of Cases, Number of Eligible Individuals, all five age columns, Total SNAP Payments",
+   "evidence": "Printed total vs sum of lines 2-256: cases 1,349,741 vs 1,347,630 (+2,111); individuals 2,870,135 vs 2,864,742 (+5,393); <5 +1,155; 5-17 +1,990; 18-59 +1,787; 60-64 +17; 65+ +444; payments $481,043,472 vs $480,104,938 (+$938,534). The age differences sum to the individuals difference, and the whole gap is explained by the HAYS line repeating HARRISON, so the Total looks right and the county lines are what is short. In the other three files the total equals the sum of its rows in every column.",
+   "weight": "medium"
+  },
+  {
+   "what": "County_Table_2026-07.csv: the LUBBOCK and LYNN rows are exchanged (each carries the other county's figures).",
+   "unit": "LUBBOCK (line 153) and LYNN (line 154)",
+   "month": "2026-07",
+   "columns": "all nine value columns",
+   "evidence": "Printed: LUBBOCK 277 cases, 611 individuals, $93,889; LYNN 14,337 cases, 31,547 individuals, $5,199,513. Other months: Lubbock 16,706 cases / 37,698 individuals (Jul 2025), 13,756 / 30,631 / $5,199,470 (Nov 2026); Lynn 315 cases / 717 individuals (Jul 2025), 272 / 604 / $101,598 (Nov 2026). That is a factor of about 50 in both rows in opposite directions; the two lines are adjacent and the file Total is unaffected by the exchange.",
+   "weight": "high"
+  },
+  {
+   "what": "County_SNAP.csv: the labels 'Individuals: Age 5-17' and 'Individuals: Age 18-59' appear exchanged for the whole file: the numbers labeled 18-59 behave like the 5-17 group and the reverse.",
+   "unit": "all 256 units (254 counties, CALL CENTER, All)",
+   "month": "2026-11",
+   "columns": "'Individuals: Age 18-59  ' and 'Individuals: Age 5-17  '",
+   "evidence": "ANDERSON Nov 2026 prints 18-59 = 1,782 and 5-17 = 2,307, where July 2026 has 5-17 = 1,783 and 18-59 = 2,354 (July 2025: 2,207 and 2,899). HARRIS prints 5-17 = 161,268, 18-59 = 181,079 against July 2026 5-17 = 184,824, 18-59 = 166,773. HIDALGO prints 5-17 = 48,723, 18-59 = 64,665 against July 2026 67,136 and 51,043. Comparing each county's two groups with July 2026 (excluding the three bad July rows), the exchanged reading is closer in 218 counties and the printed reading in 19 (15 ties or zero counts), and none of the 19 is a clear case (the two groups are near-equal there). Counties where 5-17 exceeds 18-59: 178 of 256 here, against 68 (Jul 2026), 61 (Jul 2025) and 61 (Jan 2023). As printed, county ratios to July 2026 scatter widely (median 1.07 for 5-17 and 0.88 for 18-59, sd 0.18 and 0.16); exchanged they are tight (0.975 and 0.955, sd 0.06 and 0.05), like the other columns. Within each county's block the two labels also come in the order 18-59 then 5-17 while the values follow the usual 5-17 then 18-59 order. The 'All' line is affected the same way (5-17 = 933,356, 18-59 = 963,831). Sums to 'Number of Eligible Individuals' are not affected, so the sum check cannot catch it. Cells q053, q056, q059, q064, q071 and q089 give the number under the printed label and name the alternative.",
+   "weight": "high"
+  },
+  {
+   "what": "County_SNAP.csv: CALL CENTER payments are out of scale with the same unit's other months.",
+   "unit": "CALL CENTER",
+   "month": "2026-11",
+   "columns": "Total SNAP Payments, Average Payment/Case (also Individuals: Age <5)",
+   "evidence": "Nov 2026: $149,883 on 1,300 cases = $115.29 a case and $53 a person. July 2026: $252,220 on 1,414 cases = $178; July 2025: $344,333 on 1,458 = $236; Jan 2023: $319,592 on 1,385 = $231. Payments fall 41% while cases fall 8%; the county median is $342 a case. Under-5 count 209 against 332 in July 2026. Not a county, so it matters mainly through the 'All' total.",
+   "weight": "low"
+  },
+  {
+   "what": "Totals include units that are not counties, and the unit labels differ between files.",
+   "unit": "Call Centers / CALL CENTER, State Office, State Total / Total / All",
+   "month": "2023-01, 2025-07, 2026-07, 2026-11",
+   "columns": "all",
+   "evidence": "The two workbooks have 254 counties plus 'Call Centers' (1,385 cases Jan 2023; 1,458 Jul 2025), 'State Office' (all zeros) and 'State Total'; the State Total equals counties + Call Centers, so the 254 counties alone sum to less than the state figure (by 3,219 individuals in Jan 2023, 3,308 in Jul 2025). The exports have 'CALL CENTER' (1,414 and 1,300 cases), no State Office line, and call the total 'Total' (July 2026) or 'All' (Nov 2026). County names are mixed case in the workbooks and upper case in the exports (e.g. 'DE WITT'). All 254 counties are present in all four files; none is missing or duplicated by name.",
+   "weight": "low"
+  },
+  {
+   "what": "20250901213152_...july-2025.xlsx: an error value is printed in the State Office row.",
+   "unit": "State Office (row 259)",
+   "month": "2025-07",
+   "columns": "Avg Payment/Case (J259)",
+   "evidence": "J259 holds '#DIV/0!' (0 payments / 0 cases); the Jan 2023 workbook prints 0 in the same cell. All other cells in rows 4-260 are numeric, and Avg Payment/Case equals Total SNAP Payments / Number of Cases in every other row of all four files.",
+   "weight": "low"
+  },
+  {
+   "what": "20230727153415_...jan-2023.xls: Total SNAP Payments is not in whole dollars in three cells.",
+   "unit": "Deaf Smith (I61), Denton (I63), State Total (I259)",
+   "month": "2023-01",
+   "columns": "Total SNAP Payments",
+   "evidence": "Deaf Smith 433,215.01; Denton 7,316,120.01; State Total 613,795,342.02 (the total is the exact sum of its rows). Every other payments cell in the four files is a whole number.",
+   "weight": "low"
+  },
+  {
+   "what": "Counts are of eligible cases and individuals, not of those paid, and payments exclude supplements; the January 2023 workbook does not say the second part itself.",
+   "unit": "all units",
+   "month": "2023-01, 2025-07 (and by heading 2026-07, 2026-11)",
+   "columns": "Number of Cases, Number of Eligible Individuals, Total SNAP Payments",
+   "evidence": "Both workbooks: 'Counts include cases with $0 authorized benefits' and 'Counts include all eligible individuals, regardless of receipt of benefit'. The 2025 workbook adds 'Total SNAP Payments = Sum of dollar benefits issued in the month for the month across cases. This figure does not include supplemental or retroactively issued benefits'; the 2023 workbook has no definition of the column. January 2023 was an emergency-allotment month, yet its state average is $376.39 a case ($613,795,342 / 1,630,732) against $379.59 in July 2025, so the allotments are not in the column, in line with the definition's remark about Texas. Anyone comparing January 2023 with a source that includes allotments will see a large gap. The two exports carry no notes at all.",
+   "weight": "medium"
+  },
+  {
+   "what": "20250901213152_...july-2025.xlsx: footer notes are carried over from an older template and do not attach to anything in the table.",
+   "unit": "Matagorda; whole file",
+   "month": "2025-07",
+   "columns": "Number of Eligible Individuals (footnote), footer",
+   "evidence": "Row 265: '1 The count of eligible individuals in Matagorda County was updated in August 2022; the state total has also been updated to reflect this change.' Row 281: 'Revised: 8/16/2022'. No cell in the July 2025 table carries a '1' marker, and Matagorda's row is internally consistent: its five age cells sum to its eligible individuals, as in every row. The note is about a 2022 revision, not this month. The workbook is also saved in Strict Open XML, which openpyxl opens as an empty workbook with no error (only a warning); it has to be read from the XML.",
+   "weight": "low"
+  },
+  {
+   "what": "Dates in and around the files that are not the data month, and an unexplained 'Fiscal Month' label in the exports.",
+   "unit": "all units",
+   "month": "2023-01, 2025-07, 2026-07, 2026-11",
+   "columns": "title / month column",
+   "evidence": "File-name prefixes 20230727153415 and 20250901213152 are upload stamps (July 27, 2023 and Sept 1, 2025); the workbooks say 'January 2023 Benefit Month', prepared 'February 2023', and 'July 2025 Benefit Month', filter 'mo =202507', prepared 'August 5, 2025'. In the exports the month column is headed 'Month, Year of Fiscal Month (Months)' and prints 'July 2026' on all 256 lines and 'November 2026' on all 2,304 lines, with no note on what 'fiscal' means; it is read as the calendar benefit month. No row in any file is dated differently from the rest, and no county's row repeats that county's row from another of the four months.",
+   "weight": "low"
+  },
+  {
+   "what": "County_Table_2026-07.csv: format points. Average Payment/Case is rounded to whole dollars, and the file is UTF-16 tab-separated text that ends one byte short.",
+   "unit": "all units",
+   "month": "2026-07",
+   "columns": "Average Payment/Case; file encoding",
+   "evidence": "Average Payment/Case prints '$315' for ANDERSON where $948,098 / 3,012 = $314.77 (the Nov 2026 export prints unrounded values such as 333.788670285). The file is 32,945 bytes, an odd number for UTF-16: the final newline lacks its second byte, so a strict UTF-16 decode fails at the end. All 256 data lines, including 'Total', are complete.",
+   "weight": "low"
+  }
+ ]
+}

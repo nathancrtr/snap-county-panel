@@ -1,0 +1,172 @@
+{
+ "readings": [
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "households",
+   "where": "band heading \"Food Assistance (SNAP)\", column \"Households\" (5th of the 10 number columns; first of the four SNAP columns), in the county tables headed with a month name; row label column \"County of Residence\"",
+   "month_rule": "Each monthly table carries a plain month name in its top-left heading cell (\"July 2025\" ... \"June 2026\"), and the page 2 summary labels the same months \"7/1/2025\" ... \"6/1/2026\"; the question month YYYY-MM is taken as the table with that month name (e.g. 2025-10 = \"October 2025\"). The file has no notes, footnotes or dictionary and no wording such as \"as of\", \"issuance month\" or \"report month\", so nothing in it says the label is anything other than the month the counts are about, and nothing says whether a count is a whole-month or point-in-time figure. The first table, \"Monthly Averages July 2025 - June 2026\", is not a month and is not used.",
+   "fit": "exact",
+   "why": "The file title is \"Caseload Detail for Selected Assistance Programs\" and the column is headed only \"Households\"; it prints no definition, so it does not say in words that these are households receiving a benefit in the month rather than open cases. No other SNAP household column exists. Page 2 \"Monthly SNAP (Food Assistance) Households in SFY2026 by Management Region\" repeats the same column by region only."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons",
+   "where": "band heading \"Food Assistance (SNAP)\", column \"Total Persons\" (8th of the 10 number columns), in the county tables headed with a month name",
+   "month_rule": "Each monthly table carries a plain month name in its top-left heading cell (\"July 2025\" ... \"June 2026\"), and the page 2 summary labels the same months \"7/1/2025\" ... \"6/1/2026\"; the question month YYYY-MM is taken as the table with that month name (e.g. 2025-10 = \"October 2025\"). The file has no notes, footnotes or dictionary and no wording such as \"as of\", \"issuance month\" or \"report month\", so nothing in it says the label is anything other than the month the counts are about, and nothing says whether a count is a whole-month or point-in-time figure. The first table, \"Monthly Averages July 2025 - June 2026\", is not a month and is not used.",
+   "fit": "exact",
+   "why": "\"Total Persons\" equals \"Adults\" + \"Children\" in all 1,260 county-month rows and in every region and state row. The file does not define persons (recipients vs. household members); no other persons column exists for SNAP."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons_adults",
+   "where": "band heading \"Food Assistance (SNAP)\", column \"Adults\" (6th of the 10 number columns), in the county tables headed with a month name",
+   "month_rule": "Each monthly table carries a plain month name in its top-left heading cell (\"July 2025\" ... \"June 2026\"), and the page 2 summary labels the same months \"7/1/2025\" ... \"6/1/2026\"; the question month YYYY-MM is taken as the table with that month name (e.g. 2025-10 = \"October 2025\"). The file has no notes, footnotes or dictionary and no wording such as \"as of\", \"issuance month\" or \"report month\", so nothing in it says the label is anything other than the month the counts are about, and nothing says whether a count is a whole-month or point-in-time figure. The first table, \"Monthly Averages July 2025 - June 2026\", is not a month and is not used.",
+   "fit": "exact",
+   "why": "The definition takes Kansas adults as whatever the source counts as adults, undefined; the file matches that: the column is headed \"Adults\" with no age cut-off printed anywhere. Do not confuse with the TANF \"Adults\" column (2nd number column), which has the same heading under a different band."
+  },
+  {
+   "file": "SFY2026_Cnty_Caseload_Rpt.pdf",
+   "measure": "persons_children",
+   "where": "band heading \"Food Assistance (SNAP)\", column \"Children\" (7th of the 10 number columns), in the county tables headed with a month name",
+   "month_rule": "Each monthly table carries a plain month name in its top-left heading cell (\"July 2025\" ... \"June 2026\"), and the page 2 summary labels the same months \"7/1/2025\" ... \"6/1/2026\"; the question month YYYY-MM is taken as the table with that month name (e.g. 2025-10 = \"October 2025\"). The file has no notes, footnotes or dictionary and no wording such as \"as of\", \"issuance month\" or \"report month\", so nothing in it says the label is anything other than the month the counts are about, and nothing says whether a count is a whole-month or point-in-time figure. The first table, \"Monthly Averages July 2025 - June 2026\", is not a month and is not used.",
+   "fit": "exact",
+   "why": "The definition takes Kansas children as whatever the source counts as children, undefined; the file matches that: the column is headed \"Children\" with no age cut-off printed anywhere. Two other columns are also headed \"Children\": TANF (3rd number column) and Child Care Assistance (10th, last); neither is SNAP."
+  }
+ ],
+ "cells": [
+  {
+   "id": "q001",
+   "value": 63,
+   "where": "page 12, table headed \"October 2025\", data row 38 on the page (\"Hamilton WEST\"), band \"Food Assistance (SNAP)\", column \"Children\" (number column 7 of 10)"
+  },
+  {
+   "id": "q002",
+   "value": 169,
+   "where": "page 18, table headed \"January 2026\", data row 10 on the page (\"Chautauqua EAST\"), band \"Food Assistance (SNAP)\", column \"Households\" (number column 5 of 10)"
+  },
+  {
+   "id": "q003",
+   "value": 452,
+   "where": "page 25, table headed \"April 2026\", data row 14 on the page (\"Osage EAST\"), band \"Food Assistance (SNAP)\", column \"Households\" (number column 5 of 10)"
+  },
+  {
+   "id": "q004",
+   "value": 361,
+   "where": "page 23, table headed \"March 2026\", data row 47 on the page (\"Wilson EAST\"), band \"Food Assistance (SNAP)\", column \"Households\" (number column 5 of 10)"
+  },
+  {
+   "id": "q005",
+   "value": 99,
+   "where": "page 11, table headed \"September 2025\", data row 23 on the page (\"Republic WEST\"), band \"Food Assistance (SNAP)\", column \"Children\" (number column 7 of 10)"
+  },
+  {
+   "id": "q006",
+   "value": 42,
+   "where": "page 22, table headed \"March 2026\", data row 12 on the page (\"Cheyenne WEST\"), band \"Food Assistance (SNAP)\", column \"Adults\" (number column 6 of 10)"
+  },
+  {
+   "id": "q007",
+   "value": 2956,
+   "where": "page 14, table headed \"November 2025\", data row 31 on the page (\"Geary WEST\"), band \"Food Assistance (SNAP)\", column \"Total Persons\" (number column 8 of 10)"
+  },
+  {
+   "id": "q008",
+   "value": 242,
+   "where": "page 19, table headed \"January 2026\", data row 28 on the page (\"Russell WEST\"), band \"Food Assistance (SNAP)\", column \"Adults\" (number column 6 of 10)"
+  },
+  {
+   "id": "q009",
+   "value": 5104,
+   "where": "page 18, table headed \"January 2026\", data row 46 on the page (\"Johnson KANSAS CITY\"), band \"Food Assistance (SNAP)\", column \"Children\" (number column 7 of 10)"
+  },
+  {
+   "id": "q010",
+   "value": 2152,
+   "where": "page 24, table headed \"April 2026\", data row 50 on the page (\"Labette EAST\"), band \"Food Assistance (SNAP)\", column \"Total Persons\" (number column 8 of 10)"
+  },
+  {
+   "id": "q011",
+   "value": 2244,
+   "where": "page 8, table headed \"August 2025\", data row 19 on the page (\"Crawford EAST\"), band \"Food Assistance (SNAP)\", column \"Adults\" (number column 6 of 10)"
+  },
+  {
+   "id": "q012",
+   "value": 1769,
+   "where": "page 24, table headed \"April 2026\", data row 5 on the page (\"Barton WEST\"), band \"Food Assistance (SNAP)\", column \"Total Persons\" (number column 8 of 10)"
+  }
+ ],
+ "concerns": [
+  {
+   "what": "July 2025 is a step below August 2025 in every program and region, after which every month declines; the file gives no explanation, so July may be counted on a different basis (or be less complete) than the other months, or the rise may be real. Treat July-to-August changes with caution.",
+   "unit": "State Totals and all four regions; 88 of 105 counties rise",
+   "month": "2025-07",
+   "columns": "Food Assistance (SNAP) Households, Adults, Children, Total Persons (also TANF and Child Care columns)",
+   "evidence": "State SNAP Households 90,218 (July) -> 94,530 (August), +4.8%; Total Persons 180,687 -> 189,588, +4.9%; TANF Households 2,616 -> 2,912, +11.3%; Child Care Households 8,758 -> 9,374, +7.0%. Every later month-to-month change in SNAP Households is between -0.5% and -2.0%. County SNAP Households July->August: 88 up, 5 flat, 12 down; in the other eleven month pairs 57 to 80 counties go down. Regions: Kansas City 19,937 -> 20,786, East 22,105 -> 23,102, West 19,757 -> 20,867, Wichita 28,419 -> 29,775.",
+   "weight": "medium"
+  },
+  {
+   "what": "The file prints no notes, footnotes or dictionary. \"Adults\" and \"Children\" have no age cut-off, \"Households\" and \"Total Persons\" are not said to be benefit recipients as opposed to open cases or household members, and the month headings do not say whether counts are whole-month or point-in-time (page 2 labels months as the first of the month).",
+   "unit": "all",
+   "month": "2025-07 to 2026-06",
+   "columns": "Food Assistance (SNAP) Households, Adults, Children, Total Persons",
+   "evidence": "Only text outside the tables is the title block (\"Kansas Department for Children and Families / Family Services Division / Economic and Employment Services / Caseload Detail for Selected Assistance Programs\") and chart titles; page 2 column heads are \"7/1/2025\" ... \"6/1/2026\" while the county tables are headed \"July 2025\" ... \"June 2026\".",
+   "weight": "medium"
+  },
+  {
+   "what": "SNAP \"Adults\" is smaller than SNAP \"Households\" in some counties, and \"Children\" exceeds \"Adults\" in every month in twelve counties, so some households have no counted adult. This fits a count of eligible members only (child-only cases) but the file does not say so; adults and persons are not a headcount of everyone in the household.",
+   "unit": "Hamilton (all 12 months); Ford, Kearny, Stevens, Wichita county (3-4 months each)",
+   "month": "2025-07 to 2026-06",
+   "columns": "Food Assistance (SNAP) Households, Adults, Children",
+   "evidence": "Hamilton July 2025: Households 60, Adults 52, Children 69; June 2026: 42, 35, 47. Ford March 2026: Households 867, Adults 861. Children > Adults in all 12 months in Finney, Ford, Grant, Gray, Hamilton, Haskell, Kearny, Meade, Stanton, Stevens, Wabaunsee, Wyandotte (e.g. Wyandotte monthly average Adults 8,444, Children 8,837). Statewide Adults per Household is 1.08-1.10 every month.",
+   "weight": "low"
+  },
+  {
+   "what": "Cover page is labeled with the wrong fiscal year: page 1 says \"SFY2025\" while page 2, the charts, the file name and every table are SFY2026 (July 2025 - June 2026).",
+   "unit": "all",
+   "month": "2025-07 to 2026-06",
+   "columns": "page 1 title block",
+   "evidence": "Page 1 line 5 \"SFY2025\"; page 2 line 5 \"SFY2026\" and \"Monthly SNAP (Food Assistance) Households in SFY2026 by Management Region\"; tables headed \"July 2025\" through \"June 2026\".",
+   "weight": "low"
+  },
+  {
+   "what": "The first county table (pages 4-5) is \"Monthly Averages July 2025 - June 2026\", laid out exactly like a month; it is a 12-month mean, not a month. Its values are rounded independently, so Adults + Children does not always equal Total Persons there.",
+   "unit": "all counties, regions and State Totals",
+   "month": "Monthly Averages July 2025 - June 2026",
+   "columns": "Food Assistance (SNAP) Households, Adults, Children, Total Persons",
+   "evidence": "All 1,050 printed county averages equal the mean of the 12 monthly values to within rounding. In 32 of 105 county rows of the averages table SNAP Adults + Children differs from Total Persons by 1, e.g. Allen 735 + 495 = 1,230 vs printed 1,231; State Totals 97,197 + 79,527 = 176,724 vs printed 176,723. In the monthly tables the identity holds in every row.",
+   "weight": "low"
+  },
+  {
+   "what": "A few very small counties print a row identical to the same county's row in another month. With counts this small it can be coincidence, and no larger county and no pair of different counties shares a row, but these rows cannot be told apart from a carried-forward value.",
+   "unit": "Greeley, Wallace, Hodgeman (all 10 columns identical); Chase, Jewell (4 SNAP columns identical in adjacent months)",
+   "month": "2025-08 and 2025-09 (Greeley, Wallace); 2026-04 and 2026-06 (Hodgeman); 2025-11 and 2025-12 (Chase); 2026-04 and 2026-05 (Jewell)",
+   "columns": "all ten number columns (Greeley, Wallace, Hodgeman); SNAP Households, Adults, Children, Total Persons (Chase, Jewell)",
+   "evidence": "Greeley August = September 2025: 0, 0, 0, 0, 12, 15, 3, 18, 1, 1. Wallace August = September 2025: 1, 0, 2, 2, 25, 30, 16, 46, 0, 0. Hodgeman April = June 2026: 0, 0, 0, 0, 25, 25, 21, 46, 2, 4 (May: SNAP 26 adults, 22 children, 48 persons). Chase November = December 2025 SNAP: 56, 58, 36, 94. Jewell April = May 2026 SNAP: 75, 98, 102, 200. State and region totals include these values and reconcile exactly.",
+   "weight": "low"
+  },
+  {
+   "what": "Largest one-month spike that partly reverses: Republic SNAP Children and Total Persons jump in August 2025, far more than its Households, and fall back in September. Small-county noise is possible; apart from this, no value in the file is out of scale with the same place's other months by more than gradual drift.",
+   "unit": "Republic",
+   "month": "2025-08",
+   "columns": "Food Assistance (SNAP) Children, Total Persons",
+   "evidence": "Republic, July-October 2025: SNAP Children 80, 109, 99, 100; Total Persons 202, 246, 232, 238; Households 105, 117, 111, 112. Children +36% in August against Households +11%; State Totals Children rose 5.2% that month.",
+   "weight": "low"
+  },
+  {
+   "what": "Hamilton SNAP counts fall by nearly half over the year, much faster than the state (-9% in households); a steady decline rather than a single odd value, but the early months are well out of scale with the later ones.",
+   "unit": "Hamilton",
+   "month": "2025-07 to 2026-06",
+   "columns": "Food Assistance (SNAP) Households, Children, Total Persons",
+   "evidence": "Hamilton SNAP Children by month July 2025-June 2026: 69, 73, 73, 63, 56, 50, 44, 42, 39, 42, 42, 47; Total Persons 121, 124, 124, 112, 100, 92, 85, 83, 77, 80, 78, 82; Households 60 -> 42. State Households 90,218 -> 82,406 over the same span.",
+   "weight": "low"
+  },
+  {
+   "what": "Name collision: \"Wichita\" is both a county (in the WEST region) and a DCF management region (\"WICHITA\", which contains Sedgwick and other counties). The county row and the region row differ by a factor of about 700.",
+   "unit": "Wichita (county) vs WICHITA (region)",
+   "month": "2025-07 to 2026-06",
+   "columns": "County of Residence; DCF Mgmt Region",
+   "evidence": "Monthly averages: county row \"Wichita WEST\" SNAP Households 39, Total Persons 64; region row \"WICHITA\" SNAP Households 28,033, Total Persons 57,337.",
+   "weight": "low"
+  }
+ ]
+}
