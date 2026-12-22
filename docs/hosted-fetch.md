@@ -18,7 +18,7 @@ South Carolina, which refuse a runner's address, and the five hand imports stay 
 | `build` | Adds the bundle to its own copy of the archive, runs every parser, builds the panel and the page's data, and runs `snap-panel freshness`. | Nothing |
 | `archive` | Checks the bundle again, commits it on the archive's `main` and pushes. Does not wait for `build`, so a file a state has since overwritten is kept even when it does not parse. | `snap-county-panel-sources`, contents |
 | `pull-request` | Opens a `scheduled-fetch/<date>` pull request that moves `data/raw` to that commit, or adds to the one already open, and says whether the panel builds from it. | `snap-county-panel`, contents and pull requests |
-| `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. | `snap-county-panel`, issues |
+| `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. Then pings the missed-run alarm. | `snap-county-panel`, issues |
 
 A run stores something only when a source has changed. Many sources' pages differ on every
 visit, or whenever the site is restyled, with nothing new on them; those are stored only when a
@@ -74,6 +74,33 @@ A maintainer does this before the first real run. A dry run needs none of it.
 
 If the key is ever exposed, delete it on the App's page, which stops it working, and store a new one.
 
+## The missed-run alarm
+
+A run that never starts opens no issue, and GitHub can delay or drop a scheduled run. So the last
+step of a real run pings a check on [Healthchecks.io](https://healthchecks.io), which emails the
+maintainer when the ping has not come 12 hours after a scheduled start. The ping says only that a run
+reached its report: a run whose sources failed sends it too, because the issue speaks for that
+one. A dry run sends none.
+
+A maintainer sets it up once, with a Healthchecks.io account:
+
+1. **Add a check** named `snap-county-panel scheduled fetch`. Its schedule is **Cron**, with the
+   expression `17 11 * * 1` (Mondays at 11:17), the time zone **UTC**, and a grace time of 12 hours. The
+   workflow's own schedule has to be the same expression when it is turned on.
+2. **Check that it emails you**: the email integration is on for that check.
+3. **Store its ping URL** in this repository as the secret `FETCH_PING_URL` (Settings, Secrets and
+   variables, Actions, New repository secret). It is a repository secret and not in the
+   `fetch-archive` environment, because the `report` job must not be able to read the App's key.
+   Anyone who has the URL can send a false ping, and nothing more.
+
+The check stays "New" and sends no alert until its first ping, which the next real run sends. From
+then on it expects one every Monday, so pause it while the schedule is off. Until the secret is stored, a
+real run shows a warning in place of the ping.
+
+When the email comes, look at the workflow's page under Actions. If GitHub has disabled the
+workflow (it does so after 60 days with no activity in the repository), enable it; then start a real
+run by hand, whose ping clears the alarm.
+
 ## When a run fails
 
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
@@ -107,7 +134,3 @@ python3 scripts/hosted_fetch.py append --bundle /tmp/bundle --archive /tmp/sourc
 ```
 
 It makes the same checks and prints the commit, which a pull request here then pins in `data/raw`.
-
-A run that never starts reports nothing. GitHub can delay or drop a scheduled run, so before a
-schedule is turned on, something outside Actions has to notice a week with no run
-([#7](https://github.com/nathancrtr/snap-county-panel/issues/7)).

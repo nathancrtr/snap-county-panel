@@ -219,6 +219,7 @@ jobs:
           name: build-report
           path: artifacts/build-report
       - name: Report what failed and what is overdue
+        id: report
         env:
           GH_TOKEN: ${{ github.token }}
           NEEDS: ${{ toJSON(needs) }}
@@ -226,3 +227,16 @@ jobs:
         run: |
           python3 scripts/hosted_fetch.py report --repo "$GITHUB_REPOSITORY" --needs "$NEEDS" ${DRY_RUN:+--dry-run} \
             --bundle artifacts/bundle --build artifacts/build-report/build.json
+      # Healthchecks.io emails the maintainer when this has not come by the evening of a run's day.
+      # It says that a run got as far as reporting, so it is sent for a run that failed too: the
+      # issue above speaks for that one. A dry run, or a report that broke off, sends nothing.
+      - name: Tell the missed-run alarm that a run took place
+        if: always() && steps.report.outputs.reported == 'true'
+        env:
+          PING_URL: ${{ secrets.FETCH_PING_URL }}
+        run: |
+          if [ -z "$PING_URL" ]; then
+            echo "::warning::FETCH_PING_URL is not set, so nothing outside GitHub watches for a missed run (docs/hosted-fetch.md)"
+            exit 0
+          fi
+          curl -fsS --max-time 10 --retry 5 --output /dev/null "$PING_URL"

@@ -478,6 +478,7 @@ def cmd_report(a: argparse.Namespace) -> int:
             gh("issue", "create", "--repo", a.repo, "--title", FAILING_TITLE, "--body-file", "-", stdin=body)
     if build and build.get("freshness"):  # no build, no word on what is overdue: the issue stays as it is
         update_overdue(a.repo, build, date)
+    set_output("reported", "true")  # what the missed-run alarm waits for: a real run, and its issues written
     return 1 if failed else 0
 
 

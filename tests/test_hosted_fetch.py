@@ -554,13 +554,55 @@ def test_a_strangers_issue_of_the_same_title_is_not_ours(w):
     assert report(w, overdue=False) == 0 and writes(w) == []
 
 
+def test_the_alarm_hears_of_every_real_run_that_reported_and_no_other(w, tmp_path, monkeypatch):
+    def reported(**kw):
+        out = tmp_path / "output"
+        out.write_text("")
+        monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+        try:
+            report(w, **kw)
+        finally:
+            said.append("reported=true" in out.read_text())
+
+    said = []
+    reported()
+    reported(results=(BAD_FETCH,))
+    reported(dry=True)
+
+    def broken(*args, **kw):
+        raise RuntimeError("GitHub would not take the issue")
+
+    monkeypatch.setattr(hf, "gh", broken)
+    with pytest.raises(RuntimeError):
+        reported(results=(BAD_FETCH,))
+    assert said == [True, True, False, False]
+
+
 # The workflow
+
+
+@pytest.mark.parametrize("url, curl_exit, exit_, asked", [
+    ("https://ping.example/u-u-i-d", 0, 0, True), ("https://ping.example/u-u-i-d", 22, 22, True), ("", 0, 0, False)])
+def test_the_ping_is_sent_when_there_is_an_address_to_send_it_to(tmp_path, url, curl_exit, exit_, asked):
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scheduled-fetch.yml").read_text())
+    step = wf["jobs"]["report"]["steps"][-1]
+    assert step["if"] == "always() && steps.report.outputs.reported == 'true'"  # a failed run's too
+    assert wf["jobs"]["report"]["steps"][-2]["id"] == "report"
+    fake = tmp_path / "curl"
+    fake.write_text(f'#!/bin/sh\necho "$@" > {tmp_path}/asked\nexit {curl_exit}\n')
+    fake.chmod(0o755)
+    p = subprocess.run(["bash", "-e", "-c", step["run"]], env={"PATH": f"{tmp_path}:/usr/bin:/bin", "PING_URL": url}, capture_output=True, text=True)
+    assert p.returncode == exit_
+    assert (tmp_path / "asked").exists() == asked and ("::warning::" in p.stdout) == (not asked)
+    if asked:
+        assert (tmp_path / "asked").read_text().split()[-1] == url
 
 
 def test_a_job_with_the_apps_key_runs_nothing_but_this_script():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scheduled-fetch.yml").read_text())
-    keyed = {n for n, j in wf["jobs"].items() if "secrets." in json.dumps(j)}
-    assert keyed == {"archive", "pull-request"}
+    secrets = {n: set(re.findall(r"secrets\.(\w+)", json.dumps(j))) for n, j in wf["jobs"].items()}
+    keyed = {"archive", "pull-request"}
+    assert secrets == {"fetch": set(), "build": set(), "report": {"FETCH_PING_URL"}, **{n: {"FETCH_APP_PRIVATE_KEY"} for n in keyed}}
     for name, job in wf["jobs"].items():
         text = json.dumps(job)
         assert (job.get("environment") == "fetch-archive") == (name in keyed)
