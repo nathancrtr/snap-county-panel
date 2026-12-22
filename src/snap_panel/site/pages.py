@@ -2239,25 +2239,49 @@ def left_out_sentence(uid: str, entry: dict, measure: str, noun: str, hm: str, u
     return text
 
 
+DOUBT_WORDS = 25  # the longest the sentence on a latest count in doubt may be (*The rule against regrowth*)
+
+
+def doubt_sentence(uid: str, own: dict[str, Row], hm: str, notes: dict) -> str | None:
+    """That the count a row's page leads with is in doubt, where its latest month carries
+    `doubtful_value`: the state's own words (state-notes.yaml `latest_doubt`), with the first
+    month of the run of doubted months that ends there, or the flag's own words. None otherwise."""
+    if "doubtful_value" not in own[hm].flags:
+        return None
+    first = hm
+    for m in sorted((m for m in own if m < hm), reverse=True):
+        if "doubtful_value" not in own[m].flags:
+            break
+        first = m
+    text = (notes.get("latest_doubt") or f"{flag_phrase("doubtful_value")}.").format(first=month_name(first))
+    if word_count(text) > DOUBT_WORDS:
+        raise PageError(f"{uid}: the sentence on its latest count's doubt is over {DOUBT_WORDS} words: {text!r}")
+    return text
+
+
 def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
                      state_name: str, state_chs: list[dict], lead: str | None = None,
-                     than: tuple[str, str] = ("more", "fewer"), left_out: str | None = None) -> str:
+                     than: tuple[str, str] = ("more", "fewer"), left_out: str | None = None,
+                     doubt: str | None = None, doubted: Collection[str] = ()) -> str:
     """The county page's headline, as sentences: the count and its month, the share of
-    residents where there is one, whom the count leaves out where another row holds them
-    (`left_out`), the changes, and the state's changes over the same months.
+    residents where there is one, that the count is in doubt where it is (`doubt`), whom it
+    leaves out where another row holds them (`left_out`), the changes, which of the months they
+    are from is in doubt too (`doubted`, the row's doubted months), and the state's changes over the same months.
     `lead` replaces the first clause and `than` the words of a change, for a row that is no
     count of people (Massachusetts's withheld counts: "summed to", "higher", "lower")."""
     first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
     if share_pct is not None:
         first += f", {share_pct:.1f} percent of residents"
     printed = [c for c in chs if c["pct"] is not None]
-    parts = [first + "."]
-    if left_out:
-        parts.append(left_out)
+    between = [s for s in (doubt, left_out) if s]
+    parts = [first + ".", *between]
     if printed:
-        # "That" would be the count the sentence before gives, which is the other rows'.
-        than = ("higher", "lower") if left_out else than
-        parts.append(("The count is " if left_out else "That is ") + " and ".join(_than(c["pct"], c["from_month"], *than) for c in printed) + ".")
+        # "That" would be what the sentence before is about: the other rows' count, or the doubt.
+        than = ("higher", "lower") if between else than
+        parts.append(("The count is " if between else "That is ") + " and ".join(_than(c["pct"], c["from_month"], *than) for c in printed) + ".")
+    shaky = [month_name(c["from_month"]) for c in printed if c["from_month"] in doubted]
+    if shaky:
+        parts.append(f"The figure{'s' if len(shaky) > 1 else ''} for {words_list(shaky)} {'are' if len(shaky) > 1 else 'is'} in doubt{' too' if doubt else ''}.")
     for c in chs:
         if c["pct"] is None:
             parts.append(f"No change from {month_name(c['from_month'])} is printed because {c['reason']}.")
@@ -2400,16 +2424,18 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         s_chs = changes(srows, hm, state_direction(srows, (partly or {}).get(measure, set()), state_name))
         value = own[hm].value
         share = 100.0 * value / pop if measure == "persons" and pop and not row_only else None
+        doubt = doubt_sentence(unit_doc["source_unit_id"], own, hm, notes)
+        doubted = {m for m, r in own.items() if "doubtful_value" in r.flags}
         if withheld:
             # The row that holds the counts the source withheld (Massachusetts's Suppressed
             # Counts) sums withheld cells, not people, so its page says withheld counts, and it
             # is compared with no one: the state's changes and the compared view are of people.
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=None, chs=chs,
-                                        state_name=state_name, state_chs=[], than=("higher", "lower"),
+                                        state_name=state_name, state_chs=[], than=("higher", "lower"), doubt=doubt, doubted=doubted,
                                         lead=f"{state_name}'s withheld counts of {mw['noun']} summed to {count(value)} in {month_name(hm)}")
         else:
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
-                                        state_name=state_name, state_chs=s_chs,
+                                        state_name=state_name, state_chs=s_chs, doubt=doubt, doubted=doubted,
                                         left_out=left_out_sentence(unit_doc["source_unit_id"], left_out, measure, mw["noun"], hm, unit_docs or {})
                                         if left_out else None)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)

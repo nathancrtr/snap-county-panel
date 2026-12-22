@@ -2236,6 +2236,45 @@ def test_a_left_out_row_with_no_count_in_the_month_stops_the_build():
         _build(_inputs(notes=notes, ya=ya), ["ya"])
 
 
+def _doubted(months, **notes):
+    """Alpha County's people in doubt in `months`."""
+    county, path = YA["ya:001"]
+    path = {m: v if isinstance(v, tuple) else (v, ()) for m, v in path.items()}
+    path = {m: (v, (*flags, "doubtful_value") if m in months else flags) for m, (v, flags) in path.items()}
+    return _inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], **notes}}, ya={**YA, "ya:001": (county, path)})
+
+
+def _opening(built, unit="001"):
+    return built[f"units/ya/{unit}.json"]["page"]["by_measure"]["persons"]["sentence"]
+
+
+def test_a_county_page_says_its_latest_count_is_in_doubt():
+    said = _opening(_build(_doubted({"2025-10"}), ["ya"]))
+    assert said.startswith("500 people in Alpha County received SNAP in October 2025, 5.0 percent of residents. This figure is in doubt: "
+                           "other published figures contradict it. The count is 37.5 percent lower than in October 2024")
+    # The state's own words come before whom the count leaves out.
+    built = _build(_doubted({"2025-10"}, latest_doubt="In doubt since {first}.", left_out=LEFT_OUT), ["ya"])
+    assert "residents. In doubt since October 2025. This count leaves out" in _opening(built)
+    # The other county's figure is not in doubt, and neither is one whose doubted month is not the latest.
+    assert "doubt" not in _opening(built, "003")
+    assert "doubt" not in _opening(_build(_doubted({"2025-08"}), ["ya"]))
+    # A change from a doubted month says that month is in doubt, "too" only where the latest is.
+    both = _opening(_build(_doubted({"2025-10", "2024-10"}), ["ya"]))
+    assert "16.7 percent lower than in July 2025. The figure for October 2024 is in doubt too. Across Alabama" in both
+    ends = _opening(_build(_doubted({"2024-10", "2025-07"}), ["ya"]))
+    assert "That is 37.5 percent fewer" in ends and "The figures for October 2024 and July 2025 are in doubt. Across Alabama" in ends
+    with pytest.raises(SiteDataError, match="doubt is over 25 words"):
+        _build(_doubted({"2025-10"}, latest_doubt="word " * 26), ["ya"])
+
+
+def test_the_doubt_is_dated_from_the_first_month_of_the_run_that_ends_at_the_latest():
+    d = "doubtful_value"
+    own = {"2025-04": _row(1, d), "2025-05": _row(1), "2025-06": _row(1, d), "2025-07": _row(1, d), "2025-08": _row(1)}
+    notes = {"latest_doubt": "Since {first}."}
+    assert pages.doubt_sentence("ya:001", own, "2025-07", notes) == "Since June 2025."
+    assert pages.doubt_sentence("ya:001", own, "2025-08", notes) is None
+
+
 def _unit(uid, name, county=None, county_name=None, members=(), place=True):
     return {"source_unit_id": uid, "name": name, "county_fips": county, "county_name": county_name,
             "member_county_fips": list(members), "is_place": place}
@@ -3335,6 +3374,27 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert states["ny"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["persons"]["agreement"]["kind"] == "same"
     assert states["al"]["page"]["by_measure"]["households"]["agreement"]["kind"] == "within"
+
+
+@real
+def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_does(real_site):
+    # Read in the state's March 2026 sheet: Redwood prints 885 people, against 1,045 in July 2025.
+    redwood = real_site["units/mn/64.json"]["page"]["by_measure"]["persons"]
+    lincoln = real_site["units/mn/41.json"]["page"]["by_measure"]["persons"]
+    if redwood["headline"]["month"] == "2026-03":
+        assert redwood["sentence"].startswith(
+            "885 people in Redwood County received SNAP in March 2026, 5.8 percent of residents. This figure is in doubt: since September "
+            "2025 cases have moved between this county and its neighbors, and the state does not say why. This count leaves out")
+        # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
+        assert "The figure for March 2025 is in doubt too." in lincoln["sentence"] and "in doubt too" not in redwood["sentence"]
+    for name, doc in real_site.items():
+        if not name.startswith("units/"):
+            continue
+        for measure, block in doc["page"]["by_measure"].items():
+            if block["headline"]:
+                hm = block["headline"]["month"]
+                flags = next(r["flags"] for r in doc["paths"][measure] if r["month"] == hm)
+                assert ("in doubt:" in block["sentence"]) == ("doubtful_value" in flags), (name, measure)
 
 
 @real

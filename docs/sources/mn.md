@@ -36,7 +36,7 @@ three measures carry `doubtful_value` and are kept as printed (`parse/mn.py` `SH
 names each count and stops the parse if a workbook prints another). July 2025, the baseline, is
 in none of the stretches. The last one runs to the newest month in the archive, when Redwood
 was at 885 and had not returned to its earlier count, so April 2026 and later need a ruling of
-their own. To compare the area across these months, sum the six counties.
+their own: `parse mn` stops at a month after `RULED_THROUGH` until someone has made it. To compare the area across these months, sum the six counties.
 
 ## 1. Index and file discovery
 
