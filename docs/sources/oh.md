@@ -118,9 +118,17 @@ January 2025 to November 2026 in the build of 2026-12-21.
   row is empty (null) and flagged `source_defect`.
 - **August 2026.** Every footer says "July 2026" under an August title. The
   values are August's and are not flagged.
-- **February 2026.** Most of No Caseworker Assigned (2,864 persons) is
-  missing from the Statewide row, so that row carries `component_mismatch`.
-  In every other month the units sum to Statewide.
+- **February 2026.** The No Caseworker Assigned row holds Ottawa County's
+  figures on top of its own. It prints 1,592 households and 2,864 persons, and
+  Ottawa's own row prints 1,579 and 2,850. The units exceed Statewide by
+  exactly Ottawa's four figures, and the row less Ottawa's is 13 households and
+  14 persons, near January's 15 and 16. So the row is null with `source_defect`
+  (decided 2026-12-22), and the state's sum for the month is 14 persons short.
+  Statewide is right: it equals the summary page. (Until 2026-12-22 this note
+  said that the Statewide row was missing most of the row's persons, and
+  Statewide carried `component_mismatch`.) `DOUBLED_ROWS` in `parse/oh.py`
+  names the row, and a corrected report stops the parse.
+  In every other month but July 2026 the units sum to Statewide.
 - Some unit names wrap onto a second line of the table. The parser joins
   the two lines, and stops with an error if the joined name is not a known
   unit. Otherwise a row printed with no figures could be read as the end of
@@ -148,3 +156,8 @@ lowest apart from December is 0.978. FNA's file of 2026-12-22 lowers its Ohio
 dollars for January to September 2025 by 0.5 to 0.7 percent a month. FNA has
 not published October and November 2026, so those months carry `fns_missing`. The dollars are a diagnostic and
 never set `fns_gap`.
+
+County by county, FNA's own file (form FNS-388A) can be set beside the panel
+for January and July 2025 (`scripts/compare_fns_county.py`). The median county
+is 0.967 of FNA's persons, and none of the 83 single counties is more than 10
+percent from that in both months, so the difference is spread across the state.

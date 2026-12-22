@@ -122,7 +122,8 @@ in which a row carries `partial_month`, which a parser sets when the file
 it read leaves units out, or, in California's CF 256, where a county row is
 left out as a copy (April, June and November 2025, the flag on that row and the
 state's own row only) or its dollars as misprinted (July, August and October 2024, on
-the dollars only), or in which every unit is empty, as in a month no
+the dollars only), or, in Louisiana's February 2026 benefit dollars, where the
+parishes' amounts are misprinted (the flag on those rows only), or in which every unit is empty, as in a month no
 archived file holds. Such a month carries `fns_partial`. A month in which
 only some units are empty for another reason is compared: Illinois's
 specialty offices before July 2025, Texas's state office from September
@@ -573,6 +574,11 @@ July file's September 2025 figures are in no earlier copy, and the December
 file's November 2025 figures are in no month of the July file. Closures
 effective September to November 2025 keep the July file's values and carry
 `effective_month_disputed` until the Department says which dating is right.
+Two of its parish tables print figures on the wrong rows. February 2026's benefit
+dollars and January 2026's SNAP applications are each one row down the alphabet,
+from Plaquemines and from Ouachita. Nine parishes' applications are printed as zero, eight
+of them in November 2024. Those cells are empty and flagged `source_defect`, as are November
+2024's statewide applications, which leave the eight parishes out.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads
@@ -683,7 +689,9 @@ dollars only on its statewide row, which the build compares with FNA's.
 October 2025's dollars are 0.088 of FNA's and November's are 1.857, and
 both months carry `fns_benefits_diverge`; together they are 0.978 of FNA's
 two months. From January 2025 to September 2026 the other months run from
-0.962 (December 2025) to 1.025. Two of its reports are wrong in print.
+0.962 (December 2025) to 1.025. Three of its reports are wrong in print.
+February 2026's No Caseworker Assigned row includes Ottawa County's figures, which
+Ottawa's own row prints too, so it is empty and flagged `source_defect`.
 July 2026's SNAP table repeats May 2026's statewide row, so that row is
 empty and flagged `source_defect`. August 2026's footers say "July 2026"
 under an August title, and its values are August's. From September 2026

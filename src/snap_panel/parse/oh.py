@@ -26,6 +26,13 @@ dollars (validate/reconcile.py). Its measures get `component_mismatch` when
 they differ from the sum of the other units, and any unit's persons gets it
 when adults plus children differ from persons.
 
+February 2026 adds Ottawa County's row into "No Caseworker Assigned" and prints
+it as Ottawa's own row too, so the units exceed Statewide by exactly Ottawa's
+four figures. DOUBLED_ROWS names the row with the values it prints; it is null
+with `source_defect` (decided 2026-12-22), and Statewide, which is right and
+equals the summary page, is not compared with a sum that lacks it. The named row
+printing anything else raises.
+
 From September 2026 the table prints Defiance and Paulding as rows of their
 own where it printed "Def/Paulding" (crosswalk.oh `SPLIT_FROM`). The panel
 keeps the combined unit, built here and flagged `derived`:
@@ -63,7 +70,7 @@ from pathlib import Path
 
 import pdfplumber
 
-from snap_panel.crosswalk.oh import COMBINED_UNITS, NAME_ALIASES, SPLIT_FROM, STATE_FIPS, STATE_ROW_NAME, CrosswalkError, build_oh_crosswalk
+from snap_panel.crosswalk.oh import COMBINED_UNITS, NAME_ALIASES, SPLIT_FROM, STATE_FIPS, STATE_ROW_NAME, UNASSIGNED_ROW_NAME, CrosswalkError, build_oh_crosswalk
 from snap_panel.parse.common import ParseError, StateRow
 
 SOURCE_ID = "oh"
@@ -86,6 +93,11 @@ SUMMARY_HEADER_2026_07 = ["Average", "Individuals in Total Monthly", "Statewide 
 # disagrees with its summary page, or this month printing other values, still raises.
 STALE_STATE_ROWS = {"2026-07": (667154, 1281674, 749807, 531867)}
 DEFECT_FLAG = "source_defect"
+# A row that holds another unit's figures on top of its own, by month and printed name, with the
+# exact values printed (households, persons, adults, children). February 2026's No Caseworker
+# Assigned less Ottawa's row (1,579, 2,850, 1,819 and 1,031) is 13, 14, 13 and 1, an ordinary
+# month's (seen 2026-12-22).
+DOUBLED_ROWS = {("2026-02", UNASSIGNED_ROW_NAME): (1592, 2864, 1832, 1032)}
 # An issue whose page footers all carry an earlier month's name under its own title, named
 # by the title's month with the footer text printed. The values are the title month's (they
 # differ from the footer month's issue, and the file is named for the title month), so no row
@@ -298,6 +310,12 @@ def parse_pages(
     if not stale and state_values[1] != summary_persons:
         raise ParseError(f"{month}: SNAP table Statewide persons {state_values[1]} differ from summary page {summary_persons}")
 
+    doubled = {name: values for (m, name), values in DOUBLED_ROWS.items() if m == month}
+    for name, expected in doubled.items():
+        got = next((tuple(v) for n, v in table if n == name), None)
+        if got != expected:
+            raise ParseError(f"{month}: {name} prints {got}, not the {expected} DOUBLED_ROWS names; the source may have corrected it")
+
     base_flags = ("issuance_month",) + (("issuance_delayed",) if delayed else ())
 
     def row(unit_id, fips, name, measure, value, flags):
@@ -313,7 +331,7 @@ def parse_pages(
         unit_id, fips = (STATE_UNIT_ID, None) if is_state else (xwalk[name].unit_id, xwalk[name].county_fips)
         for k, (measure, v) in enumerate(zip(MEASURES, values)):
             flags: list[str] = ["state_total"] if is_state else ["derived"] if name in recombined else []
-            if is_state and stale:
+            if (is_state and stale) or name in doubled:
                 rows.append(row(unit_id, fips, name, measure, None, flags + [DEFECT_FLAG]))
                 continue
             if v is None:
@@ -322,7 +340,7 @@ def parse_pages(
                 if measure == "persons" and values[2] is not None and values[3] is not None and values[2] + values[3] != v:
                     flags.append("component_mismatch")
                 if is_state:
-                    parts = [vals[k] for n, vals in table[:-1]]
+                    parts = [None if n in doubled else vals[k] for n, vals in table[:-1]]
                     if None not in parts and sum(parts) != v:
                         flags.append("component_mismatch")
             rows.append(row(unit_id, fips, name, measure, v, flags))
