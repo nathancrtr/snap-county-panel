@@ -191,8 +191,8 @@ ca:
       check: [{between: [0.5, 1.0], side: above, except: ["2024-07"]}, {is: 1.8, side: above, months: ["2024-07"]}]
   panel_short:
     ca_applications:
-      text: "From the CF 296, the counties' monthly report of applications and caseload movement."
-      about: 1
+      text: "From the CF 296, the counties' monthly report of applications and caseload movement. Its denials for July 2026 are wrong and are not drawn."
+      about: 2
     ca_flows:
       text: "The caseload count runs through the state's new form of July 2025. Earlier months are not drawn because Alameda County did not report."
       about: 1

@@ -678,8 +678,9 @@ Carolina's timeliness.
   bridged. Its note shows in words in the panel's table.
 - **A wrong figure in one line.** Where the source's own figure is wrong
   (`source_defect`) for some of a chart's lines and the month is otherwise
-  whole, only those lines have the gap and the others are drawn, and the words
-  under the chart name the line (decided 2026-12-22, for California's
+  whole, only those lines have the gap and the others are drawn. The month's
+  note in the table names the line, and the chart's own note says why there is a
+  gap (`panel_short`), or else the sentence above the table does (decided 2026-12-22, for California's
   denials of July 2026, twelve months after the baseline, whose applications and
   approvals are sound). A stacked chart still drops the month, since its
   height is the sum, and so does a partial month, since every line is short.
@@ -1231,7 +1232,8 @@ not drawn in the two months in which a county's row is a copy."
       the source names it), `note` (25 words or fewer, `panel_short` in
       `state-notes.yaml`) with `note_anchor`, the id of the paragraph of
       the state's notes section it shortens, `row_notes` (each period's
-      flags in words), `not_drawn` (which periods are not drawn and
+      flags in words, with the lines left out in parentheses where the others
+      are drawn), `not_drawn` (which periods are not drawn and
       why) and `marks` (each run of months the chart marks: `from`, `to`
       and `label`). The rows stay in `mechanism`.
     - `units/<st>/<code>.json` gains `page`: `title` (the row's own name

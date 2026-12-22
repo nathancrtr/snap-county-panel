@@ -296,6 +296,14 @@ def test_california_july_2026_draws_applications_and_approvals_without_denials(b
                              "denials_procedural": None, "approval_rate_pct": None, "procedural_denial_share_pct": None}
 
 
+def test_california_july_2026_says_which_figure_is_wrong(real_site):
+    panel = next(p for p in real_site["states/ca.json"]["flows"]["panels"] if p["id"] == "ca_applications")
+    assert panel["row_notes"]["2026-07"] == ["The source's own figure is wrong (Denied)"]
+    # A month with no line drawn names none, and the chart's own note says why July 2026 has a gap.
+    assert panel["row_notes"]["2025-02"] == ["Not every county has a count this month", "The source's own figure is wrong"]
+    assert panel["note"].endswith("Its denials for July 2026 are wrong and are not drawn.") and "Denied" not in panel["not_drawn"]
+
+
 @real
 def test_california_renewal_cohorts(blocks):
     p = blocks["ca"]["ca_renewals"]
