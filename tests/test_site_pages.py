@@ -1577,6 +1577,7 @@ def _unglossed(built: dict) -> list[str]:
     for phrase in sorted(_printed_phrases(built)):
         p = MEASURE_SUFFIX.sub("", phrase)
         p = pages.ROWS_SUFFIX.match(p)["phrase"] if pages.ROWS_SUFFIX.match(p) else p
+        p = re.sub(rf"^(The source's own figure is wrong) \((?:{'|'.join(map(re.escape, pages.PANEL_LABEL.values()))})\)$", r"\1", p)  # the line of a panel it is said of
         p = re.sub(r"^A one-month (jump|dip) in .+'s count that the source", r"A one-month \1 the source", p)
         if p in terms or any(rx.match(p) and flag in codes for rx, flag in FILLED_IN):
             continue
@@ -1640,6 +1641,19 @@ def test_a_panels_chart_marks_the_months_the_source_qualifies():
     panel = {"period": "month", "rows": [{"period": m, "period_end": None, "drawn": m != "2025-12", "flags": f} for m, f in flags.items()]}
     assert pages.panel_marks(panel) == [{"from": "2025-09", "to": "2025-11", "label": "Published two ways"},
                                         {"from": "2026-09", "to": "2026-09", "label": "Renewals extended"}]
+
+
+def test_a_line_not_drawn_for_a_month_is_named_and_the_month_is_not():
+    def row(month, drawn, flags, a, b):
+        return {"period": month, "period_end": None, "drawn": drawn, "flags": flags, "missing_units": [], "values": {"applications": a, "denials": b}}
+    panel = {"period": "month", "series": ["applications", "denials"], "rows": [
+        row("2026-06", True, [], 5, 2), row("2026-07", True, ["source_defect"], 6, None), row("2026-08", False, ["source_defect"], None, None)]}
+    line = "The line “Denied” is not drawn for July 2026. The source's own figure is wrong."
+    assert pages.not_drawn_sentence(panel, {}) == f"August 2026 is not drawn. The source's own figure is wrong. {line}"
+    assert [pages.gap_lines(panel, r) for r in panel["rows"]] == [[], ["denials"], []]
+    # A note beside it that says so already is not repeated.
+    said = pages.explained(["Imperial County's are on the wrong lines, so the state's denials are not drawn for July 2026."])
+    assert pages.not_drawn_sentence(panel, {}, said) == "August 2026 is not drawn. The source's own figure is wrong."
 
 
 FNA_FULL = "USDA's Food and Nutrition Administration (FNA)"

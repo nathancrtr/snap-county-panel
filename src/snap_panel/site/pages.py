@@ -2052,12 +2052,24 @@ def explained(texts: list[str]) -> set[str]:
     return {m for t in texts if "not drawn" in t for m in months_named(t)}
 
 
+def gap_lines(panel: dict, row: dict) -> list[str]:
+    """The lines a drawn month leaves out because the source's own figure is wrong
+    (`mechanism.build_panel`): the keys of the panel's series that are null in it."""
+    if not row["drawn"] or "source_defect" not in row["flags"]:
+        return []
+    return [k for k in panel["series"] if row["values"][k] is None]
+
+
 def not_drawn_sentence(panel: dict, unit_names: dict[str, str], said: set[str] = frozenset()) -> str | None:
     """Which of a panel's periods are not drawn and why, from its rows, less a reason whose
-    months a note beside it already says are not drawn (`said`), so the reason is given once."""
+    months a note beside it already says are not drawn (`said`), so the reason is given once.
+    A drawn month with a source defect in one line has that line named (`mechanism.build_panel`)."""
     by_reason: dict[str, dict] = {}
+    gaps: dict[str, list[str]] = {}  # a line's key -> the months only it is not drawn
     for r in panel["rows"]:
         if r["drawn"]:
+            for k in gap_lines(panel, r):
+                gaps.setdefault(k, []).append(_period_month(panel, r))
             continue
         reason = next((f for f in NOT_DRAWN_ORDER if f in r["flags"]), "no_value")
         entry = by_reason.setdefault(reason, {"months": [], "units": set()})
@@ -2080,6 +2092,9 @@ def not_drawn_sentence(panel: dict, unit_names: dict[str, str], said: set[str] =
             parts.append(f"{months} {'are' if plural else 'is'} not drawn. The source withheld the figure.")
         else:
             parts.append(f"{months} {'are' if plural else 'is'} not drawn. The source has no figure.")
+    for k, months in gaps.items():
+        if not set(months) <= set(said):
+            parts.append(f"The line “{PANEL_LABEL[k]}” is not drawn for {month_list(sorted(set(months)))}. The source's own figure is wrong.")
     return " ".join(parts) or None
 
 
@@ -2121,6 +2136,8 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
             phrases = []
             for f in r["flags"]:
                 phrase = flag_phrase(f, **words)
+                if f == "source_defect" and (lines := gap_lines(p, r)):  # the row's other figures are sound
+                    phrase += f" ({words_list([PANEL_LABEL[k] for k in lines])})"
                 if phrase and phrase not in phrases:
                     phrases.append(phrase)
             if phrases:
