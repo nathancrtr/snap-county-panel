@@ -1,7 +1,7 @@
 """Which month each county's CF 18 rows count, and the guard on it.
 
 By the form's rule a CF 18 row counts the applications disposed of in the Report
-Month it prints (Cell 37) and the renewals due four months earlier. In 22 to 34 of
+Month it prints (Cell 37) and the renewals due four months earlier. In 22 to 36 of
 the 58 counties at a time the rows run one month late: the row printed for a month
 holds the month before. The CF 296 prints the same count of applications disposed of,
 so Cell 37 shows which. LATE_ROWS records it, and `docs/sources/ca.md` (*The CF 18's
@@ -13,21 +13,28 @@ or repeats a month.
 A row's misfit is the absolute log ratio of Cell 37 to the CF 296's figure, taken for
 the same month and for the month before. `check_alignment` sums each over every
 WINDOW comparable rows of a county, and refuses when the recorded month's sum is more
-than MARGIN above the other month's. One threshold on a difference is enough: where two
-neighboring months of the CF 296 are close, both misfits are small, their difference is
-smaller still, and the rows decide nothing either way, so a near tie never refuses.
+than MARGIN above the other month's. Where two neighboring months of the CF 296 are close,
+the two misfits differ by little, so a near tie never refuses.
 
 The rows left out are those that cannot tell: a null on either side, a count under
-MIN_APPLICATIONS, and a Cell 37 equal to the row before's, which is one row printed
-twice.
+MIN_APPLICATIONS, a Cell 37 equal to the row before's, which is one row printed
+twice, and a county's rows from the month CANNOT_PLACE names.
 
-Measured 2026-12-22 over July 2024 to September 2026: with LATE_ROWS as recorded, the
-largest excess in 1,277 windows is 0.125 (Mariposa, November 2024 to February 2025). If
-a county moved at any month in the span, the guard would refuse by its third month 43
-percent of the time, by its fourth 80, and by its sixth 91; the rest are moves between
-months whose counts are too close to tell. Shorter windows see a move sooner but come
-within 0.03 of refusing Del Norte's rows of August to October 2024, which are 165 to 186
-applications each.
+Measured 2026-12-22 over July 2024 to September 2026: the largest excess in 1,274 windows
+is 0.125 (Mariposa, November 2024 to February 2025). A window of three comes within 0.03 of
+refusing Del Norte's rows of August to October 2024, which are 165 to 186 applications each.
+
+How soon it refuses depends on the direction. With each county's own rows moved a month at
+each month of the span, a change from late to the rule is refused by its third printed row 40
+percent of the time, by its fourth 80, and by its sixth 94. A change from the rule to late
+begins with a repeated row, which is left out, and is refused 17, 40, and 85 percent of the
+time. (Each rate is over the changes with that many rows after them in the archive, in the 56
+counties compared.)
+
+A count that shifts against the CF 296's with no change of month can refuse too, when the
+CF 296 falls month after month and the count is high, or rises and it is low. A shift of 10
+percent up, made at each month, is refused within six rows 4 percent of the time, and one of
+15 percent 9. So the refusal names both causes, and CANNOT_PLACE is the record for the second.
 """
 
 from __future__ import annotations
@@ -54,6 +61,8 @@ LATE_ROWS: dict[str, tuple[tuple[str | None, str | None], ...]] = {
         ("Alameda", "Amador", "Calaveras", "Colusa", "Humboldt", "Imperial", "Inyo", "Kings", "Lake", "Los Angeles", "Mariposa",
          "Mendocino", "Modoc", "Orange", "San Bernardino", "Santa Cruz", "Shasta", "Solano", "Yolo", "Yuba"), _ALWAYS),
     # Late, then by the rule.
+    "Lassen": ((None, "2024-07"),),
+    "San Francisco": ((None, "2024-07"),),  # one row, June 2024's printed again; the row before it is in a file the parser refuses
     "San Benito": ((None, "2024-11"),),
     "San Joaquin": ((None, "2024-12"),),
     "Kern": ((None, "2025-04"),),
@@ -72,6 +81,13 @@ LATE_ROWS: dict[str, tuple[tuple[str | None, str | None], ...]] = {
     "Napa": (("2025-02", None),),
     "Alpine": (("2025-04", None),),  # 1 to 14 applications a month, under MIN_APPLICATIONS
     "Monterey": (("2026-01", "2026-02"),),
+}
+
+# County -> the first Report Month from which Cell 37 cannot place it, because its count has shifted against the
+# CF 296's for both months. The guard skips these rows; LATE_ROWS still says which month they are taken to count.
+# Take a county out once its count is back beside the CF 296's.
+CANNOT_PLACE: dict[str, str] = {
+    "Sutter": "2026-07",  # 7 to 15 percent above the CF 296 for either month
 }
 
 
@@ -117,10 +133,12 @@ def compared_rows(cf18: Iterable[StateRow], cf296: Iterable[StateRow], *, every:
 
 def check_alignment(cf18: Iterable[StateRow], cf296: Iterable[StateRow]) -> int:
     """Raise when a county's rows fit the other month better than the one LATE_ROWS records, by more than
-    MARGIN over WINDOW comparable rows. Returns the number of windows compared. Pass every file's rows
+    MARGIN over WINDOW comparable rows, those from its CANNOT_PLACE month on left out. Returns the number of windows compared. Pass every file's rows
     together: a window runs across the fiscal years."""
     windows, moved = 0, []
     for county, rows in compared_rows(cf18, cf296).items():
+        if county in CANNOT_PLACE:
+            rows = [r for r in rows if r.month < CANNOT_PLACE[county]]
         for i in range(WINDOW, len(rows) + 1):
             run = rows[i - WINDOW : i]
             windows += 1
@@ -133,7 +151,10 @@ def check_alignment(cf18: Iterable[StateRow], cf296: Iterable[StateRow]) -> int:
     if moved:
         raise ParseError(
             f"CF 18: {len(moved)} counties' applications disposed of fit another month of the CF 296 than LATE_ROWS records "
-            "(each row's count, then the CF 296's for that month and the month before); read them with "
-            "scripts/ca_cf18_alignment.py, then correct LATE_ROWS and docs/sources/ca.md:\n  " + "\n  ".join(moved)
+            "(each row's count, then the CF 296's for that month and the month before). Read them with "
+            "scripts/ca_cf18_alignment.py. If the rows match one month, as closely as the county's rows usually do, the county "
+            "moved: correct LATE_ROWS. If they are off from both months by about the same share, the count shifted and the county "
+            "may not have moved: name it in CANNOT_PLACE from the first such row, and leave LATE_ROWS. Either way, correct "
+            "docs/sources/ca.md:\n  " + "\n  ".join(moved)
         )
     return windows

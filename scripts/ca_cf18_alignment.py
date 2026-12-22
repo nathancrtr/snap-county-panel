@@ -17,7 +17,7 @@ from collections import defaultdict
 from snap_panel.commands.ca import known_unparsed, latest_workbooks
 from snap_panel.fetch.archive import read_log
 from snap_panel.parse.ca_cf18 import parse_cf18
-from snap_panel.parse.ca_cf18_alignment import Compared, compared_rows, is_late
+from snap_panel.parse.ca_cf18_alignment import CANNOT_PLACE, Compared, compared_rows, is_late
 from snap_panel.parse.ca_cf296 import parse_cf296
 from snap_panel.paths import RAW_DIR, REPO_ROOT
 
@@ -65,7 +65,7 @@ def main(counties: list[str]) -> int:
             if r.measure in EXPEDITED and r.value is not None:
                 expedited[(r.source_unit_name, r.month)] += r.value
         for c in counties:
-            print(f"{c}: Report Month, Cell 37, the CF 296's that month and the month before, log ratio to each, Cells 60 to 62 summed")
+            print(f"{c}: Report Month, Cell 37, the CF 296's that month and the month before, log ratio to each, Cells 60 to 62 summed" + (f"; from {CANNOT_PLACE[c]} the guard skips it" if c in CANNOT_PLACE else ""))
             for r in rows[c]:
                 a, b = math.log(r.applications / r.same), math.log(r.applications / r.before)
                 print(f"  {r.month} {'late' if is_late(c, r.month) else 'rule'} {r.applications:>7,} {r.same:>7,} {r.before:>7,}  {a:+.3f} {b:+.3f}  {expedited[(c, r.month)]:>6,}")

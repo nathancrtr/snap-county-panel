@@ -1,18 +1,22 @@
-"""The guard on which month each county's CF 18 rows count. The rows are made here, but for the last
-tests, which read the archive's own figures as the note prints them (docs/sources/ca.md, *The CF 18's
-month by county*)."""
+"""The guard on which month each county's CF 18 rows count. The rows are made here, but for the
+tests that say they hold the archive's own figures (docs/sources/ca.md, *The CF 18's month by county*)."""
 
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from snap_panel.commands import ca as command
+from snap_panel.crosswalk.ca import build_ca_crosswalk
 from snap_panel.parse import ca_cf18_alignment as alignment
 from snap_panel.parse.ca_cf18_alignment import check_alignment, compared_rows, is_late
 from snap_panel.parse.common import ParseError, StateRow
 
 SCRIPT = Path(__file__).parent.parent / "scripts" / "ca_cf18_alignment.py"
 MONTHS = ["2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"]
+RECORDS = (dict(alignment.LATE_ROWS), dict(alignment.CANNOT_PLACE))  # as shipped; `record` replaces them
+COUNTIES = Path(__file__).parent / "fixtures" / "census" / "national_county2020_ca.txt"
 DISPOSED = [1000, 1300, 1000, 1300, 1000, 1300, 1000]  # neighboring months 0.26 apart in log
 
 
@@ -31,6 +35,13 @@ def _cf18(county, values, months=MONTHS[1:]):
 @pytest.fixture(autouse=True)
 def record(monkeypatch):
     monkeypatch.setattr(alignment, "LATE_ROWS", {"Late": ((None, None),), "Moved": ((None, "2025-08"),)})
+    monkeypatch.setattr(alignment, "CANNOT_PLACE", {})
+
+
+@pytest.fixture
+def shipped(monkeypatch, record):
+    monkeypatch.setattr(alignment, "LATE_ROWS", RECORDS[0])
+    monkeypatch.setattr(alignment, "CANNOT_PLACE", RECORDS[1])
 
 
 def test_counties_on_their_recorded_month_pass():
@@ -61,9 +72,43 @@ def test_a_near_tie_does_not_refuse():
     assert check_alignment(_cf18("Rule", flat[:-1]), _cf296("Rule", flat)) == 3
 
 
-def test_a_level_shift_does_not_refuse():
-    # Butte and Sutter from July 2026: Cell 37 a tenth above either month.
+def test_the_margin_is_a_fifth():
+    # Every row holds the month before's count. Four rows are 0.195 apart in log here, and 0.214 below.
+    under, over = [1000, 1050] * 3 + [1000], [1000, 1055] * 3 + [1000]
+    assert check_alignment(_cf18("Rule", under[:-1]), _cf296("Rule", under)) == 3
+    with pytest.raises(ParseError, match=r"misfit 0\.21 as recorded"):
+        check_alignment(_cf18("Rule", over[:-1]), _cf296("Rule", over))
+
+
+def test_counts_under_25_are_left_out():
+    small, enough = [24, 18] * 3 + [24], [34, 25] * 3 + [34]
+    assert check_alignment(_cf18("Rule", small[:-1]), _cf296("Rule", small)) == 0
+    with pytest.raises(ParseError, match="Rule, misfit"):
+        check_alignment(_cf18("Rule", enough[:-1]), _cf296("Rule", enough))
+
+
+def test_a_shifted_count_does_not_refuse_while_the_months_rise_and_fall():
     assert check_alignment(_cf18("Rule", [round(v * 1.1) for v in DISPOSED[1:]]), _cf296("Rule")) == 3
+
+
+FALLING = [1000, 920, 846, 779, 716, 659, 606]  # 8 percent a month
+
+
+def test_a_shifted_count_refuses_while_the_months_fall_until_it_is_named(monkeypatch):
+    # By the rule to August, then 12 percent above the CF 296, with no change of month.
+    cf18 = _cf18("Rule", FALLING[1:3] + [round(v * 1.12) for v in FALLING[3:]])
+    with pytest.raises(ParseError, match=r"(?s)the county moved: correct LATE_ROWS.*the count shifted.*CANNOT_PLACE.*\n  Rule, misfit"):
+        check_alignment(cf18, _cf296("Rule", FALLING))
+    monkeypatch.setitem(alignment.CANNOT_PLACE, "Rule", "2025-09")
+    assert check_alignment(cf18, _cf296("Rule", FALLING)) == 0
+
+
+def test_rows_before_the_named_month_are_still_compared(monkeypatch):
+    late = _cf18("Rule", DISPOSED[:-1])
+    monkeypatch.setitem(alignment.CANNOT_PLACE, "Rule", "2025-11")  # July to October left: one window
+    with pytest.raises(ParseError, match="Rule, misfit"):
+        check_alignment(late, _cf296("Rule"))
+    assert check_alignment(_cf18("Rule", DISPOSED[1:]), _cf296("Rule")) == 1
 
 
 def test_three_rows_are_too_few():
@@ -100,6 +145,56 @@ def test_plumas_from_june_2026(monkeypatch):
     monkeypatch.setitem(alignment.LATE_ROWS, "Plumas", ((None, None),))
     with pytest.raises(ParseError, match=r"2026-07 late: 90 against 85 and 49"):
         check_alignment(cf18, cf296)
+
+
+def test_the_shipped_records_name_counties():
+    names = {name for name, _ in build_ca_crosswalk(COUNTIES).values()}
+    assert len(names) == 58 and set(RECORDS[0]) | set(RECORDS[1]) <= names
+
+
+def test_los_angeles_as_shipped(shipped, monkeypatch):
+    # The archive's rows of October 2025 to January 2026, the lapse among them, a month behind.
+    months = ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01"]
+    cf18 = _cf18("Los Angeles", [47669, 49079, 32130, 43589], months[1:])
+    cf296 = _rows("applications_disposed", "Los Angeles", months, [49307, 50253, 32725, 44371, 44856])
+    assert check_alignment(cf18, cf296) == 1
+    monkeypatch.setattr(alignment, "LATE_ROWS", {})
+    with pytest.raises(ParseError, match="Los Angeles, misfit"):
+        check_alignment(cf18, cf296)
+
+
+def test_sutter_as_shipped(shipped, monkeypatch):
+    # The archive's rows of July to September 2026, then two made ones: 12 percent high while the CF 296 falls 8 percent a month.
+    months = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
+    cf18 = _cf18("Sutter", [484, 466, 458, 427, 393], months[1:])
+    cf296 = _rows("applications_disposed", "Sutter", months, [422, 436, 427, 414, 381, 351])
+    assert check_alignment(cf18, cf296) == 0
+    monkeypatch.setattr(alignment, "CANNOT_PLACE", {})
+    with pytest.raises(ParseError, match="Sutter, misfit"):
+        check_alignment(cf18, cf296)
+
+
+@pytest.mark.parametrize("moved", [False, True])
+def test_parse_ca_runs_the_guard(monkeypatch, tmp_path, moved):
+    # The command with every reader and writer replaced; only the two checks across files are its own.
+    (tmp_path / "x").write_bytes(b"")
+    rec = SimpleNamespace(path="x", sha256="x", fetch_date="2026-12-22")
+    names = {"cf256": "a", "dashboard": "b", "cf296": "CF296 July 2025 and Ongoing.xlsx", "cf18": "CF18FY25-26.xlsx"}
+    monkeypatch.setattr(command, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(command, "read_log", lambda path: [])
+    monkeypatch.setattr(command, "latest_workbooks", lambda log: {k: {n: rec} for k, n in names.items()})
+    monkeypatch.setattr(command, "report", lambda source_id, rows: 0)
+    monkeypatch.setattr("snap_panel.parse.common.write_mechanism", lambda source_id, rows: tmp_path)
+    monkeypatch.setattr("snap_panel.parse.ca.parse_cf256", lambda data, **kw: [])
+    monkeypatch.setattr("snap_panel.parse.ca.parse_dashboard", lambda data, **kw: ([], []))
+    monkeypatch.setattr("snap_panel.parse.ca_cf296.parse_cf296", lambda data, **kw: _cf296("Rule"))
+    monkeypatch.setattr("snap_panel.parse.ca_cf18.parse_cf18", lambda data, **kw: (_cf18("Rule", DISPOSED[:-1] if moved else DISPOSED[1:]), []))
+    args = SimpleNamespace(vintage=None)
+    if moved:
+        with pytest.raises(ParseError, match="Rule, misfit"):
+            command.parse(args)
+    else:
+        assert command.parse(args) == 0
 
 
 def test_the_script_calls_a_side_and_dates_a_change():
