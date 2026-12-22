@@ -17,8 +17,9 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 /**
- * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel, csvOnly}]; the
- * first column heads each row; a `csvOnly` column is in the download and not on the page.
+ * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel, csvOnly, under()}]; the
+ * first column heads each row; a `csvOnly` column is in the download and not on the page, and
+ * `under` gives what stands below its heading (an axis).
  * rows: the table's rows in their opening order. limit: rows shown before "Show all". noun:
  * what the rows are ("counties", "months"). state: kept across redraws (sort, filter, open).
  * filterOf(row): the text a filter matches. labelledBy and describedBy: the ids of the heading
@@ -55,7 +56,7 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
         c.sort ? el("button", { type: "button", class: "sort", "data-col": String(i), onclick: () => {
           state.sort = state.sort?.[0] === i ? [i, -state.sort[1]] : [i, c.num ? -1 : 1];
           draw(i);
-        } }, c.label) : c.label);
+        } }, c.label) : c.label, c.under?.());
     }));
     const body = shown.map((r) => el("tr", {}, columns.map((c, i) => el(i === 0 ? "th" : "td",
       { class: cls(c, c.tdCls), scope: i === 0 ? "row" : null }, c.cell(r)))));

@@ -31,6 +31,7 @@ TEMPLATE_PATH = REPO_ROOT / "site" / "index.html"  # the page, whose front page 
 GEO_DIR = SITE_DIR / "geo"
 NOTES_PATH = REPO_ROOT / "docs" / "site" / "state-notes.yaml"
 FINDER_PATH = REPO_ROOT / "docs" / "site" / "finder.yaml"
+SOURCE_EXAMPLE_PATH = FINDER_PATH.with_name("source-example.json")
 KNOWN_ISSUES_PATH = REPO_ROOT / "docs" / "site" / "known-issues.yaml"
 
 
@@ -165,6 +166,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         no_page=skipped,
         cities=load_cities(finder["min_population"]),
         finder=finder,
+        source_example=json.loads(SOURCE_EXAMPLE_PATH.read_text(encoding="utf-8")),
         outlines=json.loads((GEO_DIR / "us-places.json").read_text(encoding="utf-8")) if (GEO_DIR / "us-places.json").exists() else {},
     )
 

@@ -5,8 +5,10 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
 import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./charts.js";
 import { dataTable, downloadLink } from "./table.js";
-import { tileGrid } from "./tiles.js";
-import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare } from "./format.js";
+import { answersOf, entryOf, matches, prepare } from "./finder.js";
+import { coverRuns } from "./place.js";
+import { usMap } from "./usmap.js";
+import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
 import { CONTACT, mailtoURL, reportChoices, reportHash, reportMessage } from "./report.js";
 import { address, notesView, parse } from "./route.js";
 import { METHODS, linkPlan, localCopies, once } from "./links.js";
@@ -14,6 +16,8 @@ import { METHODS, linkPlan, localCopies, once } from "./links.js";
 const DATA = "/data/site/";
 // The report form's labels for the page's measures, as the measure control names them.
 const MEASURE_LABEL = { persons: "People", households: "Households", persons_adults: "Adults", persons_children: "Children" };
+// The code's repository, for a build whose manifest names no commit of it (CITATION.cff repository-code).
+const REPOSITORY = "https://github.com/nathancrtr/snap-county-panel";
 const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
 
 // --- data ---------------------------------------------------------------------------
@@ -182,114 +186,195 @@ function chartTable(columns, rows, { label, file, noun = "months", summary = nul
 
 // --- the home page -------------------------------------------------------------------
 
-function buildHome(ctx, { nat, manifest }, main) {
+/** A home table's bar: the months a state has counts for, against the years in the heading. A
+ * lighter stretch is months some of its counties have one for. */
+function coverageBar(r, axis) {
+  const said = [r.held, r.held_count].filter(Boolean).join(", ");
+  return h("div", { class: `cover${r.source_id ? "" : " download"}`, role: "img", "aria-label": said, title: said },
+    coverRuns(r.coverage, axis).map((run) => h("i", { class: run.whole ? null : "some", style: `left:${run.left.toFixed(2)}%;width:${run.width.toFixed(2)}%` })),
+    r.from_before ? h("em", {}, `◂ ${r.from_before}`) : null);
+}
+
+/** The years a home table's bars are drawn against. */
+function coverageYears(axis) {
+  const start = monthIndex(axis.start), span = monthIndex(axis.end) + 1 - start;
+  return h("span", { class: "cover-years", "aria-hidden": "true" },
+    axis.years.map((y) => h("span", { style: `left:${(100 * (monthIndex(`${y}-01`) - start) / span).toFixed(2)}%` }, String(y))));
+}
+
+/** The home page's finder and map, which answer in place: a name typed or a state chosen prints
+ * its answer (finder/<state>.json) under the box and marks it on the map. The answer is kept in
+ * `ui.picked`, so coming back to the page finds it. */
+function placeFinder(ui, { home, index, example }) {
+  const input = h("input", { id: "find", type: "text", autocomplete: "off", spellcheck: "false", role: "combobox",
+    "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": "find-results" });
+  const list = h("ul", { id: "find-results", role: "listbox", "aria-label": "Matches", hidden: true });
+  const answer = h("div", { class: "place-answer", "aria-live": "polite" });
+  const tries = h("p", { class: "tries" }, "Try ", index.tries.map(([name, fips], i) => [
+    i ? (i === index.tries.length - 1 ? ", or " : ", ") : null,
+    h("button", { type: "button", class: "linklike", onclick: () => choose(entryOf(index, name, fips)) }, name)]),
+    ", or choose a state on the map.");
+  const names = prepare(index);
+  let map = null, marked = null, seq = 0, options = [], at = -1;
+
+  const mark = (places, isExample) => { marked = [places, isExample]; map?.mark(...marked); };
+  const show = (file, [name, fips, ids, lead], isExample) => {
+    const a = answersOf(file, ids, lead);
+    const source = (x) => (x?.source ? h("p", { class: "place-source" }, x.source, x.archived ? [" ", x.path ? h("a", { href: archived(x.path) }, x.archived.replace(/\.$/, "")) : x.archived, x.path ? "." : null] : null) : null);
+    answer.classList.toggle("example", isExample);
+    answer.replaceChildren(...[
+      isExample ? h("p", { class: "place-lead" }, "For example") : null,
+      a.lead ? h("p", { class: "place-lead" }, a.lead) : null,
+      ...a.answers.flatMap((x) => [
+        h("h2", {}, x.id === "state" ? x.name : `${x.name}, ${file.name}`),
+        h("p", { class: "place-text" }, boldFigures(x.text, x.strong), x.note ? ` ${x.note}` : null),
+        source(x),
+        x.href ? h("p", { class: "place-more" }, h("a", { href: x.href }, x.id === "state" ? "Every month, and each county or office" : "Every month, and changes over time")) : null]),
+      a.note ? h("p", { class: "place-text" }, a.note) : null,
+      source(a.source),
+    ].filter(Boolean));
+    mark(a.answers.map((x) => (x.id === "state" ? { fips } : { outline: x.outline })), isExample);
+  };
+  /** Print an entry's answer; a later choice made while its file loads wins. */
+  const choose = async (entry) => {
+    if (!entry) return;
+    const mine = ++seq;
+    input.value = entry[0];
+    close();
+    let file;
+    try { file = await load(`finder/${entry[1]}.json`); } catch {
+      if (mine === seq) { answer.classList.remove("example"); answer.replaceChildren(h("p", { class: "place-text" }, "The answer could not be loaded. Try again.")); mark([], false); }
+      return;
+    }
+    if (mine !== seq) return;
+    ui.picked = entry;
+    tries.hidden = true;
+    show(file, entry, false);
+    // On a phone the map is under the answer, which may have opened above the screen.
+    if (answer.getBoundingClientRect().top < 0) answer.scrollIntoView({ block: "start" });
+  };
+
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
+  const point = (i) => {
+    at = i;
+    [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
+    input.setAttribute("aria-activedescendant", `find-opt-${i}`);
+    list.children[i].scrollIntoView({ block: "nearest" });
+  };
+  const draw = () => {
+    if (!input.value.trim()) { close(); return; }
+    options = matches(names, input.value);
+    list.replaceChildren(...options.map((e, i) => h("li", { id: `find-opt-${i}`, role: "option", "aria-selected": "false",
+      onmousedown: (ev) => { ev.preventDefault(); choose(e); } }, h("span", { class: "opt-name" }, e[0]),
+    e[2][0] === "state" ? null : h("span", { class: "opt-detail" }, index.states[e[1]]))));
+    list.hidden = false;
+    input.setAttribute("aria-expanded", String(options.length > 0));
+    if (options.length) point(0);
+    else { list.append(h("li", { class: "none", role: "presentation" }, index.none)); input.removeAttribute("aria-activedescendant"); at = -1; }
+  };
+  input.addEventListener("input", draw);
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("blur", close);
+  input.addEventListener("keydown", (e) => {
+    const n = options.length;
+    if (e.key === "ArrowDown" && list.hidden) draw();
+    else if (e.key === "ArrowDown" && n) point((at + 1) % n);
+    else if (e.key === "ArrowUp" && !list.hidden && n) point((at - 1 + n) % n);
+    else if (e.key === "Enter" && at >= 0) choose(options[at]);
+    else if (e.key === "Escape") { if (list.hidden) input.value = ""; else close(); }
+    else return;
+    e.preventDefault();
+  });
+
+  if (ui.picked) choose(ui.picked);
+  else if (example) show(example, [null, index.example.state, [index.example.id], null], true);
+
+  const room = h("div", { class: "map-room" });
+  const kinds = new Map(home.table.rows.map((r) => [r.state_fips, r.source_id ? "counts" : "download"]));
+  load("geo/us.json").then((geo) => {
+    map = usMap({ geo, label: home.map.label, kindOf: (f) => kinds.get(f) ?? "none", nameOf: (f) => index.states[f],
+      onPick: (f) => choose([index.states[f], f, ["state"], null]) });
+    room.replaceChildren(map);
+    if (marked) map.mark(...marked);
+  }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); });
+  return {
+    box: h("div", { class: "find", role: "search" }, h("label", { for: "find" }, "Find a county, city, or state"), input, list),
+    tries, answer,
+    figure: h("figure", { class: "us", id: "map" }, room,
+      h("figcaption", { class: "keyline" }, home.map.key.map((k) => h("span", {}, h("i", { class: `swatch ${k.kind}` }), k.text)))),
+  };
+}
+
+function buildHome(ctx, { nat, manifest, index, example }, main) {
   const home = nat.home;
   const ui = ctx.ui;
-  const t = tokens();
-  const c = home.country;
   const fnaFiles = home.fna_files ?? [];
-  ctx.report = () => ({ month: c.headline.month, measure: c.measure });
+  ctx.report = () => ({ month: home.national.month, measure: home.national.measure });
 
-  // The country's chart: FNA's count for all 51, with its first-release months hollow.
-  const path = nat.path.filter((p) => p.month >= c.chart.start && p.month <= c.chart.end);
-  const spec = { title: c.title, start: c.chart.start, end: c.chart.end, rules: c.chart.rules,
-    lines: [{ label: c.title, color: "orange", points: path.map((p) => ({ m: p.month, v: p.persons, first: p.preliminary || p.initial })) }] };
-  const redraw = () => rebuild(ctx, () => buildHome(ctx, { nat, manifest }, main));
-  const country = h("section", { class: "sec", id: "country" },
-    h("h2", {}, c.title),
-    h("div", { class: "country-head" },
-      h("div", { class: "figures" },
-        h("dl", { class: "figure figure-fns figure-main" }, h("dt", {}, c.headline.label), h("dd", {}, c.headline.text)),
-        c.headline.changes.map((ch) => h("dl", { class: "figure" },
-          h("dt", {}, ch.label),
-          h("dd", {}, ch.text)))),
-      h("div", { class: "tools" }, rangeToggle(c.chart.since_2023, ui, redraw))),
-    c.headline.note ? h("p", { class: "words muted" }, c.headline.note) : null,
-    drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: window.innerWidth > 700 ? 200 : 220, band: home.band, range: ui.range }))),
-    c.chart.note || c.chart.source ? h("p", { class: "chart-note" }, c.chart.note, c.chart.note && c.chart.source ? " " : null,
-      c.chart.source ? namingFiles(c.chart.source, fnaFiles) : null) : null,
-    c.chart.source && fnaFiles.length ? archiveLine() : null,
-    chartTable([
-      { label: "Month", cls: "month", cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
-      { label: c.title, num: true, cell: (r) => fmtInt(r.persons), csv: (r) => r.persons ?? "" },
-    ], [...path].reverse(), { label: c.title, file: "snap-country-months.csv" }));
+  // The first view: what this is, the finder and the map. The heading and the opening are the
+  // maintainer's to edit, in src/snap_panel/site/pages.py, build_home.
+  const f = index ? placeFinder(ui, { home, index, example }) : null;
+  const first = h("div", { class: "first" },
+    h("div", { class: "first-text" }, h("h1", {}, home.heading), h("p", { class: "opening" }, home.opening), f?.box, f?.tries, f?.answer),
+    f?.figure);
 
-  // Every state: the coverage table.
-  const nouns = [...new Set(home.states.map((s) => s.noun))];
-  const countLabel = nouns.length === 1 ? cap(nouns[0]) : "Latest count";
-  const rows = [...home.states].sort((a, b) => (b.source_id ? 1 : 0) - (a.source_id ? 1 : 0) || a.name.localeCompare(b.name));
+  // What each state's counts cover.
+  const t = home.table;
   const columns = [
     { label: "State", cls: "name", sort: (r) => r.name, csv: (r) => r.name,
       cell: (r) => [r.source_id ? h("a", { href: `/state/${r.source_id}/` }, r.name) : r.name,
-        h("span", { class: "sub narrow-only" }, `${r.county_data}, ${shortMonths(r.month_label, r.month)}`),
-        // A phone has no column for the difference from FNA, so it rides under the name in words.
-        r.fna_difference.phrase ? h("span", { class: "sub narrow-only" }, shortMonths(r.fna_difference.phrase, r.fna_difference.month)) : null] },
-    { label: "County data", cls: "wide-only", tdCls: "county-data", sort: (r) => r.places, cell: (r) => r.county_data },
-    { label: "Months held", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.first, csv: (r) => (r.held_count ? `${r.held}, ${r.held_count}` : r.held),
-      cell: (r) => [shortMonths(r.held, r.first, r.last), r.held_count ? h("span", { class: "sub" }, r.held_count) : null] },
-    { label: "Latest month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => shortMonths(r.month_label, r.month), csv: (r) => r.month_label },
-    { label: countLabel, num: true, sort: (r) => r.value, csv: (r) => r.value ?? "",
-      cell: (r) => [fmtInt(r.value), nouns.length > 1 ? ` ${r.noun}` : null] },
-    // A phone has no column from July 2025, so this one prints the row's first change that can
-    // be printed (`narrow_change`): from July 2025, labeled in the cell, where the change from
-    // twelve months earlier is a dash (a latest month of November 2026, a year after the shutdown).
-    { label: "From twelve months earlier", num: true, sort: (r) => r.change_12_pct, csv: (r) => r.change_12_pct ?? "",
-      cell: (r) => [h("span", { class: "wide-only" }, fmtPct(r.change_12_pct)),
-        h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct),
-          r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month)) : null)] },
-    { label: "From July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct), csv: (r) => r.change_july_pct ?? "" },
-    // The month most cells are for is in the heading; a cell for another month names its own.
-    { label: home.difference_heading, num: true, cls: "wide-only", sort: (r) => r.fna_difference.pct,
-      csvLabel: "Difference from FNA (percent)", csv: (r) => r.fna_difference.pct ?? "",
-      cell: (r) => [r.fna_difference.text, r.fna_difference.month_label ? h("span", { class: "sub" }, shortMonths(r.fna_difference.month_label, r.fna_difference.month)) : null] },
-    { label: "Difference from FNA, month", csvOnly: true, csv: (r) => r.fna_difference.month ?? "" },
-    // Where no difference is printed, the reason the cell gives ("FNA's count").
-    { label: "Difference from FNA, why none", csvOnly: true, csv: (r) => r.fna_difference.reason ?? "" },
+        h("span", { class: "sub mid-only" }, r.county_data),
+        h("span", { class: "sub narrow-only" }, [shortMonths(r.held, r.coverage[0].from, r.coverage.at(-1).to), r.held_count].filter(Boolean).join(", "))] },
+    { label: "Counted by", cls: "full-only", sort: (r) => r.county_data, cell: (r) => r.county_data },
+    { label: "People, latest month", num: true, sort: (r) => r.value, csvLabel: "Latest count", csv: (r) => r.value,
+      cell: (r) => [fmtInt(r.value), r.noun === "people" ? null : h("span", { class: "sub" }, r.noun),
+        h("span", { class: "sub narrow-only" }, shortMonths(r.month_label, r.month))] },
+    { label: "Count of", csvOnly: true, csv: (r) => r.noun },
+    { label: "Month", cls: "wide-only", tdCls: "nowrap", sort: (r) => r.month, cell: (r) => fmtMonth(r.month), csv: (r) => r.month },
+    { label: "Since July 2025", num: true, cls: "wide-only", sort: (r) => r.change_july_pct, cell: (r) => fmtPct(r.change_july_pct),
+      csvLabel: "Change since July 2025 (percent)", csv: (r) => r.change_july_pct ?? "" },
+    { label: "Months with counts", cls: "wide-only cover-col", sort: (r) => r.coverage[0].from, under: () => coverageYears(t.axis),
+      cell: (r) => coverageBar(r, t.axis), csv: (r) => [r.held, r.held_count].filter(Boolean).join(", ") },
   ];
   ui.states ??= {};
-  const tb = tableBits("Every state", home.states_caption);
-  const table = dataTable({ columns, rows, noun: "states and D.C.", state: ui.states, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  const tb = tableBits(t.title, null);
+  const lead = h("p", { class: "lede", id: nextId("n") }, boldFigures(home.national.text, home.national.strong));
+  // A phone opens on the first few: the finder is the way to a place there.
+  const table = dataTable({ columns, rows: t.rows, limit: window.innerWidth > 700 ? null : 6, noun: "states", state: ui.states, labelledBy: tb.labelledBy, describedBy: lead.id });
   table.classList.add("states-table");
   const states = h("section", { class: "sec", id: "states" },
-    secHead(tb.heading, downloadLink(table, "snap-states.csv")), tb.note, table,
-    // The difference's note at every width: a phone prints the difference under each name.
-    h("p", { class: "table-note under" }, home.dash_note, ` ${home.difference_note}`),
-    home.fna_source ? h("p", { class: "table-note" }, namingFiles(home.fna_source, fnaFiles)) : null);
+    secHead(tb.heading, downloadLink(table, "snap-states.csv")), lead, table,
+    h("p", { class: "table-note under" }, h("span", { class: "wide-only" }, t.note, " "), t.compares),
+    home.rest ? h("div", { class: "rest" }, h("h3", {}, home.rest.title), h("p", { class: "lede" }, home.rest.text),
+      h("ul", {}, home.rest.rows.map((r) => h("li", {}, h("span", {}, r.name), h("span", {}, r.text))))) : null,
+    home.fna_source ? h("p", { class: "table-note under" }, namingFiles(home.fna_source, fnaFiles)) : null,
+    fnaFiles.length ? archiveLine() : null);
 
-  // The tile map, below the table at desktop width and absent on a phone.
-  const tk = home.tile_key;
-  const fill = d3.scaleLinear(tk.domain, [t.seqHi, t.seqLo]).clamp(true);
-  const sparks = new Map(nat.jurisdictions.map((j) => [j.state_fips, j.months.filter((r) => r.month >= tk.spark_from).map((r) => r.persons)]));
-  const tiles = h("section", { class: "sec wide-only", id: "map" },
-    h("h2", {}, tk.title),
-    h("div", { class: "tiles-wrap" }, tileGrid({ states: home.states, sparks, fill, tokens: t, hrefOf: (s) => (s.source_id ? `/state/${s.source_id}/` : null) })),
-    h("div", { class: "keyline" }, h("span", {}, tk.label), ramp({ color: fill, domain: tk.domain, ticks: tk.ticks, width: 220, label: tk.label }), h("span", {}, tk.bold)));
+  // Where the numbers come from: one report's own page, its figures marked.
+  const ex = home.source_example;
+  const source = ex ? h("section", { class: "sec", id: "source" }, h("h2", {}, ex.title),
+    h("div", { class: "source-row" },
+      h("figure", {},
+        h("div", { class: "sheet" }, h("img", { src: ex.image.src, alt: ex.image.alt, width: ex.image.width, height: ex.image.height, loading: "lazy" }),
+          ex.image.marks.map((m) => h("i", { class: m.kind, style: `left:${m.left}%;top:${m.top}%;width:${m.width}%;height:${m.height}%` }))),
+        h("figcaption", {}, ex.caption, " ", h("a", { href: archived(ex.path) }, ex.link), ".")),
+      h("ol", { class: "steps" }, ex.steps.map((x) => h("li", {}, h("h3", {}, x.head),
+        h("p", {}, x.text, x.link ? [" ", h("a", { href: x.link.href }, x.link.text), ` ${x.link.rest}`] : null)))))) : null;
 
-  // Getting the data.
-  // The sentences are the data's (`home.data`); the citation and the license are the footer's.
+  // Getting the data, and how to cite it; the license is the footer's.
   const dl = manifest?.downloads ?? {};
-  const size = (file) => (dl[file] ? ` (${fmtBytes(dl[file].bytes)}).` : ".");
-  const guideHref = { "dictionary.json": `${DATA}dictionary.json`, methods: linking.href(METHODS), "fetch_log.jsonl": `${DATA}fetch_log.jsonl` };
-  const data = h("section", { class: "sec getdata", id: "data" },
-    h("h2", {}, "Get the data"),
-    h("p", {}, home.data.sentence, " ",
-      h("a", { href: `${DATA}panel.parquet`, download: "" }, home.data.download), size("panel.parquet")),
-    h("pre", {}, h("code", {}, ["import polars as pl", "panel = pl.read_parquet(\"panel.parquet\")", "panel.filter(pl.col(\"measure\") == \"persons\")"].join("\n"))),
-    h("p", {}, home.data.csv.sentence, " ", h("a", { href: `${DATA}panel-csv.zip`, download: "" }, home.data.csv.download), size("panel-csv.zip")),
-    h("p", {}, home.data.guide.map((g, i) => [i ? " " : null, h("a", { href: guideHref[g.file] }, g.link), ` ${g.rest}`])));
+  const repo = (url) => url?.split("/blob/")[0] ?? null;
+  const to = { methods: linking.href(METHODS), code: repo(manifest?.links?.code) ?? REPOSITORY, archive: repo(manifest?.links?.archive) };
+  const cite = manifest?.citation;
+  const data = h("section", { class: "sec", id: "data" }, h("h2", {}, home.data.title),
+    h("dl", { class: "get" }, home.data.items.map((x) => [
+      h("dt", {}, x.links.map((l, i) => [i ? " and " : null,
+        h("a", { href: l.to in to ? to[l.to] : DATA + l.to, download: l.to in dl ? "" : null }, l.text), l.to in dl ? `, ${fmtBytes(dl[l.to].bytes)}` : null])),
+      h("dd", {}, x.text)]),
+    cite ? [h("dt", {}, "Cite it"), h("dd", {}, cite.text.slice(0, -cite.url.length), h("a", { href: cite.url }, cite.url))] : null),
+    h("p", { class: "table-note under" }, home.data.about));
 
-  put(main, 
-    h("h1", {}, home.heading),
-    // The opening paragraph is the maintainer's to edit, in src/snap_panel/site/pages.py, build_home.
-    h("p", { class: "opening" }, home.opening),
-    h("p", { class: "facts-line" }, boldFigures(home.coverage_line, home.facts.map((f) => f.value))),
-    h("div", { class: "big-search search", role: "search" },
-      h("label", { for: "find", class: "visually-hidden" }, "Find a state, county or office"),
-      h("input", { id: "find", type: "search", placeholder: "Find a state, county or office", autocomplete: "off", spellcheck: "false",
-        role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": "find-results" }),
-      h("ul", { id: "find-results", role: "listbox", "aria-label": "Matches", hidden: true })),
-    country, states, tiles, data);
-  initSearch(document.getElementById("find"), document.getElementById("find-results"));
+  put(main, first, states, source, data);
   return home.heading;
 }
 
@@ -481,11 +566,11 @@ function mapSection(s, bm, geo, carry, jump) {
 
 /**
  * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
- * `pages.shade`), as a color, a fall in the home tile map's purple and a rise in gold from the
+ * `pages.shade`), as a color, a fall in purple and a rise in gold from the
  * pale end at no change (docs/site/design.md, *Encodings*). No arithmetic on the change is done here.
  */
 function shadeColor(t) {
-  // Interpolated as the tile map's scale is (d3's default, in RGB), so one depth is one color on both.
+  // Interpolated in RGB, d3's default.
   const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
   return (sh) => (sh.side === "fall" ? fall(sh.depth) : sh.side === "rise" ? rise(sh.depth) : t.seqLo);
 }
@@ -972,7 +1057,8 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
 
 // --- search ----------------------------------------------------------------------------------
 // search.json, a build output of `site data`, lists every state, county and office with the
-// names a reader might type; this filters it as they type, in the header and on the home page.
+// names a reader might type; this filters it as they type, in the header. The home page has its
+// own finder, which answers in place (placeFinder).
 
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
@@ -1096,7 +1182,8 @@ function footer(ctx, manifest) {
   const report = h("a", { href: reportHash(ctx.report?.() ?? {}) }, "Report a number that looks wrong");
   report.addEventListener("click", () => { report.href = reportHash(ctx.report?.() ?? {}); });
   return [
-    manifest?.citation ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
+    // The home page gives the citation under "Get the data".
+    manifest?.citation && ctx.view !== "home" ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
       h("a", { href: manifest.citation.url }, manifest.citation.url)) : null,
     h("p", {}, licenseSentence(manifest?.license), ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
     built ? h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet`, title: built.panel_sha256 }, `panel.parquet ${built.panel_sha256.slice(0, 12)}`),
@@ -1107,8 +1194,12 @@ function footer(ctx, manifest) {
 
 const VIEWS = {
   home: [async () => {
-    const [nat, manifest] = await Promise.all([load("national.json"), load("manifest.json").catch(() => null)]);
-    return { nat, manifest };
+    // The finder's names, and the state whose answer the page opens on. Without them (a build of
+    // some states only) the page is the rest.
+    const index = load("finder/index.json").catch(() => null);
+    const [nat, manifest, names, example] = await Promise.all([load("national.json"), load("manifest.json").catch(() => null), index,
+      index.then((x) => (x?.example ? load(`finder/${x.example.state}.json`) : null)).catch(() => null)]);
+    return { nat, manifest, index: names, example };
   }, buildHome],
   state: [loadState, buildState],
   flows: [async (ctx) => { await hasPage(ctx.st); return { s: await load(`states/${ctx.st}.json`) }; }, buildFlows],

@@ -256,21 +256,6 @@ def changes(rows: dict[str, Row], hm: str, direction=None, copied: dict[str, Cop
     return out
 
 
-def narrow_change(chs: list[dict]) -> dict:
-    """The one change the home table's change column prints at phone width, where the column
-    from July 2025 is left out: the first of the headline's changes (`changes`) that can be
-    printed, as a state's map takes it (`change_key`). The change from twelve months earlier is
-    the column's own, so it has no label; the change from July 2025, standing in for it (a
-    state whose latest month is November 2026, twelve months after the shutdown month), is
-    labeled in its cell with the month it runs from. Where neither can be printed, no change.
-    FNA's rows, for the states with no page, take theirs the same way."""
-    c = next((c for c in chs if c["pct"] is not None), None)
-    if c is None:
-        return {"pct": None, "from_month": None, "label": None}
-    return {"pct": c["pct"], "from_month": c["from_month"],
-            "label": None if c["key"] == "twelve_months" else f"from {month_name(c['from_month'])}"}
-
-
 def dash_note(chs: list[dict]) -> str | None:
     """Why the headline's dashes are dashes, each reason once, in the order of DASH_KINDS, so a
     one-month event, whose words may carry a clause of their own, is said last."""
@@ -1291,7 +1276,7 @@ def _map(name: str, words: dict[str, str], measure: str, hm: str, state_change: 
     """The map's key and words, and the three places at each end of the change it shades.
     `state_change` is the change the map shades by, the first the state's headline prints (from
     twelve months earlier, or from July 2025 when that one is not printed); each place is shaded
-    by its own change over the same months, a fall in the home tile map's purple and a rise in
+    by its own change over the same months, a fall in purple and a rise in
     one other hue, each deeper the larger the change. The ends of the key are `scale_ends`, and
     the depth is one scale for both hues: a change as large as the larger end is the deepest.
     Each row of `table` gains its `shade` and each feature of `combined` its own. `combined`:
@@ -2653,30 +2638,12 @@ def label_difference_months(diffs: list[dict]) -> str | None:
     return month
 
 
-def difference_note(rows: list[dict], first_release: bool = True) -> str:
-    """The words under the home table's difference column, true of every cell they speak of:
-    what the difference is, that one which rounds to 0.0 percent is a count of people, and which
-    cells compare with a first release of FNA's count, which FNA will revise (named by state
-    where the others are fewer; left out with first_release false, where the page says it
-    elsewhere)."""
-    said = ["Difference from FNA is the state's count against FNA's in the latest month both have published that is "
-            "not a one-month event.",
-            f"A difference that rounds to 0.0 percent is given in {MEASURE_WORDS['persons']['noun']}, or as “the same” where "
-            "the two counts are equal."]
-    if not first_release:
-        return " ".join(said)
-    compared = [r for r in rows if r["fna_difference"]["month"]]
-    first = [r["name"] for r in compared if r["fna_difference"]["first_release"]]
-    other = [r["name"] for r in compared if not r["fna_difference"]["first_release"]]
-    revised = "a first release of FNA's count, which FNA will revise"
-    if first and not other:
-        said.append(f"Every difference is against {revised}.")
-    elif first and len(other) <= len(first):
-        said.append(f"Every difference but {words_list([f"{n}'s" for n in other])} is against {revised}.")
-    elif first:
-        said.append(f"The difference{'s' if len(first) > 1 else ''} for {words_list(first)} {'are' if len(first) > 1 else 'is'} "
-                    f"against {revised}.")
-    return " ".join(said)
+def difference_note() -> str:
+    """The words under the notes index's difference column: what the difference is, and that one
+    which rounds to 0.0 percent is a count of people."""
+    return ("Difference from FNA is the state's count against FNA's in the latest month both have published that is "
+            f"not a one-month event. A difference that rounds to 0.0 percent is given in {MEASURE_WORDS['persons']['noun']}, or as "
+            "“the same” where the two counts are equal.")
 
 
 def fna_source(files: list[dict], what: str) -> str | None:
@@ -2690,210 +2657,213 @@ def fna_source(files: list[dict], what: str) -> str | None:
     return f"{what} were read from {named}."
 
 
+def _july(chs: list[dict]) -> dict | None:
+    return next((c for c in chs if c["from_month"] == BASELINE_MONTH), None)
+
+
+def coverage_note(rows: list[dict]) -> str:
+    """The words under the home table: what a bar's gap and its lighter stretch are, why each
+    dash is one, and that the states count differently."""
+    said = ["A gap in a bar is a month with no counts on file."]
+    if any(not run["whole"] for r in rows for run in r["coverage"]):
+        said.append("A lighter stretch is months when only some of the state's counties have a count.")
+    why = [f"in {r['name']}, {r['july_reason']}" for r in rows if r["july_reason"]]
+    if why:
+        said.append(f"A dash means the change from {month_name(BASELINE_MONTH)} cannot be printed: {'; '.join(why)}.")
+    return " ".join(said)
+
+
+# Under the home table at every width; `coverage_note` speaks of the columns a phone leaves out.
+TABLE_COMPARES = ("Counts are each state's own, and states differ in whom they count, so a count in one state is not comparable "
+                  "with a count in another.")
+
+
+def coverage_axis(rows: list[dict]) -> dict:
+    """The years the home table's bars are drawn against. They start with the second earliest
+    state's, so the one series that reaches back furthest (New York's, from 2002) does not press
+    the rest into a corner; a bar that starts before them says when (`from_before`)."""
+    firsts = sorted(r["coverage"][0]["from"][:4] for r in rows)
+    first = int(firsts[1] if len(firsts) > 1 else firsts[0])
+    last = max(int(r["coverage"][-1]["to"][:4]) for r in rows)
+    for r in rows:
+        y = r["coverage"][0]["from"][:4]
+        r["from_before"] = f"from {y}" if int(y) < first else None
+    return {"start": f"{first}-01", "end": f"{last}-12", "years": list(range(first, last + 1, 2 if last - first > 5 else 1))}
+
+
+def source_example(ex: dict, agreement: dict, archived_on: str) -> dict:
+    """*Where the numbers come from*: one archived report's own page with a figure marked, and the
+    three steps from it to the page. ex: docs/site/source-example.json, whose figures `site/data.py`
+    has held against the panel (scripts/source_example.py draws the picture and writes it)."""
+    month = month_name(ex["month"])
+    return {
+        "title": "Where the numbers come from",
+        "image": {"src": ex["image"], "width": ex["width"], "height": ex["height"], "marks": ex["marks"],
+                  "alt": f"The top of {ex['state']}'s report of SNAP participation for {month}, a table of households, people and benefits by county"},
+        "caption": f"The top of {ex['state']}'s {ex['report']} for {month}. {ex['place']}'s {count(ex['value'])} people, in blue, is "
+                   "the count on its page here for that month.",
+        "link": "Open the report", "path": ex["path"],
+        "steps": [
+            {"head": "Each report is archived as the state published it",
+             "text": f"This one was saved on {archived_on}. Its fingerprint, {ex['sha256'][:12]}…, is kept with every number read from it, "
+                     "so anyone can confirm which file a count came from, even after a state replaces it."},
+            {"head": "Code reads the table, and stops if it has changed",
+             "text": "Each state's report has its own reader. If a heading moves or a count is not a number, the reader stops, and "
+                     "nothing is guessed."},
+            {"head": "The counties are added up and checked",
+             "text": f"Here they come to {count(ex['state_total'])}, the state's own total. Each month is then compared with FNA's count "
+                     f"for the state. {agreement['text']}",
+             "link": {"text": "The notes on the numbers", "href": "/notes/", "rest": "say what is known about the rest."}},
+        ],
+    }
+
+
 def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict, fna_files: list[dict] | None = None,
                fna_file_of: dict[tuple[str, str], list[int]] | None = None, no_page: dict[str, dict] | None = None) -> dict:
     """The `home` block of national.json. panel_states: state FIPS -> what the home table
-    needs of a state with county data (source_id, name, measure, series months, places and
-    the state's row words), built by `site/data.py` from the same series function the state
-    files use. panel_shape: the Parquet's rows, columns and measures, and how many of its rows
-    are FNA's, states' own statewide figures and the rest. fna_files: FNA's archived files,
+    needs of a state with county data (source_id, name, measure, series months, `coverage`, places
+    and the state's row words), built by `site/data.py` from the same series function the state
+    files use. panel_shape: the Parquet's rows. fna_files: FNA's archived files,
     and fna_file_of (state FIPS, month) -> the indexes of those its count was read from.
     no_page: state FIPS -> a state whose county rows are in the download and which has no page
-    (Georgia): its `county_data` words, its `places` (counties), the `first` and `last` months
-    it has a count, and `report`, its counties, months and note for the report form. Its row is FNA's count, as for a state with no county data; the coverage
-    facts count it among the states with county data and say how many of those have a page."""
+    (Georgia): its `county_data` words, its `measure`, series `months` and `coverage`, and
+    `report`, its counties, months and note for the report form. Its row is FNA's count, as for a
+    state with no county data, with its own count beside it (`own`)."""
     of = fna_file_of or {}
     no_page = no_page or {}
     if set(no_page) & set(panel_states):
         raise PageError(f"states both with and without a page: {sorted(set(no_page) & set(panel_states))}")
     path = national_rows(national)
-    first_release = {p["month"] for p in national["path"] if p["preliminary"] or p["initial"]}
     hm = headline_month(path)
     if hm is None:
         raise PageError("the national path has no month with a count")
-    chs = changes(path, hm)
-    held = sorted(m for m, r in path.items() if r.value is not None)
-    gaps = [m for m in sorted(path) if held[0] < m < held[-1] and path[m].value is None]
-    note_bits = []
-    for g in gaps:
-        who = [j["name"] for j in national["jurisdictions"] if any(r["month"] == g and r["persons"] is None for r in j["months"])]
-        note_bits.append(f"No point for {month_name(g)}, when FNA's file has no usable count for {words_list(who)}.")
-    if first_release & set(held):
-        note_bits.append("Hollow points are FNA's first release and will be revised.")
-    country = {
-        "title": "People receiving SNAP in all states and D.C., FNA's count",
-        "measure": "persons",
-        "headline": {"month": hm, "value": path[hm].value, "text": count(path[hm].value),
-                     "label": month_name(hm) + (", first release" if hm in first_release else ""), "changes": chs, "note": dash_note(chs),
-                     "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
-        "chart": {"note": " ".join(note_bits) or None, "start": held[0], "end": held[-1], "since_2023": held[0] < SINCE,
-                  "rules": [{"month": BASELINE_MONTH, "label": month_name(BASELINE_MONTH)}],
-                  # Under the chart: the file the country's counts were read from, linked once there.
-                  "source": fna_source(list(fna_files or []), "These counts")},
-    }
+    first_release = {p["month"] for p in national["path"] if p["preliminary"] or p["initial"]}
 
-    rows, firsts, places_total = [], {}, 0
+    rows, places_total = [], 0
     for j in sorted(national["jurisdictions"], key=lambda j: j["name"]):
+        fips = j["state_fips"]
         fns = fns_rows(j["months"])
         f_hm = headline_month(fns)
-        f_chs = changes(fns, f_hm) if f_hm else []
-        f_held = sorted(m for m, r in fns.items() if r.value is not None)
         fna = {"measure": "persons", "month": f_hm, "value": fns[f_hm].value if f_hm else None,
-               "change_12_pct": f_chs[0]["pct"] if f_chs else None,
-               # The change's two months in words, so a tile's label prints no change without them.
-               "change_12_label": f_chs[0]["label"] if f_chs else None,
-               "change_july_pct": next((c["pct"] for c in f_chs if c["from_month"] == BASELINE_MONTH), None),
                "first_release": bool(f_hm and fns[f_hm].flags & FIRST_RELEASE_FLAGS),
-               "files": of.get((j["state_fips"], f_hm), []) if f_hm else []}
-        s = panel_states.get(j["state_fips"])
+               "files": of.get((fips, f_hm), []) if f_hm else []}
+        s = panel_states.get(fips)
+        n = no_page.get(fips)
+        own = _own_row(j["name"], s or n) if s or n else None
         if s is not None:
-            own = state_rows(s["months"])
-            o_hm = headline_month(own)
-            if o_hm is None:
-                raise PageError(f"[{s['source_id']}] {s['measure']}: no month a headline can sit on")
-            o_chs = changes(own, o_hm)
-            o_held = sorted(m for m, r in own.items() if r.value is not None)
-            words = s["row_words"]
             places_total += s["places"]
-            firsts[s["source_id"]] = (o_held[0], j["name"])
-            row = {
-                "county_data": s["places_text"], "places": s["places"],
-                "whose": "state", "measure": s["measure"], "noun": MEASURE_WORDS[s["measure"]]["noun"], "first": o_held[0], "last": o_held[-1],
-                "month": o_hm, "month_label": month_name(o_hm), "value": own[o_hm].value,
-                "change_12_pct": o_chs[0]["pct"],
-                "change_july_pct": next((c["pct"] for c in o_chs if c["from_month"] == BASELINE_MONTH), None),
-                "narrow_change": narrow_change(o_chs),
-                "fna_difference": fna_difference(j["name"], s["measure"], s["months"]),
-            }
+            row = {"county_data": s["places_text"], "places": s["places"], "whose": "state", **own,
+                   "fna_difference": fna_difference(j["name"], s["measure"], s["months"])}
         else:
             if f_hm is None:
                 raise PageError(f"FNA has no month with a count for {j['name']}")
-            row = {
-                "county_data": no_page[j["state_fips"]]["county_data"] if j["state_fips"] in no_page else "state total only", "places": 0,
-                "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"], "first": f_held[0], "last": f_held[-1],
-                "month": f_hm, "month_label": f"{month_name(f_hm)} (FNA)", "value": fna["value"],
-                "change_12_pct": fna["change_12_pct"], "change_july_pct": fna["change_july_pct"],
-                "narrow_change": narrow_change(f_chs),
-                "fna_difference": {"pct": None, "month": None, "difference": None, "text": DIFFERENCE_IS_FNA, "phrase": None,
-                                   "reason": DIFFERENCE_IS_FNA, "first_release": False},
-            }
-            if no_page.get(j["state_fips"], {}).get("report"):
+            row = {"county_data": n["county_data"] if n else "state total only", "places": 0,
+                   "whose": "fna", "measure": "persons", "noun": MEASURE_WORDS["persons"]["noun"],
+                   "month": f_hm, "month_label": month_name(f_hm), "value": fna["value"], "coverage": [],
+                   "fna_difference": {"pct": None, "month": None, "difference": None, "text": DIFFERENCE_IS_FNA, "phrase": None,
+                                      "reason": DIFFERENCE_IS_FNA, "first_release": False}}
+            if n:
+                row["own"] = {**own, "county_data": f"{n['places']:,} counties, {own['noun']} only"}
                 # The report form's county field: the counties the download holds, with no page to link.
-                row["report"] = no_page[j["state_fips"]]["report"]
-        row["held"] = f"{month_name(row['first'])} to {month_name(row['last'])}"
-        # Where some months of a state's span have no state count, how many have one, printed
-        # under the span: "18 of 43 months", or, where some of the months without one have a
-        # count for some of the state's units only (Indiana, whose statewide count the download
-        # holds in every month), "every county in 16 of 34", which is what the count is; the
-        # cell is one line under the span, and "months" would widen the column past the table.
-        row["held_count"] = None
-        if s is not None:
-            y0, m0, y1, m1 = int(row["first"][:4]), int(row["first"][5:]), int(row["last"][:4]), int(row["last"][5:])
-            span = 12 * (y1 - y0) + m1 - m0 + 1
-            if len(o_held) < span:
-                some = any("partial_month" in r.flags for m, r in own.items() if row["first"] <= m <= row["last"])
-                row["held_count"] = f"every {words['one']} in {len(o_held)} of {span}" if some else f"{len(o_held)} of {span} months"
-        rows.append({"name": j["name"], "state_fips": j["state_fips"], "source_id": s["source_id"] if s else None, **row, "fna": fna})
-
-    diff_month = label_difference_months([r["fna_difference"] for r in rows])
-
-    # The coverage facts count every state with county data in the download, those with a page
-    # and those without one (Georgia), and say how many have a page; the share of participants is
-    # of the same states. The opening and the table speak of the states with a page.
+                row["report"] = n["report"]
+        rows.append({"name": j["name"], "state_fips": fips, "source_id": s["source_id"] if s else None, **row, "fna": fna})
     names = {j["state_fips"]: j["name"] for j in national["jurisdictions"]}
     unknown = sorted(set(no_page) - set(names))
     if unknown:
         raise PageError(f"states with no page that are not among FNA's jurisdictions: {unknown}")
-    lasts = [r["last"] for r in rows if r["whose"] == "state"]
-    for fips, n in no_page.items():
-        places_total += n["places"]
-        firsts[fips] = (n["first"], names[fips])
-        lasts.append(n["last"])
-    n_paged = len(panel_states)
-    n_states = n_paged + len(no_page)
-    facts = [{"value": str(n_states), "text": "states with county data" + (f", {n_paged} of them with a page here" if no_page else "")},
-             {"value": f"{places_total:,}", "text": "counties and local offices"}]
-    if firsts:
-        common = Counter(m for m, _ in firsts.values()).most_common(1)[0][0]
-        early = sum(1 for m, _ in firsts.values() if m <= common)
-        earliest_month, earliest_name = min(firsts.values())
-        text = f"of those states have counts from {month_name(common)} or earlier"
-        if earliest_month < common:
-            text += f", {earliest_name} from {earliest_month[:4]}"
-        facts.append({"value": str(early), "text": text})
-        facts.append({"value": month_name(max(lasts)), "text": "is the latest month held"})
-    base_total = path[BASELINE_MONTH].value if BASELINE_MONTH in path else None
-    with_county_data = set(panel_states) | set(no_page)
-    base_panel = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in with_county_data]
-    if base_total and base_panel and all(r is not None and r.value is not None for r in base_panel):
-        share = 100.0 * sum(r.value for r in base_panel) / base_total
-        facts.append({"value": f"{share:.0f} percent", "text": f"of the country's SNAP participants live in those states (FNA, {month_name(BASELINE_MONTH)})"})
+    diff_month = label_difference_months([r["fna_difference"] for r in rows])
 
-    # The tile map's key: each state's change in FNA's count over the twelve months to its latest month.
-    tile_months = {r["fna"]["month"] for r in rows if r["fna"]["month"]}
-    c12s = [r["fna"]["change_12_pct"] for r in rows if r["fna"]["change_12_pct"] is not None]
-    tile_key = None
-    if c12s:
-        lo = -5.0 * math.ceil(abs(min(min(c12s), 0.0)) / 5.0)
-        hi = max(0.0, float(math.ceil(max(c12s))))
-        tm = next(iter(tile_months)) if len(tile_months) == 1 else None
-        tile_key = {
-            "label": (f"Change in FNA's count, {month_name(add_months(tm, -12))} to {month_name(tm)}" if tm
-                      else "Change in FNA's count over the twelve months to each state's latest month"),
-            "domain": [lo, hi],
-            "ticks": [{"at": v, "label": signed_pct(v, 0)} for v in sorted({lo, lo / 2, 0.0})],
-            # A state whose counties are only in the download (no_page: Georgia) is not bold.
-            "bold": "Bold: states with county data and a page of their own",
-            # Each tile's sparkline is FNA's count over these months, the country chart's opening view.
-            "title": f"FNA's count in each state since {month_name(SINCE)}",
-            "spark_from": SINCE,
-        }
+    # The table: each state with county counts, those with a page and those in the download alone.
+    covered = [{"name": r["name"], "source_id": r["source_id"], "state_fips": r["state_fips"],
+                **{k: (r.get("own") or r)[k] for k in ("county_data", "noun", "month", "month_label", "value", "change_july_pct",
+                                                       "july_reason", "held", "held_count", "coverage")}}
+               for r in rows if r["coverage"] or r.get("own")]
+    axis = coverage_axis(covered) if covered else None
+    n_states, n_paged = len(covered), len(panel_states)
+    said = [f"Nationwide, {count(path[hm].value)} people received SNAP in {month_name(hm)}, by "
+            + ("the first count from" if hm in first_release else "the count of") + f" {FNA_FULL}."]
+    base_total = path[BASELINE_MONTH].value if BASELINE_MONTH in path else None
+    base = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in set(panel_states) | set(no_page)]
+    if base_total and base and all(r is not None and r.value is not None for r in base):
+        said.append(f"The {n_states} states in this table held {100.0 * sum(r.value for r in base) / base_total:.0f} percent of the "
+                    f"country's SNAP participants in {month_name(BASELINE_MONTH)}, and they are not a representative sample of states.")
+
+    rest = [r for r in rows if not r["coverage"] and not r.get("own")]
+    usual = Counter(r["month"] for r in rest).most_common(1)[0][0] if rest else None
     return {
-        "heading": "SNAP participation by state and county, month by month",
-        "opening": (f"How many people receive SNAP, the federal food assistance program once called food stamps, in every state and, "
-                    f"for {f'{n_paged} of the {n_states} states with county data' if no_page else f'{n_states} states'}, in each county or "
-                    f"local office. The counts come from the files state agencies publish each "
-                    f"month. Each state's and county's month table links the archived files its counts were read from, and every "
-                    f"state's total is checked against the count of {FNA_FULL}."),
-        "facts": facts,
-        "coverage_line": " ".join(f"{f['value']} {f['text']}." for f in facts),
-        "country": country,
+        "heading": "How many people receive SNAP where you live",
+        "opening": (f"SNAP is the federal food assistance program once called food stamps. The SNAP County Panel is a monthly dataset of the "
+                    f"people who receive it, with counts for {places_total:,} counties, regions, and local offices in {n_paged} states. "
+                    "Each count links to the state file it was read from."),
+        "national": {"month": hm, "measure": "persons", "value": path[hm].value, "strong": [count(path[hm].value)], "text": " ".join(said),
+                     "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
+        "map": {"label": f"Map of the United States showing the counties, regions, and offices with monthly SNAP counts in {n_states} states. "
+                         "Arrow keys move between the states, and Enter shows a state's count.",
+                "key": [{"kind": "counts", "text": "Monthly counts for each county, region, or office"},
+                        *([{"kind": "download", "text": "Households only, in the download"}] if no_page else []),
+                        {"kind": "none", "text": "State total only"}]},
         "states": rows,
-        "states_caption": ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
-                           "and the change to that month. "
-                           # Why a state has no county data, and what the states that do are not (docs/methods.md,
-                           # the end of *State by state*; the inventory's annual_only and archived rows).
-                           "A state whose row says state total only has no county counts here: most such states publish "
-                           "substate figures once a year or less, and a few publish monthly ones that are archived but not yet "
-                           "read. The states with county data hold most of the country's participants, but they are not a "
-                           "representative sample of states."),
-        "dash_note": "A dash means one of the change's two months is missing or a one-month event, or a series break falls between them.",
+        "table": {"title": "What each state's counts cover", "rows": covered, "axis": axis, "note": coverage_note(covered), "compares": TABLE_COMPARES},
+        "rest": ({"title": "States with a total only",
+                  "text": "These publish no monthly county counts, or none that this site reads yet. "
+                          f"The totals are FNA's, for {month_name(usual)}.",
+                  "rows": [{"name": r["name"], "text": count(r["value"]) + ("" if r["month"] == usual else f" ({r['month_label']})")} for r in rest]}
+                 if rest else None),
+        # The notes index prints the difference from FNA beside these rows' (notes_index).
         "difference_heading": f"Difference from FNA, {month_name(diff_month)}" if diff_month else "Difference from FNA",
         "difference_month": diff_month,
-        "difference_note": difference_note(rows),
-        "tile_key": tile_key,
-        "data": {**panel_shape, "rows_text": f"{panel_shape['rows']:,}",
-                 "sentence": (f"The whole dataset is one file, panel.parquet, of {panel_shape['rows']:,} rows in {panel_shape['columns']} "
-                              f"columns, each row one month of one of {panel_shape['measures']} measures. Of those rows, "
-                              f"{panel_shape['fna_rows']:,} are FNA's figures by state and {panel_shape['statewide_rows']:,} are states' "
-                              f"own statewide figures. The other {panel_shape['unit_rows']:,} are what the states publish for their "
-                              f"counties, offices and other rows, {panel_shape['unit_rows_empty']:,} of them without a value."),
-                 # The rest of "Get the data", each sentence opening with the words that are its
-                 # link: `file` is a file beside this one, and "methods" the methods note.
-                 "download": "Download panel.parquet",
-                 # The same rows for a reader with a spreadsheet (site/csv_zip.py).
-                 "csv": {"sentence": (f"For a spreadsheet, the same rows are in a zip of CSV files, one for each of the {n_states} states "
-                                      "with county data and one for FNA's figures, with each county's or office's name added."),
-                         "download": "Download panel-csv.zip"},
-                 "guide": [{"file": "dictionary.json", "link": "The dictionary", "rest": "defines every column, measure and flag."},
-                           {"file": "methods", "link": "The methods note", "rest": "says how the dataset is built."},
-                           {"file": "fetch_log.jsonl", "link": "The fetch log",
-                            "rest": "lists every archived file with its address and SHA-256 hash."}]},
+        # "Get the data": each entry's links (`to` a file beside this one, or what the page knows the
+        # address of), then its words. The citation is the manifest's.
+        "data": {"title": "Get the data", "rows": panel_shape["rows"],
+                 "items": [
+                     {"links": [{"text": "CSV files", "to": "panel-csv.zip"}],
+                      "text": f"One file for each of the {n_states} states with county counts and one for FNA's figures, for a spreadsheet, "
+                              "with every county's or office's name."},
+                     {"links": [{"text": "Parquet file", "to": "panel.parquet"}],
+                      "text": f"The whole dataset: {panel_shape['rows']:,} rows, each one month of one measure for one place, with its flags "
+                              "and its source file's hash."},
+                     {"links": [{"text": "Dictionary", "to": "dictionary.json"}, {"text": "methods", "to": "methods"}],
+                      "text": "What every column, measure, and flag means, and how the dataset is built and checked."},
+                     {"links": [{"text": "Code", "to": "code"}, {"text": "archive", "to": "archive"}],
+                      "text": "On GitHub: the readers, a note on each state's source, and every archived report."},
+                     {"links": [{"text": "Fetch log", "to": "fetch_log.jsonl"}],
+                      "text": "Every archived file, with its address and SHA-256 hash."}],
+                 "about": "This is an independent project and is not affiliated with USDA or any state agency."},
         "fna_files": list(fna_files or []),
-        # Under the table: where the FNA counts in it come from, the one link to FNA's file there.
-        "fna_source": fna_source(list(fna_files or []), "FNA's counts in this table"),
-        "band": dict(SHUTDOWN),
+        # Where the FNA counts here come from, the one link to FNA's file on the page.
+        "fna_source": fna_source(list(fna_files or []), "FNA's counts on this page"),
     }
+
+
+def _own_row(name: str, s: dict) -> dict:
+    """What the home page says of a state's own counts: the latest, its change from July 2025 or
+    why it has none, and the months held."""
+    own = state_rows(s["months"])
+    hm = headline_month(own)
+    if hm is None:
+        raise PageError(f"[{s.get('source_id') or name}] {s['measure']}: no month a headline can sit on")
+    held = sorted(m for m, r in own.items() if r.value is not None)
+    july = _july(changes(own, hm))
+    why = july["reason"] if july and july["pct"] is None else None
+    if why and july["reason_kind"] == "break":
+        # A state's page names the break and its notes explain it; here it is said without the term.
+        m = change(own, BASELINE_MONTH, hm)[1][1]
+        why = f"the counts from {month_name(m)} on are not comparable with earlier ones" if m else why
+    first, last = held[0], held[-1]
+    # Where some months of a state's span have no state count, how many have one: "18 of 43
+    # months", or, where some of the months without one have a count for some of the state's
+    # units only (Indiana, whose statewide count the download holds in every month), "every
+    # county in 16 of 34", which is what the count is.
+    span = 12 * (int(last[:4]) - int(first[:4])) + int(last[5:]) - int(first[5:]) + 1
+    held_count = None
+    if len(held) < span:
+        some = any("partial_month" in r.flags for m, r in own.items() if first <= m <= last)
+        one = s.get("row_words", {}).get("one", "county")
+        held_count = f"every {one} in {len(held)} of {span}" if some else f"{len(held)} of {span} months"
+    return {"measure": s["measure"], "noun": MEASURE_WORDS[s["measure"]]["noun"], "first": first, "last": last,
+            "month": hm, "month_label": month_name(hm), "value": own[hm].value,
+            "change_july_pct": july["pct"] if july else None, "july_reason": why,
+            "held": f"{month_name(first)} to {month_name(last)}", "held_count": held_count, "coverage": s["coverage"]}
 
 
 # --- notes on the numbers ------------------------------------------------------------------
@@ -3544,7 +3514,7 @@ def notes_index(sections: list[dict], state_docs: list[dict], home: dict) -> dic
              if common else None)
     # The first-release point is the general note "FNA revises its latest months", above the
     # table on the same page, and is not said again under it.
-    note = difference_note(list(home_rows.values()), first_release=False)
+    note = difference_note()
     return {"heading": "Notes by state",
             "difference_heading": home["difference_heading"], "difference_note": " ".join(x for x in (note, about) if x),
             "short_heading": "How the counts compare", "rows": rows}

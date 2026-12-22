@@ -15,8 +15,10 @@
     const root = document.documentElement;
     const path = location.pathname.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
     const oldHash = /^#\/[^?]/.test(location.hash);
-    // The home page has its own search box; the header's is left off it from the first paint.
-    if (path === "/" && !oldHash) root.dataset.view = "home";
+    // The home page has its own search box; the header's is left off it from the first paint. Its
+    // HTML copy is written with the attribute, for a reader without scripts, and an old hash address
+    // that opens another page there takes it off.
+    if (path === "/" && !oldHash) root.dataset.view = "home"; else delete root.dataset.view;
     // The static copy in <main> is shown until the script draws only where it is this address's
     // (`snap-panel site data` writes which address that is here); elsewhere "Loading…" is.
     // A measure in the query draws other numbers than the copy's, so the copy waits for the script.

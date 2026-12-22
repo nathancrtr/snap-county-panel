@@ -17,7 +17,7 @@ import pytest
 
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
-from snap_panel.paths import PANEL_DIR
+from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import commands, data
 from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
 from snap_panel.site.data import github_repository, linked_archive_paths, links_block
@@ -466,7 +466,7 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert georgia["fna_difference"] == wyoming["fna_difference"] == {
         "pct": None, "month": None, "difference": None, "text": "FNA's count", "phrase": None, "reason": "FNA's count", "first_release": False,
         "month_label": None}
-    assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
+    assert georgia["value"] == georgia["fna"]["value"] and georgia["month"] == georgia["fna"]["month"]
     assert wyoming["county_data"] == "state total only"
     # The report form lists Georgia's counties, which the download holds, and its months, and says
     # why there is no page; Wyoming's row has none of that, and the form says FNA's count is all.
@@ -477,25 +477,56 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
 
 
-def test_the_coverage_line_counts_the_states_in_the_download_and_says_how_many_have_a_page():
+def test_the_home_table_has_a_state_in_the_download_with_its_own_count_and_no_link():
     # The download holds five states' counties and the page four. FNA's July 2025 persons: xa (01)
     # 1,500, xb (02) 2,000, xc (04) 1,000, xd (05) 1,000 and Georgia (13) 1,000, of 52,500 in all
     # (01, 02, 04 and 48 states at 1,000). The five hold 6,500, 12.4 percent; the four with a page
-    # 5,500, 10.5 percent. Places: 2 + 1 + 1 + 2 on the page and Georgia's 2 counties, 8.
+    # 5,500, 10.5 percent. Places with a page: 2 + 1 + 1 + 2.
     inp = _inputs()
     ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
     inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
     home = build_site(inp, sorted(inp.state_fips))["national.json"]["home"]
-    assert home["facts"][0] == {"value": "5", "text": "states with county data, 4 of them with a page here"}
-    assert home["facts"][1] == {"value": "8", "text": "counties and local offices"}
-    assert home["facts"][-1]["value"] == "12 percent"
-    assert home["coverage_line"].startswith("5 states with county data, 4 of them with a page here. 8 counties and local offices. ")
-    assert home["coverage_line"].endswith(" 12 percent of the country's SNAP participants live in those states (FNA, July 2025).")
-    assert "in every state and, for 4 of the 5 states with county data, in each county or local office." in home["opening"]
-    # Without Georgia the line is the page's four, with no clause about pages.
+    assert "The 5 states in this table held 12 percent of the country's SNAP participants in July 2025" in home["national"]["text"]
+    assert "6 counties, regions, and local offices in 4 states" in home["opening"]
+    georgia = next(r for r in home["table"]["rows"] if r["name"] == "Georgia")
+    last = ga.filter(pl.col("month") == "2025-08")["value"].sum()
+    assert (georgia["source_id"], georgia["county_data"], georgia["noun"], georgia["month"], georgia["value"]) == (
+        None, "2 counties, households only", "households", "2025-08", last)
+    assert georgia["coverage"] == [{"from": "2025-07", "to": "2025-08", "whole": True}]
+    assert "Georgia" not in {r["name"] for r in home["rest"]["rows"]}
+    assert [k["kind"] for k in home["map"]["key"]] == ["counts", "download", "none"]
+    # Without Georgia the table is the page's four.
     plain = build_site(_inputs(), sorted(_inputs().state_fips))["national.json"]["home"]
-    assert plain["facts"][0] == {"value": "4", "text": "states with county data"} and plain["facts"][-1]["value"] == "10 percent"
-    assert "for 4 states, in each county" in plain["opening"]
+    assert "The 4 states in this table held 10 percent" in plain["national"]["text"] and len(plain["table"]["rows"]) == 4
+
+
+def test_the_picture_of_a_report_stops_the_build_when_the_panel_no_longer_says_what_it_shows():
+    inp = _inputs()
+    row = inp.panel.filter((pl.col("source_id") == "xa") & (pl.col("measure") == "persons") & pl.col("value").is_not_null()
+                           & ~pl.col("flags").list.contains("state_total"))
+    month, sha = row["month"].max(), row.filter(pl.col("month") == row["month"].max())["raw_sha256"][0]
+    here = row.filter((pl.col("month") == month) & (pl.col("raw_sha256") == sha))
+    ex = {"source_id": "xa", "state": "Alabama", "report": "one-page report", "place": "One County", "source_unit_id": here["source_unit_id"][0],
+          "month": month, "value": here["value"][0], "state_total": here["value"].sum(), "path": "data/raw/xa/2026-10-02/a.pdf", "sha256": sha,
+          "image": "/a.png", "width": 10, "height": 5, "marks": []}
+    home = lambda **over: build_site(Inputs(**{**inp.__dict__, "source_example": {**ex, **over}}), ["xa"])["national.json"]["home"]  # noqa: E731
+    shown = home()["source_example"]
+    assert "saved on October 2, 2026" in shown["steps"][0]["text"] and shown["path"] == ex["path"]
+    assert build_site(inp, ["xa"])["national.json"]["home"]["source_example"] is None
+    for over in ({"value": ex["value"] + 1}, {"state_total": ex["state_total"] + 1}, {"sha256": "0" * 64}):
+        with pytest.raises(SiteDataError, match="source-example.json"):
+            home(**over)
+
+
+@pytest.mark.skipif(not (REPO_ROOT / "data" / "raw" / "sc").exists(), reason="needs the archive")
+def test_the_picture_is_the_archived_reports_own_page():
+    # Read by eye from the report: Charleston 22,726 persons, State Total 464,890, October 2026.
+    ex = json.loads((REPO_ROOT / "docs" / "site" / "source-example.json").read_text())
+    assert (ex["place"], ex["value"], ex["state_total"], ex["month"]) == ("Charleston County", 22726, 464890, "2026-10")
+    assert hashlib.sha256((REPO_ROOT / ex["path"]).read_bytes()).hexdigest() == ex["sha256"]
+    png = (REPO_ROOT / "site" / ex["image"].lstrip("/")).read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (ex["width"], ex["height"])
+    assert [m["kind"] for m in ex["marks"]] == ["place", "place", "total"]
 
 
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")

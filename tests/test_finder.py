@@ -39,6 +39,7 @@ CITIES = [
     _city("Seattle", "53", ("53033", 700000)), _city("Long-Census Name", "13", ("13001", 50000)),
 ]
 CONFIG = {
+    "example": {"state": "01", "id": "ya:001"}, "tries": [{"name": "Onetown", "state": "01"}],
     "min_population": 25000, "short_names": {"Long-Census Name": "Longname"},
     "places": [{"name": "Zetaborough", "county": "05003", "text": "Zetaborough is counted with Eta."}],
     "download_sources": {"yg": "From the report."},
@@ -225,7 +226,7 @@ def test_what_does_not_fit_the_panel_stops_the_build(over, message):
 def test_the_home_table_has_each_states_runs_of_months(built):
     rows = {r["state_fips"]: r for r in built["national.json"]["home"]["states"]}
     assert rows["04"]["coverage"] == [{"from": "2024-09", "to": "2025-10", "whole": True}]
-    assert rows["53"]["coverage"] == [] and rows["13"]["coverage"][-1]["to"] == "2025-09"
+    assert rows["53"]["coverage"] == [] and rows["13"]["own"]["coverage"][-1]["to"] == "2025-09"
 
 
 def test_a_gap_ends_a_run_and_so_does_a_month_only_some_counties_have():

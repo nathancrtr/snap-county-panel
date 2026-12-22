@@ -3,6 +3,14 @@
 # refuses an entry that does not fit the panel: a state in `no_counts` that has a page, a
 # state with no county rows and no entry, a name whose county is not there.
 
+# The answer the home page opens on, labeled as an example, and the names it offers to try, each
+# with its state.
+example: {state: "37", id: "nc:wake"}
+tries:
+  - {name: Detroit, state: "26"}
+  - {name: Brooklyn, state: "36"}
+  - {name: Mahnomen County, state: "27"}
+
 # Cities and towns of at least this many people are found by name. A smaller one is found
 # by its county.
 min_population: 25000
