@@ -73,17 +73,38 @@ def on_the_clock(exposed: list[str], floor: str | None = None) -> int:
 def covered_in(waivers: pl.DataFrame, month: str) -> pl.DataFrame:
     """County rows (state_fips, county_fips, covered, waiver_end) for the quarter
     holding `month`, `covered` when the row's status covers the county and its
-    dates hold the month (a covered row with no dates covers its quarter)."""
+    dates hold the month (a covered row with no dates covers its quarter).
+
+    A row gives the county's status on its quarter's first day, so a waiver that
+    begins or is renewed later in the quarter is first on the next quarter's row,
+    if it still runs on that quarter's first day. (One in the table does not, and is
+    missed: the District of Columbia's of December 2024.)
+    A county its own row does not cover is therefore covered, with that waiver's
+    end, when the next quarter's row covers it and prints dates that hold the month.
+    The waiver need not start inside the quarter: seven California counties lost the
+    statewide waiver on 2026-01-31 and hold one dated from 2025-11-01, first on the
+    row of 2026-04. For a month in the table's last quarter there is no next row to read."""
     y, m = int(month[:4]), int(month[5:7])
-    quarter_start = f"{y:04d}-{(m - 1) // 3 * 3 + 1:02d}"
-    rows = waivers.filter(pl.col("county_fips").is_not_null() & (pl.col("quarter_start") == quarter_start))
+    first = (m - 1) // 3 * 3 + 1
+    quarter_start = f"{y:04d}-{first:02d}"
+    next_quarter = f"{y + first // 10:04d}-{(first + 2) % 12 + 1:02d}"
+
+    def in_quarter(quarter: str) -> pl.DataFrame:
+        return waivers.filter(pl.col("county_fips").is_not_null() & (pl.col("quarter_start") == quarter))
+
+    rows = in_quarter(quarter_start)
     if rows.is_empty():
         raise ValueError(f"the waiver table has no quarter holding {month}")
-    return rows.with_columns(
-        covered=pl.col("waiver_status").is_in(COVERED)
-        & (pl.col("waiver_start").is_null() | (pl.col("waiver_start").cast(pl.Date).dt.strftime("%Y-%m") <= month))
-        & (pl.col("waiver_end").is_null() | (pl.col("waiver_end").cast(pl.Date).dt.strftime("%Y-%m") >= month))
-    ).select("state_fips", "county_fips", "covered", waiver_end=pl.col("waiver_end").cast(pl.Date))
+    status = pl.col("waiver_status").is_in(COVERED)
+    starts = pl.col("waiver_start").cast(pl.Date).dt.strftime("%Y-%m") <= month
+    ends = pl.col("waiver_end").cast(pl.Date).dt.strftime("%Y-%m") >= month
+    later = in_quarter(next_quarter).filter(status & starts & ends).select("county_fips", later_end=pl.col("waiver_end").cast(pl.Date))
+    own = status & (pl.col("waiver_start").is_null() | starts) & (pl.col("waiver_end").is_null() | ends)
+    return rows.with_columns(own=own).join(later, on="county_fips", how="left", maintain_order="left").select(
+        "state_fips", "county_fips",
+        covered=pl.col("own") | pl.col("later_end").is_not_null(),
+        waiver_end=pl.when(~pl.col("own") & pl.col("later_end").is_not_null()).then(pl.col("later_end")).otherwise(pl.col("waiver_end").cast(pl.Date)),
+    )
 
 
 def waiver_ends(waivers: pl.DataFrame, baseline: str, end: str) -> dict[str, str]:
