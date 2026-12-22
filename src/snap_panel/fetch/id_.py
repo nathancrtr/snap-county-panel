@@ -7,11 +7,13 @@ the archiver stores again only when its bytes change, and then reads the
 reports page that links it. A month posted and replaced between two weekly
 runs is missed.
 
-The page's bytes differ on nearly every request, in a generated element id and
-in tokens on the addresses of its scripts and stylesheets (issue #35). It is
-stored only when its link to the PDF, the address or the text, differs from
-the last archived copy's (Kansas's rule, fetch/ks.py). The PDF comes first, so
-nothing about the page can cost a month.
+The page's bytes differ on nearly every weekly run, because the site generates
+it again with a new element id and new tokens on the addresses of its scripts
+and stylesheets (issue #35). It is stored only when its link to the PDF, the
+address or the text, differs from the last archived copy's (Kansas's rule,
+fetch/ks.py). The PDF comes first, so nothing about the page can cost a month,
+and the page is read even when the PDF fails, since it is what would show where
+a re-filed document went.
 
 When a new PDF is stored, the repository's metadata for the document is
 archived beside it (or on the next run, if that request failed): its modified
@@ -142,21 +144,33 @@ def fetch_id(
 ) -> list[FetchRecord]:
     """Archive the county PDF, the document's metadata when the PDF is new, and the reports page when its link changed.
 
-    The PDF is archived even when the page cannot be read or has stopped linking
-    it, and the run then raises (LinkMoved for the link), so a re-filed document
-    is noticed without losing the month the old one holds."""
+    Each is tried whatever became of the other, and the run raises after both. A
+    page that no longer links the PDF raises LinkMoved, which says whether the PDF
+    was archived, so a re-filed document is noticed without losing the month the
+    old one holds."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     try:
-        pdf = archive_with_retries(SOURCE_ID, PDF_URL, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename=PDF_FILENAME, client=client, check=PDF)
-        records = [pdf]
-        log(f"{SOURCE_ID}: {PDF_FILENAME} {pdf.bytes} bytes, {'new' if pdf.stored else 'unchanged since ' + str(pdf.same_as)}")
-        if info_missing(raw_dir, pdf):
-            time.sleep(pause)
-            records.append(archive_info(client=client, raw_dir=raw_dir, fetch_date=fetch_date, wait=pause * 5))
+        records: list[FetchRecord] = []
+        failure: Exception | None = None
+        try:
+            pdf = archive_with_retries(SOURCE_ID, PDF_URL, wait=pause * 10, raw_dir=raw_dir, fetch_date=fetch_date, filename=PDF_FILENAME, client=client, check=PDF)
+            records.append(pdf)
+            log(f"{SOURCE_ID}: {PDF_FILENAME} {pdf.bytes} bytes, {'new' if pdf.stored else 'unchanged since ' + str(pdf.same_as)}")
+            if info_missing(raw_dir, pdf):
+                time.sleep(pause)
+                records.append(archive_info(client=client, raw_dir=raw_dir, fetch_date=fetch_date, wait=pause * 5))
+        except (httpx.HTTPError, RefusedBytes, FileExistsError) as e:
+            failure = e
+        pdf_kept = bool(records)
         time.sleep(pause)
-        resp, agent = _get(INDEX_URL, client=client, wait=pause * 10)
+        try:
+            resp, agent = _get(INDEX_URL, client=client, wait=pause * 10)
+        except httpx.HTTPError as e:
+            if failure:
+                raise failure from e
+            raise
         page_html = resp.content.decode("utf-8", errors="replace")
         if links(page_html) != last_linked(raw_dir):
             records.append(archive_bytes(
@@ -165,7 +179,10 @@ def fetch_id(
                 last_modified=resp.headers.get("last-modified"), user_agent=agent,
             ))
         if VIEWER_LINK not in page_html:
-            raise LinkMoved(f"{SOURCE_ID}: {INDEX_URL} no longer links docid {DOC_ID}; the PDF was archived, find what the page links now")
+            kept = "the PDF was archived" if pdf_kept else f"the PDF was not archived ({failure})"
+            raise LinkMoved(f"{SOURCE_ID}: {INDEX_URL} no longer links docid {DOC_ID}; {kept}, find what the page links now") from failure
+        if failure:
+            raise failure
         return records
     finally:
         if own:

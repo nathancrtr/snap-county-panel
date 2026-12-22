@@ -8,6 +8,7 @@ import pytest
 
 from snap_panel.fetch.archive import read_log
 from snap_panel.fetch.id_ import INFO_ENDPOINT, INDEX_URL, PDF_URL, LinkMoved, fetch_id
+from snap_panel.fetch.wayback import RefusedBytes
 
 PAGE = b'<a href="https://publicdocuments.dhw.idaho.gov/WebLink/DocView.aspx?id=8491&amp;dbid=0&amp;repo=PUBLIC-DOCUMENTS">SNAP by County (PDF)</a>'
 PDF_BYTES = b"%PDF-1.4\nJune 2026\n"
@@ -19,7 +20,7 @@ def _info(breach: str) -> bytes:
 
 
 def _page(token: str, link: bytes = PAGE) -> bytes:
-    # Every real answer carries a different generated id.
+    # The site generates the page again every so often, with a new id each time.
     return b'<div class="js-view-dom-id-' + token.encode() + b'">' + link + b"</div>"
 
 
@@ -64,11 +65,31 @@ def test_unchanged_pdf_is_not_stored_and_metadata_not_asked_again(tmp_path):
     assert sorted(p.name for p in (raw / "id" / "2026-11-07").iterdir()) == ["GetBasicDocumentInfo.json", "SNAP By County.pdf"]
 
 
-def test_non_200_pdf_raises_and_stores_no_pdf(tmp_path):
+@pytest.mark.parametrize("answer, error", [({"pdf_status": 500}, httpx.HTTPStatusError), ({"pdf": b"<html>not found</html>"}, RefusedBytes)])
+def test_pdf_that_fails_raises_after_the_page_is_kept(tmp_path, answer, error):
     raw = tmp_path / "data" / "raw"
-    with pytest.raises(httpx.HTTPStatusError):
-        fetch_id(raw_dir=raw, fetch_date=dt.date(2026, 10, 24), client=_client(pdf_status=500), pause=0)
+    with pytest.raises(error):
+        fetch_id(raw_dir=raw, fetch_date=dt.date(2026, 10, 24), client=_client(**answer), pause=0)
+    assert [p.name for p in (raw / "id" / "2026-10-24").iterdir()] == ["reports-and-statistics.html"]
+
+
+def test_pdf_and_page_both_failing_raises_the_pdf_error(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    with pytest.raises(RefusedBytes):
+        fetch_id(raw_dir=raw, fetch_date=dt.date(2026, 10, 24), client=_client(pdf=b"<html>", page_status=503), pause=0)
     assert not (raw / "id").exists()
+
+
+@pytest.mark.parametrize("old_pdf_status, kept", [(200, "the PDF was archived"), (404, "the PDF was not archived")])
+def test_refiled_document_stores_the_page_that_names_its_new_address_once(tmp_path, old_pdf_status, kept):
+    raw = tmp_path / "data" / "raw"
+    fetch_id(raw_dir=raw, fetch_date=dt.date(2026, 10, 24), client=_client(), pause=0)
+    moved = PAGE.replace(b"id=8491", b"id=9000")  # the same link text at another address
+    for day, token in ((31, "a"), (31, "b")):
+        with pytest.raises(LinkMoved, match=kept):
+            fetch_id(raw_dir=raw, fetch_date=dt.date(2026, 10, day), client=_client(page=_page(token, moved), pdf_status=old_pdf_status), pause=0)
+    assert [p.name for p in (raw / "id" / "2026-10-31").iterdir()] == ["reports-and-statistics.html"]
+    assert (raw / "id" / "2026-10-31" / "reports-and-statistics.html").read_bytes() == _page("a", moved)
 
 
 def test_page_is_not_stored_again_when_only_its_tokens_change(tmp_path):

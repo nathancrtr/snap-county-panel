@@ -102,11 +102,12 @@ Page 2: "SNAP Statewide Participants", then "Participants % Of Population on Ben
 
 The archiver keeps one copy per distinct PDF, so a weekly run stores the PDF,
 and the metadata with it, only when DHW posts a new file. The reports page differs
-on nearly every request, in a generated element id and in tokens on the addresses
-of its scripts and stylesheets. Until 2026-12-22 nearly every weekly run stored a
+on nearly every weekly run, because the site generates it again with a new element id
+and new tokens on the addresses of its scripts and stylesheets. Until 2026-12-22 nearly every weekly run stored a
 new copy of it, and those copies stay in the archive. Since then the PDF is fetched
 first, and the page is stored only when its link to the PDF, the address or the
-text, differs from the last archived copy's (issue #35). If the page stops linking
+text, differs from the last archived copy's (issue #35). The page is read even when the
+PDF fails, since it would show where a re-filed document went. If the page stops linking
 docid 8491, the PDF is still archived and the run then fails (`LinkMoved`), so a re-filed
 document is noticed without losing the month the old one holds. The first
 run, 2026-10-24, stored the page (217,259 bytes), the PDF (433,733 bytes,
