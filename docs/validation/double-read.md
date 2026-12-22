@@ -78,8 +78,10 @@ is about to send, and without `--confirm` sends nothing. Each batch is
 appended to `batches.jsonl` as soon as it is created, with every custom id
 in it, so a second submit skips pages already sent. `--all-pages` sends the
 non-candidate pages too. A request that came back `errored`, `expired` or
-`canceled` was never answered and is not billed; `submit` counts those pages,
-and `--retry-failed` sends them again under a new id (`...-p3-r2`). A page
+`canceled` was never answered and is not billed. Once `collect` has saved the
+results, `submit` counts those pages, and `--retry-failed` sends them again
+under a new id (`...-p3-r2`). Both keep to the `--source` and `--all-pages`
+given, so a failed page that is not a candidate needs `--all-pages` again. A page
 that came back `unparsed` was answered, and is not resent.
 
 **collect** asks each batch's status once. It does not poll: a batch still

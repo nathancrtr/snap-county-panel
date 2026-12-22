@@ -677,6 +677,8 @@ def test_a_cell_of_a_one_unit_file_is_reread_on_the_files_own_page():
     assert _one_unit_file(["STATEWIDE"], [(1, None, None, None)]) == [("STATEWIDE", "persons", 1)]
     # The page was read for another measure and this one was missed.
     assert _one_unit_file(["DUBOIS"], [(1, "Dubois", "households", 5)]) == [("DUBOIS", "persons", 1)]
+    # A page that names the month and measure for another unit is the cell's page, and the file's other page is not reread.
+    assert _one_unit_file(["DUBOIS"], [(1, "Total", "persons", 5), (2, None, None, None)]) == [("DUBOIS", "persons", 1)]
     # A page never answered is a page to send again, not to adjudicate.
     assert _one_unit_file(["STATEWIDE"], [(1, None, None, None, "errored")]) == []
     # A file of several units: Ohio's August 2026, read whole under July, would send every cell to Opus.
