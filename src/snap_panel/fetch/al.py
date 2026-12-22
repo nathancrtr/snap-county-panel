@@ -5,10 +5,10 @@ Statistical Reporting for DHR Services", each linked with the month's
 abbreviation. The files are named STAT<MM><YY>.pdf and sit under the folder of
 the month they were uploaded in, which is not the report's month (July 2025 is
 2025/09/STAT0725.pdf), and a re-upload carries a suffix (STAT1124-2.pdf), so
-links are taken from the page and never built. The page is stored only when
-what it links changes (`archive_page`). The month comes from
-the file name; the parser checks it against the month printed in the report.
-Each PDF is archived as `<YYYY-MM>_<original name>`.
+links are taken from the page and never built. The page is stored only when a
+document it links or a date it prints changes (`archive_page`). The month comes
+from the file name; the parser checks it against the month printed in the
+report. Each PDF is archived as `<YYYY-MM>_<original name>`.
 
 Names from before 2023 that do not fit the pattern (STAT0712_2.pdf,
 STAT03132.pdf) fall outside FIRST_MONTH and are not read. From FIRST_MONTH on

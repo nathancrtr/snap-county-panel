@@ -16,8 +16,8 @@ public, so `check_xlsx` refuses bytes that are not an Excel workbook.
 
 The page answers the project agent with a 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded. The page is stored
-only when what it links changes (`archive_page`; the site restyles it between
-fetches).
+only when a document it links or a date it prints changes (`archive_page`; the
+site restyles it between fetches).
 """
 
 from __future__ import annotations

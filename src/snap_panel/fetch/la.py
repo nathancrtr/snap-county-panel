@@ -18,9 +18,10 @@ The SFY files are cumulative and overwritten in place as months are added, so
 every fetch is a vintage; archive() stores a new copy only when the bytes
 change. Pages start at SFY 2025-26, which holds the July 2025 baseline, and
 continue a year at a time until a page answers 404, or through the year after
-the current SFY at most; the current year's page exists before the year is
-over and holds a partial file. A page prints the time it was generated, so it is
-stored only when a document it links changes (`archive_page`).
+the current SFY at most; the current year's page exists before the year is over
+and holds a partial file. A page prints the time it was generated, so it is
+stored only when a document it links or a date it prints changes
+(`archive_page`).
 
 ldh.la.gov answers the project agent with 403 and serves browsers; archive()
 retries with the browser agent and logs which one succeeded.

@@ -13,10 +13,10 @@ year with a hyphen (Dec_2024-Participation_Report.xls). Each
 workbook is archived as `<YYYY-MM>_<original name>`; a parser should check
 that label against the "For the Month of" line the sheet prints.
 
-A participation-reports link whose name this module cannot read is not
-guessed at: the run archives every workbook it can name and then raises,
-naming the rest for a person. The page is stored only when a document it
-links changes (`archive_page`), because its banner changes with the season.
+A participation-reports link whose name this module cannot read is not guessed
+at: the run archives every workbook it can name and then raises, naming the rest
+for a person. The page is stored only when a document it links or a date it
+prints changes (`archive_page`), because its banner changes with the season.
 
 Months older than the page are in the Wayback Machine, under the old site's
 /files/about/reports/financial_assistance/food_stamps/participation/<year>/

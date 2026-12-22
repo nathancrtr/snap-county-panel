@@ -9,8 +9,8 @@ year directory in the href (`/pdf/cps/<YYYY>/`) must agree with the heading.
 
 Each PDF is archived as `<YYYY-MM>_<original name>`; the parser checks that
 label against the month printed in Table 7. The page carries a number that
-differs on every visit, so it is stored only when a document it links changes
-(`archive_page`).
+differs on every visit, so it is stored only when a document it links or a date
+it prints changes (`archive_page`).
 """
 
 from __future__ import annotations

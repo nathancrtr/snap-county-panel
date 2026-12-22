@@ -6,10 +6,11 @@ and irregular (`june-26-snap-caseload` but `jun-25-snap-caseload`,
 REST API instead. Each document's title carries the month as typed ("Jul 25",
 "MAR 26 &#8211; SNAP Caseload", "Sept 25", "Aug 26 SNAP Caseload Report") and
 `acf.revisions` lists the uploaded PDFs, newest first, with a `false` document
-in revisions that have none. Each PDF is archived as `<YYYY-MM>_<original name>`,
-where YYYY-MM is the title's month; the parser checks it against the title line
-printed in the PDF. The listing holds more than the reports, so it is stored
-only when a document it lists changes (`archive_page`).
+in revisions that have none. Each PDF is archived as `<YYYY-MM>_<original
+name>`, where YYYY-MM is the title's month; the parser checks it against the
+title line printed in the PDF. The listing holds more than the reports, so it is
+stored only when a document it lists or a date it prints changes
+(`archive_page`).
 
 Nothing before December 2024 is online (the archive was posted from July 2026).
 """

@@ -7,8 +7,8 @@ older years slip the names (`fs-recipient-cy14`, `fs-benefit-cy14`); those are
 before FIRST_YEAR and are not matched. The yearly unduplicated files share the
 prefix and are not fetched. Hrefs are taken from the page. The current year's
 files are rewritten as months are added, so the vintage is the fetch date. The
-page's bytes differ on every visit, so it is stored only when a
-document it links changes (`archive_page`).
+page's bytes differ on every visit, so it is stored only when a document it
+links or a date it prints changes (`archive_page`).
 
 Each workbook is archived under its own file name; the parser reads the series
 and year from it.

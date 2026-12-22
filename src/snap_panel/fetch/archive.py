@@ -1,18 +1,18 @@
 """Archive raw downloads untouched, with a fetch log.
 
 Layout: data/raw/<source_id>/<fetch-date>/<filename>, plus one
-append-only data/raw/fetch_log.jsonl covering every fetch.
+append-only data/raw/fetch_log.jsonl.
 
 Vintages are never overwritten. If a URL's bytes are identical to the most
 recent copy already archived for that source and URL, the file is not written
 again; the log still records the fetch, with `stored: false` and `same_as`
-pointing at the earlier path. So the archive holds one copy per URL and distinct
-content, and the log a line for every file fetched, except the few compared by
-content because their bytes change on every request or whenever a site is
-restyled (index pages, in `archive_page`; some dashboards, in their fetchers),
-which leave no line when nothing in them changed: the same bytes served at two URLs are
-stored under each, since which address served them is a fact worth keeping
-(decided 2026-11-03).
+pointing at the earlier path. So the archive holds one copy per URL and
+distinct content: the same bytes served at two URLs are stored under each, since
+which address served them is a fact worth keeping (decided 2026-11-03).
+
+Something whose bytes change with nothing new in it (an index page, a dashboard,
+a dataset's metadata) is compared by its content instead, in `archive_page` or in
+its own fetcher, and leaves no line in the log when that has not changed.
 
 `archive()` fetches and stores; `archive_bytes()` stores bytes already in
 hand, which is how a file downloaded by hand (fetch/importer.py) or by a
@@ -25,8 +25,8 @@ from __future__ import annotations
 import datetime as dt
 import gzip
 import hashlib
-import io
 import html
+import io
 import json
 import re
 import time
@@ -245,7 +245,8 @@ def archive_with_retries(source_id: str, url: str, *, tries: int = 4, wait: floa
 
 _UNSEEN = re.compile(r"<(script|style|noscript|head)\b.*?</\1>|<!--.*?-->", re.IGNORECASE | re.DOTALL)
 _TAG = re.compile(r"<[^>]+>")
-_DOCUMENT = re.compile(r"""["']([^"'<>]+\.(?:pdf|xlsx?|xlsm|csv|zip))(?:\?[^"'<>]*)?["']""", re.IGNORECASE)
+_DOCUMENT = re.compile(r"""["']([^"'<>]+\.(?:pdf|docx?|xlsx?|xlsm|csv|zip))(?:[?#][^"'<>]*)?["']""", re.IGNORECASE)
+_GOOGLE_FILE = re.compile(r"https://(?:docs|drive)\.google\.com/[a-z]+/d/[A-Za-z0-9_-]+")
 _DATE = re.compile(r"\b\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})\b")
 
 
@@ -255,8 +256,12 @@ def page_words(page: str) -> str:
 
 
 def documents_and_dates(page: str) -> tuple[list[str], list[str]]:
-    """The documents a page links, whatever their names (each address without its query), and the dates it prints as 7/29/2026."""
-    return sorted({html.unescape(d).replace("\\/", "/") for d in _DOCUMENT.findall(page)}), sorted(_DATE.findall(page_words(page)))
+    """The documents a page links, whatever their names, and the dates it prints as 7/29/2026.
+
+    A document is a PDF, Word, Excel, CSV or zip file, by its address without the query, or a
+    file on Google Docs or Drive, by its id."""
+    files = {html.unescape(d).replace("\\/", "/") for d in _DOCUMENT.findall(page)}
+    return sorted(files | set(_GOOGLE_FILE.findall(page))), sorted(_DATE.findall(page_words(page)))
 
 
 def archive_page(

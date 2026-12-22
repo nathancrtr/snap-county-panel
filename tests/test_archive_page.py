@@ -25,7 +25,7 @@ def client_for(answer) -> httpx.Client:
 def xlsx() -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("xl/workbook.xml", "<workbook/>")
+        z.writestr(zipfile.ZipInfo("xl/workbook.xml"), "<workbook/>")  # a fixed date, so the same bytes every time
     return buf.getvalue()
 
 
@@ -61,6 +61,8 @@ def test_a_document_the_fetcher_passes_over_and_a_new_date_are_changes(tmp_path)
     base = 'a|<a href="/f/report.pdf?rev=1">r</a> Updated: 9/8/2026 <!-- 1/1/2027 --><script src="/x.js?v=1"></script>'
     assert documents_and_dates(base) == (["/f/report.pdf"], ["9/8/2026"])
     assert documents_and_dates(r'{"u":"https:\/\/s.example\/f\/r.pdf"}') == (["https://s.example/f/r.pdf"], [])
+    assert documents_and_dates('<a href="https://docs.google.com/spreadsheets/d/1aB_-9/edit?usp=x#gid=0">y</a><a href="/n.pdf#page=2">n</a>') == (
+        ["/n.pdf", "https://docs.google.com/spreadsheets/d/1aB_-9"], [])
     page(tmp_path, base)
     assert page(tmp_path, base.replace("?rev=1", "?rev=2").replace("1/1/2027", "1/2/2027").replace("v=1", "v=2"), day=1) == ("a", [])
     odd = base.replace("</a>", '</a><a href="/f/odd-name.xlsx">x</a>')

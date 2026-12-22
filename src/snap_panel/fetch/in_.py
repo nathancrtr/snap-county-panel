@@ -1,11 +1,12 @@
 """Indiana: FSSA Division of Family Resources Monthly Management Reports (MMR).
 
-The DFR statistics page links one PDF per county (`MMR-<County>-en-us.pdf`)
-and a statewide archive with irregular names. County files carry no month in
-the URL and are overwritten in place, so each fetch keeps only the month on
-the site that day; the archiver stores a new copy only when the bytes change.
-Hrefs are taken from the page, never synthesized (`Saint%20Joseph`, `Dekalb`);
-the page is stored only when a document it links changes (`archive_page`).
+The DFR statistics page links one PDF per county (`MMR-<County>-en-us.pdf`) and
+a statewide archive with irregular names. County files carry no month in the URL
+and are overwritten in place, so each fetch keeps only the month on the site
+that day; the archiver stores a new copy only when the bytes change. Hrefs are
+taken from the page, never synthesized (`Saint%20Joseph`, `Dekalb`); the page is
+stored only when a document it links or a date it prints changes
+(`archive_page`).
 
 History before the project began exists only in Wayback captures of the county
 files. `fetch_in(wayback=True)` adds every county capture from WAYBACK_SINCE on,
@@ -105,7 +106,6 @@ def fetch_in(
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
-    repo_root = raw_dir.parents[1]
     try:
         (county, statewide, unrecognized), records = archive_page(
             SOURCE_ID, index_url, lambda t: sort_links(t, base=index_url), wait=pause * 10,
