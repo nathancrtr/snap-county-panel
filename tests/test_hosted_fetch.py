@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import time
 from pathlib import Path
 
 import pytest
@@ -163,6 +164,25 @@ def test_a_failed_source_stops_nothing_and_what_it_stored_is_archived(w, monkeyp
     log = [json.loads(x) for x in git(w / "archive.git", "show", f"main:{hf.LOG}").splitlines()]
     assert [(r["source_id"], r["stored"]) for r in log] == [("ok", True), ("tx", True), ("id", True), ("id", True), ("ok", False)]
     assert git(w / "archive.git", "show", f"main:id/{date}/County (1).pdf") == "new month"
+
+
+def test_a_run_out_of_time_stops_itself_and_is_packed(w, monkeypatch):
+    given = []
+
+    def slow(root, args, command, timeout):
+        given.append(timeout)
+        time.sleep(0.3)
+        return {"source": args[0], "args": args, "exit": 0, "timed_out": False, "seconds": 0.3, "entries": [], "stdout_tail": [], "stderr_tail": []}
+
+    monkeypatch.setattr(hf.sf, "fetch_one", slow)
+    (w / "sources.txt").write_text("tx\nid\nok\n")
+    assert hf.main(["run", "--root", str(w / "panel"), "--out", str(w / "bundle"), "--sources", str(w / "sources.txt"),
+                    "--timeout", "20", "--budget", "0.2"]) == 0
+    assert hf.main(["pack", "--root", str(w / "panel"), "--out", str(w / "bundle")]) == 0
+    doc = json.loads((w / "bundle" / "run.json").read_text())
+    assert len(given) == 1 and given[0] <= 0.2  # a source gets no more than what is left
+    assert doc["finished"] is None and doc["packed"]
+    assert any("stopped partway: 1 of 3 sources were tried (tx)" in x for x in hf.failures({}, doc, None))
 
 
 def test_a_wayback_capture_keeps_its_own_date(w):

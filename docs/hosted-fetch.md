@@ -20,6 +20,13 @@ South Carolina, which refuse a runner's address, and the five hand imports stay 
 | `pull-request` | Opens a `scheduled-fetch/<date>` pull request that moves `data/raw` to that commit, or adds to the one already open, and says whether the panel builds from it. | `snap-county-panel`, contents and pull requests |
 | `report` | Opens or comments on "Scheduled fetch failing", and keeps the "Sources overdue" issue. The run is red when anything failed. | `snap-county-panel`, issues |
 
+Every run will store something, even when no state has published: the seven sources named under
+*When a run fails* have a page that differs on every visit, and South Dakota's dashboard answers
+(66 files, under 1 MB) carry new ids each time.
+
+A run must not overlap the weekly job on the maintainer's machine (Mondays at 07:00). If both store the same
+file, the archive refuses the hosted run's whole bundle.
+
 When nothing new was stored, `archive` and `pull-request` do not run, and the "unchanged" log
 lines stay in the artifact. A dry run, which is what the "Run workflow" button starts unless its
 box is cleared, runs `fetch` and `build` and writes its report on the run's page only.
@@ -71,9 +78,10 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
 - **One source failed.** What the others stored is archived. Fix the fetcher, or run the workflow
   again if the site was down. A second run on one day (by UTC) fails for a source that has replaced a
   file since the first one stored it, because the archiver does not store two versions of a
-  file under one date. Eight sources have a page that has differed on every fetch so far, so a
-  second run on one day is expected to fail for them: California, Colorado, Florida, FNA,
-  Louisiana, Ohio, Oregon and Wisconsin. The first run has their files.
+  file under one date. Seven sources have a page that differs on every visit, so a second run
+  that day is expected to fail for them: California, Louisiana, Maryland, New Jersey, Oregon,
+  Pennsylvania and Wisconsin. The first run has their files if it got past that page; if not,
+  run again the next day.
 - **`archive` failed.** The files are in the run's `bundle-<attempt>` artifact. If the cause has
   passed, use **Re-run failed jobs** within 30 days, which sends the same bundle without fetching
   again; if the first push had gone through, the second adds nothing. A re-run uses the code of the
@@ -85,7 +93,9 @@ If the key is ever exposed, delete it on the App's page, which stops it working,
   sentence on the page untrue, which stops the page's build, or change a value a test holds. The
   files are archived either way; correct the sentence or the test on the pull request's branch.
 - **`build` failed.** The files are archived, and the pull request says which step refused them.
-  Fix the parser before merging it.
+  When that source's fetch also failed, its files are only part of a set, and the parser refuses
+  a set with fewer files than the one before: fetch it again the next day. Otherwise fix the
+  parser before merging.
 - **`pull-request` failed.** The archive has the commit. **Re-run failed jobs** opens the pull request.
 
 To send a bundle by hand, from a panel checkout with the fixed code and push access to the archive:

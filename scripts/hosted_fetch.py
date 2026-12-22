@@ -5,7 +5,8 @@ credential, and the ones that hold a credential run nothing but this file, on Py
 library. Each command is one job's work:
 
     run            fetch each line of a sources file into ROOT's archive; a source that fails
-                   does not stop the next. Writes OUT/run.json after every source
+                   does not stop the next. Writes OUT/run.json after every source, and stops
+                   itself after --budget seconds, so that nothing is writing when `pack` runs
     pack           put what the fetches added into OUT: the new files (files.tar) and their log
                    lines (log.jsonl). Runs even when `run` was stopped, so nothing stored is lost
     append         check a bundle, and commit it on top of the archive's main; --push sends it
@@ -37,6 +38,7 @@ import shlex
 import subprocess
 import sys
 import tarfile
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -51,6 +53,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 MAX_FILE = 100 * 1024 * 1024  # GitHub refuses a push holding a larger file
 NEVER = ("fns_qc",)  # in the registry, and kept out of the public archive
 PUSH_TRIES = 3
+RUN_BUDGET = 3 * 3600  # seconds for every source together; the shadow run of 2026-12-21 tried 32 in 32 minutes
 BRANCH_PREFIX = "scheduled-fetch/"
 FAILING_TITLE = "Scheduled fetch failing"
 OVERDUE_TITLE = "Sources overdue"
@@ -114,8 +117,12 @@ def cmd_run(a: argparse.Namespace) -> int:
     doc = {"started": sf.now(), "finished": None, "base": git(archive, "rev-parse", "HEAD").stdout.strip(),
            "sources": [" ".join(s) for s in sources], "results": [], "torn": []}
     sf.write_json(str(out / "run.json"), doc)
+    stop = time.monotonic() + a.budget
     for args in sources:
-        r = sf.fetch_one(root, args, shlex.split(a.command), a.timeout)
+        if (left := stop - time.monotonic()) <= 0:
+            print(f"out of time: {len(doc['results'])} of {len(sources)} sources were tried", flush=True)
+            return 0  # with no `finished`, which `report` calls a run that stopped partway
+        r = sf.fetch_one(root, args, shlex.split(a.command), min(a.timeout, left))
         doc["results"].append(r)
         if torn := cut_torn_tail(archive / LOG):
             doc["torn"].append(torn[:200])
@@ -504,7 +511,8 @@ def main(argv: list[str] | None = None) -> int:
 
     cli = "uv run --no-sync snap-panel"
     s = add("run", cmd_run, "out", root=".", sources="scripts/scheduled-fetch-sources.txt", command=cli)
-    s.add_argument("--timeout", type=float, default=sf.DEFAULT_TIMEOUT)
+    s.add_argument("--timeout", type=float, default=sf.DEFAULT_TIMEOUT, help="seconds one source may take")
+    s.add_argument("--budget", type=float, default=RUN_BUDGET, help="seconds they may take together")
     add("pack", cmd_pack, "out", root=".")
     s = add("append", cmd_append, "bundle", "archive", registry="docs/snap_county_data_inventory.csv")
     s.add_argument("--push", action="store_true")
