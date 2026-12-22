@@ -227,16 +227,15 @@ show).
 
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
-at or before July 2025 (Illinois before July 2025). `after_series_break`
+at or before July 2025 (Illinois before July 2025, and four of California's
+measures before that month). `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
 requirement for adults without dependent children and narrowed the rules
 that let states waive it, and the page prints each count's change from July
 2025 beside its change from a year earlier. A study with another baseline
-month should select on `series_break` and ignore them. California's
-break carries `series_break` alone, and its earlier months have no period
-flag, so a study of those four measures selects on `series_break` too.
+month should select on `series_break` and ignore them.
 
 ## State by state
 
