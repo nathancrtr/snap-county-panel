@@ -229,9 +229,11 @@ jobs:
             --bundle artifacts/bundle --build artifacts/build-report/build.json
       # Healthchecks.io emails the maintainer when this has not come by the evening of a run's day.
       # It says that a run got as far as reporting, so it is sent for a run that failed too: the
-      # issue above speaks for that one. A dry run, or a report that broke off, sends nothing.
+      # issue above speaks for that one. A dry run, a run of another branch (whose files are not
+      # archived) and a report that broke off send nothing. Healthchecks.io answers 200 to a ping it
+      # does not know ("OK (not found)") or ignores, so only the answer "OK" counts as sent.
       - name: Tell the missed-run alarm that a run took place
-        if: always() && steps.report.outputs.reported == 'true'
+        if: always() && steps.report.outputs.reported == 'true' && github.ref == 'refs/heads/main'
         env:
           PING_URL: ${{ secrets.FETCH_PING_URL }}
         run: |
@@ -239,4 +241,8 @@ jobs:
             echo "::warning::FETCH_PING_URL is not set, so nothing outside GitHub watches for a missed run (docs/hosted-fetch.md)"
             exit 0
           fi
-          curl -fsS --max-time 10 --retry 5 --output /dev/null "$PING_URL"
+          answer=$(curl -fsS --max-time 10 --retry 5 "$PING_URL") || answer="no answer"
+          if [ "$answer" != "OK" ]; then
+            echo "::error::Healthchecks.io did not take the ping ($answer), so a missed run would go unnoticed (docs/hosted-fetch.md)"
+            exit 1
+          fi

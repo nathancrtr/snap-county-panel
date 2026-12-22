@@ -569,32 +569,41 @@ def test_the_alarm_hears_of_every_real_run_that_reported_and_no_other(w, tmp_pat
     reported(results=(BAD_FETCH,))
     reported(dry=True)
 
-    def broken(*args, **kw):
-        raise RuntimeError("GitHub would not take the issue")
+    gh = hf.gh
+    for title in (hf.FAILING_TITLE, hf.OVERDUE_TITLE):
+        def broken(*args, title=title, **kw):
+            if title in args:
+                raise RuntimeError("GitHub would not take the issue")
+            return gh(*args, **kw)
 
-    monkeypatch.setattr(hf, "gh", broken)
-    with pytest.raises(RuntimeError):
-        reported(results=(BAD_FETCH,))
-    assert said == [True, True, False, False]
+        monkeypatch.setattr(hf, "gh", broken)
+        with pytest.raises(RuntimeError):
+            reported(results=(BAD_FETCH,), overdue=True)
+    assert said == [True, True, False, False, False]
 
 
 # The workflow
 
 
-@pytest.mark.parametrize("url, curl_exit, exit_, asked", [
-    ("https://ping.example/u-u-i-d", 0, 0, True), ("https://ping.example/u-u-i-d", 22, 22, True), ("", 0, 0, False)])
-def test_the_ping_is_sent_when_there_is_an_address_to_send_it_to(tmp_path, url, curl_exit, exit_, asked):
+@pytest.mark.parametrize("url, curl, exit_, says", [
+    ("https://ping.example/u-u-i-d", "echo OK", 0, ""),
+    ("https://ping.example/u-u-i-d", "echo 'OK (not found)'", 1, "::error::Healthchecks.io did not take the ping (OK (not found))"),
+    ("https://ping.example/u-u-i-d", "exit 22", 1, "::error::Healthchecks.io did not take the ping (no answer)"),
+    ("", "echo OK", 0, "::warning::"),
+])
+def test_only_a_ping_that_was_taken_passes(tmp_path, url, curl, exit_, says):
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scheduled-fetch.yml").read_text())
     step = wf["jobs"]["report"]["steps"][-1]
-    assert step["if"] == "always() && steps.report.outputs.reported == 'true'"  # a failed run's too
+    assert step["if"] == "always() && steps.report.outputs.reported == 'true' && github.ref == 'refs/heads/main'"  # a failed run's too
     assert wf["jobs"]["report"]["steps"][-2]["id"] == "report"
     fake = tmp_path / "curl"
-    fake.write_text(f'#!/bin/sh\necho "$@" > {tmp_path}/asked\nexit {curl_exit}\n')
+    fake.write_text(f'#!/bin/sh\necho "$@" > {tmp_path}/asked\n{curl}\n')
     fake.chmod(0o755)
     p = subprocess.run(["bash", "-e", "-c", step["run"]], env={"PATH": f"{tmp_path}:/usr/bin:/bin", "PING_URL": url}, capture_output=True, text=True)
-    assert p.returncode == exit_
-    assert (tmp_path / "asked").exists() == asked and ("::warning::" in p.stdout) == (not asked)
-    if asked:
+    assert p.returncode == exit_ and p.stdout.startswith(says) and bool(p.stdout) == bool(says)
+    assert "u-u-i-d" not in p.stdout + p.stderr
+    assert (tmp_path / "asked").exists() == bool(url)
+    if url:
         assert (tmp_path / "asked").read_text().split()[-1] == url
 
 

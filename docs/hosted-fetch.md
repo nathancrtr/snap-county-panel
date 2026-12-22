@@ -26,7 +26,8 @@ link the fetcher follows, another document linked or a date printed changes, or 
 its words (`archive_page` in `fetch/archive.py`).
 
 A run must not overlap the weekly job on the maintainer's machine (Mondays at 07:00). If both store the same
-file, the archive refuses the hosted run's whole bundle.
+file, the archive refuses the hosted run's whole bundle. So that job is unloaded before this workflow's
+schedule is turned on.
 
 When nothing new was stored, `archive` and `pull-request` do not run, and the "unchanged" log
 lines stay in the artifact. A dry run, which is what the "Run workflow" button starts unless its
@@ -80,26 +81,32 @@ A run that never starts opens no issue, and GitHub can delay or drop a scheduled
 step of a real run pings a check on [Healthchecks.io](https://healthchecks.io), which emails the
 maintainer when the ping has not come 12 hours after a scheduled start. The ping says only that a run
 reached its report: a run whose sources failed sends it too, because the issue speaks for that
-one. A dry run sends none.
+one. A dry run sends none, and neither does a run of a branch other than `main`.
 
 A maintainer sets it up once, with a Healthchecks.io account:
 
 1. **Add a check** named `snap-county-panel scheduled fetch`. Its schedule is **Cron**, with the
    expression `17 11 * * 1` (Mondays at 11:17), the time zone **UTC**, and a grace time of 12 hours. The
    workflow's own schedule has to be the same expression when it is turned on.
-2. **Check that it emails you**: the email integration is on for that check.
+2. **Check that it emails you**: the email integration is on for that check. Turn on the daily
+   reminder too (Account Settings, Email Reports): the check sends one email when it goes down, and
+   nothing more for the Mondays after that until a ping has come.
 3. **Store its ping URL** in this repository as the secret `FETCH_PING_URL` (Settings, Secrets and
    variables, Actions, New repository secret). It is a repository secret and not in the
    `fetch-archive` environment, because the `report` job must not be able to read the App's key.
    Anyone who has the URL can send a false ping, and nothing more.
+4. **After the next real run, see that the check is "Up".** The run's ping step fails if
+   Healthchecks.io does not know the URL.
 
 The check stays "New" and sends no alert until its first ping, which the next real run sends. From
-then on it expects one every Monday, so pause it while the schedule is off. Until the secret is stored, a
-real run shows a warning in place of the ping.
+then on it expects one every Monday. While the schedule is off, pause it after each real run started by
+hand, because a ping takes a paused check back to "Up". Until the secret is stored, a real run shows a
+warning in place of the ping.
 
 When the email comes, look at the workflow's page under Actions. If GitHub has disabled the
 workflow (it does so after 60 days with no activity in the repository), enable it; then start a real
-run by hand, whose ping clears the alarm.
+run by hand, whose ping clears the alarm. Any real run counts, whatever week it belongs to:
+re-running an older run's failed jobs on a Monday after 11:17 UTC can hide that Monday's missing run.
 
 ## When a run fails
 
