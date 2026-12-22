@@ -94,7 +94,7 @@ FIELDS: dict[str, str] = {
 
 FLAGS: dict[str, tuple[str, str]] = {
     # coverage
-    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA. In California's CF 256 it also marks a county row left out as a copy of another row, on that row and the state's own row only."),
+    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA. In California's CF 256 it also marks a county row left out as a copy of another row, on that row and the state's own row only, and in the same way the dollars of a county row that misprints them (July, August and October 2024)."),
     "not_reported": ("coverage", "The cell has no figure, so the value is null, not zero: the file the row cites does not print one, or, where the row cites no file (raw_sha256 is null), no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
     "before_series_break": ("coverage", "The month falls before a series break that precedes the July 2025 baseline, so it is not comparable with the baseline."),
@@ -103,7 +103,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
     "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025)."),
     "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
-    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
+    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a figure on the wrong line, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
     "state_funds_in_benefits": ("event", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the federal funding lapse. The report does not say how much of it is in each county."),

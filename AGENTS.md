@@ -348,7 +348,8 @@ state's applications and closures (*Decision (2026-12-21)*).
   `parse/ca.py`), a county row nulled as a copied row carries `partial_month`
   on that row and the Statewide row only, so the state's month is not summed,
   compared or drawn and the other counties keep their month (decided
-  2026-12-08).
+  2026-12-08). A CF 256 row whose dollars alone are misprinted carries it the
+  same way, on those dollars only (decided 2026-12-22).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).

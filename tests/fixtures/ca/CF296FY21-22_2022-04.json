@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY21-22.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY21-22.xlsx",
+  "raw_sha256": "65b4213c7bcc0c39caf22ac7d60559d326358dc1061788131b30870d5c68b71e",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "68b7860a29f5565f1d8369e10031791e6801e7431112e091c99cccfaf27bf4bb",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2022-04; sheet Data_External rows 1-5 plus the rows dated 2022-04-01 (Siskiyou's procedural denials counted twice) (59 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

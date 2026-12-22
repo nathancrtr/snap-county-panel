@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY23-24.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY23-24.xlsx",
+  "raw_sha256": "b2175a2862ac642e0914a8b9688e9d9f62d2c7ffc8ffb104aff6a86d37f45075",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "8806b2030b491ba091efd023cef1e4e9f9b462045afc3585da4e6516630bf3eb",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2023-12; sheet Data_External rows 1-5 plus the rows dated 2023-12-01 (Stanislaus's procedural denials counted twice) (59 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

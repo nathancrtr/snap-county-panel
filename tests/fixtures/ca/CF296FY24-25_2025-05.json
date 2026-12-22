@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY24-25.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY24-25.xlsx",
+  "raw_sha256": "4ab8ff86f7f5dda169d77053c2c1197ac1d089d1c59cb6d9412703da798a98dc",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "b5e4eabc4b27eb7565f8d718eb8b3b66a1ee084aa5f74930bc7d3c3c2bbcc64e",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2025-05; sheet Data_External rows 1-5 plus the rows dated 2025-05-01 (Siskiyou's denials) (59 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

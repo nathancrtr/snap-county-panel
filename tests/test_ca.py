@@ -366,6 +366,52 @@ def test_tulare_november_2025_is_null_and_the_state_with_it():
     assert _one(rows, "ca:state", "persons", "2025-10").value == 1961904 + 3434291
 
 
+CF256_DOLLARS = FIX / "ca" / "CF256_2024-07_2024-10.xlsx"
+
+
+def test_a_zero_too_many_nulls_the_dollars_only():
+    m = _meta(CF256_DOLLARS)
+    assert hashlib.sha256(CF256_DOLLARS.read_bytes()).hexdigest() == m["fixture_sha256"]
+    rows = parse_cf256(CF256_DOLLARS.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Tulare July 2024, row 61: AS61 26,067,433 = AT61 24,629,423 + AU61 1,438,010. Marin October
+    # 2024, row 87: AS87 4,121,437 = AT87 3,176,937 + AU87 944,500.
+    null = [r for r in rows if "source_defect" in r.flags]
+    assert {(r.source_unit_id, r.month, r.measure) for r in null} == {
+        (u, m, k) for c, m in (("ca:54", "2024-07"), ("ca:21", "2024-10"))
+        for u in (c, "ca:state") for k in ("benefits_usd", "benefits_usd_state")}
+    assert all(r.value is None and r.flags[-1] == "partial_month" for r in null)
+    assert [r for r in rows if "partial_month" in r.flags] == null
+    # The rest of the rows is kept: persons O61 46,839 + W61 85,404, federal dollars AT61 and, statewide, AT66.
+    assert _one(rows, "ca:54", "persons", "2024-07").value == 46839 + 85404
+    assert _one(rows, "ca:54", "benefits_usd_federal", "2024-07").value == 24629423
+    assert _one(rows, "ca:state", "benefits_usd_federal", "2024-10").value == 1069107680
+    # Each county's other month in the fixture is whole: AU28 87,079 and AU120 135,986.
+    assert _one(rows, "ca:21", "benefits_usd_state", "2024-07").value == 87079
+    assert _one(rows, "ca:54", "benefits_usd_state", "2024-10").value == 135986
+
+
+def test_plumas_august_2024_dollars_are_null_and_the_counts_kept():
+    path = FIX / "ca" / "CF256_2024-08.xlsx"
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    rows = parse_cf256(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+    # Plumas, row 39: AS39 44,659 = AT39 43,067 + AU39 1,592. Persons O39 611 + W39 1,587.
+    null = [r for r in rows if "source_defect" in r.flags]
+    assert {(r.source_unit_id, r.measure) for r in null} == {(u, k) for u in ("ca:32", "ca:state") for k in ("benefits_usd", "benefits_usd_federal", "benefits_usd_state")}
+    assert all(r.value is None and r.flags[-1] == "partial_month" for r in null)
+    assert [r for r in rows if "partial_month" in r.flags] == null
+    assert _one(rows, "ca:32", "persons", "2024-08").value == 611 + 1587
+    # Statewide, row 7: O7 1,960,424 + W7 3,568,791.
+    assert _one(rows, "ca:state", "persons", "2024-08").value == 1960424 + 3568791
+
+
+def test_named_dollars_printing_other_values_refuse():
+    rows = _sheet(CF256_DOLLARS, "Data_External")
+    rows[86][CF_CELL1_COL + 39] = 94450  # Marin October 2024, Cell 40 (AU87), as a corrected re-release might print it
+    with pytest.raises(ParseError, match=r"row 87: Marin 2024-10 is named in CF256_DEFECT_DOLLARS .* but prints \(4121437, 3176937, 94450\)"):
+        parse_cf256_sheet(rows, vintage="x", raw_sha256="x", county_codes_path=COUNTIES, sheet="Data_External")
+
+
 def test_solano_april_2025_must_be_april_2026s_row():
     # Cell 2 of Solano's April 2025 row (I55, 5,163, as April 2026's I114), outside the cells
     # CF256_DEFECT_ROWS reads. Printed as 5,164, the row is no longer April 2026's, and the parse refuses.
