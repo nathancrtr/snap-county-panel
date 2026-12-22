@@ -465,7 +465,7 @@ mn:
   series: "Two joint agencies and three tribal units are reported as units without a county."
   source_words: "82 counties and two joint county agencies, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
   subtitle: "82 counties and two joint county agencies, plus three tribes and an Other row, from the Department of Human Services' monthly county workbooks."
-  series_words: "Three tribes administer SNAP themselves, and the people they serve are counted in the tribes' rows and in no county's. Mahnomen County lies within the White Earth reservation, and its count leaves out the people in White Earth Nation's row. Two joint agencies each serve more than one county and are counted as one row each."
+  series_words: "Three tribes administer SNAP themselves, and the people they serve are counted in the tribes' rows. Mahnomen County lies within the White Earth reservation, and its count leaves out the people in White Earth Nation's row. Two joint agencies each serve more than one county and are counted as one row each."
   left_out:
     rows: ["mn:88", "mn:92", "mn:93"]
     text: "This count leaves out people whose SNAP a tribe administers: Minnesota counts them in three tribes' rows, {count} {noun} in {month}."
@@ -783,7 +783,7 @@ wi:
   series: "Eight tribal units other than Menominee are reported without a county."
   source_words: "72 counties, one of them Menominee, where the tribe administers the program, and eight tribes reported in rows without a county (Bad River, Lac Courte Oreilles, Lac du Flambeau, Oneida Nation, Potawatomi, Red Cliff, Sokaogon Tribe, Stockbridge-Munsee), from the Department of Health Services' FoodShare workbooks."
   subtitle: "72 counties and eight tribes, from the Department of Health Services' FoodShare workbooks."
-  series_words: "Eight tribes besides Menominee administer SNAP themselves. The people they serve are counted in the tribes' rows, wherever they live, and not in a county's."
+  series_words: "Eight tribes besides Menominee administer SNAP themselves. The people they serve are counted in the tribes' rows, wherever they live."
   left_out:
     # The state's yearly file: tribal members are counted with the agency that serves them
     # "regardless of their county of residence" (docs/sources/wi.md, section 3). Menominee's

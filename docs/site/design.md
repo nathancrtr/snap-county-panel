@@ -1005,7 +1005,8 @@ not drawn in the two months in which a county's row is a copy."
     decided 2026-12-11, which the state's notes say; the Parquet keeps no name and the parsers are unchanged; `base_month`, the state's
     segment base, July 2025 wherever the current segment has it;
     `persons_base` and latest persons, change, deviation from the state,
-    2025 population, `rate_base` at the base, `small` under 500 persons at
+    2025 population, `rate_base` at the base (null, as the page's share is, where
+    another row serves the county or `left_out` names one that holds its people), `small` under 500 persons at
     the base, flags at the latest month); the units off the map with their
     `persons_base`. A unit carries its own flags only (decided 2026-10-23):
     the panel stamps the reconciliation flags (`fns_gap`, `fns_partial`, the

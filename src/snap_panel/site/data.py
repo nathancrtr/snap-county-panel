@@ -716,7 +716,9 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "change_reason": why,
             "deviation_pts": change - headline["state_change_pct"] if None not in (change, headline["state_change_pct"]) else None,
             "population_2025": pop,
-            "rate_base": ratio(p_base, pop),
+            # No rate where the page gives no share: another row serves the county, or holds its people.
+            "rate_base": None if pages.names_other_row(inp.notes.get(st) or {}, uid) or any(covering[c] > 1 for c in ([county] if county else members))
+            else ratio(p_base, pop),
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
             "flags_latest": at_latest[1] if at_latest else None,
         }

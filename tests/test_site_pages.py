@@ -2203,6 +2203,9 @@ def test_a_county_whose_people_another_row_holds_is_counted_as_a_row_and_given_n
     table = built["states/ya.json"]["page"]["by_measure"]
     share = {r["source_unit_id"]: r["share_pct"] for r in table["persons"]["rows"]}
     assert share == {"ya:001": 5.0, "ya:003": None, "ya:900": None}
+    rate = {u["source_unit_id"]: u["rate_base"] for u in built["states/ya.json"]["units"]}
+    assert rate == {"ya:001": pytest.approx(0.06), "ya:003": None, "ya:900": None}  # 600 of 10,000 in July 2025
+    assert built["units/ya/003.json"]["rate_base"] is None
     said = "No share of residents is printed for Beta County, because another row holds people who live there."
     assert said in table["persons"]["rows_caption"] and said not in table["households"]["rows_caption"]
 
@@ -2217,6 +2220,13 @@ def test_a_county_whose_people_another_row_holds_is_counted_as_a_row_and_given_n
 def test_a_left_out_entry_that_does_not_fit_the_state_stops_the_build(changed, match):
     with pytest.raises(SiteDataError, match=match):
         _build(_left_out(**changed), ["ya"])
+
+
+def test_the_left_out_count_is_the_sum_of_its_rows_in_the_countys_month():
+    docs = {uid: {"paths": {"persons": [{"month": "2026-02", "value": 1}, {"month": "2026-03", "value": v}]}}
+            for uid, v in {"mn:88": 78, "mn:92": 2192, "mn:93": 3053}.items()}
+    entry = {"rows": list(docs), "text": "{count} {noun} in {month}."}
+    assert pages.left_out_sentence("mn:3", entry, "persons", "people", "2026-03", docs) == "5,323 people in March 2026."
 
 
 def test_a_left_out_row_with_no_count_in_the_month_stops_the_build():
