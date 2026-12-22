@@ -24,10 +24,10 @@ parser dates those items by the due month, the printed month less
 COHORT_LAG, in `due_month` (decided 2026-12-04), so their rows run from
 March 2024 (printed July 2024) to May 2026 (printed September 2026). Four
 months is the form's rule and the parser applies it to every county
-(decided 2026-12-09), but in 25 of the 58 counties in the FY 2025-26 file
-and 31 in FY 2024-25 the archive's rows run one month later
-(`docs/sources/ca.md` lists them), so those counties' renewal rows are one
-month after the due month and each Statewide renewal row mixes two
+(decided 2026-12-09), but in 22 to 34 of the 58 counties, by the month, the
+archive's rows run one month later (LATE_ROWS in `ca_cf18_alignment.py`
+records them and `check_alignment` there holds the files to it), so those
+counties' renewal rows are one month after the due month and each Statewide renewal row mixes two
 neighboring cohorts. The other items (17 to 38, applications disposed of
 and days to approve) keep the printed month; in the same counties they
 count the month before it. Every refusal names the row by its printed

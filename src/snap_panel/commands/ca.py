@@ -66,6 +66,7 @@ def parse(args: argparse.Namespace) -> int:
     from snap_panel.fetch.ca import is_cf296_rolling
     from snap_panel.parse.ca import SOURCE_ID, parse_cf256, parse_dashboard
     from snap_panel.parse.ca_cf18 import check_spikes, parse_cf18
+    from snap_panel.parse.ca_cf18_alignment import check_alignment
     from snap_panel.parse.ca_cf296 import compare_with_dashboard, parse_cf296
     from snap_panel.parse.common import ParseError, write_mechanism
 
@@ -109,6 +110,8 @@ def parse(args: argparse.Namespace) -> int:
         print(f"documented as unparsed but parsed now; update KNOWN_UNPARSED and the docs: {unexpected_ok}", file=sys.stderr)
         return 1
     check_spikes(cf18)  # across every CF 18 file read, so a new fiscal year's first months have a median to meet
+    windows = check_alignment(cf18, cf296)
+    print(f"CF 18 alignment: {windows} runs of a county's rows compared with CF 296, each on the month recorded for it")
 
     compared, bad = compare_with_dashboard(cf296, dashboard_counts)
     print(f"dashboard check: {compared} unit-month counts compared with CF 296, {len(bad)} differ" + ("" if not bad else ":\n  " + "\n  ".join(bad[:10])))
