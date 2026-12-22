@@ -3266,7 +3266,8 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
     # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
-    # four measures) draw June 2023, May 2025 and July 2025. Each has the count chart's sentence over its own months,
+    # four measures) draw June 2023, May 2025 and July 2025, and twenty of Tennessee's 95 counties
+    # draw June 2023 in two measures. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
     # California's 116 views (58 counties, two measures) also say where the state's line has no
@@ -3291,7 +3292,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "tn": 20 * 2}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]

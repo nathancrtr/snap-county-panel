@@ -12,6 +12,19 @@ FNA. Benefits run 0.988 to 1.015 of FNA except four FNA-side dips (May 2024 1.18
 units, `mo:not_available` among them, sum exactly to STATEWIDE (`mo:state`) on counts in
 every month.
 
+**Jefferson County, June 2025 on.** The county prints 16,472 persons in May 2025, then 17,805,
+22,832, 34,766 and 42,863 in September, 32,788 in October and 25,697 in November, and 24,600 in
+May 2026. Households, children and benefit dollars move with it (households 7,862 in May 2025,
+20,500 in September and 11,129 in May 2026). No other county moves the opposite way: in July,
+August and September 2025 the largest fall in any other county is 1,093 persons, against
+Jefferson's rises of 5,027, 11,934 and 8,097. The other 115 units together fall 1.1 percent in
+August and 1.2 percent in September, rise 0.3 percent in October as Jefferson falls by 10,075,
+and fall 1.6 percent in November. That would fit cases from many counties being counted in
+Jefferson for a time, and nothing in the report confirms it. FNA's state totals equal the
+report's throughout, so the comparison with FNA cannot show it. The rows are kept as printed
+with no flag, and a change measured across these months in Jefferson is not a change in the
+county's participation alone (checked 2026-12-22).
+
 ## 1. Index and file discovery
 
 - The report is the "Family Support Division / MO HealthNet Division Monthly Management Report" (PDF title " Monthly Management Report"), published by DSS. It now lives in two places, neither of them the old Research and Evaluation index.
