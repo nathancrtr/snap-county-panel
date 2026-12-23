@@ -211,9 +211,13 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
     if set(reasons) != bare:
         raise PageError(f"finder.yaml no_counts: no reason for {sorted(bare - set(reasons))}, and one for {sorted(set(reasons) - bare)}, "
                         "which have county rows or are no state")
+    # Rows that are no place and are found by name all the same (a tribe's caseload).
+    apart = set(config["counted_apart"])
+    if wrong := sorted(apart - {u["source_unit_id"] for u in unit_docs.values() if not u["is_place"]}):
+        raise PageError(f"finder.yaml counted_apart: {wrong} are not rows counted apart from any place")
     units: dict[str, list[tuple[str, dict]]] = defaultdict(list)
     for rel, u in unit_docs.items():
-        if u["is_place"]:
+        if u["is_place"] or u["source_unit_id"] in apart:
             units[u["source_id"]].append((rel.rsplit("/", 1)[-1].removesuffix(".json"), u))
     by_state: dict[str, list[str]] = defaultdict(list)
     for f in county_names:
@@ -238,6 +242,8 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
                 uid = u["source_unit_id"]
                 s.answers[uid] = place_answer(u, key)
                 s.enter(s.answers[uid]["name"], [uid])
+                if uid in apart:
+                    continue
                 members = u["member_counties"] or [{"fips": u["county_fips"], "name": u["county_name"]}]
                 for m in members:
                     s.covers[m["fips"]].append(uid)
@@ -246,7 +252,7 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
                     s.whole.add(uid)
             shared = {i for ids in s.covers.values() if len(ids) > 1 for i in ids}
             s.whole -= shared
-            _add_members(s, [u for _, u in units[st]])
+            _add_members(s, [u for _, u in units[st] if u["is_place"]])
         elif fips in no_page:
             for f, (i, a) in download_answers(panel, no_page[fips], row["name"], county_names, archive_paths,
                                                    config["download_sources"][no_page[fips]]).items():
@@ -269,11 +275,11 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
                 ids = s.covers[p["county"]]
                 s.enter(p["name"], ids, p.get("text") or f"{p['name']} is in {s.answers[ids[0]]['name'] if len(ids) == 1 else s.county_name[p['county']]}, {s.name}.")
         doc_out = checked({"name": s.name, "answers": s.answers, "leads": s.leads}, f"finder/{fips}.json")
-        absent = [i for i in s.answers if i != STATE and i not in outlines]
+        absent = [i for i in s.answers if i != STATE and i not in apart and i not in outlines]
         if absent:
             raise PageError(f"finder/{fips}.json: no outline on the home page's map for {absent[:5]}; run `snap-panel site geo`")
         for i, a in s.answers.items():
-            if i != STATE:
+            if i != STATE and i not in apart:
                 a.update(outlines[i])
         files[f"finder/{fips}.json"] = doc_out
         entries += s.entries

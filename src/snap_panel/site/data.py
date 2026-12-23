@@ -124,7 +124,7 @@ PAIR_FLAGS = frozenset(f for f, (channel, _) in FLAGS.items() if channel == "pai
 # 2026-12-03). The headline, the strip, the map, each unit's share of residents and the
 # known-issues section are all of persons, and Georgia's source has no count of persons
 # (docs/sources/ga.md): its rows are in panel.parquet, the download, and it has no state file,
-# unit files, search entries or link from the tile grid. Named, never detected: any other source
+# unit files or link from the tile grid. Named, never detected: any other source
 # without persons rows still stops the build in `build_state`.
 NO_PAGE = {"ga": "its source has no count of persons"}
 
@@ -695,7 +695,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     for uid in sorted(cells):
         if (uid,) not in rows_of:
             # No row of a page measure (Florida's code 99 holds applications alone): the unit is
-            # in the Parquet and has no record, page, search entry or map listing here.
+            # in the Parquet and has no record, page, finder entry or map listing here.
             continue
         c = cells[uid]
         county = county_of[uid]
@@ -1002,23 +1002,6 @@ def check_geo(st: str, doc: dict, features: list[dict] | None, sidecar: dict | N
             raise SiteDataError(f"[{st}] off-map units and the geo sidecar differ: {sorted(off ^ listed)}")
 
 
-def build_search(national: dict, state_docs: list[dict], built_from: dict) -> dict:
-    """The header search's index: one entry per jurisdiction and one per unit
-    of every panel state, with the names a reader might type. A jurisdiction's
-    `source_id` is null when the panel has no series for it, so it has no page. A unit's
-    `counties` are the Census names of the county it is or the counties it serves, so
-    "Kendall" finds the Illinois office that serves Kendall County. The page filters this
-    list by what is typed and computes nothing from the panel."""
-    entries = [{"kind": "state", "name": j["name"], "source_id": j["panel_source_id"]}
-               for j in sorted(national["jurisdictions"], key=lambda j: j["name"])]
-    for doc in sorted(state_docs, key=lambda d: d["name"]):
-        for u in doc["units"]:
-            counties = [u["county_name"]] if u["county_name"] else [c["name"] for c in u["member_counties"]]
-            entries.append({"kind": "unit", "name": u["name"], "source_unit_id": u["source_unit_id"],
-                            "state": doc["name"], "counties": counties})
-    return {"entries": entries, "built_from": built_from}
-
-
 GENERAL_FIELDS = ("id", "title", "text")
 
 
@@ -1173,7 +1156,7 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
             checks = county_checks(st, doc["name"], fips, unit_docs_by_id, [r["source_unit_id"] for r in page["rows"] if r["shares"]], notes, counties)
             page["screen"] = pages.checked(state_screen(doc, unit_docs_by_id, checks, notes), f"[{st}] page.screen")
             for uid, u in unit_docs_by_id.items():
-                u["page"]["screen"] = pages.checked(unit_screen(doc, u, u["page"], checks[uid], notes, page["row_words"]["one"]), f"[{st}] {uid} page.screen")
+                u["page"]["screen"] = pages.checked(unit_screen(doc, u, u["page"], checks[uid], notes, page["row_words"]), f"[{st}] {uid} page.screen")
     except (pages.PageError, WordsError, FnaCountyError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None
     return facts
@@ -1351,7 +1334,7 @@ def flags_on_the_pages(state_docs: list[dict], unit_docs: list[dict]) -> list[st
 def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     """Every file the page reads, keyed by its path under data/site/: national.json,
     dictionary.json, states/<st>.json and units/<st>/<unit>.json for each state named,
-    and search.json, known-issues.json and notes.json when the states named are every
+    and finder/, known-issues.json and notes.json when the states named are every
     panel state (a partial build leaves them alone, as it leaves the manifest)."""
     national = build_national(inp)
     files = {"national.json": national, "dictionary.json": build_dictionary(inp.panel)}
@@ -1375,7 +1358,6 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     national["home"] = build_home(inp, national, {st: files[f"states/{st}.json"] for st in states}, fna)
     if set(states) == set(inp.state_fips):
         docs = [files[f"states/{st}.json"] for st in states]
-        files["search.json"] = build_search(national, docs, inp.built_from)
         if inp.finder is not None:
             try:
                 files |= build_finder(home=national["home"], state_docs={d["source_id"]: d for d in docs},

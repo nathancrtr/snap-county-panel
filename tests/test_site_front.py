@@ -143,7 +143,8 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     assert "/data/site/panel-csv.zip" in links and "/data/site/dictionary.json" in links
     # It is laid out as the home page without a script, and no other page is.
     assert '<html lang="en" data-view="home">' in page
-    assert "data-view=" not in front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF).split("<head>")[0]
+    assert '<html lang="en" data-view="unit">' in front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF)
+    assert "data-view=" not in front.state_page(TEMPLATE, STATE, MANIFEST, CFF).split("<head>")[0]
     # Without a script there is no finder and no map, and the page says where the places are.
     assert "<noscript>" in page and "Finding a place by name and the map need JavaScript." in text
 
@@ -480,11 +481,24 @@ HAMILTON = {
                {"month": "2026-10", "measure": "households", "value": 41_207, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"}],
     "page": {"title": "Hamilton County", "state": "Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
              "measures": [{"key": "persons", "label": "People"}, {"key": "households", "label": "Households"}],
-             "by_measure": {"persons": {"sentence": "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. "
-                                                    "Across Ohio the changes over the same months were −12.0 and −13.0 percent."}},
-             "source_sentence": "From the county caseload summary.", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
-             "months_note": "Counts are for the month benefits were issued.", "month_notes": {"2026-09": ["Issued late"]},
-             "files_once": None, "facts": [{"label": "County FIPS code", "text": "39061"}]},
+             "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
+             "month_notes": {"2026-09": ["Issued late"]},
+             "files_once": None,
+             "screen": {
+                 "text": "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents.", "strong": ["83,364", "10.3 percent"],
+                 "qualification": "This count leaves out <b> 12 people.", "changes": None, "no_change": None, "why_july": "Why July 2025.",
+                 "changes_table": {"caption": "Change to October 2026", "columns": ["Hamilton County", "Ohio"], "note": "No change is given for Ohio.",
+                                   "rows": [{"label": "Since July 2025", "note": "90,000 people", "text": "−7.4%", "state_text": "−12.0%"},
+                                            {"label": "Since October 2025", "note": "a year earlier, 89,000 people", "text": "−6.3%", "state_text": None}]},
+                 "source": "From the county caseload summary.",
+                 "archived": {"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "text": "Archived November 2, 2026", "name": "PAMS October 2026.pdf", "sha256": "ab12"},
+                 "includes": "Counts are for the month benefits were issued.",
+                 "map": {"label": "Ohio's counties, with Hamilton County marked.", "off": None, "all": "All of Ohio's counties"},
+                 "facts": [{"label": "County FIPS code", "text": "39061"}],
+                 "check": {"columns": ["People", "Ohio's count", "Federal count (FNA)", "Difference"], "sentence": None, "note": "One note.", "about_fna": "FNA is an agency.",
+                           "rows": [{"label": "Hamilton County, July 2025", "note": "FNA's latest", "state_value": 90_000, "fna_value": 90_100, "difference": "−0.1%"},
+                                    {"label": "All of Ohio, July 2025", "note": "the same month", "state_value": 1_300_000, "fna_value": 1_300_000, "difference": "the same"}],
+                           "short": {"text": "Ohio's counts are within 1.2 percent of FNA's.", "strong": ["1.2 percent"]}}}},
 }
 MANIFEST_ARCHIVE = {**MANIFEST, "links": {**MANIFEST["links"], "archive": "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/"}}
 
@@ -500,27 +514,36 @@ def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_f
             '10.3 percent of residents.">') in head
     assert 'if (path === "/unit/oh/hamilton/" && !oldHash' in page
     text, _, links = _read(page)
-    for s in ("All states / Ohio / Hamilton County", "Includes Cincinnati <b>",
-              "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. Across Ohio",
-              "From the county caseload summary. Notes on Ohio's numbers.",
-              "Month by month Counts are for the month benefits were issued.",
-              "Month People Households Notes Source file",
+    for s in ("All states / Ohio Hamilton County, Ohio Includes Cincinnati <b>.",
+              "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. This count leaves out <b> 12 people.",
+              # A dash where the state has no change, and the reason under the table.
+              "Change to October 2026 Hamilton County Ohio Since July 2025 90,000 people −7.4% −12.0% "
+              "Since October 2025 a year earlier, 89,000 people −6.3% — No change is given for Ohio. Why July 2025.",
+              "From the county caseload summary. Archived November 2, 2026. How it was checked.", "All of Ohio's counties County FIPS code 39061",
+              "Every month, with its source Month People Households Notes Source file",
               # Newest first; a month with two files lists both behind their count, in path order as
               # the script sorts them; no count is a dash.
               "October 2026 83,364 41,207 2 files PAMS September 2026.pdf PAMS October 2026.pdf",
               "September 2026 83,000 — Issued late PAMS September 2026.pdf",
-              "County FIPS code 39061"):
+              "How this count was checked People Ohio's count Federal count (FNA) Difference Hamilton County, July 2025 FNA's latest 90,000 90,100 −0.1%",
+              "1,300,000 the same One note. Ohio's counts are within 1.2 percent of FNA's. FNA is an agency.",
+              "Source file PAMS October 2026.pdf. Archived November 2, 2026.SHA-256 ab12",
+              "About these counts Counts are for the month benefits were issued. More detail Notes on Ohio's numbers",
+              "Use this data Download Every state, a CSV file for each, 7.3 MB · The whole panel (Parquet), 31.4 MB Cite Carter, Nathan. 2026."):
         assert s in text, s
     assert text.index("October 2026 83,364") < text.index("September 2026 83,000")
     assert "Includes Cincinnati &lt;b&gt;" in page
-    # The answer's figures are bold, but not in the sentence about the state.
-    assert "<b>83,364</b> people" in page and "<b>10.3 percent</b>" in page and "<b>12.0" not in page
+    assert "<b>83,364</b> people" in page and "<b>10.3 percent</b>" in page and "within <b>1.2 percent</b>" in page
+    assert "leaves out &lt;b&gt; 12" in page
+    # The citation is in the box and not again in the footer.
+    assert text.count("Carter, Nathan") == 1
     # Each file links the archive on GitHub at the build's commit, its name escaped, its fetch date its title.
     href = "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"
     assert href in links
     assert 'title="PAMS October 2026.pdf. Fetched on November 2, 2026"' in page
-    for h in ("/", "/state/oh/", "/notes/oh/"):
+    for h in ("/", "/state/oh/", "/state/oh/?chart=rows", "#checked", "/notes/oh/"):
         assert h in links, h
+    assert all(f'id="{i}"' in page for i in ("facts", "months", "checked", "use"))
 
 
 def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_archive_address_unlinked():
@@ -530,7 +553,7 @@ def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_a
     page = front.unit_page(TEMPLATE, u, OH_STATE, {**MANIFEST, "links": {"code": MANIFEST["links"]["code"]}}, CFF)
     text, _, links = _read(page)
     assert "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026." in text
-    assert "Month People Households Notes October 2026" in text and "Source file" not in text
+    assert "Month People Households Notes October 2026" in text and "Notes Source file" not in text
     # With no archive address in the manifest the name is printed and links nowhere.
     assert not any(h and "PAMS" in h for h in links)
 
@@ -597,13 +620,22 @@ def test_a_units_page_prints_every_month_not_the_scripts_first_24():
     assert "May 2024 80,029" in text and text.index("October 2026 80,000") < text.index("May 2024 80,029")
 
 
-def test_a_units_page_opens_on_the_measure_its_data_names():
+def test_a_units_page_says_one_change_or_why_there_is_none_and_one_check_in_a_sentence():
     u = json.loads(json.dumps(HAMILTON))
-    u["page"]["opens_on"] = "households"
-    u["page"]["by_measure"]["households"] = {"sentence": "41,207 households in Hamilton County received SNAP in October 2026. More."}
+    x = u["page"]["screen"]
+    x |= {"changes_table": None, "changes": {"text": "Down 7.4 percent from 90,000 people in July 2025.", "strong": ["7.4 percent"]}, "qualification": None}
+    x["map"]["off"] = "Hamilton is not on the map."
+    u["page"]["label"] = "Two sentences. The last has its period."
+    x["check"] |= {"rows": None, "note": None, "sentence": {"text": "Ohio counted 5 and FNA 6.", "strong": ["5", "6"]}}
     page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
-    assert '<meta name="description" content="41,207 households in Hamilton County received SNAP in October 2026.">' in _head(page)
-    assert "<b>41,207</b> households" in page and "83,364 people" not in page
+    assert '<p class="change-line">Down <b>7.4 percent</b> from 90,000' in page and "Ohio counted <b>5</b> and FNA <b>6</b>." in page
+    assert "Hamilton is not on the map. <a " in page and "its period.</p>" in page
+    assert not any(c in page for c in ("<table class=\"change-table", "<table class=\"check-table", 'class="qualify"', "None"))
+    # A row with no count in any month says so, and has no file to link and nothing to compare.
+    x |= {"changes": None, "why_july": None, "archived": None, "source": None, "includes": None, "facts": [], "no_change": "No change is given."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    text, _, _ = _read(page)
+    assert "No change is given." in text and "Archived" not in text and "SHA-256" not in text and "None" not in page and "place-facts" not in page
 
 
 def test_the_files_once_sentence_links_its_file_on_github():
@@ -627,9 +659,10 @@ def test_a_flows_panel_prints_every_month_and_a_negative_count_with_a_true_minus
     assert "May 2024 −40,312" in text and "-40,312" not in text
 
 
-def test_the_script_titles_and_bolds_a_units_page_as_the_copy_does():
-    # The drawn page replaces the copy's title and answer, so the two must agree or the title
-    # changes under the reader when the script runs.
+def test_the_script_titles_a_units_page_and_its_sections_as_the_copy_does():
+    # The drawn page replaces the copy's title and headings, so the two must agree or they
+    # change under the reader when the script runs.
     app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
     assert "return `${page.title}, ${page.state}`;" in app.split("function buildUnit", 1)[1].split("\nfunction ", 1)[0]
-    assert f"const FIGURE = /{front.FIGURE.pattern}/;" in app
+    assert f'tableBits("{front.MONTHS_HEADING}"' in app and f'h("h2", {{}}, "{front.CHECKED_HEADING}")' in app
+    assert "const USE_DOWNLOADS = [" + ", ".join(f'["{f}", "{t}"]' for f, t in front.USE_DOWNLOADS) + "];" in app

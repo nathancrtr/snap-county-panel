@@ -81,6 +81,14 @@ def _archived(path: str | None, day: str | None = None) -> dict | None:
     return {"text": f"Archived {date_name(day or path.split('/')[3])}", "path": path} if path else None
 
 
+def _place_map(name: str, title: str, is_place: bool, one: str, many: str) -> dict:
+    """The words of the small map that marks the place, and of the link under it to the state's page."""
+    county = "county" if one == "office" else one
+    return {"label": f"{name}'s {many}, with {title} marked." if is_place else f"{name}'s {many}.",
+            "off": None if is_place else f"{title} is counted apart from any {county}, so it is not on the map.",
+            "all": f"All of {name}'s {many}"}
+
+
 def _against(name: str, measure: str, cmp: dict) -> dict:
     """The state's count and FNA's for the latest month both have, where no table gives them."""
     a, b = cmp["state_value"], cmp["fns_value"]
@@ -97,9 +105,9 @@ def _short(cmp: dict) -> dict | None:
     return {"text": cmp["short"], "strong": PERCENTS.findall(cmp["short"])} if cmp.get("short") else None
 
 
-def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dict, one: str) -> dict:
+def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dict, words: dict[str, str]) -> dict:
     """A county's, office's or tribe's `screen`. page: its `page` block as site/pages.py built it.
-    check: its entry of `county_checks`. one: the state's word for its rows."""
+    check: its entry of `county_checks`. words: the state's words for its rows, `one` and `many`."""
     measure, name = page["opens_on"], page["state"]
     block = page["by_measure"][measure]
     head, answer = block["headline"], block["answer"] or {}
@@ -110,7 +118,10 @@ def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dic
            "includes": " ".join(filter(None, [answer.get("left_out") if answer.get("doubt") else None, page["months_note"]])) or None}
     if head:
         out["strong"] = [head["text"]] + ([f"{head['share']['pct']:.1f} percent"] if head["share"] else [])
-        out["archived"] = _archived(own[head["month"]]["archive_path"])
+        last = own[head["month"]]
+        out["archived"] = _archived(last["archive_path"])
+        if out["archived"]:
+            out["archived"] |= {"name": last["archive_path"].rsplit("/", 1)[-1], "sha256": last["raw_sha256"]}
         given = _by_july(head["changes"])
         state = {c["from_month"]: c for c in head["state_changes"]}
         doubted = {m for m, r in own.items() if "doubtful_value" in r["flags"]}
@@ -136,9 +147,13 @@ def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dic
                                  for c in given if (state.get(c["from_month"]) or {}).get("reason")) or None}
         elif head["changes"]:
             first = min(r["month"] for r in state_doc["series"][measure]["months"] if r["state_value"] is not None)
-            out["no_change"] = no_change(head["changes"], page["title"], name, one, first, notes.get("no_change"))
+            out["no_change"] = no_change(head["changes"], page["title"], name, words["one"], first, notes.get("no_change"))
         if any(c["from_month"] == BASELINE_MONTH for c in given):
             out["why_july"] = WHY_JULY
+    out["map"] = _place_map(name, page["title"], unit["is_place"], words["one"], words["many"])
+    # Less what the line under the title already says: the counties an office serves, and another
+    # office where it names that too.
+    out["facts"] = [f for f in page["facts"] if not (page["label"] and (f["label"] == "Counties" or f["text"] in page["label"]))]
     out["check"] = _unit_check(state_doc, page["title"], measure, check)
     return out
 

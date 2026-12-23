@@ -6,7 +6,7 @@ import { reportPrefill } from "./report.js";
 // Old addresses keep working: a section of the old state page leads to its place on the new
 // one, an extra panel to the page that now holds it, and the known-issues page to the notes.
 const OLD_STATE_SECTIONS = { path: "chart", ages: "chart", units: "rows", table: "rows", map: "map", downloads: "months", flags: "months" };
-const OLD_UNIT_SECTIONS = { path: "chart", months: "months", facts: "facts", downloads: "facts", flags: "months" };
+const OLD_UNIT_SECTIONS = { path: "chart", downloads: "use", flags: "months" };
 const PANEL_IDS = /^(la|ca|nc)_[a-z_]+$/;
 const STATE = /^[a-z]{2}$/;
 

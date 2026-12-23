@@ -72,3 +72,12 @@ export function partsOf(file, ids, lead, isExample = false) {
     source(a.source),
   ].filter(Boolean);
 }
+
+/** The one page that answers an entry of the index, from its state's file, and what the page says
+ * first to a reader who searched for something else ("Detroit is in Wayne County"): { href, lead }.
+ * Null for an entry with more than one page (Albany, Oregon) or with none (a county of a state with
+ * no county counts), which the finder answers itself. */
+export function pageOf(file, [, , ids, lead]) {
+  const [href, ...others] = new Set(ids.map((id) => file.answers[id].href ?? null));
+  return href && !others.length ? { href, lead: lead == null ? null : file.leads[lead] } : null;
+}

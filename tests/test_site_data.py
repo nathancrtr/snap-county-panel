@@ -15,11 +15,13 @@ from datetime import date
 import polars as pl
 import pytest
 
+from test_fna_county import SCHEMA as FNA_COUNTY_SCHEMA
+
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR, REPO_ROOT
-from snap_panel.site import commands, data
-from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
+from snap_panel.site import commands, data, fna_county
+from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_site, build_state, dumps, no_page
 from snap_panel.site.data import github_repository, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
@@ -284,7 +286,7 @@ def test_unit_files_carry_the_page_measures_only():
 
 def test_a_unit_with_no_page_measure_has_no_page():
     # A unit the source lists under applications alone (Florida's code 99) is in the Parquet and
-    # nowhere on the page: no record in the state file, no unit file, no search entry, and it is
+    # nowhere on the page: no record in the state file, no unit file, and it is
     # not listed with the units off the map, so the geo sidecar must not list it either.
     apps = pl.DataFrame([{"state_fips": "01", "county_fips": None, "source_unit_id": "xa:99", "month": "2025-07", "measure": "applications",
                           "value": 3, "source_id": "xa", "vintage": "2026-10-01", "raw_sha256": "sha-xa-2025-07", "flags": []}], schema=PANEL_SCHEMA)
@@ -294,8 +296,6 @@ def test_a_unit_with_no_page_measure_has_no_page():
     doc, units = build_state(inp, "xa", national)
     assert {u["source_unit_id"] for u in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
     assert "99" not in units and {u["source_unit_id"] for u in doc["off_map"]} == {"xa:900"}
-    search = build_search(national, [doc], inp.built_from)
-    assert not [e for e in search["entries"] if e.get("source_unit_id") == "xa:99"]
 
 
 def test_a_series_with_no_july_2025_has_its_own_base_and_no_headline_change():
@@ -839,23 +839,6 @@ def test_the_dictionary_glosses_the_new_fields():
     assert all(g.endswith(".") and g for g in d.values())
 
 
-def test_the_search_index_names_every_jurisdiction_and_unit():
-    inp = _inputs()
-    files = build_site(inp, ["xa", "xb", "xc", "xd"])
-    entries = files["search.json"]["entries"]
-    states = [e for e in entries if e["kind"] == "state"]
-    assert len(states) == 51
-    by_name = {e["name"]: e for e in states}
-    assert by_name["Alabama"]["source_id"] == "xa" and by_name["Texas"]["source_id"] is None
-    units = {e["source_unit_id"]: e for e in entries if e["kind"] == "unit"}
-    assert set(units) == {"xa:001", "xa:003", "xa:900", "xb:013", "xc:001", "xd:001", "xd:pair"}  # no xa:state
-    assert units["xa:001"] == {"kind": "unit", "name": "One County", "source_unit_id": "xa:001", "state": "Alabama", "counties": ["Alpha County"]}
-    assert units["xd:pair"]["counties"] == ["Zeta County", "Eta County"]  # a unit of member counties, by their names
-    assert units["xa:900"]["counties"] == []  # not a place
-    # A partial build writes no index, so a stale one is never half a list.
-    assert "search.json" not in build_site(inp, ["xa"])
-
-
 GENERAL = [{"id": "fna-revisions", "title": "FNA revises", "text": "Its newest months carry `fns_preliminary`."}]
 
 
@@ -1138,7 +1121,7 @@ def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_w
     assert units > 2000 and units == len(list((html / "unit").rglob("index.html")))
     assert len(pages) == 2 + len(paged) + len(notes["states"]) + units + sum(1 for s in paged if s.get("flows"))
     unit = next((html / "unit").rglob("index.html")).read_text(encoding="utf-8")
-    assert "<h2>Month by month</h2>" in unit and re.search(r'<link rel="canonical" href="https://[^"/]+/unit/[a-z]{2}/[a-z0-9_-]+/">', unit)
+    assert "<h2>Every month, with its source</h2>" in unit and re.search(r'<link rel="canonical" href="https://[^"/]+/unit/[a-z]{2}/[a-z0-9_-]+/">', unit)
     assert all("<!-- static:" not in p.read_text(encoding="utf-8") for p in pages)
     assert "<!-- static:" not in (html / "404.html").read_text(encoding="utf-8")
     assert (html / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == len(pages)
@@ -1160,9 +1143,9 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(real_build, tmp_
     monkeypatch.setattr(commands, "SITE_DIR", one)
     assert commands.cmd_data(argparse.Namespace(state=["sc"])) == 0
     a, b = _files(full), _files(one)
-    assert "search.json" in a and "search.json" not in b
+    assert "finder/index.json" in a and "finder/index.json" not in b
     assert "known-issues.json" in a and "known-issues.json" not in b
-    assert {"search.json", "known-issues.json"} <= set(json.loads(a["manifest.json"])["files"])
+    assert {"finder/index.json", "known-issues.json"} <= set(json.loads(a["manifest.json"])["files"])
     sc = {k for k in b if k.startswith(("states/sc.json", "units/sc/"))}
     assert len(sc) == 47  # the state file and its 46 counties
     for k in sc | {"national.json", "dictionary.json"}:
@@ -1416,7 +1399,9 @@ def _link_build(tmp_path, monkeypatch, not_held=(), **facts):
     (raw / "fetch_log.jsonl").write_bytes(b"log")
     inp = _inputs()
     inp = Inputs(**{**inp.__dict__, "built_from": {"panel_sha256": "test", "fns_data_as_of": "2026-11-13"},
-                    "archive_paths": {**inp.archive_paths, "sha-xa-2025-08": ["data/raw/xa/2026-09-15/report.pdf"]}})
+                    "archive_paths": {**inp.archive_paths, "sha-xa-2025-08": ["data/raw/xa/2026-09-15/report.pdf"]},
+                    "fna_county": inp.fna_county if inp.fna_county is not None else pl.DataFrame(schema=FNA_COUNTY_SCHEMA)})
+    monkeypatch.setattr(fna_county, "UNIT_ROWS", {})
     linked = linked_archive_paths(build_site(inp, sorted(inp.state_fips)))
     assert len(linked) > 1 and set(not_held) < linked
     clean = {"archive_commit": ARCHIVE_SHA, "archive_repository": "https://github.com/nathancrtr/snap-county-panel-sources.git",

@@ -76,3 +76,13 @@ def test_an_answer_prints_its_lead_its_qualification_its_source_and_its_link():
     assert [p["part"] for p in parts(["state"], None)] == ["name", "text"] and parts(["state"], None)[0]["text"] == "Michigan"
     # Two places from one file: the source once, at the end.
     assert [p["part"] for p in parts(["w", "m"], None)] == ["name", "text", "more", "name", "text", "more", "source"]
+
+
+def test_a_name_opens_the_one_page_that_counts_it_or_none():
+    file = {"leads": ["Detroit is in Wayne County, Michigan. This count is for the whole county."],
+            "answers": {"w": {"href": "/unit/mi/26163/"}, "o": {"href": "/unit/mi/26125/"}, "none": {}}}
+    page = lambda ids, lead: js(f"f.pageOf({json.dumps(file)}, ['x', '26', {json.dumps(ids)}, {json.dumps(lead)}])")  # noqa: E731
+    assert page(["w"], None) == {"href": "/unit/mi/26163/", "lead": None}
+    assert page(["w"], 0) == {"href": "/unit/mi/26163/", "lead": file["leads"][0]} == page(["w", "w"], 0)
+    # Two places' pages, no page, or a page for one of the two: the finder answers.
+    assert page(["w", "o"], 0) is page(["none"], None) is page(["w", "none"], 0) is None

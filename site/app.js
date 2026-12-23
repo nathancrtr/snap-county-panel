@@ -3,9 +3,9 @@
 // chooses which, formats it and lays it out, and computes nothing a reader could quote.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
-import { barChart, hideTip, key, lineChart, ramp, stateMap, tokens } from "./charts.js";
+import { barChart, hideTip, key, lineChart, placeMap, ramp, stateMap, tokens } from "./charts.js";
 import { dataTable, downloadLink } from "./table.js";
-import { partsOf, entryOf, matches, prepare } from "./finder.js";
+import { entryOf, matches, pageOf, partsOf, prepare } from "./finder.js";
 import { coverRuns } from "./place.js";
 import { usMap } from "./usmap.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
@@ -23,20 +23,28 @@ const FIRST_RELEASE = ["fns_preliminary", "fns_initial"];
 // --- data ---------------------------------------------------------------------------
 
 const cache = new Map();
-/** Move to another view's address, as following a link to it does. */
-function navigate(href) {
+/** Move to another view's address, as following a link to it does. `lead` is what the page says
+ * first to a reader who searched for something other than its place ("Detroit is in Wayne County"),
+ * kept in the history entry, so it is there on a reload and on going back, and nowhere else. */
+function navigate(href, lead = null) {
   const url = new URL(href, location.href);
-  if (url.pathname + url.search + url.hash === location.pathname + location.search + location.hash) return;
-  history.pushState(null, "", url.pathname + url.search + url.hash);
+  if (url.pathname + url.search + url.hash === location.pathname + location.search + location.hash) {
+    if (lead === (history.state?.lead ?? null)) return;
+    history.replaceState({ ...(history.state ?? {}), lead }, "");
+    render({ keepScroll: true }).then(() => { window.scrollTo(0, 0); focusHeading(document.getElementById("main")); });
+    return;
+  }
+  history.pushState(lead ? { lead } : null, "", url.pathname + url.search + url.hash);
   render();
 }
 
 function load(path) {
   if (!cache.has(path)) {
+    // A request that failed is not kept, so what asks for the file again can have it.
     cache.set(path, fetch(DATA + path).then((r) => {
       if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
       return r.json();
-    }));
+    }).catch((e) => { cache.delete(path); throw e; }));
   }
   return cache.get(path);
 }
@@ -202,6 +210,47 @@ function coverageYears(axis) {
     axis.years.map((y) => h("span", { style: `left:${(100 * (monthIndex(`${y}-01`) - start) / span).toFixed(2)}%` }, String(y))));
 }
 
+/** A box that names places as they are typed: the home page's finder and the header's search, over
+ * one index (finder/index.json, matched by finder.js). `index()` gives it, or null while it loads;
+ * `onPick(entry)` is what choosing a name does. Returns `close` and `draw`. */
+function placeBox(input, list, { index, onPick }) {
+  let names = null, options = [], at = -1;
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
+  const pick = (e) => { close(); onPick(e); };
+  const point = (i) => {
+    at = i;
+    [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
+    input.setAttribute("aria-activedescendant", `${list.id}-${i}`);
+    list.children[i].scrollIntoView({ block: "nearest" });
+  };
+  const draw = () => {
+    const ix = index();
+    if (!ix || !input.value.trim()) { close(); return; }
+    names ??= prepare(ix);
+    options = matches(names, input.value);
+    list.replaceChildren(...options.map((e, i) => h("li", { id: `${list.id}-${i}`, role: "option", "aria-selected": "false",
+      onmousedown: (ev) => { ev.preventDefault(); pick(e); } }, h("span", { class: "opt-name" }, e[0]),
+    e[2][0] === "state" ? null : h("span", { class: "opt-detail" }, ix.states[e[1]]))));
+    list.hidden = false;
+    input.setAttribute("aria-expanded", String(options.length > 0));
+    if (options.length) point(0);
+    else { list.append(h("li", { class: "none", role: "presentation" }, ix.none)); input.removeAttribute("aria-activedescendant"); at = -1; }
+  };
+  input.addEventListener("input", draw);
+  input.addEventListener("blur", close);
+  input.addEventListener("keydown", (e) => {
+    const n = options.length;
+    if (e.key === "ArrowDown" && list.hidden) draw();
+    else if (e.key === "ArrowDown" && n) point((at + 1) % n);
+    else if (e.key === "ArrowUp" && !list.hidden && n) point((at - 1 + n) % n);
+    else if (e.key === "Enter" && at >= 0) pick(options[at]);
+    else if (e.key === "Escape") { if (list.hidden) input.value = ""; else close(); }
+    else return;
+    e.preventDefault();
+  });
+  return { close, draw };
+}
+
 /** The home page's finder and map, which answer in place: a name typed or a state chosen prints
  * its answer (finder/<state>.json) under the box and marks it on the map. The answer is kept in
  * `ui.picked`, so coming back to the page finds it. */
@@ -214,8 +263,7 @@ function placeFinder(ui, { home, index, example }) {
     i ? (i === index.tries.length - 1 ? ", or " : ", ") : null,
     h("button", { type: "button", class: "linklike", onclick: () => choose(entryOf(index, name, fips)) }, name)]),
     h("span", { class: "tries-map" }, ", or choose a state on the map"), ".");
-  const names = prepare(index);
-  let map = null, marked = null, seq = 0, options = [], at = -1;
+  let map = null, marked = null, seq = 0;
 
   const mark = (places, isExample) => { marked = [places, isExample]; map?.mark(...marked); };
   // How each part of an answer is set; which parts there are, and in what order, is finder.js's.
@@ -230,7 +278,8 @@ function placeFinder(ui, { home, index, example }) {
   const show = (file, [, fips, ids, lead], isExample) => {
     answer.classList.toggle("example", isExample);
     answer.replaceChildren(...partsOf(file, ids, lead, isExample).map((x) => PARTS[x.part](x)));
-    mark(ids.map((id) => (id === "state" ? { fips } : { outline: file.answers[id].outline })), isExample);
+    // A tribe's caseload has an answer and no outline.
+    mark(ids.filter((id) => id === "state" || file.answers[id].outline).map((id) => (id === "state" ? { fips } : { outline: file.answers[id].outline })), isExample);
   };
   /** Print an entry's answer; a later choice made while its file loads wins. `again` prints the one
    * the reader had, as on a redraw or a return to the page, and leaves the page where it is. */
@@ -252,37 +301,8 @@ function placeFinder(ui, { home, index, example }) {
     if (!again && answer.getBoundingClientRect().top < 0) answer.scrollIntoView({ block: "start" });
   };
 
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
-  const point = (i) => {
-    at = i;
-    [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
-    input.setAttribute("aria-activedescendant", `find-opt-${i}`);
-    list.children[i].scrollIntoView({ block: "nearest" });
-  };
-  const draw = () => {
-    if (!input.value.trim()) { close(); return; }
-    options = matches(names, input.value);
-    list.replaceChildren(...options.map((e, i) => h("li", { id: `find-opt-${i}`, role: "option", "aria-selected": "false",
-      onmousedown: (ev) => { ev.preventDefault(); choose(e); } }, h("span", { class: "opt-name" }, e[0]),
-    e[2][0] === "state" ? null : h("span", { class: "opt-detail" }, index.states[e[1]]))));
-    list.hidden = false;
-    input.setAttribute("aria-expanded", String(options.length > 0));
-    if (options.length) point(0);
-    else { list.append(h("li", { class: "none", role: "presentation" }, index.none)); input.removeAttribute("aria-activedescendant"); at = -1; }
-  };
-  input.addEventListener("input", draw);
+  const { close } = placeBox(input, list, { index: () => index, onPick: (e) => choose(e) });
   input.addEventListener("focus", () => input.select());
-  input.addEventListener("blur", close);
-  input.addEventListener("keydown", (e) => {
-    const n = options.length;
-    if (e.key === "ArrowDown" && list.hidden) draw();
-    else if (e.key === "ArrowDown" && n) point((at + 1) % n);
-    else if (e.key === "ArrowUp" && !list.hidden && n) point((at - 1 + n) % n);
-    else if (e.key === "Enter" && at >= 0) choose(options[at]);
-    else if (e.key === "Escape") { if (list.hidden) input.value = ""; else close(); }
-    else return;
-    e.preventDefault();
-  });
 
   if (ui.picked) choose(ui.picked, true);
   else if (example) show(example, [null, index.example.state, [index.example.id], null], true);
@@ -409,9 +429,13 @@ async function hasPage(st) {
 async function loadState(ctx) {
   await hasPage(ctx.st);
   const s = await load(`states/${ctx.st}.json`);
-  const topo = await load(`geo/${ctx.st}.topojson`).catch(() => null);
-  const geo = topo ? feature(topo, topo.objects[ctx.st]) : null;
-  return { s, geo };
+  return { s, geo: await loadGeo(ctx.st) };
+}
+
+/** A state's places as shapes, or null: a page whose map does not load is the rest of the page. */
+async function loadGeo(st) {
+  const topo = await load(`geo/${st}.topojson`).catch(() => null);
+  return topo ? feature(topo, topo.objects[st]) : null;
 }
 
 /** The measure control, with the clause the data carries for a measure whose definition the source leaves open. */
@@ -680,48 +704,69 @@ async function loadUnit(ctx) {
   await hasPage(ctx.st);
   const s = await load(`states/${ctx.st}.json`);
   if (!s.units.some((x) => x.source_unit_id === `${ctx.st}:${ctx.id}`)) throw new Error(`no row ${ctx.id} in ${ctx.st}`);
-  return { s, u: await load(`units/${ctx.st}/${ctx.id}.json`) };
+  const [u, geo, manifest] = await Promise.all([load(`units/${ctx.st}/${ctx.id}.json`), loadGeo(ctx.st), load("manifest.json").catch(() => null)]);
+  return { s, u, geo, manifest };
 }
 
-// A count or a percent in a sentence, not a year.
-const FIGURE = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)? percent|\d+(?= (?:people|households|adults|children)\b))/;
+/** A sentence of the page's `screen`, {text, strong}, its figures in bold. */
+const said = (x, cls = null) => (x ? h("p", { class: cls }, boldFigures(x.text, x.strong)) : null);
+const small = (text) => (text ? h("p", { class: "small-print" }, text) : null);
 
-/** The opening sentences, their figures in bold except the state's, which are for comparison. */
-function answer(text, state) {
-  return text.split(/(?<=\.) /).map((sentence, i) => {
-    const plain = sentence.startsWith(`Across ${state}`);
-    const parts = plain ? [sentence] : sentence.split(FIGURE).map((x, k) => (k % 2 ? h("b", {}, x) : x));
-    return [i ? " " : null, parts];
-  });
+/** A place's two changes, each beside its state's. */
+function changeTable(t) {
+  return t && [h("table", { class: "change-table" },
+    h("thead", {}, h("tr", {}, [t.caption, ...t.columns].map((x, i) => h("th", { scope: "col", class: i ? "num" : null }, x)))),
+    h("tbody", {}, t.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, r.label, " ", h("span", { class: "sub" }, r.note)),
+      h("td", { class: "num own" }, r.text), h("td", { class: "num" }, r.state_text ?? "—"))))), small(t.note)];
 }
 
-function buildUnit(ctx, { s, u }, main) {
-  const page = u.page;
+/** Each count beside FNA's. */
+function checkTable(c) {
+  return c.rows && h("div", { class: "table-wrap" }, h("table", { class: "check-table" },
+    h("thead", {}, h("tr", {}, c.columns.map((x, i) => h("th", { scope: "col", class: i ? "num" : null }, x)))),
+    h("tbody", {}, c.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, r.label, " ", h("span", { class: "sub" }, r.note)),
+      h("td", { class: "num" }, fmtInt(r.state_value)), h("td", { class: "num" }, fmtInt(r.fna_value)), h("td", { class: "num own" }, r.difference))))));
+}
+
+const USE_DOWNLOADS = [["panel-csv.zip", "Every state, a CSV file for each"], ["panel.parquet", "The whole panel (Parquet)"]];
+/** The downloads and the citation: the same on every page but for `own`, the place's own file, and
+ * so set apart from its figures and smaller. */
+function useBox(manifest, own) {
+  const dl = manifest?.downloads ?? {}, cite = manifest?.citation;
+  return h("section", { class: "use", id: "use" }, h("h2", {}, "Use this data"), h("dl", {},
+    h("dt", {}, "Download"), h("dd", {}, own, USE_DOWNLOADS.filter(([f]) => f in dl).map(([f, text]) => [" · ", h("a", { href: DATA + f, download: "" }, text), `, ${fmtBytes(dl[f].bytes)}`])),
+    cite ? [h("dt", {}, "Cite"), h("dd", {}, cite.text.slice(0, -cite.url.length), h("a", { href: cite.url }, cite.url))] : null));
+}
+
+function buildUnit(ctx, { s, u, geo, manifest }, main) {
+  const page = u.page, x = page.screen;
   const ui = ctx.ui;
-  if (!page.measures.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
-  ui.view ??= "count";
-  const bm = page.by_measure[ui.measure];
-  if (!bm.index) ui.view = "count";
-  const redraw = () => rebuild(ctx, () => buildUnit(ctx, { s, u }, main));
+  const st = s.source_id;
+  const redraw = () => rebuild(ctx, () => buildUnit(ctx, { s, u, geo, manifest }, main));
   const unitKey = u.source_unit_id.split(":").slice(1).join(":");
-  ctx.report = () => ({ state: s.source_id, unit: unitKey, month: page.by_measure[ui.measure].headline?.month ?? null, measure: ui.measure });
 
-  // A row with no month that has a complete count (Connecticut's Unknown) has no chart, only
-  // its sentence and its month table.
+  // One chart, of any of the page's measures or of the first compared with the state. A row with
+  // no month that has a complete count (Connecticut's Unknown) has none. The address names the
+  // measure charted; the figures above the chart are always the first measure's.
+  const charted = page.measures.filter((m) => page.by_measure[m.key].chart);
+  if (!charted.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
+  if (ui.measure !== page.opens_on || !page.by_measure[page.opens_on].index) ui.view = null;
+  const bm = page.by_measure[ui.measure];
+  ctx.report = () => ({ state: st, unit: unitKey, month: bm.headline?.month ?? null, measure: ui.measure });
   const pts = bm.chart ? (u.paths[ui.measure] ?? []).filter((p) => p.month >= bm.chart.start && p.month <= bm.chart.end) : [];
   const count = bm.chart && { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, pointLabels: bm.chart.point_labels,
     lines: [{ label: page.title, color: "blue", labeled: true, points: pts.map((p) => ({ m: p.month, v: p.usable ? p.value : null, z: p.segment })) }] };
   // Compared with the state: the data's index holds one series only, the latest, so no line here
-  // crosses a break. The chart runs over the index's own months, so a series that began at a
-  // break opens on the break's rule, labeled as the count chart labels it. A one-month event
+  // crosses a break. The chart runs over all the index's own months, since the first of them is the
+  // 100 its title names, and a series that began at a break opens on the break's rule. A one-month event
   // is drawn and marked as the count chart marks it: the data's label at the point, its note
   // under the chart, and the event in words on that month's row of the view's table.
-  const ix = bm.index;
-  const compared = ix && { title: ix.title, start: ix.months[0], end: ix.months[ix.months.length - 1], rules: bm.chart.rules, index: true,
+  const ix = ui.view === "index" ? bm.index : null;
+  const compared = ix && { title: ix.title, start: ix.months[0], end: ix.months[ix.months.length - 1], rules: ix.rules, index: true,
     pointLabels: ix.point_labels, note: ix.note,
     lines: [{ label: page.state, color: "gray", points: ix.months.map((m, i) => ({ m, v: ix.state[i], z: ix.base_month })) },
       { label: page.title, color: "blue", labeled: true, points: ix.months.map((m, i) => ({ m, v: ix.unit[i], z: ix.base_month })) }] };
-  const spec = ui.view === "index" ? compared : count && { ...count, note: chartNote(bm.chart, ui) };
+  const spec = compared ?? (count && { ...count, note: chartNote(bm.chart, ui) });
   const fmtIndex = (v) => (v == null ? "—" : v.toFixed(1));
   const comparedTable = () => chartTable([
     { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, []), csv: (r) => r.month },
@@ -729,10 +774,19 @@ function buildUnit(ctx, { s, u }, main) {
     { label: page.state, num: true, cell: (r) => fmtIndex(r.state), csv: (r) => r.state ?? "" },
     { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => r.notes.join("; ") },
   ], ix.months.map((m, i) => ({ month: m, unit: ix.unit[i], state: ix.state[i], notes: ix.month_notes[m] ?? [] })).reverse(),
-  { label: ix.title, file: `snap-${s.source_id}-${unitKey}-${ui.measure}-compared.csv` });
+  { label: ix.title, file: `snap-${st}-${unitKey}-${ui.measure}-compared.csv` });
+  const views = [...charted.map((m) => [m.key, m.label]), page.by_measure[page.opens_on].index ? ["index", `Compared with ${page.state}`] : null].filter(Boolean);
+  const pickView = (v) => {
+    ui.view = v === "index" ? v : null;
+    ui.measure = v === "index" ? page.opens_on : v;
+    measureInHash(ctx, ui.measure, page.opens_on);
+    redraw();
+  };
+  const clause = page.measures.find((m) => m.key === ui.measure)?.clause;
+  const since = spec && (bm.chart.since_2023 && ui.range === "since2023" && !ix ? "2023" : spec.start.slice(0, 4));
 
   // Every month: one row per month, a column per measure, every measure's notes (a note on some
-  // measures only names them), the files. The CSV's notes add back what the table's note says once.
+  // measures only names them), the files. The CSV's notes add back what the page says once.
   const fetched = new Map(s.page.files.map((f) => [f.path, f]));
   const byMonth = d3.group(u.months, (r) => r.month);
   const months = [...byMonth.keys()].sort().reverse().map((m) => {
@@ -750,33 +804,51 @@ function buildUnit(ctx, { s, u }, main) {
     { label: "Source file", cls: "wide-only", tdCls: "file", csvOnly: Boolean(once), cell: (r) => fileCell(r.files), csv: (r) => r.files.map((f) => f.path).join("; ") },
   ];
   ui.months ??= {};
-  // The same table as a state's, under the same name.
-  const tb = tableBits("Month by month", page.months_note ?? null);
-  const table = dataTable({ columns, rows: months, limit: 24, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
-  // Back to the state on the measure this page shows, where the state has it and opens on another.
-  const back = ui.measure !== s.page.opens_on && s.page.measures.some((m) => m.key === ui.measure) ? `?measure=${ui.measure}` : "";
+  const tb = tableBits("Every month, with its source", null);
+  const table = dataTable({ columns, rows: months, limit: 13, noun: "months", state: ui.months, labelledBy: tb.labelledBy });
+  const csv = `snap-${st}-${unitKey}.csv`;
 
-  put(main, 
-    crumbs(["/", "All states"], [`/state/${s.source_id}/${back}`, page.state], page.title),
-    h("h1", {}, page.title),
-    page.label ? h("p", { class: "source-line" }, page.label) : null,
-    measureControl(page, ui, redraw),
-    h("p", { class: "answer" }, answer(bm.sentence, page.state)),
-    // Where the number comes from, in one sentence, and the way to the notes.
-    h("p", { class: "words muted" }, page.source_sentence ? [page.source_sentence, " "] : null,
-      h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link), "."),
+  // The map: this place among its state's, each of which opens its own page.
+  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.list_name]));
+  const nameOf = (f) => f.properties.units.map((id) => names.get(id) ?? f.properties.name).join(" and ") || f.properties.name;
+  const map = geo && drawn(h("div", { class: "place-map" }), (slot) => slot.replaceChildren(placeMap({ geo, label: x.map.label, nameOf,
+    width: Math.min(320, widthOf(slot)), maxHeight: window.innerWidth > 900 ? 250 : 190, isPlace: (f) => f.properties.units.includes(u.source_unit_id),
+    hrefOf: (f) => { const other = f.properties.units.find((id) => id !== u.source_unit_id); return other ? unitHash(other) : null; } })));
+  const file = x.archived ? (text) => h("a", { href: archived(x.archived.path) }, text) : null;
+
+  put(main,
+    crumbs(["/", "All states"], [`/state/${st}/`, page.state]),
+    h("div", { class: "place-first" },
+      h("div", { class: "place-said" },
+        h("h1", {}, `${page.title}, ${page.state}`),
+        history.state?.lead ? h("p", { class: "source-line" }, history.state.lead) : null,
+        page.label ? h("p", { class: "source-line" }, page.label.replace(/\.?$/, ".")) : null,
+        said(x, "count-line"),
+        x.qualification ? h("p", { class: "qualify" }, x.qualification) : null,
+        said(x.changes, "change-line"), changeTable(x.changes_table), small(x.why_july), small(x.no_change),
+        h("p", { class: "small-print source" }, x.source, " ", file ? [file(x.archived.text), ". "] : null,
+          h("a", { href: `${ctx.path}/?chart=checked`, onclick: (e) => { e.preventDefault(); jumpTo("checked"); } }, "How it was checked"), ".")),
+      h("div", { class: "place-side" }, map,
+        h("p", { class: "small-print" }, x.map.off, " ", h("a", { href: `/state/${st}/?chart=rows` }, x.map.all)),
+        x.facts.length ? h("dl", { class: "place-facts", id: "facts" }, x.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text)))) : null)),
     spec ? h("section", { class: "sec", id: "chart" },
-      secHead(h("h2", { class: "chart-title" }, spec.title),
-        ix ? h("span", { class: "view" }, toggle([["count", "Count"], ["index", `Compared with ${page.state}`]], ui.view, (v) => { ui.view = v; redraw(); }, "View")) : null,
-        rangeToggle(bm.chart.since_2023, ui, redraw)),
-      drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
+      secHead(h("h2", {}, `Month by month since ${since}`),
+        views.length > 1 ? toggle(views, ix ? "index" : ui.measure, pickView, "Shown in the chart") : null,
+        ix ? null : rangeToggle(bm.chart.since_2023, ui, redraw)),
+      h("p", { class: "chart-title" }, `${spec.title}.`), clause ? h("p", { class: "chart-note" }, clause) : null,
+      drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 300, band: page.band, range: ix ? "all" : ui.range }))),
       spec.lines.length > 1 ? key([...spec.lines].reverse().map((l) => ({ color: l.color, label: l.label }))) : null,
       spec.note ? h("p", { class: "chart-note" }, spec.note) : null,
-      ui.view === "index" ? comparedTable() : null) : null,
-    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${unitKey}.csv`)), tb.note,
+      ix ? comparedTable() : null) : null,
+    h("section", { class: "sec", id: "months" }, secHead(tb.heading, downloadLink(table, csv)),
       filesOnce(once, (p) => fetched.get(p)), months.some((r) => r.files.length) ? archiveLine() : null, table),
-    page.facts.length ? h("section", { class: "sec", id: "facts" },
-      h("dl", { class: "facts-row" }, page.facts.map((f) => h("div", {}, h("dt", {}, f.label), h("dd", {}, f.text))))) : null);
+    h("section", { class: "sec", id: "checked" }, h("h2", {}, "How this count was checked"),
+      checkTable(x.check), said(x.check.sentence), x.check.note ? h("p", {}, x.check.note) : null, said(x.check.short), small(x.check.about_fna),
+      h("dl", { class: "check-detail" },
+        file ? [h("dt", {}, "Source file"), h("dd", {}, file(x.archived.name), `. ${x.archived.text}.`, h("code", {}, `SHA-256 ${x.archived.sha256}`))] : null,
+        x.includes ? [h("dt", {}, "About these counts"), h("dd", {}, x.includes)] : null,
+        h("dt", {}, "More detail"), h("dd", {}, h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)))),
+    useBox(manifest, downloadLink(table, csv, `${page.title} (CSV)`)));
   // The row's name and its state, as many counties share a name (site/front.py unit_title).
   return `${page.title}, ${page.state}`;
 }
@@ -1054,104 +1126,40 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
 }
 
 // --- search ----------------------------------------------------------------------------------
-// search.json, a build output of `site data`, lists every state, county and office with the
-// names a reader might type; this filters it as they type, in the header. The home page has its
-// own finder, which answers in place (placeFinder).
+// The header's box, on every page but the home page, over the home page's finder's names: a city or
+// a county opens the page of the place that counts it. What has more than one such page (Albany,
+// Oregon) or none (a county of a state with no county counts) is answered by the finder itself.
 
-const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
-
-/** Entries whose words start with every typed word, best first: the name beginning with what
- * was typed, then every typed word in the name, then a match through a county or the state's
- * name; states before counties and offices, then by name. */
-function searchMatches(entries, query, limit = 10) {
-  const q = words(query);
-  if (!q.length) return { shown: [], more: 0 };
-  const scored = [];
-  for (const e of entries) {
-    const name = words(e.name ?? e.source_unit_id);
-    const counties = (e.counties ?? []).flatMap(words);
-    const all = [...name, ...counties, ...words(e.state)];
-    if (!q.every((t) => all.some((w) => w.startsWith(t)))) continue;
-    const viaName = q.every((t) => name.some((w) => w.startsWith(t)));
-    const score = fold(e.name ?? e.source_unit_id).startsWith(fold(query).trim()) ? 0 : viaName ? 1 : 2;
-    scored.push([score, e.kind === "state" ? 0 : 1, e]);
+let opening = 0;
+/** Open what an entry of the finder's index names, unless the reader has since chosen another or
+ * gone to another page. */
+async function openPlace(entry) {
+  const mine = ++opening, from = location.href;
+  const file = await load(`finder/${entry[1]}.json`).catch(() => null);
+  if (mine !== opening || from !== location.href) return;
+  const page = file && pageOf(file, entry);
+  if (page) navigate(page.href, page.lead);
+  else {
+    uiFor({ view: "home", path: "/" }).picked = entry;
+    navigate("/");
   }
-  scored.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2].name ?? "").localeCompare(b[2].name ?? ""));
-  return { shown: scored.slice(0, limit).map(([score, , e]) => ({ e, viaCounty: score === 2 })), more: Math.max(0, scored.length - limit) };
-}
-
-function searchHref(e) {
-  if (e.kind === "state") return e.source_id ? `/state/${e.source_id}/` : null;
-  return unitHash(e.source_unit_id);
 }
 
 function initSearch(input, list) {
-  if (!input || input.dataset.ready) return;
-  input.dataset.ready = "1";
-  const prefix = list.id;
-  let entries = null, options = [], at = -1;
-  // A state with no page is described in the home table's words for it ("state total only", or
-  // Georgia's "159 counties' households in the download; no page yet").
-  let coverage = new Map();
+  let index = null;
+  const box = placeBox(input, list, { index: () => index, onPick: (e) => { input.value = ""; input.blur(); openPlace(e); } });
   const ensure = () => {
-    if (entries) return;
-    Promise.all([load("search.json"), load("national.json").catch(() => null)]).then(([d, nat]) => {
-      coverage = new Map((nat?.home?.states ?? []).map((r) => [r.name, r.county_data]));
-      entries = d.entries;
-      if (input.value) draw();
-    }).catch(() => { entries = []; });
-  };
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); at = -1; };
-  const go = (o) => {
-    const href = searchHref(o.e);
-    if (!href) return;
-    input.value = "";
-    close();
-    input.blur();
-    navigate(href);
-  };
-  const mark = (i) => {
-    at = i;
-    [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
-    if (i >= 0) {
-      input.setAttribute("aria-activedescendant", `${prefix}-opt-${i}`);
-      list.children[i].scrollIntoView({ block: "nearest" });
-    } else input.removeAttribute("aria-activedescendant");
-  };
-  const draw = () => {
-    if (!entries) return;
-    const { shown, more } = searchMatches(entries, input.value);
-    options = shown;
-    const detail = ({ e, viaCounty }) => {
-      if (e.kind === "state") return e.source_id ? "State page" : cap(coverage.get(e.name) ?? "state total only");
-      const hit = viaCounty && e.counties.find((c) => words(input.value).every((t) => words(c).some((w) => w.startsWith(t))));
-      // A row that is one county is that county; one of several serves them.
-      return hit ? `${e.state}; ${e.counties.length > 1 ? "serves " : ""}${hit}` : e.state;
-    };
-    list.replaceChildren(...shown.map((o, i) => h("li", {
-      id: `${prefix}-opt-${i}`, role: "option", "aria-selected": "false", "aria-disabled": searchHref(o.e) ? null : "true",
-      class: searchHref(o.e) ? null : "no-page",
-      onmousedown: (ev) => { ev.preventDefault(); go(o); },
-    }, h("span", { class: "opt-name" }, o.e.name ?? o.e.source_unit_id), h("span", { class: "opt-detail" }, detail(o)))));
-    if (!shown.length && input.value.trim()) list.append(h("li", { class: "none", role: "presentation" }, "No state, county or office by that name."));
-    if (more) list.append(h("li", { class: "none", role: "presentation" }, `${more} more; keep typing to narrow them.`));
-    const open = Boolean(input.value.trim());
-    list.hidden = !open;
-    input.setAttribute("aria-expanded", String(open && shown.length > 0));
-    mark(shown.length ? 0 : -1);
+    if (index) return;
+    load("finder/index.json").then((ix) => { index = ix; if (document.activeElement === input) box.draw(); })
+      .catch((e) => {
+        console.warn(e);
+        if (document.activeElement !== input || !input.value.trim()) return;
+        list.replaceChildren(h("li", { class: "none", role: "presentation" }, "The list of places could not be loaded. Type again to retry."));
+        list.hidden = false;
+      });
   };
   input.addEventListener("focus", ensure);
-  input.addEventListener("input", () => { ensure(); draw(); });
-  input.addEventListener("blur", close);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" && options.length) { if (list.hidden) draw(); else mark((at + 1) % options.length); }
-    else if (e.key === "ArrowUp" && options.length) mark((at - 1 + options.length) % options.length);
-    else if (e.key === "Enter" && at >= 0) go(options[at]);
-    else if (e.key === "Escape") { if (!list.hidden) close(); else input.value = ""; }
-    else return;
-    e.preventDefault();
-  });
+  input.addEventListener("input", ensure);
 }
 
 // --- footer, router, theme -------------------------------------------------------------------
@@ -1180,8 +1188,8 @@ function footer(ctx, manifest) {
   const report = h("a", { href: reportHash(ctx.report?.() ?? {}) }, "Report a number that looks wrong");
   report.addEventListener("click", () => { report.href = reportHash(ctx.report?.() ?? {}); });
   return [
-    // The home page gives the citation under "Get the data".
-    manifest?.citation && ctx.view !== "home" ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
+    // The home page gives the citation under "Get the data", and a county's under "Use this data".
+    manifest?.citation && ctx.view !== "home" && ctx.view !== "unit" ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
       h("a", { href: manifest.citation.url }, manifest.citation.url)) : null,
     h("p", {}, licenseSentence(manifest?.license), ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
     built ? h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet`, title: built.panel_sha256 }, `panel.parquet ${built.panel_sha256.slice(0, 12)}`),
@@ -1267,6 +1275,12 @@ function enterEntry() {
 let renderSeq = 0;
 let lastPath = null;
 let lastAddress = null;
+/** Move focus to a view's heading, so a screen reader starts there. */
+function focusHeading(main) {
+  const h1 = main.querySelector("h1");
+  if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+}
+
 async function render({ keepScroll = false } = {}) {
   const seq = ++renderSeq;
   // An address from before 2026-12-18 (#/state/oh) moves to its path, in the same history entry.
@@ -1337,9 +1351,7 @@ async function render({ keepScroll = false } = {}) {
     requestAnimationFrame(() => target.scrollIntoView());
   } else if (lastPath !== ctx.path) window.scrollTo(0, 0);
   if (!keepScroll && lastPath !== null && lastPath !== ctx.path) {
-    // A new view: move focus to its heading, so a screen reader starts there.
-    const h1 = main.querySelector("h1");
-    if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+    focusHeading(main);
   }
   lastPath = ctx.path;
 }

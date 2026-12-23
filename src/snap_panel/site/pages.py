@@ -1585,11 +1585,12 @@ def view_notes(gap: Callable[[str | None], str | None], rest: list[str | None], 
     return out
 
 
-def chart_rules(breaks: list[str]) -> list[dict]:
-    """The vertical rules a chart of counts draws: July 2025, and each break in the series.
-    A break in July 2025 itself is one rule."""
+def chart_rules(breaks: list[str], start: str) -> list[dict]:
+    """The vertical rules a chart of counts draws from its first month, `start`: July 2025, and
+    each break in the series. A break in July 2025 itself is one rule, and one at `start` says
+    from when the months drawn are comparable, since none before it is on the chart."""
     rules = [] if BASELINE_MONTH in breaks else [{"month": BASELINE_MONTH, "label": month_name(BASELINE_MONTH)}]
-    rules += [{"month": b, "label": f"New series, {month_name(b)}"} for b in breaks]
+    rules += [{"month": b, "label": f"{'Comparable from' if b == start else 'Count shifts,'} {month_name(b)}"} for b in breaks]
     return sorted(rules, key=lambda r: r["month"])
 
 
@@ -1743,8 +1744,8 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
         note_bits = []
         if any(set(r["fns_flags"]) & FIRST_RELEASE_FLAGS for r in series_months if r["fns_value"] is not None and r["month"] in fns_drawn):
             note_bits.append("Hollow points are FNA's first release and will be revised.")
-        rules = chart_rules([break_month] if break_month else [])
         start, end = drawn[0], max(drawn[-1], *fns_drawn) if fns_drawn else drawn[-1]
+        rules = chart_rules([break_month] if break_month else [], start)
         note_bits.insert(0, event_note(rows, start, end, words, direction))
         chart = {
             "title": f"{mw['title']} in {name}, by month",
@@ -2441,11 +2442,13 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                         left_out=away, lead=lead)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
-        rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))
+        breaks = sorted(m for m, r in own.items() if "series_break" in r.flags)
+        rules = chart_rules(breaks, start)
         index = None if withheld else compared_index(own, srows, drawn)
         chart_title = f"{state_name}'s withheld counts of {mw['noun']}, summed, by month" if withheld else f"{mw['title']} {at}, by month"
         if index:
             index["title"] = f"{mw['title']} {at} and across {state_name}, {month_name(index['base_month'])} = 100"
+            index["rules"] = [r for r in chart_rules(breaks, index["months"][0]) if index["months"][0] <= r["month"] <= index["months"][-1]]
         by_measure[measure] = {
             "headline": {"month": hm, "value": value, "text": count(value), "changes": chs,
                          "share": ({"pct": share, "text": f"{share:.1f}%", "label": f"Share of {count(pop)} residents ({population_year})"}
@@ -2453,9 +2456,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                          "state_changes": s_chs},
             "sentence": sentence,
             "count_sentence": first,
-            # What the home page's finder says of the row (site/finder.py): a row that is no place is not in it.
-            "answer": ({"text": first,
-                        "doubt": doubt, "left_out": away, "row_only": row_only} if unit_doc["is_place"] else None),
+            # What the finder says of the row (site/finder.py).
+            "answer": {"text": first, "doubt": doubt, "left_out": away, "row_only": row_only},
             "chart": {"title": chart_title, "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
                       **view_notes(lambda view: gap_note(title, own, words, view, [m for m in mine if own.get(m) and own[m].value is None], "its"),

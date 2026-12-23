@@ -148,16 +148,14 @@ header.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .site-nav a:hover { text-decoration: underline; }
 
 /* Search: the header's box, whose matches drop below over the page. */
-.search { position: relative; flex: 1 1 220px; max-width: 300px; }
-.search input { width: 100%; font-size: 0.88rem; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--fg); }
+.search { position: relative; flex: 1 1 240px; max-width: 21rem; }
+.search input { width: 100%; height: 40px; font-size: 0.95rem; padding: 0 12px; border: 2px solid var(--fg); border-radius: 3px; background: var(--bg); color: var(--fg); }
 .search input::placeholder, .filter::placeholder { color: var(--muted); }
-.search ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 3px); margin: 0; padding: 3px 0; list-style: none; max-height: 60vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.88rem; }
-.search li { display: flex; flex-direction: column; padding: 4px 9px; cursor: pointer; line-height: 1.3; }
-.search li[aria-selected="true"] { background: var(--rule-soft); }
-.search li.no-page { cursor: default; }
-.search li.no-page .opt-name { color: var(--muted); }
+.search ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 3px); margin: 0; padding: 3px 0; list-style: none; max-height: 60vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.95rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
+.search li { padding: 7px 12px; cursor: pointer; line-height: 1.3; }
+.search li[aria-selected="true"] { background: var(--surface); }
 .search li.none { color: var(--muted); cursor: default; font-size: 0.82rem; }
-.search .opt-detail { color: var(--muted); font-size: 0.82rem; }
+.search .opt-detail { color: var(--muted); margin-left: 0.5em; }
 /* The home page has its own finder, so the header's box is left off it: one in view. */
 html[data-view="home"] header.site .search { display: none; }
 
@@ -193,10 +191,6 @@ html[data-view="home"] header.site .search { display: none; }
 .words { max-width: 46em; margin: 12px 0 0; }
 .words + .words { margin-top: 8px; }
 .other-pages { margin: 4px 0 0; font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }
-
-/* The county page's headline is a sentence. */
-.answer { max-width: 33em; margin: 18px 0 6px; font-size: 1.45rem; line-height: 1.38; letter-spacing: -0.006em; }
-.answer b { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Sections: a heading row with its one or two controls, then the thing. */
 .sec { margin: 44px 0; }
@@ -272,8 +266,8 @@ details.files li { margin: 1px 0; }
 .find-list li > span { white-space: nowrap; text-align: right; }
 .tip { position: fixed; z-index: 10; max-width: 320px; padding: 6px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.82rem; line-height: 1.35; pointer-events: none; font-variant-numeric: tabular-nums; }
 
-/* Home: wider than the other pages at desktop width, for the finder beside the map. */
-html[data-view="home"] :is(header.site, main, .site-footer) { max-width: 1240px; }
+/* Home and a county's page: wider than the rest at desktop width, for the map beside the words. */
+html:is([data-view="home"], [data-view="unit"]) :is(header.site, main, .site-footer) { max-width: 1240px; }
 .first { display: grid; grid-template-columns: minmax(0, 25.5rem) minmax(0, 1fr); gap: 0 40px; align-items: start; padding-top: 26px; }
 .first h1 { font-size: 2.35rem; line-height: 1.1; letter-spacing: -0.022em; font-weight: 600; margin: 0 0 0.45em; text-wrap: balance; }
 .opening { max-width: 40em; font-size: 1.125rem; line-height: 1.5; margin: 0.5em 0 0.7em; }
@@ -327,7 +321,8 @@ html[data-js] .map-room { aspect-ratio: 945 / 618; }
 .swatch.download, .cover.download i { background: repeating-linear-gradient(135deg, var(--blue) 0 2px, var(--surface) 2px 5px); }
 /* The sections under it. */
 html[data-view="home"] .sec { margin: 64px 0 0; }
-html[data-view="home"] .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.018em; font-weight: 600; margin: 0 0 0.4em; }
+html[data-view="unit"] .sec { margin: 52px 0 0; }
+html:is([data-view="home"], [data-view="unit"]) .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.018em; font-weight: 600; margin: 0 0 0.4em; }
 .lede { max-width: 46em; margin: 0 0 16px; }
 .states-table table { font-size: 0.95rem; }
 .states-table th, .states-table td { vertical-align: middle; }
@@ -397,10 +392,75 @@ html[data-view="home"] .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-sp
 .glossary dt code { display: block; font-weight: 400; color: var(--muted); font-size: 0.85em; overflow-wrap: anywhere; }
 .glossary dd { margin: 0; }
 
-.facts-row { display: flex; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 0.92rem; }
-.facts-row div { display: flex; gap: 8px; }
-.facts-row dt { color: var(--muted); }
-.facts-row dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* A county's or office's page: the count and what to know about it beside a small map, then the
+   chart, the months, the check, and one tinted box of what is the same on every page. */
+.place-first { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 64px; align-items: start; }
+.place-first h1 { font-size: 2.35rem; line-height: 1.1; letter-spacing: -0.022em; font-weight: 600; margin: 0.25em 0 0.4em; text-wrap: balance; }
+.place-first .source-line { margin: 0 0 0.6em; }
+.count-line { font-size: 1.4rem; line-height: 1.4; letter-spacing: -0.006em; max-width: 38em; margin: 0 0 0.45em; text-wrap: pretty; }
+.count-line b { white-space: nowrap; }
+.count-line b, .change-line b, #checked p b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.qualify { max-width: 44em; margin: 0 0 0.8em; padding-left: 12px; border-left: 3px solid var(--fg); }
+.change-line { font-size: 1.06rem; max-width: 44em; margin: 0.2em 0 0; text-wrap: pretty; }
+.change-table { width: auto; min-width: 30rem; max-width: 100%; margin: 0.7em 0 0; font-size: 1rem; }
+.change-table :is(th, td) { padding: 5px 0 5px 32px; }
+.change-table :is(th, td):first-child { padding-left: 0; }
+.change-table thead th, .check-table thead th { font-weight: 400; box-shadow: none; border-bottom: 1px solid var(--fg); }
+:is(.change-table, .check-table) .sub { color: var(--muted); font-size: 0.88rem; }
+.change-table .sub { margin-left: 0.4em; }
+.own { font-weight: 600; }
+.small-print { font-size: 0.88rem; color: var(--muted); margin: 0.45em 0 0; }
+.small-print.source { margin-top: 0.9em; }
+.place-side { padding-top: 18px; }
+.place-side > .small-print { margin: 6px 0 0; }
+.place-map svg { display: block; margin: 0 auto; max-width: 100%; }
+.place-map path { fill: color-mix(in srgb, var(--blue) 24%, var(--bg)); stroke: var(--bg); stroke-width: 0.8; }
+.place-map path.none { fill: var(--surface); }
+.place-map path.own { fill: var(--blue); }
+.place-map path:not(.own, .none):hover { fill: color-mix(in srgb, var(--blue) 55%, var(--bg)); }
+.place-map path.kbd-current { stroke: var(--fg); stroke-width: 2.5; }
+.place-map circle { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
+.place-facts { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--rule-soft); font-size: 0.88rem; }
+.place-facts div { display: flex; justify-content: space-between; gap: 16px; }
+.place-facts dt { flex: none; color: var(--muted); }
+.place-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+html[data-view="unit"] .chart-title { font-weight: 400; margin: 0 0 4px; color: var(--muted); }
+html[data-view="unit"] #months table { font-size: 0.95rem; }
+.check-table { max-width: 52rem; margin: 10px 0 14px; font-size: 0.95rem; }
+.check-table .sub { display: block; }
+#checked > p { max-width: 46em; }
+.check-detail { display: grid; grid-template-columns: 13rem minmax(0, 46em); gap: 12px 28px; margin: 18px 0 0; }
+.check-detail dt { font-weight: 600; }
+.check-detail dd { margin: 0; overflow-wrap: anywhere; }
+.check-detail code { display: block; color: var(--muted); font-size: 0.8rem; }
+.use { margin-top: 56px; padding: 14px 18px; background: var(--surface); border-radius: 3px; font-size: 0.86rem; }
+.use h2 { font-size: 0.94rem; margin: 0 0 6px; }
+.use dl { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.use dt { color: var(--muted); }
+.use dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .place-first { grid-template-columns: minmax(0, 1fr); }
+  .place-map svg { margin: 0; }
+  .place-facts { max-width: 320px; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .place-side { display: grid; grid-template: auto 1fr / 320px minmax(0, 1fr); gap: 0 40px; }
+  .place-map { grid-row: 1 / span 2; }
+  .place-side > .place-facts { align-self: start; }
+}
+
+/* Four measures (Oregon) on the narrowest phones. */
+@media (max-width: 389px) {
+  html[data-view="unit"] #months :is(th, td) { padding-left: 3px; padding-right: 3px; }
+  html[data-view="unit"] #months table { font-size: 0.85rem; }
+}
+/* Between a phone and a laptop the months take the phone's layout, notes and files under the month:
+   a state with four measures or more (Michigan) has no room for them beside the counts. */
+@media (min-width: 701px) and (max-width: 980px) {
+  html[data-view="unit"] #months .wide-only { display: none !important; }
+  html[data-view="unit"] #months .narrow-only { display: revert !important; }
+  html[data-view="unit"] #months .month .sub.narrow-only { display: block !important; }
+}
 
 /* The report form: one column in the text measure, the controls as the search box draws its own. */
 .report-form { max-width: 46em; margin-top: 20px; }
@@ -452,19 +512,27 @@ html[data-view="home"] .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-sp
      first screen. Hidden and not removed: the mark is measured where it is drawn. */
   .place-answer.example { display: none; }
   .us-pick.example { visibility: hidden; }
-  html[data-view="home"] .sec { margin-top: 44px; }
-  html[data-view="home"] .sec h2 { font-size: 1.4rem; }
+  html:is([data-view="home"], [data-view="unit"]) .sec { margin-top: 42px; }
+  html:is([data-view="home"], [data-view="unit"]) .sec h2 { font-size: 1.4rem; }
   .rest ul { columns: 1; }
   .get { grid-template-columns: minmax(0, 1fr); }
   .get dt { padding-bottom: 0; }
   .get dd { border-top: 0; padding-top: 0; }
-  .answer { font-size: 1.2rem; }
   th, td { padding-left: 6px; padding-right: 6px; }
   th:first-child, td:first-child { padding-left: 0; }
   th:last-child, td:last-child { padding-right: 0; }
   .tbl .name { min-width: 0; }
+  .place-first h1 { font-size: 1.8rem; }
+  .count-line { font-size: 1.22rem; }
+  .change-table { width: 100%; min-width: 0; font-size: 0.95rem; }
+  .change-table :is(th, td):not(:first-child) { padding-left: 12px; }
+  .change-table .sub { display: block; margin: 0; }
+  .check-detail, .use dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .check-detail dd { margin-bottom: 12px; }
+  .use { margin-top: 42px; }
+  .use dd { margin-bottom: 8px; }
+  .toggle { flex-wrap: wrap; }
   .glossary { grid-template-columns: 1fr; gap: 0; }
   .glossary dd { margin-bottom: 10px; }
   .map-row { grid-template-columns: minmax(0, 1fr); }
-  .facts-row { gap: 4px 24px; }
 }

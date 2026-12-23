@@ -42,6 +42,15 @@ def test_two_changes_are_a_table_with_july_first():
         {"label": "Since October 2024", "note": "a year earlier, 800 people", "text": "−37.5%", "state_text": "−34.6%"}]
 
 
+def test_a_page_names_its_map_its_facts_and_the_file_its_count_was_read_from():
+    got = _screens(["ya"])
+    s = got["units/ya/001.json"]
+    assert s["map"] == {"label": "Alabama's counties, with Alpha County marked.", "off": None, "all": "All of Alabama's counties"}
+    assert s["archived"]["name"] == s["archived"]["path"].rsplit("/", 1)[-1] and s["archived"]["sha256"]
+    assert got["units/ya/900.json"]["map"]["label"] == "Alabama's counties."
+    assert got["units/ya/900.json"]["map"]["off"].endswith(" is counted apart from any county, so it is not on the map.")
+
+
 def test_one_change_is_a_sentence_and_so_is_a_states():
     got = _screens(["yb", "nc", "ya"])
     assert got["units/yb/013.json"]["changes"] == {"text": "Down 10.0 percent from 1,000 people in July 2025. Across Alaska, the count fell 10.0 percent.",
@@ -177,6 +186,13 @@ def test_every_real_page_says_what_its_figures_say(real_site):
         # A dash in the state's column has its reason under the table, and nothing else has one.
         if s["changes_table"]:
             assert any(r["state_text"] == "—" for r in s["changes_table"]["rows"]) == (s["changes_table"]["note"] is not None), rel
+        # The map says why a row is not on it; the file named is the latest count's, and a served file's name is its path's end.
+        assert (s["map"]["off"] is None) == d["is_place"], rel
+        assert (s["archived"] is not None) == (head is not None), rel
+        if s["archived"]:
+            last = next(r for r in d["months"] if r["month"] == head["month"] and r["measure"] == page["opens_on"])
+            assert (s["archived"]["path"], s["archived"]["sha256"]) == (last["archive_path"], last["raw_sha256"]), rel
+        assert not (page["label"] and any(f["label"].startswith("Counties") for f in s["facts"])), rel
         if head:
             assert head["text"] in s["text"], rel
             doubt = states[d["source_id"]]["page"]["screen"]["table"]["doubted"]
