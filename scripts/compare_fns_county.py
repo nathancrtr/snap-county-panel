@@ -12,8 +12,8 @@ beside it. Dollars that agree where people do not mean the two count the same ca
 different counties.
 
 It needs no network and no model, and it changes nothing. A county listed is a question, not a
-defect: FNA's file has rows on the wrong county too (`RELABELED_ROWS` in
-src/snap_panel/parse/fns_county_biannual.py, left out here), and the two can assign one case to
+defect: FNA's file has figures on the wrong county too, and counts cut short (`RELABELED_ROWS` and
+`DEFECT_CELLS` in src/snap_panel/parse/fns_county_biannual.py, left out here), and the two can assign one case to
 different counties. Left out: units that are not one county, a county either side has no value
 for, and counties under FLOOR in FNA's file. FNA posts the file months late, so it says nothing
 of a state's recent months.

@@ -40,7 +40,11 @@ not add up is flagged "component_mismatch". The column sums must equal the
 Some rows print another project area's values: the whole row, persons,
 households and issuance together, so the state's sum is right and its counties
 are not. RELABELED_ROWS names each one; every measure of it is null with
-"source_defect".
+"source_defect". DEFECT_CELLS names the other cells shown to be wrong, by measure:
+another area's figure in some measures only, counts cut short, and a total missing
+one of its parts. They are null with the same flag, and the row's other measures
+stand. `as_printed` reads the file without nulling either, for the checks in
+validate/fns_county.py, which looks for rows like these that are not named yet.
 """
 
 from __future__ import annotations
@@ -224,6 +228,99 @@ RELABELED_ROWS: dict[str, dict[str, tuple[int, str]]] = {
 }
 DEFECT_FLAG = "source_defect"
 
+# Cells FNA prints wrong in a row whose other measures stand, or whose figures are no other
+# area's: month -> groups of (the measures that are wrong, {code: the figure printed}). The
+# figure is the group's persons, or its households or dollars where persons is not among them
+# (_pin), and a named row printing another one raises, as in RELABELED_ROWS.
+_PERSONS = ("persons_pa", "persons_non_pa", "persons")
+_HOUSEHOLDS = ("households_pa", "households_non_pa", "households")
+_DOLLARS = ("benefits_usd",)
+DEFECT_CELLS: dict[str, tuple[tuple[tuple[str, ...], dict[str, int]], ...]] = {
+    # Maryland: Wicomico and Worcester trade dollars ($39 and $324 a person as printed).
+    "2015-01": ((_DOLLARS, {"2404501": 832886, "2404701": 2409200}),),
+    # Colorado: Lake and La Plata, the next row, trade dollars, in two files.
+    "2019-07": ((_DOLLARS, {"0806501": 411158, "0806701": 51945}),),
+    "2020-01": ((_DOLLARS, {"0806501": 428042, "0806701": 53218}),),
+    "2021-01": (
+        # Indiana: from Monroe to Parke each row prints the dollars of the row above it. Monroe
+        # prints Miami's 856,754 to the dollar. Perry, next, prints 375,181, which would fit
+        # Parke's or its own, and is kept.
+        (_DOLLARS, {
+            "1810501": 856754, "1810701": 1820085, "1810901": 711383, "1811101": 1245066, "1811301": 299366,
+            "1811501": 548924, "1811701": 71721, "1811901": 464574, "1812101": 434182,
+        }),
+        # New Mexico: from San Juan to Taos each row prints the people and households of the row
+        # below it, while the dollars are its own. Other rows of the state are erratic this month
+        # (Bernalillo, Dona Ana, Eddy, Roosevelt, Sandoval, Torrance, Valencia) and fit no pattern
+        # that says whose figures they are; they are kept as printed.
+        (_PERSONS + _HOUSEHOLDS, {
+            "3504501": 9493, "3504701": 16144, "3504901": 4237, "3505101": 5209, "3505301": 7157, "3505501": 5737,
+        }),
+    ),
+    "2023-07": (
+        # Hawaii: the part not on public assistance is blank, and the printed total is the other
+        # part alone, 14 percent of the state's count (21,827 people against 157,000).
+        (("persons", "households"), {
+            "1500101": 5538, "1500306": 13564, "1500701": 857, "1500901": 1868,
+        }),
+        # Tennessee: twenty rows print 27 to 32 percent of the state's own count of people, and as
+        # little of its households and dollars. The other 75 print the state's count.
+        (MEASURES, {
+            "4700501": 830, "4702101": 937, "4703901": 456, "4704301": 1448, "4705501": 1056, "4707101": 1234,
+            "4707701": 1231, "4707901": 1435, "4708101": 974, "4708301": 349, "4708501": 566, "4709901": 1611,
+            "4710101": 554, "4711701": 982, "4711901": 2181, "4712501": 6580, "4713501": 373, "4714701": 1793,
+            "4716101": 431, "4718101": 558,
+        }),
+        # Texas: the last 34 rows, Taylor to Zavala, print 11 to 32 percent of the state's own count.
+        # Tarrant, just before them, is cut too: 0.89 of the state's count, 8 percent under its own
+        # usual ratio, where no other large county strays 1 percent under.
+        (MEASURES, {
+            "4843904": 182828, "4844101": 3011, "4844301": 6, "4844501": 339, "4844701": 20, "4844901": 1160,
+            "4845102": 2204, "4845303": 15736, "4845501": 532, "4845701": 656, "4845901": 1713, "4846101": 77,
+            "4846301": 978, "4846501": 1503, "4846701": 1121, "4846901": 2612, "4847101": 1291, "4847301": 1143,
+            "4847501": 259, "4847701": 641, "4847903": 11384, "4848101": 1095, "4848301": 65, "4848502": 3038,
+            "4848701": 292, "4848901": 841, "4849101": 5180, "4849301": 721, "4849501": 163, "4849701": 888,
+            "4849901": 1125, "4850101": 129, "4850301": 312, "4850501": 608, "4850701": 547,
+        }),
+    ),
+    # Arizona: the dollars alone are out of step, in the order of July 2025 (RELABELED_ROWS). DES's
+    # bulletin has Maricopa at $91.2 million; FNA prints $90.7 million on Mohave's row.
+    "2024-01": ((_DOLLARS, {
+            "0400901": 138172, "0401101": 1029072, "0401301": 579992, "0401501": 90693647, "0401701": 6174755,
+            "0401901": 5197099, "0402101": 26932162, "0402301": 10883034, "0402501": 1872897, "0402701": 3806148,
+            "0402901": 8138731,
+    }),),
+    # Kansas: McPherson, Marion, and Marshall print one another's dollars, in alphabetical order.
+    "2024-07": ((_DOLLARS, {
+            "2011301": 92306, "2011501": 70147, "2011701": 192287,
+    }),),
+    # The same three, the other way around, in the households not on public assistance and so in
+    # the total: Marion prints 502 where the state counts 265.
+    "2025-01": ((("households_non_pa", "households"), {
+            "2011301": 322, "2011501": 502, "2011701": 275,
+    }),),
+    # Michigan: Cass prints 4,463 people where the state counts 6,018, and Kalkaska 5,628 where it
+    # counts 2,436. The households, and the people on public assistance, are in line.
+    "2025-07": ((("persons_non_pa", "persons"), {
+            "2602701": 4463, "2607901": 5628,
+    }),),
+}
+
+
+def _pin(measures: tuple[str, ...]) -> str:
+    """The measure whose printed figure DEFECT_CELLS gives for a group."""
+    return next(m for m in ("persons", "households", "benefits_usd") if m in measures)
+
+
+def named_defects() -> dict[tuple[str, str], frozenset[str]]:
+    """(month, code) -> the measures RELABELED_ROWS and DEFECT_CELLS null there."""
+    out = {(month, code): frozenset(MEASURES) for month, rows in RELABELED_ROWS.items() for code in rows}
+    for month, groups in DEFECT_CELLS.items():
+        for measures, printed in groups:
+            for code in printed:
+                out[month, code] = out.get((month, code), frozenset()) | frozenset(measures)
+    return out
+
 
 class ParseError(ValueError):
     pass
@@ -313,8 +410,9 @@ def _sheet_rows(data: bytes) -> tuple[str, list[tuple]]:
     return populated[0]
 
 
-def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: frozenset[str]) -> list[FnsCountyRow]:
-    """Parse one member workbook. `county_fips` is the set of five-digit Census county codes."""
+def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: frozenset[str], as_printed: bool = False) -> list[FnsCountyRow]:
+    """Parse one member workbook. `county_fips` is the set of five-digit Census county codes.
+    `as_printed` keeps the figures RELABELED_ROWS and DEFECT_CELLS null."""
     sheet, table = _sheet_rows(data)
     if len(table) < 5:
         raise ParseError(f"{sheet}: only {len(table)} rows")
@@ -333,6 +431,7 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
         raise ParseError(f"{sheet}: header row 4 moved or changed: {header}")
 
     relabeled = RELABELED_ROWS.get(month, {})
+    defects = DEFECT_CELLS.get(month, ())
     rows: list[FnsCountyRow] = []
     sums = dict.fromkeys(MEASURES, 0)
     summary: tuple | None = None
@@ -386,7 +485,16 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             printed, _ = relabeled[fns_code]
             if values["persons"][0] != printed:
                 raise ParseError(f"{sheet} row {i}: {fns_code} persons {values['persons'][0]}, RELABELED_ROWS names {printed} for {month}")
-            values = {measure: (None, (DEFECT_FLAG,)) for measure in MEASURES}
+            if not as_printed:
+                values = {measure: (None, (DEFECT_FLAG,)) for measure in MEASURES}
+        for measures, printed_at in defects:
+            if fns_code not in printed_at:
+                continue
+            pin = _pin(measures)
+            if values[pin][0] != printed_at[fns_code]:
+                raise ParseError(f"{sheet} row {i}: {fns_code} {pin} {values[pin][0]}, DEFECT_CELLS names {printed_at[fns_code]} for {month}")
+            if not as_printed:
+                values |= {measure: (None, (DEFECT_FLAG,)) for measure in measures}
         for measure in MEASURES:
             value, flags = values[measure]
             if measure in _COMPONENTS and value is not None:
@@ -411,9 +519,10 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             )
     if summary is None:
         raise ParseError(f"{sheet}: no {_SUMMARY!r} row")
-    missing = sorted(set(relabeled) - {code for code, _ in seen})
-    if missing:
-        raise ParseError(f"{sheet}: RELABELED_ROWS names {missing} for {month}, not in the sheet")
+    for table, codes in (("RELABELED_ROWS", set(relabeled)), ("DEFECT_CELLS", {code for _, printed_at in defects for code in printed_at})):
+        missing = sorted(codes - {code for code, _ in seen})
+        if missing:
+            raise ParseError(f"{sheet}: {table} names {missing} for {month}, not in the sheet")
     for measure, j in zip(MEASURES, _VALUE_COLS):
         total, _ = _value(summary[j], f"{sheet} {_SUMMARY} {measure}")
         if total != sums[measure]:
@@ -448,13 +557,13 @@ def census_county_fips(county_codes_path: Path | None = None) -> frozenset[str]:
 
 
 def parse_zip(
-    zip_path: Path, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, min_month: str = "2015-01"
+    zip_path: Path, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, min_month: str = "2015-01", as_printed: bool = False
 ) -> list[FnsCountyRow]:
     counties = census_county_fips(county_codes_path)
     rows: list[FnsCountyRow] = []
     for name, month, data in iter_members(zip_path, min_month=min_month):
         try:
-            parsed = parse_workbook(data, vintage=vintage, raw_sha256=raw_sha256, county_fips=counties)
+            parsed = parse_workbook(data, vintage=vintage, raw_sha256=raw_sha256, county_fips=counties, as_printed=as_printed)
         except ParseError as e:
             raise ParseError(f"{name}: {e}") from e
         bad = {r.month for r in parsed} - {month}

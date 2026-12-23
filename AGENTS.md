@@ -59,6 +59,8 @@ uv run python scripts/compare_fns_county.py [st ...]   # each state's county cou
 uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/, and on a full run the home page's national map (us.json, us-places.json); needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
 uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends and parse fns-county for FNA's county counts) the page's JSON (docs/site/data.md): national, dictionary, states/<st>, units/<st>/<unit>, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
+uv run snap-panel validate fns-county   # FNA's county file as printed: its sums by state against FNA's state file, and a search for rows that print one another's figures; run it when `parse fns-county` reads a new file, and look at each row it lists before naming it; needs parse fns; writes nothing
+uv run snap-panel validate fns-vintages 2026-12-03 2026-12-22   # what FNA changed between two archived copies of its state file, by fetch date; writes nothing
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
 
@@ -415,7 +417,11 @@ and closures.
   corrected (Virginia's January 2026) moves to `CORRECTED_REPEATS`.
 - FNA's bi-annual county file prints some rows with another county's values
   (Arizona July 2025 among them); `parse/fns_county_biannual.py`
-  `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
+  `RELABELED_ROWS` names the 56 and nulls them with `source_defect`. `DEFECT_CELLS`
+  nulls the other cells shown to be wrong, by measure: counts cut short, a total
+  missing a part, and another row's figure in some measures only (decided
+  2026-12-23, issue #3). A figure is named there when the state's own count or a
+  pattern of the rows shows it wrong; one that is only odd is kept.
 - A parser may emit the state's own statewide row as `<source_id>:state`
   with `county_fips` null and the flag `state_total`. It exists so the
   county sum can be checked against the state's figure, and reconciliation

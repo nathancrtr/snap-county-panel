@@ -516,9 +516,6 @@ mi:
     about: "2025-07"
     notes:
       "mi:26065": "FNA's figure includes 1,927 people FNA lists on a separate line, whom the state's county table does not show."
-    not_compared:
-      "mi:26079": "FNA's July 2025 count for Kalkaska County appears to be an error: it implies four people per household, about twice the usual number."
-      "mi:26027": "FNA's July 2025 count for Cass County appears to be an error: its people per household fell by a third in six months."
   ratio_leads: true
   source: "83 counties and one row, x-Unassigned, for cases with no county, from the Department of Health and Human Services' monthly Green Book."
   subtitle: "83 counties, plus cases with no county, from the Department of Health and Human Services' monthly Green Book."
