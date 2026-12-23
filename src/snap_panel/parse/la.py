@@ -117,6 +117,15 @@ the months beside it, and it is null too. June 2025's leaves out about 50 of
 36,817 and is kept. An all-zero parish row not named raises, and so does a named
 row, slipped or zero, that prints anything else.
 
+Three parishes' people and households are in doubt in every month (SHORT_PARISHES;
+decided 2026-12-22). Cameron, East Feliciana and St. Helena print $302 to $557 of
+benefits for each recipient, and no other parish passes $219 in any month to
+November 2026. FNA's county file has the same dollars for the three and far more
+people (docs/sources/la.md, section 12), so it is the people that look short. The
+counts are kept as printed with `doubtful_value`; the dollars are not in doubt. The
+report's own dollars say which rows these are, so no month is named: the parse stops
+if a named parish falls to DOUBT_ABOVE dollars a person or another rises above it.
+
 SNAP moved from the Department of Children and Family Services (DCFS) to the
 Louisiana Department of Health (LDH) on October 1, 2025. The move left the
 count unchanged, so no row carries `series_break`: DCFS's site went on
@@ -305,6 +314,13 @@ ZERO_ROWS = {
     "2025-06": ("East Feliciana",),
 }
 ZERO_ROWS_NULL_STATE = ("2024-11",)  # the months whose STATE TOTALS the zero rows leave far short
+
+# The parishes whose people and households are far too few for their benefit dollars, in every
+# month held, and the dollars a person that tell them from the rest: the three print $302 or
+# more, the other 61 $219 or less (docs/sources/la.md, section 12).
+DOUBT_FLAG = "doubtful_value"
+SHORT_PARISHES = ("Cameron", "East Feliciana", "St. Helena")
+DOUBT_ABOVE = 260
 
 _MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{4})$", re.I)
 _CLOSURE_MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") Report - Closures Effective (" + "|".join(MONTHS) + r") (\d{4})$", re.I)
@@ -755,12 +771,26 @@ def defect_cells(kind: str, t: MonthTable) -> dict[tuple[str, str], tuple[str, .
     return out
 
 
+def check_short_parishes(t: MonthTable, defects: dict[tuple[str, str], tuple[str, ...]]) -> None:
+    """The parishes paying more than DOUBT_ABOVE dollars a recipient are SHORT_PARISHES. A parish
+    whose dollars are another's that month (`defects`) is not tested."""
+    for name, row in t.parishes.items():
+        v = _printed("part_reg", row)
+        if (name, "benefits_usd") in defects or (v["benefits_usd"] > DOUBT_ABOVE * v["persons"]) == (name in SHORT_PARISHES):
+            continue
+        raise ParseError(f"part_reg {t.month} {name}: ${v['benefits_usd']:,} for {v['persons']:,} recipients is "
+                         f"{'not ' if name in SHORT_PARISHES else ''}over ${DOUBT_ABOVE} each, and SHORT_PARISHES says otherwise; "
+                         "see whether its count of people is still in doubt and correct the entry (docs/sources/la.md, section 12)")
+
+
 def table_rows(kind: str, tables: dict[str, MonthTable], src: ReportFile) -> list[StateRow]:
     """One parish report's tables -> rows, the cells `defect_cells` names null."""
     spec = SPECS[kind]
     rows: list[StateRow] = []
     for month, t in sorted(tables.items()):
         defects = defect_cells(kind, t)
+        if kind == "part_reg":
+            check_short_parishes(t, defects)
         units = [(BY_PRINTED[p.printed].unit_id, p.county_fips, p.printed, p.printed, t.parishes[p.printed], []) for p in PARISHES]
         units.append((OTHER_UNIT_ID, None, t.others_total.label, OTHERS, t.others_total, []))
         units.append((STATE_UNIT_ID, None, STATE_LABEL, STATE_LABEL, t.state, ["state_total"]))
@@ -782,6 +812,8 @@ def table_rows(kind: str, tables: dict[str, MonthTable], src: ReportFile) -> lis
                         if value % 100:
                             flags.append("cents_rounded")
                         value = _dollars(value)
+                    if key in SHORT_PARISHES and measure.startswith(("persons", "households")):
+                        flags.append(DOUBT_FLAG)
                 rows.append(_row(src, unit_id, fips, name, month, measure, value, flags))
     return rows
 

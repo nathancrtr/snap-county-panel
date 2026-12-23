@@ -297,7 +297,9 @@ state's applications and closures (*Decision (2026-12-21)*).
 - `source_defect` is for a figure shown to be wrong, which is null. A figure
   that other published figures contradict, with nothing published to say what
   the right one is, is kept as printed with `doubtful_value`; the parser names
-  a printed figure for each such month and stops when the source prints another. Its changes still
+  a printed figure for each such month and stops when the source prints another. Where the figures are
+  in doubt in every month, the parser names the rows and tests them each month against the source's own
+  figures instead (Louisiana's three parishes, `parse/la.py` `SHORT_PARISHES`). Its changes still
   print, since it is not in `periods.BAD_END_FLAGS` (decided 2026-12-22).
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.

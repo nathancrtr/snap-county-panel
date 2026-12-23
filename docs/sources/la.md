@@ -25,6 +25,10 @@ applications, certifications and rejections, from Ouachita on, have the same sli
 in November 2024 and East Feliciana in June 2025 print zero applications. November 2024's
 statewide applications leave the eight out, so they are null too.
 
+The people and households of Cameron, East Feliciana and St. Helena look too low in every month and
+carry `doubtful_value` (decided 2026-12-22; section 12): the report's benefits come to more than $300
+for each person there and less than $220 elsewhere, and FNA has the same dollars for far more people.
+
 The program moved from DCFS to the Louisiana Department of Health on October 1, 2025, and
 the published series did not change with it, so October 2025 is not a `series_break`
 (decided 2026-12-01, issue #15; it was one from 2026-10-12 until then, and every later row
@@ -520,6 +524,18 @@ another parish as zero in every column, the parse stops.
 in every parish. Recipients in Cameron are 0.43 to 0.51 of FNA's, in East Feliciana 0.59 to 0.60
 and in St. Helena 0.59 to 0.60, and households are as low; no other parish is more than 10 percent
 from the median in all three months. In July 2025 East Feliciana has 1,420 recipients here and
-2,427 in FNA's file, with $438,835 in both. The two files may count these parishes' cases under
-different parishes; the reason is not known. The figures are kept as printed, with no flag. A share
-of population for these three parishes is low beside one computed from FNA's file.
+2,427 in FNA's file, with $438,835 in both.
+
+The report's own dollars say the same without FNA (checked 2026-12-22, July 2024 to November 2026).
+Benefits for each recipient are $367 to $557 in Cameron, $302 to $337 in East Feliciana and $305 to
+$341 in St. Helena, and $159 to $219 in the other 61 parishes. On FNA's count of people the three
+are $182, $181 and $188 in July 2025. Benefits for each household are high in the same way ($549 to
+$1,037, against $293 to $443), and household size is ordinary, so households are short with people.
+The state's total is within 1 percent of FNA's that month, so the people may be counted in other
+parishes; which ones is not known, nor why.
+
+The three parishes' people, children, adults and households are therefore kept as printed with
+`doubtful_value` in every month, and their dollars are not in doubt (decided 2026-12-22). The parser
+names the parishes (`SHORT_PARISHES`) and no month: it stops if one of them falls to $260 a
+recipient, or another parish rises above it. St. Helena's February 2026 dollars are another row's,
+so that month is flagged and not tested. A share of population for the three is low too.
