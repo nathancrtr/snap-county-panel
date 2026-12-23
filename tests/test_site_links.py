@@ -1,7 +1,7 @@
 """Where the page's links to files of the checkout go (site/links.js), run under Node, since
 the module is the browser's. The expected addresses are written by hand, and each escaped
 path is read back with the standard library, so a test passes only when the address names
-the file as stored (docs/site/design.md, *Links out of the page*)."""
+the file as stored (docs/site/data.md, *Links out of the site*)."""
 
 import json
 import re

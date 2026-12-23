@@ -280,7 +280,7 @@ main checkout's build current) and `data/site/manifest.json`'s `links` name
 the code repository at HEAD and the archive at the commit HEAD pins. In the copy of
 the manifest it uploads it sets `links.deployed`, so the page links source
 files and the methods to GitHub and asks for no local copy
-(`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the
+(`docs/site/data.md`, *Links out of the site*). An upload also refuses unless it names the
 Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
 login that can see other accounts never has wrangler pick one. The preview is at
 `preview-snap-county-panel.<account>.workers.dev`, open to anyone who has the

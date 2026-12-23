@@ -565,7 +565,7 @@ function mapSection(s, bm, geo, carry, jump) {
 /**
  * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
  * `pages.shade`), as a color, a fall in purple and a rise in gold from the
- * pale end at no change (docs/site/design.md, *Encodings*). No arithmetic on the change is done here.
+ * pale end at no change (docs/site/design.md, *Charts, maps, and tables*). No arithmetic on the change is done here.
  */
 function shadeColor(t) {
   // Interpolated in RGB, d3's default.

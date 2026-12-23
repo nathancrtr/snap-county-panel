@@ -1,7 +1,7 @@
 # One sentence per panel state for the page's headline block: why the state's
 # own count and FNA's differ where they do, in the words of AGENTS.md's
 # reconciliation decisions and docs/sources/<st>.md. Editorial content the
-# data contract carries (docs/site/design.md, *Data contract*); `site data`
+# data contract carries (docs/site/data.md); `site data`
 # builds the state's pages and notes from it and refuses a panel state with
 # no entry. Keys are source ids. Dates are when the sentence was last checked
 # against the source note.
@@ -27,7 +27,7 @@
 # named month. tests/test_site_data.py lints this cheaply.
 #
 # The fields below are for the restructured pages (docs/site/design.md,
-# *Decisions (2026-12-03)*), which the page prints. Where `source_words`,
+# *What the pages say*), which the page prints. Where `source_words`,
 # `ratio_words` or `series_words` replaces `source`, `ratio` or `series`, the
 # page prints the new words and `site data` writes the old sentence to no
 # file; the old one stays here as the source of the new one's figures. Their words

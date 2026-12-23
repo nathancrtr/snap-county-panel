@@ -1,4 +1,4 @@
-"""The page's words (docs/site/design.md, *Decisions (2026-12-03)*, decision 5):
+"""The page's words (docs/site/design.md, *What the pages say*):
 how a number, a month and a flag are said, in one place, so every sentence
 `site data` builds says them the same way and pytest can read them.
 

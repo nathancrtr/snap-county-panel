@@ -57,7 +57,7 @@ uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
 uv run python scripts/compare_fns_county.py [st ...]   # each state's county counts against FNA's January and July county file (needs parse fns-county and build); prints the counties persistently more than 10 percent off; writes nothing
 uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/, and on a full run the home page's national map (us.json, us-places.json); needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
-uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/data.md): national, dictionary, states/<st>, units/<st>/<unit>, search, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
@@ -136,9 +136,7 @@ geo` and `site data` (`docs/BUILD.md` has the list; `site data` refuses
 without the waiver table). Nothing under `data/interim`, `data/panel` or
 `data/site` is committed.
 
-The public page is designed in `docs/site/design.md` (2026-12-03 and
-2026-12-04, over the 2026-10-23 design): counts first, each with its month and two changes;
-a home page that finds a place and says which states, places and months the
+The public page is designed in `docs/site/design.md`: a home page that finds a place and says which states, places and months the
 panel has (rebuilt 2026-12-22); a page for each of
 34 of the panel's 35 states (Georgia, households only, has none yet), for
 each of their counties, regions and offices, and for Louisiana's,
@@ -151,9 +149,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 serves a checkout as the deploy does, and open `http://127.0.0.1:8765/` to
 read it. Each page has a path (`/state/oh/`, decided 2026-12-18), and
 `site data` writes every page but the report form as HTML that needs no
-script: the home, state and notes pages (`docs/site/design.md`, *Decisions
-(2026-12-18)*), and from 2026-12-21 each county's or office's page and each
-state's applications and closures (*Decision (2026-12-21)*).
+script, from 2026-12-18 for the home, state and notes pages and from
+2026-12-21 for each county's or office's page and each state's applications
+and closures.
 
 ## Decisions (2026-10-02)
 
@@ -473,4 +471,7 @@ state's applications and closures (*Decision (2026-12-21)*).
 
 ## Public pages
 
-The browsing site follows `docs/site/design.md`; its settled decisions stand.
+The browsing site follows `docs/site/design.md`: who it is for, what each page does, and the rules
+every page keeps. Read it before changing a page. It is kept short on purpose (cut from 19,000 words on
+2026-12-22): edit a rule in place when a decision changes it, add no dated section, and leave the
+history to git. `docs/site/data.md` describes the files the pages read.

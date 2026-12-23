@@ -1,6 +1,5 @@
-"""What the restructured pages show (docs/site/design.md, *Decisions
-(2026-12-03)* and the `page`, `flows`, `home` and `notes.json` entries of
-*Data contract*): every count, change and sentence of the state page, the
+"""What the restructured pages show (docs/site/design.md, and
+the `page`, `flows`, `home` and `notes.json` entries of docs/site/data.md): every count, change and sentence of the state page, the
 county page, the home page's table, the notes page and the page of
 applications and closures. `site/data.py` calls this with the series and
 unit rows it has just built, so a count is summed in one place and said
@@ -2011,7 +2010,7 @@ PANEL_LABEL = {
     "timely_expedited_share_pct": "Expedited on time, share", "timely_not_expedited_share_pct": "Other on time, share",
 }
 # The flags a panel's chart marks over the months that carry them, each with the label above
-# the plot: months drawn as printed that the source itself qualifies (design.md, *Louisiana*).
+# the plot: months drawn as printed that the source itself qualifies (design.md, *Built, not yet ruled on*).
 PANEL_MARKS = {"effective_month_disputed": "Published two ways", "redets_extended_storm": "Renewals extended"}
 NOT_DRAWN_ORDER = ("partial_month", "source_defect", "before_series_break", "suppressed")
 

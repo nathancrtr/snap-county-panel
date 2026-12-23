@@ -1,5 +1,5 @@
 """The restructured pages' data (site/pages.py, site/words.py; docs/site/design.md,
-*Decisions (2026-12-03)*): the rules on rows built by hand, then a synthetic panel of
+*What the pages say*): the rules on rows built by hand, then a synthetic panel of
 four states whose expected values are worked in the comments, then the hand-written
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 

@@ -1,5 +1,5 @@
-"""The mechanism panels' data (site/mechanism.py; docs/site/design.md, *Mechanism
-panels (v1.1)*): the rules on small made-up cells, then the real panel's
+"""The mechanism panels' data (site/mechanism.py; docs/site/design.md, *Applications
+and closures*): the rules on small made-up cells, then the real panel's
 Louisiana, California and North Carolina blocks against figures read off the
 sources."""
 

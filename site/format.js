@@ -1,5 +1,5 @@
 // Formatting only. Every number and sentence the page prints is a field of a file under
-// data/site/ (docs/site/design.md, *Data contract*); these functions turn a value into
+// data/site/ (docs/site/data.md); these functions turn a value into
 // text, rounding for display and nothing more.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 

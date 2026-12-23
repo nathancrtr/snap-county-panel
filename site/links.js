@@ -1,5 +1,5 @@
-// Where the page's links to files of the checkout go (docs/site/design.md, *Links out of the
-// page*): an archived source file (data/raw/...) and docs/methods.md. The same site/ is served
+// Where the page's links to files of the checkout go (docs/site/data.md, *Links out of the
+// site*): an archived source file (data/raw/...) and docs/methods.md. The same site/ is served
 // from a checkout (scripts/serve.py: site/ at the root, and the checkout's data/ and docs/ at
 // their own paths) and from the deploy, which serves site/ at its root and data/site/ beside it,
 // and nothing else of the checkout. The deploy says so in the copy of manifest.json it uploads

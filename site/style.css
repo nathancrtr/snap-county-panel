@@ -1,4 +1,4 @@
-/* Tokens (docs/site/design.md, *Encodings*): blue is always the state's own count and
+/* Tokens (docs/site/design.md, *Charts, maps, and tables*): blue is always the state's own count and
    orange always FNA's, in both themes. A change is one encoding across the site: a fall in
    purple, from --seq-lo at no change to --seq-hi, on a state's map, and a rise in gold, from the same pale end to --rise-hi. */
 
