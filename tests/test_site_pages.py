@@ -1843,7 +1843,7 @@ def test_the_table_of_rows_carries_each_rows_count_changes_and_what_it_is(site):
     # A row that covers two counties says which; Arkansas has one county and one such row.
     yd = site["states/yd.json"]["page"]
     assert {r["source_unit_id"]: r["label"] for r in yd["rows"]} == {"yd:001": None, "yd:pair": "covers Zeta County and Eta County"}
-    assert yd["places_text"] == "1 county and 1 combined row"
+    assert yd["places_text"] == "1 county and 1 group of counties"
 
 
 def test_the_line_under_a_states_name_is_short_and_a_rows_page_names_its_source():
@@ -3239,7 +3239,8 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     # The line under a state's name is 30 words at most and says nothing of a map; six states' is
     # shorter than their source sentence, which the notes keep.
     assert all(len(p["subtitle"].split()) <= 30 and "map" not in p["subtitle"] for p in states.values())
-    assert sorted(st for st, p in states.items() if p["subtitle"] != p["source_sentence"]) == ["ct", "fl", "il", "mn", "va", "wi"]
+    # What a state's page says is counted calls nothing a row; the notes keep the source sentence.
+    assert not [st for st, p in states.items() if re.search(r"\b(rows?|series|units?)\b", f"{p['subtitle']} {p['places_text']}")]
     assert states["fl"]["subtitle"] == "67 counties, from the Department of Children and Families' monthly caseload workbook."
     assert states["wi"]["subtitle"] == "72 counties and eight tribes, from the Department of Health Services' FoodShare workbooks."
     fl = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "fl")
@@ -3586,7 +3587,7 @@ def test_the_states_of_one_file_say_so_once_and_the_headings_count_their_tables(
             assert all([states[st]["files"][i]["path"] for i in r["files"]] == listed for r in bm["months"] if r["state_value"] is not None), (st, measure)
     # The heading over a state's places counts them, and what is counted apart is under its own.
     got = {st: states[st]["screen"]["table"]["heading"] for st in ("al", "az", "il", "mn", "wi", "tx", "md")}
-    assert got == {"al": "67 counties", "az": "15 counties", "il": "54 offices", "mn": "82 counties and 2 combined rows",
+    assert got == {"al": "67 counties", "az": "15 counties", "il": "54 offices", "mn": "82 counties and 2 groups of counties",
                    "wi": "72 counties", "tx": "254 counties", "md": "23 counties and Baltimore City"}
     for st, page in states.items():
         said = [int(n) for n in re.findall(r"\d+", page["screen"]["table"]["heading"])]

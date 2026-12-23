@@ -545,7 +545,7 @@ function buildState(ctx, { s, geo, manifest }, main) {
       showPick();
     }),
     h("figcaption", {}, h("p", {}, x.map.title),
-      h("div", { class: "steps", role: "group", "aria-label": x.map.title }, x.map.steps.map((k, i) => {
+      h("div", { class: "map-key", role: "group", "aria-label": x.map.title }, x.map.steps.map((k, i) => {
         const inside = [h("i", { class: `step-${i}` }), h("span", {}, k.label), h("small", {}, k.text)];
         if (!k.count) return h("div", {}, inside);
         steps[i] = h("button", { type: "button", "aria-pressed": "false", onclick: () => choose(i) }, inside);
@@ -604,12 +604,12 @@ function buildState(ctx, { s, geo, manifest }, main) {
       said(check.sentence), said(check.short), check.statewide ? h("p", {}, check.statewide) : null,
       counties ? h("p", {}, linkedFigures(counties)) : null,
       h("dl", { class: "check-detail" },
-        h("dt", {}, "What is counted"), h("dd", {}, page.source_sentence),
+        h("dt", {}, "What is counted"), h("dd", {}, page.subtitle),
         x.files.length ? [h("dt", {}, x.files.length > 1 ? "Source files" : "Source file"), h("dd", {}, x.files.length > 3
           ? [`${x.files.length} files for ${fmtMonth(hm)}. ${x.archived.text}.`]
           : x.files.map((f) => h("div", {}, file(f), `. ${x.archived.text}.`, f.sha256 ? h("code", {}, `SHA-256 ${f.sha256}`) : null)))] : null,
         h("dt", {}, "More detail"), h("dd", {}, h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)))),
-    useBox(manifest, [downloadLink(table, rowsCsv, `${cap(many)}, ${fmtMonth(hm)} (CSV)`), " · ", downloadLink(monthsTable, `snap-${st}-months.csv`, "Every month (CSV)"),
+    useBox(manifest, [downloadLink(table, rowsCsv, `${cap(many)}, ${fmtMonth(hm)} (CSV)`, true), " · ", downloadLink(monthsTable, `snap-${st}-months.csv`, "Every month (CSV)"),
       " · ", h("a", { href: `${DATA}states/${st}.json`, download: `snap-${st}.json` }, `All of ${s.name}'s page data (JSON)`)]));
   return s.name;
 }
@@ -637,6 +637,9 @@ function monthsSection(s, ui) {
   // the CSV keeps the path on every row, and every note the page says once (`notes_csv`).
   const once = first.files_once;
   const others = page.measures.filter((m) => m.key !== page.opens_on).map((m) => ({ ...m, at: new Map(page.by_measure[m.key].months.map((r) => [r.month, r])) }));
+  // The CSV holds every measure, so a note another measure's month has and this one's lacks is in it, with whose it is.
+  const saidOf = (r) => r?.notes_csv ?? r?.notes ?? [];
+  const notesCsv = (r) => [...saidOf(r), ...others.flatMap((m) => saidOf(m.at.get(r.month)).filter((n) => !saidOf(r).includes(n)).map((n) => `${m.label}: ${n}`))];
   // `months_later` names the months FNA has and the archive does not, so they are no rows of dashes.
   const rows = first.months.filter((r) => !(x.months_later && r.month > first.headline.month && r.state_value == null));
   const columns = [
@@ -646,7 +649,7 @@ function monthsSection(s, ui) {
       cell: (r) => fmtInt(m.at.get(r.month)?.state_value), csv: (r) => m.at.get(r.month)?.state_value ?? "" })),
     withFna ? { label: "Federal count (FNA)", num: true, cell: (r) => fmtInt(r.fns_value), csv: (r) => r.fns_value ?? "" } : null,
     withFna ? { label: "Difference", num: true, cell: (r) => fmtPct(r.difference_pct), csv: (r) => r.difference_pct ?? "" } : null,
-    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => (r.notes_csv ?? r.notes).join("; ") },
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => notesCsv(r).join("; ") },
     { label: "Source file", cls: "wide-only", tdCls: "file", csvOnly: Boolean(once), cell: (r) => fileCell(filesOf(r)), csv: (r) => filesOf(r).map((f) => f.path).join("; ") },
   ].filter(Boolean);
   ui.months ??= {};

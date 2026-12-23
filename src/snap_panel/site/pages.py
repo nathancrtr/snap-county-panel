@@ -534,7 +534,7 @@ def row_words(notes: dict) -> dict[str, str]:
 
 def places_text(places: int, single: int, words: dict[str, str], cities: list[str] | tuple[str, ...] = ()) -> str:
     """How many places a state has, in its own word: "67 counties", "54 offices", "83
-    counties and 2 combined rows" where some rows of a state of counties cover several, and
+    counties and 2 groups of counties" where some rows of a state of counties cover several, and
     "23 counties and Baltimore City" where some of its rows are independent cities."""
     if words != DEFAULT_ROWS:
         return f"{places:,} {words['one'] if places == 1 else words['many']}"
@@ -542,7 +542,7 @@ def places_text(places: int, single: int, words: dict[str, str], cities: list[st
     parts = [f"{counties:,} {'county' if counties == 1 else 'counties'}", *cities]
     multi = places - single
     if multi:
-        parts.append(f"{multi:,} combined row{'s' if multi != 1 else ''}")
+        parts.append(f"{multi:,} group{'s' if multi != 1 else ''} of counties")
     return words_list(parts)
 
 

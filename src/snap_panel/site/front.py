@@ -411,6 +411,8 @@ def state_main(s: dict, manifest: dict) -> str:
         out.append(_table([(apart["heading"], False), *head[1:]],
                           [cells(r, apart["rows"][r["source_unit_id"]]) for r in rows if r["source_unit_id"] in apart["rows"]], label=apart["heading"], first="name"))
     out += [small(table["note"]), "</section>"]
+    if first["break_sentence"]:
+        out.append(f'<p class="chart-note">{_e(first["break_sentence"])}</p>')
     if s.get("flows"):
         out.append(f'<p class="chart-note"><a href="{_e(state_path(s["source_id"]))}flows/">{_e(s["flows"]["link"])}</a></p>')
 
@@ -434,7 +436,7 @@ def state_main(s: dict, manifest: dict) -> str:
         out.append(f'<p class="table-note under">{_naming_files(page["fna_source"], page["fna_files"], manifest)}</p>')
 
     c, files = x["check"], x["files"]
-    detail = [f'<dt>What is counted</dt><dd>{_e(page["source_sentence"])}</dd>']
+    detail = [f'<dt>What is counted</dt><dd>{_e(page["subtitle"])}</dd>']
     if len(files) > 3:
         detail.append(f'<dt>Source files</dt><dd>{len(files)} files for {_e(fmt_month(hm))}. {_e(x["archived"]["text"])}.</dd>')
     elif files:

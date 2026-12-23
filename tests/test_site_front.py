@@ -2,6 +2,7 @@
 its footer and its metadata written in, for whatever runs no script, at the home page, each
 state's page, the notes and each state's notes; and 404.html, the template with nothing in."""
 import json
+import re
 import shutil
 import subprocess
 from html.parser import HTMLParser
@@ -261,8 +262,8 @@ STATE = {
     "source_id": "oh", "name": "Ohio",
     "flows": {"link": "Applications and closures in Ohio"},
     "page": {
-        "subtitle": "88 counties, from the monthly caseload summary.",
-        "source_sentence": "88 counties, from the monthly caseload summary <b>.",
+        "subtitle": "88 counties, from the monthly caseload summary <b>.",
+        "source_sentence": "88 counties and a row, for the notes page alone.",
         "opens_on": "persons", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
         "measures": [{"key": "persons", "label": "People", "clause": None}, {"key": "households", "label": "Households", "clause": None}],
         "row_words": {"one": "county", "many": "counties"},
@@ -270,7 +271,7 @@ STATE = {
         "files": [{"path": OH_FILE["path"], "name": OH_FILE["name"]}],
         "fna_source": "FNA's counts in this table were read from snap.zip.", "fna_files": [{"path": "data/raw/fns/2026-11-13/snap.zip", "name": "snap.zip"}],
         "by_measure": {
-            "persons": {"headline": {"month": "2026-10"}, "rows": [u[1] for u in UNITS], "files_once": None,
+            "persons": {"headline": {"month": "2026-10"}, "rows": [u[1] for u in UNITS], "files_once": None, "break_sentence": "The count shifted <i> in May.",
                         "months_caption": "Difference is how far Ohio's count is from FNA's.", "months_note": None,
                         "months": [_oh_month("2026-11", None, 1_200_000), _oh_month("2026-10", 1_222_425, 1_250_000, ["Issued late"]), _oh_month("2026-09", 1_230_000, None)]},
             "households": {"headline": {"month": "2026-10"}, "rows": [{"source_unit_id": "oh:hamilton", "value": 41_207}],
@@ -358,6 +359,8 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
               # What the state counts apart, under a heading of its own and in words of its own.
               "Counted apart from any county People Households Share of residents Since Jul 2025 "
               "No Caseworker Assigned Cases with no caseworker 20 — — −2.3% No share is given where X.",
+              # What the script prints under its chart, which this copy has none of.
+              "No share is given where X. The count shifted <i> in May. Applications and closures in Ohio",
               # November is FNA's alone: said above the table, and no row of dashes in it.
               "Difference is how far Ohio's count is from FNA's. FNA has published November 2026 too. "
               "Month People Households Federal count (FNA) Difference Notes Source file October 2026 1,222,425 640,000 1,250,000 −2.2% Issued late PAMS October 2026.pdf",
@@ -370,7 +373,7 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
     # The citation is in the box, so the footer does not say it again.
     assert text.count("Carter, Nathan. 2026.") == 1 and "Cite as" not in text
     # A name is escaped, never markup.
-    for raw in ("Cuyahoga <b>", "Covers <i>", "summary <b>"):
+    for raw in ("Cuyahoga <b>", "Covers <i>", "shifted <i>", "summary <b>"):
         assert raw not in page, raw
     assert "Cuyahoga &lt;b&gt;" in page
     # Every link is a path with its trailing slash; a row's id percent-encoded; a file is on GitHub.
@@ -388,6 +391,7 @@ def test_a_states_page_leaves_out_what_the_state_has_none_of():
     x["check"].update(statewide=None, counties=None)
     s["flows"] = None
     del s["page"]["by_measure"]["households"]
+    first["break_sentence"] = None
     first["months"] = [{**m, "fns_value": None, "difference_pct": None} for m in first["months"][1:]]
     first["files_once"] = {"text": "Every month's counts in this table were read from PAMS October 2026.pdf.", "paths": [OH_FILE["path"]]}
     text, _, links = _read(front.state_page(TEMPLATE, s, MANIFEST_ARCHIVE, CFF))
@@ -712,3 +716,23 @@ def test_the_script_titles_a_page_and_its_sections_as_the_copy_does():
     for label in ("People", "Households", "Share of residents", "What is counted", "More detail"):
         assert f'"{label}"' in state and label in _read(front.state_page(TEMPLATE, STATE, MANIFEST, CFF))[0], label
     assert "const USE_DOWNLOADS = [" + ", ".join(f'["{f}", "{t}"]' for f, t in front.USE_DOWNLOADS) + "];" in app
+
+
+def test_the_state_pages_styles_are_its_own_and_not_the_home_pages():
+    # The map's key once took the class of the home page's three steps, and set their paragraphs in five narrow columns.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    state = app.split("function buildState", 1)[1].split("\nfunction ", 1)[0]
+    used = {c for names in re.findall(r'class: "([^"]+)"', state) for c in names.split()}
+    home = {c for names in re.findall(r'class="([^"]+)"', front.main_html(NATIONAL, MANIFEST, CFF)) for c in names.split()}
+    assert "map-key" in used and "steps" in home
+    assert used & home <= {"sec", "small-print", "table-note", "chart-note", "count-line", "wide-only", "name", "mark", "num"}, used & home
+    assert css.count("{") == css.count("}")
+
+
+def test_the_download_at_the_foot_of_a_states_page_is_every_place():
+    # It is far from the table, and would otherwise hold only what a step or a filter had left in it.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert re.search(r"useBox\(manifest, \[downloadLink\(table, rowsCsv, [^\n]*?\(CSV\)`, true\)", app)
+    table = (ROOT / "site" / "table.js").read_text(encoding="utf-8")
+    assert "const shown = whole ? [...rows, ...(apart?.rows ?? [])]" in table and "table.csv(whole)" in table

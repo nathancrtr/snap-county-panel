@@ -212,13 +212,15 @@ def _unshared(rows: list[dict], info: dict[str, dict], month: str) -> list[str]:
     return why
 
 
-def _table_note(places: list[dict], info: dict[str, dict], key: str | None, since: str, month: str, one: str, has_share: bool) -> str | None:
-    """What the dashes in the county table mean, where it has any."""
+def _table_note(places: list[dict], info: dict[str, dict], key: str | None, since: str, month: str, one: str, has_share: bool, apart: bool = False) -> str | None:
+    """What the dashes in the county table mean, where it has any. `apart`: something is listed as counted apart, and has no share."""
     said = []
     if has_share and (bare := [r for r in places if r["share_pct"] is None]):
         said.append(f"No share is given where {words_list(_unshared(bare, info, month), 'or')}.")
     if key and any(r[key] is None for r in places):
         said.append(f"No change is given where the {one} has no complete count for {month_name(since)} or {month_name(month)}, or the two cannot be compared.")
+    if has_share and apart:
+        said.append(f"What is counted apart has no share, because it covers no one {'county' if one == 'office' else one}.")
     return " ".join(said) or None
 
 
@@ -312,7 +314,7 @@ def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict],
             "caption": f"Counts are for {month_name(hm)}. Shares can be compared within {name}, but not with other states, which count differently.",
             "change": {"key": key, "from_month": since, "label": f"Since {month_name(since)[:3]} {since[:4]}"} if held[key] else None,
             "doubted": sorted(doubted), "apart": apart,
-            "note": _table_note(places, info, key if held[key] else None, since, hm, words["one"], any(r["share_pct"] is not None for r in places)),
+            "note": _table_note(places, info, key if held[key] else None, since, hm, words["one"], any(r["share_pct"] is not None for r in places), apart is not None),
         },
         "months_later": (f"FNA has published {month_list(later)} too, but no file in the archive has {name}'s counts by {words['one']} for "
                          f"{'that month' if len(later) == 1 else 'those months'}.") if later else None,

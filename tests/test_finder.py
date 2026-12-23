@@ -294,7 +294,7 @@ def test_the_ten_places_the_design_was_tried_on(real_site):
     lead, answers = said("Atlanta", "Georgia")
     assert "Fulton and DeKalb Counties" in lead and all("households" in a["text"] for a in answers)
     assert said("Honolulu", "Hawaii")[0] == "Honolulu is in Honolulu County, Hawaii. This count is for the whole county."
-    assert said("Minnesota", "Minnesota")[1][0]["note"] == "This site has counts for its 82 counties and 2 combined rows."
+    assert said("Minnesota", "Minnesota")[1][0]["note"] == "This site has counts for its 82 counties and 2 groups of counties."
     assert "Washington publishes county figures once a year." in said("Seattle", "Washington")[1][0]["text"]
 
 

@@ -147,7 +147,9 @@ def test_a_doubted_county_is_not_shaded_and_the_map_says_why():
 def test_the_tables_dashes_are_explained_and_no_column_is_all_dashes():
     got = _screens(ALL)
     # Each of Colorado's two offices shares a county, so none has a share and the column is not drawn.
-    assert all(got[f"states/{st}.json"]["table"]["note"] is None for st in ("ya", "yb", "ye"))
+    assert all(got[f"states/{st}.json"]["table"]["note"] is None for st in ("yb", "ye"))
+    # Alabama's one dash is of what it counts apart.
+    assert got["states/ya.json"]["table"]["note"] == "What is counted apart has no share, because it covers no one county."
     # Arizona's counts shifted between July 2025 and its latest month: no place has a change.
     assert got["states/yc.json"]["table"]["change"] is None
     assert got["states/yb.json"]["table"]["change"] == {"key": "change_july_pct", "label": "Since Jul 2025", "from_month": "2025-07"}
@@ -157,7 +159,8 @@ def test_the_tables_dashes_are_explained_and_no_column_is_all_dashes():
     notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None, "left_out": own}}
     s = _screens(inputs=_inputs(notes=notes, ya={**YA, "ya:003": (county, {**path, **{m: (path[m], ("unexplained_spike",)) for m in ("2025-07", "2024-10")}})}))["states/ya.json"]
     assert s["table"]["note"] == ("No share is given where another caseload holds many of its people. No change is given where the county has no "
-                                  "complete count for July 2025 or October 2025, or the two cannot be compared.")
+                                  "complete count for July 2025 or October 2025, or the two cannot be compared. What is counted apart has no share, because it "
+                                  "covers no one county.")
     assert s["map"]["unshaded"] == "Not shaded: another caseload holds many of its people."
 
 

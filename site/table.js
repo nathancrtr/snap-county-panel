@@ -69,7 +69,7 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
     wrap.replaceChildren(...[
       el("div", { class: "tbl" }, el("table", { "aria-labelledby": labelledBy ?? null, "aria-label": labelledBy ? null : label ?? null, "aria-describedby": describedBy ?? null },
         el("thead", {}, head), el("tbody", {}, shown.map(row)), rest)),
-      q && !total ? el("p", { class: "more muted" }, `No ${noun} match “${state.filter}”.`) : null,
+      q && !total ? el("p", { class: "more muted" }, chosen ? `None of these ${noun} match “${state.filter}”.` : `No ${noun} match “${state.filter}”.`) : null,
       long ? el("p", { class: "more" }, el("button", { type: "button", class: "linklike", "aria-expanded": String(!!state.open),
         onclick: () => { state.open = !state.open; draw(); } },
       state.open ? `Show the first ${limit}` : `Show all ${total} ${noun}`)) : null,
@@ -78,10 +78,10 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
   };
   draw();
   wrap.redraw = () => draw();
-  /** Every row the table holds under its filter and sort, as CSV. */
-  wrap.csv = () => {
+  /** Every row the table holds under its filter and sort, as CSV; with `whole`, every row it has, whatever is chosen. */
+  wrap.csv = (whole = false) => {
     const { shown: held, q, chosen } = visible();
-    const shown = apart && !q && !chosen ? [...held, ...apart.rows] : held;
+    const shown = whole ? [...rows, ...(apart?.rows ?? [])] : apart && !q && !chosen ? [...held, ...apart.rows] : held;
     const text = (c, r) => {
       if (c.csv) return c.csv(r);
       const v = c.cell(r);
@@ -93,7 +93,7 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
   return wrap;
 }
 
-/** "Download this table": the table's rows as a CSV file. */
-export function downloadLink(table, name, text = "Download this table") {
-  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(), "text/csv") }, text);
+/** "Download this table": the table's rows as a CSV file. `whole`: for a link away from its table, which says nothing of a filter. */
+export function downloadLink(table, name, text = "Download this table", whole = false) {
+  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(whole), "text/csv") }, text);
 }
