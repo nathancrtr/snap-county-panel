@@ -31,7 +31,7 @@
 # `ratio_words` or `series_words` replaces `source`, `ratio` or `series`, the
 # page prints the new words and `site data` writes the old sentence to no
 # file; the old one stays here as the source of the new one's figures. Their words
-# follow decision 5: no flag's code name, and never "unit", "jurisdiction",
+# follow *Words, not schema* there: no flag's code name, and never "unit", "jurisdiction",
 # "funding lapse" or "flagged". `site data` refuses a sentence that carries one.
 #
 # `rows`: the state's word for its rows, `one` and `many`, where it is not

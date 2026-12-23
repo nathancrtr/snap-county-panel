@@ -20,7 +20,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   read from `nc_mechanism`.
 - **Changes.** Every change in every file comes from `pages.change_or_reason`. Where one cannot be given it is
   null, and a reason in words is beside it. `dictionary.json` says where the reason is for a copy that
-  carries none.
+  carries none. The rows of a state's table carry none either: `rows_caption` gives the reason where no row
+  can print the change.
 - **Segments.** A count that shifts starts a new segment, and a change is from the base of its own segment.
   The headline is about the segment that holds the latest month. `baseline_is_2025_07` is false for a state
   whose latest segment does not start at July 2025.
@@ -32,7 +33,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
 - **Same inputs, same bytes.** Keys are sorted, floats have six places, and nothing carries a timestamp.
   `tests/test_site_data.py` rebuilds one state and compares it byte for byte, then changes one cell and checks
   that only the numbers it feeds move.
-- **A build of some states** (`--state`) replaces those states' files alone. Files marked *full build* below
+- **A build of some states** (`--state`) replaces those states' files, and rewrites `national.json` and
+  `dictionary.json`. Files marked *full build* below
   are written only when every state is.
 
 ## The files
@@ -58,8 +60,9 @@ table, the Census population, the fetch log, and the hand-written files beside t
   counties each office serves.
 - **`dictionary.json`**: a definition of every column, flag and measure. The build stops at a flag or measure
   with none.
-- **`manifest.json`** (*full build*): every file with its size and hash; what the build read (the panel's hash,
-  each source's fetch dates, FNA's as-of date); the downloads, citation and license; the states left out and
+- **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
+  its size and hash; what the build read (the panel's hash,
+  each source's fetch dates, FNA's as-of date); the citation and license; the states left out and
   why; and `links`, below.
 - **`known-issues.json`** (*full build*): read by no page since 2026-12-03.
 - **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`.
@@ -98,10 +101,12 @@ Each measure's block in a state's file has:
   `files`. `notes_csv` keeps the notes the page leaves out. `months_note` says once what is true of every
   month. `files_once` names the files where every month was read from the same ones;
 - `rows`: each row's count, changes and share at the headline month, and `shade` for the map;
-- `map`: the key, its ends and the words that describe it, with `extremes`, the largest and smallest
-  changes.
+- `map`: the key, its ends and the words that describe it;
+- `extremes`: the largest and smallest changes;
+- `combined`: the count and change that shade a shape two rows share.
 
-A county's file has `sentence`, the opening in full, `answer`, the short one the finder prints, and `index`, the row and its state from 100, in place of
+A county's file has `sentence`, the opening in full, `answer`, the count's sentence and the
+qualifications the finder chooses from, and `index`, the row and its state from 100, in place of
 `comparison`, `rows` and `map`. Its month table covers every measure at once, so it reads the notes at
 `page.month_notes`.
 

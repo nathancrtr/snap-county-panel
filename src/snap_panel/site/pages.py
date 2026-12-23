@@ -2186,7 +2186,7 @@ def _than(pct: float, month: str, noun_more: str = "more", noun_fewer: str = "fe
     return f"{abs(pct):.1f} percent {noun_more if pct > 0 else noun_fewer} than in {month_name(month)}"
 
 
-LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (*The rule against regrowth*)
+LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (docs/site/design.md, *What the pages say*)
 
 
 def check_left_out(st: str, notes: dict, is_place: dict[str, bool]) -> None:
@@ -2231,7 +2231,7 @@ def left_out_sentence(uid: str, entry: dict, measure: str, noun: str, hm: str, u
     return text
 
 
-DOUBT_WORDS = 25  # the longest the sentence on a latest count in doubt may be (*The rule against regrowth*)
+DOUBT_WORDS = 25  # the longest the sentence on a latest count in doubt may be (docs/site/design.md, *What the pages say*)
 
 
 def doubt_sentence(uid: str, own: dict[str, Row], hm: str, notes: dict) -> str | None:

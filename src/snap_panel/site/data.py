@@ -64,8 +64,8 @@ row, and stays in the state's series and headline.
 The restructured pages (decided 2026-12-03). Beside all of the above, which
 the current page reads and which is unchanged, a state file carries `page`
 and `flows`, a unit file `page`, national.json `home`, and a full build
-writes notes.json: every count, change and sentence the pages designed in
-*Decisions (2026-12-03)* show. `site/pages.py` holds their rules and
+writes notes.json: every count, change and sentence the pages in
+docs/site/design.md show. `site/pages.py` holds their rules and
 `site/words.py` their words; this module hands them the series and unit rows
 it has built, so no figure is summed twice.
 

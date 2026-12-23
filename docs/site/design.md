@@ -26,7 +26,8 @@ five-year survey rates.
 
 Each page has a path (`/state/oh/`). Every page but the report form is also written as HTML that
 needs no script, and the script draws over it. The header has the site's name, three links and a search
-box, and the footer has the citation, the license, the report link and the panel's hash.
+box, and the footer has the citation, the license, the report link and the panel's hash. The home page has
+neither the header's box nor the footer's citation, since both are in the page.
 
 ### The home page
 
@@ -138,7 +139,7 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   code name and the words in `BANNED` (`site/words.py`).
 - **The headline** is the latest month with a complete count and no one-month event. A state's is the sum
   of its rows, the figure compared with FNA's and the one its table adds up to. Where the state prints a
-  different statewide total, the page says so lower down.
+  different statewide total, its notes say so, and the redesigned state page will.
 - **A change** is from July 2025 or from twelve months earlier, and names both its months. It is not given
   when either month is missing, incomplete or a one-month event, or when the count shifted between them.
   That holds at the shutdown month's anniversary too. `site/pages.py` has the full rule.
@@ -167,7 +168,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   with no usable count is a gap, and no line is joined across a shift in the count. A one-month event is
   drawn and labeled. FNA's first releases are hollow points.
 - **Compared with the state,** a county and its state are each indexed to 100 at the first month both are
-  drawn.
+  drawn that is not a one-month event. Every point is a change from that month, so a distorted one would
+  distort the whole line.
 - **Tables** run the page's length, show their first rows and a button for the rest, sort by their
   headings, and download as CSV with every note on every row. One row of data is a sentence, unless a
   table is clearly better.
@@ -201,8 +203,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
 
 - **A national county map of change.** Most of the variation is between states, and the smallest counties
   swing the most.
-- **A state map shaded by change since July 2025,** used until the redesign. It tells a story, and three
-  states had no change to shade.
+- **A state map shaded by change,** from twelve months earlier or from July 2025, drawn until the redesign is
+  built. It tells a story, and three states have no change to shade.
 - **A dashboard of filters, or a choice of comparison month.** Each reader would leave with a different
   number.
 - **Python as the only renderer.** It is the right end state, but it would rewrite most of `site/app.js`.
@@ -212,8 +214,9 @@ the people it is for do not open GitHub issues. The page makes no promise about 
 - **A framework, or a database in the browser.** The site needs no build step, and researchers have the
   Parquet.
 - **The ratio to FNA beside the headline.** One headline number is easier to quote.
-- **Restarting the comparison index after a shift in the count.** It would draw the shift as no change.
 - **A "California less Alameda" series** to give its applications a year before.
+- **Left out so far,** and not to be added in passing: an embed, a link to a single chart as a picture, an SVG
+  download, and FNA's county file for the states outside the panel.
 
 ## Built, not yet ruled on
 
@@ -224,19 +227,22 @@ These are in the code and were proposed to Nathan without an answer. Treat each 
   (`pages.READ_FACTS_KEPT`).
 - A county's table names the measures a note is about, and says a note on the whole series once
   (`words.SERIES_SAID_ONCE`).
-- The compared view covers the latest series only.
+- The compared view covers the latest series only. Starting again from 100 after a shift in the count would
+  draw the shift as no change.
 - Massachusetts's withheld counts are described as counts, not people, and have no compared view.
 - A glossary term is the phrase the tables print, word for word (`words.glossary_term`).
 - An event in a state's notes must say more than its heading (`pages.restates`).
 - Months a source itself qualifies are outlined on the applications and closures charts
   (`pages.PANEL_MARKS`).
+- Rows that are no place, such as Connecticut's Unknown, have their own sentence on their source
+  (`row_source_not_places`).
 - North Carolina's weekly points sit on each week's last day.
 - The report form lists Georgia's counties.
 
 ## Checking a render
 
 - Say which branch a render came from before showing it.
-- Open the home page, the notes and every state page at 1280 and 390 pixels wide, in both themes. Add
+- Open the home page, the notes, every state page and the three applications and closures pages at 1280 and 390 pixels wide, in both themes. Add
   county pages that stress the layout: the largest and smallest, a row that is no place, a combined row,
   New York City, a state whose count shifted, and one with missing months.
 - Read each page's text for `NaN`, `undefined`, `null` and code names, and check that nothing is wider
