@@ -70,7 +70,7 @@ fetch that found it, which is an upper bound.
 | Pennsylvania | 45 | Monthly (data.pa.gov "Update Frequency: Monthly"); October 2026 on file by 33 days. |
 | South Carolina | 30 | 1 to 9 days in most months; 21 and 97 in July and June 2026. |
 | South Dakota | 45 | The dashboard refresh of 2026-11-16 added October 2026, 16 days after it ended. |
-| Tennessee | 90 | 74 to 89 days over January to July 2026. October 2026 came at 23, which may be a new pace; the value stays until another month confirms it. |
+| Tennessee | 45 | October 2026 came at 23 days and November was on file by 23, a new pace; January to July 2026 took 74 to 89. |
 | Texas | 35 | 7 to 33 days for August to November 2026 by weekly fetch. |
 | Utah | 45 | The workbook says it is republished around the first of each month; October 2026 on file by 34 days. |
 | Virginia | 75 | 4 to 71 days over June to November 2026. |

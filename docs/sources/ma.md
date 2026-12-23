@@ -6,8 +6,9 @@ what that found is marked with the date below. In the panel from 2026-12-03.
 
 ## In brief
 
-Massachusetts (45 monthly workbooks, 2023-01 to 2026-09, from the Department of
-Transitional Assistance's list of caseload-by-ZIP-code reports, archived 2026-12-04) has
+Massachusetts (47 monthly workbooks, 2023-01 to 2026-11, from the Department of
+Transitional Assistance's list of caseload-by-ZIP-code reports, the last two archived
+2026-12-23) has
 households and persons for its 14 counties and for one row with no county, `ma:suppressed`,
 the counts the report withholds statewide, and no benefit dollars. A county's figure is the
 parser's sum of the report's ZIP-code rows for SNAP, ACTIVE and CLOSED together, because
