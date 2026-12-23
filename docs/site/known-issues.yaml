@@ -20,8 +20,8 @@ general:
   - id: fna-revisions
     title: "FNA revises its latest months"
     text: >-
-      FNA publishes a first figure for each month and revises it in later
-      releases. The newest months carry the flags `fns_preliminary` and
+      FNA publishes a first release for each month and revises it in later
+      ones. The newest months carry the flags `fns_preliminary` and
       `fns_initial`, and the charts draw them as hollow points. A revision can
       be large. Between the two FNA files the panel archived on October 2 and
       October 23, 2026, Georgia's count of persons for June 2026 was revised up
@@ -30,7 +30,7 @@ general:
     title: "November 2025 and the federal funding lapse"
     text: >-
       Federal funding lapsed, and the government was shut down, from October 1
-      to November 12, 2025. Every chart shades those weeks to mark it, and
+      to November 12, 2025. Every chart of counts shades those weeks to mark it, and
       every row for November 2025 carries the flag `shutdown_nov2025`.
       A headline change never ends on that month. Ohio counts benefits in the
       month it issues them, so there the delay shows in October 2025, and

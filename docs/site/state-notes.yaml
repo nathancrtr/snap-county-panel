@@ -300,7 +300,7 @@ hi:
     none: "FNA's July 2025 county counts for Hawaii add up to less than its own state total, so only the state totals are compared."
   ratio_leads: true
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."
-  ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, January and July 2024, and September 2026, 3.8 percent below FNA's first figure on both."
+  ratio: "Hawaii's count matches FNA's exactly in most months and is within 0.3 percent except in September 2023, 5.0 percent below on people and 3.4 on households, January and July 2024, and September 2026, 3.8 percent below FNA's first release on both."
   series: "The Maui Branch covers Maui and Kalawao counties and is drawn as one area. From May 2020 to March 2023 the average household is about 4 percent smaller and two household categories are nearly empty, which looks like a change in how households were counted; no file says so. May and June 2021 and June 2026 have no count."
   rows: {one: branch, many: branches}
   event_words:
@@ -385,7 +385,7 @@ ks:
   checked: 2026-12-21
   ratio_leads: true
   source: "105 counties, from the Department for Children and Families' Caseload Detail Report, one report a state fiscal year."
-  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 stands on FNA's first figure, with September back within 2 percent of FNA's while the state's own count goes on falling to November."
+  ratio: "Kansas's report is within 0.2 percent of FNA through December 2020; from January 2021 it runs from 0.4 percent below to 3.1 percent above, except in eight months 2 to 7 percent below, none explained. June 2023, May 2025 and July 2025 are single months, each back within that range the next month, and the page marks all three; December 2024 to March 2025 are four months in a row; and August 2026 stands on FNA's first release, with September back within 2 percent of FNA's while the state's own count goes on falling to November."
   series: "April to June 2021 and February to June 2024 have no county counts: the state's reports for those two years stop early."
   event_words:
     unexplained_spike: "In each of the three, all or nearly all of the counties with a thousand or more people fell into the month and rose out of it. July 2025, the month the pages measure change from, is one of the three, so they print no change from it for Kansas or its counties."
@@ -625,7 +625,7 @@ nc:
   checked: 2026-12-03
   ratio_leads: true
   source: "100 counties, from the Department of Health and Human Services' monthly caseload workbook."
-  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged, and August 2026, when persons are 1.5 percent below FNA's first figure; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the One Big Beautiful Bill Act changed SNAP's rules; the reasons have not been examined."
+  ratio: "North Carolina's county counts match FNA within 1.2 percent in every month but October 2024, when they are 9 to 10 percent below, flagged, and August 2026, when persons are 1.5 percent below FNA's first release; the state's own series fell about 9 percent between January and July 2025 (FNA's, 10), before the One Big Beautiful Bill Act changed SNAP's rules; the reasons have not been examined."
   series: null
   panels:
     nc_timeliness:
@@ -830,9 +830,9 @@ va:
   ratio_leads: true
   source: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks; Roanoke County's count includes Salem."
   subtitle: "132 counties and independent cities, from the Department of Social Services' monthly participation workbooks."
-  ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but two, November 2025, a one-month FNA spike that puts the state 1 percent below, and January 2026, whose figures FNA has revised. Benefit dollars run from 1 percent below FNA to 2.6 percent above except in May and June 2023 and April 2024, three FNA-side dips. FNA's first figures for June and July 2026 match the state's count and have not been revised; its first figures for August and September 2026 are 2 percent below."
+  ratio: "Virginia's count runs about 5 to 10 percent above FNA's in every month to May 2026 but two, November 2025, a one-month FNA spike that puts the state 1 percent below, and January 2026, whose figures FNA has revised. Benefit dollars run from 1 percent below FNA to 2.6 percent above except in May and June 2023 and April 2024, three FNA-side dips. FNA's first releases for June and July 2026 match the state's count and have not been revised; its first releases for August and September 2026 are 2 percent below."
   series: null
-  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike, and January 2026. Benefit dollars run up to 6.1 percent above FNA's and never more than 0.9 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first releases for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and the state's counts for August and September 2026 are 2.1 percent above FNA's first figures. FNA has printed January 2026 three ways: 715,674 people in the files the panel archived in October 2026, December 2025's 721,486 in the file the panel archived on December 3, 2026, and 780,193 in the one it archived on December 22, which it compares. Against that file the state's January 2026 count of people is 0.4 percent below FNA's, and its count of households 4.2 percent below."
+  ratio_words: "Virginia's count runs 4.7 to 10.1 percent above FNA's in every month to May 2026 but November 2025, a one-month FNA spike, and January 2026. Benefit dollars run up to 6.1 percent above FNA's and never more than 0.9 percent below, except in May 2023 and April 2024, two FNA-side dips. FNA's first releases for June and July 2026 are within 0.2 percent of the state's count and have not been revised, and the state's counts for August and September 2026 are 2.1 percent above FNA's first releases. FNA has printed January 2026 three ways: 715,674 people in the files the panel archived in October 2026, December 2025's 721,486 in the file the panel archived on December 3, 2026, and 780,193 in the one it archived on December 22, which it compares. Against that file the state's January 2026 count of people is 0.4 percent below FNA's, and its count of households 4.2 percent below."
   ratio_check:
     persons: [{beyond: 4, side: above, to: "2026-05", except: ["2025-11", "2026-01"]}, {is: 0.4, side: below, months: ["2026-01"]}]
     households: [{beyond: 4, side: above, to: "2026-05", except: ["2025-11", "2026-01"]}, {is: 4.2, side: below, months: ["2026-01"]}]
