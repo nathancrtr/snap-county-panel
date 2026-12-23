@@ -331,7 +331,7 @@ export function keyboardReach(svg, { items, label, elementOf, text, open }) {
     el.parentNode.append(el);  // drawn last, so its ring is not under a neighbor
     const r = el.getBoundingClientRect();
     showTip(text(items[at]), { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 });
-    announce(`${text(items[at])}. ${at + 1} of ${items.length}.`);
+    announce(`${text(items[at]).replace(/\.$/, "")}. ${at + 1} of ${items.length}.`);
   };
   svg.addEventListener("focus", () => { if (svg.matches(":focus-visible")) show(at < 0 ? 0 : at); });
   svg.addEventListener("blur", clear);

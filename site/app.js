@@ -5,7 +5,7 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
 import { barChart, hideTip, key, lineChart, placeMap, stateMap, tokens } from "./charts.js";
 import { dataTable, downloadLink } from "./table.js";
-import { entryOf, matches, pageOf, partsOf, prepare } from "./finder.js";
+import { entryOf, mapChoice, matches, pageOf, partsOf, prepare } from "./finder.js";
 import { coverRuns } from "./place.js";
 import { usMap } from "./usmap.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
@@ -313,7 +313,7 @@ function placeFinder(ui, { home, index, example }) {
   load("geo/us.json").then((geo) => {
     map = usMap({ geo, label: home.map.label, kindOf: (f) => kinds.get(f) ?? "none", nameOf: (f) => index.states[f],
       tipOf: (f) => index.map[f].text,
-      onPick: (f) => (index.map[f].href ? navigate(index.map[f].href) : choose([index.states[f], f, ["state"], null])) });
+      onPick: (f) => { const { href, entry } = mapChoice(index, f); if (href) navigate(href); else choose(entry); } });
     room.replaceChildren(map);
     if (marked) map.mark(...marked);
   }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); tries.querySelector(".tries-map").remove(); });
@@ -1361,6 +1361,8 @@ async function render({ keepScroll = false } = {}) {
     redraws.clear();
     pending.forEach((slot) => lazy?.unobserve(slot));
     pending.length = 0;
+    // Again: a map still on the page while the data loaded may have shown its box, and goes without a pointerleave.
+    hideTip();
     main.replaceChildren();
     title = build(ctx, data, main);
     foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
@@ -1369,6 +1371,7 @@ async function render({ keepScroll = false } = {}) {
     redraws.clear();
     document.documentElement.dataset.view = "missing";
     console.warn(e);
+    hideTip();
     main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
       h("a", { href: "/?chart=states" }, "Back to all states"), "."));
     // The footer keeps its citation and license where the manifest loads.

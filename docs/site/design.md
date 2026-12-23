@@ -77,7 +77,8 @@ says.
 same day (`buildState`; its sentences and its map's steps are `page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the state's count with its month and share of residents, the change in a sentence, and
-  the source. Beside it is a county map whose counties open their pages.
+  the source. Beside it is a county map whose counties open their pages. A state with charts of
+  applications links to them here, and lists each in a section of its own after the monthly chart.
 - **The county table** comes next, with every county, office or region, and can be sorted and filtered.
   Rows that are not places are listed apart, under what they are.
 - **The map is shaded by share of residents** in five steps, the same for every state: under 5, 5 to 10,

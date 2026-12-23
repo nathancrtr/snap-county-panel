@@ -86,3 +86,9 @@ def test_a_name_opens_the_one_page_that_counts_it_or_none():
     assert page(["w"], 0) == {"href": "/unit/mi/26163/", "lead": file["leads"][0]} == page(["w", "w"], 0)
     # Two places' pages, no page, or a page for one of the two: the finder answers.
     assert page(["w", "o"], 0) is page(["none"], None) is page(["w", "none"], 0) is None
+
+
+def test_choosing_a_state_on_the_map_opens_its_page_or_answers_where_it_has_none():
+    index = {"states": {"49": "Utah", "35": "New Mexico"}, "map": {"49": {"text": "u", "href": "/state/ut/"}, "35": {"text": "n", "href": None}}}
+    assert js(f"['49', '35'].map((x) => f.mapChoice({json.dumps(index)}, x))") == [
+        {"href": "/state/ut/"}, {"entry": ["New Mexico", "35", ["state"], None]}]

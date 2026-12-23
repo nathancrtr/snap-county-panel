@@ -73,6 +73,10 @@ export function partsOf(file, ids, lead, isExample = false) {
   ].filter(Boolean);
 }
 
+/** What choosing a state on the home page's map does: open its page (`href`), or, for a state with
+ * none, answer it in place as its name typed does (`entry`, an entry of the index). */
+export const mapChoice = (index, fips) => (index.map[fips].href ? { href: index.map[fips].href } : { entry: [index.states[fips], fips, ["state"], null] });
+
 /** The one page that answers an entry of the index, from its state's file, and what the page says
  * first to a reader who searched for something else ("Detroit is in Wayne County"): { href, lead }.
  * Null for an entry with more than one page (Albany, Oregon) or with none (a county of a state with
