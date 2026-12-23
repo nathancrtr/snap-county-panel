@@ -39,6 +39,7 @@ CITIES = [
     _city("Seattle", "53", ("53033", 700000)), _city("Long-Census Name", "13", ("13001", 50000)),
 ]
 CONFIG = {
+    "example": {"state": "01", "id": "ya:001"}, "tries": [{"name": "Onetown", "state": "01"}],
     "min_population": 25000, "short_names": {"Long-Census Name": "Longname"},
     "places": [{"name": "Zetaborough", "county": "05003", "text": "Zetaborough is counted with Eta."}],
     "download_sources": {"yg": "From the report."},
@@ -212,6 +213,8 @@ def test_the_agreement_tally_is_of_people_and_leaves_out_a_month_that_is_not_com
 @pytest.mark.parametrize("over, message", [
     ({"finder": {**CONFIG, "no_counts": {k: v for k, v in CONFIG["no_counts"].items() if k != "53"}}}, "no reason for .*53"),
     ({"finder": {**CONFIG, "no_counts": {**CONFIG["no_counts"], "01": WHY}}}, "one for .*01"),
+    ({"finder": {**CONFIG, "example": {"state": "01", "id": "ya:999"}}}, "example: no answer ya:999 in finder/01.json"),
+    ({"finder": {**CONFIG, "tries": [{"name": "Onetown", "state": "05"}]}}, "tries: the finder has no Onetown in state 05"),
     ({"finder": {**CONFIG, "short_names": {"Gone": "G"}}}, "no city of the Census file is named .*Gone"),
     ({"finder": {**CONFIG, "places": [{"name": "Nowhere", "county": "05999"}]}}, "no answer covers Nowhere's county 05999"),
     ({"cities": [*CITIES, _city("Lost", "01", ("01999", 30000))]}, "Lost, Alabama: no answer covers its counties .*01999"),
@@ -222,10 +225,17 @@ def test_what_does_not_fit_the_panel_stops_the_build(over, message):
         _finder(**over)
 
 
+def test_the_index_has_what_the_page_opens_on_and_offers(built):
+    ix = built["finder/index.json"]
+    assert (ix["example"], ix["tries"]) == ({"state": "01", "id": "ya:001"}, [["Onetown", "01"]])
+    assert ix["none"] == "No place by that name. A town of fewer than 25,000 people is found by its county."
+    assert (ix["postal"]["01"], ix["postal"]["11"], ix["postal"]["37"]) == ("AL", "DC", "NC") and set(ix["postal"]) == set(ix["states"])
+
+
 def test_the_home_table_has_each_states_runs_of_months(built):
     rows = {r["state_fips"]: r for r in built["national.json"]["home"]["states"]}
     assert rows["04"]["coverage"] == [{"from": "2024-09", "to": "2025-10", "whole": True}]
-    assert rows["53"]["coverage"] == [] and rows["13"]["coverage"][-1]["to"] == "2025-09"
+    assert rows["53"]["coverage"] == [] and rows["13"]["own"]["coverage"][-1]["to"] == "2025-09"
 
 
 def test_a_gap_ends_a_run_and_so_does_a_month_only_some_counties_have():

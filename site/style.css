@@ -1,7 +1,6 @@
 /* Tokens (docs/site/design.md, *Encodings*): blue is always the state's own count and
    orange always FNA's, in both themes. A change is one encoding across the site: a fall in
-   purple, from --seq-lo at no change to --seq-hi, on the home page's tiles and a state's map
-   alike, and on the map a rise in gold, from the same pale end to --rise-hi. */
+   purple, from --seq-lo at no change to --seq-hi, on a state's map, and a rise in gold, from the same pale end to --rise-hi. */
 
 /* IBM Plex Sans (SIL Open Font License, fonts/OFL.txt), self-hosted: the
    variable latin file from @fontsource-variable/ibm-plex-sans 5.3.0, Plex 3.201, the
@@ -42,7 +41,7 @@
   --seq-hi: #3f1d7a;
   --rise-hi: #7a5300;
   --hatch: #5d5f63;
-  --tile-edge: rgb(0 0 0 / 0.10);
+  --map-edge: #c3c6cb;
   /* Louisiana's closures stack (design, *Applications and closures*): procedural in the
      series blue, the other five categories in neutral steps that alternate dark and
      light so neighbors part, checked with the dataviz validator (2026-10-23). */
@@ -69,7 +68,7 @@
     --seq-hi: #cdb6ff;
     --rise-hi: #e8b64c;
     --hatch: #b5b8be;
-    --tile-edge: rgb(255 255 255 / 0.12);
+    --map-edge: #4a4d53;
     --stack-1: #c4c3be;
     --stack-2: #6d6c68;
     --stack-3: #a5a49f;
@@ -93,7 +92,7 @@
   --seq-hi: #cdb6ff;
   --rise-hi: #e8b64c;
   --hatch: #b5b8be;
-  --tile-edge: rgb(255 255 255 / 0.12);
+  --map-edge: #4a4d53;
   --stack-1: #c4c3be;
   --stack-2: #6d6c68;
   --stack-3: #a5a49f;
@@ -148,7 +147,7 @@ header.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .site-nav a { color: var(--fg); text-decoration: none; }
 .site-nav a:hover { text-decoration: underline; }
 
-/* Search: the header's box, and the home page's larger one; matches drop below over the page. */
+/* Search: the header's box, whose matches drop below over the page. */
 .search { position: relative; flex: 1 1 220px; max-width: 300px; }
 .search input { width: 100%; font-size: 0.88rem; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--fg); }
 .search input::placeholder, .filter::placeholder { color: var(--muted); }
@@ -159,10 +158,8 @@ header.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .search li.no-page .opt-name { color: var(--muted); }
 .search li.none { color: var(--muted); cursor: default; font-size: 0.82rem; }
 .search .opt-detail { color: var(--muted); font-size: 0.82rem; }
-.big-search { max-width: 30em; margin: 0 0 8px; }
-/* The home page has its own search box, so the header's is left off it: one in view. */
+/* The home page has its own finder, so the header's box is left off it: one in view. */
 html[data-view="home"] header.site .search { display: none; }
-.big-search input { font-size: 1.125rem; padding: 9px 12px; border-color: var(--muted); }
 
 .crumbs { margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
 .crumbs a { color: var(--muted); }
@@ -231,13 +228,6 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 0.7em; col
 .tbl .name .mark { display: block; color: var(--muted); font-size: 0.92em; max-width: 30em; }
 .tbl .month { white-space: nowrap; }
 .tbl td.nowrap { white-space: nowrap; }
-/* The home table: one line a row at desktop width, so its columns sit closer. */
-.states-table th, .states-table td { padding-left: 6px; padding-right: 6px; }
-.states-table thead th { min-width: 0; }
-.states-table tbody .name { white-space: nowrap; }
-/* Georgia's "159 counties' households in the download; no page yet" is the one entry that wraps. */
-.states-table td.county-data { min-width: 17.8em; max-width: 17.8em; }
-.states-table tbody .name .sub { white-space: normal; }
 .panel-table.outside .tbl { width: fit-content; max-width: 100%; }
 .panel-table.outside table { width: auto; min-width: min(100%, 30em); }
 .tbl .month .sub { white-space: normal; overflow-wrap: anywhere; }
@@ -282,28 +272,108 @@ details.files li { margin: 1px 0; }
 .find-list li > span { white-space: nowrap; text-align: right; }
 .tip { position: fixed; z-index: 10; max-width: 320px; padding: 6px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--rule); border-radius: 3px; font-size: 0.82rem; line-height: 1.35; pointer-events: none; font-variant-numeric: tabular-nums; }
 
-/* Home. */
+/* Home: wider than the other pages at desktop width, for the finder beside the map. */
+html[data-view="home"] :is(header.site, main, .site-footer) { max-width: 1240px; }
+.first { display: grid; grid-template-columns: minmax(0, 25.5rem) minmax(0, 1fr); gap: 0 40px; align-items: start; padding-top: 26px; }
+.first h1 { font-size: 2.35rem; line-height: 1.1; letter-spacing: -0.022em; font-weight: 600; margin: 0 0 0.45em; text-wrap: balance; }
 .opening { max-width: 40em; font-size: 1.125rem; line-height: 1.5; margin: 0.5em 0 0.7em; }
-.facts-line { max-width: 46em; margin: 0 0 18px; }
-.facts-line b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.country-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 40px; margin: 8px 0 4px; }
-.country-head .tools { font-size: 0.82rem; }
-.country-head .figures { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 28px; }
-.country-head .figure-main dd { font-size: 2rem; }
-#country { margin: 30px 0 26px; }
-.tiles-wrap { max-width: 760px; }
-.tiles { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
-.tile { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 0.92; padding: 5px 6px 4px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--tile-edge); text-decoration: none; min-width: 0; }
-a.tile:hover { box-shadow: inset 0 0 0 1px var(--tile-edge), inset 0 0 0 2px currentColor; }
-.tile:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
-.tile-head { font-size: 0.82rem; line-height: 1; }
-.tile-head strong { font-weight: 400; }
-.tile.has-county .tile-head strong { font-weight: 700; }
-.tile-spark { display: block; margin: 0 -2px; }
-.tile-spark svg { display: block; width: 100%; height: auto; }
-.getdata { max-width: 46em; }
-.getdata pre { margin: 10px 0; padding: 10px 0 10px 14px; border-left: 2px solid var(--rule); font-size: 0.85rem; line-height: 1.5; overflow-x: auto; }
-.getdata code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.first .opening { font-size: 1rem; line-height: 1.5; margin: 0 0 20px; }
+.find { position: relative; }
+.find label { display: block; font-weight: 600; margin-bottom: 6px; }
+.find input { width: 100%; height: 52px; font-size: 1.125rem; padding: 0 14px; border: 2px solid var(--fg); border-radius: 3px; background: var(--bg); color: var(--fg); }
+.find ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; max-height: 340px; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
+.find li { padding: 9px 14px; cursor: pointer; line-height: 1.3; }
+.find li[aria-selected="true"] { background: var(--surface); }
+.find li.none { cursor: default; }
+.find .opt-detail { color: var(--muted); margin-left: 0.5em; }
+.find li.none, .tries { color: var(--muted); font-size: 0.92rem; }
+.tries { margin: 10px 0 0; }
+.place-answer { margin-top: 22px; scroll-margin-top: 12px; }
+.place-answer:empty { display: none; }
+.place-lead { margin: 0 0 0.7em; color: var(--muted); }
+.place-answer h2 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 0.3em; }
+.place-text { font-size: 1.16rem; line-height: 1.45; margin: 0 0 0.5em; }
+.place-text b, .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.place-source { font-size: 0.88rem; color: var(--muted); margin: 0 0 0.5em; }
+.place-more { margin: 0 0 1.1em; }
+/* The map: one blue for every place counted, whatever its count. */
+.us { margin: 0; }
+html[data-js] .map-room { aspect-ratio: 945 / 618; }
+.us-map { display: block; width: 100%; height: auto; overflow: visible; border-radius: 3px; }
+.us-map path, .us-map circle { vector-effect: non-scaling-stroke; }
+.us-map g { pointer-events: none; }
+.us-states .counts { fill: var(--blue); }
+.us-states .none { fill: var(--surface); }
+.us-states .download { fill: url(#us-hatch); }
+.us-hatch-ground { fill: var(--surface); }
+.us-hatch-line { fill: var(--blue); }
+.us-lines path { fill: none; stroke: var(--bg); stroke-width: 0.5; }
+.us-edges path { fill: none; stroke: var(--bg); stroke-width: 1.3; }
+.us-edges .none, .us-edges .download { stroke: var(--map-edge); stroke-width: 0.7; }
+.us-hot path { fill: none; stroke: none; }
+.us-hot .on, .us-hot .kbd-current { stroke: var(--fg); stroke-width: 2.2; }
+.us-targets path { pointer-events: all; fill: transparent; stroke: transparent; stroke-width: 0; cursor: pointer; }
+.us-targets .small { stroke-width: 14; }
+.us-targets .dc { stroke-width: 5; }
+/* A phone's map is half the size, and Maryland's middle is beside D.C. */
+@media (max-width: 700px) { .us-targets .dc { stroke-width: 1.5; } }
+.us-pick path { fill: var(--fg); stroke: var(--bg); stroke-width: 1.2; }
+.us-pick path.state { fill: none; stroke: var(--fg); stroke-width: 2.2; }
+.us-pick circle { fill: none; stroke: var(--fg); stroke-width: 2; }
+.us-pick .halo { stroke: var(--bg); stroke-width: 5; }
+.us figcaption { margin-top: 10px; }
+.swatch { width: 14px; height: 14px; border-radius: 1px; background: var(--blue); }
+.swatch.none { background: var(--surface); border: 1px solid var(--map-edge); }
+.swatch.download, .cover.download i { background: repeating-linear-gradient(135deg, var(--blue) 0 2px, var(--surface) 2px 5px); }
+/* The sections under it. */
+html[data-view="home"] .sec { margin: 64px 0 0; }
+html[data-view="home"] .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.018em; font-weight: 600; margin: 0 0 0.4em; }
+.lede { max-width: 46em; margin: 0 0 16px; }
+.states-table table { font-size: 0.95rem; }
+.states-table th, .states-table td { vertical-align: middle; }
+.states-table thead th { vertical-align: bottom; }
+@media (min-width: 701px) { .states-table thead th { white-space: nowrap; } }
+.states-table .full-only { color: var(--muted); white-space: nowrap; }
+.states-table :is(th, td):first-child { padding-left: 0; }
+.states-table .cover-col { width: 31%; padding-right: 0; }
+.cover-years { position: relative; display: block; height: 1.3em; font-weight: 400; }
+.cover-years span { position: absolute; }
+@media (max-width: 760px) { .cover-years { font-size: 0.85em; } }
+.cover { position: relative; height: 14px; background: var(--rule-soft); }
+.cover i { position: absolute; top: 0; bottom: 0; background: var(--blue); }
+.cover i.some { opacity: 0.45; }
+.cover em { position: absolute; left: 5px; top: 0; font-style: normal; font-size: 0.72rem; line-height: 14px; color: #fff; }
+.mid-only { display: none !important; }
+.rest { margin-top: 32px; }
+.rest h3 { font-size: 1.06rem; font-weight: 600; margin: 0 0 0.3em; }
+.rest ul { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 48px; }
+.rest li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--rule-soft); break-inside: avoid; font-variant-numeric: tabular-nums; }
+.source-row { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+.source-row figure { margin: 0; }
+/* A scan of a printed page is white in either theme, and its marks keep the light theme's colors. */
+.sheet { position: relative; border: 1px solid var(--rule); background: #fff; line-height: 0; }
+.sheet img { width: 100%; height: auto; }
+.sheet i { position: absolute; border: 2px solid #1b1c1e; border-radius: 2px; }
+.sheet .place { border-color: #1d5fb4; background: rgb(42 120 214 / 0.2); }
+.source-row figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+.steps { margin: 0; padding: 0; list-style: none; }
+.steps li { margin: 0 0 20px; }
+.steps h3 { font-size: 1.06rem; line-height: 1.3; font-weight: 600; margin: 0 0 0.2em; }
+.steps p { margin: 0; overflow-wrap: anywhere; }
+.get { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0 32px; max-width: 60rem; margin: 0; }
+.get dt, .get dd { margin: 0; padding: 11px 0; border-top: 1px solid var(--rule-soft); overflow-wrap: anywhere; }
+.get dt { font-weight: 600; }
+/* Between a phone and a full window, how a state is counted goes under its name. */
+@media (max-width: 1120px) {
+  .states-table .full-only { display: none; }
+  .states-table .mid-only { display: block !important; }
+}
+@media (max-width: 980px) {
+  .first, .source-row { grid-template-columns: minmax(0, 1fr); }
+  .first-text { max-width: 36rem; }
+  .us, .steps { margin-top: 24px; }
+  .rest ul { columns: 2; }
+}
 
 /* Notes on the numbers. */
 .notes-page > section { margin: 40px 0; }
@@ -372,19 +442,29 @@ a.tile:hover { box-shadow: inset 0 0 0 1px var(--tile-edge), inset 0 0 0 2px cur
   .lead .main dd { font-size: 2.25rem; }
   .lead .side { gap: 10px 20px; flex-wrap: wrap; }
   .lead .side .figure { flex: 0 1 9.5em; }
-  .lead .side .figure dd, .country-head .figure dd { font-size: 1.25rem; }
+  .lead .side .figure dd { font-size: 1.25rem; }
   .words { font-size: 0.92rem; }
-  .answer { font-size: 1.2rem; }
+  .first { padding-top: 14px; }
+  .first h1 { font-size: 1.8rem; }
   .opening { font-size: 1rem; }
+  .first .opening { margin-bottom: 16px; }
+  /* The example answer and its mark are left off a phone, so the finder and the map share its
+     first screen. Hidden and not removed: the mark is measured where it is drawn. */
+  .place-answer.example { display: none; }
+  .us-pick.example { visibility: hidden; }
+  html[data-view="home"] .sec { margin-top: 44px; }
+  html[data-view="home"] .sec h2 { font-size: 1.4rem; }
+  .rest ul { columns: 1; }
+  .get { grid-template-columns: minmax(0, 1fr); }
+  .get dt { padding-bottom: 0; }
+  .get dd { border-top: 0; padding-top: 0; }
+  .answer { font-size: 1.2rem; }
   th, td { padding-left: 6px; padding-right: 6px; }
   th:first-child, td:first-child { padding-left: 0; }
   th:last-child, td:last-child { padding-right: 0; }
   .tbl .name { min-width: 0; }
   .glossary { grid-template-columns: 1fr; gap: 0; }
   .glossary dd { margin-bottom: 10px; }
-  .country-head .figure-main { flex-basis: 100%; }
-  .country-head .figure-main dd { font-size: 1.6rem; }
   .map-row { grid-template-columns: minmax(0, 1fr); }
-  .getdata pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .facts-row { gap: 4px 24px; }
 }

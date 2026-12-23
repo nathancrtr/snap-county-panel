@@ -10,7 +10,7 @@ import zipfile
 import polars as pl
 import pytest
 
-from snap_panel.paths import PANEL_DIR, REPO_ROOT
+from snap_panel.paths import PANEL_DIR
 from snap_panel.site import csv_zip
 from snap_panel.site.csv_zip import panel_csv_zip
 from snap_panel.site.data import SiteDataError
@@ -90,12 +90,6 @@ def test_a_file_too_long_for_a_worksheet_is_refused(monkeypatch):
     monkeypatch.setattr(csv_zip, "MAX_ROWS", 2)
     with pytest.raises(SiteDataError, match=r"al\.csv would have 3 rows, over the 2"):
         _zip()
-
-
-def test_the_drawn_page_links_the_zip_as_the_html_does():
-    # app.js needs a browser to run, so its part is read here and checked by rendering.
-    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    assert "home.data.csv.sentence" in app and "home.data.csv.download" in app and "`${DATA}panel-csv.zip`" in app
 
 
 @real

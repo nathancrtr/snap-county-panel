@@ -99,7 +99,7 @@ from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure
 from snap_panel.site import pages
 from snap_panel.site.finder import build_finder
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, flag_phrase, page_name
+from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, date_name, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
@@ -165,6 +165,9 @@ class Inputs:
     cities: list[City] | None = None
     finder: dict | None = None
     outlines: dict[str, dict] = field(default_factory=dict)
+    # docs/site/source-example.json, the report *Where the numbers come from* shows
+    # (scripts/source_example.py). None where a test builds a site without one.
+    source_example: dict | None = None
 
 
 def no_page(panel: pl.DataFrame, sources: list[str]) -> dict[str, str]:
@@ -1211,8 +1214,8 @@ def no_page_sources(inp: Inputs) -> dict[str, dict]:
     """source_id -> what the panel holds for each source left off the page, read from its county
     rows: its state, its name, the reason, how many counties, every measure it has in the panel,
     its first and last month with a count on a page measure, and the home table's county-data
-    words ("159 counties' households in the download; no page yet"). The home page's coverage
-    line counts these states among those with county data, and `manifest.json` lists them as
+    words ("159 counties' households in the download; no page yet"). The home page's
+    table has a row for each, with no link, and `manifest.json` lists them as
     `no_page`, so a release's notes can name them."""
     out = {}
     for st in sorted(inp.no_page):
@@ -1263,6 +1266,19 @@ def _coverage(inp: Inputs, st: str, measure: str) -> list[dict]:
     return pages.coverage_runs({m for m in held if "partial_month" not in months[m].flags}, held)
 
 
+def _check_example(inp: Inputs, ex: dict) -> None:
+    """The report the home page shows still says what the panel says: its marked count and its
+    total are the panel's for that month, read from that file."""
+    rows = inp.panel.filter((pl.col("source_id") == ex["source_id"]) & (pl.col("month") == ex["month"]) & (pl.col("measure") == "persons")
+                            & (pl.col("raw_sha256") == ex["sha256"]))
+    counties = rows.filter(~pl.col("flags").list.contains(STATE_TOTAL))
+    value = counties.filter(pl.col("source_unit_id") == ex["source_unit_id"])["value"].to_list()
+    if value != [ex["value"]] or counties["value"].null_count() or counties["value"].sum() != ex["state_total"]:
+        raise SiteDataError(f"docs/site/source-example.json: the panel's {ex['place']} is {value} and its counties sum to {counties['value'].sum()} "
+                            f"for {ex['month']} from that file, and the picture shows {ex['value']} and {ex['state_total']}; "
+                            "run scripts/source_example.py on the report the panel reads")
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -1277,19 +1293,26 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
-        no_page_of = no_page_sources(inp)
-        no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
-                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_of.items()}
+        for st, fips in inp.state_fips.items():
+            states[fips]["coverage"] = _coverage(inp, st, states[fips]["measure"])
+        no_page = {}
+        for st, s in no_page_sources(inp).items():
+            measure = pages.opening_measure([m for m in PAGE_MEASURES if m in s["measures"]])
+            units = inp.panel.filter((pl.col("source_id") == st) & ~pl.col("flags").list.contains(STATE_TOTAL))
+            no_page[s["state_fips"]] = {"county_data": s["county_data"], "places": s["counties"], "report": _report_rows(inp, st, s),
+                                        "measure": measure, "coverage": _coverage(inp, st, measure),
+                                        "months": _series(measure, _state_months(units, measure), None, None, national_change(national), None)["months"]}
         home = pages.build_home(national, states, shape, files, of, no_page=no_page)
-        for row in home["states"]:
-            st = row["source_id"] or next((s for s, n in no_page_of.items() if n["state_fips"] == row["state_fips"]), None)
-            row["coverage"] = _coverage(inp, st, row["measure"] if row["source_id"] else "households") if st else []
         # A month some of whose counties are missing has a ratio and is not compared (`fns_partial`).
         compared = pl.concat([t.filter((pl.col("measure") == "persons") & pl.col("ratio").is_not_null()
                                        & pl.col("gap_flag").ne_missing("fns_partial")).select("ratio")
                               for st, t in sorted(inp.reconciliation.items()) if st in inp.state_fips])
         within = compared.filter((pl.col("ratio") - 1).abs() <= pages.TOLERANCE_PCT / 100).height
         home["agreement"] = {"within": within, "months": compared.height, "text": pages.agreement_sentence(within, compared.height)}
+        ex = inp.source_example
+        home["source_example"] = pages.source_example(ex, home["agreement"], date_name(ex["path"].split("/")[3])) if ex else None
+        if ex:
+            _check_example(inp, ex)
         return pages.checked(home, "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None

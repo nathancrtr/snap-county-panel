@@ -29,6 +29,9 @@ MARKERS = ("<!-- static:head -->", "<!-- static:main -->", "<!-- static:footer -
 SITE_NAME = "SNAP County Panel"
 TITLE = f"<title>{SITE_NAME}</title>"
 
+# The template's opening tag, which the home page's copy adds its view to.
+HTML_TAG = '<html lang="en">'
+
 # The page's contact address, as site/report.js prints it (tests/test_site_front.py holds the two equal).
 CONTACT = "nathan@snapcountypanel.org"
 
@@ -179,69 +182,120 @@ def dataset_record(national: dict, manifest: dict, cff: dict) -> dict:
     return record
 
 
+def _bold(text: str, figures: list[str]) -> str:
+    """As site/app.js boldFigures: a sentence, its figures (found in order) in bold."""
+    out, at = [], 0
+    for f in figures:
+        i = text.find(f, at)
+        if i >= 0:
+            out.append(f"{_e(text[at:i])}<b>{_e(f)}</b>")
+            at = i + len(f)
+    return "".join(out) + _e(text[at:])
+
+
+def _index(m: str) -> int:
+    return int(m[:4]) * 12 + int(m[5:7]) - 1
+
+
+def _cover(r: dict, axis: dict) -> str:
+    """A home table's bar, as site/app.js coverageBar draws it."""
+    start = _index(axis["start"])
+    span = _index(axis["end"]) + 1 - start
+    at = lambda i: max(0.0, 100 * (i - start) / span)
+    said = _e(", ".join(x for x in (r["held"], r.get("held_count")) if x))
+    runs = "".join(f'<i{"" if run["whole"] else " class=\"some\""} style="left:{at(_index(run["from"])):.2f}%;'
+                   f'width:{at(_index(run["to"]) + 1) - at(_index(run["from"])):.2f}%"></i>'
+                   for run in r["coverage"] if _index(run["to"]) >= start)
+    before = f"<em>◂ {_e(r['from_before'])}</em>" if r.get("from_before") else ""
+    return f'<div class="cover{"" if r.get("source_id") else " download"}" role="img" aria-label="{said}" title="{said}">{runs}{before}</div>'
+
+
+def _repo(url: str | None) -> str | None:
+    return url.split("/blob/")[0] if url else None
+
+
 def main_html(national: dict, manifest: dict, cff: dict) -> str:
-    """The home page's first view: its heading, opening, coverage line, the country's count,
-    every state's row and the data's sentences, as the page prints them, less the chart, the
-    tile map and search."""
+    """The home page as site/app.js buildHome prints it, less the finder and the map, which need
+    the script; the room the two take is kept where a script will draw them (style.css)."""
     home = national["home"]
-    c = home["country"]
-    hl = c["headline"]
-    out = [f"<h1>{_e(home['heading'])}</h1>",
+    out = ['<div class="first"><div class="first-text">',
+           f"<h1>{_e(home['heading'])}</h1>",
            f'<p class="opening">{_e(home["opening"])}</p>',
-           f'<p class="facts-line">{_e(home["coverage_line"])}</p>',
-           f'<section class="sec" id="country"><h2>{_e(c["title"])}</h2>',
-           '<div class="country-head"><div class="figures">',
-           f'<dl class="figure figure-fns figure-main"><dt>{_e(hl["label"])}</dt><dd>{_e(hl["text"])}</dd></dl>']
-    out += [f'<dl class="figure"><dt>{_e(ch["label"])}</dt><dd>{_e(ch["text"])}</dd></dl>' for ch in hl["changes"]]
-    out.append("</div></div>")
-    if hl.get("note"):
-        out.append(f'<p class="words muted">{_e(hl["note"])}</p>')
+           '<noscript><p class="tries">Finding a place by name and the map need JavaScript. Each state below links to a page that '
+           "lists its counties, regions, or offices.</p></noscript>",
+           '</div><div class="map-room"></div></div>']
+
+    t = home["table"]
+    axis, c = t["axis"], t["columns"]
+    start, span = _index(axis["start"]), _index(axis["end"]) + 1 - _index(axis["start"])
+    years = "".join(f'<span style="left:{100 * (_index(f"{y}-01") - start) / span:.2f}%">{y}</span>' for y in axis["years"])
+    nat = home["national"]
+    out += [f'<section class="sec" id="states"><h2>{_e(t["title"])}</h2>',
+            f'<p class="lede">{_bold(nat["text"], nat["strong"])}</p>',
+            '<div class="states-table"><div class="tbl"><table><thead><tr><th scope="col" class="name">'
+            f'{_e(c["state"])}</th><th scope="col" class="full-only">{_e(c["places"])}</th>',
+            f'<th scope="col" class="num">{_e(c["value"])}</th><th scope="col" class="wide-only">{_e(c["month"])}</th>',
+            f'<th scope="col" class="num wide-only">{_e(c["change"])}</th>',
+            f'<th scope="col" class="wide-only cover-col">{_e(c["coverage"])}<span class="cover-years" aria-hidden="true">{years}</span></th></tr></thead><tbody>']
+    for r in t["rows"]:
+        name = f'<a href="{_e(state_path(r["source_id"]))}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
+        held = ", ".join(x for x in (short_months(r["held"], r["coverage"][0]["from"], r["coverage"][-1]["to"]), r.get("held_count")) if x)
+        noun = "" if r["noun"] == "people" else f' <span class="sub">{_e(r["noun"])}</span>'
+        out.append(f'<tr><th scope="row" class="name">{name} <span class="sub mid-only">{_e(r["county_data"])}</span> '
+                   f'<span class="sub narrow-only">{_e(held)}</span></th>'
+                   f'<td class="full-only">{_e(r["county_data"])}</td>'
+                   f'<td class="num">{_e(fmt_int(r["value"]))}{noun} <span class="sub narrow-only">{_e(short_months(r["month_label"], r["month"]))}</span></td>'
+                   f'<td class="wide-only nowrap">{_e(fmt_month(r["month"]))}</td>'
+                   f'<td class="num wide-only">{_e(fmt_pct(r["change_july_pct"]))}</td>'
+                   f'<td class="wide-only cover-col">{_cover(r, axis)}</td></tr>')
+    out += ["</tbody></table></div></div>", f'<p class="table-note under"><span class="wide-only">{_e(t["note"])} </span>{_e(t["compares"])}</p>']
+    rest = home.get("rest")
+    if rest:
+        out += [f'<div class="rest"><h3>{_e(rest["title"])}</h3><p class="lede">{_e(rest["text"])}</p><ul>',
+                "".join(f'<li><span>{_e(r["name"])}</span> <span>{_e(r["text"])}</span></li>' for r in rest["rows"]), "</ul></div>"]
+    if home.get("fna_source"):
+        out.append(f'<p class="table-note under">{_e(home["fna_source"])}</p>')
     out.append("</section>")
 
-    rows = sorted(home["states"], key=lambda r: (0 if r.get("source_id") else 1, r["name"]))
-    nouns = sorted({r["noun"] for r in rows})
-    count_label = cap(nouns[0]) if len(nouns) == 1 else "Latest count"
-    out += ['<section class="sec" id="states"><h2>Every state</h2>',
-            f'<p class="table-note">{_e(home["states_caption"])}</p>',
-            '<div class="table-wrap tbl"><table class="states-table"><thead><tr>',
-            "".join(f"<th>{_e(h)}</th>" for h in ("State", "County data", "Months held", "Latest month", count_label,
-                                                   "From twelve months earlier", "From July 2025", home["difference_heading"])),
-            "</tr></thead><tbody>"]
-    for r in rows:
-        name = f'<a href="{_e(state_path(r["source_id"]))}">{_e(r["name"])}</a>' if r.get("source_id") else _e(r["name"])
-        held = _e(short_months(r["held"], r.get("first"), r.get("last"))) + (f' <span class="sub">{_e(r["held_count"])}</span>' if r.get("held_count") else "")
-        value = fmt_int(r.get("value")) + (f" {r['noun']}" if len(nouns) > 1 else "")
-        diff = r["fna_difference"]
-        diff_cell = _e(diff.get("text") or "—") + (f' <span class="sub">{_e(short_months(diff["month_label"], diff.get("month")))}</span>'
-                                                   if diff.get("month_label") else "")
-        cells = [name, _e(r["county_data"]), held, _e(short_months(r["month_label"], r.get("month"))), _e(value),
-                 _e(fmt_pct(r.get("change_12_pct"))), _e(fmt_pct(r.get("change_july_pct"))), diff_cell]
-        out.append(f'<tr><th scope="row" class="name">{cells[0]}</th>' + "".join(f"<td>{x}</td>" for x in cells[1:]) + "</tr>")
-    out += ["</tbody></table></div>",
-            f'<p class="table-note under">{_e(home["dash_note"])} {_e(home["difference_note"])}</p>']
-    if home.get("fna_source"):
-        out.append(f'<p class="table-note">{_e(home["fna_source"])}</p>')
-    out.append("</section>")
+    ex = home.get("source_example")
+    if ex:
+        im = ex["image"]
+        marks = "".join(f'<i class="{_e(m["kind"])}" style="left:{m["left"]}%;top:{m["top"]}%;width:{m["width"]}%;height:{m["height"]}%"></i>' for m in im["marks"])
+        href = archive_href(ex["path"], manifest)
+        opened = f'<a href="{_e(href)}">{_e(ex["link"])}</a>.' if href else ""
+        out += [f'<section class="sec" id="source"><h2>{_e(ex["title"])}</h2><div class="source-row"><figure><div class="sheet">',
+                f'<img src="{_e(im["src"])}" alt="{_e(im["alt"])}" width="{im["width"]}" height="{im["height"]}" loading="lazy">{marks}</div>',
+                f'<figcaption>{_e(ex["caption"])} {opened}</figcaption></figure><ol class="steps">']
+        for x in ex["steps"]:
+            link = f' <a href="{_e(x["link"]["href"])}">{_e(x["link"]["text"])}</a> {_e(x["link"]["rest"])}' if x.get("link") else ""
+            out.append(f'<li><h3>{_e(x["head"])}</h3><p>{_e(x["text"])}{link}</p></li>')
+        out.append("</ol></div></section>")
 
     d = home["data"]
     held = manifest.get("downloads") or {}
-    size = lambda f: f" ({fmt_bytes(held[f]['bytes'])})." if f in held else "."
-    guide_href = {"dictionary.json": f"{DATA}dictionary.json", "methods": methods_href(manifest, cff),
-                  "fetch_log.jsonl": f"{DATA}fetch_log.jsonl"}
-    guide = " ".join(f'<a href="{_e(guide_href[g["file"]])}">{_e(g["link"])}</a> {_e(g["rest"])}' for g in d["guide"])
-    out += ['<section class="sec getdata" id="data"><h2>Get the data</h2>',
-            f'<p>{_e(d["sentence"])} <a href="{DATA}panel.parquet" download>{_e(d["download"])}</a>{size("panel.parquet")}</p>',
-            f'<p>{_e(d["csv"]["sentence"])} <a href="{DATA}panel-csv.zip" download>{_e(d["csv"]["download"])}</a>{size("panel-csv.zip")}</p>',
-            f"<p>{guide}</p>",
-            "</section>"]
+    links = manifest.get("links") or {}
+    to = {"methods": methods_href(manifest, cff), "code": _repo(links.get("code")) or cff["repository-code"], "archive": _repo(links.get("archive"))}
+
+    def link(x: dict) -> str:
+        href = to[x["to"]] if x["to"] in to else DATA + x["to"]
+        a = f'<a href="{_e(href)}"{" download" if x["to"] in held else ""}>{_e(x["text"])}</a>' if href else _e(x["text"])
+        return a + (f", {fmt_bytes(held[x['to']]['bytes'])}" if x["to"] in held else "")
+
+    out.append(f'<section class="sec" id="data"><h2>{_e(d["title"])}</h2><dl class="get">')
+    out += [f"<dt>{' and '.join(link(x) for x in i['links'])}</dt><dd>{_e(i['text'])}</dd>" for i in d["items"]]
+    cite = manifest.get("citation")
+    if cite:
+        out.append(f'<dt>Cite it</dt><dd>{_e(cite["text"][: -len(cite["url"])])}<a href="{_e(cite["url"])}">{_e(cite["url"])}</a></dd>')
+    out.append(f'</dl><p class="table-note under">{_e(d["about"])}</p></section>')
     return "\n".join(out)
 
 
-def footer_html(manifest: dict) -> str:
+def footer_html(manifest: dict, home: bool = False) -> str:
     """The footer as the page draws it, less the report link and the theme control, which need
-    the script: the cite line, the license, the contact and the build."""
+    the script: the cite line (which the home page gives under "Get the data" instead), the
+    license, the contact and the build."""
     out = []
-    cite = manifest.get("citation")
+    cite = None if home else manifest.get("citation")
     if cite:
         lead = cite["text"][: -len(cite["url"])]
         out.append(f'<p class="cite">Cite as: {_e(lead)}<a href="{_e(cite["url"])}">{_e(cite["url"])}</a></p>')
@@ -702,9 +756,13 @@ def compose(template: str, *, path: str, title: str | None, head: str, main: str
 
 
 def front_page(template: str, national: dict, manifest: dict, cff: dict) -> str:
-    """The home page, whose title stays the template's."""
-    return compose(template, path="/", title=None, head=head(national, manifest, cff),
-                   main=main_html(national, manifest, cff), footer=footer_html(manifest))
+    """The home page, whose title stays the template's, and which says it is the home page to
+    style.css without the template's script."""
+    page = compose(template, path="/", title=None, head=head(national, manifest, cff),
+                   main=main_html(national, manifest, cff), footer=footer_html(manifest, home=True))
+    if page.count(HTML_TAG) != 1:
+        raise FrontPageError(f"site/index.html holds {page.count(HTML_TAG)} of the tag {HTML_TAG}, not one")
+    return page.replace(HTML_TAG, HTML_TAG[:-1] + ' data-view="home">')
 
 
 def state_page(template: str, s: dict, manifest: dict, cff: dict) -> str:

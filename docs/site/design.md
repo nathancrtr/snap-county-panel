@@ -75,8 +75,7 @@ tests:
   or in a sentence. It holds at the shutdown month's anniversary too: in
   the month a state's latest is November 2026, its change from twelve
   months earlier starts on the shutdown month and is a dash, the county
-  table leaves the column out, the map and the home table's one change at
-  phone width move to the change from July 2025 where that can be printed,
+  table leaves the column out, the map moves to the change from July 2025 where that can be printed,
   and the reason says what the shutdown did ("November 2025 is the month of
   the government shutdown, when November's benefits were delayed in many
   states", as `docs/methods.md` states it, and no claim that it moved a
@@ -101,7 +100,8 @@ tests:
   20 words or fewer follows where the state has one
   (`docs/site/state-notes.yaml`, `short`), its figures checked against the
   series at build time.
-- **The difference from FNA on the home table** is the comparison
+- **The difference from FNA beside each state** (on the home table until
+  2026-12-22, and since then on the notes index alone) is the comparison
   sentence's, computed by the same function over the same series
   (`pages.fna_difference`): the same month, and the same size, signed, the
   state against FNA ("+9.8%", "−4 people", "the same"; decided 2026-12-04).
@@ -132,8 +132,7 @@ tests:
   with no persons rows (`site/data.py`, "no persons rows"), because the
   state file's `headline`, its segment bases and the unit files' changes
   are computed from persons; a state that publishes households alone needs
-  those computed from its opening measure, and `home_state` and the tile
-  map would need the same. The share of residents exists for persons alone
+  those computed from its opening measure, and `home_state` would need the same. The share of residents exists for persons alone
   and is null elsewhere.
 - **Claims are checked as written.** A figure in a hand-written sentence
   (`short`, `ratio_check`, `series_check`) is compared with the series exactly: "up to 2
@@ -210,8 +209,8 @@ losing a researcher. The decisions:
 | 4. No level or change on the map | The map is not shaded by a share, a count, a change or the year a series starts. A level in one state is not comparable with a level in another (`docs/methods.md`), and a shade is read as one | A map of shares, considered and withdrawn |
 | 5. The day a file was archived | Printed with the source of a county's, region's or office's answer | Fetch dates only on the notes page (2026-12-03, decision 2), for the finder |
 
-The data for these is built (*The finder*, below, and `national.json` in *Data contract*); until
-the page is drawn from it, *The home page* describes the page as it stands.
+The data is in *The finder*, below, and `national.json` in *Data contract*; the page is described in
+*The home page*.
 
 ### The finder
 
@@ -316,10 +315,10 @@ nothing a reader could quote.
 
 The header on every page carries the site's name, three links (States,
 Notes on the numbers, Get the data) and the search box, which is left off
-the home page, where the large one is in view (2026-12-04). The
+the home page, where the finder does its work (2026-12-04). The
 footer carries the citation, the license, the report link, the panel's
-hash and FNA's as-of date, and the theme control; *Get the data* does not
-repeat the first two.
+hash and FNA's as-of date, and the theme control. On the home page the
+citation is under *Get the data* and the footer leaves it out (2026-12-22).
 
 Going back or forward returns to where the reader was on that view: the
 scroll position and the link they followed from it, which takes the
@@ -331,37 +330,39 @@ opens at the top.
 
 ### The home page (`/`)
 
-In order: the heading and the opening paragraph (`home.opening`, written
-in `site/pages.py` `build_home`; a comment in `site/app.js` marks it as
-the maintainer's to edit); a line of coverage facts; a large search box; the country's count,
-FNA's sum of the 51, with its two changes and a chart; a table of every
-state and D.C., which is also the coverage table; the tile map; and *Get
-the data*. A state with a page links to it; a state with FNA's total only
-says "state total only", and Georgia, whose counties are in the download
-with no page yet (households only), says so; neither links anywhere. The
-table's last column is each state's difference from FNA (*The difference
-from FNA on the home table*, above). Its note, at every width, says what
-it is ("Difference from FNA is the state's count against FNA's in the
-latest month both have published that is not a one-month event."), that a
-difference which rounds to 0.0 percent is given in people, or as "the
-same" where the counts are equal, and which cells compare with a first
-release of FNA's count, which FNA will revise: "Every difference but
-Minnesota's and Missouri's ..." where most do, naming the ones that do
-where fewer do (`pages.difference_note`). The table's CSV carries the
-difference, its month and, for a row with no difference, the cell's
-reason ("FNA's count"). At phone width the table keeps one change
-column, from twelve months earlier, and prints in it each state's first
-change that can be printed (`narrow_change`): where the change from twelve
-months earlier is a dash and the change from July 2025 is not, the July
-change, with "from Jul 2025" under it in the cell; a dash only where
-neither can be printed (decided 2026-12-09). The column still sorts by the
-change from twelve months earlier, and its CSV keeps that change. One line under the
-country's chart and one under the table link the archived FNA file their
-counts were read from (`home.fna_files`). The tile
-map is filled by the change in FNA's count over twelve months and carries
-a sparkline of FNA's count since January 2023; it is below the table at
-desktop width and left out at phone width, where the table carries the
-same numbers.
+*Rewritten 2026-12-22.* In order:
+
+1. **The first screen.** The heading and the opening (`home.opening`, written in
+   `site/pages.py` `build_home`, the maintainer's to edit), the finder's box, and the
+   map beside them. The page opens on an example answer, labeled "For example"
+   (`docs/site/finder.yaml`), with its place marked on the map. A phone leaves the example
+   out, so the box and the map share its first screen. A choice made here is kept when
+   the reader comes back to the page.
+2. **What each state's counts cover** (`home.table`). FNA's count for the 50 states and D.C. in one sentence (its own national
+   figure adds Guam and the Virgin Islands), then
+   the states with county counts: how they are counted, the latest count and its month, the change
+   from July 2025, and a bar of the months held. Georgia has its own households and no link. The
+   bars' years start with the second-earliest state's first year, and a state that starts before
+   them says so in its bar (New York, "from 2002"), because one state's early years would squeeze
+   every other bar. The note under the table names the states whose change is a dash and why. A
+   phone opens on the first six states and a button for the rest, and gives the months held in words.
+3. **States with a total only** (`home.rest`), with FNA's count for each.
+4. **Where the numbers come from** (`home.source_example`). The top of one state's report as it
+   was archived, with one county's figure marked, and the three steps from it to the page:
+   archived, read, checked. `scripts/source_example.py` draws the picture and writes
+   `docs/site/source-example.json`; `site data` stops when the panel no longer gives the
+   figures the picture shows, or reads them from another file.
+5. **Get the data** (`home.data`): the CSV files, the Parquet, the dictionary and methods, the code
+   and the archive, the fetch log, and the citation.
+
+The map (`site/usmap.js`) is one control: the states can be chosen, by pointer or by keyboard (one
+tab stop, the arrows moving through the states in order of name, Enter to choose), and choosing one
+prints its answer. The places' borders are drawn and cannot be chosen: at this size few of them
+could be hit, and each state's page has its own map. The smallest states have a wider target than
+their shape, which takes nothing from a neighbor's but around D.C. Without a script there is no finder and no map, and the page says so and links the
+states from the table.
+
+The difference from FNA is no longer on this page. The state pages and the notes index have it.
 
 ### A state (`/state/<st>/`)
 
@@ -570,10 +571,8 @@ replacing the known-issues page, with one address per state (decided
 
 `#/notes`, in order: the opening; the notes that hold for every state; the
 index of the states, a table of each panel state's name linking to its
-notes, its difference from FNA as the home table prints it (the same
-object, under the same heading, with the home table's note less its
-first-release sentence, and a sentence saying which count the short
-sentences are about) and
+notes, its difference from FNA (with a note saying what it is and which
+count the short sentences are about) and
 the short sentence its page prints after the comparison
 (`notes.json` `index`, `pages.notes_index`); and the glossary of the
 terms the month tables use, the one place on the site a flag's code name
@@ -888,14 +887,12 @@ file.
   compared with its state draws the county blue and the state gray.
 - **Change.** A change in a count has one encoding across the site
   (decided 2026-12-04). A fall is purple, from the pale end at no change
-  (`--seq-lo`) to `--seq-hi` at the scale's largest fall: the home page's
-  tiles (the change in FNA's count over twelve months) and a state's map
-  (each county's own change). On the map a rise is gold, from the same
+  (`--seq-lo`) to `--seq-hi` at the scale's largest fall: a state's map
+  (each county's own change). A rise there is gold, from the same
   pale end to `--rise-hi`, and the depth is one scale for both hues: a
   change as large as the larger of the state's two ends is the deepest of
   either, so a rise of 5.6 percent in Montana, whose key's fall end is
-  "−33% or lower", is pale. The map interpolates as the tile map does (d3's
-  default, in RGB). Gold was chosen against the purple: it is not green and
+  "−33% or lower", is pale. The map interpolates in RGB (d3's default). Gold was chosen against the purple: it is not green and
   does not read as good news, it stays apart from the purple for readers
   with red-green color blindness (simulated, their color difference is
   within 1 to 7 units, or 93 to 102 percent, of what full color vision
@@ -908,15 +905,18 @@ file.
   `--seq-lo` `#f1eff7` at 1.14:1; dark, `--rise-hi` `#e8b64c` 9.85:1 and
   `--seq-hi` `#cdb6ff` 10.3:1, with `--seq-lo` raised on 2026-12-04 from
   `#2a2733` to the neutral `#393840`, 1.59:1, so a county that barely
-  changed is not drawn in the ground (the tile map takes the same pale
-  end). The light theme's pale end is the tile map's as it was, and every
+  changed is not drawn in the ground. Every
   county keeps its hairline border. Color carries a true quantity and
   nothing decorative. Terracotta-and-cream, teal-and-white and green are
   not the palette.
+- **Coverage** (2026-12-22). On the home page's map and in its table's bars,
+  the blue of a state's own count marks where and when there are county
+  counts: one blue, never a shade of it for a quantity. Georgia, in the
+  download only, is hatched in both, a month only some counties have is a
+  lighter blue in a bar, and a state with a total only is the neutral gray.
 - **Color is never alone.** The map's key labels its ends and marks the
   state's own change, its description says what the colors mean in
-  words, and its hatching is labeled ("No change printed"); the tile map's bold
-  abbreviation marks a state with a page of its own and the key says so; every
+  words, and its hatching is labeled ("No change printed"); every
   chart's months are also a table (the month tables on state and county
   pages, a disclosure under every other chart).
 - **Flags are words.** A month's flags are a phrase in its table's notes
@@ -934,9 +934,8 @@ file.
   included. A CSV carries on each row what the page says once in a note,
   and several files in one cell are separated by "; ". At phone width a
   table keeps its count and first change and moves its notes and source
-  file under the month. In the home table the first change is the row's
-  first that can be printed, as a state's map takes it, and where it is not
-  the column's own the cell says which it is ("from Jul 2025").
+  file under the month. The home table keeps its count there, and gives the
+  months held in words under the state's name.
 - **Keyboard and motion.** Every control and link is reachable by
   keyboard with a visible focus ring. The map is one tab stop: the arrow
   keys step through the counties west to east, Enter opens one, and a
@@ -1135,8 +1134,10 @@ not drawn in the two months in which a county's row is a copy."
     Kendall County; a jurisdiction with no page is listed and cannot be
     opened. Written by a full build only, like the manifest.
   - `finder/` (2026-12-22), the home page's finder (*The finder*, above), written by a full build
-    only. `index.json` has `states`, FIPS code to name, and `entries`, each `[name, state FIPS,
-    [answer ids], lead]`, with `lead` the number of a sentence in the state's file or null.
+    only. `index.json` has `states` and `postal`, FIPS code to name and to postal code; `entries`, each `[name, state FIPS,
+    [answer ids], lead]`, with `lead` the number of a sentence in the state's file or null; `example`, the
+    `state` and `id` of the answer the page opens on; `tries`, the names offered under the box, each
+    `[name, state FIPS]`; and `none`, the sentence for a name that finds nothing.
     `<state FIPS>.json` has the state's `name`, its `leads` and its `answers` by id (`state`, a
     unit's id, or a county's FIPS code where the state has no county rows). An answer has `name`,
     `text`, `strong` (the figures in it to set in bold), `note` (the one qualification, or null),
@@ -1360,57 +1361,39 @@ not drawn in the two months in which a county's row is a copy."
       `words.SERIES_SAID_ONCE` flags every counted month carries).
       The table's rows are the `months` the unit file already carries.
     - `national.json` gains `home`, built for every panel state whichever
-      states a build names: `heading`, `opening`, `facts` and
-      `coverage_line` (the facts count every state with county data in
-      the download, say how many of them have a page, and give the share
-      of participants for all of them: "35 states with county data, 34 of
-      them with a page here"); `country` (FNA's national count: `title`, `measure`, `headline` with
-      the two changes and its `files`, on a month no state's FNA row marks
-      as a one-month event, and `chart`); `fna_files`, FNA's archived files; `states`, all 51 in order of name, each
-      with `whose` (`state`, the state's own count, or `fna`), `measure`
-      and `noun`, `county_data` ("67 counties", "state total only", or
-      for a panel state with no page "159 counties' households in the
-      download; no page yet", with `report`, its counties' ids and
-      names, the months they have a count and the report form's note, for
-      the form's county field),
-      the months `held` (with `held_count`, "18 of 43 months", where
-      some months of the span have no state count, or "every county in
-      16 of 34" where some of those months have a count for some
-      rows only, else null), `month`, `value`, the two changes,
-      `narrow_change` (decided 2026-12-09; the one change the change
-      column prints at phone width, the first of the two that can be
-      printed: `pct`, `from_month`, and `label`, "from July 2025" where it
-      is the change from July 2025 standing in for a dash, null where it is
-      the column's own change from twelve months earlier; all three null
-      where neither can be printed),
-      `fna_difference` (decided 2026-12-04; `pct`, `difference`, `month`
-      and `month_label`, the month in words where it is not the column's,
-      as the state page's `comparison` gives them; `text`, the cell;
-      `phrase`, the words under the state's name at phone width; and
-      `reason`, the cell's words where there is no number, "FNA's count"
-      for a state with no page; `first_release`, whether FNA's count for
-      that month is a first release) and `fna`, FNA's own latest count and changes, which the tile map
-      shades by, with `change_12_label`, the months that change runs
-      between, for a tile's label, and `files`, indexes into `fna_files`; `tile_key` (with
-      `title`, the tile map's heading, and `spark_from`, the month each
-      tile's sparkline starts); `difference_heading`, `difference_month`
-      (the month most states' differences are for) and `difference_note`;
-      each state's `coverage` (2026-12-22), the runs of consecutive months
-      with county counts as `from`, `to` and `whole`, false where only some
-      counties have one, empty for a state with none; `agreement`, how many of the
-      states' monthly totals of people are `within` 2 percent of FNA's, of
-      how many `months` both have, and the sentence that says so (`text`);
-      `data`, the Parquet's rows, columns and measures, and how many of its
-      rows are FNA's (`fna_rows`), states' own statewide figures
-      (`statewide_rows`) and the rest (`unit_rows`, `unit_rows_empty` of
-      them without a value), with `sentence`, `download` (the link's
-      words), `csv` (the `sentence` and `download` of `panel-csv.zip`) and `guide`, the three sentences that link the dictionary,
-      the methods note and the fetch log (`file`, `link`, `rest`); `states_caption`, the note above the
-      table, and `dash_note`, printed under it with `difference_note`;
-      `band`, the shutdown's dates for the country's chart; and `fna_source`,
-      the sentence under the table naming FNA's file, as `country.chart.source`
-      names it under the country's chart: the two places the home page
-      links it.
+      states a build names (rewritten 2026-12-22): `heading` and `opening`;
+      `national` (FNA's national count in one sentence: `text`, `strong`, `month`,
+      `measure`, `value` and `files`, on a month no state's FNA row marks as a
+      one-month event); `map` (`label`, its description, and `key`, each a `kind`
+      and `text`); `fna_files`, FNA's archived files; `states`, all 51 in order of
+      name, each with `whose` (`state`, the state's own count, or `fna`), `measure`
+      and `noun`, `county_data` ("67 counties", "state total only", or for a panel
+      state with no page "159 counties' households in the download; no page yet",
+      with `own`, its row in the table, and `report`, its counties' ids and names,
+      the months they have a count and the report form's note, for the form's
+      county field), the months `held` (with `held_count`, "18 of 43 months", where
+      some months of the span have no state count, or "every county in 16 of 34"
+      where some of those months have a count for some rows only, else null),
+      `month`, `value`, `change_july_pct` and `july_reason`, why it is null,
+      `coverage`, the runs of consecutive months with county counts as `from`, `to`
+      and `whole`, false where only some counties have one, empty for a state with
+      none, `fna_difference` (decided 2026-12-04, read by the notes index: `pct`,
+      `difference`, `month` and `month_label`, the month in words where it is not
+      the column's, as the state page's `comparison` gives them; `text`, the cell;
+      `phrase`, the words under the state's name at phone width; `reason`, the
+      cell's words where there is no number; and `first_release`) and `fna`, FNA's
+      own latest count, with `files`, indexes into `fna_files`; `table`, the states
+      with county counts (`title`, `columns`, the headings, `rows` with `from_before`, "from 2002" where a
+      state starts before the bars' years, `axis` with `start`, `end` and `years`,
+      `note` and `compares`); `rest`, the other states (`title`, `text`, `rows`);
+      `difference_heading` and `difference_month` (the month most states'
+      differences are for), for the notes index; `agreement`, how many of the
+      states' monthly totals of people are `within` 2 percent of FNA's, of how many
+      `months` both have, and the sentence that says so (`text`); `source_example`,
+      the pictured report (`image` with its `marks` in percent of it, `path`,
+      `caption`, `link` and `steps`); `data` (`title`, `rows`, the Parquet's count
+      of them, `items`, each `links` and `text`, and `about`); and `fna_source`, the
+      sentence naming FNA's file, the one place the home page links it.
     - `notes.json` (a full build only): `title`, `intro`, `general` (the
       entries under `notes` in `docs/site/known-issues.yaml`, the general
       notes in the new pages' words; a commented place after `changes`
@@ -1489,8 +1472,8 @@ not drawn in the two months in which a county's row is a copy."
     source files and the methods go on GitHub, and on the deploy that it
     is the deploy (*Links out of the page*, below). The footer also gives the contact address,
     `nathan@snapcountypanel.org`, and the link to the report form (*Reporting a
-    number*). The citation and the license are printed there only, on the
-    home page too.
+    number*). The citation and the license are printed there only, but for the
+    home page, whose citation is under *Get the data* (2026-12-22).
 - **Segments.** A state's `after_series_break` months are a new series,
   drawn from their own first usable month (Alabama from May 2026), and its
   `before_series_break` months are not
@@ -1543,8 +1526,8 @@ not drawn in the two months in which a county's row is a copy."
 - **Links out of the page.** Two kinds of link lead out of `site/` and
   `data/site/`, to an archived source file (the month tables' Source file
   column, a table's note naming its one file, and the sentences naming
-  FNA's file under the home page's chart and table and a state's month
-  table) and to `docs/methods.md` (the home page's *Get the data*). The
+  FNA's file under the home page's tables and a state's month
+  table, and the home page's pictured report) and to `docs/methods.md` (the home page's *Get the data*). The
   deploy holds neither. On the deploy a source file links to the archive
   repository on GitHub at the archive commit the build read, and the
   methods link to the code repository on GitHub at the commit the build
@@ -1598,7 +1581,7 @@ not drawn in the two months in which a county's row is a copy."
     is printed without a link. So a checkout served without its archive
     links the archive on GitHub, and the page reads no hostname.
   - *The archive's line.* Where a page's archive links go to GitHub it
-    prints `archive_note` once: under the country chart's source on the
+    prints `archive_note` once: under the sentence naming FNA's file on the
     home page, and above a state's or a county's month table, where a
     reader meets the first source link. The sentence is `ARCHIVE_NOTE` in
     `src/snap_panel/site/words.py`, read by the build's check for banned
@@ -1627,14 +1610,15 @@ file and no archive path. Nothing needs a database in the browser.
   address (which view, and on the notes page which state's notes), and
   `tests/test_site_route.py` runs it under Node; `app.js` builds the
   pages, `charts.js` draws the charts, keys and maps,
-  `table.js` the tables, `tiles.js` the home page's tile map, `format.js`
+  `table.js` the tables, `usmap.js` the home page's map, `finder.js` which
+  places a typed name could be (`tests/test_site_finder_js.py` runs it under Node), `format.js`
   formats numbers and months, `report.js` writes the report email, and
   `links.js` decides where a link to a source file or the methods goes
   (`tests/test_site_links.py` runs it under Node).
 - **Not used.** Observable Framework, proposed on 2026-10-23, was not
   adopted: the site needs no build. Nor DuckDB-WASM or Mosaic in the
   browser: the reader does not run queries, and the researcher has the
-  Parquet. No county choropleth of the country. No CMS.
+  Parquet. No county choropleth of the country: the home page's map shows coverage. No CMS.
 - **Checking a render.** Before a screenshot is shown or a page shipped,
   which branch it came from is stated, and the home page, the notes page
   and every state page are opened at 1280 and 390 pixels wide, with

@@ -84,3 +84,15 @@ export function timeDomain(start, end, dates = []) {
   const hi = Math.max(at(end) + HALF_MONTH, ...dates.map((d) => +d + PAD));
   return [new Date(lo), new Date(hi)];
 }
+
+/** Where a home table's bar has its stretches, in percent of the axis's years: `coverage` is the
+ * runs of months a state has counts for and `axis` the months the bar starts and ends at. A run
+ * that ends before the axis is left out and one that starts before it is cut there. The page's
+ * HTML copy places them the same way (src/snap_panel/site/front.py `_cover`). */
+export function coverRuns(coverage, axis) {
+  const at = (m) => +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1;
+  const start = at(axis.start), span = at(axis.end) + 1 - start;
+  const pct = (i) => Math.max(0, (100 * (i - start)) / span);
+  return coverage.filter((r) => at(r.to) >= start)
+    .map((r) => ({ whole: r.whole, left: pct(at(r.from)), width: pct(at(r.to) + 1) - pct(at(r.from)) }));
+}

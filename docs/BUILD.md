@@ -268,7 +268,7 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 
 The script uploads the checkout's `site/` at the root, the build's
 `data/site/html/` over it, and `data/site/` (less `html/`) at `/data/site/`.
-`data/site/html/` holds `index.html`, the page with the home page's first view,
+`data/site/html/` holds `index.html`, the home page less its finder and map,
 its footer and its metadata (a description, the canonical address and a
 schema.org `Dataset` record) written in as HTML for readers, search engines and
 agents that run no script, and `robots.txt` and `sitemap.xml`; a full `site

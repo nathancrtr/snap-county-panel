@@ -138,7 +138,8 @@ without the waiver table). Nothing under `data/interim`, `data/panel` or
 
 The public page is designed in `docs/site/design.md` (2026-12-03 and
 2026-12-04, over the 2026-10-23 design): counts first, each with its month and two changes;
-a home page with the country's count and every state; a page for each of
+a home page that finds a place and says which states, places and months the
+panel has (rebuilt 2026-12-22); a page for each of
 34 of the panel's 35 states (Georgia, households only, has none yet), for
 each of their counties, regions and offices, and for Louisiana's,
 California's and North Carolina's applications and closures; and a notes page, `/notes/`, with one address

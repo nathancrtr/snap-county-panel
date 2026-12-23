@@ -1,6 +1,6 @@
 // The charts (docs/site/design.md, *Charts*): counts over months on a y axis from zero,
 // the shutdown as one shaded band and July 2025 (and any series break) as a rule, each
-// labeled on the chart; the within-state map; the home page's tiles. Every value drawn
+// labeled on the chart; the within-state map. Every value drawn
 // is a field of the page's JSON; this module only places it.
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
@@ -311,18 +311,6 @@ export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
   return svg.node();
 }
 
-/** A tile's sparkline: values over its months, from zero, in FNA's orange. */
-export function sparkline(values, { width = 64, height = 26, color }) {
-  const x = d3.scaleLinear([0, Math.max(1, values.length - 1)], [1, width - 1]);
-  const y = d3.scaleLinear([0, d3.max(values) || 1], [height - 1.5, 2]);
-  const line = d3.line().defined((d) => d != null).x((d, i) => x(i)).y((d) => y(d));
-  const svg = d3.create("svg").attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height]).attr("aria-hidden", "true");
-  svg.append("line").attr("x1", 0).attr("x2", width).attr("y1", height - 0.5).attr("y2", height - 0.5).attr("stroke", "currentColor").attr("stroke-opacity", 0.3);
-  svg.append("path").attr("d", line(values)).attr("fill", "none").attr("stroke", color).attr("stroke-width", 1.4)
-    .attr("stroke-linejoin", "round").attr("stroke-linecap", "round");
-  return svg.node();
-}
-
 // --- keyboard reach and the tooltip ----------------------------------------------------
 
 let announcer;
@@ -336,7 +324,7 @@ function announce(text) {
   announcer.textContent = text;
 }
 
-function keyboardReach(svg, { items, label, elementOf, text, open }) {
+export function keyboardReach(svg, { items, label, elementOf, text, open }) {
   if (!items.length) return;
   svg.setAttribute("tabindex", "0");
   svg.setAttribute("role", "group");

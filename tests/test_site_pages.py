@@ -1790,14 +1790,8 @@ def test_the_home_tables_difference_from_fna_is_the_state_pages_comparison(site)
     assert (home["difference_heading"], home["difference_month"]) == ("Difference from FNA, October 2025", "2025-10")
     assert [(n, by[n]["month_label"]) for n in ("Alabama", "Alaska", "Colorado")] == [
         ("Alabama", None), ("Alaska", "September 2025"), ("Colorado", "September 2025")]
-    # A phone has no column for it, so the words under the state's name say it whole.
+    # The notes index prints it (test_the_index_of_states_...): on a phone, in words under the state's name.
     assert [by[n]["phrase"] for n in ("Alaska", "Arizona")] == ["10.0% below FNA's in September 2025", "The same as FNA's in October 2025"]
-    # The note says what the cells do not: the count where the percent rounds to 0.0, and which
-    # cells compare with a first release (Alabama's October 2025 alone here).
-    assert home["difference_note"] == (
-        "Difference from FNA is the state's count against FNA's in the latest month both have published that is not a "
-        "one-month event. A difference that rounds to 0.0 percent is given in people, or as “the same” where the two counts "
-        "are equal. The difference for Alabama is against a first release of FNA's count, which FNA will revise.")
 
 
 def _the_sentence_says_the_cell(d: dict, cmp: dict) -> None:
@@ -1845,19 +1839,6 @@ def test_the_home_tables_heading_names_the_month_most_cells_are_for_not_the_late
     assert [d["month_label"] for d in diffs] == [None, "August 2026", None, None]
     # A tie goes to the later month.
     assert pages.label_difference_months([{"month": "2026-07"}, {"month": "2026-08"}]) == "2026-08"
-
-
-def test_the_home_tables_note_names_the_first_releases_only_where_they_are():
-    def row(name, first, month="2026-08"):
-        return {"name": name, "fna_difference": {"month": month, "first_release": first}}
-    tail = "against a first release of FNA's count, which FNA will revise."
-    every = pages.difference_note([row("Iowa", True), row("Ohio", True), row("Georgia", False, None)])
-    assert every.endswith(f" Every difference is {tail}")
-    most = pages.difference_note([row("Iowa", True), row("Ohio", True), row("Utah", True), row("Minnesota", False), row("Missouri", False)])
-    assert most.endswith(f" Every difference but Minnesota's and Missouri's is {tail}")
-    few = pages.difference_note([row("Iowa", True), row("Ohio", False), row("Utah", False)])
-    assert few.endswith(f" The difference for Iowa is {tail}")
-    assert "first release" not in pages.difference_note([row("Iowa", False)])
 
 
 def test_a_change_that_is_not_printed_says_why_once(site):
@@ -1921,7 +1902,8 @@ def test_no_file_prints_a_change_from_a_baseline_month_that_is_a_one_month_event
     assert all(r["change_july_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
     assert "than in July 2025" not in site["units/ya/001.json"]["page"]["by_measure"]["persons"]["sentence"]
     home = {r["name"]: r for r in site["national.json"]["home"]["states"]}["Alabama"]
-    assert home["change_july_pct"] is None and home["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6)
+    assert (home["change_july_pct"], home["july_reason"]) == (None, why)
+    assert f"in Alabama, {why}" in site["national.json"]["home"]["table"]["note"]
     # A row's index against its state takes no one-month event as its 100: with September 2024
     # such a month for the row, the index starts in October.
     own = {"2024-09": _row(10, "unexplained_spike"), "2024-10": _row(20), "2024-11": _row(30)}
@@ -1952,7 +1934,6 @@ def test_no_file_prints_a_change_that_starts_on_a_flagged_month(site):
     # Three measures, each stated once on the state's page and twice on each of two rows' pages (the row's and the state's).
     assert len(stated) == 15 and all((c["pct"], c["reason"]) == (None, why) for c in stated)
     assert all(r["change_12_pct"] is None for r in doc["page"]["by_measure"]["persons"]["rows"])
-    assert {r["name"]: r for r in site["national.json"]["home"]["states"]}["Arkansas"]["change_12_pct"] is None
     # The shutdown month is such a month for every state: no file measures a change to November 2025.
     ya = {r["month"]: r for r in site["states/ya.json"]["series"]["persons"]["months"]}
     assert (ya["2025-11"]["state_value"], ya["2025-11"]["state_change_pct"], ya["2025-11"]["state_change_reason"]) == (
@@ -2486,111 +2467,78 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     al = by["Alabama"]
     assert (al["whose"], al["source_id"], al["county_data"], al["measure"], al["month"], al["month_label"], al["value"]) == (
         "state", "ya", "2 counties", "persons", "2025-10", "October 2025", 850)
-    assert al["change_12_pct"] == pytest.approx(-34.615385, abs=1e-6) and al["change_july_pct"] == pytest.approx(-15.0)
+    assert al["change_july_pct"] == pytest.approx(-15.0) and al["july_reason"] is None
     assert al["held"] == "September 2024 to November 2025"
-    # FNA's own count beside it, for the tile map: 840 / 1300 - 1 = -35.384615.
+    # FNA's own count beside it.
     assert (al["fna"]["month"], al["fna"]["value"], al["fna"]["first_release"], al["fna"]["files"]) == ("2025-10", 840, True, [0])
-    assert al["fna"]["change_12_pct"] == pytest.approx(-35.384615, abs=1e-6)
-    # A state with no county data: FNA's count, its months and its two changes.
+    # A state with no county data: FNA's count, and no months of its own.
     wy = by["Wyoming"]
-    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["fna_difference"]["text"]) == (
-        "fna", None, "state total only", "October 2025 (FNA)", 1000, "FNA's count")
-    assert (wy["change_12_pct"], wy["change_july_pct"], wy["held"]) == (0.0, 0.0, "September 2024 to October 2025")
-    assert (by["Alaska"]["change_12_pct"], by["Alaska"]["change_july_pct"]) == (None, pytest.approx(-10.0))
+    assert (wy["whose"], wy["source_id"], wy["county_data"], wy["month_label"], wy["value"], wy["fna_difference"]["text"], wy["coverage"]) == (
+        "fna", None, "state total only", "October 2025", 1000, "FNA's count", [])
     # The country: 46 x 1000 + 840 + 990 + 540 + 10,000 + 700 = 59,070 in October 2025, a first
-    # release; 59,550 in October 2024 (-0.806045) and 59,200 in July 2025 (-0.219595). It was
-    # read from FNA's one zip.
-    c = home["country"]["headline"]
-    assert (c["month"], c["value"], c["text"], c["label"], c["files"]) == ("2025-10", 59070, "59,070", "October 2025, first release", [0])
-    assert [(x["label"], x["text"]) for x in c["changes"]] == [("October 2024 to October 2025", "−0.8%"), ("July 2025 to October 2025", "−0.2%")]
+    # release, read from FNA's one zip. The six states' FNA counts in July 2025 are 1,000 + 1,000 +
+    # 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
+    assert home["national"] == {
+        "month": "2025-10", "measure": "persons", "value": 59070, "strong": ["59,070"], "files": [0],
+        "text": f"In the 50 states and D.C., 59,070 people received SNAP in October 2025, by the first count from {FNA_FULL}. Of the people receiving "
+                "SNAP there in July 2025, 24 percent were in the 6 states in this table, which are not a representative sample of states."}
     assert home["fna_files"] == [{"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None,
                                   "fetched_text": "Fetched on October 9, 2026"}]
-    # The one place each view links FNA's file: under the country's chart and under the table.
-    assert home["country"]["chart"]["source"] == "These counts were read from snap.zip, fetched on October 9, 2026."
-    assert home["fna_source"] == "FNA's counts in this table were read from snap.zip, fetched on October 9, 2026."
-    assert site["states/ya.json"]["page"]["fna_source"] == home["fna_source"]
+    # The one place the page links FNA's file.
+    assert home["fna_source"] == "FNA's counts on this page were read from snap.zip, fetched on October 9, 2026."
+    assert site["states/ya.json"]["page"]["fna_source"] == "FNA's counts in this table were read from snap.zip, fetched on October 9, 2026."
     two = [{"name": "a.zip", "fetched_text": "Fetched on October 2, 2026"}, {"name": "b.zip", "fetched_text": "Fetched on October 5, 2026"}]
     assert pages.fna_source(two, "These counts") == (
         "These counts were read from a.zip (fetched on October 2, 2026) and b.zip (fetched on October 5, 2026).")
     assert pages.fna_source([], "These counts") is None
-    # Coverage: six states; 2 + 1 + 1 + 2 + 2 + 1 places; five series start in September 2024; the
-    # latest count is Alabama's November; the six states' FNA counts in July 2025 are 1,000 +
-    # 1,000 + 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
-    assert home["coverage_line"] == ("6 states with county data. 9 counties and local offices. "
-                                     "5 of those states have counts from September 2024 or earlier. November 2025 is the latest month held. "
-                                     "24 percent of the country's SNAP participants live in those states (FNA, July 2025).")
+    # 2 + 1 + 1 + 2 + 2 + 1 places.
+    assert home["opening"] == (
+        "SNAP is the federal food assistance program once called food stamps. The SNAP County Panel is a monthly dataset of the people who "
+        "receive it, with counts for 9 counties, regions, and local offices in 6 states. Each of those counts links to the state file it was read from.")
     # FNA 51 x 16 months x 2 measures = 1,632. Alabama 3 rows x 16 in two measures and its
     # statewide row in 14; Alaska 8; Arizona 14; Arkansas 2 x 14 in three measures; Colorado 2 x
-    # 14; North Carolina 2 x 14, 5 of them empty, as is Alabama's December county Three in two measures.
-    assert (home["data"]["rows"], home["data"]["columns"]) == (1632 + 96 + 14 + 8 + 14 + 84 + 28 + 28, 10)
-    assert (home["data"]["fna_rows"], home["data"]["statewide_rows"], home["data"]["unit_rows"], home["data"]["unit_rows_empty"]) == (
-        1632, 14, 258, 7)
-    assert home["data"]["sentence"] == (
-        "The whole dataset is one file, panel.parquet, of 1,904 rows in 10 columns, each row one month of one of 4 measures. "
-        "Of those rows, 1,632 are FNA's figures by state and 14 are states' own statewide figures. The other 258 are what the "
-        "states publish for their counties, offices and other rows, 7 of them without a value.")
-    # The rest of "Get the data" is the data's too: the download's words and three sentences,
-    # each opening with its link.
-    assert home["data"]["download"] == "Download panel.parquet"
-    assert home["data"]["csv"] == {
-        "sentence": "For a spreadsheet, the same rows are in a zip of CSV files, one for each of the 6 states with county data and "
-                    "one for FNA's figures, with each county's or office's name added.",
-        "download": "Download panel-csv.zip"}
-    assert [(g["file"], g["link"], g["rest"]) for g in home["data"]["guide"]] == [
-        ("dictionary.json", "The dictionary", "defines every column, measure and flag."),
-        ("methods", "The methods note", "says how the dataset is built."),
-        ("fetch_log.jsonl", "The fetch log", "lists every archived file with its address and SHA-256 hash.")]
-    # A tile's label prints its change with the change's months.
-    assert (al["fna"]["change_12_label"], wy["fna"]["change_12_label"]) == ("October 2024 to October 2025",) * 2
-    # The opening names the agency in full before any "FNA", and claims a link only where one is.
-    assert home["opening"].endswith("Each state's and county's month table links the archived files its counts were read from, and every "
-                                    f"state's total is checked against the count of {FNA_FULL}.")
-    assert home["states_caption"] == ("Each row gives a state's latest count, its own where the state has a page here and FNA's otherwise, "
-                                      "and the change to that month. A state whose row says state total only has no county counts "
-                                      "here: most such states publish substate figures once a year or less, and a few publish monthly "
-                                      "ones that are archived but not yet read. The states with county data hold most of the country's "
-                                      "participants, but they are not a representative sample of states.")
-    # The tile map's key names its heading and the month its sparklines start.
-    assert (home["tile_key"]["title"], home["tile_key"]["spark_from"]) == ("FNA's count in each state since January 2023", "2023-01")
-    # Bold marks the tiles that open a state's page, so the key says so: a state whose counties are
-    # only in the download has county data and no bold tile.
-    assert home["tile_key"]["bold"] == "Bold: states with county data and a page of their own"
+    # 14; North Carolina 2 x 14.
+    assert home["data"]["rows"] == 1632 + 96 + 14 + 8 + 14 + 84 + 28 + 28
+    items = {" ".join(x["to"] for x in i["links"]): i["text"] for i in home["data"]["items"]}
+    assert list(items) == ["panel-csv.zip", "panel.parquet", "dictionary.json methods", "code archive", "fetch_log.jsonl"]
+    assert items["panel-csv.zip"].startswith("One file for each of the 6 states with county counts and one for FNA's figures")
+    assert items["panel.parquet"].startswith("The whole dataset: 1,904 rows, each one month of one measure for one place")
+    # No state here is in the download without a page, so the map's key has no entry for one.
+    assert [k["kind"] for k in home["map"]["key"]] == ["counts", "none"] and "in 6 states" in home["map"]["label"]
 
 
-def test_the_home_tables_one_change_at_phone_width_is_the_first_that_can_be_printed_and_says_which(site):
-    # At phone width the home table keeps one change column, "From twelve months earlier", and
-    # leaves out the one from July 2025 (docs/site/design.md, *Tables*). A state whose change
-    # from twelve months earlier is a dash (every state in the month its latest is November
-    # 2026) prints there its change from July 2025, labeled in the cell; a dash only where
-    # neither can be printed. Alabama has both (850 / 1300 - 1 = -34.6 from October 2024),
-    # Alaska only the change from July 2025 (900 / 1000 - 1 = -10; no count for September
-    # 2024), Arizona neither, and Wyoming, FNA's count, both.
-    by = {r["name"]: r for r in site["national.json"]["home"]["states"]}
-    assert by["Alabama"]["narrow_change"] == {"pct": pytest.approx(-34.615385, abs=1e-6), "from_month": "2024-10", "label": None}
-    assert (by["Alaska"]["change_12_pct"], by["Alaska"]["narrow_change"]) == (
-        None, {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": "from July 2025"})
-    assert (by["Arizona"]["change_12_pct"], by["Arizona"]["change_july_pct"], by["Arizona"]["narrow_change"]) == (
-        None, None, {"pct": None, "from_month": None, "label": None})
-    assert by["Wyoming"]["narrow_change"] == {"pct": 0.0, "from_month": "2024-10", "label": None}
-    # A latest month of July 2026 has one change, from July 2025, twelve months earlier: the
-    # column's own, so no label, and a dash where it cannot be printed (Alabama's real one).
-    one = changes({"2025-07": _row(1000), "2026-07": _row(900)}, "2026-07")
-    assert pages.narrow_change(one) == {"pct": pytest.approx(-10.0), "from_month": "2025-07", "label": None}
-    broken = {"2025-07": _row(1000), "2026-05": _row(950, "series_break", segment="after_series_break"),
-              "2026-07": _row(900, segment="after_series_break")}
-    assert pages.narrow_change(changes(broken, "2026-07"))["pct"] is None
-    # The page prints the twelve-month change at desktop width, as it did, and the narrow change
-    # with its label at phone width, in the same column (site/app.js buildHome). The page needs a
-    # browser to run, so its cell is read here and checked by rendering.
-    app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    home = app.split("function buildHome(")[1].split("\nfunction ")[0]
-    column = home.split('label: "From twelve months earlier"')[1].split("\n    {")[0]
-    assert 'h("span", { class: "wide-only" }, fmtPct(r.change_12_pct))' in column
-    assert 'h("span", { class: "narrow-only" }, fmtPct(r.narrow_change.pct)' in column
-    assert 'r.narrow_change.label ? h("span", { class: "sub" }, shortMonths(r.narrow_change.label, r.narrow_change.from_month))' in column
-    assert 'sort: (r) => r.change_12_pct' in column and 'csv: (r) => r.change_12_pct ?? ""' in column
-    july = home.split('label: "From July 2025"')[1].split("\n")[0]
-    assert 'cls: "wide-only"' in july
+def test_the_home_table_says_which_months_each_state_has_and_why_a_change_is_a_dash(site):
+    home = site["national.json"]["home"]
+    t = home["table"]
+    rows = {r["name"]: r for r in t["rows"]}
+    assert list(rows) == ["Alabama", "Alaska", "Arizona", "Arkansas", "Colorado", "North Carolina"]
+    al = rows["Alabama"]
+    assert (al["source_id"], al["county_data"], al["noun"], al["month"], al["month_label"], al["value"], al["change_july_pct"]) == (
+        "ya", "2 counties", "people", "2025-10", "October 2025", 850, pytest.approx(-15.0))
+    # Arizona's series breaks in September 2025. Its dash says so without the word for it.
+    assert (rows["Arizona"]["change_july_pct"], rows["Arizona"]["july_reason"]) == (
+        None, "the counts from September 2025 on are not comparable with earlier ones")
+    assert t["columns"]["change"] == "Since July 2025"
+    assert t["note"].startswith("A gap in a bar is a month with no counts on file.")
+    assert t["note"].endswith("A dash means the change from July 2025 cannot be printed: in Arizona, the counts from September 2025 on are not "
+                              "comparable with earlier ones.")
+    assert t["compares"].endswith("so a count in one state is not comparable with a count in another.")
+    # Five series start in 2024 and one in 2025.
+    assert t["axis"] == {"start": "2024-01", "end": "2025-12", "years": [2024, 2025]} and all(r["from_before"] is None for r in t["rows"])
+    # Every other state is listed with FNA's count, and none is in both.
+    rest = {r["name"]: r["text"] for r in home["rest"]["rows"]}
+    assert len(rest) == 45 and not set(rest) & set(rows) and rest["Wyoming"] == "1,000"
+    assert home["rest"]["text"].endswith("The totals are FNA's for October 2025.")
+
+
+def test_the_bars_years_start_with_the_second_earliest_state_and_an_earlier_one_says_so():
+    row = lambda *runs: {"coverage": [{"from": a, "to": b, "whole": w} for a, b, w in runs], "july_reason": None, "name": "X"}  # noqa: E731
+    rows = [row(("2002-01", "2026-09", True)), row(("2017-07", "2026-10", True)), row(("2023-01", "2025-02", True), ("2025-03", "2025-03", False))]
+    assert pages.coverage_axis(rows) == {"start": "2017-01", "end": "2026-12", "years": [2017, 2019, 2021, 2023, 2025]}
+    assert [r["from_before"] for r in rows] == ["from 2002", None, None]
+    # The lighter stretch is explained only where a bar has one.
+    assert "lighter stretch" in pages.coverage_note(rows) and "lighter stretch" not in pages.coverage_note(rows[:2])
+    assert "A dash" not in pages.coverage_note(rows)
 
 
 def test_the_home_block_is_the_same_whichever_states_a_build_names(site):
@@ -2999,10 +2947,10 @@ def test_the_index_of_states_prints_the_state_pages_short_sentence_and_the_home_
     assert (alabama["difference"]["text"], alabama["short"]) == ("+1.2%", "Alabama's count matches FNA's in every month but October 2025.")
     # Alaska is compared in September 2025, and its cell names its month as the home table's does.
     assert ix["rows"][1]["difference"]["month_label"] == "September 2025"
-    # The note under the table is the home table's, but for the first-release point, which the
-    # general note above it makes, and says which count the sentences are about.
+    # The note under the table leaves the first-release point to the general note above it, and says
+    # which count the sentences are about.
     assert ix["difference_heading"] == home["difference_heading"]
-    assert home["difference_note"].startswith(ix["difference_note"][:200]) and "first release" in home["difference_note"]
+    assert ix["difference_note"].startswith(pages.difference_note())
     assert "first release" not in ix["difference_note"]
     assert ix["difference_note"].endswith(
         "Each sentence is the one its state's page prints after comparing the state's count of people with FNA's.")
@@ -3344,9 +3292,20 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     share = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips)))["value"].sum() / july["value"].sum()
     paged = 100.0 * july.filter(pl.col("state_fips").is_in(list(fips - {"13"})))["value"].sum() / july["value"].sum()
     assert len(fips) == 35 and f"{share:.0f}" != f"{paged:.0f}"
-    assert home["facts"][0] == {"value": "35", "text": "states with county data, 34 of them with a page here"}
-    assert home["facts"][-1]["value"] == f"{share:.0f} percent"
-    assert "for 34 of the 35 states with county data, in each county or local office" in home["opening"]
+    assert f"in July 2025, {share:.0f} percent were in the 35 states in this table" in home["national"]["text"]
+    places = sum(d["page"]["places"] for d in states.values())
+    assert f"with counts for {places:,} counties, regions, and local offices in 34 states." in home["opening"]
+    # The table: the 34 and Georgia, whose row is its own households; every other state is in the list under it.
+    table = {r["name"]: r for r in home["table"]["rows"]}
+    assert len(table) == 35 and len(home["rest"]["rows"]) == 16 and not set(table) & {r["name"] for r in home["rest"]["rows"]}
+    ga = panel.filter((pl.col("source_id") == "ga") & (pl.col("measure") == "households") & pl.col("county_fips").is_not_null())
+    assert (table["Georgia"]["noun"], table["Georgia"]["source_id"]) == ("households", None)
+    assert table["Georgia"]["value"] == ga.filter(pl.col("month") == table["Georgia"]["month"])["value"].sum()
+    others = {r["name"] for r in home["rest"]["rows"]}
+    assert ("FNA's first counts for" in home["rest"]["text"]) == all(r["fna"]["first_release"] for r in home["states"] if r["name"] in others)
+    # New York's counts start in 2002, before the years the bars are drawn against.
+    assert [r["name"] for r in table.values() if r["from_before"]] == ["New York"] and table["New York"]["from_before"] == "from 2002"
+    assert home["table"]["axis"]["years"][0] == 2017
     notes = real_site["notes.json"]
     assert len(notes["states"]) == 34 and all(s["counted"] and s["fetched"] and s["comparison"] for s in notes["states"])
     # Every chart note links to a paragraph its state's notes section has.
@@ -3735,8 +3694,8 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     indiana = [d["page"]["by_measure"]["persons"]["month_notes"] for rel, d in real_site.items() if rel.startswith("units/in/")]
     said = [n for notes in indiana for ns in notes.values() for n in ns]
     assert any(n.startswith("No file in the archive has ") for n in said) and "No count published" not in said
-    # The home table says how many months of the span have a state count where some have none.
-    home = {r["name"]: (r["held"], r["held_count"]) for r in real_site["national.json"]["home"]["states"]}
+    # The home page says how many months of the span have a state count where some have none.
+    home = {r["name"]: (r["held"], r["held_count"]) for r in real_site["national.json"]["home"]["table"]["rows"]}
     assert home["Vermont"] == ("April 2023 to October 2026", "18 of 43 months")
     assert home["Kansas"][1] == "78 of 86 months" and home["Hawaii"][1] == "81 of 84 months"
     assert home["Indiana"] == ("November 2023 to August 2026", "every county in 16 of 34")
@@ -3973,7 +3932,7 @@ def test_every_count_the_pages_print_names_the_archived_file_it_was_read_from(re
                 if r["fns_value"] is not None:
                     assert r["fns_files"] and all(page["fna_files"][i]["name"].endswith(".zip") for i in r["fns_files"]), (rel, r["month"])
     home = real_site["national.json"]["home"]
-    assert home["country"]["headline"]["files"] and home["fna_files"]
+    assert home["national"]["files"] and home["fna_files"]
     assert all(r["fna"]["files"] for r in home["states"] if r["fna"]["value"] is not None)
 
 

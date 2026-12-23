@@ -2,10 +2,13 @@
 its footer and its metadata written in, for whatever runs no script, at the home page, each
 state's page, the notes and each state's notes; and 404.html, the template with nothing in."""
 import json
+import shutil
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
+import yaml
 
 from snap_panel.site import front
 
@@ -32,26 +35,35 @@ def _state(name, sid, value, first="2023-01", last="2026-07", **kw):
             "fna_difference": {"text": "the same", "month_label": "July 2026"}, **kw}
 
 
+def _table_row(name, sid, value, *runs, **kw):
+    return {"name": name, "source_id": sid, "county_data": "67 counties", "noun": "people", "month": "2026-07", "month_label": "July 2026", "value": value,
+            "change_july_pct": -11.852188, "july_reason": None, "held": f"{front.fmt_month(runs[0][0])} to {front.fmt_month(runs[-1][1])}",
+            "held_count": None, "from_before": None, "coverage": [{"from": a, "to": b, "whole": w} for a, b, w in runs], **kw}
+
+
 NATIONAL = {"home": {
-    "heading": "SNAP participation by state and county, month by month",
-    "opening": "How many people receive SNAP.",
-    "coverage_line": "34 states with county data.",
-    "country": {"title": "People receiving SNAP in all states and D.C., FNA's count",
-                "headline": {"label": "August 2026, first release", "text": "35,812,049",
-                             "changes": [{"label": "August 2025 to August 2026", "text": "−13.4%"}], "note": None},
-                "chart": {"note": "Hollow points are FNA's first release."}},
+    "heading": "How many people receive SNAP where you live",
+    "opening": "SNAP is the federal food assistance program.",
+    "national": {"text": "Nationwide, 35,812,049 people received SNAP.", "strong": ["35,812,049"]},
     "states": [_state("Alabama", "al", 645376), _state("New York", "ny", 2_900_000, first="2002-01", last="2026-09"),
                _state("Wyoming <b>", None, 26_000, first=None, last=None)],
-    "states_caption": "Each row gives a state's latest count.",
-    "difference_heading": "Difference from FNA, August 2026",
-    "dash_note": "A dash means a missing month.",
-    "difference_note": "Difference from FNA is the state's count against FNA's.",
+    "table": {"title": "What each state's counts cover",
+              "columns": {"state": "Head S", "places": "Head P", "value": "Head V", "month": "Head M", "change": "Head C", "coverage": "Head B"}, "note": "A gap in a bar is a month with no counts on file.", "compares": "Counts are each state's own.",
+              "axis": {"start": "2017-01", "end": "2026-12", "years": [2017, 2019]},
+              "rows": [_table_row("Alabama", "al", 645376, ("2023-01", "2026-07", True), held_count="18 of 43 months"),
+                       _table_row("Georgia", None, 651309, ("2019-10", "2023-03", True), ("2023-05", "2026-06", False), noun="households", change_july_pct=None),
+                       _table_row("New York", "ny", 2_900_000, ("2002-01", "2026-09", True), from_before="from 2002")]},
+    "rest": {"title": "States with a total only", "text": "These publish no monthly county counts.", "rows": [{"name": "Wyoming <b>", "text": "26,000"}]},
     "fna_source": "FNA's counts were read from snap.zip.",
-    "data": {"sentence": "The whole dataset is one file.", "download": "Download panel.parquet",
-             "csv": {"sentence": "The same rows are in a zip of CSV files.", "download": "Download panel-csv.zip"},
-             "guide": [{"file": "dictionary.json", "link": "The dictionary", "rest": "defines every column."},
-                       {"file": "methods", "link": "The methods note", "rest": "says how it is built."},
-                       {"file": "fetch_log.jsonl", "link": "The fetch log", "rest": "lists every file."}]},
+    "source_example": {"title": "Where the numbers come from", "path": "data/raw/sc/2026-12-03/a b.pdf", "caption": "The top of the report.", "link": "Open the report",
+                       "image": {"src": "/source-example.png", "alt": "The top of a report", "width": 1379, "height": 901,
+                                 "marks": [{"kind": "place", "left": 1.5, "top": 2, "width": 3, "height": 4}]},
+                       "steps": [{"head": "Archived", "text": "Saved."},
+                                 {"head": "Checked", "text": "Compared.", "link": {"text": "The notes", "href": "/notes/", "rest": "say the rest."}}]},
+    "data": {"title": "Get the data", "about": "This is an independent project.", "items": [
+        {"links": [{"text": "CSV files", "to": "panel-csv.zip"}], "text": "One file for each state."},
+        {"links": [{"text": "Dictionary", "to": "dictionary.json"}, {"text": "methods", "to": "methods"}], "text": "What it means."},
+        {"links": [{"text": "Code", "to": "code"}, {"text": "archive", "to": "archive"}], "text": "On GitHub."}]},
 }}
 
 MANIFEST = {
@@ -61,7 +73,8 @@ MANIFEST = {
                 "url": "https://creativecommons.org/licenses/by/4.0/"},
     "built_from": {"panel_sha256": "4554739d1a66eabde2f2f3b59bc0c1b059790d19ca5aa6e33ddae1fe43b85150", "fns_data_as_of": "2026-11-13"},
     "downloads": {"panel.parquet": {"bytes": 31_400_000}, "panel-csv.zip": {"bytes": 7_300_000}},
-    "links": {"code": "https://github.com/nathancrtr/snap-county-panel/blob/abc/"},
+    "links": {"code": "https://github.com/nathancrtr/snap-county-panel/blob/abc/",
+              "archive": "https://github.com/nathancrtr/snap-county-panel-sources/blob/def/"},
 }
 
 
@@ -111,20 +124,56 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
     assert not any(m in page for m in front.MARKERS)
     text, _, links = _read(page)
-    for s in ("SNAP participation by state and county, month by month", "How many people receive SNAP.",
-              "34 states with county data.", "35,812,049", "−13.4%", "645,376", "−11.9%", "0.0%",
-              "The whole dataset is one file.", "Download panel.parquet (31.4 MB).",
-              "The same rows are in a zip of CSV files. Download panel-csv.zip (7.3 MB).",
-              "Cite as: Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
+    for s in ("How many people receive SNAP where you live", "SNAP is the federal food assistance program.", "35,812,049",
+              "645,376 Jul 2026 July 2026 −11.9%", "Head S Head P Head V Head M Head C Head B", "651,309 households", "2,900,000", "Wyoming <b> 26,000", "Counts are each state's own.",
+              "FNA's counts were read from snap.zip.", "The top of the report. Open the report.", "Compared. The notes say the rest.",
+              "CSV files, 7.3 MB One file for each state.", "Dictionary and methods What it means.", "This is an independent project.",
+              "Cite it Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
               "Questions: nathan@snapcountypanel.org.", "FNA's counts as of November 13, 2026."):
         assert s in text, s
-    # The states with a page first, each linked to it; a name is escaped, never markup.
-    assert text.index("Alabama") < text.index("New York") < text.index("Wyoming <b>")
-    assert "/state/al/" in links and "/state/ny/" in links
+    # The citation is under "Get the data" here, and in the footer of every other page.
+    assert "Cite as" not in text and "Cite as: Carter" in _read(front.footer_html(MANIFEST))[0]
+    # Each state with a page linked to it, Georgia with none; a name is escaped, never markup.
+    assert "/state/al/" in links and "/state/ny/" in links and "/state/None/" not in links and links.count("/state/al/") == 1
     assert "Wyoming <b>" not in page and "Wyoming &lt;b&gt;" in page
-    # The methods go to the code at the build's commit; the downloads to the root's data.
+    # The methods and the archived report go to the commits the build names; the repositories to their roots.
     assert "https://github.com/nathancrtr/snap-county-panel/blob/abc/docs/methods.md" in links
-    assert "/data/site/panel.parquet" in links and "/data/site/panel-csv.zip" in links and "/data/site/fetch_log.jsonl" in links
+    assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/def/sc/2026-12-03/a%20b.pdf" in links
+    assert {"https://github.com/nathancrtr/snap-county-panel", "https://github.com/nathancrtr/snap-county-panel-sources"} <= set(links)
+    assert "/data/site/panel-csv.zip" in links and "/data/site/dictionary.json" in links
+    # It is laid out as the home page without a script, and no other page is.
+    assert '<html lang="en" data-view="home">' in page
+    assert "data-view=" not in front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF).split("<head>")[0]
+    # Without a script there is no finder and no map, and the page says where the places are.
+    assert "<noscript>" in page and "Finding a place by name and the map need JavaScript." in text
+
+
+def test_a_bar_covers_its_months_and_says_them():
+    page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
+    # Ten years, 120 months. Alabama: January 2023 is month 72 and it holds 43 months.
+    assert '<div class="cover" role="img" aria-label="January 2023 to July 2026, 18 of 43 months" title="January 2023 to July 2026, 18 of 43 months"><i style="left:60.00%;width:35.83%"></i></div>' in page
+    # Georgia: October 2019 is month 33, 42 months; May 2023 is month 76, 38 months, some counties only.
+    assert '<i style="left:27.50%;width:35.00%"></i><i class="some" style="left:63.33%;width:31.67%"></i>' in page and 'class="cover download"' in page
+    # New York is cut at the axis's start, and says when it began.
+    assert '<i style="left:0.00%;width:97.50%"></i><em>◂ from 2002</em>' in page
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/place.js")
+def test_the_drawn_bars_are_the_copys():
+    t = NATIONAL["home"]["table"]
+    rows = [r["coverage"] for r in t["rows"]] + [[{"from": "2015-01", "to": "2016-12", "whole": True}, {"from": "2016-11", "to": "2017-02", "whole": False}]]
+    script = (f"import {{ coverRuns }} from {json.dumps((ROOT / 'site' / 'place.js').as_uri())};\n"
+              f"process.stdout.write(JSON.stringify({json.dumps(rows)}.map((c) => coverRuns(c, {json.dumps(t['axis'])}))));")
+    drawn = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
+    for coverage, runs in zip(rows, drawn):
+        copy = front._cover({**t["rows"][0], "coverage": coverage}, t["axis"])
+        assert "".join(f'<i{"" if r["whole"] else " class=" + chr(34) + "some" + chr(34)} style="left:{r["left"]:.2f}%;width:{r["width"]:.2f}%"></i>' for r in runs) in copy
+    assert len(drawn[-1]) == 1  # the run that ends before the axis starts is not drawn
+
+
+def test_the_drawn_pages_code_link_without_a_build_commit_is_the_repository():
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert f'const REPOSITORY = "{cff["repository-code"]}";' in (ROOT / "site" / "app.js").read_text(encoding="utf-8")
 
 
 def test_the_dataset_record_comes_from_citation_cff():
@@ -161,7 +210,7 @@ def test_a_template_missing_a_marker_or_holding_one_twice_is_refused():
 def test_the_page_can_be_composed_before_the_manifest_exists():
     # `site data` composes it once with no manifest, before writing anything.
     text, _, _ = _read(front.front_page(TEMPLATE, NATIONAL, {}, CFF))
-    assert "35,812,049" in text and "Cite as" not in text
+    assert "35,812,049" in text and "Cite it" not in text
 
 
 def test_robots_and_sitemap_name_the_pages_address():
@@ -182,8 +231,6 @@ def test_sizes_round_as_the_page_does():
 def test_the_table_names_months_short_as_the_page_does():
     text, _, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
     assert "Jan 2023 to Jul 2026" in text and "January 2023 to July 2026" not in text
-    # The chart is not printed, so neither is its note.
-    assert "Hollow points" not in text
 
 
 def test_percents_round_as_the_page_does():
@@ -480,11 +527,11 @@ def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_a
     u = json.loads(json.dumps(HAMILTON))
     u["page"]["files_once"] = {"paths": ["data/raw/oh/2026-11-02/PAMS October 2026.pdf"],
                                "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
-    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST, CFF)
+    page = front.unit_page(TEMPLATE, u, OH_STATE, {**MANIFEST, "links": {"code": MANIFEST["links"]["code"]}}, CFF)
     text, _, links = _read(page)
     assert "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026." in text
     assert "Month People Households Notes October 2026" in text and "Source file" not in text
-    # MANIFEST gives no archive address: the name is printed and links nowhere.
+    # With no archive address in the manifest the name is printed and links nowhere.
     assert not any(h and "PAMS" in h for h in links)
 
 

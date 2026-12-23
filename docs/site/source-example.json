@@ -1,0 +1,38 @@
+{
+ "source_id": "sc",
+ "state": "South Carolina",
+ "report": "one-page report",
+ "place": "Charleston County",
+ "source_unit_id": "sc:45019",
+ "month": "2026-10",
+ "value": 22726,
+ "state_total": 464890,
+ "path": "data/raw/sc/2026-12-03/2026-10_october-2026-snap-tab13.pdf",
+ "sha256": "05c03e649ae104566af51da5ebb9627d655c4ae4ad04ce0253bf1f4e6d82f7d4",
+ "image": "/source-example.png",
+ "width": 1379,
+ "height": 901,
+ "marks": [
+  {
+   "kind": "place",
+   "left": 2.1,
+   "top": 72.84,
+   "width": 10.92,
+   "height": 4.55
+  },
+  {
+   "kind": "place",
+   "left": 34.31,
+   "top": 72.84,
+   "width": 7.32,
+   "height": 4.55
+  },
+  {
+   "kind": "total",
+   "left": 33.2,
+   "top": 31.88,
+   "width": 8.44,
+   "height": 4.55
+  }
+ ]
+}

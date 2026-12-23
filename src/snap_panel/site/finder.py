@@ -24,8 +24,9 @@ from typing import Any
 import polars as pl
 
 from snap_panel.crosswalk.cities import City
+from snap_panel.crosswalk.states import POSTAL_FIPS
 from snap_panel.site.pages import PageError, checked
-from snap_panel.site.words import MEASURE_WORDS, count, date_name, flag_phrase, month_name
+from snap_panel.site.words import count, date_name, flag_phrase, month_name
 
 DC = "11"
 STATE = "state"  # the id of a state's own answer in its file
@@ -280,5 +281,16 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
     if unused:
         raise PageError(f"finder.yaml short_names: no city of the Census file is named {unused}")
     entries.sort(key=lambda e: (re.sub(r"^(The|City of) ", "", e[0]), e[1]))
-    files["finder/index.json"] = {"states": {f: r["name"] for f, r in sorted(rows.items())}, "entries": entries, "built_from": built_from}
+    example, tries = config.get("example"), config.get("tries") or []
+    if example and example["id"] not in files[f"finder/{example['state']}.json"]["answers"]:
+        raise PageError(f"finder.yaml example: no answer {example['id']} in finder/{example['state']}.json")
+    found = {(e[0], e[1]) for e in entries}
+    for t in tries:
+        if (t["name"], t["state"]) not in found:
+            raise PageError(f"finder.yaml tries: the finder has no {t['name']} in state {t['state']}")
+    files["finder/index.json"] = {"states": {f: r["name"] for f, r in sorted(rows.items())}, "entries": entries,
+                                  "postal": {f: p for p, f in POSTAL_FIPS.items() if f in rows}, "example": example,
+                                  "tries": [[t["name"], t["state"]] for t in tries],
+                                  "none": f"No place by that name. A town of fewer than {config['min_population']:,} people is found by its county.",
+                                  "built_from": built_from}
     return files
