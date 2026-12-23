@@ -45,7 +45,9 @@ steps from it to the site; and *Get the data*.
 
 - The map shows coverage in one blue and nothing else. It is not shaded by a share, a count, a change or
   a start year, because a shade is read as a level whatever the key says.
-- The states can be chosen. The counties' borders are a picture, since almost none is large enough to hit
+- Choosing a blue state opens its page, as choosing a county on a state's map does. A state with no page
+  is answered in place. Over a state, the map says what the finder answers for it. A line under the map
+  says that a state can be chosen. The counties' borders are a picture, since almost none is large enough to hit
   at that size.
 - The page opens on an example answer, labeled as one. A phone leaves it out, so that the box and the
   map share the first screen.
@@ -54,8 +56,9 @@ steps from it to the site; and *Get the data*.
 
 ### The finder
 
-A place typed or chosen is answered on the home page: its count and month, at most one qualification,
-the source and the day its file was archived, and a link to its page. `site/finder.py` writes what it
+A place typed is answered on the home page: its count and month, at most one qualification,
+the source and the day its file was archived, and a button to its page, right under
+the count, that names the page it opens. `site/finder.py` writes what it
 says.
 
 - The count's sentence is the one on the place's own page, so the two cannot differ.
@@ -70,17 +73,18 @@ says.
 
 ### A state
 
-`/state/<st>/`. The way into one state's counties. *Approved 2026-12-22 as a wireframe and not yet
-built; `buildState` in `site/app.js` still draws the page before it. Its sentences and its map's steps are
-built (`page.screen`, `docs/site/data.md`).*
+`/state/<st>/`. The way into one state's counties. *Approved 2026-12-22 as a wireframe and built the
+same day (`buildState`; its sentences and its map's steps are `page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the state's count with its month and share of residents, the change in a sentence, and
-  the source. Beside it is a county map whose counties open their pages.
+  the source. Beside it is a county map whose counties open their pages. A state with charts of
+  applications links to them here, and lists each in a section of its own after the monthly chart.
 - **The county table** comes next, with every county, office or region, and can be sorted and filtered.
   Rows that are not places are listed apart, under what they are.
 - **The map is shaded by share of residents** in five steps, the same for every state: under 5, 5 to 10,
   10 to 15, 15 to 20, and 20 percent or more. Scales fitted to each state's own range had to be learned
-  again on every page. Each step in the key gives its number of counties and filters the table to them. A
+  again on every page. Each step in the key gives its number of counties, and choosing it lists them in the
+  table and outlines them on the map. A shape two offices serve does the same for the two. A
   county with no share, or whose count is in doubt, is hatched. The measure is settled for now: one color,
   or another measure, may replace it.
 - **Then** the chart, every month with its source, and how the counts were checked: against FNA's state
@@ -152,7 +156,7 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   code name and the words in `BANNED` (`site/words.py`).
 - **The headline** is the latest month with a complete count and no one-month event. A state's is the sum
   of its rows, the figure compared with FNA's and the one its table adds up to. Where the state prints a
-  different statewide total, its notes say so, and the redesigned state page will.
+  different statewide total, its page and its notes say so.
 - **A change** is from July 2025 or from twelve months earlier, and names both its months. It is not given
   when either month is missing, incomplete or a one-month event, or when the count shifted between them.
   That holds at the shutdown month's anniversary too. `site/pages.py` has the full rule.
@@ -216,8 +220,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
 
 - **A national county map of change.** Most of the variation is between states, and the smallest counties
   swing the most.
-- **A state map shaded by change,** from twelve months earlier or from July 2025, drawn until the redesign is
-  built. It tells a story, and three states have no change to shade.
+- **A state map shaded by change,** from twelve months earlier or from July 2025, drawn until 2026-12-22. It
+  tells a story, and three states have no change to shade.
 - **A dashboard of filters, or a choice of comparison month.** Each reader would leave with a different
   number.
 - **Python as the only renderer.** It is the right end state, but it would rewrite most of `site/app.js`.
@@ -254,6 +258,10 @@ These are in the code and were proposed to Nathan without an answer. Treat each 
 
 ## Checking a render
 
+- The pages share one stylesheet, one script, and one set of sentences. After a change to one kind of page,
+  compare every other kind with the version before it, element by element, and read what the notes, the
+  documents, and the downloads say about the page that changed. The home page's three steps were broken for a
+  day in December 2026 by a class name on the state page, and every check of a single page passed.
 - Say which branch a render came from before showing it.
 - Open the home page, the notes, every state page and the three applications and closures pages at 1280 and 390 pixels wide, in both themes. Add
   county pages that stress the layout: the largest and smallest, a row that is no place, a combined row,

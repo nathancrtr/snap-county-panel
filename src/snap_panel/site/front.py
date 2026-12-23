@@ -350,13 +350,15 @@ def crumbs(*parts: tuple[str, str] | str) -> str:
     return f'<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(bits)}</nav>'
 
 
-def _table(head: list[tuple[str, bool]], rows: list[list[str]], label: str | None = None, cls: str | None = None,
+def _table(head: list[tuple], rows: list[list[str]], label: str | None = None, cls: str | None = None,
            first: str | None = None) -> str:
     """A table of every row, the first cell heading its row, a number's cells marked as
     site/table.js marks them, inside the `tbl` the page's styles read, the first column of the
-    class `first` the drawn table gives it (`name`, `month`). The cells are HTML already escaped."""
-    num = [' class="num"' if n else (f' class="{first}"' if i == 0 and first else "") for i, (_, n) in enumerate(head)]
-    th = "".join(f'<th scope="col"{num[i]}>{_e(h)}</th>' for i, (h, _) in enumerate(head))
+    class `first` the drawn table gives it (`name`, `month`). A heading is its text, whether its
+    column holds numbers and, where a phone leaves the column out, `wide-only`. The cells are HTML already escaped."""
+    named = [" ".join(filter(None, ["num" if n else first if i == 0 else None, *more])) for i, (_, n, *more) in enumerate(head)]
+    num = [f' class="{c}"' if c else "" for c in named]
+    th = "".join(f'<th scope="col"{num[i]}>{_e(h)}</th>' for i, (h, *_) in enumerate(head))
     body = "".join("<tr>" + "".join(f'<th scope="row"{num[i]}>{c}</th>' if i == 0 else f"<td{num[i]}>{c}</td>"
                                     for i, c in enumerate(r)) + "</tr>"
                    for r in rows)
@@ -367,67 +369,114 @@ def _table(head: list[tuple[str, bool]], rows: list[list[str]], label: str | Non
 # --- a state ------------------------------------------------------------------------------
 
 
-def state_main(s: dict) -> str:
-    """A state's page as site/app.js buildState draws it on the measure it opens on: the heading,
-    the source line, the count with its month and its two changes, the comparison with FNA and
-    the table of its counties or offices, every row, each name linked to its page. Less the
-    chart, the map and its lists, the month-by-month table (whose file links depend on where
-    the page is served) and the controls."""
+def state_main(s: dict, manifest: dict) -> str:
+    """A state's page as site/app.js buildState draws it: the count, the change and the source; every
+    place in the table, with what the state counts apart from any of them under its own heading; every
+    month beside FNA's count; how the counts were checked; and the downloads and citation. Less the
+    map, the chart and the controls. A file links to the archive on GitHub, as in `unit_main`."""
     page = s["page"]
-    st = s["source_id"]
-    bm = page["by_measure"][page["opens_on"]]
-    hl = bm["headline"]
-    out = [crumbs(("/", "All states"), s["name"]),
-           f"<h1>{_e(s['name'])}</h1>",
-           f'<p class="source-line">{_e(page["subtitle"])}</p>']
-    m = next((x for x in page["measures"] if x["key"] == page["opens_on"]), None)
-    if m and m.get("clause"):
-        out.append(f'<div class="measure"><p class="clause">{_e(m["clause"])}</p></div>')
-    side = [f'<dl class="figure"><dt>{_e(c["label"])}</dt><dd>{_e(c["text"])}</dd></dl>' for c in hl["changes"]]
-    if hl.get("share"):
-        side.append(f'<dl class="figure"><dt>{_e(hl["share"]["label"])}</dt><dd>{_e(hl["share"]["text"])}</dd></dl>')
-    out.append(f'<div class="lead"><dl class="main"><dt>{_e(hl["label"])}</dt><dd>{_e(hl["text"])}</dd></dl>'
-               f'<div class="side">{"".join(side)}</div></div>')
-    if hl.get("note"):
-        out.append(f'<p class="words muted">{_e(hl["note"])}</p>')
-    out.append(f'<p class="words">{_e(bm["comparison"]["text"])} <a href="{_e(notes_path(page["notes_anchor"]))}">{_e(page["notes_link"])}</a>.</p>')
-    if bm.get("break_sentence"):
-        out.append(f'<p class="words">{_e(bm["break_sentence"])}</p>')
-    others = [f'<a href="{_e(state_path(st))}?chart=rows">{_e(cap(page["row_words"]["many"]))}</a>']
-    if s.get("flows"):
-        others.append(f'<a href="{_e(state_path(st))}flows/">{_e(s["flows"]["link"])}</a>')
-    out.append(f'<nav class="other-pages" aria-label="On this page">{" ".join(others)}</nav>')
+    x, first = page["screen"], page["by_measure"][page["opens_on"]]
+    hm = first["headline"]["month"]
+    small = lambda t: f'<p class="small-print">{_e(t)}</p>' if t else ""  # noqa: E731
+    flows, flows_href = s.get("flows"), f'{state_path(s["source_id"])}flows/'
+
+    def linked(f: dict, text: str) -> str:
+        href = archive_href(f["path"], manifest) if f["path"] else None
+        return f'<a href="{_e(href)}">{_e(text)}</a>' if href else _e(text)
+
+    source = [_e(x["source"]) if x["source"] else "", f'{linked(x["archived"], x["archived"]["text"])}.' if x["archived"] else "",
+              '<a href="#checked">How it was checked</a>.']
+    out = ['<div class="state-first"><div class="state-said">', crumbs(("/?chart=states", "All states"), s["name"]), f"<h1>{_e(s['name'])}</h1>",
+           _said(x, "count-line"), _said(x["changes"], "change-line"), small(x["why_july"]), small(x["no_change"]),
+           f'<p class="small-print source">{" ".join(p for p in source if p)}</p>',
+           f'<p class="also"><a href="{_e(flows_href)}">{_e(flows["link"])}</a></p>' if flows else "", "</div>"]
 
     info = {r["source_unit_id"]: r for r in page["rows"]}
-    rows = sorted(({**info.get(r["source_unit_id"], {}), **r} for r in bm["rows"]),
-                  key=lambda r: -(r["value"] if r.get("value") is not None else -1))
-    has_share = any(r.get("share_pct") is not None for r in rows)
-    head = [(cap(page["row_words"]["one"]), False), (fmt_month(hl["month"]), True),
-            *((c["label"], True) for c in bm["change_columns"])] + ([("Share of residents", True)] if has_share else [])
-    body = []
-    for r in rows:
-        name = f'<a href="{_e(unit_path(r["source_unit_id"]))}">{_e(r["list_name"])}</a>' + (
-            f' <span class="mark">{_e(r["label"])}</span>' if r.get("label") else "")
-        body.append([name, _e(fmt_int(r.get("value"))), *(_e(fmt_pct(r.get(c["key"]))) for c in bm["change_columns"])]
-                    + ([_e(fmt_share(r.get("share_pct")))] if has_share else []))
-    out += [f'<section class="sec" id="rows"><h2>{_e(bm["rows_heading"])}</h2>',
-            f'<p class="table-note">{_e(bm["rows_caption"])}</p>' if bm.get("rows_caption") else "",
-            _table(head, body, label=bm["rows_heading"], first="name"),
-            "</section>"]
-    return "\n".join(x for x in out if x)
+    table, apart = x["table"], x["table"]["apart"]
+    also = page["by_measure"].get("households")
+    households = {r["source_unit_id"]: r["value"] for r in also["rows"]} if also and also["headline"]["month"] == hm else {}
+    rows = sorted(({**info[r["source_unit_id"]], **r} for r in first["rows"]), key=lambda r: -(r["value"] if r["value"] is not None else -1))
+    has_share = any(r["share_pct"] is not None for r in rows if r["is_place"])
+    head = [(cap(page["row_words"]["one"]), False), ("People", True), *([("Households", True, "wide-only")] if households else []),
+            *([("Share of residents", True)] if has_share else []), *([(table["change"]["label"], True)] if table["change"] else [])]
+
+    def cells(r: dict, label: str | None) -> list[str]:
+        name = (f'<a href="{_e(unit_path(r["source_unit_id"]))}">{_e(r["list_name"])}</a>'
+                + (' <span class="sub-inline">in doubt</span>' if r["source_unit_id"] in table["doubted"] else "")
+                + (f' <span class="mark">{_e(cap(label))}</span>' if label else ""))
+        return [name, _e(fmt_int(r["value"])), *([_e(fmt_int(households.get(r["source_unit_id"])))] if households else []),
+                *([_e(fmt_share(r["share_pct"]))] if has_share else []), *([_e(fmt_pct(r[table["change"]["key"]]))] if table["change"] else [])]
+
+    out += [f'<section class="state-rows" id="rows"><h2>{_e(table["heading"])}</h2>', small(table["caption"]),
+            _table(head, [cells(r, r["label"]) for r in rows if r["is_place"]], label=table["heading"], first="name")]
+    if apart:
+        out.append(_table([(apart["heading"], False), *head[1:]],
+                          [cells(r, apart["rows"][r["source_unit_id"]]) for r in rows if r["source_unit_id"] in apart["rows"]], label=apart["heading"], first="name"))
+    out += [small(table["note"]), "</section></div>"]
+    if first["break_sentence"]:
+        out.append(f'<p class="chart-note">{_e(first["break_sentence"])}</p>')
+    if flows:
+        out.append(f'<section class="sec" id="flows"><h2>{_e(flows["heading"])}</h2><p>{_e(flows["about"])}</p><ul class="chart-list">'
+                   + "".join(f'<li><a href="{_e(flows_href)}#{_e(p["id"])}">{_e(p["title"])}</a></li>' for p in flows["panels"]) + "</ul></section>")
+
+    once, with_fna = first["files_once"], any(m["fns_value"] is not None for m in first["months"])
+    their = {m["month"]: m["state_value"] for m in also["months"]} if also else {}
+    head = [("Month", False), ("People", True), *([("Households", True, "wide-only")] if also else []),
+            *([("Federal count (FNA)", True), ("Difference", True)] if with_fna else []), ("Notes", False), *([] if once else [("Source file", False)])]
+    body = [[_e(fmt_month(m["month"])), _e(fmt_int(m["state_value"])), *([_e(fmt_int(their.get(m["month"])))] if also else []),
+             *([_e(fmt_int(m["fns_value"])), _e(fmt_pct(m["difference_pct"]))] if with_fna else []), _e(". ".join(m["notes"])),
+             *([] if once else [_file_cell([page["files"][i] for i in m["files"]], manifest)])]
+            for m in first["months"] if not (x["months_later"] and m["month"] > hm and m["state_value"] is None)]
+    said = " ".join(t for t in (first["months_caption"], first["months_note"], x["months_later"]) if t)
+    out.append(f'<section class="sec" id="months"><h2>{MONTHS_HEADING}</h2>' + (f'<p class="table-note">{_e(said)}</p>' if said else ""))
+    if once:
+        files = [next(f for f in page["files"] if f["path"] == p) for p in once["paths"]]
+        out.append(f'<p class="table-note">{_naming_files(once["text"], files, manifest)}</p>')
+        if len(files) > 3:
+            out.append(f'<div class="table-note">{_file_cell(files, manifest)}</div>')
+    out.append(_table(head, body, label=MONTHS_HEADING, first="month"))
+    if with_fna and page["fna_source"]:
+        out.append(f'<p class="table-note under">{_naming_files(page["fna_source"], page["fna_files"], manifest)}</p>')
+
+    c, files = x["check"], x["files"]
+    detail = [f'<dt>What is counted</dt><dd>{_e(page["subtitle"])}</dd>']
+    if len(files) > 3:
+        detail.append(f'<dt>Source files</dt><dd>{len(files)} files for {_e(fmt_month(hm))}. {_e(x["archived"]["text"])}.</dd>')
+    elif files:
+        detail.append(f'<dt>Source file{"s" if len(files) > 1 else ""}</dt><dd>' + "".join(
+            f'<div>{linked(f, f["name"])}. {_e(x["archived"]["text"])}.' + (f'<code>SHA-256 {_e(f["sha256"])}</code>' if f["sha256"] else "") + "</div>" for f in files) + "</dd>")
+    detail.append(f'<dt>More detail</dt><dd><a href="{_e(notes_path(page["notes_anchor"]))}">{_e(page["notes_link"])}</a></dd>')
+    out += ["</section>", f'<section class="sec" id="checked"><h2>{STATE_CHECKED_HEADING}</h2>', _said(c["sentence"]), _said(c["short"]),
+            f'<p>{_e(c["statewide"])}</p>' if c["statewide"] else "", f'<p>{_linked_figures(c["counties"])}</p>' if c["counties"] else "",
+            f'<dl class="check-detail">{"".join(detail)}</dl></section>', _use_box(manifest)]
+    return "\n".join(b for b in out if b)
+
+
+def _linked_figures(c: dict) -> str:
+    """A sentence with its figures in bold and the places it names linked, as site/app.js linkedFigures."""
+    text, at, marks = c["text"], 0, []
+    for f in c["strong"]:
+        i = text.index(f, at)
+        at = i + len(f)
+        marks.append((i, f, f"<b>{_e(f)}</b>"))
+    marks += [(text.index(k["text"]), k["text"], f'<a href="{_e(unit_path(k["source_unit_id"]))}?chart=checked">{_e(k["text"])}</a>') for k in c["links"]]
+    out, start = [], 0
+    for i, t, html in sorted(marks):
+        out += [_e(text[start:i]), html]
+        start = i + len(t)
+    return "".join(out) + _e(text[start:])
 
 
 def state_description(s: dict) -> str:
-    """The sentence the state's page prints after its comparison with FNA (`comparison.short`),
-    or where it has none the comparison itself."""
-    cmp = s["page"]["by_measure"][s["page"]["opens_on"]]["comparison"]
-    return cmp.get("short") or cmp["sentence"]
+    """The count, its month and the state."""
+    return s["page"]["screen"]["text"]
 
 
 # --- a county or office ---------------------------------------------------------------------
 
 # The headings and downloads site/app.js gives the page, in its words (tests/test_site_front.py).
 MONTHS_HEADING, CHECKED_HEADING = "Every month, with its source", "How this count was checked"
+STATE_CHECKED_HEADING = "How these counts were checked"
 USE_DOWNLOADS = (("panel-csv.zip", "Every state, a CSV file for each"), ("panel.parquet", "The whole panel (Parquet)"))
 ARCHIVE_ROOT = "data/raw/"
 
@@ -544,7 +593,7 @@ def unit_main(u: dict, s: dict, manifest: dict) -> str:
     small = lambda t: f'<p class="small-print">{_e(t)}</p>' if t else ""  # noqa: E731
     source = [_e(x["source"]) if x["source"] else "", f'{linked(x["archived"]["text"])}.' if x["archived"] else "", '<a href="#checked">How it was checked</a>.']
     facts = "".join(f'<div><dt>{_e(f["label"])}</dt><dd>{_e(f["text"])}</dd></div>' for f in x["facts"])
-    out = [crumbs(("/", "All states"), (state_path(st), page["state"])),
+    out = [crumbs(("/?chart=states", "All states"), (state_path(st), page["state"])),
            '<div class="place-first"><div class="place-said">',
            f"<h1>{_e(unit_title(u))}</h1>",
            f'<p class="source-line">{_e(page["label"].removesuffix("."))}.</p>' if page.get("label") else "",
@@ -593,7 +642,14 @@ def _flows_value(key: str, v: float | None) -> str:
     return f"{fmt_fixed(v, 1)}%" if key.endswith("_pct") else fmt_int(v)
 
 
-def flows_main(s: dict) -> str:
+def _panel_files(p: dict, manifest: dict) -> str:
+    if not p["files"]:
+        return ""
+    return (f'<p class="chart-note">{_naming_files(p["files_text"], p["files"], manifest)}</p>'
+            + (f'<div class="chart-note">{_file_cell(p["files"], manifest)}</div>' if len(p["files"]) > 3 else ""))
+
+
+def flows_main(s: dict, manifest: dict) -> str:
     """A state's applications and closures as site/app.js buildFlows draws them: the heading,
     the opening, and for each panel its title, its note and its table of every month or week.
     Less the charts and their keys."""
@@ -601,7 +657,7 @@ def flows_main(s: dict) -> str:
     page = s["page"]
     st = s["source_id"]
     mech = {m["id"]: m for m in s["mechanism"]}
-    out = [crumbs(("/", "All states"), (state_path(st), s["name"]), f["title"]),
+    out = [crumbs(("/?chart=states", "All states"), (state_path(st), s["name"]), f["title"]),
            f"<h1>{_e(f['title'])}</h1>",
            f'<p class="words">{_e(f["intro"])}</p>',
            f'<p class="words">{_e(f["waiver_sentence"])}</p>' if f.get("waiver_sentence") else ""]
@@ -621,8 +677,8 @@ def flows_main(s: dict) -> str:
         href = f"{notes_path(page['notes_anchor'])}?chart={quote(p['note_anchor'], safe='-_')}"
         summary = "Show the weeks as a table" if weekly else "Show the months as a table"
         out.append(f'<section class="sec" id="{_e(p["id"])}"><h2 class="chart-title">{_e(p["title"])}</h2>'
-                   f'<p class="chart-note">{_e(p["note"])} <a href="{_e(href)}">{_e(page["notes_link"])}</a>.</p>'
-                   f'<details class="panel-table" open><summary>{summary}</summary>'
+                   f'<p class="chart-note">{_e(p["note"])} <a href="{_e(href)}">{_e(page["notes_link"])}</a>.</p>' + _panel_files(p, manifest)
+                   + f'<details class="panel-table" open><summary>{summary}</summary>'
                    + (f'<p class="table-note">{_e(p["not_drawn"])}</p>' if p.get("not_drawn") else "")
                    + _table(head, body, label=p["title"], first="month") + "</details></section>")
     out.append(f'<p class="other-pages"><a href="{_e(state_path(st))}">{_e(s["name"])}</a> '
@@ -715,7 +771,7 @@ def notes_state_main(notes: dict, n: dict) -> str:
     if n["links"].get("flows"):
         links.append(f'<a href="{_e(state_path(st))}flows/">{_e(n["links"]["flows"])}</a>')
     return "\n".join([f'<div class="notes-page notes-one" id="{_e(n["anchor"])}">',
-                      crumbs(("/", "All states"), (notes_path(), notes["title"]), n["name"]),
+                      crumbs(("/?chart=states", "All states"), (notes_path(), notes["title"]), n["name"]),
                       f"<h1>{_e(n['title'])}</h1>",
                       f'<p class="other-pages">{" ".join(links)}</p>',
                       _notes_parts(n),
@@ -746,7 +802,7 @@ def notes_main(notes: dict) -> str:
                         + f"<dd>{_e(g['text'])}</dd>")
     return "\n".join([
         '<div class="notes-page">',
-        crumbs(("/", "All states"), notes["title"]),
+        crumbs(("/?chart=states", "All states"), notes["title"]),
         f"<h1>{_e(notes['title'])}</h1>",
         f'<p class="opening">{_e(notes["intro"])}</p>',
         '<nav class="other-pages" aria-label="On this page">'
@@ -786,7 +842,7 @@ def check_template(template: str) -> None:
 def compose(template: str, *, path: str, title: str | None, head: str, main: str, footer: str, view: str | None = None) -> str:
     """The template with its markers filled in one pass, so nothing written in is read as a
     marker, and its title the page's (None keeps the template's). `view` tells style.css which page
-    it is without the template's script, for the two laid out wider than the rest."""
+    it is without the template's script, for the three laid out wider than the rest."""
     check_template(template)
     if path and not PATH.fullmatch(path):
         raise FrontPageError(f"{path!r} is not a page's path")
@@ -809,7 +865,7 @@ def front_page(template: str, national: dict, manifest: dict, cff: dict) -> str:
 def state_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
     path = state_path(s["source_id"])
     return compose(template, path=path, title=s["name"], head=page_head(cff, path, state_description(s)),
-                   main=state_main(s), footer=footer_html(manifest))
+                   main=state_main(s, manifest), footer=footer_html(manifest, cited=True), view="state")
 
 
 def unit_page(template: str, u: dict, s: dict, manifest: dict, cff: dict) -> str:
@@ -821,7 +877,7 @@ def unit_page(template: str, u: dict, s: dict, manifest: dict, cff: dict) -> str
 def flows_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
     path = f"{state_path(s['source_id'])}flows/"
     return compose(template, path=path, title=s["flows"]["title"], head=page_head(cff, path, flows_description(s)),
-                   main=flows_main(s), footer=footer_html(manifest))
+                   main=flows_main(s, manifest), footer=footer_html(manifest))
 
 
 def notes_page(template: str, notes: dict, manifest: dict, cff: dict, n: dict | None = None) -> str:

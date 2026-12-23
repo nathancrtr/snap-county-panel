@@ -13,7 +13,7 @@ Channels:
               series: hatched on a map, hollow on a strip, a gap in a line
     event     something happened that month: a dotted segment on a path
     pair      describes the state's series against FNA's, not a point:
-              text in the headline block
+              text beside the comparison with FNA
     series    describes every row of a series: a standing note on the page
     band      the November 2025 lapse, drawn as a band
     revision  FNA will revise the figure
@@ -42,19 +42,19 @@ COLUMNS: dict[str, str] = {
 # JSON would otherwise have to guess; `site data` writes them to dictionary.json as `fields`.
 FIELDS: dict[str, str] = {
     "paths": "A unit file's paths, one per page measure the unit has, keyed by measure: each month's value and its cumulative percent change from the unit's segment base.",
-    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment; null wherever the page would print a dash for a change between those two months (either has no complete count or is a one-month event, or the two are in different series).",
-    "change_reason": "Why `change_pct` is null, in the words the page prints beside a dash; null where the change is a number.",
+    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment; null wherever the page would give no change between those two months (either has no complete count or is a one-month event, or the two are in different series).",
+    "change_reason": "Why `change_pct` is null, in the words the pages use where they give no change; null where the change is a number.",
     "state_change_pct": "The state's own cumulative percent change in the same measure and month, from the same kind of base and null by the same rule.",
-    "state_change_reason": "Why `state_change_pct` is null, in the words the page prints beside a dash; null where the change is a number. In a state file only. A unit file's rows carry the state's change without it: the reason is on the same measure and month of the state's file, in `series.<measure>.months`.",
+    "state_change_reason": "Why `state_change_pct` is null, in the words the pages use where they give no change; null where the change is a number. In a state file only. A unit file's rows carry the state's change without it: the reason is on the same measure and month of the state's file, in `series.<measure>.months`.",
     "fns_change_pct": "FNA's cumulative percent change in the same measure from July 2025, null by the same rule as `change_pct`.",
-    "fns_change_reason": "Why `fns_change_pct` is null, in the words the page prints beside a dash; null where the change is a number. A headline gives FNA's change only beside the state's own, so where the state's is null this is the state's reason.",
+    "fns_change_reason": "Why `fns_change_pct` is null, in the words the pages use where they give no change; null where the change is a number. A headline gives FNA's change only beside the state's own, so where the state's is null this is the state's reason.",
     "national_change_pct": "The nation's cumulative percent change in FNA's persons from July 2025, whatever the row's own measure. In a unit file it is null for any measure but persons. It is also null for a month national.json's `path` does not hold; otherwise it is null by the same rule as `change_pct`, and `change_reason` on that month of national.json's `path` says why.",
     "usable": "Whether the month is drawn: the state's month is complete and in the current series, and the unit's own row is present and not partial, out of series, not reported or suppressed.",
     "flags": "In a unit file, the flags on the unit's own row; the state-against-FNS (`pair`) flags are not here, being the state's. In a mechanism panel, the flags every row carries; in its row, that row's other flags.",
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
     "county_name": "The name of the unit's county as Census prints it (\"Kane County\"), wherever `county_fips` is set; null where it is null.",
     "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit with a `county_fips`, a tribal agency and a row that is no place.",
-    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
+    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map does not shade such a feature, and choosing it lists its units (`page.screen.map.shared`); the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
     "deviation_pts": "The change less the state's change, in percentage points; null where either is null.",
@@ -139,7 +139,7 @@ FLAGS: dict[str, tuple[str, str]] = {
 
 # Who each source counts as an adult or a child, one group per answer (decided 2026-12-03).
 # A group is (its words in the measure's dictionary entry, source_id -> the clause the page
-# prints beside the measure control when that measure is chosen). The entry in MEASURES is
+# prints under the chart when that measure is chosen). The entry in MEASURES is
 # assembled from the groups' words, so the dictionary and the clauses cannot disagree
 # silently: tests/test_site_pages.py checks that each group's words name exactly its states
 # and that the assembled entries are the wording ruled on in October 2026. A clause is 15
@@ -182,7 +182,7 @@ def _defined(frame: str, measure: str) -> str:
 
 
 def measure_clause(measure: str, source_id: str) -> str | None:
-    """The clause the page prints beside the measure control for a measure whose definition
+    """The clause the page prints under the chart for a measure whose definition
     the source leaves open or sets itself; None for a measure with no DEFINITIONS entry."""
     if measure not in DEFINITIONS:
         return None

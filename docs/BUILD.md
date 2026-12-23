@@ -78,7 +78,7 @@ applications and closures (Louisiana, California, North Carolina),
 `/unit/<st>/<id>/` a county or office (`/unit/il/053/`), `/notes/` the notes
 on the numbers (`/notes/<st>/` a state's section) and `/report/` the report
 form. `?measure=households` opens a state or county page on that measure,
-and `?chart=<id>` scrolls to a section (`chart`, `rows`, `map`, `months`);
+and `?chart=<id>` scrolls to a section (`chart`, `rows`, `map`, `months`, `checked`);
 the older chart ids, `#/known-issues` and every hash address from before
 (`#/state/az`) lead to where those now are.
 

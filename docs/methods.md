@@ -117,8 +117,8 @@ flagged `fns_gap` and kept. The panel does not correct it. Some states
 differ in every month because they count differently: one counts the people
 a payment was issued to, another those eligible at the end of the month,
 another includes food benefits the state pays for itself. The project's
-website, the page, prints the two series side by side with the ratio
-between them.
+website prints the two side by side for every month, with the difference
+between them in percent.
 
 A month whose sum would be meaningless is not compared. That is a month
 in which a row carries `partial_month`, which a parser sets when the file
@@ -249,8 +249,8 @@ marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
 requirement for adults without dependent children and narrowed the rules
-that let states waive it, and the page prints each count's change from July
-2025 beside its change from a year earlier. A study with another baseline
+that let states waive it, and the website gives each count's change from
+July 2025, and from a year earlier, where the months can be compared. A study with another baseline
 month should select on `series_break` and ignore them.
 
 ## State by state

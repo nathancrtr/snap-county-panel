@@ -3,9 +3,9 @@
 // chooses which, formats it and lays it out, and computes nothing a reader could quote.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { feature } from "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
-import { barChart, hideTip, key, lineChart, placeMap, ramp, stateMap, tokens } from "./charts.js";
+import { barChart, hideTip, key, lineChart, placeMap, stateMap, tokens } from "./charts.js";
 import { dataTable, downloadLink } from "./table.js";
-import { entryOf, matches, pageOf, partsOf, prepare } from "./finder.js";
+import { entryOf, mapChoice, matches, pageOf, partsOf, prepare } from "./finder.js";
 import { coverRuns } from "./place.js";
 import { usMap } from "./usmap.js";
 import { fmtBytes, fmtDate, fmtInt, fmtMonth, fmtMonthShort, fmtPct, fmtShare, monthIndex } from "./format.js";
@@ -251,8 +251,9 @@ function placeBox(input, list, { index, onPick }) {
   return { close, draw };
 }
 
-/** The home page's finder and map, which answer in place: a name typed or a state chosen prints
- * its answer (finder/<state>.json) under the box and marks it on the map. The answer is kept in
+/** The home page's finder and map. A name typed prints its answer (finder/<state>.json) under the
+ * box and marks it on the map. A state chosen on the map opens its page, and one with no page
+ * answers in place, as a name does. The answer is kept in
  * `ui.picked`, so coming back to the page finds it. */
 function placeFinder(ui, { home, index, example }) {
   const input = h("input", { id: "find", type: "text", autocomplete: "off", spellcheck: "false", role: "combobox",
@@ -273,7 +274,7 @@ function placeFinder(ui, { home, index, example }) {
     text: (x) => h("p", { class: "place-text" }, boldFigures(x.text, x.strong ?? []), x.note ? ` ${x.note}` : null),
     source: (x) => h("p", { class: "place-source" }, x.source, x.archived
       ? [" ", x.path ? h("a", { href: archived(x.path) }, x.archived.replace(/\.$/, "")) : x.archived, x.path ? "." : null] : null),
-    more: (x) => h("p", { class: "place-more" }, h("a", { href: x.href }, x.text)),
+    more: (x) => h("p", { class: "place-more" }, h("a", { class: "button", href: x.href }, x.text)),
   };
   const show = (file, [, fips, ids, lead], isExample) => {
     answer.classList.toggle("example", isExample);
@@ -311,14 +312,15 @@ function placeFinder(ui, { home, index, example }) {
   const kinds = new Map(home.table.rows.map((r) => [r.state_fips, r.source_id ? "counts" : "download"]));
   load("geo/us.json").then((geo) => {
     map = usMap({ geo, label: home.map.label, kindOf: (f) => kinds.get(f) ?? "none", nameOf: (f) => index.states[f],
-      onPick: (f) => choose([index.states[f], f, ["state"], null]) });
+      tipOf: (f) => index.map[f].text,
+      onPick: (f) => { const { href, entry } = mapChoice(index, f); if (href) navigate(href); else choose(entry); } });
     room.replaceChildren(map);
     if (marked) map.mark(...marked);
   }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); tries.querySelector(".tries-map").remove(); });
   return {
     box: h("div", { class: "find", role: "search" }, h("label", { for: "find" }, "Find a county, city, or state"), input, list),
     tries, answer,
-    figure: h("figure", { class: "us", id: "map" }, room,
+    figure: h("figure", { class: "us", id: "map" }, room, h("p", { class: "map-hint" }, home.map.hint),
       h("figcaption", { class: "keyline" }, home.map.key.map((k) => h("span", {}, h("i", { class: `swatch ${k.kind}` }), k.text)))),
   };
 }
@@ -428,26 +430,14 @@ async function hasPage(st) {
 
 async function loadState(ctx) {
   await hasPage(ctx.st);
-  const s = await load(`states/${ctx.st}.json`);
-  return { s, geo: await loadGeo(ctx.st) };
+  const [s, geo, manifest] = await Promise.all([load(`states/${ctx.st}.json`), loadGeo(ctx.st), load("manifest.json").catch(() => null)]);
+  return { s, geo, manifest };
 }
 
 /** A state's places as shapes, or null: a page whose map does not load is the rest of the page. */
 async function loadGeo(st) {
   const topo = await load(`geo/${st}.topojson`).catch(() => null);
   return topo ? feature(topo, topo.objects[st]) : null;
-}
-
-/** The measure control, with the clause the data carries for a measure whose definition the source leaves open. */
-function measureControl(page, ui, redraw) {
-  const m = page.measures.find((x) => x.key === ui.measure);
-  return h("div", { class: "measure" },
-    page.measures.length > 1 ? toggle(page.measures.map((x) => [x.key, x.label]), ui.measure, (v) => {
-      ui.measure = v;
-      measureInHash(ui.ctx, v, page.opens_on);
-      redraw();
-    }, "Measure") : null,
-    m?.clause ? h("p", { class: "clause" }, m.clause) : null);
 }
 
 /** Put the measure in the address, so a link to the page opens on it. */
@@ -460,166 +450,219 @@ function measureInHash(ctx, measure, opensOn) {
   lastAddress = address(location).address;
 }
 
-function leadBlock(hl) {
-  return h("div", { class: "lead" },
-    h("dl", { class: "main" }, h("dt", {}, hl.label), h("dd", {}, hl.text)),
-    h("div", { class: "side" },
-      hl.changes.map((c) => h("dl", { class: "figure" },
-        h("dt", {}, c.label),
-        h("dd", {}, c.text))),
-      hl.share ? h("dl", { class: "figure" }, h("dt", {}, hl.share.label), h("dd", {}, hl.share.text)) : null));
-}
-
-function buildState(ctx, { s, geo }, main) {
-  const page = s.page;
+/** A state's page: its count, the map and table of its places, then the chart, the months and the checks. */
+function buildState(ctx, { s, geo, manifest }, main) {
+  const page = s.page, x = page.screen;
   const ui = ctx.ui;
-  if (!page.measures.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
-  const bm = page.by_measure[ui.measure];
   const st = s.source_id;
-  const redraw = () => rebuild(ctx, () => buildState(ctx, { s, geo }, main));
+  const redraw = () => rebuild(ctx, () => buildState(ctx, { s, geo, manifest }, main));
+  if (!page.measures.some((m) => m.key === ui.measure)) ui.measure = page.opens_on;
+  const first = page.by_measure[page.opens_on], hm = first.headline.month;
   ctx.report = () => ({ state: st, month: page.by_measure[ui.measure].headline.month, measure: ui.measure });
-  const hl = bm.headline;
 
-  // The chart: the state's count and FNA's, from the series the state file carries.
+  // The places, and what the state counts apart from any of them.
+  const info = new Map(page.rows.map((r) => [r.source_unit_id, r]));
+  const households = new Map((page.by_measure.households?.headline.month === hm ? page.by_measure.households.rows : []).map((r) => [r.source_unit_id, r.value]));
+  const rows = first.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r, households: households.get(r.source_unit_id) }))
+    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+  const byId = new Map(rows.map((r) => [r.source_unit_id, r]));
+  const places = rows.filter((r) => r.is_place);
+  const apart = x.table.apart ? rows.filter((r) => r.source_unit_id in x.table.apart.rows) : [];
+  const doubted = new Set(x.table.doubted);
+  const { one, many } = page.row_words;
+
+  // A step of the map's key, or a shape two offices share, lists its places in the table and
+  // outlines them on the map. Choosing it again, or "Show all", puts every place back.
+  const picks = x.map ? [...x.map.steps.map((k, i) => ({ showing: k.showing, has: (id) => x.map.step_of[id] === i })),
+    ...x.map.shared.map((k) => ({ showing: k.showing, has: (id) => k.units.includes(id) }))] : [];
+  const steps = [];
+  let map = null;
+  const only = h("div", { role: "status" });
+  const showPick = () => {
+    const p = picks[ui.pick] ?? null;
+    steps.forEach((b, i) => b?.setAttribute("aria-pressed", String(i === ui.pick)));
+    map?.outline(p ? p.has : null);
+    only.replaceChildren(...(p ? [h("p", { class: "only" }, p.showing, " ", h("button", { type: "button", class: "linklike", onclick: () => {
+      const was = ui.pick;
+      choose(null);
+      (steps[was] ?? rowsHeading).focus({ preventScroll: true });
+    } }, `Show all ${many}`))] : []));
+  };
+  const choose = (i) => {
+    ui.pick = ui.pick === i ? null : i;
+    showPick();
+    table.redraw();
+    const top = section.getBoundingClientRect().top;
+    if (ui.pick != null && (top < 0 || top > window.innerHeight * 0.75)) {
+      section.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  };
+
+  // The table of places. A county's bare name under a heading that says what the rows are (the
+  // data's `list_name`); the CSV, which outlives the heading, keeps the full name.
+  const change = x.table.change, changeCsv = (key) => first.rows.some((r) => r[key] != null);
+  const columns = [
+    { label: cap(one), cls: "name", sort: (r) => r.list_name, csv: (r) => r.name,
+      cell: (r) => {
+        const label = r.is_place ? r.label : x.table.apart.rows[r.source_unit_id];
+        return [h("a", { href: unitHash(r.source_unit_id) }, r.list_name), doubted.has(r.source_unit_id) ? h("span", { class: "sub-inline" }, " in doubt") : null,
+          label ? h("span", { class: "mark" }, cap(label)) : null];
+      } },
+    { label: "People", num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
+    households.size ? { label: "Households", num: true, cls: "wide-only", sort: (r) => r.households, cell: (r) => fmtInt(r.households), csv: (r) => r.households ?? "" } : null,
+    places.some((r) => r.share_pct != null) ? { label: "Share of residents", num: true, sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
+    change ? { label: change.label, num: true, sort: (r) => r[change.key], cell: (r) => fmtPct(r[change.key]), csvLabel: `Percent change since ${fmtMonth(change.from_month)}`, csv: (r) => r[change.key] ?? "" } : null,
+    { label: "Month", csvOnly: true, cell: () => hm },
+    { label: "In doubt", csvOnly: true, cell: (r) => (doubted.has(r.source_unit_id) ? "yes" : "") },
+  ].filter(Boolean);
+  ui.rows ??= {};
+  const mark = (ids) => {
+    map?.mark(ids);
+    table.querySelectorAll("tr.on").forEach((tr) => tr.classList.remove("on"));
+    ids.forEach((id) => table.querySelector(`tr[data-id="${CSS.escape(id)}"]`)?.classList.add("on"));
+  };
+  const table = dataTable({ columns, rows: places, limit: window.innerWidth > 900 ? 15 : 10, noun: x.table.heading === `${fmtInt(places.length)} ${many}` ? many : "places", state: ui.rows, label: x.table.heading,
+    filterOf: (r) => `${r.list_name} ${r.name} ${r.label ?? ""}`, only: () => picks[ui.pick] && ((r) => picks[ui.pick].has(r.source_unit_id)),
+    idOf: (r) => r.source_unit_id, apart: apart.length ? { heading: x.table.apart.heading, rows: apart } : null });
+  table.addEventListener("pointerover", (e) => { const tr = e.target.closest?.("tr[data-id]"); mark(tr ? [tr.dataset.id] : []); });
+  table.addEventListener("pointerleave", () => mark([]));
+  const filter = places.length < 15 ? null : h("input", { class: "filter", type: "search", placeholder: `Filter ${many}`, "aria-label": `Filter ${many}`,
+    value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
+  const rowsHeading = h("h2", { tabindex: "-1" }, x.table.heading);
+  const rowsCsv = `snap-${st}-${many.replaceAll(" ", "-")}-${hm}.csv`;
+  const section = h("section", { class: "state-rows", id: "rows" }, secHead(rowsHeading, filter),
+    h("p", { class: "small-print" }, x.table.caption), only, table, small(x.table.note));
+
+  // The map: each place shaded by its step, and its key, whose steps choose what the table lists.
+  const tipOf = (f) => f.properties.units.map((id) => byId.get(id)).filter(Boolean).map((r) => [`${r.name}: ${r.value == null ? "no count" : `${fmtInt(r.value)} people`}`,
+    r.share_pct == null ? null : `${fmtShare(r.share_pct)} of residents`, r[change?.key] == null ? null : `${fmtPct(r[change.key])} since ${fmtMonth(change.from_month)}`,
+    doubted.has(r.source_unit_id) ? "in doubt" : null].filter(Boolean).join(", ")).join("; ") || f.properties.name;
+  const figure = geo && x.map ? h("figure", { class: "state-map", id: "map" },
+    drawn(h("div", {}), (slot) => {
+      map = stateMap({ geo, label: x.map.label, tipOf, width: widthOf(slot), maxHeight: window.innerWidth > 900 ? Math.max(280, Math.min(520, window.innerHeight - 250)) : 380,
+        stepOf: (f) => (f.properties.units.length === 1 ? x.map.step_of[f.properties.units[0]] ?? null : null), onPoint: mark,
+        hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0]) : null),
+        choose: (f) => { const i = x.map.shared.findIndex((k) => k.units.every((id) => f.properties.units.includes(id))); if (i >= 0) choose(x.map.steps.length + i); } });
+      slot.replaceChildren(map.node);
+      showPick();
+    }),
+    h("figcaption", {}, h("p", {}, x.map.title),
+      h("div", { class: "map-key", role: "group", "aria-label": x.map.title }, x.map.steps.map((k, i) => {
+        const inside = [h("i", { class: `step-${i}` }), h("span", {}, k.label), h("small", {}, k.text)];
+        if (!k.count) return h("div", {}, inside);
+        steps[i] = h("button", { type: "button", "aria-pressed": "false", onclick: () => choose(i) }, inside);
+        return steps[i];
+      })),
+      x.map.unshaded ? h("p", { class: "unshaded" }, h("i", {}), x.map.unshaded) : null,
+      h("p", { class: "small-print" }, x.map.caption))) : null;
+  showPick();
+
+  // One chart, of any of the page's measures, or of people beside FNA's count of them.
+  const bm = page.by_measure[ui.measure];
+  if (ui.measure !== page.opens_on || first.chart.lines.length < 2) ui.view = null;
+  const withFna = ui.view === "fna";
   const series = s.series[ui.measure].months.filter((r) => r.month >= bm.chart.start && r.month <= bm.chart.end);
-  const withFna = bm.chart.lines.length > 1;
   const lines = [{ label: bm.chart.lines[0], color: "blue", weight: withFna ? "over" : null, labeled: true,
     points: series.map((r) => ({ m: r.month, v: r.usable ? r.state_value : null, z: r.segment })) }];
   if (withFna) {
-    lines.push({ label: bm.chart.lines[1], color: "orange", weight: "under",
+    // Drawn first, wide and light, with the state's thin over it, so both show where they are the same.
+    lines.unshift({ label: bm.chart.lines[1], color: "orange", weight: "under",
       points: series.map((r) => ({ m: r.month, v: r.fns_usable ? r.fns_value : null, z: "fna", first: FIRST_RELEASE.some((f) => r.fns_flags.includes(f)) })) });
   }
-  // Drawn in reverse: FNA's line first, wide and light, and the state's thin over it, so both
-  // show where they are the same. The key keeps the state's first.
-  const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines: [...lines].reverse(),
-    pointLabels: bm.chart.point_labels };
-  const chartSec = h("section", { class: "sec", id: "chart" },
-    secHead(h("h2", { class: "chart-title" }, bm.chart.title), rangeToggle(bm.chart.since_2023, ui, redraw)),
-    drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), band: page.band, range: ui.range }))),
-    lines.length > 1 ? key(lines.map((l) => ({ color: l.color, label: l.label, weight: l.weight }))) : null,
-    chartNote(bm.chart, ui) ? h("p", { class: "chart-note" }, chartNote(bm.chart, ui)) : null);
+  const spec = { title: bm.chart.title, start: bm.chart.start, end: bm.chart.end, rules: bm.chart.rules, lines, pointLabels: bm.chart.point_labels };
+  const views = [...page.measures.map((m) => [m.key, m.label]), first.chart.lines.length > 1 ? ["fna", "With the federal count"] : null].filter(Boolean);
+  const pickView = (v) => {
+    ui.view = v === "fna" ? v : null;
+    ui.measure = v === "fna" ? page.opens_on : v;
+    measureInHash(ctx, ui.measure, page.opens_on);
+    redraw();
+  };
+  const clause = page.measures.find((m) => m.key === ui.measure)?.clause;
+  const since = bm.chart.since_2023 && ui.range === "since2023" ? "2023" : spec.start.slice(0, 4);
+  const chartNotes = [chartNote(bm.chart, ui), bm.break_sentence, withFna ? bm.chart.fna_note : null].filter(Boolean).join(" ");
 
-  // The line under the chart: the way to each part of the page below it, and to the state's other page.
-  const carry = ui.measure !== page.opens_on ? ui.measure : null;
-  const jump = (id, text) => h("a", { href: `${ctx.path}/?${carry ? `measure=${carry}&` : ""}chart=${id}`,
-    onclick: (e) => { e.preventDefault(); jumpTo(id); } }, text);
-  const others = h("nav", { class: "other-pages", "aria-label": "On this page" },
-    jump("rows", cap(page.row_words.many)), jump("months", "Month by month"),
-    s.flows ? h("a", { href: `/state/${st}/flows/` }, s.flows.link) : null);
-
-  put(main, 
-    crumbs(["/", "All states"], s.name),
-    h("h1", {}, s.name),
-    h("p", { class: "source-line" }, page.subtitle),
-    measureControl(page, ui, redraw),
-    leadBlock(hl),
-    hl.note ? h("p", { class: "words muted" }, hl.note) : null,
-    h("p", { class: "words" }, bm.comparison.text, " ", h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link), "."),
-    bm.break_sentence ? h("p", { class: "words" }, bm.break_sentence) : null,
-    chartSec, others,
-    rowsSection(ctx, s, bm, ui, carry), mapSection(s, bm, geo, carry, jump), monthsSection(s, bm, ui));
+  const file = (f, text = f.name) => h("a", { href: archived(f.path) }, text);
+  const [months, monthsTable] = monthsSection(s, ui);
+  const check = x.check, counties = check.counties;
+  put(main,
+    h("div", { class: "state-first" },
+      h("div", { class: "state-said" },
+        crumbs(["/?chart=states", "All states"], s.name),
+        h("h1", {}, s.name),
+        said(x, "count-line"), said(x.changes, "change-line"), small(x.why_july), small(x.no_change),
+        h("p", { class: "small-print source" }, x.source, " ", x.archived ? [x.archived.path ? file(x.archived, x.archived.text) : x.archived.text, ". "] : null,
+          h("a", { href: `${ctx.path}/?chart=checked`, onclick: (e) => { e.preventDefault(); jumpTo("checked"); } }, "How it was checked"), "."),
+        s.flows ? h("p", { class: "also" }, h("a", { href: `/state/${st}/flows/` }, s.flows.link)) : null),
+      figure, section),
+    h("section", { class: "sec", id: "chart" },
+      secHead(h("h2", {}, `Month by month since ${since}`),
+        views.length > 1 ? toggle(views, withFna ? "fna" : ui.measure, pickView, "Shown in the chart") : null, rangeToggle(bm.chart.since_2023, ui, redraw)),
+      h("p", { class: "chart-title" }, `${spec.title}.`), clause ? h("p", { class: "chart-note" }, clause) : null,
+      drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 300, band: page.band, range: ui.range }))),
+      withFna ? key([...lines].reverse().map((l) => ({ color: l.color, label: l.label, weight: l.weight }))) : null,
+      chartNotes ? h("p", { class: "chart-note" }, chartNotes) : null),
+    s.flows ? h("section", { class: "sec", id: "flows" }, h("h2", {}, s.flows.heading), h("p", {}, s.flows.about),
+      h("ul", { class: "chart-list" }, s.flows.panels.map((p) => h("li", {}, h("a", { href: `/state/${st}/flows/?chart=${p.id}` }, p.title))))) : null,
+    months,
+    h("section", { class: "sec", id: "checked" }, h("h2", {}, "How these counts were checked"),
+      said(check.sentence), said(check.short), check.statewide ? h("p", {}, check.statewide) : null,
+      counties ? h("p", {}, linkedFigures(counties)) : null,
+      h("dl", { class: "check-detail" },
+        h("dt", {}, "What is counted"), h("dd", {}, page.subtitle),
+        x.files.length ? [h("dt", {}, x.files.length > 1 ? "Source files" : "Source file"), h("dd", {}, x.files.length > 3
+          ? [`${x.files.length} files for ${fmtMonth(hm)}. ${x.archived.text}.`]
+          : x.files.map((f) => h("div", {}, file(f), `. ${x.archived.text}.`, f.sha256 ? h("code", {}, `SHA-256 ${f.sha256}`) : null)))] : null,
+        h("dt", {}, "More detail"), h("dd", {}, h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)))),
+    useBox(manifest, [downloadLink(table, rowsCsv, `${cap(many)}, ${fmtMonth(hm)} (CSV)`, true), " · ", downloadLink(monthsTable, `snap-${st}-months.csv`, "Every month (CSV)"),
+      " · ", h("a", { href: `${DATA}states/${st}.json`, download: `snap-${st}.json` }, `All of ${s.name}'s page data (JSON)`)]));
   return s.name;
 }
 
-function rowsSection(ctx, s, bm, ui, carry) {
-  const page = s.page;
-  const info = new Map(page.rows.map((r) => [r.source_unit_id, r]));
-  const rows = bm.rows.map((r) => ({ ...info.get(r.source_unit_id), ...r })).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
-  const hasShare = rows.some((r) => r.share_pct != null);
-  const columns = [
-    // A county's bare name under a heading that says what the rows are (the data's `list_name`);
-    // the CSV, which outlives the heading, keeps the full name.
-    { label: cap(page.row_words.one), cls: "name", sort: (r) => r.list_name, csv: (r) => r.name,
-      cell: (r) => [h("a", { href: unitHash(r.source_unit_id, carry) }, r.list_name), r.label ? h("span", { class: "mark" }, r.label) : null] },
-    { label: fmtMonth(bm.headline.month), num: true, sort: (r) => r.value, cell: (r) => fmtInt(r.value), csv: (r) => r.value ?? "" },
-    ...bm.change_columns.map((c, i) => ({ label: c.label, num: true, cls: i ? "wide-only" : null, sort: (r) => r[c.key], cell: (r) => fmtPct(r[c.key]), csv: (r) => r[c.key] ?? "" })),
-    hasShare ? { label: "Share of residents", num: true, cls: "wide-only", sort: (r) => r.share_pct, cell: (r) => fmtShare(r.share_pct), csv: (r) => r.share_pct ?? "" } : null,
-  ].filter(Boolean);
-  ui.rows ??= {};
-  // The heading's number and the "Show all" count are the same rows, named by the data.
-  const tb = tableBits(bm.rows_heading, bm.rows_caption);
-  const table = dataTable({ columns, rows, limit: 20, noun: bm.rows_noun, state: ui.rows, filterOf: (r) => `${r.list_name} ${r.name}`, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
-  const filter = h("input", { class: "filter", type: "search", placeholder: `Filter ${page.row_words.many}`, "aria-label": `Filter ${page.row_words.many}`,
-    value: ui.rows.filter ?? "", oninput: (e) => { ui.rows.filter = e.target.value; table.redraw(); } });
-  return h("section", { class: "sec", id: "rows" },
-    secHead(tb.heading, filter, downloadLink(table, `snap-${s.source_id}-${ui.measure}-${page.row_words.many}.csv`)),
-    tb.note, table);
-}
-
-function mapSection(s, bm, geo, carry, jump) {
-  const info = bm.map;
-  // No map where no change can shade it: the table's note has said why, and that is enough.
-  if (!info.drawn || !geo) return null;
-  const names = new Map(s.page.rows.map((r) => [r.source_unit_id, r.list_name]));
-  const byId = new Map(bm.rows.map((r) => [r.source_unit_id, r]));
-  const combinedOf = (f) => (f.properties.combined
-    ? bm.combined.find((c) => c.units.length === f.properties.units.length && c.units.every((u) => f.properties.units.includes(u))) : null);
-  const changeOf = (f) => {
-    const c = combinedOf(f);
-    return c ? c.change_pct : byId.get(f.properties.units[0])?.[info.change_key];
-  };
-  const shadeOf = (f) => { const c = combinedOf(f); return c ? c.shade : byId.get(f.properties.units[0])?.shade; };
-  const nameOf = (f) => (f.properties.units.length === 1 ? names.get(f.properties.units[0]) ?? f.properties.name : combinedOf(f)?.name ?? f.properties.name);
-  // Each end's places with their counts and changes, as the data says them.
-  const lists = (bm.extremes ?? []).map((e) => h("div", { class: "extreme" },
-    h("h3", {}, e.label),
-    h("ul", { class: "find-list" }, e.entries.map((x) => h("li", {}, h("a", { href: unitHash(x.source_unit_id, carry) }, names.get(x.source_unit_id)),
-      h("span", {}, x.text))))));
-  const keySlot = h("div", { class: "keyline" });
-  const slot = h("div", { class: "map-wrap" });
-  drawn(slot, (el) => {
-    const t = tokens();
-    const color = shadeColor(t);
-    el.replaceChildren(stateMap({ geo, width: Math.min(560, widthOf(el)), label: `${info.title}. ${info.description}`,
-      fillOf: (f) => { const sh = shadeOf(f); return sh == null ? null : color(sh); },
-      tipOf: (f) => { const v = changeOf(f); return `${nameOf(f)}: ${v == null ? info.hatch_label : fmtPct(v)}`; },
-      hrefOf: (f) => (f.properties.units.length === 1 ? unitHash(f.properties.units[0], carry) : null) }));
-    keySlot.replaceChildren(ramp({ stops: info.key_stops.map((k) => ({ offset: k.offset, color: color(k) })), domain: [info.low_pct, info.high_pct], ticks: info.ticks, mark: info.mark,
-      width: Math.min(340, widthOf(keySlot)), hatchLabel: info.hatch_label, label: info.description }));
+/** A sentence with its figures in bold and the places it names linked to how each was checked. */
+function linkedFigures({ text, strong, links }) {
+  let at = 0;
+  const bold = strong.map((f) => { const i = text.indexOf(f, at); at = i + f.length; return { i, t: f, el: () => h("b", {}, f) }; });
+  const named = links.map((l) => ({ i: text.indexOf(l.text), t: l.text, el: () => h("a", { href: `${unitHash(l.source_unit_id)}?chart=checked` }, l.text) }));
+  const out = [];
+  let from = 0;
+  [...bold, ...named].sort((a, b) => a.i - b.i).forEach((m) => {
+    out.push(text.slice(from, m.i), m.el());
+    from = m.i + m.t.length;
   });
-  const [before, after] = info.table_note.split(info.table_link);
-  return h("section", { class: "sec", id: "map" },
-    h("h2", {}, info.title),
-    h("div", { class: "map-row" }, slot, h("div", { class: "map-aside" }, keySlot,
-      h("p", { class: "chart-note" }, info.description, " ", before,
-        jump("rows", info.table_link), after),
-      lists)));
+  return [...out, text.slice(from)];
 }
 
-/**
- * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
- * `pages.shade`), as a color, a fall in purple and a rise in gold from the
- * pale end at no change. No arithmetic on the change is done here.
- */
-function shadeColor(t) {
-  // Interpolated in RGB, d3's default.
-  const fall = d3.interpolateRgb(t.seqLo, t.seqHi), rise = d3.interpolateRgb(t.seqLo, t.riseHi);
-  return (sh) => (sh.side === "fall" ? fall(sh.depth) : sh.side === "rise" ? rise(sh.depth) : t.seqLo);
-}
-
-function monthsSection(s, bm, ui) {
-  const page = s.page;
-  const withFna = bm.comparison.month != null;
+/** Every month of the state's count beside FNA's, and the table itself for its download. */
+function monthsSection(s, ui) {
+  const page = s.page, x = page.screen, first = page.by_measure[page.opens_on];
+  const withFna = first.months.some((r) => r.fns_value != null);
   const filesOf = (r) => r.files.map((i) => page.files[i]);
   // Where one file holds every month the note names it once and the table has no column for it;
   // the CSV keeps the path on every row, and every note the page says once (`notes_csv`).
-  const once = bm.files_once;
+  const once = first.files_once;
+  const others = page.measures.filter((m) => m.key !== page.opens_on).map((m) => ({ ...m, at: new Map(page.by_measure[m.key].months.map((r) => [r.month, r])) }));
+  // The CSV holds every measure, so a note another measure's month has and this one's lacks is in it, with whose it is.
+  const saidOf = (r) => r?.notes_csv ?? r?.notes ?? [];
+  const notesCsv = (r) => [...saidOf(r), ...others.flatMap((m) => saidOf(m.at.get(r.month)).filter((n) => !saidOf(r).includes(n)).map((n) => `${m.label}: ${n}`))];
+  // `months_later` names the months FNA has and the archive does not, so they are no rows of dashes.
+  const rows = first.months.filter((r) => !(x.months_later && r.month > first.headline.month && r.state_value == null));
   const columns = [
     { label: "Month", cls: "month", cell: (r) => monthCell(r.month, r.notes, once ? [] : filesOf(r)), csv: (r) => r.month },
-    { label: bm.chart.lines[0], num: true, cell: (r) => fmtInt(r.state_value), csv: (r) => r.state_value ?? "" },
-    withFna ? { label: bm.chart.lines[1], num: true, cell: (r) => fmtInt(r.fns_value), csv: (r) => r.fns_value ?? "" } : null,
+    { label: "People", num: true, cell: (r) => fmtInt(r.state_value), csv: (r) => r.state_value ?? "" },
+    ...others.map((m) => ({ label: m.label, num: true, cls: "wide-only", csvOnly: m.key !== "households",
+      cell: (r) => fmtInt(m.at.get(r.month)?.state_value), csv: (r) => m.at.get(r.month)?.state_value ?? "" })),
+    withFna ? { label: "Federal count (FNA)", num: true, cell: (r) => fmtInt(r.fns_value), csv: (r) => r.fns_value ?? "" } : null,
     withFna ? { label: "Difference", num: true, cell: (r) => fmtPct(r.difference_pct), csv: (r) => r.difference_pct ?? "" } : null,
-    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => (r.notes_csv ?? r.notes).join("; ") },
+    { label: "Notes", cls: "wide-only", tdCls: "notes", cell: (r) => r.notes.join(". "), csv: (r) => notesCsv(r).join("; ") },
     { label: "Source file", cls: "wide-only", tdCls: "file", csvOnly: Boolean(once), cell: (r) => fileCell(filesOf(r)), csv: (r) => filesOf(r).map((f) => f.path).join("; ") },
   ].filter(Boolean);
   ui.months ??= {};
-  const tb = tableBits("Month by month", [bm.months_caption, bm.months_note].filter(Boolean).join(" ") || null);
-  const table = dataTable({ columns, rows: bm.months, limit: 18, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
-  return h("section", { class: "sec", id: "months" },
-    secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-${ui.measure}-months.csv`),
-      h("a", { href: `${DATA}states/${s.source_id}.json`, download: `snap-${s.source_id}.json` }, "Download this state's data (JSON)")),
+  const tb = tableBits("Every month, with its source", [first.months_caption, first.months_note, x.months_later].filter(Boolean).join(" ") || null);
+  const table = dataTable({ columns, rows, limit: 13, noun: "months", state: ui.months, labelledBy: tb.labelledBy, describedBy: tb.describedBy });
+  return [h("section", { class: "sec", id: "months" },
+    secHead(tb.heading, downloadLink(table, `snap-${s.source_id}-months.csv`)),
     tb.note, filesOnce(once, (p) => page.files.find((f) => f.path === p)), page.files.length || page.fna_files?.length ? archiveLine() : null, table,
-    withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null);
+    withFna && page.fna_source ? h("p", { class: "table-note under" }, namingFiles(page.fna_source, page.fna_files)) : null), table];
 }
 
 // --- applications and closures -------------------------------------------------------------
@@ -674,20 +717,23 @@ function buildFlows(ctx, { s }, main) {
         cell: (r) => (weekly ? [fmtDate(r.period_end), notesOf(r).length ? h("span", { class: "sub narrow-only" }, notesOf(r).join(". ")) : null] : monthCell(r.period, notesOf(r))) },
       ...keys.map((k, i) => ({ label: p.labels[k], num: true, cls: i < 3 ? null : "wide-only", cell: (r) => fmtV(k, r.values[k]), csv: (r) => r.values[k] ?? "" })),
       { label: "Notes", cls: "wide-only notes-col", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
+      { label: "Source file", csvOnly: true, cell: () => "", csv: (r) => r.archive_paths.join("; ") },
     ];
     const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {}, label: p.title });
-    if (columns.length > 10) table.classList.add("dense");
+    if (columns.filter((c) => !c.csvOnly).length > 10) table.classList.add("dense");
     return h("section", { class: "sec", id: p.id },
       secHead(h("h2", { class: "chart-title" }, p.title)),
       chart,
       key(m.series.map((k, i) => ({ kind: m.kind === "stacked" ? "block" : "line", color: colors[i], label: p.labels[k] }))),
       h("p", { class: "chart-note" }, p.note, " ", h("a", { href: notesHref(p.note_anchor) }, page.notes_link), "."),
+      p.files.length ? h("p", { class: "chart-note" }, namingFiles(p.files_text, p.files)) : null,
+      p.files.length > 3 ? h("div", { class: "chart-note" }, fileCell(p.files)) : null,
       h("details", { class: "panel-table" }, h("summary", {}, weekly ? "Show the weeks as a table" : "Show the months as a table"),
         p.not_drawn ? h("p", { class: "table-note" }, p.not_drawn) : null,
         h("p", { class: "more" }, downloadLink(table, `snap-${p.id}.csv`)), table));
   });
   put(main, 
-    crumbs(["/", "All states"], [`/state/${st}/`, s.name], f.title),
+    crumbs(["/?chart=states", "All states"], [`/state/${st}/`, s.name], f.title),
     h("h1", {}, f.title),
     h("p", { class: "words" }, f.intro),
     f.waiver_sentence ? h("p", { class: "words" }, f.waiver_sentence) : null,
@@ -817,7 +863,7 @@ function buildUnit(ctx, { s, u, geo, manifest }, main) {
   const file = x.archived ? (text) => h("a", { href: archived(x.archived.path) }, text) : null;
 
   put(main,
-    crumbs(["/", "All states"], [`/state/${st}/`, page.state]),
+    crumbs(["/?chart=states", "All states"], [`/state/${st}/`, page.state]),
     h("div", { class: "place-first" },
       h("div", { class: "place-said" },
         h("h1", {}, `${page.title}, ${page.state}`),
@@ -953,7 +999,7 @@ function buildNotes(ctx, { notes }, main) {
   if (n) {
     // One state's notes at its own address: the answer to the link that led here comes first.
     put(main, h("div", { class: "notes-page notes-one", id: n.anchor },
-      crumbs(["/", "All states"], ["/notes/", notes.title], n.name),
+      crumbs(["/?chart=states", "All states"], ["/notes/", notes.title], n.name),
       h("h1", {}, n.title),
       h("p", { class: "other-pages" }, h("a", { href: `/state/${n.source_id}/` }, n.links.state),
         n.links.flows ? h("a", { href: `/state/${n.source_id}/flows/` }, n.links.flows) : null),
@@ -986,7 +1032,7 @@ function buildNotes(ctx, { notes }, main) {
   const table = dataTable({ columns, rows: ix.rows, noun: "states", state: ctx.ui.index, labelledBy: tb.labelledBy, describedBy: noteId });
   table.classList.add("notes-index");
   put(main, h("div", { class: "notes-page" },
-    crumbs(["/", "All states"], notes.title),
+    crumbs(["/?chart=states", "All states"], notes.title),
     h("h1", {}, notes.title),
     h("p", { class: "opening" }, notes.intro),
     h("nav", { class: "other-pages", "aria-label": "On this page" },
@@ -1108,7 +1154,7 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     location.href = mailtoURL(CONTACT, reportMessage(current()));
   };
 
-  put(main, crumbs(["/", "All states"], "Report a number"),
+  put(main, crumbs(["/?chart=states", "All states"], "Report a number"),
     h("h1", {}, "Report a number that looks wrong"),
     h("p", { class: "words" }, "Tell us which number and what looks wrong with it. The button opens your email app with a message to ",
       CONTACT, ", filled in from this form, with the address of the page the number is on and the build the page came from. Nothing is sent until you send it from there."),
@@ -1188,8 +1234,8 @@ function footer(ctx, manifest) {
   const report = h("a", { href: reportHash(ctx.report?.() ?? {}) }, "Report a number that looks wrong");
   report.addEventListener("click", () => { report.href = reportHash(ctx.report?.() ?? {}); });
   return [
-    // The home page gives the citation under "Get the data", and a county's under "Use this data".
-    manifest?.citation && ctx.view !== "home" && ctx.view !== "unit" ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
+    // The home page gives the citation under "Get the data", and a state's or county's under "Use this data".
+    manifest?.citation && !["home", "state", "unit"].includes(ctx.view) ? h("p", { class: "cite" }, "Cite as: ", manifest.citation.text.slice(0, -manifest.citation.url.length),
       h("a", { href: manifest.citation.url }, manifest.citation.url)) : null,
     h("p", {}, licenseSentence(manifest?.license), ctx.view === "report" ? null : [report, ". "], "Questions: ", h("a", { href: `mailto:${CONTACT}` }, CONTACT), "."),
     built ? h("p", {}, "Built from ", h("a", { href: `${DATA}panel.parquet`, title: built.panel_sha256 }, `panel.parquet ${built.panel_sha256.slice(0, 12)}`),
@@ -1315,6 +1361,8 @@ async function render({ keepScroll = false } = {}) {
     redraws.clear();
     pending.forEach((slot) => lazy?.unobserve(slot));
     pending.length = 0;
+    // Again: a map still on the page while the data loaded may have shown its box, and goes without a pointerleave.
+    hideTip();
     main.replaceChildren();
     title = build(ctx, data, main);
     foot.replaceChildren(...footer(ctx, manifest).filter(Boolean));
@@ -1323,8 +1371,9 @@ async function render({ keepScroll = false } = {}) {
     redraws.clear();
     document.documentElement.dataset.view = "missing";
     console.warn(e);
+    hideTip();
     main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
-      h("a", { href: "/" }, "Back to all states"), "."));
+      h("a", { href: "/?chart=states" }, "Back to all states"), "."));
     // The footer keeps its citation and license where the manifest loads.
     const manifest = await load("manifest.json").catch(() => null);
     if (seq !== renderSeq) return;

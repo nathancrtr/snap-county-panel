@@ -20,8 +20,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   read from `nc_mechanism`.
 - **Changes.** Every change in every file comes from `pages.change_or_reason`. Where one cannot be given it is
   null, and a reason in words is beside it. `dictionary.json` says where the reason is for a copy that
-  carries none. The rows of a state's table carry none either: `rows_caption` gives the reason where no row
-  can print the change.
+  carries none. The rows of a state's table carry none either: `screen.table.note` says what
+  a dash in it means.
 - **Segments.** A count that shifts starts a new segment, and a change is from the base of its own segment.
   The headline is about the segment that holds the latest month. `baseline_is_2025_07` is false for a state
   whose latest segment does not start at July 2025.
@@ -45,17 +45,18 @@ table, the Census population, the fetch log, and the hand-written files beside t
   all 51, each with its latest count and its difference from FNA's, which the notes index prints.
 - **`states/<st>.json`**: per measure, the state's sum by month beside FNA's, with flags, segments and
   whether each month is usable; a record for each county, office or region; `combined`, the shapes that two
-  rows share; `mechanism`, the rows of the applications and closures panels; and the `page` and `flows`
+  rows share; `mechanism`, the rows of the applications and closures panels, each with the `archive_paths` it was read from; and the `page` and `flows`
   blocks below.
 - **`units/<st>/<code>.json`**: one row's months for the page's measures, each with its flags, the archived
   file it was read from and that file's hash; `paths`, its change beside the state's and the country's; and
   its own `page` block. The code is the id after the colon, so `il:053` is `units/il/053.json`.
 - **`notes.json`** (*full build*): the notes pages. The general notes, the glossary, the index, and a section
   for each state whose `parts` give the order they are printed in.
-- **`finder/`** (*full build*): `index.json` has every name the finder knows, and `<state FIPS>.json` the
+- **`finder/`** (*full build*): `index.json` has every name the finder knows and what the
+  home page's map says over each state, with the page a click opens (`map`), and `<state FIPS>.json` the
   answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in
-  bold, one qualification at most, its source, the day and path of the file, its page's address, and its
-  outline on the map, which a row counted apart from any place has none of.
+  bold, one qualification at most, its source, the day and path of the file, its page's address (`href`)
+  and the words of the button to it (`link`), and its outline on the map, which a row counted apart from any place has none of.
 - **`dictionary.json`**: a definition of every column, flag and measure. The build stops at a flag or measure
   with none.
 - **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
@@ -91,36 +92,33 @@ Each measure's block in a state's file has:
 
 - `headline`: the month, the count, `changes` (each with both months, or a `reason` and its `reason_kind`),
   the share, and the state's own statewide figure where it prints one, with how far the sum is from it;
-- `comparison`: the sentence about FNA's count, the hand-written one after it, and the figures in both;
+- `comparison`: the sentence about FNA's count, the hand-written one (`short`), and the figures in both;
 - `agreement`: whether the counts match in every month the chart draws, or how closely;
 - `break_month` and `break_sentence`, where the count shifted;
-- `chart`: its title, months, rules and labels, and a note on the months it does not draw;
+- `chart`: its title, months, rules and labels, a `note` on the months it does not
+  draw, and `fna_note`, said where FNA's points are drawn and some are a first release;
 - `months`: newest first, both counts, the difference, the notes in words, and the files as indexes into
   `files`. `notes_csv` keeps the notes the page leaves out. `months_note` says once what is true of every
   month. `files_once` names the files where every month was read from the same ones;
-- `rows`: each row's count, changes and share at the headline month, and `shade` for the map;
-- `map`: the key, its ends and the words that describe it;
-- `extremes`: the largest and smallest changes;
-- `combined`: the count and change that shade a shape two rows share.
+- `rows`: each row's count, changes and share at the headline month.
 
-A county's file has `sentence`, the opening in full, `answer`, the count's sentence and the
-qualifications the finder chooses from, and `index`, the row and its state from 100, in place of
-`comparison`, `rows` and `map`. Its month table covers every measure at once, so it reads the notes at
-`page.month_notes`.
+A county's file has `count_sentence`, `answer`, that sentence and the qualifications the finder chooses
+from, and `index`, the row and its state from 100, in place of `comparison` and `rows`. Its month table covers every
+measure at once, so it reads the notes at `page.month_notes`.
 
-### `screen`: the redesigned pages
+### `screen`: what the pages say around their figures
 
 `page.screen`, in a state's file and a county's, holds what the pages approved on 2026-12-22 print above and
-below their chart and table of months (`site/screens.py`). A county's page is drawn from it, and the state's
-page does not read it yet. A sentence
-that has figures to set in bold is `{text, strong}`, where `strong` lists them as they stand in the text.
+below their chart and table of months (`site/screens.py`). A sentence that has figures to set in bold is `{text,
+strong}`, where `strong` lists them as they stand in the text.
 
 A county's has:
 
 - `text` and `strong`, the count's sentence, and `qualification`, at most one: a figure in doubt, or else
   whom the count leaves out;
 - one of `changes` (a sentence, where a place has one change), `changes_table` (where it has two, July 2025
-  first, with a `note` where the state's own change cannot be given) and `no_change` (why there is none); and `why_july`, where a change from July 2025 is given;
+  first, with a `note` where the state's own change cannot be given) and `no_change` (why there is none); and
+  `why_july`, where a change from July 2025 is given;
 - `source`, and `archived`, the day the headline's file was archived, its path, `name` and `sha256`;
 - `map`, the words of the small map: its `label` for a screen reader, `off`, said where the row is no place
   and so is not on it, and `all`, the link to the state's places;
@@ -136,9 +134,11 @@ month's `files`, and:
 
 - `map`: `steps`, each with its key `label`, how many places it holds (`count`, and `text` in the state's
   word for them) and the sentence the table shows when it is chosen (`showing`); `step_of`, each place's
-  step by id; and `unshaded`, why some have none. The steps are `SHARE_EDGES`, the same on every state;
-- `table`: its heading and caption, the one `change` its column shows, the ids `doubted`, and `apart`, the
-  heading and words for what the state counts apart from any county;
+  step by id; `unshaded`, why some have none; and `shared`, the places behind each shape several share, with
+  the sentence for choosing it. `map` is null where no place has a share. The steps are `SHARE_EDGES`, the same on
+  every state;
+- `table`: its heading and caption, the one `change` its column shows, the ids `doubted`, `apart`, the
+  heading and words for what the state counts apart from any county, and `note`, what its dashes mean;
 - `months_later`, where FNA has published months the archive has no counts by county for;
 - `check`: the state's total against FNA's, its own printed total where that differs from the sum
   (`statewide`), and how its counties compare with FNA's (`counties`, with the ids it links).
@@ -148,7 +148,8 @@ A place's figure from FNA is matched by `site/fna_county.py`: by county, or by t
 them is `fna_county` in `docs/site/state-notes.yaml`. What is about one month is printed only beside that month, and
 `site data` prints a line when FNA has published a later one.
 
-`flows` is null but for three states. It has the page's introduction, the sentence on the state's waiver,
+`flows` is null but for three states. It has the words of the state page's section on them (`heading`,
+`about`, and `link`, which is also near the top of that page), the page's introduction, the sentence on the state's waiver,
 and for each panel its title, labels, notes, and the periods it does not draw and why.
 
 ## Links out of the site

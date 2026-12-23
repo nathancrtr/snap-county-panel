@@ -4,7 +4,8 @@ Two kinds of file (docs/site/design.md, *The finder*):
 
 - `finder/index.json`, every name a reader can type: `states`, FIPS code to name, and
   `entries`, each `[name, state FIPS, [answer ids], lead]`. `lead` is null, or the number of the
-  sentence in the state's file that says how what was typed relates to what is answered.
+  sentence in the state's file that says how what was typed relates to what is answered. `map` has
+  each state's words on the home page's map, and the page a click on it opens.
 - `finder/<state FIPS>.json`, a state's answers by id, its leads, and each answer's outline on
   the map. The page reads the one state it needs.
 
@@ -49,15 +50,17 @@ def county_series(names: list[str]) -> str:
 
 
 def _answer(name: str, text: str, strong: list[str], note: str | None, source: str | None, *, href: str | None = None,
-            path: str | None = None) -> dict:
-    """One answer. `strong`: the figures in `text` the page sets in bold, each where it first stands."""
+            link: str | None = None, path: str | None = None) -> dict:
+    """One answer. `strong`: the figures in `text` the page sets in bold, each where it first stands.
+    `link`: what the button to its page (`href`) says, which names the page it opens."""
     lost = [s for s in strong if s not in text]
     if lost:
         raise PageError(f"{name}: {lost} is not in {text!r}")
     if note and len(note.split()) > NOTE_WORDS:
         raise PageError(f"{name}: a finder's qualification is over {NOTE_WORDS} words: {note!r}")
     return {"name": name, "text": text, "strong": strong, "note": note, "source": source,
-            "archived": f"Archived {date_name(path.split('/')[3])}." if path else None, "path": path, "href": href}
+            "archived": f"Archived {date_name(path.split('/')[3])}." if path else None, "path": path, "href": href,
+            "link": (link or f"Open {name}'s page") if href else None}
 
 
 def place_answer(unit: dict, key: str) -> dict:
@@ -65,7 +68,7 @@ def place_answer(unit: dict, key: str) -> dict:
     page = unit["page"]
     block = page["by_measure"][page["opens_on"]]
     if block["headline"] is None:
-        return _answer(page["title"], block["sentence"], [], None, page["source_sentence"], href=f"/unit/{unit['source_id']}/{key}/")
+        return _answer(page["title"], block["count_sentence"], [], None, page["source_sentence"], href=f"/unit/{unit['source_id']}/{key}/")
     a, h = block["answer"], block["headline"]
     note = a["doubt"] or (a["left_out"] if a["row_only"] else None) or (f"{page['label']}." if page["label"] else None) or a["left_out"]
     row = next(r for r in unit["months"] if r["month"] == h["month"] and r["measure"] == page["opens_on"])
@@ -84,11 +87,18 @@ def state_answer(row: dict, doc: dict | None, doubt: bool) -> dict:
     text = f"{value} {row['noun']} in {'the ' if row['state_fips'] == DC else ''}{name} received SNAP in {month_name(row['month'])}"
     if doc is not None:
         note = f"{flag_phrase('doubtful_value')}." if doubt else f"This site has counts for its {row['county_data']}."
-        return _answer(name, f"{text}.", [value], note, doc["page"]["row_source"], href=f"/state/{row['source_id']}/")
+        return _answer(name, f"{text}.", [value], note, doc["page"]["row_source"], href=f"/state/{row['source_id']}/",
+                       link=f"See {name}'s {row['county_data']}")
     text += f", {_by_fna(row)}."
     note = ("It has no counties." if row["state_fips"] == DC else f"The download has counts of households for its {len(row['report']['units'])} counties, which have no pages yet." if row.get("report")
             else "This site has no county counts for it.")
     return _answer(name, text, [value], note, FNA_SOURCE)
+
+
+def on_the_map(a: dict) -> dict:
+    """What the home page's map says over a state (the finder's own answer for it) and the page a
+    click opens, null where the state has none and the click answers on the home page."""
+    return {"text": f"{a['text']} {a['note']}", "href": a["href"]}
 
 
 def download_answers(panel: pl.DataFrame, st: str, state: str, county_names: dict[str, str], archive_paths: dict[str, list[str]],
@@ -295,6 +305,7 @@ def build_finder(*, home: dict, state_docs: dict[str, dict], unit_docs: dict[str
         if (t["name"], t["state"]) not in found:
             raise PageError(f"finder.yaml tries: the finder has no {t['name']} in state {t['state']}")
     files["finder/index.json"] = {"states": {f: r["name"] for f, r in sorted(rows.items())}, "entries": entries,
+                                  "map": {f: on_the_map(files[f"finder/{f}.json"]["answers"]["state"]) for f in sorted(rows)},
                                   "postal": {f: p for p, f in POSTAL_FIPS.items() if f in rows}, "example": example,
                                   "tries": [[t["name"], t["state"]] for t in tries],
                                   "none": f"No place by that name. A town of fewer than {config['min_population']:,} people is found by its county.",

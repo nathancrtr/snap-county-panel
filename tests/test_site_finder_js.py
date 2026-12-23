@@ -62,15 +62,15 @@ def test_what_two_answers_share_is_said_once_after_them():
 
 def test_an_answer_prints_its_lead_its_qualification_its_source_and_its_link():
     wayne = {"name": "Wayne County", "text": "9 people.", "strong": ["9"], "note": None, "source": "From a book.", "archived": "Archived May 1, 2026.", "path": "p",
-             "href": "/unit/mi/1/"}
+             "href": "/unit/mi/1/", "link": "Open Wayne County's page"}
     file = {"name": "Michigan", "leads": ["Detroit is in Wayne County, Michigan."],
             "answers": {"w": wayne, "m": {**wayne, "name": "M", "note": "In doubt."}, "state": {**wayne, "name": "Michigan", "href": None, "source": None}}}
     parts = lambda ids, lead, ex="false": js(f"f.partsOf({json.dumps(file)}, {json.dumps(ids)}, {json.dumps(lead)}, {ex})")  # noqa: E731
     source = {"part": "source", "source": "From a book.", "archived": "Archived May 1, 2026.", "path": "p"}
     assert parts(["w"], 0) == [
         {"part": "lead", "text": "Detroit is in Wayne County, Michigan."}, {"part": "name", "text": "Wayne County, Michigan"},
-        {"part": "text", "text": "9 people.", "strong": ["9"], "note": None}, source,
-        {"part": "more", "href": "/unit/mi/1/", "text": "Every month, and changes over time"}]
+        {"part": "text", "text": "9 people.", "strong": ["9"], "note": None},
+        {"part": "more", "href": "/unit/mi/1/", "text": "Open Wayne County's page"}, source]
     assert parts(["m"], None, "true")[0] == {"part": "lead", "text": "For example"} and parts(["m"], None)[1]["note"] == "In doubt."
     # A state is named alone, and one with no page has no link.
     assert [p["part"] for p in parts(["state"], None)] == ["name", "text"] and parts(["state"], None)[0]["text"] == "Michigan"
@@ -86,3 +86,9 @@ def test_a_name_opens_the_one_page_that_counts_it_or_none():
     assert page(["w"], 0) == {"href": "/unit/mi/26163/", "lead": file["leads"][0]} == page(["w", "w"], 0)
     # Two places' pages, no page, or a page for one of the two: the finder answers.
     assert page(["w", "o"], 0) is page(["none"], None) is page(["w", "none"], 0) is None
+
+
+def test_choosing_a_state_on_the_map_opens_its_page_or_answers_where_it_has_none():
+    index = {"states": {"49": "Utah", "35": "New Mexico"}, "map": {"49": {"text": "u", "href": "/state/ut/"}, "35": {"text": "n", "href": None}}}
+    assert js(f"['49', '35'].map((x) => f.mapChoice({json.dumps(index)}, x))") == [
+        {"href": "/state/ut/"}, {"entry": ["New Mexico", "35", ["state"], None]}]

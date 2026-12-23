@@ -20,8 +20,8 @@ general:
   - id: fna-revisions
     title: "FNA revises its latest months"
     text: >-
-      FNA publishes a first figure for each month and revises it in later
-      releases. The newest months carry the flags `fns_preliminary` and
+      FNA publishes a first release for each month and revises it in later
+      ones. The newest months carry the flags `fns_preliminary` and
       `fns_initial`, and the charts draw them as hollow points. A revision can
       be large. Between the two FNA files the panel archived on October 2 and
       October 23, 2026, Georgia's count of persons for June 2026 was revised up
@@ -30,7 +30,7 @@ general:
     title: "November 2025 and the federal funding lapse"
     text: >-
       Federal funding lapsed, and the government was shut down, from October 1
-      to November 12, 2025. Every chart shades those weeks to mark it, and
+      to November 12, 2025. Every chart of counts shades those weeks to mark it, and
       every row for November 2025 carries the flag `shutdown_nov2025`.
       A headline change never ends on that month. Ohio counts benefits in the
       month it issues them, so there the delay shows in October 2025, and
@@ -99,8 +99,8 @@ notes:
   - id: fna-revisions
     title: "FNA revises its latest months"
     text: >-
-      FNA publishes a first figure for each month and revises it in later
-      releases. The month tables mark the newest months as a first release,
+      FNA publishes a first release for each month and revises it in later
+      ones. The month tables mark the newest months as a first release,
       and the charts draw them as hollow points. A revision can be large.
       Between the two FNA files the panel archived on October 2 and October
       23, 2026, Georgia's count of persons for June 2026 was revised up about
@@ -110,8 +110,8 @@ notes:
     text: >-
       The federal government was shut down from October 1 to November 12,
       2025, and November's benefits were delayed in many states. Every chart
-      shades those weeks, and every month table marks November 2025 as the
-      shutdown month. No change these pages print starts or ends on that
+      of counts shades those weeks, and the tables of monthly counts mark
+      November 2025 as the shutdown month. No change these pages print starts or ends on that
       month, so a state whose latest month is November 2026 has no change
       from twelve months earlier. Ohio counts benefits in the month it issues
       them, so there the delay shows in October 2025, and Ohio's notes say
@@ -119,12 +119,12 @@ notes:
   - id: changes
     title: "When a change is not printed"
     text: >-
-      Every count is printed with its change from the same month a year
-      earlier, and, when that earlier month is not July 2025, with its change
-      from July 2025 as well. A dash stands in place of a change when either
-      of its two months has no count or an incomplete one, when either is a
-      one-month event such as the shutdown month, or when a break in the
-      series falls between them. The page says which.
+      These pages compare each count with July 2025 and with the same month a
+      year earlier. A change is left out when either of its two months has no
+      count or an incomplete one, when either is a one-month event such as
+      the shutdown month, or when the count shifted between them, so that the
+      two cannot be compared. Where a page can give no change, it says why.
+      In a table, a dash stands for a change left out.
   # Why July 2025 is the month every change is also measured from is the
   # maintainer's to write (round four of the page's review, 2026-12-04, left it
   # unwritten on purpose). It goes here, as an entry of its own after `changes`:
@@ -136,8 +136,8 @@ notes:
   - id: definitions
     title: "A state's count and FNA's can count different things"
     text: >-
-      Each state page draws the state's own count beside FNA's. In many states
-      the two are close. A state may count at another point in the month than
+      Each state's page compares the state's own count with FNA's. In many
+      states the two are close. A state may count at another point in the month than
       FNA does, or count people whose benefits the state pays for itself,
       whom FNA does not count. Each state's notes say what its source
       counts and list every month in which the two counts are over 2

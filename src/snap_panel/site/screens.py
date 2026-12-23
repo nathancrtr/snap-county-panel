@@ -21,7 +21,7 @@ from bisect import bisect_right
 
 from snap_panel.panel import BASELINE_MONTH
 from snap_panel.site.fna_county import difference, state_summary
-from snap_panel.site.words import MEASURE_WORDS, WordsError, count, date_name, month_list, month_name, words_list
+from snap_panel.site.words import MEASURE_WORDS, WordsError, count, date_name, month_list, month_name, number_word, words_list
 
 SHARE_EDGES = (5, 10, 15, 20)  # percent of residents
 WHY_JULY = "This site compares every place with July 2025, the month a federal law tightened SNAP's work requirement."
@@ -199,7 +199,33 @@ def step_of(share_pct: float) -> int:
     return bisect_right(SHARE_EDGES, round(share_pct, 1))
 
 
-def _share_map(state_name: str, page: dict, rows: list[dict], info: dict[str, dict], doubted: set[str], month: str) -> dict:
+def _unshared(rows: list[dict], info: dict[str, dict], month: str) -> list[str]:
+    """Why some of `rows` have no share of residents, each reason once."""
+    why, left = [], list(rows)
+    for said, test in (("two offices serve the county", lambda r: bool(info[r["source_unit_id"]]["shares"])),
+                       (f"there is no count for {month_name(month)}", lambda r: r["value"] is None),
+                       ("another caseload holds many of the county's people", lambda r: True)):
+        mine = [r for r in left if test(r)]
+        left = [r for r in left if r not in mine]
+        if mine:
+            why.append(said)
+    return why
+
+
+def _table_note(places: list[dict], info: dict[str, dict], key: str | None, since: str, month: str, one: str, has_share: bool, apart: bool = False) -> str | None:
+    """What the dashes in the county table mean, where it has any. `apart`: something is listed as counted apart, and has no share."""
+    said = []
+    if has_share and (bare := [r for r in places if r["share_pct"] is None]):
+        said.append(f"No share is given where {words_list(_unshared(bare, info, month), 'or')}.")
+    if key and any(r[key] is None for r in places):
+        said.append(f"No change is given where the {one} has no complete count for {month_name(since)} or {month_name(month)}, or the two cannot be compared.")
+    if has_share and apart:
+        said.append(f"What is counted apart has no share, because it covers no one {'county' if one == 'office' else one}.")
+    return " ".join(said) or None
+
+
+def _share_map(state_name: str, page: dict, rows: list[dict], info: dict[str, dict], doubted: set[str], month: str, shapes: list[dict]) -> dict:
+    """`shapes`: the state file's `combined`, the shapes several places share, which open no one page."""
     one, many = page["row_words"]["one"], page["row_words"]["many"]
     places = [r for r in rows if info[r["source_unit_id"]]["is_place"]]
     of = {r["source_unit_id"]: step_of(r["share_pct"]) for r in places if r["share_pct"] is not None and r["source_unit_id"] not in doubted}
@@ -209,22 +235,16 @@ def _share_map(state_name: str, page: dict, rows: list[dict], info: dict[str, di
         word = one if n == 1 else many
         steps.append({**s, "count": n, "text": f"{n} {word.split(' ')[-1]}" if n else "none",
                       "showing": f"Showing the {f'one {one}' if n == 1 else f'{n} {many}'} where {s['phrase']} of residents receive SNAP." if n else None})
-    why = []  # each reason once, in this order
     left = [r for r in places if r["source_unit_id"] not in of]
-    for said, test in (("the count is in doubt", lambda r: r["source_unit_id"] in doubted),
-                       ("two offices serve the county", lambda r: bool(info[r["source_unit_id"]]["shares"])),
-                       (f"there is no count for {month_name(month)}", lambda r: r["value"] is None),
-                       ("another caseload holds many of its people", lambda r: True)):
-        mine = [r for r in left if test(r)]
-        left = [r for r in left if r not in mine]
-        if mine:
-            why.append(said)
+    why = ["the count is in doubt"] if any(r["source_unit_id"] in doubted for r in left) else []
+    why += _unshared([r for r in left if r["source_unit_id"] not in doubted], info, month)
     county = "county" if one == "office" else one
     return {
         "title": f"Share of residents receiving SNAP, {month_name(month)}",
         "label": f"{state_name}'s {many}, shaded by share of residents receiving SNAP. The same figures are in the table.",
         "steps": steps, "step_of": of, "unshaded": f"Not shaded: {words_list(why, 'or')}." if why else None,
-        "caption": f"Choose a {county} to open its page, or a step above to list its {many}.",
+        "shared": [{"units": c["units"], "showing": f"Showing the {number_word(len(c['units']))} {many} that serve this part of the map."} for c in shapes],
+        "caption": f"Choose a {county} to open its {'office\'s ' if one == 'office' else ''}page, or a step above to list its {many}.",
     }
 
 
@@ -246,6 +266,19 @@ def _apart(st: str, page: dict, values: dict[str, int | None], notes: dict) -> d
     if entry.get("heading"):
         said = dict.fromkeys(said)  # the heading says what every one of them is
     return {"heading": entry.get("heading") or f"Counted apart from any {county}", "rows": said}
+
+
+def _held(months: list[dict], one: str) -> str:
+    """Which months the state's count is held for: "Monthly since January 2023.", or how many
+    of them where some have no count, or none for every county, as the home table says it."""
+    own = {m["month"]: m for m in months if m["state_value"] is not None or m["rows"]}
+    held = sorted(m for m, r in own.items() if r["state_value"] is not None)
+    first, last = held[0], held[-1]
+    span = 12 * (int(last[:4]) - int(first[:4])) + int(last[5:]) - int(first[5:]) + 1
+    if len(held) == span:
+        return f"Monthly since {month_name(first)}."
+    some = any(first <= m <= last and r["state_value"] is None and r["rows_counted"] for m, r in own.items())
+    return f"{f'Every {one} in ' if some else ''}{len(held)} of the {span} months since {month_name(first)}."
 
 
 def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict], notes: dict) -> dict:
@@ -285,15 +318,16 @@ def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict],
         "changes": changes,
         "no_change": None if changes else no_change(head["changes"], name, name, words["one"], first, notes.get("no_change")),
         "why_july": WHY_JULY if any(c["from_month"] == BASELINE_MONTH for c in given) else None,
-        "source": " ".join(filter(None, [page["row_source"], f"Monthly since {month_name(first)}."])),
+        "source": " ".join(filter(None, [page["row_source"], _held(block["months"], words["one"])])),
         "archived": {"text": f"Archived {date_name(files[0]['fetched_on'])}", "path": files[0]["path"] if len(files) == 1 else None} if files else None,
         "files": files,
-        "map": _share_map(name, page, block["rows"], info, doubted, hm) if any(r["share_pct"] is not None for r in places) else None,
+        "map": _share_map(name, page, block["rows"], info, doubted, hm, doc["combined"]) if any(r["share_pct"] is not None for r in places) else None,
         "table": {
             "heading": page["places_text"],
             "caption": f"Counts are for {month_name(hm)}. Shares can be compared within {name}, but not with other states, which count differently.",
             "change": {"key": key, "from_month": since, "label": f"Since {month_name(since)[:3]} {since[:4]}"} if held[key] else None,
             "doubted": sorted(doubted), "apart": apart,
+            "note": _table_note(places, info, key if held[key] else None, since, hm, words["one"], any(r["share_pct"] is not None for r in places), apart is not None),
         },
         "months_later": (f"FNA has published {month_list(later)} too, but no file in the archive has {name}'s counts by {words['one']} for "
                          f"{'that month' if len(later) == 1 else 'those months'}.") if later else None,
