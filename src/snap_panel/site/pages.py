@@ -1186,6 +1186,14 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
             for p in common:
                 n.remove(p)
         for p in common:
+            s = ROWS_SUFFIX.match(p)
+            if s and s["phrase"] == flag_phrase("doubtful_value"):
+                # The table's figures are the state's, which the doubt is not about: the rows are the subject.
+                out.append(f"{every} the figures in {s['n']} of {whose} {s['total']} {s['rows']} are in doubt: other published figures contradict them.")
+                continue
+            if p == flag_phrase("doubtful_value"):
+                out.append(f"{each} here is in doubt: other published figures contradict it.")
+                continue
             lower = p[0].lower() + p[1:]
             out.append(f"{each} here is {lower}." if p in ONCE_AFTER_IS else f"{every} {lower}.")
     return " ".join(out) or None

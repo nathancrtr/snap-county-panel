@@ -392,11 +392,16 @@ def test_a_parish_that_crosses_the_line_in_dollars_a_person_stops_the_parse(word
     tables["2025-07"].parishes["St. Helena"].values[3] = 1500
     table_rows("part_reg", tables, _file(PART_REG, []))
     tables["2025-07"].parishes["St. Helena"].values[3] = 3175
-    with pytest.raises(ParseError, match=r"2025-07 St. Helena: \$598,226 for 3,175 recipients is not over \$260 each"):
+    with pytest.raises(ParseError, match=r"2025-07 St. Helena: \$598,226 for 3,175 recipients is not over \$258 each, 1.4 times"):
         table_rows("part_reg", tables, _file(PART_REG, []))
     tables = parse_table("part_reg", words["part_reg"])
+    # A third off everyone's benefits, as a funding lapse could take, moves the line with it.
+    for row in (*tables["2025-07"].parishes.values(), tables["2025-07"].state):
+        row.values[4] = row.values[4] * 2 // 3
+    table_rows("part_reg", tables, _file(PART_REG, []))
+    tables = parse_table("part_reg", words["part_reg"])
     tables["2025-07"].parishes["Jefferson"].values[3] = 40000
-    with pytest.raises(ParseError, match=r"2025-07 Jefferson: \$11,367,047 for 40,000 recipients is over \$260 each"):
+    with pytest.raises(ParseError, match=r"2025-07 Jefferson: \$11,367,047 for 40,000 recipients is over \$258 each"):
         table_rows("part_reg", tables, _file(PART_REG, []))
 
 

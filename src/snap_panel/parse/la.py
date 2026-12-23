@@ -119,12 +119,14 @@ row, slipped or zero, that prints anything else.
 
 Three parishes' people and households are in doubt in every month (SHORT_PARISHES;
 decided 2026-12-22). Cameron, East Feliciana and St. Helena print $302 to $557 of
-benefits for each recipient, and no other parish passes $219 in any month to
+benefits for each recipient, and no other parish reaches $220 in any month to
 November 2026. FNA's county file has the same dollars for the three and far more
 people (docs/sources/la.md, section 12), so it is the people that look short. The
 counts are kept as printed with `doubtful_value`; the dollars are not in doubt. The
 report's own dollars say which rows these are, so no month is named: the parse stops
-if a named parish falls to DOUBT_ABOVE dollars a person or another rises above it.
+if a named parish falls to DOUBT_ABOVE times the state's dollars a person or another
+rises above it. The line moves with the state's, so a cut in everyone's benefits
+crosses no one over it.
 
 SNAP moved from the Department of Children and Family Services (DCFS) to the
 Louisiana Department of Health (LDH) on October 1, 2025. The move left the
@@ -316,11 +318,11 @@ ZERO_ROWS = {
 ZERO_ROWS_NULL_STATE = ("2024-11",)  # the months whose STATE TOTALS the zero rows leave far short
 
 # The parishes whose people and households are far too few for their benefit dollars, in every
-# month held, and the dollars a person that tell them from the rest: the three print $302 or
-# more, the other 61 $219 or less (docs/sources/la.md, section 12).
+# month held, and how many times STATE TOTALS' dollars a person tells them from the rest: the
+# three print 1.6 to 2.9 times it, the other 61 0.8 to 1.2 times (docs/sources/la.md, section 12).
 DOUBT_FLAG = "doubtful_value"
 SHORT_PARISHES = ("Cameron", "East Feliciana", "St. Helena")
-DOUBT_ABOVE = 260
+DOUBT_ABOVE = 1.4
 
 _MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{4})$", re.I)
 _CLOSURE_MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") Report - Closures Effective (" + "|".join(MONTHS) + r") (\d{4})$", re.I)
@@ -772,14 +774,16 @@ def defect_cells(kind: str, t: MonthTable) -> dict[tuple[str, str], tuple[str, .
 
 
 def check_short_parishes(t: MonthTable, defects: dict[tuple[str, str], tuple[str, ...]]) -> None:
-    """The parishes paying more than DOUBT_ABOVE dollars a recipient are SHORT_PARISHES. A parish
-    whose dollars are another's that month (`defects`) is not tested."""
+    """The parishes whose dollars a recipient are over DOUBT_ABOVE times the state's are
+    SHORT_PARISHES. A parish whose dollars are another's that month (`defects`) is not tested."""
+    state = _printed("part_reg", t.state)
+    line = DOUBT_ABOVE * state["benefits_usd"] / state["persons"]
     for name, row in t.parishes.items():
         v = _printed("part_reg", row)
-        if (name, "benefits_usd") in defects or (v["benefits_usd"] > DOUBT_ABOVE * v["persons"]) == (name in SHORT_PARISHES):
+        if (name, "benefits_usd") in defects or (v["benefits_usd"] > line * v["persons"]) == (name in SHORT_PARISHES):
             continue
         raise ParseError(f"part_reg {t.month} {name}: ${v['benefits_usd']:,} for {v['persons']:,} recipients is "
-                         f"{'not ' if name in SHORT_PARISHES else ''}over ${DOUBT_ABOVE} each, and SHORT_PARISHES says otherwise; "
+                         f"{'not ' if name in SHORT_PARISHES else ''}over ${line:.0f} each, {DOUBT_ABOVE} times the state's, and SHORT_PARISHES says otherwise; "
                          "see whether its count of people is still in doubt and correct the entry (docs/sources/la.md, section 12)")
 
 

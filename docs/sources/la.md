@@ -530,12 +530,12 @@ The report's own dollars say the same without FNA (checked 2026-12-22, July 2024
 Benefits for each recipient are $367 to $557 in Cameron, $302 to $337 in East Feliciana and $305 to
 $341 in St. Helena, and $159 to $219 in the other 61 parishes. On FNA's count of people the three
 are $182, $181 and $188 in July 2025. Benefits for each household are high in the same way ($549 to
-$1,037, against $293 to $443), and household size is ordinary, so households are short with people.
+$1,037, against $293 to $443), so households are short with people.
 The state's total is within 1 percent of FNA's that month, so the people may be counted in other
 parishes; which ones is not known, nor why.
 
 The three parishes' people, children, adults and households are therefore kept as printed with
 `doubtful_value` in every month, and their dollars are not in doubt (decided 2026-12-22). The parser
-names the parishes (`SHORT_PARISHES`) and no month: it stops if one of them falls to $260 a
-recipient, or another parish rises above it. St. Helena's February 2026 dollars are another row's,
+names the parishes (`SHORT_PARISHES`) and no month: it stops if one of them falls to 1.4 times the
+state's benefits for each recipient that month, or another parish rises above it. St. Helena's February 2026 dollars are another row's,
 so that month is flagged and not tested. A share of population for the three is low too.

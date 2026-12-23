@@ -1311,6 +1311,12 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
     assert mo == [["FNA has not yet published this month"], [], [], ["Government shutdown month"]]
     three = [[derived], [derived], [derived]]
     assert pages.said_once(three, "Missouri's") is None and three == [[derived]] * 3
+    # A doubt some rows carry every month is said of the rows: the table prints the state's figures.
+    doubt = f"{pages.flag_phrase('doubtful_value')} (3 of 65 rows)"
+    assert pages.said_once([[doubt] for _ in range(4)], "Louisiana's") == (
+        "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them.")
+    assert pages.said_once([[pages.flag_phrase("doubtful_value")] for _ in range(4)], "Cameron Parish's") == (
+        "Each count here is in doubt: other published figures contradict it.")
     # A phrase that is no complement of "is" follows "In every month here," with no colon.
     parts = "The printed total differs from the sum of its parts (2 of 36 counties)"
     assert pages.said_once([[parts] for _ in range(4)], "Oregon's") == (
@@ -3347,6 +3353,8 @@ def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_do
         # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
         assert "The figure for March 2025 is in doubt too." in lincoln["sentence"] and "in doubt too" not in redwood["sentence"]
     # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
+    state = real_site["states/la.json"]["page"]["by_measure"]["persons"]
+    assert state["months_note"] == "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them."
     cameron = real_site["units/la/cameron.json"]["page"]["by_measure"]["persons"]
     if cameron["headline"]["month"] == "2026-11":
         assert cameron["sentence"].startswith(
