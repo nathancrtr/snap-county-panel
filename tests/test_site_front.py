@@ -716,7 +716,7 @@ def test_a_units_description_says_its_first_month_and_how_many_it_has_where_some
 def test_a_states_description_never_cuts_a_list_of_places_short():
     says = lambda subtitle: front.state_description({**STATE, "page": {**STATE["page"], "subtitle": subtitle}})  # noqa: E731
     assert says("72 counties and eight tribes, plus others, from the agency.").endswith("Monthly counts for 72 counties and eight tribes, each with the state file it was read from.")
-    for bad in ("55 counties, two tribes, and one city, from the agency.", "The agency's 55 counties, from its report.", None):
+    for bad in ("55 counties, two tribes, and one city, from the agency.", "114 counties, the City of St. Louis, and two tribes, from the agency.", "The agency's 55 counties, from its report.", None):
         with pytest.raises(front.FrontPageError, match=r"\[oh\] the subtitle"):
             says(bad)
 

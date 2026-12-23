@@ -477,7 +477,7 @@ def state_description(s: dict) -> str:
     """The count, its month and the state, and the places the page has counts for: the subtitle's
     opening, up to the clause on whom else the state counts or where the counts come from. A
     subtitle that opens another way stops the build, so a list of places is never cut short."""
-    places = re.match(r"(\d[^,]*), (?:from|plus|each|the|which) ", s["page"]["subtitle"] or "")
+    places = re.match(r"(\d[^,]*), (?:from|plus|each|which|the Census Bureau's) ", s["page"]["subtitle"] or "")
     if not places:
         raise FrontPageError(f"[{s['source_id']}] the subtitle does not open with how many places there are, then a clause "
                              f"state_description knows: {s['page']['subtitle']!r}")
