@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/me/2026-12-23/data-reports.html",
+  "url": "https://www.maine.gov/dhhs/ofi/about-us/data-reports",
+  "raw_sha256": "c75b46a4b1310d3e7661b8993b02487ca14b23c129f681275ee27abe320cacd0",
+  "fetch_date": "2026-12-23",
+  "why_this_file": "the page once the reports' table was gone and the enrollment workbook in its place"
+}

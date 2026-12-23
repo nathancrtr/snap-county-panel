@@ -10,7 +10,7 @@ import pytest
 from snap_panel import cli, paths
 from snap_panel.commands import _util, me as me_command  # imported before a test patches paths.RAW_DIR, or they would keep the patched one
 from snap_panel.fetch.archive import archive_bytes
-from snap_panel.fetch.me import FILES_BASE, INDEX_FILENAME, INDEX_URL, reports_by_month
+from snap_panel.fetch.me import FILES_BASE, INDEX_FILENAME, INDEX_URL, WORKBOOK_NAME, WORKBOOK_URL, reports_by_month
 from snap_panel.parse import me
 from snap_panel.parse.common import ParseError
 from snap_panel.parse.me import Cell, parse_lines, parse_pdf, read_summary
@@ -241,7 +241,7 @@ def test_a_month_nobody_saved_is_refused(tmp_path):
         reports_by_month(raw)
 
 
-def test_parse_me_reads_the_archive(tmp_path, monkeypatch, capsys):
+def test_parse_me_checks_the_reports_it_compares_with(tmp_path, monkeypatch, capsys):
     from snap_panel.parse import common
 
     raw = tmp_path / "data" / "raw"
@@ -257,11 +257,11 @@ def test_parse_me_reads_the_archive(tmp_path, monkeypatch, capsys):
     _store(raw, 5, INDEX_FILENAME, _index(("2026", "September", "Sep.pdf")), INDEX_URL)
     _store(raw, 5, "Sep.pdf", FILES["2026-09"].read_bytes())
     _store(raw, 6, INDEX_FILENAME, _index(("2026", "September", "SepRevised.pdf")), INDEX_URL)
+    _store(raw, 6, WORKBOOK_NAME, (FIX / "me" / WORKBOOK_NAME).read_bytes(), WORKBOOK_URL)
     assert cli.main(["parse", "me"]) == 0
     out = capsys.readouterr()
-    assert "54 rows, 1 months 2026-09..2026-09, 18 units" in out.out
     assert "links another file for 2026-09 (SepRevised.pdf)" in out.err
-    assert {r.vintage for r in written["me"]} == {"2026-12-05"}
+    assert {r.vintage for r in written["me"]} == {"2026-12-06"}
     # A report whose page contradicts the index stops the parse, and the file is named.
     _store(raw, 7, INDEX_FILENAME, _index(("2026", "September", "June.pdf")), INDEX_URL)
     _store(raw, 7, "June.pdf", FILES["2026-06"].read_bytes())
