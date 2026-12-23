@@ -226,13 +226,18 @@ def archive_bytes(
 
 
 def archive_with_retries(source_id: str, url: str, *, tries: int = 4, wait: float = 30.0, **kwargs) -> FetchRecord:
-    """archive(), retried on a dropped connection or a RETRY_STATUSES response.
+    """archive(), retried as with_retries retries. Nothing is written by a failed try."""
+    return with_retries(lambda: archive(source_id, url, **kwargs), tries=tries, wait=wait)
+
+
+def with_retries(call: Callable[[], T], *, tries: int = 4, wait: float = 30.0) -> T:
+    """What `call` returns, retried on a dropped connection or a RETRY_STATUSES response.
 
     Waits `wait` seconds after the first failure, twice that after the second,
-    and so on; the last failure is raised. Nothing is written by a failed try."""
+    and so on; the last failure is raised."""
     for attempt in range(tries):
         try:
-            return archive(source_id, url, **kwargs)
+            return call()
         except httpx.HTTPStatusError as e:
             if e.response.status_code not in RETRY_STATUSES or attempt == tries - 1:
                 raise

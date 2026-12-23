@@ -649,7 +649,8 @@ def _workbook_with_detail() -> bytes:
     return buf.getvalue()
 
 
-def test_fetch_archives_pages_workbook_and_weeks(tmp_path):
+@pytest.mark.parametrize("fails", [False, True], ids=["every request answers", "every request fails once"])
+def test_fetch_archives_pages_workbook_and_weeks(tmp_path, fails):
     from snap_panel.fetch.nc import CASELOAD_LINK_TEXT, discover_workbook
 
     raw = tmp_path / "data" / "raw"
@@ -657,8 +658,15 @@ def test_fetch_archives_pages_workbook_and_weeks(tmp_path):
     page_html = CASELOAD_PAGE.read_text(encoding="utf-8")
     workbooks = {discover_workbook(page_html, CASELOAD_LINK_TEXT), discover_workbook(page_html, ABAWD_LINK_TEXT)}
 
+    asked = set()
+
     def handler(req):
         url = str(req.url)
+        if fails and (req.method, url) not in asked:
+            asked.add((req.method, url))
+            if len(asked) % 2:
+                raise httpx.RemoteProtocolError("Server disconnected", request=req)
+            return httpx.Response(503)
         if url == CASELOAD_PAGE_URL:
             return httpx.Response(200, content=CASELOAD_PAGE.read_bytes())
         if url == TIMELINESS_INDEX_URL:
@@ -674,7 +682,7 @@ def test_fetch_archives_pages_workbook_and_weeks(tmp_path):
         return httpx.Response(200, headers=headers, content=b"" if req.method == "HEAD" else pdf + url.encode())
 
     client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
-    recs = fetch_nc(raw_dir=raw, fetch_date=dt.date(2026, 10, 4), client=client)
+    recs = fetch_nc(raw_dir=raw, fetch_date=dt.date(2026, 10, 4), client=client, pause=0)
     names = [Path(r.path).name for r in recs]
     (week,) = [r for r in recs if r.url in REDACT]
     assert Path(week.path).name == "2025-07-13_Timeliness_Jul07_Jul13_2025.xlsx"
@@ -690,6 +698,7 @@ def test_fetch_archives_pages_workbook_and_weeks(tmp_path):
     assert "2025-07-13_Timeliness_Jul07_Jul13_2025.xlsx" in names
     assert len(recs) == 4 + 64
     assert len(list((raw / "nc" / "2026-10-04").iterdir())) == 68
+    assert len(asked) == (2 + 2 * 66 if fails else 0)  # the two pages, then a HEAD and a GET a file
 
 
 @pytest.mark.parametrize("argv", [["fetch", "nc", "--help"], ["parse", "nc", "--help"]])

@@ -8,8 +8,9 @@ without the archive's banner.
 Each capture is archived with its capture date as the vintage (`fetch_date`)
 and named `<timestamp>_<original name>`, so captures of a file overwritten in
 place never share a path. The CDX response is archived too, as the listing of
-record. Captures already in the fetch log are skipped, so an interrupted run
-resumes where it stopped.
+record, under a name that carries the time it was asked for (`listing_name`).
+Captures already in the fetch log are skipped, so an interrupted run resumes
+where it stopped.
 """
 
 from __future__ import annotations
@@ -66,6 +67,20 @@ def cdx_url(prefix: str, since: str | None = None) -> str:
     return f"{CDX_URL}?{urlencode(params)}"
 
 
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def listing_name(source_id: str) -> str:
+    """`wayback-cdx-<source_id>-<HHMMSS>Z.json`, the time in UTC.
+
+    The listing grows whenever Wayback captures something, so two runs on one day can hold
+    different ones. Under one name the second run stops, and where the two ran on different
+    machines the hosted job's whole bundle is refused (scripts/hosted_fetch.py, apply_bundle).
+    Listings archived before 2026-12-23 have no time in their names."""
+    return f"wayback-cdx-{source_id}-{_now():%H%M%S}Z.json"
+
+
 def parse_cdx(text: str, since: str | None = None) -> list[Capture]:
     """Captures from a CDX JSON response, one per distinct (file name, bytes), oldest first.
 
@@ -111,7 +126,7 @@ def archive_captures(
     try:
         listing = archive(
             source_id, cdx_url(prefix, since), raw_dir=raw_dir, fetch_date=fetch_date,
-            filename=f"wayback-cdx-{source_id}.json", client=client,
+            filename=listing_name(source_id), client=client,
         )
         captures = [c for c in parse_cdx((repo_root / listing.path).read_text(encoding="utf-8"), since) if keep is None or keep(c)]
         done = {r.url for r in read_log(raw_dir / "fetch_log.jsonl") if r.path}

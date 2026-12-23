@@ -796,7 +796,13 @@ def test_wayback_keeps_the_closures_report_from_before_the_july_2026_file():
     assert not keep_closures_capture(Capture("20260116000000", LDH_CLOSURES.replace("Closures", "Apps"), "x"))
 
 
-def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_path):
+@pytest.fixture
+def listed_at_110412(monkeypatch):
+    """The Wayback listing's name carries the time it was asked for."""
+    monkeypatch.setattr("snap_panel.fetch.wayback._now", lambda: dt.datetime(2026, 12, 4, 11, 4, 12, tzinfo=dt.timezone.utc))
+
+
+def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
     listing = _cdx(
         ("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"),
@@ -814,7 +820,7 @@ def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_p
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=client, pause=0)
-    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la.json",
+    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la-110412Z.json",
                                       "data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf"]
     assert recs[1].url == f"http://web.archive.org/web/20260116004051id_/{LDH_CLOSURES}"
     assert recs[1].sha256 == _meta(CLOSURES_DEC_2025)["raw_sha256"]
@@ -822,11 +828,11 @@ def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_p
     # A rerun lists again and fetches no capture it already holds.
     requested.clear()
     assert [r.path for r in fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 9), client=client, pause=0)] == [
-        "data/raw/la/2026-12-08/wayback-cdx-la.json"]
+        "data/raw/la/2026-12-08/wayback-cdx-la-110412Z.json"]
     assert not [u for u in requested if "/web/" in u]
 
 
-def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
+def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
 
     def handler(req):
@@ -835,7 +841,7 @@ def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
         return httpx.Response(200, content=b"<html>Wayback Machine</html>")
 
     recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=httpx.Client(transport=httpx.MockTransport(handler)), pause=0)
-    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la.json"]
+    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la-110412Z.json"]
     assert not (raw / "la" / "2026-01-16").exists()
 
 

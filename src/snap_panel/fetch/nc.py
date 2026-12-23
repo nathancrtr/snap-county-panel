@@ -30,6 +30,10 @@ dropped before the bytes are stored (REDACT, `redact_workbook`), the log
 line says so in `note`, and the file as served is kept off git in the
 evidence store (decided 2026-10-28; docs/sources/nc.md). The redaction is
 deterministic, so a refetch of unchanged bytes stores nothing new.
+
+A fetch makes two requests a file, about 160 in December 2026 and two more each
+week. Each is retried, and there is a pause between files, because one that
+fails for good ends the fetch with a short vintage, which `parse nc` refuses.
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ import datetime as dt
 import html
 import io
 import re
+import time
 import zipfile
 from email.message import Message
 from pathlib import Path
@@ -46,7 +51,7 @@ from urllib.parse import urljoin
 import httpx
 import openpyxl
 
-from snap_panel.fetch.archive import USER_AGENT, FetchRecord, archive, archive_bytes, download
+from snap_panel.fetch.archive import USER_AGENT, FetchRecord, archive_bytes, archive_with_retries, download, with_retries
 from snap_panel.fetch.wayback import EXCEL
 from snap_panel.paths import RAW_DIR
 
@@ -156,13 +161,17 @@ def redact_workbook(data: bytes, drop: tuple[str, ...]) -> bytes:
     return out.getvalue()
 
 
-def archive_week(url: str, *, filename: str, client: httpx.Client, **kw) -> FetchRecord:
+def archive_week(url: str, *, filename: str, client: httpx.Client, wait: float = 30.0, **kw) -> FetchRecord:
     """Archive one weekly report, redacting the sheets REDACT names for its URL."""
     drop = REDACT.get(url)
     if not drop:
-        return archive(SOURCE_ID, url, filename=filename, client=client, **kw)
-    resp, agent = download(url, client=client)
-    resp.raise_for_status()
+        return archive_with_retries(SOURCE_ID, url, wait=wait, filename=filename, client=client, **kw)
+
+    def get() -> tuple[httpx.Response, str]:
+        resp, agent = download(url, client=client)
+        return resp.raise_for_status(), agent
+
+    resp, agent = with_retries(get, wait=wait)
     return archive_bytes(
         SOURCE_ID, url, redact_workbook(resp.content, drop), filename=filename,
         status=resp.status_code, content_type=resp.headers.get("content-type"), etag=resp.headers.get("etag"),
@@ -172,10 +181,9 @@ def archive_week(url: str, *, filename: str, client: httpx.Client, **kw) -> Fetc
     )
 
 
-def served_name(url: str, client: httpx.Client) -> str:
+def served_name(url: str, client: httpx.Client, wait: float = 30.0) -> str:
     """The file name in the Content-Disposition header of a HEAD response."""
-    resp = client.head(url, headers={"User-Agent": USER_AGENT})
-    resp.raise_for_status()
+    resp = with_retries(lambda: client.head(url, headers={"User-Agent": USER_AGENT}).raise_for_status(), wait=wait)
     msg = Message()
     msg["content-disposition"] = resp.headers.get("content-disposition", "")
     name = msg.get_filename()
@@ -189,27 +197,31 @@ def fetch_nc(
     raw_dir: Path = RAW_DIR,
     fetch_date: dt.date | None = None,
     client: httpx.Client | None = None,
+    pause: float = 1.0,
 ) -> list[FetchRecord]:
     """Archive the caseload page, its caseload and ABAWD workbooks, the timeliness index and every week from FIRST_WEEK_END on."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
     repo_root = raw_dir.parents[1]
-    kw = dict(raw_dir=raw_dir, fetch_date=fetch_date, client=client)
+    wait = pause * 30
+    kw = dict(raw_dir=raw_dir, fetch_date=fetch_date, client=client, wait=wait)
     try:
-        page = archive(SOURCE_ID, CASELOAD_PAGE_URL, filename="fns-caseload-statistics-reports.html", **kw)
+        page = archive_with_retries(SOURCE_ID, CASELOAD_PAGE_URL, filename="fns-caseload-statistics-reports.html", **kw)
         page_html = (repo_root / page.path).read_text(encoding="utf-8")
         records = [page]
         for link_text in (CASELOAD_LINK_TEXT, ABAWD_LINK_TEXT):
             url = discover_workbook(page_html, link_text)
-            records.append(archive(SOURCE_ID, url, filename=served_name(url, client), check=EXCEL, **kw))
-        index = archive(SOURCE_ID, TIMELINESS_INDEX_URL, filename="fns-application-timeliness-weekly-reports.html", **kw)
+            time.sleep(pause)
+            records.append(archive_with_retries(SOURCE_ID, url, filename=served_name(url, client, wait), check=EXCEL, **kw))
+        index = archive_with_retries(SOURCE_ID, TIMELINESS_INDEX_URL, filename="fns-application-timeliness-weekly-reports.html", **kw)
         records.append(index)
         weeks = discover_weeks((repo_root / index.path).read_text(encoding="utf-8"))
         if not weeks:
             raise RuntimeError(f"NC timeliness index has no week ending on or after {FIRST_WEEK_END}")
         for end, url in weeks.items():
-            records.append(archive_week(url, filename=f"{end.isoformat()}_{served_name(url, client)}", **kw))
+            time.sleep(pause)
+            records.append(archive_week(url, filename=f"{end.isoformat()}_{served_name(url, client, wait)}", **kw))
         return records
     finally:
         if own:
