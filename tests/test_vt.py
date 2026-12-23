@@ -185,7 +185,13 @@ def test_a_refusal_of_the_project_agent_stops_the_run_without_trying_another(tmp
 # --- a whole fetch, and the rerun ----------------------------------------------------------------
 
 
-def test_fetch_archives_live_feed_versions_and_captures_with_the_month_in_each_note(tmp_path):
+@pytest.fixture
+def listed_at_110412(monkeypatch):
+    """The Wayback listing's name carries the time it was asked for."""
+    monkeypatch.setattr("snap_panel.fetch.wayback._now", lambda: dt.datetime(2026, 12, 4, 11, 4, 12, tzinfo=dt.timezone.utc))
+
+
+def test_fetch_archives_live_feed_versions_and_captures_with_the_month_in_each_note(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
     requested = []
     fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(requested=requested), wayback=True, pause=0)
@@ -197,7 +203,7 @@ def test_fetch_archives_live_feed_versions_and_captures_with_the_month_in_each_n
         "vt/2026-12-04/version-43.0_3SqVT-County.pdf",
         "vt/2026-12-04/version-44.0_3SqVT-County.pdf",
         "vt/2026-12-04/versions.xml",
-        "vt/2026-12-04/wayback-cdx-vt.json",
+        "vt/2026-12-04/wayback-cdx-vt-110412Z.json",
     ]
     log = {r.url: r for r in read_log(raw / "fetch_log.jsonl")}
     assert log[LIVE_URL].note == "reports 2025-12"
@@ -261,12 +267,12 @@ def test_a_refused_capture_is_reported_and_the_other_kept(tmp_path):
     assert not (raw / "vt" / "2025-09-02").exists()
 
 
-def test_the_wayback_listing_is_tried_three_times(tmp_path):
+def test_the_wayback_listing_is_tried_three_times(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
     requested = []
     fetch_vt(raw_dir=raw, fetch_date=DAY, client=_client(cdx_failures=2, requested=requested), wayback=True, pause=0)
     assert sum(u.startswith("http://web.archive.org/cdx/") for u, _ in requested) == 3
-    assert "vt/2026-12-04/wayback-cdx-vt.json" in _paths(raw)
+    assert "vt/2026-12-04/wayback-cdx-vt-110412Z.json" in _paths(raw)
     with pytest.raises(httpx.HTTPStatusError):
         fetch_vt(raw_dir=tmp_path / "other" / "data" / "raw", fetch_date=DAY, client=_client(cdx_failures=3), wayback=True, pause=0)
 

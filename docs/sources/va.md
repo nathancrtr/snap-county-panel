@@ -277,7 +277,8 @@ run archives the rest and then raises `UnreadLinks`, naming it. The first run,
 
 `fetch va --wayback` adds the old site's captures from 2023 on, each under
 its capture date as `<timestamp>_<original name>`, with the CDX listing as
-`wayback-cdx-va.json`. Its first run, 2026-10-29, stored 34 captures. The
+`wayback-cdx-va-<HHMMSS>Z.json` (`wayback-cdx-va.json` before 2026-12-23).
+Its first run, 2026-10-29, stored 34 captures. The
 first try that day failed on a CDX 504 from the Wayback Machine, just back
 from an outage, and the retry succeeded.
 

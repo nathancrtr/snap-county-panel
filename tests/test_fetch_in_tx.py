@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from snap_panel.fetch.archive import archive, read_log
+from snap_panel.fetch import wayback
 from snap_panel.fetch.in_ import INDEX_URL, FetchIncomplete, discover, fetch_in, is_county_capture
 from snap_panel.fetch.tx import DASHBOARD_CSV_URL, fetch_tx
 from snap_panel.fetch.wayback import CDX_FIELDS, PDF, Capture, RefusedBytes, archive_captures, parse_cdx
@@ -133,7 +134,7 @@ def test_wayback_captures_are_classed_by_the_same_rule():
         is_county_capture(_capture("MMR-Shelby-2026.pdf"))
 
 
-CDX_LISTINGS = sorted(RAW_DIR.glob("in/*/wayback-cdx-in.json"))
+CDX_LISTINGS = sorted(RAW_DIR.glob("in/*/wayback-cdx-in*.json"))
 
 
 @pytest.mark.skipif(not CDX_LISTINGS, reason="data/raw submodule not checked out")
@@ -173,7 +174,8 @@ def test_check_refuses_before_writing(tmp_path):
     assert not (raw / "in").exists() and not read_log(raw / "fetch_log.jsonl")
 
 
-def test_archive_captures_dates_by_capture_skips_refused_and_resumes(tmp_path):
+def test_archive_captures_dates_by_capture_skips_refused_and_resumes(tmp_path, monkeypatch):
+    monkeypatch.setattr(wayback, "_now", lambda: dt.datetime(2026, 10, 3, 9, 5, 7, tzinfo=dt.timezone.utc))
     raw = tmp_path / "data" / "raw"
     good = "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us.pdf"
     blocked = "https://www.in.gov/fssa/dfr/files/MMR-Allen-en-us.pdf"
@@ -191,7 +193,7 @@ def test_archive_captures_dates_by_capture_skips_refused_and_resumes(tmp_path):
     recs = archive_captures("in", "in.gov/fssa/dfr/files/MMR-", since="2025", check=PDF, raw_dir=raw,
                             fetch_date=dt.date(2026, 10, 3), client=client, pause=0)
     assert [r.path for r in recs] == [
-        "data/raw/in/2026-10-03/wayback-cdx-in.json",
+        "data/raw/in/2026-10-03/wayback-cdx-in-090507Z.json",
         "data/raw/in/2025-08-31/20250831033037_MMR-Adams-en-us.pdf",
     ]
     assert not (raw / "in" / "2025-10-15").exists()
@@ -202,6 +204,28 @@ def test_archive_captures_dates_by_capture_skips_refused_and_resumes(tmp_path):
     # The archived capture is not fetched again; the refused one is retried.
     assert not [u for u in requested if "20250831033037" in u]
     assert [u for u in requested if "20251015000000" in u] and len(again) == 1
+
+
+def test_a_listing_that_changes_between_two_runs_on_one_day_is_stored_twice(tmp_path, monkeypatch):
+    raw = tmp_path / "data" / "raw"
+    adams = "https://www.in.gov/fssa/dfr/files/MMR-Adams-en-us.pdf"
+    captures = [("20250831033037", adams, "AAA")]
+    hour = [11]
+    monkeypatch.setattr(wayback, "_now", lambda: dt.datetime(2026, 12, 28, hour[0], 4, 12, tzinfo=dt.timezone.utc))
+
+    def handler(req):
+        url = str(req.url)
+        return httpx.Response(200, text=_cdx(*captures)) if "cdx/search" in url else httpx.Response(200, content=PDF_BYTES + url.encode())
+
+    def run():
+        return archive_captures("in", "in.gov/fssa/dfr/files/MMR-", since="2025", check=PDF, raw_dir=raw,
+                                fetch_date=dt.date(2026, 12, 28), client=httpx.Client(transport=httpx.MockTransport(handler)), pause=0)
+
+    run()
+    captures.append(("20261227000000", adams, "BBB"))
+    hour[0] = 18
+    assert [Path(r.path).name for r in run()] == ["wayback-cdx-in-180412Z.json", "20261227000000_MMR-Adams-en-us.pdf"]
+    assert sorted(p.name for p in (raw / "in" / "2026-12-28").iterdir()) == ["wayback-cdx-in-110412Z.json", "wayback-cdx-in-180412Z.json"]
 
 
 def test_fetch_in_archives_page_counties_and_statewide(tmp_path):
