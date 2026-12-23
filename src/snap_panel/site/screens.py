@@ -204,7 +204,7 @@ def _unshared(rows: list[dict], info: dict[str, dict], month: str) -> list[str]:
     why, left = [], list(rows)
     for said, test in (("two offices serve the county", lambda r: bool(info[r["source_unit_id"]]["shares"])),
                        (f"there is no count for {month_name(month)}", lambda r: r["value"] is None),
-                       ("another caseload holds many of its people", lambda r: True)):
+                       ("another caseload holds many of the county's people", lambda r: True)):
         mine = [r for r in left if test(r)]
         left = [r for r in left if r not in mine]
         if mine:
@@ -244,7 +244,7 @@ def _share_map(state_name: str, page: dict, rows: list[dict], info: dict[str, di
         "label": f"{state_name}'s {many}, shaded by share of residents receiving SNAP. The same figures are in the table.",
         "steps": steps, "step_of": of, "unshaded": f"Not shaded: {words_list(why, 'or')}." if why else None,
         "shared": [{"units": c["units"], "showing": f"Showing the {number_word(len(c['units']))} {many} that serve this part of the map."} for c in shapes],
-        "caption": f"Choose a {county} to open its page, or a step above to list its {many}.",
+        "caption": f"Choose a {county} to open its {'office\'s ' if one == 'office' else ''}page, or a step above to list its {many}.",
     }
 
 
@@ -266,6 +266,19 @@ def _apart(st: str, page: dict, values: dict[str, int | None], notes: dict) -> d
     if entry.get("heading"):
         said = dict.fromkeys(said)  # the heading says what every one of them is
     return {"heading": entry.get("heading") or f"Counted apart from any {county}", "rows": said}
+
+
+def _held(months: list[dict], one: str) -> str:
+    """Which months the state's count is held for: "Monthly since January 2023.", or how many
+    of them where some have no count, or none for every county, as the home table says it."""
+    own = {m["month"]: m for m in months if m["state_value"] is not None or m["rows"]}
+    held = sorted(m for m, r in own.items() if r["state_value"] is not None)
+    first, last = held[0], held[-1]
+    span = 12 * (int(last[:4]) - int(first[:4])) + int(last[5:]) - int(first[5:]) + 1
+    if len(held) == span:
+        return f"Monthly since {month_name(first)}."
+    some = any(first <= m <= last and r["state_value"] is None and r["rows_counted"] for m, r in own.items())
+    return f"{f'Every {one} in ' if some else ''}{len(held)} of the {span} months since {month_name(first)}."
 
 
 def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict], notes: dict) -> dict:
@@ -305,7 +318,7 @@ def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict],
         "changes": changes,
         "no_change": None if changes else no_change(head["changes"], name, name, words["one"], first, notes.get("no_change")),
         "why_july": WHY_JULY if any(c["from_month"] == BASELINE_MONTH for c in given) else None,
-        "source": " ".join(filter(None, [page["row_source"], f"Monthly since {month_name(first)}."])),
+        "source": " ".join(filter(None, [page["row_source"], _held(block["months"], words["one"])])),
         "archived": {"text": f"Archived {date_name(files[0]['fetched_on'])}", "path": files[0]["path"] if len(files) == 1 else None} if files else None,
         "files": files,
         "map": _share_map(name, page, block["rows"], info, doubted, hm, doc["combined"]) if any(r["share_pct"] is not None for r in places) else None,

@@ -593,7 +593,7 @@ P_GENERAL = [{"id": "fna-revisions", "title": "FNA revises its latest months", "
 # North Carolina's weekly timeliness: three weeks of September 2025, 90 of 100 on time each.
 WEEKS = [(date(2025, 9, 1), date(2025, 9, 7)), (date(2025, 9, 8), date(2025, 9, 14)), (date(2025, 9, 15), date(2025, 9, 21))]
 NC_TABLE = pl.DataFrame(
-    [{"source_unit_id": "nc:state", "measure": m, "period_type": "week", "period_start": a, "period_end": b, "value": float(v), "flags": []}
+    [{"source_unit_id": "nc:state", "measure": m, "period_type": "week", "period_start": a, "period_end": b, "value": float(v), "flags": [], "raw_sha256": "none", "vintage": "2026-10-01"}
      for a, b in WEEKS for m, v in (("apps_timely_all", 90), ("apps_untimely_all", 10), ("apps_timely_expedited", 40),
                                      ("apps_untimely_expedited", 5), ("apps_timely_not_expedited", 50), ("apps_untimely_not_expedited", 5))])
 
@@ -1790,11 +1790,11 @@ def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
     # it was captured as well (from the fetch log's fetched_at and fetch_date).
     assert files == [
         {"path": CAPTURE, "name": "20230727132616_c.pdf", "fetched_on": "2026-10-03", "captured_on": "2023-07-27",
-         "fetched_text": "Captured by the Wayback Machine on July 27, 2023, fetched on October 3, 2026"},
+         "fetched_text": "Captured by the Wayback Machine on July 27, 2023, archived October 3, 2026"},
         {"path": "data/raw/ya/2026-10-01/a.pdf", "name": "a.pdf", "fetched_on": "2026-10-01", "captured_on": None,
-         "fetched_text": "Fetched on October 1, 2026"},
+         "fetched_text": "Archived October 1, 2026"},
         {"path": "data/raw/ya/2026-10-02/b.pdf", "name": "b.pdf", "fetched_on": "2026-10-02", "captured_on": None,
-         "fetched_text": "Fetched on October 2, 2026"},
+         "fetched_text": "Archived October 2, 2026"},
     ]
     # October's two counties were read from two files, September's from one, August's from none
     # on file, July's from the capture. FNA's count for each month it has is from its one zip.
@@ -1803,7 +1803,7 @@ def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
     assert _table_month(ya, "2025-07")["files"] == [0]
     assert (october["state_value"], october["fns_value"]) == (850, 840) and october["difference_pct"] == pytest.approx(1.190476, abs=1e-6)
     assert october["fns_files"] == [0] and site["states/ya.json"]["page"]["fna_files"] == [
-        {"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None, "fetched_text": "Fetched on October 9, 2026"}]
+        {"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None, "fetched_text": "Archived October 9, 2026"}]
     assert (october["rows_counted"], october["rows"]) == (3, 3)
     # Newest first. December has no count on either side, so no row. November is the shutdown
     # month, which FNA has not published.
@@ -2174,16 +2174,16 @@ def test_the_home_table_has_all_51_and_the_country_as_a_count(site):
     # 500 + 1,000 + 10,000 + 700 = 14,200 of 59,200, 24 percent.
     assert home["national"] == {
         "month": "2025-10", "measure": "persons", "value": 59070, "strong": ["59,070"], "files": [0],
-        "text": f"In the 50 states and D.C., 59,070 people received SNAP in October 2025, by the first count from {FNA_FULL}. Of the people receiving "
+        "text": f"In the 50 states and D.C., 59,070 people received SNAP in October 2025, by the first release from {FNA_FULL}. Of the people receiving "
                 "SNAP there in July 2025, 24 percent were in the 6 states in this table, which are not a representative sample of states."}
     assert home["fna_files"] == [{"path": ZIP, "name": "snap.zip", "fetched_on": "2026-10-09", "captured_on": None,
-                                  "fetched_text": "Fetched on October 9, 2026"}]
+                                  "fetched_text": "Archived October 9, 2026"}]
     # The one place the page links FNA's file.
-    assert home["fna_source"] == "FNA's counts on this page were read from snap.zip, fetched on October 9, 2026."
-    assert site["states/ya.json"]["page"]["fna_source"] == "FNA's counts in this table were read from snap.zip, fetched on October 9, 2026."
-    two = [{"name": "a.zip", "fetched_text": "Fetched on October 2, 2026"}, {"name": "b.zip", "fetched_text": "Fetched on October 5, 2026"}]
+    assert home["fna_source"] == "FNA's counts on this page were read from snap.zip, archived October 9, 2026."
+    assert site["states/ya.json"]["page"]["fna_source"] == "FNA's counts in this table were read from snap.zip, archived October 9, 2026."
+    two = [{"name": "a.zip", "fetched_text": "Archived October 2, 2026"}, {"name": "b.zip", "fetched_text": "Archived October 5, 2026"}]
     assert pages.fna_source(two, "These counts") == (
-        "These counts were read from a.zip (fetched on October 2, 2026) and b.zip (fetched on October 5, 2026).")
+        "These counts were read from a.zip (archived October 2, 2026) and b.zip (archived October 5, 2026).")
     assert pages.fna_source([], "These counts") is None
     # 2 + 1 + 1 + 2 + 2 + 1 places.
     assert home["opening"] == (
@@ -2275,7 +2275,7 @@ def test_the_notes_page_has_a_section_for_every_state(site):
         "Alabama's own statewide figure for October 2025 is 860 people, and the sum of its rows, which these pages print as "
         "Alabama's count, is 10 fewer, 1.2 percent below it.")
     # A flag on one row names the row and its month.
-    assert standing["ya-from-prior-month-column"].endswith(" This applies to the One County row, in August 2025.")
+    assert standing["ya-from-prior-month-column"].endswith(" This applies to One County, in August 2025.")
     assert ak["latest"] == "Alaska's latest month here is September 2025. FNA has published through October 2025."
     assert ak["fetched"] is None
     # Arkansas is 10 percent under FNA in 12 months, 30 under in October 2024 and 19 under in
@@ -2996,7 +2996,7 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     assert (table["Georgia"]["noun"], table["Georgia"]["source_id"]) == ("households", None)
     assert table["Georgia"]["value"] == ga.filter(pl.col("month") == table["Georgia"]["month"])["value"].sum()
     others = {r["name"] for r in home["rest"]["rows"]}
-    assert ("FNA's first counts for" in home["rest"]["text"]) == all(r["fna"]["first_release"] for r in home["states"] if r["name"] in others)
+    assert ("FNA's first release for" in home["rest"]["text"]) == all(r["fna"]["first_release"] for r in home["states"] if r["name"] in others)
     # New York's counts start in 2002, before the years the bars are drawn against.
     assert [r["name"] for r in table.values() if r["from_before"]] == ["New York"] and table["New York"]["from_before"] == "from 2002"
     assert home["table"]["axis"]["years"][0] == 2017
@@ -3553,7 +3553,7 @@ def test_a_table_read_from_the_same_file_in_every_month_says_so_once():
                                     "fetch_date": "2026-10-05", "path": one, "stored": True}]}
     archive = {**base.archive_paths, **{f"sha-{u}-{m}": [one] for u in ("ye:a", "ye:b") for m in MONTHS}}
     built = _build(_inputs(archive_paths=archive, fetches=fetches), ["ye"])
-    said = {"text": "Every month's counts in this table were read from all.csv, fetched on October 5, 2026.", "paths": [one]}
+    said = {"text": "Every month's counts in this table were read from all.csv, archived October 5, 2026.", "paths": [one]}
     assert built["states/ye.json"]["page"]["by_measure"]["persons"]["files_once"] == said
     assert built["units/ye/a.json"]["page"]["files_once"] == said
     # One month of the South Office with no file in the archive: its own table cannot say "every
@@ -3564,9 +3564,9 @@ def test_a_table_read_from_the_same_file_in_every_month_says_so_once():
     # Alabama's months come from different files, and some from none.
     assert _persons(site_all(), "ya")["files_once"] is None and site_all()["units/ya/001.json"]["page"]["files_once"] is None
     # Up to three files are named; more are counted, and the page lists them behind the count.
-    f = [{"path": f"data/raw/mt/2026-12-03/{i}.json", "name": f"{i}.json", "fetched_text": "Fetched on December 3, 2026"} for i in range(4)]
-    assert pages.files_once([f[:2], f[:2]])["text"] == ("Every month's counts in this table were read from 0.json (fetched on December 3, 2026) "
-                                                       "and 1.json (fetched on December 3, 2026).")
+    f = [{"path": f"data/raw/mt/2026-12-03/{i}.json", "name": f"{i}.json", "fetched_text": "Archived December 3, 2026"} for i in range(4)]
+    assert pages.files_once([f[:2], f[:2]])["text"] == ("Every month's counts in this table were read from 0.json (archived December 3, 2026) "
+                                                       "and 1.json (archived December 3, 2026).")
     assert pages.files_once([f, f, f]) == {"text": "Every month's counts in this table were read from the same 4 files.", "paths": [x["path"] for x in f]}
     assert pages.files_once([f[:1], f[:2]]) is None and pages.files_once([f[:1], []]) is None and pages.files_once([f[:1]]) is None
 
@@ -3577,7 +3577,7 @@ def test_the_states_of_one_file_say_so_once_and_the_headings_count_their_tables(
     once = sorted(st for st, p in states.items() if p["by_measure"][p["opens_on"]]["files_once"])
     assert once == ["ca", "ct", "fl", "ia", "mt", "nc", "ny", "or", "pa", "ut"]
     ny = states["ny"]["by_measure"]["persons"]
-    assert ny["files_once"]["text"].startswith("Every month's counts in this table were read from dq6j-8u8z.csv, fetched on ")
+    assert ny["files_once"]["text"].startswith("Every month's counts in this table were read from dq6j-8u8z.csv, archived ")
     assert states["mt"]["by_measure"]["persons"]["files_once"]["text"] == "Every month's counts in this table were read from the same 56 files."
     # What the sentence says is true of the table: every month with a count lists exactly those files.
     for st in once:

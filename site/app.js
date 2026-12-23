@@ -519,7 +519,7 @@ function buildState(ctx, { s, geo, manifest }, main) {
     table.querySelectorAll("tr.on").forEach((tr) => tr.classList.remove("on"));
     ids.forEach((id) => table.querySelector(`tr[data-id="${CSS.escape(id)}"]`)?.classList.add("on"));
   };
-  const table = dataTable({ columns, rows: places, limit: window.innerWidth > 900 ? 15 : 10, noun: many, state: ui.rows, label: x.table.heading,
+  const table = dataTable({ columns, rows: places, limit: window.innerWidth > 900 ? 15 : 10, noun: x.table.heading === `${fmtInt(places.length)} ${many}` ? many : "places", state: ui.rows, label: x.table.heading,
     filterOf: (r) => `${r.list_name} ${r.name} ${r.label ?? ""}`, only: () => picks[ui.pick] && ((r) => picks[ui.pick].has(r.source_unit_id)),
     idOf: (r) => r.source_unit_id, apart: apart.length ? { heading: x.table.apart.heading, rows: apart } : null });
   table.addEventListener("pointerover", (e) => { const tr = e.target.closest?.("tr[data-id]"); mark(tr ? [tr.dataset.id] : []); });
@@ -585,7 +585,7 @@ function buildState(ctx, { s, geo, manifest }, main) {
   put(main,
     h("div", { class: "state-first" },
       h("div", { class: "state-said" },
-        crumbs(["/", "All states"], s.name),
+        crumbs(["/?chart=states", "All states"], s.name),
         h("h1", {}, s.name),
         said(x, "count-line"), said(x.changes, "change-line"), small(x.why_july), small(x.no_change),
         h("p", { class: "small-print source" }, x.source, " ", x.archived ? [x.archived.path ? file(x.archived, x.archived.text) : x.archived.text, ". "] : null,
@@ -713,20 +713,23 @@ function buildFlows(ctx, { s }, main) {
         cell: (r) => (weekly ? [fmtDate(r.period_end), notesOf(r).length ? h("span", { class: "sub narrow-only" }, notesOf(r).join(". ")) : null] : monthCell(r.period, notesOf(r))) },
       ...keys.map((k, i) => ({ label: p.labels[k], num: true, cls: i < 3 ? null : "wide-only", cell: (r) => fmtV(k, r.values[k]), csv: (r) => r.values[k] ?? "" })),
       { label: "Notes", cls: "wide-only notes-col", tdCls: "notes", cell: (r) => notesOf(r).join(". "), csv: (r) => notesOf(r).join("; ") },
+      { label: "Source file", csvOnly: true, cell: () => "", csv: (r) => r.archive_paths.join("; ") },
     ];
     const table = dataTable({ columns, rows: [...rows].reverse(), limit: 24, noun: weekly ? "weeks" : "months", state: {}, label: p.title });
-    if (columns.length > 10) table.classList.add("dense");
+    if (columns.filter((c) => !c.csvOnly).length > 10) table.classList.add("dense");
     return h("section", { class: "sec", id: p.id },
       secHead(h("h2", { class: "chart-title" }, p.title)),
       chart,
       key(m.series.map((k, i) => ({ kind: m.kind === "stacked" ? "block" : "line", color: colors[i], label: p.labels[k] }))),
       h("p", { class: "chart-note" }, p.note, " ", h("a", { href: notesHref(p.note_anchor) }, page.notes_link), "."),
+      p.files.length ? h("p", { class: "chart-note" }, namingFiles(p.files_text, p.files)) : null,
+      p.files.length > 3 ? h("div", { class: "chart-note" }, fileCell(p.files)) : null,
       h("details", { class: "panel-table" }, h("summary", {}, weekly ? "Show the weeks as a table" : "Show the months as a table"),
         p.not_drawn ? h("p", { class: "table-note" }, p.not_drawn) : null,
         h("p", { class: "more" }, downloadLink(table, `snap-${p.id}.csv`)), table));
   });
   put(main, 
-    crumbs(["/", "All states"], [`/state/${st}/`, s.name], f.title),
+    crumbs(["/?chart=states", "All states"], [`/state/${st}/`, s.name], f.title),
     h("h1", {}, f.title),
     h("p", { class: "words" }, f.intro),
     f.waiver_sentence ? h("p", { class: "words" }, f.waiver_sentence) : null,
@@ -856,7 +859,7 @@ function buildUnit(ctx, { s, u, geo, manifest }, main) {
   const file = x.archived ? (text) => h("a", { href: archived(x.archived.path) }, text) : null;
 
   put(main,
-    crumbs(["/", "All states"], [`/state/${st}/`, page.state]),
+    crumbs(["/?chart=states", "All states"], [`/state/${st}/`, page.state]),
     h("div", { class: "place-first" },
       h("div", { class: "place-said" },
         h("h1", {}, `${page.title}, ${page.state}`),
@@ -992,7 +995,7 @@ function buildNotes(ctx, { notes }, main) {
   if (n) {
     // One state's notes at its own address: the answer to the link that led here comes first.
     put(main, h("div", { class: "notes-page notes-one", id: n.anchor },
-      crumbs(["/", "All states"], ["/notes/", notes.title], n.name),
+      crumbs(["/?chart=states", "All states"], ["/notes/", notes.title], n.name),
       h("h1", {}, n.title),
       h("p", { class: "other-pages" }, h("a", { href: `/state/${n.source_id}/` }, n.links.state),
         n.links.flows ? h("a", { href: `/state/${n.source_id}/flows/` }, n.links.flows) : null),
@@ -1025,7 +1028,7 @@ function buildNotes(ctx, { notes }, main) {
   const table = dataTable({ columns, rows: ix.rows, noun: "states", state: ctx.ui.index, labelledBy: tb.labelledBy, describedBy: noteId });
   table.classList.add("notes-index");
   put(main, h("div", { class: "notes-page" },
-    crumbs(["/", "All states"], notes.title),
+    crumbs(["/?chart=states", "All states"], notes.title),
     h("h1", {}, notes.title),
     h("p", { class: "opening" }, notes.intro),
     h("nav", { class: "other-pages", "aria-label": "On this page" },
@@ -1147,7 +1150,7 @@ function buildReport(ctx, { nat, dict, s: first }, main) {
     location.href = mailtoURL(CONTACT, reportMessage(current()));
   };
 
-  put(main, crumbs(["/", "All states"], "Report a number"),
+  put(main, crumbs(["/?chart=states", "All states"], "Report a number"),
     h("h1", {}, "Report a number that looks wrong"),
     h("p", { class: "words" }, "Tell us which number and what looks wrong with it. The button opens your email app with a message to ",
       CONTACT, ", filled in from this form, with the address of the page the number is on and the build the page came from. Nothing is sent until you send it from there."),
@@ -1363,7 +1366,7 @@ async function render({ keepScroll = false } = {}) {
     document.documentElement.dataset.view = "missing";
     console.warn(e);
     main.replaceChildren(h("h1", {}, "Not found"), h("p", {}, "There is no page at this address, or its data could not be loaded. ",
-      h("a", { href: "/" }, "Back to all states"), "."));
+      h("a", { href: "/?chart=states" }, "Back to all states"), "."));
     // The footer keeps its citation and license where the manifest loads.
     const manifest = await load("manifest.json").catch(() => null);
     if (seq !== renderSeq) return;

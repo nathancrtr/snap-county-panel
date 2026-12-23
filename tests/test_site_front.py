@@ -500,9 +500,9 @@ def test_every_page_has_a_file_and_the_sitemap_names_all_but_404():
 # A county's page: Ohio's state file gives the fetched files the row's months name, and the
 # row's own file its months and sentences. One month has no households, one a note, one two files.
 OH_FILES = [{"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PAMS October 2026.pdf",
-             "fetched_text": "Fetched on November 2, 2026"},
+             "fetched_text": "Archived November 2, 2026"},
             {"path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf", "name": "PAMS September 2026.pdf",
-             "fetched_text": "Fetched on October 5, 2026"}]
+             "fetched_text": "Archived October 5, 2026"}]
 OH_STATE = {**STATE,
             "page": {**STATE["page"], "files": OH_FILES},
             "units": [{"source_unit_id": "oh:hamilton"}],
@@ -510,9 +510,10 @@ OH_STATE = {**STATE,
                       "intro": "These charts are for Ohio as a whole.", "waiver_sentence": None,
                       "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month", "labels": {"applications": "Applications", "approval_rate_pct": "Approved, share"},
                                   "note": "From the state's monthly report.", "note_anchor": "oh-flows", "not_drawn": None,
+                                  "files": OH_FILES, "files_text": "These figures were read from PAMS October 2026.pdf (a) and PAMS September 2026.pdf (b).",
                                   "row_notes": {"2026-09": ["Two offices did not report"]}, "marks": []},
                                  {"id": "oh_weeks", "title": "Timeliness in Ohio, by week", "labels": {"on_time_pct": "On time"},
-                                  "note": "Each week is placed at its last day.", "note_anchor": "oh-weeks", "not_drawn": "Weeks before July are not drawn.",
+                                  "note": "Each week is placed at its last day.", "note_anchor": "oh-weeks", "files": OH_FILES * 2, "files_text": "These figures were read from 4 archived files, listed here.", "not_drawn": "Weeks before July are not drawn.",
                                   "row_notes": {}, "marks": []}]},
             "mechanism": [{"id": "oh_flows", "period": "month", "series": ["applications"], "table": ["approval_rate_pct"],
                            "rows": [{"period": "2026-09", "period_end": None, "values": {"applications": 41_022, "approval_rate_pct": 62.25}},
@@ -586,7 +587,7 @@ def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_f
     # Each file links the archive on GitHub at the build's commit, its name escaped, its fetch date its title.
     href = "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"
     assert href in links
-    assert 'title="PAMS October 2026.pdf. Fetched on November 2, 2026"' in page
+    assert 'title="PAMS October 2026.pdf. Archived November 2, 2026"' in page
     for h in ("/", "/state/oh/", "/state/oh/?chart=rows", "#checked", "/notes/oh/"):
         assert h in links, h
     assert all(f'id="{i}"' in page for i in ("facts", "months", "checked", "use"))
@@ -595,10 +596,10 @@ def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_f
 def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_archive_address_unlinked():
     u = json.loads(json.dumps(HAMILTON))
     u["page"]["files_once"] = {"paths": ["data/raw/oh/2026-11-02/PAMS October 2026.pdf"],
-                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026."}
     page = front.unit_page(TEMPLATE, u, OH_STATE, {**MANIFEST, "links": {"code": MANIFEST["links"]["code"]}}, CFF)
     text, _, links = _read(page)
-    assert "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026." in text
+    assert "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026." in text
     assert "Month People Households Notes October 2026" in text and "Notes Source file" not in text
     # With no archive address in the manifest the name is printed and links nowhere.
     assert not any(h and "PAMS" in h for h in links)
@@ -606,6 +607,9 @@ def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_a
 
 def test_a_states_applications_and_closures_print_every_panels_table():
     page = front.flows_page(TEMPLATE, OH_STATE, MANIFEST, CFF)
+    # Every figure leads to its file: each panel names its files, or lists them where there are many.
+    assert re.search(r'These figures were read from <a href="[^"]*PAMS%20October%202026\.pdf"[^>]*>PAMS October 2026\.pdf</a> \(a\)', page)
+    assert "read from 4 archived files, listed here.</p>" in page and "<summary>4 files</summary>" in page
     head = _head(page)
     assert "<title>Applications and closures in Ohio · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/flows/">' in head
@@ -687,7 +691,7 @@ def test_a_units_page_says_one_change_or_why_there_is_none_and_one_check_in_a_se
 def test_the_files_once_sentence_links_its_file_on_github():
     u = json.loads(json.dumps(HAMILTON))
     u["page"]["files_once"] = {"paths": [OH_FILES[0]["path"]],
-                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026."}
     _, _, links = _read(front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF))
     assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf" in links
 
@@ -736,3 +740,11 @@ def test_the_download_at_the_foot_of_a_states_page_is_every_place():
     assert re.search(r"useBox\(manifest, \[downloadLink\(table, rowsCsv, [^\n]*?\(CSV\)`, true\)", app)
     table = (ROOT / "site" / "table.js").read_text(encoding="utf-8")
     assert "const shown = whole ? [...rows, ...(apart?.rows ?? [])]" in table and "table.csv(whole)" in table
+
+
+def test_the_glossary_keeps_each_definition_beside_its_terms():
+    # A definition with several terms beside it once pushed the next term into the definitions' column.
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    assert ".glossary dt { grid-column: 1;" in css and ".glossary dd { grid-column: 2;" in css
+    phone = css.split(".glossary { grid-template-columns: 1fr;", 1)[1]
+    assert ".glossary dd { grid-column: 1;" in phone[:120]

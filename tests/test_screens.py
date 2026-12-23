@@ -158,10 +158,10 @@ def test_the_tables_dashes_are_explained_and_no_column_is_all_dashes():
     county, path = YA["ya:003"]
     notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None, "left_out": own}}
     s = _screens(inputs=_inputs(notes=notes, ya={**YA, "ya:003": (county, {**path, **{m: (path[m], ("unexplained_spike",)) for m in ("2025-07", "2024-10")}})}))["states/ya.json"]
-    assert s["table"]["note"] == ("No share is given where another caseload holds many of its people. No change is given where the county has no "
+    assert s["table"]["note"] == ("No share is given where another caseload holds many of the county's people. No change is given where the county has no "
                                   "complete count for July 2025 or October 2025, or the two cannot be compared. What is counted apart has no share, because it "
                                   "covers no one county.")
-    assert s["map"]["unshaded"] == "Not shaded: another caseload holds many of its people."
+    assert s["map"]["unshaded"] == "Not shaded: another caseload holds many of the county's people."
 
 
 def test_a_shape_two_places_share_lists_both():
@@ -261,3 +261,42 @@ def test_every_real_states_steps_list_the_counties_they_say(real_site):
         for x in (s, s["changes"], s["check"]["sentence"], s["check"]["short"], s["check"]["counties"]):
             assert x is None or all(f in x["text"] for f in x["strong"]), rel
         assert all(x["text"] in s["check"]["counties"]["text"] for x in s["check"]["counties"]["links"]), rel
+
+
+def test_a_state_with_months_missing_does_not_say_monthly():
+    def month(m, value, counted=3):
+        return {"month": m, "state_value": value, "rows": 3 if counted else 0, "rows_counted": counted}
+
+    whole = [month("2025-11", 5), month("2025-12", 6), month("2026-01", 7)]
+    assert screens._held(whole, "county") == "Monthly since November 2025."
+    # A month FNA alone has, after the state's last, is no gap in the state's.
+    assert screens._held([*whole, month("2026-02", None, 0)], "county") == "Monthly since November 2025."
+    assert screens._held([whole[0], month("2025-12", None, 0), whole[2]], "county") == "2 of the 3 months since November 2025."
+    assert screens._held([whole[0], month("2025-12", None, 2), whole[2]], "parish") == "Every parish in 2 of the 3 months since November 2025."
+
+
+def test_the_home_table_and_each_states_page_say_the_same_months(real_site):
+    home = {r["source_id"]: r for r in real_site["national.json"]["home"]["table"]["rows"] if r.get("source_id")}
+    seen = 0
+    for rel, d in real_site.items():
+        if not rel.startswith("states/"):
+            continue
+        said, held = d["page"]["screen"]["source"], home[d["source_id"]]["held_count"]
+        first = home[d["source_id"]]["held"].split(" to ")[0]
+        seen += 1
+        if held is None:
+            assert said.endswith(f"Monthly since {first}."), rel
+        else:
+            n, span = re.search(r"(\d+) of (\d+)", held).groups()
+            assert said.endswith(f"{n} of the {span} months since {first}.") and "Monthly since" not in said, rel
+            assert held.startswith("every ") == ("Every " in said), rel
+    assert seen == 34
+
+
+def test_every_applications_figure_leads_to_its_file(real_site):
+    for st in ("ca", "la", "nc"):
+        d = real_site[f"states/{st}.json"]
+        for panel, words in zip(d["mechanism"], d["flows"]["panels"]):
+            assert words["files_text"] and words["files"], panel["id"]
+            listed = {f["path"] for f in words["files"]}
+            assert all(r["archive_paths"] and set(r["archive_paths"]) <= listed for r in panel["rows"]), panel["id"]

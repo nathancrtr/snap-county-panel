@@ -45,7 +45,7 @@ table, the Census population, the fetch log, and the hand-written files beside t
   all 51, each with its latest count and its difference from FNA's, which the notes index prints.
 - **`states/<st>.json`**: per measure, the state's sum by month beside FNA's, with flags, segments and
   whether each month is usable; a record for each county, office or region; `combined`, the shapes that two
-  rows share; `mechanism`, the rows of the applications and closures panels; and the `page` and `flows`
+  rows share; `mechanism`, the rows of the applications and closures panels, each with the `archive_paths` it was read from; and the `page` and `flows`
   blocks below.
 - **`units/<st>/<code>.json`**: one row's months for the page's measures, each with its flags, the archived
   file it was read from and that file's hash; `paths`, its change beside the state's and the country's; and

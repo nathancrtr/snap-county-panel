@@ -353,9 +353,9 @@ html:is([data-view="home"], [data-view="state"], [data-view="unit"]) .sec h2 { f
 .notes-index td.short { min-width: 22em; }
 .notes-index tbody .name .sub { white-space: normal; }
 .glossary { display: grid; grid-template-columns: minmax(10em, 16em) 1fr; gap: 8px 22px; margin: 0.6em 0; font-size: 0.92rem; }
-.glossary dt { font-weight: 600; }
+.glossary dt { grid-column: 1; font-weight: 600; }
 .glossary dt code { display: block; font-weight: 400; color: var(--muted); font-size: 0.85em; overflow-wrap: anywhere; }
-.glossary dd { margin: 0; }
+.glossary dd { grid-column: 2; margin: 0; }
 
 /* A county's or office's page: the count and what to know about it beside a small map, then the
    chart, the months, the check, and one tinted box of what is the same on every page. */
@@ -546,5 +546,5 @@ html:is([data-view="state"], [data-view="unit"]) #months table { font-size: 0.95
   .use dd { margin-bottom: 8px; }
   .toggle { flex-wrap: wrap; }
   .glossary { grid-template-columns: 1fr; gap: 0; }
-  .glossary dd { margin-bottom: 10px; }
+  .glossary dd { grid-column: 1; margin-bottom: 10px; }
 }

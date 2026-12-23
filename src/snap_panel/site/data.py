@@ -751,6 +751,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         mechanism = build_mechanism(st, inp.panel, inp.mechanism_tables, national["axis"], inp.notes[st].get("panels"))
     except MechanismError as e:
         raise SiteDataError(str(e)) from None
+    for r in (r for p in mechanism for r in p["rows"]):
+        r["archive_paths"] = sorted({path for sha, vintage in r.pop("raw") if (path := archive_path(inp.archive_paths.get(sha), st, vintage))})
     unglossed = sorted({f for p in mechanism for f in (*p["flags"], *(f for r in p["rows"] for f in r["flags"]))} - set(FLAGS))
     if unglossed:
         raise SiteDataError(f"[{st}] mechanism flags with no entry in site/dictionary.py: {unglossed}")
@@ -1144,7 +1146,7 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
             statewide=statewide_figures(inp, st), fetches=inp.fetches.get(st, []), fna_files=files,
             fna_file_of={m: ix for (f, m), ix in of.items() if f == fips})
         doc["page"] = pages.checked(page, f"[{st}] page")
-        doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
+        doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"], inp.fetches.get(st, [])), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
         wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unit_rows_unfiled(unit_docs)
         unit_docs_by_id = {u["source_unit_id"]: u for u in unit_docs.values()}

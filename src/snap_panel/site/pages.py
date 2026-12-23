@@ -773,8 +773,8 @@ def file_entry(where: str, path: str, facts: dict[str, tuple[str, str | None]]) 
     if path not in facts:
         raise PageError(f"{where} no fetch-log line stored {path}")
     fetched, captured = facts[path]
-    text = (f"Captured by the Wayback Machine on {date_name(captured)}, fetched on {date_name(fetched)}" if captured
-            else f"Fetched on {date_name(fetched)}")
+    text = (f"Captured by the Wayback Machine on {date_name(captured)}, archived {date_name(fetched)}" if captured
+            else f"Archived {date_name(fetched)}")
     return {"path": path, "name": path.rsplit("/", 1)[-1], "fetched_on": fetched, "captured_on": captured, "fetched_text": text}
 
 
@@ -1392,6 +1392,7 @@ class StateFacts:
     that stopped having a count."""
     carriers: dict[str, dict[str, dict[str, set[str]]]]  # measure -> flag -> month -> rows
     rows: dict[str, dict[str, int]]  # measure -> month -> rows
+    counted: dict[str, dict[str, int]]  # measure -> month -> how many rows have a count
     held: dict[str, dict]  # measure -> {"months", "first", "last", "row_min", "row_max"}
     names: dict[str, str]
     break_note: str | None
@@ -1436,7 +1437,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     except PageError as e:
         raise PageError(f"[{st}] {e}") from None
     unit_of = {u["source_unit_id"]: u for u in units}
-    facts = StateFacts(carriers={}, rows={}, held={}, names=unit_names, break_note=None, gone=[])
+    facts = StateFacts(carriers={}, rows={}, counted={}, held={}, names=unit_names, break_note=None, gone=[])
     stray = sorted(set(notes.get("not_places") or {}) - {u for u, place in is_place.items() if not place})
     if stray:
         raise PageError(f"[{st}] state-notes.yaml not_places names rows that are places or absent: {stray}")
@@ -1606,7 +1607,7 @@ def _gather(facts: StateFacts, measure: str, unit_rows: dict[str, dict[str, Row]
     month has, and the months the rows have a count."""
     carriers: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     n: dict[str, int] = Counter()
-    any_count: set[str] = set()
+    any_count: Counter = Counter()
     per_row = []
     for uid, rows in unit_rows.items():
         mine = 0
@@ -1617,11 +1618,12 @@ def _gather(facts: StateFacts, measure: str, unit_rows: dict[str, dict[str, Row]
             for f in r.flags:
                 carriers[f][m].add(uid)
             if r.value is not None:
-                any_count.add(m)
+                any_count[m] += 1
                 mine += 1
         per_row.append(mine)
     facts.carriers[measure] = {f: dict(by_m) for f, by_m in carriers.items()}
     facts.rows[measure] = dict(n)
+    facts.counted[measure] = dict(any_count)
     held = sorted(any_count)
     facts.held[measure] = {"months": len(held), "first": held[0] if held else None, "last": held[-1] if held else None,
                            "row_min": min(per_row, default=0), "row_max": max(per_row, default=0)}
@@ -1795,7 +1797,18 @@ def waiver_sentence(name: str, waiver: dict) -> str | None:
     return text
 
 
-def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
+def panel_files(st: str, panel: dict, facts: dict[str, tuple[str, str | None]]) -> dict:
+    """`files`, the archived files a panel's rows were read from, newest first, and `files_text`,
+    the sentence that names them, or counts them where there are more than three."""
+    paths = list(dict.fromkeys(p for r in reversed(panel["rows"]) for p in r["archive_paths"]))
+    files = [file_entry(f"[{st}] {panel['id']}:", p, facts) for p in paths]
+    if not files:
+        return {"files": [], "files_text": None}
+    text = fna_source(files, "These figures") if len(files) <= 3 else f"These figures were read from {len(files)} archived files, listed here."
+    return {"files": files, "files_text": text}
+
+
+def build_flows(doc: dict, notes: dict, words: dict[str, str], fetches: list[dict]) -> dict | None:
     """The `flows` block of states/<st>.json: the words of the page that draws the state's
     extra panels (the rows stay in `mechanism`). None for a state with no panel."""
     st, name = doc["source_id"], doc["name"]
@@ -1809,6 +1822,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
     if st not in FLOWS_TITLE:
         raise PageError(f"[{st}] has panels and no title in site/pages.py FLOWS_TITLE")
     unit_names = {u["source_unit_id"]: (u["county_name"] or u["name"]) for u in doc["units"]}
+    fetch_facts = file_facts(fetches)
     out = []
     for p in panels:
         pid = p["id"]
@@ -1852,6 +1866,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str]) -> dict | None:
         out.append({
             "id": pid, "title": PANEL_TITLE[pid].format(name=name), "note": note, "note_anchor": anchor,
             "labels": {k: PANEL_LABEL[k] for k in keys}, "row_notes": row_notes, "not_drawn": missing, "marks": panel_marks(p),
+            **panel_files(st, p, fetch_facts),
         })
     n = len(out)
     title = f"{FLOWS_TITLE[st]} in {name}"
@@ -2098,7 +2113,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
             "chart": {"title": chart_title, "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
                       **view_notes(lambda view: gap_note(title, own, words, view, [m for m in mine if own.get(m) and own[m].value is None], "its"),
-                                   [event_note(own, start, end, words, direction)], start),
+                                   # Why the chart starts later than the table, where the state's count shifted by July 2025.
+                                   [event_note(own, start, end, words, direction),
+                                    state_page["by_measure"][measure]["break_sentence"] if any(b <= BASELINE_MONTH for b in breaks) else None], start),
                       "point_labels": point_labels(own, start, end, direction)},
             "index": index,
             "month_notes": month_notes,
@@ -2300,7 +2317,7 @@ def difference_note() -> str:
 
 def fna_source(files: list[dict], what: str) -> str | None:
     """The sentence that names FNA's archived file or files a set of counts was read from, each
-    with its fetch date: "FNA's counts in this table were read from snap.zip, fetched on October 9,
+    with the day it was archived: "FNA's counts in this table were read from snap.zip, archived October 9,
     2026." The page links each file's name where it appears. None where no file is known."""
     if not files:
         return None
@@ -2438,7 +2455,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
     axis = coverage_axis(covered) if covered else None
     n_states, n_paged = len(covered), len(panel_states)
     said = [f"In the 50 states and D.C., {count(path[hm].value)} people received SNAP in {month_name(hm)}, by "
-            + ("the first count from" if hm in first_release else "the count of") + f" {FNA_FULL}."]
+            + ("the first release from" if hm in first_release else "the count of") + f" {FNA_FULL}."]
     base_total = path[BASELINE_MONTH].value if BASELINE_MONTH in path else None
     base = [fns_rows(j["months"]).get(BASELINE_MONTH) for j in national["jurisdictions"] if j["state_fips"] in set(panel_states) | set(no_page)]
     if base_total and base and all(r is not None and r.value is not None for r in base):
@@ -2463,7 +2480,7 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "table": {"title": "What each state's counts cover", "columns": TABLE_COLUMNS, "rows": covered, "axis": axis, "note": coverage_note(covered), "compares": TABLE_COMPARES},
         "rest": ({"title": "States with a total only",
                   "text": "These publish no monthly county counts, or none that this site reads yet. "
-                          f"The totals are FNA's{' first counts' if all(r['fna']['first_release'] for r in rest) else ''} for {month_name(usual)}.",
+                          f"The totals are FNA's{' first release' if all(r['fna']['first_release'] for r in rest) else ''} for {month_name(usual)}.",
                   "rows": [{"name": r["name"], "text": count(r["value"]) + ("" if r["month"] == usual else f" ({r['month_label']})")} for r in rest]}
                  if rest else None),
         # The notes index prints the difference from FNA beside these rows' (notes_index).
@@ -2803,7 +2820,9 @@ def _scope(flag: str, measures: list[str], facts: StateFacts, words: dict[str, s
         return ""
     months = sorted({x for m in on for x in facts.carriers[m][flag]})
     who = {x: set().union(*(facts.carriers[m][flag].get(x, set()) for m in on)) for x in months}
-    total = {x: max(facts.rows[m].get(x, 0) for m in on) for x in months}
+    # A row with no count leaves nothing out of it, so it is no part of what a withheld count is said of.
+    held = facts.counted if flag == WITHHELD_FLAG else facts.rows
+    total = {x: max(held[m].get(x, 0) for m in on) for x in months}
     every_month = all(sorted(facts.carriers[m][flag]) == sorted(facts.rows[m]) for m in on)
     which = (f"the count{'s' if len(on) > 1 else ''} of {words_list([MEASURE_WORDS[m]['noun'] for m in on])}"
              if on != measures else None)
@@ -2812,10 +2831,10 @@ def _scope(flag: str, measures: list[str], facts: StateFacts, words: dict[str, s
     if any(len(who[x]) < total[x] for x in months):
         rows = sorted(set().union(*who.values()))
         if len(rows) <= 3:
-            parts.append(f"the {words_list([facts.names[u] for u in rows])} row{'s' if len(rows) > 1 else ''}")
+            parts.append(words_list([facts.names[u] for u in rows]))
         else:
             lo, hi = min(len(v) for v in who.values()), max(len(v) for v in who.values())
-            many = words["many"] if all_places else "rows"
+            many = words["many"] if all_places else "counts"
             parts.append(f"{lo:,}{'' if lo == hi else f' to {hi:,}'} of {max(total.values()):,} {many}"
                          + (" in each month" if when and len(months) > 1 else ""))
         if which:

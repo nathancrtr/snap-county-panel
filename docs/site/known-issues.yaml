@@ -99,8 +99,8 @@ notes:
   - id: fna-revisions
     title: "FNA revises its latest months"
     text: >-
-      FNA publishes a first figure for each month and revises it in later
-      releases. The month tables mark the newest months as a first release,
+      FNA publishes a first release for each month and revises it in later
+      ones. The month tables mark the newest months as a first release,
       and the charts draw them as hollow points. A revision can be large.
       Between the two FNA files the panel archived on October 2 and October
       23, 2026, Georgia's count of persons for June 2026 was revised up about
@@ -110,8 +110,8 @@ notes:
     text: >-
       The federal government was shut down from October 1 to November 12,
       2025, and November's benefits were delayed in many states. Every chart
-      shades those weeks, and every month table marks November 2025 as the
-      shutdown month. No change these pages print starts or ends on that
+      of counts shades those weeks, and the tables of monthly counts mark
+      November 2025 as the shutdown month. No change these pages print starts or ends on that
       month, so a state whose latest month is November 2026 has no change
       from twelve months earlier. Ohio counts benefits in the month it issues
       them, so there the delay shows in October 2025, and Ohio's notes say

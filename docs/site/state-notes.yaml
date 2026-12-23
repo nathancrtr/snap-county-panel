@@ -149,7 +149,7 @@ al:
   source: "67 counties, plus AESAP, a row for the Alabama Elderly Simplified Application Project whose cases the state assigns to no county, from the Department of Human Resources' monthly statistical report."
   subtitle: "67 counties, plus the Alabama Elderly Simplified Application Project, whose cases the state assigns to no county, from the Department of Human Resources' monthly statistical report."
   ratio: "Alabama's units sum to FNA's persons exactly in every month."
-  series: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count. In May 2026 about 21,600 households left that row, every county's households rose and the state's total fell by over 4 percent, none of which the state's report explains, so May 2026 begins a new series and later months are not compared with July 2025."
+  series: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count. In May 2026 about 21,600 households left that row, every county's households rose and the state's total fell by over 4 percent, none of which the state's report explains, so counts from May 2026 on are not compared with July 2025."
   ratio_words: "Alabama's counties and its AESAP row sum to FNA's count of persons exactly in every month."
   not_places:
     "al:aesap": "not a county; the Alabama Elderly Simplified Application Project, whose cases the state assigns to no county"
@@ -158,7 +158,7 @@ al:
     text: "This count leaves out {count} {noun} in Alabama's Elderly Simplified Application Project in {month}, because the state assigns them to no county."
   break: "In May 2026, {left:al:aesap} {noun} left Alabama's Elderly Simplified Application Project and the state's total fell {fell} percent. The state's report does not say why."
   series_words: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count."
-  break_notes: "In May 2026, {left:al:aesap:persons} people and {left:al:aesap:households} households left Alabama's AESAP row, every county's households rose, and the state's totals fell {fell:persons} and {fell:households} percent. The state's report does not explain it, so May 2026 begins a new series and no change across it is printed."
+  break_notes: "In May 2026, {left:al:aesap:persons} people and {left:al:aesap:households} households left Alabama's AESAP row, every county's households rose, and the state's totals fell {fell:persons} and {fell:households} percent. The state's report does not explain it, so no change is given between a month before May 2026 and a later one."
   notes_omit: [ratio]
   short:
     persons:
@@ -242,7 +242,7 @@ co:
     households: [{upto: 0.1, except: ["2025-11", "2025-12"]}]
   short:
     persons:
-      text: "Colorado's workbooks match FNA within 0.1 percent in every month but November 2025, 7 percent below."
+      text: "Colorado's count of people is within 0.1 percent of FNA's in every month but November 2025, 7 percent below."
       check: [{upto: 0.1, except: ["2025-11"]}, {is: 7, side: below, months: ["2025-11"]}]
     households:
       text: "Colorado's workbooks match FNA within 0.1 percent except November 2025, 12 percent below, and December 2025, 3 percent below."
@@ -283,7 +283,7 @@ fl:
   series: null
   short:
     persons:
-      text: "Florida's count runs 0.1 to 1.4 percent above FNA's in all but four months, each named in the notes."
+      text: "Florida's count of people runs 0.1 to 1.4 percent above FNA's in all but four months, named in the notes."
       check: [{between: [0.1, 1.4], side: above, except: ["2023-01", "2024-11", "2024-12", "2026-06"]}]
     households:
       text: "Florida's count runs 0.3 to 1.5 percent above FNA's in all but four months, each named in the notes."
@@ -331,7 +331,7 @@ ia:
     both: [{between: [0.4, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
   short:
     persons:
-      text: "Iowa's count runs 0.8 to 3.6 percent above FNA's except in September 2020, when FNA's count jumps for one month."
+      text: "Iowa's count of people runs 0.8 to 3.6 percent above FNA's except in September 2020, a one-month FNA jump."
       check: [{between: [0.8, 3.6], side: above, except: ["2020-09"]}, {beyond: 10, side: below, months: ["2020-09"]}]
     households:
       text: "Iowa's count runs 0.4 to 3.1 percent above FNA's except in September 2020, when FNA's count jumps for one month."
@@ -395,10 +395,9 @@ ks:
       - {between: [-0.4, 3.1], side: above, from: "2021-01", except: &ks_below ["2023-06", "2024-12", "2025-01", "2025-02", "2025-03", "2025-05", "2025-07", "2026-08"]}
       - {between: [2, 7], side: below, months: *ks_below}
   short:
-    # The sentence prints no figure. It says the count is below FNA's in those months, by
-    # more than the 2 percent the page calls a gap, and in no other month by as much.
+    # By more than the 2 percent the page calls a gap in those months, and in no other by as much.
     persons:
-      text: &ks_short "Kansas's count fell below FNA's in June 2023, December 2024 to March 2025, May and July 2025, and August 2026."
+      text: &ks_short "Kansas's count ran 2 to 7 percent below FNA's in eight months, July 2025 and August 2026 among them."
       check: &ks_short_check [{beyond: 2, side: below, months: *ks_below}, {beyond: -2, side: above, except: *ks_below}]
     households:
       text: *ks_short
@@ -508,7 +507,7 @@ md:
   ratio_words: "Maryland's count equals FNA's to within four persons in most months. The cause of the three months over 2 percent apart is unconfirmed."
   short:
     persons: &md_short
-      text: "Maryland's count is within 2 percent except in July 2023, August 2023 and November 2025; the cause is unconfirmed."
+      text: "Maryland's count is within 2 percent of FNA's except July and August 2023 and November 2025; the cause is unconfirmed."
       check: [{outside: ["2023-07", "2023-08", "2025-11"]}]
     households: *md_short
 mi:
@@ -542,11 +541,11 @@ mn:
   checked: 2026-12-04
   apart: {rows: {"mn:other": "cases the report lists as Other"}}
   ratio_leads: true
-  source: "82 counties and two joint county agencies, plus three tribal units (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
-  subtitle: "82 counties and two joint county agencies, plus three tribes and cases listed as Other, from the Department of Human Services' monthly county workbooks."
+  source: "82 counties and two groups of counties counted together, plus three tribal units (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
+  subtitle: "82 counties and two groups of counties counted together, plus three tribes and cases listed as Other, from the Department of Human Services' monthly county workbooks."
   ratio: "Minnesota's count includes state-funded food (MFAP, and food through MFIP), which FNA does not count, yet sits 1.6 to 3.6 percent below FNA on persons and 1.2 to 3.0 on households, while benefits agree within 2.6 percent from September 2023 on (apart from April 2024, an FNA-side dip) and swing in 2023; the cause is unconfirmed."
   series: "Two joint agencies and three tribal units are reported as units without a county."
-  source_words: "82 counties and two joint county agencies, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
+  source_words: "82 counties and two groups of counties counted together, plus three tribal rows (Mille-Lacs-Band Tribe, White Earth Nation, Red Lake Indian Resv) and an Other row the map does not draw, from the Department of Human Services' monthly county workbooks."
   series_words: "Three tribes administer SNAP themselves, and the people they serve are counted in the tribes' rows. Mahnomen County lies within the White Earth reservation, and its count leaves out the people in White Earth Nation's row. Two joint agencies each serve more than one county and are counted as one row each."
   left_out:
     rows: ["mn:88", "mn:92", "mn:93"]
@@ -841,7 +840,7 @@ va:
   rows: {one: locality, many: localities}
   short:
     persons:
-      text: "Virginia's count ran 4.9 to 10.1 percent above FNA's through May 2026, except in November 2025 and January 2026."
+      text: "Virginia's count of people ran 4.9 to 10.1 percent above FNA's through May 2026, except November 2025 and January 2026."
       check: [{between: [4.9, 10.1], side: above, to: "2026-05", except: ["2025-11", "2026-01"]}]
     households:
       text: "Virginia's count ran 4.7 to 9.0 percent above FNA's through May 2026, except in November 2025 and January 2026."

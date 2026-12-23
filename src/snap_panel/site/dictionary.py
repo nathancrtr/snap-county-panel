@@ -54,7 +54,7 @@ FIELDS: dict[str, str] = {
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
     "county_name": "The name of the unit's county as Census prints it (\"Kane County\"), wherever `county_fips` is set; null where it is null.",
     "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit with a `county_fips`, a tribal agency and a row that is no place.",
-    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
+    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map does not shade such a feature, and choosing it lists its units (`page.screen.map.shared`); the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
     "deviation_pts": "The change less the state's change, in percentage points; null where either is null.",

@@ -385,9 +385,9 @@ def state_main(s: dict, manifest: dict) -> str:
 
     source = [_e(x["source"]) if x["source"] else "", f'{linked(x["archived"], x["archived"]["text"])}.' if x["archived"] else "",
               '<a href="#checked">How it was checked</a>.']
-    out = [crumbs(("/", "All states"), s["name"]), f"<h1>{_e(s['name'])}</h1>",
+    out = ['<div class="state-first"><div class="state-said">', crumbs(("/?chart=states", "All states"), s["name"]), f"<h1>{_e(s['name'])}</h1>",
            _said(x, "count-line"), _said(x["changes"], "change-line"), small(x["why_july"]), small(x["no_change"]),
-           f'<p class="small-print source">{" ".join(p for p in source if p)}</p>']
+           f'<p class="small-print source">{" ".join(p for p in source if p)}</p>', "</div>"]
 
     info = {r["source_unit_id"]: r for r in page["rows"]}
     table, apart = x["table"], x["table"]["apart"]
@@ -410,7 +410,7 @@ def state_main(s: dict, manifest: dict) -> str:
     if apart:
         out.append(_table([(apart["heading"], False), *head[1:]],
                           [cells(r, apart["rows"][r["source_unit_id"]]) for r in rows if r["source_unit_id"] in apart["rows"]], label=apart["heading"], first="name"))
-    out += [small(table["note"]), "</section>"]
+    out += [small(table["note"]), "</section></div>"]
     if first["break_sentence"]:
         out.append(f'<p class="chart-note">{_e(first["break_sentence"])}</p>')
     if s.get("flows"):
@@ -590,7 +590,7 @@ def unit_main(u: dict, s: dict, manifest: dict) -> str:
     small = lambda t: f'<p class="small-print">{_e(t)}</p>' if t else ""  # noqa: E731
     source = [_e(x["source"]) if x["source"] else "", f'{linked(x["archived"]["text"])}.' if x["archived"] else "", '<a href="#checked">How it was checked</a>.']
     facts = "".join(f'<div><dt>{_e(f["label"])}</dt><dd>{_e(f["text"])}</dd></div>' for f in x["facts"])
-    out = [crumbs(("/", "All states"), (state_path(st), page["state"])),
+    out = [crumbs(("/?chart=states", "All states"), (state_path(st), page["state"])),
            '<div class="place-first"><div class="place-said">',
            f"<h1>{_e(unit_title(u))}</h1>",
            f'<p class="source-line">{_e(page["label"].removesuffix("."))}.</p>' if page.get("label") else "",
@@ -639,7 +639,14 @@ def _flows_value(key: str, v: float | None) -> str:
     return f"{fmt_fixed(v, 1)}%" if key.endswith("_pct") else fmt_int(v)
 
 
-def flows_main(s: dict) -> str:
+def _panel_files(p: dict, manifest: dict) -> str:
+    if not p["files"]:
+        return ""
+    return (f'<p class="chart-note">{_naming_files(p["files_text"], p["files"], manifest)}</p>'
+            + (f'<div class="chart-note">{_file_cell(p["files"], manifest)}</div>' if len(p["files"]) > 3 else ""))
+
+
+def flows_main(s: dict, manifest: dict) -> str:
     """A state's applications and closures as site/app.js buildFlows draws them: the heading,
     the opening, and for each panel its title, its note and its table of every month or week.
     Less the charts and their keys."""
@@ -647,7 +654,7 @@ def flows_main(s: dict) -> str:
     page = s["page"]
     st = s["source_id"]
     mech = {m["id"]: m for m in s["mechanism"]}
-    out = [crumbs(("/", "All states"), (state_path(st), s["name"]), f["title"]),
+    out = [crumbs(("/?chart=states", "All states"), (state_path(st), s["name"]), f["title"]),
            f"<h1>{_e(f['title'])}</h1>",
            f'<p class="words">{_e(f["intro"])}</p>',
            f'<p class="words">{_e(f["waiver_sentence"])}</p>' if f.get("waiver_sentence") else ""]
@@ -667,8 +674,8 @@ def flows_main(s: dict) -> str:
         href = f"{notes_path(page['notes_anchor'])}?chart={quote(p['note_anchor'], safe='-_')}"
         summary = "Show the weeks as a table" if weekly else "Show the months as a table"
         out.append(f'<section class="sec" id="{_e(p["id"])}"><h2 class="chart-title">{_e(p["title"])}</h2>'
-                   f'<p class="chart-note">{_e(p["note"])} <a href="{_e(href)}">{_e(page["notes_link"])}</a>.</p>'
-                   f'<details class="panel-table" open><summary>{summary}</summary>'
+                   f'<p class="chart-note">{_e(p["note"])} <a href="{_e(href)}">{_e(page["notes_link"])}</a>.</p>' + _panel_files(p, manifest)
+                   + f'<details class="panel-table" open><summary>{summary}</summary>'
                    + (f'<p class="table-note">{_e(p["not_drawn"])}</p>' if p.get("not_drawn") else "")
                    + _table(head, body, label=p["title"], first="month") + "</details></section>")
     out.append(f'<p class="other-pages"><a href="{_e(state_path(st))}">{_e(s["name"])}</a> '
@@ -761,7 +768,7 @@ def notes_state_main(notes: dict, n: dict) -> str:
     if n["links"].get("flows"):
         links.append(f'<a href="{_e(state_path(st))}flows/">{_e(n["links"]["flows"])}</a>')
     return "\n".join([f'<div class="notes-page notes-one" id="{_e(n["anchor"])}">',
-                      crumbs(("/", "All states"), (notes_path(), notes["title"]), n["name"]),
+                      crumbs(("/?chart=states", "All states"), (notes_path(), notes["title"]), n["name"]),
                       f"<h1>{_e(n['title'])}</h1>",
                       f'<p class="other-pages">{" ".join(links)}</p>',
                       _notes_parts(n),
@@ -792,7 +799,7 @@ def notes_main(notes: dict) -> str:
                         + f"<dd>{_e(g['text'])}</dd>")
     return "\n".join([
         '<div class="notes-page">',
-        crumbs(("/", "All states"), notes["title"]),
+        crumbs(("/?chart=states", "All states"), notes["title"]),
         f"<h1>{_e(notes['title'])}</h1>",
         f'<p class="opening">{_e(notes["intro"])}</p>',
         '<nav class="other-pages" aria-label="On this page">'
@@ -867,7 +874,7 @@ def unit_page(template: str, u: dict, s: dict, manifest: dict, cff: dict) -> str
 def flows_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
     path = f"{state_path(s['source_id'])}flows/"
     return compose(template, path=path, title=s["flows"]["title"], head=page_head(cff, path, flows_description(s)),
-                   main=flows_main(s), footer=footer_html(manifest))
+                   main=flows_main(s, manifest), footer=footer_html(manifest))
 
 
 def notes_page(template: str, notes: dict, manifest: dict, cff: dict, n: dict | None = None) -> str:

@@ -259,6 +259,7 @@ class MechanismError(ValueError):
 class _Cell:
     value: int | float | None
     flags: list[str]
+    raw: tuple[str, str] | None = None  # the hash and vintage of the archived file it was read from
 
 
 def _month_end(month: str) -> date:
@@ -271,7 +272,7 @@ def _cells_from_panel(panel: pl.DataFrame, st: str, measures: list[str]) -> tupl
     state = src.filter(pl.col("source_unit_id") == f"{st}:state")
     cells: dict[str, dict[str, _Cell]] = {}
     for r in state.iter_rows(named=True):
-        cells.setdefault(r["month"], {})[r["measure"]] = _Cell(r["value"], list(r["flags"]))
+        cells.setdefault(r["month"], {})[r["measure"]] = _Cell(r["value"], list(r["flags"]), (r["raw_sha256"], r["vintage"]))
     return cells, src.filter(pl.col("source_unit_id") != f"{st}:state")
 
 
@@ -287,7 +288,7 @@ def _cells_from_table(table: pl.DataFrame, st: str, spec: PanelSpec, measures: l
             if value != int(value):
                 raise MechanismError(f"[{st}] {spec.id}: {r['measure']} {key} is not a whole count: {value}")
             value = int(value)
-        cells.setdefault(key, {})[r["measure"]] = _Cell(value, list(r["flags"] or []))
+        cells.setdefault(key, {})[r["measure"]] = _Cell(value, list(r["flags"] or []), (r["raw_sha256"], r["vintage"]))
         ends[key] = r["period_end"].isoformat()
     return cells, ends
 
@@ -344,6 +345,7 @@ def build_panel(spec: PanelSpec, st: str, cells: dict[str, dict[str, _Cell]], ax
             "drawn": drawn,
             "missing_units": missing,
             "segment": segment(p),
+            "raw": sorted({c[m].raw for m in inputs if m in c and c[m].raw}),  # site/data.py puts the files' paths in its place
         })
     seen_every = sorted({f for p in periods for m in inputs if m in cells[p] for f in cells[p][m].flags} & every)
     return {
