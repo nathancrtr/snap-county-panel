@@ -372,6 +372,39 @@ def test_no_other_month_of_the_year_has_a_defect(rows):
     assert months == {("2026-02", "benefits"), ("2026-01", "applications"), ("2025-12", "closures"), ("2026-02", "closures")}
 
 
+def test_three_parishes_with_too_few_people_for_their_dollars_are_in_doubt(rows):
+    # Part_Reg pages 23 and 24 (JULY 2025): "Cameron 115 2 117 246 $104,235.00", "East Feliciana 737 17 754 1,420
+    # $438,835.00", "St. Helena 887 16 903 1,905 $598,226.00". Age: "Cameron 103 143 246".
+    counts = ("households_snap", "households_lacap", "households", "persons", "persons_children", "persons_adults")
+    assert [_one(rows, "la:cameron", m, "2025-07").value for m in counts] == [115, 2, 117, 246, 103, 143]
+    assert [_one(rows, "la:east_feliciana", m, "2025-07").value for m in counts[:4]] == [737, 17, 754, 1420]
+    assert [_one(rows, "la:st_helena", m, "2025-07").value for m in counts[:4]] == [887, 16, 903, 1905]
+    doubted = {(r.source_unit_id, r.measure, r.month) for r in rows if "doubtful_value" in r.flags}
+    months = {r.month for r in rows if r.measure == "persons"}
+    assert doubted == {(u, m, t) for u in ("la:cameron", "la:east_feliciana", "la:st_helena") for m in counts for t in months}
+    # The dollars, which FNA's file has too, are not in doubt.
+    assert _one(rows, "la:cameron", "benefits_usd", "2025-07").value == 104235 and _one(rows, "la:cameron", "benefits_usd", "2025-07").flags == ()
+
+
+def test_a_parish_that_crosses_the_line_in_dollars_a_person_stops_the_parse(words):
+    tables = parse_table("part_reg", words["part_reg"])
+    # 1,500 people on St. Helena's own dollars is in doubt still; FNA's 3,175 would not be.
+    tables["2025-07"].parishes["St. Helena"].values[3] = 1500
+    table_rows("part_reg", tables, _file(PART_REG, []))
+    tables["2025-07"].parishes["St. Helena"].values[3] = 3175
+    with pytest.raises(ParseError, match=r"2025-07 St. Helena: \$598,226 for 3,175 recipients is not over \$258 each, 1.4 times"):
+        table_rows("part_reg", tables, _file(PART_REG, []))
+    tables = parse_table("part_reg", words["part_reg"])
+    # A third off everyone's benefits, as a funding lapse could take, moves the line with it.
+    for row in (*tables["2025-07"].parishes.values(), tables["2025-07"].state):
+        row.values[4] = row.values[4] * 2 // 3
+    table_rows("part_reg", tables, _file(PART_REG, []))
+    tables = parse_table("part_reg", words["part_reg"])
+    tables["2025-07"].parishes["Jefferson"].values[3] = 40000
+    with pytest.raises(ParseError, match=r"2025-07 Jefferson: \$11,367,047 for 40,000 recipients is over \$258 each"):
+        table_rows("part_reg", tables, _file(PART_REG, []))
+
+
 def test_a_slipped_row_ldh_corrects_stops_the_parse(words):
     for kind, pdf, month, column in (("apps", APPS, "2026-01", 0), ("part_reg", PART_REG, "2026-02", 4)):
         assert (kind, month) in SLIPPED_ROWS

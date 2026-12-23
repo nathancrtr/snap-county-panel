@@ -389,6 +389,9 @@ la:
     la_applications:
       - "Applications include LaCAP, the combined application for people who receive SSI, as the state totals them."
   rows: {one: parish, many: parishes}
+  event_words:
+    doubtful_value: "The counts of people and households in Cameron, East Feliciana and St. Helena Parishes look too low in every month. The report's benefits for each person it counts there are far higher than in any other parish. FNA's county file, which covers January and July, has the same benefit dollars for the three and far more people. The state's total is close to FNA's in most months, so the people may be counted in other parishes; the state does not say."
+  latest_doubt: "This figure is in doubt: it looks too low for the benefits the state reports here, far more per person than in any other parish."
   ratio_words: "Louisiana's program moved from the Department of Children and Family Services to the Department of Health in October 2025, and the published count runs through the move unchanged."
   not_places:
     "la:other_virtual": "not a parish; other and virtual offices"

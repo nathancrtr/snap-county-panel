@@ -1311,6 +1311,12 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
     assert mo == [["FNA has not yet published this month"], [], [], ["Government shutdown month"]]
     three = [[derived], [derived], [derived]]
     assert pages.said_once(three, "Missouri's") is None and three == [[derived]] * 3
+    # A doubt some rows carry every month is said of the rows: the table prints the state's figures.
+    doubt = f"{pages.flag_phrase('doubtful_value')} (3 of 65 rows)"
+    assert pages.said_once([[doubt] for _ in range(4)], "Louisiana's") == (
+        "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them.")
+    assert pages.said_once([[pages.flag_phrase("doubtful_value")] for _ in range(4)], "Cameron Parish's") == (
+        "Each count here is in doubt: other published figures contradict it.")
     # A phrase that is no complement of "is" follows "In every month here," with no colon.
     parts = "The printed total differs from the sum of its parts (2 of 36 counties)"
     assert pages.said_once([[parts] for _ in range(4)], "Oregon's") == (
@@ -3346,6 +3352,14 @@ def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_do
             "2025 cases have moved between this county and its neighbors, and the state does not say why. This count leaves out")
         # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
         assert "The figure for March 2025 is in doubt too." in lincoln["sentence"] and "in doubt too" not in redwood["sentence"]
+    state = real_site["states/la.json"]["page"]["by_measure"]["persons"]
+    assert state["months_note"] == "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them."
+    # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
+    cameron = real_site["units/la/cameron.json"]["page"]["by_measure"]["persons"]
+    if cameron["headline"]["month"] == "2026-11":
+        assert cameron["sentence"].startswith(
+            "131 people in Cameron Parish received SNAP in November 2026, 2.8 percent of residents. This figure is in doubt: it looks too low "
+            "for the benefits the state reports here, far more per person than in any other parish.")
     for name, doc in real_site.items():
         if not name.startswith("units/"):
             continue
@@ -4154,7 +4168,7 @@ def test_a_figure_in_doubt_is_kept_and_said_on_its_row_and_in_the_states_notes(r
     # the row's month table says so, and the count is still printed.
     notes = {s["source_id"]: s for s in real_site["notes.json"]["states"]}
     said = {st: e for st, s in notes.items() for e in s["events"] if e["id"] == f"{st}-doubtful-value"}
-    assert {st: len(e["months"]) for st, e in said.items()} == {"hi": 1, "md": 2, "mn": 18, "nj": 1, "tn": 1}
+    assert {st: len(e["months"]) for st, e in said.items()} == {"hi": 1, "la": len(real_site["units/la/cameron.json"]["paths"]["persons"]), "md": 2, "mn": 18, "nj": 1, "tn": 1}
     lincoln = real_site["units/mn/41.json"]
     row = {r["month"]: r for r in lincoln["paths"]["persons"]}["2025-10"]
     assert row["value"] == 99 and row["usable"] and row["change_pct"] is not None

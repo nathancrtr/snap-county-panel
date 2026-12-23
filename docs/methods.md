@@ -584,7 +584,10 @@ Two of its parish tables print figures on the wrong rows. February 2026's benefi
 dollars and January 2026's SNAP applications are each one row down the alphabet,
 from Plaquemines and from Ouachita. Nine parishes' applications are printed as zero, eight
 of them in November 2024. Those cells are empty and flagged `source_defect`, as are November
-2024's statewide applications, which leave the eight parishes out.
+2024's statewide applications, which leave the eight parishes out. The counts of people and
+households in Cameron, East Feliciana and St. Helena Parishes look too low in every month, and carry
+`doubtful_value`: the state reports more than $300 in benefits for each person counted there and less
+than $220 in every other parish, and FNA's county file has the same dollars for far more people.
 
 **Maine** publishes a monthly report by county and town, and the panel
 reads its county page. The count runs above FNA's in every month: persons by

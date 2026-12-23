@@ -531,8 +531,9 @@ only the month table and the notes page gave. The sentence goes when a later
 month without the flag is the latest; Minnesota's parser stops at a month no
 one has ruled on, so it does not go by default. The changes still print, as
 they do for every doubted figure, and where the month one is from is in
-doubt, the sentence after them says so. As of March 2026 it is on five pages, those of
-Lincoln, Murray, Pipestone, Redwood and Rock Counties, Minnesota.
+doubt, the sentence after them says so. It is on eight pages: those of
+Lincoln, Murray, Pipestone, Redwood and Rock Counties, Minnesota, as of March 2026, and of
+Cameron, East Feliciana and St. Helena Parishes, Louisiana, in every month.
 
 The row that holds the counts the source withheld (`withheld_row` in
 `state-notes.yaml`, Massachusetts's Suppressed Counts) adds up withheld
