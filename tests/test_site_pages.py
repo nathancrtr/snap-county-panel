@@ -1312,9 +1312,9 @@ def test_a_phrase_that_holds_in_every_month_is_said_once():
     three = [[derived], [derived], [derived]]
     assert pages.said_once(three, "Missouri's") is None and three == [[derived]] * 3
     # A doubt some rows carry every month is said of the rows: the table prints the state's figures.
-    doubt = f"{pages.flag_phrase('doubtful_value')} (3 of 65 rows)"
+    doubt = pages.doubted_rows(3, {"one": "parish", "many": "parishes"})
     assert pages.said_once([[doubt] for _ in range(4)], "Louisiana's") == (
-        "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them.")
+        "In every month here, the figures for 3 parishes are in doubt: other published figures contradict them.")
     assert pages.said_once([[pages.flag_phrase("doubtful_value")] for _ in range(4)], "Cameron Parish's") == (
         "Each count here is in doubt: other published figures contradict it.")
     # A phrase that is no complement of "is" follows "In every month here," with no colon.
@@ -1491,7 +1491,7 @@ def test_the_row_of_withheld_counts_is_said_as_withheld_counts_and_compared_with
     assert bm["index"] is None and "Across Alabama" not in bm["sentence"] and "receiving SNAP" not in json.dumps(page)
     # Any other row keeps its count of people and its compared view.
     other = site_all()["units/ya/900.json"]["page"]["by_measure"]["persons"]
-    assert other["sentence"].startswith("100 people were in Alabama's Specialty row") and other["index"] is not None
+    assert other["sentence"].startswith("Alabama counted 100 people under Specialty") and other["index"] is not None
 
 
 def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and_said_in_the_notes(monkeypatch):
@@ -1555,6 +1555,7 @@ FILLED_IN = [
     (re.compile(r"^The report prints .+'s row as a copy of its \w+ \d{4} row(?:, with .+)?, and the row is left out$"), "partial_month"),
     (re.compile(r"^No file in the archive has .+'s count for this month$"), "not_reported"),
     (re.compile(r"^No count (?:for .+|from .+ for this month)$"), "not_reported"),
+    (re.compile(r"^The figures? for .+ (?:is|are) in doubt: other published figures contradict (?:it|them)$"), "doubtful_value"),
 ]
 MEASURE_SUFFIX = re.compile(r" \((?:people|households|adults|children)(?:,? (?:and )?(?:people|households|adults|children))*\)$")
 
@@ -2184,9 +2185,9 @@ def test_a_county_whose_people_another_row_holds_is_counted_as_a_row_and_given_n
     built = _build(_left_out(counties=own), ["ya"])
     three = built["units/ya/003.json"]["page"]
     assert three["by_measure"]["persons"]["sentence"].startswith(
-        "250 people were in Alabama's Beta County row in October 2025. This count leaves out 100 people of the county. ")
+        "Alabama counted 250 people under Beta County in October 2025. This count leaves out 100 people of the county. ")
     assert three["by_measure"]["persons"]["headline"]["share"] is None
-    assert three["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP in Alabama's Beta County row, by month"
+    assert three["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP counted by Alabama under Beta County, by month"
     table = built["states/ya.json"]["page"]["by_measure"]
     share = {r["source_unit_id"]: r["share_pct"] for r in table["persons"]["rows"]}
     assert share == {"ya:001": 5.0, "ya:003": None, "ya:900": None}
@@ -2399,9 +2400,9 @@ def test_the_county_page_opens_with_sentences(site):
     # A row that is no place has no share and says what it is.
     off = site["units/ya/900.json"]["page"]
     assert off["label"] == "Not a county; cases with no county" and off["facts"] == []
-    assert off["by_measure"]["persons"]["sentence"].startswith("100 people were in Alabama's Specialty row in October 2025. ")
+    assert off["by_measure"]["persons"]["sentence"].startswith("Alabama counted 100 people under Specialty in October 2025. ")
     assert off["by_measure"]["persons"]["headline"]["share"] is None
-    assert off["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP in Alabama's Specialty row, by month"
+    assert off["by_measure"]["persons"]["chart"]["title"] == "People receiving SNAP counted by Alabama under Specialty, by month"
     # Arkansas's county: 270 / 300 - 1 = -10 from July, and no change from the disaster month.
     s = site["units/yd/001.json"]["page"]["by_measure"]["persons"]["sentence"]
     assert s == ("270 people in Epsilon County received SNAP in October 2025, 9.0 percent of residents. "
@@ -3259,7 +3260,7 @@ def test_every_real_county_a_tribes_or_aesaps_row_leaves_short_says_so(real_site
     assert "Mahnomen County received" not in mahnomen["sentence"] and "White Earth Nation" in mahnomen["sentence"]
     if mahnomen["headline"]["month"] == "2026-03":
         assert "leaves out the 2,192 people" in mahnomen["sentence"]
-        assert "three tribes' rows, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["sentence"]
+        assert "apart, under three tribes, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["sentence"]
     said = Counter()
     for rel, u in real_site.items():
         if rel.startswith("units/"):
@@ -3353,7 +3354,7 @@ def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_do
         # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
         assert "The figure for March 2025 is in doubt too." in lincoln["sentence"] and "in doubt too" not in redwood["sentence"]
     state = real_site["states/la.json"]["page"]["by_measure"]["persons"]
-    assert state["months_note"] == "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them."
+    assert state["months_note"] == "In every month here, the figures for 3 parishes are in doubt: other published figures contradict them."
     # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
     cameron = real_site["units/la/cameron.json"]["page"]["by_measure"]["persons"]
     if cameron["headline"]["month"] == "2026-11":

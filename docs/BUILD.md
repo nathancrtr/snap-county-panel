@@ -48,6 +48,7 @@ for st in al az ca co ct fl ga hi ia il in ks la ma md me mi mn mo ms mt nc nj n
   uv run snap-panel parse $st     # the 35 panel states; tests/test_build_doc.py checks this list
 done
 uv run snap-panel parse popest     # Census county population, for each unit's share
+uv run snap-panel parse fns-county # FNA's county file, set beside each county's count (site data refuses without it)
 uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)
 
 # 2. Reconcile every parsed state against FNA -> data/panel/

@@ -44,7 +44,7 @@ from snap_panel.periods import BAD_END_FLAGS
 from snap_panel.site.dictionary import FLAGS, measure_clause
 from snap_panel.site.words import (
     COMPARED_BEFORE, EVENT_ASIDES, GLOSSARY, corrected_names, glossary_term, EVENT_LABELS, EVENT_SENTENCES, EVENT_TERMS_MANY, EVENT_WORDS, FIRST_RELEASE, FNA_BEFORE, FNA_FULL, SAID_ONCE, FNA_NONE, FNA_NOT_YET, MEASURE_WORDS, SERIES_SAID_ONCE, WordsError, add_months,
-    JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
+    JUMP_OR_DIP, MINUS, check_words, count, date_name, directed, doubted_rows, flag_phrase, glossary, month_list, month_name, number_word, signed_number,
     Whose, signed_pct, word_count, words_list,
 )
 
@@ -1037,6 +1037,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
     n_rows, carriers, gaps, counted, own = _carriers(unit_rows)
     holder = unit_rows.get(notes_yaml.get("withheld_row") or "", {})
     held = {m for m, r in holder.items() if r.value is not None and WITHHELD_FLAG not in r.flags}  # months the row holds them
+    # Whether a row that is no place is ever in doubt: until one is, the doubted rows are the state's counties.
+    doubted_no_place = any("doubtful_value" in r.flags for u in notes_yaml.get("not_places") or {} for r in unit_rows.get(u, {}).values())
     standing: dict[str, str] = {}
     for uid in sorted({u for us in gaps.values() for u in us}):
         run = []
@@ -1093,7 +1095,8 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
             elif phrase is not None and 0 < carriers[m][f] < n_rows[m]:
                 # A jump or dip some rows carry keeps both words: the state's count need not have
                 # gone the way the rows that carry it did (`state_direction`).
-                phrase = f"{phrase} ({carriers[m][f]:,} of {n_rows[m]:,} {rows_word})"
+                phrase = (doubted_rows(carriers[m][f], words if all_places or not doubted_no_place else {"one": "row", "many": "rows"})
+                          if f == "doubtful_value" else f"{phrase} ({carriers[m][f]:,} of {n_rows[m]:,} {rows_word})")
                 # One row's own fact, or how some rows are computed, is no fact about the month's
                 # statewide count. A one-month event or a new series on any row is, since the
                 # state's month is then treated as one.
@@ -1185,11 +1188,6 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
             for p in common:
                 n.remove(p)
         for p in common:
-            s = ROWS_SUFFIX.match(p)
-            if s and s["phrase"] == flag_phrase("doubtful_value"):
-                # The table's figures are the state's, which the doubt is not about: the rows are the subject.
-                out.append(f"{every} the figures in {s['n']} of {whose} {s['total']} {s['rows']} are in doubt: other published figures contradict them.")
-                continue
             if p == flag_phrase("doubtful_value"):
                 out.append(f"{each} here is in doubt: other published figures contradict it.")
                 continue
@@ -2251,14 +2249,14 @@ def doubt_sentence(uid: str, own: dict[str, Row], hm: str, notes: dict) -> str |
     return text
 
 
-def count_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, lead: str | None = None) -> str:
+def count_sentence(*, where: str | None, noun: str, hm: str, value: int, share_pct: float | None, lead: str | None = None) -> str:
     """The first sentence of a row's page, and of its answer in the home page's finder: the
     count, its month and the share of residents where there is one. `lead` as in `opening_sentence`."""
     first = lead or f"{count(value)} {noun} {where} in {month_name(hm)}"
     return first + (f", {share_pct:.1f} percent of residents." if share_pct is not None else ".")
 
 
-def opening_sentence(*, where: str, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
+def opening_sentence(*, where: str | None, noun: str, hm: str, value: int, share_pct: float | None, chs: list[dict],
                      state_name: str, state_chs: list[dict], lead: str | None = None,
                      than: tuple[str, str] = ("more", "fewer"), left_out: str | None = None,
                      doubt: str | None = None, doubted: Collection[str] = ()) -> str:
@@ -2358,10 +2356,10 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     left_out = left_out_of(notes, unit_doc["source_unit_id"], unit_doc["is_place"])
     # A county another row is known to hold people of: its count is said to be its row's.
     row_only = names_other_row(notes, unit_doc["source_unit_id"])
-    if not unit_doc["is_place"]:
-        where, at = f"were in {state_name}'s {unit_doc['name']} row", f"in {state_name}'s {unit_doc['name']} row"
-    elif row_only:
-        where, at = f"were in {state_name}'s {title} row", f"in {state_name}'s {title} row"
+    # A row that is no place, or a county whose people are in another row too: whom the state counts there.
+    under = unit_doc["name"] if not unit_doc["is_place"] else title if row_only else None
+    if under:
+        where, at = None, f"counted by {state_name} under {under}"
     elif words["one"] == "office":
         where, at = f"received SNAP through {title}", f"through {title}"
     else:
@@ -2414,6 +2412,7 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         hm = headline_month(own)
         if hm is None:
             by_measure[measure] = {"headline": None, "sentence": f"{title} has no month with a complete count of {mw['noun']}.",
+                                   "count_sentence": f"{title} has no month with a complete count of {mw['noun']}.", "answer": None,
                                    "chart": None, "index": None, "month_notes": month_notes, "months_note": months_note,
                                    "months_once": months_once}
             continue
@@ -2424,17 +2423,20 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         doubt = doubt_sentence(unit_doc["source_unit_id"], own, hm, notes)
         doubted = {m for m, r in own.items() if "doubtful_value" in r.flags}
         away = left_out_sentence(unit_doc["source_unit_id"], left_out, measure, mw["noun"], hm, unit_docs or {}) if left_out else None
+        lead = (f"{state_name}'s withheld counts of {mw['noun']} summed to {count(value)} in {month_name(hm)}" if withheld
+                else f"{state_name} counted {count(value)} {mw['noun']} under {under} in {month_name(hm)}" if under else None)
+        first = count_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=None if withheld else share, lead=lead)
         if withheld:
             # The row that holds the counts the source withheld (Massachusetts's Suppressed
             # Counts) sums withheld cells, not people, so its page says withheld counts, and it
             # is compared with no one: the state's changes and the compared view are of people.
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=None, chs=chs,
                                         state_name=state_name, state_chs=[], than=("higher", "lower"), doubt=doubt, doubted=doubted,
-                                        lead=f"{state_name}'s withheld counts of {mw['noun']} summed to {count(value)} in {month_name(hm)}")
+                                        lead=lead)
         else:
             sentence = opening_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share, chs=chs,
                                         state_name=state_name, state_chs=s_chs, doubt=doubt, doubted=doubted,
-                                        left_out=away)
+                                        left_out=away, lead=lead)
         drawn = sorted(m for m, r in own.items() if r.usable and r.value is not None)
         start, end = drawn[0], drawn[-1]
         rules = chart_rules(sorted(m for m, r in own.items() if "series_break" in r.flags))
@@ -2448,8 +2450,9 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
                                    if share is not None else None),
                          "state_changes": s_chs},
             "sentence": sentence,
+            "count_sentence": first,
             # What the home page's finder says of the row (site/finder.py): a row that is no place is not in it.
-            "answer": ({"text": count_sentence(where=where, noun=mw["noun"], hm=hm, value=value, share_pct=share),
+            "answer": ({"text": first,
                         "doubt": doubt, "left_out": away, "row_only": row_only} if unit_doc["is_place"] else None),
             "chart": {"title": chart_title, "start": start, "end": end, "since_2023": start < SINCE,
                       "rules": [r for r in rules if start <= r["month"] <= end],
