@@ -3868,6 +3868,8 @@ def test_every_page_has_a_title_and_a_description_of_its_own(real_build):
     assert title["state/la/index.html"] == "SNAP recipients in Louisiana by parish"
     # A row that is no place has no one in it.
     assert title["unit/al/aesap/index.html"] == "AESAP, Alabama: SNAP recipients"
+    # Months a source does not hold are not passed over in silence.
+    assert "Counts for 18 of the 43 months since April 2023, each with" in said["unit/vt/50007/index.html"]
     # A state's opens on how many places, whatever else its line under the name goes on to say.
     states = [v for k, v in said.items() if re.fullmatch(r"state/[a-z]{2}/index\.html", k)]
     assert len(states) >= 34 and all(re.search(r"\. Monthly counts for \d+ [^,]+, each with the state file it was read from\.$", v) for v in states)

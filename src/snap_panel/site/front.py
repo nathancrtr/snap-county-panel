@@ -474,8 +474,14 @@ def _linked_figures(c: dict) -> str:
 
 
 def state_description(s: dict) -> str:
-    """The count, its month and the state, and the places the page has counts for."""
-    return f"{s['page']['screen']['text']} Monthly counts for {s['page']['subtitle'].split(',')[0]}, each with the state file it was read from."
+    """The count, its month and the state, and the places the page has counts for: the subtitle's
+    opening, up to the clause on whom else the state counts or where the counts come from. A
+    subtitle that opens another way stops the build, so a list of places is never cut short."""
+    places = re.match(r"(\d[^,]*), (?:from|plus|each|the|which) ", s["page"]["subtitle"] or "")
+    if not places:
+        raise FrontPageError(f"[{s['source_id']}] the subtitle does not open with how many places there are, then a clause "
+                             f"state_description knows: {s['page']['subtitle']!r}")
+    return f"{s['page']['screen']['text']} Monthly counts for {places[1]}, each with the state file it was read from."
 
 
 # --- a county or office ---------------------------------------------------------------------
@@ -634,11 +640,15 @@ def unit_main(u: dict, s: dict, manifest: dict) -> str:
 
 
 def unit_description(u: dict) -> str:
-    """The count, its month and the place, and for a place the first month it has one."""
+    """The count, its month and the place, and for a place the first month it has one, with how
+    many months it has where some since then are missing (as the state's page says it)."""
     page = u["page"]
-    first = min((r["month"] for r in u["months"] if r["measure"] == page["opens_on"] and r["value"] is not None), default=None)
-    more = f" Monthly counts since {fmt_month(first)}, each with the state file it was read from." if u["is_place"] and first else ""
-    return page["screen"]["text"] + more
+    held = sorted({r["month"] for r in u["months"] if r["measure"] == page["opens_on"] and r["value"] is not None})
+    if not u["is_place"] or not held:
+        return page["screen"]["text"]
+    span = _index(held[-1]) - _index(held[0]) + 1
+    counts = "Monthly counts" if len(held) == span else f"Counts for {len(held)} of the {span} months"
+    return f"{page['screen']['text']} {counts} since {fmt_month(held[0])}, each with the state file it was read from."
 
 
 # --- applications and closures ------------------------------------------------------------

@@ -700,6 +700,27 @@ def _months_back(n, end=(2026, 10)):
     return out
 
 
+def test_a_units_description_says_its_first_month_and_how_many_it_has_where_some_are_missing():
+    row = lambda month, value, measure="persons": {"month": month, "measure": measure, "value": value}  # noqa: E731
+    says = lambda months, **over: front.unit_description({**HAMILTON, "months": months, **over}).split("residents.")[1].strip()  # noqa: E731
+    # A month with no count, or with a count of households alone, is not the first with a count of people.
+    before = [row("2026-07", None), row("2026-07", 41_000, "households"), row("2026-08", None)]
+    whole = [*before, row("2026-09", 1), row("2026-10", 2)]
+    assert says(whole) == "Monthly counts since September 2026, each with the state file it was read from."
+    # A gap: the count of months is said, and nothing claims an unbroken series.
+    gap = [row("2025-11", 1), row("2025-12", None), row("2026-02", 0), row("2026-03", 3)]
+    assert says(gap) == "Counts for 3 of the 5 months since November 2025, each with the state file it was read from."
+    assert says(whole, is_place=False) == "" and says(before) == ""
+
+
+def test_a_states_description_never_cuts_a_list_of_places_short():
+    says = lambda subtitle: front.state_description({**STATE, "page": {**STATE["page"], "subtitle": subtitle}})  # noqa: E731
+    assert says("72 counties and eight tribes, plus others, from the agency.").endswith("Monthly counts for 72 counties and eight tribes, each with the state file it was read from.")
+    for bad in ("55 counties, two tribes, and one city, from the agency.", "The agency's 55 counties, from its report.", None):
+        with pytest.raises(front.FrontPageError, match=r"\[oh\] the subtitle"):
+            says(bad)
+
+
 def test_a_units_page_prints_every_month_not_the_scripts_first_24():
     # The drawn table shows 24 months and a button for the rest; the copy holds every one.
     months = _months_back(30)
