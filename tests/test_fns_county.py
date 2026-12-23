@@ -6,8 +6,11 @@ from pathlib import Path
 import openpyxl
 import pytest
 
+from snap_panel.crosswalk.counties import load_counties
 from snap_panel.parse.fns_county_biannual import (
     MEASURES,
+    NOT_THAT_COUNTY,
+    RECODED_COUNTIES,
     RELABELED_ROWS,
     ParseError,
     census_county_fips,
@@ -108,12 +111,57 @@ def test_code_decoding(jul2025):
     assert (autauga.state_fips, autauga.county_fips, autauga.fns_name) == ("01", "01001", "AL EBT AUTAUGA CO FS OFF")
     assert autauga.flags == ()
     # Delaware's codes are not FIPS; tests/test_fns_county_delaware.py reads them.
-    # Dade's code still carries the pre-1997 FIPS 12025; Census 2020 has Miami-Dade as 12086.
-    dade = _one(jul2025, "1202501", "persons")
-    assert dade.county_fips is None and "unmatched_county" in dade.flags
     # Guam's code starts 14, its row says GU; the state is FIPS 66.
     guam = _one(jul2025, "1400002", "persons")
     assert guam.state_fips == "66" and guam.county_fips is None and guam.flags == ()
+
+
+@pytest.mark.parametrize("code, name, fips, persons", [
+    # Read by eye from "JUL 2025.xlsx", sheet Page. Each code's county part is not the county's FIPS code.
+    ("1202501", "FL EBT DADE CO DFS", "12086", 532265),  # Miami-Dade
+    ("4611301", "SD EBT SHANNON CO FS CSHR", "46102", 5838),  # Oglala Lakota
+    ("0812701", "CO EBT ADAMS CO DSS", "08001", 67692),
+    ("0812901", "CO EBT ARAPAHO CO. DSS", "08005", 68165),
+    ("0813101", "CO EBT BROOMFIELD", "08014", 3586),
+    ("1310001", "GA EBT ECHOLS", "13101", 869),
+])
+def test_a_code_that_is_not_the_countys_fips_reads_as_its_county(jul2025, code, name, fips, persons):
+    row = _one(jul2025, code, "persons")
+    assert (row.fns_name, row.county_fips, row.value, row.flags) == (name, fips, persons, ())
+
+
+def test_virginias_recoded_rows(jan2017):
+    # "Jan 2017.xls": "5101312 VA EBT Alleghany" 2219 persons, which FIPS would put on Arlington (51013), beside
+    # "5101308 VA EBT ARLINGTON CO DPW" 7294; and Bedford City, with nobody left on it.
+    assert (_one(jan2017, "5101312", "persons").county_fips, _one(jan2017, "5101312", "persons").value) == ("51005", 2219)
+    assert (_one(jan2017, "5101308", "persons").county_fips, _one(jan2017, "5101308", "persons").value) == ("51013", 7294)
+    assert _one(jan2017, "5151501", "persons").county_fips == "51019"
+
+
+@pytest.mark.parametrize("code, label, persons, on", [
+    # A row that carries a county's code and is not that county (`on`), read by eye from "JUL 2025.xlsx".
+    ("0211005", "AK EBT ALASKA", 67168, "02110"),
+    ("2714701", "MN EBT MN Prairie County Alliance", 5968, "27147"),
+    ("0100999", "AL EBT AESAP - Alabama Dept. of HR", 0, "01009"),
+    ("2703501", "MN SSI DIR DODGE CO SOCIAL SRVS", 0, "27035"),
+    ("1703101", "IL EBT MED FIELD OPS - NORTH", 954, "17031"),
+    ("1716709", "IL EBT Central Office 238", 92, "17167"),
+    ("1720103", "IL EBT Stroger", 13, "17201"),
+])
+def test_a_row_that_is_not_the_county_its_code_names_is_unmatched(jul2025, code, label, persons, on):
+    row = _one(jul2025, code, "persons", label)
+    assert (row.county_fips, row.value, row.flags) == (None, persons, ("unmatched_county",))
+    assert label not in {r.fns_name for r in jul2025 if r.county_fips == on}
+
+
+def test_a_shared_code_keeps_its_county_where_it_prints_the_countys_name(jan2017):
+    # 1703101 was a Cook County office in 2017 and is a medical unit since 2018.
+    assert _one(jan2017, "1703101", "persons").county_fips == "17031"
+
+
+def test_the_corrected_codes_are_counties_and_each_is_used(counties):
+    assert {fips for _, fips in RECODED_COUNTIES.values()} <= counties
+    assert not set(RECODED_COUNTIES) & set(NOT_THAT_COUNTY)
 
 
 def test_statewide_row(jul2025):
@@ -166,7 +214,7 @@ def test_relabeled_rows_null_with_source_defect(jul2025):
             row = _one(jul2025, code, measure)
             assert row.value is None and "source_defect" in row.flags, row
     la_paz = _one(jul2025, "0402901", "persons")
-    assert la_paz.flags == ("source_defect", "unmatched_county")
+    assert (la_paz.county_fips, la_paz.flags) == ("04012", ("source_defect",))
     assert _one(jul2025, "0401301", "persons").county_fips == "04013"
     # Apache, Cochise, Coconino and Gila print their own: 21086, 20918, 16049, 10023.
     assert [_one(jul2025, c, "persons").value for c in ("0400101", "0400301", "0400501", "0400701")] == [21086, 20918, 16049, 10023]
@@ -265,6 +313,35 @@ def test_archive_members_from_2015():
     assert members[0] == ("Jan 2015.xls", "2015-01")
     assert members[-1] == ("JUL 2025.xlsx", "2025-07")
     assert ("Jan 2021.xls", "2021-01") in members and ("Jan 2020.xlsx", "2020-01") in members
+
+
+# Rows that print their own county's name in a way the first letters do not match.
+SPELLED_OTHERWISE = {
+    "0105501": "Etowah", "0512301": "St. Francis", "0607105": "San Bernardino", "0805101": "Gunnison", "1100161": "District of Columbia",
+    "1203901": "Gadsden", "1205301": "Hernando", "1702901": "Coles, with others", "2404301": "Washington", "2609701": "Mackinac",
+    "2702501": "Chisago", "3501301": "Doña Ana", "3803301": "Golden Valley, with Billings", "4604101": "Dewey", "5115702": "Rappahannock",
+    "5181002": "Virginia Beach", "5408501": "Ritchie", "5409101": "Taylor", "5500701": "Bayfield",
+}
+
+
+def test_every_row_on_a_county_prints_that_countys_name(counties):
+    """In every archived file: a code that lands on a county of another name is a wrong county, for
+    RECODED_COUNTIES or NOT_THAT_COUNTY, or a spelling to add above once a person has looked."""
+    letters = lambda s: "".join(c for c in s.lower() if c.isalpha())
+    names = {c.county_fips: letters(c.name.removesuffix(" County")) for c in load_counties(COUNTY_CODES)}
+    wrong, used = set(), set()
+    for _, _, data in iter_members(ARCHIVE):
+        for r in parse_workbook(data, vintage="2026-10-02", raw_sha256="", county_fips=counties):
+            used.add((r.fns_code, r.fns_name))
+            if r.county_fips is None or r.fns_code in RECODED_COUNTIES or r.fns_code in SPELLED_OTHERWISE:
+                continue
+            # Louisiana's file writes "SAINT" where the Census writes "St."
+            if names[r.county_fips][:5] not in letters(r.fns_name.replace("SAINT ", "ST ")):
+                wrong.add((r.fns_code, r.fns_name, names[r.county_fips]))
+    assert not wrong
+    # Every entry of the two tables is a row of some file, word for word.
+    assert {(code, name) for code, (name, _) in RECODED_COUNTIES.items()} <= used
+    assert {(code, name) for code, ns in NOT_THAT_COUNTY.items() for name in ns} <= used
 
 
 def test_dataframe_schema(jul2025):

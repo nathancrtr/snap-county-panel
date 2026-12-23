@@ -16,15 +16,19 @@ has one populated sheet ("Sheet1" or "Page"):
 
 The 7-digit code is state (2) + county (3) + project-area suffix (2). County
 000 is a statewide row (New York, Massachusetts, ...). Some codes have a county
-part that is not a Census county: tribal areas, FNA-only numbers, and FIPS
-codes since retired (Dade 12025, Shannon 46113, Bedford city 51515). Those get
-county_fips None and the flag "unmatched_county". Delaware's county parts are
-not FIPS: FNA numbers its three counties 1 to 3 in alphabetical order, so
-RECODED_COUNTIES gives each its Census code. A row of those codes printing
-another name raises, and so does any other Delaware code, rather than be read
-as FIPS. Any other code that matches a Census county is taken at
-face value, though a few are not that county; see the fns_county_biannual
-notes in docs/snap_county_data_inventory.csv.
+part that is not a Census county: tribal areas and FNA-only numbers. Those get
+county_fips None and the flag "unmatched_county".
+
+Some codes name a county by a number that is not its FIPS code: a code FIPS has
+retired (Dade 12025), a number of FNA's own (Colorado's Adams 127), or, in
+Delaware, 1 to 3 in alphabetical order. RECODED_COUNTIES gives each its Census
+code. A row of those codes printing another name raises, and so does any other
+Delaware code, rather than be read as FIPS. Other rows carry a real county's
+code and are not that county: Alaska's one statewide row, a caseload the
+state counts apart, an office of several counties, and Illinois's administrative
+units. NOT_THAT_COUNTY names them, and they are unmatched. Any other code that
+matches a Census county is taken at face value; tests/test_fns_county.py checks
+that each prints that county's name, in every archived file.
 
 One code can carry several rows that differ only in name (Utah's EBT and SSI
 lines share 4992509), so a row is keyed by (fns_code, fns_name). Several
@@ -93,16 +97,58 @@ POSTAL_FIPS = {
 # reserved for them, rather than today's 66 and 78.
 FNS_STATE_CODES = {"14": "66", "52": "78"}
 # Codes whose county part is not the county's FIPS code: code -> (the name printed beside it,
-# the Census county). FNA numbers Delaware's counties 1, 2, 3 (Kent, New Castle, Sussex), where
-# FIPS numbers them 001, 003, 005; read as FIPS, Sussex's rows would land on New Castle's code
-# and New Castle's on none. Every file from January 2015 prints these three names, and no
-# other Delaware code; another stops the parse (RECODED_STATES).
+# the Census county). Read as FIPS they would match no county, or another: Delaware's Sussex
+# would land on New Castle, and Virginia's Alleghany lands on Arlington. Each prints the one name
+# in every file from January 2015 that has it.
 RECODED_COUNTIES: dict[str, tuple[str, str]] = {
+    "0402901": ("AZ EBT LA PAZ CO DES", "04012"),
+    "0812701": ("CO EBT ADAMS CO DSS", "08001"),
+    "0812901": ("CO EBT ARAPAHO CO. DSS", "08005"),
+    "0813101": ("CO EBT BROOMFIELD", "08014"),
+    # FNA numbers Delaware's counties 1, 2, 3 (Kent, New Castle, Sussex), where FIPS numbers
+    # them 001, 003, 005. Another Delaware code stops the parse (RECODED_STATES).
     "1000112": ("DE EBT KENT", "10001"),
     "1000235": ("DE EBT NEW CASTLE", "10003"),
     "1000316": ("DE EBT SUSSEX CO.", "10005"),
+    "1202501": ("FL EBT DADE CO DFS", "12086"),  # FIPS 12025 until Dade became Miami-Dade in 1997
+    "1310001": ("GA EBT ECHOLS", "13101"),
+    "4611301": ("SD EBT SHANNON CO FS CSHR", "46102"),  # FIPS 46113 until Shannon became Oglala Lakota in 2015
+    "5101312": ("VA EBT Alleghany", "51005"),
+    "5151501": ("VA EBT Bedford City", "51019"),  # a city until it rejoined Bedford County in 2013
 }
-RECODED_STATES = frozenset(code[:2] for code in RECODED_COUNTIES)
+RECODED_STATES = frozenset({"10"})
+
+# Rows whose code is a Census county's and whose counts are not that county's: code -> the
+# names it prints. A row of the same code printing another name keeps its county (Illinois's
+# 1703101 was a Cook County office until 2017, and prints a medical unit since).
+NOT_THAT_COUNTY: dict[str, frozenset[str]] = {
+    "0100999": frozenset({"AL EBT AESAP - Alabama Dept. of HR"}),  # the elderly project, on Blount
+    "0211005": frozenset({"AK EBT ALASKA"}),  # the whole state, on Juneau
+    # Dodge, Steele and Waseca Counties together, on Steele.
+    "2714701": frozenset({"MN EBT MN Prairie County Alliance", "MN GRH MN Prairie County Alliance", "MN SSI MN Prairie County Alliance"}),
+    "2703501": frozenset({"MN SSI DIR DODGE CO SOCIAL SRVS"}),  # on Crow Wing
+    # Illinois's administrative units, on Cook, Macon, Madison, Sangamon, Union and Winnebago.
+    "1703100": frozenset({"IL EBT ILLINOIS"}),
+    "1703101": frozenset({"IL EBT MED FIELD OPS - NORTH"}),
+    "1703134": frozenset({"IL EBT TPSCKCENTRAL"}),
+    "1703135": frozenset({"IL EBT MID SOUTH"}),
+    "1703137": frozenset({"IL EBT MED FIELD OPS - CENTRAL"}),
+    "1703138": frozenset({"IL EBT ALL KIDS"}),
+    "1711502": frozenset({"IL EBT Medical Field Operations Downstate"}),
+    "1711904": frozenset({"IL EBT DHS Alton SPC"}),
+    "1711905": frozenset({"IL EBT DHS Alton Call Center"}),
+    "1711906": frozenset({"IL EBT DHS Granite City SPC LTC"}),
+    "1716704": frozenset({"IL EBT IHFS HBWD"}),
+    "1716705": frozenset({"IL EBT Central Office LOTS"}),
+    "1716706": frozenset({"IL EBT Medical Field Operations AHS"}),
+    "1716707": frozenset({"IL EBT IHFS Bureau of All Kids"}),
+    "1716708": frozenset({"IL EBT IHFS BCC"}),
+    "1716709": frozenset({"IL EBT Central Office 238"}),
+    "1718102": frozenset({"IL EBT DHS Anna SPC"}),
+    "1720102": frozenset({"IL EBT Broadway Central", "IL EBT ABE CALL CENTER"}),
+    "1720103": frozenset({"IL EBT Stroger"}),
+    "1720104": frozenset({"IL EBT Hunter", "IL EBT MMU"}),
+}
 
 
 # Rows that print another project area's whole row, by month and code: (persons as printed,
@@ -324,6 +370,8 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             raise ParseError(f"{sheet} row {i}: {fns_code} {fns_name!r} is not in RECODED_COUNTIES, and its county part is not FIPS")
         elif co == "000":
             fips = None
+        elif fns_name in NOT_THAT_COUNTY.get(fns_code, ()):
+            fips, geo_flags = None, ("unmatched_county",)
         elif state_fips + co in county_fips:
             fips = state_fips + co
         else:
