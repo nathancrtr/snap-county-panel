@@ -1873,6 +1873,9 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str], fetches: list[dic
     return {
         "title": title,
         "link": f"{title} ({n} chart{'s' if n != 1 else ''})",
+        # The state page's section on them, which names each chart and links to it.
+        "heading": FLOWS_TITLE[st],
+        "about": f"{number_word(n).capitalize()} chart{'s' if n != 1 else ''} for {name} as a whole, on a page of {'their' if n != 1 else 'its'} own.",
         "intro": (f"{'These charts are' if n != 1 else 'This chart is'} for {name} as a whole, as the state counts "
                   f"{'them' if n != 1 else 'it'}. {FNA_FULL} publishes {'none of these series' if n != 1 else 'no such series'} monthly by state, "
                   f"so {'no chart has an' if n != 1 else 'the chart has no'} FNA line."),
@@ -2472,7 +2475,8 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
         "national": {"month": hm, "measure": "persons", "value": path[hm].value, "strong": [count(path[hm].value)], "text": " ".join(said),
                      "files": sorted({i for j in national["jurisdictions"] for i in of.get((j["state_fips"], hm), [])})},
         "map": {"label": f"Map of the United States showing the counties, regions, and offices with monthly SNAP counts in {n_states} states. "
-                         "Arrow keys move between the states, and Enter shows a state's count.",
+                         "Arrow keys move between the states, and Enter opens a state's page, or shows the count of a state with none.",
+                "hint": "Choose a blue state to open its page and see its counties.",
                 "key": [{"kind": "counts", "text": "Monthly counts for each county, region, or office"},
                         *([{"kind": "download", "text": "Households only, in the download"}] if no_page else []),
                         {"kind": "none", "text": "State total only"}]},

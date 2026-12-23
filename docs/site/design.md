@@ -45,7 +45,9 @@ steps from it to the site; and *Get the data*.
 
 - The map shows coverage in one blue and nothing else. It is not shaded by a share, a count, a change or
   a start year, because a shade is read as a level whatever the key says.
-- The states can be chosen. The counties' borders are a picture, since almost none is large enough to hit
+- Choosing a blue state opens its page, as choosing a county on a state's map does. A state with no page
+  is answered in place. Over a state, the map says what the finder answers for it. A line under the map
+  says that a state can be chosen. The counties' borders are a picture, since almost none is large enough to hit
   at that size.
 - The page opens on an example answer, labeled as one. A phone leaves it out, so that the box and the
   map share the first screen.
@@ -54,8 +56,9 @@ steps from it to the site; and *Get the data*.
 
 ### The finder
 
-A place typed or chosen is answered on the home page: its count and month, at most one qualification,
-the source and the day its file was archived, and a link to its page. `site/finder.py` writes what it
+A place typed is answered on the home page: its count and month, at most one qualification,
+the source and the day its file was archived, and a button to its page, right under
+the count, that names the page it opens. `site/finder.py` writes what it
 says.
 
 - The count's sentence is the one on the place's own page, so the two cannot differ.

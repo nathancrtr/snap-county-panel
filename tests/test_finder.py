@@ -261,6 +261,24 @@ def test_the_index_has_what_the_page_opens_on_and_offers(built):
     assert (ix["postal"]["01"], ix["postal"]["11"], ix["postal"]["37"]) == ("AL", "DC", "NC") and set(ix["postal"]) == set(ix["states"])
 
 
+def test_the_map_says_what_the_finder_answers_and_opens_the_page_a_state_has(built):
+    ix = built["finder/index.json"]
+    assert set(ix["map"]) == set(ix["states"])
+    for f, m in ix["map"].items():
+        a = built[f"finder/{f}.json"]["answers"]["state"]
+        assert m == {"text": f"{a['text']} {a['note']}", "href": a["href"]}, f
+    # A state with counts below it has a page. One in the download alone, or with a total, has none.
+    assert ix["map"]["01"]["href"] == "/state/ya/" and ix["map"]["13"]["href"] is ix["map"]["53"]["href"] is None
+
+
+def test_the_button_names_the_page_it_opens(built):
+    answers = built["finder/01.json"]["answers"]
+    assert answers["ya:001"]["link"] == "Open Alpha County's page" and answers["state"]["link"].startswith("See Alabama's ")
+    for rel, d in built.items():
+        for a in d["answers"].values() if rel.startswith("finder/") and rel != "finder/index.json" else ():
+            assert (a["link"] is None) == (a["href"] is None), (rel, a["name"])
+
+
 def test_the_home_table_has_each_states_runs_of_months(built):
     rows = {r["state_fips"]: r for r in built["national.json"]["home"]["states"]}
     assert rows["04"]["coverage"] == [{"from": "2024-09", "to": "2025-10", "whole": True}]

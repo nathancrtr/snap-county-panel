@@ -378,6 +378,7 @@ def state_main(s: dict, manifest: dict) -> str:
     x, first = page["screen"], page["by_measure"][page["opens_on"]]
     hm = first["headline"]["month"]
     small = lambda t: f'<p class="small-print">{_e(t)}</p>' if t else ""  # noqa: E731
+    flows, flows_href = s.get("flows"), f'{state_path(s["source_id"])}flows/'
 
     def linked(f: dict, text: str) -> str:
         href = archive_href(f["path"], manifest) if f["path"] else None
@@ -387,7 +388,8 @@ def state_main(s: dict, manifest: dict) -> str:
               '<a href="#checked">How it was checked</a>.']
     out = ['<div class="state-first"><div class="state-said">', crumbs(("/?chart=states", "All states"), s["name"]), f"<h1>{_e(s['name'])}</h1>",
            _said(x, "count-line"), _said(x["changes"], "change-line"), small(x["why_july"]), small(x["no_change"]),
-           f'<p class="small-print source">{" ".join(p for p in source if p)}</p>', "</div>"]
+           f'<p class="small-print source">{" ".join(p for p in source if p)}</p>',
+           f'<p class="also"><a href="{_e(flows_href)}">{_e(flows["link"])}</a></p>' if flows else "", "</div>"]
 
     info = {r["source_unit_id"]: r for r in page["rows"]}
     table, apart = x["table"], x["table"]["apart"]
@@ -413,8 +415,9 @@ def state_main(s: dict, manifest: dict) -> str:
     out += [small(table["note"]), "</section></div>"]
     if first["break_sentence"]:
         out.append(f'<p class="chart-note">{_e(first["break_sentence"])}</p>')
-    if s.get("flows"):
-        out.append(f'<p class="chart-note"><a href="{_e(state_path(s["source_id"]))}flows/">{_e(s["flows"]["link"])}</a></p>')
+    if flows:
+        out.append(f'<section class="sec" id="flows"><h2>{_e(flows["heading"])}</h2><p>{_e(flows["about"])}</p><ul class="chart-list">'
+                   + "".join(f'<li><a href="{_e(flows_href)}#{_e(p["id"])}">{_e(p["title"])}</a></li>' for p in flows["panels"]) + "</ul></section>")
 
     once, with_fna = first["files_once"], any(m["fns_value"] is not None for m in first["months"])
     their = {m["month"]: m["state_value"] for m in also["months"]} if also else {}

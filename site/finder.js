@@ -56,7 +56,7 @@ export function answersOf(file, ids, lead) {
 }
 
 /** What an answer prints, in order: "For example" over the page's own example, the lead, then each
- * place's name, words, source and link, then what they share. */
+ * place's name, words, the button to its page and its source, then what they share. */
 export function partsOf(file, ids, lead, isExample = false) {
   const a = answersOf(file, ids, lead);
   const source = (x) => (x?.source ? { part: "source", source: x.source, archived: x.archived, path: x.path } : null);
@@ -66,8 +66,8 @@ export function partsOf(file, ids, lead, isExample = false) {
     ...a.answers.flatMap((x) => [
       { part: "name", text: x.id === "state" ? x.name : `${x.name}, ${file.name}` },
       { part: "text", text: x.text, strong: x.strong, note: x.note },
-      source(x),
-      x.href ? { part: "more", href: x.href, text: x.id === "state" ? "Every month, and each county or office" : "Every month, and changes over time" } : null]),
+      x.href ? { part: "more", href: x.href, text: x.link } : null,
+      source(x)]),
     a.note ? { part: "text", text: a.note } : null,
     source(a.source),
   ].filter(Boolean);

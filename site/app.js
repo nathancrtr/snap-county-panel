@@ -251,8 +251,9 @@ function placeBox(input, list, { index, onPick }) {
   return { close, draw };
 }
 
-/** The home page's finder and map, which answer in place: a name typed or a state chosen prints
- * its answer (finder/<state>.json) under the box and marks it on the map. The answer is kept in
+/** The home page's finder and map. A name typed prints its answer (finder/<state>.json) under the
+ * box and marks it on the map. A state chosen on the map opens its page, and one with no page
+ * answers in place, as a name does. The answer is kept in
  * `ui.picked`, so coming back to the page finds it. */
 function placeFinder(ui, { home, index, example }) {
   const input = h("input", { id: "find", type: "text", autocomplete: "off", spellcheck: "false", role: "combobox",
@@ -273,7 +274,7 @@ function placeFinder(ui, { home, index, example }) {
     text: (x) => h("p", { class: "place-text" }, boldFigures(x.text, x.strong ?? []), x.note ? ` ${x.note}` : null),
     source: (x) => h("p", { class: "place-source" }, x.source, x.archived
       ? [" ", x.path ? h("a", { href: archived(x.path) }, x.archived.replace(/\.$/, "")) : x.archived, x.path ? "." : null] : null),
-    more: (x) => h("p", { class: "place-more" }, h("a", { href: x.href }, x.text)),
+    more: (x) => h("p", { class: "place-more" }, h("a", { class: "button", href: x.href }, x.text)),
   };
   const show = (file, [, fips, ids, lead], isExample) => {
     answer.classList.toggle("example", isExample);
@@ -311,14 +312,15 @@ function placeFinder(ui, { home, index, example }) {
   const kinds = new Map(home.table.rows.map((r) => [r.state_fips, r.source_id ? "counts" : "download"]));
   load("geo/us.json").then((geo) => {
     map = usMap({ geo, label: home.map.label, kindOf: (f) => kinds.get(f) ?? "none", nameOf: (f) => index.states[f],
-      onPick: (f) => choose([index.states[f], f, ["state"], null]) });
+      tipOf: (f) => index.map[f].text,
+      onPick: (f) => (index.map[f].href ? navigate(index.map[f].href) : choose([index.states[f], f, ["state"], null])) });
     room.replaceChildren(map);
     if (marked) map.mark(...marked);
   }).catch((e) => { console.warn(e); room.closest("figure")?.remove(); tries.querySelector(".tries-map").remove(); });
   return {
     box: h("div", { class: "find", role: "search" }, h("label", { for: "find" }, "Find a county, city, or state"), input, list),
     tries, answer,
-    figure: h("figure", { class: "us", id: "map" }, room,
+    figure: h("figure", { class: "us", id: "map" }, room, h("p", { class: "map-hint" }, home.map.hint),
       h("figcaption", { class: "keyline" }, home.map.key.map((k) => h("span", {}, h("i", { class: `swatch ${k.kind}` }), k.text)))),
   };
 }
@@ -589,7 +591,8 @@ function buildState(ctx, { s, geo, manifest }, main) {
         h("h1", {}, s.name),
         said(x, "count-line"), said(x.changes, "change-line"), small(x.why_july), small(x.no_change),
         h("p", { class: "small-print source" }, x.source, " ", x.archived ? [x.archived.path ? file(x.archived, x.archived.text) : x.archived.text, ". "] : null,
-          h("a", { href: `${ctx.path}/?chart=checked`, onclick: (e) => { e.preventDefault(); jumpTo("checked"); } }, "How it was checked"), ".")),
+          h("a", { href: `${ctx.path}/?chart=checked`, onclick: (e) => { e.preventDefault(); jumpTo("checked"); } }, "How it was checked"), "."),
+        s.flows ? h("p", { class: "also" }, h("a", { href: `/state/${st}/flows/` }, s.flows.link)) : null),
       figure, section),
     h("section", { class: "sec", id: "chart" },
       secHead(h("h2", {}, `Month by month since ${since}`),
@@ -597,8 +600,9 @@ function buildState(ctx, { s, geo, manifest }, main) {
       h("p", { class: "chart-title" }, `${spec.title}.`), clause ? h("p", { class: "chart-note" }, clause) : null,
       drawn(h("div", { class: "chart" }), (slot) => slot.replaceChildren(lineChart(spec, { width: widthOf(slot), height: 300, band: page.band, range: ui.range }))),
       withFna ? key([...lines].reverse().map((l) => ({ color: l.color, label: l.label, weight: l.weight }))) : null,
-      chartNotes ? h("p", { class: "chart-note" }, chartNotes) : null,
-      s.flows ? h("p", { class: "chart-note" }, h("a", { href: `/state/${st}/flows/` }, s.flows.link)) : null),
+      chartNotes ? h("p", { class: "chart-note" }, chartNotes) : null),
+    s.flows ? h("section", { class: "sec", id: "flows" }, h("h2", {}, s.flows.heading), h("p", {}, s.flows.about),
+      h("ul", { class: "chart-list" }, s.flows.panels.map((p) => h("li", {}, h("a", { href: `/state/${st}/flows/?chart=${p.id}` }, p.title))))) : null,
     months,
     h("section", { class: "sec", id: "checked" }, h("h2", {}, "How these counts were checked"),
       said(check.sentence), said(check.short), check.statewide ? h("p", {}, check.statewide) : null,

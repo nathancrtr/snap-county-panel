@@ -62,15 +62,15 @@ def test_what_two_answers_share_is_said_once_after_them():
 
 def test_an_answer_prints_its_lead_its_qualification_its_source_and_its_link():
     wayne = {"name": "Wayne County", "text": "9 people.", "strong": ["9"], "note": None, "source": "From a book.", "archived": "Archived May 1, 2026.", "path": "p",
-             "href": "/unit/mi/1/"}
+             "href": "/unit/mi/1/", "link": "Open Wayne County's page"}
     file = {"name": "Michigan", "leads": ["Detroit is in Wayne County, Michigan."],
             "answers": {"w": wayne, "m": {**wayne, "name": "M", "note": "In doubt."}, "state": {**wayne, "name": "Michigan", "href": None, "source": None}}}
     parts = lambda ids, lead, ex="false": js(f"f.partsOf({json.dumps(file)}, {json.dumps(ids)}, {json.dumps(lead)}, {ex})")  # noqa: E731
     source = {"part": "source", "source": "From a book.", "archived": "Archived May 1, 2026.", "path": "p"}
     assert parts(["w"], 0) == [
         {"part": "lead", "text": "Detroit is in Wayne County, Michigan."}, {"part": "name", "text": "Wayne County, Michigan"},
-        {"part": "text", "text": "9 people.", "strong": ["9"], "note": None}, source,
-        {"part": "more", "href": "/unit/mi/1/", "text": "Every month, and changes over time"}]
+        {"part": "text", "text": "9 people.", "strong": ["9"], "note": None},
+        {"part": "more", "href": "/unit/mi/1/", "text": "Open Wayne County's page"}, source]
     assert parts(["m"], None, "true")[0] == {"part": "lead", "text": "For example"} and parts(["m"], None)[1]["note"] == "In doubt."
     # A state is named alone, and one with no page has no link.
     assert [p["part"] for p in parts(["state"], None)] == ["name", "text"] and parts(["state"], None)[0]["text"] == "Michigan"

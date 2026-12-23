@@ -254,7 +254,10 @@ details.files li { margin: 1px 0; }
 .place-text { font-size: 1.16rem; line-height: 1.45; margin: 0 0 0.5em; }
 .place-text b, .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .place-source { font-size: 0.88rem; color: var(--muted); margin: 0 0 0.5em; }
-.place-more { margin: 0 0 1.1em; }
+.place-more { margin: 0.9em 0 0.8em; }
+.button { display: inline-block; padding: 8px 16px; border: 1px solid var(--fg); border-radius: 3px; background: var(--fg); color: var(--bg); font-weight: 600; line-height: 1.35; text-decoration: none; }
+.button:hover { background: var(--bg); color: var(--fg); }
+.map-hint { margin: 10px 0 0; }
 /* The map: one blue for every place counted, whatever its count. */
 .us { margin: 0; }
 html[data-js] .map-room { aspect-ratio: 945 / 618; }
@@ -288,6 +291,9 @@ html[data-js] .map-room { aspect-ratio: 945 / 618; }
 html[data-view="home"] .sec { margin: 64px 0 0; }
 html:is([data-view="state"], [data-view="unit"]) .sec { margin: 52px 0 0; }
 html:is([data-view="home"], [data-view="state"], [data-view="unit"]) .sec h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.018em; font-weight: 600; margin: 0 0 0.4em; }
+.also { margin: 0.5em 0 0; }
+.chart-list { list-style: none; margin: 0.6em 0 0; padding: 0; }
+.chart-list li { margin: 0.45em 0; }
 .lede { max-width: 46em; margin: 0 0 16px; }
 .states-table table { font-size: 0.95rem; }
 .states-table th, .states-table td { vertical-align: middle; }

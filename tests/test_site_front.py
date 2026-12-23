@@ -260,7 +260,8 @@ def _oh_month(month, value, fna, notes=(), file=0):
 
 STATE = {
     "source_id": "oh", "name": "Ohio",
-    "flows": {"link": "Applications and closures in Ohio"},
+    "flows": {"link": "Applications and closures in Ohio (1 chart)", "heading": "Applications and closures", "about": "One chart for Ohio as a whole.",
+              "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month"}]},
     "page": {
         "subtitle": "88 counties, from the monthly caseload summary <b>.",
         "source_sentence": "88 counties and a row, for the notes page alone.",
@@ -352,7 +353,8 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
     text, _, links = _read(page)
     for s in ("All states / Ohio Ohio 1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents. "
               "Down 12.0 percent from 1,389,119 in July 2025. Why July 2025. "
-              "From the monthly caseload summary. Archived November 2, 2026. How it was checked.",
+              "From the monthly caseload summary. Archived November 2, 2026. How it was checked. "
+              "Applications and closures in Ohio (1 chart)",
               "88 counties Counts are for October 2026. County People Households Share of residents Since Jul 2025",
               # Largest first; a change rounds as toFixed does, a tie away from zero; no share is a dash.
               "Cuyahoga <b> Covers <i> two 162,208 — 13.2% −11.0% Hamilton in doubt 83,364 41,207 10.3% −13.0%",
@@ -360,7 +362,9 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
               "Counted apart from any county People Households Share of residents Since Jul 2025 "
               "No Caseworker Assigned Cases with no caseworker 20 — — −2.3% No share is given where X.",
               # What the script prints under its chart, which this copy has none of.
-              "No share is given where X. The count shifted <i> in May. Applications and closures in Ohio",
+              "No share is given where X. The count shifted <i> in May. "
+              # The charts of applications have a section of their own, each a link to its chart.
+              "Applications and closures One chart for Ohio as a whole. Applications in Ohio, by month",
               # November is FNA's alone: said above the table, and no row of dashes in it.
               "Difference is how far Ohio's count is from FNA's. FNA has published November 2026 too. "
               "Month People Households Federal count (FNA) Difference Notes Source file October 2026 1,222,425 640,000 1,250,000 −2.2% Issued late PAMS October 2026.pdf",
@@ -377,7 +381,7 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
         assert raw not in page, raw
     assert "Cuyahoga &lt;b&gt;" in page
     # Every link is a path with its trailing slash; a row's id percent-encoded; a file is on GitHub.
-    for href in ("/", "#checked", "/notes/oh/", "/unit/oh/cuyahoga/", "/unit/oh/hamilton/", "/unit/oh/no%20caseworker/", "/state/oh/flows/", "/unit/oh/hamilton/?chart=checked",
+    for href in ("/", "#checked", "/notes/oh/", "/unit/oh/cuyahoga/", "/unit/oh/hamilton/", "/unit/oh/no%20caseworker/", "/state/oh/flows/", "/state/oh/flows/#oh_flows", "/unit/oh/hamilton/?chart=checked",
                  "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"):
         assert href in links, href
     assert not any(h and h.startswith("#/") for h in links)
@@ -506,7 +510,8 @@ OH_FILES = [{"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PA
 OH_STATE = {**STATE,
             "page": {**STATE["page"], "files": OH_FILES},
             "units": [{"source_unit_id": "oh:hamilton"}],
-            "flows": {"title": "Applications and closures in Ohio", "link": "Applications and closures in Ohio",
+            "flows": {"title": "Applications and closures in Ohio", "link": "Applications and closures in Ohio (2 charts)",
+                      "heading": "Applications and closures", "about": "Two charts for Ohio as a whole.",
                       "intro": "These charts are for Ohio as a whole.", "waiver_sentence": None,
                       "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month", "labels": {"applications": "Applications", "approval_rate_pct": "Approved, share"},
                                   "note": "From the state's monthly report.", "note_anchor": "oh-flows", "not_drawn": None,

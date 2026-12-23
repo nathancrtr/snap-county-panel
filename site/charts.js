@@ -360,7 +360,9 @@ export function showTip(text, event) {
   tipEl.hidden = false;
   const r = tipEl.getBoundingClientRect();
   tipEl.style.left = `${Math.max(8, Math.min(event.clientX + 14, window.innerWidth - r.width - 8))}px`;
-  tipEl.style.top = `${event.clientY + 16}px`;
+  // Above the pointer where the window ends too soon below it.
+  const below = event.clientY + 16;
+  tipEl.style.top = `${below + r.height > window.innerHeight - 8 ? Math.max(8, event.clientY - r.height - 12) : below}px`;
 }
 export function hideTip() { if (tipEl) tipEl.hidden = true; }
 

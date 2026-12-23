@@ -52,10 +52,11 @@ table, the Census population, the fetch log, and the hand-written files beside t
   its own `page` block. The code is the id after the colon, so `il:053` is `units/il/053.json`.
 - **`notes.json`** (*full build*): the notes pages. The general notes, the glossary, the index, and a section
   for each state whose `parts` give the order they are printed in.
-- **`finder/`** (*full build*): `index.json` has every name the finder knows, and `<state FIPS>.json` the
+- **`finder/`** (*full build*): `index.json` has every name the finder knows and what the
+  home page's map says over each state, with the page a click opens (`map`), and `<state FIPS>.json` the
   answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in
-  bold, one qualification at most, its source, the day and path of the file, its page's address, and its
-  outline on the map, which a row counted apart from any place has none of.
+  bold, one qualification at most, its source, the day and path of the file, its page's address (`href`)
+  and the words of the button to it (`link`), and its outline on the map, which a row counted apart from any place has none of.
 - **`dictionary.json`**: a definition of every column, flag and measure. The build stops at a flag or measure
   with none.
 - **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
@@ -147,7 +148,8 @@ A place's figure from FNA is matched by `site/fna_county.py`: by county, or by t
 them is `fna_county` in `docs/site/state-notes.yaml`. What is about one month is printed only beside that month, and
 `site data` prints a line when FNA has published a later one.
 
-`flows` is null but for three states. It has the page's introduction, the sentence on the state's waiver,
+`flows` is null but for three states. It has the words of the state page's section on them (`heading`,
+`about`, and `link`, which is also near the top of that page), the page's introduction, the sentence on the state's waiver,
 and for each panel its title, labels, notes, and the periods it does not draw and why.
 
 ## Links out of the site

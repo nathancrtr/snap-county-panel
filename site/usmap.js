@@ -23,7 +23,7 @@ function s(tag, attrs = {}, ...kids) {
  * Returns the svg, with `mark(places, example)`: the places an answer is about, each {fips} for a
  * state or {outline} for a place in one; none clears them.
  */
-export function usMap({ geo, kindOf, nameOf, onPick, label }) {
+export function usMap({ geo, kindOf, nameOf, tipOf, onPick, label }) {
   const outlines = new Map(geo.states.map((x) => [x.state_fips, x.outline]));
   const group = (cls, ...kids) => s("g", { class: cls }, ...kids);
   const pick = group("us-pick"), hot = group("us-hot");
@@ -41,7 +41,7 @@ export function usMap({ geo, kindOf, nameOf, onPick, label }) {
     .map(([f, cls]) => s("path", { d: outlines.get(f), class: cls, "data-fips": f })));
   svg.append(targets);
   const at = (e) => e.target.closest?.("[data-fips]")?.dataset.fips ?? null;
-  targets.addEventListener("pointermove", (e) => { const f = at(e); light(f); if (f) showTip(nameOf(f), e); });
+  targets.addEventListener("pointermove", (e) => { const f = at(e); light(f); if (f) showTip(tipOf(f), e); });
   targets.addEventListener("pointerleave", () => { light(null); hideTip(); });
   // One state is outlined at a time: the keyboard's, once a key is pressed, not the pointer's too.
   svg.addEventListener("keydown", () => light(null));
@@ -50,7 +50,7 @@ export function usMap({ geo, kindOf, nameOf, onPick, label }) {
   targets.addEventListener("mousedown", (e) => e.preventDefault());
   targets.addEventListener("click", (e) => { const f = at(e); if (f) { hideTip(); onPick(f); } });
   const items = geo.states.map((x) => x.state_fips).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  keyboardReach(svg, { items, label, elementOf: (f) => over.get(f), text: nameOf, open: onPick });
+  keyboardReach(svg, { items, label, elementOf: (f) => over.get(f), text: tipOf, open: (f) => { hideTip(); onPick(f); } });
 
   svg.mark = (places, example = false) => {
     pick.replaceChildren();
