@@ -110,6 +110,42 @@ qualifications the finder chooses from, and `index`, the row and its state from 
 `comparison`, `rows` and `map`. Its month table covers every measure at once, so it reads the notes at
 `page.month_notes`.
 
+### `screen`: the redesigned pages
+
+`page.screen`, in a state's file and a county's, holds what the pages approved on 2026-12-22 print above and
+below their chart and table of months (`site/screens.py`). The current pages do not read it yet. A sentence
+that has figures to set in bold is `{text, strong}`, where `strong` lists them as they stand in the text.
+
+A county's has:
+
+- `text` and `strong`, the count's sentence, and `qualification`, at most one: a figure in doubt, or else
+  whom the count leaves out;
+- one of `changes` (a sentence, where a place has one change), `changes_table` (where it has two, July 2025
+  first, with a `note` where the state's own change cannot be given) and `no_change` (why there is none); and `why_july`, where a change from July 2025 is given;
+- `source`, and `archived`, the day the headline's file was archived and its path;
+- `check`, how the count was checked: `columns` and `rows` where there are two figures to compare, and
+  otherwise a `sentence`; `note`, what is known of a difference, or why FNA's county count is not there;
+  `short`, the state's sentence on how closely it matches FNA; and `about_fna`, the small print;
+- `includes`, what the first view leaves out: whom the count omits where a doubt took that place, and what
+  is true of every month.
+
+A state's has the same `text`, `changes`, `no_change`, `why_july`, `source` and `archived`, with all of the
+month's `files`, and:
+
+- `map`: `steps`, each with its key `label`, how many places it holds (`count`, and `text` in the state's
+  word for them) and the sentence the table shows when it is chosen (`showing`); `step_of`, each place's
+  step by id; and `unshaded`, why some have none. The steps are `SHARE_EDGES`, the same on every state;
+- `table`: its heading and caption, the one `change` its column shows, the ids `doubted`, and `apart`, the
+  heading and words for what the state counts apart from any county;
+- `months_later`, where FNA has published months the archive has no counts by county for;
+- `check`: the state's total against FNA's, its own printed total where that differs from the sum
+  (`statewide`), and how its counties compare with FNA's (`counties`, with the ids it links).
+
+A place's figure from FNA is matched by `site/fna_county.py`: by county, or by the project areas
+`crosswalk/fna_rows.py` names for an office, a tribe or a joint agency. What a person found by comparing
+them is `fna_county` in `docs/site/state-notes.yaml`. What is about one month is printed only beside that month, and
+`site data` prints a line when FNA has published a later one.
+
 `flows` is null but for three states. It has the page's introduction, the sentence on the state's waiver,
 and for each panel its title, labels, notes, and the periods it does not draw and why.
 
@@ -133,5 +169,5 @@ deploy holds neither, so both go to GitHub.
 
 ## Size
 
-On 2026-12-04, with 2,256 rows: 5.2 MB of state files, 158 MB of county files, and 523 KB for
+On 2026-12-22, with 2,273 rows: 5.4 MB of state files, 167 MB of county files, and 545 KB for
 `national.json`. New York's files are the largest, since its months start in 2002.

@@ -258,7 +258,7 @@ def test_the_ten_places_the_design_was_tried_on(real_site):
     assert said("Hartford", "Connecticut")[0].startswith("Hartford is in the Capitol Planning Region, Connecticut.")
     assert said("Kendall County", "Illinois")[1][0]["note"] == "Covers Kane County and Kendall County; Kane County Elgin FCRC also serves Kane County."
     mahnomen = said("Mahnomen County", "Minnesota")[1][0]
-    assert mahnomen["text"].startswith("242 people") and "percent" not in mahnomen["text"] and "2,192 people in the row of White Earth Nation" in mahnomen["note"]
+    assert mahnomen["text"] == "Minnesota counted 242 people under Mahnomen County in March 2026." and "2,192 people counted under White Earth Nation" in mahnomen["note"]
     redwood = said("Redwood County", "Minnesota")[1][0]
     assert redwood["text"].startswith("885 people") and redwood["note"].startswith("This figure is in doubt: since September 2025")
     assert "Elderly Simplified Application Project" in said("Birmingham", "Alabama")[1][0]["note"]

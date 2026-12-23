@@ -180,14 +180,14 @@ def test_build_steps_follow_the_refresh_script(root):
     steps = sf.build_steps(root)
     assert steps[0] == ["parse", "fns"]
     assert steps[1:4] == [["parse", "aa"], ["parse", "bb"], ["parse", "ga"]]  # Georgia has no note (NO_PAGE)
-    assert steps[4:] == [["parse", "popest"], ["parse", "abawd"], ["build"], ["site", "geo"], ["site", "data"],
+    assert steps[4:] == [["parse", "popest"], ["parse", "fns-county"], ["parse", "abawd"], ["build"], ["site", "geo"], ["site", "data"],
                          ["freshness", "--markdown"]]
 
 
 def test_the_later_steps_are_the_refresh_scripts():
     script = (ROOT / "scripts" / "refresh-site-data.sh").read_text()
     after_states = script[script.index("uv run snap-panel parse {}"):]
-    commands = re.findall(r"^\s*uv run snap-panel ([a-z ]+?)\s*(?:#.*)?$", after_states, flags=re.MULTILINE)
+    commands = re.findall(r"^\s*uv run snap-panel ([a-z -]+?)\s*(?:#.*)?$", after_states, flags=re.MULTILINE)
     assert [c.split() for c in commands] == sf.LATER_STEPS, "refresh-site-data.sh changed; change LATER_STEPS with it"
 
 

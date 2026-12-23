@@ -374,7 +374,7 @@ def test_a_parser_that_refuses_is_named_and_the_build_after_it_is_not_run(w):
     doc = build(w, 0)
     assert [s["step"] for s in doc["failed"]] == ["parse bb"] and doc["fetched"] == PACKED
     assert doc["failed"][0]["output_tail"][-1:] == ["ParseError: a moved header"]
-    assert doc["skipped"] == ["parse popest", "parse abawd", "build", "site geo", "site data"]
+    assert doc["skipped"] == ["parse popest", "parse fns-county", "parse abawd", "build", "site geo", "site data"]
     assert doc["freshness"] is None and doc["overdue"] is None
 
 

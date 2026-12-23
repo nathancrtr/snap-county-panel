@@ -64,7 +64,8 @@ says.
 ### A state
 
 `/state/<st>/`. The way into one state's counties. *Approved 2026-12-22 as a wireframe and not yet
-built; `buildState` in `site/app.js` still draws the page before it.*
+built; `buildState` in `site/app.js` still draws the page before it. Its sentences and its map's steps are
+built (`page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the state's count with its month and share of residents, the change in a sentence, and
   the source. Beside it is a county map whose counties open their pages.
@@ -85,7 +86,7 @@ built; `buildState` in `site/app.js` still draws the page before it.*
 ### A county or office
 
 `/unit/<st>/<id>/`. The full answer for one place. *Approved 2026-12-22 as a wireframe and not yet built;
-`buildUnit` still draws the page before it.*
+`buildUnit` still draws the page before it. Its sentences are built (`page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the count with its month and share of residents, at most one qualification, the change
   beside the state's, why July 2025 is the comparison month, the source with the day it was archived, and

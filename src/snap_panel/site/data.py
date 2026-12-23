@@ -98,7 +98,9 @@ from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
 from snap_panel.site.finder import build_finder
+from snap_panel.site.fna_county import FnaCounties, FnaCountyError, county_checks
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
+from snap_panel.site.screens import state_screen, unit_screen
 from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, date_name, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
@@ -165,6 +167,9 @@ class Inputs:
     cities: list[City] | None = None
     finder: dict | None = None
     outlines: dict[str, dict] = field(default_factory=dict)
+    # FNA's county file as parsed (data/interim/fns_county_biannual.parquet), for each place's
+    # count beside FNA's (site/fna_county.py). None where a test builds a site without one.
+    fna_county: pl.DataFrame | None = None
     # docs/site/source-example.json, the report *Where the numbers come from* shows
     # (scripts/source_example.py). None where a test builds a site without one.
     source_example: dict | None = None
@@ -1142,8 +1147,9 @@ def fna_files(inp: Inputs) -> tuple[list[dict], dict[tuple[str, str], list[int]]
 
 
 def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
-              fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> pages.StateFacts:
-    """Add `page` and `flows` to a state file and `page` to each of its unit files, each
+              fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None, counties: FnaCounties | None = None) -> pages.StateFacts:
+    """Add `page` and `flows` to a state file and `page` to each of its unit files, each with the
+    `screen` of its redesigned page (site/screens.py) where the build has FNA's county counts, each
     refused if a sentence in it carries a word the pages do not use; return what the notes
     page needs of the state beside them."""
     notes = inp.notes[st]
@@ -1163,7 +1169,12 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
             u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly,
                                                             unfiled, unit_docs_by_id),
                                       f"[{st}] {u['source_unit_id']} page")
-    except (pages.PageError, WordsError) as e:
+        if counties is not None:
+            checks = county_checks(st, doc["name"], fips, unit_docs_by_id, [r["source_unit_id"] for r in page["rows"] if r["shares"]], notes, counties)
+            page["screen"] = pages.checked(state_screen(doc, unit_docs_by_id, checks, notes), f"[{st}] page.screen")
+            for uid, u in unit_docs_by_id.items():
+                u["page"]["screen"] = pages.checked(unit_screen(doc, u, u["page"], checks[uid], notes, page["row_words"]["one"]), f"[{st}] {uid} page.screen")
+    except (pages.PageError, WordsError, FnaCountyError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None
     return facts
 
@@ -1350,10 +1361,14 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     except WordsError as e:
         raise SiteDataError(str(e)) from None
     fna = fna_files(inp)
+    try:
+        counties = FnaCounties(inp.fna_county) if inp.fna_county is not None else None
+    except FnaCountyError as e:
+        raise SiteDataError(str(e)) from None
     facts = {}
     for st in states:
         doc, units = build_state(inp, st, national)
-        facts[st] = add_pages(inp, st, doc, units, fna)
+        facts[st] = add_pages(inp, st, doc, units, fna, counties)
         files[f"states/{st}.json"] = doc
         for key, u in units.items():
             files[f"units/{st}/{key}.json"] = u

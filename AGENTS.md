@@ -57,7 +57,7 @@ uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
 uv run python scripts/compare_fns_county.py [st ...]   # each state's county counts against FNA's January and July county file (needs parse fns-county and build); prints the counties persistently more than 10 percent off; writes nothing
 uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/, and on a full run the home page's national map (us.json, us-places.json); needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
-uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/data.md): national, dictionary, states/<st>, units/<st>/<unit>, search, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends and parse fns-county for FNA's county counts) the page's JSON (docs/site/data.md): national, dictionary, states/<st>, units/<st>/<unit>, search, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
@@ -131,9 +131,9 @@ those histories is cherry-picked onto `origin/main`, never pushed here.
 
 Rebuild from a clean clone (`git clone --recurse-submodules`, or `git
 submodule update --init` to fill `data/raw/`): `parse fns`, `parse <st>`
-for each panel state, `parse popest`, `parse abawd`, `build`, then `site
-geo` and `site data` (`docs/BUILD.md` has the list; `site data` refuses
-without the waiver table). Nothing under `data/interim`, `data/panel` or
+for each panel state, `parse popest`, `parse fns-county`, `parse abawd`,
+`build`, then `site geo` and `site data` (`docs/BUILD.md` has the list;
+`site data` refuses without the waiver table or FNA's county file). Nothing under `data/interim`, `data/panel` or
 `data/site` is committed.
 
 The public page is designed in `docs/site/design.md`: a home page that finds a place and says which states, places and months the

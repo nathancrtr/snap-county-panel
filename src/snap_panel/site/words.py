@@ -383,6 +383,14 @@ GLOSSARY_ALSO: dict[str, tuple[str, ...]] = {
 }
 
 
+def doubted_rows(n: int, words: dict[str, str]) -> str:
+    """How a state's table says that `n` of its rows are in doubt. `flag_phrase`'s "This figure"
+    would read there as the state's own total. words: the rows' `one` and `many`."""
+    if n == 1:
+        return f"The figure for one {words['one']} is in doubt: other published figures contradict it"
+    return f"The figures for {count(n)} {words['many']} are in doubt: other published figures contradict them"
+
+
 def glossary_term(flag: str) -> str:
     """The glossary's term for a flag: the phrase a month table prints for it, said of
     counties, or the flag's heading where no table prints it."""

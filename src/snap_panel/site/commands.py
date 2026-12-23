@@ -105,9 +105,12 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     from snap_panel.panel import BASELINE_MONTH
     from snap_panel.crosswalk.members import unit_members
     from snap_panel.fetch.archive import read_log
-    from snap_panel.site.data import Inputs, built_from_block, no_page
+    from snap_panel.site.data import Inputs, SiteDataError, built_from_block, no_page
     from snap_panel.site.geo import feature_properties, panel_units
 
+    fna_county = interim_dir / "fns_county_biannual.parquet"
+    if not fna_county.exists():
+        raise SiteDataError(f"{fna_county} is missing; run `snap-panel parse fns-county` first (docs/BUILD.md)")
     panel_path = panel_dir / "panel.parquet"
     panel = pl.read_parquet(panel_path)
     fips_of = state_sources()
@@ -166,6 +169,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         no_page=skipped,
         cities=load_cities(finder["min_population"]),
         finder=finder,
+        fna_county=pl.read_parquet(fna_county),
         source_example=json.loads(SOURCE_EXAMPLE_PATH.read_text(encoding="utf-8")),
         outlines=json.loads((GEO_DIR / "us-places.json").read_text(encoding="utf-8")) if (GEO_DIR / "us-places.json").exists() else {},
     )
@@ -233,6 +237,7 @@ def cmd_data(args: argparse.Namespace) -> int:
         links_block, missing_archive_paths, no_page_sources,
     )
     from snap_panel.site.csv_zip import panel_csv_zip
+    from snap_panel.site.fna_county import FnaCounties, out_of_date
     from snap_panel.site.words import ARCHIVE_NOTE
     from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_paths, sitemap_xml
     from snap_panel.site.geo import feature_properties
@@ -294,6 +299,11 @@ def cmd_data(args: argparse.Namespace) -> int:
     except (SiteDataError, FrontPageError) as e:
         print(e, file=sys.stderr)
         return 1
+
+    # What a person found by comparing FNA's county file is about one of its months; a later one needs another look.
+    fna_county = FnaCounties(inp.fna_county) if inp.fna_county is not None else None
+    for line in filter(None, (out_of_date(st, inp.notes[st], fna_county) for st in states if fna_county)):
+        print(line)
 
     # A full build replaces states/ and units/ whole, so the manifest is the directory;
     # --state replaces only its states' files and leaves the manifest, search.json and
