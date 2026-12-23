@@ -94,6 +94,8 @@ def path_rows(path: list[dict], unfiled: Collection[str] = frozenset()) -> dict[
 # October and November 2025, Indiana's county reports for April to June 2026); the panel cannot
 # tell which.
 NO_FILE = "No file in the archive has {whose} count for this month"
+# Of a state, whose own total can be on file for a month its counties are not (Indiana's statewide report comes first).
+NO_FILE_BY_ROW = "No file in the archive has {name}'s counts by {one} for this month"
 
 
 def unfiled_months(raw_months: Iterable[dict], measure: str) -> set[str]:
@@ -1064,7 +1066,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
         unprinted: list[str] = []  # true of the month, said elsewhere: in the download only
         if r["state_value"] is None and "partial_month" not in r["flags"]:
             if state_held and m > state_held[-1]:
-                notes.append(NO_FILE.format(whose=f"{name}'s"))
+                notes.append(NO_FILE_BY_ROW.format(name=name, one=words["one"]))
             elif not r["flags"]:
                 notes.append(f"No count from {name} for this month")
         for f in r["flags"]:
@@ -1083,7 +1085,7 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 if since and r["state_value"] is not None:
                     unprinted.append(f"No count for {words_list(since)}")
                 if r["state_value"] is None:
-                    phrase = NO_FILE.format(whose=f"{name}'s") if m in unfiled else flag_phrase(f, **words)
+                    phrase = NO_FILE_BY_ROW.format(name=name, one=words["one"]) if m in unfiled else flag_phrase(f, **words)
                 elif not who:
                     continue
                 else:

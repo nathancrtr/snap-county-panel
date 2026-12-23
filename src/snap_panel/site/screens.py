@@ -46,13 +46,13 @@ def _by_july(chs: list[dict]) -> list[dict]:
     return sorted((c for c in chs if c["pct"] is not None), key=lambda c: c["from_month"] != BASELINE_MONTH)
 
 
-def _from(c: dict, value: int, measure: str, noun: bool, doubted: bool) -> str:
+def _from(c: dict, value: int, measure: str, noun: bool, doubted: str | None) -> str:
     said = _people(value, measure) if noun else count(value)
     return (f"from {said} in {month_name(c['from_month'])}" + ("" if c["from_month"] == BASELINE_MONTH else ", a year earlier")
-            + (", a figure also in doubt" if doubted else ""))
+            + (f", {doubted}" if doubted else ""))
 
 
-def _moved(c: dict, value: int, measure: str, noun: bool, doubted: bool = False) -> tuple[str, list[str]]:
+def _moved(c: dict, value: int, measure: str, noun: bool, doubted: str | None = None) -> tuple[str, list[str]]:
     size = _size(c)
     way = f"{'up' if c['pct'] > 0 else 'down'} {size}" if size else "almost unchanged"
     return f"{way} {_from(c, value, measure, noun, doubted)}", [size] if size else []
@@ -116,7 +116,8 @@ def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dic
         doubted = {m for m, r in own.items() if "doubtful_value" in r["flags"]}
         if len(given) == 1:
             c = given[0]
-            said, strong = _moved(c, own[c["from_month"]]["value"], measure, True, c["from_month"] in doubted)
+            said, strong = _moved(c, own[c["from_month"]]["value"], measure, True,
+                                  None if c["from_month"] not in doubted else "a figure also in doubt" if answer.get("doubt") else "a figure in doubt")
             text = f"{said[0].upper()}{said[1:]}."
             s = state.get(c["from_month"])
             if s and s["pct"] is not None:
@@ -129,7 +130,10 @@ def unit_screen(state_doc: dict, unit: dict, page: dict, check: dict, notes: dic
                 "rows": [{"label": f"Since {month_name(c['from_month'])}",
                           "note": ("" if c["from_month"] == BASELINE_MONTH else "a year earlier, ") + _people(own[c["from_month"]]["value"], measure)
                                   + (", in doubt" if c["from_month"] in doubted else ""),
-                          "text": c["text"], "state_text": (state.get(c["from_month"]) or {}).get("text")} for c in given]}
+                          "text": c["text"], "state_text": (state.get(c["from_month"]) or {}).get("text")} for c in given],
+                # A state's own change can be missing where its place's is not (New Jersey's July 2025).
+                "note": " ".join(f"No change from {month_name(c['from_month'])} is given for {name}: {state[c['from_month']]['reason']}."
+                                 for c in given if (state.get(c["from_month"]) or {}).get("reason")) or None}
         elif head["changes"]:
             first = min(r["month"] for r in state_doc["series"][measure]["months"] if r["state_value"] is not None)
             out["no_change"] = no_change(head["changes"], page["title"], name, one, first, notes.get("no_change"))
@@ -276,13 +280,13 @@ def state_screen(doc: dict, unit_docs: dict[str, dict], checks: dict[str, dict],
             "change": {"key": key, "from_month": since, "label": f"Since {month_name(since)[:3]} {since[:4]}"} if held[key] else None,
             "doubted": sorted(doubted), "apart": apart,
         },
-        "months_later": (f"FNA has published {month_list(later)} too, but no file in the archive has {name}'s own count for "
+        "months_later": (f"FNA has published {month_list(later)} too, but no file in the archive has {name}'s counts by {words['one']} for "
                          f"{'that month' if len(later) == 1 else 'those months'}.") if later else None,
         "check": {
             "sentence": _against(name, measure, cmp) if cmp["month"] else None, "short": _short(cmp),
             "statewide": (f"{name} also prints a statewide figure of {count(own_total)} for {month_name(hm)}. This page uses the sum of its {words['many']}"
                           f"{' and the cases counted apart' if apart else ''}, {head['text']}, so that every total matches the table.")
                          if own_total is not None and own_total != head["value"] else None,
-            "counties": state_summary(checks, full, words, name),
+            "counties": state_summary({u: c for u, c in checks.items() if info[u]["is_place"]}, full, words, name),
         },
     }

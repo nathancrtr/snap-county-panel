@@ -1553,7 +1553,7 @@ FILLED_IN = [
     (re.compile(r"^[\d,]+ of [\d,]+ [a-z ]+ ha(?:ve|s) a count this month$"), "partial_month"),
     (re.compile(r"^(?:[\d,]+ of [\d,]+ county reports for this month (?:is|are)|No county report for this month is) on file$"), "partial_month"),
     (re.compile(r"^The report prints .+'s row as a copy of its \w+ \d{4} row(?:, with .+)?, and the row is left out$"), "partial_month"),
-    (re.compile(r"^No file in the archive has .+'s count for this month$"), "not_reported"),
+    (re.compile(r"^No file in the archive has .+'s (?:count|counts by [a-z ]+) for this month$"), "not_reported"),
     (re.compile(r"^No count (?:for .+|from .+ for this month)$"), "not_reported"),
     (re.compile(r"^The figures? for .+ (?:is|are) in doubt: other published figures contradict (?:it|them)$"), "doubtful_value"),
 ]
@@ -2009,7 +2009,7 @@ def test_the_month_table_says_flags_in_words_and_lists_each_months_files(site):
     assert august["notes"] == ["Read from a later report's prior-month column (1 of 3 rows)"] and "notes_csv" not in august
     # Alaska's months after September: FNA has October and the archive has no count of Alaska's.
     assert _table_month(_persons(site, "yb"), "2025-10")["notes"] == [
-        "No file in the archive has Alaska's count for this month", "FNA's count is a first release"]
+        "No file in the archive has Alaska's counts by county for this month", "FNA's count is a first release"]
     # A flag on some rows only says how many: Arkansas's disaster month is on both of its rows,
     # so it carries no count.
     assert _table_month(_persons(site, "yd"), "2024-10")["notes"] == ["Marked as a disaster period"]
@@ -3676,7 +3676,7 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     # Vermont's 25 months and Indiana's missing county reports cite no file: no archived file holds
     # them, whether or not the source published them. Kansas's eight months cite the reports that stop short.
     vt, ks = real_site["states/vt.json"], real_site["states/ks.json"]
-    no_file = "No file in the archive has Vermont's count for this month"
+    no_file = "No file in the archive has Vermont's counts by county for this month"
     vt_months = {r["month"]: r for r in vt["page"]["by_measure"]["persons"]["months"]}
     assert vt_months["2025-10"]["notes"] == [no_file] and no_file in vt_months["2023-05"]["notes"]
     assert not any("No count published" in n for r in vt_months.values() for n in r["notes"])

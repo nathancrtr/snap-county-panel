@@ -116,9 +116,10 @@
 # statewide figure, where the state's note establishes it.
 # `fna_county`: what a person found on setting the state's rows beside FNA's own county file
 # (site/fna_county.py, which refuses a row the state does not have). `none`: why no row is
-# compared. The rest are about one month of FNA's file, `about`, and are printed beside no other:
-# `not_compared`, per row, why its figure is left out; `notes`, per row, what is known of a
-# difference; `together`, two rows FNA gives one figure for, on the county `county`.
+# compared, always or, with `about`, until FNA publishes a later month than that. `together`: two rows
+# FNA gives one figure for in every month, on the county `county`, with a `note`. The rest are about
+# the month `about` and are printed beside no other: `not_compared`, per row, why its figure is
+# left out; `notes`, per row, what is known of a difference, and the `note` of `together`.
 # `no_change`: why a state whose series breaks before its latest month gives no change, after
 # "No change is given because".
 # `apart`: how the state's table names what it counts apart from any county: a `heading` over all
@@ -294,6 +295,7 @@ fl:
 hi:
   checked: 2026-12-21
   fna_county:
+    about: "2025-07"
     none: "FNA's July 2025 county counts for Hawaii add up to less than its own state total, so only the state totals are compared."
   ratio_leads: true
   source: "3 county branches and the Maui Branch, which covers Maui and Kalawao counties, from the Department of Human Services' monthly SNAP participation summaries."

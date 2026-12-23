@@ -121,7 +121,7 @@ A county's has:
 - `text` and `strong`, the count's sentence, and `qualification`, at most one: a figure in doubt, or else
   whom the count leaves out;
 - one of `changes` (a sentence, where a place has one change), `changes_table` (where it has two, July 2025
-  first) and `no_change` (why there is none); and `why_july`, where a change from July 2025 is given;
+  first, with a `note` where the state's own change cannot be given) and `no_change` (why there is none); and `why_july`, where a change from July 2025 is given;
 - `source`, and `archived`, the day the headline's file was archived and its path;
 - `check`, how the count was checked: `columns` and `rows` where there are two figures to compare, and
   otherwise a `sentence`; `note`, what is known of a difference, or why FNA's county count is not there;
@@ -137,13 +137,13 @@ month's `files`, and:
   step by id; and `unshaded`, why some have none. The steps are `SHARE_EDGES`, the same on every state;
 - `table`: its heading and caption, the one `change` its column shows, the ids `doubted`, and `apart`, the
   heading and words for what the state counts apart from any county;
-- `months_later`, where FNA has published months the archive has no state file for;
+- `months_later`, where FNA has published months the archive has no counts by county for;
 - `check`: the state's total against FNA's, its own printed total where that differs from the sum
   (`statewide`), and how its counties compare with FNA's (`counties`, with the ids it links).
 
 A place's figure from FNA is matched by `site/fna_county.py`: by county, or by the project areas
 `crosswalk/fna_rows.py` names for an office, a tribe or a joint agency. What a person found by comparing
-them is `fna_county` in `docs/site/state-notes.yaml`. It is printed only beside the month it is about, and
+them is `fna_county` in `docs/site/state-notes.yaml`. What is about one month is printed only beside that month, and
 `site data` prints a line when FNA has published a later one.
 
 `flows` is null but for three states. It has the page's introduction, the sentence on the state's waiver,

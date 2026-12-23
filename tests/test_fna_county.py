@@ -90,6 +90,8 @@ def test_entries_that_do_not_fit_stop_the_build(monkeypatch):
     for entry in ({"about": "2025-07", "notes": {"xx:gone": "x"}}, {"notes": {"xx:1": "x"}}, {"nones": "x"}):
         with pytest.raises(FnaCountyError, match=r"\[xx\]"):
             _check(units, _fna(), **entry)
+    # A month without the state at all stops nothing: its newest month is the one before.
+    FnaCounties(pl.DataFrame([("0199001", "01", None, "2025-07", "persons", 40), ("0500101", "05", "05001", "2026-01", "persons", 9)], schema=SCHEMA, orient="row"))
     monkeypatch.setattr(fna_county, "UNIT_ROWS", {"xx:tribe": ("0177701",)})
     with pytest.raises(FnaCountyError, match="0177701"):
         _fna()
@@ -101,6 +103,10 @@ def test_a_state_fna_gives_no_county_figures_for_says_so():
     checks = _check(units, _fna())
     assert state_summary(checks, {"xx:1": "One"}, WORDS, "Alabama")["text"] == "FNA's county file gives only statewide figures for Alabama."
     assert _check(units, _fna(), none="A reason.")["xx:1"] == {"why": "A reason."}
+    # A reason about one month holds for that month alone.
+    july = _fna(("0100101", "01001", "2025-07", 300))
+    assert _check(units, july, none="A reason.", about="2025-07")["xx:1"] == {"why": "A reason."}
+    assert _check(units, july, none="A reason.", about="2025-01")["xx:1"]["fna_value"] == 300
 
 
 @pytest.mark.parametrize("state, fna, said", [
@@ -117,7 +123,7 @@ def test_the_states_sentence_counts_and_names_its_rows():
     names = {k: k.upper() for k in checks}
     got = state_summary(checks, names, WORDS, "Alabama")
     # Differences of 0, 4, 30 and 5 percent: a middle of 4.5, and three within 5.
-    assert "In July 2025, its latest usable month here, the typical county's count was 4.5 percent from FNA's, and 3 of 4 compared were within 5 percent." in got["text"]
+    assert "In July 2025, its latest usable month here, the typical county's count was 4.5 percent from FNA's, and 3 of 4 compared with at least 200 people were within 5 percent." in got["text"]
     assert "The widest gap is in C (30 percent). FNA's own figure appears to be wrong for E." in got["text"]
     assert got["strong"] == ["4.5 percent", "3 of 4"] and [x["source_unit_id"] for x in got["links"]] == ["c", "e"]
     exact = state_summary({"a": fig(1000, 1000), "b": fig(500, 500, "2024-07")}, names, WORDS, "Alabama")

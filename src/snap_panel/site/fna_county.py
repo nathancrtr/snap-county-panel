@@ -14,7 +14,8 @@ gives no county figures for, and a row nothing above matches, has a reason in pl
 `fna_county` in docs/site/state-notes.yaml holds what a person found by looking: a state or a
 county not compared and why, and what is known of a difference. Those are about the month
 `about` names. In a later month they say nothing, so they are not printed with one, and the
-build names them until someone has looked again.
+build names them until someone has looked again. Two things hold in every month: a pair FNA gives
+one figure for (`together`), and a state's reason (`none`) that has no `about`.
 """
 
 from __future__ import annotations
@@ -54,10 +55,13 @@ class FnaCounties:
                 self.by_county[r["county_fips"], r["month"]].append(r["value"])
                 self.states.add(r["state_fips"])
         self.months = sorted({m for _, m in self.by_code}, reverse=True)
-        newest = {code for code, m in self.by_code if m == self.months[0]} if self.months else set()
-        gone = sorted({c for codes in UNIT_ROWS.values() for c in codes} - newest)
+        # A file can lack a whole state (Virginia, July 2025), so each code is looked for in its state's own newest month.
+        newest: dict[str, str] = {}
+        for code, m in self.by_code:
+            newest[code[:2]] = max(m, newest.get(code[:2], m))
+        gone = sorted(c for codes in UNIT_ROWS.values() for c in codes if (c, newest.get(c[:2])) not in self.by_code)
         if gone:
-            raise FnaCountyError(f"crosswalk/fna_rows.py names project areas FNA's county file of {self.months[:1]} does not have: {gone}")
+            raise FnaCountyError(f"crosswalk/fna_rows.py names project areas FNA's county file does not have in the newest month of their state: {gone}")
 
     @staticmethod
     def _sum(groups: Iterable[list[int | None] | None]) -> int | None:
@@ -106,8 +110,9 @@ def county_checks(st: str, state_name: str, state_fips: str, units: dict[str, di
     together = {u: t for t in entry.get("together") or () for u in t["units"]}
     shared = set(shared)
     out = {}
+    # A reason about one month (`about`) holds until FNA publishes a later one; without a month it is how the state counts.
     for uid, unit in units.items():
-        if entry.get("none"):
+        if entry.get("none") and (about is None or fna.months[:1] == [about]):
             out[uid] = {"why": entry["none"]}
             continue
         group = together.get(uid)
@@ -148,7 +153,7 @@ def out_of_date(st: str, notes: dict, fna: FnaCounties) -> str | None:
 
 
 def state_summary(checks: dict[str, dict], names: dict[str, str], words: dict[str, str], state_name: str) -> dict | None:
-    """The state page's sentence on its rows against FNA's: `text`, `strong` (the figures it sets
+    """The state page's sentence on its places (checks: theirs alone) against FNA's: `text`, `strong` (the figures it sets
     in bold) and `links` (the rows it names, by id). Or the state's own reason, where none of its rows is compared."""
     compared = {u: c for u, c in checks.items() if "fna_value" in c}
     if not compared:
@@ -168,8 +173,9 @@ def state_summary(checks: dict[str, dict], names: dict[str, str], words: dict[st
             else f"In its latest usable month for each ({' or '.join(map(month_name, months))}),")
     said = "the same as FNA's" if round(typical, 1) == 0 else f"{typical:.1f} percent from FNA's"
     held = f"all {len(apart)}" if near == len(apart) else f"{near} of {len(apart)}"
+    few = f" with at least {SMALL} people" if len(apart) < len(compared) else ""
     text = [f"FNA also publishes counts by county, for January and July only. {when} the typical {one}'s count was {said}, and {held} "
-            f"compared were within {CLOSE_PCT:.0f} percent."]
+            f"compared{few} were within {CLOSE_PCT:.0f} percent."]
     strong, links = [said.removesuffix(" as FNA's").removesuffix(" from FNA's"), held], []
     wide = sorted((u for u, d in apart.items() if d > WIDE_PCT), key=lambda u: (-apart[u], names[u]))[:WIDEST_NAMED]
     if wide:

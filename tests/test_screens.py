@@ -56,6 +56,9 @@ def test_a_doubted_count_says_so_first_and_keeps_whom_it_leaves_out_for_below():
     s = _screens(inputs=_doubted({"2025-10", "2025-07"}, left_out=LEFT_OUT))["units/ya/001.json"]
     assert s["qualification"].startswith("This figure is in doubt") and s["includes"].startswith("This count leaves out the 100 people")
     assert [r["note"] for r in s["changes_table"]["rows"]] == ["600 people, in doubt", "a year earlier, 800 people"]
+    # Of a single change, "also" only where the latest count is in doubt too.
+    c = {"from_month": "2025-07", "pct": -10.0}
+    assert screens._from(c, 9, "persons", True, "a figure in doubt") == "from 9 people in July 2025, a figure in doubt"
     s = _screens(notes={"left_out": LEFT_OUT})["units/ya/001.json"]
     assert s["qualification"].startswith("This count leaves out the 100 people") and s["includes"] is None
 
@@ -130,7 +133,7 @@ def test_a_state_says_where_its_own_total_is_not_the_sum_and_what_fna_has_later(
         "Alabama also prints a statewide figure of 860 for October 2025. This page uses the sum of its counties and the cases counted apart, 850, "
         "so that every total matches the table.")
     assert got["states/yc.json"]["check"]["statewide"] is None
-    assert got["states/yb.json"]["months_later"] == "FNA has published October 2025 too, but no file in the archive has Alaska's own count for that month."
+    assert got["states/yb.json"]["months_later"] == "FNA has published October 2025 too, but no file in the archive has Alaska's counts by county for that month."
 
 
 # --- every real page -----------------------------------------------------------------------------
@@ -151,10 +154,25 @@ def test_every_real_page_says_what_its_figures_say(real_site):
         assert (s["check"]["rows"] is None) == (s["check"]["sentence"] is not None), rel
         for x in (s, s["changes"], s["check"]["sentence"], s["check"]["short"]):
             assert x is None or all(f in x["text"] for f in x["strong"]), rel
+        # A dash in the state's column has its reason under the table, and nothing else has one.
+        if s["changes_table"]:
+            assert any(r["state_text"] == "—" for r in s["changes_table"]["rows"]) == (s["changes_table"]["note"] is not None), rel
         if head:
             assert head["text"] in s["text"], rel
             doubt = states[d["source_id"]]["page"]["screen"]["table"]["doubted"]
             assert ("in doubt" in (s["qualification"] or "")) == (d["source_unit_id"] in doubt), rel
+
+
+@real
+def test_a_month_with_a_statewide_report_alone_is_not_said_to_have_no_file(real_site):
+    # Indiana's September 2026 statewide report is archived (Sept2026MMR-STATEWIDE-en-us.pdf) and its county reports are not.
+    s = real_site["states/in.json"]["page"]
+    if s["screen"]["months_later"]:
+        assert "Indiana's counts by county for" in s["screen"]["months_later"]
+    for rel, d in real_site.items():
+        if rel.startswith("states/"):
+            said = {n for m in d["page"]["by_measure"][d["page"]["opens_on"]]["months"] for n in m["notes"] if n.startswith("No file")}
+            assert all("s counts by " in n for n in said), rel
 
 
 @real
