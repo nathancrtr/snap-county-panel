@@ -8,6 +8,7 @@ import pytest
 
 from snap_panel.crosswalk.counties import load_counties
 from snap_panel.parse.fns_county_biannual import (
+    DEFECT_CELLS,
     MEASURES,
     NOT_THAT_COUNTY,
     RECODED_COUNTIES,
@@ -15,6 +16,7 @@ from snap_panel.parse.fns_county_biannual import (
     ParseError,
     census_county_fips,
     iter_members,
+    named_defects,
     parse_workbook,
     parse_zip,
     to_dataframe,
@@ -221,7 +223,8 @@ def test_relabeled_rows_null_with_source_defect(jul2025):
     assert _one(jul2025, "0400101", "persons").flags == ()
     # North Carolina: "3711101 NC EBT MCDOWELL CO DSS" prints 3492, Macon's size.
     assert _one(jul2025, "3711101", "households").value is None
-    assert {r.fns_code for r in jul2025 if "source_defect" in r.flags} == set(RELABELED_ROWS["2025-07"])
+    whole = {r.fns_code for r in jul2025 if r.measure == "persons_pa" and "source_defect" in r.flags}
+    assert whole == set(RELABELED_ROWS["2025-07"])
 
 
 def test_relabeled_rows_in_xls(jan2017):
@@ -255,6 +258,99 @@ def test_relabeled_row_missing_refused(counties):
         ws.cell(r, 1).value = "0402903 AZ EBT LA PAZ CO DES"
 
     with pytest.raises(ParseError, match="RELABELED_ROWS names \\['0402901'\\]"):
+        _parse(JUL2025, counties, _edited(drop))
+
+
+def test_a_cell_named_wrong_is_null_and_the_rest_of_its_row_stands(jul2025):
+    # Read by eye from "JUL 2025.xlsx": "2602701 MI EBT CASS CO DSS" 666, 3797, 4463, 615, 2758, 3373, 1078425, where
+    # the Green Book has 6,018 people; "2607901 MI EBT KALKASKA CO DSS" 317, 5311, 5628, 272, 1131, 1403, 401435, 2,436 there.
+    for code, rest in (("2602701", [666, None, None, 615, 2758, 3373, 1078425]), ("2607901", [317, None, None, 272, 1131, 1403, 401435])):
+        rows = [_one(jul2025, code, m) for m in MEASURES]
+        assert [r.value for r in rows] == rest
+        assert [r.flags for r in rows] == [("source_defect",) if v is None else () for v in rest]
+
+
+def test_a_row_that_shares_its_code_is_named_by_its_label(jul2025):
+    # "4992509 UT EBT Utah Dept. of Workforce Services" 5589, 166545, 172134, 2350, blank, 2350, 84260; the row
+    # "4992509 UT SSI ..." below it prints 1392 households and 234238 dollars, its own.
+    ebt, ssi = ({m: _one(jul2025, "4992509", m, kind) for m in MEASURES} for kind in (" EBT ", " SSI "))
+    assert [ebt[m].value for m in MEASURES] == [5589, 166545, 172134, 2350, None, None, None]
+    assert {m for m in MEASURES if "source_defect" in ebt[m].flags} == {"households", "benefits_usd"}
+    assert not any("source_defect" in ssi[m].flags for m in MEASURES)
+    assert (ssi["households"].value, ssi["benefits_usd"].value) == (1392, 234238)
+
+
+# One archived month each, read by eye from the workbook in the zip: the row's figures in the order of
+# MEASURES, with None where the parser nulls what is printed, and that printed figure in `wrong`.
+CELLS = [
+    # Dollars out of step: Wicomico prints Worcester's, Lake prints La Plata's, Monroe prints Miami's to the dollar.
+    ("2015-01", "2404501", [3257, 18190, 21447, 1962, 8544, 10506, None], {"benefits_usd": 832886}),
+    ("2015-01", "2404301", [3794, 21391, 25185, 2392, 9789, 12181, 2848910], {}),
+    ("2019-07", "0806501", [28, 393, 421, 14, 209, 223, None], {"benefits_usd": 411158}),
+    ("2020-01", "0806701", [417, 2842, 3259, 219, 1523, 1742, None], {"benefits_usd": 53218}),
+    ("2021-01", "1810301", [357, 3678, 4035, 287, 1484, 1771, 856754], {}),
+    ("2021-01", "1810501", [909, 7526, 8435, 797, 3651, 4448, None], {"benefits_usd": 856754}),
+    ("2021-01", "1812101", [156, 1796, 1952, 126, 724, 850, None], {"benefits_usd": 434182}),
+    ("2021-01", "1812301", [180, 1596, 1776, 146, 672, 818, 375181], {}),
+    # New Mexico's people and households a row out, its dollars not.
+    ("2021-01", "3504501", [None] * 6 + [9912963], {"persons": 9493, "households": 5582}),
+    ("2021-01", "3505701", [1, 172, 173, 1, 107, 108, 1039677], {}),
+    # Hawaii's blank part, and the total that is the other part alone.
+    ("2023-07", "1500306", [13564, None, None, 11053, None, None, 36469522], {"persons": 13564, "households": 11053}),
+    # The cut rows of Tennessee and Texas, and a whole one before each.
+    ("2023-07", "4700301", [529, 5148, 5677, 448, 2337, 2785, 1120226], {}),
+    ("2023-07", "4700501", [None] * 7, {"persons": 830, "benefits_usd": 155984}),
+    ("2023-07", "4843701", [7, 1097, 1104, 2, 486, 488, 177823], {}),
+    ("2023-07", "4843904", [None] * 7, {"persons": 182828, "benefits_usd": 32681000}),
+    ("2023-07", "4844101", [None] * 7, {"persons": 3011}),
+    ("2023-07", "4850701", [None] * 7, {"persons": 547}),
+    ("2024-01", "0400701", [80, 10136, 10216, 25, 5202, 5227, 1896001], {}),
+    ("2024-01", "0401501", [450, 35228, 35678, 131, 20147, 20278, None], {"benefits_usd": 90693647}),
+    ("2024-01", "0402901", [37, 3189, 3226, 9, 1802, 1811, None], {"benefits_usd": 8138731}),
+    ("2024-07", "2011701", [51, 388, 439, 46, 170, 216, None], {"benefits_usd": 192287}),
+    ("2025-01", "2011501", [68, 490, 558, 62, None, None, 91083], {"households_non_pa": 440, "households": 502}),
+]
+
+
+@pytest.fixture(scope="module")
+def named_months(counties):
+    """month -> (the rows as parsed, the rows as printed), for the months of CELLS."""
+    data = {month: data for _, month, data in iter_members(ARCHIVE) if month in {c[0] for c in CELLS}}
+    return {month: tuple({(r.fns_code, r.measure): r for r in parse_workbook(b, vintage="2026-10-02", raw_sha256="", county_fips=counties, as_printed=p)}
+                         for p in (False, True)) for month, b in data.items()}
+
+
+@pytest.mark.parametrize("month, code, values, wrong", CELLS)
+def test_named_cells_in_the_archive(named_months, month, code, values, wrong):
+    parsed, printed = named_months[month]
+    assert [parsed[code, m].value for m in MEASURES] == values
+    for m, v in wrong.items():
+        assert printed[code, m].value == v
+        assert parsed[code, m].flags == ("source_defect",)
+    assert not any("source_defect" in printed[code, m].flags for m in MEASURES)
+
+
+def test_every_named_month_is_tested_and_no_cell_is_named_twice():
+    assert {c[0] for c in CELLS} | {"2025-07"} == set(DEFECT_CELLS)
+    cells = [(month, code, m) for month, groups in DEFECT_CELLS.items() for measures, printed in groups for code in printed for m in measures]
+    cells += [(month, code, m) for month, rows in RELABELED_ROWS.items() for code in rows for m in MEASURES]
+    assert len(cells) == len(set(cells)) == sum(len(ms) for ms in named_defects().values())
+
+
+def test_a_named_cell_printing_another_figure_refused(counties):
+    def correct(ws):
+        ws.cell(_row_of(ws, "2602701 "), 6).value = 6700
+        ws.cell(_row_of(ws, "U.S. Summary"), 6).value += 6700 - 4463
+
+    with pytest.raises(ParseError, match="2602701 persons 6700, DEFECT_CELLS names 4463"):
+        _parse(JUL2025, counties, _edited(correct))
+
+
+def test_a_named_cell_whose_row_is_gone_refused(counties):
+    def drop(ws):
+        ws.cell(_row_of(ws, "2607901 "), 1).value = "2607902 MI EBT KALKASKA CO DSS"
+
+    with pytest.raises(ParseError, match="DEFECT_CELLS names \\['2607901'\\]"):
         _parse(JUL2025, counties, _edited(drop))
 
 

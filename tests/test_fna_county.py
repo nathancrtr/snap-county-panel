@@ -194,4 +194,6 @@ def test_the_real_file_and_the_notes_are_about_the_same_month(real_site):
         pytest.skip("FNA has published a later month; the build says which notes to look at again")
     for st, uid in (("md", "24005"), ("in", "18101"), ("la", "cameron"), ("mi", "26065"), ("fl", "12043"), ("sd", "46015")):
         assert _rows(real_site, f"{st}/{uid}")["note"], uid
-    assert "appears to be an error" in _rows(real_site, "mi/26079")["note"] and _rows(real_site, "mi/26079")["rows"] is None
+    # Cass's and Kalkaska's July 2025 counts are null in the parser (DEFECT_CELLS), so the pages give January 2025.
+    for uid in ("26027", "26079"):
+        assert _rows(real_site, f"mi/{uid}")["rows"][0]["label"].endswith("January 2025"), uid

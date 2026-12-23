@@ -164,6 +164,10 @@ overdue ones). Run it after `build` to see what to fetch;
   cell. It has read the candidate pages of fifteen of the sixteen states whose county
   counts come from PDFs (2026-12-22; Maine's are not read yet); issue #42 holds the pages it could not compare. `snap-panel validate double-read
   plan` is free; `submit` bills the API and refuses without `--confirm`.
+- **FNA's own files.** `snap-panel validate fns-county` adds FNA's county file
+  up by state against its state file and searches it for rows that print one
+  another's figures. `snap-panel validate fns-vintages <date> <date>` lists
+  what FNA changed between two archived copies of its state file.
 
 ## Releases
 
