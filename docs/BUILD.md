@@ -270,8 +270,8 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 The script uploads the checkout's `site/` at the root, the build's
 `data/site/html/` over it, and `data/site/` (less `html/`) at `/data/site/`.
 `data/site/html/` holds `index.html`, the home page less its finder and map,
-its footer and its metadata (a description, the canonical address and a
-schema.org `Dataset` record) written in as HTML for readers, search engines and
+its footer and its metadata (a description, the canonical address, what a
+shared link shows and a schema.org `Dataset` record) written in as HTML for readers, search engines and
 agents that run no script, and `robots.txt` and `sitemap.xml`; a full `site
 data` writes them (`src/snap_panel/site/front.py`, decided 2026-12-18). The
 page's address until 2026-12-18, `/site/`, and everything under it redirect
@@ -295,7 +295,9 @@ Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
 `snapcountypanel.org`, as a Workers custom domain: `scripts/deploy-site.sh
 --production` attaches it, and Cloudflare creates its DNS record and
 certificate. The Access rule above covers that hostname too until it is
-given the same open policy as the preview. Cloudflare serves requests for
+given the same open policy as the preview. `www.snapcountypanel.org` is not the
+Worker's: a proxied DNS record and a redirect rule in the domain's own Cloudflare
+settings (2026-12-23) send it to the same path at `snapcountypanel.org` (301). Cloudflare serves requests for
 static assets without billing them, and a Worker's assets may hold 20,000
 files of up to 25 MiB each on the Free plan (Cloudflare, Workers limits and
 static-assets billing, read 2026-11-07); the script checks both.

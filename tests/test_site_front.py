@@ -43,7 +43,8 @@ def _table_row(name, sid, value, *runs, **kw):
 
 
 NATIONAL = {"home": {
-    "heading": "How many people receive SNAP where you live",
+    "heading": "How many people receive SNAP where you live", "tab_title": "SNAP recipients by county",
+    "description": "See how many people <receive> SNAP in your county.",
     "opening": "SNAP is the federal food assistance program.",
     "national": {"text": "Nationwide, 35,812,049 people received SNAP.", "strong": ["35,812,049"]},
     "states": [_state("Alabama", "al", 645376), _state("New York", "ny", 2_900_000, first="2002-01", last="2026-09"),
@@ -201,7 +202,24 @@ def test_the_head_carries_the_description_and_the_canonical_address():
     page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
     head = page.split("</head>", 1)[0]
     assert '<link rel="canonical" href="https://snapcountypanel.org/">' in head
-    assert '<meta name="description" content="Monthly substate SNAP participation counts compiled from public agency releases.">' in head
+    # The search result speaks to a reader looking for a place; the Dataset record keeps the abstract.
+    assert "<title>SNAP recipients by county · SNAP County Panel</title>" in head
+    assert '<meta name="description" content="See how many people &lt;receive&gt; SNAP in your county.">' in head
+
+
+def test_a_shared_link_shows_the_pages_own_title_sentence_and_address_and_the_sites_picture():
+    for page, title, said, path in (
+            (front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF), "SNAP recipients by county", "See how many people &lt;receive&gt; SNAP in your county.", ""),
+            (front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF), "SNAP recipients in Hamilton County, Ohio", "83,364 people in Hamilton County", "unit/oh/hamilton/")):
+        og = dict(re.findall(r'<meta property="og:([a-z_:]+)" content="([^"]*)">', _head(page)))
+        assert (og["title"], og["url"], og["site_name"], og["type"]) == (title, f"https://snapcountypanel.org/{path}", "SNAP County Panel", "website")
+        assert og["description"].startswith(said)
+        assert og["image"] == "https://snapcountypanel.org/share.png"
+        assert '<meta name="twitter:card" content="summary_large_image">' in _head(page)
+        # The picture is where the tags say it is, at the size they give (a PNG's IHDR).
+        png = (ROOT / "site" / "share.png").read_bytes()
+        assert png[:8] == b"\x89PNG\r\n\x1a\n"
+        assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (int(og["image:width"]), int(og["image:height"])) == (1200, 630)
 
 
 def test_a_template_missing_a_marker_or_holding_one_twice_is_refused():
@@ -218,7 +236,24 @@ def test_the_page_can_be_composed_before_the_manifest_exists():
 
 def test_robots_and_sitemap_name_the_pages_address():
     assert front.robots_txt(CFF).endswith("Sitemap: https://snapcountypanel.org/sitemap.xml\n")
-    assert "<loc>https://snapcountypanel.org/</loc>" in front.sitemap_xml(CFF, [""])
+    assert "<loc>https://snapcountypanel.org/</loc>" in front.sitemap_xml(CFF, {"": "2026-12-23"})
+
+
+def test_the_sitemap_dates_a_page_by_its_newest_archived_file(monkeypatch):
+    monkeypatch.setattr(front, "PAGES_CHANGED", "2026-10-01")
+    paths = ["", "state/oh/", "unit/oh/hamilton/", "state/oh/flows/", "notes/", "notes/oh/", "state/al/"]
+    raw = lambda day, st="oh": [{"path": f"data/raw/{st}/{day}/a 2027-01-01.pdf"}]  # noqa: E731 - a date in a file's name is no archive date
+    page = lambda st, day, fna: {"source_id": st, "page": {"files": raw("2026-09-01", st) + raw(day, st), "fna_files": raw(fna, "fns")}, "flows": None}  # noqa: E731
+    files = {"states/oh.json": {**page("oh", "2026-11-02", "2026-10-05"), "flows": {"panels": [{"files": raw("2026-11-20")}]}},
+             "states/al.json": page("al", "2026-08-03", "2026-09-09")}
+    assert front.sitemap_dates(files, paths) == {
+        "": "2026-11-20", "state/oh/": "2026-11-02", "unit/oh/hamilton/": "2026-11-02", "state/oh/flows/": "2026-11-20",
+        "notes/": "2026-11-20", "notes/oh/": "2026-11-02",
+        # A state whose files are older than the pages' last change has the pages' day.
+        "state/al/": "2026-10-01"}
+    # FNA's newer file changes the state's comparison, so it dates the page too.
+    files["states/al.json"] = page("al", "2026-08-03", "2026-12-22")
+    assert front.sitemap_dates(files, ["state/al/"]) == {"state/al/": "2026-12-22"}
 
 
 def test_the_contact_is_the_pages():
@@ -265,7 +300,7 @@ STATE = {
     "page": {
         "subtitle": "88 counties, from the monthly caseload summary <b>.",
         "source_sentence": "88 counties and a row, for the notes page alone.",
-        "opens_on": "persons", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
+        "opens_on": "persons", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers", "tab_title": "SNAP recipients in Ohio by county",
         "measures": [{"key": "persons", "label": "People", "clause": None}, {"key": "households", "label": "Households", "clause": None}],
         "row_words": {"one": "county", "many": "counties"},
         "rows": [u[0] for u in UNITS],
@@ -295,7 +330,7 @@ STATE = {
 }
 
 OH_NOTES = {
-    "anchor": "oh", "source_id": "oh", "name": "Ohio", "title": "Notes on Ohio's numbers",
+    "anchor": "oh", "source_id": "oh", "name": "Ohio", "title": "Notes on Ohio's numbers", "tab_title": "Notes on Ohio's SNAP counts",
     "links": {"state": "Ohio's page", "flows": None},
     "parts": [{"key": "comparison", "heading": "How it compares with FNA's count"},
               {"key": "counted", "heading": "What is counted"},
@@ -320,7 +355,7 @@ OH_NOTES = {
     "standing": [], "flows": [], "latest": None,
 }
 NOTES = {
-    "title": "Notes on the numbers",
+    "title": "Notes on the numbers", "tab_title": "Notes on the SNAP counts", "description": "What to know before using the counts.",
     "intro": "These notes are the full account of the numbers. A state's page says one thing.",
     "elsewhere": [{"anchor": "", "text": "Notes on the numbers"}, {"text": " has the notes for every state and "},
                   {"anchor": "terms", "text": "the terms"}, {"text": "."}],
@@ -344,9 +379,10 @@ def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_c
     page = front.state_page(TEMPLATE, STATE, MANIFEST_ARCHIVE, CFF)
     assert not any(m in page for m in front.MARKERS)
     head = _head(page)
-    assert "<title>Ohio · SNAP County Panel</title>" in head and head.count("<title>") == 1
+    assert "<title>SNAP recipients in Ohio by county · SNAP County Panel</title>" in head and head.count("<title>") == 1
     assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/">' in head
-    assert '<meta name="description" content="1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents.">' in head
+    assert ('<meta name="description" content="1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents. '
+            'Monthly counts for 88 counties, each with the state file it was read from.">') in head
     assert "application/ld+json" not in head and '<html lang="en" data-view="state">' in page
     # The copy is shown at its own address only.
     assert 'if (path === "/state/oh/" && !oldHash' in page
@@ -413,9 +449,9 @@ def test_a_sentence_links_the_places_it_names_and_bolds_its_figures_in_order():
 def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary():
     page = front.notes_page(TEMPLATE, NOTES, MANIFEST, CFF)
     head = _head(page)
-    assert "<title>Notes on the numbers · SNAP County Panel</title>" in head
+    assert "<title>Notes on the SNAP counts · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/">' in head
-    assert '<meta name="description" content="These notes are the full account of the numbers.">' in head
+    assert '<meta name="description" content="What to know before using the counts.">' in head
     assert 'if (path === "/notes/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Notes on the numbers", "These notes are the full account of the numbers. A state's page says one thing.",
@@ -432,7 +468,7 @@ def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary()
 def test_a_states_notes_print_each_part_in_order():
     page = front.notes_page(TEMPLATE, NOTES, MANIFEST, CFF, OH_NOTES)
     head = _head(page)
-    assert "<title>Notes on Ohio&#x27;s numbers · SNAP County Panel</title>" in head
+    assert "<title>Notes on Ohio&#x27;s SNAP counts · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/oh/">' in head
     assert '<meta name="description" content="Ohio&#x27;s count runs below FNA&#x27;s &amp; the cause is unconfirmed.">' in head
     assert 'if (path === "/notes/oh/" && !oldHash' in page
@@ -481,11 +517,11 @@ def test_every_page_has_a_file_and_the_sitemap_names_all_but_404():
     assert sorted(pages) == ["404.html", "index.html", "notes/index.html", "notes/oh/index.html",
                              "state/al/index.html", "state/ny/index.html", "state/oh/flows/index.html", "state/oh/index.html",
                              "unit/ny/albany/index.html", "unit/ny/nyc/index.html", "unit/oh/hamilton/index.html"]
-    assert "<title>New York · SNAP County Panel</title>" in pages["state/ny/index.html"]
+    assert "<title>SNAP recipients in Ohio by county · SNAP County Panel</title>" in pages["state/oh/index.html"]
     assert 'if (path === "/unit/ny/albany/" && !oldHash' in pages["unit/ny/albany/index.html"]
-    xml = front.sitemap_xml(CFF, front.sitemap_paths(pages))
+    xml = front.sitemap_xml(CFF, front.sitemap_dates(files, front.sitemap_paths(pages)))
     locs = [line.strip() for line in xml.splitlines() if "<loc>" in line]
-    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc></url>" for p in
+    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc><lastmod>{front.PAGES_CHANGED}</lastmod></url>" for p in
                     ("", "state/al/", "state/ny/", "unit/ny/nyc/", "unit/ny/albany/", "state/oh/", "state/oh/flows/",
                      "unit/oh/hamilton/", "notes/", "notes/oh/")]
     # A state the home table gives a page and the build has no file for stops the build.
@@ -510,7 +546,7 @@ OH_FILES = [{"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PA
 OH_STATE = {**STATE,
             "page": {**STATE["page"], "files": OH_FILES},
             "units": [{"source_unit_id": "oh:hamilton"}],
-            "flows": {"title": "Applications and closures in Ohio", "link": "Applications and closures in Ohio (2 charts)",
+            "flows": {"title": "Applications and closures in Ohio", "tab_title": "SNAP applications and closures in Ohio", "link": "Applications and closures in Ohio (2 charts)",
                       "heading": "Applications and closures", "about": "Two charts for Ohio as a whole.",
                       "intro": "These charts are for Ohio as a whole.", "waiver_sentence": None,
                       "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month", "labels": {"applications": "Applications", "approval_rate_pct": "Approved, share"},
@@ -527,11 +563,12 @@ OH_STATE = {**STATE,
                            "rows": [{"period": "2026-W45", "period_end": "2026-11-08", "values": {"on_time_pct": 96.95}}]}]}
 HAMILTON = {
     "source_unit_id": "oh:hamilton",
+    "is_place": True,
     "months": [{"month": "2026-09", "measure": "persons", "value": 83_000, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
                {"month": "2026-09", "measure": "households", "value": None, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
                {"month": "2026-10", "measure": "persons", "value": 83_364, "archive_path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf"},
                {"month": "2026-10", "measure": "households", "value": 41_207, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"}],
-    "page": {"title": "Hamilton County", "state": "Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
+    "page": {"title": "Hamilton County", "state": "Ohio", "tab_title": "SNAP recipients in Hamilton County, Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
              "measures": [{"key": "persons", "label": "People"}, {"key": "households", "label": "Households"}],
              "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
              "month_notes": {"2026-09": ["Issued late"]},
@@ -560,10 +597,10 @@ def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_f
     assert not any(m in page for m in front.MARKERS)
     head = _head(page)
     # Many counties share a name, so the title gives the state.
-    assert "<title>Hamilton County, Ohio · SNAP County Panel</title>" in head
+    assert "<title>SNAP recipients in Hamilton County, Ohio · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/unit/oh/hamilton/">' in head
     assert ('<meta name="description" content="83,364 people in Hamilton County received SNAP in October 2026, '
-            '10.3 percent of residents.">') in head
+            '10.3 percent of residents. Monthly counts since September 2026, each with the state file it was read from.">') in head
     assert 'if (path === "/unit/oh/hamilton/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Ohio Hamilton County, Ohio Includes Cincinnati <b>.",
@@ -616,9 +653,9 @@ def test_a_states_applications_and_closures_print_every_panels_table():
     assert re.search(r'These figures were read from <a href="[^"]*PAMS%20October%202026\.pdf"[^>]*>PAMS October 2026\.pdf</a> \(a\)', page)
     assert "read from 4 archived files, listed here.</p>" in page and "<summary>4 files</summary>" in page
     head = _head(page)
-    assert "<title>Applications and closures in Ohio · SNAP County Panel</title>" in head
+    assert "<title>SNAP applications and closures in Ohio · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/flows/">' in head
-    assert ('<meta name="description" content="Applications and closures in Ohio: Applications in Ohio, by month; '
+    assert ('<meta name="description" content="SNAP applications and closures in Ohio: Applications in Ohio, by month; '
             'Timeliness in Ohio, by week.">') in head
     assert 'if (path === "/state/oh/flows/" && !oldHash' in page
     text, _, links = _read(page)
@@ -661,6 +698,27 @@ def _months_back(n, end=(2026, 10)):
         out.append(f"{y}-{m:02d}")
         y, m = (y, m - 1) if m > 1 else (y - 1, 12)
     return out
+
+
+def test_a_units_description_says_its_first_month_and_how_many_it_has_where_some_are_missing():
+    row = lambda month, value, measure="persons": {"month": month, "measure": measure, "value": value}  # noqa: E731
+    says = lambda months, **over: front.unit_description({**HAMILTON, "months": months, **over}).split("residents.")[1].strip()  # noqa: E731
+    # A month with no count, or with a count of households alone, is not the first with a count of people.
+    before = [row("2026-07", None), row("2026-07", 41_000, "households"), row("2026-08", None)]
+    whole = [*before, row("2026-09", 1), row("2026-10", 2)]
+    assert says(whole) == "Monthly counts since September 2026, each with the state file it was read from."
+    # A gap: the count of months is said, and nothing claims an unbroken series.
+    gap = [row("2025-11", 1), row("2025-12", None), row("2026-02", 0), row("2026-03", 3)]
+    assert says(gap) == "Counts for 3 of the 5 months since November 2025, each with the state file it was read from."
+    assert says(whole, is_place=False) == "" and says(before) == ""
+
+
+def test_a_states_description_never_cuts_a_list_of_places_short():
+    says = lambda subtitle: front.state_description({**STATE, "page": {**STATE["page"], "subtitle": subtitle}})  # noqa: E731
+    assert says("72 counties and eight tribes, plus others, from the agency.").endswith("Monthly counts for 72 counties and eight tribes, each with the state file it was read from.")
+    for bad in ("55 counties, two tribes, and one city, from the agency.", "114 counties, the City of St. Louis, and two tribes, from the agency.", "The agency's 55 counties, from its report.", None):
+        with pytest.raises(front.FrontPageError, match=r"\[oh\] the subtitle"):
+            says(bad)
 
 
 def test_a_units_page_prints_every_month_not_the_scripts_first_24():
@@ -718,10 +776,15 @@ def test_the_script_titles_a_page_and_its_sections_as_the_copy_does():
     # The drawn page replaces the copy's title and headings, so the two must agree or they
     # change under the reader when the script runs.
     app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    assert "return `${page.title}, ${page.state}`;" in app.split("function buildUnit", 1)[1].split("\nfunction ", 1)[0]
+    # Each view's title is the build's, the one the copy has; only the report form's is its own.
+    titles = {name: re.findall(r"\n(?:  |    )return (\w+\.\w+);", app.split(f"function build{name}(", 1)[1].split("\n}\n", 1)[0] + "\n")
+              for name in ("Home", "State", "Unit", "Flows", "Notes")}
+    assert titles == {"Home": ["home.tab_title"], "State": ["page.tab_title"], "Unit": ["page.tab_title"], "Flows": ["f.tab_title"],
+                      "Notes": ["n.tab_title", "notes.tab_title"]}
+    assert "document.title = `${title ?? \"SNAP\"} · SNAP County Panel`;" in app
     assert f'tableBits("{front.MONTHS_HEADING}"' in app and f'h("h2", {{}}, "{front.CHECKED_HEADING}")' in app
     state = app.split("function buildState", 1)[1].split("\nfunction ", 1)[0]
-    assert f'h("h2", {{}}, "{front.STATE_CHECKED_HEADING}")' in state and "return s.name;" in state
+    assert f'h("h2", {{}}, "{front.STATE_CHECKED_HEADING}")' in state
     for label in ("People", "Households", "Share of residents", "What is counted", "More detail"):
         assert f'"{label}"' in state and label in _read(front.state_page(TEMPLATE, STATE, MANIFEST, CFF))[0], label
     assert "const USE_DOWNLOADS = [" + ", ".join(f'["{f}", "{t}"]' for f, t in front.USE_DOWNLOADS) + "];" in app

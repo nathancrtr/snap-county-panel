@@ -239,7 +239,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     from snap_panel.site.csv_zip import panel_csv_zip
     from snap_panel.site.fna_county import FnaCounties, out_of_date
     from snap_panel.site.words import ARCHIVE_NOTE
-    from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_paths, sitemap_xml
+    from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_dates, sitemap_paths, sitemap_xml
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -357,7 +357,7 @@ def cmd_data(args: argparse.Namespace) -> int:
             (html / rel).parent.mkdir(parents=True, exist_ok=True)
             (html / rel).write_text(page, encoding="utf-8")
         (html / "robots.txt").write_text(robots_txt(cff), encoding="utf-8")
-        (html / "sitemap.xml").write_text(sitemap_xml(cff, sitemap_paths(pages)), encoding="utf-8")
+        (html / "sitemap.xml").write_text(sitemap_xml(cff, sitemap_dates(files, sitemap_paths(pages))), encoding="utf-8")
 
     def fmt(v, spec):
         return "-" if v is None else format(v, spec)

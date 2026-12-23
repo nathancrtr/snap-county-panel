@@ -90,7 +90,7 @@ XD = {
                        "2025-10": (None, ("not_reported",))}),
 }
 XD_MEMBERS = {"xd:pair": ("05003", "05005")}
-NOTES = {s: {"checked": date(2026, 10, 23), "source": f"{s} source sentence", "ratio": f"{s} ratio sentence", "ratio_leads": True, "series": None} for s in ("xa", "xb", "xc", "xd")}
+NOTES = {s: {"checked": date(2026, 10, 23), "source": f"3 counties, from the {s} report", "ratio": f"{s} ratio sentence", "ratio_leads": True, "series": None} for s in ("xa", "xb", "xc", "xd")}
 # What the restructured pages need of the notes (site/pages.py; tests/test_site_pages.py): words
 # for xa's row that is no place, and the sentence for xc's break.
 NOTES["xa"]["not_places"] = {"xa:900": "not a county; cases with no county"}
@@ -849,7 +849,7 @@ def test_a_sentence_the_notes_replace_with_new_words_is_in_no_file():
     notes = {**NOTES, "xa": {**NOTES["xa"], "series": "xa series sentence", "source_words": "xa source in new words.",
                              "ratio_words": "xa ratio in new words", "series_words": "xa series in new words"}}
     files = json.dumps(build_site(_inputs(notes=notes), ["xa", "xb", "xc", "xd"]))
-    for old in ("xa source sentence", "xa ratio sentence", "xa series sentence"):
+    for old in ("3 counties, from the xa report", "xa ratio sentence", "xa series sentence"):
         assert old not in files, old
     for new in ("xa source in new words.", "xa ratio in new words", "xa series in new words"):
         assert new in files, new
