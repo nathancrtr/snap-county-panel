@@ -3011,7 +3011,7 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
     off = {st: sorted(r["name"] for r in d["page"]["rows"] if not r["is_place"]) for st, d in states.items()}
     assert off["tx"] == ["Call Center", "State Office"] and off["al"] == ["AESAP"] and off["la"] == ["Other/Virtual Totals"]
     assert off["ia"] == ["DHS"] and off["ct"] == ["Out of State", "Unknown"] and off["vt"] == ["Unknown County"]
-    assert off["me"] == ["County Unknown"]
+    assert off["me"] == ["Other"]
     assert off["ma"] == ["Suppressed Counts"]
     assert len(off["wi"]) == 8 and len(off["mn"]) == 4 and sum(1 for v in off.values() if v) == 14
     assert all(r["label"] for d in states.values() for r in d["page"]["rows"] if not r["is_place"])

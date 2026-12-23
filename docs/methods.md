@@ -34,7 +34,7 @@ without seeing their output. That covers fifteen of the sixteen states whose cou
 (Alabama, Arizona, Hawaii, Indiana, Kansas, Louisiana, Maryland, Michigan,
 Mississippi, Missouri, New Jersey, Ohio, South Carolina, South Dakota and
 Vermont). Maine, the sixteenth, joined the panel afterward and has not been
-read this way. The parsers and the model agree in 129,540 cells and disagree in
+read this way; its months from June 2024 come from a workbook. The parsers and the model agree in 129,540 cells and disagree in
 62, and in all 62 the page shows the parser's value: the model took a
 child-support table for SNAP on two Alabama pages, and misread two Kansas
 figures. The parsers hold 139,884 values in the cells of those tables, and
@@ -226,9 +226,9 @@ every unit has a row in every month.
 
 Where a state's count stops being comparable with its months before (a
 change in what it counts or in its form, or a shift its source does not
-explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Two states'
-participation counts have a break: Illinois in July 2025 and Alabama in May
-2026. Four of California's CF 296 counts (applications handled under
+explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Three states'
+participation counts have a break: Illinois in July 2025, Alabama in May
+2026, and Maine, in households alone, in June 2024. Four of California's CF 296 counts (applications handled under
 expedited service, those found not entitled to it, recertifications found
 ineligible and overdue recertifications) step with the state's new
 reporting form in July 2025 and stay at the new level, so they break that
@@ -243,8 +243,8 @@ show).
 
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
-at or before July 2025 (Illinois before July 2025, and four of California's
-measures before that month). `after_series_break`
+at or before July 2025 (Illinois before July 2025, four of California's
+measures before that month, and Maine's households before June 2024). `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
@@ -276,9 +276,9 @@ quirk the parser handles.
 | Iowa | 100 units | 2019-10 to 2026-11 | 1.022 | 64 of 84 |
 | Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 76 |
 | Louisiana | 65 units | 2024-07 to 2026-11 | 1.007 | 2 of 27 |
-| Maine | 17 units | 2023-01 to 2026-09 | 1.062 | 45 of 45 |
+| Maine | 17 units | 2023-01 to 2026-09 | 1.070 | 45 of 45 |
 | Maryland | 23 counties and Baltimore City | 2023-01 to 2026-10 | 1.000 | 3 of 45 |
-| Massachusetts | 15 units | 2023-01 to 2026-09 | 0.997 | 0 of 45 |
+| Massachusetts | 15 units | 2023-01 to 2026-11 | 0.997 | 0 of 45 |
 | Michigan | 84 units | 2023-01 to 2026-11 | 0.919 | 45 of 45 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
@@ -589,24 +589,37 @@ households in Cameron, East Feliciana and St. Helena Parishes look too low in ev
 `doubtful_value`: the state reports more than $300 in benefits for each person counted there and less
 than $220 in every other parish, and FNA's county file has the same dollars for far more people.
 
-**Maine** publishes a monthly report by county and town, and the panel
-reads its county page. The count runs above FNA's in every month: persons by
-3.6 to 7.8 percent and households by 2.5 to 6.3 percent, so every month
-carries `fns_gap`. The report does not define a case or an individual, and
-the cause is unconfirmed. The two agree on the direction since the baseline:
-from July 2025 to September 2026 persons fall 14.1 percent in the state's
-count and 13.7 percent in FNA's. The largest step between them is in June
-2026, when the state's persons fall 2.0 percent, with falls of 0.6 to 3.5
-percent in every county, and FNA's rise 0.6 percent. Its 17 units are the 16 counties and County
-Unknown, a row of 9 to 117 persons that names no county. Dollars run about 4
-percent above FNA's in the median month and far above in a few. July 2023
+**Maine** changed what it publishes in December 2026. Until then a monthly
+report gave counts by county and town. One workbook replaced it, which holds
+every month from June 2024, is published about three months after the newest
+of them, and restates the earlier ones. The panel reads the workbook for the
+months it holds and the reports for January 2023 to May 2024. The two overlap
+for 28 months. Statewide, the workbook's persons are 0.5 to 2.5 percent
+higher, its households 0.1 percent lower to 1.9 percent higher, and its
+dollars the same to within 0.2 percent. Some 780 households leave Cumberland,
+Androscoggin, and York Counties in the workbook's first month, and most turn
+up in the row that names no county, so households carry `series_break` in June
+2024. For that month the workbook's persons are 0.6 percent above the
+report's statewide and within 2 percent of them in every county, and they carry
+no break (decided 2026-12-23). From May to June 2024 they rise 0.7 percent
+statewide and at most 1.5 percent in any county but Sagadahoc, which rises 3.1. The count runs above FNA's in every month:
+persons by 3.6 to 8.4 percent and households by 2.5 to 6.3 percent, so every
+month carries `fns_gap`. The workbook says it counts everyone open on federal,
+state, or transitional SNAP benefits, so its months carry
+`includes_state_funded`. FNA does not count state-funded benefits, and how much
+of the difference they explain is not published. The two agree on the direction
+since the baseline: from July 2025 to September 2026 persons fall 13.0 percent
+in the state's count and 13.7 percent in FNA's. Its 17 units are the 16
+counties and a row that names no county: County Unknown in the reports, with
+34 to 100 persons, and Other in the workbook, with 677 to 1,310, which also
+holds people who live out of state. Dollars run about 4 percent
+above FNA's in the median month and far above in a few. July 2023
 (1.61 of FNA's figure) and June 2024 (1.67) carry `fns_benefits_diverge`,
 and FNA's own figure dips in both. January 2024's dollars include
 replacement benefits issued automatically that month, in all of 14
 counties and in parts of Cumberland and York, so that month's rise differs from
-county to county. The month comes from the agency's index page, because the
-reports of April 2024 to May 2026, except December 2024's, print none.
-maine.gov refuses the project's requests, so each report is saved by hand.
+county to county. maine.gov refuses the project's requests, so the files are
+saved by hand.
 
 **Maryland** publishes one report per state fiscal year (July to June) and
 reissues the report for the year in progress each month, so the panel reads

@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/me/2026-12-23/OFI Monthly Enrollment Summary.xlsx",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/OFI%20Monthly%20Enrollment%20Summary.xlsx",
+  "raw_sha256": "7e1b337084842f3706aff343d3f28e41ffd07c9ef45b845115919cc839f5ad5e",
+  "fetch_date": "2026-12-23",
+  "filter": "the values and tables of the sheets \"SNAP Source\" and \"Data Dictionary\", copied into a new file with openpyxl; the dashboards, the other programs' sheets and all formatting are left out",
+  "fixture_sha256": "537ff17ead5d2427e02f0363634c929a71995e336d62b2488cdb9a67b09cd0b3",
+  "why_this_file": "the first copy of the workbook archived, June 2024 to September 2026"
+}

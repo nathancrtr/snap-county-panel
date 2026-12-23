@@ -468,24 +468,25 @@ ma:
       text: "Massachusetts's count is within 1.3 percent of FNA's in every month but May 2025, 3.2 percent below."
       check: [{within: 1.3, except: ["2025-05"]}, {is: 3.2, side: below, months: ["2025-05"]}]
 me:
-  checked: 2026-12-22
-  apart: {rows: {"me:unknown": "cases the report assigns to no county"}}
+  checked: 2026-12-23
+  apart: {rows: {"me:unknown": "cases the state places in no Maine county"}}
   ratio_leads: true
-  source: "16 counties and one row, County Unknown, which names no county, from the Office for Family Independence's monthly report on the geographic distribution of programs and benefits."
-  subtitle: "16 counties, plus cases with no known county, from the Office for Family Independence's monthly report on the geographic distribution of programs and benefits."
-  ratio: "Maine's report counts more people and households than FNA in every month, people by 3.6 to 7.8 percent and households by 2.5 to 6.3 percent. The report does not define either count, and the cause of the difference is unconfirmed."
-  series: null
+  source: "16 counties and one row, Other, which names no county, from the Office for Family Independence's enrollment workbook and, before June 2024, its monthly report on the geographic distribution of programs and benefits."
+  subtitle: "16 counties, plus cases in no Maine county, from the Office for Family Independence's enrollment workbook and, before June 2024, its monthly report."
+  ratio: "Maine counts more people and households than FNA in every month, people by 3.6 to 8.4 percent and households by 2.5 to 6.3 percent. Its workbook counts everyone open on federal, state, or transitional SNAP benefits, and FNA does not count state-funded benefits. How much of the difference that explains is not published."
+  series: "The row that names no county goes from 100 people in May 2024 to 1,262 in June 2024 because the source changes there. The workbook's row, Other, covers people whose county is unknown, who live out of state, or whose record has no county code; the earlier report's, County Unknown, never held more than 100 in the months used here."
   ratio_check:
-    persons: [{between: [3.6, 7.8], side: above}]
+    persons: [{between: [3.6, 8.4], side: above}]
     households: [{between: [2.5, 6.3], side: above}]
   not_places:
-    "me:unknown": "not a county; the report's County Unknown row, which names no county"
+    "me:unknown": "not a county; people whose county is unknown, who live out of state, or whose record has no county code"
+  break: "From June 2024 Maine's new workbook counts fewer households in Cumberland, Androscoggin, and York Counties, so earlier months of households are not drawn."
   short:
     persons:
-      text: "Maine's count of people runs 3.6 to 7.8 percent above FNA's in every month; the cause is unconfirmed."
-      check: [{between: [3.6, 7.8], side: above}]
+      text: "Maine's count of people runs 3.6 to 8.4 percent above FNA's, and since June 2024 includes state-funded benefits."
+      check: [{between: [3.6, 8.4], side: above}]
     households:
-      text: "Maine's count of households runs 2.5 to 6.3 percent above FNA's in every month; the cause is unconfirmed."
+      text: "Maine's count of households runs 2.5 to 6.3 percent above FNA's, and since June 2024 includes state-funded benefits."
       check: [{between: [2.5, 6.3], side: above}]
 
 md:

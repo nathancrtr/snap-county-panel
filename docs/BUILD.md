@@ -127,8 +127,8 @@ uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its o
 Five sources are archived from files a person saves in a browser: three
 sites refuse the project's downloads, and two (Michigan's and Hawaii's)
 forbid scripts in their terms of use (decided 2026-12-11). For Arizona's
-bulletins, Minnesota's landing page, Maine's Data & Reports page and monthly
-reports, Michigan's Green Book search listing and Green Books, and Hawaii's
+bulletins, Minnesota's landing page, Maine's Data & Reports page and enrollment
+workbook, Michigan's Green Book search listing and Green Books, and Hawaii's
 SNAP page, media listings and summaries, save the files into
 `data/import/<st>/` and run `snap-panel import <st>` (`az`, `mn`, `me`, `mi`
 or `hi`), which moves them into the archive. Arizona, Maine, Michigan and

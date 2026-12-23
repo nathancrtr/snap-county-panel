@@ -51,7 +51,7 @@ uv run snap-panel import tx     # dashboard months exported by hand (the County_
 uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
 uv run snap-panel import mi && uv run snap-panel parse mi   # Michigan: the Green Book search listing (JSON) and the Green Books it names, saved by hand into data/import/mi/, each dated and addressed by the listing; names the listed Green Books not yet archived; parse reads every archived month, the newest copy of each
-uv run snap-panel import me && uv run snap-panel parse me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report; parse reads the county page of each month's report, the file the newest archived page links
+uv run snap-panel import me && uv run snap-panel parse me   # Maine: the Data & Reports page and the enrollment workbook it links, saved by hand into data/import/me/ (or a monthly report, for a month before the workbook's); parse reads the newest workbook from June 2024 and the monthly reports before it, and prints how the two differ where both hold a month
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
@@ -81,8 +81,8 @@ recognize stops the import before anything moves. Arizona: the bulletins
 themselves. Minnesota: the landing page saved as HTML, which `fetch mn` then
 reads for the current workbook links (`fetch mn --url` takes the links by
 hand when no page is on file). Maine: the Data & Reports page saved as HTML
-and each month's report, which the import finds among that page's links and
-dates by the row that links it. Michigan: the Green Book search listing
+and the enrollment workbook it links, which replaced the monthly reports in
+December 2026; a report is still taken, by a copy of the page that links it. Michigan: the Green Book search listing
 saved as JSON, required in every import, which gives each Green Book its
 month and its address with the `?rev=` hash a browser's save drops, and the
 index page when its search component changes. Hawaii: the SNAP page and both
@@ -269,9 +269,10 @@ and closures.
   California, Hawaii, Kansas, Maine, Maryland, Massachusetts, Michigan,
   Texas, Virginia, Vermont) is read from the whole archive, the newest copy of
   each month; Michigan's and Maine's parses refuse a month missing between the
-  first and last, since their listings have none. Maine's reads, for each
-  month, the file the newest archived page links, because OFI replaces reports
-  under new names, and the older file until the new one is imported.
+  first and last, since their listings have none. Maine's reads its newest
+  enrollment workbook from June 2024, and refuses one that lacks a month an
+  earlier copy holds; before that it reads each month's report, the file the
+  newest archived page that lists the reports links.
   Indiana's is read from the whole archive too, but each county-month
   comes from the most direct report that prints it, the month's own report
   first, then a later report's prior-month column, then its year-ago
@@ -363,7 +364,7 @@ and closures.
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures and Maine's households): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -386,6 +387,10 @@ and closures.
   Their rows before July 2025 carry `before_series_break`, and no other
   California row does. The applications and closures page draws none of them; its CF 296 panels start in July 2025
   because Alameda did not report before then.
+  Maine's households break in June 2024, where the state's workbook replaces its
+  monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
+  of them for the row that names no county. Its persons differ between the two by
+  0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.

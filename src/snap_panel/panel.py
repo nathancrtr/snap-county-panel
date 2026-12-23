@@ -53,9 +53,12 @@ SERIES_BREAKS = {"al": "2026-05", "il": "2025-07"}
 # -> the first month of its new series. California's CF 296 form of July 2025
 # changed the level of these four and left its caseload, participation and other
 # counts running straight through (docs/sources/ca.md, *Flags and refusals*).
-# Its other measures get no period flag. A source is in one table or the other.
+# Its other measures get no period flag. Maine's households move between counties
+# where the state's workbook replaces its monthly report, and its persons and
+# dollars do not (docs/sources/me.md, *In brief*). A source is in one table or the other.
 MEASURE_BREAKS = {
     "ca": dict.fromkeys(("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue"), "2025-07"),
+    "me": {"households": "2024-06"},
 }
 
 
