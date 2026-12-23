@@ -473,8 +473,8 @@ me:
   ratio_leads: true
   source: "16 counties and one row, Other, which names no county, from the Office for Family Independence's enrollment workbook and, before June 2024, its monthly report on the geographic distribution of programs and benefits."
   subtitle: "16 counties, plus cases in no Maine county, from the Office for Family Independence's enrollment workbook and, before June 2024, its monthly report."
-  ratio: "Maine counts more people and households than FNA in every month, people by 3.6 to 8.4 percent and households by 2.5 to 6.3 percent. Its workbook counts everyone open on federal, state or transitional SNAP benefits, and FNA does not count state-funded benefits. How much of the difference that explains is not published."
-  series: null
+  ratio: "Maine counts more people and households than FNA in every month, people by 3.6 to 8.4 percent and households by 2.5 to 6.3 percent. Its workbook counts everyone open on federal, state, or transitional SNAP benefits, and FNA does not count state-funded benefits. How much of the difference that explains is not published."
+  series: "The row that names no county goes from 100 people in May 2024 to 1,262 in June 2024 because the source changes there. The workbook's row, Other, covers people whose county is unknown, who live out of state, or whose record has no county code; the earlier report's, County Unknown, never held more than 100 in the months used here."
   ratio_check:
     persons: [{between: [3.6, 8.4], side: above}]
     households: [{between: [2.5, 6.3], side: above}]
@@ -483,10 +483,10 @@ me:
   break: "From June 2024 Maine's new workbook counts fewer households in Cumberland, Androscoggin, and York Counties, so earlier months of households are not drawn."
   short:
     persons:
-      text: "Maine's count of people runs 3.6 to 8.4 percent above FNA's; it includes state-funded benefits, which FNA's does not."
+      text: "Maine's count of people runs 3.6 to 8.4 percent above FNA's, and since June 2024 includes state-funded benefits."
       check: [{between: [3.6, 8.4], side: above}]
     households:
-      text: "Maine's count of households runs 2.5 to 6.3 percent above FNA's; it includes state-funded benefits, which FNA's does not."
+      text: "Maine's count of households runs 2.5 to 6.3 percent above FNA's, and since June 2024 includes state-funded benefits."
       check: [{between: [2.5, 6.3], side: above}]
 
 md:

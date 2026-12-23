@@ -7,6 +7,7 @@ from pathlib import Path
 
 import openpyxl
 import pytest
+from openpyxl.worksheet.table import Table
 
 from snap_panel import cli, paths
 from snap_panel.commands import _util, me as me_command
@@ -140,9 +141,19 @@ def _redefine(wb):
                 c.value = "Includes members open on Federal SNAP benefits."
 
 
+def _repeat_a_table(wb):
+    ws = wb["SNAP Source"]
+    ref = next(t.ref for t in ws.tables.values() if [c.value for c in ws[t.ref][0]][1:3] == ["COUNTY", "TOTAL_HOUSEHOLDS"])
+    for i, row in enumerate(ws[ref][:3]):
+        for j, c in enumerate(row):
+            ws.cell(600 + i, 1 + j, c.value)
+    ws.add_table(Table(displayName="AGAIN", ref="A600:E602"))
+
+
 @pytest.mark.parametrize("edit, match", [
     (lambda wb: wb.remove(wb["SNAP Source"]), "no sheet 'SNAP Source'"),
     (_redefine, "read what it counts now"),
+    (_repeat_a_table, "a second table with the header of the households table"),
     (_set("SNAP Source", "AA5", "MEMBERS"), "no table with the header of the county table"),
     (_set("SNAP Source", "W6", dt.datetime(2024, 6, 2)), "is not the first of a month"),
     (_set("SNAP Source", "A34", dt.datetime(2026, 10, 1)), "a row under the table is not part of it"),

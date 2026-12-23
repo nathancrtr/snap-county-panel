@@ -38,7 +38,7 @@ count.
   100 persons to May 2024. The workbook's Other has 677 to 1,310. Its data dictionary
   puts "Unknown, out-of-state, non-Maine-resident, and uncoded records" outside the 16
   counties. Both are `me:unknown`, whose persons rise from 100 to 1,262 between May and
-  June 2024 for that reason alone.
+  June 2024. The report's own June figure was 117, so the source accounts for nearly all of it.
 - **Persons and households run above FNA in every month**: persons 1.036
   (February 2023) to 1.084 (August 2026), median 1.070; households 1.025 to
   1.063, median 1.049. Every month carries `fns_gap`. July 2025 is 174,572
@@ -392,7 +392,8 @@ Checked 2026-12-23, from the page and the workbook saved by hand that day
 - **The file:** `OFI Monthly Enrollment Summary.xlsx`, 2,358,752 bytes, beside the words
   "September 2026 posted on 12/10/2026". Its name carries no month. The file's own
   properties say it was made on 2026-09-27 and last saved on 2026-12-17.
-- **Layout:** three dashboard sheets over three source sheets, and a data dictionary.
+- **Layout:** three dashboard sheets over three source sheets, three hidden map sheets, and a data
+  dictionary.
   "SNAP Source" holds ten Excel tables side by side. `parse/me_workbook.py` finds the four
   it reads by their headers, because the tables' names do not say what they hold: the one
   named `COUNTY_AGE` has households. The county tables end in blank rows.
@@ -400,9 +401,12 @@ Checked 2026-12-23, from the page and the workbook saved by hand that day
   snapshots beginning in June 2024."
 - **Not read:** SNAP by county and age band (0-4, 5-13, 14-17, 18-54, 55-64, 65+), employed
   members and households by county, and statewide counts of ABAWDs, veterans and others.
-  The age bands sum to within a few people of each county's count, and not always to it.
-- **Two household figures.** "TOTAL_HOUSEHOLDS" is read. A second table's "CASE_COUNT" runs
-  about 600 higher statewide and is given for no county.
+  The age bands do not always sum to a county's count: from 28 below it (Kennebec, April 2026)
+  to 8 above.
+- **Three household figures.** "TOTAL_HOUSEHOLDS" is read. "HOUSEHOLD_COUNT", in the table the
+  statewide dollars are read from, is 1 to 7 higher in 10 of the 28 months, and that table's
+  "TOTAL_MEMBERS" is 2 to 11 higher than the persons read from June to September 2026. A third
+  table's "CASE_COUNT" runs about 600 higher. None of the three is given for a county.
 - **Suppression:** none seen.
 
 ## Parser brief

@@ -19,13 +19,13 @@ about ten times the people County Unknown did. The statewide figures are
 This is a second count, and not the reports' count in a new format. The two were
 published for the same 28 months, June 2024 to September 2026, and differ in
 persons and households in most counties. Households carry `series_break` in
-FIRST_MONTH, because some 780 of them leave Cumberland, Androscoggin and York
-Counties there and most turn up under Other. Persons step by 0.6 percent
-statewide and by under 2 in any county, within an ordinary month's movement, and
+FIRST_MONTH, because some 780 of them leave Cumberland, Androscoggin, and York
+Counties there and most turn up under Other. That month's persons are 0.6
+percent above the report's statewide and within 2 in every county, and
 dollars agree, so neither carries it (decided 2026-12-23; docs/sources/me.md, *In brief*).
 
 The dictionary defines what is counted (`DEFINITION`): members and households
-open on federal, state or transitional SNAP benefits. State-funded benefits are
+open on federal, state, or transitional SNAP benefits. State-funded benefits are
 not in FNA's count, so every row carries `includes_state_funded`. A workbook with
 another definition stops the parse.
 

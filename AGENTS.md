@@ -388,9 +388,9 @@ and closures.
   California row does. The applications and closures page draws none of them; its CF 296 panels start in July 2025
   because Alameda did not report before then.
   Maine's households break in June 2024, where the state's workbook replaces its
-  monthly report: some 780 leave Cumberland, Androscoggin and York Counties, most
-  of them for the row that names no county. Its persons step by 0.6 percent, no
-  county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
+  monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
+  of them for the row that names no county. Its persons differ between the two by
+  0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.

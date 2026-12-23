@@ -597,14 +597,15 @@ months it holds and the reports for January 2023 to May 2024. The two overlap
 for 28 months. Statewide, the workbook's persons are 0.5 to 2.5 percent
 higher, its households 0.1 percent lower to 1.9 percent higher, and its
 dollars the same to within 0.2 percent. Some 780 households leave Cumberland,
-Androscoggin and York Counties in the workbook's first month, and most turn
+Androscoggin, and York Counties in the workbook's first month, and most turn
 up in the row that names no county, so households carry `series_break` in June
-2024. Persons step by 0.6 percent statewide that month and by under 2 percent
-in every county, which is no more than an ordinary month's movement, and carry
-no break (decided 2026-12-23). The count runs above FNA's in every month:
+2024. For that month the workbook's persons are 0.6 percent above the
+report's statewide and within 2 percent of them in every county, and they carry
+no break (decided 2026-12-23). From May to June 2024 they rise 0.7 percent
+statewide and at most 1.5 percent in any county but Sagadahoc, which rises 3.1. The count runs above FNA's in every month:
 persons by 3.6 to 8.4 percent and households by 2.5 to 6.3 percent, so every
 month carries `fns_gap`. The workbook says it counts everyone open on federal,
-state or transitional SNAP benefits, so its months carry
+state, or transitional SNAP benefits, so its months carry
 `includes_state_funded`. FNA does not count state-funded benefits, and how much
 of the difference they explain is not published. The two agree on the direction
 since the baseline: from July 2025 to September 2026 persons fall 13.0 percent
