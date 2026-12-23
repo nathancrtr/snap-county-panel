@@ -223,7 +223,7 @@ def test_relabeled_rows_null_with_source_defect(jul2025):
     assert _one(jul2025, "0400101", "persons").flags == ()
     # North Carolina: "3711101 NC EBT MCDOWELL CO DSS" prints 3492, Macon's size.
     assert _one(jul2025, "3711101", "households").value is None
-    whole = {r.fns_code for r in jul2025 if r.measure == "benefits_usd" and "source_defect" in r.flags}
+    whole = {r.fns_code for r in jul2025 if r.measure == "persons_pa" and "source_defect" in r.flags}
     assert whole == set(RELABELED_ROWS["2025-07"])
 
 
@@ -268,6 +268,16 @@ def test_a_cell_named_wrong_is_null_and_the_rest_of_its_row_stands(jul2025):
         rows = [_one(jul2025, code, m) for m in MEASURES]
         assert [r.value for r in rows] == rest
         assert [r.flags for r in rows] == [("source_defect",) if v is None else () for v in rest]
+
+
+def test_a_row_that_shares_its_code_is_named_by_its_label(jul2025):
+    # "4992509 UT EBT Utah Dept. of Workforce Services" 5589, 166545, 172134, 2350, blank, 2350, 84260; the row
+    # "4992509 UT SSI ..." below it prints 1392 households and 234238 dollars, its own.
+    ebt, ssi = ({m: _one(jul2025, "4992509", m, kind) for m in MEASURES} for kind in (" EBT ", " SSI "))
+    assert [ebt[m].value for m in MEASURES] == [5589, 166545, 172134, 2350, None, None, None]
+    assert {m for m in MEASURES if "source_defect" in ebt[m].flags} == {"households", "benefits_usd"}
+    assert not any("source_defect" in ssi[m].flags for m in MEASURES)
+    assert (ssi["households"].value, ssi["benefits_usd"].value) == (1392, 234238)
 
 
 # One archived month each, read by eye from the workbook in the zip: the row's figures in the order of

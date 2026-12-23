@@ -421,7 +421,8 @@ and closures.
   nulls the other cells shown to be wrong, by measure: counts cut short, a total
   missing a part, and another row's figure in some measures only (decided
   2026-12-23, issue #3). A figure is named there when the state's own count or a
-  pattern of the rows shows it wrong; one that is only odd is kept.
+  pattern of the rows shows it wrong; one that is only odd is kept, and so is a
+  month FNA prints again (Hawaii's July 2025 rows are its July 2024 counts).
 - A parser may emit the state's own statewide row as `<source_id>:state`
   with `county_fips` null and the flag `state_total`. It exists so the
   county sum can be checked against the state's figure, and reconciliation

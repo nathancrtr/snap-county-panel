@@ -229,7 +229,8 @@ RELABELED_ROWS: dict[str, dict[str, tuple[int, str]]] = {
 DEFECT_FLAG = "source_defect"
 
 # Cells FNA prints wrong in a row whose other measures stand, or whose figures are no other
-# area's: month -> groups of (the measures that are wrong, {code: the figure printed}). The
+# area's: month -> groups of (the measures that are wrong, {code: the figure printed}), the code
+# followed by the row's label where rows share it. The
 # figure is the group's persons, or its households or dollars where persons is not among them
 # (_pin), and a named row printing another one raises, as in RELABELED_ROWS.
 _PERSONS = ("persons_pa", "persons_non_pa", "persons")
@@ -250,16 +251,18 @@ DEFECT_CELLS: dict[str, tuple[tuple[tuple[str, ...], dict[str, int]], ...]] = {
             "1811501": 548924, "1811701": 71721, "1811901": 464574, "1812101": 434182,
         }),
         # New Mexico: from San Juan to Taos each row prints the people and households of the row
-        # below it, while the dollars are its own. Other rows of the state are erratic this month
-        # (Bernalillo, Dona Ana, Eddy, Roosevelt, Sandoval, Torrance, Valencia) and fit no pattern
-        # that says whose figures they are; they are kept as printed.
+        # below it, while the dollars are not moved: at the $180 or so a person of the state's other
+        # rows, Santa Fe's dollars are 16,400 people's, and San Miguel prints 16,144. Other rows are
+        # erratic this month (Bernalillo, Cibola, Dona Ana, Eddy, Roosevelt, Sandoval, Torrance, and
+        # Valencia among them) and fit no pattern that says whose figures they are; they are kept as
+        # printed.
         (_PERSONS + _HOUSEHOLDS, {
             "3504501": 9493, "3504701": 16144, "3504901": 4237, "3505101": 5209, "3505301": 7157, "3505501": 5737,
         }),
     ),
     "2023-07": (
         # Hawaii: the part not on public assistance is blank, and the printed total is the other
-        # part alone, 14 percent of the state's count (21,827 people against 157,000).
+        # part alone, 14 percent of the state's count (21,827 people against 156,352).
         (("persons", "households"), {
             "1500101": 5538, "1500306": 13564, "1500701": 857, "1500901": 1868,
         }),
@@ -273,7 +276,7 @@ DEFECT_CELLS: dict[str, tuple[tuple[tuple[str, ...], dict[str, int]], ...]] = {
         }),
         # Texas: the last 34 rows, Taylor to Zavala, print 11 to 32 percent of the state's own count.
         # Tarrant, just before them, is cut too: 0.89 of the state's count, 8 percent under its own
-        # usual ratio, where no other large county strays 1 percent under.
+        # usual ratio, where no other large county is as much as 2 percent under.
         (MEASURES, {
             "4843904": 182828, "4844101": 3011, "4844301": 6, "4844501": 339, "4844701": 20, "4844901": 1160,
             "4845102": 2204, "4845303": 15736, "4845501": 532, "4845701": 656, "4845901": 1713, "4846101": 77,
@@ -301,9 +304,19 @@ DEFECT_CELLS: dict[str, tuple[tuple[tuple[str, ...], dict[str, int]], ...]] = {
     }),),
     # Michigan: Cass prints 4,463 people where the state counts 6,018, and Kalkaska 5,628 where it
     # counts 2,436. The households, and the people on public assistance, are in line.
-    "2025-07": ((("persons_non_pa", "persons"), {
+    "2025-07": (
+        (("persons_non_pa", "persons"), {
             "2602701": 4463, "2607901": 5628,
-    }),),
+        }),
+        # Utah: the households not on public assistance are blank, as in Hawaii's July 2023, and the
+        # total is the other part alone; the dollars are $84,260 where FNA's state file has $33.4
+        # million. The code has a second row, so this one is named by its label too.
+        (("households", "benefits_usd"), {
+            "4992509 UT EBT Utah Dept. of Workforce Services": 2350,
+        }),
+        # Hawaii's four rows are not named: they are the state's July 2024 counts printed again, and
+        # a month FNA repeats is kept as printed (KNOWN_REPEATS in parse/fns_state_monthly.py).
+    ),
 }
 
 
@@ -318,7 +331,7 @@ def named_defects() -> dict[tuple[str, str], frozenset[str]]:
     for month, groups in DEFECT_CELLS.items():
         for measures, printed in groups:
             for code in printed:
-                out[month, code] = out.get((month, code), frozenset()) | frozenset(measures)
+                out[month, code[:7]] = out.get((month, code[:7]), frozenset()) | frozenset(measures)
     return out
 
 
@@ -488,11 +501,12 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             if not as_printed:
                 values = {measure: (None, (DEFECT_FLAG,)) for measure in MEASURES}
         for measures, printed_at in defects:
-            if fns_code not in printed_at:
+            named = printed_at.get(fns_code, printed_at.get(f"{fns_code} {fns_name}"))
+            if named is None:
                 continue
             pin = _pin(measures)
-            if values[pin][0] != printed_at[fns_code]:
-                raise ParseError(f"{sheet} row {i}: {fns_code} {pin} {values[pin][0]}, DEFECT_CELLS names {printed_at[fns_code]} for {month}")
+            if values[pin][0] != named:
+                raise ParseError(f"{sheet} row {i}: {fns_code} {pin} {values[pin][0]}, DEFECT_CELLS names {named} for {month}")
             if not as_printed:
                 values |= {measure: (None, (DEFECT_FLAG,)) for measure in measures}
         for measure in MEASURES:
@@ -520,7 +534,7 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
     if summary is None:
         raise ParseError(f"{sheet}: no {_SUMMARY!r} row")
     for table, codes in (("RELABELED_ROWS", set(relabeled)), ("DEFECT_CELLS", {code for _, printed_at in defects for code in printed_at})):
-        missing = sorted(codes - {code for code, _ in seen})
+        missing = sorted(codes - {code for code, _ in seen} - {f"{code} {name}" for code, name in seen})
         if missing:
             raise ParseError(f"{sheet}: {table} names {missing} for {month}, not in the sheet")
     for measure, j in zip(MEASURES, _VALUE_COLS):
