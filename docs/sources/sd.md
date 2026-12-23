@@ -22,10 +22,10 @@ status is `confirmed`, though the report offers no file and no export, because c
 the series through the dashboard's query endpoint. Montana's status rests on the same rule,
 which `AGENTS.md` states (decided 2026-12-08). The dashboard serves one live
 version of the whole series, so each `fetch sd` stores every month again and the panel's
-rows carry the date of the latest pull. No past month has been seen to change. The three
-archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,
+rows carry the date of the latest pull. No past month has been seen to change. The first
+three archived pulls (2026-10-15, 2026-10-24, 2026-12-03) span one model refresh, on 2026-11-16,
 which added October 2026 and left the 63 earlier months identical in every county and
-measure. Whether DSS revises past months is not known. The dashboard runs above FNA in every month but one: households 1.0007 to 1.0035 and persons
+measure. The pull of 2026-12-23 added November 2026 and changed no earlier month. Whether DSS revises past months is not known. The dashboard runs above FNA in every month but one: households 1.0007 to 1.0035 and persons
 1.0008 to 1.0039, so no month carries `fns_gap` (July 2025: 75,056 persons and 37,591
 households against FNA 74,956 and 37,543, ratio 1.0013). The PDFs equal FNA persons in 38 of
 39 months and households in 37: FNA publishes the PDF's count, and the dashboard's count for the
@@ -35,7 +35,7 @@ ratio 0.998). Benefits, from the dashboard's per-case payment measure, run 0.994
 FNA except July 2021 (0.703, `fns_benefits_diverge`: FNA has $16.2 million against $11.4
 million and falls to $10.9 million in August, probably emergency allotments, which the
 regular-benefit field excludes) and January 2023 (1.128; FNA is below the PDF by as much, so
-FNA-side). October 2026 is `fns_missing` (FNA's vintage of 2026-12-22 has
+FNA-side). October and November 2026 are `fns_missing` (FNA's vintage of 2026-12-22 has
 September: persons 1.0016). The PDF's adults and children are carried for its months, flagged
 `pdf_series`.
 
