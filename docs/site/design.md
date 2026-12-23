@@ -76,7 +76,8 @@ built; `buildState` in `site/app.js` still draws the page before it.*
   county with no share, or whose count is in doubt, is hatched. The measure is settled for now: one color,
   or another measure, may replace it.
 - **Then** the chart, every month with its source, and how the counts were checked: against FNA's state
-  total, and against its county counts for January and July.
+  total, against its county counts for January and July, and against the state's own printed total where
+  that differs from the sum of its counties.
 - There are no lists of the largest and smallest changes. They tell a story the page does not need, and
   sorting the table answers the same question.
 - A state without county data has no page. Neither does Georgia, whose source counts households only.
@@ -215,8 +216,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   Parquet.
 - **The ratio to FNA beside the headline.** One headline number is easier to quote.
 - **A "California less Alameda" series** to give its applications a year before.
-- **Left out so far,** and not to be added in passing: an embed, a link to a single chart as a picture, an SVG
-  download, and FNA's county file for the states outside the panel.
+- **Left out so far,** and not to be added in passing: an embed, a permalink for each chart (`?chart=<id>` leads to
+  its section), an SVG download, and FNA's county file for the states outside the panel.
 
 ## Built, not yet ruled on
 
@@ -234,8 +235,8 @@ These are in the code and were proposed to Nathan without an answer. Treat each 
 - An event in a state's notes must say more than its heading (`pages.restates`).
 - Months a source itself qualifies are outlined on the applications and closures charts
   (`pages.PANEL_MARKS`).
-- Rows that are no place, such as Connecticut's Unknown, have their own sentence on their source
-  (`row_source_not_places`).
+- A row that is no place can have its own sentence on its source, where the state's would misdescribe it.
+  Only Connecticut's two do (`row_source_not_places`).
 - North Carolina's weekly points sit on each week's last day.
 - The report form lists Georgia's counties.
 
