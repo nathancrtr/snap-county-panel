@@ -6,7 +6,7 @@ members and the archived Census boundary file (`fetch census-cb`).
 
 `data [--state st ...]` writes the JSON the page reads under data/site/:
 national.json, dictionary.json, states/<st>.json, units/<st>/<unit>.json,
-search.json, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
+finder/, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
 unit names, the Census population, the crosswalk members,
 docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism table
 `nc_mechanism`, for North Carolina's timeliness panel. `site/data.py` and
@@ -306,7 +306,7 @@ def cmd_data(args: argparse.Namespace) -> int:
         print(line)
 
     # A full build replaces states/ and units/ whole, so the manifest is the directory;
-    # --state replaces only its states' files and leaves the manifest, search.json and
+    # --state replaces only its states' files and leaves the manifest, finder/,
     # known-issues.json and notes.json alone.
     if args.state:
         for st in states:
@@ -314,6 +314,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     else:
         for d in ("states", "units", "finder"):
             shutil.rmtree(SITE_DIR / d, ignore_errors=True)
+        (SITE_DIR / "search.json").unlink(missing_ok=True)  # an index earlier builds wrote, which a deploy would copy
     for rel, doc in files.items():
         path = SITE_DIR / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -377,7 +378,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     g = p.add_parser("geo", help="one TopoJSON of the units per panel state -> data/site/geo/<st>.topojson and <st>.json")
     g.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     g.set_defaults(func=cmd_geo)
-    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,notes,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
+    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,known-issues,notes,manifest}.json, finder/, states/<st>.json, units/<st>/<unit>.json, "
                                   "and the downloads beside them, panel.parquet, panel-csv.zip and fetch_log.jsonl (full build only)")
     d.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     d.set_defaults(func=cmd_data)

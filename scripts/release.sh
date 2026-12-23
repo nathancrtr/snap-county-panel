@@ -135,7 +135,7 @@ lines = [
     f"- `panel-csv.zip` ({mb(sizes['panel-csv.zip'])}): the same rows as CSV for a spreadsheet, one file per state and one for FNA's totals, with each unit's name added.",
     "- `dictionary.json`: every column, measure and flag, one sentence each.",
     f"- `fetch_log.jsonl` ({mb(sizes['fetch_log.jsonl'])}): every archived file with its URL, fetch date and SHA-256.",
-    "- `site-data.tar.gz`: the page's data whole (national, states, units, geometry, search, manifest).",
+    "- `site-data.tar.gz`: the page's data whole (national, states, units, geometry, finder, manifest).",
     "- `SHA256SUMS`.",
     "",
     "**Latest month in each state's series**",

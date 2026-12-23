@@ -431,10 +431,10 @@ la:
     "la:other_virtual": "not a parish; other and virtual offices"
   short:
     persons:
-      text: "The two are within 2 percent except in November 2025 and March 2026, 4 to 5 percent below."
+      text: "Louisiana's count is within 2 percent of FNA's except in November 2025 and March 2026, 4 to 5 percent below."
       check: [{outside: ["2025-11", "2026-03"]}, {between: [4, 5], side: below, months: ["2025-11", "2026-03"]}]
     households:
-      text: "The two are within 2 percent except in November 2025 and March 2026, 3.0 to 4.3 percent below."
+      text: "Louisiana's count is within 2 percent of FNA's except in November 2025 and March 2026, 3.0 to 4.3 percent below."
       check: [{outside: ["2025-11", "2026-03"]}, {between: [3.0, 4.3], side: below, months: ["2025-11", "2026-03"]}]
   panel_short:
     la_closures:

@@ -27,7 +27,14 @@ five-year survey rates.
 Each page has a path (`/state/oh/`). Every page but the report form is also written as HTML that
 needs no script, and the script draws over it. The header has the site's name, three links and a search
 box, and the footer has the citation, the license, the report link and the panel's hash. The home page has
-neither the header's box nor the footer's citation, since both are in the page.
+neither the header's box nor the footer's citation, since both are in the page, and a county's page has its
+citation in the box at its end.
+
+The header's box finds what the home page's does, from the same index (`placeBox`, `finder.js`). A county, a
+state or a city opens the one page that counts it, and a city's county says first that it is the city's
+county and the count is all of it. A name with more than one such page (Albany, Oregon) or none (a county
+of a state with no county counts) is answered by the finder on the home page. A tribe's caseload is found
+by name though it is on no map (`counted_apart` in `finder.yaml`).
 
 ### The home page
 
@@ -85,14 +92,18 @@ built (`page.screen`, `docs/site/data.md`).*
 
 ### A county or office
 
-`/unit/<st>/<id>/`. The full answer for one place. *Approved 2026-12-22 as a wireframe and not yet built;
-`buildUnit` still draws the page before it. Its sentences are built (`page.screen`, `docs/site/data.md`).*
+`/unit/<st>/<id>/`. The full answer for one place. *Approved 2026-12-22 as a wireframe and built the same
+day (`buildUnit`; its sentences are `page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the count with its month and share of residents, at most one qualification, the change
   beside the state's, why July 2025 is the comparison month, the source with the day it was archived, and
   a small map marking the place.
 - **Then** one chart with every measure and a view compared with the state, every month with its source,
   how the count was checked, and a small box with the downloads and the citation.
+- The view compared with the state always starts at the month its title calls 100.
+- Choosing a measure changes the chart alone. The first screen always gives people.
+- Two figures or more to compare are a table, and one is a sentence.
+- The map marks where the place is and shades nothing, so it needs no key. Its other places open their pages.
 - FNA's county count is shown only where both counts cover the same places. Where it cannot be compared,
   the page says why.
 - Nothing about neighboring counties: the page is for going deep on one place.

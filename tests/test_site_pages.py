@@ -1496,14 +1496,13 @@ def test_the_row_of_withheld_counts_is_said_as_withheld_counts_and_compared_with
 
 def test_a_name_the_pages_correct_is_corrected_everywhere_the_pages_print_it_and_said_in_the_notes(monkeypatch):
     # Illinois's "St. Clari County FCRC": the source's misspelling, kept in the row's id, printed
-    # corrected on every page, in the search and in the other office's label, and said in the notes.
+    # corrected on every page and in the other office's label, and said in the notes.
     monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("North Office", "Nord Office"))
     built = _build(_inputs(), ALL)
     names = {u["source_unit_id"]: u["name"] for u in built["states/ye.json"]["units"]}
     assert names == {"ye:a": "Nord Office", "ye:b": "South Office"}
     assert "North Office" not in json.dumps(built["states/ye.json"]["page"]) and "North Office" not in json.dumps(built["units/ye/b.json"])
     assert built["units/ye/a.json"]["page"]["title"] == "Nord Office"
-    assert {e["name"] for e in built["search.json"]["entries"] if e.get("source_unit_id", "").startswith("ye:")} == {"Nord Office", "South Office"}
     notes = {e["id"]: e for e in _section(built["notes.json"], "ye")["standing"]}
     assert notes["ye-names"]["text"] == "These pages print Nord Office where the source's latest report prints “North Office”."
     # A source that no longer prints the name listed stops the build, so the note is never false.
@@ -1607,7 +1606,7 @@ def test_every_phrase_a_month_table_prints_has_a_glossary_entry(site):
     assert _printed_phrases(site) and _unglossed(site) == []
     terms = {t for e in site["notes.json"]["glossary"] for t in [e["term"], *e["also"]]}
     assert {words.FNA_NOT_YET, words.FNA_BEFORE, words.FNA_NONE, words.FIRST_RELEASE, "Marked as a disaster period",
-            "A new series begins this month"} <= terms
+            "The count shifts this month, so earlier months are not comparable"} <= terms
     # A term that is not the table's phrase is caught.
     renamed = json.loads(json.dumps(site))
     for e in renamed["notes.json"]["glossary"]:
@@ -1863,7 +1862,12 @@ def test_a_change_that_is_not_printed_says_why_once(site):
     assert {c["reason"] for c in yc["headline"]["changes"]} == {"the two months are on either side of the September 2025 break"}
     assert yc["headline"]["note"] is None and yc["break_month"] == "2025-09"
     assert yc["break_sentence"] == "In September 2025 Arizona's total rose 20.0 percent, so changes across that month are not printed."
-    assert yc["chart"]["rules"] == [{"month": "2025-07", "label": "July 2025"}, {"month": "2025-09", "label": "New series, September 2025"}]
+    assert yc["chart"]["rules"] == [{"month": "2025-07", "label": "July 2025"}, {"month": "2025-09", "label": "Count shifts, September 2025"}]
+    # A chart that begins where the count shifted says from when it is comparable: the row's compared view, and
+    # a chart whose first drawn month is the break's.
+    row = site["units/yc/001.json"]["page"]["by_measure"]["persons"]
+    assert row["index"]["months"][0] == "2025-09" and row["index"]["rules"] == [{"month": "2025-09", "label": "Comparable from September 2025"}]
+    assert pages.chart_rules(["2025-09"], "2025-09")[1]["label"] == "Comparable from September 2025"
 
 
 def _changes_from(obj, month):
@@ -3391,8 +3395,7 @@ def test_every_real_states_rows_are_listed_under_one_name_each_and_bare(real_sit
     # and Charles City counties, whose bare names would read as cities.
     assert _listed_names_are_one_each_and_bare(real_site) == 7
     # Search still finds a county by its full name.
-    entries = {(e.get("state"), e["name"]) for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
-    assert ("Indiana", "Marion County") in entries
+    assert ("Marion County", "18") in {(n, f) for n, f, *_ in real_site["finder/index.json"]["entries"]}
 
 
 @real
@@ -3758,8 +3761,8 @@ def test_no_row_of_the_real_build_is_named_in_capitals(real_site):
     }
     caps = sorted(n for n in named.values() if n and re.search(r"[A-Z]{2,}[a-z]*\s+[A-Z]{2,}|^[A-Z]{3,}$", n))
     assert caps == ["AESAP", "DHS", "WPHS"]  # acronyms: Alabama's project, Iowa's department row, Minnesota's agency
-    search = {e["source_unit_id"]: e["name"] for e in real_site["search.json"]["entries"] if e["kind"] == "unit"}
-    assert search["co:08001"] == "Adams County" and search["mn:88"] == "Mille-Lacs-Band Tribe"
+    assert ("Adams County", "08") in {(n, f) for n, f, *_ in real_site["finder/index.json"]["entries"]}
+    assert real_site["units/mn/88.json"]["page"]["title"] == "Mille-Lacs-Band Tribe"
     assert real_site["units/co/08001.json"]["page"]["title"] == "Adams County"
 
 

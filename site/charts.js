@@ -287,11 +287,7 @@ function go(href) {
 
 export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
   const t = tokens();
-  const [[lo0, la0], [lo1, la1]] = d3.geoBounds(geo);
-  const proj = d3.geoConicEqualArea().parallels([la0 + (la1 - la0) / 6, la1 - (la1 - la0) / 6]).rotate([-(lo0 + lo1) / 2, 0]);
-  proj.fitExtent([[2, 2], [width - 2, Math.min(520, Math.round(width * 1.2)) - 2]], geo);
-  const path = d3.geoPath(proj);
-  const height = Math.ceil(path.bounds(geo)[1][1]) + 2;
+  const { path, height } = fitted(geo, width, Math.min(520, Math.round(width * 1.2)), 2);
   const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height]);
   const hid = `map-hatch-${Math.random().toString(36).slice(2, 8)}`;
   hatchPattern(svg.append("defs"), hid, t);
@@ -303,9 +299,51 @@ export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
     .on("pointerleave", hideTip)
     .on("click", (event, f) => { const href = hrefOf(f); if (href) { hideTip(); go(href); } });
   const pathOf = new Map(paths.nodes().map((el, i) => [geo.features[i], el]));
-  const items = geo.features.map((f) => [f, path.centroid(f)]).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([f]) => f);
   keyboardReach(svg.node(), {
-    items, label, elementOf: (f) => pathOf.get(f), text: tipOf,
+    items: westToEast(geo, path), label, elementOf: (f) => pathOf.get(f), text: tipOf,
+    open: (f) => { const href = hrefOf(f); if (!href) return false; hideTip(); go(href); return true; },
+  });
+  return svg.node();
+}
+
+/** A state's shapes placed in a box `width` by at most `maxHeight`, against its top edge: the path
+ * that draws them and the height they take. */
+function fitted(geo, width, maxHeight, margin) {
+  const [[lo0, la0], [lo1, la1]] = d3.geoBounds(geo);
+  const proj = d3.geoConicEqualArea().parallels([la0 + (la1 - la0) / 6, la1 - (la1 - la0) / 6]).rotate([-(lo0 + lo1) / 2, 0]);
+  proj.fitExtent([[margin, margin], [width - margin, maxHeight - margin]], geo);
+  const path = d3.geoPath(proj);
+  const [x, y] = proj.translate();
+  proj.translate([x, y + margin - path.bounds(geo)[0][1]]);
+  return { path, height: Math.ceil(path.bounds(geo)[1][1]) + margin };
+}
+
+/** The shapes in the order the arrow keys step through them. */
+const westToEast = (geo, path) => geo.features.map((f) => [f, path.centroid(f)]).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([f]) => f);
+
+/**
+ * A county page's small map: the state's places, this one filled (`isPlace`) and ringed where it is
+ * too small to see. It marks where the place is and shades nothing, so its colors are style.css's.
+ * Each other place is a link to its page (`hrefOf`).
+ */
+export function placeMap({ geo, width, maxHeight, label, isPlace, nameOf, hrefOf }) {
+  const { path, height } = fitted(geo, width, maxHeight, 14);
+  const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height]);
+  const paths = svg.append("g").selectAll("path").data(geo.features).join("path").attr("d", path)
+    .attr("class", (f) => (isPlace(f) ? "own" : f.properties.units.length ? null : "none"))
+    .style("cursor", (f) => (hrefOf(f) ? "pointer" : null))
+    .on("pointermove", (event, f) => showTip(nameOf(f), event))
+    .on("pointerleave", hideTip)
+    .on("click", (event, f) => { const href = hrefOf(f); if (href) { hideTip(); go(href); } });
+  const own = geo.features.filter(isPlace);
+  if (own.length) {
+    const [[x0, y0], [x1, y1]] = path.bounds({ type: "FeatureCollection", features: own });
+    const size = Math.max(x1 - x0, y1 - y0);
+    if (size < 26) svg.append("circle").attr("cx", (x0 + x1) / 2).attr("cy", (y0 + y1) / 2).attr("r", size / 2 + 9);
+  }
+  const pathOf = new Map(paths.nodes().map((el, i) => [geo.features[i], el]));
+  keyboardReach(svg.node(), {
+    items: westToEast(geo, path), label, elementOf: (f) => pathOf.get(f), text: nameOf,
     open: (f) => { const href = hrefOf(f); if (!href) return false; hideTip(); go(href); return true; },
   });
   return svg.node();

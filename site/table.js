@@ -87,6 +87,6 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
 }
 
 /** "Download this table": the table's rows as a CSV file. */
-export function downloadLink(table, name) {
-  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(), "text/csv") }, "Download this table");
+export function downloadLink(table, name, text = "Download this table") {
+  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(), "text/csv") }, text);
 }

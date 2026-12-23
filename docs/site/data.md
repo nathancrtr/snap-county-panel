@@ -55,9 +55,7 @@ table, the Census population, the fetch log, and the hand-written files beside t
 - **`finder/`** (*full build*): `index.json` has every name the finder knows, and `<state FIPS>.json` the
   answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in
   bold, one qualification at most, its source, the day and path of the file, its page's address, and its
-  outline on the map.
-- **`search.json`** (*full build*): the header search's index of states, counties and offices, with the
-  counties each office serves.
+  outline on the map, which a row counted apart from any place has none of.
 - **`dictionary.json`**: a definition of every column, flag and measure. The build stops at a flag or measure
   with none.
 - **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
@@ -113,7 +111,8 @@ qualifications the finder chooses from, and `index`, the row and its state from 
 ### `screen`: the redesigned pages
 
 `page.screen`, in a state's file and a county's, holds what the pages approved on 2026-12-22 print above and
-below their chart and table of months (`site/screens.py`). The current pages do not read it yet. A sentence
+below their chart and table of months (`site/screens.py`). A county's page is drawn from it, and the state's
+page does not read it yet. A sentence
 that has figures to set in bold is `{text, strong}`, where `strong` lists them as they stand in the text.
 
 A county's has:
@@ -122,7 +121,10 @@ A county's has:
   whom the count leaves out;
 - one of `changes` (a sentence, where a place has one change), `changes_table` (where it has two, July 2025
   first, with a `note` where the state's own change cannot be given) and `no_change` (why there is none); and `why_july`, where a change from July 2025 is given;
-- `source`, and `archived`, the day the headline's file was archived and its path;
+- `source`, and `archived`, the day the headline's file was archived, its path, `name` and `sha256`;
+- `map`, the words of the small map: its `label` for a screen reader, `off`, said where the row is no place
+  and so is not on it, and `all`, the link to the state's places;
+- `facts`, the page's facts less the ones the line under its name gives;
 - `check`, how the count was checked: `columns` and `rows` where there are two figures to compare, and
   otherwise a `sentence`; `note`, what is known of a difference, or why FNA's county count is not there;
   `short`, the state's sentence on how closely it matches FNA; and `about_fna`, the small print;

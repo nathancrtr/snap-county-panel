@@ -254,14 +254,14 @@ FLAG_PHRASES: dict[str, str | None] = {
     "not_reported": "No count published",  # a state's table names the rows instead, and a month no archived file holds is said as such (site/pages.py NO_FILE)
     "suppressed": "Withheld by the source",
     "before_series_break": "Earlier series",
-    "after_series_break": None,  # the break month's own row says a new series begins
+    "after_series_break": None,  # the break month's own row says the count shifts
     # event
     "issuance_delayed": "Benefits were issued late, so the count is a fraction of a normal month",
     "unexplained_spike": "A one-month jump or dip the source does not explain",
     "disaster_period": "Marked as a disaster period",
     "source_defect": "The source's own figure is wrong",
     "doubtful_value": "This figure is in doubt: other published figures contradict it",
-    "series_break": "A new series begins this month",
+    "series_break": "The count shifts this month, so earlier months are not comparable",
     "component_mismatch": "The printed total differs from the sum of its parts",
     "state_funds_in_benefits": None,  # benefit dollars, which no page prints
     "redets_extended_storm": "Renewals extended a month for Tropical Storm Arthur",
@@ -345,7 +345,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty."),
     "doubtful_value": ("A figure in doubt", "The figure is shown as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's notes say why."),
-    "series_break": ("A new series begins", None),
+    "series_break": ("The count shifts", None),
     "component_mismatch": ("The printed total differs from the sum of its parts", None),
     "state_funds_in_benefits": ("State money in the benefit dollars", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the government shutdown. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("Renewals extended for a storm", None),

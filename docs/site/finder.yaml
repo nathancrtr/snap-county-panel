@@ -29,6 +29,12 @@ short_names:
   Macon-Bibb County: Macon
   Nashville-Davidson: Nashville
 
+# Rows that are no place, and so are on no map, and are found by name all the same: each tribe's caseload
+# (Wisconsin's and Minnesota's), and Alabama's project for elderly people, which holds a tenth of its count.
+counted_apart: ["mn:88", "mn:92", "mn:93", "wi:tribe-bad-river", "wi:tribe-lac-courte-oreilles", "wi:tribe-lac-du-flambeau",
+                "wi:tribe-oneida-nation", "wi:tribe-potawatomi", "wi:tribe-red-cliff", "wi:tribe-sokaogon-tribe",
+                "wi:tribe-stockbridge-munsee", "al:aesap"]
+
 # Places a reader types that the Census file of cities does not hold: New York City's
 # boroughs. `county` is where it is.
 places:

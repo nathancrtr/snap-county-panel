@@ -7,6 +7,7 @@ Georgia (yg, here) households and no page. Every other state has no county rows.
 """
 
 import copy
+import json
 import re
 from dataclasses import replace
 
@@ -17,6 +18,7 @@ from test_site_pages import ALL, FIPS, LEFT_OUT, P_COUNTIES, P_NOTES, _build, _d
 from snap_panel.crosswalk.cities import City
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.paths import PANEL_DIR
+from snap_panel.site import words
 from snap_panel.site.data import SiteDataError
 from snap_panel.site.finder import place_answer
 
@@ -42,7 +44,7 @@ CONFIG = {
     "example": {"state": "01", "id": "ya:001"}, "tries": [{"name": "Onetown", "state": "01"}],
     "min_population": 25000, "short_names": {"Long-Census Name": "Longname"},
     "places": [{"name": "Zetaborough", "county": "05003", "text": "Zetaborough is counted with Eta."}],
-    "download_sources": {"yg": "From the report."},
+    "download_sources": {"yg": "From the report."}, "counted_apart": [],
     "no_counts": {f: WHY for f in STATE_FIPS.values() if f not in {*FIPS.values(), "13", "11"}},
 }
 
@@ -61,11 +63,11 @@ class _Outlines(dict):
         return {"outline": f"M{k}", "at": [1.0, 2.0]}
 
 
-def _finder(inputs=None, **over):
+def _finder(inputs=None, states=ALL, **over):
     base = inputs or _inputs()
     fields = {"panel": pl.concat([base.panel, _frame(_state("yg", "13", YG, "households"))]), "no_page": {"yg": "households only"},
               "county_names": COUNTIES, "cities": CITIES, "finder": CONFIG, "outlines": _Outlines(), **over}
-    return _build(replace(base, **fields), ALL)
+    return _build(replace(base, **fields), states)
 
 
 @pytest.fixture(scope="module")
@@ -159,6 +161,33 @@ def test_every_state_answers_and_says_what_the_site_has_below_it(built):
     assert {x[0]["name"] for _, x in _say(built, "Washington")} == {"Washington", "District of Columbia"}
     assert _one(built, "District of Columbia")[1][0]["note"] == "It has no counties."
     assert "households for its 2 counties" in _one(built, "Georgia")[1][0]["note"]
+
+
+def test_a_partial_build_writes_no_finder_so_a_stale_one_is_never_half_a_list(built):
+    assert "finder/index.json" in built and not any(rel.startswith("finder/") for rel in _finder(states=["ya"]))
+
+
+def test_a_row_counted_apart_is_found_only_where_it_is_listed_and_has_no_outline():
+    built = _finder(finder={**CONFIG, "counted_apart": ["ya:900"]})
+    (entry,) = [e for e in built["finder/index.json"]["entries"] if e[2] == ["ya:900"]]
+    a = built["finder/01.json"]["answers"]["ya:900"]
+    assert entry[3] is None and a["href"] == "/unit/ya/900/" and "outline" not in a and a["note"].startswith("Not a")
+    with pytest.raises(SiteDataError, match="counted_apart: .'ya:001'. are not rows counted apart"):
+        _finder(finder={**CONFIG, "counted_apart": ["ya:001"]})
+
+
+@real
+def test_every_tribes_caseload_is_found_by_name(real_site):
+    tribes = {d["source_unit_id"] for rel, d in real_site.items() if rel.startswith("units/") and not d["is_place"] and "tribe" in d["page"]["label"]}
+    found = {i for _, _, ids, _ in real_site["finder/index.json"]["entries"] for i in ids}
+    assert len(tribes) == 11 and tribes <= found and "al:aesap" in found and "mn:other" not in found
+
+
+def test_a_corrected_name_is_the_one_found(monkeypatch):
+    monkeypatch.setitem(words.DISPLAY_NAMES, "ye:a", ("North Office", "Nord Office"))
+    built = _finder()
+    names = {n for n, _, ids, _ in built["finder/index.json"]["entries"] if "ye:a" in ids}
+    assert "Nord Office" in names and not any("North Office" in json.dumps(d) for rel, d in built.items() if rel.startswith("finder/"))
 
 
 def test_a_row_that_is_no_place_is_not_found(built):
