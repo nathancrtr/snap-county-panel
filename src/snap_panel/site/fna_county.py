@@ -110,9 +110,8 @@ def county_checks(st: str, state_name: str, state_fips: str, units: dict[str, di
     together = {u: t for t in entry.get("together") or () for u in t["units"]}
     shared = set(shared)
     out = {}
-    # A reason about one month (`about`) holds until FNA publishes a later one; without a month it is how the state counts.
     for uid, unit in units.items():
-        if entry.get("none") and (about is None or fna.months[:1] == [about]):
+        if entry.get("none") and about is None:  # how the state counts, in every month
             out[uid] = {"why": entry["none"]}
             continue
         group = together.get(uid)
@@ -130,6 +129,10 @@ def county_checks(st: str, state_name: str, state_fips: str, units: dict[str, di
                 found = {"month": month, "value": sum(own), "fna_value": theirs, "text": difference(sum(own), theirs),
                          "name": group["name"] if group else None, "note": None}
                 break
+        # A reason about one month holds until the place has a later figure of FNA's to compare.
+        if entry.get("none") and (found is None or found["month"] <= about):
+            out[uid] = {"why": entry["none"]}
+            continue
         if found is None:
             out[uid] = {"why": (f"FNA's county file gives only statewide figures for {state_name}, so the check is on the state's total."
                                 if state_fips not in fna.states else "The check here is on the state's total.")}

@@ -116,7 +116,7 @@
 # statewide figure, where the state's note establishes it.
 # `fna_county`: what a person found on setting the state's rows beside FNA's own county file
 # (site/fna_county.py, which refuses a row the state does not have). `none`: why no row is
-# compared, always or, with `about`, until FNA publishes a later month than that. `together`: two rows
+# compared, always or, with `about`, until FNA has a later figure for it than that month's. `together`: two rows
 # FNA gives one figure for in every month, on the county `county`, with a `note`. The rest are about
 # the month `about` and are printed beside no other: `not_compared`, per row, why its figure is
 # left out; `notes`, per row, what is known of a difference, and the `note` of `together`.

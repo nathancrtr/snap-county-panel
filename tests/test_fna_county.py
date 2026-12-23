@@ -107,6 +107,9 @@ def test_a_state_fna_gives_no_county_figures_for_says_so():
     july = _fna(("0100101", "01001", "2025-07", 300))
     assert _check(units, july, none="A reason.", about="2025-07")["xx:1"] == {"why": "A reason."}
     assert _check(units, july, none="A reason.", about="2025-01")["xx:1"]["fna_value"] == 300
+    # A later file that leaves the state out does not bring the rejected month back.
+    without = _fna(("0100101", "01001", "2025-07", 300), ("0500101", "05001", "2026-01", 9))
+    assert without.months[0] == "2026-01" and _check(units, without, none="A reason.", about="2025-07")["xx:1"] == {"why": "A reason."}
 
 
 @pytest.mark.parametrize("state, fna, said", [

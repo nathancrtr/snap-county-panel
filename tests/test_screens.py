@@ -2,6 +2,7 @@
 whose figures are worked out by hand there, and on every page of the real build."""
 
 import re
+from dataclasses import replace
 
 import polars as pl
 import pytest
@@ -23,7 +24,6 @@ def no_named_rows(request, monkeypatch):
 
 def _screens(states=("ya",), inputs=None, notes=None, **over):
     inp = inputs or _inputs(**({"notes": {**P_NOTES, "ya": {**P_NOTES["ya"], **notes}}} if notes else {}), **over)
-    from dataclasses import replace
     built = _build(replace(inp, fna_county=FNA), list(states))
     return {rel: d["page"]["screen"] for rel, d in built.items() if rel.startswith(("units/", "states/"))}
 
@@ -56,11 +56,31 @@ def test_a_doubted_count_says_so_first_and_keeps_whom_it_leaves_out_for_below():
     s = _screens(inputs=_doubted({"2025-10", "2025-07"}, left_out=LEFT_OUT))["units/ya/001.json"]
     assert s["qualification"].startswith("This figure is in doubt") and s["includes"].startswith("This count leaves out the 100 people")
     assert [r["note"] for r in s["changes_table"]["rows"]] == ["600 people, in doubt", "a year earlier, 800 people"]
-    # Of a single change, "also" only where the latest count is in doubt too.
-    c = {"from_month": "2025-07", "pct": -10.0}
-    assert screens._from(c, 9, "persons", True, "a figure in doubt") == "from 9 people in July 2025, a figure in doubt"
     s = _screens(notes={"left_out": LEFT_OUT})["units/ya/001.json"]
     assert s["qualification"].startswith("This count leaves out the 100 people") and s["includes"] is None
+
+
+@pytest.mark.parametrize("doubted, said", [({"2025-07"}, "a figure in doubt."), ({"2025-07", "2025-10"}, "a figure also in doubt.")])
+def test_a_single_change_says_also_only_where_the_latest_count_is_in_doubt_too(doubted, said):
+    # October 2024 has no count, so July 2025 is the one change.
+    county, path = YA["ya:001"]
+    path = {**path, "2024-10": (None, ("not_reported",)), **{m: (path[m], ("doubtful_value",)) for m in doubted}}
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None}}
+    s = _screens(inputs=_inputs(notes=notes, ya={**YA, "ya:001": (county, path)}))["units/ya/001.json"]
+    assert s["changes"]["text"].startswith(f"Down 16.7 percent from 600 people in July 2025, {said}")
+
+
+def test_a_row_that_is_no_place_is_not_among_the_counties_compared(monkeypatch):
+    # The Specialty row matches FNA's exactly and would make the typical county's difference smaller.
+    monkeypatch.setattr(fna_county, "UNIT_ROWS", {"ya:900": ("0199001",)})
+    frame = pl.concat([FNA, pl.DataFrame([("0199001", "01", None, "2025-07", "persons", 400)], schema=SCHEMA, orient="row")])
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None}}
+    ya = {**YA, "ya:900": (None, {m: 400 if not isinstance(v, tuple) else (400, v[1]) for m, v in YA["ya:900"][1].items()})}
+    inp = replace(_inputs(notes=notes, ya=ya), fna_county=frame)
+    s = _build(inp, ["ya"])
+    assert s["units/ya/900.json"]["page"]["screen"]["check"]["rows"][0]["difference"] == "the same"
+    # Alpha is 600 against 590; Beta, 300 against 150, is under 200 people.
+    assert "was 1.7 percent from FNA's, and all 1 compared with at least 200 people" in s["states/ya.json"]["page"]["screen"]["check"]["counties"]["text"]
 
 
 def _why(kind, reason, month="2025-07", first="2024-01", shift=None):
