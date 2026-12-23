@@ -72,14 +72,6 @@ def signed_pct(value: float | None, digits: int = 1) -> str:
     return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}%"
 
 
-def signed_number(value: float, digits: int = 1) -> str:
-    """A change inside a sentence that ends in "percent": −33.1."""
-    r = round(value, digits)
-    if r == 0:
-        return f"{0:.{digits}f}"
-    return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}"
-
-
 def number_word(n: int) -> str:
     return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else f"{n:,}"
 
@@ -299,7 +291,7 @@ FLAG_PHRASES: dict[str, str | None] = {
 # note instead of in each row (Massachusetts: every county in every month leaves out the counts
 # the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here";
 # the value is the same verb phrase for a plural subject, for a phrase only some rows carry
-# ("5 to 9 of Connecticut's 10 rows with a count leave out ..."). A verb phrase not listed here
+# ("5 to 9 of Connecticut's 10 counts leave out ..."). A verb phrase not listed here
 # would reach the table's note with no subject.
 SAID_ONCE = {"omits_withheld": "leave out counts the source withheld"}
 
@@ -334,7 +326,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "not_reported": ("No count published", "The cell has no figure, so the page shows none, and never a zero. Either the source's file prints none, or, where the page says no file in the archive has the count, no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("Withheld by the source", "The source withheld the cell or left it blank, so the page shows no figure for it."),
     "before_series_break": ("Not comparable with later months", "The count shifts between this month and July 2025, so the month cannot be compared with later ones and is not drawn."),
-    "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
+    "after_series_break": ("After a shift in the count", "The count shifted after July 2025, in this month or an earlier one, so no change is given from a month before the shift."),
     "issuance_delayed": ("Benefits issued late", None),
     "unexplained_spike": ("A one-month jump or dip the source does not explain", None),
     # Names Florida alone, though Georgia's October and November 2024 carry the flag too, because
@@ -358,7 +350,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "month_end_count": ("Counted at the end of the month", None),
     "issuance_month": ("Dated by the month benefits were issued", None),
     "pdf_series": ("From the state's earlier PDF reports", None),
-    "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined row as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' counts)."),
+    "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a group of counties as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' counts)."),
     "omits_withheld": ("Leaves out counts the source withheld", "The figure is the sum of the counts the source prints for the places within it, and the source withheld some of them as too small to publish (Massachusetts blanks a ZIP code's count under 11, or under 12 before June 2023, and Connecticut prints a town's count under five as 0), so the figure is kept and is short by what the withheld counts hold. Massachusetts prints its withheld counts only as a statewide total, which is a row of its own, Suppressed Counts, so the state's count leaves out none of them."),
     "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in. Where no county or office has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("Read from a later report's prior-month column", None),

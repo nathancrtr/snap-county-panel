@@ -923,7 +923,8 @@ def copies_in_glossary(entries: list[dict], state_docs: list[dict], notes: dict[
 
 def copy_phrase(c: CopiedRow) -> str:
     """A month table's note for a month in which the row is left out as a copy."""
-    return f"The report prints {c.name}'s row {_copy_of(c)}, and the row is left out"
+    times = f", with its benefit dollars multiplied by {c.issuances_times}" if c.issuances_times else ""
+    return f"The report repeats {c.name}'s {month_name(c.copies)} figures{times}, so they are left out"
 
 
 def copy_reason(c: CopiedRow) -> str:
@@ -1103,7 +1104,7 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
     table's note: "Each of Suffolk County's counts here leaves out counts the source withheld."
     A state's table says how many of its rows carry the phrase where only some do ("... (8 of 11
     rows)"), a count that changes from month to month; that is said once too, with the rows as
-    the verb's subject: "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave
+    the verb's subject: "In every month here, 5 to 9 of Connecticut's 10 counts leave
     out counts the source withheld." `counted` is how many of the state's rows have a count in
     each month, and is required for that sentence. `of` names the measures the sentences are
     about where a table prints others beside them ("Each count of adults here is computed ...").
@@ -1131,7 +1132,7 @@ def said_once(notes: list[list[str]], whose: str, counted: list[int] | None = No
         if len(rows) != 1:
             raise PageError(f"{whose} table: '{phrase}' counts its rows in more than one word: {sorted(rows)}")
         verb = plural if max(carriers) > 1 else f"{phrase[0].lower()}{phrase[1:]}"
-        out.append(f"In every month here, {_span(carriers)} of {whose} {_span(counted)} {rows.pop()} with a count {verb}.")
+        out.append(f"In every month here, {_span(carriers)} of {whose} {_span(counted)} {'counts' if (noun := rows.pop()) == 'rows' else f'{noun} with a count'} {verb}.")
     # Any other note every one of four or more months carries, word for word, is said once too
     # (Missouri's adults, computed in every month).
     if len(notes) >= EVERY_MONTH_AT_LEAST:
@@ -1317,7 +1318,7 @@ def _gap_sentences(name: str, rows: dict, months: list[str], words: dict, copies
     kinds = [(n, said, of) for n, said, of in (
         (len(unfiled), f"with no archived {one} report", "{n} {have} no archived %s report" % one),
         (len(unpublished), "with no published count", "{n} {have} no published count"),
-        (len(copied), f"in which {whose} row is a copy", "in {n} %s row is a copy" % whose),
+        (len(copied), f"in which {whose} figures repeat another month's", "in {n} %s figures repeat another month's" % whose),
         (len(partial), f"in which not every {one} has a count", "in {n} not every %s has a count" % one)) if n]
     if not kinds:
         return None
@@ -3189,8 +3190,8 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
     n = len(entries)
     doc = {
         "title": "Notes on the numbers",
-        "intro": ("These notes are the full account of what qualifies the numbers on this site. A state's page says the one thing a "
-                  f"reader needs beside its chart and links to its own notes for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
+        "intro": ("These notes are the full account of what qualifies the numbers on this site. A state's page says only what a "
+                  f"reader needs there, and links to its own notes for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
                   f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has notes of its own, listed below. "
                   f"Each state's count is compared with the state totals published by {FNA_FULL}."),
         "general": entries,

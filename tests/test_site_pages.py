@@ -1143,12 +1143,12 @@ def test_a_withheld_note_some_rows_carry_is_said_once_with_the_rows_as_its_subje
     some = [[f"{WITHHELD} (5 of 11 rows)", "FNA's count is a first release"], [f"{WITHHELD} (9 of 11 rows)"],
             [f"{WITHHELD} (8 of 11 rows)", "Government shutdown month"]]
     assert pages.said_once(some, "Connecticut's", [10, 10, 10]) == (
-        "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld.")
+        "In every month here, 5 to 9 of Connecticut's 10 counts leave out counts the source withheld.")
     assert some == [["FNA's count is a first release"], [], ["Government shutdown month"]]
     # One row only: the verb agrees. A month with the bare phrase is one every row with a count carries.
     one = [[f"{WITHHELD} (1 of 3 rows)"], [f"{WITHHELD} (1 of 3 rows)"]]
     assert pages.said_once(one, "Oregon's", [2, 2]) == (
-        "In every month here, 1 of Oregon's 2 rows with a count leaves out counts the source withheld.")
+        "In every month here, 1 of Oregon's 2 counts leaves out counts the source withheld.")
     assert pages.said_once([[f"{WITHHELD} (2 of 4 counties)"], [WITHHELD]], "Iowa's", [3, 3]) == (
         "In every month here, 2 to 3 of Iowa's 3 counties with a count leave out counts the source withheld.")
     # Where one month lacks it, every month keeps it.
@@ -1210,7 +1210,7 @@ def test_rows_that_leave_out_withheld_counts_with_no_row_that_holds_them_keep_th
     # The table prints it: here, in all four months alike, said once in the table's note, as a
     # sentence whose subject is the rows that carry it.
     rows, note, _ = _withheld_table(("omits_withheld",), (), {})
-    assert note == "In every month here, 2 of Massachusetts's 3 rows with a count leave out counts the source withheld."
+    assert note == "In every month here, 2 of Massachusetts's 3 counts leave out counts the source withheld."
     assert all(r["notes"] == [] and r["notes_csv"] == [f"{WITHHELD} (2 of 3 rows)"] for r in rows)
     # A named row with no count in the month holds nothing that month, and every row there is leaves them out.
     _, note, _ = _withheld_table(("omits_withheld",), (), {"withheld_row": "xx:other"}, other_value=None)
@@ -1358,7 +1358,7 @@ FILLED_IN = [
     (re.compile(r"^(Not every|No) [a-z ]+ has a count this month$"), "partial_month"),
     (re.compile(r"^[\d,]+ of [\d,]+ [a-z ]+ ha(?:ve|s) a count this month$"), "partial_month"),
     (re.compile(r"^(?:[\d,]+ of [\d,]+ county reports for this month (?:is|are)|No county report for this month is) on file$"), "partial_month"),
-    (re.compile(r"^The report prints .+'s row as a copy of its \w+ \d{4} row(?:, with .+)?, and the row is left out$"), "partial_month"),
+    (re.compile(r"^The report repeats .+'s \w+ \d{4} figures(?:, with .+)?, so they are left out$"), "partial_month"),
     (re.compile(r"^No file in the archive has .+'s (?:count|counts by [a-z ]+) for this month$"), "not_reported"),
     (re.compile(r"^No count (?:for .+|from .+ for this month)$"), "not_reported"),
     (re.compile(r"^The figures? for .+ (?:is|are) in doubt: other published figures contradict (?:it|them)$"), "doubtful_value"),
@@ -3222,7 +3222,7 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     ct = states["ct"]["by_measure"]["persons"]
     assert sum(1 for r in ct["months"] if "Withheld by the source (1 of 11 rows)" in r.get("notes_csv", [])) == 30
     assert not [n for r in ct["months"] for n in r["notes"] if n.startswith("Withheld by the source")]
-    assert ct["months_note"] == "In every month here, 5 to 9 of Connecticut's 10 rows with a count leave out counts the source withheld."
+    assert ct["months_note"] == "In every month here, 5 to 9 of Connecticut's 10 counts leave out counts the source withheld."
     # Texas's State Office row is said in its notes section, not under its month table.
     assert states["tx"]["by_measure"]["persons"]["months_note"] is None
     tx = next(s for s in real_site["notes.json"]["states"] if s["source_id"] == "tx")
@@ -3659,14 +3659,14 @@ def test_a_row_left_out_as_a_copy_is_said_as_a_copy_on_every_page(monkeypatch):
     site = _copied_site(mp=monkeypatch)
     page = site["states/ya.json"]["page"]["by_measure"]["persons"]
     june = next(r for r in page["months"] if r["month"] == "2025-06")
-    phrase = "The report prints Beta County's row as a copy of its July 2025 row, and the row is left out"
+    phrase = "The report repeats Beta County's July 2025 figures, so they are left out"
     assert june["state_value"] is None and june["notes"] == [phrase]
-    assert page["chart"]["note"].startswith("Alabama's line is not drawn in the month in which a county's row is a copy.")
+    assert page["chart"]["note"].startswith("Alabama's line is not drawn in the month in which a county's figures repeat another month's.")
     # The copied row's own page says it of its month, in its notes, its chart and its dash.
     three = site["units/ya/003.json"]
     p3 = three["page"]["by_measure"]["persons"]
     assert p3["month_notes"]["2025-06"] == [phrase]
-    assert p3["chart"]["note"].startswith("Beta County's line is not drawn in the month in which its row is a copy.")
+    assert p3["chart"]["note"].startswith("Beta County's line is not drawn in the month in which its figures repeat another month's.")
     assert next(r for r in three["paths"]["persons"] if r["month"] == "2025-06")["change_reason"] == (
         "the report prints Beta County's June 2025 row as a copy of its July 2025 row")
     # County One keeps June (600, no change from July's 600), and its comparison with the state
@@ -3676,7 +3676,7 @@ def test_a_row_left_out_as_a_copy_is_said_as_a_copy_on_every_page(monkeypatch):
     assert (june1["usable"], june1["value"], june1["change_pct"], june1["change_reason"]) == (True, 600, 0.0, None)
     index = one["page"]["by_measure"]["persons"]["index"]
     assert index["unit"][index["months"].index("2025-06")] is not None and index["state"][index["months"].index("2025-06")] is None
-    assert index["note"].startswith("Alabama's line is not drawn in the month in which a county's row is a copy.")
+    assert index["note"].startswith("Alabama's line is not drawn in the month in which a county's figures repeat another month's.")
     event = next(e for e in _section(site["notes.json"], "ya")["events"] if e["id"] == "ya-partial-month")
     # December 2025 is partial too, with county Three absent: the glossary's words are said of it alone.
     assert event == {"id": "ya-partial-month", "title": "Incomplete month, June and December 2025", "months": ["2025-06", "2025-12"],
@@ -3744,7 +3744,7 @@ def test_a_gap_note_with_copies_fits_for_up_to_two_kinds_and_refuses_four():
 
 def test_two_copies_are_two_breaks_in_the_states_line_on_every_view_and_a_change_from_one_says_so(monkeypatch):
     site = _copied_site(mp=monkeypatch, second=True)
-    two = "Alabama's line is not drawn in the two months in which a county's row is a copy."
+    two = "Alabama's line is not drawn in the two months in which a county's figures repeat another month's."
     # County One's view draws June 2025 and County Three's draws October 2024, where the state's
     # line breaks too; each view's note counts both of the state's breaks.
     for code in ("001", "003"):
@@ -3762,8 +3762,8 @@ def test_two_copies_are_two_breaks_in_the_states_line_on_every_view_and_a_change
 
 def test_a_copy_with_its_dollars_multiplied_says_so():
     c = pages.CopiedRow("ca:52", "Tehama County", "2025-06", "2025-07", 100)
-    assert pages.copy_phrase(c) == ("The report prints Tehama County's row as a copy of its July 2025 row, with its benefit "
-                                    "dollars multiplied by 100, and the row is left out")
+    assert pages.copy_phrase(c) == ("The report repeats Tehama County's July 2025 figures, with its benefit dollars "
+                                    "multiplied by 100, so they are left out")
 
 
 def test_the_compared_view_says_nothing_where_the_state_drawn_wherever_the_row_is():

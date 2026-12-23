@@ -254,6 +254,10 @@ These are in the code and were proposed to Nathan without an answer. Treat each 
 
 ## Checking a render
 
+- The pages share one stylesheet, one script, and one set of sentences. After a change to one kind of page,
+  compare every other kind with the version before it, element by element, and read what the notes, the
+  documents, and the downloads say about the page that changed. The home page's three steps were broken for a
+  day in December 2026 by a class name on the state page, and every check of a single page passed.
 - Say which branch a render came from before showing it.
 - Open the home page, the notes, every state page and the three applications and closures pages at 1280 and 390 pixels wide, in both themes. Add
   county pages that stress the layout: the largest and smallest, a row that is no place, a combined row,
