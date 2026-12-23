@@ -1,4 +1,4 @@
-"""The page's numbers (docs/site/design.md, *Data contract*): every value the
+"""The page's numbers (docs/site/data.md): every value the
 page draws or prints, computed here from the panel, so the page computes
 nothing but pixel positions. Pure: `Inputs` in, plain dicts out, and `dumps`
 writes them with sorted keys and floats rounded to six places, so unchanged
@@ -11,7 +11,7 @@ summed.
 One rule for every change. The files refuse a change wherever the page
 does: `pages.change_or_reason`, the function the pages' own changes come
 from, gives every change in national.json, a state's file and a unit's
-file. The page's rule is the one in the design note's decisions (*A
+file. The page's rule is `pages.py`'s (*A
 change*): a dash where either month has no complete count or is a one-month
 event (`periods.BAD_END_FLAGS`: the shutdown month, a late issuance, an
 unexplained spike, a disaster period), or where a series break falls
@@ -21,7 +21,7 @@ says why in the page's words. A unit file's copies of its state's change
 and the country's carry no reason of their own; `dictionary.json` says
 where each one's is.
 
-Usable months (the design's *Months*). A state month is usable for a
+Usable months. A state month is usable for a
 measure when none of its unit rows carries `partial_month` or
 `before_series_break`, not every one is `not_reported`, and their sum is not
 null; a month that passes all but the break test is complete, and only a
@@ -64,8 +64,8 @@ row, and stays in the state's series and headline.
 The restructured pages (decided 2026-12-03). Beside all of the above, which
 the current page reads and which is unchanged, a state file carries `page`
 and `flows`, a unit file `page`, national.json `home`, and a full build
-writes notes.json: every count, change and sentence the pages designed in
-*Decisions (2026-12-03)* show. `site/pages.py` holds their rules and
+writes notes.json: every count, change and sentence the pages in
+docs/site/design.md show. `site/pages.py` holds their rules and
 `site/words.py` their words; this module hands them the series and unit rows
 it has built, so no figure is summed twice.
 
@@ -103,7 +103,7 @@ from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, Wo
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
-# The measures the page draws (docs/site/design.md, *Measure*), each where the source has it:
+# The measures the page draws (docs/site/design.md), each where the source has it:
 # the state files' series and the unit files' rows. Everything else is in the Parquet download.
 PAGE_MEASURES = ("persons", "households", "persons_adults", "persons_children")
 # A month carrying one of these in the state's series or FNA's is never the headline's latest
@@ -487,7 +487,7 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
     rows = []
     for m in all_months:
         x = months.get(m)
-        # A partial month's sum is of the units present, not the state: null is empty (the design's *Months*).
+        # A partial month's sum is of the units present, not the state: null is empty.
         state_value = x.value if x and "partial_month" not in x.flags else None
         fns_value = fns.get(m) if fns is not None else None
         # From the base of the month's own segment; a month in a segment with no base (one before
@@ -912,7 +912,7 @@ def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
 # A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
 # Served from a checkout, the page links the local copy; on the deploy, an archived file on
 # GitHub at the archive commit this build read, and the methods in the code repository at the
-# commit the build was made from (docs/site/design.md, *Links out of the page*).
+# commit the build was made from (docs/site/data.md, *Links out of the site*).
 
 ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
 _GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")

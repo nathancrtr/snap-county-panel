@@ -1,4 +1,4 @@
-// Where a time chart's labels go (docs/site/design.md, *Charts*): the shutdown band's and each
+// Where a time chart's labels go (docs/site/design.md, *Charts, maps, and tables*): the shutdown band's and each
 // rule's, above the plot, and how far its time axis runs. This reads no page, so
 // tests/test_site_charts.py runs it under Node.
 

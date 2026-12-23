@@ -1,0 +1,137 @@
+# The files the site reads
+
+`snap-panel site data` and `snap-panel site geo` write static JSON to `data/site/`, and the pages read
+nothing else. Python owns every number and sentence, and the pages compute only where things are drawn.
+This file says what each output is for and the rules that hold across them. The code has the detail:
+`src/snap_panel/site/data.py` for the series, `pages.py` for what the pages say, `mechanism.py` for
+applications and closures, `finder.py` for the finder, `front.py` for the HTML, and `us_map.py` and
+`geo.py` for the maps. `dictionary.json` defines the panel's columns, flags and measures, and the series
+fields that are not panel columns.
+
+The inputs are the built panel and its reconciliation tables, the interim tables' names, the waiver
+table, the Census population, the fetch log, and the hand-written files beside this one:
+`state-notes.yaml`, `known-issues.yaml` and `finder.yaml`, which explain their own fields, and
+`source-example.json`, which `scripts/source_example.py` writes.
+
+## Rules that hold in every file
+
+- **Where numbers come from.** Every number is a value from the panel, a difference or ratio of two, or a
+  share or rate whose formula `dictionary.json` gives. The one exception is North Carolina's timeliness,
+  read from `nc_mechanism`.
+- **Changes.** Every change in every file comes from `pages.change_or_reason`. Where one cannot be given it is
+  null, and a reason in words is beside it. `dictionary.json` says where the reason is for a copy that
+  carries none. The rows of a state's table carry none either: `rows_caption` gives the reason where no row
+  can print the change.
+- **Segments.** A count that shifts starts a new segment, and a change is from the base of its own segment.
+  The headline is about the segment that holds the latest month. `baseline_is_2025_07` is false for a state
+  whose latest segment does not start at July 2025.
+- **A state's flags stay with the state.** The panel stamps `fns_gap` and `fns_partial` on every row of a
+  state's month. They are dropped from the counties' files and kept in the state's series.
+- **Names.** Every `county_fips` has a `county_name` beside it, and every list of codes has a list of names.
+  A row's name is the source's, put in title case where the source prints capitals (`words.page_name`,
+  `words.DISPLAY_NAMES`). The Parquet has ids and no names.
+- **Same inputs, same bytes.** Keys are sorted, floats have six places, and nothing carries a timestamp.
+  `tests/test_site_data.py` rebuilds one state and compares it byte for byte, then changes one cell and checks
+  that only the numbers it feeds move.
+- **A build of some states** (`--state`) replaces those states' files, and rewrites `national.json` and
+  `dictionary.json`. Files marked *full build* below
+  are written only when every state is.
+
+## The files
+
+- **`national.json`**: FNA's national count by month and the 51 states' FNA series. Its `home` block is the
+  home page: the opening, the map's key, the table of states with the runs of months each holds
+  (`coverage`), the states with a total only, the pictured report, and *Get the data*. `home.states` lists
+  all 51, each with its latest count and its difference from FNA's, which the notes index prints.
+- **`states/<st>.json`**: per measure, the state's sum by month beside FNA's, with flags, segments and
+  whether each month is usable; a record for each county, office or region; `combined`, the shapes that two
+  rows share; `mechanism`, the rows of the applications and closures panels; and the `page` and `flows`
+  blocks below.
+- **`units/<st>/<code>.json`**: one row's months for the page's measures, each with its flags, the archived
+  file it was read from and that file's hash; `paths`, its change beside the state's and the country's; and
+  its own `page` block. The code is the id after the colon, so `il:053` is `units/il/053.json`.
+- **`notes.json`** (*full build*): the notes pages. The general notes, the glossary, the index, and a section
+  for each state whose `parts` give the order they are printed in.
+- **`finder/`** (*full build*): `index.json` has every name the finder knows, and `<state FIPS>.json` the
+  answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in
+  bold, one qualification at most, its source, the day and path of the file, its page's address, and its
+  outline on the map.
+- **`search.json`** (*full build*): the header search's index of states, counties and offices, with the
+  counties each office serves.
+- **`dictionary.json`**: a definition of every column, flag and measure. The build stops at a flag or measure
+  with none.
+- **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
+  its size and hash; what the build read (the panel's hash,
+  each source's fetch dates, FNA's as-of date); the citation and license; the states left out and
+  why; and `links`, below.
+- **`known-issues.json`** (*full build*): read by no page since 2026-12-03.
+- **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`.
+- **`panel.parquet`, `panel-csv.zip`, `fetch_log.jsonl`** (*full build*): the downloads. The Parquet is the one
+  the JSON was built from.
+- **`geo/<st>.topojson`** (`site geo`): the state's counties, offices and regions from the Census's
+  1:500,000 boundary file, with several counties merged where one row covers them. A file beside it names the
+  rows left off the map. `site data` stops if a place is on neither.
+- **`geo/us.json` and `geo/us-places.json`** (a full `site geo`): the home page's map as ready-made paths.
+
+## The page blocks
+
+A state's `page` and a county's have the same shape. `opens_on` names the measure the page opens on, and
+`by_measure` holds one block for each. Nothing in them assumes people: the share of residents exists for
+people alone and is null elsewhere.
+
+At the top level, a state's `page` also has:
+
+- `measures`, with the clause printed where a source leaves open who is an adult or a child;
+- `row_words`, the state's words for its rows (`one`, `many`), and `places_text`, such as "100 counties";
+- `rows`, each with its full `name`, its `list_name`, whether it is a place, its label if it is not one
+  county, and the other rows that share its county;
+- `files`, the archived files the page links, each with the day it was fetched, or the day the Wayback
+  Machine captured it; `fna_files` is the same for FNA's;
+- `source_sentence`, `subtitle` and `row_source`, the ways the source is named.
+
+Each measure's block in a state's file has:
+
+- `headline`: the month, the count, `changes` (each with both months, or a `reason` and its `reason_kind`),
+  the share, and the state's own statewide figure where it prints one, with how far the sum is from it;
+- `comparison`: the sentence about FNA's count, the hand-written one after it, and the figures in both;
+- `agreement`: whether the counts match in every month the chart draws, or how closely;
+- `break_month` and `break_sentence`, where the count shifted;
+- `chart`: its title, months, rules and labels, and a note on the months it does not draw;
+- `months`: newest first, both counts, the difference, the notes in words, and the files as indexes into
+  `files`. `notes_csv` keeps the notes the page leaves out. `months_note` says once what is true of every
+  month. `files_once` names the files where every month was read from the same ones;
+- `rows`: each row's count, changes and share at the headline month, and `shade` for the map;
+- `map`: the key, its ends and the words that describe it;
+- `extremes`: the largest and smallest changes;
+- `combined`: the count and change that shade a shape two rows share.
+
+A county's file has `sentence`, the opening in full, `answer`, the count's sentence and the
+qualifications the finder chooses from, and `index`, the row and its state from 100, in place of
+`comparison`, `rows` and `map`. Its month table covers every measure at once, so it reads the notes at
+`page.month_notes`.
+
+`flows` is null but for three states. It has the page's introduction, the sentence on the state's waiver,
+and for each panel its title, labels, notes, and the periods it does not draw and why.
+
+## Links out of the site
+
+Two kinds of link leave `site/` and `data/site/`: to an archived source file, and to `docs/methods.md`. The
+deploy holds neither, so both go to GitHub.
+
+- **Pinned addresses.** A source file's address names the archive commit the build read, so it opens the same
+  bytes. The methods' address names the code commit the build was made from, so it describes the numbers on
+  the page. Rewriting the archive's history would end every address published before it.
+- **`manifest.json` `links`** carries both. `code` is null where a tracked file differs from HEAD, and `archive`
+  is null where the archive commit does not hold every file the JSON links. The build says why.
+- **The deploy** (`scripts/deploy-site.sh`) refuses a build whose `links` do not match HEAD and the archive
+  commit it pins, and refuses a HEAD that is not on origin. It adds `"deployed": true` to the manifest it
+  uploads, so that copy differs from a release's.
+- **Served from a checkout,** the page asks once whether a local copy answers beside it, and links that if so
+  (`site/links.js`). It never reads the hostname.
+- **`ARCHIVE_NOTE`** (`site/words.py`) is a line the pages print beside archive links while the archive is
+  private, and is None once it is public (`docs/BUILD.md`, *Releases*).
+
+## Size
+
+On 2026-12-04, with 2,256 rows: 5.2 MB of state files, 158 MB of county files, and 523 KB for
+`national.json`. New York's files are the largest, since its months start in 2002.

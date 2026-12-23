@@ -2,8 +2,7 @@
 # the notes page's "Every state" (`/notes/`). `general` holds all of them but
 # `changes`, in the words of the earlier known-issues page, flags by code name, and goes
 # into known-issues.json only, which no page reads since 2026-12-03 (the
-# address `#/known-issues` opens the notes; docs/site/design.md, *Data
-# contract*). A state's own caveats live in docs/site/state-notes.yaml and its
+# address `#/known-issues` opens the notes; docs/site/data.md). A state's own caveats live in docs/site/state-notes.yaml and its
 # flags, never here.
 #
 # Each entry has exactly `id` (a lower-case slug, the anchor `ki-<id>`), `title`
@@ -93,7 +92,7 @@ general:
       count the month before it. California's source note, docs/sources/ca.md, lists the counties.
 
 # The same notes for the restructured pages' "Notes on the numbers"
-# (docs/site/design.md, *Decisions (2026-12-03)*; notes.json `general`), in
+# (docs/site/design.md, *Notes on the numbers*; notes.json `general`), in
 # those pages' words: a flag is said in words and never by its code name, and
 # the anchor is `<id>`. Same three fields, same rules. The page prints these.
 notes:

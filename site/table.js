@@ -1,4 +1,4 @@
-// A table that runs the page's length (docs/site/design.md, *Tables*): no inner scroll box,
+// A table that runs the page's length (docs/site/design.md, *Charts, maps, and tables*): no inner scroll box,
 // the first rows and a control that shows the rest in place, sortable columns whose headers
 // are buttons with aria-sort, an optional filter, and a CSV of its rows built in the browser.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";

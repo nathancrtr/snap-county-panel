@@ -1,6 +1,6 @@
 """The page's data dictionary: a one-sentence gloss for every panel column,
 measure and flag, and the channel each flag is drawn on
-(docs/site/design.md, *Encodings*). `site data` writes the entries the panel
+(docs/site/design.md, *What the pages say*). `site data` writes the entries the panel
 uses to `dictionary.json` and refuses a flag or measure with no entry here,
 so a new parser flag cannot reach the page unglossed.
 

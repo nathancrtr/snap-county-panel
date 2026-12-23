@@ -184,7 +184,7 @@ sheet has the same title, header and rows in cells (row 7 `Alamance, 82, 96.47, 
 
 North Carolina's applications page (`/state/nc/flows/`, linked from the state page) draws one
 statewide panel (`src/snap_panel/site/mechanism.py`; `docs/site/design.md`, *Applications and
-closures*, *Timeliness*) from the weekly timeliness reports described in sections 1, 4,
+closures*) from the weekly timeliness reports described in sections 1, 4,
 5 and 6: for each week, the share of approved applications that were approved on time,
 computed from the `All Counties` timely and untimely counts, which equals the percentage
 the report prints. The table under the chart, behind "Show the weeks as a table", gives the timely

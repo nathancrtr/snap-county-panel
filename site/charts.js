@@ -1,4 +1,4 @@
-// The charts (docs/site/design.md, *Charts*): counts over months on a y axis from zero,
+// The charts (docs/site/design.md, *Charts, maps, and tables*): counts over months on a y axis from zero,
 // the shutdown as one shaded band and July 2025 (and any series break) as a rule, each
 // labeled on the chart; the within-state map. Every value drawn
 // is a field of the page's JSON; this module only places it.

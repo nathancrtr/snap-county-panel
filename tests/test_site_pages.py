@@ -1,5 +1,5 @@
 """The restructured pages' data (site/pages.py, site/words.py; docs/site/design.md,
-*Decisions (2026-12-03)*): the rules on rows built by hand, then a synthetic panel of
+*What the pages say*): the rules on rows built by hand, then a synthetic panel of
 four states whose expected values are worked in the comments, then the hand-written
 notes and the real panel, the last skipped when data/panel/panel.parquet is absent."""
 
@@ -4151,7 +4151,7 @@ def test_a_mistyped_row_address_is_not_found_without_asking_for_its_file():
 def test_going_back_returns_to_where_the_reader_was():
     # Back from a row's page had opened the state's page at its top. app.js keeps each entry's
     # place under a key in its history state and puts it back on a return; read here, checked by
-    # rendering (design.md, *The pages*).
+    # rendering (design.md, *Built, not yet ruled on*).
     app = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
     assert 'history.scrollRestoration = "manual"' in app
     render = app.split("async function render(")[1].split("\n}\n")[0]

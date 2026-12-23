@@ -1,4 +1,4 @@
-// The page's addresses (docs/site/design.md, *The pages* and *Older addresses*): which view an
+// The page's addresses (docs/site/design.md, *Addresses*): which view an
 // address names, and on the notes page which state's notes. These functions read no page and
 // no file, so tests/test_site_route.py runs them under Node.
 import { reportPrefill } from "./report.js";

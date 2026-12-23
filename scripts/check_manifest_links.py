@@ -1,7 +1,7 @@
 """Whether a build's manifest.json sends the page's links where its commits say. `links.code`
 must name the commit the build was made from, so the methods a reader opens describe the
 numbers beside them (decided 2026-12-11), and `links.archive` the archive commit that commit
-pins, in the archive's public repository (docs/site/design.md, *Links out of the page*). The
+pins, in the archive's public repository (docs/site/data.md, *Links out of the site*). The
 repository is named here, not read from .gitmodules, so a build whose source-file links go to
 the private repository the public one was filtered from is refused (2026-12).
 scripts/deploy-site.sh and scripts/release.sh run it before anything is uploaded, with HEAD and

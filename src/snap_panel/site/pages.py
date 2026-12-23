@@ -1,6 +1,5 @@
-"""What the restructured pages show (docs/site/design.md, *Decisions
-(2026-12-03)* and the `page`, `flows`, `home` and `notes.json` entries of
-*Data contract*): every count, change and sentence of the state page, the
+"""What the restructured pages show (docs/site/design.md, and
+the `page`, `flows`, `home` and `notes.json` entries of docs/site/data.md): every count, change and sentence of the state page, the
 county page, the home page's table, the notes page and the page of
 applications and closures. `site/data.py` calls this with the series and
 unit rows it has just built, so a count is summed in one place and said
@@ -2011,7 +2010,7 @@ PANEL_LABEL = {
     "timely_expedited_share_pct": "Expedited on time, share", "timely_not_expedited_share_pct": "Other on time, share",
 }
 # The flags a panel's chart marks over the months that carry them, each with the label above
-# the plot: months drawn as printed that the source itself qualifies (design.md, *Louisiana*).
+# the plot: months drawn as printed that the source itself qualifies (design.md, *Built, not yet ruled on*).
 PANEL_MARKS = {"effective_month_disputed": "Published two ways", "redets_extended_storm": "Renewals extended"}
 NOT_DRAWN_ORDER = ("partial_month", "source_defect", "before_series_break", "suppressed")
 
@@ -2187,7 +2186,7 @@ def _than(pct: float, month: str, noun_more: str = "more", noun_fewer: str = "fe
     return f"{abs(pct):.1f} percent {noun_more if pct > 0 else noun_fewer} than in {month_name(month)}"
 
 
-LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (*The rule against regrowth*)
+LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (docs/site/design.md, *What the pages say*)
 
 
 def check_left_out(st: str, notes: dict, is_place: dict[str, bool]) -> None:
@@ -2232,7 +2231,7 @@ def left_out_sentence(uid: str, entry: dict, measure: str, noun: str, hm: str, u
     return text
 
 
-DOUBT_WORDS = 25  # the longest the sentence on a latest count in doubt may be (*The rule against regrowth*)
+DOUBT_WORDS = 25  # the longest the sentence on a latest count in doubt may be (docs/site/design.md, *What the pages say*)
 
 
 def doubt_sentence(uid: str, own: dict[str, Row], hm: str, notes: dict) -> str | None:

@@ -379,7 +379,7 @@ def test_notes_describe_the_series_not_the_headline():
     for st, n in notes.items():
         texts += [(st, key, n.get(key)) for key in ("source", "ratio", "series")]
         texts += [(st, f"panels.{pid}", t) for pid, ts in (n.get("panels") or {}).items() for t in ts]
-        # The restructured pages' fields (docs/site/design.md, *Decisions (2026-12-03)*) keep the rule.
+        # The restructured pages' fields (docs/site/design.md, *What the pages say*) keep the rule.
         texts += [(st, key, n.get(key)) for key in ("source_words", "ratio_words", "series_words", "break")]
         texts += [(st, f"short.{m}", e["text"]) for m, e in (n.get("short") or {}).items()]
         texts += [(st, f"panel_short.{pid}", e["text"]) for pid, e in (n.get("panel_short") or {}).items()]

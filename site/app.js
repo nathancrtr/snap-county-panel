@@ -565,7 +565,7 @@ function mapSection(s, bm, geo, carry, jump) {
 /**
  * The map's colors: a place's `shade`, which the data gives (its side and its depth from 0 to 1,
  * `pages.shade`), as a color, a fall in purple and a rise in gold from the
- * pale end at no change (docs/site/design.md, *Encodings*). No arithmetic on the change is done here.
+ * pale end at no change. No arithmetic on the change is done here.
  */
 function shadeColor(t) {
   // Interpolated in RGB, d3's default.
@@ -1239,7 +1239,7 @@ function rebuild(ctx, build) {
   }
 }
 
-// Where the reader was in each entry of the tab's history (design.md, *The pages*): render keeps
+// Where the reader was in each entry of the tab's history (design.md, *Built, not yet ruled on*): render keeps
 // the scroll position and the focused link of the view it leaves, under a key it puts in that
 // entry's state, so going back or forward to the entry returns there. An entry with no key is a
 // new address, which opens at its top (or its anchor) with the keyboard at its heading.
