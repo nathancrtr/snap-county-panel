@@ -275,6 +275,7 @@ def test_a_state_with_months_missing_does_not_say_monthly():
     assert screens._held([whole[0], month("2025-12", None, 2), whole[2]], "parish") == "Every parish in 2 of the 3 months since November 2025."
 
 
+@real
 def test_the_home_table_and_each_states_page_say_the_same_months(real_site):
     home = {r["source_id"]: r for r in real_site["national.json"]["home"]["table"]["rows"] if r.get("source_id")}
     seen = 0
@@ -293,6 +294,7 @@ def test_the_home_table_and_each_states_page_say_the_same_months(real_site):
     assert seen == 34
 
 
+@real
 def test_every_applications_figure_leads_to_its_file(real_site):
     for st in ("ca", "la", "nc"):
         d = real_site[f"states/{st}.json"]
