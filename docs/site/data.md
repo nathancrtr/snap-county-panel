@@ -64,7 +64,9 @@ table, the Census population, the fetch log, and the hand-written files beside t
   each source's fetch dates, FNA's as-of date); the citation and license; the states left out and
   why; and `links`, below.
 - **`known-issues.json`** (*full build*): read by no page since 2026-12-03.
-- **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`.
+- **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`. The
+  sitemap dates a page by the newest archived file behind it, or by `PAGES_CHANGED` in `site/front.py`
+  where that is later. Change that day by hand when the pages' layout or wording changes.
 - **`panel.parquet`, `panel-csv.zip`, `fetch_log.jsonl`** (*full build*): the downloads. The Parquet is the one
   the JSON was built from.
 - **`geo/<st>.topojson`** (`site geo`): the state's counties, offices and regions from the Census's
@@ -86,7 +88,9 @@ At the top level, a state's `page` also has:
   county, and the other rows that share its county;
 - `files`, the archived files the page links, each with the day it was fetched, or the day the Wayback
   Machine captured it; `fna_files` is the same for FNA's;
-- `source_sentence`, `subtitle` and `row_source`, the ways the source is named.
+- `source_sentence`, `subtitle` and `row_source`, the ways the source is named;
+- `tab_title`, the title in a browser's tab and in a search result, before the site's name. Every page's
+  block has one, the home page's, the notes' and the applications' too.
 
 Each measure's block in a state's file has:
 

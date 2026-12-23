@@ -395,7 +395,7 @@ function buildHome(ctx, { nat, manifest, index, example }, main) {
     h("p", { class: "table-note under" }, home.data.about));
 
   put(main, first, states, source, data);
-  return home.heading;
+  return home.tab_title;
 }
 
 /** A sentence as written, its figures (found in order) in bold. */
@@ -615,7 +615,7 @@ function buildState(ctx, { s, geo, manifest }, main) {
         h("dt", {}, "More detail"), h("dd", {}, h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)))),
     useBox(manifest, [downloadLink(table, rowsCsv, `${cap(many)}, ${fmtMonth(hm)} (CSV)`, true), " · ", downloadLink(monthsTable, `snap-${st}-months.csv`, "Every month (CSV)"),
       " · ", h("a", { href: `${DATA}states/${st}.json`, download: `snap-${st}.json` }, `All of ${s.name}'s page data (JSON)`)]));
-  return s.name;
+  return page.tab_title;
 }
 
 /** A sentence with its figures in bold and the places it names linked to how each was checked. */
@@ -739,7 +739,7 @@ function buildFlows(ctx, { s }, main) {
     f.waiver_sentence ? h("p", { class: "words" }, f.waiver_sentence) : null,
     sections,
     h("p", { class: "other-pages" }, h("a", { href: `/state/${st}/` }, s.name), h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)));
-  return f.title;
+  return f.tab_title;
 }
 
 // --- a county or office --------------------------------------------------------------------
@@ -896,7 +896,7 @@ function buildUnit(ctx, { s, u, geo, manifest }, main) {
         h("dt", {}, "More detail"), h("dd", {}, h("a", { href: `/notes/${page.notes_anchor}/` }, page.notes_link)))),
     useBox(manifest, downloadLink(table, csv, `${page.title} (CSV)`)));
   // The row's name and its state, as many counties share a name (site/front.py unit_title).
-  return `${page.title}, ${page.state}`;
+  return page.tab_title;
 }
 
 // --- notes on the numbers -------------------------------------------------------------------
@@ -1005,7 +1005,7 @@ function buildNotes(ctx, { notes }, main) {
         n.links.flows ? h("a", { href: `/state/${n.source_id}/flows/` }, n.links.flows) : null),
       parts(n),
       h("p", { class: "elsewhere" }, toPage(notes.elsewhere))));
-    return n.title;
+    return n.tab_title;
   }
 
   // The page of every state: the opening, the notes for every state, the index of the states'
@@ -1048,7 +1048,7 @@ function buildNotes(ctx, { notes }, main) {
       h("dl", { class: "glossary" }, notes.glossary.flatMap((g) => [
         h("dt", {}, g.term, g.codes.length ? h("code", {}, `(${g.codes.join(", ")})`) : null),
         (g.also ?? []).map((t) => h("dt", {}, t)), h("dd", {}, g.text)])))));
-  return notes.title;
+  return notes.tab_title;
 }
 
 // --- the report form ------------------------------------------------------------------------

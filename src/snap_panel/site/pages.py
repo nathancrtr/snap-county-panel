@@ -1576,6 +1576,9 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
                         f"give state-notes.yaml a shorter subtitle, and the rest stays in the notes")
     page = {
         "opens_on": opening_measure(measures),
+        # The browser tab's and a search result's title, before the site's name: the heading says
+        # only the place, which is not enough where the page is read about from outside it.
+        "tab_title": f"SNAP recipients in {name} by {words['one']}",
         "row_words": words,
         "places": n_places,
         "places_single": n_single,
@@ -1872,6 +1875,7 @@ def build_flows(doc: dict, notes: dict, words: dict[str, str], fetches: list[dic
     title = f"{FLOWS_TITLE[st]} in {name}"
     return {
         "title": title,
+        "tab_title": f"SNAP {title[0].lower()}{title[1:]}",
         "link": f"{title} ({n} chart{'s' if n != 1 else ''})",
         # The state page's section on them, which names each chart and links to it.
         "heading": FLOWS_TITLE[st],
@@ -2158,6 +2162,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
     table = every_measure_table(measures, by_measure, raw, counted_of, held_of, series_once, f"{title}'s")
     return {
         "title": title,
+        # Many counties share a name, so the state is given; a row that is no place has no one in it.
+        "tab_title": f"SNAP recipients in {title}, {state_name}" if unit_doc["is_place"] else f"{title}, {state_name}: SNAP recipients",
         # The subtitle under the page's title: the state table's phrase, opening with a capital.
         "label": row["label"][0].upper() + row["label"][1:] if row["label"] else None,
         "state": state_name,
@@ -2469,6 +2475,11 @@ def build_home(national: dict, panel_states: dict[str, dict], panel_shape: dict,
     usual = Counter(r["month"] for r in rest).most_common(1)[0][0] if rest else None
     return {
         "heading": "How many people receive SNAP where you live",
+        "tab_title": "SNAP recipients by county",
+        # What a search result says of the site, for the reader who is looking for a place; the
+        # Dataset record beside it describes the data (site/front.py head).
+        "description": (f"See how many people receive SNAP, once called food stamps, in your county or state. Monthly counts for "
+                        f"{places_total:,} counties, regions, and local offices in {n_paged} states."),
         "opening": (f"SNAP is the federal food assistance program once called food stamps. The SNAP County Panel is a monthly dataset of the "
                     f"people who receive it, with counts for {places_total:,} counties, regions, and local offices in {n_paged} states. "
                     "Each of those counts links to the state file it was read from."),
@@ -3091,6 +3102,7 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
     section = {
         "source_id": st, "name": name, "anchor": st,
         "title": page["notes_link"],
+        "tab_title": f"Notes on {name}'s SNAP counts",
         "opens_on": opens,
         "counted": counted,
         "comparison": _compared(name, doc, measures, facts, ranges_in_note(notes) if first else frozenset()),
@@ -3213,6 +3225,9 @@ def build_notes(state_docs: list[dict], notes: dict[str, dict], general: Any, fe
     n = len(entries)
     doc = {
         "title": "Notes on the numbers",
+        "tab_title": "Notes on the SNAP counts",
+        "description": ("What to know before using the SNAP counts on this site: whom each state counts, which months are missing or in "
+                        "doubt, and how each state's count compares with the federal one."),
         "intro": ("These notes are the full account of what qualifies the numbers on this site. A state's page says only what a "
                   f"reader needs there, and links to its own notes for the rest. {number_word(n).capitalize()} note{'s' if n != 1 else ''} "
                   f"appl{'y' if n != 1 else 'ies'} to every state, and each state with a page here has notes of its own, listed below. "

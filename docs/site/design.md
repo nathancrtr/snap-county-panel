@@ -51,6 +51,8 @@ steps from it to the site; and *Get the data*.
   at that size.
 - The page opens on an example answer, labeled as one. A phone leaves it out, so that the box and the
   map share the first screen.
+- `scripts/share_image.py` draws the picture a shared link shows, from the same map. Run it when a state
+  joins or leaves the panel. It has no count in it, so a new month leaves it right.
 - `scripts/source_example.py` draws the pictured report. The build stops if the panel no longer gives
   the figures it shows.
 

@@ -29,6 +29,12 @@ MARKERS = ("<!-- static:head -->", "<!-- static:main -->", "<!-- static:footer -
 SITE_NAME = "SNAP County Panel"
 TITLE = f"<title>{SITE_NAME}</title>"
 
+# The picture a shared link shows, drawn by scripts/share_image.py, and its size and words.
+SHARE_IMAGE = ("share.png", 1200, 630, "SNAP County Panel: how many people receive SNAP, by county, over a map of the states and counties it covers")
+# The day the pages themselves last changed enough to be read again (their layout, titles or
+# wording): changed by hand with them, since the sitemap's dates otherwise follow the archive's.
+PAGES_CHANGED = "2026-12-23"
+
 # The template's opening tag, which the home page's copy adds its view to.
 HTML_TAG = '<html lang="en">'
 
@@ -130,12 +136,10 @@ def methods_href(manifest: dict, cff: dict) -> str:
 
 
 def head(national: dict, manifest: dict, cff: dict) -> str:
-    """The description, the canonical address and the Dataset record."""
-    url = site_url(cff)
-    description = " ".join(cff["abstract"].split())
+    """The description, the canonical address, what a shared link shows, and the Dataset record."""
+    home = national["home"]
     return "\n  ".join([
-        f'<meta name="description" content="{_e(description)}">',
-        f'<link rel="canonical" href="{_e(url)}">',
+        page_head(cff, "/", home["tab_title"], home["description"]),
         '<script type="application/ld+json">',
         json.dumps(dataset_record(national, manifest, cff), ensure_ascii=False, indent=1).replace("</", "<\\/"),
         "</script>",
@@ -330,16 +334,18 @@ def notes_path(anchor: str | None = None, chart: str | None = None) -> str:
     return f"/notes/{anchor}/" if anchor else f"/notes/?chart={quote(chart, safe='-_')}" if chart else "/notes/"
 
 
-def first_sentence(text: str) -> str:
-    """The text to its first full stop followed by a space, as site/app.js answer splits sentences."""
-    return re.split(r"(?<=\.) ", text, maxsplit=1)[0]
-
-
-def page_head(cff: dict, path: str, description: str) -> str:
-    """A page's description and its canonical address, the page's own."""
+def page_head(cff: dict, path: str, title: str, description: str) -> str:
+    """A page's description, its canonical address, and what a link to it shows where it is shared
+    (the Open Graph properties, ogp.me, and the one X reads for the picture's size)."""
+    said, url = _e(" ".join(description.split())), _e(site_url(cff) + path[1:])
+    file, width, height, alt = SHARE_IMAGE
+    shared = (("type", "website"), ("site_name", SITE_NAME), ("title", _e(title)), ("description", said), ("url", url),
+              ("image", _e(site_url(cff) + file)), ("image:width", width), ("image:height", height), ("image:alt", _e(alt)))
     return "\n  ".join([
-        f'<meta name="description" content="{_e(" ".join(description.split()))}">',
-        f'<link rel="canonical" href="{_e(site_url(cff) + path[1:])}">',
+        f'<meta name="description" content="{said}">',
+        f'<link rel="canonical" href="{url}">',
+        *(f'<meta property="og:{k}" content="{v}">' for k, v in shared),
+        '<meta name="twitter:card" content="summary_large_image">',
     ])
 
 
@@ -468,8 +474,8 @@ def _linked_figures(c: dict) -> str:
 
 
 def state_description(s: dict) -> str:
-    """The count, its month and the state."""
-    return s["page"]["screen"]["text"]
+    """The count, its month and the state, and the places the page has counts for."""
+    return f"{s['page']['screen']['text']} Monthly counts for {s['page']['subtitle'].split(',')[0]}, each with the state file it was read from."
 
 
 # --- a county or office ---------------------------------------------------------------------
@@ -520,7 +526,7 @@ def _naming_files(text: str, files: list[dict], manifest: dict) -> str:
 
 
 def unit_title(u: dict) -> str:
-    """The page's title: the row's name and its state, as many counties share a name."""
+    """The page's heading: the row's name and its state, as many counties share a name."""
     return f"{u['page']['title']}, {u['page']['state']}"
 
 
@@ -628,8 +634,11 @@ def unit_main(u: dict, s: dict, manifest: dict) -> str:
 
 
 def unit_description(u: dict) -> str:
-    """The count, its month and the place."""
-    return u["page"]["screen"]["text"]
+    """The count, its month and the place, and for a place the first month it has one."""
+    page = u["page"]
+    first = min((r["month"] for r in u["months"] if r["measure"] == page["opens_on"] and r["value"] is not None), default=None)
+    more = f" Monthly counts since {fmt_month(first)}, each with the state file it was read from." if u["is_place"] and first else ""
+    return page["screen"]["text"] + more
 
 
 # --- applications and closures ------------------------------------------------------------
@@ -687,9 +696,9 @@ def flows_main(s: dict, manifest: dict) -> str:
 
 
 def flows_description(s: dict) -> str:
-    """The page's title and what its panels count (its opening is about the charts, not the counts)."""
+    """The page's tab title and what its panels count (its opening is about the charts, not the counts)."""
     f = s["flows"]
-    return f"{f['title']}: " + "; ".join(p["title"] for p in f["panels"]) + "."
+    return f"{f['tab_title']}: " + "; ".join(p["title"] for p in f["panels"]) + "."
 
 
 # --- notes on the numbers -------------------------------------------------------------------
@@ -820,10 +829,10 @@ def notes_main(notes: dict) -> str:
 
 
 def notes_description(notes: dict, n: dict | None = None) -> str:
-    """The notes' opening's first sentence; for one state's notes, the sentence its row of the
-    notes index prints (its page's `comparison.short`), or the opening's where it has none."""
+    """The notes' own; for one state's notes, the sentence its row of the notes index prints
+    (its page's `comparison.short`), or the notes' own where it has none."""
     row = next((r for r in notes["index"]["rows"] if n and r["anchor"] == n["anchor"]), None)
-    return (row or {}).get("short") or first_sentence(notes["intro"])
+    return (row or {}).get("short") or notes["description"]
 
 
 # --- the pages ----------------------------------------------------------------------------
@@ -841,7 +850,7 @@ def check_template(template: str) -> None:
 
 def compose(template: str, *, path: str, title: str | None, head: str, main: str, footer: str, view: str | None = None) -> str:
     """The template with its markers filled in one pass, so nothing written in is read as a
-    marker, and its title the page's (None keeps the template's). `view` tells style.css which page
+    marker, and its title the page's (None, for 404.html, keeps the template's). `view` tells style.css which page
     it is without the template's script, for the three laid out wider than the rest."""
     check_template(template)
     if path and not PATH.fullmatch(path):
@@ -857,33 +866,33 @@ def compose(template: str, *, path: str, title: str | None, head: str, main: str
 
 
 def front_page(template: str, national: dict, manifest: dict, cff: dict) -> str:
-    """The home page, whose title stays the template's."""
-    return compose(template, path="/", title=None, head=head(national, manifest, cff),
+    return compose(template, path="/", title=national["home"]["tab_title"], head=head(national, manifest, cff),
                    main=main_html(national, manifest, cff), footer=footer_html(manifest, cited=True), view="home")
 
 
 def state_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
     path = state_path(s["source_id"])
-    return compose(template, path=path, title=s["name"], head=page_head(cff, path, state_description(s)),
+    return compose(template, path=path, title=s["page"]["tab_title"], head=page_head(cff, path, s["page"]["tab_title"], state_description(s)),
                    main=state_main(s, manifest), footer=footer_html(manifest, cited=True), view="state")
 
 
 def unit_page(template: str, u: dict, s: dict, manifest: dict, cff: dict) -> str:
     path = unit_path(u["source_unit_id"])
-    return compose(template, path=path, title=unit_title(u), head=page_head(cff, path, unit_description(u)),
+    return compose(template, path=path, title=u["page"]["tab_title"], head=page_head(cff, path, u["page"]["tab_title"], unit_description(u)),
                    main=unit_main(u, s, manifest), footer=footer_html(manifest, cited=True), view="unit")
 
 
 def flows_page(template: str, s: dict, manifest: dict, cff: dict) -> str:
     path = f"{state_path(s['source_id'])}flows/"
-    return compose(template, path=path, title=s["flows"]["title"], head=page_head(cff, path, flows_description(s)),
+    return compose(template, path=path, title=s["flows"]["tab_title"], head=page_head(cff, path, s["flows"]["tab_title"], flows_description(s)),
                    main=flows_main(s, manifest), footer=footer_html(manifest))
 
 
 def notes_page(template: str, notes: dict, manifest: dict, cff: dict, n: dict | None = None) -> str:
     """The notes of every state, or of the state `n`, a section of notes.json."""
     path = notes_path(n["anchor"]) if n else notes_path()
-    return compose(template, path=path, title=n["title"] if n else notes["title"], head=page_head(cff, path, notes_description(notes, n)),
+    title = (n or notes)["tab_title"]
+    return compose(template, path=path, title=title, head=page_head(cff, path, title, notes_description(notes, n)),
                    main=notes_state_main(notes, n) if n else notes_main(notes), footer=footer_html(manifest))
 
 
@@ -931,14 +940,39 @@ def sitemap_paths(pages: dict[str, str]) -> list[str]:
     return [k.removesuffix("index.html") for k in pages if k.endswith("index.html")]
 
 
+def _archived(*blocks) -> str:
+    """The newest day a file these blocks name was archived, from the files' paths, or the day the
+    pages themselves changed where that is later."""
+    return max([PAGES_CHANGED, *re.findall(r"data/raw/[^/\"]+/(\d{4}-\d{2}-\d{2})/", json.dumps(blocks))])
+
+
+def sitemap_dates(files: dict, paths: list[str]) -> dict[str, str]:
+    """The day each page last changed, by its address under the root: its state's newest archived
+    file or FNA's (a place's page gives its state's change too), its charts' own for the
+    applications and closures, and the newest of all for the home page and the notes' first page."""
+    of = {}
+    for name, s in files.items():
+        if name.startswith("states/"):
+            of[s["source_id"]] = _archived(s["page"]["files"], s["page"]["fna_files"])
+            if s.get("flows"):
+                of[f"{s['source_id']}/flows"] = _archived(s["flows"])
+    newest = max(of.values(), default=PAGES_CHANGED)
+    out = {}
+    for p in paths:
+        rest = p.strip("/").partition("/")[2]
+        key = rest if rest.endswith("/flows") else rest.partition("/")[0]
+        out[p] = of[key] if key else newest
+    return out
+
+
 def robots_txt(cff: dict) -> str:
     return f"User-agent: *\nAllow: /\n\nSitemap: {site_url(cff)}sitemap.xml\n"
 
 
-def sitemap_xml(cff: dict, paths: list[str]) -> str:
-    """The page's addresses under its root ("" for the root itself). No lastmod: the build
-    stays the same bytes for the same inputs."""
+def sitemap_xml(cff: dict, dates: dict[str, str]) -> str:
+    """The pages' addresses under the root ("" for the root itself), each with the day it last
+    changed (`sitemap_dates`), never the day of the build, which changes nothing by itself."""
     base = site_url(cff)
-    urls = "".join(f"  <url><loc>{_e(base + p)}</loc></url>\n" for p in paths)
+    urls = "".join(f"  <url><loc>{_e(base + p)}</loc><lastmod>{day}</lastmod></url>\n" for p, day in dates.items())
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")

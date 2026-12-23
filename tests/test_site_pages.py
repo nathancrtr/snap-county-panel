@@ -3850,3 +3850,24 @@ def test_new_jerseys_july_2025_is_no_base_for_the_state_or_the_eight_counties_th
     rows = {r["source_unit_id"]: r for r in doc["page"]["by_measure"]["persons"]["rows"]}
     assert all(rows[u["source_unit_id"]]["change_july_pct"] == u["change_pct"] for u in doc["units"])
     assert all(r["change_12_pct"] is not None for r in rows.values())
+
+
+@real
+def test_every_page_has_a_title_and_a_description_of_its_own(real_build):
+    # Two pages a search engine cannot tell apart are one to it.
+    import html
+    heads = {p.relative_to(real_build.dir / "html").as_posix(): p.read_text(encoding="utf-8").split("</head>", 1)[0]
+             for p in (real_build.dir / "html").rglob("index.html")}
+    title = {k: html.unescape(re.search(r"<title>(.*?) · SNAP County Panel</title>", h)[1]) for k, h in heads.items()}
+    said = {k: html.unescape(re.search(r'<meta name="description" content="([^"]+)">', h)[1]) for k, h in heads.items()}
+    assert len(title) > 2_000
+    for of in (title, said):
+        assert not [v for v, n in Counter(of.values()).items() if n > 1]
+    assert all("SNAP" in v for v in title.values())
+    assert title["unit/nc/wake/index.html"] == "SNAP recipients in Wake County, North Carolina"
+    assert title["state/la/index.html"] == "SNAP recipients in Louisiana by parish"
+    # A row that is no place has no one in it.
+    assert title["unit/al/aesap/index.html"] == "AESAP, Alabama: SNAP recipients"
+    # A state's opens on how many places, whatever else its line under the name goes on to say.
+    states = [v for k, v in said.items() if re.fullmatch(r"state/[a-z]{2}/index\.html", k)]
+    assert len(states) >= 34 and all(re.search(r"\. Monthly counts for \d+ [^,]+, each with the state file it was read from\.$", v) for v in states)
