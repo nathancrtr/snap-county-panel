@@ -155,7 +155,7 @@ al:
   left_out:
     rows: ["al:aesap"]
     text: "This count leaves out {count} {noun} in Alabama's Elderly Simplified Application Project in {month}, because the state assigns them to no county."
-  break: "In May 2026, {left:al:aesap} {noun} left Alabama's AESAP row and the state's total fell {fell} percent, unexplained, so changes across that month are not printed."
+  break: "In May 2026, {left:al:aesap} {noun} left Alabama's Elderly Simplified Application Project and the state's total fell {fell} percent. The state's report does not say why."
   series_words: "About a quarter of Alabama's households were in the AESAP row in July 2025, and in no county's count."
   break_notes: "In May 2026, {left:al:aesap:persons} people and {left:al:aesap:households} households left Alabama's AESAP row, every county's households rose, and the state's totals fell {fell:persons} and {fell:households} percent. The state's report does not explain it, so May 2026 begins a new series and no change across it is printed."
   notes_omit: [ratio]
@@ -351,7 +351,7 @@ il:
     households: [{upto: 0.2, from: "2025-07"}, {upto: 4.2, to: "2025-06"}, {is: 4.1, side: above, months: ["2024-09"]}]
   not_places:
     "il:specialty": "not an office with a county; the state's specialty offices, counted in one row"
-  break: "Illinois's counts before July 2025, when a Specialty Offices row appeared, are not like for like with later ones, so they are not drawn."
+  break: "Illinois's counts before July 2025, when the state began listing its specialty offices apart, cannot be compared with later ones, so they are not drawn."
   short:
     persons: &il_short
       text: "Illinois matches FNA's within 0.2 percent from July 2025; earlier months, a separate series, differ by up to 4.1 percent."

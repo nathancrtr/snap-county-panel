@@ -17,7 +17,6 @@ export function tokens() {
   return {
     bg: v("bg"), fg: v("fg"), muted: v("muted"), rule: v("rule"), surface: v("surface"),
     blue: v("blue"), blueAlt: v("blue-alt"), orange: v("orange"), gray: v("gray"), band: v("band"),
-    seqLo: v("seq-lo"), seqHi: v("seq-hi"), riseHi: v("rise-hi"),
     hatch: v("hatch"), font: v("font"), stack: [1, 2, 3, 4, 5].map((i) => v(`stack-${i}`)), under: parseFloat(v("under")) || 0.42,
   };
 }
@@ -220,90 +219,42 @@ function hatchPattern(defs, id, t) {
   p.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).attr("stroke", t.hatch).attr("stroke-width", 1.6);
 }
 
-/**
- * A color ramp on one line with the ticks the data names, and the hatch's meaning beside it. Its
- * colors are `color(v)` sampled along the domain, or the gradient `stops` given ({offset, color}).
- */
-export function ramp({ color, stops, domain, ticks, mark, width = 300, hatchLabel, label }) {
-  const t = tokens();
-  const pad = 4, hw = hatchLabel ? textWidth(hatchLabel, 11) + 60 : 0;
-  const total = width + hw;
-  // A mark above the bar (the state's own change) takes a row of its own, so it meets no tick label.
-  const top = mark ? 16 : 0, height = 34 + top;
-  const x = d3.scaleLinear(domain, [pad, width - pad]);
-  const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", total).attr("height", height).attr("viewBox", [0, 0, total, height])
-    .attr("font-family", t.font).attr("font-size", 11).attr("fill", t.fg).attr("role", "img").attr("aria-label", label ?? null)
-    .style("max-width", "100%").style("height", "auto");
-  const gid = `ramp-${Math.random().toString(36).slice(2, 8)}`;
-  const defs = svg.append("defs");
-  const grad = defs.append("linearGradient").attr("id", gid);
-  (stops ?? d3.range(0, 1.0001, 0.02).map((s) => ({ offset: s, color: color(domain[0] + s * (domain[1] - domain[0])) })))
-    .forEach((s) => grad.append("stop").attr("offset", s.offset).attr("stop-color", s.color));
-  svg.append("rect").attr("x", pad).attr("y", top + 2).attr("width", width - 2 * pad).attr("height", 10).attr("fill", `url(#${gid})`).attr("stroke", t.rule).attr("stroke-width", 0.5);
-  // The ends' labels are placed first. A label between them is centered on its tick, or, where
-  // that would meet a label already placed, set to one side of it ("0%" beside "−15% or lower"),
-  // and is left out, its tick kept, only where neither side fits; the key's words (`label`) say every one.
-  const placed = [];
-  const order = ticks.map((k, i) => i).sort((a, b) => (a === 0 || a === ticks.length - 1 ? 0 : 1) - (b === 0 || b === ticks.length - 1 ? 0 : 1));
-  order.forEach((i) => {
-    const k = ticks[i];
-    const w = textWidth(k.label, 11), at = x(k.at);
-    const spanOf = (anchor) => (anchor === "start" ? [at, at + w] : anchor === "end" ? [at - w, at] : [at - w / 2, at + w / 2]);
-    const tries = i === 0 ? ["start"] : i === ticks.length - 1 ? ["end"] : ["middle", "start", "end"];
-    svg.append("line").attr("x1", at).attr("x2", at).attr("y1", top + 12).attr("y2", top + 16).attr("stroke", t.fg);
-    const anchor = tries.find((a) => {
-      const [l, r] = spanOf(a);
-      return l >= 0 && r <= width && !placed.some(([p, q]) => l < q + 6 && r > p - 6);
-    });
-    if (!anchor) return;
-    placed.push(spanOf(anchor));
-    svg.append("text").attr("x", at).attr("y", top + 28).attr("text-anchor", anchor).text(k.label);
-  });
-  if (mark) {
-    const at = x(mark.at), w = textWidth(mark.label, 11);
-    const left = Math.max(0, Math.min(width - w, at - w / 2));
-    svg.append("path").attr("d", `M${at - 4},${top - 3}L${at + 4},${top - 3}L${at},${top + 2}Z`).attr("fill", t.fg);
-    svg.append("text").attr("x", left).attr("y", top - 5).text(mark.label);
-  }
-  if (hatchLabel) {
-    const pid = `${gid}-h`;
-    hatchPattern(defs, pid, t);
-    svg.append("rect").attr("x", width + 22).attr("y", top + 1).attr("width", 22).attr("height", 12).attr("fill", `url(#${pid})`).attr("stroke", t.muted).attr("stroke-width", 0.7);
-    svg.append("text").attr("x", width + 50).attr("y", top + 11).text(hatchLabel);
-  }
-  return svg.node();
-}
-
-/**
- * The within-state map, Albers (conic equal-area) fitted to the state: a fill per feature, or
- * the hatch where `fillOf` gives none. One tab stop: the arrow keys step through the features
- * from west to east, Enter opens one, and the tooltip and a live region say each.
- */
 /** Move to a page's address as following a link does: app.js draws it on the popstate this sends. */
 function go(href) {
   history.pushState(null, "", href);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-export function stateMap({ geo, width, fillOf, tipOf, hrefOf, label }) {
-  const t = tokens();
-  const { path, height } = fitted(geo, width, Math.min(520, Math.round(width * 1.2)), 2);
+/**
+ * The within-state map: each shape in its step of the key, or hatched where it has none. A shape
+ * of one place opens its page (`hrefOf`); one that several share is chosen (`choose`). One tab
+ * stop, as `placeMap`. The outlines are two paths over the shapes, so there is never more than one
+ * of each: `mark`, the places pointed at here or in the table, and `outline`, those chosen.
+ */
+export function stateMap({ geo, width, maxHeight, stepOf, tipOf, hrefOf, choose, onPoint, label }) {
+  const { path, height } = fitted(geo, width, maxHeight, 3);
   const svg = d3.create("svg").attr("xmlns", SVGNS).attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height]);
   const hid = `map-hatch-${Math.random().toString(36).slice(2, 8)}`;
-  hatchPattern(svg.append("defs"), hid, t);
+  hatchPattern(svg.append("defs"), hid, tokens());
+  const open = (f) => {
+    if (!f.properties.units.length) return false;
+    const href = hrefOf(f);
+    hideTip();
+    if (href) go(href); else choose(f);
+    return true;
+  };
   const paths = svg.append("g").selectAll("path").data(geo.features).join("path").attr("d", path)
-    .attr("fill", (f) => fillOf(f) ?? `url(#${hid})`)
-    .attr("stroke", (f) => (fillOf(f) == null ? t.muted : t.rule)).attr("stroke-width", 0.6)
-    .style("cursor", (f) => (hrefOf(f) ? "pointer" : null))
+    .attr("class", (f) => (!f.properties.units.length ? "none" : stepOf(f) == null ? "hatched" : `step-${stepOf(f)}`))
+    .style("fill", (f) => (f.properties.units.length && stepOf(f) == null ? `url(#${hid})` : null))
+    .on("pointerenter", (event, f) => onPoint(f.properties.units))
     .on("pointermove", (event, f) => showTip(tipOf(f), event))
-    .on("pointerleave", hideTip)
-    .on("click", (event, f) => { const href = hrefOf(f); if (href) { hideTip(); go(href); } });
+    .on("pointerleave", () => { hideTip(); onPoint([]); })
+    .on("click", (event, f) => open(f));
+  const chosen = svg.append("path").attr("class", "chosen"), ring = svg.append("path").attr("class", "ring");
   const pathOf = new Map(paths.nodes().map((el, i) => [geo.features[i], el]));
-  keyboardReach(svg.node(), {
-    items: westToEast(geo, path), label, elementOf: (f) => pathOf.get(f), text: tipOf,
-    open: (f) => { const href = hrefOf(f); if (!href) return false; hideTip(); go(href); return true; },
-  });
-  return svg.node();
+  const around = (has) => geo.features.filter((f) => f.properties.units.some(has)).map((f) => path(f)).join("");
+  keyboardReach(svg.node(), { items: westToEast(geo, path), label, elementOf: (f) => pathOf.get(f), text: tipOf, open });
+  return { node: svg.node(), mark: (ids) => ring.attr("d", around((id) => ids.includes(id))), outline: (has) => chosen.attr("d", has ? around(has) : "") };
 }
 
 /** A state's shapes placed in a box `width` by at most `maxHeight`, against its top edge: the path

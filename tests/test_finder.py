@@ -92,9 +92,9 @@ def _one(built, name):
 
 def test_a_place_answers_with_its_own_pages_first_sentence(built):
     lead, (a,) = _one(built, "Alpha County")
-    page = built["units/ya/001.json"]["page"]["by_measure"]["persons"]["sentence"]
+    page = built["units/ya/001.json"]["page"]["by_measure"]["persons"]["count_sentence"]
     assert lead is None and a["text"] == "500 people in Alpha County received SNAP in October 2025, 5.0 percent of residents."
-    assert page.startswith(a["text"])
+    assert page == a["text"]
     assert a["strong"] == ["500", "5.0 percent"] and a["note"] is None and a["href"] == "/unit/ya/001/"
     assert a["source"] == "From the department's report." and a["outline"] == "Mya:001"
     # The file the figure was read from, and the day it was archived.

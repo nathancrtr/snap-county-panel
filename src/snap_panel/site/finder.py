@@ -65,7 +65,7 @@ def place_answer(unit: dict, key: str) -> dict:
     page = unit["page"]
     block = page["by_measure"][page["opens_on"]]
     if block["headline"] is None:
-        return _answer(page["title"], block["sentence"], [], None, page["source_sentence"], href=f"/unit/{unit['source_id']}/{key}/")
+        return _answer(page["title"], block["count_sentence"], [], None, page["source_sentence"], href=f"/unit/{unit['source_id']}/{key}/")
     a, h = block["answer"], block["headline"]
     note = a["doubt"] or (a["left_out"] if a["row_only"] else None) or (f"{page['label']}." if page["label"] else None) or a["left_out"]
     row = next(r for r in unit["months"] if r["month"] == h["month"] and r["measure"] == page["opens_on"])

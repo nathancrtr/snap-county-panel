@@ -70,9 +70,8 @@ says.
 
 ### A state
 
-`/state/<st>/`. The way into one state's counties. *Approved 2026-12-22 as a wireframe and not yet
-built; `buildState` in `site/app.js` still draws the page before it. Its sentences and its map's steps are
-built (`page.screen`, `docs/site/data.md`).*
+`/state/<st>/`. The way into one state's counties. *Approved 2026-12-22 as a wireframe and built the
+same day (`buildState`; its sentences and its map's steps are `page.screen`, `docs/site/data.md`).*
 
 - **First screen:** the state's count with its month and share of residents, the change in a sentence, and
   the source. Beside it is a county map whose counties open their pages.
@@ -80,7 +79,8 @@ built (`page.screen`, `docs/site/data.md`).*
   Rows that are not places are listed apart, under what they are.
 - **The map is shaded by share of residents** in five steps, the same for every state: under 5, 5 to 10,
   10 to 15, 15 to 20, and 20 percent or more. Scales fitted to each state's own range had to be learned
-  again on every page. Each step in the key gives its number of counties and filters the table to them. A
+  again on every page. Each step in the key gives its number of counties, and choosing it lists them in the
+  table and outlines them on the map. A shape two offices serve does the same for the two. A
   county with no share, or whose count is in doubt, is hatched. The measure is settled for now: one color,
   or another measure, may replace it.
 - **Then** the chart, every month with its source, and how the counts were checked: against FNA's state
@@ -152,7 +152,7 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   code name and the words in `BANNED` (`site/words.py`).
 - **The headline** is the latest month with a complete count and no one-month event. A state's is the sum
   of its rows, the figure compared with FNA's and the one its table adds up to. Where the state prints a
-  different statewide total, its notes say so, and the redesigned state page will.
+  different statewide total, its page and its notes say so.
 - **A change** is from July 2025 or from twelve months earlier, and names both its months. It is not given
   when either month is missing, incomplete or a one-month event, or when the count shifted between them.
   That holds at the shutdown month's anniversary too. `site/pages.py` has the full rule.
@@ -216,8 +216,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
 
 - **A national county map of change.** Most of the variation is between states, and the smallest counties
   swing the most.
-- **A state map shaded by change,** from twelve months earlier or from July 2025, drawn until the redesign is
-  built. It tells a story, and three states have no change to shade.
+- **A state map shaded by change,** from twelve months earlier or from July 2025, drawn until 2026-12-22. It
+  tells a story, and three states have no change to shade.
 - **A dashboard of filters, or a choice of comparison month.** Each reader would leave with a different
   number.
 - **Python as the only renderer.** It is the right end state, but it would rewrite most of `site/app.js`.

@@ -144,6 +144,32 @@ def test_a_doubted_county_is_not_shaded_and_the_map_says_why():
     assert s["map"]["step_of"] == {"ya:003": 0} and s["map"]["unshaded"] == "Not shaded: the count is in doubt." and s["table"]["doubted"] == ["ya:001"]
 
 
+def test_the_tables_dashes_are_explained_and_no_column_is_all_dashes():
+    got = _screens(ALL)
+    # Each of Colorado's two offices shares a county, so none has a share and the column is not drawn.
+    assert all(got[f"states/{st}.json"]["table"]["note"] is None for st in ("ya", "yb", "ye"))
+    # Arizona's counts shifted between July 2025 and its latest month: no place has a change.
+    assert got["states/yc.json"]["table"]["change"] is None
+    assert got["states/yb.json"]["table"]["change"] == {"key": "change_july_pct", "label": "Since Jul 2025", "from_month": "2025-07"}
+    # Beta County's people are held by another row, and both months a change could start from are one-month jumps.
+    own = {**LEFT_OUT, "counties": {"ya:003": {"rows": ["ya:900"], "text": "This count leaves out {count} {noun} of the county."}}}
+    county, path = YA["ya:003"]
+    notes = {**P_NOTES, "ya": {**P_NOTES["ya"], "short": None, "left_out": own}}
+    s = _screens(inputs=_inputs(notes=notes, ya={**YA, "ya:003": (county, {**path, **{m: (path[m], ("unexplained_spike",)) for m in ("2025-07", "2024-10")}})}))["states/ya.json"]
+    assert s["table"]["note"] == ("No share is given where another caseload holds many of its people. No change is given where the county has no "
+                                  "complete count for July 2025 or October 2025, or the two cannot be compared.")
+    assert s["map"]["unshaded"] == "Not shaded: another caseload holds many of its people."
+
+
+def test_a_shape_two_places_share_lists_both():
+    feature = {"units": ["ya:001", "ya:003"], "name": "Alpha / Beta", "county_fips": None, "member_county_fips": ["01001", "01003"], "combined": True}
+    assert _screens(inputs=_inputs(combined={"ya": [feature]}))["states/ya.json"]["map"]["shared"] == [
+        {"units": ["ya:001", "ya:003"], "showing": "Showing the two counties that serve this part of the map."}]
+    assert _screens()["states/ya.json"]["map"]["shared"] == []
+    # Where no place has a share, as with Colorado's two offices, there is no map.
+    assert _screens(["ye"])["states/ye.json"]["map"] is None
+
+
 def test_what_the_state_counts_apart_is_named_in_its_table():
     assert _screens()["states/ya.json"]["table"]["apart"] == {"heading": "Counted apart from any county", "rows": {"ya:900": "Cases with no county"}}
     said = _screens(notes={"apart": {"heading": "Offices apart"}})["states/ya.json"]["table"]["apart"]
