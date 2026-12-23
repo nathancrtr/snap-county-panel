@@ -3352,9 +3352,9 @@ def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_do
             "2025 cases have moved between this county and its neighbors, and the state does not say why. This count leaves out")
         # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
         assert "The figure for March 2025 is in doubt too." in lincoln["sentence"] and "in doubt too" not in redwood["sentence"]
-    # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
     state = real_site["states/la.json"]["page"]["by_measure"]["persons"]
     assert state["months_note"] == "In every month here, the figures in 3 of Louisiana's 65 rows are in doubt: other published figures contradict them."
+    # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
     cameron = real_site["units/la/cameron.json"]["page"]["by_measure"]["persons"]
     if cameron["headline"]["month"] == "2026-11":
         assert cameron["sentence"].startswith(
