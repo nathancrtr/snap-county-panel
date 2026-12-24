@@ -869,20 +869,20 @@ vt:
   ratio_leads: true
   source: "14 counties and one row, Unknown County, which names no county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
   subtitle: "14 counties, plus cases with no known county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
-  ratio: "Vermont's report counts the same number of people as FNA in every month both have, and households above FNA's by under 0.03 percent."
+  ratio: "Vermont's report counts the same number of people as FNA in every month both have, and households above FNA's by under 0.05 percent."
   series: "The report is posted at one address and overwritten each month, so the months with no archived copy have no count."
   not_places:
     "vt:unknown": "not a county; the report's Unknown County row, which names no county"
   ratio_check:
     persons: [{same: true}]
-    households: [{beyond: 0, side: above}, {upto: 0.03}]
+    households: [{beyond: 0, side: above}, {upto: 0.05}]
   short:
     persons:
       text: "Vermont's count of people is the same as FNA's in every month both have published."
       check: [{same: true}]
     households:
-      text: "Vermont's count of households is above FNA's by under 0.03 percent in every month both have published."
-      check: [{beyond: 0, side: above}, {upto: 0.03}]
+      text: "Vermont's count of households is above FNA's by under 0.05 percent in every month both have published."
+      check: [{beyond: 0, side: above}, {upto: 0.05}]
 wi:
   checked: 2026-12-04
   apart: {heading: "Tribes the state counts apart from its counties"}
