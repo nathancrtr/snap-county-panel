@@ -17,8 +17,8 @@ class County:
     class_code: str
 
 
-def latest_county_codes_path(raw_dir: Path = RAW_DIR) -> Path:
-    log = read_log(raw_dir / "fetch_log.jsonl")
+def latest_county_codes_path(raw_dir: Path | None = None) -> Path:
+    log = read_log((raw_dir or RAW_DIR) / "fetch_log.jsonl")
     recs = [r for r in log if r.source_id == "census_county_codes" and r.path]
     if not recs:
         raise FileNotFoundError("no archived census_county_codes file; run `snap-panel fetch census`")

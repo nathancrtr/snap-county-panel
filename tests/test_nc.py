@@ -701,11 +701,15 @@ def test_fetch_archives_pages_workbook_and_weeks(tmp_path, fails):
     assert len(asked) == (2 + 2 * 66 if fails else 0)  # the two pages, then a HEAD and a GET a file
 
 
-@pytest.mark.parametrize("argv", [["fetch", "nc", "--help"], ["parse", "nc", "--help"]])
-def test_cli_subcommands(argv):
-    from snap_panel import cli
+def test_negative_count_rejected(small_book):
+    def edit(wb):
+        wb["202507"]["C2"] = -11626  # Alamance cases
+    with pytest.raises(ParseError, match="negative count -11626"):
+        _caseload(_mutate(small_book, edit))
 
-    with pytest.raises(SystemExit) as e:
-        cli.main(argv)
-    assert e.value.code == 0
-    assert cli.state_sources()["nc"] == "37"
+
+def test_a_month_twice_in_the_summary_rejected(small_book):
+    def edit(wb):
+        wb["Summary"].append([dt.datetime(2025, 7, 25), 1, 1])  # the days printed are noise, so this is July again
+    with pytest.raises(ParseError, match="sheet Summary: 2025-07 listed twice"):
+        _caseload(_mutate(small_book, edit))

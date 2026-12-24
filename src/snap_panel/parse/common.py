@@ -80,7 +80,8 @@ def to_dataframe(rows: Iterable[StateRow]) -> pl.DataFrame:
     return pl.DataFrame(records, schema=SCHEMA)
 
 
-def write_interim(source_id: str, rows: Iterable[StateRow], interim_dir: Path = INTERIM_DIR) -> Path:
+def write_interim(source_id: str, rows: Iterable[StateRow], interim_dir: Path | None = None) -> Path:
+    interim_dir = interim_dir or INTERIM_DIR  # read at the call, so a test can point every command at a folder of its own
     df = to_dataframe(rows)
     if df.height == 0:
         raise ParseError(f"{source_id}: no rows to write")
@@ -167,7 +168,8 @@ def mechanism_dataframe(rows: Iterable[MechanismRow]) -> pl.DataFrame:
     return pl.DataFrame(records, schema=MECHANISM_SCHEMA)
 
 
-def write_mechanism(source_id: str, rows: Iterable[MechanismRow], interim_dir: Path = INTERIM_DIR) -> Path:
+def write_mechanism(source_id: str, rows: Iterable[MechanismRow], interim_dir: Path | None = None) -> Path:
+    interim_dir = interim_dir or INTERIM_DIR
     df = mechanism_dataframe(rows)
     if df.height == 0:
         raise ParseError(f"{source_id}: no mechanism rows to write")

@@ -8,7 +8,6 @@ import httpx
 import openpyxl
 import pytest
 
-from snap_panel import cli
 from snap_panel.fetch.ca import CF18_INDEX_URL, CF256_INDEX_URL, CF296_INDEX_URL, DASHBOARD_INDEX_URL, discover_cf18, discover_cf256, discover_cf296, discover_dashboard, fetch_ca, is_cf296_rolling, report_of
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.parse.ca import parse_cf256, parse_cf256_sheet, parse_dashboard, parse_dashboard_sheets
@@ -662,14 +661,6 @@ def test_fetch_refuses_a_page_served_as_workbook(tmp_path):
     with pytest.raises(RefusedBytes, match="xlsx"):
         fetch_ca(raw_dir=raw, fetch_date=dt.date(2026, 10, 4), client=_client(b"<html>Access denied</html>"))
     assert not list((raw / "ca" / "2026-10-04").glob("*.xlsx"))
-
-
-@pytest.mark.parametrize("cmd", ["fetch", "parse"])
-def test_cli_has_ca(cmd):
-    with pytest.raises(SystemExit) as e:
-        cli.main([cmd, "ca", "--help"])
-    assert e.value.code == 0
-    assert cli.state_sources()["ca"] == "06"
 
 
 # ---- CF 256 from the release of 2026-11-04: the data sheet is named Data_External

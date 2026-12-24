@@ -302,6 +302,9 @@ def test_a_page_with_no_table_is_one_empty_row():
 @pytest.mark.parametrize("text, why", [
     ("Here is the table you asked for.", "not JSON"),
     ('{"table_found": true, "rows": [], "notes": "", "extra": 1}', "keys"),
+    ('{"table_found": "yes", "rows": [], "notes": ""}', "table_found, rows or notes has the wrong type"),
+    ('{"table_found": true, "rows": {}, "notes": ""}', "table_found, rows or notes has the wrong type"),
+    ('{"table_found": true, "rows": [], "notes": null}', "table_found, rows or notes has the wrong type"),
     ('{"table_found": false, "rows": [{"unit": "A", "month": "2025-07", "measure": "persons", "value": 1}], "notes": ""}', "rows with table_found false"),
     ('{"table_found": true, "rows": [{"unit": "A", "month": "2025-07", "measure": "persons", "value": "1,234"}], "notes": ""}', "value '1,234'"),
     ('{"table_found": true, "rows": [{"unit": "A", "month": "2025-07", "measure": "persons", "value": true}], "notes": ""}', "value True"),
@@ -525,6 +528,8 @@ def test_parse_adjudication():
     junk = {"custom_id": "x", "result": {"type": "succeeded", "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "500"}]}}}
     assert dr.parse_adjudication(junk)[0] == "unparsed"
     assert dr.parse_adjudication({"custom_id": "x", "result": {"type": "expired"}})[0] == "expired"
+    with pytest.raises(dr.DoubleReadError, match="x: unknown result type 'other'"):
+        dr.parse_adjudication({"custom_id": "x", "result": {"type": "other"}})
 
 
 def test_adjudications_and_hand_check(d):
@@ -604,6 +609,31 @@ def test_collect_leaves_out_a_result_page_the_manifest_no_longer_lists(tmp_path,
     (out / dr.MANIFEST).write_text("")
     assert api.collect(out_dir=out) == 1
     assert pl.read_parquet(out / dr.READS).height == 1
+
+
+def test_collect_refuses_a_batch_whose_results_are_not_one_for_each_request(tmp_path):
+    from dataclasses import asdict, replace
+
+    from snap_panel.validate import double_read_api as api
+
+    pages = [replace(ENTRY, page=n, custom_id=f"ms-eeeeeeeeeeeeeeee-p{n}") for n in (1, 2)]
+    ids = [e.custom_id for e in pages]
+    dr.write_jsonl(tmp_path / dr.MANIFEST, [asdict(e) for e in pages])
+    dr.write_jsonl(tmp_path / dr.BATCHES, [_batch(1, ids)])
+    (tmp_path / dr.RESULTS).mkdir()
+    empty = _succeeded('{"table_found": false, "rows": [], "notes": "cover"}')
+
+    def results(*got):
+        dr.write_jsonl(tmp_path / dr.RESULTS / "msgbatch_1.jsonl", [dict(empty, custom_id=c) for c in got])
+
+    for got in (ids[:1], [ids[0], ids[0]], [ids[0], "ms-eeeeeeeeeeeeeeee-p3"]):
+        results(*got)
+        with pytest.raises(dr.DoubleReadError, match=f"batch msgbatch_1: {len(got)} result lines for 2 requests, or other ids"):
+            api.collect(out_dir=tmp_path)
+        assert not (tmp_path / dr.READS).exists()
+    results(*reversed(ids))  # the API returns them in any order
+    assert api.collect(out_dir=tmp_path) == 0
+    assert pl.read_parquet(tmp_path / dr.READS).height == 2
 
 
 def _failed(custom_id: str, kind: str) -> dict:

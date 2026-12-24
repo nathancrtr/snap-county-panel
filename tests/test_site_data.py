@@ -477,6 +477,20 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
 
 
+def test_a_state_left_off_the_page_needs_a_count_in_the_download():
+    # One county-month with a count is enough to say what the download holds; with none, the build stops.
+    inp, ga = _inputs(), _households_only("ga", "13", "13001")
+
+    def build(values):
+        rows = ga.with_columns(pl.Series("value", values, dtype=pl.Int64))
+        return build_site(Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, rows]), "no_page": {"ga": NO_PAGE["ga"]}}), ["xa"])
+
+    georgia = next(r for r in build([None, 390])["national.json"]["home"]["states"] if r["name"] == "Georgia")
+    assert georgia["report"]["months"] == ["2025-08"]
+    with pytest.raises(SiteDataError, match=r"\[ga\] is left off the page and the panel has no count for it on"):
+        build([None, None])
+
+
 def test_the_home_table_has_a_state_in_the_download_with_its_own_count_and_no_link():
     # The download holds five states' counties and the page four. FNA's July 2025 persons: xa (01)
     # 1,500, xb (02) 2,000, xc (04) 1,000, xd (05) 1,000 and Georgia (13) 1,000, of 52,500 in all
@@ -1420,6 +1434,26 @@ def _link_build(tmp_path, monkeypatch, not_held=(), **facts):
         monkeypatch.setattr(commands, name, value)
     assert commands.cmd_data(argparse.Namespace(state=None)) == 0
     return json.loads((site / "manifest.json").read_text())["links"]
+
+
+def test_one_state_is_not_rebuilt_from_another_panel_than_the_rest_of_the_folder(tmp_path, monkeypatch, capsys):
+    # A --state run rewrites national.json and that state's files, and leaves the search files, the notes, and the
+    # other states as they are, so it is refused once the panel is another one than manifest.json names.
+    _link_build(tmp_path, monkeypatch)
+    site, inp = tmp_path / "site", commands.load_inputs()
+    before = _files(site)
+    assert {"national.json", "states/xa.json", "states/xb.json", "notes.json", "known-issues.json"} <= set(before)
+    # The same panel: the state is written again, and every file says what it said.
+    assert commands.cmd_data(argparse.Namespace(state=["xa"])) == 0
+    assert _files(site) == before
+    # xa's August 2025 count for One County corrected, and the panel's hash with it.
+    changed = _inputs(xa={**XA, "xa:001": (XA["xa:001"][0], {**XA["xa:001"][1], "2025-08": XA["xa:001"][1]["2025-08"] + 7})})
+    changed = Inputs(**{**inp.__dict__, "panel": changed.panel, "reconciliation": changed.reconciliation})
+    capsys.readouterr()
+    monkeypatch.setattr(commands, "load_inputs", lambda *a, **kw: Inputs(**{**changed.__dict__, "built_from": {**inp.built_from, "panel_sha256": "another"}}))
+    assert commands.cmd_data(argparse.Namespace(state=["xa"])) == 1
+    assert "is not the one manifest.json was built from" in capsys.readouterr().err
+    assert _files(site) == before
 
 
 def test_a_full_build_from_a_clean_checkout_gives_both_addresses_and_no_reason(tmp_path, monkeypatch, capsys):

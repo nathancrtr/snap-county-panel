@@ -129,6 +129,14 @@ def test_title_must_agree_across_pages():
         _parse_pages(pages)
 
 
+def test_a_report_of_another_length_rejected():
+    # The report is two pages in every month on file; a page that prints again would count its offices twice.
+    pages = extract_pages(JUL25.read_bytes())
+    for wrong in (pages[:1], [pages[0], *pages]):
+        with pytest.raises(ParseError, match=f"expected 2 pages, found {len(wrong)}"):
+            _parse_pages(wrong)
+
+
 def test_moved_column_header_rejected():
     pages = _edited(JUL25, "COUNTY CASES INDIVIDUALS ISSUANCES", "COUNTY INDIVIDUALS CASES ISSUANCES")
     with pytest.raises(ParseError, match="page 1: column header changed"):
@@ -204,3 +212,11 @@ def test_discover_reports_from_archived_api_listing():
     assert reports["2026-08"] == "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/Aug26_SNAP_CASE_LOAD_FS300A.pdf"
     assert archive_filename("2025-07", reports["2025-07"]) == "2025-07_Jul25_D20250802_SNAP_CASE_LOAD_FS300A.pdf"
     assert discover_reports(API.read_text(encoding="utf-8"), first_month="2026-08") == {"2026-08": reports["2026-08"]}
+
+
+def test_a_listed_document_with_no_pdf_is_refused():
+    docs = json.loads(API.read_text(encoding="utf-8"))
+    (march,) = [d for d in docs if d["slug"] == "mar-26-snap-caseload"]
+    march["acf"]["revisions"] = [{**r, "document": False} for r in march["acf"]["revisions"]]  # what the API holds where no file is set
+    with pytest.raises(RuntimeError, match="'mar-26-snap-caseload' has no PDF"):
+        discover_reports(json.dumps(docs))

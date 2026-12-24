@@ -180,6 +180,14 @@ def test_the_drawn_pages_code_link_without_a_build_commit_is_the_repository():
     assert f'const REPOSITORY = "{cff["repository-code"]}";' in (ROOT / "site" / "app.js").read_text(encoding="utf-8")
 
 
+def test_the_months_the_dataset_covers_need_a_state_with_counts():
+    # Wyoming, which has FNA's count alone, gives no months; Alabama and New York do.
+    states = NATIONAL["home"]["states"]
+    assert front.coverage(NATIONAL) == "2002-01/2026-09"
+    with pytest.raises(front.FrontPageError, match="names no state with months held"):
+        front.coverage({"home": {"states": [s for s in states if s["source_id"] is None]}})
+
+
 def test_the_dataset_record_comes_from_citation_cff():
     _, ld, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
     assert ld["@type"] == "Dataset" and ld["name"] == CFF["title"]
