@@ -45,6 +45,14 @@ so is the statewide row, which sums them (DOUBTFUL_CELLS; decided 2026-12-22): 5
 beside 6,267 and 6,320, with persons and dollars level, and the state's households 902
 below FNA's in that month and within 18 in the months beside it. The cell printing
 anything else stops the parse.
+
+March 2025 is a `series_break` on persons and households, in every county and the
+statewide row (BREAK_MONTH, BREAK_MEASURES; decided 2026-12-24). The state's counts of both fall 7.4
+percent from February, with a fall in each of the 95 counties (3.2 to 11.6 percent on
+persons, 4.5 to 9.5 on households), while issuance does not move, so dollars a
+person step from about $191 to $207 and stay; the report gives no reason
+(docs/sources/tn.md, *In brief*). Issuance does not break. The panel puts
+`before_series_break` on the two counts' earlier months (`panel.MEASURE_BREAKS`).
 """
 
 from __future__ import annotations
@@ -79,6 +87,10 @@ JUNE_2023_COUNTIES = frozenset({
     "47085", "47099", "47101", "47117", "47119", "47125", "47135", "47147", "47161", "47181",
 })
 
+
+# The first month of the new series of persons and households, and the measures that break there.
+BREAK_MONTH = "2025-03"
+BREAK_MEASURES = ("persons", "households")
 
 DOUBT_FLAG = "doubtful_value"
 # (unit, month, measure) -> the figure as printed: kept, and in doubt. Sumner's households, and the
@@ -120,9 +132,10 @@ def _flags(unit: str, fips: str | None, month: str, measure: str, value: int) ->
         if value != printed:
             raise ParseError(f"{unit} {measure} {month}: prints {value}, and DOUBTFUL_CELLS names {printed}; the report was corrected or changed")
         doubt = (DOUBT_FLAG,)
+    brk = ("series_break",) if month == BREAK_MONTH and measure in BREAK_MEASURES else ()
     if unit == STATE_UNIT_ID:
-        return ("state_total",) + doubt
-    return (("unexplained_spike",) if month == "2023-06" and fips in JUNE_2023_COUNTIES else ()) + doubt
+        return ("state_total",) + doubt + brk
+    return (("unexplained_spike",) if month == "2023-06" and fips in JUNE_2023_COUNTIES else ()) + doubt + brk
 
 
 def _whole(d: Decimal) -> int:

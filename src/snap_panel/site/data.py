@@ -401,7 +401,8 @@ class _Month:
 
 def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
     """month -> the state's own value (the sum of its units), the union of their flags (less a
-    placeholder's not_reported when the figure is whole), segment and usability."""
+    placeholder's not_reported when the figure is whole, and less a jump or dip that one unit of
+    several carries alone, `pages.ONE_ROWS_OWN`), segment and usability."""
     rows = units.filter(pl.col("measure") == measure)
     if rows.height == 0:
         return {}
@@ -420,10 +421,13 @@ def _state_months(units: pl.DataFrame, measure: str) -> dict[str, _Month]:
         not_reported=pl.col("flags").list.contains("not_reported").sum(),
         gaps=pl.col("gap").sum(),
         flags=pl.col("flags").explode(empty_as_null=True).drop_nulls().unique().sort(),
+        **{f"carry_{f}": pl.col("flags").list.contains(f).sum() for f in pages.ONE_ROWS_OWN},
     )
     out = {}
     for r in agg.sort("month").iter_rows(named=True):
-        flags = r["flags"] or []
+        # One unit's own jump or dip is no event of the state's month.
+        own = {f for f in pages.ONE_ROWS_OWN if r[f"carry_{f}"] == 1 and r["n"] > 1}
+        flags = [f for f in r["flags"] or [] if f not in own]
         value = None if r["nulls"] == r["n"] else r["value"]  # polars sums a column of nulls to 0
         segment = BEFORE if BEFORE in flags else AFTER if AFTER in flags else SERIES
         complete = value is not None and "partial_month" not in flags and r["not_reported"] < r["n"]

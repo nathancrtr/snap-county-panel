@@ -170,7 +170,7 @@ al:
       text: "Alabama's counties and its Elderly Simplified Application Project together equal FNA's count in every month but February 2025."
       check: [{same: true, except: ["2025-02"]}]
 az:
-  checked: 2026-12-04
+  checked: 2026-12-24
   ratio_leads: true
   source: "15 counties, from the Department of Economic Security's monthly statistical bulletin."
   ratio: "Arizona's DES count ran 2 to 3 percent above FNA's through August 2025 and has drifted further above it since, so the state's decline reads smaller on DES's count than on FNA's; the cause is unconfirmed."
@@ -178,6 +178,8 @@ az:
   ratio_words: "Arizona's DES count ran 2.2 to 3.3 percent above FNA's through August 2025, came within 2 percent of it in September and October 2025, and has run further above it since December 2025, so the state's decline is smaller on DES's count than on FNA's. FNA's March 2026 count of households is its own outlier. The cause of the gap is unconfirmed."
   ratio_check:
     both: [{between: [2.2, 3.3], side: above, to: "2025-08"}, {upto: 2, months: ["2025-09", "2025-10"]}]
+  event_words:
+    unexplained_spike: "In Gila County the bulletins for August 2024 and May 2026 show several hundred more adults and several hundred fewer children than the months on either side, while the county's count of people stays level. The bulletins give no reason."
   short:
     persons:
       text: "Arizona's count is above FNA's in every month, 2.2 to 3.3 percent through August 2025, wider since December 2025."
@@ -710,11 +712,11 @@ oh:
       text: "Ohio's count runs 2.7 to 5.4 percent below FNA's except in October and November 2025; the cause is unconfirmed."
       check: [{between: [2.7, 5.4], side: below, except: ["2025-10", "2025-11"]}]
 or:
-  checked: 2026-12-04
+  checked: 2026-12-24
   ratio_leads: true
   source: "36 counties, from the Department of Human Services' SNAP data page."
   ratio: "Oregon's persons run 4.6 to 7.1 percent below FNA while its households are within 1.5 percent and its benefits match; the series starts in August 2025, so it has no July 2025 baseline."
-  series: null
+  series: "Oregon's count of children under 5 rises in nearly every month from August 2025 while its other age groups and its total fall. The dashboard does not say on what date it takes a person's age, so its age groups, from which the counts of adults and children here are built, may not be comparable from month to month."
   ratio_words: "Oregon's count of people runs 4.6 to 7.1 percent below FNA's in every month, while its households are within 1.5 percent of FNA's and its benefit dollars match. The series starts in August 2025, so no change from July 2025 is printed."
   ratio_check:
     persons: [{between: [4.6, 7.1], side: below}]
@@ -774,9 +776,11 @@ sd:
       text: "South Dakota's dashboard runs above FNA's count, by up to 0.4 percent, in every month."
       check: [{beyond: 0, side: above}, {upto: 0.4}]
 tn:
-  checked: 2026-12-22
+  checked: 2026-12-24
   ratio_leads: true
   source: "95 counties, from the Department of Human Services' monthly SNAP Participation Report."
+  break: "In March 2025 Tennessee's count of {noun} fell {fell} percent in a month while benefit dollars held steady, so earlier months are not drawn."
+  break_notes: "In March 2025 Tennessee's count of people fell {fell:persons} percent and its count of households {fell:households} percent, with a fall in every county, while its benefit dollars did not move. The state's report does not explain it, so months before March 2025 are not compared with later ones."
   ratio: "Tennessee's count diverges from FNA in episodes: above it by up to 10.1 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
   series: null
   ratio_words: "Tennessee's count is within 0.1 percent of FNA's in most months. It runs above FNA's by up to 10.1 percent in June and July 2023, November 2024 to February 2025 and October 2025, and 1.5 to 2.8 percent below it from March to October 2024."
@@ -785,11 +789,14 @@ tn:
   event_words:
     doubtful_value: "Sumner County's count of households for February 2023 looks too low. It falls sharply for that month alone while the county's people and benefit dollars hold steady, and the state's count of households, which matches FNA's closely in the months on either side, is below it by about as much."
     unexplained_spike: "Benefit dollars jump by about half in Benton, Cheatham, Decatur, Dickson, Giles, Hardin, Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson, Stewart and Wayne Counties, and fall back in July 2023. People and households jump with them, except that the report shows no such jump for people in Henderson County or for households in Montgomery County."
+  # The page draws Tennessee from March 2025, its break, so the sentence is about those months.
   short:
-    persons: &tn_short
-      text: "Tennessee's count is within 0.1 percent of FNA's in most months and up to 10.1 percent away in episodes."
-      check: [{upto: 0.1, share: most}, {upto: 10.2}, {is: 10.1, side: above, months: ["2023-07"]}]
-    households: *tn_short
+    persons:
+      text: "Since March 2025 Tennessee's count is within 0.8 percent of FNA's in every month but October 2025, 4.3 percent above."
+      check: [{within: 0.8, from: "2025-03", except: ["2025-10"]}, {is: 4.3, side: above, months: ["2025-10"]}]
+    households:
+      text: "Since March 2025 Tennessee's count is within 0.6 percent of FNA's in every month but October 2025, 2.6 percent above."
+      check: [{within: 0.6, from: "2025-03", except: ["2025-10"]}, {is: 2.6, side: above, months: ["2025-10"]}]
 tx:
   checked: 2026-12-04
   ratio_leads: true

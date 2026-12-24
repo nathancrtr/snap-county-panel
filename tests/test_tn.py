@@ -236,6 +236,23 @@ def test_sumners_february_2023_households_are_in_doubt():
         (STATE_UNIT_ID, "2023-02", "households", ("state_total", "doubtful_value"))}
 
 
+def test_march_2025_is_a_series_break_on_persons_and_households_and_not_on_dollars():
+    # 2025-04.xlsx, Sheet1: February, March and April 2025. Row 99, Total: 743,940 individuals, 368,435 caseloads and
+    # $142,404,471 in February; 688,670, 341,023 and $142,595,599 in March. Row 22, Davidson: 63,577 and 31,737 in
+    # February, 58,651 and 29,137 in March, with $12,735,984 and $12,805,687.
+    rows, _ = _rows("2025-04")
+    three = ("persons", "households", "benefits_usd")
+    assert [_one(rows, STATE_UNIT_ID, m, "2025-02").value for m in three] == [743940, 368435, 142404471]
+    assert [_one(rows, STATE_UNIT_ID, m, "2025-03").value for m in three] == [688670, 341023, 142595599]
+    assert [_one(rows, "tn:47037", m, "2025-02").value for m in three] == [63577, 31737, 12735984]
+    assert [_one(rows, "tn:47037", m, "2025-03").value for m in three] == [58651, 29137, 12805687]
+    assert {(r.month, r.measure) for r in rows if "series_break" in r.flags} == {("2025-03", "persons"), ("2025-03", "households")}
+    assert sum("series_break" in r.flags for r in rows) == 192  # 95 counties and the statewide row, two measures
+    assert _one(rows, STATE_UNIT_ID, "persons", "2025-03").flags == ("state_total", "series_break")
+    assert _one(rows, "tn:47037", "households", "2025-03").flags == ("series_break",)
+    assert _one(rows, "tn:47037", "benefits_usd", "2025-03").flags == ()
+
+
 def test_a_corrected_figure_in_doubt_stops_the_parse(monkeypatch):
     monkeypatch.setitem(tn.DOUBTFUL_CELLS, ("tn:47165", "2023-02", "households"), 6374)
     with pytest.raises(ParseError, match="prints 5374, and DOUBTFUL_CELLS names 6374"):

@@ -17,6 +17,7 @@ from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
 from snap_panel.paths import PANEL_DIR, REPO_ROOT
 from snap_panel.site import commands, pages, words
+from snap_panel.site import data as site_data
 from snap_panel.site.data import Inputs, SiteDataError, build_national, build_site, build_state
 from snap_panel.site.dictionary import DEFINITIONS, FLAGS, MEASURES, measure_clause
 from snap_panel.site.pages import PageError, Row, agreement, change, changes, check_claims, headline_month
@@ -888,7 +889,8 @@ def test_a_jump_or_dip_said_from_the_states_count_on_a_rows_page_names_the_state
 
 # Alabama (ya) with July 2025 a one-month event: county One falls from 600 to 500 and county
 # Three rises from 300 to 330, so the state goes 1,000, 930, 940, a dip, while county Three's own
-# count jumps. `every` puts the flag on all three rows of persons; `one` on county Three alone.
+# count jumps. `every` puts the flag on all three rows of persons; `two` on counties One and
+# Three; `one` on county Three alone.
 def _ya_july(flagged: set[str]) -> dict:
     ya = {uid: (c, dict(ms)) for uid, (c, ms) in YA.items()}
     ya["ya:001"][1]["2025-07"] = 500
@@ -904,7 +906,7 @@ _YA_JULY: dict[str, dict] = {}
 
 def _ya_july_site(which: str) -> dict:
     if which not in _YA_JULY:
-        _YA_JULY[which] = _ya_july({"ya:001", "ya:003", "ya:900"} if which == "every" else {"ya:003"})
+        _YA_JULY[which] = _ya_july({"every": {"ya:001", "ya:003", "ya:900"}, "two": {"ya:001", "ya:003"}, "one": {"ya:003"}}[which])
     return _YA_JULY[which]
 
 
@@ -969,32 +971,73 @@ def test_three_dips_in_one_state_are_said_in_the_plural_everywhere():
 
 
 def test_where_only_some_rows_carry_a_jump_or_dip_the_rows_page_says_its_own_and_the_state_keeps_both_words():
-    # County Three alone carries July 2025 and jumped; the state's sum dipped. County Three's page
+    # Counties One and Three carry July 2025, and Three jumped; the state's sum dipped. County Three's page
     # says its own jump, naming no state. Everything the state says of the month keeps both words:
     # its month table (with how many rows carry it), its chart, its reasons, its file's records,
     # and the notes page.
-    built = _ya_july_site("one")
+    built = _ya_july_site("two")
     bm = built["units/ya/003.json"]["page"]["by_measure"]["persons"]
     assert bm["month_notes"]["2025-07"] == ["A one-month jump the source does not explain"]
     assert bm["chart"]["note"] == "July 2025 is a one-month jump the source does not explain."
     page = built["states/ya.json"]["page"]["by_measure"]["persons"]
-    assert _table_month(page, "2025-07")["notes"][0] == "A one-month jump or dip the source does not explain (1 of 3 rows)"
+    assert _table_month(page, "2025-07")["notes"][0] == "A one-month jump or dip the source does not explain (2 of 3 rows)"
     assert page["chart"]["note"].startswith("July 2025 is a one-month jump or dip the source does not explain.")
     doc = built["states/ya.json"]
     assert doc["headline"]["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
     july = {r["month"]: r for r in doc["series"]["persons"]["months"]}["2025-10"]
     assert july["state_change_reason"] == "July 2025 has a one-month jump or dip the source does not explain"
-    # The file's record for county Three says the state's reason; the two rows without the event keep
-    # their own change, as on the page, with no distance from the state's, which is not printed.
+    # The file's records for counties One and Three say the state's reason; the row without the event keeps
+    # its own change, as on the page, with no distance from the state's, which is not printed.
     units = {u["source_unit_id"]: u for u in doc["units"]}
-    assert (units["ya:003"]["change_pct"], units["ya:003"]["change_reason"]) == (None, "July 2025 has a one-month jump or dip the source does not explain")
     on_page = {r["source_unit_id"]: r["change_july_pct"] for r in page["rows"]}
-    assert on_page["ya:003"] is None
-    for uid in ("ya:001", "ya:900"):
-        assert units[uid]["change_pct"] is not None and units[uid]["change_pct"] == on_page[uid], uid
-        assert units[uid]["change_reason"] is None and units[uid]["deviation_pts"] is None, uid
+    for uid in ("ya:001", "ya:003"):
+        assert (units[uid]["change_pct"], units[uid]["change_reason"]) == (None, "July 2025 has a one-month jump or dip the source does not explain"), uid
+        assert on_page[uid] is None, uid
+    assert units["ya:900"]["change_pct"] is not None and units["ya:900"]["change_pct"] == on_page["ya:900"]
+    assert units["ya:900"]["change_reason"] is None and units["ya:900"]["deviation_pts"] is None
     (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
     assert "jump or dip" in event["title"] and "jump or dip" in event["text"]
+
+
+def test_a_jump_or_dip_one_row_alone_carries_is_that_rows_and_no_event_of_the_states_month():
+    # County Three alone carries July 2025 (pages.ONE_ROWS_OWN). Its own page says its jump. The state's
+    # month carries no flag: its chart says nothing of the month, its changes from July 2025 are printed,
+    # and its month table keeps the row's event for the download only. The notes page lists it, naming the row.
+    built = _ya_july_site("one")
+    bm = built["units/ya/003.json"]["page"]["by_measure"]["persons"]
+    assert bm["month_notes"]["2025-07"] == ["A one-month jump the source does not explain"]
+    assert bm["chart"]["note"] == "July 2025 is a one-month jump the source does not explain."
+    (own,) = [c for c in bm["headline"]["changes"] if c["from_month"] == "2025-07"]
+    assert own["pct"] is None and own["reason"] == "July 2025 has a one-month jump the source does not explain"
+    # The state's change beside the row's is printed: 850 in October 2025 against 930.
+    (beside,) = [c for c in bm["headline"]["state_changes"] if c["from_month"] == "2025-07"]
+    assert beside["reason"] is None and beside["pct"] == pytest.approx(100.0 * (850 / 930 - 1))
+    doc = built["states/ya.json"]
+    months = {r["month"]: r for r in doc["series"]["persons"]["months"]}
+    assert "unexplained_spike" not in months["2025-07"]["flags"]
+    assert months["2025-10"]["state_change_reason"] is None and months["2025-10"]["state_change_pct"] == pytest.approx(100.0 * (850 / 930 - 1))
+    assert doc["headline"]["state_change_reason"] is None
+    page = doc["page"]["by_measure"]["persons"]
+    assert "one-month" not in (page["chart"]["note"] or "")
+    july = _table_month(page, "2025-07")
+    assert not [n for n in july["notes"] if "one-month" in n]
+    assert july["notes_csv"] == [*july["notes"], "A one-month jump or dip the source does not explain (1 of 3 rows)"]
+    # The rows without the event keep their own change and their distance from the state's.
+    units = {u["source_unit_id"]: u for u in doc["units"]}
+    # (The state's file says county Three's reason in both words, as it does of any month only some rows carry.)
+    assert (units["ya:003"]["change_pct"], units["ya:003"]["change_reason"]) == (None, "July 2025 has a one-month jump or dip the source does not explain")
+    for uid in ("ya:001", "ya:900"):
+        assert units[uid]["change_pct"] is not None and units[uid]["change_reason"] is None and units[uid]["deviation_pts"] is not None, uid
+    (event,) = [e for e in _section(built["notes.json"], "ya")["events"] if e["id"] == "ya-unexplained-spike"]
+    assert event["months"] == ["2025-07"] and "jump or dip" in event["title"]
+    assert "This applies to Three" in event["text"]
+    # A state of one row has no other row for the event to be apart from: its month keeps the flag.
+    one_row = _frame(_state("yb", "02", {"yb:013": ("02013", {**YB["yb:013"][1], "2025-08": (950, ("unexplained_spike",))})}))
+    assert "unexplained_spike" in site_data._state_months(one_row, "persons")["2025-08"].flags
+    # Every other one-month event reaches the state's month from one row of several, as before.
+    for flag, kept in (("unexplained_spike", []), ("disaster_period", ["disaster_period"]), ("issuance_delayed", ["issuance_delayed"])):
+        two_rows = _frame(_state("ya", "01", {"ya:001": ("01001", {"2025-07": (500, (flag,))}), "ya:003": ("01003", {"2025-07": 300})}))
+        assert site_data._state_months(two_rows, "persons")["2025-07"].flags == kept, flag
 
 
 def test_a_chart_says_why_its_line_has_gaps_where_not_every_row_has_a_count():
@@ -3173,8 +3216,10 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
     # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
-    # four measures) draw June 2023, May 2025 and July 2025, twenty of Tennessee's 95 counties draw
-    # June 2023 in two measures, and eight of New Jersey's 21 draw July 2025 in four. Each has the count chart's sentence over its own months,
+    # four measures) draw June 2023, May 2025 and July 2025, eight of New Jersey's 21 draw July 2025
+    # in four, and Gila County, Arizona, draws August 2024 and May 2026 in two (adults and children).
+    # Tennessee's twenty counties of June 2023 draw nothing: the month is before the state's break
+    # of March 2025. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
     # California's 116 views (58 counties, two measures) also say where the state's line has no
@@ -3199,7 +3244,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "tn": 20 * 2, "nj": 8 * 4}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "nj": 8 * 4, "az": 2 * 2}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
@@ -3275,6 +3320,25 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
         for measure, bm in page["by_measure"].items():
             said = [n for r in bm["months"] for n in r["notes"] if not n.startswith(read)] + [bm["months_note"] or ""]
             assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
+    # Gila County's adults and children, August 2024 and May 2026: the one jump or dip a single row of a real
+    # state carries (pages.ONE_ROWS_OWN). Arizona's months carry no flag for it, its chart says nothing of
+    # them and its changes are printed; the table's download keeps it, and Gila's own page says it.
+    spike = f"{words.flag_phrase('unexplained_spike')} (1 of 15 counties)"
+    lone = {}
+    for st, page in states.items():
+        for measure, bm in page["by_measure"].items():
+            months = [r["month"] for r in bm["months"] if spike in r.get("notes_csv", [])]
+            if months:
+                lone[st, measure] = months
+    assert lone == {("az", m): ["2026-05", "2024-08"] for m in ("persons_adults", "persons_children")}
+    az = real_site["states/az.json"]
+    for measure in ("persons_adults", "persons_children"):
+        assert az["page"]["by_measure"][measure]["chart"]["note"] is None
+        held = {r["month"]: r for r in az["series"][measure]["months"]}
+        for m in ("2024-08", "2026-05"):
+            assert held[m]["flags"] == [] and held[m]["state_change_reason"] is None and held[m]["state_change_pct"] is not None, (measure, m)
+        gila = {r["month"]: r for r in real_site["units/az/04007.json"]["months"] if r["measure"] == measure}
+        assert all("unexplained_spike" in gila[m]["flags"] for m in ("2024-08", "2026-05"))
     # North Carolina marks each of the nine months a county's sheet names the month before.
     # Indiana's applications, partial in most months, put no note in its persons' table.
     mislabeled = words.flag_phrase("reportmonth_mismatch")

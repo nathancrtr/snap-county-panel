@@ -51,6 +51,11 @@ are two of the three months in which FNA is above DCF on all three measures
 disaster SNAP counted by FNA and not in DCF's caseload would explain the two,
 unconfirmed (docs/sources/fl.md). Every row of November and December 2024
 carries `disaster_period` (decided 2026-10-12).
+
+St. Lucie's applications for February 2026 carry `unexplained_spike` (SPIKE_CELLS;
+decided 2026-12-24): 7,564 between 3,021 in January and 2,669 in March, with the
+county's households falling and no reason given in the workbook. The figure is
+kept as printed, and the cell printing anything else stops the parse.
 """
 
 from __future__ import annotations
@@ -72,6 +77,11 @@ UNASSIGNED_UNIT_ID = f"fl:{UNASSIGNED_CODE}"
 FIRST_MONTH = "2023-01"
 # Months whose rows carry a flag in every block and unit; see the docstring.
 MONTH_FLAGS: dict[str, tuple[str, ...]] = {"2024-11": ("disaster_period",), "2024-12": ("disaster_period",)}
+
+SPIKE_FLAG = "unexplained_spike"
+# (DCF county code, month, measure) -> the figure as printed: kept, and marked a one-month jump.
+# St. Lucie's requests for assistance: 3,021 in January 2026 and 2,669 in March.
+SPIKE_CELLS: dict[tuple[int, str, str], int] = {(56, "2026-02", "applications"): 7564}
 
 DATA_SHEET = "Data"
 LOOKUP_SHEET = "Lookup"
@@ -269,7 +279,11 @@ def parse_block(
             v = read(rows[r][c], f"{where}!{_cell(r, c)} county {code} {measure} {month}")
             total += v
             k = counties[code]
-            emit(k.county_fips, k.unit_id, k.printed, month, _dollars(v) if dollars else v, [])
+            value = _dollars(v) if dollars else v
+            named = SPIKE_CELLS.get((code, month, measure))
+            if named is not None and value != named:
+                raise ParseError(f"{where}!{_cell(r, c)} county {code} {measure} {month}: prints {value}, and SPIKE_CELLS names {named}; the workbook was corrected or changed")
+            emit(k.county_fips, k.unit_id, k.printed, month, value, [SPIKE_FLAG] if named is not None else [])
         if extra_row is not None:
             v = read(rows[extra_row][c], f"{where}!{_cell(extra_row, c)} code {UNASSIGNED_CODE} {measure} {month}")
             total += v

@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/tn/2026-10-07/2025-04.xlsx",
+  "url": "https://www.tn.gov/content/dam/tn/human-services/documents/2025-04%20SNAP%20Participation%20Report%20April%202025.xlsx",
+  "raw_sha256": "0e1d047990b9647278c9a6da801cb3465b05cdcc9c37d1e823e5163009ec587d",
+  "fetch_date": "2026-10-07",
+  "why_this_file": "February, March and April 2025: the months either side of the March 2025 series break"
+}

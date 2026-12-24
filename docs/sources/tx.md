@@ -21,6 +21,20 @@ that February. July 2023 persons and July 2024 benefits are FNA-side outliers; t
 centers` is a unit with no county. The
 two dashboard shapes (URL CSV, UI crosstab) give identical numbers for September 2026.
 
+**What the counts include** (read 2026-12-24 in every archived county workbook). Each of
+the 32 workbooks the panel reads, January 2023 to August 2025, prints two notes under its
+table: "Counts include cases with $0 authorized benefits." and "Eligible Individual =
+individual determined eligible for SNAP. Counts include all eligible individuals,
+regardless of receipt of benefit." To April 2025 the first follows "Case = designated group
+of people determined eligible to receive the SNAP benefit (can be more than one person)."
+So a case or a person in Texas's count need not have received a benefit that month, which
+the panel's definitions of `households` and `persons` ("receiving SNAP in the month") do
+not say. The workbooks do not give the number of such cases. The dashboard files read from
+September 2025 carry no notes; the dashboard's title names the count in the workbooks'
+words (*The September 2025 change of source*, below), and no county's count steps there.
+The dictionary's entry for `month_end_count`, which every Texas row carries and the notes
+page prints for Texas, says this from 2026-12-24.
+
 ## 1. Index and file discovery
 
 - Landing page: https://www.hhs.texas.gov/about/records-statistics/data-statistics/supplemental-nutritional-assistance-program-snap-statistics . It has two series:

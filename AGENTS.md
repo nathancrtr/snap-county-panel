@@ -375,7 +375,7 @@ and closures.
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures and Maine's households): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures, Maine's households, Tennessee's persons and households, and Missouri's expedited applications): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -402,6 +402,10 @@ and closures.
   monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
   of them for the row that names no county. Its persons differ between the two by
   0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
+  Tennessee's persons and households break in March 2025: the state's counts of both fall 7.4
+  percent, with a fall in each of the 95 counties (3.2 to 11.6 percent on persons, 4.5 to 9.5 on
+  households), while benefit dollars do not move, and the report gives no reason. Its dollars
+  do not break (decided 2026-12-24; `docs/sources/tn.md`, *In brief*).
   Missouri's `applications_expedited` breaks in November 2024 (`panel.MEASURE_BREAKS`), when it falls from 14,405 to 9,114 with no reason published; its other measures do not (decided 2026-12-24; `docs/sources/mo.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a

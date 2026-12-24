@@ -121,3 +121,34 @@ In those rows `persons_adults` is not `age18_59 + age60p`, and both derived
 rows carry `component_mismatch`. The bands themselves stay as published.
 
 The series starts in August 2025, so Oregon has no July 2025 baseline.
+
+## Age bands over time, 2026-12-24
+
+Read in the four archived builds. From August 2025 to November 2026 the statewide count of
+children under 5 (`age0_4`) rises 18.3 percent, from 43,168 to 51,048, while every other
+band and the total fall: ages 5 to 17 by 15.2 percent (159,264 to 135,078), 18 to 59 by
+19.8 percent, 60 and over by 12.3 percent, and persons by 15.1 percent (726,627 to
+617,136). The under-5 count rises in 14 of the 15 monthly steps, every one but the last,
+and in 35 of the 36 counties (Gilliam goes from 19 to 14); the other three bands and the
+total fall in all 15. Children under 5 go from 21.3 to 27.4 percent of all children.
+Texas, the other state here with a count under 5, falls 22 percent on that count over the
+same months, about as much as its persons.
+
+The dashboard says only "People served who were younger than 5." It does not say on what
+date a person's age is taken. A count in which each person's age is taken at one late
+date, and not in the month counted, would move this way: a child who was 4 in August 2025
+and is 5 at that date is counted as 5 to 17 in every month, so the under-5 count of an
+early month is short by the children who have since turned 5, and less short each month
+toward that date. That is an inference from the figures, and nothing published confirms
+it. The four builds archived from 2026-10-07 to 2026-12-22 print the same four age bands,
+persons and households for every county and month they share (3,240 cells between the
+newest two), so a month's ages did not change between those builds, and whatever date is
+used is not the date of each build.
+
+Nothing here is flagged. No published figure contradicts the bands, and the right ones
+are not known. A reader should not compare Oregon's age bands across months as counts of
+people of those ages. `persons_children` is the sum of the two youngest bands and
+`persons_adults` is persons less that, so they cross only the line at 18, and whether
+they are affected depends on the same unknown: children fall 8.1 percent over the 15
+months (202,432 to 186,126) against 15.1 percent for persons. `persons`, `households` and
+`benefits_usd` do not depend on age.

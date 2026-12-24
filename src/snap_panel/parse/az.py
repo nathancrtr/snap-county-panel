@@ -30,6 +30,13 @@ disagrees with the file name, a county row that does not parse, a county
 missing, repeated or unknown, a region Total that is not the sum of its
 counties, and persons that are not adults plus children (they add in every
 county and month of the 44 bulletins).
+
+Gila's adults and children carry `unexplained_spike` in August 2024 and May 2026
+(SPIKE_CELLS; decided 2026-12-24). In each month about 600 more of the county's
+recipients are printed as adults and 450 to 850 fewer as children than in the
+months either side, while its persons and households stay level, and the bulletin
+gives no reason (docs/sources/az.md, *In brief*). The figures are kept as printed.
+A named cell printing anything else stops the parse.
 """
 
 from __future__ import annotations
@@ -48,6 +55,15 @@ STATE_UNIT_ID = "az:state"
 STATE_NAME = "GrandTotal"
 FIRST_MONTH = "2023-01"
 MEASURES = ("households", "persons", "persons_adults", "persons_children", "benefits_usd")
+
+SPIKE_FLAG = "unexplained_spike"
+# (county, month) -> measure -> the figure as printed: kept, and marked a one-month jump or dip.
+# Gila, August 2024: 6,486 adults and 4,032 children in July, 6,465 and 3,997 in September.
+# Gila, May 2026: 3,518 and 1,985 in April, 3,533 and 2,034 in June.
+SPIKE_CELLS: dict[tuple[str, str], dict[str, int]] = {
+    ("Gila", "2024-08"): {"persons_adults": 7108, "persons_children": 3193},
+    ("Gila", "2026-05"): {"persons_adults": 4120, "persons_children": 1550},
+}
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 _DETAIL = re.compile(r"(" + "|".join(MONTHS) + r")\s*(\d{4})\s*SNAP\s*Detail", re.IGNORECASE)
@@ -154,8 +170,12 @@ def parse_pdf(data: bytes, *, vintage: str, raw_sha256: str, expected_month: str
     sums = [0] * 5
     for name, vals in values.items():
         c = counties[name]
+        named = SPIKE_CELLS.get((c.name, month), {})
         for i, measure in enumerate(MEASURES):
-            rows.append(StateRow(STATE_FIPS, c.county_fips, c.unit_id, c.name, month, measure, vals[i], (), SOURCE_ID, vintage, raw_sha256))
+            if measure in named and vals[i] != named[measure]:
+                raise ParseError(f"{where}: {c.name} {measure} {month} prints {vals[i]}, and SPIKE_CELLS names {named[measure]}; the bulletin was corrected or changed")
+            flags = (SPIKE_FLAG,) if measure in named else ()
+            rows.append(StateRow(STATE_FIPS, c.county_fips, c.unit_id, c.name, month, measure, vals[i], flags, SOURCE_ID, vintage, raw_sha256))
             sums[i] += vals[i]
     mismatch = ("component_mismatch",) if tuple(sums) != grand else ()
     for i, measure in enumerate(MEASURES):

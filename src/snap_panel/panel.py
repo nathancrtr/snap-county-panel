@@ -55,10 +55,14 @@ SERIES_BREAKS = {"al": "2026-05", "il": "2025-07"}
 # counts running straight through (docs/sources/ca.md, *Flags and refusals*).
 # Its other measures get no period flag. Maine's households move between counties
 # where the state's workbook replaces its monthly report, and its persons and
-# dollars do not (docs/sources/me.md, *In brief*). A source is in one table or the other.
+# dollars do not (docs/sources/me.md, *In brief*). Tennessee's persons and households
+# fall 7.4 percent statewide in March 2025, with a fall in every county (3.2 to 11.6
+# percent on persons, 4.5 to 9.5 on households), while its dollars do not move
+# (docs/sources/tn.md, *In brief*). A source is in one table or the other.
 MEASURE_BREAKS = {
     "ca": dict.fromkeys(("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue"), "2025-07"),
     "me": {"households": "2024-06"},
+    "tn": dict.fromkeys(("persons", "households"), "2025-03"),
     # Its expedited applications step down statewide and no report says why (docs/sources/mo.md, *In brief*).
     "mo": {"applications_expedited": "2024-11"},
 }

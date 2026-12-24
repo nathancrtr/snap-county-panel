@@ -264,9 +264,10 @@ every unit has a row in every month.
 
 Where a state's count stops being comparable with its months before (a
 change in what it counts or in its form, or a shift its source does not
-explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Three states'
+explain), the first month of the new series is flagged `series_break`. The months on either side are kept. Four states'
 participation counts have a break: Illinois in July 2025, Alabama in May
-2026, and Maine, in households alone, in June 2024. Four of California's CF 296 counts (applications handled under
+2026, Maine, in households alone, in June 2024, and Tennessee, in persons and
+households and not in benefit dollars, in March 2025. Four of California's CF 296 counts (applications handled under
 expedited service, those found not entitled to it, recertifications found
 ineligible and overdue recertifications) step with the state's new
 reporting form in July 2025 and stay at the new level, so they break that
@@ -284,8 +285,9 @@ show).
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
 at or before July 2025 (Illinois before July 2025, four of California's
-measures before that month, and Maine's households before June 2024).
-It also marks Missouri's expedited applications before November 2024. `after_series_break`
+measures before that month, Maine's households before June 2024, Tennessee's
+persons and households before March 2025, and Missouri's expedited applications
+before November 2024). `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
@@ -386,7 +388,10 @@ percent in September and October 2025, above by more: 12 percent on persons by J
 2026 (435,196 to 518,035 persons) and FNA's 15.7 percent by September, its
 latest month. From July 2025 to September 2026 the state's count falls 44.9
 percent and FNA's 47.5 percent, so which series a study uses matters most here. The cause is
-unconfirmed.
+unconfirmed. In Gila County the bulletins of August 2024 and May 2026 print about 600 more
+adults and 450 to 850 fewer children than the months either side, with the county's persons
+level; the adults and children of those two months carry `unexplained_spike` (decided
+2026-12-24).
 
 **California** publishes participation in its CF 256 report, and
 applications, denials, closures and renewals in its CF 296 and CF 18
@@ -496,7 +501,8 @@ published it. FNA's benefit dollars dip for a month four times while
 Florida's do not, and three months carry `fns_benefits_diverge`. Nine
 counties' counts step up or down in October or November 2023 and stay at
 the new level. Nothing from the state explains the change, and the rows carry
-no flag.
+no flag. St. Lucie County's applications for February 2026 (7,564, between
+3,021 and 2,669) carry `unexplained_spike` (decided 2026-12-24).
 
 **Georgia** publishes households and benefit dollars and no count of
 persons, the one state in the panel without one. They come from a Power BI
@@ -834,7 +840,17 @@ below. June 2023's excess is in the state's own report, where twenty
 counties' counts or dollars jump by 40 to 61 percent for that month alone.
 Their rows carry `unexplained_spike` (decided 2026-12-22). Sumner County's
 households for February 2023 are about 900 low by the state's own total
-against FNA's, and carry `doubtful_value`, as the state's do.
+against FNA's, and carry `doubtful_value`, as the state's do. In March 2025
+the state's persons and households each fall 7.4 percent while benefit
+dollars do not move, so dollars a person step from $191 to $207 and stay
+there. Every one of the 95 counties falls, by 3.2 to 11.6 percent on persons
+and 4.5 to 9.5 on households. The report gives no reason. March 2025 carries `series_break` on the
+two counts, and their months before it carry `before_series_break` (decided
+2026-12-24). From March to September 2025 the state's persons are within 0.01 percent
+of FNA's (688,670 against 688,650 in March), after running 6.3 to 8.0 percent
+above it from November 2024, the month FNA's own count of the state fell 9.1
+percent. They are 4.3 percent above FNA's again in October 2025, and 0.6 to
+0.8 percent below in January, March, and April 2026.
 
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged

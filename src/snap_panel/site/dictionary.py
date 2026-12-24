@@ -101,7 +101,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
-    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025, and in eight New Jersey counties, July 2025)."),
+    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, in 20 Tennessee counties, June 2023, and in St. Lucie County, Florida's applications, February 2026; dips in Kansas, June 2023, May 2025 and July 2025, and in eight New Jersey counties, July 2025; more adults and fewer children in Gila County, Arizona, August 2024 and May 2026)."),
     "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
     "source_defect": ("event", "The source's own figure is wrong (a repeated page, a row holding another row's figures, a figure on the wrong line, a count printed as zero that is missing, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null."),
     "doubtful_value": ("event", "The figure is kept as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's note says why. So far: Sumner County's households in Tennessee's February 2023; Hawaii's September 2021 households, in the Hawaii Branch; the division of Maryland's persons among its 24 jurisdictions in August and September 2023; five counties of southwest Minnesota in 18 months from July 2023 to March 2026, when cases moved between them; New Jersey's persons and adults in May 2026, in every county but Cape May; and the people and households of Cameron, East Feliciana and St. Helena Parishes, Louisiana, in every month, which are too few for the benefit dollars printed beside them. The statewide row carries it too in Hawaii, New Jersey and Tennessee. In Maryland and Minnesota the figures only move between rows, and Louisiana's total is close to FNA's, so those states' totals do not."),
@@ -117,7 +117,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows (Ohio's read from its statewide row, the only one with dollars), are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
-    "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
+    "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it. Texas's workbooks say the counts include cases with $0 in authorized benefits and every eligible individual, whether or not a benefit was received."),
     "issuance_month": ("series", "The month is the month benefits were issued, which may be one month before the month they are for."),
     "pdf_series": ("series", "The value is from the state's earlier PDF reports, not the dashboard the rest of the series comes from."),
     "derived": ("series", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined unit as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' rows)."),
@@ -211,10 +211,17 @@ MEASURES: dict[str, str] = {
     "persons_students": "Recipients the source counts as students (Oregon: students of higher education), a subset that can overlap the others.",
     "persons_homeless": "Recipients the source counts as homeless (Oregon: unhoused individuals), a subset that can overlap the others.",
     "persons_fa_only": "Florida's \"Food Assistance Only\" clients, a subset the state does not define.",
-    "persons_pa": "Recipients in households that also receive public (cash) assistance.",
-    "persons_non_pa": "Recipients in households that do not receive public (cash) assistance.",
-    "households_pa": "Households that also receive public (cash) assistance.",
-    "households_non_pa": "Households that do not receive public (cash) assistance.",
+    # The split the states report to FNA. The rule is Form FNS-388's (edition 11-13, OMB control
+    # number 0584-0081, special instructions for items 3(g), 3(h), 4(g) and 4(h); read at reginfo.gov on
+    # 2026-12-24 and not archived; quoted in docs/sources/al.md, section 4). Alabama's and
+    # Colorado's statewide figures equal the ones FNA's county file holds for them. Alabama's
+    # report does not define its column. Colorado's workbook does, in its own words, which are
+    # given here as printed and not replaced by the form's. California's CF 256 prints the same
+    # four counts (Items 1 to 4, parse/ca.py) and was not set beside FNA's file for this.
+    "persons_pa": "Recipients in public assistance households. FNA's reporting form defines those as households in which every member receives TANF, SSI or means-tested general assistance, and Alabama's count, which its report does not define, equals the one FNA holds for it in each month both have. It is wider than cash assistance for families: in May 2024 Alabama's report counts 101,160 such recipients beside 13,164 in its Family Assistance program. Colorado's workbook defines its public assistance clients as those \"receiving cash assistance\".",
+    "persons_non_pa": "Recipients in all other households, which the sources call non-public-assistance households.",
+    "households_pa": "Public assistance households. FNA's reporting form defines those as households in which every member receives TANF, SSI or means-tested general assistance. Colorado's workbook defines its public assistance cases as those \"receiving cash assistance\".",
+    "households_non_pa": "All other households, which the sources call non-public-assistance households.",
     # New York's Temporary Assistance (TA, its cash assistance) columns, as OTDA's overview of the
     # dataset defines them (NYSOTDA_SNAPCaseload_Overview.pdf, page 2, attached to the dataset).
     "persons_ta": "Recipients in the New York cases the state labels Temporary Assistance (its cash assistance), which by the state's definition include cases in which every recipient receives Temporary Assistance or Supplemental Security Income.",

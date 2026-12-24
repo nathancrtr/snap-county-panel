@@ -33,6 +33,47 @@ give Sumner 5,374 households, between 6,267 in January and 6,320 in March, while
 about 900 low. The right figure is printed nowhere. Sumner's households and the state's carry
 `doubtful_value` for the month and are kept as printed (`parse/tn.py` `DOUBTFUL_CELLS`).
 
+**March 2025** (read in the April 2025 report; decided 2026-12-24).
+March 2025 is a `series_break` on persons and households, in every county and the statewide
+row, and the panel puts `before_series_break` on the two counts' months from January 2023 to
+February 2025 (`panel.MEASURE_BREAKS`). Benefit dollars do not break. Persons, households,
+and benefit dollars are the only measures the report prints, so no other count steps with
+them. The break is before July 2025, so every change the page gives from July 2025 stands,
+and the page no longer draws the earlier months of persons or households. From February to March 2025 persons fall 7.4
+percent (743,940 to 688,670) and households 7.4 percent (368,435 to 341,023) while benefit
+dollars do not move ($142,404,471 to $142,595,599, up 0.1 percent). All 95 counties fall on
+both counts, persons by 3.2 to 11.6 percent and households by 4.5 to 9.5, while their
+dollars rise in 48 of the 95. Persons per household stay at 2.02. So dollars per
+person step from $191 to $207 and stay: they are $186.0 to $200.3 in each of the 26 months
+from January 2023 to February 2025 and $204.8 or more in each of the 21 months from March
+2025 to November 2026. The step is in 90 of the 95 counties by the plainest test: each
+one's lowest month of March to September 2025 is above its highest month of March 2024 to
+February 2025. The other five, Carter, Hawkins, Johnson, Unicoi, and Washington, fail it on
+October 2024 alone, when their dollars per person stand at $256 to $260 between $169 to
+$187 in September and $171 to $187 in November. The report does not explain that month.
+With October 2024 left out, all 95 pass. A loss of 27,412 households and 55,270 persons with no loss of dollars fits a change
+in which cases are counted better than it fits a loss of participants; nothing published
+says which cases. FNA's count of Tennessee makes a like step four months earlier. It falls
+9.1 percent in November 2024 (758,323 to 689,477), and its dollars per person, $184.9 to
+$189.4 in each month from January to August 2024, are $199 or more in each month from
+October 2024 to April 2025. The state's count runs 1.5 to 2.8 percent below FNA's from March
+to October 2024 and 6.3 to 8.0 percent above it from November 2024 to February 2025 (above).
+From March 2025 the state's persons equal FNA's almost to the person: 688,670 against
+688,650 in March 2025 and 696,791 against 696,762 in July 2025, and within 0.01 percent in
+every month to September 2025. They part again in October 2025, 4.3 percent above FNA's,
+and in January, March, and April 2026, 0.6 to 0.8 percent below. The four months from
+November 2024, which carry `fns_gap`, fit a step that FNA's count had made and the state's
+report had not yet made; neither agency says so.
+`scripts/check_series_continuity.py tn 2025-03` (run again 2026-12-24) finds no county far
+from its own history on either count, and a step in the ratio to FNA of 0.072 on persons
+and 0.068 on households, larger than in all but one of the other months. On how alike the
+counties' changes are, its two counts differ: the spread of county changes ranks 20th of 34
+month pairs on persons, an ordinary month, and 33rd of 34 on households, wider than every
+pair but one. So the script shows a fall in every county and a step against FNA, and does
+not show a shift of one size everywhere; the counties' falls range from 3.2 to 11.6 percent
+on persons and from 4.5 to 9.5 on households. The report gives no reason for the fall, and
+DHS has not been asked.
+
 ## 1. Index and file discovery
 
 - Index: https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/snap-statistical-information.html , an HTML page listing one "SNAP Participation Report" per month with PDF and (from January 2022) XLSX links.
