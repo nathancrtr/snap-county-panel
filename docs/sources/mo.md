@@ -230,7 +230,9 @@ missing, and prints none of the unknown ones, because the hosted fetch's output 
 The rows are not the only place such a number could be, since the three tables come from one workbook. So a
 response is refused in the same way, and the number is not printed, when a string anywhere in its data
 dictionary or its DATE list is five or more digits with nothing else but spaces. The dashboard's figures are strings too, but a figure of
-that size has commas, and no string of the 57 archived responses is a bare number.
+that size has commas, and no string in those places in the 57 archived responses is a bare number.
+Two things are not checked: the ids Tableau gives its own objects elsewhere in every response, which
+are bare numbers of that length, and a number sent as an integer, which looks like any benefit total.
 In Table 9 or 10 it stops the fetch before anything is stored. In Table 8 it leaves that table, every
 month of it, out of the pull: Tables 9 and 10 are stored, their addresses in the log say `without=8`, and the command
 exits 1, so that a person looks. `parse mo` then keeps the copy of Table 8 it already has for each
