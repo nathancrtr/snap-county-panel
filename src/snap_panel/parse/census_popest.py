@@ -24,6 +24,11 @@ counties (09001-09015); vintage 2025 uses the nine planning regions
 (09110-09190) for every year from 2020, not just from 2022. Both code sets are
 kept as published and flagged `ct_legacy_county` or `ct_planning_region`, so
 Connecticut's county series breaks between 2019 and 2020 in this table.
+
+Every year of every file must hold the counties of the 50 states and D.C. on the
+Census 2020 county codes file (`fetch census`), no fewer and no others, with
+Connecticut's planning regions in place of its counties in vintage 2025; a file
+cut short is refused by the name of a county it lacks.
 """
 
 from __future__ import annotations
@@ -31,10 +36,13 @@ from __future__ import annotations
 import csv
 import io
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Iterable, Mapping
 
 import polars as pl
 
+from snap_panel.crosswalk.counties import load_counties
+from snap_panel.crosswalk.states import TERRITORY_FIPS
 from snap_panel.parse.common import ParseError
 
 SOURCE_ID = "census_popest_county"
@@ -63,6 +71,8 @@ AGE_COLUMNS = ("AGE18PLUS_TOT", "AGE65PLUS_TOT", "AGE1824_TOT", "AGE2544_TOT", "
 
 CT_LEGACY_COUNTIES = frozenset(f"09{c:03d}" for c in range(1, 16, 2))
 CT_PLANNING_REGIONS = frozenset(f"09{c}" for c in range(110, 200, 10))
+INTERCENSAL_VINTAGE = 2020  # the series that counts Connecticut by its legacy counties
+ISLAND_AREAS = frozenset(TERRITORY_FIPS.values()) | {"74"}  # on the codes file (74 is the Minor Outlying Islands), in none of the estimates files
 
 SCHEMA = {
     "county_fips": pl.Utf8,
@@ -203,20 +213,42 @@ def combine(totals: Iterable[PopRow], agesex: Iterable[PopRow]) -> list[PopRow]:
     return out
 
 
-def parse_files(files: Mapping[str, tuple[bytes, str, str]], min_year: int = MIN_YEAR) -> list[PopRow]:
+def check_counties(rows: Iterable[PopRow], names: Mapping[str, str], name: str) -> None:
+    """Refuse a file whose counties, in any year, are not the ones `names` (FIPS -> name, from the Census codes file) lists."""
+    held: dict[tuple[int, int], set[str]] = {}
+    for r in rows:
+        held.setdefault((r.estimate_vintage, r.year), set()).add(r.county_fips)
+    for (estimate_vintage, year), codes in sorted(held.items()):
+        expected = set(names)
+        if estimate_vintage != INTERCENSAL_VINTAGE and expected & CT_LEGACY_COUNTIES:
+            expected = expected - CT_LEGACY_COUNTIES | CT_PLANNING_REGIONS
+        missing, extra = sorted(expected - codes), sorted(codes - expected)
+        if missing:
+            said = ", ".join(f"{c} {names[c]}" if c in names else c for c in missing[:5]) + (" ..." if len(missing) > 5 else "")
+            raise ParseError(f"{name} {year}: no row for {len(missing)} of {len(expected)} counties: {said}")
+        if extra:
+            raise ParseError(f"{name} {year}: counties not on the Census codes file: {extra[:5]}")
+
+
+def parse_files(files: Mapping[str, tuple[bytes, str, str]], min_year: int = MIN_YEAR, *, county_codes_path: Path | None = None) -> list[PopRow]:
     """files: archived file name -> (bytes, fetch date, sha256). Every name in
     TOTALS_FILES and AGESEX_FILES is required."""
+    names = {c.county_fips: c.name for c in load_counties(county_codes_path) if c.state_fips not in ISLAND_AREAS}
     missing = sorted((TOTALS_FILES.keys() | AGESEX_FILES.keys()) - files.keys())
     if missing:
         raise ParseError(f"missing archived files: {missing}")
     totals: list[PopRow] = []
     for name, ev in TOTALS_FILES.items():
         data, fetch_date, sha = files[name]
-        totals += parse_totals(data, estimate_vintage=ev, vintage=fetch_date, raw_sha256=sha, name=name, min_year=min_year)
+        rows = parse_totals(data, estimate_vintage=ev, vintage=fetch_date, raw_sha256=sha, name=name, min_year=min_year)
+        check_counties(rows, names, name)
+        totals += rows
     agesex: list[PopRow] = []
     for name, layout in AGESEX_FILES.items():
         data, fetch_date, sha = files[name]
-        agesex += parse_agesex(data, layout=layout, vintage=fetch_date, raw_sha256=sha, name=name, min_year=min_year)
+        rows = parse_agesex(data, layout=layout, vintage=fetch_date, raw_sha256=sha, name=name, min_year=min_year)
+        check_counties(rows, names, name)
+        agesex += rows
     return combine(totals, agesex)
 
 
