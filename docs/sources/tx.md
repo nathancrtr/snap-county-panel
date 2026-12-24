@@ -54,6 +54,7 @@ Dashboard title: "MONTH-END SNAP FOOD BENEFITS CASES and ELIGIBLE INDIVIDUALS by
 - CSV values are strings with thousands separators ("35,130") and `Average Payment/Case` is a float string; measure names carry trailing spaces.
 - `All` and `CALL CENTER` rows must be excluded from county sums; `CALL CENTER` cannot be allocated.
 - Only the default (latest) month is reachable by URL; the dashboard replaces it monthly, so the panel needs a monthly pull or a one-time UI export of the back months.
+- **Suppression:** none. No workbook or export mentions withheld counts, and counts of 1 are printed in cases, persons and every age group (King County prints 1 case in May 2023 and 1 person in April 2026), as are zeros. The rows sum to the statewide row for cases and persons in every month. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
 
 ## 7. Download check
 

@@ -109,6 +109,43 @@ itself). Four come from the comparison with FNA, below, and two from FNA's
 own labels. The dictionary (`dictionary.json`, attached to each release)
 defines every column, measure and flag in a sentence each.
 
+### One vintage
+
+A vintage is the date a file was archived, not the date the state published it. A later
+fetch that finds the same bytes stores nothing, and the row keeps the earlier date. How
+much of a state's series one date covers depends on how the state publishes.
+
+- **One file or one pull holds every month.** Connecticut, Florida, Georgia, Iowa, Montana,
+  New York, North Carolina, Oregon, Pennsylvania, and Utah publish the whole series at
+  once, and FNA's state totals come the same way. Every row has the newest copy's date, and
+  a month the state has revised has its revised figure.
+- **Each year is a file.** Colorado, Hawaii, Kansas, Louisiana, Maryland, Minnesota, and
+  Wisconsin add new months to a file for the year in progress. A closed year
+  keeps the date of its last changed copy, so a state's rows can carry two or three dates.
+- **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
+  Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
+  Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
+  archived. Where a state replaces a report, the panel reads the newer copy, except in
+  Indiana, whose note gives the order.
+- **Two kinds together.** California's persons, households, and benefits come from one
+  workbook that is reissued whole. Its application and renewal counts come from fiscal-year
+  files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
+  the earlier ones from monthly reports. South Dakota's counts come from one pull of its
+  dashboard, and its adults and children from monthly reports.
+
+A copy recovered from the Internet Archive has the date the Internet Archive captured it,
+which is why some of Indiana's, South Dakota's, Texas's, Vermont's, and Virginia's dates
+are earlier than this project.
+
+Except in Indiana, a state's row is therefore the newest figure on file for that month,
+and not always the figure first published. Each state's note, under *Hazards* or its pipeline section, says
+which copy a reissued month is read from. `built_from` in the site's `manifest.json`
+gives each source's date, or the number of its dates with the first and the last.
+
+A dated release keeps its build. The panel, the log of every fetch, and the page's data
+are attached to the release and stay there when the page moves on. Its tag names the
+commit of the archive the build read, so each file a row cites can be opened as it was.
+
 ## Checking each state against FNA
 
 Each state's monthly sum of persons and of households is compared with

@@ -115,6 +115,7 @@ Decisions (2026-12-02):
 - Duplicate uploads: the media library holds `STAT1024.pdf`, `STAT1024-1.pdf` and `STAT1024-2.pdf` for October 2024, and the same three for November and December. The copies the page does not link differ in bytes from the linked ones, and their Table 19 is identical row for row. January 2023 also has an older upload under `2023/06/` (not opened); the page links the `2023/08/` copy.
 - Suppression: none seen. Every county row has five whole numbers in all 43 files; the smallest is 137 (Coosa's recipients in public assistance households, November 2025), so a floor, if there is one, is never reached.
 - Revisions: not tested. Each month has one file and the Wayback Machine was not checked for earlier copies.
+- **Which copy is read.** `parse al` reads each month's report as the latest fetch found it, so a report replaced at its address would replace the earlier copy. None has changed between fetches so far (December 2 and 23, 2026).
 
 ## 7. Download check
 
