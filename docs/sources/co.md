@@ -89,6 +89,7 @@ timeliness measures.
   googleusercontent URL); archive the bytes, not the redirect target.
 - Issuance amounts are floats with cents; cases and clients are floats (`31947.0`) and
   must be cast to int.
+- **Which copy is read.** `parse co` reads each year's workbooks as the latest fetch found them, so a month CDHS restates carries the restated figures.
 
 ## 7. Retrieval and structure check
 

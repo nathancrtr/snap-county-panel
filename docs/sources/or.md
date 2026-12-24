@@ -53,6 +53,7 @@ From `metrics` (label | tip): `hh` "Total Number of Households" ("SNAP household
   - Rechecked 2026-12-04: the sentence is gone from the landing page. The page archived 2026-10-24 printed "increased 1.08%" for September beside a fall of 1.08 percent in the file; the page archived 2026-12-03 prints "decreased 0.374 %" for October beside a fall of 0.53 percent.
 - The page is SharePoint and the iframe is GitHub Pages maintained by one ODHS staff account (`bglass-odhs`); continuity depends on that account.
 - **Suppression:** none. The dashboard file has a setting for it, `meta.suppress`, which is 0 in all four archived copies, and the parser stops if it is anything else. Small counts are printed: Wheeler County prints 1 student (October 2026) and 2 homeless persons (September 2025). Checked 2026-12-24.
+- **Which copy is read.** `parse or` reads the newest archived copy of the dashboard for every month, so a month ODHS restates carries the restated figures.
 
 ## 7. Download check
 

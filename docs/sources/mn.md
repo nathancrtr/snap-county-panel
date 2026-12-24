@@ -77,9 +77,11 @@ Per unit per month: `Nbr_of_Cases` (cases, i.e. households), `Nbr_of_People` (pe
 - Bot manager: every HTML page on mn.gov and dcyf.mn.gov redirects curl (project agent, browser agent, and full browser headers) and WebFetch to `validate.perfdrive.com` (Radware). Asset files under `/dhs/assets/` download fine with curl once the URL is known (200, application/pdf and application/vnd.openxmlformats). A real browser was needed to read the landing page.
 - The whole-year file is replaced on every monthly update and the URL changes; `v2`/`v3` suffixes on older years show whole-year revisions. Archive every issue; treat each issue as a vintage of all months it contains.
 - Counts include state-funded food (see §4). The gap this was expected to open above FNA's persons did not appear. Persons run 1.6 to 3.6% below FNA in every month (*In brief*).
-- `OTHER` row exists (zeros so far); `TOTAL` row has `None` in column A.
+- `OTHER` row exists (0 to 3 households or persons, and dollar adjustments); `TOTAL` row has `None` in column A.
 - Tribal units overlap counties; MNPrairie and WPHS are many-to-one.
 - The Internet Archive was offline on 2026-10-03, so no Wayback fallback was checked for the dead URLs.
+- **Suppression:** none. No workbook mentions withheld counts, no cell is blank, and the `OTHER` row prints 0, 1, 2 and 3. The units sum to the state total for households and persons in all 39 months. The smallest county is Lincoln, with 71 households and 84 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse mn` reads each year's workbook as the latest fetch found it, so a month DHS restates in a reissued workbook carries the restated figures.
 
 ## 7. Download check
 

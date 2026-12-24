@@ -282,7 +282,7 @@ with `CONSOLIDATED`; a month heading that disagrees with the year page's label.
   the panel, every row before July 2025 carries `before_series_break` (added by
   the panel builder), and the headline comparison excludes them.
 - Pope County: decided 2026-10-12, the consolidation table (Massac) stands; the
-  locator's answer stays recorded in `LOCATOR_DISAGREES`.
-- Which office serves Pope and Hardin. For Pope, the locator and the manual's table say
-  Saline, and only the consolidation table says Massac. For Hardin, the locator says Massac
-  and the manual's table says Saline (*Office to county map*, above).
+  locator's answer stays recorded in `LOCATOR_DISAGREES`. The manual's table, read
+  2026-12-24, sends Pope to Saline as the locator does, and Hardin to Saline where the
+  locator says Massac (*Office to county map*, above). The consolidation table is still
+  the only one of the three printed beside the counts.

@@ -91,6 +91,8 @@ Units: households, persons, USD, application counts. Statewide July 2025 (Table 
 - dss.mo.gov file names and upload directories are irregular (two naming forms, upload-month directories, a missing sitemap page for September 2023, March 2024 under a January slug). Read the viewer `file=` from each month's page, and keep the two irregular months as explicit cases; do not generate URLs.
 - The FSD series has moved once already (Research and Evaluation index, then dss.mo.gov media pages, then the Records Center) within the window, and the old URLs are dead. Expect another move.
 - October and November 2025 (the federal shutdown, which cut Ohio's October issuance to a tenth) were not opened here. File sizes vary widely (2.7 MB for February 2025 to 10.0 MB for August 2025, against 77 pages in both files read), so size says little about content.
+- **Suppression:** none. No report mentions withheld counts, and the application rows print zeros and every small count (Worth County prints 1 rejected application in November 2024). The counties sum to the state total in all 41 months. The smallest county caseload is Worth's, with 67 households and 116 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse mo` reads each month's report as the latest fetch found it. A month on both sites (January and February 2026) is read from dss.mo.gov, and two files for one month from the same site stop the parse.
 
 ## 7. Download check
 

@@ -118,6 +118,7 @@ $82,948,889.
 - The "Issuance" excludes P-EBT and S-EBT dollars; S-EBT families are in the counts only
   when they also receive SNAP (footnote, section 4). No cell
   suppression seen (smallest county, Greenlee, prints 203 households in August 2026).
+- **Which copy is read.** `parse az` reads the newest archived copy of each month's bulletin.
 
 ## 7. Retrieval and structure check
 
