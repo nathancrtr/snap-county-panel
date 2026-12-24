@@ -3105,8 +3105,10 @@ def test_no_compared_view_of_the_real_build_spans_a_break(real_site):
 def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
     # Ohio's 344 views draw October 2025 at about a tenth of the base, Florida's 268 draw
     # November and December 2024, Wisconsin's 160 draw August 2026 and Kansas's 420 (105 rows,
-    # four measures) draw June 2023, May 2025 and July 2025, twenty of Tennessee's 95 counties draw
-    # June 2023 in two measures, and eight of New Jersey's 21 draw July 2025 in four. Each has the count chart's sentence over its own months,
+    # four measures) draw June 2023, May 2025 and July 2025, eight of New Jersey's 21 draw July 2025
+    # in four, and Gila County, Arizona, draws August 2024 and May 2026 in two (adults and children).
+    # Tennessee's twenty counties of June 2023 draw nothing: the month is before the state's break
+    # of March 2025. Each has the count chart's sentence over its own months,
     # each event month is named on its row of the view's table, the shutdown month included,
     # and a point the count chart labels is labeled here.
     # California's 116 views (58 counties, two measures) also say where the state's line has no
@@ -3131,7 +3133,7 @@ def test_every_event_month_a_real_compared_view_draws_is_marked(real_site):
             assert ix["point_labels"] == [label for label in bm["chart"]["point_labels"] if label["month"] in drawn], (rel, measure)
             noted[rel[6:8]] = noted.get(rel[6:8], 0) + len(said)
             labeled[rel[6:8]] = labeled.get(rel[6:8], 0) + len(ix["point_labels"])
-    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "tn": 20 * 2, "nj": 8 * 4}
+    assert {st: n for st, n in noted.items() if n} == {"fl": 268 * 2, "oh": 344, "wi": 160, "ks": 105 * 4 * 3, "nj": 8 * 4, "az": 2 * 2}
     assert {st: n for st, n in labeled.items() if n} == {"oh": 344}
     assert {st: n for st, n in gapped.items() if n} == {"ca": 116}
     cuyahoga = real_site["units/oh/cuyahoga.json"]["page"]["by_measure"]["persons"]["index"]
@@ -3201,12 +3203,21 @@ def test_no_change_in_the_real_files_is_null_without_a_stated_reason(real_site):
 def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the_first_view(real_site):
     states = {rel[7:9]: d["page"] for rel, d in real_site.items() if rel.startswith("states/")}
     # No month's cell says a thing about one row of several, but for how a row in the sum was read
-    # (pages.READ_FACTS_KEPT), and none says how some rows are computed.
+    # (pages.READ_FACTS_KEPT) and for a one-month event on one row, after which the state's month is
+    # treated as one (pages.ROW_FACTS_KEPT), and none says how some rows are computed.
     read = tuple(words.flag_phrase(f) for f in pages.READ_FACTS_KEPT)
+    spike = words.flag_phrase("unexplained_spike")
+    one_row_events = {}
     for st, page in states.items():
         for measure, bm in page["by_measure"].items():
             said = [n for r in bm["months"] for n in r["notes"] if not n.startswith(read)] + [bm["months_note"] or ""]
-            assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
+            one = [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)]
+            events = [r["month"] for r in bm["months"] if f"{spike} (1 of 15 counties)" in r["notes"]]
+            assert len(one) == len(events), (st, measure)
+            if events:
+                one_row_events[st, measure] = events
+    # Gila County's adults and children, the one event that a single row of a real state carries.
+    assert one_row_events == {("az", m): ["2026-05", "2024-08"] for m in ("persons_adults", "persons_children")}
     # North Carolina marks each of the nine months a county's sheet names the month before, and
     # Indiana says a month was read from a later report beside the file it was read from.
     mislabeled = words.flag_phrase("reportmonth_mismatch")

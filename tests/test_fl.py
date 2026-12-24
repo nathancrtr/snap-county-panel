@@ -128,6 +128,20 @@ def test_rfa_code_99(rows):
     assert {r.measure for r in rows if r.source_unit_id == "fl:99"} == {"applications"}
 
 
+def test_st_lucies_february_2026_applications_are_a_spike(rows):
+    # RFAs Received, row 760, county 56 (St Lucie): AM760 (2026-01) 3021, AN760 (2026-02) 7564, AO760 (2026-03) 2669.
+    assert [_one(rows, "fl:12111", m, "applications").value for m in ("2026-01", "2026-02", "2026-03")] == [3021, 7564, 2669]
+    assert {(r.source_unit_id, r.source_unit_name, r.month, r.measure, r.flags) for r in rows if "unexplained_spike" in r.flags} == {
+        ("fl:12111", "St Lucie", "2026-02", "applications", ("unexplained_spike",))}
+    assert _one(rows, "fl:12111", "2026-02", "households").flags == ()
+    assert _one(rows, "fl:state", "2026-02", "applications").flags == ("state_total",)
+
+
+def test_a_named_spike_printed_otherwise_stops_the_parse():
+    with pytest.raises(ParseError, match=r"county 56 applications 2026-02: prints 3564, and SPIKE_CELLS names 7564"):
+        _parse(_edited({("Data", "AN760"): 3564}))
+
+
 def test_state_error_cell_is_null(rows):
     # U998, Food Assistance Children State for 2024-07, caches '#REF!' (circuit 8's formula is broken).
     r = _one(rows, "fl:state", "2024-07", "persons_children")

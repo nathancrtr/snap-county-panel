@@ -86,8 +86,10 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
   in December 2023, when the whole state rose. The workbooks archived 2026-10-07 and
   2026-12-22 print the same figure. The State row is a sum, so it carries the figure and
   cannot test it, and the workbook says nothing of the month. The figure is kept as
-  printed, with no flag (recorded 2026-12-24, from the meaning read of 2026-12-22,
-  `docs/validation/meaning-read.md`). It may be mistyped, 2,564 for one, or a month's
+  printed and carries `unexplained_spike` (decided 2026-12-24; `parse/fl.py` `SPIKE_CELLS`
+  names it, so a workbook printing another stops the parse; recorded from the meaning read
+  of 2026-12-22, `docs/validation/meaning-read.md`). The State row's figure for the month
+  carries no flag. It may be mistyped, 2,564 for one, or a month's
   backlog entered at once; nothing published says which.
 
 ## 6. Hazards

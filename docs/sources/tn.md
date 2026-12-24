@@ -34,8 +34,13 @@ about 900 low. The right figure is printed nowhere. Sumner's households and the 
 `doubtful_value` for the month and are kept as printed (`parse/tn.py` `DOUBTFUL_CELLS`).
 
 **March 2025** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; read again in the April 2025 report. No `series_break` is
-set, and whether to set one is not decided). From February to March 2025 persons fall 7.4
+`docs/validation/meaning-read.md`; read again in the April 2025 report; decided 2026-12-24).
+March 2025 is a `series_break` on persons and households, in every county and the statewide
+row, and the panel puts `before_series_break` on the two counts' months from January 2023 to
+February 2025 (`panel.MEASURE_BREAKS`). Benefit dollars do not break. Persons, households,
+and benefit dollars are the only measures the report prints, so no other count steps with
+them. The break is before July 2025, so every change the page gives from July 2025 stands,
+and the page no longer draws the earlier months of persons or households. From February to March 2025 persons fall 7.4
 percent (743,940 to 688,670) and households 7.4 percent (368,435 to 341,023) while benefit
 dollars do not move ($142,404,471 to $142,595,599, up 0.1 percent). All 95 counties fall on
 both counts, persons by 3.2 to 11.6 percent and households by 4.5 to 9.5, while their
@@ -51,8 +56,9 @@ says which cases. FNA's count of Tennessee makes a like step four months earlier
 $189.4 in each month from January to August 2024, are $199 or more in each month from
 October 2024 to April 2025. The state's count runs 1.5 to 2.8 percent below FNA's from March
 to October 2024 and 6.3 to 8.0 percent above it from November 2024 to February 2025 (above).
-In March 2025 the two are 20 persons apart, and they stay within 0.01 percent of each other
-in every month to September 2025. So the four months from November 2024, which carry
+From March 2025 the state's persons equal FNA's almost to the person: 688,670 against
+688,650 in March 2025 and 696,791 against 696,762 in July 2025, and within 0.01 percent in
+every month to September 2025. So the four months from November 2024, which carry
 `fns_gap`, are months when FNA's count had made its step and the state's report had not.
 `scripts/check_series_continuity.py tn 2025-03` shows what a shift of the same size in
 every county shows: no county far from its own history, a spread of county changes that

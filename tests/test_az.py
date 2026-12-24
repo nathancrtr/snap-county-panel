@@ -1,4 +1,4 @@
-"""Arizona: two archived bulletins (July 2025 and August 2026) read by eye, the row
+"""Arizona: three archived bulletins (August 2024, July 2025 and August 2026) read by eye, the row
 grammar against synthetic pages, and the import rules."""
 
 import json
@@ -9,11 +9,13 @@ import pytest
 from snap_panel import cli
 from snap_panel.crosswalk.az import build_az_crosswalk
 from snap_panel.fetch.az import month_from_name, url_for_import
+from snap_panel.parse import az
 from snap_panel.parse.az import STATE_UNIT_ID, detail_page_texts, parse_detail_text, parse_pdf
 from snap_panel.parse.common import ParseError, check_unique
 
 FIX = Path(__file__).parent / "fixtures" / "az"
 COUNTIES = Path(__file__).parent / "fixtures" / "census" / "national_county2020_az.txt"
+AUG24 = FIX / "dbme-statistical_bulletin-08-2024.pdf"
 JUL25 = FIX / "dbme-statistical_bulletin-07-2025.pdf"
 AUG26 = FIX / "dbme-StatisticalBulletin-8-2026.pdf"
 
@@ -66,6 +68,44 @@ def test_august_2026_bulletin_cells():
     assert _one(rows, STATE_UNIT_ID, "2026-08", "persons").value == 492065
     assert _one(rows, STATE_UNIT_ID, "2026-08", "persons_adults").value == 290771
     assert not [r for r in rows if "component_mismatch" in r.flags]
+
+
+def test_gilas_adults_and_children_of_august_2024_are_a_spike():
+    # Page 6 of the August 2024 bulletin: Central Gila 5,288 10,301 7,108 3,193 $1,754,952;
+    # Greenlee 394 801 468 333 $146,717; Grand Total 473,011 956,251 556,245 400,006 $171,170,353.
+    rows = _parse(AUG24)
+    got = {m: _one(rows, "az:04007", "2024-08", m) for m in ("households", "persons", "persons_adults", "persons_children", "benefits_usd")}
+    assert {m: r.value for m, r in got.items()} == {"households": 5288, "persons": 10301, "persons_adults": 7108, "persons_children": 3193, "benefits_usd": 1754952}
+    assert {m: r.flags for m, r in got.items()} == {"households": (), "persons": (), "persons_adults": ("unexplained_spike",),
+                                                    "persons_children": ("unexplained_spike",), "benefits_usd": ()}
+    assert sum("unexplained_spike" in r.flags for r in rows) == 2
+    assert _one(rows, "az:04011", "2024-08", "persons_children").value == 333
+    assert _one(rows, STATE_UNIT_ID, "2024-08", "persons_adults").flags == ("state_total",)
+
+
+def _gila_page(month_heading: str, adults: int, children: int):
+    rows = [(r, n, 3040, adults + children, adults, children, 878173) if n == "Gila" else (r, n, *v) for r, n, *v in COUNTY_ROWS]
+    return _page(rows, heading=f"{month_heading} SNAP Detail")[0]
+
+
+def test_gilas_adults_and_children_of_may_2026_are_a_spike(monkeypatch):
+    # Page 5 of the May 2026 bulletin: Central Gila 3,040 5,670 4,120 1,550 $878,173. The other rows here are made up.
+    monkeypatch.setattr(az, "detail_page_texts", lambda data: [_gila_page("May 2026", 4120, 1550)])
+    rows = parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    assert {(r.source_unit_id, r.month, r.measure, r.value) for r in rows if r.flags == ("unexplained_spike",)} == {
+        ("az:04007", "2026-05", "persons_adults", 4120), ("az:04007", "2026-05", "persons_children", 1550)}
+    # The same row in another month carries nothing.
+    monkeypatch.setattr(az, "detail_page_texts", lambda data: [_gila_page("June 2026", 4120, 1550)])
+    assert not [r for r in parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES) if "unexplained_spike" in r.flags]
+
+
+def test_a_named_spike_printed_otherwise_stops_the_parse(monkeypatch):
+    monkeypatch.setattr(az, "detail_page_texts", lambda data: [_gila_page("May 2026", 4121, 1549)])
+    with pytest.raises(ParseError, match="Gila persons_adults 2026-05 prints 4121, and SPIKE_CELLS names 4120"):
+        parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    monkeypatch.setattr(az, "detail_page_texts", lambda data: [_gila_page("August 2024", 7108, 3913)])
+    with pytest.raises(ParseError, match="Gila persons_children 2024-08 prints 3913, and SPIKE_CELLS names 3193"):
+        parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
 
 
 def test_detail_page_is_found_by_heading_not_number():

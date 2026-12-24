@@ -22,7 +22,13 @@ adults plus children in every row; benefits run 0.4 to 1.7% above FNA.
 **Gila County** (recorded 2026-12-24, from the meaning read of 2026-12-22,
 `docs/validation/meaning-read.md`; each row read again in its bulletin). The bulletins print
 three stretches for Gila that stand apart from the months on either side. The panel keeps
-them as printed, with no flag.
+them as printed. Gila's adults and children carry `unexplained_spike` in August 2024 and
+May 2026 (decided 2026-12-24; `parse/az.py` `SPIKE_CELLS`, which names the four figures, so a
+bulletin printing others stops the parse). Its persons, households, and dollars of those
+months carry no flag, and neither does anything of August or September 2025. The page treats
+a month in which any county carries the flag as a one-month event for the state too, so
+Arizona's page gives no change from July 2025 for its adults or its children in those two
+months, though Gila holds about 1.5 percent of the state's adults.
 
 - August 2024: 7,108 adults and 3,193 children, between 6,486 and 4,032 in July and 6,465
   and 3,997 in September. Persons (10,518, 10,301, 10,462) and households (5,379, 5,288,

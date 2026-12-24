@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/az/2026-10-13/dbme-statistical_bulletin-08-2024.pdf",
+  "url": "https://des.az.gov/sites/default/files/dl/dbme-statistical_bulletin-08-2024.pdf",
+  "raw_sha256": "c725f7a3515a4f99601648214cd4337d6c35b470e40203ecc0cef3fc484c6baf",
+  "fetch_date": "2026-10-13",
+  "imported": "downloaded by hand from the DES Documents Center on 2026-10-13; status 0, agent import",
+  "why_this_file": "August 2024, one of the two months in which Gila's adults and children carry unexplained_spike; nine pages, county detail on page 6"
+}

@@ -366,7 +366,7 @@ and closures.
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures and Maine's households): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures, Maine's households, and Tennessee's persons and households): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -393,6 +393,9 @@ and closures.
   monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
   of them for the row that names no county. Its persons differ between the two by
   0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
+  Tennessee's persons and households break in March 2025: both fall 7.4 percent, in all 95
+  counties, while benefit dollars do not move, and the report gives no reason. Its dollars
+  do not break (decided 2026-12-24; `docs/sources/tn.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
