@@ -34,11 +34,13 @@ a response is stored, and the log line's `note` says so. A response that still
 holds a Mapbox key or a JSON web token after that stops the run before
 anything is stored.
 
-A table whose rows are not the 117 known names stops the run, except Table 8,
-whose earlier months had rows headed by a number that may identify a case. It is
+A table whose rows are not the 117 known names, or whose response holds a bare
+number of five or more digits elsewhere in its dictionary or its filter's list,
+stops the run, except Table 8, whose earlier months had rows headed by a number
+that may identify a case. It is
 left out of the pull, Tables 9 and 10 are stored with `without=8` in their
 addresses, and the run ends in `TableLeftOut`, so that a person looks. Nothing
-printed or stored gives the name.
+printed or stored gives the name or the number.
 """
 
 from __future__ import annotations
@@ -224,7 +226,7 @@ def fetch_mo_dashboard(
 ) -> list[FetchRecord]:
     """One pull of the three county tables, archived when a figure in it is new or changed.
 
-    Raises TableLeftOut, once the other two are archived, when Table 8 has a row whose name is not known."""
+    Raises TableLeftOut, once the other two are archived, when Table 8 is refused as UnknownRows."""
     from snap_panel.parse.common import ParseError
     from snap_panel.parse.mo_dashboard import MAY_BE_LEFT_OUT, TABLES, UnknownRows, differences, newest_pages, sort_pulls
 

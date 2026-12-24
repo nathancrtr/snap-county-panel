@@ -41,6 +41,12 @@ public (docs/hosted-fetch.md), so that refusal counts the names it does not
 know and prints none of them, and no message here repeats a string read from the
 session's dictionary, where the names are, unless it is a known row's name or has
 the form of a Tableau field.
+
+The three tables come from one workbook, so such a number could reach a response
+outside its rows. A response is refused in the same way when a string in its
+dictionary segments or its filter's list is five or more digits with nothing
+else but spaces. A figure of that size is printed with commas ("11,680"), so none
+of the figures is such a string.
 """
 
 from __future__ import annotations
@@ -73,10 +79,11 @@ REVISED = {
     ("2026-05", "JACKSON", "households"): (41549, 41548),
     ("2026-05", STATE_ROW_NAME, "households"): (300721, 300720),
 }
-# The one table a pull may be archived without, when it has a row whose name is not known: its earlier
+# The one table a pull may be archived without, when it is refused as UnknownRows: its earlier
 # months had such rows, and participation (Tables 9 and 10) must not wait on them.
 MAY_BE_LEFT_OUT = 8
 
+_BARE_NUMBER = re.compile(r"\s*\d{5,}\s*")
 _FIELD = re.compile(r"\[[^\]]+\]")  # a field as `_bare` leaves it, "[sum:PERSONS:qk]"
 _DATASOURCE = re.compile(r"^\[federated\.[0-9a-z]+\]\.")  # the id changes when the workbook is republished
 
@@ -119,7 +126,8 @@ BY_NUMBER = {t.number: t for t in TABLES}
 
 
 class UnknownRows(ParseError):
-    """A table's rows are not the ones expected. The message prints no name that is not known."""
+    """A table's rows are not the ones expected, or its response holds a bare number that may identify a case.
+    The message prints neither a name that is not known nor the number."""
 
 
 def row_names(table: Table, county_codes_path: Path | None = None) -> frozenset[str]:
@@ -170,6 +178,17 @@ def date_filter(docs: list[dict], table: Table, label: str) -> DateFilter:
         raise ParseError(f"{label}: the DATE filter does not show one month, or its list does not start with one") from None
 
 
+def bare_numbers(docs: list[dict]) -> int:
+    """How many strings of a response's dictionary segments and filter lists are a bare number of five or more digits."""
+    def count(node, inside: bool) -> int:
+        if isinstance(node, dict):
+            return sum(count(v, inside or k in ("dataSegments", "quickFilter")) for k, v in node.items())
+        if isinstance(node, list):
+            return sum(count(v, inside) for v in node)
+        return int(inside and isinstance(node, str) and _BARE_NUMBER.fullmatch(node) is not None)
+    return count(docs, False)
+
+
 class TableSession(VizqlSession):
     """One table's session, replayed response by response from its bootstrap."""
 
@@ -205,6 +224,8 @@ class TableSession(VizqlSession):
         shown = date_filter(docs, self.table, label)
         values = _values(self.table, self.names, sheets[self.table.worksheet], self._columns(label), label)
         derived = _settle_blanks(values, f"{label} Table 8") if self.table.number == 8 else frozenset()
+        if n := bare_numbers(docs):
+            raise UnknownRows(f"{label} Table {self.table.number}: {n} strings outside its rows are a bare number of five or more digits, which may identify a case")
         return Page(self.table.number, shown.month, values, label, derived=derived), shown
 
 
@@ -299,7 +320,7 @@ class Pull:
     fetch_date: str
     pull: str
     steps: dict[int, list]
-    without: frozenset[int] = frozenset()  # the table left out for a row whose name is not known, as the log's addresses say
+    without: frozenset[int] = frozenset()  # the table left out as UnknownRows, as the log's addresses say
 
 
 def sort_pulls(log, *, through: str | None = None) -> tuple[list[Pull], list[tuple[str, str, str]]]:
@@ -432,7 +453,7 @@ def dashboard_rows(
         absent = [n for n, p in tables.items() if p is None]
         left_out = absent == [MAY_BE_LEFT_OUT] and MAY_BE_LEFT_OUT in tables[9].without
         if left_out:
-            say(f"mo: {month} has no application counts: the fetch left Table 8 out, for a row whose name is not known, and no other pull has it. They are null and `not_reported`")
+            say(f"mo: {month} has no application counts: the fetch left Table 8 out, for a row name it does not know or a number that may identify a case, and no other pull has it. They are null and `not_reported`")
             unread = [m for m, n in TABLE_OF.items() if n == MAY_BE_LEFT_OUT]
             tables[8] = replace(tables[9], table=8, values={name: dict.fromkeys(unread) for name in tables[9].values}, raw_sha256=None, derived=frozenset())
         elif absent:

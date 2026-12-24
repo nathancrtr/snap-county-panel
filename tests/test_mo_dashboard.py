@@ -345,6 +345,34 @@ def test_no_other_refusal_prints_what_the_dictionary_holds():
         assert NUMBER not in _printed(e)
 
 
+def _beside(value, table, *, place="dictionary"):
+    """The fixture's first response of a table with a string added that no row, cell, or heading points to."""
+    docs = copy.deepcopy(DOCS)
+    first = docs[table][0]
+    if place == "dictionary":
+        _strings(first[1]).append(value)
+    elif place == "later segment":
+        segments = first[1]["secondaryInfo"]["presModelMap"]["dataDictionary"]["presModelHolder"]["genDataDictionaryPresModel"]["dataSegments"]
+        segments[str(len(segments))] = {"dataColumns": [{"dataType": "cstring", "dataValues": ["a", value]}]}
+    else:
+        for z in first[0]["worldUpdate"]["applicationPresModel"]["workbookPresModel"]["dashboardPresModel"]["zones"].values():
+            z["presModelHolder"]["quickFilterDisplay"]["quickFilter"]["categoricalFilter"]["domainTables"].append({"label": value})
+    return docs
+
+
+@pytest.mark.parametrize("table", BY_NUMBER)
+@pytest.mark.parametrize("place", ["dictionary", "later segment", "filter list"])
+def test_a_bare_number_outside_the_rows_is_refused_without_printing_it(table, place):
+    def read(value):
+        return TableSession(BY_NUMBER[table], COUNTIES).read(_wire(_beside(value, table, place=place)[table][0]), label="t")[0]
+    for value in (NUMBER, f" {NUMBER}\u00a0", "99999"):
+        with pytest.raises(UnknownRows, match=f"t Table {table}: 1 strings outside its rows are a bare number") as e:
+            read(value)
+        assert value.strip() not in _printed(e)
+    for value in ("99,999", "9999", "$99,999", "FY 99999"):  # figures and years are printed so
+        assert len(read(value).values) == 117
+
+
 def test_the_month_is_the_one_the_filter_shows():
     def no_month(docs):
         zones = docs[0]["worldUpdate"]["applicationPresModel"]["workbookPresModel"]["dashboardPresModel"]["zones"]
@@ -669,10 +697,22 @@ def test_a_table_8_already_archived_is_kept_when_a_later_pull_leaves_it_out(arch
     assert e.value.records == []
 
 
+@pytest.mark.parametrize("place", ["dictionary", "later segment", "filter list"])
+def test_a_bare_number_outside_table_8s_rows_leaves_it_out_too(archive, place):
+    said = []
+    with pytest.raises(fetcher.TableLeftOut, match="a bare number of five or more digits") as e:
+        _fetch(archive, Server(_beside(NUMBER, 8, place=place)), log=said.append)
+    assert [step_of(r.url)["table"] for r in e.value.records] == ["9"] * 7 + ["10"] * 7
+    assert not any(f'"{NUMBER}"'.encode() in b for b in _stored(archive, e.value.records))
+    assert NUMBER not in _printed(e) + "".join(said) + (archive / "fetch_log.jsonl").read_text()
+
+
 @pytest.mark.parametrize("table", [9, 10])
-def test_an_unknown_row_in_tables_9_and_10_stores_nothing(archive, table):
+@pytest.mark.parametrize("eight", ["whole", "left out"])
+@pytest.mark.parametrize("edit", [_numbered, lambda docs, table: {**docs, table: _beside(NUMBER, table)[table]}], ids=["row", "beside"])
+def test_an_unknown_row_or_number_in_tables_9_and_10_stores_nothing(archive, table, eight, edit):
     with pytest.raises(UnknownRows) as e:
-        _fetch(archive, Server(_numbered(DOCS, table)))
+        _fetch(archive, Server(edit(DOCS if eight == "whole" else _numbered(DOCS, 8), table)))
     assert NUMBER not in _printed(e)
     assert not (archive / "fetch_log.jsonl").exists() and not (archive / "mo").exists()
 
