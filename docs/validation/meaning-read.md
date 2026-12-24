@@ -28,15 +28,19 @@ it is no measure of transcription.
 
 1. **The reader is blind.** It has the published file, the definitions, and the
    questions. It has no parser code, state note, hint, flag, or panel value. A sandbox
-   refuses it the repository, the answer keys, other readers' folders, and past
-   sessions, and it runs with no project instructions, memory, or connectors. The
-   network is forbidden by instruction only, so every transcript is searched for its use.
+   refuses it everything under `~/repos`, `ROOT`'s parent folder, other readers' folders,
+   and past sessions, and it runs with no project instructions, memory, or connectors. The
+   answer keys are refused only where `KEYS` sits in one of those places. The
+   network is forbidden by instruction only, so `score.py` searches every transcript for its
+   use. The result of that search was not kept with the scores of 2026-12-22.
 2. **Definitions go in as published.** They come from `measure_gloss`, word for word.
    The one addition says what "cohort month" means, without the form's four-month rule.
 3. **Questions must discriminate.** Each measure gets three cells in different units. A
    cell is used only if its value differs from the unit's other measures that month and
    from the same measure in the four months either side, so that a wrong column or month
-   gives a wrong number. `build.py` prints how many cells could not meet this.
+   gives a wrong number. `build.py` prints how many cells could not meet this. The full
+   run (`build_all.py`) asks for 3 to 24 cells a measure, by how many measures a source has,
+   and may use a unit twice.
 4. **Two models read each file**, separately.
 5. **Sensitivity is measured on planted errors.** `plant.py` alters copies of two
    sources and adds definitions that no column meets. The reader is not told, and its
@@ -50,7 +54,8 @@ it is no measure of transcription.
 ## Running it
 
 `ROOT` is an empty folder outside the repository with a Python environment at `ROOT/venv`
-(openpyxl, xlrd, pdfplumber, pypdfium2). `KEYS` is a folder outside `ROOT`.
+(openpyxl, xlrd, pdfplumber, pypdfium2). `KEYS` is a
+folder outside `ROOT`, beside it or under `~/repos`, where the sandbox refuses it.
 
 ```bash
 uv run python scripts/meaning_read/build.py ROOT KEYS
@@ -132,10 +137,16 @@ file the panel reads for the state, and one false definition. No figures were al
 the pilot is the only measure of what the readers miss. The answers, keys, and the
 classification of every concern are in `data/validate/meaning_read/2026-12-22-all/`.
 
-**No measure is read from the wrong column or month.** All 1,838 cells the readers filled
+**No sampled cell is read from the wrong column or month.** All 1,838 cells the readers filled
 in equal the panel, and all 124 cells for the false definition were left empty. In
 Louisiana, 56 of the 158 questions have a neighboring value that is the same number, so
 they prove less.
+
+**The definitions were not worked through.** The readers also said how well each of our
+definitions fits its column, and marked 50 readings "partial", in 13 states. Both models did so for
+Indiana's applications, Maryland's dollars, Minnesota's three measures, Missouri's adults,
+Ohio's five measures, and South Carolina's two year-to-date averages. Only what a reader
+also raised as a concern was classed below, so these 50 were not gone through as a list.
 
 **The concerns.** The readers raised 817. Agents with the state notes and the files merged
 them into 442 and classed each one.
@@ -181,7 +192,8 @@ section gives the corrected figures where the first report was loose.
 | Oregon | Age bands | Children under 5 rise 18 percent while persons fall 15; the ages look fixed at a late date |
 | Alabama | Our definition of `persons_pa` | We say cash assistance; the report's own cash program is about an eighth of the count |
 
-Two items recorded in part needed a decision about a break. Tennessee's persons fall 7.4
+Two other items, Tennessee's recorded in part and Missouri's a new fact, needed a decision
+about a break. Tennessee's persons fall 7.4
 percent in March 2025 while dollars do not move. Missouri's expedited applications fall
 from 14,405 to 9,114 in November 2024 and stay down.
 
@@ -226,7 +238,7 @@ history: #173 holds this section's state notes, the Tennessee break, and the thr
 | New Jersey | Four counties dip together in April 2025, April 2026, and September 2026 | Recorded in `docs/sources/nj.md` with February 2024, a fourth such month; no flag, by decision | #151 |
 | Ohio | February 2026, No Caseworker Assigned holds Ottawa's figures a second time | The row is null with `source_defect`; the note no longer says the state's row is short | #148, `parse/oh.py` `DOUBLED_ROWS` |
 | Maryland | August and September 2023, persons by jurisdiction | `doubtful_value` on the persons of the 24 jurisdictions; the state's total, which is right, is kept | #151 |
-| Minnesota | Cases move in blocks between six southwest counties while their sum stays level | `doubtful_value` on the persons the parser names, stretch by stretch (`parse/mn.py` `SHIFTED`), and a county's page says when its latest count is in doubt | #151, #154 |
+| Minnesota | Cases move in blocks between six southwest counties while their sum stays level | `doubtful_value` on the persons, households, and dollars of the counties and months the parser names, stretch by stretch (`parse/mn.py` `SHIFTED`, which holds the persons each prints), and a county's page says when its latest count is in doubt | #151, #154 |
 | Tennessee | Sumner, February 2023 households | `doubtful_value` on Sumner's households and the state's | #151 |
 | Hawaii | Hawaii Branch, September 2021 TANF households | `doubtful_value` on the branch's households and the state's | #151 |
 | Massachusetts | Foxborough and Wrentham, in Norfolk County, are printed under Bristol | Confirmed in all 47 workbooks and against the Census town file and ZIP code areas; no other town is under the wrong county. The two towns hold 1,245 to 1,558 households and 1,928 to 2,684 persons a month. Decided 2026-12-24: the parser counts the towns in Norfolk in every month and stops if a workbook lists them otherwise. 188 published values were restated, the persons and households of Bristol and Norfolk in 47 months (Norfolk's persons in July 2025 from 69,190 to 71,605, Bristol's from 118,786 to 116,371), and the two counties' rows carry `derived`. Each of the two counties' pages names the towns. The state's sum and its comparison with FNA did not change | #174, `parse/ma.py` `MOVED_TOWNS` |
@@ -251,6 +263,9 @@ through one by one after the read. Those that bore on a finding above went into 
 note. The rest are in `data/validate/meaning_read/2026-12-22-all/triage/`, each with the
 note it would go in, and no issue tracks them.
 
-Some of the triage files explain a figure by an event recalled from memory (a storm, a
-flood), and say so where they do. None of those explanations was checked against a source,
-and none is in a state's note.
+**Causes given in the evidence files are guesses.** The readers' answers and the triage files
+sometimes explain a figure by an event, such as a storm. Unless the entry cites a file, that
+is a language model's inference, often from memory, and it was not checked. Some entries say so and
+others do not: South Carolina's triage file gives Hurricane Helene as a plain fact. The
+state notes, not these files, say what is known, and where a note names such an event it
+says what the evidence is.
