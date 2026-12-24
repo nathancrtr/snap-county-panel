@@ -6,11 +6,16 @@ overwritten in place on in.gov, so each distinct archived file (a live fetch
 or a Wayback capture) is one report month: the month printed in the report,
 never the capture date.
 
+The panel takes one measure from these reports, the count of applications,
+which nothing else publishes by county. Persons, households and dollars come
+from STATS Indiana (parse/in_stats.py), which has every county in every month
+(decided 2026-12-24), and the reports are the check on them.
+
 The SNAP table (page 6 of a county report) has six rows and the columns
 
     <report month>  <prior month>  <same month a year earlier>  Annual Change
 
-Four rows become measures:
+Four rows are read:
 
     Total issuance                                  benefits_usd
     Number of households receiving SNAP benefits    households
@@ -18,11 +23,20 @@ Four rows become measures:
     Number of Applications                          applications
 
 The two averages (issuance per household and per recipient) are quotients of
-the others; their shape is checked but they are not emitted.
+the others; their shape is checked and they are not read.
 
-So one (county, month) can be printed by up to three reports. `select_rows`
-takes it from the report whose own month it is; when the archive has no such
-report, from a report where it is the prior month (flag
+The check (`check_against_stats`). Every persons, households and dollars figure
+a report prints, in any of its three columns, must equal STATS Indiana's figure
+for that unit and month, or the parse is refused. Both print the same agency's
+counts, and they agreed in every cell when the source was adopted, so a difference
+means that FSSA revised a month or that one of the two is wrong, and a person has
+to look before either figure is published. A cell a person has settled goes in
+SETTLED with both printed values; STATS Indiana's is the one the panel keeps. A
+report for a month STATS Indiana has not published yet is not compared.
+
+Applications. One (unit, month) can be printed by up to three reports.
+`select_rows` takes it from the report whose own month it is; when the archive
+has no such report, from a report where it is the prior month (flag
 `from_prior_month_column`), and failing that from the year-ago column (flag
 `from_year_ago_column`). Every other printing of the same cell is compared
 with the one kept and returned as a `Disagreement` when it differs.
@@ -38,14 +52,12 @@ differs from their sum gets `component_mismatch`.
 Months with counties missing (decided 2026-10-12). County reports are
 overwritten in place, so the archive covers some months for every county and
 others for a few. From the first county month kept to the last, every county
-gets a row for every measure: a county no report covers gets a null row
+gets a row for applications: a county no report covers gets a null row
 flagged `not_reported`, and every county row of such a month also carries
-`partial_month`, which reconciliation reads as "the sum is incomplete, do not
-compare" (`fns_partial`). A null row's vintage is the archive's latest fetch
-date, the date as of which the county was absent, and it has no raw_sha256.
-The statewide row is complete in itself and is never marked `partial_month`;
-`build` still flags it `fns_partial` in a partial month, with every persons,
-households and benefits row of the state.
+`partial_month`, which says the month's counties do not add up to the state.
+A null row's vintage is the archive's latest fetch date, the date as of which
+the county was absent, and it has no raw_sha256. The statewide row is complete
+in itself and is never marked `partial_month`.
 
 Which report a file is comes from its name, by `unit_from_file_name`, and the
 cover must then print that unit. The fetcher and `parse in` both use it, so
@@ -65,11 +77,8 @@ import pdfplumber
 
 from snap_panel.crosswalk.in_ import N_COUNTIES, STATE_FIPS, in_counties
 from snap_panel.parse.common import ParseError, StateRow
-
-SOURCE_ID = "in"
-STATE_UNIT_ID = "in:state"
-STATE_NAME = "Statewide"
-FIRST_MONTH = "2023-01"
+from snap_panel.parse.in_stats import FIRST_MONTH, SOURCE_ID, STATE_NAME, STATE_UNIT_ID, months_between
+from snap_panel.parse.in_stats import MEASURES as STATS_MEASURES
 
 TITLE = "Monthly Management Report"
 SNAP_HEADING = "SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM (SNAP)"
@@ -82,7 +91,7 @@ _DOLLARS = r"\$" + _COUNT
 _AVERAGE = _DOLLARS + r"(?:\.\d{1,2})?"
 _CHANGE = r"-?\d+(?:\.\d+)?%"
 
-# printed row label, cell pattern, measure (None: checked, not emitted), in printed order
+# printed row label, cell pattern, measure (None: checked, not read), in printed order
 ROWS = (
     ("Total issuance", _DOLLARS, "benefits_usd"),
     ("Number of households receiving SNAP benefits", _COUNT, "households"),
@@ -92,6 +101,10 @@ ROWS = (
     ("Number of Applications", _COUNT, "applications"),
 )
 MEASURES = tuple(m for _, _, m in ROWS if m)
+APPLICATIONS = "applications"  # the measure the panel takes from the reports
+# Cells a report and STATS Indiana print differently, each looked at by a person:
+# (unit id, month, measure) -> (STATS Indiana's figure, the report's). None so far.
+SETTLED: dict[tuple[str, str, str], tuple[int, int]] = {}
 COLUMNS = ("report month", "prior month", "year ago")
 COLUMN_FLAGS = ((), ("from_prior_month_column",), ("from_year_ago_column",))
 PARTIAL_FLAG = "partial_month"  # validate/reconcile.py reads it
@@ -241,115 +254,107 @@ def read_report(data: bytes, *, vintage: str, raw_sha256: str, where: str, expec
     return Report(unit_name, month, columns, values, vintage, raw_sha256, where)
 
 
+def _unit_of(r: Report, counties: dict) -> tuple[str, str | None, str]:
+    """(unit id, county FIPS, name) of a report; Census's name, as STATS Indiana prints it."""
+    if r.unit_name == STATE_NAME:
+        return STATE_UNIT_ID, None, STATE_NAME
+    if r.unit_name not in counties:
+        raise ParseError(f"{r.where}: {r.unit_name!r} is not an Indiana county")
+    c = counties[r.unit_name]
+    return f"{SOURCE_ID}:{c.county_fips}", c.county_fips, c.name
+
+
+def check_against_stats(reports: list[Report], stats: list[StateRow], *, county_codes_path: Path | None = None) -> tuple[int, int]:
+    """(cells compared, printings not compared because STATS Indiana has not published the month).
+
+    Refuses the parse when a report prints another figure than STATS Indiana for a unit, month and
+    measure, in any of its columns, unless SETTLED names the cell with both figures."""
+    counties = in_counties(county_codes_path)
+    held = {(r.source_unit_id, r.month, r.measure): r.value for r in stats}
+    last = max(r.month for r in stats)
+    compared: set[tuple[str, str, str]] = set()
+    ahead, differ = 0, []
+    for r in reports:
+        unit, _, name = _unit_of(r, counties)
+        for col, month in enumerate(r.column_months):
+            for measure in STATS_MEASURES:
+                if month < FIRST_MONTH:
+                    continue
+                if month > last:
+                    ahead += 1
+                    continue
+                key, printed = (unit, month, measure), r.values[measure][col]
+                compared.add(key)
+                if printed != held[key] and SETTLED.get(key) != (held[key], printed):
+                    differ.append(f"{name} {month} {measure}: STATS Indiana {held[key]}, {r.where} ({COLUMNS[col]}) {printed}")
+    if differ:
+        raise ParseError(
+            f"{len(differ)} figures printed by an FSSA report differ from STATS Indiana's: " + "; ".join(differ[:5])
+            + (" ..." if len(differ) > 5 else "") + ". Open both. If FSSA revised the month, `snap-panel fetch in --all-months` "
+            "gets STATS Indiana's newest figures; name a cell that still differs in SETTLED, parse/in_.py, and in docs/sources/in.md."
+        )
+    return len(compared), ahead
+
+
 def select_rows(reports: list[Report], *, county_codes_path: Path | None = None) -> tuple[list[StateRow], list[Disagreement]]:
-    """One row per (unit, month, measure) from January 2023 on, each from the most direct
+    """One row of applications per (unit, month) from January 2023 on, each from the most direct
     report that prints it (see the module docstring), and every printing that differs."""
     counties = in_counties(county_codes_path)
-    # (unit id, month, measure) -> [(column, vintage, report)]
-    cands: dict[tuple[str, str, str], list[tuple[int, str, Report]]] = defaultdict(list)
-    units: dict[str, tuple[str | None, str]] = {}  # unit id -> (county_fips, printed name)
+    # (unit id, month) -> [(column, vintage, report)]
+    cands: dict[tuple[str, str], list[tuple[int, str, Report]]] = defaultdict(list)
+    units: dict[str, tuple[str | None, str]] = {f"{SOURCE_ID}:{c.county_fips}": (c.county_fips, c.name) for c in counties.values()}
+    every_county = set(units)
+    units[STATE_UNIT_ID] = (None, STATE_NAME)
     seen: set[str] = set()
     for r in sorted(reports, key=lambda r: (r.vintage, r.raw_sha256)):
         if r.raw_sha256 in seen:
             continue
         seen.add(r.raw_sha256)
-        if r.unit_name == STATE_NAME:
-            unit, fips = STATE_UNIT_ID, None
-        elif r.unit_name in counties:
-            fips = counties[r.unit_name].county_fips
-            unit = f"{SOURCE_ID}:{fips}"
-        else:
-            raise ParseError(f"{r.where}: {r.unit_name!r} is not an Indiana county")
-        units[unit] = (fips, r.unit_name)
+        unit, _, _ = _unit_of(r, counties)
         for col, month in enumerate(r.column_months):
-            for measure in MEASURES:
-                cands[(unit, month, measure)].append((col, r.vintage, r))
+            cands[(unit, month)].append((col, r.vintage, r))
 
-    kept: dict[tuple[str, str, str], tuple[int, Report]] = {}
+    kept: dict[tuple[str, str], tuple[int, Report]] = {}
     disagreements: list[Disagreement] = []
-    for key, cs in cands.items():
-        unit, month, measure = key
+    for (unit, month), cs in cands.items():
         cs.sort(key=lambda c: (c[0], c[1]))
         col, _, best = cs[0]
-        value = best.values[measure][col]
+        value = best.values[APPLICATIONS][col]
         for ocol, _, other in cs[1:]:
-            if other.values[measure][ocol] != value:
+            if other.values[APPLICATIONS][ocol] != value:
                 disagreements.append(Disagreement(
-                    units[unit][1], month, measure,
+                    units[unit][1], month, APPLICATIONS,
                     value, f"{best.month} report, {COLUMNS[col]}",
-                    other.values[measure][ocol], f"{other.month} report, {COLUMNS[ocol]}",
+                    other.values[APPLICATIONS][ocol], f"{other.month} report, {COLUMNS[ocol]}",
                 ))
         if month >= FIRST_MONTH:
-            kept[key] = (col, best)
+            kept[(unit, month)] = (col, best)
 
-    county_sums: dict[tuple[str, str], list[int]] = defaultdict(list)
-    present: dict[str, set[str]] = defaultdict(set)
-    for (unit, month, measure), (col, r) in kept.items():
+    parts: dict[str, dict[str, int]] = defaultdict(dict)  # month -> county unit -> applications
+    for (unit, month), (col, r) in kept.items():
         if unit != STATE_UNIT_ID:
-            county_sums[(month, measure)].append(r.values[measure][col])
-            present[month].add(unit)
-
-    # Every county, for the grid: the name a report printed when one did, else Census's.
-    all_units = {f"{SOURCE_ID}:{c.county_fips}": (c.county_fips, c.name) for c in counties.values()}
-    all_units.update({u: units[u] for u in all_units if u in units})
-    partial_months: set[str] = set()
-    absent: list[tuple[str, str]] = []  # (unit, month)
-    county_months = sorted(present)
-    if county_months:
-        for month in _months_between(county_months[0], county_months[-1]):
-            missing = sorted(set(all_units) - present.get(month, set()))
-            if missing:
-                partial_months.add(month)
-                absent += [(unit, month) for unit in missing]
+            parts[month][unit] = r.values[APPLICATIONS][col]
+    # Every county in every month of the grid; the ones no report covers get a null row.
+    absent = [(unit, month) for month in (months_between(min(parts), max(parts)) if parts else [])
+              for unit in sorted(every_county - set(parts.get(month, ())))]
+    partial_months = {month for _, month in absent}
     latest_vintage = max((r.vintage for r in reports), default="")
 
-    rows: list[StateRow] = []
-    for (unit, month, measure), (col, r) in kept.items():
-        value = r.values[measure][col]
-        flags = list(COLUMN_FLAGS[col])
-        if unit == STATE_UNIT_ID:
-            flags.append("state_total")
-            parts = county_sums.get((month, measure), [])
-            if len(parts) == N_COUNTIES and sum(parts) != value:
-                flags.append("component_mismatch")
-        elif month in partial_months:
-            flags.append(PARTIAL_FLAG)
+    def row(unit: str, month: str, value: int | None, flags: tuple[str, ...], vintage: str, sha: str | None) -> StateRow:
         fips, name = units[unit]
-        rows.append(StateRow(
-            state_fips=STATE_FIPS,
-            county_fips=fips,
-            source_unit_id=unit,
-            source_unit_name=name,
-            month=month,
-            measure=measure,
-            value=value,
-            flags=tuple(flags),
-            source_id=SOURCE_ID,
-            vintage=r.vintage,
-            raw_sha256=r.raw_sha256,
-        ))
-    for unit, month in absent:
-        fips, name = all_units[unit]
-        for measure in MEASURES:
-            rows.append(StateRow(
-                state_fips=STATE_FIPS,
-                county_fips=fips,
-                source_unit_id=unit,
-                source_unit_name=name,
-                month=month,
-                measure=measure,
-                value=None,
-                flags=("not_reported", PARTIAL_FLAG),
-                source_id=SOURCE_ID,
-                vintage=latest_vintage,
-                raw_sha256=None,
-            ))
-    rows.sort(key=lambda x: (x.source_unit_id, x.month, x.measure))
+        return StateRow(STATE_FIPS, fips, unit, name, month, APPLICATIONS, value, flags, SOURCE_ID, vintage, sha)
+
+    rows: list[StateRow] = []
+    for (unit, month), (col, r) in kept.items():
+        value = r.values[APPLICATIONS][col]
+        flags = COLUMN_FLAGS[col]
+        if unit == STATE_UNIT_ID:
+            flags += ("state_total",)
+            if len(parts.get(month, ())) == N_COUNTIES and sum(parts[month].values()) != value:
+                flags += ("component_mismatch",)
+        elif month in partial_months:
+            flags += (PARTIAL_FLAG,)
+        rows.append(row(unit, month, value, flags, r.vintage, r.raw_sha256))
+    rows += [row(unit, month, None, ("not_reported", PARTIAL_FLAG), latest_vintage, None) for unit, month in absent]
+    rows.sort(key=lambda x: (x.source_unit_id, x.month))
     return rows, disagreements
-
-
-def _months_between(first: str, last: str) -> list[str]:
-    out = [first]
-    while out[-1] < last:
-        out.append(_shift(out[-1], 1))
-    return out

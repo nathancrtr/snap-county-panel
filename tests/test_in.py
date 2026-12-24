@@ -86,8 +86,8 @@ def selected(nov, dec, state_oct):
     return select_rows([dec, state_oct, nov], county_codes_path=COUNTIES)
 
 
-def _one(rows, unit, month, measure):
-    hits = [r for r in rows if r.source_unit_id == unit and r.month == month and r.measure == measure]
+def _one(rows, unit, month):
+    hits = [r for r in rows if r.source_unit_id == unit and r.month == month]
     assert len(hits) == 1, hits
     return hits[0]
 
@@ -119,20 +119,22 @@ def test_statewide_report_cells(state_oct):
 def test_each_month_comes_from_the_most_direct_report(selected, nov, dec):
     rows, disagreements = selected
     check_unique(rows)
+    # Applications alone: persons, households and dollars are STATS Indiana's (tests/test_in_stats.py).
+    assert {r.measure for r in rows} == {"applications"}
     # November 2024 is the November report's own month and the December report's prior month.
     # Values from the November report's page 6 (December's prior column prints the same).
     # Shelby is the only county in the archive, so every month is partial (see test_absent_counties...).
-    r = _one(rows, SHELBY, "2024-11", "persons")
-    assert (r.value, r.flags, r.raw_sha256, r.vintage) == (3164, ("partial_month",), nov.raw_sha256, "2025-01-11")
-    # December 2024, the December report's own month (its page 6: $610,823, 1,566 households).
-    assert _one(rows, SHELBY, "2024-12", "benefits_usd").value == 610823
-    assert _one(rows, SHELBY, "2024-12", "households").flags == ("partial_month",)
+    r = _one(rows, SHELBY, "2024-11")
+    assert (r.value, r.flags, r.raw_sha256, r.vintage) == (171, ("partial_month",), nov.raw_sha256, "2025-01-11")
+    # December 2024, the December report's own month (its page 6: 195, 171 and 183 applications).
+    r = _one(rows, SHELBY, "2024-12")
+    assert (r.value, r.flags) == (195, ("partial_month",))
     # October 2024 is printed only as the November report's prior month.
-    r = _one(rows, SHELBY, "2024-10", "persons")
-    assert (r.value, r.flags) == (3235, ("from_prior_month_column", "partial_month"))
-    # December 2023 only as the December report's year-ago column (1,702 households).
-    r = _one(rows, SHELBY, "2023-12", "households")
-    assert (r.value, r.flags, r.raw_sha256) == (1702, ("from_year_ago_column", "partial_month"), dec.raw_sha256)
+    r = _one(rows, SHELBY, "2024-10")
+    assert (r.value, r.flags) == (206, ("from_prior_month_column", "partial_month"))
+    # December 2023 only as the December report's year-ago column.
+    r = _one(rows, SHELBY, "2023-12")
+    assert (r.value, r.flags, r.raw_sha256) == (183, ("from_year_ago_column", "partial_month"), dec.raw_sha256)
     assert disagreements == []
 
 
@@ -143,7 +145,7 @@ def test_units_months_and_names(selected):
     assert printed == {"2023-11", "2023-12", "2024-10", "2024-11", "2024-12"}
     assert all(r.county_fips == "18145" and r.state_fips == "18" and r.source_unit_name == "Shelby County" for r in shelby)
     # The grid runs from the first county month to the last: 14 months, the other 9 null.
-    assert len(shelby) == 14 * 4
+    assert len(shelby) == 14
     assert {r.month for r in shelby if r.value is None} == {"2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09"}
 
 
@@ -151,14 +153,14 @@ def test_absent_counties_get_null_rows_and_the_month_is_partial(nov, dec):
     rows, _ = select_rows([dec, nov], county_codes_path=COUNTIES)
     check_unique(rows)
     counties = [r for r in rows if r.source_unit_id != STATE_UNIT_ID]
-    # 92 counties, 14 months (2023-11 to 2024-12), 4 measures; Shelby printed in 5 of them.
-    assert len(counties) == N_COUNTIES * 14 * 4
+    # 92 counties, 14 months (2023-11 to 2024-12); Shelby printed in 5 of them.
+    assert len(counties) == N_COUNTIES * 14
     absent = [r for r in counties if r.source_unit_id != SHELBY]
     assert all(r.value is None and r.flags == ("not_reported", "partial_month") and r.raw_sha256 is None for r in absent)
     # As of the archive's latest fetch, which is December's capture.
     assert {r.vintage for r in absent} == {dec.vintage} and dec.vintage > nov.vintage
-    # Census names for counties no report printed; Shelby's 18145 is in the list once.
-    r = _one(rows, "in:18141", "2024-11", "persons")
+    # Census's names, whether or not a report printed the county; Shelby's 18145 is in the list once.
+    r = _one(rows, "in:18141", "2024-11")
     assert (r.county_fips, r.source_unit_name) == ("18141", "St. Joseph County")
     assert all("partial_month" in r.flags for r in counties)
     # The statewide row is complete in itself: never partial.
@@ -178,18 +180,18 @@ def test_a_complete_month_is_not_partial_and_a_gap_month_is_all_null():
         by_month.setdefault(r.month, []).append(r)
     assert not [r for r in by_month["2025-07"] if "partial_month" in r.flags or r.value is None]
     for month in ("2025-08", "2025-09"):
-        assert len(by_month[month]) == N_COUNTIES * 4
+        assert len(by_month[month]) == N_COUNTIES
         assert all("partial_month" in r.flags for r in by_month[month])
-        assert len([r for r in by_month[month] if r.value is None]) == (N_COUNTIES - 1) * 4
-    assert _one(rows, SHELBY, "2025-08", "persons").flags == ("from_prior_month_column", "partial_month")
-    assert _one(rows, SHELBY, "2025-09", "persons").flags == ("partial_month",)
+        assert len([r for r in by_month[month] if r.value is None]) == N_COUNTIES - 1
+    assert _one(rows, SHELBY, "2025-08").flags == ("from_prior_month_column", "partial_month")
+    assert _one(rows, SHELBY, "2025-09").flags == ("partial_month",)
     # The July reports' year-ago column makes 2024-07 the first county month, so the grid
     # runs 2024-07 to 2025-09: 15 months. 2024-07 and 2025-06 are complete from the
     # year-ago and prior-month columns; 2024-08 to 2025-05 are all null.
     assert sorted(by_month) == [f"2024-{m:02d}" for m in range(7, 13)] + [f"2025-{m:02d}" for m in range(1, 10)]
     for month in ("2024-07", "2025-06"):
-        assert len(by_month[month]) == N_COUNTIES * 4 and not [r for r in by_month[month] if r.value is None or "partial_month" in r.flags]
-    assert len(by_month["2025-03"]) == N_COUNTIES * 4 and all(r.value is None for r in by_month["2025-03"])
+        assert len(by_month[month]) == N_COUNTIES and not [r for r in by_month[month] if r.value is None or "partial_month" in r.flags]
+    assert len(by_month["2025-03"]) == N_COUNTIES and all(r.value is None for r in by_month["2025-03"])
 
 
 def test_state_rows(selected):
@@ -197,23 +199,23 @@ def test_state_rows(selected):
     st = [r for r in rows if r.source_unit_id == STATE_UNIT_ID]
     assert all(r.county_fips is None and r.source_unit_name == "Statewide" for r in st)
     # Statewide October 2024 report, page 6.
-    assert _one(rows, STATE_UNIT_ID, "2024-10", "persons").flags == ("state_total",)
-    r = _one(rows, STATE_UNIT_ID, "2024-09", "households")
-    assert (r.value, r.flags) == (292940, ("from_prior_month_column", "state_total"))
-    r = _one(rows, STATE_UNIT_ID, "2023-10", "applications")
+    assert _one(rows, STATE_UNIT_ID, "2024-10").flags == ("state_total",)
+    r = _one(rows, STATE_UNIT_ID, "2024-09")
+    assert (r.value, r.flags) == (41006, ("from_prior_month_column", "state_total"))
+    r = _one(rows, STATE_UNIT_ID, "2023-10")
     assert (r.value, r.flags) == (46420, ("from_year_ago_column", "state_total"))
 
 
 def test_a_differing_printing_is_reported_and_the_direct_one_kept(nov, dec):
-    # Restate November 2024 persons in the December report's prior-month column.
+    # Restate November 2024's applications in the December report's prior-month column.
     v = dict(dec.values)
-    v["persons"] = (v["persons"][0], 3200, v["persons"][2])
+    v["applications"] = (v["applications"][0], 180, v["applications"][2])
     revised = dataclasses.replace(dec, values=v, raw_sha256="revised")
     rows, disagreements = select_rows([revised, nov], county_codes_path=COUNTIES)
-    assert _one(rows, SHELBY, "2024-11", "persons").value == 3164
+    assert _one(rows, SHELBY, "2024-11").value == 171
     assert len(disagreements) == 1
     d = disagreements[0]
-    assert (d.month, d.measure, d.kept, d.other) == ("2024-11", "persons", 3164, 3200)
+    assert (d.month, d.measure, d.kept, d.other) == ("2024-11", "applications", 171, 180)
     assert d.kept_from == "2024-11 report, report month" and d.other_from == "2024-12 report, prior month"
 
 
@@ -224,8 +226,8 @@ def test_identical_files_are_read_once_with_the_earliest_vintage(nov):
     assert {r.vintage for r in rows if r.value is not None} == {"2025-01-11"}
 
 
-def _county_report(name: str, persons: int) -> Report:
-    vals = {m: (persons, persons, persons) for m in ("benefits_usd", "households", "persons", "applications")}
+def _county_report(name: str, n: int) -> Report:
+    vals = {m: (n, n, n) for m in ("benefits_usd", "households", "persons", "applications")}
     return Report(name, "2025-07", ("2025-07", "2025-06", "2024-07"), vals, "2025-08-31", f"sha-{name}", name)
 
 
@@ -236,13 +238,13 @@ def test_state_row_differing_from_a_complete_county_sum_is_flagged():
     counties = [_county_report(n, 10) for n in names]
     state = dataclasses.replace(_county_report("Statewide", 920), raw_sha256="sha-state")
     rows, _ = select_rows([*counties, state], county_codes_path=COUNTIES)
-    assert "component_mismatch" not in _one(rows, STATE_UNIT_ID, "2025-07", "persons").flags
+    assert "component_mismatch" not in _one(rows, STATE_UNIT_ID, "2025-07").flags
     state = dataclasses.replace(_county_report("Statewide", 921), raw_sha256="sha-state")
     rows, _ = select_rows([*counties, state], county_codes_path=COUNTIES)
-    assert _one(rows, STATE_UNIT_ID, "2025-07", "persons").flags == ("state_total", "component_mismatch")
+    assert _one(rows, STATE_UNIT_ID, "2025-07").flags == ("state_total", "component_mismatch")
     # With a county missing the sum is not checked.
     rows, _ = select_rows([*counties[1:], state], county_codes_path=COUNTIES)
-    assert _one(rows, STATE_UNIT_ID, "2025-07", "persons").flags == ("state_total",)
+    assert _one(rows, STATE_UNIT_ID, "2025-07").flags == ("state_total",)
 
 
 def test_months_before_2023_are_dropped(nov):
@@ -382,11 +384,11 @@ def test_a_july_2026_statewide_report_replaces_the_august_prior_month_column():
     # Archived after the August report, as it will be.
     jul = Report("Statewide", "2026-07", ("2026-07", "2026-06", "2025-07"), jul_vals, "2026-12-07", "sha-jul", f"data/raw/in/2026-12-07/{JULY_2026}")
     rows, disagreements = select_rows([aug], county_codes_path=COUNTIES)
-    assert _one(rows, STATE_UNIT_ID, "2026-07", "persons").flags == ("from_prior_month_column", "state_total")
+    assert _one(rows, STATE_UNIT_ID, "2026-07").flags == ("from_prior_month_column", "state_total")
     rows, disagreements = select_rows([aug, jul], county_codes_path=COUNTIES)
-    r = _one(rows, STATE_UNIT_ID, "2026-07", "persons")
+    r = _one(rows, STATE_UNIT_ID, "2026-07")
     assert (r.value, r.flags, r.raw_sha256, r.vintage) == (101, ("state_total",), "sha-jul", "2026-12-07")
-    assert [(d.month, d.kept, d.other, d.other_from) for d in disagreements if d.measure == "persons"] == [
+    assert [(d.month, d.kept, d.other, d.other_from) for d in disagreements] == [
         ("2026-07", 101, 100, "2026-08 report, prior month")
     ]
 

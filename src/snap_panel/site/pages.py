@@ -91,10 +91,9 @@ def path_rows(path: list[dict], unfiled: Collection[str] = frozenset()) -> dict[
 # that stop short): no count was published. Where it cites none (`raw_sha256` null), no archived
 # file holds the month, and the page says so in these words. The source may have published it and
 # overwritten it before a copy was kept (Vermont's August 2025) or never published it (Vermont's
-# October and November 2025, Indiana's county reports for April to June 2026); the panel cannot
-# tell which.
+# October and November 2025); the panel cannot tell which.
 NO_FILE = "No file in the archive has {whose} count for this month"
-# Of a state, whose own total can be on file for a month its counties are not (Indiana's statewide report comes first).
+# Of a state, whose own total can be on file for a month its counties are not.
 NO_FILE_BY_ROW = "No file in the archive has {name}'s counts by {one} for this month"
 
 
@@ -108,9 +107,9 @@ def unfiled_months(raw_months: Iterable[dict], measure: str) -> set[str]:
 def unit_rows_unfiled(raw_by_unit: Iterable[Iterable[dict]]) -> dict[str, set[str]]:
     """Per measure, the months in which no archived file holds any of the state's unit rows: some
     row has no count and cites no file, and no row of the month cites one. It reads the unit rows
-    only, not the state's own statewide row, which may be archived for the month (Indiana's is,
-    in months no county report is); so a chart says such a month has no archived county report,
-    not no archived report. raw_by_unit: each unit row's panel rows."""
+    only, not the state's own statewide row, which may be archived for the month; so a chart says
+    such a month has no archived county report, not no archived report. raw_by_unit: each unit
+    row's panel rows."""
     none: dict[str, set[str]] = defaultdict(set)
     cited: dict[str, set[str]] = defaultdict(set)
     for raw in raw_by_unit:
@@ -801,9 +800,9 @@ LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
 # is then a one-month event or the first of a new series, and its changes are not printed.
 ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
 # How a month's statewide sum was read, which the month table says however few rows carry it: a
-# row's count taken from a later report's column (Indiana, where the incomplete month's words
-# count only the reports for the month itself, so without this a cell would say no report is on
-# file beside the file it was read from), and a sheet whose own month column names the month
+# row's count taken from a later report's column (Indiana's persons and households until
+# STATS Indiana replaced its reports in December 2026; its applications still, which no page
+# shows), and a sheet whose own month column names the month
 # before (North Carolina). Each says which month a row in the sum holds.
 READ_FACTS_KEPT = frozenset({*LATER_REPORT, "reportmonth_mismatch"})
 # How a row's figure is built from what the source prints, which some of a state's rows carry and
@@ -841,7 +840,7 @@ def _carriers(unit_rows: dict[str, dict[str, Row]]) -> tuple[dict[str, int], dic
 
 # How a state's month table says an incomplete month: how many of its rows have a count, and
 # what it says when none has. `partial` in state-notes.yaml replaces these where the state's
-# rows are reports on file (Indiana's county reports, overwritten before some were archived);
+# rows are reports on file (none since Indiana's counts came from STATS Indiana, 2026-12-24);
 # its `count: own` counts only the rows read from the month's own report, since a count read
 # from a later report's earlier column is said in a note of its own.
 PARTIAL_WORDS = {"some": "{n} of {total} {many} have a count this month", "none": "No {one} has a count this month"}
@@ -1266,8 +1265,7 @@ def gap_note(name: str, rows: dict, words: dict, start: str | None = None, copie
     this kind, whatever else it carries), a row of the month was printed as a copy and left out
     (`copies`, the months `copy_months` gives, or a row's own copied month; `copy_whose` says
     whose row, "its" on the row's own page and a {one}'s by default), not every {one} has a
-    count (`partial_month`, Indiana, whose reports come county by county), or the source
-    printed no count. None where the view has no such month.
+    count (`partial_month`), or the source printed no count. None where the view has no such month.
 
     Without the copy kind the words fit `EVENT_NOTE_WORDS` by construction for a name of up to
     `GAP_NAME_WORDS` words and a row word of up to two ("planning region"): one kind is one
@@ -2541,8 +2539,7 @@ def _own_row(name: str, s: dict) -> dict:
     first, last = held[0], held[-1]
     # Where some months of a state's span have no state count, how many have one: "18 of 43
     # months", or, where some of the months without one have a count for some of the state's
-    # units only (Indiana, whose statewide count the download holds in every month), "every
-    # county in 16 of 34", which is what the count is.
+    # units only, "every county in 16 of 34", which is what the count is.
     span = 12 * (int(last[:4]) - int(first[:4])) + int(last[5:]) - int(first[5:]) + 1
     held_count = None
     if len(held) < span:

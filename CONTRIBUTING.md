@@ -55,7 +55,7 @@ uv run pytest -n 4   # on four processes; from committed fixtures, with no netwo
 A state goes from the inventory to the panel in this order. Each step is
 its own check, and the existing states are the examples to copy; Missouri
 (`mo`) is a plain one, Indiana (`in`, whose modules are named `in_.py`
-because `in` is a Python keyword) one with partial months.
+because `in` is a Python keyword) one read from two publications.
 
 1. **The inventory row.** Add or correct the state's row in
    `docs/snap_county_data_inventory.csv`. Its `source_id` (the state's
