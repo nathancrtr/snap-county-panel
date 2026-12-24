@@ -20,8 +20,7 @@ that February. July 2023 persons and July 2024 benefits are FNA-side outliers. `
 centers` is a unit with no county. The
 two dashboard shapes (URL CSV, UI crosstab) give identical numbers for September 2026.
 
-**What the counts include** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; read again in every archived county workbook). Each of
+**What the counts include** (read 2026-12-24 in every archived county workbook). Each of
 the 32 workbooks the panel reads, January 2023 to August 2025, prints two notes under its
 table: "Counts include cases with $0 authorized benefits." and "Eligible Individual =
 individual determined eligible for SNAP. Counts include all eligible individuals,

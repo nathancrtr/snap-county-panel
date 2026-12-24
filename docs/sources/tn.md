@@ -33,8 +33,7 @@ give Sumner 5,374 households, between 6,267 in January and 6,320 in March, while
 about 900 low. The right figure is printed nowhere. Sumner's households and the state's carry
 `doubtful_value` for the month and are kept as printed (`parse/tn.py` `DOUBTFUL_CELLS`).
 
-**March 2025** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; read again in the April 2025 report; decided 2026-12-24).
+**March 2025** (read in the April 2025 report; decided 2026-12-24).
 March 2025 is a `series_break` on persons and households, in every county and the statewide
 row, and the panel puts `before_series_break` on the two counts' months from January 2023 to
 February 2025 (`panel.MEASURE_BREAKS`). Benefit dollars do not break. Persons, households,

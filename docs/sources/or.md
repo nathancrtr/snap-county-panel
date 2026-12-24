@@ -122,8 +122,7 @@ The series starts in August 2025, so Oregon has no July 2025 baseline.
 
 ## Age bands over time, 2026-12-24
 
-Recorded from the meaning read of 2026-12-22 (`docs/validation/meaning-read.md`) and read
-again in the four archived builds. From August 2025 to November 2026 the statewide count of
+Read in the four archived builds. From August 2025 to November 2026 the statewide count of
 children under 5 (`age0_4`) rises 18.3 percent, from 43,168 to 51,048, while every other
 band and the total fall: ages 5 to 17 by 15.2 percent (159,264 to 135,078), 18 to 59 by
 19.8 percent, 60 and over by 12.3 percent, and persons by 15.1 percent (726,627 to

@@ -194,9 +194,8 @@ Found while building, beyond sections 1-7:
   county-months, 2024-01 to 2026-07). An application sheet with every county blank is
   read as not yet published; a published month with every county suppressed would look
   the same, which cannot happen while Denver and El Paso report thousands.
-- **Two county-months of issuance stand above their neighbors** (recorded 2026-12-24, from
-  the meaning read of 2026-12-22, `docs/validation/meaning-read.md`; read again in the 2024
-  workbook). Both are kept as printed, with no flag.
+- **Two county-months of issuance stand above their neighbors** (read 2026-12-24 in
+  the 2024 workbook). Both are kept as printed, with no flag.
   - Jefferson, May 2024: $7,875,174 on 19,301 cases (sheet `0524`), between $6,757,067 on
     18,480 in April and $7,414,547 on 19,694 in June. That is $408 a case between $366 and
     $376, 10 percent above the mean of the two, in a county whose issuance per case runs

@@ -19,8 +19,7 @@ figure is its own outlier. The decline from July 2025 to September 2026 is 44.9%
 count and 47.5% on FNA's; which series a reader uses matters most here. Cause unconfirmed. Persons equal
 adults plus children in every row; benefits run 0.4 to 1.7% above FNA.
 
-**Gila County** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; each row read again in its bulletin). The bulletins print
+**Gila County** (recorded 2026-12-24, each row read in its bulletin). The bulletins print
 three stretches for Gila that stand apart from the months on either side. The panel keeps
 them as printed. Gila's adults and children carry `unexplained_spike` in August 2024 and
 May 2026 (decided 2026-12-24; `parse/az.py` `SPIKE_CELLS`, which names the four figures, so a
