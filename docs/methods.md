@@ -125,8 +125,8 @@ much of a state's series one date covers depends on how the state publishes.
 - **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
   Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
   Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
-  archived. Where a state replaces a report, the panel reads the newer copy, except in
-  Indiana, whose note gives the order.
+  archived. Where a state replaces a report, the panel reads the newer copy, except for
+  Indiana's applications, whose order its note gives.
 - **Two kinds together.** California's persons, households, and benefits come from one
   workbook that is reissued whole. Its application and renewal counts come from fiscal-year
   files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
@@ -137,7 +137,7 @@ A copy recovered from the Internet Archive has the date the Internet Archive cap
 which is why some of Indiana's, South Dakota's, Texas's, Vermont's, and Virginia's dates
 are earlier than this project.
 
-Except in Indiana, a state's row is therefore the newest figure on file for that month,
+Except for Indiana's applications, a state's row is therefore the newest figure on file for that month,
 and not always the figure first published. Each state's note, under *Hazards* or its pipeline section, says
 which copy a reissued month is read from. `built_from` in the site's `manifest.json`
 gives each source's date, or the number of its dates with the first and the last.

@@ -191,11 +191,13 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
   URLs returned the original bytes (208,373 bytes for Shelby July 2025).
 - The statewide report has no ZIP table. SNAP households and recipients by ZIP are printed only in each county report (page 7).
 - **Suppression:** none found, and none would show in the caseload. No report mentions
-  withheld counts, and the 92 counties sum to the statewide report in all 16 complete
-  months. The smallest figures are Ohio County's 130 households, 272 persons and 10
-  applications. Checked 2026-12-24 by searching the text of every archived file for
-  wording about withheld counts, and by the smallest figures printed.
-- **Which copy is read.** A month's own report comes first (*Pipeline notes*, below). If
+  withheld counts, and the 92 counties sum to STATS Indiana's own Indiana row in every month
+  from January 2023. The smallest figures are Ohio County's 123 households and 251 persons
+  (November 2026) and 10 applications (September 2024). Checked 2026-12-24 by searching the text of every archived PDF for
+  wording about withheld counts, and by the smallest figures printed in either publication.
+- **Which copy is read.** For persons, households and dollars, the newest archived copy of
+  STATS Indiana's table for the month; `parse in` prints any month whose copies differ. For
+  applications, a month's own report comes first (*Pipeline notes*, below). If
   FSSA reissued a month's report with other figures, `parse in` would keep the copy
   archived first and print each cell that differs. No two archived reports differ in a
   cell so far.
