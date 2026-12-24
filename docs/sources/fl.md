@@ -78,6 +78,17 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
 - `RFAs Received` rises from 162,257 in October 2026 to 255,587 in November, as printed.
   The block is not limited to food assistance (section 4), and it rises in November and
   December of every year from 2023; this November is its highest month since December 2024.
+- St. Lucie's `RFAs Received` for February 2026 is 7,564 (sheet `Data`, row 760, the row of
+  county 56), between 3,021 in January and 2,669 in March, in a month when the state's
+  count fell from 178,322 to 156,195 and St. Lucie's households ran on evenly (22,545,
+  21,929, 21,219). At 2.7 times the mean of the months either side it is the largest
+  one-month departure of any county's count from January 2023 on; the next, 2.0 times, is
+  in December 2023, when the whole state rose. The workbooks archived 2026-10-07 and
+  2026-12-22 print the same figure. The State row is a sum, so it carries the figure and
+  cannot test it, and the workbook says nothing of the month. The figure is kept as
+  printed, with no flag (recorded 2026-12-24, from the meaning read of 2026-12-22,
+  `docs/validation/meaning-read.md`). It may be mistyped, 2,564 for one, or a month's
+  backlog entered at once; nothing published says which.
 
 ## 6. Hazards
 

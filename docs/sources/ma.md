@@ -58,6 +58,31 @@ no cell in any sheet equals that sum plus the box's figure (read in all 45 on 20
 So the state's sum here matches the total the Metadata sheet describes, not a figure the
 workbook prints.
 
+**Foxborough and Wrentham** (recorded 2026-12-24, from the meaning read of 2026-12-22,
+`docs/validation/meaning-read.md`; checked in all 47 workbooks; what to do about it is not
+decided). The workbooks print `COUNTY` BRISTOL on every row of Foxborough (ZIP code 02035)
+and Wrentham (02093, and 02070 from December 2023), in every month and for every program.
+Both towns are in Norfolk County: the Census town file in the archive
+(`census_popest_city`, `sub-est2025.csv`) lists 28 towns under Norfolk County, these two
+among them, and 20 under Bristol County, and the workbooks print 26 town names under
+NORFOLK and 22 under BRISTOL, the difference being these two. The panel follows the
+workbook, so Bristol's figure holds the two towns and Norfolk's leaves them out: 1,479
+households and 2,415 persons in July 2025 (Foxborough 982 and 1,643, Wrentham 497 and 772,
+ACTIVE and CLOSED together, with the one row for 02070 blank). Over the 47 months the two
+towns hold 1,245 to 1,558 households and 1,928 to 2,684 persons, which is 3.1 to 3.5
+percent of Norfolk's households as published and 3.4 to 3.7 percent of its persons, and
+1.9 to 2.1 and 1.9 to 2.2 percent of Bristol's. The state's sum is not affected. Each
+county's change from July 2025 is nearly the same either way: to November 2026 Norfolk's
+persons fall 19.96 percent as published and 19.97 percent with the towns added, and
+Bristol's 19.76 and 19.75.
+
+No other town is under the wrong county (§3). The cause is not the office: Foxborough and
+Wrentham are served by the Taunton office, and so is Plainville, a Norfolk County town the
+workbook does print under NORFOLK (`LOCAL_OFFICE`, read in August 2023, July 2025 and
+November 2026). FNA's county file gives Massachusetts as one statewide
+row (`MA EBT DEPT OF PUBLIC WELFARE`), so it does not show where FNA counts the two towns.
+DTA has not been asked.
+
 There is no series break. `scripts/check_series_continuity.py`, run at August 2023, where
 the workbook's layout changes, and at June 2023, where the smallest printed SNAP count
 goes from 12 to 11, shows no county far from its own history and a step in the ratio to
@@ -126,7 +151,9 @@ but May 2025's households; the sum's ratio to FNA rises with CLOSED's share of t
 ## 3. Geography
 
 - 14 counties in every month checked (all 44 files, and all 45 on 2026-12-04): BARNSTABLE, BERKSHIRE, BRISTOL, DUKES, ESSEX, FRANKLIN, HAMPDEN, HAMPSHIRE, MIDDLESEX, NANTUCKET, NORFOLK, PLYMOUTH, SUFFOLK, WORCESTER. The `COUNTY` column holds no other value: no unknown, out-of-state or blank county.
-- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. The county is the one the workbook prints for the row's ZIP code. The Metadata sheet calls the column "Massachusetts County of residence", but in all 45 files no SNAP ZIP code appears under two counties (654 ZIP codes in all), and a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK (29 clients in January 2023); WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES (2026-12-04). A ZIP code that crosses a county line is counted whole in one county. Which Massachusetts ZIP codes cross county lines was not checked.
+- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. The county is the one the workbook prints for the row's ZIP code. The Metadata sheet calls the column "Massachusetts County of residence", but in all 45 files no SNAP ZIP code appears under two counties (654 ZIP codes in all), and a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK (29 clients in January 2023); WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES (2026-12-04). A ZIP code that crosses a county line is counted whole in one county.
+- **Every town and ZIP code against Census geography (2026-12-24).** The 47 workbooks print 335 city or town names, all programs together. All but one are names of the 351 cities and towns in the Census file in the archive (`data/raw/census_popest_city/2026-12-22/sub-est2025.csv`, county subdivisions); the one, MANCHESTER, is the file's Manchester-by-the-Sea, and its rows are under ESSEX, its county. Sixteen other Census towns have no row in any month. Six city and ZIP code pairs are printed under a county other than the Census town's: Foxborough 02035, Wrentham 02093 and Wrentham 02070 under BRISTOL, where the towns are in Norfolk County (*In brief*); and the three rows named above, Cambridge 02163 under SUFFOLK, Westport 02381 under PLYMOUTH and Nantucket 02552 under DUKES (the last in 24 months, to December 2024). Foxborough and Wrentham have no row under any other county, so they are whole towns under the wrong county; Cambridge, Westport and Nantucket each have their other rows under their own county, so those three are single rows whose city and ZIP code disagree, and they are small (Cambridge 02163 prints at most 15 cases and 38 clients in a month; the other two print no SNAP count in any month).
+- The ZIP codes were also set beside the Census Bureau's 2020 ZIP Code Tabulation Area to county relationship file (`tab20_zcta520_county20_natl.txt`, downloaded 2026-12-24 for this check and not archived, since the pipeline does not read it). Of the workbooks' 654 ZIP codes, 536 are tabulation areas. For 534 of them the workbook's county holds part of the area, 02163 among them, which lies in Suffolk County. The two others are 02035 and 02093, which lie wholly in Norfolk County. Twenty-three areas cross a county line; in each the workbook's county is the county of the town it names, and in three (01434 Ayer, 02467 Newton and 02543 Falmouth) that county holds the smaller part of the area by land and water. The other 118 ZIP codes, post office boxes and the like, have no tabulation area and were checked by town only.
 - Finer units are in the same file: ZIP code (615 SNAP ZIPs in 2026-08, 626 in 2023-01), city/town, and from layout B the DTA local office (e.g. "Springfield/Center TAO - DTA", "EOHHS - Chelsea Center").
 - The county is the row's `COUNTY`, not its city's: January 2023 has a row for city NANTUCKET, ZIP 02552, in county DUKES (2026-12-04).
 - Units are `ma:<county FIPS>` (`ma:25001` Barnstable to `ma:25027` Worcester), named as the Census file names the county, less " County" ("Barnstable"), where the report prints it in capitals (corrected 2026-12-04: the parser first kept the capitals, which reached the page).

@@ -51,6 +51,13 @@ cases in a month"; "Case count: Distinct count of the number of cases receiving 
 benefits in a month"; "Client count: Distinct count of the number of clients receiving
 SNAP benefits in a month"; PA and non-PA are "mutually exclusive subgroups" of the
 totals. Units: dollars (float, cents), cases (households), clients (persons).
+The sheet defines public assistance cases and clients as those "that are receiving cash
+assistance". The statewide figures equal, to the case and the person, what FNA's county
+file (`fns388a`) sums to for Colorado in the four months both hold (January and July of
+2024 and 2025; July 2025: 25,572 cases and 46,043 clients), so the split is the one the
+state reports to FNA, whose form counts a household as public assistance when every member
+receives TANF, SSI or means-tested general assistance (`docs/sources/al.md`, §4, where the
+form is quoted; recorded 2026-12-24).
 Application sheet header: `County | Applications Count`. Definition: "The number of new
 SNAP applications processed for regular food assistance benefits, reported based on
 enter date. This includes applications for various outcomes, such as approved, denied,
@@ -184,6 +191,25 @@ Found while building, beyond sections 1-7:
   county-months, 2024-01 to 2026-07). An application sheet with every county blank is
   read as not yet published; a published month with every county suppressed would look
   the same, which cannot happen while Denver and El Paso report thousands.
+- **Two county-months of issuance stand above their neighbors** (recorded 2026-12-24, from
+  the meaning read of 2026-12-22, `docs/validation/meaning-read.md`; read again in the 2024
+  workbook). Both are kept as printed, with no flag.
+  - Jefferson, May 2024: $7,875,174 on 19,301 cases (sheet `0524`), between $6,757,067 on
+    18,480 in April and $7,414,547 on 19,694 in June. That is $408 a case between $366 and
+    $376, 10 percent above the mean of the two, in a county whose issuance per case runs
+    $342 to $376 in every other month of 2024.
+  - Crowley, October 2024: $168,784 on 487 cases (sheet `1024`), between $134,854 on 480 in
+    September and $137,101 on 483 in November. That is $347 a case between $281 and $284.
+  They are the two largest one-month departures in issuance per case among counties of 400
+  cases or more, 23 percent for Crowley and 10 for Jefferson against the mean of the months either side;
+  the next in any other county is under 9 percent. Cases
+  and clients do not move with them. Nothing in the workbook settles whether either is a
+  mistyped figure or money really issued. The statewide cell is the sum of the counties,
+  so it carries both and tests neither. Jefferson's cases grew 4.4 percent that month, and
+  a month of back benefits to newly approved cases would look the same. The state's ratio
+  to FNA's dollars is 1.017 in May 2024 between 1.011 in March and June, which leans toward
+  an excess of about $0.6 million that FNA does not have, but the ratio is 1.015 in January
+  2024 with no such county, so it does not decide the matter.
 
 ## Reconciliation against FNA (vintage 2026-10-04, FNA data as of 2026-09-11)
 

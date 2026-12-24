@@ -33,6 +33,33 @@ give Sumner 5,374 households, between 6,267 in January and 6,320 in March, while
 about 900 low. The right figure is printed nowhere. Sumner's households and the state's carry
 `doubtful_value` for the month and are kept as printed (`parse/tn.py` `DOUBTFUL_CELLS`).
 
+**March 2025** (recorded 2026-12-24, from the meaning read of 2026-12-22,
+`docs/validation/meaning-read.md`; read again in the April 2025 report. No `series_break` is
+set, and whether to set one is not decided). From February to March 2025 persons fall 7.4
+percent (743,940 to 688,670) and households 7.4 percent (368,435 to 341,023) while benefit
+dollars do not move ($142,404,471 to $142,595,599, up 0.1 percent). All 95 counties fall on
+both counts, persons by 3.2 to 11.6 percent and households by 4.5 to 9.5, while their
+dollars rise in 48 of the 95. Persons per household stay at 2.02. So dollars per
+person step from $191 to $207 and stay: they are $186.0 to $200.3 in each of the 26 months
+from January 2023 to February 2025 and $204.8 or more in each of the 21 months from March
+2025 to November 2026. The step is in every county: each one's lowest month of March to
+September 2025 is above its highest month of March 2024 to February 2025, October 2024 left
+out. A loss of 27,412 households and 55,270 persons with no loss of dollars fits a change
+in which cases are counted better than it fits a loss of participants; nothing published
+says which cases. FNA's count of Tennessee makes a like step four months earlier. It falls
+9.1 percent in November 2024 (758,323 to 689,477), and its dollars per person, $184.9 to
+$189.4 in each month from January to August 2024, are $199 or more in each month from
+October 2024 to April 2025. The state's count runs 1.5 to 2.8 percent below FNA's from March
+to October 2024 and 6.3 to 8.0 percent above it from November 2024 to February 2025 (above).
+In March 2025 the two are 20 persons apart, and they stay within 0.01 percent of each other
+in every month to September 2025. So the four months from November 2024, which carry
+`fns_gap`, are months when FNA's count had made its step and the state's report had not.
+`scripts/check_series_continuity.py tn 2025-03` shows what a shift of the same size in
+every county shows: no county far from its own history, a spread of county changes that
+ranks 20th of 34 month pairs on persons, and a step in the ratio to FNA of 0.072 on persons
+and 0.068 on households, larger than in all but one of the other months. The report gives
+no reason for the fall, and DHS has not been asked.
+
 ## 1. Index and file discovery
 
 - Index: https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/snap-statistical-information.html , an HTML page listing one "SNAP Participation Report" per month with PDF and (from January 2022) XLSX links.
