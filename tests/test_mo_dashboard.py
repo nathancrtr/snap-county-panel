@@ -18,7 +18,7 @@ from snap_panel.fetch.archive import archive_bytes, gzip_bytes, read_log
 from snap_panel.fetch.mo_dashboard import fetch_mo_dashboard, step_of, step_url, walk
 from snap_panel.parse import mo_dashboard as parser
 from snap_panel.parse.common import ParseError, check_unique
-from snap_panel.parse.mo import NOT_AVAILABLE_UNIT_ID, STATE_ROW_NAME, STATE_UNIT_ID, parse_pdf
+from snap_panel.parse.mo import NOT_AVAILABLE_UNIT_ID, STATE_ROW_NAME, STATE_UNIT_ID, assemble, parse_pdf
 from snap_panel.parse.mo_dashboard import BY_NUMBER, TABLES, TableSession, check_shared, dashboard_rows, newest_pages, pulls_in
 
 FIX = Path(__file__).parent / "fixtures"
@@ -134,6 +134,15 @@ def test_a_blank_processed_is_computed_and_marked(rows):
     assert _one(rows, "2026-09", "mo:29227", "applications_rejected").value == 0
     assert _one(rows, "2026-09", STATE_UNIT_ID, "applications_processed").flags == ("state_total",)
     assert [r.source_unit_id for r in rows if r.measure == "applications_processed" and "derived" in r.flags] == ["mo:29227"]
+
+
+def test_expedited_applications_break_in_november_2024_and_nothing_else_does(pages):
+    # The reports print 14,405 for the state in October 2024 and 9,114 in November (docs/sources/mo.md, In brief).
+    values = {name: {k: v for n in BY_NUMBER for k, v in pages[(n, "2026-11")].values[name].items()} for name in pages[(8, "2026-11")].values}
+    for month in ("2024-10", "2024-11", "2024-12"):
+        rows = assemble(values, month=month, sources=dict.fromkeys(BY_NUMBER, ("x", "x")), county_codes_path=COUNTIES)
+        broken = [r for r in rows if "series_break" in r.flags]
+        assert len(broken) == (117 if month == "2024-11" else 0) and {r.measure for r in broken} <= {"applications_expedited"}
 
 
 def _settle(values):

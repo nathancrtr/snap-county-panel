@@ -114,6 +114,8 @@
 # where it differs from the Census name.
 # `statewide_reason`: why the sum of the state's rows differs from its own
 # statewide figure, where the state's note establishes it.
+# `disclaimer`: a text the state's terms ask a site using its data to print, on its notes page and nowhere
+# else: `says`, the sentence that introduces it, and `text`, the state's words exactly as it gives them.
 # `fna_county`: what a person found on setting the state's rows beside FNA's own county file
 # (site/fna_county.py, which refuses a row the state does not have). `none`: why no row is
 # compared, always or, with `about`, until FNA has a later figure for it than that month's. `together`: two rows
@@ -585,6 +587,10 @@ mo:
     "mo:not_available": "not a county; cases with no county"
   city_words: {"mo:29510": "the City of St. Louis"}
   notes_omit: [persons-children]
+  # https://mo.gov/data-policy, "Source Data", read 2026-12-24.
+  disclaimer:
+    says: "The State of Missouri asks sites that use its data to print this disclaimer."
+    text: "The data made available here has been modified for use from its original source, which is the State of Missouri. THE STATE OF MISSOURI MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE STATE OF MISSOURI EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. The data is subject to change as modifications and updates are complete. It is understood that the information contained in the Web feed is being used at one’s own risk."
   ratio_words: "Missouri's count of people matches FNA's exactly in every month but May and June 2024. Its count of households differs in those months too, and is one household lower in June 2026, July 2026, and August 2026."
   ratio_check:
     persons: [{upto: 0, except: ["2024-05", "2024-06"]}]

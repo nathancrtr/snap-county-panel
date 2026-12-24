@@ -23,19 +23,27 @@ every county compared. Applications approved, rejected and processed equal the r
 statewide from November 2024 on, and differ by a few in about a third of the county figures
 (section 8). `parse mo` compares every shared month and stops at any other difference.
 
-**Applications expedited fall in November 2024.** The state prints 14,405 in October 2024 and
-9,114 in November, and the count stays down. It was 22 to 29 percent of applications received
-in every month from January 2023 to October 2024, and 15 to 22 percent in the twelve months after; the
-fall is in 115 of the 116 units and close to the same size in most of them (from the year before
-November 2024 to the year from it, the median unit's share falls to 0.70 of what it was), while
-applications received fell 5 percent. No report remarks on it, the tables' headings, notes and
+**Applications expedited break in November 2024.** The state prints 14,405 in October 2024 and
+9,114 in November, and the count stays down. As a share of the applications received in the same
+month, statewide, it is 22.3 to 29.4 percent from January 2023 to October 2024 and 15.3 to 26.8
+percent from November 2024 to November 2026 (the 26.8 is July 2026; the next highest is 23.6). Two
+comparisons show how widely it falls:
+
+- *The count, October against November 2024.* It is lower in 106 of the 115 counties (St. Louis city
+  among them), equal in one and higher in eight. The row for no county is lower too, so 107 of 116 units.
+- *The share of applications received, November 2023 to October 2024 against November 2024 to October
+  2025, each unit's twelve months added together.* It is lower in 114 of the 115 counties and in the
+  row for no county, 115 of 116 units; Worth County is the exception. The median unit's share in the
+  second year is 0.70 of its share in the first. Applications received fall 5 percent statewide.
+
+No report remarks on it, the tables' headings, notes and
 glossary are the same on both sides, and later reports repeat both figures. The dashboard's
 expedited column is blank in every county from January to October 2024 and starts in November
-2024, the month of the fall. A sudden, statewide and nearly uniform step at the month DSS's own
+2024, the month of the fall. A sudden and statewide step at the month DSS's own
 later series begins fits a change in how the applications are counted, or in which system counts them, better
-than a change in need. DSS has published nothing that says so and has not been asked. No flag
-marks it, and a change in `applications_expedited` across November 2024 should not be read as a
-change in expedited service (checked 2026-12-24).
+than a change in need. DSS has published nothing that says so and has not been asked. The
+measure's November 2024 rows carry `series_break` and its earlier rows `before_series_break`
+(`panel.MEASURE_BREAKS`); no other measure does (decided 2026-12-24).
 
 **Jefferson County, June 2025 on.** The county prints 16,472 persons in May 2025, then 17,805,
 22,832, 34,766 and 42,863 in September, 32,788 in October and 25,697 in November, and 24,600 in
@@ -165,9 +173,10 @@ view. A fresh browser profile with no account makes the same two calls. `fetch/m
 makes them with the project's agent, and holds no credential of its own. Without the token the server sends
 the visitor to a sign-in page, and the fetch stops there. dataviz.mo.gov has no robots.txt (404);
 those of dss.mo.gov and mo.gov exclude only administrative, search and account paths. Neither
-the Privacy Policy nor the Data Policy of mo.gov has a rule on automated access. The Data Policy asks that
-"applications using data supplied by this site" carry a disclaimer, and whether that reaches a
-dataset built from this dashboard has not been settled.
+the Privacy Policy nor the Data Policy of mo.gov has a rule on automated access. The Data Policy
+(https://mo.gov/data-policy, read 2026-12-24) says that "applications using data supplied by this site must include" its
+disclaimer. Missouri's notes page prints it, word for word (`disclaimer` in
+`docs/site/state-notes.yaml`; decided 2026-12-24).
 
 **Contents.** The workbook keeps the report's table numbers, 1 to 21. The three county tables have
 the report's 117 rows; Table 8 calls the row for no county `STATE COUNTY`, where Tables 9 and 10

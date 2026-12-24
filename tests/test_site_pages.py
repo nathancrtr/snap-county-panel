@@ -2690,6 +2690,41 @@ def test_a_note_another_part_of_the_section_says_can_be_left_out_and_only_one_it
         _notes_with("ya", notes_omit=["series"])
 
 
+def test_a_disclaimer_is_the_last_part_of_the_states_section_and_needs_its_words():
+    said = {"says": "The state asks for this.", "text": "THE STATE’S WORDS."}
+    with_it = _section(_notes_with("ya", disclaimer=said), "ya")
+    assert with_it["disclaimer"] == said and with_it["parts"][-1] == {"key": "disclaimer", "heading": "The state's disclaimer"}
+    without = _section(_notes_with("ya"), "ya")
+    assert "disclaimer" not in without and with_it["parts"][:-1] == without["parts"]
+    for wrong in ("THE STATE’S WORDS.", {"text": "THE STATE’S WORDS."}, {**said, "text": " "}, {**said, "url": "https://example.org"}):
+        with pytest.raises(SiteDataError, match=r"\[ya\] state-notes.yaml disclaimer needs says"):
+            _notes_with("ya", disclaimer=wrong)
+
+
+# Copied from https://mo.gov/data-policy, "Source Data", on 2026-12-24.
+MISSOURI_DISCLAIMER = (
+    "The data made available here has been modified for use from its original source, which is the State of "
+    "Missouri. THE STATE OF MISSOURI MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, "
+    "TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE STATE OF MISSOURI EXPRESSLY "
+    "DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF "
+    "MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. The data is subject to change as modifications and "
+    "updates are complete. It is understood that the information contained in the Web feed is being used at "
+    "one’s own risk."
+)
+
+
+@pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
+def test_missouris_disclaimer_is_printed_word_for_word_once_and_on_its_notes_page_only(real_build):
+    from html import unescape
+    printed = {}
+    for p in sorted(real_build.dir.rglob("*.html")):
+        n = unescape(p.read_text(encoding="utf-8")).count(MISSOURI_DISCLAIMER)
+        if n:
+            printed[p.relative_to(real_build.dir).as_posix()] = n
+    assert printed == {"html/notes/mo/index.html": 1}
+    assert [s["source_id"] for s in real_build.files["notes.json"]["states"] if "disclaimer" in s] == ["mo"]
+
+
 def test_the_break_note_fills_its_figures_from_the_series_and_refuses_a_wrong_direction():
     # One rose 500 to 600 into the break: it lost nothing, so "lost" is refused.
     with pytest.raises(SiteDataError, match="lost persons"):

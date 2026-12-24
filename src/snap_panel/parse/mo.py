@@ -118,6 +118,10 @@ TABLES = (
 PERSONS_CATEGORIES = ("persons_children", "persons_disabled", "persons_age_18_59", "persons_age_60plus")
 NOT_EMITTED = ("persons_table10",)  # Table 10's TOTAL PERSONS, checked against Table 9's persons
 ADULTS = "persons_adults"  # persons less persons_children; not printed
+# Applications expedited fall by more than a third in November 2024, in most counties at once, stay down, and
+# no report says why: a new series (decided 2026-12-24; docs/sources/mo.md, *In brief*). panel.MEASURE_BREAKS
+# puts the period flag on the months before.
+BREAK_MEASURE, BREAK_MONTH = "applications_expedited", "2024-11"
 TABLE_OF = {m: t.number for t in TABLES for m, _ in t.columns if m} | {ADULTS: 9}
 TABLE7_ROWS = {"HOUSEHOLDS RECEIVING": ("households", COUNT), "PERSONS RECEIVING": ("persons", COUNT), "TOTAL BENEFITS ISSUED": ("benefits_usd", LOOSE_DOLLARS)}
 
@@ -338,6 +342,8 @@ def assemble(
                 flags.append("component_mismatch")
             if measure == ADULTS or (measure == "applications_processed" and name in derived):
                 flags.append("derived")
+            if (measure, month) == (BREAK_MEASURE, BREAK_MONTH):
+                flags.append("series_break")
             table = TABLE_OF[measure]
             rows.append(
                 StateRow(

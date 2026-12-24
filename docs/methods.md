@@ -234,7 +234,9 @@ ineligible and overdue recertifications) step with the state's new
 reporting form in July 2025 and stay at the new level, so they break that
 month (decided 2026-12-08). Its caseload movement, its other
 application counts and its other recertification counts run through the new
-form. A change of agency or of
+form.
+Missouri's count of expedited applications breaks in November 2024, when it falls by more than a third with no reason published; its other counts do not (decided 2026-12-24).
+A change of agency or of
 file format that leaves the count alone is not a break: Louisiana's program
 changed departments in October 2025 and Texas's series moves from workbooks to a dashboard in September
 2025, and in neither does any county's count jump or the ratio to FNA change
@@ -244,7 +246,8 @@ show).
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
 at or before July 2025 (Illinois before July 2025, four of California's
-measures before that month, and Maine's households before June 2024). `after_series_break`
+measures before that month, and Maine's households before June 2024).
+It also marks Missouri's expedited applications before November 2024. `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
@@ -697,7 +700,7 @@ The figures come from the state's monthly report through May 2026 and from the
 dashboard that replaced it since; the two agree in the months both hold, but
 for corrections of one and a few applications decided that the dashboard
 counts in other counties. The state's count of expedited applications falls by
-more than a third in November 2024 with no reason published. The
+more than a third in November 2024 with no reason published, and breaks there. The
 116 units are 114 counties, the city of St. Louis and a row of cases with no
 county. Jefferson County's count rises from 16,472 persons in May 2025 to
 42,863 in September, is 25,697 in November and 22,310 a year later, and no

@@ -396,6 +396,7 @@ and closures.
   monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
   of them for the row that names no county. Its persons differ between the two by
   0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
+  Missouri's `applications_expedited` breaks in November 2024 (`panel.MEASURE_BREAKS`), when it falls from 14,405 to 9,114 with no reason published; its other measures do not (decided 2026-12-24; `docs/sources/mo.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.

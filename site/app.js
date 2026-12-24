@@ -991,6 +991,7 @@ function buildNotes(ctx, { notes }, main) {
       latest: () => h("p", {}, n.latest),
       fetched: () => h("p", {}, n.fetched, n.fetched ? " " : null, n.checked),
       months: () => cmp.measures.map((m) => ratioChart(n.source_id, m, cmp.by_measure[m])),
+      disclaimer: () => [h("p", {}, n.disclaimer.says), h("blockquote", {}, n.disclaimer.text)],
     };
     return n.parts.map((p) => h("section", { class: "notes-part", id: `${n.anchor}-part-${p.key}` }, h("h2", {}, p.heading), body[p.key]()));
   };

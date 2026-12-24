@@ -772,6 +772,7 @@ def _notes_parts(n: dict) -> str:
         "latest": lambda: [f"<p>{_e(n['latest'])}</p>"],
         "fetched": lambda: ["<p>" + " ".join(_e(t) for t in (n.get("fetched"), n.get("checked")) if t) + "</p>"],
         "months": months,
+        "disclaimer": lambda: [f"<p>{_e(n['disclaimer']['says'])}</p>", f"<blockquote>{_e(n['disclaimer']['text'])}</blockquote>"],
     }
     return "\n".join(f'<section class="notes-part" id="{_e(n["anchor"])}-part-{_e(p["key"])}"><h2>{_e(p["heading"])}</h2>'
                      + "".join(x for x in body[p["key"]]() if x) + "</section>" for p in n["parts"])
