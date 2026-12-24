@@ -3363,6 +3363,26 @@ def _undirected_events(built: dict) -> list[tuple[str, str]]:
 
 
 @real
+def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_not_print(real_site):
+    # No archived file holds Vermont's October 2025, whether or not the state published it; Kansas's report for
+    # April 2021 is on file and prints no count. Both months are past, so no later month changes what is said of them.
+    vt, ks = real_site["states/vt.json"], real_site["states/ks.json"]
+    reason = "no file in the archive has the count for October 2025"
+    bm, ks_bm = vt["page"]["by_measure"]["persons"], ks["page"]["by_measure"]["persons"]
+    assert _table_month(bm, "2025-10")["notes"] == ["No file in the archive has Vermont's counts by county for this month"]
+    assert {r["month"]: r["state_change_reason"] for r in vt["series"]["persons"]["months"]}["2025-10"] == reason
+    assert "with no archived county report" in bm["chart"]["note"]
+    assert _table_month(ks_bm, "2021-04")["notes"] == ["No count published"] and "with no published count" in ks_bm["chart"]["note"]
+    # A row's page and its file say the same.
+    row = real_site["units/vt/50007.json"]
+    own = row["page"]["by_measure"]["persons"]
+    assert own["month_notes"]["2025-10"] == ["No file in the archive has Chittenden County's count for this month"]
+    assert "with no archived county report" in own["chart"]["note"]
+    assert {r["month"]: r["change_reason"] for r in row["paths"]["persons"]}["2025-10"] == reason
+    assert real_site["units/ks/20101.json"]["page"]["by_measure"]["persons"]["month_notes"]["2021-04"] == ["No count published"]
+
+
+@real
 def test_massachusettss_two_counties_name_the_towns_moved_between_them(real_site):
     # Bristol and Norfolk, whose sums the parser builds after moving two towns, say which towns and which way
     # their counts differ from the report's own SNAP counts by county; no other row of the state names the towns.
@@ -3413,6 +3433,7 @@ def test_a_name_in_capitals_is_put_in_title_case_or_named_by_its_county():
     assert page_name("DISTRICT II OFFICE", None) == "District II Office"
     assert page_name("MILLE-LACS-BAND TRIBE", None) == "Mille-Lacs-Band Tribe"
     assert page_name("AESAP", None) == "AESAP"
+    assert page_name("MNPRAIRIE", None) == "MNPrairie"
     # A name the source prints in mixed case is its own, whatever the county is called.
     assert page_name("New York City", None) == "New York City" and page_name("St. Louis City", "St. Louis city") == "St. Louis City"
     assert page_name(None, "Adams County") is None and page_name("061", None) == "061"

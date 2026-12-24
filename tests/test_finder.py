@@ -313,8 +313,11 @@ def test_the_places_the_design_was_tried_on(real_site):
 
 
 @real
-def test_the_real_agreement(real_site):
+def test_the_real_coverage_and_agreement(real_site):
     home = real_site["national.json"]["home"]
+    # California's April, June and November 2025 each have a county row nulled as a copy (docs/sources/ca.md).
+    california = next(r["coverage"] for r in home["states"] if r["name"] == "California")
+    assert {"2025-04", "2025-06", "2025-11"} <= {r["from"] for r in california if not r["whole"]}
     # Every month compared is flagged fns_gap or within tolerance.
     panel = pl.read_parquet(PANEL_DIR / "panel.parquet", columns=["source_id", "month", "measure", "flags"])
     states = [r["source_id"] for r in home["states"] if r["source_id"]]
