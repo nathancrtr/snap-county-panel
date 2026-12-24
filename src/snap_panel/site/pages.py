@@ -804,8 +804,8 @@ ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
 # of several rows, is that row's own. The state's month does not carry the flag (site/data.py
 # `_state_months`), so its changes are printed and its chart marks nothing; the row's page says
 # the event, the notes page lists it with the row's name, and the month table's download keeps
-# it. Two rows or more make the state's month an event (decided 2026-12-24, for Gila County's
-# adults and children in Arizona, 1.2 to 1.3 percent of the state's adults).
+# it. Two rows or more make the state's month an event. Written for Gila County's adults and
+# children in Arizona, 1.2 to 1.3 percent of the state's adults; it does not weigh the row's size.
 ONE_ROWS_OWN = frozenset({"unexplained_spike"})
 # How a month's statewide sum was read, which the month table says however few rows carry it: a
 # row's count taken from a later report's column (Indiana, where the incomplete month's words

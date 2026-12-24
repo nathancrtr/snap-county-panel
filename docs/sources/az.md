@@ -27,7 +27,7 @@ May 2026 (decided 2026-12-24; `parse/az.py` `SPIKE_CELLS`, which names the four 
 bulletin printing others stops the parse). Its persons, households, and dollars of those
 months carry no flag, and neither does anything of August or September 2025. On the page
 the event is Gila's and not the state's, because a jump or dip that one county alone carries
-stays with that county (`site/pages.py` `ONE_ROWS_OWN`, decided 2026-12-24). Gila's page marks
+stays with that county (`site/pages.py` `ONE_ROWS_OWN`). Gila's page marks
 the two months, the state's notes list them with Gila named, and Arizona's own page gives its
 changes for adults and children in those months as in any other. Gila holds 1.2 to 1.3
 percent of the state's adults in the months on either side, and the state's adults run
