@@ -229,11 +229,8 @@ def test_every_real_page_says_what_its_figures_say(real_site):
 
 
 @real
-def test_a_month_with_a_statewide_report_alone_is_not_said_to_have_no_file(real_site):
-    # Indiana's September 2026 statewide report is archived (Sept2026MMR-STATEWIDE-en-us.pdf) and its county reports are not.
-    s = real_site["states/in.json"]["page"]
-    if s["screen"]["months_later"]:
-        assert "Indiana's counts by county for" in s["screen"]["months_later"]
+def test_a_month_with_no_file_is_said_to_lack_the_counts_by_county(real_site):
+    # The state's own statewide figure may be on file for the month.
     for rel, d in real_site.items():
         if rel.startswith("states/"):
             said = {n for m in d["page"]["by_measure"][d["page"]["opens_on"]]["months"] for n in m["notes"] if n.startswith("No file")}

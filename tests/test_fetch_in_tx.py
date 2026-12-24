@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from snap_panel.fetch.archive import archive, read_log
-from snap_panel.fetch import wayback
+from snap_panel.fetch import in_, wayback
 from snap_panel.fetch.in_ import INDEX_URL, FetchIncomplete, discover, fetch_in, is_county_capture
 from snap_panel.fetch.tx import DASHBOARD_CSV_URL, fetch_tx
 from snap_panel.fetch.wayback import CDX_FIELDS, PDF, Capture, RefusedBytes, archive_captures, parse_cdx
@@ -18,6 +18,12 @@ FIX = Path(__file__).parent / "fixtures"
 IN_INDEX = FIX / "in" / "index.html"
 PDF_BYTES = b"%PDF-1.7\n"
 HTML_BYTES = b"<!DOCTYPE html><html>Access Denied</html>"
+
+
+@pytest.fixture(autouse=True)
+def _no_stats_indiana(monkeypatch):
+    """`fetch_in` asks STATS Indiana first; tests/test_in_stats.py covers that half."""
+    monkeypatch.setattr(in_, "fetch_stats", lambda **k: [])
 
 
 def _cdx(*rows) -> str:

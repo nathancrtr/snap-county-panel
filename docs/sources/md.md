@@ -21,7 +21,7 @@ puts that label on every program's dollar table and does not define it for SNAP;
 gloss, on the burial and emergency assistance pages, is that the amount "may include
 recoupments that were resolved". The ratio to FNA is 0.99 to 1.02 in 35 of 45 months,
 eleven of them below 1, with a median of 1.0004. Missouri's median is 1.0006 and
-Indiana's, over its 16 months with every county reported, is 1.0053, so the ratio does
+Indiana's is 1.0056, so the ratio does
 not show whether Maryland's dollars are net of returns. FNA's figure reads as net of
 returns and expungements and leaves out some replacements
 (`docs/notes/ny-benefits-gap.md`); neither FNA nor most states document it. The panel

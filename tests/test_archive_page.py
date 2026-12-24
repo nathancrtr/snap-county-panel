@@ -147,7 +147,8 @@ CASES = {
 
 
 @pytest.mark.parametrize("source", CASES)
-def test_a_sources_page_is_stored_once_until_a_link_on_it_changes(tmp_path, source):
+def test_a_sources_page_is_stored_once_until_a_link_on_it_changes(tmp_path, monkeypatch, source):
+    monkeypatch.setattr(in_, "fetch_stats", lambda **k: [])  # Indiana's other site, tests/test_in_stats.py
     fetch, pages, changed, old, new = CASES[source]
     assert old in pages[changed]
     raw, visits, edit = tmp_path / "data" / "raw", itertools.count(), {}

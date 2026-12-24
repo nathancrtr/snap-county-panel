@@ -1,19 +1,104 @@
 # Indiana (in) — source verification
 
-Checked 2026-10-02 (UTC). Agency: Indiana Family and Social Services Administration
-(FSSA), Division of Family Resources (DFR). Publication: "Monthly Management Report"
-(MMR) PDFs, one per county plus a statewide report.
+Checked 2026-10-02 (UTC), and STATS Indiana 2026-12-24. Agency: Indiana Family and
+Social Services Administration (FSSA), Division of Family Resources (DFR). Two
+publications of the same counts: STATS Indiana's monthly table of every county, which the
+panel reads for persons, households and benefit dollars, and FSSA's own "Monthly
+Management Report" (MMR) PDFs, one per county plus a statewide report, which it reads for
+applications.
 
 ## In brief
 
-Indiana matches FNA within 0.5% in its 16 complete months (as of 2026-12-04); its other 18
-months are `partial_month` and reconcile as `fns_partial`. The build sets `fns_partial` on every
-Indiana row of such a month, the statewide row `in:state` included, although FSSA's
-statewide figure for the month is complete; a user who drops `fns_partial` rows drops it too.
+In the panel: persons, households and benefit dollars for all 92 counties and the state,
+47 months, January 2023 to November 2026, from STATS Indiana (decided 2026-12-24).
+Until then they came from the county PDFs, which covered every county in 16 of 34 months.
 
-Indiana county values often come from a later report's prior-month or year-ago column,
-flagged `from_prior_month_column` / `from_year_ago_column`; every overlapping copy agrees.
-`parse in` reads the whole archive.
+- **Against FNA.** The county sum is within 0.5 percent of FNA's in all 45 months FNA has
+  published (to September 2026): persons 0.9958 to 0.9996, households 0.9963 to 1.0000 and
+  exact in 32 of them. July 2025: persons 577,054 (FNA 577,352), households 275,966 (FNA
+  275,966), dollars $112,866,837 (FNA $112,236,049).
+- **Dollars** run about 0.5 percent above FNA's (median 1.0056). April 2023 is 2.153 times
+  FNA's and carries `fns_benefits_diverge`: FSSA's $112.2M is in line with the months on
+  either side, and FNA's $52.1M is not. March 2024 (1.263) is the same in kind.
+- **The two publications agree.** The FSSA reports on file print 5,805 of the panel's
+  figures (1,889 county-months and 46 statewide months, three measures each), and every one
+  is equal. `parse in` checks them all on each run and refuses if one differs, listing every
+  cell with both figures and saying what to do. It refuses, where a printed line would do for
+  a person at the keyboard, because the parse also runs unattended, and a difference means
+  that a month was revised or that one source is wrong. What a person has settled goes in
+  `parse/in_.py`: a cell in `SETTLED`, or a month restated whole in `SETTLED_MONTHS`.
+- **Two county months of dollars stand out,** kept as printed and unflagged. Sullivan
+  County's April 2023 is $504,266, 52 percent above March's $331,556, and May is $321,712;
+  its persons rose 4 percent (1,933 to 2,002). Vigo County's July 2023 is $4,043,648, 58
+  percent above June's $2,557,011, and August is $2,575,425; its persons rose 6 percent
+  (13,615 to 14,455). FNA's county file has Vigo's July 2023 at $4,042,119, so that one is
+  in the state's own report to FNA. FNA's file has no April, and no source read explains
+  either month.
+- **Applications** come from the PDFs alone, and STATS Indiana has none. They are complete
+  for 16 of the 34 months from November 2023 to August 2026. The other 18 carry
+  `partial_month` on the applications rows only, with null `not_reported` rows for the
+  counties no report covers.
+- **One source id.** Both publications are `in`. The interim file, the unit ids (`in:18097`),
+  the page's addresses and the freshness check are all keyed by it, so a second id would
+  make a second Indiana. The archived files tell themselves apart by name:
+  `stats-indiana-fssa_<YYYY-MM>.html.gz` and `*.pdf`.
+- **August to November 2026.** Persons rose between August and September 2026 in Lake (7.9
+  percent), Porter (9.2) and LaPorte (8.6) Counties and fell back in October. Storms on
+  August 11 brought a federal disaster declaration (DR-4933) that names all three, and FSSA
+  had a waiver for mass replacement of benefits (in.gov's August 2026 disaster page, read
+  2026-12-24). No source read says that this raised the count of persons, so no flag is set.
+  No county PDF is on file for a month after August 2026, so nothing outside STATS Indiana
+  checks the county figures for September to November 2026. Its state row is checked: it
+  equals FSSA's statewide report for September and October, and November has no report yet.
+
+## STATS Indiana
+
+- *Page:* `https://www.stats.indiana.edu/fssa_m/index.html`, "FSSA Monthly Reports",
+  published by the Indiana Business Research Center at Indiana University from FSSA's data. About the data:
+  `https://www.stats.indiana.edu/about/fssa_m.asp`, which gives the range as October 2002
+  forward and says that "All data were collected at the end of the reporting month" and that
+  "Data may differ slightly from published reports due to rounding." It sends the reader to
+  the MMRs for definitions.
+- *Request:* one POST to `https://www.stats.indiana.edu/fssa_m/simple_fssa_m.asp` returns
+  every county and item for a month as an HTML table (about 530 KB; 30 KB gzipped). The
+  fields are `geotype=a`, `geo=S18;CL___`, `year=2026`, `month=11`, `datacode=All` and
+  `geo_label=All Counties`. No cookie, script or login is needed. All months share that
+  address, so the log gives each one a fragment (`#year=2026&month=11`), which is not sent.
+- *Table:* Area, Description, Data. An area is "Indiana" or a county as Census spells it
+  ("St. Joseph County"). The three items read are "Total food stamps issued" (`$87,173,270`
+  for Indiana in November 2026), "Number of households receiving food stamps" (214,816) and
+  "Number of food stamp recipients" (427,806). The county sums equal the Indiana row in
+  every month from January 2023.
+- *A printed average not to use:* "Food Stamps - average per household" is wrong for Marion
+  County in all 47 months (November 2026 prints $1,732.31, where $18,634,174 over 43,317
+  households is $430.18). The parser reads no average.
+- *Unpublished months:* a page that says "There is no data available for the selected
+  month", with status 200. The fetch accepts it only after the newest published month.
+- *Terms:* `https://www.stats.indiana.edu/about.asp`, read 2026-12-24: "The data on STATS
+  Indiana may be reproduced without permission. When citing data found on STATS, please
+  reference "STATS Indiana, using data from [source agency of data set] ."" The page credits
+  it in those words. `robots.txt`, read the same day, does not disallow `/fssa_m/`.
+- *Timing:* the site's What's New page
+  (`https://www.stats.indiana.edu/data_calendar/whats_new.asp`) dates the releases of
+  December 2025 to September 2026 at 11 to 22 days after the month ended. Its newest entry
+  of any kind was October 20, 2026, so it does not date October's or November's. November's
+  was on file 24 days after the month ended.
+- *Fetch:* `snap-panel fetch in` asks for the last 19 months and any earlier month not on
+  file, a second apart. An FSSA report prints the same month a year earlier, and April 2026's
+  statewide report was found six months after its month, so a run has to reach 18 months
+  back to refresh every month a new report can print; 19 leaves one to spare. `--all-months`
+  asks for every month since January 2023, which is how an older revision would be found;
+  `--stats-only` leaves the PDFs out. The page prints the time it was produced, so its table
+  is compared, and a month is stored only when a figure or label in it changed.
+- *Before January 2023,* not in the panel. The series reaches back to October 2002, with
+  faults that would each need a decision: October 2021 is August 2021 printed again, in every
+  county and all three measures; April 2014 is missing; and in October 2019 and March to
+  September 2020 persons and households run 4 to 51 percent above FNA's (July 2020 the
+  highest). In the other 31 months from October 2019 to December 2022 they are within
+  1.3 percent, October 2021 among them. No MMR on file prints a month before 2023, so
+  nothing on file checks those months but FNA.
+
+Sections 1 to 7 and the notes after them describe FSSA's PDFs.
 
 ## 1. Index and file URLs
 
@@ -106,11 +191,13 @@ counts. Pages 2-5 are TANF. Charts on pages 5 and 8 leak axis labels into the te
   URLs returned the original bytes (208,373 bytes for Shelby July 2025).
 - The statewide report has no ZIP table. SNAP households and recipients by ZIP are printed only in each county report (page 7).
 - **Suppression:** none found, and none would show in the caseload. No report mentions
-  withheld counts, and the 92 counties sum to the statewide report in all 16 complete
-  months. The smallest figures are Ohio County's 130 households, 272 persons and 10
-  applications. Checked 2026-12-24 by searching the text of every archived file for
-  wording about withheld counts, and by the smallest figures printed.
-- **Which copy is read.** A month's own report comes first (*Pipeline notes*, below). If
+  withheld counts, and the 92 counties sum to STATS Indiana's own Indiana row in every month
+  from January 2023. The smallest figures are Ohio County's 123 households and 251 persons
+  (November 2026) and 10 applications (September 2024). Checked 2026-12-24 by searching the text of every archived PDF for
+  wording about withheld counts, and by the smallest figures printed in either publication.
+- **Which copy is read.** For persons, households and dollars, the newest archived copy of
+  STATS Indiana's table for the month; `parse in` prints any month whose copies differ. For
+  applications, a month's own report comes first (*Pipeline notes*, below). If
   FSSA reissued a month's report with other figures, `parse in` would keep the copy
   archived first and print each cell that differs. No two archived reports differ in a
   cell so far.
@@ -158,6 +245,10 @@ has the identical layout with "July 2025 June 2025 July 2024".
 `<timestamp>_<file>`.
 
 ## Pipeline notes (2026-10-07)
+
+Since 2026-12-24 the panel takes only applications from these reports; what follows on
+persons, households and dollars describes the panel before that, and the comparison of
+columns and the table of county-months still hold for applications.
 
 `snap-panel parse in` reads every distinct PDF in the archive (640 of 645 files;
 five are byte-identical copies under other names), not one fetch date, because
@@ -268,6 +359,7 @@ Open questions:
   other 16 are partial, including February 2024 and 2025, which the 2% test
   used to pass with three counties missing.
   Rechecked 2026-12-04: 16 months are complete and 18 partial, of the 34 from November 2023 to August 2026.
+  Since 2026-12-24 this holds for applications only. The other three measures are complete in every month and are compared with FNA in every month it has published.
 - The two averages, the TANF pages, HIP 2.0 members on SNAP and "HIP Members
   SNAP ABAWDs" (page 9) and the IMPACT employment and training counts (page 10)
   are not parsed. The ABAWD count covers only HIP members, so it is not a

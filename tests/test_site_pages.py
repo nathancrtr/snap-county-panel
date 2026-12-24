@@ -353,7 +353,7 @@ def test_an_incomplete_month_says_how_many_rows_or_reports_it_has():
     counties = {"one": "county", "many": "counties"}
     assert pages.partial_phrase("xx", {}, counties, 2, 2, 3) == "2 of 3 counties have a count this month"
     assert pages.partial_phrase("xx", {}, counties, 0, 0, 3) == "No county has a count this month"
-    # Indiana's: the county reports for the month itself, not counts read from later reports.
+    # Indiana's until December 2026: the county reports for the month itself, not counts read from later reports.
     indiana = {"partial": {"some": "{n} of {total} county reports for this month {are} on file",
                            "none": "No county report for this month is on file", "count": "own"}}
     assert pages.partial_phrase("in", indiana, counties, 3, 0, 92) == "No county report for this month is on file"
@@ -3240,12 +3240,11 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
         for measure, bm in page["by_measure"].items():
             said = [n for r in bm["months"] for n in r["notes"] if not n.startswith(read)] + [bm["months_note"] or ""]
             assert not [n for n in said if re.search(r"\(1 of \d", n) or ("Computed" in n and " of " in n)], (st, measure)
-    # North Carolina marks each of the nine months a county's sheet names the month before, and
-    # Indiana says a month was read from a later report beside the file it was read from.
+    # North Carolina marks each of the nine months a county's sheet names the month before.
+    # Indiana's applications, partial in most months, put no note in its persons' table.
     mislabeled = words.flag_phrase("reportmonth_mismatch")
     assert sum(1 for r in states["nc"]["by_measure"]["persons"]["months"] if any(n.startswith(mislabeled) for n in r["notes"])) == 9
-    december = next(r for r in states["in"]["by_measure"]["persons"]["months"] if r["month"] == "2025-12")
-    assert december["notes"] == ["Read from a later report's prior-month column (1 of 92 counties)", "No county report for this month is on file"]
+    assert not [n for r in states["in"]["by_measure"]["persons"]["months"] for n in r["notes"] if "report" in n or n.startswith("No ")]
     # Ohio's rebuilt Defiance and Paulding row and Connecticut's Unknown row: each kept for the
     # table's download.
     oh = next(r for r in states["oh"]["by_measure"]["persons"]["months"] if r["month"] == "2026-09")
@@ -3374,8 +3373,8 @@ def test_a_states_page_says_whether_its_unexplained_month_is_a_jump_or_a_dip(rea
 
 @real
 def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_not_print(real_site):
-    # Vermont's 25 months and Indiana's missing county reports cite no file: no archived file holds
-    # them, whether or not the source published them. Kansas's eight months cite the reports that stop short.
+    # Vermont's 25 months cite no file: no archived file holds them, whether or not the source
+    # published them. Kansas's eight months cite the reports that stop short.
     vt, ks = real_site["states/vt.json"], real_site["states/ks.json"]
     no_file = "No file in the archive has Vermont's counts by county for this month"
     vt_months = {r["month"]: r for r in vt["page"]["by_measure"]["persons"]["months"]}
@@ -3394,9 +3393,8 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     hi_chart = real_site["states/hi.json"]["page"]["by_measure"]["persons"]["chart"]
     assert hi_chart["note"].startswith("Hawaii's line is not drawn in the three months with no published count.")
     assert hi_chart["note_since_2023"].startswith("Hawaii's line is not drawn in the month with no published count.")
-    # Indiana's statewide report is archived in every month; what is missing is county reports.
-    in_note = real_site["states/in.json"]["page"]["by_measure"]["persons"]["chart"]["note"]
-    assert in_note.startswith("Indiana's line is not drawn in 18 months. Of these, eight have no archived county report and in ten not every county has a count.")
+    # Indiana's applications are missing in many months, and its line of persons is drawn in all.
+    assert real_site["states/in.json"]["page"]["by_measure"]["persons"]["chart"]["note"] is None
     # A row's page and its file say the same.
     chittenden = real_site["units/vt/50007.json"]
     bm = chittenden["page"]["by_measure"]["persons"]
@@ -3407,13 +3405,12 @@ def test_a_month_no_archived_file_holds_is_said_apart_from_one_the_source_did_no
     assert {r["month"]: r["change_reason"] for r in chittenden["paths"]["persons"]}["2025-10"] == reason
     assert real_site["units/ks/20101.json"]["page"]["by_measure"]["persons"]["month_notes"]["2021-04"] == ["No count published"]
     indiana = [d["page"]["by_measure"]["persons"]["month_notes"] for rel, d in real_site.items() if rel.startswith("units/in/")]
-    said = [n for notes in indiana for ns in notes.values() for n in ns]
-    assert any(n.startswith("No file in the archive has ") for n in said) and "No count published" not in said
+    assert len(indiana) == 92 and {n for notes in indiana for ns in notes.values() for n in ns} == {"Government shutdown month"}
     # The home page says how many months of the span have a state count where some have none.
     home = {r["name"]: (r["held"], r["held_count"]) for r in real_site["national.json"]["home"]["table"]["rows"]}
     assert home["Vermont"] == ("April 2023 to October 2026", "18 of 43 months")
     assert home["Kansas"][1] == "78 of 86 months" and home["Hawaii"][1] == "81 of 84 months"
-    assert home["Indiana"] == ("November 2023 to August 2026", "every county in 16 of 34")
+    assert home["Indiana"][0].startswith("January 2023 to ") and home["Indiana"][1] is None
     assert home["Ohio"][1] is None and home["Texas"][1] is None
     # Every unit's name fits the gap note.
     assert max(len(d["page"]["title"].split()) for rel, d in real_site.items() if rel.startswith("units/")) <= pages.GAP_NAME_WORDS
@@ -3634,7 +3631,7 @@ def test_the_states_of_one_file_say_so_once_and_the_headings_count_their_tables(
 @real
 def test_every_count_the_pages_print_names_the_archived_file_it_was_read_from(real_site):
     # A state's count names its rows' files, FNA's count FNA's zip; a month with no count of the
-    # state's (Indiana's placeholders among them) names none.
+    # state's (Vermont's placeholders among them) names none.
     for rel, d in real_site.items():
         if not rel.startswith("states/"):
             continue
@@ -3817,7 +3814,7 @@ def test_a_month_with_a_copy_and_an_absent_row_is_no_copy_month():
 
 @real
 def test_every_phrase_the_real_month_tables_print_has_a_glossary_entry(real_site):
-    # Every state, row and applications table on file, Indiana's report counts, California's
+    # Every state, row and applications table on file, California's
     # copied rows and North Carolina's month columns among them.
     assert _unglossed(real_site) == []
 

@@ -30,7 +30,7 @@ not a whole number stops it with an error. Each parser is tested against
 values a person read from an archived file (the fixture tests). As a second
 check, the double read, a language model (an AI system that reads text)
 read the county tables of the PDFs the parsers used as of 2026-12-22,
-without seeing their output. That covers fifteen of the sixteen states whose county counts are read from PDFs
+without seeing their output. That covers fifteen of the sixteen states whose county counts were read from PDFs
 (Alabama, Arizona, Hawaii, Indiana, Kansas, Louisiana, Maryland, Michigan,
 Mississippi, Missouri, New Jersey, Ohio, South Carolina, South Dakota and
 Vermont). Maine, the sixteenth, joined the panel afterward and has not been
@@ -125,8 +125,8 @@ much of a state's series one date covers depends on how the state publishes.
 - **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
   Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
   Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
-  archived. Where a state replaces a report, the panel reads the newer copy, except in
-  Indiana, whose note gives the order.
+  archived. Where a state replaces a report, the panel reads the newer copy, except for
+  Indiana's applications, whose order its note gives.
 - **Two kinds together.** California's persons, households, and benefits come from one
   workbook that is reissued whole. Its application and renewal counts come from fiscal-year
   files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
@@ -137,7 +137,7 @@ A copy recovered from the Internet Archive has the date the Internet Archive cap
 which is why some of Indiana's, South Dakota's, Texas's, Vermont's, and Virginia's dates
 are earlier than this project.
 
-Except in Indiana, a state's row is therefore the newest figure on file for that month,
+Except for Indiana's applications, a state's row is therefore the newest figure on file for that month,
 and not always the figure first published. Each state's note, under *Hazards* or its pipeline section, says
 which copy a reissued month is read from. `built_from` in the site's `manifest.json`
 gives each source's date, or the number of its dates with the first and the last.
@@ -206,8 +206,8 @@ falls a month later as well, so those two states' March 2023 dollars still
 hold allotments. Alabama's dollars fall in March 2023 and FNA's in April,
 so Alabama's March 2023 carries `fns_benefits_diverge`. Georgia's dollars
 fall in June 2022, Iowa's in April 2022 and Montana's in August 2021.
-Arizona's, Florida's, Missouri's and Tennessee's series, and Indiana's
-statewide row, start in January 2023, after FNA's figure for each had
+Arizona's, Florida's, Indiana's, Missouri's and Tennessee's series
+start in January 2023, after FNA's figure for each had
 already fallen, so they hold no allotments. Two states leave them out.
 Texas's total excludes supplemental issuance, by a footnote its workbooks
 print from May 2025, so its January and February 2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
@@ -230,7 +230,7 @@ the person. New York and Alabama match in every month since January 2023, Missou
 in 39 of 41, Colorado in 28 of 33, Maryland in 23 of 45 (36 within four
 persons), South Carolina in 18 of 21 (all 21
 within 0.1 percent), Mississippi within 0.1 percent in every month,
-and Indiana within 0.1 percent in 12 of its 16 complete months. Illinois
+and Indiana within 0.1 percent in 32 of 45. Illinois
 matches in 11 of the 15 months since July 2025; before then it ran 2 to 4
 percent above in most months. Montana's own statewide row equals FNA's
 figure in 44 of the 45 months since January 2023, while its counties sum
@@ -309,7 +309,7 @@ quirk the parser handles.
 | Georgia | 159 counties | 2019-10 to 2026-06 | none (households 0.989) | 33 of 80, on households |
 | Hawaii | 4 branches | 2019-10 to 2026-09 | 1.000 | 2 of 81 |
 | Illinois | 55 units | 2023-01 to 2026-11 | 1.000 | 21 of 45 |
-| Indiana | 92 counties | 2023-11 to 2026-08 | 0.999 | 0 of 16 |
+| Indiana | 92 counties | 2023-01 to 2026-11 | 0.999 | 0 of 45 |
 | Iowa | 100 units | 2019-10 to 2026-11 | 1.022 | 64 of 84 |
 | Kansas | 105 counties | 2019-10 to 2026-11 | 0.964 | 20 of 76 |
 | Louisiana | 65 units | 2024-07 to 2026-11 | 1.007 | 2 of 27 |
@@ -345,7 +345,7 @@ planning regions and two rows with no region, and Massachusetts's 15 are its
 the state's units divided by FNA's figure for the state, so 1.030 means the
 state's count is 3 percent above FNA's. The last column counts the months
 compared on persons, which leaves out partial months and months FNA has not
-published; Indiana's other 18 months are partial. Oregon's series starts in
+published. Oregon's series starts in
 August 2025, after the baseline, so it has no July 2025 ratio. Georgia
 publishes no count of persons, so both of its figures are of households.
 
@@ -557,15 +557,18 @@ when a row for the state's specialty offices first appears. From then on it matc
 it, it differs by up to 4 percent and the months carry
 `before_series_break`.
 
-**Indiana** publishes a monthly management report for each county at one
-address, overwritten each month, so the panel's months come from this
-project's regular fetches and from copies in the
-Internet Archive's Wayback Machine. Its county rows start in November 2023;
-the months of 2023 before that hold only the statewide row.
-Many county values come from a later report's prior-month or year-ago
-column, flagged `from_prior_month_column` or `from_year_ago_column`, and
-every overlapping copy agrees. The 16 complete
-months match FNA to within 0.5 percent; the other 18 are partial.
+**Indiana**'s persons, households and dollars are read from STATS Indiana, a
+service of Indiana University that republishes the state agency's monthly
+counts for all 92 counties. The agency's own reports, one PDF for each
+county, print the same figure in every county-month this project has on file
+(1,889), and the parser refuses if one ever differs. All 45 months compared
+with FNA match within 0.5 percent. Benefit dollars run about 0.5 percent
+above FNA's; April 2023, where FNA prints less than half the state's figure,
+carries `fns_benefits_diverge`. Applications come from the county PDFs,
+which the state overwrites each month, so they start in November 2023 and
+18 of their 34 months are `partial_month`. Many are read from a later
+report's prior-month or year-ago column, flagged `from_prior_month_column`
+or `from_year_ago_column`.
 
 **Iowa** publishes one table on the state's data hub and replaces the whole
 of it each month, so each fetch that finds a change archives the whole series
