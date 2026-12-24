@@ -38,7 +38,7 @@ uv run snap-panel fetch ks && uv run snap-panel parse ks   # Kansas: the DCF Rep
 uv run snap-panel fetch ga && uv run snap-panel parse ga   # Georgia: the DHS Power BI report's whole county table (households and dollars, no persons), stored only when it changed; no page (`site data` skips it by name)
 uv run snap-panel import hi && uv run snap-panel parse hi   # Hawaii: the SNAP page, both BESSD media listings and the SNAP participation summaries they list from SFY 2020 (PDF, xls, xlsx), saved by hand into data/import/hi/; names the listed summaries not yet archived; parse reads every archived edition, the newest copy of each month
 uv run snap-panel parse in    # Indiana: STATS Indiana's months, checked against every archived PDF, and applications from the PDFs; `fetch in` runs weekly
-uv run snap-panel fetch in [--all-months] [--stats-only] [--wayback]  # Indiana: STATS Indiana's last twelve months and any not on file (--all-months from January 2023), each stored only when its table changed, then the county and statewide MMR PDFs (+ Wayback captures)
+uv run snap-panel fetch in [--all-months] [--stats-only] [--wayback]  # Indiana: STATS Indiana's last 18 months and any not on file (--all-months from January 2023), each stored only when its table changed, then the county and statewide MMR PDFs (+ Wayback captures)
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)

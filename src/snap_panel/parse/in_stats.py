@@ -18,7 +18,8 @@ What is refused (`ParseError`): a heading for another month than the one asked
 for; a table whose header or row markup has changed; an area that is not
 "Indiana" or one of the 92 counties as Census spells them; an area's item absent
 or printed twice; a value that is not a whole number, comma-grouped, with a "$"
-on dollars alone; counties that do not sum to the "Indiana" row; a month missing
+on dollars alone; a zero, since no county has a month with no one on the program;
+counties that do not sum to the "Indiana" row; a month missing
 between January 2023 and the newest one; and a month in which every county
 prints another month's figure for a measure, which this source has done once
 (October 2021 is August 2021 again).
@@ -109,6 +110,8 @@ def read_month(page: Page, county_codes_path: Path | None = None) -> dict[tuple[
         value = printed_int(printed, dollars=dollars)
         if value is None or dollars != printed.startswith("$"):
             raise ParseError(f"{page.where}: {area}, {item!r}: {printed!r} is not a whole number" + (" of dollars" if dollars else ""))
+        if value == 0:
+            raise ParseError(f"{page.where}: {area} prints {printed!r} for {item!r}, which no county's month can be; it stands for a figure not reported")
         out[area, measure] = value
     if absent := sorted((a, i) for a in areas for i, m in ITEMS.items() if (a, m) not in out):
         raise ParseError(f"{page.where}: {len(absent)} figures missing, the first {absent[0][1]!r} for {absent[0][0]}")
@@ -117,6 +120,12 @@ def read_month(page: Page, county_codes_path: Path | None = None) -> dict[tuple[
         if total != printed:
             raise ParseError(f"{page.where}: the counties' {measure} sum to {total}, and the {STATE_AREA} row prints {printed}")
     return out
+
+
+def cells_that_differ(copies: list[Page]) -> int:
+    """How many of the figures read here are not printed alike by every archived copy of one month."""
+    printed = [{(area, item): value for area, item, value in read_table(p.data, p.month, p.where) or () if item in ITEMS} for p in copies]
+    return sum(len({t.get(cell) for t in printed}) > 1 for cell in set().union(*printed))
 
 
 def months_between(first: str, last: str) -> list[str]:

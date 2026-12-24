@@ -40,7 +40,13 @@ from snap_panel.paths import RAW_DIR
 FORM_URL = "https://www.stats.indiana.edu/fssa_m/simple_fssa_m.asp"
 # The form's own fields for "All Counties" and every item.
 FORM = {"geotype": "a", "geo": "S18;CL___", "datacode": "All", "geo_label": "All Counties"}
-RECENT = 12
+# A county report prints its own month, the month before and the same month a year earlier, and
+# `parse in` refuses a report that differs from the page on file, so a run asks again for every
+# month a report found that week can print. The slowest so far, July 2026's statewide report, was
+# found in December, five months on; one more is room. The oldest month such a report prints is
+# YEAR_AGO + REPORT_DELAY months before the month of the run.
+YEAR_AGO, REPORT_DELAY = 12, 6
+RECENT = YEAR_AGO + REPORT_DELAY
 _MONTH_URL = re.compile(re.escape(FORM_URL) + r"#year=(\d{4})&month=(\d{2})")
 GZIP_NOTE = "gzip of the page as served (archive.gzip_bytes); sha256 and bytes describe the .gz"
 
@@ -50,10 +56,18 @@ def month_url(month: str) -> str:
     return f"{FORM_URL}#year={month[:4]}&month={month[5:]}"
 
 
+def archived_copies(log: list[FetchRecord]) -> dict[str, list[FetchRecord]]:
+    """month -> every archived page of it, oldest first."""
+    out: dict[str, list[FetchRecord]] = {}
+    for r in log:
+        if r.source_id == SOURCE_ID and r.path and (m := _MONTH_URL.fullmatch(r.url)):
+            out.setdefault("-".join(m.groups()), []).append(r)
+    return out
+
+
 def newest_pages(log: list[FetchRecord]) -> dict[str, FetchRecord]:
     """month -> the newest archived page of it."""
-    # In log order, so a later copy replaces an earlier one.
-    return {"-".join(m.groups()): r for r in log if r.source_id == SOURCE_ID and r.path and (m := _MONTH_URL.fullmatch(r.url))}
+    return {month: recs[-1] for month, recs in archived_copies(log).items()}
 
 
 def fetch_stats(

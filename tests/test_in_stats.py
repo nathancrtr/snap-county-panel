@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -13,6 +14,8 @@ import httpx
 import polars as pl
 import pytest
 
+from snap_panel.commands import in_ as command
+from snap_panel.crosswalk.in_ import in_counties
 from snap_panel.fetch import in_ as fetch_reports
 from snap_panel.fetch import in_stats as fetching
 from snap_panel.fetch.archive import read_log
@@ -94,6 +97,9 @@ def test_the_rows_cover_every_county_and_the_state_and_carry_no_flag():
     (rb"(<tr><td>Ohio County</td><td>Number of food stamp recipients</td><td class=\"rightAlign\">)251", rb"\g<1>N/A", "'N/A' is not a whole number"),
     (rb"(<tr><td>Ohio County</td><td>Number of food stamp recipients</td><td class=\"rightAlign\">)251", rb"\g<1>$251", "is not a whole number"),
     (rb"(<tr><td>Ohio County</td><td>Total food stamps issued</td><td class=\"rightAlign\">)\$46,029", rb"\g<1>46,029", "is not a whole number of dollars"),
+    (rb"(<tr><td>Ohio County</td><td>Number of food stamp recipients</td><td class=\"rightAlign\">)251", rb"\g<1>0",
+     "Ohio County prints '0' for 'Number of food stamp recipients'"),
+    (rb"(<tr><td>Indiana</td><td>Total food stamps issued</td><td class=\"rightAlign\">)\$87,173,270", rb"\g<1>$0", "Indiana prints '.0' for 'Total food stamps issued'"),
     (rb"(<tr><td>Ohio County</td><td>Number of food stamp recipients</td><td class=\"rightAlign\">)251", rb"\g<1>252",
      "the counties' persons sum to 427807, and the Indiana row prints 427806"),
 ])
@@ -145,28 +151,95 @@ def _ohio(month="2023-02", columns=("2023-02", "2023-01", "2022-02"), **changed)
 
 
 def test_a_report_that_agrees_is_counted(two_months):
-    assert check_against_stats([_ohio()], two_months, county_codes_path=COUNTIES) == (6, 0)
+    assert check_against_stats([_ohio()], two_months, county_codes_path=COUNTIES) == (6, 0, 0)
     # A report for a month STATS Indiana has not published is compared where it can be.
     ahead = _ohio("2023-03", ("2023-03", "2023-02", "2022-03"), benefits_usd=(1, 46030, 1), households=(1, 124, 1), persons=(1, 252, 1))
-    assert check_against_stats([ahead], two_months, county_codes_path=COUNTIES) == (3, 3)
+    assert check_against_stats([ahead], two_months, county_codes_path=COUNTIES) == (3, 0, 3)
 
 
-@pytest.mark.parametrize("measure, printed, message", [
-    ("persons", (253, 251, 7), r"Ohio County 2023-02 persons: STATS Indiana 252, MMR-Ohio-en-us\.pdf \(report month\) 253"),
-    ("households", (124, 122, 7), r"Ohio County 2023-01 households: STATS Indiana 123, MMR-Ohio-en-us\.pdf \(prior month\) 122"),
-    ("benefits_usd", (46031, 46029, 7), "1 figures printed by an FSSA report differ"),
+@pytest.mark.parametrize("measure, printed, cell, figures", [
+    ("persons", (253, 251, 7), ("in:18115", "2023-02", "persons"), r"persons: STATS Indiana 252; FSSA 253 \(MMR-Ohio-en-us\.pdf, report month\)"),
+    ("households", (124, 122, 7), ("in:18115", "2023-01", "households"), r"households: STATS Indiana 123; FSSA 122 \(MMR-Ohio-en-us\.pdf, prior month\)"),
+    ("benefits_usd", (46031, 46029, 7), ("in:18115", "2023-02", "benefits_usd"), r"benefits_usd: STATS Indiana 46030; FSSA 46031 \("),
 ])
-def test_a_report_that_differs_stops_the_parse_until_a_person_settles_it(two_months, monkeypatch, measure, printed, message):
+def test_a_report_that_differs_stops_the_parse_until_a_person_settles_the_cell(two_months, monkeypatch, measure, printed, cell, figures):
     report = _ohio(**{measure: printed})
-    with pytest.raises(ParseError, match=message):
-        check_against_stats([report], two_months, county_codes_path=COUNTIES)
-    col = next(i for i in (0, 1) if printed[i] != _ohio().values[measure][i])
-    key = ("in:18115", report.column_months[col], measure)
-    monkeypatch.setattr(reports, "SETTLED", {key: (_ohio().values[measure][col], printed[col])})
-    assert check_against_stats([report], two_months, county_codes_path=COUNTIES) == (6, 0)
-    monkeypatch.setattr(reports, "SETTLED", {key: (_ohio().values[measure][col], printed[col] + 1)})  # settled for another figure
-    with pytest.raises(ParseError, match=message):
-        check_against_stats([report], two_months, county_codes_path=COUNTIES)
+    check = lambda *more: check_against_stats([report, *more], two_months, county_codes_path=COUNTIES)  # noqa: E731
+    with pytest.raises(ParseError, match=rf"{cell[1]}: 1 cells to settle(.|\n)*Ohio County \(in:18115\) {figures}"):
+        check()
+    col = report.column_months.index(cell[1])
+    ours, theirs = _ohio().values[measure][col], printed[col]
+    monkeypatch.setattr(reports, "SETTLED", {cell: (ours, {theirs})})
+    assert check() == (6, 1, 0)
+    # The entry covers the two figures it names: not another of STATS Indiana's, and not a second old
+    # figure from another report until that is named too.
+    monkeypatch.setattr(reports, "SETTLED", {cell: (ours + 1, {theirs})})
+    with pytest.raises(ParseError, match="1 cells differ"):
+        check()
+    monkeypatch.setattr(reports, "SETTLED", {cell: (ours, {theirs})})
+    other = _ohio(**{measure: tuple(v + 5 if i == col else v for i, v in enumerate(printed))})
+    with pytest.raises(ParseError, match=rf"FSSA {theirs} \(.*FSSA {theirs + 5} \("):
+        check(other)
+    monkeypatch.setattr(reports, "SETTLED", {cell: (ours, {theirs, theirs + 5})})
+    assert check(other) == (6, 1, 0)
+
+
+def _restated(two_months, month: str, more: int) -> list[Report]:
+    """A report for each county and the state, each figure of `month` printed `more` above STATS Indiana's."""
+    held = {(r.source_unit_id, r.month, r.measure): r.value for r in two_months}
+    names = {f"in:{c.county_fips}": printed for printed, c in in_counties(COUNTIES).items()} | {"in:state": "Statewide"}
+    out = []
+    for unit, name in names.items():
+        values = {m: tuple(held.get((unit, c, m), 1) + (more if c == month else 0) for c in ("2023-02", "2023-01", "2022-02")) for m in in_stats.MEASURES}
+        out.append(Report(name, "2023-02", ("2023-02", "2023-01", "2022-02"), {**values, "applications": (1, 1, 1)}, "2026-10-24", f"sha-{unit}", f"{name}.pdf"))
+    return out
+
+
+def test_a_restated_month_is_listed_whole_and_settled_with_one_entry(two_months, monkeypatch):
+    check = lambda *rs: check_against_stats(list(rs), two_months, county_codes_path=COUNTIES)  # noqa: E731
+    month = _restated(two_months, "2023-01", 3)
+    with pytest.raises(ParseError) as refused:
+        check(*month)
+    said = str(refused.value).splitlines()
+    assert sum(" County (in:18" in line for line in said) == 92 * 3 and sum("Statewide (in:state)" in line for line in said) == 3
+    # The hosted fetch's report keeps the last twenty lines, which must say what to do.
+    tail = "\n".join(said[-4:])
+    assert tail.startswith("279 cells differ, in 2023-01.")
+    for words in ("snap-panel fetch in --all-months --stats-only", "src/snap_panel/parse/in_.py", "SETTLED_MONTHS", "docs/sources/in.md"):
+        assert words in tail
+    key = re.search(r"2023-01: 279 cells to settle; the key of all the month's differences is '(\w+)'", str(refused.value))[1]
+    monkeypatch.setattr(reports, "SETTLED_MONTHS", {"2023-01": key})
+    assert check(*month) == (558, 279, 0)
+    # It covers that month's differences as they stood, and nothing later.
+    with pytest.raises(ParseError, match="279 cells differ, in 2023-01"):
+        check(*_restated(two_months, "2023-01", 4))
+    with pytest.raises(ParseError, match="1 cells differ, in 2023-02"):
+        check(*month, _ohio(persons=(253, 254, 7)))
+    revised = [replace(r, value=r.value + 1) if (r.source_unit_id, r.month, r.measure) == ("in:18001", "2023-01", "persons") else r for r in two_months]
+    with pytest.raises(ParseError, match="279 cells differ, in 2023-01"):  # STATS Indiana's figure moved, and the reports' did not
+        check_against_stats(month, revised, county_codes_path=COUNTIES)
+
+
+def test_a_long_list_of_differences_is_cut_and_says_so(two_months):
+    both = _restated(two_months, "2023-01", 3) + _restated(two_months, "2023-02", 3)
+    with pytest.raises(ParseError) as refused:
+        check_against_stats(both, two_months, county_codes_path=COUNTIES)
+    said = str(refused.value).splitlines()
+    assert len(said) < 310 and said[-5] == "  ... 260 more lines" and said[-4].startswith("558 cells differ, in 2023-01, 2023-02.")
+
+
+def test_no_document_says_the_two_agree_once_a_difference_is_settled():
+    # The sentences that become false with the first entry of SETTLED or SETTLED_MONTHS: correct
+    # each, then this list. The refusal sends the reader here.
+    root = Path(__file__).parents[1]
+    said = {
+        "docs/site/state-notes.yaml": "They equal every count in the agency's own county and statewide reports",
+        "docs/methods.md": "print the same figure in every county-month this project has on file",
+        "docs/sources/in.md": "print 5,805 of the panel's figures (1,889 county-months and 46 statewide months, three measures each), and every one is equal",
+        "docs/snap_county_data_inventory.csv": "every persons, households and benefits figure they print equals STATS Indiana's",
+    }
+    found = [p for p, words in said.items() if words in " ".join((root / p).read_text(encoding="utf-8").split())]
+    assert found == ([] if reports.SETTLED or reports.SETTLED_MONTHS else list(said))
 
 
 def test_applications_can_be_partial_in_a_month_the_other_measures_are_compared(two_months):
@@ -177,6 +250,35 @@ def test_applications_can_be_partial_in_a_month_the_other_measures_are_compared(
     table = reconcile(to_dataframe(two_months + applications), fns, "18").table
     assert "applications" not in table["measure"].to_list() and "fns_partial" not in table["gap_flag"].to_list()
     assert table.filter(pl.col("measure") == "persons")["ratio"].to_list() == [1.0, 1.0]
+
+
+def test_the_months_whose_archived_copies_differ_are_counted_by_cell(tmp_path, monkeypatch):
+    copies = [_page(_month("2023-01"), "2023-01"), _page(_month("2023-01", 5), "2023-01")]
+    assert in_stats.cells_that_differ(copies) == 6  # Ohio County's three figures and the state's
+    assert in_stats.cells_that_differ(copies[:1]) == 0
+    # An item the panel does not read is no difference.
+    tanf = _edit(copies[0].data, rb"(<tr><td>Ohio County</td><td>Number of families receiving TANF grants</td><td class=\"rightAlign\">)[^<]*", rb"\g<1>999")
+    assert in_stats.cells_that_differ([copies[0], _page(tanf, "2023-01")]) == 0
+
+
+def test_parse_in_says_which_months_were_revised_and_what_the_check_found(monkeypatch, capsys):
+    rec = type("Rec", (), {"path": "tests/fixtures/in/index.html", "sha256": "x", "fetch_date": "2026-10-24"})
+    copies = [[_page(_month("2023-01"), "2023-01"), _page(_month("2023-01", 5), "2023-01")], [_page(_month("2023-02", 1), "2023-02")]]
+    monkeypatch.setattr("snap_panel.crosswalk.counties.latest_county_codes_path", lambda: COUNTIES)  # CI has no archive
+    monkeypatch.setattr(command, "archived_pages", lambda: copies)
+    monkeypatch.setattr(command, "archived_reports", lambda source_id: [rec])
+    monkeypatch.setattr(command, "expected_unit", lambda path: "Ohio County")
+    monkeypatch.setattr(command, "stored_date", lambda r: r.fetch_date)
+    # January's newest copy has 5 more in each of Ohio County's figures than the copy before it.
+    report = _ohio(benefits_usd=(46030, 46034, 7), households=(124, 128, 7), persons=(252, 256, 7))
+    monkeypatch.setattr(reports, "read_report", lambda data, **k: report)
+    written = []
+    monkeypatch.setattr(command, "report", lambda source_id, rows: written.extend(rows) or 0)
+    assert command.parse(None) == 0
+    err = capsys.readouterr().err
+    assert "in: months whose archived STATS Indiana copies differ (the newest is read): 2023-01 (6 cells)\n" in err
+    assert "print 6 of their figures, all the same" in err
+    assert next(r.value for r in written if r.source_unit_id == "in:18115" and r.month == "2023-01" and r.measure == "persons") == 256
 
 
 # --- the fetch ------------------------------------------------------------------------------
@@ -214,17 +316,39 @@ def test_a_run_gets_the_months_not_on_file_then_only_the_recent_ones_and_stores_
     assert first[-1].url == fetching.FORM_URL + "#year=2024&month=05"
     assert first[-1].path == "data/raw/in/2024-07-03/stats-indiana-fssa_2024-05.html.gz"
     assert read_table(gzip.decompress((raw / "in/2024-07-03/stats-indiana-fssa_2024-05.html.gz").read_bytes()), "2024-05", "x")
-    assert site.fetch(raw, dt.date(2024, 7, 3)) == [] and site.asked == months_between("2023-07", "2024-06")
+    assert site.fetch(raw, dt.date(2024, 7, 3)) == [] and site.asked == months_between("2023-01", "2024-06")
     # One month revised and one published. The older copy stays, and the newest is the one read.
     site.changed, site.newest = {"2024-02": 5}, "2024-06"
     assert [r.url[-8:] for r in site.fetch(raw, dt.date(2024, 7, 10))] == ["month=02", "month=06"]
     held = fetching.newest_pages(read_log(raw / "fetch_log.jsonl"))
     assert held["2024-02"].fetch_date == "2024-07-10" and held["2024-01"].fetch_date == "2024-07-03"
-    # A revision older than a year is found when every month is asked for.
+    # A revision older than the recent months is found when every month is asked for.
     site.changed["2023-01"] = 7
-    assert site.fetch(raw, dt.date(2024, 7, 17)) == []
-    assert [r.url[-8:] for r in site.fetch(raw, dt.date(2024, 7, 17), all_months=True)] == ["month=01"]
-    assert len(site.asked) == 18
+    assert site.fetch(raw, dt.date(2024, 8, 17)) == [] and site.asked == months_between("2023-02", "2024-07")
+    assert [r.url[-8:] for r in site.fetch(raw, dt.date(2024, 8, 17), all_months=True)] == ["month=01"]
+    assert len(site.asked) == 19
+
+
+@pytest.mark.parametrize("found, printed", [
+    # The day a run found a report, and the report's three columns, from the archive.
+    (dt.date(2026, 10, 24), ("2026-08", "2026-07", "2025-08")),  # the 92 county reports
+    (dt.date(2026, 11, 9), ("2026-09", "2026-08", "2025-09")),  # statewide, as the rest are
+    (dt.date(2026, 12, 7), ("2026-10", "2026-09", "2025-10")),
+    (dt.date(2026, 12, 7), ("2026-07", "2026-06", "2025-07")),  # the slowest so far
+    # The next to come: November's, in the December run.
+    (dt.date(2026, 12, 28), ("2026-11", "2026-10", "2025-11")),
+])
+def test_a_run_asks_again_for_every_month_a_report_found_that_day_prints(tmp_path, monkeypatch, found, printed):
+    asked = []
+    held = {m: type("Rec", (), {"path": "data/raw/x"}) for m in months_between("2023-01", "2026-11")}  # nothing is asked for only because it is missing
+    (tmp_path / "data" / "raw").mkdir(parents=True)
+    (tmp_path / "data" / "raw" / "x").touch()
+    monkeypatch.setattr(fetching, "newest_pages", lambda log: held)
+    monkeypatch.setattr(fetching, "_held_table", lambda *a: "same")
+    monkeypatch.setattr(fetching, "read_table", lambda data, month, where: asked.append(month) or "same")
+    monkeypatch.setattr(fetching, "_post", lambda client, month: httpx.Response(200))
+    assert fetching.fetch_stats(raw_dir=tmp_path / "data" / "raw", fetch_date=found, pause=0) == []
+    assert set(printed) <= set(asked) and len(asked) == 18
 
 
 def test_a_month_that_should_have_data_and_has_none_fails_the_run(tmp_path):

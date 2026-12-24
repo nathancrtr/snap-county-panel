@@ -22,10 +22,18 @@ Until then they came from the county PDFs, which covered every county in 16 of 3
   either side, and FNA's $52.1M is not. March 2024 (1.263) is the same in kind.
 - **The two publications agree.** The FSSA reports on file print 5,805 of the panel's
   figures (1,889 county-months and 46 statewide months, three measures each), and every one
-  is equal. `parse in` checks them all on each run and refuses if one differs, naming both
-  figures; a cell a person has settled goes in `SETTLED` (`parse/in_.py`). It refuses, where
-  a printed line would do for a person at the keyboard, because the parse also runs
-  unattended, and a difference means that a month was revised or that one source is wrong.
+  is equal. `parse in` checks them all on each run and refuses if one differs, listing every
+  cell with both figures and saying what to do. It refuses, where a printed line would do for
+  a person at the keyboard, because the parse also runs unattended, and a difference means
+  that a month was revised or that one source is wrong. What a person has settled goes in
+  `parse/in_.py`: a cell in `SETTLED`, or a month restated whole in `SETTLED_MONTHS`.
+- **Two county months of dollars stand out,** kept as printed and unflagged. Sullivan
+  County's April 2023 is $504,266, 52 percent above March's $331,556, and May is $321,712;
+  its persons rose 4 percent (1,933 to 2,002). Vigo County's July 2023 is $4,043,648, 58
+  percent above June's $2,557,011, and August is $2,575,425; its persons rose 6 percent
+  (13,615 to 14,455). FNA's county file has Vigo's July 2023 at $4,042,119, so that one is
+  in the state's own report to FNA. FNA's file has no April, and no source read explains
+  either month.
 - **Applications** come from the PDFs alone, and STATS Indiana has none. They are complete
   for 16 of the 34 months from November 2023 to August 2026. The other 18 carry
   `partial_month` on the applications rows only, with null `not_reported` rows for the
@@ -75,8 +83,10 @@ Until then they came from the county PDFs, which covered every county in 16 of 3
   December 2025 to September 2026 at 11 to 22 days after the month ended. Its newest entry
   of any kind was October 20, 2026, so it does not date October's or November's. November's
   was on file 24 days after the month ended.
-- *Fetch:* `snap-panel fetch in` asks for the last twelve months and any earlier month not
-  on file, a second apart. `--all-months` asks for every month since January 2023, which is
+- *Fetch:* `snap-panel fetch in` asks for the last 18 months and any earlier month not on
+  file, a second apart. An FSSA report prints the same month a year earlier, and July 2026's
+  statewide report was found five months after its month, so a run has to reach 17 months
+  back to refresh every month a new report can print; 18 leaves one to spare. `--all-months` asks for every month since January 2023, which is
   how a revision older than a year would be found; `--stats-only` leaves the PDFs out. The
   page prints the time it was produced, so its table is compared, and a month is stored only
   when a figure or label in it changed.

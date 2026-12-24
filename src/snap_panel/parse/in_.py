@@ -30,8 +30,9 @@ a report prints, in any of its three columns, must equal STATS Indiana's figure
 for that unit and month, or the parse is refused. Both print the same agency's
 counts, and they agreed in every cell when the source was adopted, so a difference
 means that FSSA revised a month or that one of the two is wrong, and a person has
-to look before either figure is published. A cell a person has settled goes in
-SETTLED with both printed values; STATS Indiana's is the one the panel keeps. A
+to look before either figure is published. What a person has settled goes in SETTLED,
+cell by cell, or in SETTLED_MONTHS, for a month restated whole; STATS Indiana's figure
+is the one the panel keeps, and a figure the entry does not cover is refused again. A
 report for a month STATS Indiana has not published yet is not compared.
 
 Applications. One (unit, month) can be printed by up to three reports.
@@ -66,6 +67,7 @@ they cannot disagree about a file.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 from collections import defaultdict
@@ -102,9 +104,16 @@ ROWS = (
 )
 MEASURES = tuple(m for _, _, m in ROWS if m)
 APPLICATIONS = "applications"  # the measure the panel takes from the reports
-# Cells a report and STATS Indiana print differently, each looked at by a person:
-# (unit id, month, measure) -> (STATS Indiana's figure, the report's). None so far.
-SETTLED: dict[tuple[str, str, str], tuple[int, int]] = {}
+Cell = tuple[str, str, str]  # (unit id, month, measure)
+# Differences between the reports and STATS Indiana that a person has looked at, where STATS
+# Indiana's figure is the one to publish. None so far.
+# One cell -> (STATS Indiana's figure, every other figure the reports print):
+#     ("in:18145", "2025-07", "persons"): (2900, {2890, 2895})
+SETTLED: dict[Cell, tuple[int, set[int]]] = {}
+# A month FSSA restated, which can be 279 cells -> the key the refusal prints for its differences
+# (`differences_key`), which covers those differences and no later one.
+SETTLED_MONTHS: dict[str, str] = {}
+MAX_LINES = 300  # of the refusal's list: room for one whole month
 COLUMNS = ("report month", "prior month", "year ago")
 COLUMN_FLAGS = ((), ("from_prior_month_column",), ("from_year_ago_column",))
 PARTIAL_FLAG = "partial_month"  # validate/reconcile.py reads it
@@ -264,18 +273,22 @@ def _unit_of(r: Report, counties: dict) -> tuple[str, str | None, str]:
     return f"{SOURCE_ID}:{c.county_fips}", c.county_fips, c.name
 
 
-def check_against_stats(reports: list[Report], stats: list[StateRow], *, county_codes_path: Path | None = None) -> tuple[int, int]:
-    """(cells compared, printings not compared because STATS Indiana has not published the month).
+def check_against_stats(reports: list[Report], stats: list[StateRow], *, county_codes_path: Path | None = None) -> tuple[int, int, int]:
+    """(cells compared, cells that differ and are settled, printings not compared because STATS
+    Indiana has not published the month).
 
     Refuses the parse when a report prints another figure than STATS Indiana for a unit, month and
-    measure, in any of its columns, unless SETTLED names the cell with both figures."""
+    measure, in any of its columns, unless SETTLED names the cell or SETTLED_MONTHS the month."""
     counties = in_counties(county_codes_path)
     held = {(r.source_unit_id, r.month, r.measure): r.value for r in stats}
     last = max(r.month for r in stats)
-    compared: set[tuple[str, str, str]] = set()
-    ahead, differ = 0, []
+    compared: set[Cell] = set()
+    names: dict[str, str] = {}
+    ahead = 0
+    # month -> cell -> figure the reports print -> where it is printed
+    differ: dict[str, dict[Cell, dict[int, list[str]]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for r in reports:
-        unit, _, name = _unit_of(r, counties)
+        unit, _, names[unit] = _unit_of(r, counties)
         for col, month in enumerate(r.column_months):
             for measure in STATS_MEASURES:
                 if month < FIRST_MONTH:
@@ -283,17 +296,44 @@ def check_against_stats(reports: list[Report], stats: list[StateRow], *, county_
                 if month > last:
                     ahead += 1
                     continue
-                key, printed = (unit, month, measure), r.values[measure][col]
-                compared.add(key)
-                if printed != held[key] and SETTLED.get(key) != (held[key], printed):
-                    differ.append(f"{name} {month} {measure}: STATS Indiana {held[key]}, {r.where} ({COLUMNS[col]}) {printed}")
-    if differ:
-        raise ParseError(
-            f"{len(differ)} figures printed by an FSSA report differ from STATS Indiana's: " + "; ".join(differ[:5])
-            + (" ..." if len(differ) > 5 else "") + ". Open both. If FSSA revised the month, `snap-panel fetch in --all-months` "
-            "gets STATS Indiana's newest figures; name a cell that still differs in SETTLED, parse/in_.py, and in docs/sources/in.md."
-        )
-    return len(compared), ahead
+                cell, printed = (unit, month, measure), r.values[measure][col]
+                compared.add(cell)
+                if printed != held[cell]:
+                    differ[month][cell][printed].append(f"{r.where.rsplit('/', 1)[-1]}, {COLUMNS[col]}")
+
+    unsettled: dict[str, list[Cell]] = {}
+    for month, cells in sorted(differ.items()):
+        if SETTLED_MONTHS.get(month) == differences_key(held, cells):
+            continue
+        if left := [c for c in sorted(cells) if c not in SETTLED or SETTLED[c][0] != held[c] or set(cells[c]) - set(SETTLED[c][1])]:
+            unsettled[month] = left
+    if unsettled:
+        lines = []
+        for month, left in unsettled.items():
+            lines.append(f"{month}: {len(left)} cells to settle; the key of all the month's differences is {differences_key(held, differ[month])!r}")
+            for c in left:
+                printed = "; ".join(f"FSSA {v} ({where[0]}" + (f", and {len(where) - 1} more" if len(where) > 1 else "") + ")"
+                                    for v, where in sorted(differ[month][c].items()))
+                lines.append(f"  {names[c[0]]} ({c[0]}) {c[2]}: STATS Indiana {held[c]}; {printed}")
+        n = sum(map(len, unsettled.values()))
+        if len(lines) > MAX_LINES:
+            lines = lines[:MAX_LINES] + [f"  ... {len(lines) - MAX_LINES} more lines"]
+        raise ParseError("\n".join([
+            "figures printed by an FSSA report differ from STATS Indiana's:", *lines,
+            f"{n} cells differ, in {', '.join(unsettled)}. Open a report and STATS Indiana's page for a month before settling it.",
+            "1. Run `snap-panel fetch in --all-months --stats-only`, in case STATS Indiana has the newer figures by now, and `snap-panel parse in` again.",
+            "2. If they still differ and STATS Indiana's figure is the one to publish, say so in src/snap_panel/parse/in_.py: a cell in SETTLED, "
+            "with STATS Indiana's figure and every figure the reports print, or a whole month in SETTLED_MONTHS, with its key above.",
+            "3. Say why in docs/sources/in.md, and correct the sentences that say the two agree (tests/test_in_stats.py lists them).",
+        ]))
+    return len(compared), sum(map(len, differ.values())), ahead
+
+
+def differences_key(held: dict[Cell, int], cells: dict[Cell, dict[int, list[str]]]) -> str:
+    """A short hash of a month's differences: each cell with STATS Indiana's figure and the reports'.
+    It changes when either prints another figure, so a settled month does not cover a new difference."""
+    text = "\n".join(f"{' '.join(c)} {held[c]} {sorted(cells[c])}" for c in sorted(cells))
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
 def select_rows(reports: list[Report], *, county_codes_path: Path | None = None) -> tuple[list[StateRow], list[Disagreement]]:
