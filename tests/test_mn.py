@@ -144,6 +144,8 @@ def test_unit_list_and_header_are_checked():
         parse_workbook(_edited(Y2026, {("March", "D3"): "2025"}), year=2026, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
     with pytest.raises(ParseError, match="non-integer count"):
         parse_workbook(_edited(Y2026, {("March", "C5"): 759.5}), year=2026, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+    with pytest.raises(ParseError, match="negative count"):
+        parse_workbook(_edited(Y2026, {("March", "C5"): -759}), year=2026, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
 
 
 def test_file_name_gives_the_year_and_the_import_url():

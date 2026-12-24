@@ -2946,13 +2946,18 @@ real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="da
 @pytest.fixture(scope="module")
 def site_as_of():
     """The real build of one state as if its newest month were an earlier one: the figures a source printed
-    for that month stay what they are when it publishes the next, so a sentence can be held to them word for word."""
+    for that month stay what they are when it publishes the next, so a sentence can be held to them word for word.
+    The state's note goes in without the statements the build checks against named months, since a later
+    edit of one may name a month this series does not reach."""
     inp = commands.load_inputs()
+    dated = {"ratio_check", "short", "series_check", "panels", "panel_short", "event_words", "fna_county", "break", "break_notes",
+             "copied_rows", "partial"}
 
     def build(st: str, month: str) -> dict:
         panel = inp.panel.filter((pl.col("source_id") != st) | (pl.col("month") <= month))
         table = inp.reconciliation[st].filter(pl.col("month") <= month)
-        return build_site(replace(inp, panel=panel, reconciliation={**inp.reconciliation, st: table}), [st])
+        notes = {**inp.notes, st: {k: v for k, v in inp.notes[st].items() if k not in dated}}
+        return build_site(replace(inp, panel=panel, reconciliation={**inp.reconciliation, st: table}, notes=notes), [st])
 
     return build
 
