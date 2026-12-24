@@ -3,8 +3,9 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from snap_panel import cli
 from snap_panel.panel import MEASURE_BREAKS, SCHEMA, SERIES_BREAKS, build_panel
-from snap_panel.parse import al, ca_cf296, il, me_workbook, or_, tn
+from snap_panel.parse import al, ca_cf296, il, me_workbook, mo, or_, tn
 from snap_panel.paths import PANEL_DIR
 from snap_panel.validate.reconcile import reconcile, statewide_measures
 
@@ -106,6 +107,26 @@ def test_build_panel_puts_the_statewide_comparison_on_the_statewide_row(tmp_path
     assert rec["gap_flag"].to_list() == ["fns_benefits_diverge"] and rec["state_sum"].to_list() == [88]
 
 
+def test_the_build_command_takes_the_state_tables_on_file_and_says_how_each_compares(tmp_path: Path, monkeypatch, capsys):
+    # A table by a name that is no state source (FNA's county file) stays out of the panel, and so does a state not parsed.
+    interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
+    interim.mkdir()
+    monkeypatch.setattr(cli, "INTERIM_DIR", interim)
+    monkeypatch.setattr(cli, "PANEL_DIR", panel_dir)
+    fns, ny = _fns({("2025-08", "persons"): 1000}), _state({"a": {("2025-08", "persons"): 1030}})
+    fns.write_parquet(interim / "fns_state_monthly.parquet")
+    ny.write_parquet(interim / "ny.parquet")
+    ny.write_parquet(interim / "fns_county_biannual.parquet")
+    assert cli.main(["build"]) == 0
+    assert sorted(p.name for p in panel_dir.iterdir()) == ["panel.parquet", "reconciliation_ny.parquet"]
+    panel = pl.read_parquet(panel_dir / "panel.parquet")
+    assert {r["source_unit_id"]: (r["source_id"], r["value"], r["flags"]) for r in panel.iter_rows(named=True)} == {
+        "fns:36": ("fns_state_monthly", 1000, []), "a": ("ny", 1030, ["fns_gap"])}
+    out = capsys.readouterr().out
+    assert "panel: 2 rows, sources ['fns_state_monthly', 'ny'] -> " in out
+    assert "worst 2025-08 persons: state 1030 vs FNA 1000 (ratio 1.0300)" in out
+
+
 def test_build_panel_schema_and_flags(tmp_path: Path):
     interim, panel_dir = tmp_path / "interim", tmp_path / "panel"
     interim.mkdir()
@@ -182,7 +203,8 @@ def test_series_breaks_table_agrees_with_the_parsers():
     assert SERIES_BREAKS == {"al": al.AESAP_SHIFT_FROM, "il": il.SPECIALTY_FROM}
     assert MEASURE_BREAKS == {"ca": {m: ca_cf296.BREAK_MONTH for m in ca_cf296.BREAK_MEASURES},
                               "me": {m: me_workbook.FIRST_MONTH for m in me_workbook.BREAK_MEASURES},
-                              "tn": {m: tn.BREAK_MONTH for m in tn.BREAK_MEASURES}}
+                              "tn": {m: tn.BREAK_MONTH for m in tn.BREAK_MEASURES},
+                              "mo": {mo.BREAK_MEASURE: mo.BREAK_MONTH}}
     assert not SERIES_BREAKS.keys() & MEASURE_BREAKS.keys()
     # Oregon starts after the baseline, which is no break. Louisiana's change of agency and Texas's
     # change of source are none either; test_la.py and test_tx.py check that no row of their

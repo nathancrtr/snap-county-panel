@@ -1,6 +1,9 @@
+import io
+
+import openpyxl
 import pytest
 
-from snap_panel.parse.ca_common import COPY_MIN_CELLS, check_copied_rows
+from snap_panel.parse.ca_common import COPY_MIN_CELLS, check_copied_rows, sheet_rows
 from snap_panel.parse.common import ParseError
 
 
@@ -38,3 +41,13 @@ def test_one_cell_apart_is_not_a_copy_and_a_named_copy_passes():
     check_copied_rows("s", _rows(row, row), named={("02", "2025-07")})
     with pytest.raises(ParseError, match="Alameda"):
         check_copied_rows("s", {**_rows(row, row), ("03", "2025-07"): ("Amador", tuple(row))}, named={("02", "2025-07")})
+
+
+def test_a_workbook_without_a_sheet_the_parse_reads_is_refused():
+    wb = openpyxl.Workbook()
+    wb.active.title = "Data_External"
+    buf = io.BytesIO()
+    wb.save(buf)
+    assert list(sheet_rows(buf.getvalue(), ["Data_External"])) == ["Data_External"]
+    with pytest.raises(ParseError, match=r"no sheet \['Release Summary'\]; sheets are \['Data_External'\]"):
+        sheet_rows(buf.getvalue(), ["Data_External", "Release Summary"])

@@ -3,7 +3,7 @@ and closures*): the rules on small made-up cells, then the real panel's
 Louisiana, California and North Carolina blocks against figures read off the
 sources."""
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -63,6 +63,16 @@ def test_a_source_defect_is_a_gap_and_an_event_month_is_drawn():
     rows = _by_period(build_panel(SPEC, "xx", cells, AXIS))
     assert not rows["2025-07"]["drawn"] and rows["2025-07"]["flags"] == ["source_defect"]
     assert rows["2025-08"]["drawn"] and rows["2025-08"]["flags"] == ["redets_extended_storm"]
+
+
+def test_a_month_with_no_value_for_any_line_is_not_drawn():
+    # September has a row for each line and no figure in either, and no flag says why. August has one of the two.
+    panel = build_panel(SPEC, "xx", _cells({"2025-07": {"a": (30,), "b": (70,)}, "2025-08": {"a": (None,), "b": (65,)}, "2025-09": {"a": (None,), "b": (None,)}}), AXIS)
+    rows = _by_period(panel)
+    assert {p: r["drawn"] for p, r in rows.items()} == {"2025-07": True, "2025-08": True, "2025-09": False}
+    # The chart starts at the first month drawn, so a series that opens with such a month starts after it.
+    late = build_panel(SPEC, "xx", _cells({"2025-09": {"a": (None,), "b": (None,)}, "2025-10": {"a": (30,), "b": (70,)}}), AXIS)
+    assert late["axis_start"] == "2025-10"
 
 
 def test_a_defect_in_one_line_leaves_the_others_drawn():
@@ -193,6 +203,25 @@ def test_weeks_are_kept_by_their_last_day_and_counts_are_whole():
     bad = table.with_columns(pl.lit(90.5).alias("value"))
     with pytest.raises(MechanismError, match="not a whole count"):
         mechanism._cells_from_table(bad, "xx", spec, ["t", "u"])
+
+
+@pytest.mark.parametrize("end, last_day", [("2025-12", date(2025, 12, 31)), ("2025-02", date(2025, 2, 28)), ("2024-02", date(2024, 2, 29))])
+def test_a_week_belongs_to_the_axis_when_it_starts_by_the_last_day_of_its_last_month(end, last_day):
+    spec = PanelSpec(id="xx_w", source="xx_table", kind="lines", unit="count", period="week", month_meaning="report", series=("t",), table=())
+    starts = [last_day - timedelta(days=1), last_day, last_day + timedelta(days=1)]
+    ends = {d.isoformat(): (d + timedelta(days=6)).isoformat() for d in starts}
+    panel = build_panel(spec, "xx", _cells({p: {"t": (5,)} for p in ends}), {"start": end, "end": end}, ends=ends)
+    assert [r["period"] for r in panel["rows"]] == [d.isoformat() for d in starts[:2]]
+
+
+def test_a_panel_with_no_statewide_rows_is_refused(monkeypatch):
+    # Every row of a panel's measures belongs to a county: the state's own row, which the panel draws, is gone.
+    monkeypatch.setitem(mechanism.PANELS, "xx", (SPEC,))
+    row = {"source_id": "xx", "month": "2025-07", "value": 1.0, "flags": [], "raw_sha256": "h1", "vintage": "2026-10-01"}
+    panel = pl.DataFrame([{**row, "source_unit_id": u, "measure": m} for u in ("xx:01", "xx:state") for m in ("a", "b")], schema_overrides={"flags": pl.List(pl.Utf8)})
+    assert [b["id"] for b in mechanism.build_mechanism("xx", panel, {}, AXIS)] == ["xx_test"]
+    with pytest.raises(MechanismError, match=r"\[xx\] xx_test: no statewide rows for \['a', 'b'\]"):
+        mechanism.build_mechanism("xx", panel.filter(pl.col("source_unit_id") != "xx:state"), {}, AXIS)
 
 
 def test_a_note_for_a_panel_the_state_lacks_is_refused():

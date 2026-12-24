@@ -176,6 +176,8 @@ Decisions (2026-12-03, 2026-12-04 for the copied dollars, and 2026-12-08 for the
   - Issuance: median ratio 0.980 over the 78 months compared (December 2021 and April 2024, the two copies, are null), range 0.789 to 1.315. The high of 1.315 is September 2023, where FNA's figure is low; September 2022 is at 1.28 and October 2022 at 1.25 for the same reason. Nine months are below 0.95 (*In brief*). Since January 2025 the ratio is 0.968 to 1.007.
   - There are no persons to compare with FNA.
 - **Definitions are undocumented.** The report never says what "Households Receiving SNAP" counts or what "Issuance" includes. The OFI deck calls the household count "SNAP families".
+- **Suppression:** none found, and none can be ruled out. Neither the page nor the report's archived definition mentions withheld counts, and no county's households are blank in any month the model holds. The smallest is 154 households (Taliaferro, June 2023), so a floor below that would not show. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse ga` reads the newest capture for every month, so a month DHS restates carries the restated figures.
 
 ## 7. Download check
 

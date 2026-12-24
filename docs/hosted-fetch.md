@@ -9,6 +9,9 @@ The hosted job fetches 30: those six, the seven approved to join them, FNA's sta
 sixteen that are otherwise fetched by hand. Each was fetched on a runner in the shadow run of
 2026-12-21. North Carolina and Montana join when a shadow run has fetched them. Tennessee and
 South Carolina, which refuse a runner's address, and the five hand imports stay with a person.
+Indiana's fetch has gained a second site since that run: `fetch in` also asks STATS Indiana
+(`www.stats.indiana.edu`, from 2026-12-24), whose address has not been tried from a runner. If it
+refuses, the run still stores Indiana's PDFs and reports `fetch in` as failed.
 
 ## What a run does
 

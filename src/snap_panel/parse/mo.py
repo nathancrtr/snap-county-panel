@@ -118,6 +118,11 @@ TABLES = (
 PERSONS_CATEGORIES = ("persons_children", "persons_disabled", "persons_age_18_59", "persons_age_60plus")
 NOT_EMITTED = ("persons_table10",)  # Table 10's TOTAL PERSONS, checked against Table 9's persons
 ADULTS = "persons_adults"  # persons less persons_children; not printed
+# Applications expedited fall by more than a third in November 2024, in most counties at once, stay down, and
+# no report says why: a new series (decided 2026-12-24; docs/sources/mo.md, *In brief*). panel.MEASURE_BREAKS
+# puts the period flag on the months before.
+BREAK_MEASURE, BREAK_MONTH = "applications_expedited", "2024-11"
+TABLE_OF = {m: t.number for t in TABLES for m, _ in t.columns if m} | {ADULTS: 9}
 TABLE7_ROWS = {"HOUSEHOLDS RECEIVING": ("households", COUNT), "PERSONS RECEIVING": ("persons", COUNT), "TOTAL BENEFITS ISSUED": ("benefits_usd", LOOSE_DOLLARS)}
 
 
@@ -261,6 +266,31 @@ def parse_pages(
     if expected_month is not None and month != expected_month:
         raise ParseError(f"{where}: report is for {month} but was archived as {expected_month}")
 
+    t7 = _table7(pages[7], month, where)
+    state = values[STATE_ROW_NAME]
+    for measure, v in t7.items():
+        # Issuance is allowed a dollar a unit, as for the county sum: the two tables differ by
+        # a dollar or two in some months (November 2023 $1, September 2023 $2). A wrong column is
+        # tens of thousands of dollars away.
+        if abs(state[measure] - v) > (len(values) - 1 if measure == "benefits_usd" else 0):
+            raise ParseError(f"{where}: STATEWIDE {measure} {state[measure]} disagrees with Table 7's {month} column {v}")
+    return assemble(values, month=month, sources=dict.fromkeys((t.number for t in TABLES), (vintage, raw_sha256)), county_codes_path=county_codes_path, where=where)
+
+
+def assemble(
+    values: dict[str, dict[str, int | None]],
+    *,
+    month: str,
+    sources: dict[int, tuple[str, str]],
+    county_codes_path: Path | None = None,
+    where: str = "mo",
+    derived: frozenset[str] = frozenset(),
+) -> list[StateRow]:
+    """One month's rows from its three tables, whichever source printed them.
+
+    values: printed unit name -> measure -> value, None only for an expedited column not yet published.
+    sources: table number -> (vintage, sha256) of the file it was read from.
+    derived: units whose Processed the dashboard leaves blank (parse/mo_dashboard.py)."""
     lookup = county_lookup(county_codes_path)
     units: dict[str, tuple[str, str | None]] = {}  # printed name -> (unit id, county fips)
     for name in values:
@@ -289,16 +319,7 @@ def parse_pages(
             raise ParseError(f"{where}: {name!r} Table 10 categories do not sum to its TOTAL PERSONS {v['persons_table10']}")
         if v["persons_table10"] != v["persons"]:
             split_persons.add(name)
-        v[ADULTS] = v["persons"] - v["persons_children"]
-
-    t7 = _table7(pages[7], month, where)
-    state = values[STATE_ROW_NAME]
-    for measure, v in t7.items():
-        # Issuance is allowed a dollar a unit, as for the county sum: the two tables differ by
-        # a dollar or two in some months (November 2023 $1, September 2023 $2). A wrong column is
-        # tens of thousands of dollars away.
-        if abs(state[measure] - v) > (len(values) - 1 if measure == "benefits_usd" else 0):
-            raise ParseError(f"{where}: STATEWIDE {measure} {state[measure]} disagrees with Table 7's {month} column {v}")
+    values = {name: v | {ADULTS: v["persons"] - v["persons_children"]} for name, v in values.items()}
 
     others = [v for name, v in values.items() if name != STATE_ROW_NAME]
     rows: list[StateRow] = []
@@ -310,14 +331,20 @@ def parse_pages(
             flags: list[str] = []
             if unit == STATE_UNIT_ID:
                 flags.append("state_total")
+            if value is None:
+                flags.append("not_reported")
+            elif unit == STATE_UNIT_ID:
                 total = sum(o[measure] for o in others)
                 slack = len(others) if measure == "benefits_usd" else 0
                 if abs(total - value) > slack:
                     flags.append("component_mismatch")
             if name in split_persons and measure in (*PERSONS_CATEGORIES, ADULTS) and "component_mismatch" not in flags:
                 flags.append("component_mismatch")
-            if measure == ADULTS:
+            if measure == ADULTS or (measure == "applications_processed" and name in derived):
                 flags.append("derived")
+            if (measure, month) == (BREAK_MEASURE, BREAK_MONTH):
+                flags.append("series_break")
+            table = TABLE_OF[measure]
             rows.append(
                 StateRow(
                     state_fips=STATE_FIPS,
@@ -329,8 +356,8 @@ def parse_pages(
                     value=value,
                     flags=tuple(flags),
                     source_id=SOURCE_ID,
-                    vintage=vintage,
-                    raw_sha256=raw_sha256,
+                    vintage=sources[table][0],
+                    raw_sha256=sources[table][1],
                 )
             )
     return rows

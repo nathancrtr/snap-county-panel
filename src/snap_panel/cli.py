@@ -51,7 +51,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     from snap_panel.panel import build_panel
 
     present = {k: v for k, v in state_sources().items() if (INTERIM_DIR / f"{k}.parquet").exists()}
-    panel, recs = build_panel(present)
+    panel, recs = build_panel(present, interim_dir=INTERIM_DIR, panel_dir=PANEL_DIR)
     print(f"panel: {panel.height} rows, sources {sorted(panel['source_id'].unique())} -> {PANEL_DIR / 'panel.parquet'}")
     for sid, rec in recs.items():
         print(f"[{sid}] {rec.summary()}")

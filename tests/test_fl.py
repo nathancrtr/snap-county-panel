@@ -7,7 +7,6 @@ import httpx
 import openpyxl
 import pytest
 
-from snap_panel import cli
 from snap_panel.fetch.fl import INDEX_URL, discover_caseload, fetch_fl
 from snap_panel.fetch.wayback import RefusedBytes
 from snap_panel.parse.common import ParseError, check_unique
@@ -257,9 +256,9 @@ def test_fetch_refuses_html_served_as_200(tmp_path):
     assert [p.name for p in (raw / "fl" / "2026-10-07").iterdir()] == ["index.html"]
 
 
-@pytest.mark.parametrize("cmd", ["fetch", "parse"])
-def test_cli_has_fl(cmd):
-    with pytest.raises(SystemExit) as e:
-        cli.main([cmd, "fl", "--help"])
-    assert e.value.code == 0
-    assert cli.state_sources()["fl"] == "12"
+def test_a_lookup_that_names_a_county_twice_or_skips_a_code_is_refused():
+    # Lookup row 14 is code 13, Miami-Dade.
+    with pytest.raises(ParseError, match=r"names a county twice: \['12011', '12011'\]"):
+        _parse(_edited({("Lookup", "E14"): "Broward"}))
+    with pytest.raises(ParseError, match="FL county codes should be 1-67"):
+        _parse(_edited({("Lookup", "D14"): 68}))

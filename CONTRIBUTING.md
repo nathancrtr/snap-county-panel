@@ -55,7 +55,7 @@ uv run pytest -n 4   # on four processes; from committed fixtures, with no netwo
 A state goes from the inventory to the panel in this order. Each step is
 its own check, and the existing states are the examples to copy; Missouri
 (`mo`) is a plain one, Indiana (`in`, whose modules are named `in_.py`
-because `in` is a Python keyword) one with partial months.
+because `in` is a Python keyword) one read from two publications.
 
 1. **The inventory row.** Add or correct the state's row in
    `docs/snap_county_data_inventory.csv`. Its `source_id` (the state's
@@ -106,6 +106,9 @@ because `in` is a Python keyword) one with partial months.
    asserts values a person read from the file by eye, not values the parser
    produced. Pick the file with the most hazards. Some older sidecars
    predate the URL and the reason; a new one gives all five.
+   `tests/test_parse_commands.py` finds the folder and runs your `parse`
+   command on it; if the fixtures do not parse together as one archive, say
+   there, in `PREPARE`, which it should use.
 8. **The build.** Add the state to the loop in `docs/BUILD.md` (a test
    checks the list), run `snap-panel build`, and read the reconciliation
    against FNA. Record how the state compares in its note, under *In

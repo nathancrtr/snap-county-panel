@@ -98,6 +98,10 @@ into `reads.parquet`, with the newest result of a page sent more than once. A re
 each source read, on source, file hash, month, measure and a normalized unit
 name (`unit_norm`, one function applied to both sides). It writes
 `diff.parquet` and `summary.md` and prints the summary.
+Rerun today, it would leave Indiana's persons, households and dollars out of the comparison:
+since 2026-12-24 the panel reads them from STATS Indiana, so their rows no longer cite the PDFs,
+and only Indiana's applications do. The committed evidence, and the figures for Indiana below,
+are from before that change. A rerun would be part of issue #42.
 
 **adjudicate** sends Opus 5.5 each `disagree` cell, on the page Haiku read it
 from, and each `parser_only` cell, on every page where Haiku read the same

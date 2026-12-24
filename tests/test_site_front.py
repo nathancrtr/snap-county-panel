@@ -180,6 +180,14 @@ def test_the_drawn_pages_code_link_without_a_build_commit_is_the_repository():
     assert f'const REPOSITORY = "{cff["repository-code"]}";' in (ROOT / "site" / "app.js").read_text(encoding="utf-8")
 
 
+def test_the_months_the_dataset_covers_need_a_state_with_counts():
+    # Wyoming, which has FNA's count alone, gives no months; Alabama and New York do.
+    states = NATIONAL["home"]["states"]
+    assert front.coverage(NATIONAL) == "2002-01/2026-09"
+    with pytest.raises(front.FrontPageError, match="names no state with months held"):
+        front.coverage({"home": {"states": [s for s in states if s["source_id"] is None]}})
+
+
 def test_the_dataset_record_comes_from_citation_cff():
     _, ld, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
     assert ld["@type"] == "Dataset" and ld["name"] == CFF["title"]
@@ -373,6 +381,14 @@ NOTES = {
 
 def _head(page):
     return page.split("</head>", 1)[0]
+
+
+def test_a_states_notes_quote_its_disclaimer_under_the_sentence_that_introduces_it():
+    n = {**OH_NOTES, "parts": [*OH_NOTES["parts"], {"key": "disclaimer", "heading": "The state's disclaimer"}],
+         "disclaimer": {"says": "The state asks for this.", "text": "NO WARRANTY & no other."}}
+    page = front.notes_state_main(NOTES, n)
+    assert "<h2>The state&#x27;s disclaimer</h2><p>The state asks for this.</p><blockquote>NO WARRANTY &amp; no other.</blockquote>" in page
+    assert "<blockquote>" not in front.notes_state_main(NOTES, OH_NOTES)
 
 
 def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_checked():

@@ -426,11 +426,7 @@ def test_the_command_imports_and_names_what_is_missing(tmp_path, monkeypatch, ca
     assert "0 saved search listings" in err and "nothing was archived" in err and (drop / "stray.pdf").exists()
 
 
-def test_cli_has_import_and_parse_and_no_fetch():
-    for argv in (["parse", "mi", "--help"], ["import", "mi", "--help"]):
-        with pytest.raises(SystemExit) as e:
-            cli.main(argv)
-        assert e.value.code == 0
+def test_cli_has_no_fetch():
     with pytest.raises(SystemExit) as e:
         cli.main(["fetch", "mi"])
     assert e.value.code == 2

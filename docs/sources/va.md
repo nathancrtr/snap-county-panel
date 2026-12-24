@@ -253,6 +253,12 @@ months. The layout is the same in every workbook from January 2023 to July
 - **Multi FIPS rows** must not be added to the localities (§3).
 - **Salem** has no row and is inside Roanoke County (§3).
 - **Richmond County** is printed under its county seat's name (§3).
+- **Suppression:** none found, and none would show. No workbook mentions withheld
+  counts, the parser stops on a blank or marked cell, and the localities sum to the
+  statewide row for persons and households in every month. The smallest locality is
+  Highland County, with 85 households and 148 persons. Checked 2026-12-24 by searching
+  the text of every archived file for wording about withheld counts, and by the smallest
+  figures printed.
 
 ## 7. Download check
 

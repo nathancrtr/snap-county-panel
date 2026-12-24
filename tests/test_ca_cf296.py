@@ -531,6 +531,13 @@ def test_documented_cell_disagreeing_with_labels_refuses(rolling_sheets):
         _parse(data, release)
 
 
+def test_item_label_in_two_places_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    data[2][CELL1 + 60] = "2.b. Applications denied"  # over another item's cells, fifty columns from its own
+    with pytest.raises(ParseError, match="'2.b. Applications denied' appears at columns .*, not contiguously"):
+        _parse(data, release)
+
+
 def test_two_total_columns_refuse(rolling_sheets):
     data, release = rolling_sheets
     data[4][CELL1 + 98] = "TOTAL (C)"  # Item 7 now has two
@@ -566,6 +573,13 @@ def test_release_summary_unknown_comment_or_county_refuses(rolling_sheets):
         _parse(data, release)
     release[4][2] = "Partial"
     with pytest.raises(ParseError, match="neither 'All reporting' nor"):
+        _parse(data, release)
+
+
+def test_release_summary_listing_a_month_twice_refuses(rolling_sheets):
+    data, release = rolling_sheets
+    release.append(list(release[4]))  # July 2025 again
+    with pytest.raises(ParseError, match="2025-07 listed twice"):
         _parse(data, release)
 
 

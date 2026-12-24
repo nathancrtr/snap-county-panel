@@ -170,6 +170,18 @@ found as a column.
   de-identification guidelines", and the page warns "County data may be missing for some
   variables or months due to data validation concerns, please see the Updates tab". Treat
   `*` and blank as null with a `suppressed` flag.
+- **The threshold is 11.** The CF 256, CF 296 and CF 18 pages each say: "Cells that could
+  identify an individual with a value of less than 11 have been replaced with a “*”" (every
+  archived copy, 2026-10-04 to 2026-12-22). The files apply it unevenly. The CF 256, and the
+  CF 296 for FY 2020-21, 2021-22 and 2023-24, print zeros and no county figure from 1 to 10.
+  The CF 296 for FY 2022-23, for FY 2024-25 and from July 2025 prints those figures, and so
+  does the CF 18. In the years that apply it some Statewide cells are starred too, and in the
+  CF 296 many of those are far above 11 (the unstarred counties alone sum to more than 100),
+  so a `*` does not always mean a value under 11.
+- **At the threshold** (checked 2026-12-24): each CF 296 value of 11 or 12 in the panel was
+  compared with its own column of the workbook, and every one equals the printed cell. Every
+  value the panel marks `suppressed` in those columns is a `*` there, so no star was read as
+  a number.
 - Revisions: the dashboard `Updates` sheet logs each refresh. A month's first posting
   is labeled "Final" for February 2022 to December 2023 and April 2024 (for example
   "Final CF Persons data (August 2022)" posted 2022-10-26) and "Preliminary" for January
@@ -191,6 +203,9 @@ found as a column.
 - Fetch: both hosts returned 200 to the project agent and the browser agent; no block.
 - Some county-month rows may be absent rather than starred; the parser should count rows
   per month (expect 59).
+- **Which copy is read.** `parse ca` reads the newest archived copy of each workbook, so
+  a month that a re-release restates carries the re-released figures. A fiscal-year file
+  that has not been released again is read from the copy first archived.
 
 ## 7. Retrieval and structure check
 
@@ -552,7 +567,7 @@ FY 2024-25 file's last items are `9A`, `9B` and
 - **Suppression is uneven.** CF 296 July 2025 has 576 `*` cells, all in the state-person
   Cells 88, 89, 93 and 94. CF 18 FY 2025-26 and FY 2024-25 have
   none, even though the page says values under 11 are starred; small counts such as 3 and
-  7 are printed.
+  7 are printed. Section 6 lists which years apply the rule.
 - **Overwrites and revisions.** Each file is re-released whole: CF 296 July 2025 onward,
   every month released 2026-08-24; CF 18 FY 2025-26 on 2026-09-23. The CF 296 FY 2024-25 file was re-released on 2025-12-08 and
   last modified 2026-06-24. The pages say "County revisions for current and prior years

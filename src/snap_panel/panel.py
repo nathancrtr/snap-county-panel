@@ -63,6 +63,8 @@ MEASURE_BREAKS = {
     "ca": dict.fromkeys(("applications_expedited", "applications_expedited_not_entitled", "recertifications_ineligible", "recertifications_overdue"), "2025-07"),
     "me": {"households": "2024-06"},
     "tn": dict.fromkeys(("persons", "households"), "2025-03"),
+    # Its expedited applications step down statewide and no report says why (docs/sources/mo.md, *In brief*).
+    "mo": {"applications_expedited": "2024-11"},
 }
 
 
