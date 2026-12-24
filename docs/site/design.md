@@ -163,7 +163,8 @@ the people it is for do not open GitHub issues. The page makes no promise about 
   different statewide total, its page and its notes say so.
 - **A change** is from July 2025 or from twelve months earlier, and names both its months. It is not given
   when either month is missing, incomplete or a one-month event, or when the count shifted between them.
-  That holds at the shutdown month's anniversary too. `site/pages.py` has the full rule.
+  That holds at the shutdown month's anniversary too. `site/pages.py` has the full rule. A jump or dip that
+  one county alone carries is that county's event and not its state's.
 - **July 2025 is fixed.** It is the month a federal law tightened SNAP's work requirement, and the redesigned
   pages say so. A reader cannot choose another.
 - **The comparison with FNA** is one computed sentence about the latest month both have, and one

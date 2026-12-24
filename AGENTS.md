@@ -393,8 +393,9 @@ and closures.
   monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
   of them for the row that names no county. Its persons differ between the two by
   0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
-  Tennessee's persons and households break in March 2025: both fall 7.4 percent, in all 95
-  counties, while benefit dollars do not move, and the report gives no reason. Its dollars
+  Tennessee's persons and households break in March 2025: the state's counts of both fall 7.4
+  percent, with a fall in each of the 95 counties (3.2 to 11.6 percent on persons, 4.5 to 9.5 on
+  households), while benefit dollars do not move, and the report gives no reason. Its dollars
   do not break (decided 2026-12-24; `docs/sources/tn.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a

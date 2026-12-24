@@ -27,6 +27,10 @@ table, the Census population, the fetch log, and the hand-written files beside t
   whose latest segment does not start at July 2025.
 - **A state's flags stay with the state.** The panel stamps `fns_gap` and `fns_partial` on every row of a
   state's month. They are dropped from the counties' files and kept in the state's series.
+- **A state's month carries its rows' flags, with one exception.** `unexplained_spike` on one row alone, in a
+  state of several rows, stays with that row (`pages.ONE_ROWS_OWN`): the state's month is no one-month event,
+  its changes are given, and its month table keeps the row's note in `notes_csv` only. The row's own file
+  and the state's notes say it. Two rows or more make the state's month an event.
 - **Names.** Every `county_fips` has a `county_name` beside it, and every list of codes has a list of names.
   A row's name is the source's, put in title case where the source prints capitals (`words.page_name`,
   `words.DISPLAY_NAMES`). The Parquet has ids and no names.

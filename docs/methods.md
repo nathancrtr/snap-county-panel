@@ -796,13 +796,16 @@ counties' counts or dollars jump by 40 to 61 percent for that month alone.
 Their rows carry `unexplained_spike` (decided 2026-12-22). Sumner County's
 households for February 2023 are about 900 low by the state's own total
 against FNA's, and carry `doubtful_value`, as the state's do. In March 2025
-persons and households fall 7.4 percent, in all 95 counties, while benefit
+the state's persons and households each fall 7.4 percent while benefit
 dollars do not move, so dollars a person step from $191 to $207 and stay
-there. The report gives no reason. March 2025 carries `series_break` on the
+there. Every one of the 95 counties falls, by 3.2 to 11.6 percent on persons
+and 4.5 to 9.5 on households. The report gives no reason. March 2025 carries `series_break` on the
 two counts, and their months before it carry `before_series_break` (decided
-2026-12-24). From March 2025 the state's persons equal FNA's almost to the
-person (688,670 against 688,650), after running 6.3 to 8.0 percent above it
-from November 2024, the month FNA's own count of the state fell 9.1 percent.
+2026-12-24). From March to September 2025 the state's persons are within 0.01 percent
+of FNA's (688,670 against 688,650 in March), after running 6.3 to 8.0 percent
+above it from November 2024, the month FNA's own count of the state fell 9.1
+percent. They are 4.3 percent above FNA's again in October 2025, and 0.6 to
+0.8 percent below in January, March, and April 2026.
 
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged
