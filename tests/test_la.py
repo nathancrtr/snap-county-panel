@@ -470,6 +470,15 @@ def test_parish_listed_twice_rejected(words):
         parse_table("age", pages)
 
 
+def test_a_month_printed_again_after_another_rejected(words):
+    pages = copy.deepcopy(words["part_reg"])
+    with pytest.raises(ParseError, match=f"part_reg page {len(pages) + 1}: 2026-06 appears again after another month"):
+        parse_table("part_reg", pages + copy.deepcopy(pages[:1]))  # page 1 is June 2026's
+    closures = copy.deepcopy(words["closures"])
+    with pytest.raises(ParseError, match=f"closures page {len(closures) + 1}: effective month 2026-07 appears twice"):
+        parse_closures(closures + copy.deepcopy(closures[:1]))
+
+
 def test_unknown_region_heading_rejected(words):
     pages = copy.deepcopy(words["age"])
     _find(pages, 23, "Covington")["text"] = "Hammond"  # "Region 3 - Covington"
@@ -645,6 +654,26 @@ def test_closure_reason_under_wrong_category_rejected(words):
     _find(pages, 1, "Client")["text"] = "Application"
     _find(pages, 1, "Request")["text"] = "Withdrawal"
     with pytest.raises(ParseError, match="printed under 'Other Reasons Total', expected 'Sanction Reasons Total'"):
+        parse_closures(pages)
+
+
+def test_closure_reason_printed_twice_rejected(words):
+    pages = copy.deepcopy(words["closures"])
+    # Page 1, two sanction reasons that no household had: "Application Withdrawal 0 0.00%" becomes "Failure due to E&T Sanction 0 0.00%".
+    _find(pages, 1, "Application")["text"] = "Failure"
+    _find(pages, 1, "Withdrawal", nth=1)["text"] = "due to E&T Sanction"
+    with pytest.raises(ParseError, match="'Failure due to E&T Sanction' printed twice"):
+        parse_closures(pages)
+
+
+def test_closure_category_left_out_rejected(words):
+    pages = copy.deepcopy(words["closures"])
+    # The last category of page 1 and its one reason, "Other Reasons Total 540" and "Client Request 540".
+    top = _cell(pages, 1, "Client", "540")["top"]
+    gone = [w for w in pages[0] if w["top"] > top - 20 and w["text"] in {"Other", "Reasons", "Total", "540", "1.87%", "Client", "Request"}]
+    assert " ".join(w["text"] for w in gone) == "Other Reasons Total 540 1.87% Client Request 540 1.87%"
+    pages[0] = [w for w in pages[0] if w not in gone]
+    with pytest.raises(ParseError, match=r"categories \['Other Reasons Total'\] missing"):
         parse_closures(pages)
 
 

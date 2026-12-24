@@ -1,12 +1,16 @@
+import contextlib
+import dataclasses
 import datetime as dt
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from snap_panel.fetch.sd import PAGE_FILTERS, QUERY_URL, REPORT_URL, fetch_sd, keep_capture, pdf_month, query_body, query_url
 from snap_panel.fetch.wayback import Capture
+from snap_panel.parse import sd
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.sd import (
     STATE_UNIT_ID, _month_number, compare, decode_dsr, epoch_month, panel_rows, parse_dashboard_month, parse_dashboard_state, parse_pdf,
@@ -101,6 +105,53 @@ def test_pdf_refuses_a_county_census_does_not_list(tmp_path):
         parse_pdf(JULY_PDF.read_bytes(), vintage="x", raw_sha256="x", county_codes_path=codes)
 
 
+def test_pdf_refuses_counties_that_do_not_sum_to_the_state(monkeypatch):
+    # Beadle prints 2,309 persons, 1,128 adults, and 1,181 children; State Totals 74,956, 41,404, and 33,552.
+    printed = sd.read_pdf(JULY_PDF.read_bytes(), label="sd PDF")
+    beadle, state = (1096, 2310, 1128, 1182, 418407), (37543, 74957, 41404, 33553, 14864904)
+
+    def parse(**changed):
+        cells = {**printed.cells, **{k.replace("_", " "): v for k, v in changed.items()}}
+        monkeypatch.setattr(sd, "read_pdf", lambda data, *, label: dataclasses.replace(printed, cells=cells))
+        return parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+    assert _one(parse(Beadle=beadle, State_Totals=state), BEADLE, "persons").value == 2310  # one more child in both rows
+    for changed in ({"Beadle": beadle}, {"State_Totals": state}):
+        with pytest.raises(ParseError, match=r"counties sum to \(37543, 7495[67], .*State Totals is"):
+            parse(**changed)
+
+
+def test_pdf_with_a_blank_dollar_cell_refuses_counties_above_the_state(monkeypatch):
+    # October 2025 prints no dollars for Sully, so the other counties must sum to less than the State Totals row.
+    printed = sd.read_pdf(OCTOBER_PDF.read_bytes(), label="sd PDF")
+    *counts, usd = printed.cells["Beadle"]
+    short = printed.cells["State Totals"][4] - sum(v[4] or 0 for k, v in printed.cells.items() if k != "State Totals")
+    assert short > 0
+    monkeypatch.setattr(sd, "read_pdf", lambda data, *, label: dataclasses.replace(printed, cells={**printed.cells, "Beadle": (*counts, usd + short)}))
+    with pytest.raises(ParseError, match="counties sum to"):
+        parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_pdf_refuses_a_county_row_left_out_or_repeated(monkeypatch):
+    class Page:
+        def __init__(self, text):
+            self.extract_text = lambda: text
+
+    with sd.pdfplumber.open(JULY_PDF) as pdf:
+        texts = [p.extract_text() for p in pdf.pages]
+    (beadle,) = [line for line in texts[0].splitlines(True) if line.startswith("Beadle ")]
+
+    def parse(first_page):
+        monkeypatch.setattr(sd.pdfplumber, "open", lambda f: contextlib.nullcontext(SimpleNamespace(pages=[Page(first_page), *map(Page, texts[1:])])))
+        return parse_pdf(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+    assert _one(parse(texts[0]), BEADLE, "persons").value == 2309
+    with pytest.raises(ParseError, match=r"counties missing: \['Beadle'\]"):
+        parse(texts[0].replace(beadle, ""))
+    with pytest.raises(ParseError, match="Beadle: appears twice"):
+        parse(texts[0].replace(beadle, beadle * 2))
+
+
 def test_month_names_full_and_shortened():
     assert [_month_number(w, "t") for w in ("July", "Sept", "Aug", "Mar", "May", "Jun")] == [7, 9, 8, 3, 5, 6]
     for word in ("Ju", "Ma", "Julyy"):
@@ -131,6 +182,31 @@ def test_dashboard_refuses_unknown_county():
     data = JULY_QUERY.read_bytes().replace(b'"Oglala Lakota"', b'"Shannon"')
     with pytest.raises(ParseError, match="'Shannon' is not a South Dakota county"):
         parse_dashboard_month(data, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def _dashboard(edit, monkeypatch, state=None):
+    """July's county response parsed after `edit` has changed its decoded rows."""
+    decode = sd.decode_dsr
+    with monkeypatch.context() as m:
+        m.setattr(sd, "decode_dsr", lambda doc, label: edit(decode(doc, label)))
+        return parse_dashboard_month(JULY_QUERY.read_bytes(), vintage="x", raw_sha256="x", state=state, county_codes_path=COUNTIES)
+
+
+def test_dashboard_refuses_a_county_left_out_or_repeated_and_a_negative_count(monkeypatch):
+    assert _one(_dashboard(lambda rows: rows, monkeypatch), BEADLE, "households").value == 1093
+    with pytest.raises(ParseError, match=r"2025-07: counties missing: \['Beadle'\]"):
+        _dashboard(lambda rows: [r for r in rows if r["county"] != "Beadle"], monkeypatch)
+    with pytest.raises(ParseError, match="2025-07: Beadle appears twice"):
+        _dashboard(lambda rows: rows + [r for r in rows if r["county"] == "Beadle"], monkeypatch)
+    with pytest.raises(ParseError, match="Beadle households: not a whole non-negative number: -1093"):
+        _dashboard(lambda rows: [{**r, "households": -r["households"]} if r["county"] == "Beadle" else r for r in rows], monkeypatch)
+
+
+def test_dashboard_refuses_a_statewide_month_given_twice(monkeypatch, state_totals):
+    decode = sd.decode_dsr
+    monkeypatch.setattr(sd, "decode_dsr", lambda doc, label: decode(doc, label) + decode(doc, label)[-1:])
+    with pytest.raises(ParseError, match=f"{max(state_totals)} twice"):
+        parse_dashboard_state(STATE_QUERY.read_bytes())
 
 
 def test_dashboard_flags_counties_not_summing_to_state(state_totals):

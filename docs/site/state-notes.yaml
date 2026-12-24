@@ -362,25 +362,22 @@ il:
       check: [{upto: 0.2, from: "2025-07"}, {upto: 4.2, to: "2025-06"}, {is: 4.1, side: above, months: ["2024-09"]}]
     households: *il_short
 in:
-  checked: 2026-10-23
+  checked: 2026-12-24
   fna_county:
     about: "2025-07"
     notes:
       "in:18101": &in_moved "Indiana and FNA count the same number of households statewide but place some of them in different counties."
       "in:18125": *in_moved
   ratio_leads: true
-  source: "92 counties, from the Family and Social Services Administration's monthly management report for each county."
-  ratio: "Indiana matches FNA in the months where every county report is on file; months with counties missing are marked partial and are summed, not compared."
-  series: "Indiana's county reports are overwritten in place, so many months are read from a later report's prior-month or year-ago column."
-  ratio_words: "Indiana's count is within 0.5 percent of FNA's in the months where every county's report is on file. A month with a county's report missing has no state total and is not compared."
+  source: "92 counties, from STATS Indiana, using data from the Indiana Family and Social Services Administration."
+  ratio: "Indiana's count is within 0.5 percent of FNA's in every month."
+  series: "STATS Indiana, a service of Indiana University, republishes the agency's monthly counts for every county. They equal every count in the agency's own county and statewide reports that the archive holds."
   ratio_check:
     persons: [{upto: 0.5}]
     households: [{upto: 0.5}]
-  series_words: "Indiana's county reports are overwritten in place, so some counties' counts for some months are read from a later report's prior-month or year-ago column."
-  partial: {some: "{n} of {total} county reports for this month {are} on file", none: "No county report for this month is on file", count: own}
   short:
     persons: &in_short
-      text: "Indiana's count is within 0.5 percent of FNA's in the months where every county's report is on file."
+      text: "Indiana's count is within 0.5 percent of FNA's in every month."
       check: [{upto: 0.5}]
     households: *in_short
 ks:

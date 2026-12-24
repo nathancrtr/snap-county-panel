@@ -107,6 +107,12 @@ def test_a_figure_that_does_not_fit_is_refused(tables, kind, county, column, val
         _parse(edited)
 
 
+def test_a_statewide_month_given_twice_is_refused(tables):
+    for kind in ("monthly", "totals"):
+        with pytest.raises(ParseError, match=f"{kind} table: 2025-07 appears twice"):
+            _parse({**tables, kind: [*tables[kind], _row(tables, kind, "2025-07")]})
+
+
 def test_months_missing_or_out_of_step_are_refused(tables):
     def without(month, kinds):
         return {k: [r for r in rows if not (k in kinds and r["month"] == month)] for k, rows in tables.items()}

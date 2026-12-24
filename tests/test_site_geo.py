@@ -85,6 +85,13 @@ def test_two_member_unit_is_the_union_of_its_members():
     assert geo.dissolved == 1
 
 
+def test_a_unit_listed_twice_is_refused():
+    a, b = Unit("xx:a", "A County", "99003"), Unit("xx:b", "B County", "99001")
+    assert len(unit_features("99", COUNTIES, [a, b], {}).features) == 2
+    with pytest.raises(GeoError, match="unit xx:a listed twice"):
+        unit_features("99", COUNTIES, [a, b, a], {})
+
+
 def test_a_unit_that_is_not_a_place_goes_to_the_sidecar_list():
     units = [Unit("xx:a", "A", "99001"), Unit("xx:state", "State Total", None), Unit("xx:unassigned", "Unassigned", None)]
     geo = unit_features("99", COUNTIES, units, {})

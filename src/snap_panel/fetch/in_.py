@@ -1,4 +1,8 @@
-"""Indiana: FSSA Division of Family Resources Monthly Management Reports (MMR).
+"""Indiana: FSSA Division of Family Resources Monthly Management Reports (MMR), and with them
+the STATS Indiana tables (fetch/in_stats.py), which `fetch_in` asks for first.
+
+The panel reads applications from the reports and checks STATS Indiana's persons,
+households and dollars against them.
 
 The DFR statistics page links one PDF per county (`MMR-<County>-en-us.pdf`) and
 a statewide archive with irregular names. County files carry no month in the URL
@@ -28,7 +32,9 @@ from urllib.parse import urljoin
 import httpx
 
 from snap_panel.fetch.archive import FetchRecord, archive_page, archive_with_retries
+from snap_panel.fetch.in_stats import fetch_stats
 from snap_panel.fetch.wayback import PDF, Capture, RefusedBytes, archive_captures
+from snap_panel.parse.common import ParseError
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "in"
@@ -52,7 +58,6 @@ def sort_links(index_html: str, base: str = INDEX_URL) -> tuple[list[str], list[
     unit_from_file_name); a folder name does not. A county report is taken only
     from the county folder: a county-shaped name anywhere else would be stored
     beside the county's own file of the same name, so it is unrecognized."""
-    from snap_panel.parse.common import ParseError
     from snap_panel.parse.in_ import STATE_NAME, unit_from_file_name
 
     county, statewide, other = [], [], []
@@ -98,19 +103,31 @@ def fetch_in(
     index_url: str = INDEX_URL,
     client: httpx.Client | None = None,
     wayback: bool = False,
+    all_months: bool = False,
     pause: float = 1.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """Archive the 92 county reports, the statewide reports, and the statistics page when it changed;
+    """Archive STATS Indiana's new and changed months (`all_months`: asking for every one since January
+    2023), the 92 county reports, the statewide reports, and the statistics page when it changed;
     with `wayback`, also every Wayback capture of the county files from WAYBACK_SINCE."""
     fetch_date = fetch_date or dt.datetime.now(dt.timezone.utc).date()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=120.0)
+    problems = []
+    records = []
     try:
-        (county, statewide, unrecognized), records = archive_page(
+        # The two sites fail apart: STATS Indiana keeps its months, and in.gov overwrites its county
+        # reports, so a refusal at the first must not cost the second. The run still fails at the end.
+        try:
+            records += fetch_stats(raw_dir=raw_dir, fetch_date=fetch_date, client=client, all_months=all_months, pause=pause, log=log)
+        except (ParseError, httpx.HTTPStatusError, httpx.TransportError) as e:
+            problems.append(f"STATS Indiana: {e}")
+            log(f"{SOURCE_ID}: STATS Indiana failed: {e}")
+        (county, statewide, unrecognized), page = archive_page(
             SOURCE_ID, index_url, lambda t: sort_links(t, base=index_url), wait=pause * 10,
             raw_dir=raw_dir, fetch_date=fetch_date, filename="index.html", client=client,
         )
+        records += page
         # in.gov dropped the connection after 38 back-to-back requests (2026-10-05).
         # A report that still fails after retries is passed over so the rest are
         # archived this week; the run then raises, naming it.
@@ -129,8 +146,6 @@ def fetch_in(
         log(f"{SOURCE_ID}: {len(county)} county and {len(statewide)} statewide reports, {len(failed)} failed")
         odd_captures = []
         if wayback:
-            from snap_panel.parse.common import ParseError
-
             def keep(c: Capture) -> bool:
                 try:
                     return is_county_capture(c)
@@ -151,7 +166,6 @@ def fetch_in(
                 log(f"{SOURCE_ID}: Wayback captures skipped this run: {e}")
         # A link the rule does not know is not archived, since `parse in` would refuse it,
         # but the county reports, overwritten in place, are still archived first.
-        problems = []
         if failed:
             problems.append(f"{len(failed)} reports not archived: {failed}")
         if unrecognized:

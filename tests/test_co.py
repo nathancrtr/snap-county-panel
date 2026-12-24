@@ -8,7 +8,6 @@ import httpx
 import openpyxl
 import pytest
 
-from snap_panel import cli
 from snap_panel.fetch.archive import USER_AGENT
 from snap_panel.fetch.co import EXPORT_URL, INDEX_URL, check_xlsx, discover_workbooks, fetch_co
 from snap_panel.parse.co import parse_applications, parse_archived, parse_caseload
@@ -389,9 +388,14 @@ def test_fetch_refuses_html_served_as_200(tmp_path):
     assert [p.name for p in (raw / "co" / "2026-10-04").iterdir()] == ["index.html"]
 
 
-@pytest.mark.parametrize("cmd", ["fetch", "parse"])
-def test_cli_has_co(cmd):
-    with pytest.raises(SystemExit) as e:
-        cli.main([cmd, "co", "--help"])
-    assert e.value.code == 0
-    assert cli.state_sources()["co"] == "08"
+def test_a_county_row_repeated_or_left_out_is_refused():
+    # Row 3 of the July 2025 sheet is Alamosa, between Adams and Arapahoe.
+    with pytest.raises(ParseError, match=r"0725: county listed twice: \['ADAMS'\]"):
+        _caseload(_edited(CASE_2025, {("0725", "A3"): "ADAMS"}))
+    wb = openpyxl.load_workbook(CASE_2025)
+    assert wb["0725"]["A3"].value == "ALAMOSA"
+    wb["0725"].delete_rows(3)
+    buf = io.BytesIO()
+    wb.save(buf)
+    with pytest.raises(ParseError, match=r"0725: expected 64 counties, missing \['ALAMOSA'\]"):
+        _caseload(buf.getvalue())

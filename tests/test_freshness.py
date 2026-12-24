@@ -75,8 +75,7 @@ def test_the_most_overdue_come_first(tmp_path):
 
 
 def test_a_statewide_row_or_a_side_series_does_not_move_the_newest_month(tmp_path):
-    # Indiana's statewide reports ran to October 2026 while its county reports stopped at
-    # August; Louisiana's closures run a month ahead of its caseload.
+    # Louisiana's closures run a month ahead of its caseload.
     reg = _registry(tmp_path, ROWS)
     panel = _panel([
         ("aa", "2026-08", 10, "persons", []),

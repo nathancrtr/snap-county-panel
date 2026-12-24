@@ -51,7 +51,7 @@ fetch that found it, which is an upper bound.
 | Hawaii | 70 | Each edition is posted about 10 days after its newest month, and a new edition comes every one or two months. |
 | Iowa | 45 | Monthly; October 2026 in the table updated 2026-11-21; November on file by 22 days. |
 | Illinois | 45 | September, October and November 2026 on file by 24, 33 and 22 days. |
-| Indiana | 55 | County reports: August 2026's 92 files were replaced 2026-10-09 to 2026-10-21, 39 to 51 days after the month; no county report for April to July 2026 was posted. The statewide reports run faster (September and October 2026 on file by 36 and 34 days) and do not set the newest month. |
+| Indiana | 35 | STATS Indiana's What's New page dates its releases of December 2025 to September 2026 at 11 to 22 days after the month (January 15 to October 13, 2026). November 2026 was on file at 24 days. The rest is room for a holiday and the weekly fetch. FSSA's county PDFs, which hold applications, run later (August 2026 at 39 to 51 days) and do not set the newest month: the check watches persons and households, so it does not report a stall in the PDFs, and applications can stop without a word from it. |
 | Kansas | 35 | 1 to 22 days; months have been posted while still under way. |
 | Louisiana | 35 | The SFY files are re-saved up to 22 days after their newest month, and the closures report sometimes before that month ends (−18 to 22 days). |
 | Massachusetts | 70 | The note gives three to eight weeks; 12 to 65 days over October 2025 to September 2026. |

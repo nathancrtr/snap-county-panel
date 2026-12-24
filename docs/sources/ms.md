@@ -38,6 +38,8 @@ Columns (header verbatim, two lines): `TOTAL FS` / `COUNTY CASES INDIVIDUALS ISS
 - Nothing before December 2024 is online.
 - The run date in the header ("Run Date: 08/02/2026" for July 2026) is the 2nd of the following month; the month is in the title line ("JULY 2026"). Use the title, not the slug, for the benefit month.
 - A document could be re-uploaded under the same slug (the API's `acf.revisions` is a list); archive by content hash.
+- **Suppression:** none found, and none would show. No report mentions withheld counts, no cell is blank, and the 82 counties sum to the state row in every month. The smallest county is Issaquena, with 101 households and 174 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse ms` reads each month's report as the latest fetch found it, so a report MDHS replaced at its address would replace the earlier copy. None has changed between fetches so far (October 7 to December 23, 2026).
 
 ## 7. Download check
 
@@ -99,8 +101,9 @@ all status codes; `mdhs.ms.gov` matches the `www.` host too):
 | `mdhs.ms.gov/reports/` | 5 (`/reports/`, `annual/`, `audits/`, `legislation/`, `plans/`) | no `snap-caseload-reports/` page |
 | domain `mdhs.ms.gov`, `filter=original:.*([Ss]tatist\|[Cc]aseload\|CASELOAD\|CASE_LOAD\|FS300\|MSR).*` | 107 | none |
 
-Wayback has not captured even the 21 live files (uploaded 2026-07 to
-2026-10), so the FS300A series has never been crawled. Its absence from the
+Rechecked 2026-12-24: Wayback's index now lists 18 of the 21 live files, all
+captured 2026-08-19 (not March, April or August 2026), and none for an earlier
+month. The absence of the FS300A series from the
 2023 and 2024 upload folders, which are otherwise well captured (635 and 190
 URLs), suggests MDHS did not post it then.
 
