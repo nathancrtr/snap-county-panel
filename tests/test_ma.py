@@ -17,6 +17,7 @@ from snap_panel.commands.ma import month_of_archived, newest_per_month
 from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.ma import INDEX_URL, MissingMonths, UnreadLinks, discover_reports, fetch_ma, links, months_through, served_name
 from snap_panel.fetch.wayback import RefusedBytes
+from snap_panel.parse import ma
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.ma import BASE_HEADER, blank_below, county_lookup, parse_files, parse_workbook, read_withheld
 from snap_panel.site.dictionary import FLAGS
@@ -272,12 +273,22 @@ JULY_2025_COUNTY_SUMMARY = [
     ("NANTUCKET", "25019", 273, 510),
 ]
 JULY_2025_GRAND_TOTAL = (658265, 1072984)
+# The raw sheet's SNAP rows of the two towns the parser moves from Bristol to Norfolk, read by eye
+# (rows 1045, 1629, 1454, 1455 and 1973; CASES, CLIENTS; "-" a blank cell). Each prints COUNTY BRISTOL.
+#   FOXBOROUGH 02035  ACTIVE 958 1,595 | CLOSED 24 48
+#   WRENTHAM   02093  ACTIVE 480 744   | CLOSED 17 28
+#   WRENTHAM   02070  ACTIVE -   -
+JULY_2025_MOVED = (958 + 24 + 480 + 17, 1595 + 48 + 744 + 28)
+MOVED_SIGN = {"BRISTOL": -1, "NORFOLK": 1}
 
 
 def test_july_2025_counties_read_by_eye(july):
+    assert JULY_2025_MOVED == (1479, 2415)
     for name, fips, cases, clients in JULY_2025_COUNTY_SUMMARY:
         hh, p = _one(july, f"ma:{fips}", "households"), _one(july, f"ma:{fips}", "persons")
-        assert (hh.value, p.value) == (cases, clients), name
+        # Twelve counties are the pivot's figures. Bristol and Norfolk are the pivot's less and plus the two towns' rows.
+        sign = MOVED_SIGN.get(name, 0)
+        assert (hh.value, p.value) == (cases + sign * JULY_2025_MOVED[0], clients + sign * JULY_2025_MOVED[1]), name
         # Named as the Census file names the county, less " County", not in the report's capitals.
         assert hh.source_unit_name == p.source_unit_name == name.title() and hh.county_fips == fips and hh.state_fips == "25"
     counties = [r for r in july if r.county_fips]
@@ -286,6 +297,27 @@ def test_july_2025_counties_read_by_eye(july):
     assert len(july) == 30 and {r.measure for r in july} == {"households", "persons"}
     assert {r.month for r in july} == {"2025-07"} and {r.source_id for r in july} == {"ma"}
     check_unique(july)
+
+
+def test_foxborough_and_wrentham_are_counted_in_norfolk_not_bristol(july, january, monkeypatch):
+    # July 2025: the County Summary prints BRISTOL 71,793 and 118,786 and NORFOLK 44,296 and 69,190.
+    assert [_one(july, "ma:25005", m).value for m in ("households", "persons")] == [70314, 116371]
+    assert [_one(july, "ma:25021", m).value for m in ("households", "persons")] == [45775, 71605]
+    # The two counties' sums are the parser's and say so; the other twelve are the sums of the rows that name them.
+    assert {r.source_unit_name for r in july if "derived" in r.flags} == {"Bristol", "Norfolk"}
+    assert all(r.flags == ("omits_withheld", "derived") for r in july if r.source_unit_name in ("Bristol", "Norfolk"))
+    # January 2023's raw sheet, read by eye (rows 1037, 1615, 1453 and 1946; no row for 02070 yet):
+    #   FOXBOROUGH 02035  ACTIVE 854 1,447 | CLOSED 13 21
+    #   WRENTHAM   02093  ACTIVE 431 717   | CLOSED -  12
+    monkeypatch.setattr(ma, "MOVED_TOWNS", {})
+    printed = _rows(JAN23, "2023-01")
+    assert not [r for r in printed if "derived" in r.flags]
+    for fips, sign in (("25005", -1), ("25021", 1)):
+        assert _one(january, f"ma:{fips}", "households").value == _one(printed, f"ma:{fips}", "households").value + sign * (854 + 13 + 431)
+        assert _one(january, f"ma:{fips}", "persons").value == _one(printed, f"ma:{fips}", "persons").value + sign * (1447 + 21 + 717 + 12)
+    assert [(r.source_unit_id, r.measure, r.value) for r in january if r.source_unit_name not in ("Bristol", "Norfolk")] == [
+        (r.source_unit_id, r.measure, r.value) for r in printed if r.source_unit_name not in ("Bristol", "Norfolk")]
+    assert sum(r.value for r in january) == sum(r.value for r in printed)
 
 
 def test_july_2025_nantucket_and_dukes_from_the_raw_rows(july):
@@ -306,7 +338,8 @@ def test_july_2025_nantucket_and_dukes_from_the_raw_rows(july):
 def test_every_county_omits_withheld_rows_in_both_fixtures(july, january):
     counties = [r for r in [*july, *january] if r.county_fips]
     assert len(counties) == 56
-    assert all(r.flags == ("omits_withheld",) and r.value is not None for r in counties)
+    assert all(r.flags[0] == "omits_withheld" and r.value is not None for r in counties)
+    assert {r.flags for r in counties if r.source_unit_name not in ("Bristol", "Norfolk")} == {("omits_withheld",)}
     assert "suppressed" not in {f for r in [*july, *january] for f in r.flags}
 
 
@@ -406,6 +439,9 @@ def _base_rows() -> list[list]:
     """One ACTIVE SNAP row per county (cases 100, clients 150 and up), and a TAFDC row that must not be counted."""
     rows = [[JULY_1, "SNAP", f"TOWN {i}", "ACTIVE", f"0{1000 + i}", name, 100 + i, 150 + i, "Some TAO - DTA"] for i, name in enumerate(NAMES)]
     rows.append([JULY_1, "TAFDC", "TOWN 0", "ACTIVE", "01000", NAMES[0], 40, 90, "Some TAO - DTA"])
+    # The two towns every workbook prints under BRISTOL, which the parser counts in NORFOLK.
+    rows.append([JULY_1, "SNAP", "FOXBOROUGH", "ACTIVE", "02035", "BRISTOL", 20, 30, "Taunton TAO - DTA"])
+    rows.append([JULY_1, "SNAP", "WRENTHAM", "ACTIVE", "02093", "BRISTOL", 12, 17, "Taunton TAO - DTA"])
     return rows
 
 
@@ -486,7 +522,7 @@ def test_a_blank_count_is_left_out_and_flagged_on_its_own_measure():
     assert (out[NAMES[0], "persons"].value, out[NAMES[0], "persons"].flags) == (162, ())  # ACTIVE plus CLOSED, nothing withheld
     assert (out[NAMES[1], "households"].value, out[NAMES[1], "persons"].value) == (101, 151)
     assert out[NAMES[1], "households"].flags == out[NAMES[1], "persons"].flags == ("omits_withheld",)
-    assert out[NAMES[2], "persons"].flags == ()
+    assert out[NAMES[2], "persons"].flags == ("derived",) and out[NAMES[3], "persons"].flags == ()  # Bristol; Dukes
     assert FLAGS["omits_withheld"][0] == "series" and "suppressed" not in out[NAMES[1], "persons"].flags
     assert (out["SUPPRESSED COUNTS", "households"].value, out["SUPPRESSED COUNTS", "persons"].value) == (15, 4)
     assert out["SUPPRESSED COUNTS", "households"].flags == ()
@@ -552,7 +588,7 @@ def test_a_printed_11_is_refused_through_may_2023_and_read_from_june_2023():
 def test_a_repeated_row_is_refused():
     rows = _base_rows()
     rows.append(list(rows[3]))
-    with pytest.raises(ParseError, match=r"row 17: SNAP TOWN 3 ACTIVE 01003 repeats"):
+    with pytest.raises(ParseError, match=r"row 19: SNAP TOWN 3 ACTIVE 01003 repeats"):
         _parse(rows)
 
 
@@ -566,7 +602,7 @@ def test_a_county_with_no_snap_row_is_refused():
 def test_a_data_row_after_a_blank_row_is_refused():
     rows = _base_rows()
     assert len(_parse([*rows, [None] * 9, [None] * 9])) == 30  # the sheets end in hundreds of blank rows
-    with pytest.raises(ParseError, match=r"row 18: a data row after the blank row 17"):
+    with pytest.raises(ParseError, match=r"row 20: a data row after the blank row 19"):
         _parse([*rows, [None] * 9, [JULY_1, "SNAP", "TOWN 99", "ACTIVE", "01099", NAMES[0], 50, 60, "Some TAO - DTA"]])
 
 
@@ -586,6 +622,51 @@ def test_a_missing_or_doubled_raw_sheet_is_refused():
     with pytest.raises(ParseError, match="2 sheets named"):
         _parse(_base_rows(), sheets=("Reported Month Caseload Data ", "Reported Month Caseload Data"))
     assert len(_parse(_base_rows(), sheets=("Reported Month Caseload Data",))) == 30  # with or without the trailing space
+
+
+TOWN_ROWS = (15, 16)  # Foxborough's and Wrentham's rows in `_base_rows`
+
+
+def test_the_moved_towns_rows_are_summed_into_norfolk_and_their_blank_rows_follow_them():
+    assert (NAMES[2], NAMES[10]) == ("BRISTOL", "NORFOLK")
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(_base_rows())}
+    # Bristol's own row is 102 and 152, Norfolk's 110 and 160; the towns' rows are 20 and 30, 12 and 17.
+    assert (out["BRISTOL", "households"].value, out["BRISTOL", "persons"].value) == (102, 152)
+    assert (out["NORFOLK", "households"].value, out["NORFOLK", "persons"].value) == (110 + 20 + 12, 160 + 30 + 17)
+    assert {name for (name, _), r in out.items() if "derived" in r.flags} == {"BRISTOL", "NORFOLK"}
+    # A blank row of a moved town is left out of Norfolk's sum, not Bristol's.
+    rows = _base_rows()
+    rows.append([JULY_1, "SNAP", "WRENTHAM", "ACTIVE", "02070", "BRISTOL", None, None, "Taunton TAO - DTA"])
+    rows.append([JULY_1, "SNAP", "WRENTHAM", "CLOSED", "02093", "BRISTOL", None, 12, "Taunton TAO - DTA"])
+    out = {(r.source_unit_name.upper(), r.measure): r for r in _parse(rows, boxes={2: [_box("9", "4")]})}
+    assert (out["NORFOLK", "households"].value, out["NORFOLK", "households"].flags) == (142, ("omits_withheld", "derived"))
+    assert (out["NORFOLK", "persons"].value, out["NORFOLK", "persons"].flags) == (207 + 12, ("omits_withheld", "derived"))
+    assert out["BRISTOL", "households"].flags == out["BRISTOL", "persons"].flags == ("derived",)
+    # The towns' rows of another program are checked and not counted.
+    rows = _base_rows()
+    rows.append([JULY_1, "TAFDC", "FOXBOROUGH", "ACTIVE", "02035", "BRISTOL", 64, 171, "Taunton TAO - DTA"])
+    assert [(r.value, r.flags) for r in _parse(rows)] == [(r.value, r.flags) for r in _parse(_base_rows())]
+
+
+@pytest.mark.parametrize("rows, message", [
+    # The state corrects its coding, in the SNAP rows or in another program's.
+    (_with(TOWN_ROWS[0], 5, "NORFOLK"), r"row 17: FOXBOROUGH 02035 is under NORFOLK, and MOVED_TOWNS says the workbook prints BRISTOL"),
+    (_with(TOWN_ROWS[1], 5, "PLYMOUTH"), r"row 18: WRENTHAM 02093 is under PLYMOUTH, and MOVED_TOWNS says the workbook prints BRISTOL"),
+    ([*_base_rows(), [JULY_1, "EAEDC", "WRENTHAM", "ACTIVE", "02093", "NORFOLK", 25, 25, "Taunton TAO - DTA"]],
+     r"row 19: WRENTHAM 02093 is under NORFOLK"),
+    # A ZIP code of a moved town that the table does not name, and a named ZIP code under another town's name.
+    (_with(TOWN_ROWS[0], 4, "02034"), r"row 17: FOXBOROUGH 02034 names a town or a ZIP code of MOVED_TOWNS in a pairing it does not hold"),
+    (_with(TOWN_ROWS[1], 2, "PLAINVILLE"), r"row 18: PLAINVILLE 02093 names a town or a ZIP code of MOVED_TOWNS"),
+    ([*_base_rows(), [JULY_1, "SNAP", "FOXBOROUGH", "ACTIVE", "02070", "BRISTOL", 11, 11, "Taunton TAO - DTA"]],
+     r"row 19: FOXBOROUGH 02070 names a town or a ZIP code of MOVED_TOWNS"),
+    # A month without one of the towns: dropped, or in the table under another program only.
+    ([r for r in _base_rows() if r[2] != "WRENTHAM"], r"2025-07: no SNAP row for \['WRENTHAM'\], whose rows MOVED_TOWNS moves"),
+    (_with(TOWN_ROWS[0], 1, "TAFDC"), r"2025-07: no SNAP row for \['FOXBOROUGH'\]"),
+    ([r for r in _base_rows() if r[2] not in ("FOXBOROUGH", "WRENTHAM")], r"no SNAP row for \['FOXBOROUGH', 'WRENTHAM'\]"),
+])
+def test_a_moved_town_the_workbook_prints_otherwise_is_refused(rows, message):
+    with pytest.raises(ParseError, match=message):
+        _parse(rows)
 
 
 def _blank_rows() -> list[list]:

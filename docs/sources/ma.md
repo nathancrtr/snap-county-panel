@@ -59,22 +59,41 @@ So the state's sum here matches the total the Metadata sheet describes, not a fi
 workbook prints.
 
 **Foxborough and Wrentham** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; checked in all 47 workbooks; what to do about it is not
-decided). The workbooks print `COUNTY` BRISTOL on every row of Foxborough (ZIP code 02035)
+`docs/validation/meaning-read.md`; checked in all 47 workbooks; decided 2026-12-24). The
+parser counts the two towns in Norfolk County and not in Bristol, in every month
+(`parse/ma.py` `MOVED_TOWNS`), and the two counties' persons and households carry `derived`.
+The workbooks print `COUNTY` BRISTOL on every row of Foxborough (ZIP code 02035)
 and Wrentham (02093, and 02070 from December 2023), in every month and for every program.
 Both towns are in Norfolk County: the Census town file in the archive
 (`census_popest_city`, `sub-est2025.csv`) lists 28 towns under Norfolk County, these two
 among them, and 20 under Bristol County, and the workbooks print 26 town names under
-NORFOLK and 22 under BRISTOL, the difference being these two. The panel follows the
-workbook, so Bristol's figure holds the two towns and Norfolk's leaves them out: 1,479
-households and 2,415 persons in July 2025 (Foxborough 982 and 1,643, Wrentham 497 and 772,
-ACTIVE and CLOSED together, with the one row for 02070 blank). Over the 47 months the two
-towns hold 1,245 to 1,558 households and 1,928 to 2,684 persons, which is 3.1 to 3.5
-percent of Norfolk's households as published and 3.4 to 3.7 percent of its persons, and
-1.9 to 2.1 and 1.9 to 2.2 percent of Bristol's. The state's sum is not affected. Each
+NORFOLK and 22 under BRISTOL, the difference being these two. Until 2026-12-24 the panel
+followed the workbook, so Bristol's figure held the two towns and Norfolk's left them out:
+1,479 households and 2,415 persons in July 2025 (Foxborough 982 and 1,643, Wrentham 497 and
+772, ACTIVE and CLOSED together, with the one row for 02070 blank). Over the 47 months the
+two towns hold 1,245 to 1,558 households and 1,928 to 2,684 persons, which is 3.1 to 3.5
+percent of Norfolk's households as the workbook's column gives them and 3.4 to 3.7 percent
+of its persons, and 1.9 to 2.1 and 1.9 to 2.2 percent of Bristol's.
+
+The move restated 188 published values: the persons and households of Bristol and Norfolk
+in each of the 47 months, and no other row. In July 2025 Norfolk went from 44,296
+households and 69,190 persons to 45,775 and 71,605, and Bristol from 71,793 and 118,786 to
+70,314 and 116,371. Norfolk gains in each month exactly what Bristol loses, so the sum of
+the 14 counties, the state's sum, and the comparison with FNA are the same as before. Each
 county's change from July 2025 is nearly the same either way: to November 2026 Norfolk's
-persons fall 19.96 percent as published and 19.97 percent with the towns added, and
-Bristol's 19.76 and 19.75.
+persons fall 19.96 percent by the workbook's column and 19.97 percent with the towns added,
+and Bristol's 19.76 and 19.75. From 2026-12-24 Bristol and Norfolk no longer equal the
+workbook's own `County Summary` in a month when that sheet is filtered to SNAP; the other
+twelve counties do.
+
+The rows moved are the towns' SNAP rows, printed and blank alike. A blank row of theirs
+(02070 in every month it appears, and 02093's CLOSED row in eight months) is now one of the
+rows Norfolk's sum leaves out, and no longer one of Bristol's. Both counties had other blank
+rows in every month, so `omits_withheld` is on the same rows as before. The parse stops if
+a workbook prints a county other than BRISTOL on a row of either town, in any program, if
+it pairs one of the towns or one of the three ZIP codes otherwise, or if a month has no
+SNAP row for one of the towns. The first of those means that DTA has changed its coding,
+and a person then decides how the months before and after it are to be read.
 
 No other town is under the wrong county (§3). The cause is not the office: Foxborough and
 Wrentham are served by the Taunton office, and so is Plainville, a Norfolk County town the
@@ -91,7 +110,9 @@ FNA inside its usual monthly movement.
 Decisions (2026-12-03, and 2026-12-04 where marked):
 
 - The unit is the county. The parser sums the rows below it, and the sums are not flagged
-  `derived`, because every row names its county.
+  `derived`, because every row names its county. Bristol's and Norfolk's are the exception
+  from 2026-12-24: the rows of Foxborough and Wrentham name Bristol and are counted in
+  Norfolk (above), so the two counties' sums are the parser's own and carry `derived`.
 - A county sum that leaves out blanked rows keeps its value and carries `omits_withheld`
   (`src/snap_panel/site/dictionary.py`).
 - Ruled 2026-12-04: the statewide withheld totals are added as a row with no county, so the
@@ -151,8 +172,8 @@ but May 2025's households; the sum's ratio to FNA rises with CLOSED's share of t
 ## 3. Geography
 
 - 14 counties in every month checked (all 44 files, and all 45 on 2026-12-04): BARNSTABLE, BERKSHIRE, BRISTOL, DUKES, ESSEX, FRANKLIN, HAMPDEN, HAMPSHIRE, MIDDLESEX, NANTUCKET, NORFOLK, PLYMOUTH, SUFFOLK, WORCESTER. The `COUNTY` column holds no other value: no unknown, out-of-state or blank county.
-- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. The county is the one the workbook prints for the row's ZIP code. The Metadata sheet calls the column "Massachusetts County of residence", but in all 45 files no SNAP ZIP code appears under two counties (654 ZIP codes in all), and a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK (29 clients in January 2023); WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES (2026-12-04). A ZIP code that crosses a county line is counted whole in one county.
-- **Every town and ZIP code against Census geography (2026-12-24).** The 47 workbooks print 335 city or town names, all programs together. All but one are names of the 351 cities and towns in the Census file in the archive (`data/raw/census_popest_city/2026-12-22/sub-est2025.csv`, county subdivisions); the one, MANCHESTER, is the file's Manchester-by-the-Sea, and its rows are under ESSEX, its county. Sixteen other Census towns have no row in any month. Six city and ZIP code pairs are printed under a county other than the Census town's: Foxborough 02035, Wrentham 02093 and Wrentham 02070 under BRISTOL, where the towns are in Norfolk County (*In brief*); and the three rows named above, Cambridge 02163 under SUFFOLK, Westport 02381 under PLYMOUTH and Nantucket 02552 under DUKES (the last in 24 months, to December 2024). Foxborough and Wrentham have no row under any other county, so they are whole towns under the wrong county; Cambridge, Westport and Nantucket each have their other rows under their own county, so those three are single rows whose city and ZIP code disagree, and they are small (Cambridge 02163 prints at most 15 cases and 38 clients in a month; the other two print no SNAP count in any month).
+- These names match one to one the 14 Massachusetts counties in the Census 2020 file (https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt, as archived in the repo, `MA|25|001|…|Barnstable County` … `MA|25|027|…|Worcester County`). No unit spans counties. The county is the one the workbook prints for the row's ZIP code, except for the rows of Foxborough and Wrentham, which the parser counts in Norfolk (*In brief*, 2026-12-24). The Metadata sheet calls the column "Massachusetts County of residence", but in all 45 files no SNAP ZIP code appears under two counties (654 ZIP codes in all), and a row whose city lies in another county takes its ZIP code's county: city CAMBRIDGE, ZIP 02163, county SUFFOLK (29 clients in January 2023); WESTPORT, 02381, PLYMOUTH; NANTUCKET, 02552, DUKES (2026-12-04). A ZIP code that crosses a county line is counted whole in one county.
+- **Every town and ZIP code against Census geography (2026-12-24).** The 47 workbooks print 335 city or town names, all programs together. All but one are names of the 351 cities and towns in the Census file in the archive (`data/raw/census_popest_city/2026-12-22/sub-est2025.csv`, county subdivisions); the one, MANCHESTER, is the file's Manchester-by-the-Sea, and its rows are under ESSEX, its county. Sixteen other Census towns have no row in any month. Six city and ZIP code pairs are printed under a county other than the Census town's: Foxborough 02035, Wrentham 02093 and Wrentham 02070 under BRISTOL, where the towns are in Norfolk County (*In brief*); and the three rows named above, Cambridge 02163 under SUFFOLK, Westport 02381 under PLYMOUTH and Nantucket 02552 under DUKES (the last in 24 months, to December 2024). Foxborough and Wrentham have no row under any other county, so they are whole towns under the wrong county, and the parser moves them; Cambridge, Westport and Nantucket each have their other rows under their own county, so those three are single rows whose city and ZIP code disagree, and they are small (Cambridge 02163 prints at most 15 cases and 38 clients in a month; the other two print no SNAP count in any month).
 - The ZIP codes were also set beside the Census Bureau's 2020 ZIP Code Tabulation Area to county relationship file (`tab20_zcta520_county20_natl.txt`, downloaded 2026-12-24 for this check and not archived, since the pipeline does not read it). Of the workbooks' 654 ZIP codes, 536 are tabulation areas. For 534 of them the workbook's county holds part of the area, 02163 among them, which lies in Suffolk County. The two others are 02035 and 02093, which lie wholly in Norfolk County. Twenty-three areas cross a county line; in each the workbook's county is the county of the town it names, and in three (01434 Ayer, 02467 Newton and 02543 Falmouth) that county holds the smaller part of the area by land and water. The other 118 ZIP codes, post office boxes and the like, have no tabulation area and were checked by town only.
 - Finer units are in the same file: ZIP code (615 SNAP ZIPs in 2026-08, 626 in 2023-01), city/town, and from layout B the DTA local office (e.g. "Springfield/Center TAO - DTA", "EOHHS - Chelsea Center").
 - The county is the row's `COUNTY`, not its city's: January 2023 has a row for city NANTUCKET, ZIP 02552, in county DUKES (2026-12-04).
@@ -232,7 +253,7 @@ As built (2026-12-03; `fetch/ma.py`, `parse/ma.py`, `commands/ma.py`):
 1. Read the list page for `/doc/<slug>/download` links. Take the month from the link text ("Caseload by zip code report - July 2025"), from January 2023 on. Name each archived file by the response's Content-Disposition. Refuse a response that is not an XLSX. A link from the window whose text is not the monthly form, a link of an unknown kind, or a month skipped while later ones are linked stops the fetch after the rest are archived.
 2. Open the one sheet named `Reported Month Caseload Data` (with or without its trailing space). The header must be one of the two known ones (8 columns in layout A, 9 in layout B). Every `CYCLE_MONTH` must be the first day of the labeled month.
 3. Keep rows with `AU_PGM_CD == 'SNAP'`, both `ACTIVE` and `CLOSED`. Sum `CASES` → `households` and `CLIENTS` → `persons` by `COUNTY`, leaving blank cells out, and flag a county's measure `omits_withheld` when any of its cells is blank. A county whose every cell for a measure is blank would be null with `suppressed`; none is.
-4. Do **not** read `County Summary` / `County Caseload Summary`: its program filter changes from month to month (§6). The parser makes no comparison with it. The fixture test for July 2025, a month when the pivot is filtered to SNAP, asserts the 14 county figures read from it by eye.
+4. Do **not** read `County Summary` / `County Caseload Summary`: its program filter changes from month to month (§6). The parser makes no comparison with it. The fixture test for July 2025, a month when the pivot is filtered to SNAP, asserts the 14 county figures read from it by eye, Bristol's less and Norfolk's plus the two towns' rows (2026-12-24).
 5. Expect exactly the 14 county names. Map them to FIPS 25001 … 25027 by name against the Census list. Raise on any other value or a county with no SNAP row.
 6. The statewide "SNAP Cases: n" and "SNAP Clients: n" suppressed counts are read from the text box headed "Suppressed Counts" drawn on `Reported Month Caseload Data ` (the sheet's drawing, found through the package's relationships) into `ma:suppressed`, county_fips null, named "Suppressed Counts", no flag (2026-12-04). Refuse when the sheet has no such box or two, a SNAP line is missing or doubled, a figure is not a whole number, most copies of the box in the workbook print other figures, or a figure lies outside what the month's blank cells can hold (at least 1 and at most the threshold less one each).
 7. No state-total row in the raw table, so no `ma:state` unit. The statewide figure is the sum of the 14 counties and `ma:suppressed`, reconciled to FNA with the 2% tolerance (§6).

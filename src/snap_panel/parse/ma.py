@@ -66,6 +66,21 @@ Each county is named as the Census file names it, less " County"
 ("Barnstable"), not in the report's capitals ("BARNSTABLE"): the name is the
 county the rows' COUNTY column names, one to one, and the page prints it.
 
+Two towns are summed into a county other than the one their rows name (MOVED_TOWNS;
+decided 2026-12-24; docs/sources/ma.md, *In brief*). Every workbook from January 2023
+prints BRISTOL on the rows of Foxborough (ZIP code 02035) and Wrentham (02093, and
+02070 from December 2023), which are Norfolk County towns in the Census Bureau's files.
+Their SNAP rows, printed and blank alike, are counted in Norfolk and not in Bristol, so
+a blank row of theirs puts `omits_withheld` on Norfolk's sum. The two counties' values
+are then sums the workbook prints under no county of its own, and carry `derived` in
+every month:
+
+    Norfolk = the SNAP rows printed under NORFOLK + the rows of MOVED_TOWNS
+    Bristol = the SNAP rows printed under BRISTOL - the rows of MOVED_TOWNS
+
+The other twelve counties are the sums of the rows that name them, and carry no such
+flag. The 14 counties' sum is unchanged.
+
 The source prints no statewide SNAP row outside the pivots, so there is no
 `ma:state` unit. The pivots' Grand Totals are sums of the printed cells, the
 county sums without the withheld counts.
@@ -76,7 +91,11 @@ CYCLE_MONTH that is not the first day of the file's month, a program or
 member status not listed here, a county that is not one of the 14, a ZIP code
 that is not five digits, a count that is not a whole number or is under the
 month's threshold (which the report says it blanks), a program, city, status and ZIP code that
-repeat, and a county with no SNAP row. On the box: none on the raw-data sheet
+repeat, and a county with no SNAP row. On the moved towns: a row of either town
+under a county other than the one MOVED_TOWNS says the workbook prints, in any program
+(the state has changed its coding, and the move must be looked at again); a row that
+names one of the towns or one of their ZIP codes in a pairing MOVED_TOWNS does not hold;
+and a month with no SNAP row for one of the towns. On the box: none on the raw-data sheet
 or two of them, a SNAP line missing or printed twice, a figure that is not a
 whole number, a figure most copies do not print, and a figure outside what
 the blank cells can hold.
@@ -114,6 +133,17 @@ MEASURES = {"CASES": "households", "CLIENTS": "persons"}
 # as "Blank"" in the text boxes of January to May 2023, "fewer than 11" from June 2023 on.
 BLANK_BELOW = (("2023-01", 12), ("2023-06", 11))
 OMITS_FLAG = "omits_withheld"
+# (CITY, ZIP_CODE) -> (the COUNTY every workbook prints on the town's rows, the county the town is
+# in). The towns' rows are summed into the second. Foxborough and Wrentham are Norfolk County
+# towns (Census county subdivisions; ZIP Code Tabulation Areas 02035 and 02093 lie wholly in
+# Norfolk County). 02070 is in the workbooks from December 2023, blank in every month so far.
+MOVED_TOWNS: dict[tuple[str, str], tuple[str, str]] = {
+    ("FOXBOROUGH", "02035"): ("BRISTOL", "NORFOLK"),
+    ("WRENTHAM", "02093"): ("BRISTOL", "NORFOLK"),
+    ("WRENTHAM", "02070"): ("BRISTOL", "NORFOLK"),
+}
+# On the counties a town is moved out of or into: their sums are not the sums of the rows that name them.
+MOVED_FLAG = "derived"
 ALL_BLANK_FLAG = "suppressed"
 # The statewide withheld counts: a row with no county, named as the text box is headed.
 WITHHELD_UNIT_ID = "ma:suppressed"
@@ -286,6 +316,12 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     n_printed: dict[str, dict[str, int]] = {name: {m: 0 for m in MEASURES} for name in counties}
     n_blank: dict[str, dict[str, int]] = {name: {m: 0 for m in MEASURES} for name in counties}
     seen: set[tuple[str, str, str, str]] = set()
+    moved_cities, moved_zips = {c for c, _ in MOVED_TOWNS}, {z for _, z in MOVED_TOWNS}
+    moved_counties = {name for pair in MOVED_TOWNS.values() for name in pair}
+    unknown = sorted(moved_counties - set(counties))
+    if unknown:
+        raise ParseError(f"MOVED_TOWNS names {unknown}, not among the counties")
+    towns_seen: set[str] = set()
     for number, r in rows:
         where = f"{month}: {RAW_SHEET} row {number}"
         cycle = r["CYCLE_MONTH"]
@@ -307,6 +343,16 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
         if key in seen:
             raise ParseError(f"{where}: {' '.join(key)} repeats")
         seen.add(key)
+        moved = MOVED_TOWNS.get((city, zip_code))
+        if moved is None and (city in moved_cities or zip_code in moved_zips):
+            raise ParseError(f"{where}: {city} {zip_code} names a town or a ZIP code of MOVED_TOWNS in a pairing it does not hold")
+        if moved is not None:
+            if county != moved[0]:
+                raise ParseError(f"{where}: {city} {zip_code} is under {county}, and MOVED_TOWNS says the workbook prints {moved[0]}; "
+                                 f"the state has changed its coding, so look at the move again")
+            county = moved[1]
+            if program == PROGRAM:
+                towns_seen.add(city)
         values = {col: _count(r[col], f"{where} {col}", floor) for col in MEASURES}  # every program's cells are checked
         if program != PROGRAM:
             continue
@@ -319,6 +365,10 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     missing = sorted(name for name in counties if not any(n_printed[name][c] + n_blank[name][c] for c in MEASURES))
     if missing:
         raise ParseError(f"{month}: no {PROGRAM} row for {missing}")
+    gone = sorted(moved_cities - towns_seen)
+    if gone:
+        raise ParseError(f"{month}: no {PROGRAM} row for {gone}, whose rows MOVED_TOWNS moves between counties; "
+                         f"without them the two counties' sums are not known to be right")
     for col, label in WITHHELD_LINES.items():
         blanks = sum(n_blank[name][col] for name in counties)
         if not blanks <= withheld[col] <= blanks * (floor - 1):
@@ -332,6 +382,8 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
                 value, flags = None, (ALL_BLANK_FLAG,)
             else:
                 value, flags = printed[name][col], ((OMITS_FLAG,) if n_blank[name][col] else ())
+            if name in moved_counties:
+                flags += (MOVED_FLAG,)
             out.append(StateRow(
                 state_fips=STATE_FIPS, county_fips=fips, source_unit_id=f"{SOURCE_ID}:{fips}", source_unit_name=census_name,
                 month=month, measure=measure, value=value, flags=flags,
