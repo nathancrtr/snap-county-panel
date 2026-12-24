@@ -217,9 +217,9 @@ shows that one moved, and for most of them the evidence is indirect.
   persons moved by more than 3.7 percent in any month from January 2023 to November 2026,
   and none of the 15 offices serving these counties by more than 3.1 percent. Each of the
   twenty holds between 5 and 53 percent of its office's residents (Census, 2024), and at
-  least four times the largest step its office took. A move in one month would therefore
-  have shown, unless the county's residents receive SNAP at less than a quarter of the
-  rate of its office's area. A move spread over many months might not have.
+  least four times the largest step its office took. A move in one month would
+  therefore very likely have shown, unless the county's residents receive SNAP at well under
+  half the rate of its office's area. A move spread over many months might not have.
 - **The manual's table** is the same in all 23 captures from 2015-09-19 to 2025-12-11. It
   is kept as history, so it would not necessarily record a move.
 

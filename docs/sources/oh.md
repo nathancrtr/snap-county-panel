@@ -133,10 +133,10 @@ January 2025 to November 2026 in the build of 2026-12-21.
   the two lines, and stops with an error if the joined name is not a known
   unit. Otherwise a row printed with no figures could be read as the end of
   its neighbor's name and vanish.
-- **Suppression:** none. No report mentions withheld counts, no cell is blank, and the
-  No Caseworker Assigned row prints 0 and small counts (3 households in October 2025, 1
-  child in December 2025). The smallest county figure is 33 households (Monroe, October
-  2025, the delayed month). Checked 2026-12-24 by searching the text of every archived
+- **Suppression:** none found. No report mentions withheld counts and no cell is blank.
+  The No Caseworker Assigned row prints 0 and small counts (3 households in October 2025, 1
+  child in December 2025), but it is no county. The smallest county figure is 33 households
+  (Monroe, October 2025, the delayed month), so a floor under that would not show. Checked 2026-12-24 by searching the text of every archived
   file for wording about withheld counts, and by the smallest figures printed.
 - **Which copy is read.** `parse oh` reads each month's report as the latest fetch found
   it, so a report replaced at its address would replace the earlier copy. None has

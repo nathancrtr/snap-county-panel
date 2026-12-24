@@ -80,7 +80,7 @@ Per unit per month: `Nbr_of_Cases` (cases, i.e. households), `Nbr_of_People` (pe
 - `OTHER` row exists (0 to 3 households or persons, and dollar adjustments); `TOTAL` row has `None` in column A.
 - Tribal units overlap counties; MNPrairie and WPHS are many-to-one.
 - The Internet Archive was offline on 2026-10-03, so no Wayback fallback was checked for the dead URLs.
-- **Suppression:** none. No workbook mentions withheld counts, no cell is blank, and the `OTHER` row prints 0, 1, 2 and 3. The units sum to the state total for households and persons in all 39 months. The smallest county is Lincoln, with 71 households and 84 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Suppression:** none found. No workbook mentions withheld counts and no cell is blank. The `OTHER` row prints 0, 1, 2 and 3, but it is no county, so a floor under the smallest county's counts would not show. The units sum to the state total for households and persons in all 39 months. The smallest county is Lincoln, with 71 households and 84 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
 - **Which copy is read.** `parse mn` reads each year's workbook as the latest fetch found it, so a month DHS restates in a reissued workbook carries the restated figures.
 
 ## 7. Download check

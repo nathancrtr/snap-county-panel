@@ -119,15 +119,17 @@ much of a state's series one date covers depends on how the state publishes.
   New York, North Carolina, Oregon, Pennsylvania, and Utah publish the whole series at
   once, and FNA's state totals come the same way. Every row has the newest copy's date, and
   a month the state has revised has its revised figure.
-- **Each year is a file.** California, Colorado, Hawaii, Kansas, Louisiana, Maryland,
-  Minnesota, and Wisconsin add new months to a file for the year in progress. A closed year
+- **Each year is a file.** Colorado, Hawaii, Kansas, Louisiana, Maryland, Minnesota, and
+  Wisconsin add new months to a file for the year in progress. A closed year
   keeps the date of its last changed copy, so a state's rows can carry two or three dates.
 - **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
   Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
   Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
   archived. Where a state replaces a report, the panel reads the newer copy, except in
   Indiana, whose note gives the order.
-- **Two kinds together.** Maine's months from June 2024 come from its newest workbook and
+- **Two kinds together.** California's persons, households, and benefits come from one
+  workbook that is reissued whole, and its application and renewal counts from a file for
+  each fiscal year. Maine's months from June 2024 come from its newest workbook and
   the earlier ones from monthly reports. South Dakota's counts come from one pull of its
   dashboard, and its adults and children from monthly reports.
 
@@ -135,8 +137,8 @@ A copy recovered from the Internet Archive has the date the Internet Archive cap
 which is why some of Indiana's, South Dakota's, Texas's, Vermont's, and Virginia's dates
 are earlier than this project.
 
-A state's row is therefore the newest figure on file for that month, and not always the
-figure first published. Each state's note, under *Hazards* or its pipeline section, says
+Except in Indiana, a state's row is therefore the newest figure on file for that month,
+and not always the figure first published. Each state's note, under *Hazards* or its pipeline section, says
 which copy a reissued month is read from. `built_from` in the site's `manifest.json`
 gives each source's date, or the number of its dates with the first and the last.
 

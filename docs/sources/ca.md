@@ -175,8 +175,9 @@ found as a column.
   archived copy, 2026-10-04 to 2026-12-22). The files apply it unevenly. The CF 256, and the
   CF 296 for FY 2020-21, 2021-22 and 2023-24, print zeros and no county figure from 1 to 10.
   The CF 296 for FY 2022-23, for FY 2024-25 and from July 2025 prints those figures, and so
-  does the CF 18. In the years that apply it some Statewide cells are starred too, and those
-  are far above 11, so a `*` does not always mean a value under 11.
+  does the CF 18. In the years that apply it some Statewide cells are starred too, and in the
+  CF 296 many of those are far above 11 (the unstarred counties alone sum to more than 100),
+  so a `*` does not always mean a value under 11.
 - **At the threshold** (checked 2026-12-24): each CF 296 value of 11 or 12 in the panel was
   compared with its own column of the workbook, and every one equals the printed cell. Every
   value the panel marks `suppressed` in those columns is a `*` there, so no star was read as
