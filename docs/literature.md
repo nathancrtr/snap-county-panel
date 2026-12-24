@@ -73,6 +73,22 @@ https://github.com/kpukelis/snap_data (CC BY-NC-SA 4.0).
   `scripts/compare_pukelis.py`), `docs/methods.md`, `docs/sources/va.md`,
   the Virginia row of `docs/snap_county_data_inventory.csv`, `README.md`.
 
+**`berube2026`** Berube, Alan. 2026. "A county-level look at the impacts of
+SNAP cuts." Brookings Metro, December 18, with a downloadable workbook,
+"County-level SNAP data" (`SNAP-appendix.xlsx`).
+https://www.brookings.edu/articles/snap-cuts-county-level-impacts/
+
+- *Gives:* The nearest published file to this panel for the months since July
+  2025: persons by county and month, July 2025 to September 2026, for 36
+  states and the District of Columbia, with a sheet naming each state's
+  source. The article analyzes 35 of the states and the District of Columbia
+  through July 2026. Most of the counts come from the states' public reports,
+  many of them extracted with a language model, and a few from records
+  requests. The workbook holds Idaho, Kentucky, North Dakota and Wyoming,
+  which this panel does not, and has no Georgia, Illinois or Vermont. It has
+  persons only, with no households or dollars. Read December 24, 2026.
+- *Used:* `docs/methods.md`, `README.md`.
+
 **`gray2023-package`** Gray, Colin, Adam Leive, Elena Prager, Kelsey
 Pukelis and Mary Zaki. 2023. *Code and Data for "Employed in a SNAP?"*
 openICPSR E148041V1, distributed 2023-01-26. doi:10.3886/E148041V1. The

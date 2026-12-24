@@ -16,7 +16,8 @@ county shifts there, so nothing shows the count changing with the source and the
 `series_break` (decided 2026-12-01, issue #15; it was one until then; *The September 2025
 change of source*, below). Benefits run below FNA and far below in January and February 2023, because HHSC
 excludes supplemental issuance and FNA's figure holds the emergency allotments that ended
-that February. July 2023 persons and July 2024 benefits are FNA-side outliers. `tx:call-
+that February. July 2023 persons and July 2024 benefits are FNA-side outliers; the first is
+35 county rows cut short in FNA's own file (*Reconciliation against FNA*, below). `tx:call-
 centers` is a unit with no county. The
 two dashboard shapes (URL CSV, UI crosstab) give identical numbers for September 2026.
 
@@ -131,7 +132,13 @@ rising to 1.02 to 1.05 from April 2023 on (July 2025: 3,521,957 persons
 against FNA 3,446,051, 1.022; 1,613,772 households against 1,579,527,
 1.022), which fits a month-end count of everyone eligible against
 participation during the month. July 2023 is 1.12: FNA's figure dips to
-2,988,630 between 3,241,755 and 3,283,526 while HHSC's is smooth. Benefits
+2,988,630 between 3,241,755 and 3,283,526 while HHSC's is smooth. The dip is in
+FNA's county rows (checked 2026-12-24). Its county file for the month
+(FNS-388A) sums to exactly the state total, 2,988,630 persons and 1,355,604
+households, and 35 of its rows, Tarrant and the 34 from Taylor to Zavala, are
+cut short: they print 244,218 persons where HHSC counts 520,472
+(`DEFECT_CELLS` in `parse/fns_county_biannual.py`). That shortfall of 276,254 is
+the size of the dip. FNA's dollars for the state do not dip. Benefits
 run *below* FNA: 0.92 to 1.00 in ordinary months, and 0.63 in January and
 February 2023, when FNA's figure is about $967 million against HHSC's $614
 million and falls to $602 million in March 2023. HHSC's footnote says Total
@@ -139,10 +146,15 @@ SNAP Payments excludes supplemental and retroactive issuance; the February
 to March 2023 step in FNA's series is the size and timing of the end of
 emergency allotments (see `docs/notes/ny-benefits-gap.md`). July 2024 is
 0.69 (FNA $834 million against $573 million, persons ordinary): an FNA-side
-jump, unexplained.
+jump, unexplained. Hurricane Beryl made landfall on July 8, 2024, and FNA approved
+mass replacement of benefits lost to the power outages for 18 counties on
+July 12, Harris among them, and for Fort Bend and Washington Counties on
+July 23 (https://www.fna.usda.gov/disaster/texas, read 2026-12-24). HHSC's
+total excludes supplemental and retroactive issuance, so replacements could be
+in FNA's figure and not in the state's. No amount was found, so the cause is
+unconfirmed.
 
-**Open questions.** What FNA's July 2023 persons and July 2024 benefits
-are. (The eleven dashboard months, and whether the dashboard's count is
+**Open questions.** What FNA's July 2024 benefits hold. (The eleven dashboard months, and whether the dashboard's count is
 the workbooks', are answered in the next section.)
 
 ## Dashboard export, 2026-10-23

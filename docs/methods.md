@@ -788,8 +788,8 @@ against FNA's, and carry `doubtful_value`, as the state's do.
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged
 `month_end_count`, and runs 0.5 to 4.8 percent above FNA on persons and
-households in every month but July 2023, when FNA's figure dips for a month
-and the state is 12 percent above, and 2 to 4 percent above in most months.
+households in every month but July 2023, when 35 of FNA's county figures are
+cut short and its state total with them, and the state is 12 percent above, and 2 to 4 percent above in most months.
 Its dollars run 1 to 4 percent below FNA's in most months, and ten months of
 2023 and 2024 are flagged `fns_benefits_diverge`; the cause is unconfirmed. The months to August 2025 come
 from the state's workbooks, in the Wayback Machine, and the months from
@@ -873,6 +873,14 @@ is a difference in how a few offices or a tribal agency map to counties
 (`docs/validation/pukelis-comparison.md`). This panel differs from hers in
 three ways: it checks every state against FNA, it ties every value to an
 archived file, and it covers the months since July 2025.
+
+For those months the nearest published file is Alan Berube's at Brookings
+(`berube2026` in `docs/literature.md`), which has persons by county for 36
+states and the District of Columbia from July 2025 to September 2026. Four of
+its states are not in this panel: Idaho, Kentucky, North Dakota and Wyoming.
+Three of this panel's are not in it: Georgia, Illinois and Vermont. This panel
+also carries households and benefit dollars where a state publishes them, and
+the months before July 2025.
 
 ## Limits
 
