@@ -400,8 +400,8 @@ def _check_one(where: str, c: dict, kind: str, pairs: dict[str, tuple[int, int]]
 
 def check_months_held(where: str, check: dict, series_months: list[dict]) -> None:
     """Stop the build when a hand-written sentence's count of the months a state's series holds no
-    longer matches it (Vermont's `series`: "25 of the 43 months from April 2023 to October 2026 are
-    in no archived copy"). The check names any of `first` and `last`, the first and latest months
+    longer matches it ("25 of the 43 months from April 2023 to October 2026 are in no archived
+    copy", as Vermont's `series` said until December 2026). The check names any of `first` and `last`, the first and latest months
     with a state count, `months`, how many months run from the one to the other, `held`, how many
     of them have a state count, and `missing`, how many have none; a new month archived moves
     `last` and `months`, and a month filled or lost moves `held` or `missing`."""
