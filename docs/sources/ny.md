@@ -90,6 +90,15 @@ not compared.
 - The parser refuses a changed header, a repeated district and month, a
   count that is not a whole number, an empty file, and a county that no
   district covers.
+- **Suppression:** none found, and none would show. The dataset and its archived
+  metadata say nothing about withheld counts, no cell is blank from January 2002 on, and
+  the districts sum to FNA's persons and households exactly in all 84 months FNA has
+  published. The smallest figures are Hamilton County's: 160 households, 228 persons and
+  24 households in the Temporary Assistance columns. Checked 2026-12-24 by searching the
+  text of every archived file for wording about withheld counts, and by the smallest
+  figures printed.
+- **Which copy is read.** `parse ny` reads the newest archived copy of the export for
+  every month, so a month OTDA restates carries the restated figures.
 
 ## Against FNA
 

@@ -114,6 +114,7 @@ over the 12 from it: one FNA-side month, not a shift.
 - **F-1 internal inconsistency**: the July 2025 F-1 page 1 "Total Households 132,777" and "Total Recipients 271,755" differ slightly from the same PDF's page 9 "State Totals" (132,786, 271,708), and page 1 "SNAP/Hawki" recipients read 2,799 against 2,736 on page 9. Allotments agree ($45,467,068). The CSV matches page 9, the county tables. Do not reconcile to page 1.
 - **Suppression**: none. The metadata says `"suppressionThreshold": null`, no cell is blank, zero or non-integer, and the smallest county from October 2019 on has 128 households (Adams, January 2025). The `DHS` row prints values down to 3 households.
 - **Series break** before the window: the household and person categorization and the run date both changed in January 2017. It does not affect October 2019 on.
+- **Which copy is read.** `parse ia` reads the newest archived copy of the table for every month, so a restated month carries the restated figures.
 
 ## 7. Download check
 

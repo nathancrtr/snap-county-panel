@@ -72,7 +72,9 @@ timeliness measures.
 - Suppression in applications: "Cells with <30 counts have been suppressed per
   Department policy. Monthly averages not calculated for counties with suppressed data."
   (last row of each sheet). July 2025 has 19 of 64 counties blank. Caseload sheets show
-  no suppression (all 64 counties numeric in July 2025).
+  no suppression (all 64 counties numeric in July 2025). Checked 2026-12-24: the
+  application sheets of 2024 to 2026 print no value from 1 to 29, 13 cells of 30 and five
+  zeros, and the caseload sheets print counts as low as 10 households (Hinsdale).
 - Header text varies between sheets (case, line breaks); match case-insensitively on
   normalized whitespace.
 - The 2026 caseload file is titled "RED Caseload …" (an internal tag); the application
@@ -87,6 +89,7 @@ timeliness measures.
   googleusercontent URL); archive the bytes, not the redirect target.
 - Issuance amounts are floats with cents; cases and clients are floats (`31947.0`) and
   must be cast to int.
+- **Which copy is read.** `parse co` reads each year's workbooks as the latest fetch found them, so a month CDHS restates carries the restated figures.
 
 ## 7. Retrieval and structure check
 

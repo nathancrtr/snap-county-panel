@@ -61,7 +61,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   with none.
 - **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
   its size and hash; what the build read (the panel's hash,
-  each source's fetch dates, FNA's as-of date); the citation and license; the states left out and
+  the date of each source's archived copy, or how many dates and the first and last where its rows
+  carry several, FNA's as-of date); the citation and license; the states left out and
   why; and `links`, below.
 - **`known-issues.json`** (*full build*): read by no page since 2026-12-03.
 - **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`. The
