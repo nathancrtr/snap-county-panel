@@ -705,11 +705,11 @@ oh:
       text: "Ohio's count runs 2.7 to 5.4 percent below FNA's except in October and November 2025; the cause is unconfirmed."
       check: [{between: [2.7, 5.4], side: below, except: ["2025-10", "2025-11"]}]
 or:
-  checked: 2026-12-04
+  checked: 2026-12-24
   ratio_leads: true
   source: "36 counties, from the Department of Human Services' SNAP data page."
   ratio: "Oregon's persons run 4.6 to 7.1 percent below FNA while its households are within 1.5 percent and its benefits match; the series starts in August 2025, so it has no July 2025 baseline."
-  series: null
+  series: "Oregon's count of children under 5 rises in nearly every month from August 2025 while its other age groups and its total fall. The dashboard does not say on what date it takes a person's age, so its age groups, from which the counts of adults and children here are built, may not be comparable from month to month."
   ratio_words: "Oregon's count of people runs 4.6 to 7.1 percent below FNA's in every month, while its households are within 1.5 percent of FNA's and its benefit dollars match. The series starts in August 2025, so no change from July 2025 is printed."
   ratio_check:
     persons: [{between: [4.6, 7.1], side: below}]

@@ -117,7 +117,7 @@ FLAGS: dict[str, tuple[str, str]] = {
     "fns_benefits_diverge": ("pair", "The state's benefit dollars, summed over its rows (Ohio's read from its statewide row, the only one with dollars), are below 0.95 or above 1.60 times FNA's figure for the month. The test is on the sum, so where the sum runs 1.00 to 1.02 times FNA's it catches a missing county only if that county holds more than 5 to 7 percent of the state's dollars, and a doubled one only if it holds more than 57 to 60 percent."),
     # series
     "includes_state_funded": ("series", "The count includes people on state-funded food assistance, which FNA does not count."),
-    "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it."),
+    "month_end_count": ("series", "The source counts cases and people eligible at the end of the month, where FNA counts participation during it. Texas's workbooks say the counts include cases with $0 in authorized benefits and every eligible individual, whether or not a benefit was received."),
     "issuance_month": ("series", "The month is the month benefits were issued, which may be one month before the month they are for."),
     "pdf_series": ("series", "The value is from the state's earlier PDF reports, not the dashboard the rest of the series comes from."),
     "derived": ("series", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined unit as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' rows)."),
@@ -211,10 +211,13 @@ MEASURES: dict[str, str] = {
     "persons_students": "Recipients the source counts as students (Oregon: students of higher education), a subset that can overlap the others.",
     "persons_homeless": "Recipients the source counts as homeless (Oregon: unhoused individuals), a subset that can overlap the others.",
     "persons_fa_only": "Florida's \"Food Assistance Only\" clients, a subset the state does not define.",
-    "persons_pa": "Recipients in households that also receive public (cash) assistance.",
-    "persons_non_pa": "Recipients in households that do not receive public (cash) assistance.",
-    "households_pa": "Households that also receive public (cash) assistance.",
-    "households_non_pa": "Households that do not receive public (cash) assistance.",
+    # The split the states report to FNA, in the words of Form FNS-388's special instructions
+    # (docs/sources/al.md, section 4): Alabama's and Colorado's statewide figures equal the ones
+    # FNA's county file holds for them, and Alabama's report does not define its column.
+    "persons_pa": "Recipients in public assistance households, which FNA's reporting form defines as households in which every member receives TANF, SSI or means-tested general assistance. It is wider than cash assistance for families: Alabama counted 101,160 such recipients in May 2024 beside 13,164 in its Family Assistance program.",
+    "persons_non_pa": "Recipients in all other households, which the sources call non-public-assistance households.",
+    "households_pa": "Public assistance households, which FNA's reporting form defines as households in which every member receives TANF, SSI or means-tested general assistance.",
+    "households_non_pa": "All other households, which the sources call non-public-assistance households.",
     # New York's Temporary Assistance (TA, its cash assistance) columns, as OTDA's overview of the
     # dataset defines them (NYSOTDA_SNAPCaseload_Overview.pdf, page 2, attached to the dataset).
     "persons_ta": "Recipients in the New York cases the state labels Temporary Assistance (its cash assistance), which by the state's definition include cases in which every recipient receives Temporary Assistance or Supplemental Security Income.",
