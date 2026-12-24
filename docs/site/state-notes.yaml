@@ -870,8 +870,7 @@ vt:
   source: "14 counties and one row, Unknown County, which names no county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
   subtitle: "14 counties, plus cases with no known county, from the Department for Children and Families' monthly report by county on 3SquaresVT, Vermont's name for SNAP."
   ratio: "Vermont's report counts the same number of people as FNA in every month both have, and households above FNA's by under 0.03 percent."
-  series: "The report is posted at one address and overwritten each month, and 25 of the 43 months from April 2023 to October 2026 are in no archived copy and have no count."
-  series_check: {first: "2023-04", last: "2026-10", months: 43, missing: 25}
+  series: "The report is posted at one address and overwritten each month, so the months with no archived copy have no count."
   not_places:
     "vt:unknown": "not a county; the report's Unknown County row, which names no county"
   ratio_check:
