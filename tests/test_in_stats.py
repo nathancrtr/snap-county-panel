@@ -259,6 +259,11 @@ def test_the_months_whose_archived_copies_differ_are_counted_by_cell(tmp_path, m
     # An item the panel does not read is no difference.
     tanf = _edit(copies[0].data, rb"(<tr><td>Ohio County</td><td>Number of families receiving TANF grants</td><td class=\"rightAlign\">)[^<]*", rb"\g<1>999")
     assert in_stats.cells_that_differ([copies[0], _page(tanf, "2023-01")]) == 0
+    # An earlier copy of a shape no longer read does not stop the parse; the newest one does.
+    old_shape = _page(b"<html><p>no table</p><table></table><table></table></html>", "2023-01")
+    assert in_stats.cells_that_differ([old_shape, copies[0]]) == 279
+    with pytest.raises(ParseError):
+        in_stats.cells_that_differ([copies[0], old_shape])
 
 
 def test_parse_in_says_which_months_were_revised_and_what_the_check_found(monkeypatch, capsys):
@@ -324,9 +329,9 @@ def test_a_run_gets_the_months_not_on_file_then_only_the_recent_ones_and_stores_
     assert held["2024-02"].fetch_date == "2024-07-10" and held["2024-01"].fetch_date == "2024-07-03"
     # A revision older than the recent months is found when every month is asked for.
     site.changed["2023-01"] = 7
-    assert site.fetch(raw, dt.date(2024, 8, 17)) == [] and site.asked == months_between("2023-02", "2024-07")
-    assert [r.url[-8:] for r in site.fetch(raw, dt.date(2024, 8, 17), all_months=True)] == ["month=01"]
-    assert len(site.asked) == 19
+    assert site.fetch(raw, dt.date(2024, 9, 17)) == [] and site.asked == months_between("2023-02", "2024-08")
+    assert [r.url[-8:] for r in site.fetch(raw, dt.date(2024, 9, 17), all_months=True)] == ["month=01"]
+    assert len(site.asked) == 20
 
 
 @pytest.mark.parametrize("found, printed", [
@@ -334,7 +339,8 @@ def test_a_run_gets_the_months_not_on_file_then_only_the_recent_ones_and_stores_
     (dt.date(2026, 10, 24), ("2026-08", "2026-07", "2025-08")),  # the 92 county reports
     (dt.date(2026, 11, 9), ("2026-09", "2026-08", "2025-09")),  # statewide, as the rest are
     (dt.date(2026, 12, 7), ("2026-10", "2026-09", "2025-10")),
-    (dt.date(2026, 12, 7), ("2026-07", "2026-06", "2025-07")),  # the slowest so far
+    (dt.date(2026, 10, 3), ("2026-04", "2026-03", "2025-04")),  # the slowest so far
+    (dt.date(2026, 12, 7), ("2026-07", "2026-06", "2025-07")),
     # The next to come: November's, in the December run.
     (dt.date(2026, 12, 28), ("2026-11", "2026-10", "2025-11")),
 ])
@@ -348,7 +354,7 @@ def test_a_run_asks_again_for_every_month_a_report_found_that_day_prints(tmp_pat
     monkeypatch.setattr(fetching, "read_table", lambda data, month, where: asked.append(month) or "same")
     monkeypatch.setattr(fetching, "_post", lambda client, month: httpx.Response(200))
     assert fetching.fetch_stats(raw_dir=tmp_path / "data" / "raw", fetch_date=found, pause=0) == []
-    assert set(printed) <= set(asked) and len(asked) == 18
+    assert set(printed) <= set(asked) and len(asked) == 19
 
 
 def test_a_month_that_should_have_data_and_has_none_fails_the_run(tmp_path):

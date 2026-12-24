@@ -88,7 +88,7 @@ def parse(args: argparse.Namespace) -> int:
 
 
 def register(fetch_sub, parse_sub) -> None:
-    f = fetch_sub.add_parser("in", help="Indiana: STATS Indiana's county tables for the last 18 months and any not on file, and the DFR Monthly Management Report PDFs")
+    f = fetch_sub.add_parser("in", help="Indiana: STATS Indiana's county tables for the last 19 months and any not on file, and the DFR Monthly Management Report PDFs")
     f.add_argument("--all-months", action="store_true", help="ask STATS Indiana for every month since January 2023")
     f.add_argument("--stats-only", action="store_true", help="leave the PDFs out")
     f.add_argument("--wayback", action="store_true", help="also archive Wayback captures of the county PDFs")

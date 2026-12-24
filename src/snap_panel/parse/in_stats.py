@@ -123,8 +123,18 @@ def read_month(page: Page, county_codes_path: Path | None = None) -> dict[tuple[
 
 
 def cells_that_differ(copies: list[Page]) -> int:
-    """How many of the figures read here are not printed alike by every archived copy of one month."""
-    printed = [{(area, item): value for area, item, value in read_table(p.data, p.month, p.where) or () if item in ITEMS} for p in copies]
+    """How many of the figures read here are not printed alike by every archived copy of one month.
+    An earlier copy this reader refuses, of a shape the site has since dropped, counts as printing
+    none of them: it cannot leave the archive, and the panel does not read it."""
+    def figures(p: Page) -> dict[tuple[str, str], str]:
+        try:
+            return {(area, item): value for area, item, value in read_table(p.data, p.month, p.where) or () if item in ITEMS}
+        except ParseError:
+            if p is copies[-1]:
+                raise
+            return {}
+
+    printed = [figures(p) for p in copies]
     return sum(len({t.get(cell) for t in printed}) > 1 for cell in set().union(*printed))
 
 

@@ -42,10 +42,10 @@ FORM_URL = "https://www.stats.indiana.edu/fssa_m/simple_fssa_m.asp"
 FORM = {"geotype": "a", "geo": "S18;CL___", "datacode": "All", "geo_label": "All Counties"}
 # A county report prints its own month, the month before and the same month a year earlier, and
 # `parse in` refuses a report that differs from the page on file, so a run asks again for every
-# month a report found that week can print. The slowest so far, July 2026's statewide report, was
-# found in December, five months on; one more is room. The oldest month such a report prints is
+# month a report found that week can print. The slowest so far, April 2026's statewide report, was
+# found in October, six months on; one more is room. The oldest month such a report prints is
 # YEAR_AGO + REPORT_DELAY months before the month of the run.
-YEAR_AGO, REPORT_DELAY = 12, 6
+YEAR_AGO, REPORT_DELAY = 12, 7
 RECENT = YEAR_AGO + REPORT_DELAY
 _MONTH_URL = re.compile(re.escape(FORM_URL) + r"#year=(\d{4})&month=(\d{2})")
 GZIP_NOTE = "gzip of the page as served (archive.gzip_bytes); sha256 and bytes describe the .gz"

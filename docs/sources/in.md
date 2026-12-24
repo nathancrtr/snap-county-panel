@@ -83,13 +83,13 @@ Until then they came from the county PDFs, which covered every county in 16 of 3
   December 2025 to September 2026 at 11 to 22 days after the month ended. Its newest entry
   of any kind was October 20, 2026, so it does not date October's or November's. November's
   was on file 24 days after the month ended.
-- *Fetch:* `snap-panel fetch in` asks for the last 18 months and any earlier month not on
-  file, a second apart. An FSSA report prints the same month a year earlier, and July 2026's
-  statewide report was found five months after its month, so a run has to reach 17 months
-  back to refresh every month a new report can print; 18 leaves one to spare. `--all-months` asks for every month since January 2023, which is
-  how a revision older than a year would be found; `--stats-only` leaves the PDFs out. The
-  page prints the time it was produced, so its table is compared, and a month is stored only
-  when a figure or label in it changed.
+- *Fetch:* `snap-panel fetch in` asks for the last 19 months and any earlier month not on
+  file, a second apart. An FSSA report prints the same month a year earlier, and April 2026's
+  statewide report was found six months after its month, so a run has to reach 18 months
+  back to refresh every month a new report can print; 19 leaves one to spare. `--all-months`
+  asks for every month since January 2023, which is how an older revision would be found;
+  `--stats-only` leaves the PDFs out. The page prints the time it was produced, so its table
+  is compared, and a month is stored only when a figure or label in it changed.
 - *Before January 2023,* not in the panel. The series reaches back to October 2002, with
   faults that would each need a decision: October 2021 is August 2021 printed again, in every
   county and all three measures; April 2014 is missing; and in October 2019 and March to
