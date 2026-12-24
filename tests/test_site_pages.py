@@ -3252,7 +3252,7 @@ def test_the_real_state_pages_keep_one_rows_facts_and_whole_state_dashes_off_the
     assert states["ma"]["row_source"] == "From the Department of Transitional Assistance's monthly caseload report."
     assert states["il"]["row_source"] == "From the Department of Human Services' monthly pages by servicing office."
     assert states["tx"]["row_source"] == "From the Health and Human Services Commission's workbooks to August 2025 and its dashboard since."
-    assert states["mo"]["row_source"] == "From the Family Support Division's monthly management report."
+    assert states["mo"]["row_source"] == "From the Family Support Division's monthly report through May 2026 and its dashboard since."
     assert real_site["units/az/04013.json"]["page"]["source_sentence"] == states["az"]["row_source"]
     # Connecticut's Unknown and Out of State rows are the dataset's own rows, not sums of towns,
     # and the Unknown row, with no count in any month, names its one file once as the others do.

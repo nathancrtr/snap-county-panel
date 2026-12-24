@@ -318,6 +318,12 @@ def test_file_names_and_slugs():
     assert archive_filename("2025-07", "0725-family-support-mohealthnet-report.pdf") == "2025-07_0725-family-support-mohealthnet-report.pdf"
 
 
+def test_a_file_name_with_no_such_month_is_refused():
+    for name in ("1325-family-support-mohealthnet-report.pdf", "fsd-mohealthnet-report-0023.pdf"):
+        with pytest.raises(RuntimeError, match="has no month"):
+            month_from_file_name(f"https://dss.mo.gov/sites/mydss/files/media/pdf/2026/02/{name}")
+
+
 def test_records_center_pages():
     page = ('<div class="business_name STEEL"> <h2>FSD MMR May 2026</h2> <div class="social_icons">'
             '<a href="DownloadFile.aspx?sSessionID=&amp;aid=25208&amp;fid=220225">FSD_MMR_May_2026.pdf</a>')

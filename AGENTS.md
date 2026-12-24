@@ -27,7 +27,8 @@ uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
 uv run snap-panel freshness [--markdown]   # each panel source's newest month beside when its next is due (inventory `lag_days`, docs/publication-lags.md); exits 3 when one is overdue; reads the built panel
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
-uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mo co nc
+uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa co nc
+uv run snap-panel fetch mo [--only dashboard|reports] [--all-months] && uv run snap-panel parse mo   # Missouri: the DSS dashboard (three Tableau sessions, the latest six months, stored whole and only when a figure changed) and the monthly report PDFs it replaced; parse reads the reports through May 2026 and the dashboard after, and refuses when a month both hold disagrees
 uv run snap-panel fetch la [--wayback] && uv run snap-panel parse la   # Louisiana: LDH's program statistics PDFs (--wayback adds the Wayback Machine's one capture of the SFY 2026 closures report from before its July 2026 file); parse reads the newest LDH fetch, takes no row from the capture and prints the months the two date differently
 uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on
 uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Facts and Figures page, then each month's statistical report (Table 19)
@@ -236,8 +237,8 @@ and closures.
   Colorado, Florida, Indiana, Louisiana, Maryland, Mississippi, New Jersey, Ohio,
   Virginia and Wisconsin (the links the fetcher follows, every other document
   linked and the dates printed), of Oregon (its words too) and of FNA (its "Page
-  updated" date too), and South Dakota's dashboard pull is stored, whole, only when a
-  figure in it changed. Connecticut, New York and Pennsylvania store their
+  updated" date too), and South Dakota's and Missouri's dashboard pulls are stored, whole, only when a
+  figure in them changed (Missouri's without the Mapbox key Tableau sends, `fetch/mo_dashboard.py` `redact`). Connecticut, New York and Pennsylvania store their
   datasets' metadata only beside a new copy of the data. A new fetcher that reads
   a page for its links stores it with `archive_page`.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
@@ -289,7 +290,9 @@ and closures.
   newest logged table response without the check; that is accepted because
   a capture stores its table last, so a table on file means its capture is
   whole (decided 2026-12-08).
-  South Dakota reads its newest dashboard pull and every archived PDF. Utah
+  South Dakota reads its newest dashboard pull and every archived PDF. Missouri's
+  report PDFs are under the short-fetch check, and its dashboard's months are
+  read from every archived pull, the newest copy of each. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
   lacks a month the workbook before it holds. Louisiana's latest fetch is
   its latest from LDH; the capture's log line is passed over. The
