@@ -310,6 +310,7 @@ def test_foxborough_and_wrentham_are_counted_in_norfolk_not_bristol(july, januar
     #   FOXBOROUGH 02035  ACTIVE 854 1,447 | CLOSED 13 21
     #   WRENTHAM   02093  ACTIVE 431 717   | CLOSED -  12
     monkeypatch.setattr(ma, "MOVED_TOWNS", {})
+    monkeypatch.setattr(ma, "MOVED_EVERY_MONTH", ())
     printed = _rows(JAN23, "2023-01")
     assert not [r for r in printed if "derived" in r.flags]
     for fips, sign in (("25005", -1), ("25021", 1)):
@@ -655,18 +656,54 @@ def test_the_moved_towns_rows_are_summed_into_norfolk_and_their_blank_rows_follo
     ([*_base_rows(), [JULY_1, "EAEDC", "WRENTHAM", "ACTIVE", "02093", "NORFOLK", 25, 25, "Taunton TAO - DTA"]],
      r"row 19: WRENTHAM 02093 is under NORFOLK"),
     # A ZIP code of a moved town that the table does not name, and a named ZIP code under another town's name.
-    (_with(TOWN_ROWS[0], 4, "02034"), r"row 17: FOXBOROUGH 02034 names a town or a ZIP code of MOVED_TOWNS in a pairing it does not hold"),
-    (_with(TOWN_ROWS[1], 2, "PLAINVILLE"), r"row 18: PLAINVILLE 02093 names a town or a ZIP code of MOVED_TOWNS"),
-    ([*_base_rows(), [JULY_1, "SNAP", "FOXBOROUGH", "ACTIVE", "02070", "BRISTOL", 11, 11, "Taunton TAO - DTA"]],
-     r"row 19: FOXBOROUGH 02070 names a town or a ZIP code of MOVED_TOWNS"),
-    # A month without one of the towns: dropped, or in the table under another program only.
-    ([r for r in _base_rows() if r[2] != "WRENTHAM"], r"2025-07: no SNAP row for \['WRENTHAM'\], whose rows MOVED_TOWNS moves"),
-    (_with(TOWN_ROWS[0], 1, "TAFDC"), r"2025-07: no SNAP row for \['FOXBOROUGH'\]"),
-    ([r for r in _base_rows() if r[2] not in ("FOXBOROUGH", "WRENTHAM")], r"no SNAP row for \['FOXBOROUGH', 'WRENTHAM'\]"),
+    # The message gives the county printed on the row and what to do next.
+    (_with(TOWN_ROWS[0], 4, "02034"), r"row 17: FOXBOROUGH 02034 is under BRISTOL, and MOVED_TOWNS names the town or the ZIP code but not "
+                                      r"the two together; check which county the place is in, then add the pairing"),
+    (_with(TOWN_ROWS[1], 2, "PLAINVILLE"), r"row 18: PLAINVILLE 02093 is under BRISTOL, and MOVED_TOWNS names the town or the ZIP code but not"),
+    ([*_base_rows(), [JULY_1, "SNAP", "FOXBOROUGH", "ACTIVE", "02070", "NORFOLK", 11, 11, "Taunton TAO - DTA"]],
+     r"row 19: FOXBOROUGH 02070 is under NORFOLK, and MOVED_TOWNS names the town or the ZIP code but not"),
+    # A month without the ACTIVE SNAP row of one of the two ZIP codes every workbook has: dropped, in
+    # the table under another program only, or with its CLOSED row alone.
+    ([r for r in _base_rows() if r[2] != "WRENTHAM"], r"2025-07: no ACTIVE SNAP row for \['WRENTHAM 02093'\], which every workbook from January 2023 has"),
+    (_with(TOWN_ROWS[0], 1, "TAFDC"), r"2025-07: no ACTIVE SNAP row for \['FOXBOROUGH 02035'\]"),
+    (_with(TOWN_ROWS[1], 3, "CLOSED"), r"2025-07: no ACTIVE SNAP row for \['WRENTHAM 02093'\]"),
+    ([r for r in _base_rows() if r[2] not in ("FOXBOROUGH", "WRENTHAM")], r"no ACTIVE SNAP row for \['FOXBOROUGH 02035', 'WRENTHAM 02093'\]"),
+    # Wrentham keeps a row, of its other ZIP code, and the month is still refused for 02093's.
+    ([*(r for r in _base_rows() if r[4] != "02093"), [JULY_1, "SNAP", "WRENTHAM", "ACTIVE", "02070", "BRISTOL", None, None, "Taunton TAO - DTA"]],
+     r"2025-07: no ACTIVE SNAP row for \['WRENTHAM 02093'\]"),
 ])
 def test_a_moved_town_the_workbook_prints_otherwise_is_refused(rows, message):
     with pytest.raises(ParseError, match=message):
         _parse(rows)
+
+
+def test_wrenthams_second_zip_code_is_not_required_and_the_tables_must_agree(monkeypatch):
+    # 02070 has no row in the workbooks of January to November 2023 (the January 2023 fixture among them), so a month without it parses.
+    assert not [r for r in _base_rows() if r[4] == "02070"] and _parse(_base_rows())
+    assert ma.MOVED_EVERY_MONTH == (("FOXBOROUGH", "02035"), ("WRENTHAM", "02093")) and set(ma.MOVED_EVERY_MONTH) < set(ma.MOVED_TOWNS)
+    # A county the table names that is not one of the 14.
+    monkeypatch.setattr(ma, "MOVED_TOWNS", {**ma.MOVED_TOWNS, ("FOXBOROUGH", "02035"): ("BRISTOL", "NORFOLKK")})
+    with pytest.raises(ParseError, match=r"MOVED_TOWNS names \['NORFOLKK'\], not among the counties"):
+        _parse(_base_rows())
+    monkeypatch.undo()
+    # A pair required in every month that the table does not move.
+    monkeypatch.setattr(ma, "MOVED_EVERY_MONTH", (*ma.MOVED_EVERY_MONTH, ("WRENTHAM", "02039")))
+    with pytest.raises(ParseError, match=r"MOVED_EVERY_MONTH names \[\('WRENTHAM', '02039'\)\], which MOVED_TOWNS does not"):
+        _parse(_base_rows())
+
+
+def test_the_two_counties_pages_have_a_sentence_naming_each_moved_town():
+    # state-notes.yaml `row_notes` is written by hand: its rows are the counties MOVED_TOWNS moves a town out of
+    # or into, and each sentence names every town of the table.
+    import yaml
+
+    notes = yaml.safe_load((Path(__file__).parent.parent / "docs" / "site" / "state-notes.yaml").read_text())["ma"]["row_notes"]
+    fips = {name: code for code, name in (("25005", "BRISTOL"), ("25021", "NORFOLK"))}  # the Census codes, read in the county file
+    assert set(notes) == {f"ma:{fips[name]}" for pair in ma.MOVED_TOWNS.values() for name in pair}
+    for text in notes.values():
+        assert all(town.title() in text for town, _ in ma.MOVED_TOWNS), text
+    assert "leave out" in notes["ma:25005"] and "below" in notes["ma:25005"]
+    assert "include" in notes["ma:25021"] and "above" in notes["ma:25021"]
 
 
 def _blank_rows() -> list[list]:

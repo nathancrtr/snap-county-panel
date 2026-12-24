@@ -95,7 +95,10 @@ repeat, and a county with no SNAP row. On the moved towns: a row of either town
 under a county other than the one MOVED_TOWNS says the workbook prints, in any program
 (the state has changed its coding, and the move must be looked at again); a row that
 names one of the towns or one of their ZIP codes in a pairing MOVED_TOWNS does not hold;
-and a month with no SNAP row for one of the towns. On the box: none on the raw-data sheet
+and a month with no ACTIVE SNAP row for Foxborough's 02035 or Wrentham's 02093
+(MOVED_EVERY_MONTH), each of which every workbook from January 2023 has, since without
+one Norfolk's sum would be short with nothing to say so. 02070 has no row before
+December 2023 and a CLOSED row in one month only, so its rows are not required. On the box: none on the raw-data sheet
 or two of them, a SNAP line missing or printed twice, a figure that is not a
 whole number, a figure most copies do not print, and a figure outside what
 the blank cells can hold.
@@ -142,6 +145,11 @@ MOVED_TOWNS: dict[tuple[str, str], tuple[str, str]] = {
     ("WRENTHAM", "02093"): ("BRISTOL", "NORFOLK"),
     ("WRENTHAM", "02070"): ("BRISTOL", "NORFOLK"),
 }
+# The pairs of MOVED_TOWNS that have an ACTIVE SNAP row, with a printed count, in every workbook
+# from January 2023 (47 read on 2026-12-24). A month must have each. 02070 is not among them: it
+# has no row before December 2023.
+MOVED_EVERY_MONTH: tuple[tuple[str, str], ...] = (("FOXBOROUGH", "02035"), ("WRENTHAM", "02093"))
+MOVED_STATUS = "ACTIVE"
 # On the counties a town is moved out of or into: their sums are not the sums of the rows that name them.
 MOVED_FLAG = "derived"
 ALL_BLANK_FLAG = "suppressed"
@@ -321,7 +329,10 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     unknown = sorted(moved_counties - set(counties))
     if unknown:
         raise ParseError(f"MOVED_TOWNS names {unknown}, not among the counties")
-    towns_seen: set[str] = set()
+    unnamed = sorted(set(MOVED_EVERY_MONTH) - set(MOVED_TOWNS))
+    if unnamed:
+        raise ParseError(f"MOVED_EVERY_MONTH names {unnamed}, which MOVED_TOWNS does not")
+    pairs_seen: set[tuple[str, str]] = set()
     for number, r in rows:
         where = f"{month}: {RAW_SHEET} row {number}"
         cycle = r["CYCLE_MONTH"]
@@ -345,14 +356,16 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
         seen.add(key)
         moved = MOVED_TOWNS.get((city, zip_code))
         if moved is None and (city in moved_cities or zip_code in moved_zips):
-            raise ParseError(f"{where}: {city} {zip_code} names a town or a ZIP code of MOVED_TOWNS in a pairing it does not hold")
+            raise ParseError(f"{where}: {city} {zip_code} is under {county}, and MOVED_TOWNS names the town or the ZIP code but not "
+                             f"the two together; check which county the place is in, then add the pairing with the county "
+                             f"printed here, or look at the move again if that is now the town's own county")
         if moved is not None:
             if county != moved[0]:
                 raise ParseError(f"{where}: {city} {zip_code} is under {county}, and MOVED_TOWNS says the workbook prints {moved[0]}; "
                                  f"the state has changed its coding, so look at the move again")
             county = moved[1]
-            if program == PROGRAM:
-                towns_seen.add(city)
+            if program == PROGRAM and status == MOVED_STATUS:
+                pairs_seen.add((city, zip_code))
         values = {col: _count(r[col], f"{where} {col}", floor) for col in MEASURES}  # every program's cells are checked
         if program != PROGRAM:
             continue
@@ -365,10 +378,11 @@ def parse_workbook(data: bytes, *, month: str, vintage: str, raw_sha256: str, co
     missing = sorted(name for name in counties if not any(n_printed[name][c] + n_blank[name][c] for c in MEASURES))
     if missing:
         raise ParseError(f"{month}: no {PROGRAM} row for {missing}")
-    gone = sorted(moved_cities - towns_seen)
+    gone = [" ".join(pair) for pair in MOVED_EVERY_MONTH if pair not in pairs_seen]
     if gone:
-        raise ParseError(f"{month}: no {PROGRAM} row for {gone}, whose rows MOVED_TOWNS moves between counties; "
-                         f"without them the two counties' sums are not known to be right")
+        raise ParseError(f"{month}: no {MOVED_STATUS} {PROGRAM} row for {gone}, which every workbook from January 2023 has "
+                         f"(MOVED_EVERY_MONTH); without it the sum of the county the town is counted in is short, so open "
+                         f"the workbook before this month is read")
     for col, label in WITHHELD_LINES.items():
         blanks = sum(n_blank[name][col] for name in counties)
         if not blanks <= withheld[col] <= blanks * (floor - 1):

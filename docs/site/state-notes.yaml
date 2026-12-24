@@ -137,6 +137,11 @@
 # and `text`, because evidence places the row's people in it; its page says the
 # count is of its row and it has no share of residents. A county goes there on the
 # evidence of a source or a comparison, named beside it, never of a map alone.
+# `row_notes`: per row, one sentence its own page prints after what it says is true of
+# every month, 30 words at most, for a standing fact of that row alone that no flag's
+# words say (Massachusetts's Bristol and Norfolk Counties, between which the parser moves
+# two towns). It prints no figure, since nothing checks one against the panel; the notes
+# page gives the figures. The build refuses a row the state does not have.
 # `latest_doubt`: what a county's page says after its count while its latest month
 # carries `doubtful_value`, 25 words at most; {first} is the first month of the run of
 # doubted months that ends there. A state without one says the flag's own words.
@@ -458,6 +463,9 @@ ma:
   ratio_words: "Massachusetts's households are within 1.3 percent of FNA's in every month but May 2025, when FNA's household figure stands above the months on either side of it; the cause is unconfirmed."
   series_words: "The state counts every case and client active at any point in the month. The ZIP-code counts it withheld, 1,406 households statewide in July 2025, are in its Suppressed Counts row, and no county's count includes them. The state's report lists Foxborough and Wrentham, which are in Norfolk County, under Bristol County. The counts here put the two towns in Norfolk County, so Norfolk's count is above the report's own county total and Bristol's below it by the two towns' counts, 1,479 households and 2,415 people in July 2025."
   withheld_row: "ma:suppressed"
+  row_notes:
+    "ma:25005": "The counts here leave out Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, so they are below the report's total for the county."
+    "ma:25021": "The counts here include Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, so they are above the report's total for the county."
   not_places:
     "ma:suppressed": "not a county; the report's statewide total of the ZIP-code counts it withholds, which it does not give by county. It adds up withheld cells, not people. A ZIP code's count of households can be withheld while its count of people is printed, so the row can hold more households than people, and it rises and falls with how many cells are withheld."
   ratio_check:

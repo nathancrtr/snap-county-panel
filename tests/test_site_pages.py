@@ -2067,6 +2067,25 @@ def test_a_row_that_is_no_place_needs_its_words():
     assert build_site(_inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], "withheld_row": "ya:900"}}), ["ya"])
 
 
+def test_a_rows_own_standing_sentence_follows_what_is_true_of_every_month():
+    said = "The counts here include Gamma, a town the report lists under another county."
+    built = build_site(_inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], "row_notes": {"ya:001": said}}}), ["ya"])
+    one, other = built["units/ya/001.json"]["page"], built["units/ya/003.json"]["page"]
+    # Alabama's county One has no note of its own, so the sentence stands alone; no other row says it.
+    assert one["months_note"] == said
+    assert said not in (other["months_note"] or "")
+    assert said not in json.dumps(built["states/ya.json"])
+    # It is no month's note, so the table's download does not repeat it.
+    assert not any(said in n for ns in one["month_notes_csv"].values() for n in ns)
+    for entry, message in (
+        ({"ya:999": said}, r"\[ya\] state-notes.yaml row_notes names rows the state does not have: \['ya:999'\]"),
+        ({"ya:001": " ".join(["word"] * 31) + "."}, r"\[ya\] state-notes.yaml row_notes: the sentence for ya:001 is over 30 words"),
+        ({"ya:001": "The counts here include Gamma, 40 people."}, r"\[ya\] state-notes.yaml row_notes: the sentence for ya:001 prints a figure"),
+    ):
+        with pytest.raises(SiteDataError, match=message):
+            build_site(_inputs(notes={**P_NOTES, "ya": {**P_NOTES["ya"], "row_notes": entry}}), ["ya"])
+
+
 def test_the_county_page_opens_with_sentences(site):
     one = site["units/ya/001.json"]["page"]
     assert (one["title"], one["label"], one["state"], one["opens_on"]) == ("Alpha County", None, "Alabama", "persons")
@@ -3410,6 +3429,20 @@ def test_massachusetts_counties_say_once_that_they_leave_out_what_the_source_wit
     assert real_site["units/ma/25025.json"]["page"]["months_note"] == "Each of Suffolk County's counts here leaves out counts the source withheld."
     assert suffolk["months_once"] == ["Leaves out counts the source withheld"]
     assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
+    # Bristol and Norfolk, whose sums the parser builds after moving two towns, say which towns and which way
+    # their counts differ from the report's own county totals; no other row of the state names the towns.
+    said = {uid: real_site[f"units/ma/{uid}.json"]["page"]["months_note"] for uid in ("25005", "25021")}
+    assert said["25005"] == (
+        "Each of Bristol County's counts here leaves out counts the source withheld. Each count here is computed from figures the source prints. "
+        "The counts here leave out Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, "
+        "so they are below the report's total for the county.")
+    assert said["25021"] == (
+        "Each of Norfolk County's counts here leaves out counts the source withheld. Each count here is computed from figures the source prints. "
+        "The counts here include Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, "
+        "so they are above the report's total for the county.")
+    assert all(real_site[f"units/ma/{uid}.json"]["page"]["screen"]["includes"] == text for uid, text in said.items())
+    named = {k.split("/")[-1][:-5] for k, v in real_site.items() if k.startswith("units/ma/") and "Foxborough" in json.dumps(v)}
+    assert named == {"25005", "25021"}
     row = real_site["units/ma/suppressed.json"]["page"]
     assert row["label"].startswith("Not a county; the report's statewide total of the ZIP-code counts it withholds, which it does not give by county.")
     assert "more households than people" in row["label"] and "how many cells are withheld" in row["label"]

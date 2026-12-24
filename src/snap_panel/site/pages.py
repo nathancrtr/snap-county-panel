@@ -1444,6 +1444,7 @@ def build_state_page(doc: dict, unit_docs: dict[str, dict], notes: dict, page_me
     if notes.get("withheld_row") and is_place.get(notes["withheld_row"]) is not False:
         raise PageError(f"[{st}] state-notes.yaml withheld_row names {notes['withheld_row']}, which is not a row of the state that is no place")
     check_left_out(st, notes, is_place)
+    check_row_notes(st, notes, is_place)
 
     by_measure: dict[str, dict] = {}
     any_break = False
@@ -1921,6 +1922,26 @@ def names_other_row(notes: dict, uid: str) -> bool:
     return uid in ((notes.get("left_out") or {}).get("counties") or {})
 
 
+ROW_NOTE_WORDS = 30  # the longest a row's own standing sentence may be
+ROW_NOTE_FIGURE = re.compile(r"\d")
+
+
+def check_row_notes(st: str, notes: dict, is_place: dict[str, bool]) -> None:
+    """state-notes.yaml's `row_notes` gives a row of the state a sentence its own page prints
+    after what is true of every month (`build_unit_page`, `months_note`). A row the state does
+    not have stops the build, so a renamed row cannot leave its page silent, and so does a
+    sentence that is too long or prints a figure, which nothing would check against the panel."""
+    entry = notes.get("row_notes") or {}
+    stray = sorted(set(entry) - set(is_place))
+    if stray:
+        raise PageError(f"[{st}] state-notes.yaml row_notes names rows the state does not have: {stray}")
+    for uid, text in entry.items():
+        if word_count(text) > ROW_NOTE_WORDS:
+            raise PageError(f"[{st}] state-notes.yaml row_notes: the sentence for {uid} is over {ROW_NOTE_WORDS} words: {text!r}")
+        if ROW_NOTE_FIGURE.search(text):
+            raise PageError(f"[{st}] state-notes.yaml row_notes: the sentence for {uid} prints a figure, which nothing checks against the panel: {text!r}")
+
+
 LEFT_OUT_WORDS = 25  # the longest a sentence on who a county's count leaves out may be (docs/site/design.md, *What the pages say*)
 
 
@@ -2173,7 +2194,8 @@ def build_unit_page(state_doc: dict, state_page: dict, unit_doc: dict, row: dict
         "by_measure": {m: {k: v for k, v in b.items() if k != "months_note"} for m, b in by_measure.items()},
         "month_notes": table["month_notes"],
         "month_notes_csv": table["month_notes_csv"],
-        "months_note": table["months_note"],
+        # What is true of every month, and then the row's own standing sentence (state-notes.yaml `row_notes`).
+        "months_note": " ".join(filter(None, [table["months_note"], (notes.get("row_notes") or {}).get(unit_doc["source_unit_id"])])) or None,
         "facts": facts,
         # A row that is no place (Connecticut's Unknown and Out of State) is no sum of towns.
         "source_sentence": (notes.get("row_source_not_places") if not unit_doc["is_place"] else None) or state_page["row_source"],

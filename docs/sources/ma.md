@@ -90,10 +90,21 @@ The rows moved are the towns' SNAP rows, printed and blank alike. A blank row of
 (02070 in every month it appears, and 02093's CLOSED row in eight months) is now one of the
 rows Norfolk's sum leaves out, and no longer one of Bristol's. Both counties had other blank
 rows in every month, so `omits_withheld` is on the same rows as before. The parse stops if
-a workbook prints a county other than BRISTOL on a row of either town, in any program, if
-it pairs one of the towns or one of the three ZIP codes otherwise, or if a month has no
-SNAP row for one of the towns. The first of those means that DTA has changed its coding,
-and a person then decides how the months before and after it are to be read.
+a workbook prints a county other than BRISTOL on a row of either town, in any program, or if
+it pairs one of the towns or one of the three ZIP codes otherwise. The first of those means
+that DTA has changed its coding, and a person then decides how the months before and after
+it are to be read.
+
+The parse also stops at a month with no ACTIVE SNAP row for Foxborough's 02035 or for
+Wrentham's 02093 (`MOVED_EVERY_MONTH`), because Norfolk's sum would then be short by 1,242
+to 1,852 or by 597 to 771 clients with nothing to say so. Each has an ACTIVE row with a
+printed count, and a CLOSED row, in all 47 workbooks. The rule is by ZIP code and not by
+town, so a month that kept Wrentham's 02070 and lost 02093 is refused. Two kinds of row are
+not required. 02070 has no row from January to November 2023, an ACTIVE row from December
+2023 that is blank in all 36 months, and a CLOSED row in March 2026 only. A CLOSED row of
+the other two is not required either: no SNAP row in the 47 workbooks prints a zero, and
+02070 has a CLOSED row in one of its 36 months, so a ZIP code with no closed case in a
+month appears to have no row.
 
 No other town is under the wrong county (§3). The cause is not the office: Foxborough and
 Wrentham are served by the Taunton office, and so is Plainville, a Norfolk County town the

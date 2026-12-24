@@ -108,7 +108,10 @@ Each measure's block in a state's file has:
 
 A county's file has `count_sentence`, `answer`, that sentence and the qualifications the finder chooses
 from, and `index`, the row and its state from 100, in place of `comparison` and `rows`. Its month table covers every
-measure at once, so it reads the notes at `page.month_notes`.
+measure at once, so it reads the notes at `page.month_notes`. Its `months_note` ends with the row's own standing
+sentence where `state-notes.yaml` gives it one under `row_notes` (Massachusetts's Bristol and Norfolk Counties, which
+say that the two towns the state's report lists under Bristol are counted in Norfolk); the build refuses an entry for
+a row the state does not have, one over 30 words, and one that prints a figure.
 
 ### `screen`: what the pages say around their figures
 
@@ -131,7 +134,7 @@ A county's has:
   otherwise a `sentence`; `note`, what is known of a difference, or why FNA's county count is not there;
   `short`, the state's sentence on how closely it matches FNA; and `about_fna`, the small print;
 - `includes`, what the first view leaves out: whom the count omits where a doubt took that place, and what
-  is true of every month.
+  is true of every month (the county's `months_note`, its `row_notes` sentence included).
 
 A state's has the same `text`, `changes`, `no_change`, `why_july`, `source` and `archived`, with all of the
 month's `files`, and:
