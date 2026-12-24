@@ -152,6 +152,18 @@ def _hi(a: Archive) -> None:
     a.fixtures("hi", "bessd-2026-10_SFY-2027-SUMMARY-1.xls", "media-bessd.json", "media-main.json")
 
 
+def _in(a: Archive) -> None:
+    # STATS Indiana's page is archived gzipped, one a month from January 2023, and one month's is a fixture.
+    # The three FSSA reports on file print earlier months, so none of their figures is compared here.
+    from snap_panel.parse import in_, in_stats
+
+    for module in (in_, in_stats):
+        a.monkeypatch.setattr(module, "FIRST_MONTH", "2026-11")
+    page = json.loads((FIXTURES / "in" / "stats-indiana-fssa_2026-11.json").read_text())
+    a.store(page["from_archive"], gzip_bytes((FIXTURES / "in" / "stats-indiana-fssa_2026-11.html").read_bytes()), url=page["url"])
+    a.fixtures("in", *(p.name for p in sorted((FIXTURES / "in").glob("*.pdf"))))
+
+
 def _ks(a: Archive) -> None:
     from snap_panel.parse import ks
 
@@ -224,6 +236,7 @@ PREPARE = {
     "fns-county": _fns_county,
     "hi": _hi,
     "il": lambda a: a.fixtures("il", "2026-06_item-179702.html"),  # the parse refuses a month missing between two
+    "in": _in,
     "ks": _ks,
     "la": lambda a: a.fixtures("la", "fy2026_FS_Age.pdf", "fy2026_FS_Apps.pdf", "fy2026_FS_Closures.pdf", "fy2026_FS_Part_Reg.pdf"),  # one whole fiscal year
     "md": lambda a: a.fixtures("md", "SFY-2027-All-Prg-MoStat-Public-Web-w-Charts-October-2026.pdf"),  # one edition, for time
