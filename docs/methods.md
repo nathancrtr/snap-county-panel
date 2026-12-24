@@ -128,8 +128,8 @@ much of a state's series one date covers depends on how the state publishes.
   archived. Where a state replaces a report, the panel reads the newer copy, except in
   Indiana, whose note gives the order.
 - **Two kinds together.** California's persons, households, and benefits come from one
-  workbook that is reissued whole, and its application and renewal counts from a file for
-  each fiscal year. Maine's months from June 2024 come from its newest workbook and
+  workbook that is reissued whole. Its application and renewal counts come from fiscal-year
+  files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
   the earlier ones from monthly reports. South Dakota's counts come from one pull of its
   dashboard, and its adults and children from monthly reports.
 
