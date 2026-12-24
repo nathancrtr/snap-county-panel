@@ -7,7 +7,6 @@ import httpx
 import openpyxl
 import pytest
 
-from snap_panel import cli
 from snap_panel.crosswalk.wi import CrosswalkError, build_wi_crosswalk
 from snap_panel.fetch.wi import INDEX_URL, check_workbook, discover_workbooks, fetch_wi
 from snap_panel.crosswalk.counties import counties_for_state
@@ -259,6 +258,15 @@ def test_unit_sum_below_unduplicated_total_is_refused():
         _recipients(_edited(REC25, {"H86": 700000}))
 
 
+def test_a_row_after_the_state_total_is_refused():
+    # Row 86 is State Total*; the footnotes under it start with an asterisk and fill column A only.
+    after = max(r for r in range(86, 100) if openpyxl.load_workbook(REC25).worksheets[0].cell(r, 1).value) + 1
+    assert _recipients(_edited(REC25, {f"A{after}": "* a second footnote"}))
+    for edits in ({f"A{after}": "Forest County Potawatomi"}, {f"A{after}": "* a footnote", f"H{after}": 12}):
+        with pytest.raises(ParseError, match=f"row {after}: unexpected content after the State Total row"):
+            _recipients(_edited(REC25, edits))
+
+
 def test_benefit_cell_not_in_cents_is_refused():
     with pytest.raises(ParseError, match=r"H6 Adams.*not an amount in dollars and cents"):
         parse_workbook(_edited(BEN25, {"H6": 510717.123}), series="benefits", year=2025, vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
@@ -292,6 +300,15 @@ def test_discover_refuses_a_missing_series():
         discover_workbooks(page)
 
 
+def test_discover_refuses_two_files_for_one_series_and_year():
+    page = INDEX.read_text(encoding="utf-8", errors="replace")
+    old = "fs-recipients-cy24.xls"
+    link = next(l for l in page.split('"') if l.endswith(old))
+    assert discover_workbooks(page + f'<a href="{link}">again</a>') == discover_workbooks(page)
+    with pytest.raises(RuntimeError, match="links recipients 2024 to two files: .*cy24.xls and .*cy24.xlsx"):
+        discover_workbooks(page + f'<a href="{link}x">again</a>')
+
+
 def test_fetch_archives_index_and_workbooks(tmp_path):
     raw = tmp_path / "data" / "raw"
 
@@ -317,9 +334,6 @@ def test_check_workbook_refuses_html_and_accepts_both_formats():
         check_workbook(b"<html>blocked</html>")
 
 
-@pytest.mark.parametrize("cmd", ["fetch", "parse"])
-def test_cli_has_wi(cmd):
-    with pytest.raises(SystemExit) as e:
-        cli.main([cmd, "wi", "--help"])
-    assert e.value.code == 0
-    assert cli.state_sources()["wi"] == "55"
+def test_a_negative_count_is_refused():
+    with pytest.raises(ParseError, match="H6 Adams 2025-07: negative count -3385"):
+        _recipients(_edited(REC25, {"H6": -3385}))

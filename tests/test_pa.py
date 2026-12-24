@@ -151,6 +151,8 @@ def test_crosswalk_refuses_unknown_fips_and_gaps():
         build_pa_crosswalk({"01": ("002", "Adams")}, COUNTIES)
     with pytest.raises(CrosswalkError, match="no row"):
         build_pa_crosswalk({"01": ("001", "Adams")}, COUNTIES)
+    with pytest.raises(CrosswalkError, match="two county codes share a FIPS code"):
+        build_pa_crosswalk({"01": ("001", "Adams"), "68": ("001", "Adams")}, COUNTIES)
 
 
 # ---- The portal's new export (from 2026-12-03): every field quoted, counts grouped in threes, dollars with a $

@@ -6,6 +6,7 @@ import pytest
 from snap_panel.commands.mt import session_records
 from snap_panel.fetch.archive import FetchRecord
 from snap_panel.fetch.mt import START_URL, step_of, step_url
+from snap_panel.parse import mt
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.mt import ALL_MEMBERS, FOOTNOTES, STATE_TOTALS, STATE_UNIT_ID, TYPES, Session, View, assemble, county_fips, replay
 
@@ -208,3 +209,11 @@ def test_session_records_take_the_last_session_of_the_vintage_in_step_order():
     got = session_records(first + second + other_day, "2026-10-24")
     assert got == [second[2], second[1]]
     assert session_records(first + second + other_day, None) == [other_day[1]]
+
+
+@pytest.mark.parametrize("sheet, match", [("AL300_Recips", "Recipients Beaverhead: 20\\d\\d-\\d\\d twice"), ("Title", r"Title lists a county twice: \['Beaverhead', 'Beaverhead'\]")])
+def test_a_worksheet_that_gives_its_rows_twice_is_refused(monkeypatch, sheet, match):
+    decode = mt._decode
+    monkeypatch.setattr(mt, "_decode", lambda name, *args: decode(name, *args) * (1 + (name == sheet)))
+    with pytest.raises(ParseError, match=match):
+        _replay(BEAVERHEAD)

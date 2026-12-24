@@ -816,6 +816,8 @@ def _listing(*urls: str) -> bytes:
     ({**SAVES, "SNAP _ Department of Human Services.html": b"<html>Just a moment...</html>"}, "links no summary; not the SNAP page"),
     ({**SAVES, "media (1).json": b'{"code": "rest_no_route"}'}, "media .1..json: not a media listing"),
     ({**SAVES, "media (1).json": _listing(FILES + "2026/10/SFY-2027-SUMMARY-1.xls", UPLOADS + "2026/06/x.pdf")}, "uploads of both sites"),
+    ({**SAVES, "media (1).json": _listing(FILES + "2026/10/SFY-2027-SUMMARY-1.xls", "https://humanservices.hawaii.gov/fns/files/2026/06/x.pdf")},
+     "naming https://humanservices.hawaii.gov/fns/files/2026/06/x.pdf, under neither site's uploads"),
     ({**SAVES, "media (1).json": _listing(*(f"{FILES}2026/01/x{i}.pdf" for i in range(100)))}, "a second page may hold more"),
 ])
 def test_an_import_without_both_listings_and_the_page_that_agrees_with_them_is_refused(tmp_path, files, match):

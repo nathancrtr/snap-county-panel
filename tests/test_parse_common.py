@@ -1,6 +1,8 @@
+import dataclasses
+
 import pytest
 
-from snap_panel.parse.common import printed_int
+from snap_panel.parse.common import ParseError, StateRow, check_unique, printed_int, write_interim
 
 
 @pytest.mark.parametrize(
@@ -23,3 +25,20 @@ def test_printed_int_takes_one_dollar_sign_only_when_asked():
     assert printed_int("$324,697,292") is None
     for cell in ("$$86,748", "86,748$", "$ 86,748", "$", "-$86,748", "$86,748.00"):
         assert printed_int(cell, dollars=True) is None
+
+
+ROW = StateRow("01", "01001", "al:01001", "Autauga", "2025-07", "persons", 1, (), "al", "2026-10-02", "sha")
+
+
+def test_a_row_given_twice_is_refused():
+    check_unique([ROW, dataclasses.replace(ROW, month="2025-08"), dataclasses.replace(ROW, measure="households")])
+    with pytest.raises(ParseError, match=r"duplicate row \('al:01001', '2025-07', 'persons'\)"):
+        check_unique([ROW, dataclasses.replace(ROW, value=2)])
+
+
+def test_a_parse_that_read_nothing_leaves_the_table_on_disk_alone(tmp_path):
+    out = write_interim("al", [ROW], tmp_path)
+    before = out.read_bytes()
+    with pytest.raises(ParseError, match="al: no rows to write"):
+        write_interim("al", [], tmp_path)
+    assert out.read_bytes() == before and [p.name for p in tmp_path.iterdir()] == ["al.parquet"]

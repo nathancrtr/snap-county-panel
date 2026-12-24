@@ -70,6 +70,11 @@ def test_crosswalk_rejects_unknown_and_borough_names():
         build_ny_crosswalk({**names, 98: "Kings"}, COUNTIES)
 
 
+def test_crosswalk_rejects_another_name_for_district_66():
+    with pytest.raises(CrosswalkError, match="district 66 is 'Kings', expected New York City"):
+        build_ny_crosswalk({66: "Kings"}, COUNTIES)
+
+
 def test_full_crosswalk_from_fixture(rows):
     from snap_panel.parse.ny import district_names
 

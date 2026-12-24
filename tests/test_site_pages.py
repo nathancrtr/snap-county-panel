@@ -1159,6 +1159,9 @@ def test_a_withheld_note_some_rows_carry_is_said_once_with_the_rows_as_its_subje
         pages.said_once([[f"{WITHHELD} (11 of 11 rows)"]], "Connecticut's", [10])
     with pytest.raises(pages.PageError, match="how many rows have a count"):
         pages.said_once([[f"{WITHHELD} (5 of 11 rows)"]], "Connecticut's")
+    # Months that count the rows in different words cannot share one sentence.
+    with pytest.raises(pages.PageError, match=r"counts its rows in more than one word: \['counties', 'rows'\]"):
+        pages.said_once([[f"{WITHHELD} (5 of 11 rows)"], [f"{WITHHELD} (5 of 11 counties)"]], "Connecticut's", [10, 10])
 
 
 def _withheld_table(county_flags, other_flags, notes_yaml, other_value=2):
@@ -2696,6 +2699,10 @@ def test_the_break_note_fills_its_figures_from_the_series_and_refuses_a_wrong_di
         _notes_with("yc", break_notes="In September 2025 One lost {left:yc:001:persons} people.")
     with pytest.raises(SiteDataError, match="fell in 2025-09, and it did not"):
         _notes_with("yc", break_notes="In September 2025 the total fell {fell:persons} percent.")
+    # A slot of another kind, and one for a measure Arizona's page has no series of.
+    for slot in ("gone:persons", "rose:households"):
+        with pytest.raises(SiteDataError, match=rf"\[yc\] the break note has an unknown slot \{{{slot}\}}"):
+            _notes_with("yc", break_notes=f"In September 2025 Arizona's total moved {{{slot}}} percent.")
     notes = _notes_with("yc", break_notes="In September 2025 Arizona's total rose {rose:persons} percent, so no change across it is printed.")
     assert [e["text"] for e in _section(notes, "yc")["events"]] == [
         "In September 2025 Arizona's total rose 20.0 percent, so no change across it is printed."]
@@ -2936,18 +2943,54 @@ def test_the_notes_pages_general_notes_keep_the_rules_of_the_old_ones():
 real = pytest.mark.skipif(not (PANEL_DIR / "panel.parquet").exists(), reason="data/panel/panel.parquet not built")
 
 
+@pytest.fixture(scope="module")
+def site_as_of():
+    """The real build of one state as if its newest month were an earlier one: the figures a source printed
+    for that month stay what they are when it publishes the next, so a sentence can be held to them word for word."""
+    inp = commands.load_inputs()
+
+    def build(st: str, month: str) -> dict:
+        panel = inp.panel.filter((pl.col("source_id") != st) | (pl.col("month") <= month))
+        table = inp.reconciliation[st].filter(pl.col("month") <= month)
+        return build_site(replace(inp, panel=panel, reconciliation={**inp.reconciliation, st: table}), [st])
+
+    return build
+
+
+@real
+def test_minnesotas_pages_as_of_march_2026(site_as_of):
+    # Read by eye in the state's March 2026 sheet: Mahnomen 242, White Earth Nation 2,192, Mille Lacs Band 78, Red Lake 3,053
+    # (the three tribes 5,323), and Redwood 885; in its March 2025 sheet Redwood 1,045 and Lincoln 170.
+    site = site_as_of("mn", "2026-03")
+    page = {n: site[f"units/mn/{n}.json"]["page"] for n in (3, 41, 44, 64)}
+    answer = {n: p["by_measure"]["persons"]["answer"] for n, p in page.items()}
+    assert "leaves out the 2,192 people" in answer[44]["left_out"]
+    assert "apart, under three tribes, 5,323 people in March 2026" in answer[3]["left_out"]
+    assert answer[64]["text"] == "885 people in Redwood County received SNAP in March 2026, 5.8 percent of residents."
+    assert answer[64]["doubt"] == ("This figure is in doubt: since September 2025 cases have moved between this county and its neighbors, "
+                                   "and the state does not say why.")
+    # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
+    assert {n: page[n]["screen"]["changes_table"]["rows"][1]["note"] for n in (41, 64)} == {
+        41: "a year earlier, 170 people, in doubt", 64: "a year earlier, 1,045 people"}
+
+
+@real
+def test_cameron_parishs_page_as_of_november_2026(site_as_of):
+    # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
+    answer = site_as_of("la", "2026-11")["units/la/cameron.json"]["page"]["by_measure"]["persons"]["answer"]
+    assert answer["text"] == "131 people in Cameron Parish received SNAP in November 2026, 2.8 percent of residents."
+    assert answer["doubt"] == ("This figure is in doubt: it looks too low for the benefits the state reports here, far more per person "
+                               "than in any other parish.")
+
+
 @real
 def test_every_real_county_a_tribes_or_aesaps_row_leaves_short_says_so(real_site):
-    # Read by eye in the sources: Minnesota's March 2026 sheet prints Mahnomen 242, White Earth
-    # Nation 2,192, Mille Lacs Band 78 and Red Lake 3,053.
+    # Read by eye in Minnesota's March 2026 sheet: Mahnomen 242.
     minnesota = {r["month"]: r["value"] for r in real_site["units/mn/44.json"]["paths"]["persons"]}
     assert minnesota["2026-03"] == 242
     mahnomen = real_site["units/mn/44.json"]["page"]["by_measure"]["persons"]
     assert mahnomen["headline"]["share"] is None
     assert "Mahnomen County received" not in mahnomen["count_sentence"] and "White Earth Nation" in mahnomen["answer"]["left_out"]
-    if mahnomen["headline"]["month"] == "2026-03":
-        assert "leaves out the 2,192 people" in mahnomen["answer"]["left_out"]
-        assert "apart, under three tribes, 5,323 people in March 2026" in real_site["units/mn/3.json"]["page"]["by_measure"]["persons"]["answer"]["left_out"]
     said = Counter()
     for rel, u in real_site.items():
         if rel.startswith("units/"):
@@ -3031,23 +3074,8 @@ def test_the_real_build_covers_every_state_and_unit(real_site):
 
 @real
 def test_every_real_page_that_leads_with_a_doubted_count_says_so_and_no_other_does(real_site):
-    # Read in the state's March 2026 sheet: Redwood prints 885 people, against 1,045 in July 2025.
-    redwood = real_site["units/mn/64.json"]["page"]["by_measure"]["persons"]
-    if redwood["headline"]["month"] == "2026-03":
-        assert redwood["answer"]["text"] == "885 people in Redwood County received SNAP in March 2026, 5.8 percent of residents."
-        assert redwood["answer"]["doubt"] == ("This figure is in doubt: since September 2025 cases have moved between this county and its neighbors, "
-                                              "and the state does not say why.")
-        # Lincoln's March 2025 is in the stretch before; Redwood's is in none.
-        of = {n: real_site[f"units/mn/{n}.json"]["page"]["screen"]["changes_table"]["rows"][1]["note"] for n in (41, 64)}
-        assert of == {41: "a year earlier, 170 people, in doubt", 64: "a year earlier, 1,045 people"}
     state = real_site["states/la.json"]["page"]["by_measure"]["persons"]
     assert state["months_note"] == "In every month here, the figures for 3 parishes are in doubt: other published figures contradict them."
-    # Read in fy2027_FS_Part_Reg.pdf: Cameron prints 131 recipients in November 2026.
-    cameron = real_site["units/la/cameron.json"]["page"]["by_measure"]["persons"]
-    if cameron["headline"]["month"] == "2026-11":
-        assert cameron["answer"]["text"] == "131 people in Cameron Parish received SNAP in November 2026, 2.8 percent of residents."
-        assert cameron["answer"]["doubt"] == ("This figure is in doubt: it looks too low for the benefits the state reports here, far more per person "
-                                              "than in any other parish.")
     for name, doc in real_site.items():
         if not name.startswith("units/"):
             continue
