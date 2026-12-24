@@ -784,11 +784,14 @@ tn:
   event_words:
     doubtful_value: "Sumner County's count of households for February 2023 looks too low. It falls sharply for that month alone while the county's people and benefit dollars hold steady, and the state's count of households, which matches FNA's closely in the months on either side, is below it by about as much."
     unexplained_spike: "Benefit dollars jump by about half in Benton, Cheatham, Decatur, Dickson, Giles, Hardin, Henderson, Henry, Hickman, Houston, Humphreys, Lawrence, Lewis, Marshall, Maury, Montgomery, Perry, Robertson, Stewart and Wayne Counties, and fall back in July 2023. People and households jump with them, except that the report shows no such jump for people in Henderson County or for households in Montgomery County."
+  # The page draws Tennessee from March 2025, its break, so the sentence is about those months.
   short:
-    persons: &tn_short
-      text: "Tennessee's count is within 0.1 percent of FNA's in most months and up to 10.1 percent away in episodes."
-      check: [{upto: 0.1, share: most}, {upto: 10.2}, {is: 10.1, side: above, months: ["2023-07"]}]
-    households: *tn_short
+    persons:
+      text: "Since March 2025 Tennessee's count is within 0.8 percent of FNA's in every month but October 2025, 4.3 percent above."
+      check: [{within: 0.8, from: "2025-03", except: ["2025-10"]}, {is: 4.3, side: above, months: ["2025-10"]}]
+    households:
+      text: "Since March 2025 Tennessee's count is within 0.6 percent of FNA's in every month but October 2025, 2.6 percent above."
+      check: [{within: 0.6, from: "2025-03", except: ["2025-10"]}, {is: 2.6, side: above, months: ["2025-10"]}]
 tx:
   checked: 2026-12-04
   ratio_leads: true

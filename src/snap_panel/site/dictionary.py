@@ -211,12 +211,16 @@ MEASURES: dict[str, str] = {
     "persons_students": "Recipients the source counts as students (Oregon: students of higher education), a subset that can overlap the others.",
     "persons_homeless": "Recipients the source counts as homeless (Oregon: unhoused individuals), a subset that can overlap the others.",
     "persons_fa_only": "Florida's \"Food Assistance Only\" clients, a subset the state does not define.",
-    # The split the states report to FNA, in the words of Form FNS-388's special instructions
-    # (docs/sources/al.md, section 4): Alabama's and Colorado's statewide figures equal the ones
-    # FNA's county file holds for them, and Alabama's report does not define its column.
-    "persons_pa": "Recipients in public assistance households, which FNA's reporting form defines as households in which every member receives TANF, SSI or means-tested general assistance. It is wider than cash assistance for families: Alabama counted 101,160 such recipients in May 2024 beside 13,164 in its Family Assistance program.",
+    # The split the states report to FNA. The rule is Form FNS-388's (edition 11-13, OMB control
+    # number 0584-0081, special instructions for items 3(g), 3(h), 4(g) and 4(h); read at reginfo.gov on
+    # 2026-12-24 and not archived; quoted in docs/sources/al.md, section 4). Alabama's and
+    # Colorado's statewide figures equal the ones FNA's county file holds for them. Alabama's
+    # report does not define its column. Colorado's workbook does, in its own words, which are
+    # given here as printed and not replaced by the form's. California's CF 256 prints the same
+    # four counts (Items 1 to 4, parse/ca.py) and was not set beside FNA's file for this.
+    "persons_pa": "Recipients in public assistance households. FNA's reporting form defines those as households in which every member receives TANF, SSI or means-tested general assistance, and Alabama's count, which its report does not define, equals the one FNA holds for it: 101,160 recipients in May 2024 beside 13,164 in its Family Assistance program, so it is wider than cash assistance for families. Colorado's workbook defines its public assistance clients as those \"receiving cash assistance\".",
     "persons_non_pa": "Recipients in all other households, which the sources call non-public-assistance households.",
-    "households_pa": "Public assistance households, which FNA's reporting form defines as households in which every member receives TANF, SSI or means-tested general assistance.",
+    "households_pa": "Public assistance households. FNA's reporting form defines those as households in which every member receives TANF, SSI or means-tested general assistance. Colorado's workbook defines its public assistance cases as those \"receiving cash assistance\".",
     "households_non_pa": "All other households, which the sources call non-public-assistance households.",
     # New York's Temporary Assistance (TA, its cash assistance) columns, as OTDA's overview of the
     # dataset defines them (NYSOTDA_SNAPCaseload_Overview.pdf, page 2, attached to the dataset).

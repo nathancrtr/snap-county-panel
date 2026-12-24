@@ -57,7 +57,10 @@ file (`fns388a`) sums to for Colorado in the four months both hold (January and 
 2024 and 2025; July 2025: 25,572 cases and 46,043 clients), so the split is the one the
 state reports to FNA, whose form counts a household as public assistance when every member
 receives TANF, SSI or means-tested general assistance (`docs/sources/al.md`, §4, where the
-form is quoted; recorded 2026-12-24).
+form is quoted: Form FNS-388, edition 11-13, OMB control number 0584-0081, read at
+reginfo.gov on 2026-12-24 and not archived; recorded 2026-12-24). The workbook's own words,
+"receiving cash assistance", are narrower than the form's rule, and nothing in the workbook
+says how Colorado applies either.
 Application sheet header: `County | Applications Count`. Definition: "The number of new
 SNAP applications processed for regular food assistance benefits, reported based on
 enter date. This includes applications for various outcomes, such as approved, denied,
@@ -202,14 +205,17 @@ Found while building, beyond sections 1-7:
     September and $137,101 on 483 in November. That is $347 a case between $281 and $284.
   They are the two largest one-month departures in issuance per case among counties of 400
   cases or more, 23 percent for Crowley and 10 for Jefferson against the mean of the months either side;
-  the next in any other county is under 9 percent. Cases
-  and clients do not move with them. Nothing in the workbook settles whether either is a
+  the next in any other county is under 9 percent. Crowley's
+  cases and clients are level across its month (480, 487, 483 cases and 840, 844, 835
+  clients). Jefferson's are rising: its cases grow 4.4 percent in May and 2.0 percent more
+  in June, and its clients 5.3 and 2.6 percent, so its dollars rise for a month and fall
+  back while its cases do not. Nothing in the workbook settles whether either is a
   mistyped figure or money really issued. The statewide cell is the sum of the counties,
-  so it carries both and tests neither. Jefferson's cases grew 4.4 percent that month, and
-  a month of back benefits to newly approved cases would look the same. The state's ratio
-  to FNA's dollars is 1.017 in May 2024 between 1.011 in March and June, which leans toward
-  an excess of about $0.6 million that FNA does not have, but the ratio is 1.015 in January
-  2024 with no such county, so it does not decide the matter.
+  so it carries both and tests neither. A month of back benefits to Jefferson's newly
+  approved cases would look the same. The state's ratio to FNA's dollars does not decide
+  the matter. It is 1.017 in May 2024, against 1.015 in January, 1.012 in February, 1.011
+  in March and June, and 1.112 in April, when FNA's own figure ($100.2 million) stands
+  $9 to $10 million below its March and May.
 
 ## Reconciliation against FNA (vintage 2026-10-04, FNA data as of 2026-09-11)
 

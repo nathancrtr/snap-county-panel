@@ -47,8 +47,9 @@ below FNA's in that month and within 18 in the months beside it. The cell printi
 anything else stops the parse.
 
 March 2025 is a `series_break` on persons and households, in every county and the
-statewide row (BREAK_MONTH, BREAK_MEASURES; decided 2026-12-24). Both counts fall 7.4
-percent from February, in all 95 counties, while issuance does not move, so dollars a
+statewide row (BREAK_MONTH, BREAK_MEASURES; decided 2026-12-24). The state's counts of both fall 7.4
+percent from February, with a fall in each of the 95 counties (3.2 to 11.6 percent on
+persons, 4.5 to 9.5 on households), while issuance does not move, so dollars a
 person step from about $191 to $207 and stay; the report gives no reason
 (docs/sources/tn.md, *In brief*). Issuance does not break. The panel puts
 `before_series_break` on the two counts' earlier months (`panel.MEASURE_BREAKS`).

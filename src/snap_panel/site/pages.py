@@ -800,6 +800,13 @@ LATER_REPORT = frozenset({"from_prior_month_column", "from_year_ago_column"})
 # The flags a state's month table says even where one row alone carries them: the state's month
 # is then a one-month event or the first of a new series, and its changes are not printed.
 ROW_FACTS_KEPT = frozenset({*BAD_END_FLAGS, "series_break"})
+# The exception: a jump or dip the source does not explain that one row alone carries, in a state
+# of several rows, is that row's own. The state's month does not carry the flag (site/data.py
+# `_state_months`), so its changes are printed and its chart marks nothing; the row's page says
+# the event, the notes page lists it with the row's name, and the month table's download keeps
+# it. Two rows or more make the state's month an event (decided 2026-12-24, for Gila County's
+# adults and children in Arizona, 1.2 to 1.3 percent of the state's adults).
+ONE_ROWS_OWN = frozenset({"unexplained_spike"})
 # How a month's statewide sum was read, which the month table says however few rows carry it: a
 # row's count taken from a later report's column (Indiana, where the incomplete month's words
 # count only the reports for the month itself, so without this a cell would say no report is on
@@ -1061,6 +1068,9 @@ def _month_table(st: str, name: str, measure: str, words: dict[str, str], series
                 phrase = directed(phrase, [m], state_direction(state_values, partly))
             if phrase is not None and phrase not in notes:
                 notes.append(phrase)
+        # One row's own jump or dip, which the state's month does not carry (ONE_ROWS_OWN): in the download only.
+        unprinted.extend(f"{flag_phrase(f, **words)} (1 of {n_rows[m]:,} {rows_word})"
+                         for f in sorted(ONE_ROWS_OWN) if f not in r["flags"] and carriers[m][f] == 1)
         if set(r["fns_flags"]) & FIRST_RELEASE_FLAGS and r["fns_value"] is not None:
             notes.append(FIRST_RELEASE)
         unknown = sorted(set(r["fns_flags"]) - FIRST_RELEASE_FLAGS)
@@ -2989,6 +2999,11 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         for r in doc["series"][m]["months"]:
             for f in r["flags"]:
                 seen[f].add(r["month"])
+        # A jump or dip one row alone carries is no flag of the state's month (ONE_ROWS_OWN). It is
+        # still an event of the state's notes, which name the row.
+        for f in ONE_ROWS_OWN:
+            seen[f].update(facts.carriers.get(m, {}).get(f, {}))
+    seen = defaultdict(set, {f: months for f, months in seen.items() if months})
     by_code = {c: e for e in glossary(sorted(seen)) for c in e["codes"]}
     clauses = {m["key"]: m["clause"] for m in page["measures"]}
     # A flag of the whole series is a standing note, said once in the glossary's words.

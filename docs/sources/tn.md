@@ -47,9 +47,12 @@ both counts, persons by 3.2 to 11.6 percent and households by 4.5 to 9.5, while 
 dollars rise in 48 of the 95. Persons per household stay at 2.02. So dollars per
 person step from $191 to $207 and stay: they are $186.0 to $200.3 in each of the 26 months
 from January 2023 to February 2025 and $204.8 or more in each of the 21 months from March
-2025 to November 2026. The step is in every county: each one's lowest month of March to
-September 2025 is above its highest month of March 2024 to February 2025, October 2024 left
-out. A loss of 27,412 households and 55,270 persons with no loss of dollars fits a change
+2025 to November 2026. The step is in 90 of the 95 counties by the plainest test: each
+one's lowest month of March to September 2025 is above its highest month of March 2024 to
+February 2025. The other five, Carter, Hawkins, Johnson, Unicoi, and Washington, fail it on
+October 2024 alone, when their dollars per person stand at $256 to $260 between $169 to
+$187 in September and $171 to $187 in November. The report does not explain that month.
+With October 2024 left out, all 95 pass. A loss of 27,412 households and 55,270 persons with no loss of dollars fits a change
 in which cases are counted better than it fits a loss of participants; nothing published
 says which cases. FNA's count of Tennessee makes a like step four months earlier. It falls
 9.1 percent in November 2024 (758,323 to 689,477), and its dollars per person, $184.9 to
@@ -58,13 +61,19 @@ October 2024 to April 2025. The state's count runs 1.5 to 2.8 percent below FNA'
 to October 2024 and 6.3 to 8.0 percent above it from November 2024 to February 2025 (above).
 From March 2025 the state's persons equal FNA's almost to the person: 688,670 against
 688,650 in March 2025 and 696,791 against 696,762 in July 2025, and within 0.01 percent in
-every month to September 2025. So the four months from November 2024, which carry
-`fns_gap`, are months when FNA's count had made its step and the state's report had not.
-`scripts/check_series_continuity.py tn 2025-03` shows what a shift of the same size in
-every county shows: no county far from its own history, a spread of county changes that
-ranks 20th of 34 month pairs on persons, and a step in the ratio to FNA of 0.072 on persons
-and 0.068 on households, larger than in all but one of the other months. The report gives
-no reason for the fall, and DHS has not been asked.
+every month to September 2025. They part again in October 2025, 4.3 percent above FNA's,
+and in January, March, and April 2026, 0.6 to 0.8 percent below. The four months from
+November 2024, which carry `fns_gap`, fit a step that FNA's count had made and the state's
+report had not yet made; neither agency says so.
+`scripts/check_series_continuity.py tn 2025-03` (run again 2026-12-24) finds no county far
+from its own history on either count, and a step in the ratio to FNA of 0.072 on persons
+and 0.068 on households, larger than in all but one of the other months. On how alike the
+counties' changes are, its two counts differ: the spread of county changes ranks 20th of 34
+month pairs on persons, an ordinary month, and 33rd of 34 on households, wider than every
+pair but one. So the script shows a fall in every county and a step against FNA, and does
+not show a shift of one size everywhere; the counties' falls range from 3.2 to 11.6 percent
+on persons and from 4.5 to 9.5 on households. The report gives no reason for the fall, and
+DHS has not been asked.
 
 ## 1. Index and file discovery
 

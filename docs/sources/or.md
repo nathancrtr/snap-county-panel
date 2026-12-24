@@ -141,8 +141,8 @@ early month is short by the children who have since turned 5, and less short eac
 toward that date. That is an inference from the figures, and nothing published confirms
 it. The four builds archived from 2026-10-07 to 2026-12-22 print the same four age bands,
 persons and households for every county and month they share (3,240 cells between the
-newest two), so a month's ages do not change once posted, and whatever date is used is not
-the date of each build.
+newest two), so a month's ages did not change between those builds, and whatever date is
+used is not the date of each build.
 
 Nothing here is flagged. No published figure contradicts the bands, and the right ones
 are not known. A reader should not compare Oregon's age bands across months as counts of

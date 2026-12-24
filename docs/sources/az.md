@@ -25,10 +25,13 @@ three stretches for Gila that stand apart from the months on either side. The pa
 them as printed. Gila's adults and children carry `unexplained_spike` in August 2024 and
 May 2026 (decided 2026-12-24; `parse/az.py` `SPIKE_CELLS`, which names the four figures, so a
 bulletin printing others stops the parse). Its persons, households, and dollars of those
-months carry no flag, and neither does anything of August or September 2025. The page treats
-a month in which any county carries the flag as a one-month event for the state too, so
-Arizona's page gives no change from July 2025 for its adults or its children in those two
-months, though Gila holds about 1.5 percent of the state's adults.
+months carry no flag, and neither does anything of August or September 2025. On the page
+the event is Gila's and not the state's, because a jump or dip that one county alone carries
+stays with that county (`site/pages.py` `ONE_ROWS_OWN`, decided 2026-12-24). Gila's page marks
+the two months, the state's notes list them with Gila named, and Arizona's own page gives its
+changes for adults and children in those months as in any other. Gila holds 1.2 to 1.3
+percent of the state's adults in the months on either side, and the state's adults run
+557,569, 556,245, 553,243 around August 2024 and 266,348, 273,490, 279,858 around May 2026.
 
 - August 2024: 7,108 adults and 3,193 children, between 6,486 and 4,032 in July and 6,465
   and 3,997 in September. Persons (10,518, 10,301, 10,462) and households (5,379, 5,288,
