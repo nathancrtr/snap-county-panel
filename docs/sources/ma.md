@@ -58,8 +58,7 @@ no cell in any sheet equals that sum plus the box's figure (read in all 45 on 20
 So the state's sum here matches the total the Metadata sheet describes, not a figure the
 workbook prints.
 
-**Foxborough and Wrentham** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; checked in all 47 workbooks; decided 2026-12-24). The
+**Foxborough and Wrentham** (checked in all 47 workbooks; decided 2026-12-24). The
 parser counts the two towns in Norfolk County and not in Bristol, in every month
 (`parse/ma.py` `MOVED_TOWNS`), and the two counties' persons and households carry `derived`.
 The workbooks print `COUNTY` BRISTOL on every row of Foxborough (ZIP code 02035)
