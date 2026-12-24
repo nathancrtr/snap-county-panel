@@ -99,8 +99,9 @@ all status codes; `mdhs.ms.gov` matches the `www.` host too):
 | `mdhs.ms.gov/reports/` | 5 (`/reports/`, `annual/`, `audits/`, `legislation/`, `plans/`) | no `snap-caseload-reports/` page |
 | domain `mdhs.ms.gov`, `filter=original:.*([Ss]tatist\|[Cc]aseload\|CASELOAD\|CASE_LOAD\|FS300\|MSR).*` | 107 | none |
 
-Wayback has not captured even the 21 live files (uploaded 2026-07 to
-2026-10), so the FS300A series has never been crawled. Its absence from the
+Rechecked 2026-12-24: Wayback's index now lists 18 of the 21 live files, all
+captured 2026-08-19 (not March, April or August 2026), and none for an earlier
+month. The absence of the FS300A series from the
 2023 and 2024 upload folders, which are otherwise well captured (635 and 190
 URLs), suggests MDHS did not post it then.
 
