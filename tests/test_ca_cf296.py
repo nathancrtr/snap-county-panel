@@ -130,12 +130,17 @@ def test_rolling_counties_and_zero_is_a_value(rolling):
     assert _one(rolling, "ca:02", "denials", "2025-07").value == 0
     assert _one(rolling, "ca:02", "denials", "2025-07").flags == ()
     assert _one(rolling, "ca:02", "closures", "2025-07").value == 3
-    # Statewide July 2026, row 66: H66 183,020; S66 67,477; Y66 48,025; DC66 179,112.
+    # Statewide July 2026, row 66: H66 183,020; DC66 179,112. Its denials (S66 67,477; Y66 48,025)
+    # hold Imperial's, printed one item down, and are null (test_denials_printed_one_item_down...).
     assert _one(rolling, "ca:state", "applications", "2026-07").value == 183020
-    assert _one(rolling, "ca:state", "denials", "2026-07").value == 67477
-    assert _one(rolling, "ca:state", "denials_procedural", "2026-07").value == 48025
+    assert _one(rolling, "ca:state", "denials", "2026-07").value is None
+    # Los Angeles July 2026, row 85, whose own denials are kept.
+    assert _one(rolling, "ca:19", "denials", "2026-07").value == 16073  # S85
     assert _one(rolling, "ca:state", "closures", "2026-07").value == 179112
 
+
+# What a row whose denials are printed one item down has wrong.
+MOVED = ("applications_disposed", "denials", "denials_ineligible", "denials_procedural", "denials_over_30d")
 
 # The four measures whose count steps at the July 2025 form and stays there (decided
 # 2026-12-08). Recertifications disposed of and continued rise as they do every July, the
@@ -157,7 +162,9 @@ def test_rolling_shape_and_flags(rolling):
     for r in rolling:
         own = tuple(f for f in r.flags if f != "state_total")
         funded = ("includes_state_funded",) if parts[r.measure] in ("C", "D") and r.measure not in FEDERAL_FUNDED else ()
-        if r.month == "2025-07" and r.measure in BROKEN_IN_JULY_2025:
+        if r.month == "2026-07" and r.source_unit_id in ("ca:13", "ca:state") and r.measure in MOVED + ("applications_withdrawn",):
+            assert own == ("source_defect",) and r.value is None, r  # Imperial's denials, one item down
+        elif r.month == "2025-07" and r.measure in BROKEN_IN_JULY_2025:
             assert own == (*funded, "series_break"), r
         else:
             assert own == funded, r
@@ -256,9 +263,11 @@ def test_fy2425_not_reporting_county_and_partial_months(fy2425):
     # Statewide is the sum of the 57 reporting counties, so it is checked and not flagged.
     assert _one(fy2425, "ca:state", "applications", "2024-09").flags == ("state_total", "partial_month")
     assert not [r for r in fy2425 if "component_mismatch" in r.flags]
-    # Statewide June 2025, row 65: H65 180,818; Q65 72,826; CV65 198,687; DE65 110,164.
+    # Statewide June 2025, row 65: H65 180,818; W65 48,665; CV65 198,687; DE65 110,164. Its denials
+    # (Q65 72,826) hold Siskiyou's, counted twice, and are null.
     assert _one(fy2425, "ca:state", "applications", "2025-06").value == 180818
-    assert _one(fy2425, "ca:state", "denials", "2025-06").value == 72826
+    assert _one(fy2425, "ca:state", "denials", "2025-06").value is None
+    assert _one(fy2425, "ca:state", "denials_procedural", "2025-06").value == 48665
     assert _one(fy2425, "ca:state", "closures", "2025-06").value == 198687
     assert _one(fy2425, "ca:state", "recertifications", "2025-06").value == 110164
     # Los Angeles June 2025, row 84: H84 48,923; Q84 18,129; CV84 61,326; DE84 31,447.
@@ -297,6 +306,150 @@ def test_plumas_named_row_printing_other_values_refuses():
     data, release = _december_2020()
     data[37][7] = 126  # Cell 1, as a corrected re-release might print it
     with pytest.raises(ParseError, match=r"row 38: Plumas 2020-12 is named in DEFECT_ROWS with Cells 1 and 2 \(100, 58\), but prints \(126, 58\)"):
+        _parse(data, release)
+
+
+def _fixture(name):
+    path = FIX / "ca" / name
+    m = _meta(path)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == m["fixture_sha256"]
+    return parse_cf296(path.read_bytes(), vintage=m["fetch_date"], raw_sha256=m["raw_sha256"], county_codes_path=COUNTIES)
+
+
+CF296_WRONG = "CF296_2025-08_2026-02_2026-05_2026-07.xlsx"
+
+
+@pytest.fixture(scope="module")
+def wrong_items():
+    return _fixture(CF296_WRONG)
+
+
+def _defects(rows, month):
+    """unit -> the measures null with source_defect in the month."""
+    out = {}
+    for r in rows:
+        if r.month == month and "source_defect" in r.flags:
+            assert r.value is None, r
+            out.setdefault(r.source_unit_id, set()).add(r.measure)
+    return out
+
+
+def test_wrong_federal_persons_are_null_and_the_state_with_them(wrong_items):
+    # Santa Barbara August 2025, row 49: CP49 34,340 persons, its CO49 34,197 + CU49 143 cases.
+    # Yolo February 2026, row 123: CP123 21,668, with CL123 19,083 cases open.
+    persons = {"persons_federal_cases"}
+    assert _defects(wrong_items, "2025-08") == {"ca:42": persons, "ca:state": persons}
+    assert _defects(wrong_items, "2026-02") == {"ca:57": persons, "ca:state": persons}
+    assert _one(wrong_items, "ca:42", "cases_open", "2025-08").value == 34436
+    assert _one(wrong_items, "ca:57", "cases_open", "2026-02").value == 19083
+    assert _one(wrong_items, "ca:state", "cases_open", "2025-08").value == 3284025  # CL7
+    # Siskiyou December 2022, row 53: CI53 88,576 persons in CE53 5,176 cases.
+    siskiyou = _fixture("CF296FY22-23_2022-12.xlsx")
+    assert _defects(siskiyou, "2022-12") == {"ca:47": persons, "ca:state": persons}
+    assert _one(siskiyou, "ca:47", "cases_open", "2022-12").value == 5176
+    assert _one(siskiyou, "ca:state", "cases_open", "2022-12").value == 2959306  # CE6
+
+
+def test_san_diegos_repeated_recertifications_are_null(wrong_items):
+    # San Diego May 2026, row 162: DU162 188 continuing = EI162 188 ineligible, DL162 376 their
+    # sum, DV162 1,286 continued late. The ineligible and the late ones are kept.
+    recerts = {"recertifications", "recertifications_continued"}
+    assert _defects(wrong_items, "2026-05") == {"ca:37": recerts, "ca:state": recerts}
+    assert _one(wrong_items, "ca:37", "recertifications_ineligible", "2026-05").value == 188
+    assert _one(wrong_items, "ca:37", "recertifications_continued_overdue_federal", "2026-05").value == 1286
+    assert _one(wrong_items, "ca:state", "recertifications_ineligible", "2026-05").value == 2467  # EI125
+    assert _one(wrong_items, "ca:37", "recertifications", "2026-05").flags == ("source_defect", "includes_state_funded")
+
+
+def test_denials_printed_one_item_down_are_null(wrong_items):
+    # Imperial July 2026, row 197: V197 371 = Y197 104 + AB197 267, S197 475, J197 1,302, AE197 6.
+    # Applications (H197 1,263) and approvals (M197 821) are kept, and the state's (M184 104,019).
+    imperial = set(MOVED) | {"applications_withdrawn"}
+    assert _defects(wrong_items, "2026-07") == {"ca:13": imperial, "ca:state": imperial}
+    assert _one(wrong_items, "ca:13", "applications", "2026-07").value == 1263
+    assert _one(wrong_items, "ca:13", "applications_approved", "2026-07").value == 821
+    assert _one(wrong_items, "ca:state", "applications_approved", "2026-07").value == 104019
+    # Siskiyou May 2025, row 53: T53 72 = W53 22 + Z53 50. AC53 19 withdrawn is kept, and AC6 10,008.
+    siskiyou = _fixture("CF296FY24-25_2025-05.xlsx")
+    assert _defects(siskiyou, "2025-05") == {"ca:47": set(MOVED), "ca:state": set(MOVED)}
+    assert _one(siskiyou, "ca:47", "applications_withdrawn", "2025-05").value == 19
+    assert _one(siskiyou, "ca:state", "applications_withdrawn", "2025-05").value == 10008
+    # Tehama October 2021, row 58: T58 218 = W58 29 + Z58 189. The Statewide J6 is "*", which stays suppressed.
+    tehama = _fixture("CF296FY21-22_2021-10.xlsx")
+    assert _defects(tehama, "2021-10") == {"ca:52": set(MOVED), "ca:state": set(MOVED) - {"applications_disposed"}}
+    assert _one(tehama, "ca:state", "applications_disposed", "2021-10").flags == ("state_total", "suppressed")
+    assert _one(tehama, "ca:52", "applications_approved", "2021-10").value == 280
+    assert _one(tehama, "ca:52", "applications_withdrawn", "2021-10").value == 12  # AC58
+    # Del Norte September 2023, row 73: T73 45 = W73 17 + Z73 28. Q73 is "*", which stays suppressed.
+    del_norte = _fixture("CF296FY23-24_2023-07_2023-09.xlsx")
+    assert _defects(del_norte, "2023-09") == {"ca:08": set(MOVED) - {"denials"}, "ca:state": set(MOVED)}
+    assert _one(del_norte, "ca:08", "denials", "2023-09").flags == ("suppressed",)
+    assert _one(del_norte, "ca:state", "applications_approved", "2023-09").value == 115759  # K65
+
+
+def test_denials_counted_twice_are_null_and_sound_procedural_ones_kept(fy2425):
+    # In each row Item 3 (AF) = approved (K) + 2.b.1 (T) + withdrawn (AC), and Item 2 (J) is higher by 2.b.2 (W).
+    # W is the procedural denials and is kept, but for Tuolumne's and Stanislaus's of 2022, where it is the ineligible ones.
+    doubled = {"applications_disposed", "denials", "denials_ineligible"}
+    all_wrong = doubled | {"denials_procedural"}
+    # Siskiyou April 2022, row 53: AF 323 = 203 + 112 + 8 withdrawn (AC is "*"), J 399, W 76. Q is "*", which stays suppressed.
+    april = _fixture("CF296FY21-22_2022-04.xlsx")
+    assert _defects(april, "2022-04") == {"ca:47": doubled - {"denials"}, "ca:state": doubled}
+    assert _one(april, "ca:47", "denials", "2022-04").flags == ("suppressed",)
+    assert _one(april, "ca:47", "denials_procedural", "2022-04").value == 76
+    fy2223 = _fixture("CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx")
+    # August 2022: Colusa row 12, AF 134 = 87 + 41 + 6, J 166, W 32; Shasta row 51, AF 1,757 = 907 + 808 + 42, J 2,401, W 644.
+    assert _defects(fy2223, "2022-08") == {"ca:06": doubled, "ca:45": doubled, "ca:state": doubled}
+    # September 2022: Tuolumne row 120, AF 373 = 203 + 146 + 24, J 421, W 48. Shasta's row 110 (T 786) is kept.
+    assert _defects(fy2223, "2022-09") == {"ca:55": all_wrong, "ca:state": all_wrong}
+    assert _one(fy2223, "ca:45", "denials_ineligible", "2022-09").value == 786
+    # November 2022: Madera row 144, AF 1,057 = 634 + 330 + 93, J 1,244, W 187; Stanislaus row 174,
+    # AF 3,734 = 1,952 + 1,607 + 175, J 4,302, W 568.
+    assert _defects(fy2223, "2022-11") == {"ca:20": doubled, "ca:50": all_wrong, "ca:state": all_wrong}
+    kept = [_one(fy2223, u, "denials_procedural", m).value for u, m in (("ca:06", "2022-08"), ("ca:45", "2022-08"), ("ca:20", "2022-11"))]
+    assert kept == [32, 644, 187]
+    assert _one(fy2223, "ca:state", "applications", "2022-08").value == 280086  # H6
+    # Stanislaus December 2023, row 56: AF 3,080 = 1,720 + 1,213 + 147, J 3,795, W 715. The Statewide J6 is "*".
+    fy2324 = _fixture("CF296FY23-24_2023-12.xlsx")
+    assert _defects(fy2324, "2023-12") == {"ca:50": doubled, "ca:state": doubled - {"applications_disposed"}}
+    assert _one(fy2324, "ca:state", "applications_disposed", "2023-12").flags == ("state_total", "suppressed")
+    # Siskiyou February 2025, row 53: AF 312 = 175 + 112 + 25, J 407, W 95. June, row 112: AF 257 = 159 + 85 + 13, J 308, W 51.
+    february = _fixture("CF296FY24-25_2025-02.xlsx")
+    for rows, month, procedural in ((february, "2025-02", 95), (fy2425, "2025-06", 51)):
+        assert _defects(rows, month) == {"ca:47": doubled, "ca:state": doubled}
+        assert _one(rows, "ca:47", "denials_procedural", month).value == procedural
+
+
+def test_maderas_january_2023_applications_are_null():
+    # Madera, row 203: H203 11,090 received, J203 1,002 disposed of, I203 506 online. The other two are kept.
+    rows = _fixture("CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx")
+    assert _defects(rows, "2023-01") == {"ca:20": {"applications"}, "ca:state": {"applications"}}
+    assert _one(rows, "ca:20", "applications_disposed", "2023-01").value == 1002
+    assert _one(rows, "ca:20", "applications_online", "2023-01").value == 506
+    assert _one(rows, "ca:state", "applications_disposed", "2023-01").value == 231839  # J183
+
+
+def test_san_diegos_misplaced_caseload_is_null_where_it_is_misplaced():
+    # San Diego July 2023, row 43: AX43 105 brought forward, CB43 210,748 other approvals, BG43
+    # 219,789 added. CE43 219,894 open, CV43 15,493 discontinued and DB43 204,401 at the end are kept.
+    rows = _fixture("CF296FY23-24_2023-07_2023-09.xlsx")
+    wrong = {"cases_brought_forward", "cases_added", "cases_added_other"}
+    # The Statewide BG6 is "*", which stays suppressed.
+    assert _defects(rows, "2023-07") == {"ca:37": wrong, "ca:state": wrong - {"cases_added"}}
+    assert _one(rows, "ca:state", "cases_added", "2023-07").flags == ("state_total", "suppressed", "includes_state_funded")
+    assert [_one(rows, "ca:37", m, "2023-07").value for m in ("cases_open", "closures", "cases_end_of_month")] == [219894, 15493, 204401]
+    assert _one(rows, "ca:state", "cases_open", "2023-07").value == 3081073  # CE6
+
+
+@pytest.mark.parametrize("cell,value,said", [
+    (18, 267, "'denials_procedural': 267"),  # Imperial's Y197, as a corrected re-release might print it
+    (24, 110, "'applications_withdrawn': 110"),  # AE197
+])
+def test_named_items_printing_other_values_refuse(cell, value, said):
+    data, release = _sheets(FIX / "ca" / CF296_WRONG)
+    assert data[196][1] == "Imperial"
+    data[196][CELL1 + cell - 1] = value
+    with pytest.raises(ParseError, match=rf"row 197: Imperial 2026-07 is named in DEFECT_CELLS with .* but prints .*{said}"):
         _parse(data, release)
 
 

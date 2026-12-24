@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/ca/2026-10-16/CF296FY23-24.xlsx",
+  "url": "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Research-and-Data/DSSDS/Tables/CF296FY23-24.xlsx",
+  "raw_sha256": "b2175a2862ac642e0914a8b9688e9d9f62d2c7ffc8ffb104aff6a86d37f45075",
+  "fetch_date": "2026-10-16",
+  "fixture_sha256": "138f8dc637b26b567c1a4166fd85b4e0cb4bcea1a19b968a09408df67791e721",
+  "trimmed": "sheet Release Summary rows 1-4 plus the rows for 2023-07 and 2023-09; sheet Data_External rows 1-5 plus the rows dated 2023-07-01 and 2023-09-01 (San Diego's cases brought forward, Del Norte's denials) (118 data rows); other sheets dropped; values copied with openpyxl (data_only)"
+}

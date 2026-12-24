@@ -15,8 +15,12 @@
     const root = document.documentElement;
     const path = location.pathname.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
     const oldHash = /^#\/[^?]/.test(location.hash);
-    // The home page has its own search box; the header's is left off it from the first paint.
-    if (path === "/" && !oldHash) root.dataset.view = "home";
+    // The home page, a state's and a county's are wider than the rest, and the home page has its own
+    // search box, so style.css is told which page this is from the first paint. Their HTML copies are
+    // written with the attribute, for a reader without scripts, and an old hash address that opens
+    // another page there takes it off.
+    const view = oldHash ? null : path === "/" ? "home" : path.startsWith("/unit/") ? "unit" : /^\/state\/[a-z]{2}\/$/.test(path) ? "state" : null;
+    if (view) root.dataset.view = view; else delete root.dataset.view;
     // The static copy in <main> is shown until the script draws only where it is this address's
     // (`snap-panel site data` writes which address that is here); elsewhere "Loading…" is.
     // A measure in the query draws other numbers than the copy's, so the copy waits for the script.
@@ -41,8 +45,8 @@
       <a href="/?chart=data">Get the data</a>
     </nav>
     <div class="search" role="search">
-      <label for="search" class="visually-hidden">Find a state, county or office</label>
-      <input id="search" type="search" placeholder="Find a state, county or office" autocomplete="off" spellcheck="false"
+      <label for="search" class="visually-hidden">Find a county, city, or state</label>
+      <input id="search" type="search" placeholder="Find a county, city, or state" autocomplete="off" spellcheck="false"
              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
       <ul id="search-results" role="listbox" aria-label="Matches" hidden></ul>
     </div>

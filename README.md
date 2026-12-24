@@ -1,11 +1,11 @@
 # SNAP County Panel
 
 The SNAP County Panel is a monthly dataset of substate SNAP participation
-for 34 states, compiled from public agency releases. Each state series is
+for 35 states, compiled from public agency releases. Each state series is
 reported in its native county or administrative unit, often a month or two
 ahead of the federal figures. Each state's monthly sum is reconciled against
 the federal state total, and each value is traced by SHA-256 hash to its
-archived source file. In July 2025 the 34 states held 89 percent of SNAP
+archived source file. In July 2025 the 35 states held 89 percent of SNAP
 participants. A website presents the data by state and county.
 
 SNAP is the federal food benefit the states administer. The Food and
@@ -25,6 +25,7 @@ Browse the panel at [snapcountypanel.org](https://snapcountypanel.org).
 | File | What it is |
 |---|---|
 | `panel.parquet` | The panel: one row per unit (county or office, below), month and measure, with its flags (labels marking a caveat on the value), its source, and the SHA-256 (a fingerprint of the exact bytes) of the archived file it was read from. About 3 MB, attached to each release and offered on the page. |
+| `panel-csv.zip` | The same rows as CSV, for a spreadsheet: one file per state, one for FNA's state totals, and a `README.txt`. Each unit's name is added, and a row's flags are joined with semicolons. About 7 MB (about 140 MB unzipped), beside `panel.parquet` in both places from the first release after 2026.12.17. |
 | `dictionary.json` | Every column, measure and flag defined in one sentence each. Each measure's definition is written from its source; a review on October 28, 2026 read all 192 against their sources, as 167 entries. Attached to each release. |
 | [snap-county-panel-sources](https://github.com/nathancrtr/snap-county-panel-sources) | The archive: every file the project's code reads, as the agency served it (one North Carolina workbook is stored with its record-level sheets removed), and `fetch_log.jsonl`, which records each download's address, date and SHA-256. About 1.2 GB of files (about 600 MB to clone), in its own repository. `fetch_log.jsonl` is also attached to each release. |
 | `docs/methods.md` | How the panel is built and checked, and a section on each state. |
@@ -45,7 +46,7 @@ panel never splits a unit's count across counties.
 
 The measures are persons, households and benefit dollars, plus adults,
 children, applications, denials, closures and renewals where a state prints
-them. Eighteen of the 34 states' series start in January 2023. Seven start
+them. Nineteen of the 35 states' series start in January 2023. Seven start
 earlier. New York's starts in 2002, Montana's in 2017, four in October 2019
 and South Dakota's in July 2021. Nine start later, the last of them Oregon's, in
 August 2025. `docs/methods.md` has each state's months.
@@ -57,8 +58,7 @@ tightened SNAP's work requirement and the reference month for the page:
 
 | Jurisdictions | Share of participants | |
 |---|---|---|
-| 34 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, Wisconsin |
-| 1 that publishes monthly county counts the panel does not read yet | under 1% | Maine |
+| 35 in the panel | 89% | Alabama, Arizona, California, Colorado, Connecticut, Florida, Georgia (households, not persons, and no page yet), Hawaii, Illinois, Indiana, Iowa, Kansas, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, Wisconsin |
 | 10 that publish figures below the state once a year or less | 6% | Arkansas, Delaware (by ZIP code), District of Columbia (by ward), New Hampshire (by town, a policy institute's averages of the state's counts for state fiscal years 2024 and 2025), North Dakota (by state fiscal year, the latest July 2022 to June 2023), Oklahoma, Rhode Island (by town, children only), Washington, West Virginia, Wyoming |
 | 3 with a partial monthly series | 3% | Idaho (one month at a time, which the state overwrites), Kentucky (the latest twelve months only, which this project checks weekly and archives when they change, since October 2026), New Mexico (by office, and cases rather than persons) |
 | 3 whose state agency publishes nothing below the state | 2% | Alaska, Nebraska, Nevada |
@@ -73,15 +73,15 @@ inventory CSV has the evidence for each row.
   households differ from FNA's figure by more than 2 percent is flagged
   `fns_gap` and kept. (Identifiers keep the agency's former initials, FNS.) Some states carry the flag in every month or nearly: Ohio counts members
   at issuance and runs 3 to 6 percent below FNA, Michigan runs 3 to 8 percent
-  below for a reason not yet confirmed, and Arizona, Virginia and Utah run
-  above.
+  below for a reason not yet confirmed, and Arizona, Maine, Virginia and Utah
+  run above.
 - **The counts are the states' own.** States differ in what they count.
   Texas counts people eligible at the end of the month, Minnesota includes
   state-funded food assistance, and Illinois reports by office. So a count
   in one state is not comparable with a count in another, but the change in
   a state's own count over time is, except across a break the panel flags
-  (`series_break`). The page draws each state's count beside FNA's
-  and says in a sentence how far apart they are.
+  (`series_break`). Each state's page sets its count beside FNA's for
+  every month and says in a sentence how far apart they are.
 - **A missing value is empty, with a flag.** Nothing is filled in as zero.
   A month in which some units are missing is flagged `partial_month`. A
   change in what a state counts is flagged `series_break` on the first month
@@ -90,7 +90,8 @@ inventory CSV has the evidence for each row.
   is tested against values a person read from an archived file. As a second
   check, a language model (an AI system) read the county tables of the PDFs
   the code used as of December 22, 2026, without seeing the code's output,
-  in all fifteen states whose county counts are read from PDFs. The two agree in 129,540 cells and
+  in fifteen of the sixteen states whose county counts are read from PDFs (all
+  but Maine, added since). The two agree in 129,540 cells and
   disagree in 62, and in all 62 the page shows the code's value. That is
   129,602 of the 139,884 values the code read there; the rest, about half of
   Alabama's and Maryland's among them, are not checked this way
@@ -116,7 +117,10 @@ page of this repository on GitHub), or from the page. Each release is a
 dated snapshot; cite the release you used.
 
 Parquet is a compressed table format. R (the arrow package), Python (the
-polars or pandas packages) and DuckDB read it. Each row has:
+polars or pandas packages) and DuckDB read it. For a spreadsheet, take
+`panel-csv.zip` and open the state you want; import `state_fips`,
+`county_fips` and `month` as text, or a code such as `01001` loses its leading
+zero. Each row has:
 
 - `state_fips` and `county_fips`: the Census Bureau's numeric codes for the
   state and county (Ohio is `39`, Franklin County, Ohio is `39049`).

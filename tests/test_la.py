@@ -19,6 +19,8 @@ from snap_panel.parse.la import (
     EditionDifference,
     ReportFile,
     Row,
+    SLIPPED_ROWS,
+    ZERO_ROWS,
     _check_row,
     check_age_against_part_reg,
     compare_closure_editions,
@@ -26,6 +28,7 @@ from snap_panel.parse.la import (
     parse_sfy,
     repeated_closure_months,
     parse_table,
+    table_rows,
     report_kind,
 )
 
@@ -34,6 +37,7 @@ LA = FIX / "la"
 PART_REG = LA / "fy2026_FS_Part_Reg.pdf"
 AGE = LA / "fy2026_FS_Age.pdf"
 APPS = LA / "fy2026_FS_Apps.pdf"
+APPS_2025 = LA / "fy2025_fs_Apps.pdf"
 CLOSURES = LA / "fy2026_FS_Closures.pdf"
 CLOSURES_2027 = LA / "fy2027_FS_Closures.pdf"
 CLOSURES_DEC_2025 = LA / "20260116004051_fy2026_FS_Closures.pdf"  # LDH's file of December 2025, a Wayback capture
@@ -322,12 +326,127 @@ def test_application_percentages_checked(words):
 def test_snap_lacap_split_missing_its_total_is_flagged(rows):
     # Apps page 12 (JANUARY 2026): "Other 69 1 70 34 1 36 47 0 47 43.37% 56.63%" and
     # "STATE TOTALS 29,307 321 29,628 11,605 462 12,068 ..."; 34 + 1 and 11,605 + 462 miss by one.
-    for unit, value in (("la:other_virtual", 36), ("la:state", 12068)):
-        r = _one(rows, unit, "applications_certified", "2026-01")
-        assert r.value == value and "component_mismatch" in r.flags
+    # Other's row is one of the slipped rows, so it is null and only the state's carries the flag.
+    r = _one(rows, "la:state", "applications_certified", "2026-01")
+    assert r.value == 12068 and "component_mismatch" in r.flags
+    assert "component_mismatch" not in _one(rows, "la:other_virtual", "applications_certified", "2026-01").flags
     assert "component_mismatch" not in _one(rows, "la:state", "applications", "2026-01").flags
     assert not [r for r in rows if "component_mismatch" in r.flags and (r.month, r.measure) != ("2026-01", "applications_certified")]
 
+
+# --- cells printed on the wrong row, and rows printed zero (2026-12-22) -------------------------
+
+def test_february_2026_benefits_printed_one_row_down_are_null(rows):
+    # Part_Reg pages 9 and 10 (FEBRUARY 2026): "Plaquemines 968 18 986 2,038 $255.00 ...",
+    # "Tensas 511 34 545 959 $4,617,381.00 ...", "Other 112 0 112 215 $397,032.00 ...".
+    null = {r.source_unit_id for r in rows if (r.month, r.measure) == ("2026-02", "benefits_usd") and r.value is None}
+    # Plaquemines to Winn in the alphabet, and Other: 28 rows.
+    assert len(null) == 28 and {"la:plaquemines", "la:pointe_coupee", "la:st_john_the_baptist", "la:tensas", "la:winn", "la:other_virtual"} <= null
+    for unit in null:
+        assert _one(rows, unit, "benefits_usd", "2026-02").flags == ("source_defect", "partial_month")
+    # The parish before the slip, the state's total and the rows' other figures are kept.
+    # "Ouachita 14,347 179 14,526 29,371 $5,528,948.94"; "STATE TOTALS 338,042 5,222 343,264 686,237 $127,691,339.45".
+    ouachita = _one(rows, "la:ouachita", "benefits_usd", "2026-02")
+    assert ouachita.value == 5528949 and ouachita.flags == ("cents_rounded",)
+    state = _one(rows, "la:state", "benefits_usd", "2026-02")
+    assert state.value == 127691339 and "source_defect" not in state.flags and "partial_month" not in state.flags
+    assert (_one(rows, "la:tensas", "persons", "2026-02").value, _one(rows, "la:tensas", "households", "2026-02").value) == (959, 545)
+
+
+def test_january_2026_snap_applications_printed_one_row_down_are_null(rows):
+    # Apps page 12 (JANUARY 2026): "Ouachita 10 8 18 6 12 18 17 5 22", "Tensas 1,068 1 1,069 447 1 448 556 0 556".
+    slipped = {f"applications{a}{b}" for a in ("", "_certified", "_rejected") for b in ("", "_snap")}
+    null = {(r.source_unit_id, r.measure) for r in rows if r.month == "2026-01" and r.value is None and r.measure.startswith("applications")}
+    assert {m for _, m in null} == slipped and len(null) == 29 * 6  # 28 parishes from Ouachita, and Other
+    assert _one(rows, "la:tensas", "applications", "2026-01").flags == ("source_defect",)
+    # The LaCAP columns are on their own rows, and the parish before the slip and the state keep theirs:
+    # page 11 "Orleans 3,066 28 3,094", page 12 "STATE TOTALS 29,307 321 29,628".
+    assert _one(rows, "la:ouachita", "applications_lacap", "2026-01").value == 8
+    assert _one(rows, "la:ouachita", "applications_certified_lacap", "2026-01").value == 12
+    assert _one(rows, "la:orleans", "applications", "2026-01").value == 3094
+    assert _one(rows, "la:state", "applications", "2026-01").value == 29628
+
+
+def test_no_other_month_of_the_year_has_a_defect(rows):
+    months = {(r.month, r.measure.split("_")[0]) for r in rows if "source_defect" in r.flags}
+    assert months == {("2026-02", "benefits"), ("2026-01", "applications"), ("2025-12", "closures"), ("2026-02", "closures")}
+
+
+def test_three_parishes_with_too_few_people_for_their_dollars_are_in_doubt(rows):
+    # Part_Reg pages 23 and 24 (JULY 2025): "Cameron 115 2 117 246 $104,235.00", "East Feliciana 737 17 754 1,420
+    # $438,835.00", "St. Helena 887 16 903 1,905 $598,226.00". Age: "Cameron 103 143 246".
+    counts = ("households_snap", "households_lacap", "households", "persons", "persons_children", "persons_adults")
+    assert [_one(rows, "la:cameron", m, "2025-07").value for m in counts] == [115, 2, 117, 246, 103, 143]
+    assert [_one(rows, "la:east_feliciana", m, "2025-07").value for m in counts[:4]] == [737, 17, 754, 1420]
+    assert [_one(rows, "la:st_helena", m, "2025-07").value for m in counts[:4]] == [887, 16, 903, 1905]
+    doubted = {(r.source_unit_id, r.measure, r.month) for r in rows if "doubtful_value" in r.flags}
+    months = {r.month for r in rows if r.measure == "persons"}
+    assert doubted == {(u, m, t) for u in ("la:cameron", "la:east_feliciana", "la:st_helena") for m in counts for t in months}
+    # The dollars, which FNA's file has too, are not in doubt.
+    assert _one(rows, "la:cameron", "benefits_usd", "2025-07").value == 104235 and _one(rows, "la:cameron", "benefits_usd", "2025-07").flags == ()
+
+
+def test_a_parish_that_crosses_the_line_in_dollars_a_person_stops_the_parse(words):
+    tables = parse_table("part_reg", words["part_reg"])
+    # 1,500 people on St. Helena's own dollars is in doubt still; FNA's 3,175 would not be.
+    tables["2025-07"].parishes["St. Helena"].values[3] = 1500
+    table_rows("part_reg", tables, _file(PART_REG, []))
+    tables["2025-07"].parishes["St. Helena"].values[3] = 3175
+    with pytest.raises(ParseError, match=r"2025-07 St. Helena: \$598,226 for 3,175 recipients is not over \$258 each, 1.4 times"):
+        table_rows("part_reg", tables, _file(PART_REG, []))
+    tables = parse_table("part_reg", words["part_reg"])
+    # A third off everyone's benefits, as a funding lapse could take, moves the line with it.
+    for row in (*tables["2025-07"].parishes.values(), tables["2025-07"].state):
+        row.values[4] = row.values[4] * 2 // 3
+    table_rows("part_reg", tables, _file(PART_REG, []))
+    tables = parse_table("part_reg", words["part_reg"])
+    tables["2025-07"].parishes["Jefferson"].values[3] = 40000
+    with pytest.raises(ParseError, match=r"2025-07 Jefferson: \$11,367,047 for 40,000 recipients is over \$258 each"):
+        table_rows("part_reg", tables, _file(PART_REG, []))
+
+
+def test_a_slipped_row_ldh_corrects_stops_the_parse(words):
+    for kind, pdf, month, column in (("apps", APPS, "2026-01", 0), ("part_reg", PART_REG, "2026-02", 4)):
+        assert (kind, month) in SLIPPED_ROWS
+        tables = parse_table(kind, words[kind])
+        tables[month].parishes["Tensas"].values[column] = 2000
+        with pytest.raises(ParseError, match=f"{kind} {month} Tensas: prints .* SLIPPED_ROWS"):
+            table_rows(kind, tables, _file(pdf, []))
+
+
+@pytest.fixture(scope="module")
+def apps_2025():
+    return parse_table("apps", _words(APPS_2025))
+
+
+def test_parishes_printed_zero_in_every_applications_column_are_null(apps_2025):
+    rows = table_rows("apps", apps_2025, _file(APPS_2025, []))
+    null = {}
+    for r in rows:
+        if r.value is None:
+            assert "source_defect" in r.flags
+            null.setdefault(r.month, {}).setdefault(r.source_unit_id, set()).add(r.measure)
+    # Apps page 15 (NOVEMBER 2024): "Jefferson 0 0 0 0 0 0 0 0 0 - -", and so Pointe Coupee, Tangipahoa,
+    # Ascension, St. Landry and Vermilion; page 16: Allen and East Carroll. Page 1 (JUNE 2025): East Feliciana.
+    assert set(null) == {"2024-11", "2025-06"}
+    assert set(null["2024-11"]) == {"la:jefferson", "la:pointe_coupee", "la:tangipahoa", "la:ascension", "la:st_landry",
+                                    "la:vermilion", "la:allen", "la:east_carroll", "la:state"}
+    assert set(null["2025-06"]) == {"la:east_feliciana"}
+    assert all(len(measures) == 9 for units in null.values() for measures in units.values())
+    # Page 15: "Orleans 2,878 18 2,896", "East Feliciana 40 0 40". Page 2: "STATE TOTALS 36,613 204 36,817".
+    assert _one(rows, "la:orleans", "applications", "2024-11").value == 2896
+    assert _one(rows, "la:east_feliciana", "applications", "2024-11").value == 40
+    assert _one(rows, "la:state", "applications", "2025-06").value == 36817
+
+
+def test_a_zero_row_not_named_or_a_named_row_with_figures_stops_the_parse(apps_2025, monkeypatch):
+    src = _file(APPS_2025, [])
+    monkeypatch.setitem(ZERO_ROWS, "2025-06", ())
+    with pytest.raises(ParseError, match=r"apps 2025-06: parishes printing zero in every column are \['East Feliciana'\]"):
+        table_rows("apps", apps_2025, src)
+    monkeypatch.setitem(ZERO_ROWS, "2025-06", ("East Feliciana", "Orleans"))
+    with pytest.raises(ParseError, match="ZERO_ROWS names"):
+        table_rows("apps", apps_2025, src)
 
 def test_benefits_minus_reinstated_checked(words):
     pages = copy.deepcopy(words["part_reg"])
@@ -406,7 +525,7 @@ def test_a_closures_page_printed_twice_is_a_source_defect_in_both_months(rows):
     r = _one(rows, "la:state", "closures_total", "2026-01")
     assert r.value == 29466 and "source_defect" not in r.flags
     assert _one(rows, "la:state", "closures_total", "2025-11").value is not None
-    assert not [r for r in rows if "source_defect" in r.flags and r.month not in ("2025-12", "2026-02")]
+    assert not [r for r in rows if "source_defect" in r.flags and r.measure.startswith("closures_") and r.month not in ("2025-12", "2026-02")]
     # Participation in those months is untouched.
     assert _one(rows, "la:state", "persons", "2025-12").value is not None
 
@@ -677,7 +796,13 @@ def test_wayback_keeps_the_closures_report_from_before_the_july_2026_file():
     assert not keep_closures_capture(Capture("20260116000000", LDH_CLOSURES.replace("Closures", "Apps"), "x"))
 
 
-def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_path):
+@pytest.fixture
+def listed_at_110412(monkeypatch):
+    """The Wayback listing's name carries the time it was asked for."""
+    monkeypatch.setattr("snap_panel.fetch.wayback._now", lambda: dt.datetime(2026, 12, 4, 11, 4, 12, tzinfo=dt.timezone.utc))
+
+
+def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
     listing = _cdx(
         ("20260116004051", LDH_CLOSURES, "WNTRWRLO3C7X45RE7XG2LAULLJAKDA5A"),
@@ -695,7 +820,7 @@ def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_p
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=client, pause=0)
-    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la.json",
+    assert [r.path for r in recs] == ["data/raw/la/2026-12-08/wayback-cdx-la-110412Z.json",
                                       "data/raw/la/2026-01-16/20260116004051_fy2026_FS_Closures.pdf"]
     assert recs[1].url == f"http://web.archive.org/web/20260116004051id_/{LDH_CLOSURES}"
     assert recs[1].sha256 == _meta(CLOSURES_DEC_2025)["raw_sha256"]
@@ -703,11 +828,11 @@ def test_fetch_wayback_archives_the_earlier_edition_under_its_capture_date(tmp_p
     # A rerun lists again and fetches no capture it already holds.
     requested.clear()
     assert [r.path for r in fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 9), client=client, pause=0)] == [
-        "data/raw/la/2026-12-08/wayback-cdx-la.json"]
+        "data/raw/la/2026-12-08/wayback-cdx-la-110412Z.json"]
     assert not [u for u in requested if "/web/" in u]
 
 
-def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
+def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(listed_at_110412, tmp_path):
     raw = tmp_path / "data" / "raw"
 
     def handler(req):
@@ -716,7 +841,7 @@ def test_fetch_wayback_refuses_a_capture_that_is_not_a_pdf(tmp_path):
         return httpx.Response(200, content=b"<html>Wayback Machine</html>")
 
     recs = fetch_la_wayback(raw_dir=raw, fetch_date=dt.date(2026, 12, 8), client=httpx.Client(transport=httpx.MockTransport(handler)), pause=0)
-    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la.json"]
+    assert [Path(r.path).name for r in recs] == ["wayback-cdx-la-110412Z.json"]
     assert not (raw / "la" / "2026-01-16").exists()
 
 

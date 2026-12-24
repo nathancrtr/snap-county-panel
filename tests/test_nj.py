@@ -6,12 +6,14 @@ from pathlib import Path
 import pytest
 
 from snap_panel.fetch.nj import archive_filename, discover_reports
+from snap_panel.parse import nj
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.nj import STATE_UNIT_ID, parse_pdf
 
 FIX = Path(__file__).parent / "fixtures"
 JUL25 = FIX / "nj" / "2025-07_CPS_July2025.pdf"
 JUN25 = FIX / "nj" / "2025-06_CPS_June2025.pdf"
+MAY26 = FIX / "nj" / "page-12" / "2026-05_CPS_May2026.pdf"  # Table 7's page alone (the sidecar says how)
 SEP23 = FIX / "nj" / "2023-09_cps_sept23.pdf"
 NJ_INDEX = FIX / "nj" / "cps.shtml"
 COUNTIES = FIX / "census" / "national_county2020_nj.txt"
@@ -103,7 +105,8 @@ def test_month_units_and_flags(jul25):
     assert len(jul25) == 22 * 7
     check_unique(jul25)
     assert _one(jul25, "nj:34009", "persons").source_unit_name == "CAPE MAY"
-    assert all(r.flags == () for r in jul25 if r.source_unit_id != STATE_UNIT_ID)
+    # Eight counties dip in this month (test_july_2025_dip_is_on_the_eight_counties_that_fall_and_return).
+    assert all(r.flags in ((), ("unexplained_spike",)) for r in jul25 if r.source_unit_id != STATE_UNIT_ID)
     st = [r for r in jul25 if r.source_unit_id == STATE_UNIT_ID]
     # The 21 counties add up to NJ TOTAL in this issue, so no component_mismatch.
     assert all(r.county_fips is None and r.source_unit_name == "NJ TOTAL" and r.flags == ("state_total",) for r in st)
@@ -203,3 +206,35 @@ def test_discover_refuses_a_link_under_the_wrong_year():
     html = NJ_INDEX.read_text(encoding="utf-8").replace("/pdf/cps/2026/CPS_May2026.pdf", "/pdf/cps/2025/CPS_May2026.pdf")
     with pytest.raises(RuntimeError, match="sits under the 2026 heading"):
         discover_reports(html)
+
+
+def test_july_2025_dip_is_on_the_eight_counties_that_fall_and_return(jun25, jul25):
+    # The counties whose households fall by more than 2.5 percent from June, in Table 7 of the two reports;
+    # no other falls by 2. All seven measures carry the flag; NJ TOTAL does not.
+    hh = {r.source_unit_name: r.value for r in jun25 if r.measure == "households"}
+    fall = {r.source_unit_name: 1 - r.value / hh[r.source_unit_name] for r in jul25 if r.measure == "households" and r.source_unit_id != STATE_UNIT_ID}
+    names = {"BURLINGTON", "CAMDEN", "CUMBERLAND", "MERCER", "MIDDLESEX", "MONMOUTH", "MORRIS", "PASSAIC"}
+    assert {n for n, f in fall.items() if f > 0.025} == names and max(f for n, f in fall.items() if n not in names) < 0.02
+    flagged = [r for r in jul25 if "unexplained_spike" in r.flags]
+    assert {r.source_unit_name for r in flagged} == names and len(flagged) == 8 * 7
+    # Page 12, July 2025: CAMDEN "38,615" households and "72,648" persons; June prints 40,538 and 76,681.
+    assert (_one(jul25, "nj:34007", "households").value, _one(jul25, "nj:34007", "persons").value) == (38615, 72648)
+    assert not [r for r in jun25 if "unexplained_spike" in r.flags]
+
+
+def test_may_2026_adults_and_persons_are_in_doubt_but_for_cape_may():
+    rows = _parse_fixture(MAY26, "2026-05")
+    # Page 12: ESSEX "61,579 ... 59,434 45,440 104,874"; NJ TOTAL "417,336 ... 432,344 315,780 748,124".
+    assert [_one(rows, "nj:34013", m).value for m in ("households", "persons_adults", "persons_children", "persons")] == [61579, 59434, 45440, 104874]
+    assert [_one(rows, STATE_UNIT_ID, m).value for m in ("households", "persons_adults", "persons")] == [417336, 432344, 748124]
+    doubted = {(r.source_unit_name, r.measure) for r in rows if "doubtful_value" in r.flags}
+    names = {r.source_unit_name for r in rows} - {"CAPE MAY"}
+    assert len(names) == 21 and doubted == {(n, m) for n in names for m in ("persons", "persons_adults")}
+    assert _one(rows, STATE_UNIT_ID, "persons").flags == ("state_total", "doubtful_value")
+
+
+@pytest.mark.parametrize("month", ["2025-07", "2026-05"])
+def test_a_flagged_month_printed_with_another_total_stops_the_parse(monkeypatch, month):
+    monkeypatch.setitem(nj.FLAGGED_TOTALS, month, nj.FLAGGED_TOTALS[month] + 1)
+    with pytest.raises(ParseError, match="the month was reissued"):
+        _parse_fixture(JUL25 if month == "2025-07" else MAY26, month)

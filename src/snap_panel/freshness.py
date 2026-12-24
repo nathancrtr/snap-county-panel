@@ -20,8 +20,8 @@ is not counted.
 
 Every state source with a `parse` command must have rows in the panel, or the
 check stops: a build that skipped one would otherwise make it look current.
-State sources with no parser that the archive holds (Kentucky, Idaho, Oklahoma
-and Maine, as of 2026-12-12) are listed with the date the archive last stored
+State sources with no parser that the archive holds (Kentucky, Idaho and
+Oklahoma, as of 2026-12-22) are listed with the date the archive last stored
 a new file for them, from `data/raw/fetch_log.jsonl`, and no due date: a new
 file is not a new month, and the archive cannot say which month a file holds
 without a parser.

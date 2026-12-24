@@ -138,6 +138,7 @@ $no_page"
     false
   fi
   uv run snap-panel parse popest
+  uv run snap-panel parse fns-county   # FNA's county counts, beside each county's own (site/fna_county.py)
   uv run snap-panel parse abawd   # the waiver ends the state pages draw (clock.py)
   uv run snap-panel build
   uv run snap-panel site geo

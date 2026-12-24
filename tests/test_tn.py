@@ -7,6 +7,7 @@ import pytest
 
 from snap_panel import cli
 from snap_panel.fetch.tn import archive_filename, discover_reports, report_month
+from snap_panel.parse import tn
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.tn import STATE_UNIT_ID, parse_report, parse_reports
 
@@ -232,3 +233,19 @@ def test_cli_has_tn(cmd):
         cli.main([cmd, "tn", "--help"])
     assert e.value.code == 0
     assert cli.state_sources()["tn"] == "47"
+
+
+def test_sumners_february_2023_households_are_in_doubt():
+    # 2023-04.xlsx, row 86: Sumner 13,166 individuals and 5,374 caseloads in February 2023, 13,125 and 6,320 in March.
+    rows, _ = _rows("2023-04")
+    assert [_one(rows, "tn:47165", m, "2023-02").value for m in ("persons", "households")] == [13166, 5374]
+    assert [_one(rows, "tn:47165", m, "2023-03").value for m in ("persons", "households")] == [13125, 6320]
+    assert {(r.source_unit_id, r.month, r.measure, r.flags) for r in rows if "doubtful_value" in r.flags} == {
+        ("tn:47165", "2023-02", "households", ("doubtful_value",)),
+        (STATE_UNIT_ID, "2023-02", "households", ("state_total", "doubtful_value"))}
+
+
+def test_a_corrected_figure_in_doubt_stops_the_parse(monkeypatch):
+    monkeypatch.setitem(tn.DOUBTFUL_CELLS, ("tn:47165", "2023-02", "households"), 6374)
+    with pytest.raises(ParseError, match="prints 5374, and DOUBTFUL_CELLS names 6374"):
+        _rows("2023-04")

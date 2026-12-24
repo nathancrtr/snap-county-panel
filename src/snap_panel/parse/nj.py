@@ -37,6 +37,14 @@ from the sum of the 21 counties.
 The month comes from the table title, must equal the chart caption below the
 table ("<MONTH> <YYYY> by County") and, when given, the month the index page
 labeled the file with.
+
+Two months carry a flag of their own (decided 2026-12-22; docs/sources/nj.md, *In
+brief*), and each stops the parse if NJ TOTAL's persons are not the figure named
+here. July 2025: eight counties' counts fall 4 to 6 percent for the month and
+return in August, and their rows carry `unexplained_spike`. May 2026: adults fall
+a month before households do, so adults per household drop for the month in every
+county but Cape May; the adults and persons of those 20 counties and NJ TOTAL carry
+`doubtful_value`.
 """
 
 from __future__ import annotations
@@ -58,6 +66,15 @@ STATE_ROW_NAME = "NJ TOTAL"
 FIRST_MONTH = "2023-01"
 
 MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
+
+DIP_MONTH = "2025-07"
+DIP_COUNTIES = frozenset({"BURLINGTON", "CAMDEN", "CUMBERLAND", "MERCER", "MIDDLESEX", "MONMOUTH", "MORRIS", "PASSAIC"})
+DOUBT_MONTH = "2026-05"
+DOUBT_MEASURES = frozenset({"persons", "persons_adults"})
+NOT_DOUBTED = frozenset({"CAPE MAY"})
+DOUBT_FLAG = "doubtful_value"
+# NJ TOTAL's persons as printed in the two months: a report issued again with other figures stops the parse.
+FLAGGED_TOTALS = {DIP_MONTH: 793116, DOUBT_MONTH: 748124}
 
 PAGE_HEADER = "New Jersey Department of Human Services Division of Family Development"
 TABLE_MARK = "NUMBER OF PARTICIPATING HOUSEHOLDS"
@@ -279,6 +296,9 @@ def parse_pdf(
     county_sums = {
         col: sum(v[col] for u, (_, _, v) in parsed.items() if u != STATE_UNIT_ID and v[col] is not None) for col in MEASURES
     }
+    total = parsed[STATE_UNIT_ID][2][PERSONS]
+    if month in FLAGGED_TOTALS and total != FLAGGED_TOTALS[month]:
+        raise ParseError(f"{where}: {STATE_ROW_NAME} persons are {total}, and FLAGGED_TOTALS names {FLAGGED_TOTALS[month]}; the month was reissued")
     rows: list[StateRow] = []
     for unit, (fips, name, values) in parsed.items():
         for col, measure in MEASURES.items():
@@ -290,6 +310,10 @@ def parse_pdf(
                 flags.append("suppressed")
             elif unit == STATE_UNIT_ID and v != county_sums[col]:
                 flags.append("component_mismatch")
+            if month == DIP_MONTH and name in DIP_COUNTIES:
+                flags.append("unexplained_spike")
+            if month == DOUBT_MONTH and measure in DOUBT_MEASURES and name not in NOT_DOUBTED:
+                flags.append(DOUBT_FLAG)
             rows.append(
                 StateRow(
                     state_fips=STATE_FIPS,

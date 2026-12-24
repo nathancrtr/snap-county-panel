@@ -14,7 +14,20 @@ November 2026 in the build of 2026-12-21, with closures effective August 2024 to
 both), which carry `fns_gap`. July 2025: 805,633 persons against FNA 800,046 (1.007) and
 396,857 households against 393,849 (1.008). Benefits are within about 1% of FNA except
 September and October 2024 (0.918, `fns_benefits_diverge`, and 0.952), the months after
-Hurricane Francine, and August 2026 (0.977). October and November 2026 are `fns_missing`.
+Hurricane Francine, and August 2026 (0.977). February 2026's are not compared, because most
+of the month's parish dollars are left out as misprinted. October and November 2026 are
+`fns_missing`.
+
+Three of the reports print parish figures that are wrong, and those cells are null with
+`source_defect` (decided 2026-12-22; section 12). February 2026's benefit dollars, from
+Plaquemines to the end of the alphabet, are each the row before's. January 2026's SNAP
+applications, certifications and rejections, from Ouachita on, have the same slip. Eight parishes
+in November 2024 and East Feliciana in June 2025 print zero applications. November 2024's
+statewide applications leave the eight out, so they are null too.
+
+The people and households of Cameron, East Feliciana and St. Helena look too low in every month and
+carry `doubtful_value` (decided 2026-12-22; section 12): the report's benefits come to more than $300
+for each person there and less than $220 elsewhere, and FNA has the same dollars for far more people.
 
 The program moved from DCFS to the Louisiana Department of Health on October 1, 2025, and
 the published series did not change with it, so October 2025 is not a `series_break`
@@ -214,7 +227,7 @@ fetched 2026-10-04 (4,784,657 bytes: two index pages, eight PDFs).
   shutdown month) and March 2026 (persons 0.957, households 0.957). In March, Louisiana
   falls from 686,237 to 643,292 persons while FNA goes from 681,120 to 672,465; in April
   the two agree again (637,574 against 632,015). Benefits are within 1% in every month
-  (February 2026 0.990). Months FNA has not yet published carry `fns_missing` (August and
+  (February 2026 0.990 by the state's printed total; section 12). Months FNA has not yet published carry `fns_missing` (August and
   September 2026 in the build of 2026-11-19).
 
 ## 9. The year before the window (2026-10-24)
@@ -466,3 +479,63 @@ widest of the 26 pairs. It carries no flag and has not been looked into.
 7. No `series_break` at October 2025, the first month under LDH (section 11). The panel
    builder puts `shutdown_nov2025` on November 2025. Reconcile persons against FNA
    Louisiana.
+
+## 12. Parish figures printed on the wrong row, or as zero (2026-12-22)
+
+A reading of the published files by language models that had not seen the panel or this note
+raised each of these, and each was then checked on the page. The totals LDH prints add up in all
+of them, so the parser's checks pass. A comparison of every parish measure with the months on
+either side, July 2024 to November 2026, finds no other slip of a row and no other parish
+printing zero where it usually has figures.
+
+**February 2026, benefits (`fy2026_FS_Part_Reg.pdf`, pages 9 and 10).** In alphabetical order of
+parish, the BENEFITS from Plaquemines to Winn are each the amount of the row before, and Other has
+Winn's. Page 10 prints `Tensas 511 34 545 959 $4,617,381.00`, where Tensas has $175,441 in January
+and $162,607 in March, and Tangipahoa, the parish before it, about $4.6 million. Plaquemines has
+$255, which is Other's. Moved back one row, all 27 parishes' amounts are within 7 percent of their
+usual share of the state's. Households and recipients are on their own rows. The 28 cells are null
+with `source_defect`. They carry `partial_month` too, so that the sum of the other 37 parishes is
+not compared with FNA's dollars (the month is `fns_partial`). STATE TOTALS, $127,691,339.45, adds
+the same amounts in another order, so it is right and is kept: it is 0.990 of FNA's.
+
+**January 2026, applications (`fy2026_FS_Apps.pdf`, pages 11 and 12).** The three SNAP columns
+slip the same way from Ouachita to Winn, and Other has Winn's. Page 12 prints
+`Tensas 1,068 1 1,069`, where Tensas has 25 applications in December and 35 in February. The LaCAP
+columns stay on their own rows, so each Total adds one parish's SNAP count to the next one's LaCAP
+count. The SNAP columns and the Totals, for 28 parishes and Other, are null with `source_defect`;
+the LaCAP columns and STATE TOTALS are kept.
+
+**Zero applications (`fy2025_fs_Apps.pdf`).** Allen, Ascension, East Carroll, Jefferson, Pointe
+Coupee, St. Landry, Tangipahoa and Vermilion print `0 0 0 0 0 0 0 0 0 - -` for November 2024 (pages
+15 and 16), and East Feliciana for June 2025 (page 1). Jefferson has 2,856 applications in October
+2024 and 2,173 in December. The caseloads of all nine are at their usual size. Their nine columns
+are null with `source_defect`. STATE TOTALS adds the rows as printed. November 2024's, 23,206
+applications, leaves out parishes that hold about 18 percent of the state's in the months beside
+it, so the state's nine columns are null for that month. June 2025's, 36,817, leaves out about 50
+and is kept as printed. The page's applications chart starts in January 2025, so it does not draw
+November 2024; its June 2025 point is the printed total, about 50 short.
+
+`SLIPPED_ROWS` and `ZERO_ROWS` in `parse/la.py` name the cells. If LDH corrects a page, or prints
+another parish as zero in every column, the parse stops.
+
+**Three parishes' people against FNA's county file.** FNA's county file (form FNS-388A) holds July
+2024, January 2025 and July 2025 of the panel's months, none of them a month above.
+`scripts/compare_fns_county.py` sets the two side by side. Benefit dollars agree within 0.1 percent
+in every parish. Recipients in Cameron are 0.43 to 0.51 of FNA's, in East Feliciana 0.59 to 0.60
+and in St. Helena 0.59 to 0.60, and households are as low; no other parish is more than 10 percent
+from the median in all three months. In July 2025 East Feliciana has 1,420 recipients here and
+2,427 in FNA's file, with $438,835 in both.
+
+The report's own dollars say the same without FNA (checked 2026-12-22, July 2024 to November 2026).
+Benefits for each recipient are $367 to $557 in Cameron, $302 to $337 in East Feliciana and $305 to
+$341 in St. Helena, and $159 to $219 in the other 61 parishes. On FNA's count of people the three
+are $182, $181 and $188 in July 2025. Benefits for each household are high in the same way ($549 to
+$1,037, against $293 to $443), so households are short with people.
+The state's total is within 1 percent of FNA's that month, so the people may be counted in other
+parishes; which ones is not known, nor why.
+
+The three parishes' people, children, adults and households are therefore kept as printed with
+`doubtful_value` in every month, and their dollars are not in doubt (decided 2026-12-22). The parser
+names the parishes (`SHORT_PARISHES`) and no month: it stops if one of them falls to 1.4 times the
+state's benefits for each recipient that month, or another parish rises above it. St. Helena's February 2026 dollars are another row's,
+so that month is flagged and not tested. A share of population for the three is low too.

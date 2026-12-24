@@ -96,6 +96,38 @@ so when two months of one report share the State Total and every category
 total (`repeated_closure_months`), every closure count of both is null and
 flagged `source_defect`.
 
+Two parish tables print some parishes' figures on the wrong rows, and SLIPPED_ROWS
+names them (decided 2026-12-22). In February 2026's participation report the
+BENEFITS from Plaquemines to the end of the alphabet are each the amount of the
+row before: Plaquemines has Other's $255, Tensas has Tangipahoa's $4,617,381,
+and Other has Winn's. In January 2026's applications report the SNAP columns
+slip the same way from Ouachita on, and the LaCAP columns do not, so each Total
+adds two parishes. The state totals are right, because the same amounts are
+added. Every slipped cell is null with `source_defect`; the page is not
+reordered here, though each row's own amount is the one printed on the next.
+The slipped benefits rows carry `partial_month` too, so that the sum of the
+parishes left is not compared with FNA's dollars.
+
+A parish whose applications row is zero in all nine columns did not have its
+applications counted (decided 2026-12-22). ZERO_ROWS names the nine: eight in
+November 2024, Jefferson among them, and East Feliciana in June 2025. Each is
+null with `source_defect`. STATE TOTALS adds the printed rows, so November 2024's
+leaves out parishes that hold about 18 percent of the state's applications in
+the months beside it, and it is null too. June 2025's leaves out about 50 of
+36,817 and is kept. An all-zero parish row not named raises, and so does a named
+row, slipped or zero, that prints anything else.
+
+Three parishes' people and households are in doubt in every month (SHORT_PARISHES;
+decided 2026-12-22). Cameron, East Feliciana and St. Helena print $302 to $557 of
+benefits for each recipient, and no other parish reaches $220 in any month to
+November 2026. FNA's county file has the same dollars for the three and far more
+people (docs/sources/la.md, section 12), so it is the people that look short. The
+counts are kept as printed with `doubtful_value`; the dollars are not in doubt. The
+report's own dollars say which rows these are, so no month is named: the parse stops
+if a named parish falls to DOUBT_ABOVE times the state's dollars a person or another
+rises above it. The line moves with the state's, so a cut in everyone's benefits
+crosses no one over it.
+
 SNAP moved from the Department of Children and Family Services (DCFS) to the
 Louisiana Department of Health (LDH) on October 1, 2025. The move left the
 count unchanged, so no row carries `series_break`: DCFS's site went on
@@ -249,6 +281,48 @@ CLOSURE_NOTES = {
 # these months keeps its value and carries DISPUTED_FLAG.
 EFFECTIVE_MONTH_DISPUTED = {"2025-09": 26468, "2025-10": 23539, "2025-11": 23254}
 DISPUTED_FLAG = "effective_month_disputed"
+
+DEFECT_FLAG = "source_defect"
+PARTIAL_FLAG = "partial_month"  # validate/reconcile.py reads it
+OTHERS = "Other/Virtual"  # the Other/Virtual subtotal's row in the tables below, whatever its label that month
+
+
+@dataclass(frozen=True)
+class Slip:
+    """Cells printed one row down the alphabet: `first` and every parish after it hold the row
+    before's, and the Other row, which the slip puts before `first`, holds the last parish's."""
+    first: str  # printed parish name
+    measures: tuple[str, ...]
+    printed: dict[str, tuple[int, ...]]  # row -> the measures' values as printed (whole dollars), checked
+    partial: bool = False  # the measure is compared with FNA, so the rows carry PARTIAL_FLAG
+
+
+SLIPPED_ROWS = {  # (report, month) -> the slip; docs/sources/la.md, section 12
+    ("part_reg", "2026-02"): Slip(
+        first="Plaquemines", measures=("benefits_usd",), partial=True,
+        printed={"Plaquemines": (255,), "Tensas": (4617381,), "Winn": (186136,), OTHERS: (397032,)},
+    ),
+    ("apps", "2026-01"): Slip(
+        first="Ouachita",
+        measures=("applications_snap", "applications", "applications_certified_snap", "applications_certified",
+                  "applications_rejected_snap", "applications_rejected"),
+        printed={"Ouachita": (10, 18, 6, 18, 17, 22), "Tensas": (1068, 1069, 447, 448, 556, 556),
+                 "Winn": (27, 28, 21, 23, 19, 20), OTHERS: (69, 70, 34, 36, 47, 47)},
+    ),
+}
+# Applications report month -> the parishes whose row is zero in every column.
+ZERO_ROWS = {
+    "2024-11": ("Allen", "Ascension", "East Carroll", "Jefferson", "Pointe Coupee", "St. Landry", "Tangipahoa", "Vermilion"),
+    "2025-06": ("East Feliciana",),
+}
+ZERO_ROWS_NULL_STATE = ("2024-11",)  # the months whose STATE TOTALS the zero rows leave far short
+
+# The parishes whose people and households are far too few for their benefit dollars, in every
+# month held, and how many times STATE TOTALS' dollars a person tells them from the rest: the
+# three print 1.6 to 2.9 times it, the other 61 0.8 to 1.2 times (docs/sources/la.md, section 12).
+DOUBT_FLAG = "doubtful_value"
+SHORT_PARISHES = ("Cameron", "East Feliciana", "St. Helena")
+DOUBT_ABOVE = 1.4
 
 _MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") (\d{4})$", re.I)
 _CLOSURE_MONTH = re.compile(r"^(" + "|".join(MONTHS) + r") Report - Closures Effective (" + "|".join(MONTHS) + r") (\d{4})$", re.I)
@@ -665,6 +739,97 @@ def _dollars(cents: int) -> int:
     return (cents + 50) // 100
 
 
+def _printed(kind: str, row: Row) -> dict[str, int]:
+    """The row's emitted measures as printed, dollars whole."""
+    spec = SPECS[kind]
+    return {m: _dollars(v) if col == "usd" else v for col, m, v in zip(spec.columns, spec.names, row.values) if m is not None}
+
+
+def defect_cells(kind: str, t: MonthTable) -> dict[tuple[str, str], tuple[str, ...]]:
+    """(row, measure) -> flags, for each cell of a month's table that SLIPPED_ROWS or ZERO_ROWS
+    makes null. A row is a printed parish name, OTHERS or STATE_LABEL. Raises when a named row
+    prints anything but what the entry says, and on an all-zero applications row not named."""
+    out: dict[tuple[str, str], tuple[str, ...]] = {}
+    slip = SLIPPED_ROWS.get((kind, t.month))
+    if slip is not None:
+        for name, expected in slip.printed.items():
+            values = _printed(kind, t.others_total if name == OTHERS else t.parishes[name])
+            got = tuple(values[m] for m in slip.measures)
+            if got != expected:
+                raise ParseError(f"{kind} {t.month} {name}: prints {got}, not the {expected} SLIPPED_ROWS names; "
+                                 "LDH may have corrected the page, so check it and the entry")
+        flags = (DEFECT_FLAG, PARTIAL_FLAG) if slip.partial else (DEFECT_FLAG,)
+        for name in [n for n in sorted(BY_PRINTED) if n >= slip.first] + [OTHERS]:
+            out.update({(name, m): flags for m in slip.measures})
+    if kind == "apps":
+        measures = [m for m in SPECS[kind].names if m is not None]
+        zero = {n for n, row in t.parishes.items() if not any(_printed(kind, row).values())}
+        named = set(ZERO_ROWS.get(t.month, ()))
+        if zero != named:
+            raise ParseError(f"apps {t.month}: parishes printing zero in every column are {sorted(zero)}, and ZERO_ROWS names {sorted(named)}; "
+                             "open the page and correct the entry")
+        rows = sorted(named) + ([STATE_LABEL] if t.month in ZERO_ROWS_NULL_STATE else [])
+        out.update({(name, m): (DEFECT_FLAG,) for name in rows for m in measures})
+    return out
+
+
+def check_short_parishes(t: MonthTable, defects: dict[tuple[str, str], tuple[str, ...]]) -> None:
+    """The parishes whose dollars a recipient are over DOUBT_ABOVE times the state's are
+    SHORT_PARISHES. A parish whose dollars are another's that month (`defects`) is not tested."""
+    state = _printed("part_reg", t.state)
+    line = DOUBT_ABOVE * state["benefits_usd"] / state["persons"]
+    for name, row in t.parishes.items():
+        v = _printed("part_reg", row)
+        if (name, "benefits_usd") in defects or (v["benefits_usd"] > line * v["persons"]) == (name in SHORT_PARISHES):
+            continue
+        raise ParseError(f"part_reg {t.month} {name}: ${v['benefits_usd']:,} for {v['persons']:,} recipients is "
+                         f"{'not ' if name in SHORT_PARISHES else ''}over ${line:.0f} each, {DOUBT_ABOVE} times the state's, and SHORT_PARISHES says otherwise; "
+                         "see whether its count of people is still in doubt and correct the entry (docs/sources/la.md, section 12)")
+
+
+def table_rows(kind: str, tables: dict[str, MonthTable], src: ReportFile) -> list[StateRow]:
+    """One parish report's tables -> rows, the cells `defect_cells` names null."""
+    spec = SPECS[kind]
+    rows: list[StateRow] = []
+    for month, t in sorted(tables.items()):
+        defects = defect_cells(kind, t)
+        if kind == "part_reg":
+            check_short_parishes(t, defects)
+        units = [(BY_PRINTED[p.printed].unit_id, p.county_fips, p.printed, p.printed, t.parishes[p.printed], []) for p in PARISHES]
+        units.append((OTHER_UNIT_ID, None, t.others_total.label, OTHERS, t.others_total, []))
+        units.append((STATE_UNIT_ID, None, STATE_LABEL, STATE_LABEL, t.state, ["state_total"]))
+        for unit_id, fips, name, key, row, base in units:
+            for k, (col, measure) in enumerate(zip(spec.columns, spec.names)):
+                if measure is None:
+                    continue
+                flags = list(base)
+                value = row.values[k]
+                if (key, measure) in defects:
+                    value = None
+                    flags += defects[key, measure]
+                else:
+                    if k in row.joined:
+                        flags.append("split_number_joined")
+                    if k in row.mismatch:
+                        flags.append("component_mismatch")
+                    if col == "usd":
+                        if value % 100:
+                            flags.append("cents_rounded")
+                        value = _dollars(value)
+                    if key in SHORT_PARISHES and measure.startswith(("persons", "households")):
+                        flags.append(DOUBT_FLAG)
+                rows.append(_row(src, unit_id, fips, name, month, measure, value, flags))
+    return rows
+
+
+def _row(src: ReportFile, unit_id: str, fips: str | None, name: str, month: str, measure: str, value: int | None, flags: list[str]) -> StateRow:
+    return StateRow(
+        state_fips=STATE_FIPS, county_fips=fips, source_unit_id=unit_id, source_unit_name=name,
+        month=month, measure=measure, value=value, flags=tuple(flags),
+        source_id=SOURCE_ID, vintage=src.vintage, raw_sha256=src.raw_sha256,
+    )
+
+
 def parse_sfy(files: dict[str, ReportFile], *, sfy: int) -> list[StateRow]:
     """All four reports of one SFY -> rows. `sfy` is the year the SFY ends (2026 = July 2025 to June 2026)."""
     missing = sorted((set(SPECS) | {"closures"}) - set(files))
@@ -684,35 +849,7 @@ def parse_sfy(files: dict[str, ReportFile], *, sfy: int) -> list[StateRow]:
         raise ParseError(f"SFY {sfy}: closures effective months {sorted(closures)} are not August {sfy - 1} onward without gaps")
     check_age_against_part_reg(tables["age"], tables["part_reg"])
 
-    rows: list[StateRow] = []
-
-    def emit(src: ReportFile, unit_id: str, fips: str | None, name: str, month: str, measure: str, value: int | None, flags: list[str]) -> None:
-        rows.append(StateRow(
-            state_fips=STATE_FIPS, county_fips=fips, source_unit_id=unit_id, source_unit_name=name,
-            month=month, measure=measure, value=value, flags=tuple(flags),
-            source_id=SOURCE_ID, vintage=src.vintage, raw_sha256=src.raw_sha256,
-        ))
-
-    for kind, spec in SPECS.items():
-        for month, t in sorted(tables[kind].items()):
-            units = [(BY_PRINTED[p.printed].unit_id, p.county_fips, p.printed, t.parishes[p.printed], []) for p in PARISHES]
-            units.append((OTHER_UNIT_ID, None, t.others_total.label, t.others_total, []))
-            units.append((STATE_UNIT_ID, None, STATE_LABEL, t.state, ["state_total"]))
-            for unit_id, fips, name, row, base in units:
-                for k, (col, measure) in enumerate(zip(spec.columns, spec.names)):
-                    if measure is None:
-                        continue
-                    flags = list(base)
-                    if k in row.joined:
-                        flags.append("split_number_joined")
-                    if k in row.mismatch:
-                        flags.append("component_mismatch")
-                    value = row.values[k]
-                    if col == "usd":
-                        if value % 100:
-                            flags.append("cents_rounded")
-                        value = _dollars(value)
-                    emit(files[kind], unit_id, fips, name, month, measure, value, flags)
+    rows = [r for kind in SPECS for r in table_rows(kind, tables[kind], files[kind])]
     repeated = repeated_closure_months(closures)
     for month, c in sorted(closures.items()):
         disputed = EFFECTIVE_MONTH_DISPUTED.get(month)
@@ -723,8 +860,8 @@ def parse_sfy(files: dict[str, ReportFile], *, sfy: int) -> list[StateRow]:
             flags = ["state_total", "closure_effective_month", *c.flags, *([DISPUTED_FLAG] if disputed is not None else [])]
             if month in repeated:
                 value = None
-                flags.append("source_defect")
+                flags.append(DEFECT_FLAG)
             elif value is None:
                 flags.append("not_reported")
-            emit(files["closures"], STATE_UNIT_ID, None, STATE_LABEL, month, measure, value, flags)
+            rows.append(_row(files["closures"], STATE_UNIT_ID, None, STATE_LABEL, month, measure, value, flags))
     return rows

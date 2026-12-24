@@ -7,7 +7,9 @@ an independent reader. It reads candidate pages only (*Running it*), in the
 six measures of its schema. As of 2026-12-22 it has read the candidate pages of
 the 1,198 files the parsers cite (four files had none), in fifteen sources: Alabama, Arizona, Hawaii, Indiana, Kansas,
 Louisiana, Maryland, Michigan, Mississippi, Missouri, New Jersey, Ohio, South
-Carolina, South Dakota and Vermont. It found no parser error. In Alabama and
+Carolina, South Dakota and Vermont. Maine, whose parser came the same day, is
+the one panel state with county counts in PDFs it has not read; since 2026-12-23
+the panel takes only its January 2023 to May 2024 from them. It found no parser error. In Alabama and
 Maryland it could compare only about half of the parsers' cells (*Results,
 2026-12-22*; issue #42).
 

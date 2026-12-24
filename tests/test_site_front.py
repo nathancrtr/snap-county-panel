@@ -2,10 +2,14 @@
 its footer and its metadata written in, for whatever runs no script, at the home page, each
 state's page, the notes and each state's notes; and 404.html, the template with nothing in."""
 import json
+import re
+import shutil
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
+import yaml
 
 from snap_panel.site import front
 
@@ -32,25 +36,36 @@ def _state(name, sid, value, first="2023-01", last="2026-07", **kw):
             "fna_difference": {"text": "the same", "month_label": "July 2026"}, **kw}
 
 
+def _table_row(name, sid, value, *runs, **kw):
+    return {"name": name, "source_id": sid, "county_data": "67 counties", "noun": "people", "month": "2026-07", "month_label": "July 2026", "value": value,
+            "change_july_pct": -11.852188, "july_reason": None, "held": f"{front.fmt_month(runs[0][0])} to {front.fmt_month(runs[-1][1])}",
+            "held_count": None, "from_before": None, "coverage": [{"from": a, "to": b, "whole": w} for a, b, w in runs], **kw}
+
+
 NATIONAL = {"home": {
-    "heading": "SNAP participation by state and county, month by month",
-    "opening": "How many people receive SNAP.",
-    "coverage_line": "34 states with county data.",
-    "country": {"title": "People receiving SNAP in all states and D.C., FNA's count",
-                "headline": {"label": "August 2026, first release", "text": "35,812,049",
-                             "changes": [{"label": "August 2025 to August 2026", "text": "−13.4%"}], "note": None},
-                "chart": {"note": "Hollow points are FNA's first release."}},
+    "heading": "How many people receive SNAP where you live", "tab_title": "SNAP recipients by county",
+    "description": "See how many people <receive> SNAP in your county.",
+    "opening": "SNAP is the federal food assistance program.",
+    "national": {"text": "Nationwide, 35,812,049 people received SNAP.", "strong": ["35,812,049"]},
     "states": [_state("Alabama", "al", 645376), _state("New York", "ny", 2_900_000, first="2002-01", last="2026-09"),
                _state("Wyoming <b>", None, 26_000, first=None, last=None)],
-    "states_caption": "Each row gives a state's latest count.",
-    "difference_heading": "Difference from FNA, August 2026",
-    "dash_note": "A dash means a missing month.",
-    "difference_note": "Difference from FNA is the state's count against FNA's.",
+    "table": {"title": "What each state's counts cover",
+              "columns": {"state": "Head S", "places": "Head P", "value": "Head V", "month": "Head M", "change": "Head C", "coverage": "Head B"}, "note": "A gap in a bar is a month with no counts on file.", "compares": "Counts are each state's own.",
+              "axis": {"start": "2017-01", "end": "2026-12", "years": [2017, 2019]},
+              "rows": [_table_row("Alabama", "al", 645376, ("2023-01", "2026-07", True), held_count="18 of 43 months"),
+                       _table_row("Georgia", None, 651309, ("2019-10", "2023-03", True), ("2023-05", "2026-06", False), noun="households", change_july_pct=None),
+                       _table_row("New York", "ny", 2_900_000, ("2002-01", "2026-09", True), from_before="from 2002")]},
+    "rest": {"title": "States with a total only", "text": "These publish no monthly county counts.", "rows": [{"name": "Wyoming <b>", "text": "26,000"}]},
     "fna_source": "FNA's counts were read from snap.zip.",
-    "data": {"sentence": "The whole dataset is one file.", "download": "Download panel.parquet",
-             "guide": [{"file": "dictionary.json", "link": "The dictionary", "rest": "defines every column."},
-                       {"file": "methods", "link": "The methods note", "rest": "says how it is built."},
-                       {"file": "fetch_log.jsonl", "link": "The fetch log", "rest": "lists every file."}]},
+    "source_example": {"title": "Where the numbers come from", "path": "data/raw/sc/2026-12-03/a b.pdf", "caption": "The top of the report.", "link": "Open the report",
+                       "image": {"src": "/source-example.png", "alt": "The top of a report", "width": 1379, "height": 901,
+                                 "marks": [{"kind": "place", "left": 1.5, "top": 2, "width": 3, "height": 4}]},
+                       "steps": [{"head": "Archived", "text": "Saved."},
+                                 {"head": "Checked", "text": "Compared.", "link": {"text": "The notes", "href": "/notes/", "rest": "say the rest."}}]},
+    "data": {"title": "Get the data", "about": "This is an independent project.", "items": [
+        {"links": [{"text": "CSV files", "to": "panel-csv.zip"}], "text": "One file for each state."},
+        {"links": [{"text": "Dictionary", "to": "dictionary.json"}, {"text": "methods", "to": "methods"}], "text": "What it means."},
+        {"links": [{"text": "Code", "to": "code"}, {"text": "archive", "to": "archive"}], "text": "On GitHub."}]},
 }}
 
 MANIFEST = {
@@ -59,8 +74,9 @@ MANIFEST = {
     "license": {"text": "The data are under CC BY 4.0, free to use.", "link": "CC BY 4.0",
                 "url": "https://creativecommons.org/licenses/by/4.0/"},
     "built_from": {"panel_sha256": "4554739d1a66eabde2f2f3b59bc0c1b059790d19ca5aa6e33ddae1fe43b85150", "fns_data_as_of": "2026-11-13"},
-    "downloads": {"panel.parquet": {"bytes": 31_400_000}},
-    "links": {"code": "https://github.com/nathancrtr/snap-county-panel/blob/abc/"},
+    "downloads": {"panel.parquet": {"bytes": 31_400_000}, "panel-csv.zip": {"bytes": 7_300_000}},
+    "links": {"code": "https://github.com/nathancrtr/snap-county-panel/blob/abc/",
+              "archive": "https://github.com/nathancrtr/snap-county-panel-sources/blob/def/"},
 }
 
 
@@ -110,19 +126,58 @@ def test_the_page_prints_the_home_pages_sentences_and_figures_without_a_script()
     page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
     assert not any(m in page for m in front.MARKERS)
     text, _, links = _read(page)
-    for s in ("SNAP participation by state and county, month by month", "How many people receive SNAP.",
-              "34 states with county data.", "35,812,049", "−13.4%", "645,376", "−11.9%", "0.0%",
-              "The whole dataset is one file.", "Download panel.parquet (31.4 MB).",
-              "Cite as: Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
+    for s in ("How many people receive SNAP where you live", "SNAP is the federal food assistance program.", "35,812,049",
+              "645,376 Jul 2026 July 2026 −11.9%", "Head S Head P Head V Head M Head C Head B", "651,309 households", "2,900,000", "Wyoming <b> 26,000", "Counts are each state's own.",
+              "FNA's counts were read from snap.zip.", "The top of the report. Open the report.", "Compared. The notes say the rest.",
+              "CSV files, 7.3 MB One file for each state.", "Dictionary and methods What it means.", "This is an independent project.",
+              "Cite it Carter, Nathan. 2026. SNAP County Panel. Version 2026.12.17.",
               "Questions: nathan@snapcountypanel.org.", "FNA's counts as of November 13, 2026."):
         assert s in text, s
-    # The states with a page first, each linked to it; a name is escaped, never markup.
-    assert text.index("Alabama") < text.index("New York") < text.index("Wyoming <b>")
-    assert "/state/al/" in links and "/state/ny/" in links
+    # The citation is under "Get the data" here, and in the footer of every other page.
+    assert "Cite as" not in text and "Cite as: Carter" in _read(front.footer_html(MANIFEST))[0]
+    # Each state with a page linked to it, Georgia with none; a name is escaped, never markup.
+    assert "/state/al/" in links and "/state/ny/" in links and "/state/None/" not in links and links.count("/state/al/") == 1
     assert "Wyoming <b>" not in page and "Wyoming &lt;b&gt;" in page
-    # The methods go to the code at the build's commit; the downloads to the root's data.
+    # The methods and the archived report go to the commits the build names; the repositories to their roots.
     assert "https://github.com/nathancrtr/snap-county-panel/blob/abc/docs/methods.md" in links
-    assert "/data/site/panel.parquet" in links and "/data/site/fetch_log.jsonl" in links
+    assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/def/sc/2026-12-03/a%20b.pdf" in links
+    assert {"https://github.com/nathancrtr/snap-county-panel", "https://github.com/nathancrtr/snap-county-panel-sources"} <= set(links)
+    assert "/data/site/panel-csv.zip" in links and "/data/site/dictionary.json" in links
+    # It is laid out as the home page without a script, and no other page is.
+    assert '<html lang="en" data-view="home">' in page
+    assert '<html lang="en" data-view="unit">' in front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF)
+    assert '<html lang="en" data-view="state">' in front.state_page(TEMPLATE, STATE, MANIFEST, CFF)
+    assert "data-view=" not in front.notes_page(TEMPLATE, NOTES, MANIFEST, CFF).split("<head>")[0]
+    # Without a script there is no finder and no map, and the page says where the places are.
+    assert "<noscript>" in page and "Finding a place by name and the map need JavaScript." in text
+
+
+def test_a_bar_covers_its_months_and_says_them():
+    page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
+    # Ten years, 120 months. Alabama: January 2023 is month 72 and it holds 43 months.
+    assert '<div class="cover" role="img" aria-label="January 2023 to July 2026, 18 of 43 months" title="January 2023 to July 2026, 18 of 43 months"><i style="left:60.00%;width:35.83%"></i></div>' in page
+    # Georgia: October 2019 is month 33, 42 months; May 2023 is month 76, 38 months, some counties only.
+    assert '<i style="left:27.50%;width:35.00%"></i><i class="some" style="left:63.33%;width:31.67%"></i>' in page and 'class="cover download"' in page
+    # New York is cut at the axis's start, and says when it began.
+    assert '<i style="left:0.00%;width:97.50%"></i><em>◂ from 2002</em>' in page
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/place.js")
+def test_the_drawn_bars_are_the_copys():
+    t = NATIONAL["home"]["table"]
+    rows = [r["coverage"] for r in t["rows"]] + [[{"from": "2015-01", "to": "2016-12", "whole": True}, {"from": "2016-11", "to": "2017-02", "whole": False}]]
+    script = (f"import {{ coverRuns }} from {json.dumps((ROOT / 'site' / 'place.js').as_uri())};\n"
+              f"process.stdout.write(JSON.stringify({json.dumps(rows)}.map((c) => coverRuns(c, {json.dumps(t['axis'])}))));")
+    drawn = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
+    for coverage, runs in zip(rows, drawn):
+        copy = front._cover({**t["rows"][0], "coverage": coverage}, t["axis"])
+        assert "".join(f'<i{"" if r["whole"] else " class=" + chr(34) + "some" + chr(34)} style="left:{r["left"]:.2f}%;width:{r["width"]:.2f}%"></i>' for r in runs) in copy
+    assert len(drawn[-1]) == 1  # the run that ends before the axis starts is not drawn
+
+
+def test_the_drawn_pages_code_link_without_a_build_commit_is_the_repository():
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert f'const REPOSITORY = "{cff["repository-code"]}";' in (ROOT / "site" / "app.js").read_text(encoding="utf-8")
 
 
 def test_the_dataset_record_comes_from_citation_cff():
@@ -147,7 +202,24 @@ def test_the_head_carries_the_description_and_the_canonical_address():
     page = front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF)
     head = page.split("</head>", 1)[0]
     assert '<link rel="canonical" href="https://snapcountypanel.org/">' in head
-    assert '<meta name="description" content="Monthly substate SNAP participation counts compiled from public agency releases.">' in head
+    # The search result speaks to a reader looking for a place; the Dataset record keeps the abstract.
+    assert "<title>SNAP recipients by county · SNAP County Panel</title>" in head
+    assert '<meta name="description" content="See how many people &lt;receive&gt; SNAP in your county.">' in head
+
+
+def test_a_shared_link_shows_the_pages_own_title_sentence_and_address_and_the_sites_picture():
+    for page, title, said, path in (
+            (front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF), "SNAP recipients by county", "See how many people &lt;receive&gt; SNAP in your county.", ""),
+            (front.unit_page(TEMPLATE, HAMILTON, OH_STATE, MANIFEST, CFF), "SNAP recipients in Hamilton County, Ohio", "83,364 people in Hamilton County", "unit/oh/hamilton/")):
+        og = dict(re.findall(r'<meta property="og:([a-z_:]+)" content="([^"]*)">', _head(page)))
+        assert (og["title"], og["url"], og["site_name"], og["type"]) == (title, f"https://snapcountypanel.org/{path}", "SNAP County Panel", "website")
+        assert og["description"].startswith(said)
+        assert og["image"] == "https://snapcountypanel.org/share.png"
+        assert '<meta name="twitter:card" content="summary_large_image">' in _head(page)
+        # The picture is where the tags say it is, at the size they give (a PNG's IHDR).
+        png = (ROOT / "site" / "share.png").read_bytes()
+        assert png[:8] == b"\x89PNG\r\n\x1a\n"
+        assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (int(og["image:width"]), int(og["image:height"])) == (1200, 630)
 
 
 def test_a_template_missing_a_marker_or_holding_one_twice_is_refused():
@@ -159,12 +231,29 @@ def test_a_template_missing_a_marker_or_holding_one_twice_is_refused():
 def test_the_page_can_be_composed_before_the_manifest_exists():
     # `site data` composes it once with no manifest, before writing anything.
     text, _, _ = _read(front.front_page(TEMPLATE, NATIONAL, {}, CFF))
-    assert "35,812,049" in text and "Cite as" not in text
+    assert "35,812,049" in text and "Cite it" not in text
 
 
 def test_robots_and_sitemap_name_the_pages_address():
     assert front.robots_txt(CFF).endswith("Sitemap: https://snapcountypanel.org/sitemap.xml\n")
-    assert "<loc>https://snapcountypanel.org/</loc>" in front.sitemap_xml(CFF, [""])
+    assert "<loc>https://snapcountypanel.org/</loc>" in front.sitemap_xml(CFF, {"": "2026-12-23"})
+
+
+def test_the_sitemap_dates_a_page_by_its_newest_archived_file(monkeypatch):
+    monkeypatch.setattr(front, "PAGES_CHANGED", "2026-10-01")
+    paths = ["", "state/oh/", "unit/oh/hamilton/", "state/oh/flows/", "notes/", "notes/oh/", "state/al/"]
+    raw = lambda day, st="oh": [{"path": f"data/raw/{st}/{day}/a 2027-01-01.pdf"}]  # noqa: E731 - a date in a file's name is no archive date
+    page = lambda st, day, fna: {"source_id": st, "page": {"files": raw("2026-09-01", st) + raw(day, st), "fna_files": raw(fna, "fns")}, "flows": None}  # noqa: E731
+    files = {"states/oh.json": {**page("oh", "2026-11-02", "2026-10-05"), "flows": {"panels": [{"files": raw("2026-11-20")}]}},
+             "states/al.json": page("al", "2026-08-03", "2026-09-09")}
+    assert front.sitemap_dates(files, paths) == {
+        "": "2026-11-20", "state/oh/": "2026-11-02", "unit/oh/hamilton/": "2026-11-02", "state/oh/flows/": "2026-11-20",
+        "notes/": "2026-11-20", "notes/oh/": "2026-11-02",
+        # A state whose files are older than the pages' last change has the pages' day.
+        "state/al/": "2026-10-01"}
+    # FNA's newer file changes the state's comparison, so it dates the page too.
+    files["states/al.json"] = page("al", "2026-08-03", "2026-12-22")
+    assert front.sitemap_dates(files, ["state/al/"]) == {"state/al/": "2026-12-22"}
 
 
 def test_the_contact_is_the_pages():
@@ -180,8 +269,6 @@ def test_sizes_round_as_the_page_does():
 def test_the_table_names_months_short_as_the_page_does():
     text, _, _ = _read(front.front_page(TEMPLATE, NATIONAL, MANIFEST, CFF))
     assert "Jan 2023 to Jul 2026" in text and "January 2023 to July 2026" not in text
-    # The chart is not printed, so neither is its note.
-    assert "Hollow points" not in text
 
 
 def test_percents_round_as_the_page_does():
@@ -190,43 +277,60 @@ def test_percents_round_as_the_page_does():
 
 # A state's file, as much of it as its page's first view reads. Every value is typed here by
 # hand; the rows are out of order, so the table's order is the page's (largest count first).
-def _unit(uid, name, value, c12, cj, share, label=None):
-    return ({"source_unit_id": uid, "list_name": name, "name": name, "label": label},
-            {"source_unit_id": uid, "value": value, "change_12_pct": c12, "change_july_pct": cj, "share_pct": share})
+def _unit(uid, name, value, cj, share, label=None, place=True):
+    return ({"source_unit_id": uid, "list_name": name, "name": name, "label": label, "is_place": place, "shares": []},
+            {"source_unit_id": uid, "value": value, "change_12_pct": None, "change_july_pct": cj, "share_pct": share})
 
 
-UNITS = [_unit("oh:hamilton", "Hamilton", 83_364, -12.04, -13.0, 10.25),
-         _unit("oh:cuyahoga", "Cuyahoga <b>", 162_208, None, -11.0, 13.2),
-         _unit("oh:no caseworker", "No Caseworker Assigned", 20, 0.04, -2.25, None, label="not a county")]
+UNITS = [_unit("oh:hamilton", "Hamilton", 83_364, -13.0, 10.25),
+         _unit("oh:cuyahoga", "Cuyahoga <b>", 162_208, -11.0, 13.2, label="covers <i> two"),
+         _unit("oh:no caseworker", "No Caseworker Assigned", 20, -2.25, None, label="not a county", place=False)]
+OH_FILE = {"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PAMS October 2026.pdf", "text": "Archived November 2, 2026", "sha256": "ab12"}
+
+
+def _oh_month(month, value, fna, notes=(), file=0):
+    return {"month": month, "state_value": value, "fns_value": fna, "difference_pct": None if fna is None or value is None else (value / fna - 1) * 100,
+            "notes": list(notes), "files": [file]}
+
+
 STATE = {
     "source_id": "oh", "name": "Ohio",
-    "flows": {"link": "Applications and closures in Ohio"},
+    "flows": {"link": "Applications and closures in Ohio (1 chart)", "heading": "Applications and closures", "about": "One chart for Ohio as a whole.",
+              "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month"}]},
     "page": {
-        "subtitle": "88 counties, from the monthly caseload summary.",
-        "opens_on": "persons", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
+        "subtitle": "88 counties, from the monthly caseload summary <b>.",
+        "source_sentence": "88 counties and a row, for the notes page alone.",
+        "opens_on": "persons", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers", "tab_title": "SNAP recipients in Ohio by county",
         "measures": [{"key": "persons", "label": "People", "clause": None}, {"key": "households", "label": "Households", "clause": None}],
         "row_words": {"one": "county", "many": "counties"},
         "rows": [u[0] for u in UNITS],
-        "by_measure": {"persons": {
-            "headline": {"label": "October 2026, people receiving SNAP", "text": "1,222,425", "month": "2026-10",
-                         "changes": [{"label": "October 2025 to October 2026", "text": "—"},
-                                     {"label": "July 2025 to October 2026", "text": "−12.0%"}],
-                         "share": {"label": "Share of Ohio's 11,900,510 residents (2025)", "text": "10.3%"},
-                         "note": "A dash is printed because benefits for October 2025 were issued late."},
-            "comparison": {"sentence": "In August 2026 Ohio counted 1,240,288 people and FNA 1,307,951.",
-                           "short": "Ohio's count runs below FNA's & the cause is unconfirmed.",
-                           "text": "In August 2026 Ohio counted 1,240,288 people and FNA 1,307,951. Ohio's count runs below FNA's & the cause is unconfirmed."},
-            "break_sentence": None,
-            "rows_heading": "Counties and one other row (3)",
-            "rows_caption": "Counts are for October 2026.",
-            "change_columns": [{"key": "change_12_pct", "label": "From October 2025"}, {"key": "change_july_pct", "label": "From July 2025"}],
-            "rows": [u[1] for u in UNITS],
-        }},
+        "files": [{"path": OH_FILE["path"], "name": OH_FILE["name"]}],
+        "fna_source": "FNA's counts in this table were read from snap.zip.", "fna_files": [{"path": "data/raw/fns/2026-11-13/snap.zip", "name": "snap.zip"}],
+        "by_measure": {
+            "persons": {"headline": {"month": "2026-10"}, "rows": [u[1] for u in UNITS], "files_once": None, "break_sentence": "The count shifted <i> in May.",
+                        "months_caption": "Difference is how far Ohio's count is from FNA's.", "months_note": None,
+                        "months": [_oh_month("2026-11", None, 1_200_000), _oh_month("2026-10", 1_222_425, 1_250_000, ["Issued late"]), _oh_month("2026-09", 1_230_000, None)]},
+            "households": {"headline": {"month": "2026-10"}, "rows": [{"source_unit_id": "oh:hamilton", "value": 41_207}],
+                           "months": [_oh_month("2026-10", 640_000, None)]}},
+        "screen": {
+            "text": "1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents.", "strong": ["1,222,425", "10.3 percent"],
+            "changes": {"text": "Down 12.0 percent from 1,389,119 in July 2025.", "strong": ["12.0 percent"]}, "no_change": None, "why_july": "Why July 2025.",
+            "source": "From the monthly caseload summary.", "archived": OH_FILE, "files": [OH_FILE],
+            "months_later": "FNA has published November 2026 too.",
+            "map": {"title": "Share", "steps": [], "step_of": {}, "unshaded": None, "shared": []},
+            "table": {"heading": "88 counties", "caption": "Counts are for October 2026.", "doubted": ["oh:hamilton"], "note": "No share is given where X.",
+                      "change": {"key": "change_july_pct", "label": "Since Jul 2025", "from_month": "2025-07"},
+                      "apart": {"heading": "Counted apart from any county", "rows": {"oh:no caseworker": "cases with no caseworker"}}},
+            "check": {"sentence": {"text": "In October 2026, Ohio counted 1,222,425 people, 2.2 percent below FNA's.", "strong": ["2.2 percent"]},
+                      "short": {"text": "Ohio's count runs below FNA's & the cause is unconfirmed.", "strong": []},
+                      "statewide": "Ohio also prints a statewide figure.",
+                      "counties": {"text": "The typical county was 1.0 percent from FNA's. The widest gap is in Hamilton County (9 percent).", "strong": ["1.0 percent"],
+                                   "links": [{"text": "Hamilton County", "source_unit_id": "oh:hamilton"}]}}},
     },
 }
 
 OH_NOTES = {
-    "anchor": "oh", "source_id": "oh", "name": "Ohio", "title": "Notes on Ohio's numbers",
+    "anchor": "oh", "source_id": "oh", "name": "Ohio", "title": "Notes on Ohio's numbers", "tab_title": "Notes on Ohio's SNAP counts",
     "links": {"state": "Ohio's page", "flows": None},
     "parts": [{"key": "comparison", "heading": "How it compares with FNA's count"},
               {"key": "counted", "heading": "What is counted"},
@@ -251,7 +355,7 @@ OH_NOTES = {
     "standing": [], "flows": [], "latest": None,
 }
 NOTES = {
-    "title": "Notes on the numbers",
+    "title": "Notes on the numbers", "tab_title": "Notes on the SNAP counts", "description": "What to know before using the counts.",
     "intro": "These notes are the full account of the numbers. A state's page says one thing.",
     "elsewhere": [{"anchor": "", "text": "Notes on the numbers"}, {"text": " has the notes for every state and "},
                   {"anchor": "terms", "text": "the terms"}, {"text": "."}],
@@ -271,51 +375,83 @@ def _head(page):
     return page.split("</head>", 1)[0]
 
 
-def test_a_states_page_prints_its_count_its_comparison_and_every_row_linked():
-    page = front.state_page(TEMPLATE, STATE, MANIFEST, CFF)
+def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_checked():
+    page = front.state_page(TEMPLATE, STATE, MANIFEST_ARCHIVE, CFF)
     assert not any(m in page for m in front.MARKERS)
     head = _head(page)
-    assert "<title>Ohio · SNAP County Panel</title>" in head and head.count("<title>") == 1
+    assert "<title>SNAP recipients in Ohio by county · SNAP County Panel</title>" in head and head.count("<title>") == 1
     assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/">' in head
-    assert '<meta name="description" content="Ohio&#x27;s count runs below FNA&#x27;s &amp; the cause is unconfirmed.">' in head
-    assert "application/ld+json" not in head
+    assert ('<meta name="description" content="1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents. '
+            'Monthly counts for 88 counties, each with the state file it was read from.">') in head
+    assert "application/ld+json" not in head and '<html lang="en" data-view="state">' in page
     # The copy is shown at its own address only.
     assert 'if (path === "/state/oh/" && !oldHash' in page
     text, _, links = _read(page)
-    for s in ("All states / Ohio", "88 counties, from the monthly caseload summary.",
-              "October 2026, people receiving SNAP 1,222,425", "July 2025 to October 2026 −12.0%",
-              "Share of Ohio's 11,900,510 residents (2025) 10.3%", "A dash is printed because",
-              "Ohio counted 1,240,288 people and FNA 1,307,951. Ohio's count runs below FNA's & the cause is unconfirmed. Notes on Ohio's numbers.",
-              "Counties and one other row (3)", "Counts are for October 2026.",
-              "County October 2026 From October 2025 From July 2025 Share of residents",
+    for s in ("All states / Ohio Ohio 1,222,425 people in Ohio received SNAP in October 2026, 10.3 percent of residents. "
+              "Down 12.0 percent from 1,389,119 in July 2025. Why July 2025. "
+              "From the monthly caseload summary. Archived November 2, 2026. How it was checked. "
+              "Applications and closures in Ohio (1 chart)",
+              "88 counties Counts are for October 2026. County People Households Share of residents Since Jul 2025",
               # Largest first; a change rounds as toFixed does, a tie away from zero; no share is a dash.
-              "Cuyahoga <b> 162,208 — −11.0% 13.2%", "Hamilton 83,364 −12.0% −13.0% 10.3%",
-              "No Caseworker Assigned not a county 20 0.0% −2.3% —",
-              "Cite as: Carter, Nathan."):
+              "Cuyahoga <b> Covers <i> two 162,208 — 13.2% −11.0% Hamilton in doubt 83,364 41,207 10.3% −13.0%",
+              # What the state counts apart, under a heading of its own and in words of its own.
+              "Counted apart from any county People Households Share of residents Since Jul 2025 "
+              "No Caseworker Assigned Cases with no caseworker 20 — — −2.3% No share is given where X.",
+              # What the script prints under its chart, which this copy has none of.
+              "No share is given where X. The count shifted <i> in May. "
+              # The charts of applications have a section of their own, each a link to its chart.
+              "Applications and closures One chart for Ohio as a whole. Applications in Ohio, by month",
+              # November is FNA's alone: said above the table, and no row of dashes in it.
+              "Difference is how far Ohio's count is from FNA's. FNA has published November 2026 too. "
+              "Month People Households Federal count (FNA) Difference Notes Source file October 2026 1,222,425 640,000 1,250,000 −2.2% Issued late PAMS October 2026.pdf",
+              "September 2026 1,230,000 — — —", "FNA's counts in this table were read from snap.zip.",
+              "How these counts were checked In October 2026, Ohio counted 1,222,425 people, 2.2 percent below FNA's. "
+              "Ohio's count runs below FNA's & the cause is unconfirmed. Ohio also prints a statewide figure. The typical county was 1.0 percent from FNA's.",
+              "What is counted 88 counties, from the monthly caseload summary <b>. Source file PAMS October 2026.pdf. Archived November 2, 2026.SHA-256 ab12",
+              "Use this data", "Carter, Nathan. 2026. SNAP County Panel."):
         assert s in text, s
-    assert text.index("Cuyahoga") < text.index("Hamilton") < text.index("No Caseworker")
+    # The citation is in the box, so the footer does not say it again.
+    assert text.count("Carter, Nathan. 2026.") == 1 and "Cite as" not in text
     # A name is escaped, never markup.
-    assert "Cuyahoga <b>" not in page and "Cuyahoga &lt;b&gt;" in page
-    # Every link is a path with its trailing slash; a row's id percent-encoded.
-    for href in ("/", "/notes/oh/", "/unit/oh/cuyahoga/", "/unit/oh/hamilton/", "/unit/oh/no%20caseworker/",
-                 "/state/oh/?chart=rows", "/state/oh/flows/"):
+    for raw in ("Cuyahoga <b>", "Covers <i>", "shifted <i>", "summary <b>"):
+        assert raw not in page, raw
+    assert "Cuyahoga &lt;b&gt;" in page
+    # Every link is a path with its trailing slash; a row's id percent-encoded; a file is on GitHub.
+    for href in ("/", "#checked", "/notes/oh/", "/unit/oh/cuyahoga/", "/unit/oh/hamilton/", "/unit/oh/no%20caseworker/", "/state/oh/flows/", "/state/oh/flows/#oh_flows", "/unit/oh/hamilton/?chart=checked",
+                 "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"):
         assert href in links, href
     assert not any(h and h.startswith("#/") for h in links)
 
 
-def test_a_states_page_without_a_short_sentence_is_described_by_its_comparison():
+def test_a_states_page_leaves_out_what_the_state_has_none_of():
     s = json.loads(json.dumps(STATE))
-    s["page"]["by_measure"]["persons"]["comparison"]["short"] = None
-    assert ('<meta name="description" content="In August 2026 Ohio counted 1,240,288 people and FNA 1,307,951.">'
-            in _head(front.state_page(TEMPLATE, s, MANIFEST, CFF)))
+    x, first = s["page"]["screen"], s["page"]["by_measure"]["persons"]
+    x.update(changes=None, no_change="No change is given because X.", why_july=None, months_later=None)
+    x["table"].update(change=None, apart=None, note=None)
+    x["check"].update(statewide=None, counties=None)
+    s["flows"] = None
+    del s["page"]["by_measure"]["households"]
+    first["break_sentence"] = None
+    first["months"] = [{**m, "fns_value": None, "difference_pct": None} for m in first["months"][1:]]
+    first["files_once"] = {"text": "Every month's counts in this table were read from PAMS October 2026.pdf.", "paths": [OH_FILE["path"]]}
+    text, _, links = _read(front.state_page(TEMPLATE, s, MANIFEST_ARCHIVE, CFF))
+    assert "No change is given because X. From the monthly" in text and "Down 12.0" not in text
+    assert "County People Share of residents Cuyahoga" in text and "Counted apart" not in text and "No Caseworker" not in text
+    assert "Every month's counts in this table were read from PAMS October 2026.pdf. Month People Notes October 2026 1,222,425 Issued late" in text
+    assert "snap.zip" not in text and "/state/oh/flows/" not in links
+
+
+def test_a_sentence_links_the_places_it_names_and_bolds_its_figures_in_order():
+    c = {"text": "Of <5, 5 are near. Ada & Co (5) is not.", "strong": ["5", "5 are"], "links": [{"text": "Ada & Co", "source_unit_id": "oh:ada"}]}
+    assert front._linked_figures(c) == 'Of &lt;<b>5</b>, <b>5 are</b> near. <a href="/unit/oh/ada/?chart=checked">Ada &amp; Co</a> (5) is not.'
 
 
 def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary():
     page = front.notes_page(TEMPLATE, NOTES, MANIFEST, CFF)
     head = _head(page)
-    assert "<title>Notes on the numbers · SNAP County Panel</title>" in head
+    assert "<title>Notes on the SNAP counts · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/">' in head
-    assert '<meta name="description" content="These notes are the full account of the numbers.">' in head
+    assert '<meta name="description" content="What to know before using the counts.">' in head
     assert 'if (path === "/notes/" && !oldHash' in page
     text, _, links = _read(page)
     for s in ("All states / Notes on the numbers", "These notes are the full account of the numbers. A state's page says one thing.",
@@ -332,7 +468,7 @@ def test_the_notes_of_every_state_print_the_opening_the_index_and_the_glossary()
 def test_a_states_notes_print_each_part_in_order():
     page = front.notes_page(TEMPLATE, NOTES, MANIFEST, CFF, OH_NOTES)
     head = _head(page)
-    assert "<title>Notes on Ohio&#x27;s numbers · SNAP County Panel</title>" in head
+    assert "<title>Notes on Ohio&#x27;s SNAP counts · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/notes/oh/">' in head
     assert '<meta name="description" content="Ohio&#x27;s count runs below FNA&#x27;s &amp; the cause is unconfirmed.">' in head
     assert 'if (path === "/notes/oh/" && !oldHash' in page
@@ -381,11 +517,11 @@ def test_every_page_has_a_file_and_the_sitemap_names_all_but_404():
     assert sorted(pages) == ["404.html", "index.html", "notes/index.html", "notes/oh/index.html",
                              "state/al/index.html", "state/ny/index.html", "state/oh/flows/index.html", "state/oh/index.html",
                              "unit/ny/albany/index.html", "unit/ny/nyc/index.html", "unit/oh/hamilton/index.html"]
-    assert "<title>New York · SNAP County Panel</title>" in pages["state/ny/index.html"]
+    assert "<title>SNAP recipients in Ohio by county · SNAP County Panel</title>" in pages["state/oh/index.html"]
     assert 'if (path === "/unit/ny/albany/" && !oldHash' in pages["unit/ny/albany/index.html"]
-    xml = front.sitemap_xml(CFF, front.sitemap_paths(pages))
+    xml = front.sitemap_xml(CFF, front.sitemap_dates(files, front.sitemap_paths(pages)))
     locs = [line.strip() for line in xml.splitlines() if "<loc>" in line]
-    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc></url>" for p in
+    assert locs == [f"<url><loc>https://snapcountypanel.org/{p}</loc><lastmod>{front.PAGES_CHANGED}</lastmod></url>" for p in
                     ("", "state/al/", "state/ny/", "unit/ny/nyc/", "unit/ny/albany/", "state/oh/", "state/oh/flows/",
                      "unit/oh/hamilton/", "notes/", "notes/oh/")]
     # A state the home table gives a page and the build has no file for stops the build.
@@ -404,19 +540,21 @@ def test_every_page_has_a_file_and_the_sitemap_names_all_but_404():
 # A county's page: Ohio's state file gives the fetched files the row's months name, and the
 # row's own file its months and sentences. One month has no households, one a note, one two files.
 OH_FILES = [{"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "name": "PAMS October 2026.pdf",
-             "fetched_text": "Fetched on November 2, 2026"},
+             "fetched_text": "Archived November 2, 2026"},
             {"path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf", "name": "PAMS September 2026.pdf",
-             "fetched_text": "Fetched on October 5, 2026"}]
+             "fetched_text": "Archived October 5, 2026"}]
 OH_STATE = {**STATE,
             "page": {**STATE["page"], "files": OH_FILES},
             "units": [{"source_unit_id": "oh:hamilton"}],
-            "flows": {"title": "Applications and closures in Ohio", "link": "Applications and closures in Ohio",
+            "flows": {"title": "Applications and closures in Ohio", "tab_title": "SNAP applications and closures in Ohio", "link": "Applications and closures in Ohio (2 charts)",
+                      "heading": "Applications and closures", "about": "Two charts for Ohio as a whole.",
                       "intro": "These charts are for Ohio as a whole.", "waiver_sentence": None,
                       "panels": [{"id": "oh_flows", "title": "Applications in Ohio, by month", "labels": {"applications": "Applications", "approval_rate_pct": "Approved, share"},
                                   "note": "From the state's monthly report.", "note_anchor": "oh-flows", "not_drawn": None,
+                                  "files": OH_FILES, "files_text": "These figures were read from PAMS October 2026.pdf (a) and PAMS September 2026.pdf (b).",
                                   "row_notes": {"2026-09": ["Two offices did not report"]}, "marks": []},
                                  {"id": "oh_weeks", "title": "Timeliness in Ohio, by week", "labels": {"on_time_pct": "On time"},
-                                  "note": "Each week is placed at its last day.", "note_anchor": "oh-weeks", "not_drawn": "Weeks before July are not drawn.",
+                                  "note": "Each week is placed at its last day.", "note_anchor": "oh-weeks", "files": OH_FILES * 2, "files_text": "These figures were read from 4 archived files, listed here.", "not_drawn": "Weeks before July are not drawn.",
                                   "row_notes": {}, "marks": []}]},
             "mechanism": [{"id": "oh_flows", "period": "month", "series": ["applications"], "table": ["approval_rate_pct"],
                            "rows": [{"period": "2026-09", "period_end": None, "values": {"applications": 41_022, "approval_rate_pct": 62.25}},
@@ -425,17 +563,31 @@ OH_STATE = {**STATE,
                            "rows": [{"period": "2026-W45", "period_end": "2026-11-08", "values": {"on_time_pct": 96.95}}]}]}
 HAMILTON = {
     "source_unit_id": "oh:hamilton",
+    "is_place": True,
     "months": [{"month": "2026-09", "measure": "persons", "value": 83_000, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
                {"month": "2026-09", "measure": "households", "value": None, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"},
                {"month": "2026-10", "measure": "persons", "value": 83_364, "archive_path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf"},
                {"month": "2026-10", "measure": "households", "value": 41_207, "archive_path": "data/raw/oh/2026-10-05/PAMS September 2026.pdf"}],
-    "page": {"title": "Hamilton County", "state": "Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
+    "page": {"title": "Hamilton County", "state": "Ohio", "tab_title": "SNAP recipients in Hamilton County, Ohio", "label": "Includes Cincinnati <b>", "opens_on": "persons",
              "measures": [{"key": "persons", "label": "People"}, {"key": "households", "label": "Households"}],
-             "by_measure": {"persons": {"sentence": "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. "
-                                                    "Across Ohio the changes over the same months were −12.0 and −13.0 percent."}},
-             "source_sentence": "From the county caseload summary.", "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
-             "months_note": "Counts are for the month benefits were issued.", "month_notes": {"2026-09": ["Issued late"]},
-             "files_once": None, "facts": [{"label": "County FIPS code", "text": "39061"}]},
+             "notes_anchor": "oh", "notes_link": "Notes on Ohio's numbers",
+             "month_notes": {"2026-09": ["Issued late"]},
+             "files_once": None,
+             "screen": {
+                 "text": "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents.", "strong": ["83,364", "10.3 percent"],
+                 "qualification": "This count leaves out <b> 12 people.", "changes": None, "no_change": None, "why_july": "Why July 2025.",
+                 "changes_table": {"caption": "Change to October 2026", "columns": ["Hamilton County", "Ohio"], "note": "No change is given for Ohio.",
+                                   "rows": [{"label": "Since July 2025", "note": "90,000 people", "text": "−7.4%", "state_text": "−12.0%"},
+                                            {"label": "Since October 2025", "note": "a year earlier, 89,000 people", "text": "−6.3%", "state_text": None}]},
+                 "source": "From the county caseload summary.",
+                 "archived": {"path": "data/raw/oh/2026-11-02/PAMS October 2026.pdf", "text": "Archived November 2, 2026", "name": "PAMS October 2026.pdf", "sha256": "ab12"},
+                 "includes": "Counts are for the month benefits were issued.",
+                 "map": {"label": "Ohio's counties, with Hamilton County marked.", "off": None, "all": "All of Ohio's counties"},
+                 "facts": [{"label": "County FIPS code", "text": "39061"}],
+                 "check": {"columns": ["People", "Ohio's count", "Federal count (FNA)", "Difference"], "sentence": None, "note": "One note.", "about_fna": "FNA is an agency.",
+                           "rows": [{"label": "Hamilton County, July 2025", "note": "FNA's latest", "state_value": 90_000, "fna_value": 90_100, "difference": "−0.1%"},
+                                    {"label": "All of Ohio, July 2025", "note": "the same month", "state_value": 1_300_000, "fna_value": 1_300_000, "difference": "the same"}],
+                           "short": {"text": "Ohio's counts are within 1.2 percent of FNA's.", "strong": ["1.2 percent"]}}}},
 }
 MANIFEST_ARCHIVE = {**MANIFEST, "links": {**MANIFEST["links"], "archive": "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/"}}
 
@@ -445,53 +597,65 @@ def test_a_units_page_prints_its_answer_every_month_and_the_file_each_was_read_f
     assert not any(m in page for m in front.MARKERS)
     head = _head(page)
     # Many counties share a name, so the title gives the state.
-    assert "<title>Hamilton County, Ohio · SNAP County Panel</title>" in head
+    assert "<title>SNAP recipients in Hamilton County, Ohio · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/unit/oh/hamilton/">' in head
     assert ('<meta name="description" content="83,364 people in Hamilton County received SNAP in October 2026, '
-            '10.3 percent of residents.">') in head
+            '10.3 percent of residents. Monthly counts since September 2026, each with the state file it was read from.">') in head
     assert 'if (path === "/unit/oh/hamilton/" && !oldHash' in page
     text, _, links = _read(page)
-    for s in ("All states / Ohio / Hamilton County", "Includes Cincinnati <b>",
-              "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. Across Ohio",
-              "From the county caseload summary. Notes on Ohio's numbers.",
-              "Month by month Counts are for the month benefits were issued.",
-              "Month People Households Notes Source file",
+    for s in ("All states / Ohio Hamilton County, Ohio Includes Cincinnati <b>.",
+              "83,364 people in Hamilton County received SNAP in October 2026, 10.3 percent of residents. This count leaves out <b> 12 people.",
+              # A dash where the state has no change, and the reason under the table.
+              "Change to October 2026 Hamilton County Ohio Since July 2025 90,000 people −7.4% −12.0% "
+              "Since October 2025 a year earlier, 89,000 people −6.3% — No change is given for Ohio. Why July 2025.",
+              "From the county caseload summary. Archived November 2, 2026. How it was checked.", "All of Ohio's counties County FIPS code 39061",
+              "Every month, with its source Month People Households Notes Source file",
               # Newest first; a month with two files lists both behind their count, in path order as
               # the script sorts them; no count is a dash.
               "October 2026 83,364 41,207 2 files PAMS September 2026.pdf PAMS October 2026.pdf",
               "September 2026 83,000 — Issued late PAMS September 2026.pdf",
-              "County FIPS code 39061"):
+              "How this count was checked People Ohio's count Federal count (FNA) Difference Hamilton County, July 2025 FNA's latest 90,000 90,100 −0.1%",
+              "1,300,000 the same One note. Ohio's counts are within 1.2 percent of FNA's. FNA is an agency.",
+              "Source file PAMS October 2026.pdf. Archived November 2, 2026.SHA-256 ab12",
+              "About these counts Counts are for the month benefits were issued. More detail Notes on Ohio's numbers",
+              "Use this data Download Every state, a CSV file for each, 7.3 MB · The whole panel (Parquet), 31.4 MB Cite Carter, Nathan. 2026."):
         assert s in text, s
     assert text.index("October 2026 83,364") < text.index("September 2026 83,000")
     assert "Includes Cincinnati &lt;b&gt;" in page
-    # The answer's figures are bold, but not in the sentence about the state.
-    assert "<b>83,364</b> people" in page and "<b>10.3 percent</b>" in page and "<b>12.0" not in page
+    assert "<b>83,364</b> people" in page and "<b>10.3 percent</b>" in page and "within <b>1.2 percent</b>" in page
+    assert "leaves out &lt;b&gt; 12" in page
+    # The citation is in the box and not again in the footer.
+    assert text.count("Carter, Nathan") == 1
     # Each file links the archive on GitHub at the build's commit, its name escaped, its fetch date its title.
     href = "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf"
     assert href in links
-    assert 'title="PAMS October 2026.pdf. Fetched on November 2, 2026"' in page
-    for h in ("/", "/state/oh/", "/notes/oh/"):
+    assert 'title="PAMS October 2026.pdf. Archived November 2, 2026"' in page
+    for h in ("/", "/state/oh/", "/state/oh/?chart=rows", "#checked", "/notes/oh/"):
         assert h in links, h
+    assert all(f'id="{i}"' in page for i in ("facts", "months", "checked", "use"))
 
 
 def test_a_units_page_whose_months_share_one_file_names_it_once_and_without_an_archive_address_unlinked():
     u = json.loads(json.dumps(HAMILTON))
     u["page"]["files_once"] = {"paths": ["data/raw/oh/2026-11-02/PAMS October 2026.pdf"],
-                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
-    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST, CFF)
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, {**MANIFEST, "links": {"code": MANIFEST["links"]["code"]}}, CFF)
     text, _, links = _read(page)
-    assert "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026." in text
-    assert "Month People Households Notes October 2026" in text and "Source file" not in text
-    # MANIFEST gives no archive address: the name is printed and links nowhere.
+    assert "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026." in text
+    assert "Month People Households Notes October 2026" in text and "Notes Source file" not in text
+    # With no archive address in the manifest the name is printed and links nowhere.
     assert not any(h and "PAMS" in h for h in links)
 
 
 def test_a_states_applications_and_closures_print_every_panels_table():
     page = front.flows_page(TEMPLATE, OH_STATE, MANIFEST, CFF)
+    # Every figure leads to its file: each panel names its files, or lists them where there are many.
+    assert re.search(r'These figures were read from <a href="[^"]*PAMS%20October%202026\.pdf"[^>]*>PAMS October 2026\.pdf</a> \(a\)', page)
+    assert "read from 4 archived files, listed here.</p>" in page and "<summary>4 files</summary>" in page
     head = _head(page)
-    assert "<title>Applications and closures in Ohio · SNAP County Panel</title>" in head
+    assert "<title>SNAP applications and closures in Ohio · SNAP County Panel</title>" in head
     assert '<link rel="canonical" href="https://snapcountypanel.org/state/oh/flows/">' in head
-    assert ('<meta name="description" content="Applications and closures in Ohio: Applications in Ohio, by month; '
+    assert ('<meta name="description" content="SNAP applications and closures in Ohio: Applications in Ohio, by month; '
             'Timeliness in Ohio, by week.">') in head
     assert 'if (path === "/state/oh/flows/" && !oldHash' in page
     text, _, links = _read(page)
@@ -536,6 +700,27 @@ def _months_back(n, end=(2026, 10)):
     return out
 
 
+def test_a_units_description_says_its_first_month_and_how_many_it_has_where_some_are_missing():
+    row = lambda month, value, measure="persons": {"month": month, "measure": measure, "value": value}  # noqa: E731
+    says = lambda months, **over: front.unit_description({**HAMILTON, "months": months, **over}).split("residents.")[1].strip()  # noqa: E731
+    # A month with no count, or with a count of households alone, is not the first with a count of people.
+    before = [row("2026-07", None), row("2026-07", 41_000, "households"), row("2026-08", None)]
+    whole = [*before, row("2026-09", 1), row("2026-10", 2)]
+    assert says(whole) == "Monthly counts since September 2026, each with the state file it was read from."
+    # A gap: the count of months is said, and nothing claims an unbroken series.
+    gap = [row("2025-11", 1), row("2025-12", None), row("2026-02", 0), row("2026-03", 3)]
+    assert says(gap) == "Counts for 3 of the 5 months since November 2025, each with the state file it was read from."
+    assert says(whole, is_place=False) == "" and says(before) == ""
+
+
+def test_a_states_description_never_cuts_a_list_of_places_short():
+    says = lambda subtitle: front.state_description({**STATE, "page": {**STATE["page"], "subtitle": subtitle}})  # noqa: E731
+    assert says("72 counties and eight tribes, plus others, from the agency.").endswith("Monthly counts for 72 counties and eight tribes, each with the state file it was read from.")
+    for bad in ("55 counties, two tribes, and one city, from the agency.", "114 counties, the City of St. Louis, and two tribes, from the agency.", "The agency's 55 counties, from its report.", None):
+        with pytest.raises(front.FrontPageError, match=r"\[oh\] the subtitle"):
+            says(bad)
+
+
 def test_a_units_page_prints_every_month_not_the_scripts_first_24():
     # The drawn table shows 24 months and a button for the rest; the copy holds every one.
     months = _months_back(30)
@@ -548,19 +733,28 @@ def test_a_units_page_prints_every_month_not_the_scripts_first_24():
     assert "May 2024 80,029" in text and text.index("October 2026 80,000") < text.index("May 2024 80,029")
 
 
-def test_a_units_page_opens_on_the_measure_its_data_names():
+def test_a_units_page_says_one_change_or_why_there_is_none_and_one_check_in_a_sentence():
     u = json.loads(json.dumps(HAMILTON))
-    u["page"]["opens_on"] = "households"
-    u["page"]["by_measure"]["households"] = {"sentence": "41,207 households in Hamilton County received SNAP in October 2026. More."}
+    x = u["page"]["screen"]
+    x |= {"changes_table": None, "changes": {"text": "Down 7.4 percent from 90,000 people in July 2025.", "strong": ["7.4 percent"]}, "qualification": None}
+    x["map"]["off"] = "Hamilton is not on the map."
+    u["page"]["label"] = "Two sentences. The last has its period."
+    x["check"] |= {"rows": None, "note": None, "sentence": {"text": "Ohio counted 5 and FNA 6.", "strong": ["5", "6"]}}
     page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
-    assert '<meta name="description" content="41,207 households in Hamilton County received SNAP in October 2026.">' in _head(page)
-    assert "<b>41,207</b> households" in page and "83,364 people" not in page
+    assert '<p class="change-line">Down <b>7.4 percent</b> from 90,000' in page and "Ohio counted <b>5</b> and FNA <b>6</b>." in page
+    assert "Hamilton is not on the map. <a " in page and "its period.</p>" in page
+    assert not any(c in page for c in ("<table class=\"change-table", "<table class=\"check-table", 'class="qualify"', "None"))
+    # A row with no count in any month says so, and has no file to link and nothing to compare.
+    x |= {"changes": None, "why_july": None, "archived": None, "source": None, "includes": None, "facts": [], "no_change": "No change is given."}
+    page = front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF)
+    text, _, _ = _read(page)
+    assert "No change is given." in text and "Archived" not in text and "SHA-256" not in text and "None" not in page and "place-facts" not in page
 
 
 def test_the_files_once_sentence_links_its_file_on_github():
     u = json.loads(json.dumps(HAMILTON))
     u["page"]["files_once"] = {"paths": [OH_FILES[0]["path"]],
-                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, fetched on November 2, 2026."}
+                               "text": "Every month's counts in this table were read from PAMS October 2026.pdf, archived November 2, 2026."}
     _, _, links = _read(front.unit_page(TEMPLATE, u, OH_STATE, MANIFEST_ARCHIVE, CFF))
     assert "https://github.com/nathancrtr/snap-county-panel-sources/blob/8e9e51c/oh/2026-11-02/PAMS%20October%202026.pdf" in links
 
@@ -578,9 +772,47 @@ def test_a_flows_panel_prints_every_month_and_a_negative_count_with_a_true_minus
     assert "May 2024 −40,312" in text and "-40,312" not in text
 
 
-def test_the_script_titles_and_bolds_a_units_page_as_the_copy_does():
-    # The drawn page replaces the copy's title and answer, so the two must agree or the title
-    # changes under the reader when the script runs.
+def test_the_script_titles_a_page_and_its_sections_as_the_copy_does():
+    # The drawn page replaces the copy's title and headings, so the two must agree or they
+    # change under the reader when the script runs.
     app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    assert "return `${page.title}, ${page.state}`;" in app.split("function buildUnit", 1)[1].split("\nfunction ", 1)[0]
-    assert f"const FIGURE = /{front.FIGURE.pattern}/;" in app
+    # Each view's title is the build's, the one the copy has; only the report form's is its own.
+    titles = {name: re.findall(r"\n(?:  |    )return (\w+\.\w+);", app.split(f"function build{name}(", 1)[1].split("\n}\n", 1)[0] + "\n")
+              for name in ("Home", "State", "Unit", "Flows", "Notes")}
+    assert titles == {"Home": ["home.tab_title"], "State": ["page.tab_title"], "Unit": ["page.tab_title"], "Flows": ["f.tab_title"],
+                      "Notes": ["n.tab_title", "notes.tab_title"]}
+    assert "document.title = `${title ?? \"SNAP\"} · SNAP County Panel`;" in app
+    assert f'tableBits("{front.MONTHS_HEADING}"' in app and f'h("h2", {{}}, "{front.CHECKED_HEADING}")' in app
+    state = app.split("function buildState", 1)[1].split("\nfunction ", 1)[0]
+    assert f'h("h2", {{}}, "{front.STATE_CHECKED_HEADING}")' in state
+    for label in ("People", "Households", "Share of residents", "What is counted", "More detail"):
+        assert f'"{label}"' in state and label in _read(front.state_page(TEMPLATE, STATE, MANIFEST, CFF))[0], label
+    assert "const USE_DOWNLOADS = [" + ", ".join(f'["{f}", "{t}"]' for f, t in front.USE_DOWNLOADS) + "];" in app
+
+
+def test_the_state_pages_styles_are_its_own_and_not_the_home_pages():
+    # The map's key once took the class of the home page's three steps, and set their paragraphs in five narrow columns.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    state = app.split("function buildState", 1)[1].split("\nfunction ", 1)[0]
+    used = {c for names in re.findall(r'class: "([^"]+)"', state) for c in names.split()}
+    home = {c for names in re.findall(r'class="([^"]+)"', front.main_html(NATIONAL, MANIFEST, CFF)) for c in names.split()}
+    assert "map-key" in used and "steps" in home
+    assert used & home <= {"sec", "small-print", "table-note", "chart-note", "count-line", "wide-only", "name", "mark", "num"}, used & home
+    assert css.count("{") == css.count("}")
+
+
+def test_the_download_at_the_foot_of_a_states_page_is_every_place():
+    # It is far from the table, and would otherwise hold only what a step or a filter had left in it.
+    app = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert re.search(r"useBox\(manifest, \[downloadLink\(table, rowsCsv, [^\n]*?\(CSV\)`, true\)", app)
+    table = (ROOT / "site" / "table.js").read_text(encoding="utf-8")
+    assert "const shown = whole ? [...rows, ...(apart?.rows ?? [])]" in table and "table.csv(whole)" in table
+
+
+def test_the_glossary_keeps_each_definition_beside_its_terms():
+    # A definition with several terms beside it once pushed the next term into the definitions' column.
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    assert ".glossary dt { grid-column: 1;" in css and ".glossary dd { grid-column: 2;" in css
+    phone = css.split(".glossary { grid-template-columns: 1fr;", 1)[1]
+    assert ".glossary dd { grid-column: 1;" in phone[:120]

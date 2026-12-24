@@ -34,7 +34,11 @@ counties' rows of those months carry neither flag and keep their counts
 (`CF256_DEFECT_ROWS` in `parse/ca.py`; decided 2026-12-04 for Tehama, 2026-12-08 for
 Solano and for which rows carry `partial_month`, 2026-12-22 for Tulare; *Pipeline findings*, below). Other CF 256 rows
 that repeat the same county's row of another month are otherwise kept as printed and listed
-there and under *Flags and refusals*.
+there and under *Flags and refusals*. Three more county rows print their dollars wrong: the
+state-funded dollars of Tulare's July 2024 and Marin's October 2024, with a zero too many, and both parts of
+Plumas's August 2024, whose federal dollars are a tenth of its usual. The wrong parts and the total, and the
+state's, are null with `source_defect` and `partial_month`, so the state's dollars for those three months are not
+compared with FNA (`CF256_DEFECT_DOLLARS`; decided 2026-12-22).
 
 California's data on applications, caseload movement and renewals (decided 2026-10-15;
 *Parser brief and pipeline findings (built 2026-10-15)*, below): CF 296 gives applications and their disposal, expedited service, the certified
@@ -60,7 +64,9 @@ and September 2026, Glenn's of September 2026, and Madera's and Mariposa's of Ja
 Fresno's of January 2025, which print the county's own row of a distant month), with guards that refuse any other
 county month over five times the county's median and any other county row of zeros. One CF 296 county row
 is null the same way, with that month's Statewide row: Plumas's December 2020, which prints its December
-2021 row in all 123 cells (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). Every parser also refuses a county row
+2021 row in all 123 cells (`DEFECT_ROWS` in `parse/ca_cf296.py`; decided 2026-12-22). In nineteen more
+CF 296 county rows only some items are wrong, and those items are null in the county's row and in the month's
+Statewide row (`DEFECT_CELLS`; decided 2026-12-22; *Flags and refusals*, below). Every parser also refuses a county row
 equal to another county's in every cell unless it is named (decided 2026-12-04).
 CF 18's renewal items (1 to 16) are dated by the month the SAR 7s and RRRs fell due, four
 months before the Report Month the form prints, through which it counts their outcomes
@@ -305,7 +311,10 @@ What the source note did not say, or said differently:
   September. Yolo's August and September 2024 rows agree in 49 of 50 cells and
   differ only in EBT issuances (Cell 37, 18,285 and 18,527), so the panel has 17,416
   households, 26,483 persons and $5,368,576 for both months; the dashboard prints
-  the same households and dollars for both. None of these but Tulare's is null or flagged.
+  the same households and dollars for both. Of these, only Tulare's row and Plumas's August
+  dollars are null. Plumas's August row may be an early version of its September one, since the dashboard prints
+  its counts and its dollars under September, but its persons and households are close to the dashboard's for August and
+  are kept (decided 2026-12-22).
 - `*` never appears in Cells 1, 8, 15, 16, 38, 39 or 40 in this vintage, so
   households, persons and benefits are printed for every county-month. The panel
   nulls three of them as copies, Tehama's June 2025, Solano's April 2025 and Tulare's
@@ -917,8 +926,9 @@ on no statement of the state's.
 absolute log ratios of Cell 37 to the CF 296 over every four comparable rows, across the fiscal
 years, and refuses when the recorded month's sum is more than 0.2 above the other's. Rows that
 repeat the row before, rows of fewer than 25 applications, and rows that lack a CF 296 figure for one of the two
-months are left out, so Alpine and Sierra are never compared. The largest excess in the 1,271 runs of
-four is 0.125 (Mariposa, November 2024 to February 2025).
+months are left out, so Alpine and Sierra are never compared. The largest excess in the 1,264 runs of
+four is 0.125 (Mariposa, November 2024 to February 2025). (There were 1,271 runs, and the table below was
+computed on them, before the applications disposed of Siskiyou's February, May and June 2025 and Imperial's July 2026 were nulled, *Flags and refusals*.)
 
 The guard needs months whose counts differ, so it is slow, and slower in one direction. With each
 county's own rows moved a month at each month of the archive, it refuses as follows (over the
@@ -1123,16 +1133,83 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   November 2025 row repeats October's in all but seven cells (Cells 1, 2, 11, 12, 15, and 16, each 3
   higher, and Cell 63), so it does not show the fall in applications the CF 296 prints
   for November (4,616 after 7,227).
-- **Two single cells look wrong and are kept, unflagged.** CF 18 Merced June
+- **Items printed wrong in rows that are otherwise right.** Found by language models reading
+  the workbooks without the parser's output, and by a scan of the CF 256 and CF 296 county months for the
+  same patterns (decided 2026-12-22). It is not a full list; the figures below that look wrong and are kept are others. The wrong items are null with `source_defect` in the county's row and in the month's
+  Statewide row, which CDSS sums from the counties; every other item of both rows is kept. A named item
+  that prints another value stops the parse. In the CF 256 (`CF256_DEFECT_DOLLARS`), where the wrong
+  dollars also carry `partial_month`:
+
+  | County, month | Printed | Months before and after |
+  |---|---|---|
+  | Tulare, July 2024 | $1,438,010 of state-funded dollars (Item 10b), and $26,067,433 in all (Item 10) | $141,469 and $146,393 |
+  | Marin, October 2024 | $944,500 of state-funded dollars, and $4,121,437 in all | $88,805 and $90,797 |
+  | Plumas, August 2024 | $43,067 of federal dollars (Item 10a), and $44,659 in all | $394,990 and $403,067; the dashboard has $368,591, and $1,057 of state-funded dollars where the row has September's $1,592 (Item 10b), so all three are null |
+
+  In the CF 296 (`DEFECT_CELLS`):
+
+  | County, month | Printed | Evidence |
+  |---|---|---|
+  | Siskiyou, December 2022 | 88,576 federal persons (Item 6.a.1) | 8,545 in November and 8,473 in January; the dashboard has 8,559 persons |
+  | Santa Barbara, August 2025 | 34,340 federal persons | Its federal cases, 34,197 and 143 federal/state; the CF 256 has 54,664 federal persons |
+  | Yolo, February 2026 | 21,668 federal persons | 27,274 in January and 27,384 in March; the CF 256 has 27,247 |
+  | San Diego, May 2026 | 188 recertifications continued (Item 9.a), 376 in all (Item 9) | Every column of 9.a repeats 9.b, those found ineligible; 7,420 continued in April and 6,828 in June. Item 9.b and the 1,286 continued late are kept |
+  | San Diego, July 2023 | 105 cases brought forward (Item 4), 210,748 other approvals (Item 5.e), 219,789 added (Item 5) | June ended with 210,192, which is in 5.e. Items 6 to 8 are kept |
+  | Madera, January 2023 | 11,090 applications received (Item 1) | 885 in December and 1,002 in February; 1,002 disposed of and 506 online in the month, which are kept |
+  | Imperial, July 2026 | 371 denied as ineligible (2.b.1), 104 for procedure (2.b.2), 267 late (2.b.3), 6 withdrawn (2.c) | One item down, below; 82, 214, 1 and 87 in June |
+  | Siskiyou, May 2025 | 72, 22 and 50 denied | One item down; 23, 62 and 0 in April |
+  | Del Norte, September 2023 | 45, 17 and 28 denied | One item down; 18, 38 and 0 in August |
+  | Tehama, October 2021 | 218, 29 and 189 denied | One item down; 32, 185 and 0 in November |
+
+  In the last four, all the denials are on the line for ineligibility, the ineligible ones on the line for
+  procedure and the procedural ones on the line for denials over 30 days, so 2.b.1 is the sum of 2.b.2 and
+  2.b.3, in each assistance column where the columns are printed. Item 2.b counts the ineligible ones twice and Item 2 with it, so both
+  are null as well (Imperial's 475 denied is about 371). Imperial's withdrawals moved too; the other three
+  rows' are at their usual size and are kept. In those three, the applications the form counts by speed of
+  service (Item 3, the same as Item 2 in most rows of the 2016-07 form) equal those approved, the denials on
+  line 2.b.1 and those withdrawn: 510 for Tehama, 260 for Siskiyou and, with 8 withdrawn (suppressed, from Item 2), 162 for Del
+  Norte. The dashboard prints the right procedural denials for Tehama, 189, and repeats the wrong ones for the
+  other three, with the wrong total where it prints one (Siskiyou and Imperial). Mono's rows of February and March 2023 and September 2024 meet the same sum (7 = 6 + 1,
+  10 = 8 + 2, 7 = 5 + 2), but at that size it may be chance, and they are kept.
+
+  Nine more rows count some denials twice. In each, Item 2.b.1 holds all the denials and Item 2.b adds 2.b.2
+  to it again, so Items 2.b and 2 are too high by 2.b.2, and the Statewide row with them. Item 3 equals those
+  approved, 2.b.1 and those withdrawn exactly in all nine (Siskiyou's April 2022 with 8 withdrawn, a suppressed
+  figure), and the Statewide row's Items 2 and 3 of February and June 2025 differ by exactly Siskiyou's 95 and 51.
+  Items 2, 2.b and 2.b.1 are null. In seven rows 2.b.2 is the procedural denials, at the county's usual size, and is
+  kept. In Tuolumne's and Stanislaus's rows of 2022 it is the ineligible ones, one item down as above: 48, where the
+  months beside it have 86 and 84 procedural denials, and 568, where they have 1,345 and 1,237. It is null in those two.
+  The late denials (2.b.3) are at their usual size and are kept.
+
+  | County, month | Item 2 | Item 3 | 2.b.1 | 2.b.2 | 2.b.1 the months before and after |
+  |---|---|---|---|---|---|
+  | Siskiyou, April 2022 | 399 | 323 | 112 | 76 | 30 and 29 |
+  | Colusa, August 2022 | 166 | 134 | 41 | 32 | 11 and 9 |
+  | Shasta, August 2022 | 2,401 | 1,757 | 808 | 644 | 152 and 786 (September looks wrong too, below) |
+  | Tuolumne, September 2022 | 421 | 373 | 146 | 48 | 44 and 57 |
+  | Madera, November 2022 | 1,244 | 1,057 | 330 | 187 | 144 and 138 |
+  | Stanislaus, November 2022 | 4,302 | 3,734 | 1,607 | 568 | 692 and 503 |
+  | Stanislaus, December 2023 | 3,795 | 3,080 | 1,213 | 715 | 540 and 568 |
+  | Siskiyou, February 2025 | 407 | 312 | 112 | 95 | 21 and 26 |
+  | Siskiyou, June 2025 | 308 | 257 | 85 | 51 | 72 (May, above) and 7 |
+
+  On the page, only the denials line of the applications panel, for July 2026, is lost to all of these.
+- **Other figures look wrong and are kept, unflagged.** CF 18 Merced June
   2025 prints 1,957 SAR 7 late submissions found eligible (Item 6; 1,786 of
   them in 6a), against about 400 in other months, and its SAR 7 outcomes then
   exceed the 2,112 due by 1,205. In every other county-month the outcomes are
   at most the households due, and Item 6 is 6a plus 6b in every one. CF 296
-  Madera January 2023 prints 11,090 applications received against 885 and 1,002
-  in the months around it, with applications disposed (1,002) at its usual size and
-  online applications (506, against 315 and 408) up but nowhere near tenfold;
-  Statewide carries it. Neither is the whole-row kind the
-  guard looks for.
+  Shasta September 2022 prints 786 denied as ineligible (Item 2.b.1) against 173 in October, which would be all
+  its denials if 200 were for ineligibility and 586, as printed, for procedure. But Item 3 (2,011) equals neither
+  Item 2 (2,237) nor the 1,651 that reading gives, so the row does not say what is wrong with it.
+  Seven more rows print denials that look wrong with nothing in the row to confirm how: Madera October 2021
+  (361 ineligible and 252 procedural, against 116 and 259 in September; Item 2 is 245 above Item 3), Fresno May 2022
+  (2,824 and 0, against 892 and 1,840 in April), Fresno August 2023 (2,075 and 1,179, against 869 and 1,965 in July),
+  Glenn November 2022 (56 and 16, against 15 and 51 in October; Item 2 is 11 above Item 3), Del Norte April 2025
+  (101 and 44, against 29 and 50 in March; Item 2 is 90 above Item 3), and
+  Siskiyou October 2025 (73 and 59) and January 2026 (57 and 46), each against 10 to 17 and 42 to 69 in the months around
+  them. The last two look like rows that count denials twice, but Item 3 on the form of July 2025 counts other applications
+  and cannot confirm it.
 - **Files that refuse, and why.** CF 296 FY 2016-17 to FY 2019-20 keep their
   data in a `FinalData` sheet of another shape. CF 18 FY 2020-21's Release
   Summary lists February to May 2021 while the data run to June; FY 2021-22's
@@ -1140,8 +1217,9 @@ Ventura is a near tie, which the guard does not refuse, and Santa Barbara has no
   Alameda"; FY 2022-23's `Report Month` column says 2020 in rows dated 2022;
   FY 2023-24 has Tulare blank in November 2023 without naming it. Every one of
   them ends before July 2024.
-- **Dashboard check.** Of 5,030 county-month counts both sources print (May
-  2024 to September 2026, files of 2026-12-03), 27 differ: the Statewide row in
+- **Dashboard check.** Of 5,018 county-month counts both sources print (5,030, of which 27 differed, before the
+  denials of Siskiyou's February, May and June 2025 and Imperial's July 2026 and the state's were nulled; May
+  2024 to September 2026, files of 2026-12-03), 26 differ: the Statewide row in
   July and August 2024, January, February, June, August, September and December
   2025, Contra Costa (code 07) in December 2025, and Fresno (code 10) in August
   and September 2025. Fresno's two months and their Statewide rows are new:
@@ -1178,7 +1256,13 @@ archived workbook's Release Summary and data sheet cut to those months, and
 `CF256_2025-06_2025-07.xlsx` (the CF 256 of 2026-12-03, June and July 2025, Tehama's
 copy), `CF256_2025-04_2026-04.xlsx` (the same CF 256, April 2025 and April 2026,
 Solano's copy), `CF256_2025-10_2025-11.xlsx` (the same CF 256, October and November 2025,
-Tulare's copy), `CF18FY24-25_2025-03.xlsx` (March 2025, Sacramento's copy of
+Tulare's copy), `CF256_2024-07_2024-10.xlsx` (the same CF 256, July and October 2024, Tulare's and
+Marin's state-funded dollars), `CF256_2024-08.xlsx` (the same CF 256, August 2024, Plumas's
+dollars), `CF296_2025-08_2026-02_2026-05_2026-07.xlsx` (the rolling CF 296 of
+2026-12-03, the months of its four wrong items), `CF296FY21-22_2021-10.xlsx`, `CF296FY21-22_2022-04.xlsx`,
+`CF296FY22-23_2022-12.xlsx`, `CF296FY22-23_2022-08_2022-09_2022-11_2023-01.xlsx`,
+`CF296FY23-24_2023-07_2023-09.xlsx`, `CF296FY23-24_2023-12.xlsx`, `CF296FY24-25_2025-02.xlsx` and
+`CF296FY24-25_2025-05.xlsx` (the months of the others, but for June 2025, above), `CF18FY24-25_2025-03.xlsx` (March 2025, Sacramento's copy of
 Ventura), `CF18FY24-25_2025-01.xlsx` (January 2025, Fresno's copy) and
 `CF296FY20-21_2020-12.xlsx` (December 2020, Plumas's copy), with a
 `.json` beside it naming the archive, its hash and the trim. The tests assert

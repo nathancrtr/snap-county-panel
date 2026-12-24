@@ -1,12 +1,21 @@
-"""Maine: OFI's monthly "Geographic Distribution Of Programs and Benefits" PDFs, archived by hand import.
+"""Maine: OFI's enrollment workbook, and the monthly "Geographic Distribution Of Programs and Benefits" PDFs it replaced, archived by hand import.
 
 maine.gov refuses the project's agent: it answered a generic agent with 403
 on 2026-12-04 and the project's agent with 403 on the index page and a
 report on 2026-12-08 (docs/sources/me.md, section 6). So a person saves the
 files in a browser into data/import/me/ and `snap-panel import me` archives
-them. There is no parser yet. The reports are archived because the agency
-has replaced files before and the Wayback Machine holds only some of them
-(decided 2026-12-08). Nothing here touches the network.
+them; `parse/me.py` reads them. The agency has replaced files before and the
+Wayback Machine holds only some of them (hand import decided 2026-12-08).
+Nothing here touches the network.
+
+In December 2026 OFI took the monthly reports off the Data & Reports page and put
+one workbook in their place, WORKBOOK_NAME, which holds every month from June 2024
+and is replaced at one address as months are added. Its page is INDEX_URL still,
+now headed "Data Reporting", and what tells the two apart is the reports' table:
+a page that has it is read for its reports, and one that does not must link the
+workbook. A save of the workbook is accepted under its own name alone, once a
+saved or archived copy of the page links it. The rest of this account is of the
+reports, which are still read for the months before the workbook begins.
 
 A report's file name does not say its month. The names are typed by hand
 (`SepGEOReport2026.pdf`, `Feb Geographic Report 2024.2.pdf`,
@@ -18,12 +27,13 @@ of Programs and Benefits" table that links the file: its Year cell and the
 month word of the link text in its Month cell. So the import reads the index
 page, and the page has to be saved too.
 
-Two shapes of name are accepted, and nothing else:
+Three shapes of name are accepted, and nothing else:
 
 - A name ending `.html` or `.htm` is the Data & Reports page (INDEX_URL),
   whatever it was saved as. Its content must be that page: its canonical
   link is INDEX_URL and its table has the columns Year, Month and Overflow
   A, one row a month. Archived as INDEX_FILENAME, before any report.
+- WORKBOOK_NAME is the enrollment workbook, and must be an xlsx.
 - Any other name must be exactly the last segment, percent-decoded, of a
   Month-column link on that table (`MayGEORevisedReport2026%20%28002%29.pdf`
   is accepted as `MayGEORevisedReport2026 (002).pdf`), on the page saved in
@@ -47,12 +57,14 @@ checked before any is moved.
 from __future__ import annotations
 
 import datetime as dt
+import io
 import re
+import zipfile
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable, Iterable
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.importer import PartialImport, import_planned, pending_files, same_day_collisions  # noqa: F401 (PartialImport: commands.me catches it from here)
@@ -62,6 +74,8 @@ SOURCE_ID = "me"
 INDEX_URL = "https://www.maine.gov/dhhs/ofi/about-us/data-reports"
 INDEX_FILENAME = "data-reports.html"
 FILES_BASE = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/"
+WORKBOOK_NAME = "OFI Monthly Enrollment Summary.xlsx"
+WORKBOOK_URL = FILES_BASE + quote(WORKBOOK_NAME)
 TABLE_HEADING = "Geographic Distribution of Programs and Benefits"
 TABLE_HEADER = ["Year", "Month", "Overflow A"]
 FIRST_MONTH = "2023-01"  # the first month on the index; earlier ones are on its archive page
@@ -95,6 +109,7 @@ class _Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.canonical: str | None = None
         self.rows: list[list[tuple[str, list[tuple[str, str]]]]] | None = None
+        self.hrefs: list[str] = []  # every link on the page
         self._h2: list[str] | None = None
         self._want = False
         self._depth = 0
@@ -105,7 +120,9 @@ class _Page(HTMLParser):
         a = dict(attrs)
         if tag == "link" and (a.get("rel") or "").lower() == "canonical":
             self.canonical = a.get("href")
-        elif tag == "h2":
+        if tag == "a" and a.get("href"):
+            self.hrefs.append(a["href"])
+        if tag == "h2":
             self._h2 = []
         elif tag == "table":
             if self._depth:
@@ -154,13 +171,31 @@ def _file(href: str, where: str) -> tuple[str, str]:
     return url, name
 
 
-def read_index(html: str) -> Index:
-    """Every report the Data & Reports page links, by name, with the month its row gives; ValueError if the page is not that page or its table changed."""
+def _page(html: str) -> _Page:
+    """The page read; ValueError if it is not the Data & Reports page."""
     page = _Page()
     page.feed(html)
     page.close()
     if page.canonical != INDEX_URL:
         raise ValueError(f"not the Data & Reports page: its canonical link is {page.canonical!r}, not {INDEX_URL} (a blocked request, the archive page or a web archive's copy)")
+    return page
+
+
+def links_workbook(html: str) -> bool:
+    """Whether a page without the reports' table is the page that replaced it, linking the workbook at WORKBOOK_URL.
+
+    False for a page with the table. ValueError for a page with neither, or not the Data & Reports page."""
+    page = _page(html)
+    if page.rows is not None:
+        return False
+    if unquote(WORKBOOK_URL) not in {unquote(urljoin(INDEX_URL, h)) for h in page.hrefs}:
+        raise ValueError(f"no {TABLE_HEADING} table, and no link to {WORKBOOK_NAME}")
+    return True
+
+
+def read_index(html: str) -> Index:
+    """Every report the Data & Reports page links, by name, with the month its row gives; ValueError if the page is not that page or its table changed."""
+    page = _page(html)
     if not page.rows:
         raise ValueError(f"no {TABLE_HEADING} table")
     header = [text for text, _ in page.rows[0]]
@@ -218,16 +253,25 @@ def is_index_save(path: Path) -> bool:
     return path.suffix.lower() in (".html", ".htm")
 
 
+def is_workbook(data: bytes) -> bool:
+    """Whether the bytes are an xlsx."""
+    if not zipfile.is_zipfile(io.BytesIO(data)):
+        return False
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return "xl/workbook.xml" in z.namelist()
+
+
 def check_import(data: bytes) -> None:
-    """A PDF, or the Data & Reports page linking at least one report."""
-    if data.startswith(b"%PDF"):
+    """A PDF, an xlsx, or the Data & Reports page linking the workbook or at least one report."""
+    if data.startswith(b"%PDF") or is_workbook(data):
         return
-    if not read_index(data.decode("utf-8", errors="replace")).reports:
+    html = data.decode("utf-8", errors="replace")
+    if not links_workbook(html) and not read_index(html).reports:
         raise ValueError(f"the {TABLE_HEADING} table links no report")
 
 
-def archived_index_pages(raw_dir: Path = RAW_DIR) -> list[str]:
-    """The text of every distinct archived copy of the index, oldest first.
+def archived_pages(raw_dir: Path = RAW_DIR) -> list[str]:
+    """The text of every distinct archived copy of the Data & Reports page, oldest first.
 
     The archiver stores a page again unless it repeats the newest copy, so the
     last copy here is the newest page."""
@@ -239,6 +283,17 @@ def archived_index_pages(raw_dir: Path = RAW_DIR) -> list[str]:
     return [(repo_root / p).read_text(encoding="utf-8", errors="replace") for p in paths]
 
 
+def archived_index_pages(raw_dir: Path = RAW_DIR) -> list[str]:
+    """Those of `archived_pages` that list the reports, which the page has not done since December 2026."""
+    return [html for html in archived_pages(raw_dir) if not links_workbook(html)]
+
+
+def workbook_records(raw_dir: Path = RAW_DIR) -> list[FetchRecord]:
+    """The archived copies of the enrollment workbook, oldest first, one record for each file stored."""
+    records = [r for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path and r.stored and r.url == WORKBOOK_URL]
+    return sorted(records, key=lambda r: r.fetch_date)
+
+
 def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.date) -> dict[Path, tuple[str, str]]:
     """Each file's URL and archived name, or ValueError naming every file that cannot be archived.
 
@@ -248,30 +303,43 @@ def plan_import(files: list[Path], *, raw_dir: Path = RAW_DIR, fetch_date: dt.da
     if len(pages) > 1:
         problems.append(f"{len(pages)} saved pages ({', '.join(p.name for p in pages)}); keep one")
     plan: dict[Path, tuple[str, str]] = {}
-    drop_pages: list[str] = []
+    drop_pages: list[str] = []  # that list the reports
+    workbook_linked = False
     for p in pages[:1]:
         html = p.read_bytes().decode("utf-8", errors="replace")
         try:
-            if not read_index(html).reports:
-                raise ValueError(f"the {TABLE_HEADING} table links no report")
+            workbook_linked = links_workbook(html)
+            if not workbook_linked:
+                if not read_index(html).reports:
+                    raise ValueError(f"the {TABLE_HEADING} table links no report")
+                drop_pages.append(html)
         except ValueError as e:
             problems.append(f"{p.name}: {e}")
             continue
-        drop_pages.append(html)
         plan[p] = (INDEX_URL, INDEX_FILENAME)
-    archived = archived_index_pages(raw_dir)
+    every = archived_pages(raw_dir)
+    archived = [html for html in every if not links_workbook(html)]
+    workbook_linked = workbook_linked or len(archived) < len(every)
     known = known_reports(archived + drop_pages)
     for p in files:
         if is_index_save(p):
+            continue
+        if p.name == WORKBOOK_NAME:
+            if not workbook_linked:
+                problems.append(f"{p.name}: no saved or archived copy of the Data & Reports page links it; save the page there too")
+            elif not is_workbook(p.read_bytes()):
+                problems.append(f"{p.name}: not an xlsx (a blocked request saves an HTML page under the file's name)")
+            else:
+                plan[p] = (WORKBOOK_URL, WORKBOOK_NAME)
             continue
         rep = known.reports.get(p.name)
         if rep is None:
             if p.name in known.overflow:
                 problems.append(f"{p.name}: the Overflow A companion of {known.overflow[p.name]}, which holds no SNAP figures; it is not archived")
-            elif not archived and not drop_pages:
+            elif not archived and not drop_pages and not workbook_linked:
                 problems.append(f"{p.name}: no index page is archived or in the drop folder to say what it is; save the Data & Reports page there too")
             else:
-                problems.append(f"{p.name}: not the name of a report the index page links (a second download renamed by the browser, or a file from elsewhere)")
+                problems.append(f"{p.name}: not the name of a report the index page links, nor {WORKBOOK_NAME!r} (a second download renamed by the browser, or a file from elsewhere)")
             continue
         if not p.read_bytes().startswith(b"%PDF"):
             problems.append(f"{p.name}: not a PDF (a blocked request saves an HTML page under the report's name)")
@@ -330,6 +398,35 @@ def missing_months(raw_dir: Path = RAW_DIR) -> tuple[list[str], list[str], dict[
     newest = read_index(pages[-1]).reports.values()
     replaced = {rep.month: rep.name for rep in sorted(newest, key=lambda r: r.month) if rep.month in have and unquote(rep.url) not in archived}
     return months, [m for m in months if m not in have], replaced
+
+
+def reports_by_month(raw_dir: Path = RAW_DIR) -> dict[str, FetchRecord]:
+    """month -> the archived report the panel reads for it, in month order.
+
+    A replaced report comes under a new name, so one month can have several addresses. The
+    one the newest archived index links is read, the newest copy of it, and where that file is
+    not archived yet (`missing_months` names it), the newest copy archived for the month. A
+    month with no report between FIRST_MONTH and the last raises: the index has listed every
+    month, so a gap is a file nobody saved."""
+    pages = archived_index_pages(raw_dir)
+    month_of = {unquote(rep.url): rep.month for rep in known_reports(pages).reports.values()}
+    current = {unquote(rep.url) for rep in read_index(pages[-1]).reports.values()} if pages else set()
+    best: dict[str, tuple[tuple[bool, str], FetchRecord]] = {}
+    for r in read_log(raw_dir / "fetch_log.jsonl"):
+        if r.source_id != SOURCE_ID or not r.path or r.url in (INDEX_URL, WORKBOOK_URL):
+            continue
+        url = unquote(r.url)
+        if url not in month_of:
+            raise ValueError(f"{r.path}: no archived copy of the index links its address, so its month is unknown")
+        key = (url in current, r.fetch_date)
+        if month_of[url] not in best or key >= best[month_of[url]][0]:
+            best[month_of[url]] = (key, r)
+    if not best:
+        return {}
+    months = _month_range(FIRST_MONTH, max(best))
+    if gaps := [m for m in months if m not in best]:
+        raise ValueError(f"no archived report for {', '.join(gaps)}; save it from the index page and run `snap-panel import {SOURCE_ID}`")
+    return {m: best[m][1] for m in months}
 
 
 def missing_message(raw_dir: Path = RAW_DIR) -> str:

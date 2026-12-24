@@ -63,6 +63,42 @@ def parse(args: argparse.Namespace) -> int:
     return 0
 
 
+def vintages(args: argparse.Namespace) -> int:
+    """`validate fns-vintages`: what FNA changed between two archived copies of its state file."""
+    import polars as pl
+
+    from snap_panel.commands._util import latest_file
+    from snap_panel.parse.fns_state_monthly import SOURCE_ID, parse_zip, to_dataframe
+    from snap_panel.validate.fns_vintages import compare
+
+    frames = []
+    for date in (args.before, args.after):
+        rec = latest_file(SOURCE_ID, date, suffix=".zip")
+        if rec is None:
+            print(f"no archived {SOURCE_ID} zip for {date}", file=sys.stderr)
+            return 1
+        frames.append(to_dataframe(parse_zip(REPO_ROOT / rec.path, vintage=stored_date(rec), raw_sha256=rec.sha256)))
+        print(f"{date}: {rec.path}, data as of {frames[-1]['data_as_of'].max()}")
+    c = compare(*frames)
+    said = c.changes.group_by("change", "measure").len()
+    print(f"\n{c.cells:,} state-level cells (state, month, and measure); {c.both:,} with a figure in both files, {c.empty:,} with one in neither"
+          + (f", {c.defects} left out as misprinted (DEFECT_CELLS)" if c.defects else ""))
+    for change in ("new", "revised", "withdrawn"):
+        by = {m: n for ch, m, n in said.iter_rows() if ch == change}
+        print(f"  {change}: {sum(by.values())}" + (f" ({', '.join(f'{m} {by[m]}' for m in ('persons', 'households', 'benefits_usd') if m in by)})" if by else ""))
+    new = c.changes.filter(pl.col("change") == "new")
+    for (month,), g in new.group_by("month", maintain_order=True):
+        print(f"\nnew in {month}: {g['name'].n_unique()} states" + "".join(
+            f"\n  {m}: {part['after'].sum():,}" for m in ("persons", "households", "benefits_usd") if (part := g.filter(pl.col("measure") == m)).height))
+    changed = c.changes.filter(pl.col("change") != "new")
+    if changed.height:
+        print("\nstate, month, measure, before, after, percent")
+    for r in changed.iter_rows(named=True):
+        print(f"  {r['name']}, {r['month']}, {r['measure']}, {r['before'] if r['before'] is None else format(r['before'], ',')}, "
+              f"{r['after'] if r['after'] is None else format(r['after'], ',')}, {'' if r['pct'] is None else format(r['pct'], '+.2f')}")
+    return 0
+
+
 def print_repeats(df, *, vintage: str | None = None, known=None) -> None:
     """The months in which a parsed FNA frame prints another month's persons and households.
     The known ones go to stdout, as `parse ca` prints what it refuses as documented. A new

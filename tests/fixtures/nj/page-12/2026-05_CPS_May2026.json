@@ -1,0 +1,8 @@
+{
+  "from_archive": "data/raw/nj/2026-10-07/2026-05_CPS_May2026.pdf",
+  "url": "https://nj.gov/humanservices/dfd/news/reports/pdf/cps/2026/CPS_May2026.pdf",
+  "raw_sha256": "357b8b1522e7a5c5ab39888b24fd1b076d011a6073024ba5cc112ab9ceb34ae4",
+  "fetch_date": "2026-10-07",
+  "filter": "page 12 of 24, Table 7, copied into a new file with pypdfium2; its text equals the archived page's",
+  "why_this_file": "May 2026, whose adults and persons are in doubt"
+}

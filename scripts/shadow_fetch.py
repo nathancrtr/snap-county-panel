@@ -196,7 +196,7 @@ def measure_one(root: Path, args: list[str], command: list[str], ok: tuple[int, 
 
 
 # The steps after the state parses, as scripts/refresh-site-data.sh runs them.
-LATER_STEPS = [["parse", "popest"], ["parse", "abawd"], ["build"], ["site", "geo"], ["site", "data"]]
+LATER_STEPS = [["parse", "popest"], ["parse", "fns-county"], ["parse", "abawd"], ["build"], ["site", "geo"], ["site", "data"]]
 
 
 def build_steps(root: Path) -> list[list[str]]:

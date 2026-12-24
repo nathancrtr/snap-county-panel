@@ -1,0 +1,7 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/July 2025 Geographic Distribution Report.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/July%202025%20Geographic%20Distribution%20Report.pdf",
+  "raw_sha256": "b9023a269953859d0d643eb79bbe90294d162fe7890e57c2f79ebc4fdb28236c",
+  "fetch_date": "2026-12-09",
+  "why_this_file": "the baseline month, whose page prints no month"
+}

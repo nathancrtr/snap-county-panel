@@ -18,7 +18,11 @@ first drawn row (decided 2026-10-23). Each row carries:
   whose Statewide figure is the sum of the units that reported; a source
   defect; a month outside the comparable series) or every drawn value is
   null. A row that is not drawn has every value null, as a partial month has
-  no state value on the rest of the page, and keeps its flags;
+  no state value on the rest of the page, and keeps its flags. In a panel of
+  lines, a month held back by a source defect alone is drawn for the lines the
+  defect does not reach (decided 2026-12-22): every value computed from a wrong
+  input is null, so its line has a gap, and the row is drawn while one line has
+  a value. A stack is a sum, so a stacked panel still drops the whole month;
 - `missing_units`: for a partial month, the units flagged `not_reported` on the
   panel's inputs, for the note under the panel;
 - `segment`: as on the rest of the page, `series`, `before_series_break` or
@@ -255,6 +259,7 @@ class MechanismError(ValueError):
 class _Cell:
     value: int | float | None
     flags: list[str]
+    raw: tuple[str, str] | None = None  # the hash and vintage of the archived file it was read from
 
 
 def _month_end(month: str) -> date:
@@ -267,7 +272,7 @@ def _cells_from_panel(panel: pl.DataFrame, st: str, measures: list[str]) -> tupl
     state = src.filter(pl.col("source_unit_id") == f"{st}:state")
     cells: dict[str, dict[str, _Cell]] = {}
     for r in state.iter_rows(named=True):
-        cells.setdefault(r["month"], {})[r["measure"]] = _Cell(r["value"], list(r["flags"]))
+        cells.setdefault(r["month"], {})[r["measure"]] = _Cell(r["value"], list(r["flags"]), (r["raw_sha256"], r["vintage"]))
     return cells, src.filter(pl.col("source_unit_id") != f"{st}:state")
 
 
@@ -283,7 +288,7 @@ def _cells_from_table(table: pl.DataFrame, st: str, spec: PanelSpec, measures: l
             if value != int(value):
                 raise MechanismError(f"[{st}] {spec.id}: {r['measure']} {key} is not a whole count: {value}")
             value = int(value)
-        cells.setdefault(key, {})[r["measure"]] = _Cell(value, list(r["flags"] or []))
+        cells.setdefault(key, {})[r["measure"]] = _Cell(value, list(r["flags"] or []), (r["raw_sha256"], r["vintage"]))
         ends[key] = r["period_end"].isoformat()
     return cells, ends
 
@@ -321,7 +326,12 @@ def build_panel(spec: PanelSpec, st: str, cells: dict[str, dict[str, _Cell]], ax
         values = {**raw, **{k: made[k].fn(raw) for k in made}}
         keep = (*spec.series, *spec.table)
         values = {k: values[k] for k in keep}
-        drawn = (not (drawn_flags & set(NOT_DRAWN)) and segment(p) != "before_series_break"
+        blocking = drawn_flags & set(NOT_DRAWN)
+        if spec.kind == "lines" and blocking == {"source_defect"}:
+            wrong = {m for m in drawn_inputs if m in c and "source_defect" in c[m].flags}
+            values = {k: None if wrong & set(made[k].inputs if k in made else (k,)) else v for k, v in values.items()}
+            blocking = set()
+        drawn = (not blocking and segment(p) != "before_series_break"
                  and any(values[k] is not None for k in spec.series))
         missing: list[str] = []
         if "partial_month" in drawn_flags and units is not None:
@@ -335,6 +345,7 @@ def build_panel(spec: PanelSpec, st: str, cells: dict[str, dict[str, _Cell]], ax
             "drawn": drawn,
             "missing_units": missing,
             "segment": segment(p),
+            "raw": sorted({c[m].raw for m in inputs if m in c and c[m].raw}),  # site/data.py puts the files' paths in its place
         })
     seen_every = sorted({f for p in periods for m in inputs if m in cells[p] for f in cells[p][m].flags} & every)
     return {

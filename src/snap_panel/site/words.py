@@ -1,4 +1,4 @@
-"""The page's words (docs/site/design.md, *Decisions (2026-12-03)*, decision 5):
+"""The page's words (docs/site/design.md, *What the pages say*):
 how a number, a month and a flag are said, in one place, so every sentence
 `site data` builds says them the same way and pytest can read them.
 
@@ -70,14 +70,6 @@ def signed_pct(value: float | None, digits: int = 1) -> str:
     if r == 0:
         return f"{0:.{digits}f}%"
     return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}%"
-
-
-def signed_number(value: float, digits: int = 1) -> str:
-    """A change inside a sentence that ends in "percent": −33.1."""
-    r = round(value, digits)
-    if r == 0:
-        return f"{0:.{digits}f}"
-    return f"{'+' if r > 0 else MINUS}{abs(r):.{digits}f}"
 
 
 def number_word(n: int) -> str:
@@ -253,14 +245,15 @@ FLAG_PHRASES: dict[str, str | None] = {
     "partial_month": "Not every {one} has a count this month",  # a state's table says how many have (site/pages.py)
     "not_reported": "No count published",  # a state's table names the rows instead, and a month no archived file holds is said as such (site/pages.py NO_FILE)
     "suppressed": "Withheld by the source",
-    "before_series_break": "Earlier series",
-    "after_series_break": None,  # the break month's own row says a new series begins
+    "before_series_break": "Not comparable with later months",
+    "after_series_break": None,  # the break month's own row says the count shifts
     # event
     "issuance_delayed": "Benefits were issued late, so the count is a fraction of a normal month",
     "unexplained_spike": "A one-month jump or dip the source does not explain",
     "disaster_period": "Marked as a disaster period",
     "source_defect": "The source's own figure is wrong",
-    "series_break": "A new series begins this month",
+    "doubtful_value": "This figure is in doubt: other published figures contradict it",
+    "series_break": "The count shifts this month, so earlier months are not comparable",
     "component_mismatch": "The printed total differs from the sum of its parts",
     "state_funds_in_benefits": None,  # benefit dollars, which no page prints
     "redets_extended_storm": "Renewals extended a month for Tropical Storm Arthur",
@@ -298,7 +291,7 @@ FLAG_PHRASES: dict[str, str | None] = {
 # note instead of in each row (Massachusetts: every county in every month leaves out the counts
 # the source withheld). Each phrase is a verb phrase, so it follows "Each of ...'s counts here";
 # the value is the same verb phrase for a plural subject, for a phrase only some rows carry
-# ("5 to 9 of Connecticut's 10 rows with a count leave out ..."). A verb phrase not listed here
+# ("5 to 9 of Connecticut's 10 counts leave out ..."). A verb phrase not listed here
 # would reach the table's note with no subject.
 SAID_ONCE = {"omits_withheld": "leave out counts the source withheld"}
 
@@ -332,8 +325,8 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "partial_month": ("Incomplete month", "Some of the state's counties or offices are absent this month, so no state total is printed and the month is not compared with FNA's count."),
     "not_reported": ("No count published", "The cell has no figure, so the page shows none, and never a zero. Either the source's file prints none, or, where the page says no file in the archive has the count, no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("Withheld by the source", "The source withheld the cell or left it blank, so the page shows no figure for it."),
-    "before_series_break": ("Earlier series", "The month falls before a break in the series that comes at or before July 2025, so it belongs to an earlier series and is not drawn."),
-    "after_series_break": ("After a break in the series", "The month falls after a break in the series that comes after July 2025, so it belongs to a new series and no change is printed from a month before the break."),
+    "before_series_break": ("Not comparable with later months", "The count shifts between this month and July 2025, so the month cannot be compared with later ones and is not drawn."),
+    "after_series_break": ("After a shift in the count", "The count shifted after July 2025, in this month or an earlier one, so no change is given from a month before the shift."),
     "issuance_delayed": ("Benefits issued late", None),
     "unexplained_spike": ("A one-month jump or dip the source does not explain", None),
     # Names Florida alone, though Georgia's October and November 2024 carry the flag too, because
@@ -342,8 +335,9 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     # would then lose the hurricanes. When Georgia gets a page, change this entry and that handling
     # together. The dictionary's gloss (site/dictionary.py FLAGS) names both states.
     "disaster_period": ("Disaster period", "A month marked as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton); the state's count sits below FNA's in it; no cause is asserted."),
-    "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty or kept with this mark."),
-    "series_break": ("A new series begins", None),
+    "source_defect": ("The source's own figure is wrong", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is left empty."),
+    "doubtful_value": ("A figure in doubt", "The figure is shown as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's notes say why."),
+    "series_break": ("The count shifts", "What the count covers changed this month, or the count stepped in a way the source does not explain, so earlier months are not comparable. The state's notes say which."),
     "component_mismatch": ("The printed total differs from the sum of its parts", None),
     "state_funds_in_benefits": ("State money in the benefit dollars", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the government shutdown. The report does not say how much of it is in each county."),
     "redets_extended_storm": ("Renewals extended for a storm", None),
@@ -356,7 +350,7 @@ GLOSSARY: dict[str, tuple[str, str | None]] = {
     "month_end_count": ("Counted at the end of the month", None),
     "issuance_month": ("Dated by the month benefits were issued", None),
     "pdf_series": ("From the state's earlier PDF reports", None),
-    "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a combined row as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' counts)."),
+    "derived": ("Computed from figures the source prints", "The source does not print this figure; it is computed from figures the source does print (adults as persons less children, a group of counties as the sum of its counties' rows, or a Connecticut planning region as the sum of its towns' counts)."),
     "omits_withheld": ("Leaves out counts the source withheld", "The figure is the sum of the counts the source prints for the places within it, and the source withheld some of them as too small to publish (Massachusetts blanks a ZIP code's count under 11, or under 12 before June 2023, and Connecticut prints a town's count under five as 0), so the figure is kept and is short by what the withheld counts hold. Massachusetts prints its withheld counts only as a statewide total, which is a row of its own, Suppressed Counts, so the state's count leaves out none of them."),
     "state_total": ("The state's own statewide row", "The state's own statewide row, kept to check the sum of its counties or offices against; it is not added in. Where no county or office has a measure (Ohio's benefit dollars), it is compared with FNA's figure instead."),
     "from_prior_month_column": ("Read from a later report's prior-month column", None),
@@ -379,6 +373,14 @@ GLOSSARY_ALSO: dict[str, tuple[str, ...]] = {
     "fns_missing": (FNA_BEFORE, FNA_NONE),
     "unexplained_spike": tuple(FLAG_PHRASES["unexplained_spike"].replace(JUMP_OR_DIP, w) for w in ("jump", "dip")),
 }
+
+
+def doubted_rows(n: int, words: dict[str, str]) -> str:
+    """How a state's table says that `n` of its rows are in doubt. `flag_phrase`'s "This figure"
+    would read there as the state's own total. words: the rows' `one` and `many`."""
+    if n == 1:
+        return f"The figure for one {words['one']} is in doubt: other published figures contradict it"
+    return f"The figures for {count(n)} {words['many']} are in doubt: other published figures contradict them"
 
 
 def glossary_term(flag: str) -> str:
@@ -434,7 +436,7 @@ ARCHIVE_NOTE: str | None = None
 NOT_SENTENCES = frozenset({
     "id", "key", "anchor", "about", "codes", "code", "source_id", "source_unit_id", "state_fips", "measure", "kind",
     "month", "from_month", "to_month", "base_month", "start", "end", "first", "last", "from", "to", "whose",
-    "path", "name", "fetched_on", "captured_on", "panel", "units", "segment", "county_fips", "shares",
+    "path", "name", "fetched_on", "captured_on", "panel", "units", "segment", "county_fips", "shares", "strong", "outline", "href",
 })
 
 

@@ -55,6 +55,7 @@ fetch that found it, which is an upper bound.
 | Kansas | 35 | 1 to 22 days; months have been posted while still under way. |
 | Louisiana | 35 | The SFY files are re-saved up to 22 days after their newest month, and the closures report sometimes before that month ends (−18 to 22 days). |
 | Massachusetts | 70 | The note gives three to eight weeks; 12 to 65 days over October 2025 to September 2026. |
+| Maine | 90 | The page that carries the enrollment workbook states "a three-month delay on data sharing (i.e. January data will be available in April)", and says September 2026 was posted on 2026-12-10, 71 days after it ended. The monthly report it replaced came at 2 to 13 days, and ended with September 2026. |
 | Maryland | 45 | Each fiscal-year edition is reissued 9 to 31 days after its newest month (45 once, June 2023). |
 | Michigan | 45 | The listing's posting dates for 2026 run 9 to 34 days; November 2025 took 59. |
 | Minnesota | 60 | No reliable posting is on file. Two months is the usual for a monthly state workbook, and it reports the current stall: the page still links March 2026. |
@@ -69,14 +70,14 @@ fetch that found it, which is an upper bound.
 | Pennsylvania | 45 | Monthly (data.pa.gov "Update Frequency: Monthly"); October 2026 on file by 33 days. |
 | South Carolina | 30 | 1 to 9 days in most months; 21 and 97 in July and June 2026. |
 | South Dakota | 45 | The dashboard refresh of 2026-11-16 added October 2026, 16 days after it ended. |
-| Tennessee | 90 | 74 to 89 days over January to July 2026. October 2026 came at 23, which may be a new pace; the value stays until another month confirms it. |
+| Tennessee | 45 | October 2026 came at 23 days and November was on file by 23, a new pace; January to July 2026 took 74 to 89. |
 | Texas | 35 | 7 to 33 days for August to November 2026 by weekly fetch. |
 | Utah | 45 | The workbook says it is republished around the first of each month; October 2026 on file by 34 days. |
 | Virginia | 75 | 4 to 71 days over June to November 2026. |
 | Vermont | 45 | 20 to 44 days over September 2025 to October 2026. |
 | Wisconsin | 45 | 10 to 42 days. |
 
-Kentucky, Idaho, Oklahoma and Maine (as of 2026-12-12) are archived with no
+Kentucky, Idaho and Oklahoma (as of 2026-12-22) are archived with no
 parser and have no rows in the panel, so they have no `lag_days`. The check lists each with the
 date the archive last stored a new file for it.
 

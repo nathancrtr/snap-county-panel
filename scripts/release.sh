@@ -21,8 +21,8 @@
 #     the release is of (scripts/check_manifest_links.py);
 #   - CITATION.cff's `version` is the release's, YYYY.MM.DD of today, and its
 #     `date-released` is today; the tag is v<version> and must not exist.
-# Assets: panel.parquet, dictionary.json, manifest.json, fetch_log.jsonl,
-# site-data.tar.gz (data/site whole, geometry included) and SHA256SUMS. The
+# Assets: panel.parquet, panel-csv.zip, dictionary.json, manifest.json,
+# fetch_log.jsonl, site-data.tar.gz (data/site whole, geometry included) and SHA256SUMS. The
 # notes open with the version's section of CHANGELOG.md (required: the release
 # PR renames its Unreleased heading to the version), then the figures generated
 # from the build: FNA's data date, the panel's hash, the commit, and each
@@ -66,7 +66,7 @@ fi
 built="$(sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' data/site/built-from.json 2>/dev/null || true)"
 [ -n "$built" ] || fail "no data/site/built-from.json; run scripts/refresh-site-data.sh"
 [ "$built" = "$head" ] || fail "data/site was built from ${built:0:7}, HEAD is ${head:0:7}; run scripts/refresh-site-data.sh"
-for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl national.json; do
+for f in panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl national.json; do
   [ -s "data/site/$f" ] || fail "data/site/$f is missing; the build predates \`site data\` publishing the downloads"
 done
 pinned="$(git rev-parse HEAD:data/raw)" || fail "HEAD pins no archive commit at data/raw"
@@ -90,10 +90,10 @@ fi
 # --- the assets ---------------------------------------------------------------
 stage="$(mktemp -d "${TMPDIR:-/tmp}/snap-release.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-for f in panel.parquet dictionary.json manifest.json fetch_log.jsonl; do cp "data/site/$f" "$stage/"; done
+for f in panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl; do cp "data/site/$f" "$stage/"; done
 tar -czf "$stage/site-data.tar.gz" -C data site
 printf '%s\n' "$changes" >"$stage/changes.md"
-(cd "$stage" && shasum -a 256 panel.parquet dictionary.json manifest.json fetch_log.jsonl site-data.tar.gz >SHA256SUMS)
+(cd "$stage" && shasum -a 256 panel.parquet panel-csv.zip dictionary.json manifest.json fetch_log.jsonl site-data.tar.gz >SHA256SUMS)
 
 # --- the notes, from the build ---------------------------------------------------
 uv run --quiet python - "$stage" "$version" "$head" <<'EOF'
@@ -110,13 +110,13 @@ for st in states:
     doc = json.loads((site / "states" / f"{st}.json").read_text())
     rows.append((doc["name"], st, len(doc["units"]), doc["headline"]["latest_month"] or "-"))
 units = sum(r[2] for r in rows)
-# The panel states `site data` left off the page (Georgia): in panel.parquet, with no state file.
+# The panel states `site data` left off the page (Georgia): in the downloads, with no state file.
 no_page = manifest.get("no_page", {})
 if set(no_page) & set(states):
     sys.exit(f"release: {sorted(set(no_page) & set(states))} are both in the manifest's no_page and in data/site/states")
 noun = {"persons": "persons", "households": "households", "benefits_usd": "benefit dollars"}  # in this order
 held = lambda s: " and ".join(noun.get(m, f"`{m}`") for m in sorted(s["measures"], key=lambda m: (list(noun).index(m) if m in noun else len(noun), m)))
-rows += [(s["name"], st, s["counties"], f"{s['latest_month']} (in `panel.parquet` only; no page)") for st, s in no_page.items()]
+rows += [(s["name"], st, s["counties"], f"{s['latest_month']} (in the downloads; no page)") for st, s in no_page.items()]
 rows.sort(key=lambda r: r[1])
 sizes = {k: v["bytes"] for k, v in manifest["downloads"].items()}
 mb = lambda b: f"{b / 1e6:.1f} MB"
@@ -124,7 +124,7 @@ lines = [
     f"A dated snapshot of the SNAP County Panel: {len(states) + len(no_page)} states with county data, and FNA's state totals "
     f"for all 51 jurisdictions (data as of {built['fns_data_as_of']}). The page has {len(states)} of the states, {units:,} units "
     f"and {manifest['unit_rows']:,} unit-month rows on its measures"
-    + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in `panel.parquet` and has no page, because {s['reason']}"
+    + "".join(f"; {s['name']} ({s['counties']:,} counties, {held(s)}) is in the downloads and has no page, because {s['reason']}"
               for s in no_page.values()) + ".",
     "",
     f"Built from commit `{commit[:12]}`; the panel's SHA-256 is `{built['panel_sha256']}`, printed in every page footer.",
@@ -132,9 +132,10 @@ lines = [
     "**Assets**",
     "",
     f"- `panel.parquet` ({mb(sizes['panel.parquet'])}): the panel, one row per unit, month and measure, with flags, source and the hash of the archived file.",
+    f"- `panel-csv.zip` ({mb(sizes['panel-csv.zip'])}): the same rows as CSV for a spreadsheet, one file per state and one for FNA's totals, with each unit's name added.",
     "- `dictionary.json`: every column, measure and flag, one sentence each.",
     f"- `fetch_log.jsonl` ({mb(sizes['fetch_log.jsonl'])}): every archived file with its URL, fetch date and SHA-256.",
-    "- `site-data.tar.gz`: the page's data whole (national, states, units, geometry, search, manifest).",
+    "- `site-data.tar.gz`: the page's data whole (national, states, units, geometry, finder, manifest).",
     "- `SHA256SUMS`.",
     "",
     "**Latest month in each state's series**",
@@ -157,7 +158,7 @@ EOF
 args=(--title "SNAP County Panel $version" --notes-file "$stage/notes.md" --target "$head")
 [ "$DRAFT" = 1 ] && args+=(--draft)
 url="$(gh release create "$tag" "${args[@]}" \
-  "$stage/panel.parquet" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \
+  "$stage/panel.parquet" "$stage/panel-csv.zip" "$stage/dictionary.json" "$stage/manifest.json" "$stage/fetch_log.jsonl" \
   "$stage/site-data.tar.gz" "$stage/SHA256SUMS")"
 echo "$url"
 [ "$DRAFT" = 1 ] && echo "draft: no tag yet; publish or delete it on GitHub"

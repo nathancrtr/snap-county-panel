@@ -20,6 +20,7 @@ HI = FIX / "hi"
 COUNTIES = FIX / "census" / "national_county2020_hi.txt"
 PDF_A = HI / "main-2023-10_SFY-2023-SUMMARY.pdf"  # ten pages a month, nothing beside the tables
 PDF_B = HI / "main-2025-03_SFY-2024-SUMMARY.pdf"  # three pages a month, the acronym key beside the rows
+PDF_2022 = HI / "main-2022-12_SFY-2022-SUMMARY.pdf"
 XLS = HI / "bessd-2026-10_SFY-2027-SUMMARY-1.xls"
 XLSX = HI / "main-2026-06_Partic-SFY-2026-WCAG.xlsx"
 
@@ -1024,3 +1025,17 @@ def test_naming_every_save_of_equal_bytes_is_refused_as_such(tmp_path):
     assert "--same-bytes names every save with these bytes (main-2025-11_SFY-2026-SUMMARY.xls, main-2026-03_SFY-2026-SUMMARY.xls); name all but one" in msg
     assert "drop the option" not in msg
     assert sorted(p.name for p in drop.iterdir()) == sorted(files) and not (raw / "fetch_log.jsonl").exists()
+
+
+def test_the_hawaii_branchs_september_2021_households_are_in_doubt(monkeypatch):
+    # Page 32, (SEP), NUMBER OF HOUSEHOLDS: HB "362 2 7 5 0 26,046 26,422", STATE "... 105,986 108,417".
+    def parsed():
+        return hi.parse_editions([_edition(PDF_2022)], county_codes_path=COUNTIES, first_month="2021-07", absent_months=())[0]
+
+    rows = parsed()
+    got = {(r.source_unit_id, r.month, r.measure, r.value, r.flags) for r in rows if "doubtful_value" in r.flags}
+    assert got == {("hi:15001", "2021-09", "households", 26422, ("doubtful_value",)),
+                   ("hi:state", "2021-09", "households", 108417, ("state_total", "doubtful_value"))}
+    monkeypatch.setitem(hi.DOUBTFUL_TOTALS, ("2021-09", "households", "HB"), 26692)
+    with pytest.raises(ParseError, match="TOTAL is 26422, and DOUBTFUL_TOTALS names 26692"):
+        parsed()

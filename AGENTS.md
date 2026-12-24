@@ -17,6 +17,7 @@ uv run snap-panel fetch fns   # archive the FNA page and files under data/raw/
 uv run snap-panel parse fns   # -> data/interim/fns_state_monthly.parquet
 uv run snap-panel fetch ny    # data.ny.gov caseload CSV + metadata
 uv run snap-panel fetch census  # Census county codes for the crosswalk
+uv run snap-panel fetch census-cities  # Census population estimates for cities and towns, by county, for the home page's finder; `site data` reads the newest copy
 uv run snap-panel parse ny    # -> data/interim/ny.parquet
 uv run snap-panel fetch sc && uv run snap-panel parse sc   # South Carolina monthly PDFs
 uv run snap-panel fetch oh && uv run snap-panel parse oh   # Ohio PAMS caseload PDFs
@@ -50,13 +51,16 @@ uv run snap-panel import tx     # dashboard months exported by hand (the County_
 uv run snap-panel import az && uv run snap-panel parse az   # Arizona bulletins, downloaded by hand into data/import/az/ (46 archived); parse reads every import, the newest copy of each month
 uv run snap-panel import mn && uv run snap-panel fetch mn && uv run snap-panel parse mn   # Minnesota: the saved landing page, then its workbooks
 uv run snap-panel import mi && uv run snap-panel parse mi   # Michigan: the Green Book search listing (JSON) and the Green Books it names, saved by hand into data/import/mi/, each dated and addressed by the listing; names the listed Green Books not yet archived; parse reads every archived month, the newest copy of each
-uv run snap-panel import me   # Maine: the Data & Reports page and the monthly county reports saved by hand into data/import/me/, each report named and dated by the page's link to it; lists the months with no archived report (archive only, no parser)
+uv run snap-panel import me && uv run snap-panel parse me   # Maine: the Data & Reports page and the enrollment workbook it links, saved by hand into data/import/me/ (or a monthly report, for a month before the workbook's); parse reads the newest workbook from June 2024 and the monthly reports before it, and prints how the two differ where both hold a month
 uv run snap-panel fetch sd && uv run snap-panel parse sd   # South Dakota: Wayback PDFs and one pull of the Power BI dashboard; parse compares them
 uv run snap-panel fetch ca && uv run snap-panel parse ca   # California: CF 256 (participation), CF 296 (caseload movement), CF 18 (churn), the dashboard; parse prints the dashboard check
 uv run python scripts/compare_pukelis.py PATH/TO/ICPSR_39331-V1.zip   # the panel against the Stata download of Pukelis's county-month file (ICPSR 39331, downloaded by hand; never committed) -> docs/validation/pukelis-comparison.md, agreement statistics only
-uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/; needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
-uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends) the page's JSON (docs/site/design.md, Data contract): national, dictionary, states/<st>, units/<st>/<unit>, search, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
+uv run python scripts/compare_fns_county.py [st ...]   # each state's county counts against FNA's January and July county file (needs parse fns-county and build); prints the counties persistently more than 10 percent off; writes nothing
+uv run snap-panel site geo [--state st ...]    # one TopoJSON of the units per panel state and a sidecar of the units off the map -> data/site/geo/, and on a full run the home page's national map (us.json, us-places.json); needs build (the Census boundary file it reads is already in the archive; `fetch census-cb` only refreshes it)
+uv run snap-panel site data [--state st ...]   # (needs parse abawd for the waiver ends and parse fns-county for FNA's county counts) the page's JSON (docs/site/data.md): national, dictionary, states/<st>, units/<st>/<unit>, finder/, known-issues, notes, manifest -> data/site/, plus the downloads beside them, panel.parquet, panel-csv.zip (the same rows as one CSV per state) and fetch_log.jsonl, and html/ (the front page as HTML with no script, robots.txt and sitemap.xml, which the deploy serves at the root) (full build only); needs build, parse popest, and site geo for its map check
 scripts/release.sh [--draft]   # a dated snapshot as a GitHub release: tag v<CITATION.cff version>, the downloads and data/site as assets, notes from the build; needs a clean main checkout built from HEAD (docs/BUILD.md, "Releases")
+uv run snap-panel validate fns-county   # FNA's county file as printed: its sums by state against FNA's state file, and a search for rows that print one another's figures; run it when `parse fns-county` reads a new file, and look at each row it lists before naming it; needs parse fns; writes nothing
+uv run snap-panel validate fns-vintages 2026-12-03 2026-12-22   # what FNA changed between two archived copies of its state file, by fetch date; writes nothing
 uv run snap-panel validate double-read plan   # every parsed PDF page -> data/validate/double_read/manifest.jsonl and a cost estimate (free); docs/validation/double-read.md
 ```
 
@@ -79,8 +83,8 @@ recognize stops the import before anything moves. Arizona: the bulletins
 themselves. Minnesota: the landing page saved as HTML, which `fetch mn` then
 reads for the current workbook links (`fetch mn --url` takes the links by
 hand when no page is on file). Maine: the Data & Reports page saved as HTML
-and each month's report, which the import finds among that page's links and
-dates by the row that links it. Michigan: the Green Book search listing
+and the enrollment workbook it links, which replaced the monthly reports in
+December 2026; a report is still taken, by a copy of the page that links it. Michigan: the Green Book search listing
 saved as JSON, required in every import, which gives each Green Book its
 month and its address with the `?rev=` hash a browser's save drops, and the
 index page when its search component changes. Hawaii: the SNAP page and both
@@ -129,15 +133,14 @@ those histories is cherry-picked onto `origin/main`, never pushed here.
 
 Rebuild from a clean clone (`git clone --recurse-submodules`, or `git
 submodule update --init` to fill `data/raw/`): `parse fns`, `parse <st>`
-for each panel state, `parse popest`, `parse abawd`, `build`, then `site
-geo` and `site data` (`docs/BUILD.md` has the list; `site data` refuses
-without the waiver table). Nothing under `data/interim`, `data/panel` or
+for each panel state, `parse popest`, `parse fns-county`, `parse abawd`,
+`build`, then `site geo` and `site data` (`docs/BUILD.md` has the list;
+`site data` refuses without the waiver table or FNA's county file). Nothing under `data/interim`, `data/panel` or
 `data/site` is committed.
 
-The public page is designed in `docs/site/design.md` (2026-12-03 and
-2026-12-04, over the 2026-10-23 design): counts first, each with its month and two changes;
-a home page with the country's count and every state; a page for each of
-33 of the panel's 34 states (Georgia, households only, has none yet), for
+The public page is designed in `docs/site/design.md`: a home page that finds a place and says which states, places and months the
+panel has (rebuilt 2026-12-22); a page for each of
+34 of the panel's 35 states (Georgia, households only, has none yet), for
 each of their counties, regions and offices, and for Louisiana's,
 California's and North Carolina's applications and closures; and a notes page, `/notes/`, with one address
 per state (`/notes/<st>/`), the one full account of every caveat. Its data
@@ -148,9 +151,9 @@ that prints the JSON's sentences as given. The post-merge hook keeps
 serves a checkout as the deploy does, and open `http://127.0.0.1:8765/` to
 read it. Each page has a path (`/state/oh/`, decided 2026-12-18), and
 `site data` writes every page but the report form as HTML that needs no
-script: the home, state and notes pages (`docs/site/design.md`, *Decisions
-(2026-12-18)*), and from 2026-12-21 each county's or office's page and each
-state's applications and closures (*Decision (2026-12-21)*).
+script, from 2026-12-18 for the home, state and notes pages and from
+2026-12-21 for each county's or office's page and each state's applications
+and closures.
 
 ## Decisions (2026-10-02)
 
@@ -214,10 +217,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   county workbook are archived with no parser today. All three sites
   overwrite what they publish. Oklahoma's file is annual, but it keeps the
   monthly county counts behind its averages, and no other archive holds it
-  (decided 2026-12-08). Kentucky's parser is issue #18. Maine's monthly
-  county reports are archived with no parser too, by hand import (decided
-  2026-12-08), because OFI has replaced reports under new names and the
-  Wayback Machine holds only part of the series.
+  (decided 2026-12-08). Kentucky's parser is issue #18.
 - Raw files go through `fetch/archive.py` only. Layout is
   `data/raw/<source_id>/<fetch-date>/<file>` plus the append-only
   `data/raw/fetch_log.jsonl` (url, sha256, headers, agent). Vintages are never
@@ -268,10 +268,13 @@ state's applications and closures (*Decision (2026-12-21)*).
   Carolina, New Jersey, Ohio, South Carolina, Tennessee, Wisconsin, and FNA's
   latest-month workbooks), and the comparison is with the largest earlier
   fetch. A source whose files each hold different months (Arizona,
-  California, Hawaii, Kansas, Maryland, Massachusetts, Michigan, Texas,
-  Virginia, Vermont) is read from the whole archive, the newest copy of each
-  month; Michigan's parse refuses a month missing between its first and
-  last, since its listing has none.
+  California, Hawaii, Kansas, Maine, Maryland, Massachusetts, Michigan,
+  Texas, Virginia, Vermont) is read from the whole archive, the newest copy of
+  each month; Michigan's and Maine's parses refuse a month missing between the
+  first and last, since their listings have none. Maine's reads its newest
+  enrollment workbook from June 2024, and refuses one that lacks a month an
+  earlier copy holds; before that it reads each month's report, the file the
+  newest archived page that lists the reports links.
   Indiana's is read from the whole archive too, but each county-month
   comes from the most direct report that prints it, the month's own report
   first, then a later report's prior-month column, then its year-ago
@@ -280,7 +283,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   prints each cell that two reports print differently. A source of one
   file or one pull (Connecticut, Florida, Georgia, Iowa, Montana, New
   York, Oregon, Pennsylvania) reads its newest copy. None of these
-  nineteen calls `files_in_vintage`, so none runs the short-fetch check.
+  twenty calls `files_in_vintage`, so none runs the short-fetch check.
   Georgia's capture is five files (the page, the report
   definition, the schema, the card and the table), and its parse reads the
   newest logged table response without the check; that is accepted because
@@ -292,6 +295,13 @@ state's applications and closures (*Decision (2026-12-21)*).
   its latest from LDH; the capture's log line is passed over. The
   `vintage` a row carries is the date naming its archived copy's directory,
   not the date of a later refetch that found the same bytes.
+- `source_defect` is for a figure shown to be wrong, which is null. A figure
+  that other published figures contradict, with nothing published to say what
+  the right one is, is kept as printed with `doubtful_value`; the parser names
+  a printed figure for each such month and stops when the source prints another. Where the figures are
+  in doubt in every month, the parser names the rows and tests them each month against the source's own
+  figures instead (Louisiana's three parishes, `parse/la.py` `SHORT_PARISHES`). A doubtful
+  figure's changes still print, since it is not in `periods.BAD_END_FLAGS` (decided 2026-12-22).
 - Missing or suppressed cells are null with a flag, never zero. Fix July 2025
   as the baseline in code; other baselines are sensitivity only.
 - The panel window is each source's own; no one window covers every state
@@ -325,13 +335,14 @@ state's applications and closures (*Decision (2026-12-21)*).
   New York); neither FNA nor most states document it. As of 2026-12-04, 21
   of the 27 states with dollars have a median ratio of 1.001 to 1.022, and
   six run below FNA (Georgia, Michigan, Montana, Ohio, Tennessee and Texas,
-  medians 0.978 to 0.996). The guard reads the state's sum, so a missing
+  medians 0.978 to 0.996). Maine, added 2026-12-22, is the 28th and the
+  highest, at 1.041. The guard reads the state's sum, so a missing
   unit trips it only when the sum falls below 0.95 of FNA's figure. The
   share of the state's dollars that takes depends on where the state runs:
   about 5 to 7 percent in the 21 states a little above FNA, about 3 percent
-  in Texas, Georgia and Michigan, and about 4.5 percent in Montana and
-  Tennessee; Ohio's guard reads its printed statewide figure, which a
-  missing county does not move. A doubled unit trips it only above about 57 to 64 percent.
+  in Texas, Georgia and Michigan, about 4.5 percent in Montana and
+  Tennessee, and about 9 percent in Maine; Ohio's guard reads its printed statewide figure, which a
+  missing county does not move. A doubled unit trips it only above about 54 to 64 percent.
   Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
   the flag telling the truth. Indiana's April 2023, where FNA prints less
   than half the state's figure, is not compared, because Indiana's county
@@ -348,11 +359,14 @@ state's applications and closures (*Decision (2026-12-21)*).
   `parse/ca.py`), a county row nulled as a copied row carries `partial_month`
   on that row and the Statewide row only, so the state's month is not summed,
   compared or drawn and the other counties keep their month (decided
-  2026-12-08).
+  2026-12-08). A CF 256 row whose dollars alone are misprinted carries it the
+  same way, on those dollars only (decided 2026-12-22). Louisiana's February
+  2026 benefit dollars, misprinted for 27 parishes and Other, carry it on those
+  rows only: the printed STATE TOTALS is right and is kept (decided 2026-12-22).
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures and Maine's households): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -375,6 +389,10 @@ state's applications and closures (*Decision (2026-12-21)*).
   Their rows before July 2025 carry `before_series_break`, and no other
   California row does. The applications and closures page draws none of them; its CF 296 panels start in July 2025
   because Alameda did not report before then.
+  Maine's households break in June 2024, where the state's workbook replaces its
+  monthly report: some 780 leave Cumberland, Androscoggin, and York Counties, most
+  of them for the row that names no county. Its persons differ between the two by
+  0.6 percent that month, no county by 2, and do not break (decided 2026-12-23; `docs/sources/me.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
@@ -404,7 +422,12 @@ state's applications and closures (*Decision (2026-12-21)*).
   corrected (Virginia's January 2026) moves to `CORRECTED_REPEATS`.
 - FNA's bi-annual county file prints some rows with another county's values
   (Arizona July 2025 among them); `parse/fns_county_biannual.py`
-  `RELABELED_ROWS` names the 56 and nulls them with `source_defect`.
+  `RELABELED_ROWS` names the 56 and nulls them with `source_defect`. `DEFECT_CELLS`
+  nulls the other cells shown to be wrong, by measure: counts cut short, a total
+  missing a part, and another row's figure in some measures only (decided
+  2026-12-23, issue #3). A figure is named there when the state's own count or a
+  pattern of the rows shows it wrong; one that is only odd is kept, and so is a
+  month FNA prints again (Hawaii's July 2025 rows are its July 2024 counts).
 - A parser may emit the state's own statewide row as `<source_id>:state`
   with `county_fips` null and the flag `state_total`. It exists so the
   county sum can be checked against the state's figure, and reconciliation
@@ -424,7 +447,7 @@ state's applications and closures (*Decision (2026-12-21)*).
   its members listed in the crosswalk module. Do not allocate it across
   counties in the panel; that is an analysis choice.
 - The double read (`docs/validation/double-read.md`) has a language model
-  read the candidate pages of the PDFs the parsers use (all fifteen states with county counts in PDFs,
+  read the candidate pages of the PDFs the parsers use (fifteen of the sixteen states with county counts in PDFs, all but Maine,
   2026-12-22; issue #42 holds the pages it could not compare), without seeing
   their output, and counts county-month agreement with the parsers. It is a measurement of
   the parsers, not a second source: the parser's value is the panel's, a
@@ -460,4 +483,7 @@ state's applications and closures (*Decision (2026-12-21)*).
 
 ## Public pages
 
-The browsing site follows `docs/site/design.md`; its settled decisions stand.
+The browsing site follows `docs/site/design.md`: who it is for, what each page does, and the rules
+every page keeps. Read it before changing a page. It is kept short on purpose (cut from 19,000 words on
+2026-12-22): edit a rule in place when a decision changes it, add no dated section, and leave the
+history to git. `docs/site/data.md` describes the files the pages read.

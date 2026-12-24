@@ -87,3 +87,10 @@ Both vintages are in `data/raw/fns_state_monthly/` and in the fetch log.
 join of the state-level rows on state, month and measure. The command's
 default (no `--vintage`) takes the latest archived file, so `build` now
 reconciles against the 23 October figures.
+
+From 2026-12-23 `snap-panel validate fns-vintages 2026-10-02 2026-10-23`
+makes the comparison and gives these counts, and
+`tests/test_fns_vintages.py` holds it to them. It compares 12,391 cells
+where the table above has 12,393, because `parse fns` has since nulled
+North Dakota's October 2025 persons and households as misprinted in both
+files.

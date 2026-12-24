@@ -1,4 +1,4 @@
-// A table that runs the page's length (docs/site/design.md, *Tables*): no inner scroll box,
+// A table that runs the page's length (docs/site/design.md, *Charts, maps, and tables*): no inner scroll box,
 // the first rows and a control that shows the rest in place, sortable columns whose headers
 // are buttons with aria-sort, an optional filter, and a CSV of its rows built in the browser.
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
@@ -17,19 +17,23 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 /**
- * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel, csvOnly}]; the
- * first column heads each row; a `csvOnly` column is in the download and not on the page.
+ * columns: [{label, num, cls, tdCls, cell(row), sort(row), csv(row), csvLabel, csvOnly, under()}]; the
+ * first column heads each row; a `csvOnly` column is in the download and not on the page, and
+ * `under` gives what stands below its heading (an axis).
  * rows: the table's rows in their opening order. limit: rows shown before "Show all". noun:
  * what the rows are ("counties", "months"). state: kept across redraws (sort, filter, open).
  * filterOf(row): the text a filter matches. labelledBy and describedBy: the ids of the heading
  * and the note that name the table; `label` names one that has no heading of its own.
+ * only(): a test every row shown must pass, or null while none is chosen. idOf(row): the row's
+ * `data-id`. apart: {heading, rows} under the others while neither filter nor choice is on.
  */
-export function dataTable({ columns: every, rows, limit, noun, state, filterOf, labelledBy, describedBy, label }) {
+export function dataTable({ columns: every, rows, limit, noun, state, filterOf, labelledBy, describedBy, label, only, idOf, apart }) {
   const columns = every.filter((c) => !c.csvOnly);
   state.sort ??= null;
   const wrap = el("div", { class: "tbl-wrap" });
   const visible = () => {
-    let shown = rows;
+    const chosen = only?.();
+    let shown = chosen ? rows.filter(chosen) : rows;
     const q = (state.filter ?? "").trim().toLowerCase();
     if (q && filterOf) shown = shown.filter((r) => filterOf(r).toLowerCase().includes(q));
     if (state.sort) {
@@ -41,12 +45,13 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
         return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir;
       });
     }
-    return { shown, q };
+    return { shown, q, chosen: Boolean(chosen) };
   };
   const draw = (focusSort) => {
-    let { shown, q } = visible();
+    let { shown, q, chosen } = visible();
     const total = shown.length;
-    const cut = !state.open && !q && limit && total > limit;
+    const long = limit && total > limit && !q && !chosen;
+    const cut = long && !state.open;
     if (cut) shown = shown.slice(0, limit);
     const cls = (c, extra) => [c.num ? "num" : "", c.cls ?? "", extra ?? ""].join(" ").trim() || null;
     const head = el("tr", {}, columns.map((c, i) => {
@@ -55,15 +60,17 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
         c.sort ? el("button", { type: "button", class: "sort", "data-col": String(i), onclick: () => {
           state.sort = state.sort?.[0] === i ? [i, -state.sort[1]] : [i, c.num ? -1 : 1];
           draw(i);
-        } }, c.label) : c.label);
+        } }, c.label) : c.label, c.under?.());
     }));
-    const body = shown.map((r) => el("tr", {}, columns.map((c, i) => el(i === 0 ? "th" : "td",
-      { class: cls(c, c.tdCls), scope: i === 0 ? "row" : null }, c.cell(r)))));
+    const row = (r) => el("tr", { "data-id": idOf?.(r) ?? null }, columns.map((c, i) => el(i === 0 ? "th" : "td",
+      { class: cls(c, c.tdCls), scope: i === 0 ? "row" : null }, c.cell(r))));
+    // What the state counts apart from any place, under its own heading while every place is listed.
+    const rest = apart && !q && !chosen ? el("tbody", { class: "apart" }, el("tr", {}, el("th", { colspan: String(columns.length), scope: "rowgroup" }, apart.heading)), apart.rows.map(row)) : null;
     wrap.replaceChildren(...[
       el("div", { class: "tbl" }, el("table", { "aria-labelledby": labelledBy ?? null, "aria-label": labelledBy ? null : label ?? null, "aria-describedby": describedBy ?? null },
-        el("thead", {}, head), el("tbody", {}, body))),
-      q && !total ? el("p", { class: "more muted" }, `No ${noun} match “${state.filter}”.`) : null,
-      limit && total > limit && !q ? el("p", { class: "more" }, el("button", { type: "button", class: "linklike", "aria-expanded": String(!!state.open),
+        el("thead", {}, head), el("tbody", {}, shown.map(row)), rest)),
+      q && !total ? el("p", { class: "more muted" }, chosen ? `None of these ${noun} match “${state.filter}”.` : `No ${noun} match “${state.filter}”.`) : null,
+      long ? el("p", { class: "more" }, el("button", { type: "button", class: "linklike", "aria-expanded": String(!!state.open),
         onclick: () => { state.open = !state.open; draw(); } },
       state.open ? `Show the first ${limit}` : `Show all ${total} ${noun}`)) : null,
     ].filter(Boolean));
@@ -71,9 +78,10 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
   };
   draw();
   wrap.redraw = () => draw();
-  /** Every row the table holds under its filter and sort, as CSV. */
-  wrap.csv = () => {
-    const { shown } = visible();
+  /** Every row the table holds under its filter and sort, as CSV; with `whole`, every row it has, whatever is chosen. */
+  wrap.csv = (whole = false) => {
+    const { shown: held, q, chosen } = visible();
+    const shown = whole ? [...rows, ...(apart?.rows ?? [])] : apart && !q && !chosen ? [...held, ...apart.rows] : held;
     const text = (c, r) => {
       if (c.csv) return c.csv(r);
       const v = c.cell(r);
@@ -85,7 +93,7 @@ export function dataTable({ columns: every, rows, limit, noun, state, filterOf, 
   return wrap;
 }
 
-/** "Download this table": the table's rows as a CSV file. */
-export function downloadLink(table, name) {
-  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(), "text/csv") }, "Download this table");
+/** "Download this table": the table's rows as a CSV file. `whole`: for a link away from its table, which says nothing of a filter. */
+export function downloadLink(table, name, text = "Download this table", whole = false) {
+  return el("button", { type: "button", class: "linklike", onclick: () => downloadText(name, table.csv(whole), "text/csv") }, text);
 }

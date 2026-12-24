@@ -6,7 +6,7 @@ members and the archived Census boundary file (`fetch census-cb`).
 
 `data [--state st ...]` writes the JSON the page reads under data/site/:
 national.json, dictionary.json, states/<st>.json, units/<st>/<unit>.json,
-search.json, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
+finder/, known-issues.json, notes.json and manifest.json (the last four on a full build only), from the panel, its reconciliation tables, the interim tables'
 unit names, the Census population, the crosswalk members,
 docs/site/state-notes.yaml, docs/site/known-issues.yaml, the fetch log and the interim mechanism table
 `nc_mechanism`, for North Carolina's timeliness panel. `site/data.py` and
@@ -30,6 +30,8 @@ SITE_DIR = REPO_ROOT / "data" / "site"
 TEMPLATE_PATH = REPO_ROOT / "site" / "index.html"  # the page, whose front page `site data` writes in
 GEO_DIR = SITE_DIR / "geo"
 NOTES_PATH = REPO_ROOT / "docs" / "site" / "state-notes.yaml"
+FINDER_PATH = REPO_ROOT / "docs" / "site" / "finder.yaml"
+SOURCE_EXAMPLE_PATH = FINDER_PATH.with_name("source-example.json")
 KNOWN_ISSUES_PATH = REPO_ROOT / "docs" / "site" / "known-issues.yaml"
 
 
@@ -39,6 +41,7 @@ def cmd_geo(args: argparse.Namespace) -> int:
     from snap_panel.crosswalk.members import unit_members
     from snap_panel.fetch.census import CB_COUNTY_SOURCE_ID
     from snap_panel.site.geo import GeoError, build_state_geo, load_counties, panel_units
+    from snap_panel.site.us_map import write_us_map
 
     panel_path = PANEL_DIR / "panel.parquet"
     if not panel_path.exists():
@@ -60,11 +63,15 @@ def cmd_geo(args: argparse.Namespace) -> int:
     counties = load_counties((REPO_ROOT / rec.path).read_bytes())
     members = unit_members()
     boundary = {"source_id": rec.source_id, "path": rec.path, "sha256": rec.sha256}
+    covers: dict[str, dict[str, tuple[str, ...]]] = {}  # state FIPS -> place -> its counties, for the home page's map
     for st in states:
         interim_path = INTERIM_DIR / f"{st}.parquet"
         interim = pl.read_parquet(interim_path) if interim_path.exists() else None
         try:
-            geo = build_state_geo(st, fips_of[st], counties_geom=counties, units=panel_units(panel, st, interim),
+            units = panel_units(panel, st, interim)
+            covers[fips_of[st]] = {u.unit_id: (u.county_fips,) if u.county_fips else members[u.unit_id]
+                                   for u in units if u.county_fips or u.unit_id in members}
+            geo = build_state_geo(st, fips_of[st], counties_geom=counties, units=units,
                                   members=members, out_dir=GEO_DIR, boundary=boundary)
         except GeoError as e:
             print(f"[{st}] {e}", file=sys.stderr)
@@ -73,6 +80,15 @@ def cmd_geo(args: argparse.Namespace) -> int:
         combined = sum(1 for f in geo.features if f["properties"]["combined"])
         print(f"[{st}] {len(geo.features)} features, {geo.dissolved} dissolved, {combined} combined, {len(geo.shared_counties)} shared counties{shared}, "
               f"{len(geo.off_map)} off the map, {len(geo.uncovered_counties)} counties uncovered -> {(GEO_DIR / f'{st}.topojson').relative_to(REPO_ROOT)}")
+    if args.state:
+        print("the home page's map covers every state, so --state leaves it as it was")
+        return 0
+    try:
+        drawn, places = write_us_map(GEO_DIR, counties, covers, boundary)
+    except GeoError as e:
+        print(f"the home page's map: {e}", file=sys.stderr)
+        return 1
+    print(f"the home page's map: {drawn // 1000} kB, and {places // 1000} kB of outlines for its marks -> {(GEO_DIR / 'us.json').relative_to(REPO_ROOT)}")
     return 0
 
 
@@ -84,13 +100,17 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
     from snap_panel.clock import waiver_ends
     from snap_panel.periods import HEADLINE_END
     from snap_panel.cli import state_sources
+    from snap_panel.crosswalk.cities import load_cities
     from snap_panel.crosswalk.counties import load_counties
     from snap_panel.panel import BASELINE_MONTH
     from snap_panel.crosswalk.members import unit_members
     from snap_panel.fetch.archive import read_log
-    from snap_panel.site.data import Inputs, built_from_block, no_page
+    from snap_panel.site.data import Inputs, SiteDataError, built_from_block, no_page
     from snap_panel.site.geo import feature_properties, panel_units
 
+    fna_county = interim_dir / "fns_county_biannual.parquet"
+    if not fna_county.exists():
+        raise SiteDataError(f"{fna_county} is missing; run `snap-panel parse fns-county` first (docs/BUILD.md)")
     panel_path = panel_dir / "panel.parquet"
     panel = pl.read_parquet(panel_path)
     fips_of = state_sources()
@@ -112,6 +132,7 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         fetches.setdefault(rec.source_id, []).append({"url": rec.url, "fetched_at": rec.fetched_at, "fetch_date": rec.fetch_date,
                                                       "path": rec.path, "stored": bool(rec.stored)})
     notes = yaml.safe_load(NOTES_PATH.read_text())
+    finder = yaml.safe_load(FINDER_PATH.read_text(encoding="utf-8"))
     known = yaml.safe_load(KNOWN_ISSUES_PATH.read_text()) or {}
     combined = {}
     for st in present:
@@ -146,6 +167,11 @@ def load_inputs(panel_dir: Path = PANEL_DIR, interim_dir: Path = INTERIM_DIR):
         fetches={st: fetches.get(st, []) for st in [*present, "fns_state_monthly"]},
         built_from=built_from_block(panel, hashlib.sha256(panel_path.read_bytes()).hexdigest(), fns_as_of, notes),
         no_page=skipped,
+        cities=load_cities(finder["min_population"]),
+        finder=finder,
+        fna_county=pl.read_parquet(fna_county),
+        source_example=json.loads(SOURCE_EXAMPLE_PATH.read_text(encoding="utf-8")),
+        outlines=json.loads((GEO_DIR / "us-places.json").read_text(encoding="utf-8")) if (GEO_DIR / "us-places.json").exists() else {},
     )
 
 
@@ -188,16 +214,18 @@ def link_facts(repo_root: Path, raw_dir: Path) -> dict:
             "code_commit": code_commit, "code_changed": code_changed}
 
 
-def publish_downloads(panel_path: Path, log_path: Path, site_dir: Path) -> dict[str, dict[str, int | str]]:
-    """Copy the panel and the fetch log beside the page's JSON, so a deploy of `site/` and
-    `data/site/` alone serves every download the page offers (decided 2026-10-29). Returns
-    {name: {"bytes", "sha256"}} for the manifest; the panel's hash is the one in every
-    file's `built_from` block, since both are read from the same file."""
+def publish_downloads(panel_path: Path, log_path: Path, csv_zip: bytes, site_dir: Path) -> dict[str, dict[str, int | str]]:
+    """Copy the panel and the fetch log beside the page's JSON, and write the panel as CSV
+    there (`csv_zip`, site/csv_zip.py), so a deploy of `site/` and `data/site/` alone serves
+    every download the page offers (decided 2026-10-29). Returns {name: {"bytes", "sha256"}}
+    for the manifest; the panel's hash is the one in every file's `built_from` block, since
+    both are read from the same file."""
+    from snap_panel.site.csv_zip import CSV_ZIP
+
     out = {}
-    for src in (panel_path, log_path):
-        data = src.read_bytes()
-        (site_dir / src.name).write_bytes(data)
-        out[src.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    for name, data in ((panel_path.name, panel_path.read_bytes()), (CSV_ZIP, csv_zip), (log_path.name, log_path.read_bytes())):
+        (site_dir / name).write_bytes(data)
+        out[name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     return out
 
 
@@ -205,11 +233,13 @@ def cmd_data(args: argparse.Namespace) -> int:
     import yaml
 
     from snap_panel.site.data import (
-        SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
+        NAME_OF, SiteDataError, build_site, check_geo, citation_block, dumps, github_repository, license_block, linked_archive_paths,
         links_block, missing_archive_paths, no_page_sources,
     )
+    from snap_panel.site.csv_zip import panel_csv_zip
+    from snap_panel.site.fna_county import FnaCounties, out_of_date
     from snap_panel.site.words import ARCHIVE_NOTE
-    from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_paths, sitemap_xml
+    from snap_panel.site.front import FrontPageError, robots_txt, site_pages, sitemap_dates, sitemap_paths, sitemap_xml
     from snap_panel.site.geo import feature_properties
 
     if not (PANEL_DIR / "panel.parquet").exists():
@@ -259,6 +289,8 @@ def cmd_data(args: argparse.Namespace) -> int:
             facts = link_facts(REPO_ROOT, RAW_DIR)
             links, unheld = links_block(code_repository=cff.get("repository-code"), linked=linked_archive_paths(files),
                                         archive_note=ARCHIVE_NOTE, **facts)
+            csv_zip = panel_csv_zip(inp.panel, inp.unit_names, inp.county_names, NAME_OF, panel_sha256=inp.built_from["panel_sha256"],
+                                    license_text=license_block(cff)["text"], cite=citation_block(cff, inp.built_from)["text"])
         for st in states:
             topo, sidecar = GEO_DIR / f"{st}.topojson", GEO_DIR / f"{st}.json"
             check_geo(st, files[f"states/{st}.json"],
@@ -268,15 +300,21 @@ def cmd_data(args: argparse.Namespace) -> int:
         print(e, file=sys.stderr)
         return 1
 
+    # What a person found by comparing FNA's county file is about one of its months; a later one needs another look.
+    fna_county = FnaCounties(inp.fna_county) if inp.fna_county is not None else None
+    for line in filter(None, (out_of_date(st, inp.notes[st], fna_county) for st in states if fna_county)):
+        print(line)
+
     # A full build replaces states/ and units/ whole, so the manifest is the directory;
-    # --state replaces only its states' files and leaves the manifest, search.json and
+    # --state replaces only its states' files and leaves the manifest, finder/,
     # known-issues.json and notes.json alone.
     if args.state:
         for st in states:
             shutil.rmtree(SITE_DIR / "units" / st, ignore_errors=True)
     else:
-        for d in ("states", "units"):
+        for d in ("states", "units", "finder"):
             shutil.rmtree(SITE_DIR / d, ignore_errors=True)
+        (SITE_DIR / "search.json").unlink(missing_ok=True)  # an index earlier builds wrote, which a deploy would copy
     for rel, doc in files.items():
         path = SITE_DIR / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -285,7 +323,7 @@ def cmd_data(args: argparse.Namespace) -> int:
     no_path = missing_archive_paths(unit_docs)
     rows = sum(len(d["months"]) for d in unit_docs.values())
     if not args.state:
-        downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", SITE_DIR)
+        downloads = publish_downloads(PANEL_DIR / "panel.parquet", RAW_DIR / "fetch_log.jsonl", csv_zip, SITE_DIR)
         manifest = {"built_from": inp.built_from, "files": sorted(files), "downloads": downloads,
                     "unit_rows": rows, "unit_rows_without_archive_path": no_path,
                     # The panel states with no page (Georgia): in panel.parquet and in no file above.
@@ -319,7 +357,7 @@ def cmd_data(args: argparse.Namespace) -> int:
             (html / rel).parent.mkdir(parents=True, exist_ok=True)
             (html / rel).write_text(page, encoding="utf-8")
         (html / "robots.txt").write_text(robots_txt(cff), encoding="utf-8")
-        (html / "sitemap.xml").write_text(sitemap_xml(cff, sitemap_paths(pages)), encoding="utf-8")
+        (html / "sitemap.xml").write_text(sitemap_xml(cff, sitemap_dates(files, sitemap_paths(pages))), encoding="utf-8")
 
     def fmt(v, spec):
         return "-" if v is None else format(v, spec)
@@ -340,7 +378,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     g = p.add_parser("geo", help="one TopoJSON of the units per panel state -> data/site/geo/<st>.topojson and <st>.json")
     g.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     g.set_defaults(func=cmd_geo)
-    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,search,known-issues,notes,manifest}.json, states/<st>.json, units/<st>/<unit>.json, "
-                                  "and the downloads beside them, panel.parquet and fetch_log.jsonl (full build only)")
+    d = p.add_parser("data", help="the JSON the page reads -> data/site/{national,dictionary,known-issues,notes,manifest}.json, finder/, states/<st>.json, units/<st>/<unit>.json, "
+                                  "and the downloads beside them, panel.parquet, panel-csv.zip and fetch_log.jsonl (full build only)")
     d.add_argument("--state", action="append", help="a state source id (two letters); repeat for more; default every panel state")
     d.set_defaults(func=cmd_data)

@@ -1,0 +1,9 @@
+{
+  "from_archive": "data/raw/me/2026-12-09/March Geographic Report 2024.2.pdf",
+  "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/March%20Geographic%20Report%202024.2.pdf",
+  "raw_sha256": "a3335015ab7c1efab3cfed22beab6d2c45d309ea93f9a1e4508cbd0997e7f27b",
+  "fetch_date": "2026-12-09",
+  "filter": "page 1 of the report, the county summary, copied into a new file with pypdfium2; the town pages are left out",
+  "fixture_sha256": "efa328597934f5b0076ad215bd0a617e17761e73bcd36fe6edb388a2ca4859d4",
+  "why_this_file": "\"County\" and \"Grand Total\" in place of \"County Name\" and \"Final Totals\", figures with no thousands comma, and a State header with two columns exchanged"
+}

@@ -1,5 +1,5 @@
-"""The mechanism panels' data (site/mechanism.py; docs/site/design.md, *Mechanism
-panels (v1.1)*): the rules on small made-up cells, then the real panel's
+"""The mechanism panels' data (site/mechanism.py; docs/site/design.md, *Applications
+and closures*): the rules on small made-up cells, then the real panel's
 Louisiana, California and North Carolina blocks against figures read off the
 sources."""
 
@@ -39,6 +39,14 @@ def test_a_share_is_computed_and_the_every_row_flag_said_once():
     assert rows["2025-07"]["drawn"] and rows["2025-07"]["segment"] == "series"
 
 
+def test_a_row_carries_the_files_its_figures_were_read_from():
+    cells = {"2025-07": {"a": _Cell(30, [], ("h1", "2026-10-01")), "b": _Cell(70, [], ("h2", "2026-10-02"))},
+             "2025-08": {"a": _Cell(30, [], ("h1", "2026-10-01")), "b": _Cell(None, [], ("h1", "2026-10-01")), "unread": _Cell(1, [], ("h9", "2026-10-09"))}}
+    rows = _by_period(build_panel(SPEC, "xx", cells, AXIS))
+    assert rows["2025-07"]["raw"] == [("h1", "2026-10-01"), ("h2", "2026-10-02")]
+    assert rows["2025-08"]["raw"] == [("h1", "2026-10-01")]
+
+
 def test_a_partial_month_is_not_drawn_has_no_values_and_names_the_missing_unit():
     units = pl.DataFrame({"source_unit_id": ["xx:01", "xx:02"], "month": ["2025-06", "2025-06"], "measure": ["a", "a"],
                           "flags": [["not_reported"], []]})
@@ -55,6 +63,27 @@ def test_a_source_defect_is_a_gap_and_an_event_month_is_drawn():
     rows = _by_period(build_panel(SPEC, "xx", cells, AXIS))
     assert not rows["2025-07"]["drawn"] and rows["2025-07"]["flags"] == ["source_defect"]
     assert rows["2025-08"]["drawn"] and rows["2025-08"]["flags"] == ["redets_extended_storm"]
+
+
+def test_a_defect_in_one_line_leaves_the_others_drawn():
+    # b is wrong, so it and the share computed from it are null and a is drawn, whether the panel
+    # nulled b or kept its printed value.
+    for b in (None, 70):
+        rows = _by_period(build_panel(SPEC, "xx", _cells({"2025-07": {"a": (30,), "b": (b, "source_defect")}}), AXIS))
+        assert rows["2025-07"]["drawn"] and rows["2025-07"]["flags"] == ["source_defect"]
+        assert rows["2025-07"]["values"] == {"a": 30, "b": None, "a_share_pct": None}
+
+
+def test_a_defect_in_one_line_does_not_bring_back_a_month_held_back_for_another_reason():
+    for other in ("partial_month", "suppressed", "before_series_break"):
+        rows = _by_period(build_panel(SPEC, "xx", _cells({"2025-07": {"a": (30, other), "b": (None, "source_defect")}}), AXIS))
+        assert not rows["2025-07"]["drawn"] and set(rows["2025-07"]["values"].values()) == {None}, other
+
+
+def test_a_defect_in_one_part_of_a_stack_drops_the_month():
+    spec = PanelSpec(id="xx_s", source="panel", kind="stacked", unit="count", period="month", month_meaning="report", series=("a", "b"), table=())
+    rows = _by_period(build_panel(spec, "xx", _cells({"2025-07": {"a": (30,), "b": (None, "source_defect")}}), AXIS))
+    assert not rows["2025-07"]["drawn"] and rows["2025-07"]["values"] == {"a": None, "b": None}
 
 
 def test_a_flag_on_a_table_input_does_not_stop_the_row_being_drawn():
@@ -155,6 +184,7 @@ def test_weeks_are_kept_by_their_last_day_and_counts_are_whole():
         "period_end": [date(2025, 1, 5), date(2025, 1, 5), date(2024, 12, 29), date(2024, 12, 29)],
         "measure": ["t", "u", "t", "u"], "value": [90.0, 10.0, 80.0, 20.0], "flags": [["state_total"]] * 4,
     })
+    table = table.with_columns(pl.lit("h1").alias("raw_sha256"), pl.lit("2026-10-01").alias("vintage"))
     cells, ends = mechanism._cells_from_table(table, "xx", spec, ["t", "u"])
     panel = build_panel(spec, "xx", cells, AXIS, ends=ends)
     # The week ending 5 January 2025 is on the axis; the one ending 29 December 2024 is not.
@@ -266,6 +296,25 @@ def test_california_cf296_panels_start_in_july_2025(blocks):
 
 
 @real
+def test_california_july_2026_draws_applications_and_approvals_without_denials(blocks):
+    # The CF 296's Statewide row for July 2026: 183,020 received (H66), 104,019 approved. Imperial's
+    # denials are on the wrong lines, and the state's hold them.
+    row = _by_period(blocks["ca"]["ca_applications"])["2026-07"]
+    assert row["drawn"] and row["flags"] == ["source_defect"]
+    assert row["values"] == {"applications": 183020, "applications_approved": 104019, "denials": None,
+                             "denials_procedural": None, "approval_rate_pct": None, "procedural_denial_share_pct": None}
+
+
+@real
+def test_california_july_2026_says_which_figure_is_wrong(real_site):
+    panel = next(p for p in real_site["states/ca.json"]["flows"]["panels"] if p["id"] == "ca_applications")
+    assert panel["row_notes"]["2026-07"] == ["The source's own figure is wrong (Denied)"]
+    # A month with no line drawn names none, and the chart's own note says why July 2026 has a gap.
+    assert panel["row_notes"]["2025-02"] == ["Not every county has a count this month", "The source's own figure is wrong"]
+    assert panel["note"].endswith("Its denials for July 2026 are wrong and are not drawn.") and "Denied" not in panel["not_drawn"]
+
+
+@real
 def test_california_renewal_cohorts(blocks):
     p = blocks["ca"]["ca_renewals"]
     rows = _by_period(p)
@@ -331,7 +380,11 @@ def test_california_timeliness_labels_and_note_say_what_each_rate_counts(blocks,
     from snap_panel.site.pages import build_flows
 
     doc = {"source_id": "ca", "name": "California", "mechanism": list(blocks["ca"].values()), "units": [], "waiver": {}}
-    p = next(q for q in build_flows(doc, inputs.notes["ca"], {})["panels"] if q["id"] == "ca_timeliness")
+    for q in doc["mechanism"]:  # as site/data.py leaves them; a panel with no file says nothing of one
+        for r in q["rows"]:
+            r["archive_paths"] = []
+    p = next(q for q in build_flows(doc, inputs.notes["ca"], {}, [])["panels"] if q["id"] == "ca_timeliness")
+    assert p["files"] == [] and p["files_text"] is None
     assert p["labels"] == {"approved_timely_30d_pct": "Approved without a county delay past 30 days",
                            "expedited_issued_1_3d_pct": "Expedited, benefits issued in 1 to 3 days"}
     assert "found entitled to expedited service" in p["note"]

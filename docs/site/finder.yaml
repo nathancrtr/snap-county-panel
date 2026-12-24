@@ -1,0 +1,70 @@
+# What the home page's finder knows that no data file says (docs/site/design.md, *The
+# finder*). `site data` reads it with the Census file of cities (crosswalk/cities.py) and
+# refuses an entry that does not fit the panel: a state in `no_counts` that has a page, a
+# state with no county rows and no entry, a name whose county is not there.
+
+# The answer the home page opens on, labeled as an example, and the names it offers to try, each
+# with its state.
+example: {state: "37", id: "nc:wake"}
+tries:
+  - {name: Detroit, state: "26"}
+  - {name: Brooklyn, state: "36"}
+  - {name: Mahnomen County, state: "27"}
+
+# Cities and towns of at least this many people are found by name. A smaller one is found
+# by its county.
+min_population: 25000
+
+# The Census's name for a city joined with its county, or known by another, and the name a reader types. Each
+# is the whole name in the Census file less the word for its kind.
+short_names:
+  Athens-Clarke County: Athens
+  El Paso de Robles (Paso Robles): Paso Robles
+  San Buenaventura (Ventura): Ventura
+  Urban Honolulu CDP: Honolulu
+  Augusta-Richmond County: Augusta
+  Butte-Silver Bow: Butte
+  Lexington-Fayette: Lexington
+  Louisville/Jefferson County: Louisville
+  Macon-Bibb County: Macon
+  Nashville-Davidson: Nashville
+
+# Rows that are no place, and so are on no map, and are found by name all the same: each tribe's caseload
+# (Wisconsin's and Minnesota's), and Alabama's project for elderly people, which holds a tenth of its count.
+counted_apart: ["mn:88", "mn:92", "mn:93", "wi:tribe-bad-river", "wi:tribe-lac-courte-oreilles", "wi:tribe-lac-du-flambeau",
+                "wi:tribe-oneida-nation", "wi:tribe-potawatomi", "wi:tribe-red-cliff", "wi:tribe-sokaogon-tribe",
+                "wi:tribe-stockbridge-munsee", "al:aesap"]
+
+# Places a reader types that the Census file of cities does not hold: New York City's
+# boroughs. `county` is where it is.
+places:
+  - {name: Manhattan, county: "36061", text: "Manhattan is one of New York City's five boroughs, which the state counts together."}
+  - {name: Brooklyn, county: "36047", text: "Brooklyn is one of New York City's five boroughs, which the state counts together."}
+  - {name: Queens, county: "36081", text: "Queens is one of New York City's five boroughs, which the state counts together."}
+  - {name: The Bronx, county: "36005", text: "The Bronx is one of New York City's five boroughs, which the state counts together."}
+  - {name: Staten Island, county: "36085", text: "Staten Island is one of New York City's five boroughs, which the state counts together."}
+
+# Where the counts of a state in the download with no page come from: such a state has no
+# entry in state-notes.yaml.
+download_sources:
+  ga: "From the Department of Human Services' Power BI report of SNAP by county."
+
+# Why a state with no county rows in the panel has none, by state FIPS code, as its row of
+# docs/snap_county_data_inventory.csv found. Read after "This site has no monthly count for
+# King County."
+no_counts:
+  "02": "Alaska publishes no monthly SNAP counts below the state."
+  "05": "Arkansas publishes county figures once a year."
+  "10": "Delaware publishes no monthly SNAP counts below the state."
+  "16": "Idaho publishes county counts that this site archives and does not read yet."
+  "21": "Kentucky publishes county counts that this site archives and does not read yet."
+  "31": "Nebraska publishes no SNAP counts below the state."
+  "32": "Nevada publishes no monthly SNAP counts by county."
+  "33": "New Hampshire publishes no SNAP counts by county."
+  "35": "New Mexico counts households by field office, not by county, and this site does not read those counts yet."
+  "38": "North Dakota publishes no monthly SNAP counts by county."
+  "40": "Oklahoma publishes county figures once a year."
+  "44": "Rhode Island publishes no monthly SNAP counts below the state."
+  "53": "Washington publishes county figures once a year."
+  "54": "West Virginia publishes county figures once a year."
+  "56": "Wyoming publishes no monthly SNAP counts by county."

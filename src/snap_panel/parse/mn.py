@@ -28,7 +28,15 @@ unit `mn:state` with `state_total`, and `component_mismatch` when the units
 plus OTHER do not sum to it (counts exactly, dollars within a dollar). The
 Summary by Month row for the month must equal TOTAL, or the parse raises.
 
-Refused: a missing Summary or month sheet, a row-3 year or month that
+In four stretches, 18 months in all, cases move between neighboring counties of the
+southwest while the sum of six (Lincoln, Lyon, Murray, Pipestone, Redwood and
+Rock) hardly moves: Lincoln loses two thirds of its people from one month to the
+next, or Redwood half, and Murray, Pipestone and Rock gain them. The rows that
+moved carry `doubtful_value` in those months (SHIFTED; decided 2026-12-22;
+docs/sources/mn.md, *In brief*), and a named row printing other persons stops
+the parse.
+
+Refused: a month after RULED_THROUGH (above), a missing Summary or month sheet, a row-3 year or month that
 disagrees with the file and sheet, a changed header, a unit list that is not
 the crosswalk's in order, a non-integer count, a negative or non-money
 amount, a non-zero TOTAL with empty units, a published month after an
@@ -52,6 +60,58 @@ STATE_UNIT_ID = "mn:state"
 STATE_NAME = "TOTAL"
 FIRST_MONTH = "2023-01"
 FLAGS = ("includes_state_funded",)
+
+DOUBT_FLAG = "doubtful_value"
+# Each stretch: its first month, and unit -> its persons as printed, month by month. A stretch is
+# the months in which Lincoln's or Redwood's share of the six counties' persons is 15 percent or
+# more under its median; its rows are those whose persons moved more than 5 percent into it.
+# The last runs to the last month published by 2026-12-22. A later month needs a ruling of its
+# own, since Redwood had not returned to its earlier count, and the parse stops at one until
+# RULED_THROUGH is moved: without the flag its page would lead with the figure as sound.
+SHIFTED: tuple[tuple[str, dict[str, tuple[int, ...]]], ...] = (
+    ("2023-07", {  # to 2023-09
+        "mn:41": (97, 92, 141),  # Lincoln
+        "mn:51": (594, 594, 529),  # Murray
+        "mn:59": (774, 768, 751),  # Pipestone
+    }),
+    ("2024-04", {  # to 2024-06
+        "mn:41": (85, 84, 98),  # Lincoln
+        "mn:59": (787, 772, 773),  # Pipestone
+        "mn:67": (670, 678, 691),  # Rock
+    }),
+    ("2024-12", {  # to 2025-04
+        "mn:41": (98, 105, 109, 170, 177),  # Lincoln
+        "mn:51": (529, 499, 484, 485, 486),  # Murray
+        "mn:59": (695, 691, 683, 647, 636),  # Pipestone
+        "mn:67": (710, 687, 682, 630, 619),  # Rock
+    }),
+    ("2025-09", {  # to 2026-03
+        "mn:41": (233, 99, 101, 100, 214, 212, 214),  # Lincoln
+        "mn:51": (588, 606, 603, 567, 539, 539, 526),  # Murray
+        "mn:59": (776, 849, 855, 777, 669, 606, 602),  # Pipestone
+        "mn:64": (534, 518, 474, 613, 760, 874, 885),  # Redwood
+        "mn:67": (889, 913, 894, 844, 725, 685, 686),  # Rock
+    }),
+)
+
+
+# The last month someone has looked at for the shift. For a new one, read the six counties'
+# persons, add the month to the last stretch where it goes on, and move this either way.
+RULED_THROUGH = "2026-03"
+
+
+def _doubted() -> dict[tuple[str, str], int]:
+    """(unit, month) -> the persons SHIFTED names."""
+    out = {}
+    for first, units in SHIFTED:
+        start = int(first[:4]) * 12 + int(first[5:]) - 1
+        for unit, persons in units.items():
+            for i, v in enumerate(persons):
+                out[unit, f"{(start + i) // 12:04d}-{(start + i) % 12 + 1:02d}"] = v
+    return out
+
+
+DOUBTED = _doubted()
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 SUMMARY_SHEET = "Summary by Month"
@@ -156,6 +216,9 @@ def parse_workbook(data: bytes, *, year: int, vintage: str, raw_sha256: str, cou
                 raise ParseError(f"{where}: some unit cells are empty in a published month")
             if month < FIRST_MONTH:
                 continue
+            if month > RULED_THROUGH:
+                raise ParseError(f"{where}: a month after {RULED_THROUGH}, the last one checked for cases moving between the southwest "
+                                 "counties; add it to SHIFTED if they still have, and move RULED_THROUGH (docs/sources/mn.md, In brief)")
 
             def emit(unit_id: str, fips: str | None, name: str, measure: str, value: int, flags: tuple[str, ...]) -> None:
                 out.append(StateRow(STATE_FIPS, fips, unit_id, name, month, measure, value, flags, SOURCE_ID, vintage, raw_sha256))
@@ -165,9 +228,13 @@ def parse_workbook(data: bytes, *, year: int, vintage: str, raw_sha256: str, cou
                 vals = (_count(r[2], f"{where} {u.name}"), _count(r[3], f"{where} {u.name}"), _cents(r[4], f"{where} {u.name}"))
                 for i, v in enumerate(vals):
                     sums[i] += v
-                emit(u.unit_id, u.county_fips, u.name, "households", vals[0], FLAGS)
-                emit(u.unit_id, u.county_fips, u.name, "persons", vals[1], FLAGS)
-                emit(u.unit_id, u.county_fips, u.name, "benefits_usd", _dollars(vals[2]), FLAGS)
+                printed = DOUBTED.get((u.unit_id, month))
+                if printed is not None and vals[1] != printed:
+                    raise ParseError(f"{where} {u.name}: {vals[1]} people, and SHIFTED names {printed}; the workbook was revised")
+                flags = FLAGS if printed is None else FLAGS + (DOUBT_FLAG,)
+                emit(u.unit_id, u.county_fips, u.name, "households", vals[0], flags)
+                emit(u.unit_id, u.county_fips, u.name, "persons", vals[1], flags)
+                emit(u.unit_id, u.county_fips, u.name, "benefits_usd", _dollars(vals[2]), flags)
             ov = (_count(other_row[2], f"{where} OTHER", signed=True), _count(other_row[3], f"{where} OTHER", signed=True), _cents(other_row[4], f"{where} OTHER", signed=True))
             for i, v in enumerate(ov):
                 sums[i] += v

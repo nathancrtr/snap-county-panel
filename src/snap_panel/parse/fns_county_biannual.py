@@ -16,15 +16,19 @@ has one populated sheet ("Sheet1" or "Page"):
 
 The 7-digit code is state (2) + county (3) + project-area suffix (2). County
 000 is a statewide row (New York, Massachusetts, ...). Some codes have a county
-part that is not a Census county: tribal areas, FNA-only numbers, and FIPS
-codes since retired (Dade 12025, Shannon 46113, Bedford city 51515). Those get
-county_fips None and the flag "unmatched_county". Delaware's county parts are
-not FIPS: FNA numbers its three counties 1 to 3 in alphabetical order, so
-RECODED_COUNTIES gives each its Census code. A row of those codes printing
-another name raises, and so does any other Delaware code, rather than be read
-as FIPS. Any other code that matches a Census county is taken at
-face value, though a few are not that county; see the fns_county_biannual
-notes in docs/snap_county_data_inventory.csv.
+part that is not a Census county: tribal areas and FNA-only numbers. Those get
+county_fips None and the flag "unmatched_county".
+
+Some codes name a county by a number that is not its FIPS code: a code FIPS has
+retired (Dade 12025), a number of FNA's own (Colorado's Adams 127), or, in
+Delaware, 1 to 3 in alphabetical order. RECODED_COUNTIES gives each its Census
+code. A row of those codes printing another name raises, and so does any other
+Delaware code, rather than be read as FIPS. Other rows carry a real county's
+code and are not that county: Alaska's one statewide row, a caseload the
+state counts apart, an office of several counties, and Illinois's administrative
+units. NOT_THAT_COUNTY names them, and they are unmatched. Any other code that
+matches a Census county is taken at face value; tests/test_fns_county.py checks
+that each prints that county's name, in every archived file.
 
 One code can carry several rows that differ only in name (Utah's EBT and SSI
 lines share 4992509), so a row is keyed by (fns_code, fns_name). Several
@@ -36,7 +40,11 @@ not add up is flagged "component_mismatch". The column sums must equal the
 Some rows print another project area's values: the whole row, persons,
 households and issuance together, so the state's sum is right and its counties
 are not. RELABELED_ROWS names each one; every measure of it is null with
-"source_defect".
+"source_defect". DEFECT_CELLS names the other cells shown to be wrong, by measure:
+another area's figure in some measures only, counts cut short, and a total missing
+one of its parts. They are null with the same flag, and the row's other measures
+stand. `as_printed` reads the file without nulling either, for the checks in
+validate/fns_county.py, which looks for rows like these that are not named yet.
 """
 
 from __future__ import annotations
@@ -93,16 +101,58 @@ POSTAL_FIPS = {
 # reserved for them, rather than today's 66 and 78.
 FNS_STATE_CODES = {"14": "66", "52": "78"}
 # Codes whose county part is not the county's FIPS code: code -> (the name printed beside it,
-# the Census county). FNA numbers Delaware's counties 1, 2, 3 (Kent, New Castle, Sussex), where
-# FIPS numbers them 001, 003, 005; read as FIPS, Sussex's rows would land on New Castle's code
-# and New Castle's on none. Every file from January 2015 prints these three names, and no
-# other Delaware code; another stops the parse (RECODED_STATES).
+# the Census county). Read as FIPS they would match no county, or another: Delaware's Sussex
+# would land on New Castle, and Virginia's Alleghany lands on Arlington. Each prints the one name
+# in every file from January 2015 that has it.
 RECODED_COUNTIES: dict[str, tuple[str, str]] = {
+    "0402901": ("AZ EBT LA PAZ CO DES", "04012"),
+    "0812701": ("CO EBT ADAMS CO DSS", "08001"),
+    "0812901": ("CO EBT ARAPAHO CO. DSS", "08005"),
+    "0813101": ("CO EBT BROOMFIELD", "08014"),
+    # FNA numbers Delaware's counties 1, 2, 3 (Kent, New Castle, Sussex), where FIPS numbers
+    # them 001, 003, 005. Another Delaware code stops the parse (RECODED_STATES).
     "1000112": ("DE EBT KENT", "10001"),
     "1000235": ("DE EBT NEW CASTLE", "10003"),
     "1000316": ("DE EBT SUSSEX CO.", "10005"),
+    "1202501": ("FL EBT DADE CO DFS", "12086"),  # FIPS 12025 until Dade became Miami-Dade in 1997
+    "1310001": ("GA EBT ECHOLS", "13101"),
+    "4611301": ("SD EBT SHANNON CO FS CSHR", "46102"),  # FIPS 46113 until Shannon became Oglala Lakota in 2015
+    "5101312": ("VA EBT Alleghany", "51005"),
+    "5151501": ("VA EBT Bedford City", "51019"),  # a city until it rejoined Bedford County in 2013
 }
-RECODED_STATES = frozenset(code[:2] for code in RECODED_COUNTIES)
+RECODED_STATES = frozenset({"10"})
+
+# Rows whose code is a Census county's and whose counts are not that county's: code -> the
+# names it prints. A row of the same code printing another name keeps its county (Illinois's
+# 1703101 was a Cook County office until 2017, and prints a medical unit since).
+NOT_THAT_COUNTY: dict[str, frozenset[str]] = {
+    "0100999": frozenset({"AL EBT AESAP - Alabama Dept. of HR"}),  # the elderly project, on Blount
+    "0211005": frozenset({"AK EBT ALASKA"}),  # the whole state, on Juneau
+    # Dodge, Steele and Waseca Counties together, on Steele.
+    "2714701": frozenset({"MN EBT MN Prairie County Alliance", "MN GRH MN Prairie County Alliance", "MN SSI MN Prairie County Alliance"}),
+    "2703501": frozenset({"MN SSI DIR DODGE CO SOCIAL SRVS"}),  # on Crow Wing
+    # Illinois's administrative units, on Cook, Macon, Madison, Sangamon, Union and Winnebago.
+    "1703100": frozenset({"IL EBT ILLINOIS"}),
+    "1703101": frozenset({"IL EBT MED FIELD OPS - NORTH"}),
+    "1703134": frozenset({"IL EBT TPSCKCENTRAL"}),
+    "1703135": frozenset({"IL EBT MID SOUTH"}),
+    "1703137": frozenset({"IL EBT MED FIELD OPS - CENTRAL"}),
+    "1703138": frozenset({"IL EBT ALL KIDS"}),
+    "1711502": frozenset({"IL EBT Medical Field Operations Downstate"}),
+    "1711904": frozenset({"IL EBT DHS Alton SPC"}),
+    "1711905": frozenset({"IL EBT DHS Alton Call Center"}),
+    "1711906": frozenset({"IL EBT DHS Granite City SPC LTC"}),
+    "1716704": frozenset({"IL EBT IHFS HBWD"}),
+    "1716705": frozenset({"IL EBT Central Office LOTS"}),
+    "1716706": frozenset({"IL EBT Medical Field Operations AHS"}),
+    "1716707": frozenset({"IL EBT IHFS Bureau of All Kids"}),
+    "1716708": frozenset({"IL EBT IHFS BCC"}),
+    "1716709": frozenset({"IL EBT Central Office 238"}),
+    "1718102": frozenset({"IL EBT DHS Anna SPC"}),
+    "1720102": frozenset({"IL EBT Broadway Central", "IL EBT ABE CALL CENTER"}),
+    "1720103": frozenset({"IL EBT Stroger"}),
+    "1720104": frozenset({"IL EBT Hunter", "IL EBT MMU"}),
+}
 
 
 # Rows that print another project area's whole row, by month and code: (persons as printed,
@@ -177,6 +227,112 @@ RELABELED_ROWS: dict[str, dict[str, tuple[int, str]]] = {
     },
 }
 DEFECT_FLAG = "source_defect"
+
+# Cells FNA prints wrong in a row whose other measures stand, or whose figures are no other
+# area's: month -> groups of (the measures that are wrong, {code: the figure printed}), the code
+# followed by the row's label where rows share it. The
+# figure is the group's persons, or its households or dollars where persons is not among them
+# (_pin), and a named row printing another one raises, as in RELABELED_ROWS.
+_PERSONS = ("persons_pa", "persons_non_pa", "persons")
+_HOUSEHOLDS = ("households_pa", "households_non_pa", "households")
+_DOLLARS = ("benefits_usd",)
+DEFECT_CELLS: dict[str, tuple[tuple[tuple[str, ...], dict[str, int]], ...]] = {
+    # Maryland: Wicomico and Worcester trade dollars ($39 and $324 a person as printed).
+    "2015-01": ((_DOLLARS, {"2404501": 832886, "2404701": 2409200}),),
+    # Colorado: Lake and La Plata, the next row, trade dollars, in two files.
+    "2019-07": ((_DOLLARS, {"0806501": 411158, "0806701": 51945}),),
+    "2020-01": ((_DOLLARS, {"0806501": 428042, "0806701": 53218}),),
+    "2021-01": (
+        # Indiana: from Monroe to Parke each row prints the dollars of the row above it. Monroe
+        # prints Miami's 856,754 to the dollar. Perry, next, prints 375,181, which would fit
+        # Parke's or its own, and is kept.
+        (_DOLLARS, {
+            "1810501": 856754, "1810701": 1820085, "1810901": 711383, "1811101": 1245066, "1811301": 299366,
+            "1811501": 548924, "1811701": 71721, "1811901": 464574, "1812101": 434182,
+        }),
+        # New Mexico: from San Juan to Taos each row prints the people and households of the row
+        # below it, while the dollars are not moved: at the $180 or so a person of the state's other
+        # rows, Santa Fe's dollars are 16,400 people's, and San Miguel prints 16,144. Other rows are
+        # erratic this month (Bernalillo, Cibola, Dona Ana, Eddy, Roosevelt, Sandoval, Torrance, and
+        # Valencia among them) and fit no pattern that says whose figures they are; they are kept as
+        # printed.
+        (_PERSONS + _HOUSEHOLDS, {
+            "3504501": 9493, "3504701": 16144, "3504901": 4237, "3505101": 5209, "3505301": 7157, "3505501": 5737,
+        }),
+    ),
+    "2023-07": (
+        # Hawaii: the part not on public assistance is blank, and the printed total is the other
+        # part alone, 14 percent of the state's count (21,827 people against 156,352).
+        (("persons", "households"), {
+            "1500101": 5538, "1500306": 13564, "1500701": 857, "1500901": 1868,
+        }),
+        # Tennessee: twenty rows print 27 to 32 percent of the state's own count of people, and as
+        # little of its households and dollars. The other 75 print the state's count.
+        (MEASURES, {
+            "4700501": 830, "4702101": 937, "4703901": 456, "4704301": 1448, "4705501": 1056, "4707101": 1234,
+            "4707701": 1231, "4707901": 1435, "4708101": 974, "4708301": 349, "4708501": 566, "4709901": 1611,
+            "4710101": 554, "4711701": 982, "4711901": 2181, "4712501": 6580, "4713501": 373, "4714701": 1793,
+            "4716101": 431, "4718101": 558,
+        }),
+        # Texas: the last 34 rows, Taylor to Zavala, print 11 to 32 percent of the state's own count.
+        # Tarrant, just before them, is cut too: 0.89 of the state's count, 8 percent under its own
+        # usual ratio, where no other large county is as much as 2 percent under.
+        (MEASURES, {
+            "4843904": 182828, "4844101": 3011, "4844301": 6, "4844501": 339, "4844701": 20, "4844901": 1160,
+            "4845102": 2204, "4845303": 15736, "4845501": 532, "4845701": 656, "4845901": 1713, "4846101": 77,
+            "4846301": 978, "4846501": 1503, "4846701": 1121, "4846901": 2612, "4847101": 1291, "4847301": 1143,
+            "4847501": 259, "4847701": 641, "4847903": 11384, "4848101": 1095, "4848301": 65, "4848502": 3038,
+            "4848701": 292, "4848901": 841, "4849101": 5180, "4849301": 721, "4849501": 163, "4849701": 888,
+            "4849901": 1125, "4850101": 129, "4850301": 312, "4850501": 608, "4850701": 547,
+        }),
+    ),
+    # Arizona: the dollars alone are out of step, in the order of July 2025 (RELABELED_ROWS). DES's
+    # bulletin has Maricopa at $91.2 million; FNA prints $90.7 million on Mohave's row.
+    "2024-01": ((_DOLLARS, {
+            "0400901": 138172, "0401101": 1029072, "0401301": 579992, "0401501": 90693647, "0401701": 6174755,
+            "0401901": 5197099, "0402101": 26932162, "0402301": 10883034, "0402501": 1872897, "0402701": 3806148,
+            "0402901": 8138731,
+    }),),
+    # Kansas: McPherson, Marion, and Marshall print one another's dollars, in alphabetical order.
+    "2024-07": ((_DOLLARS, {
+            "2011301": 92306, "2011501": 70147, "2011701": 192287,
+    }),),
+    # The same three, the other way around, in the households not on public assistance and so in
+    # the total: Marion prints 502 where the state counts 265.
+    "2025-01": ((("households_non_pa", "households"), {
+            "2011301": 322, "2011501": 502, "2011701": 275,
+    }),),
+    # Michigan: Cass prints 4,463 people where the state counts 6,018, and Kalkaska 5,628 where it
+    # counts 2,436. The households, and the people on public assistance, are in line.
+    "2025-07": (
+        (("persons_non_pa", "persons"), {
+            "2602701": 4463, "2607901": 5628,
+        }),
+        # Utah: the households not on public assistance are blank, as in Hawaii's July 2023, and the
+        # total is the other part alone; the dollars are $84,260 where FNA's state file has $33.4
+        # million. The code has a second row, so this one is named by its label too.
+        (("households", "benefits_usd"), {
+            "4992509 UT EBT Utah Dept. of Workforce Services": 2350,
+        }),
+        # Hawaii's four rows are not named: they are the state's July 2024 counts printed again, and
+        # a month FNA repeats is kept as printed (KNOWN_REPEATS in parse/fns_state_monthly.py).
+    ),
+}
+
+
+def _pin(measures: tuple[str, ...]) -> str:
+    """The measure whose printed figure DEFECT_CELLS gives for a group."""
+    return next(m for m in ("persons", "households", "benefits_usd") if m in measures)
+
+
+def named_defects() -> dict[tuple[str, str], frozenset[str]]:
+    """(month, code) -> the measures RELABELED_ROWS and DEFECT_CELLS null there."""
+    out = {(month, code): frozenset(MEASURES) for month, rows in RELABELED_ROWS.items() for code in rows}
+    for month, groups in DEFECT_CELLS.items():
+        for measures, printed in groups:
+            for code in printed:
+                out[month, code[:7]] = out.get((month, code[:7]), frozenset()) | frozenset(measures)
+    return out
 
 
 class ParseError(ValueError):
@@ -267,8 +423,9 @@ def _sheet_rows(data: bytes) -> tuple[str, list[tuple]]:
     return populated[0]
 
 
-def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: frozenset[str]) -> list[FnsCountyRow]:
-    """Parse one member workbook. `county_fips` is the set of five-digit Census county codes."""
+def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: frozenset[str], as_printed: bool = False) -> list[FnsCountyRow]:
+    """Parse one member workbook. `county_fips` is the set of five-digit Census county codes.
+    `as_printed` keeps the figures RELABELED_ROWS and DEFECT_CELLS null."""
     sheet, table = _sheet_rows(data)
     if len(table) < 5:
         raise ParseError(f"{sheet}: only {len(table)} rows")
@@ -287,6 +444,7 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
         raise ParseError(f"{sheet}: header row 4 moved or changed: {header}")
 
     relabeled = RELABELED_ROWS.get(month, {})
+    defects = DEFECT_CELLS.get(month, ())
     rows: list[FnsCountyRow] = []
     sums = dict.fromkeys(MEASURES, 0)
     summary: tuple | None = None
@@ -324,6 +482,8 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             raise ParseError(f"{sheet} row {i}: {fns_code} {fns_name!r} is not in RECODED_COUNTIES, and its county part is not FIPS")
         elif co == "000":
             fips = None
+        elif fns_name in NOT_THAT_COUNTY.get(fns_code, ()):
+            fips, geo_flags = None, ("unmatched_county",)
         elif state_fips + co in county_fips:
             fips = state_fips + co
         else:
@@ -338,7 +498,17 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             printed, _ = relabeled[fns_code]
             if values["persons"][0] != printed:
                 raise ParseError(f"{sheet} row {i}: {fns_code} persons {values['persons'][0]}, RELABELED_ROWS names {printed} for {month}")
-            values = {measure: (None, (DEFECT_FLAG,)) for measure in MEASURES}
+            if not as_printed:
+                values = {measure: (None, (DEFECT_FLAG,)) for measure in MEASURES}
+        for measures, printed_at in defects:
+            named = printed_at.get(fns_code, printed_at.get(f"{fns_code} {fns_name}"))
+            if named is None:
+                continue
+            pin = _pin(measures)
+            if values[pin][0] != named:
+                raise ParseError(f"{sheet} row {i}: {fns_code} {pin} {values[pin][0]}, DEFECT_CELLS names {named} for {month}")
+            if not as_printed:
+                values |= {measure: (None, (DEFECT_FLAG,)) for measure in measures}
         for measure in MEASURES:
             value, flags = values[measure]
             if measure in _COMPONENTS and value is not None:
@@ -363,9 +533,10 @@ def parse_workbook(data: bytes, *, vintage: str, raw_sha256: str, county_fips: f
             )
     if summary is None:
         raise ParseError(f"{sheet}: no {_SUMMARY!r} row")
-    missing = sorted(set(relabeled) - {code for code, _ in seen})
-    if missing:
-        raise ParseError(f"{sheet}: RELABELED_ROWS names {missing} for {month}, not in the sheet")
+    for table, codes in (("RELABELED_ROWS", set(relabeled)), ("DEFECT_CELLS", {code for _, printed_at in defects for code in printed_at})):
+        missing = sorted(codes - {code for code, _ in seen} - {f"{code} {name}" for code, name in seen})
+        if missing:
+            raise ParseError(f"{sheet}: {table} names {missing} for {month}, not in the sheet")
     for measure, j in zip(MEASURES, _VALUE_COLS):
         total, _ = _value(summary[j], f"{sheet} {_SUMMARY} {measure}")
         if total != sums[measure]:
@@ -400,13 +571,13 @@ def census_county_fips(county_codes_path: Path | None = None) -> frozenset[str]:
 
 
 def parse_zip(
-    zip_path: Path, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, min_month: str = "2015-01"
+    zip_path: Path, *, vintage: str, raw_sha256: str, county_codes_path: Path | None = None, min_month: str = "2015-01", as_printed: bool = False
 ) -> list[FnsCountyRow]:
     counties = census_county_fips(county_codes_path)
     rows: list[FnsCountyRow] = []
     for name, month, data in iter_members(zip_path, min_month=min_month):
         try:
-            parsed = parse_workbook(data, vintage=vintage, raw_sha256=raw_sha256, county_fips=counties)
+            parsed = parse_workbook(data, vintage=vintage, raw_sha256=raw_sha256, county_fips=counties, as_printed=as_printed)
         except ParseError as e:
             raise ParseError(f"{name}: {e}") from e
         bad = {r.month for r in parsed} - {month}

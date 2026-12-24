@@ -85,8 +85,8 @@ built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit
 # The deploy holds no data/raw and no docs, so the page's source-file links go to the archive
 # on GitHub at the commit manifest.json names, and the methods link to the code repository at
 # the commit the build was made from, HEAD, which is on origin (checked above), so the methods
-# a reader opens are the ones that describe the numbers on the page (docs/site/design.md,
-# *Links out of the page*). Without both, or at another commit, they would print with no link
+# a reader opens are the ones that describe the numbers on the page (docs/site/data.md,
+# *Links out of the site*). Without both, or at another commit, they would print with no link
 # or lead elsewhere.
 pinned="$(git -C "$REPO" rev-parse HEAD:data/raw)" || die "HEAD pins no archive commit at data/raw"
 python3 "$(dirname "$0")/check_manifest_links.py" "$REPO/data/site/manifest.json" "$head" "$pinned" \

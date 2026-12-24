@@ -1,4 +1,4 @@
-"""The page's numbers (docs/site/design.md, *Data contract*): every value the
+"""The page's numbers (docs/site/data.md): every value the
 page draws or prints, computed here from the panel, so the page computes
 nothing but pixel positions. Pure: `Inputs` in, plain dicts out, and `dumps`
 writes them with sorted keys and floats rounded to six places, so unchanged
@@ -11,7 +11,7 @@ summed.
 One rule for every change. The files refuse a change wherever the page
 does: `pages.change_or_reason`, the function the pages' own changes come
 from, gives every change in national.json, a state's file and a unit's
-file. The page's rule is the one in the design note's decisions (*A
+file. The page's rule is `pages.py`'s (*A
 change*): a dash where either month has no complete count or is a one-month
 event (`periods.BAD_END_FLAGS`: the shutdown month, a late issuance, an
 unexplained spike, a disaster period), or where a series break falls
@@ -21,7 +21,7 @@ says why in the page's words. A unit file's copies of its state's change
 and the country's carry no reason of their own; `dictionary.json` says
 where each one's is.
 
-Usable months (the design's *Months*). A state month is usable for a
+Usable months. A state month is usable for a
 measure when none of its unit rows carries `partial_month` or
 `before_series_break`, not every one is `not_reported`, and their sum is not
 null; a month that passes all but the break test is complete, and only a
@@ -64,8 +64,8 @@ row, and stays in the state's series and headline.
 The restructured pages (decided 2026-12-03). Beside all of the above, which
 the current page reads and which is unchanged, a state file carries `page`
 and `flows`, a unit file `page`, national.json `home`, and a full build
-writes notes.json: every count, change and sentence the pages designed in
-*Decisions (2026-12-03)* show. `site/pages.py` holds their rules and
+writes notes.json: every count, change and sentence the pages in
+docs/site/design.md show. `site/pages.py` holds their rules and
 `site/words.py` their words; this module hands them the series and unit rows
 it has built, so no figure is summed twice.
 
@@ -92,16 +92,20 @@ import polars as pl
 from snap_panel.clock import LOST_FLOOR, clock_month
 from snap_panel.periods import BAD_END_FLAGS, PRE_MONTHS, STEP_FROM, STEP_TO
 from snap_panel.units import members_table, unit_population
+from snap_panel.crosswalk.cities import City
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import BASELINE_MONTH, PERIOD_FLAGS
 from snap_panel.site.dictionary import CHANNELS, COLUMNS, FIELDS, FLAGS, measure_gloss
 from snap_panel.site import pages
+from snap_panel.site.finder import build_finder
+from snap_panel.site.fna_county import FnaCounties, FnaCountyError, county_checks
 from snap_panel.site.mechanism import MechanismError, build_mechanism, value_keys
-from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, flag_phrase, page_name
+from snap_panel.site.screens import state_screen, unit_screen
+from snap_panel.site.words import DISPLAY_NAMES, MEASURE_WORDS, NAME_HISTORY, WordsError, check_words, date_name, flag_phrase, page_name
 
 FNS = "fns_state_monthly"
 STATE_TOTAL = "state_total"
-# The measures the page draws (docs/site/design.md, *Measure*), each where the source has it:
+# The measures the page draws (docs/site/design.md), each where the source has it:
 # the state files' series and the unit files' rows. Everything else is in the Parquet download.
 PAGE_MEASURES = ("persons", "households", "persons_adults", "persons_children")
 # A month carrying one of these in the state's series or FNA's is never the headline's latest
@@ -120,7 +124,7 @@ PAIR_FLAGS = frozenset(f for f, (channel, _) in FLAGS.items() if channel == "pai
 # 2026-12-03). The headline, the strip, the map, each unit's share of residents and the
 # known-issues section are all of persons, and Georgia's source has no count of persons
 # (docs/sources/ga.md): its rows are in panel.parquet, the download, and it has no state file,
-# unit files, search entries or link from the tile grid. Named, never detected: any other source
+# unit files or link from the tile grid. Named, never detected: any other source
 # without persons rows still stops the build in `build_state`.
 NO_PAGE = {"ga": "its source has no count of persons"}
 
@@ -158,6 +162,17 @@ class Inputs:
     # The panel's state sources left out of `state_fips` and everything built from it: source_id ->
     # the reason (`no_page`).
     no_page: dict[str, str] = field(default_factory=dict)
+    # For the home page's finder (site/finder.py): the Census's cities, docs/site/finder.yaml and
+    # the outlines of `site geo`'s us-places.json. None where a test builds a site without one.
+    cities: list[City] | None = None
+    finder: dict | None = None
+    outlines: dict[str, dict] = field(default_factory=dict)
+    # FNA's county file as parsed (data/interim/fns_county_biannual.parquet), for each place's
+    # count beside FNA's (site/fna_county.py). None where a test builds a site without one.
+    fna_county: pl.DataFrame | None = None
+    # docs/site/source-example.json, the report *Where the numbers come from* shows
+    # (scripts/source_example.py). None where a test builds a site without one.
+    source_example: dict | None = None
 
 
 def no_page(panel: pl.DataFrame, sources: list[str]) -> dict[str, str]:
@@ -477,7 +492,7 @@ def _series(measure: str, months: dict[str, _Month], fns: dict[str, int | None] 
     rows = []
     for m in all_months:
         x = months.get(m)
-        # A partial month's sum is of the units present, not the state: null is empty (the design's *Months*).
+        # A partial month's sum is of the units present, not the state: null is empty.
         state_value = x.value if x and "partial_month" not in x.flags else None
         fns_value = fns.get(m) if fns is not None else None
         # From the base of the month's own segment; a month in a segment with no base (one before
@@ -680,7 +695,7 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
     for uid in sorted(cells):
         if (uid,) not in rows_of:
             # No row of a page measure (Florida's code 99 holds applications alone): the unit is
-            # in the Parquet and has no record, page, search entry or map listing here.
+            # in the Parquet and has no record, page, finder entry or map listing here.
             continue
         c = cells[uid]
         county = county_of[uid]
@@ -692,9 +707,12 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         p_latest = at_latest[0] if at_latest else None
         ends = _unit_page_rows({m: cell for m, cell in ((base, at_base), (latest, at_latest)) if cell is not None}, persons,
                                pages.unfiled_months(raw_of.get(uid, []), "persons"))
-        # No change for a row where the state's own is not printed, and the state's reason for it.
-        change, why = (pages.change_or_reason(ends, base, latest) if headline["state_change_pct"] is not None
-                       else (None, headline["state_change_reason"]))
+        # No change for a row where the state's own is not printed, and the state's reason for it,
+        # unless the reason is an event only some rows carry (New Jersey's July 2025): then a row
+        # without it keeps its change, or its own reason for having none, as on the page.
+        change, why = pages.change_or_reason(ends, base, latest) if latest else (None, headline["state_change_reason"])
+        if headline["state_change_pct"] is None and not partly_of["persons"] & {base, latest}:
+            change, why = None, headline["state_change_reason"]
         pop = population.get(uid) if is_place else None
         rec_u = {
             "source_unit_id": uid,
@@ -711,9 +729,11 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
             "persons_latest": p_latest,
             "change_pct": change,
             "change_reason": why,
-            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "deviation_pts": change - headline["state_change_pct"] if None not in (change, headline["state_change_pct"]) else None,
             "population_2025": pop,
-            "rate_base": ratio(p_base, pop),
+            # No rate where the page gives no share: another row serves the county, or holds its people.
+            "rate_base": None if pages.names_other_row(inp.notes.get(st) or {}, uid) or any(covering[c] > 1 for c in ([county] if county else members))
+            else ratio(p_base, pop),
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
             "flags_latest": at_latest[1] if at_latest else None,
         }
@@ -731,6 +751,8 @@ def build_state(inp: Inputs, st: str, national: dict) -> tuple[dict, dict[str, d
         mechanism = build_mechanism(st, inp.panel, inp.mechanism_tables, national["axis"], inp.notes[st].get("panels"))
     except MechanismError as e:
         raise SiteDataError(str(e)) from None
+    for r in (r for p in mechanism for r in p["rows"]):
+        r["archive_paths"] = sorted({path for sha, vintage in r.pop("raw") if (path := archive_path(inp.archive_paths.get(sha), st, vintage))})
     unglossed = sorted({f for p in mechanism for f in (*p["flags"], *(f for r in p["rows"] for f in r["flags"]))} - set(FLAGS))
     if unglossed:
         raise SiteDataError(f"[{st}] mechanism flags with no entry in site/dictionary.py: {unglossed}")
@@ -814,7 +836,7 @@ def _combined(inp: Inputs, st: str, unit_records: list[dict], usable_ends: dict[
             "persons_latest": p_latest,
             "change_pct": change,
             "change_reason": why,
-            "deviation_pts": change - headline["state_change_pct"] if change is not None else None,
+            "deviation_pts": change - headline["state_change_pct"] if None not in (change, headline["state_change_pct"]) else None,
             "small": p_base < SMALL_PERSONS if p_base is not None else None,
             "flags_latest": sorted({x for f in flags if f for x in f}),
         })
@@ -897,7 +919,7 @@ def missing_archive_paths(unit_docs: dict[str, dict]) -> int:
 # A file the page links (an archived source file, docs/methods.md) is a path of the checkout.
 # Served from a checkout, the page links the local copy; on the deploy, an archived file on
 # GitHub at the archive commit this build read, and the methods in the code repository at the
-# commit the build was made from (docs/site/design.md, *Links out of the page*).
+# commit the build was made from (docs/site/data.md, *Links out of the site*).
 
 ARCHIVE_ROOT = "data/raw/"  # the archive submodule's place in the checkout; archive paths start with it
 _GITHUB_REPO = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -980,23 +1002,6 @@ def check_geo(st: str, doc: dict, features: list[dict] | None, sidecar: dict | N
         listed = {u["source_unit_id"] for u in sidecar["off_map"]} - {f"{st}:state"}
         if listed != off:
             raise SiteDataError(f"[{st}] off-map units and the geo sidecar differ: {sorted(off ^ listed)}")
-
-
-def build_search(national: dict, state_docs: list[dict], built_from: dict) -> dict:
-    """The header search's index: one entry per jurisdiction and one per unit
-    of every panel state, with the names a reader might type. A jurisdiction's
-    `source_id` is null when the panel has no series for it, so it has no page. A unit's
-    `counties` are the Census names of the county it is or the counties it serves, so
-    "Kendall" finds the Illinois office that serves Kendall County. The page filters this
-    list by what is typed and computes nothing from the panel."""
-    entries = [{"kind": "state", "name": j["name"], "source_id": j["panel_source_id"]}
-               for j in sorted(national["jurisdictions"], key=lambda j: j["name"])]
-    for doc in sorted(state_docs, key=lambda d: d["name"]):
-        for u in doc["units"]:
-            counties = [u["county_name"]] if u["county_name"] else [c["name"] for c in u["member_counties"]]
-            entries.append({"kind": "unit", "name": u["name"], "source_unit_id": u["source_unit_id"],
-                            "state": doc["name"], "counties": counties})
-    return {"entries": entries, "built_from": built_from}
 
 
 GENERAL_FIELDS = ("id", "title", "text")
@@ -1127,8 +1132,9 @@ def fna_files(inp: Inputs) -> tuple[list[dict], dict[tuple[str, str], list[int]]
 
 
 def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
-              fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> pages.StateFacts:
-    """Add `page` and `flows` to a state file and `page` to each of its unit files, each
+              fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None, counties: FnaCounties | None = None) -> pages.StateFacts:
+    """Add `page` and `flows` to a state file and `page` to each of its unit files, each with the
+    `screen` of its redesigned page (site/screens.py) where the build has FNA's county counts, each
     refused if a sentence in it carries a word the pages do not use; return what the notes
     page needs of the state beside them."""
     notes = inp.notes[st]
@@ -1140,14 +1146,20 @@ def add_pages(inp: Inputs, st: str, doc: dict, unit_docs: dict[str, dict],
             statewide=statewide_figures(inp, st), fetches=inp.fetches.get(st, []), fna_files=files,
             fna_file_of={m: ix for (f, m), ix in of.items() if f == fips})
         doc["page"] = pages.checked(page, f"[{st}] page")
-        doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"]), f"[{st}] flows")
+        doc["flows"] = pages.checked(pages.build_flows(doc, notes, page["row_words"], inp.fetches.get(st, [])), f"[{st}] flows")
         rows = {r["source_unit_id"]: r for r in page["rows"]}
         wide, partly, unfiled = pages.source_wide(unit_docs), pages.source_partly(unit_docs), pages.source_unit_rows_unfiled(unit_docs)
+        unit_docs_by_id = {u["source_unit_id"]: u for u in unit_docs.values()}
         for u in unit_docs.values():
             u["page"] = pages.checked(pages.build_unit_page(doc, page, u, rows[u["source_unit_id"]], notes, POPULATION_YEAR, wide, partly,
-                                                            unfiled),
+                                                            unfiled, unit_docs_by_id),
                                       f"[{st}] {u['source_unit_id']} page")
-    except (pages.PageError, WordsError) as e:
+        if counties is not None:
+            checks = county_checks(st, doc["name"], fips, unit_docs_by_id, [r["source_unit_id"] for r in page["rows"] if r["shares"]], notes, counties)
+            page["screen"] = pages.checked(state_screen(doc, unit_docs_by_id, checks, notes), f"[{st}] page.screen")
+            for uid, u in unit_docs_by_id.items():
+                u["page"]["screen"] = pages.checked(unit_screen(doc, u, u["page"], checks[uid], notes, page["row_words"]), f"[{st}] {uid} page.screen")
+    except (pages.PageError, WordsError, FnaCountyError) as e:
         raise SiteDataError(str(e) if str(e).startswith("[") else f"[{st}] {e}") from None
     return facts
 
@@ -1198,8 +1210,8 @@ def no_page_sources(inp: Inputs) -> dict[str, dict]:
     """source_id -> what the panel holds for each source left off the page, read from its county
     rows: its state, its name, the reason, how many counties, every measure it has in the panel,
     its first and last month with a count on a page measure, and the home table's county-data
-    words ("159 counties' households in the download; no page yet"). The home page's coverage
-    line counts these states among those with county data, and `manifest.json` lists them as
+    words ("159 counties' households in the download; no page yet"). The home page's
+    table has a row for each, with no link, and `manifest.json` lists them as
     `no_page`, so a release's notes can name them."""
     out = {}
     for st in sorted(inp.no_page):
@@ -1242,6 +1254,27 @@ def _feature_name(name: str, ids: list[str]) -> str:
     return " / ".join(DISPLAY_NAMES[u][1] if u in DISPLAY_NAMES and p == DISPLAY_NAMES[u][0] else p for p, u in zip(parts, ids))
 
 
+def _coverage(inp: Inputs, st: str, measure: str) -> list[dict]:
+    """The runs of months a source has county counts of a measure for (`pages.coverage_runs`)."""
+    units = inp.panel.filter((pl.col("source_id") == st) & (pl.col("measure") == measure) & ~pl.col("flags").list.contains(STATE_TOTAL))
+    months = _state_months(units, measure)
+    held = {m for m, x in months.items() if x.value is not None}
+    return pages.coverage_runs({m for m in held if "partial_month" not in months[m].flags}, held)
+
+
+def _check_example(inp: Inputs, ex: dict) -> None:
+    """The report the home page shows still says what the panel says: its marked count and its
+    total are the panel's for that month, read from that file."""
+    rows = inp.panel.filter((pl.col("source_id") == ex["source_id"]) & (pl.col("month") == ex["month"]) & (pl.col("measure") == "persons")
+                            & (pl.col("raw_sha256") == ex["sha256"]))
+    counties = rows.filter(~pl.col("flags").list.contains(STATE_TOTAL))
+    value = counties.filter(pl.col("source_unit_id") == ex["source_unit_id"])["value"].to_list()
+    if value != [ex["value"]] or counties["value"].null_count() or counties["value"].sum() != ex["state_total"]:
+        raise SiteDataError(f"docs/site/source-example.json: the panel's {ex['place']} is {value} and its counties sum to {counties['value'].sum()} "
+                            f"for {ex['month']} from that file, and the picture shows {ex['value']} and {ex['state_total']}; "
+                            "run scripts/source_example.py on the report the panel reads")
+
+
 def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
                fna: tuple[list[dict], dict[tuple[str, str], list[int]]] | None = None) -> dict:
     """The `home` block of national.json, for every panel state whichever the build names."""
@@ -1256,9 +1289,27 @@ def build_home(inp: Inputs, national: dict, state_docs: dict[str, dict],
         if fna_rows + statewide + rest.height != inp.panel.height:
             raise SiteDataError("the Parquet's rows do not split into FNA's, the statewide figures and the rest")
         files, of = fna if fna is not None else fna_files(inp)
-        no_page = {s["state_fips"]: {"county_data": s["county_data"], "places": s["counties"], "first": s["first_month"],
-                                     "last": s["latest_month"], "report": _report_rows(inp, st, s)} for st, s in no_page_sources(inp).items()}
-        return pages.checked(pages.build_home(national, states, shape, files, of, no_page=no_page), "national.json home")
+        for st, fips in inp.state_fips.items():
+            states[fips]["coverage"] = _coverage(inp, st, states[fips]["measure"])
+        no_page = {}
+        for st, s in no_page_sources(inp).items():
+            measure = pages.opening_measure([m for m in PAGE_MEASURES if m in s["measures"]])
+            units = inp.panel.filter((pl.col("source_id") == st) & ~pl.col("flags").list.contains(STATE_TOTAL))
+            no_page[s["state_fips"]] = {"county_data": s["county_data"], "places": s["counties"], "report": _report_rows(inp, st, s),
+                                        "measure": measure, "coverage": _coverage(inp, st, measure),
+                                        "months": _series(measure, _state_months(units, measure), None, None, national_change(national), None)["months"]}
+        home = pages.build_home(national, states, shape, files, of, no_page=no_page)
+        # A month some of whose counties are missing has a ratio and is not compared (`fns_partial`).
+        compared = pl.concat([t.filter((pl.col("measure") == "persons") & pl.col("ratio").is_not_null()
+                                       & pl.col("gap_flag").ne_missing("fns_partial")).select("ratio")
+                              for st, t in sorted(inp.reconciliation.items()) if st in inp.state_fips])
+        within = compared.filter((pl.col("ratio") - 1).abs() <= pages.TOLERANCE_PCT / 100).height
+        home["agreement"] = {"within": within, "months": compared.height, "text": pages.agreement_sentence(within, compared.height)}
+        ex = inp.source_example
+        home["source_example"] = pages.source_example(ex, home["agreement"], date_name(ex["path"].split("/")[3])) if ex else None
+        if ex:
+            _check_example(inp, ex)
+        return pages.checked(home, "national.json home")
     except (pages.PageError, WordsError) as e:
         raise SiteDataError(str(e)) from None
 
@@ -1285,7 +1336,7 @@ def flags_on_the_pages(state_docs: list[dict], unit_docs: list[dict]) -> list[st
 def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     """Every file the page reads, keyed by its path under data/site/: national.json,
     dictionary.json, states/<st>.json and units/<st>/<unit>.json for each state named,
-    and search.json, known-issues.json and notes.json when the states named are every
+    and finder/, known-issues.json and notes.json when the states named are every
     panel state (a partial build leaves them alone, as it leaves the manifest)."""
     national = build_national(inp)
     files = {"national.json": national, "dictionary.json": build_dictionary(inp.panel)}
@@ -1295,17 +1346,29 @@ def build_site(inp: Inputs, states: list[str]) -> dict[str, dict]:
     except WordsError as e:
         raise SiteDataError(str(e)) from None
     fna = fna_files(inp)
+    try:
+        counties = FnaCounties(inp.fna_county) if inp.fna_county is not None else None
+    except FnaCountyError as e:
+        raise SiteDataError(str(e)) from None
     facts = {}
     for st in states:
         doc, units = build_state(inp, st, national)
-        facts[st] = add_pages(inp, st, doc, units, fna)
+        facts[st] = add_pages(inp, st, doc, units, fna, counties)
         files[f"states/{st}.json"] = doc
         for key, u in units.items():
             files[f"units/{st}/{key}.json"] = u
     national["home"] = build_home(inp, national, {st: files[f"states/{st}.json"] for st in states}, fna)
     if set(states) == set(inp.state_fips):
         docs = [files[f"states/{st}.json"] for st in states]
-        files["search.json"] = build_search(national, docs, inp.built_from)
+        if inp.finder is not None:
+            try:
+                files |= build_finder(home=national["home"], state_docs={d["source_id"]: d for d in docs},
+                                      unit_docs={rel: d for rel, d in files.items() if rel.startswith("units/")}, state_fips=inp.state_fips,
+                                      no_page={s["state_fips"]: st for st, s in no_page_sources(inp).items()}, panel=inp.panel,
+                                      county_names=inp.county_names, archive_paths=inp.archive_paths, cities=inp.cities or [],
+                                      config=inp.finder, outlines=inp.outlines, built_from=inp.built_from)
+            except pages.PageError as e:
+                raise SiteDataError(str(e)) from None
         files["known-issues.json"] = build_known_issues(docs, files["dictionary.json"], inp.notes, inp.known_issues, inp.built_from)
         try:
             flags = flags_on_the_pages(docs, [d for rel, d in files.items() if rel.startswith("units/")])

@@ -1,7 +1,7 @@
 """Where the page's links to files of the checkout go (site/links.js), run under Node, since
 the module is the browser's. The expected addresses are written by hand, and each escaped
 path is read back with the standard library, so a test passes only when the address names
-the file as stored (docs/site/design.md, *Links out of the page*)."""
+the file as stored (docs/site/data.md, *Links out of the site*)."""
 
 import json
 import re
@@ -197,7 +197,7 @@ def test_app_js_takes_every_link_out_of_the_checkout_from_the_plan():
     assert re.search(r"const archived = \(path\) => linking\.href\(path\);", app)
     assert re.search(r"methods: linking\.href\(METHODS\)", app)
     assert "repoHref" not in app and "localCopies()" in app.split("const probe = once(")[1].split("\n")[0]
-    # The country chart on the home page, a state's month table and a county's.
+    # The home page's FNA counts, a state's month table and a county's.
     for fn in ("function buildHome(", "function monthsSection(", "function buildUnit("):
         body = app.split(fn)[1].split("\nfunction ")[0]
         assert "archiveLine()" in body, fn

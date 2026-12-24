@@ -44,10 +44,11 @@ panel.
 ```bash
 # 1. FNA's state totals, then each state's archived files -> data/interim/
 uv run snap-panel parse fns
-for st in al az ca co ct fl ga hi ia il in ks la ma md mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va vt wi; do
-  uv run snap-panel parse $st     # the 34 panel states; tests/test_build_doc.py checks this list
+for st in al az ca co ct fl ga hi ia il in ks la ma md me mi mn mo ms mt nc nj ny oh or pa sc sd tn tx ut va vt wi; do
+  uv run snap-panel parse $st     # the 35 panel states; tests/test_build_doc.py checks this list
 done
 uv run snap-panel parse popest     # Census county population, for each unit's share
+uv run snap-panel parse fns-county # FNA's county file, set beside each county's count (site data refuses without it)
 uv run snap-panel parse abawd      # the waiver dates, for each state's clock month (site data refuses without it)
 
 # 2. Reconcile every parsed state against FNA -> data/panel/
@@ -77,7 +78,7 @@ applications and closures (Louisiana, California, North Carolina),
 `/unit/<st>/<id>/` a county or office (`/unit/il/053/`), `/notes/` the notes
 on the numbers (`/notes/<st>/` a state's section) and `/report/` the report
 form. `?measure=households` opens a state or county page on that measure,
-and `?chart=<id>` scrolls to a section (`chart`, `rows`, `map`, `months`);
+and `?chart=<id>` scrolls to a section (`chart`, `rows`, `map`, `months`, `checked`);
 the older chart ids, `#/known-issues` and every hash address from before
 (`#/state/az`) lead to where those now are.
 
@@ -114,8 +115,7 @@ by hand for the first build, or with `FORCE=1` to rebuild regardless.
 Each source has a `fetch` command, which archives what the state has
 published, and each panel state a `parse` command, which reads the archive
 into `data/interim/<st>.parquet` (Kentucky, Idaho and Oklahoma are archived
-for a parser not yet written and have `fetch` only, and Maine has `import`
-only):
+for a parser not yet written and have `fetch` only):
 
 ```bash
 uv run snap-panel registry             # the sources, from docs/snap_county_data_inventory.csv
@@ -127,8 +127,8 @@ uv run snap-panel fetch -h             # every source; `fetch <st> -h` for its o
 Five sources are archived from files a person saves in a browser: three
 sites refuse the project's downloads, and two (Michigan's and Hawaii's)
 forbid scripts in their terms of use (decided 2026-12-11). For Arizona's
-bulletins, Minnesota's landing page, Maine's Data & Reports page and monthly
-reports, Michigan's Green Book search listing and Green Books, and Hawaii's
+bulletins, Minnesota's landing page, Maine's Data & Reports page and enrollment
+workbook, Michigan's Green Book search listing and Green Books, and Hawaii's
 SNAP page, media listings and summaries, save the files into
 `data/import/<st>/` and run `snap-panel import <st>` (`az`, `mn`, `me`, `mi`
 or `hi`), which moves them into the archive. Arizona, Maine, Michigan and
@@ -161,9 +161,13 @@ overdue ones). Run it after `build` to see what to fetch;
 - **The double read** (`docs/validation/double-read.md`). A language model
   reads the pages of the PDFs the parsers use that hold a county table,
   without seeing their output, and the two readings are compared cell by
-  cell. It has read the candidate pages of all fifteen states whose county
-  counts come from PDFs (2026-12-22); issue #42 holds the pages it could not compare. `snap-panel validate double-read
+  cell. It has read the candidate pages of fifteen of the sixteen states whose county
+  counts come from PDFs (2026-12-22; Maine's are not read yet); issue #42 holds the pages it could not compare. `snap-panel validate double-read
   plan` is free; `submit` bills the API and refuses without `--confirm`.
+- **FNA's own files.** `snap-panel validate fns-county` adds FNA's county file
+  up by state against its state file and searches it for rows that print one
+  another's figures. `snap-panel validate fns-vintages <date> <date>` lists
+  what FNA changed between two archived copies of its state file.
 
 ## Releases
 
@@ -191,12 +195,19 @@ fails, and refuses a version with no section in `CHANGELOG.md`; the notes
 open with that section. Like the deploy, it also refuses a `manifest.json`
 whose `links` do not name the code repository at HEAD and the archive at
 the commit HEAD pins, so the released manifest's methods link opens the
-methods of the commit the release is of. Assets: `panel.parquet`, `dictionary.json`, `manifest.json`,
+methods of the commit the release is of. Assets: `panel.parquet`, `panel-csv.zip`, `dictionary.json`, `manifest.json`,
 `fetch_log.jsonl`, `site-data.tar.gz` and `SHA256SUMS`. The notes come from
 the build: FNA's data date, the panel's hash, the commit and each state's
 latest month, the states with no page (`manifest.json` `no_page`, Georgia)
 counted and listed beside those with one. Cut one when a month closes for most states or when a
 correction changes published numbers, not on the weekly fetch.
+
+`panel-csv.zip` is the whole panel for a reader with a spreadsheet and no
+Parquet reader: one CSV per state and one for FNA's totals (decided 2026-12-22,
+issue #20). One CSV of everything would be about 140 MB, and its 988,932 rows are
+close to the 1,048,576 a worksheet holds. `site data` writes it on a full build
+(`site/csv_zip.py`) and refuses a state whose file would pass that limit.
+California's is the longest, 275,648 rows.
 
 ### Zenodo (planned 2026-11-03; both records published for release 2026.12.17)
 
@@ -218,8 +229,8 @@ to the latest version. It needs the repository public.
   to `related_identifiers`.
 - **The data: a Dataset record, uploaded by us.** Because the integration
   leaves the attachments out, each release's files (`panel.parquet`,
-  `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
-  `SHA256SUMS`, about 31 MB) go up as a new version of one Dataset record,
+  `panel-csv.zip`, `dictionary.json`, `manifest.json`, `fetch_log.jsonl`, `site-data.tar.gz`,
+  `SHA256SUMS`, about 50 MB) go up as a new version of one Dataset record,
   by hand or through Zenodo's REST API, with the release's version and date,
   CC BY 4.0, and a related identifier pointing to the GitHub release. A
   record holds up to 50 GB and 100 files
@@ -262,9 +273,9 @@ scripts/deploy-site.sh --production   # the public page: HEAD at origin/main, no
 
 The script uploads the checkout's `site/` at the root, the build's
 `data/site/html/` over it, and `data/site/` (less `html/`) at `/data/site/`.
-`data/site/html/` holds `index.html`, the page with the home page's first view,
-its footer and its metadata (a description, the canonical address and a
-schema.org `Dataset` record) written in as HTML for readers, search engines and
+`data/site/html/` holds `index.html`, the home page less its finder and map,
+its footer and its metadata (a description, the canonical address, what a
+shared link shows and a schema.org `Dataset` record) written in as HTML for readers, search engines and
 agents that run no script, and `robots.txt` and `sitemap.xml`; a full `site
 data` writes them (`src/snap_panel/site/front.py`, decided 2026-12-18). The
 page's address until 2026-12-18, `/site/`, and everything under it redirect
@@ -274,7 +285,7 @@ main checkout's build current) and `data/site/manifest.json`'s `links` name
 the code repository at HEAD and the archive at the commit HEAD pins. In the copy of
 the manifest it uploads it sets `links.deployed`, so the page links source
 files and the methods to GitHub and asks for no local copy
-(`docs/site/design.md`, *Links out of the page*). An upload also refuses unless it names the
+(`docs/site/data.md`, *Links out of the site*). An upload also refuses unless it names the
 Cloudflare account, by `CLOUDFLARE_ACCOUNT_ID` or the file above, so a wrangler
 login that can see other accounts never has wrangler pick one. The preview is at
 `preview-snap-county-panel.<account>.workers.dev`, open to anyone who has the
@@ -288,7 +299,9 @@ Where the deployed Worker answers is set in `deploy/wrangler.jsonc`:
 `snapcountypanel.org`, as a Workers custom domain: `scripts/deploy-site.sh
 --production` attaches it, and Cloudflare creates its DNS record and
 certificate. The Access rule above covers that hostname too until it is
-given the same open policy as the preview. Cloudflare serves requests for
+given the same open policy as the preview. `www.snapcountypanel.org` is not the
+Worker's: a proxied DNS record and a redirect rule in the domain's own Cloudflare
+settings (2026-12-23) send it to the same path at `snapcountypanel.org` (301). Cloudflare serves requests for
 static assets without billing them, and a Worker's assets may hold 20,000
 files of up to 25 MiB each on the Free plan (Cloudflare, Workers limits and
 static-assets billing, read 2026-11-07); the script checks both.

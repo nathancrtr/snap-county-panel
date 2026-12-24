@@ -1,6 +1,6 @@
 """The page's data dictionary: a one-sentence gloss for every panel column,
 measure and flag, and the channel each flag is drawn on
-(docs/site/design.md, *Encodings*). `site data` writes the entries the panel
+(docs/site/design.md, *What the pages say*). `site data` writes the entries the panel
 uses to `dictionary.json` and refuses a flag or measure with no entry here,
 so a new parser flag cannot reach the page unglossed.
 
@@ -13,7 +13,7 @@ Channels:
               series: hatched on a map, hollow on a strip, a gap in a line
     event     something happened that month: a dotted segment on a path
     pair      describes the state's series against FNA's, not a point:
-              text in the headline block
+              text beside the comparison with FNA
     series    describes every row of a series: a standing note on the page
     band      the November 2025 lapse, drawn as a band
     revision  FNA will revise the figure
@@ -42,22 +42,22 @@ COLUMNS: dict[str, str] = {
 # JSON would otherwise have to guess; `site data` writes them to dictionary.json as `fields`.
 FIELDS: dict[str, str] = {
     "paths": "A unit file's paths, one per page measure the unit has, keyed by measure: each month's value and its cumulative percent change from the unit's segment base.",
-    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment; null wherever the page would print a dash for a change between those two months (either has no complete count or is a one-month event, or the two are in different series).",
-    "change_reason": "Why `change_pct` is null, in the words the page prints beside a dash; null where the change is a number.",
+    "change_pct": "Cumulative percent change, 100 * (value / base - 1), from the base month of the month's own segment; null wherever the page would give no change between those two months (either has no complete count or is a one-month event, or the two are in different series).",
+    "change_reason": "Why `change_pct` is null, in the words the pages use where they give no change; null where the change is a number.",
     "state_change_pct": "The state's own cumulative percent change in the same measure and month, from the same kind of base and null by the same rule.",
-    "state_change_reason": "Why `state_change_pct` is null, in the words the page prints beside a dash; null where the change is a number. In a state file only. A unit file's rows carry the state's change without it: the reason is on the same measure and month of the state's file, in `series.<measure>.months`.",
+    "state_change_reason": "Why `state_change_pct` is null, in the words the pages use where they give no change; null where the change is a number. In a state file only. A unit file's rows carry the state's change without it: the reason is on the same measure and month of the state's file, in `series.<measure>.months`.",
     "fns_change_pct": "FNA's cumulative percent change in the same measure from July 2025, null by the same rule as `change_pct`.",
-    "fns_change_reason": "Why `fns_change_pct` is null, in the words the page prints beside a dash; null where the change is a number. A headline gives FNA's change only beside the state's own, so where the state's is null this is the state's reason.",
+    "fns_change_reason": "Why `fns_change_pct` is null, in the words the pages use where they give no change; null where the change is a number. A headline gives FNA's change only beside the state's own, so where the state's is null this is the state's reason.",
     "national_change_pct": "The nation's cumulative percent change in FNA's persons from July 2025, whatever the row's own measure. In a unit file it is null for any measure but persons. It is also null for a month national.json's `path` does not hold; otherwise it is null by the same rule as `change_pct`, and `change_reason` on that month of national.json's `path` says why.",
     "usable": "Whether the month is drawn: the state's month is complete and in the current series, and the unit's own row is present and not partial, out of series, not reported or suppressed.",
     "flags": "In a unit file, the flags on the unit's own row; the state-against-FNS (`pair`) flags are not here, being the state's. In a mechanism panel, the flags every row carries; in its row, that row's other flags.",
     "flags_latest": "The flags on this unit's own persons row at the headline's latest month, without the `pair` flags; for a combined record, the union over its units.",
     "county_name": "The name of the unit's county as Census prints it (\"Kane County\"), wherever `county_fips` is set; null where it is null.",
     "member_counties": "The counties of a unit that spans several, each as its FIPS code and Census name, in code order; empty for a unit with a `county_fips`, a tribal agency and a row that is no place.",
-    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map shades such a feature by `page.by_measure.<measure>.combined`, and the tables keep the units apart.",
+    "combined": "A state file's list of map features that draw several units as one polygon (Illinois's offices that share a county); the page's map does not shade such a feature, and choosing it lists its units (`page.screen.map.shared`); the tables keep the units apart.",
     "persons_base": "Persons at the base month, summed over the units for a combined record; null if any unit has none.",
     "persons_latest": "Persons at the headline's latest month, summed over the units for a combined record; null if any unit has none.",
-    "deviation_pts": "The change less the state's change, in percentage points.",
+    "deviation_pts": "The change less the state's change, in percentage points; null where either is null.",
     "small": "True when persons at the base are under 500, the analysis design's dispersion threshold.",
     # The mechanism panels (docs/site/design.md, *Applications and closures*; site/mechanism.py).
     "mechanism": "A state file's mechanism panels, in the order the page draws them; empty for a state with none (only Louisiana, California and North Carolina have them).",
@@ -65,7 +65,7 @@ FIELDS: dict[str, str] = {
     "period": "A mechanism row's month (YYYY-MM) or, for a weekly panel, the first day of its week (YYYY-MM-DD).",
     "period_end": "The last day of a weekly row's week, where the page plots it; null for a monthly row.",
     "month_meaning": "What a mechanism panel's month is: `effective`, the month closures took effect (one after the report month); `report`, the month the source reports; `cohort`, the month the households' reports fell due by the form's rule.",
-    "drawn": "Whether a mechanism row is drawn: false for a partial month, a source defect, a month outside the comparable series, or one with no value to draw, whose values are then all null.",
+    "drawn": "Whether a mechanism row is drawn: false for a partial month, a source defect in every line of a chart or in any part of a stacked one, a month outside the comparable series, or one with no value to draw, whose values are then all null.",
     "missing_units": "The units that did not report in a partial month of a mechanism panel, so the Statewide figure lacks them.",
     "segment": "Which part of a series a month is in: `series`, `before_series_break` (never drawn) or `after_series_break` (drawn as a series of its own); the page joins nothing across a break.",
     "breaks": "The periods at which a mechanism panel's drawn series start a new series (`series_break`).",
@@ -94,16 +94,17 @@ FIELDS: dict[str, str] = {
 
 FLAGS: dict[str, tuple[str, str]] = {
     # coverage
-    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA. In California's CF 256 it also marks a county row left out as a copy of another row, on that row and the state's own row only."),
+    "partial_month": ("coverage", "Some of the source's units are absent this month, so the state's sum is of the units present and is not compared with FNA. In California's CF 256 it also marks a county row left out as a copy of another row, on that row and the state's own row only, and in the same way the dollars of a county row that misprints them (July, August and October 2024); in Louisiana's February 2026 benefit dollars it marks only the parish rows left out as misprinted."),
     "not_reported": ("coverage", "The cell has no figure, so the value is null, not zero: the file the row cites does not print one, or, where the row cites no file (raw_sha256 is null), no archived file holds the month, which the source may or may not have published."),
     "suppressed": ("coverage", "The source withheld the cell or left it blank; the value is null."),
     "before_series_break": ("coverage", "The month falls before a series break that precedes the July 2025 baseline, so it is not comparable with the baseline."),
     "after_series_break": ("coverage", "The month falls after a series break that follows the July 2025 baseline, so it belongs to a new series not comparable with the baseline."),
     # event
     "issuance_delayed": ("event", "The report counts benefits issued in the month, normally the next month's, and the federal shutdown delayed them (Ohio, October 2025), so the count is a fraction of a normal month."),
-    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025)."),
+    "unexplained_spike": ("event", "A one-month jump or dip that the source does not explain (jumps in Wisconsin, August 2026, and in 20 Tennessee counties, June 2023; dips in Kansas, June 2023, May 2025 and July 2025, and in eight New Jersey counties, July 2025)."),
     "disaster_period": ("event", "A month the panel marks as affected by a disaster (Florida, November and December 2024, after Hurricanes Helene and Milton; Georgia, October and November 2024, after Hurricane Helene); the state's count sits below FNA's in it; no cause is asserted."),
-    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null or kept with this mark."),
+    "source_defect": ("event", "The source's own figure is wrong (a repeated page, a row holding another row's figures, a figure on the wrong line, a count printed as zero that is missing, a negative or fractional count, a dollar total far above or below the months beside it), so the value is null."),
+    "doubtful_value": ("event", "The figure is kept as the source prints it and is in doubt, because other figures in the source or FNA's contradict it and the right figure is not known. The state's note says why. So far: Sumner County's households in Tennessee's February 2023; Hawaii's September 2021 households, in the Hawaii Branch; the division of Maryland's persons among its 24 jurisdictions in August and September 2023; five counties of southwest Minnesota in 18 months from July 2023 to March 2026, when cases moved between them; New Jersey's persons and adults in May 2026, in every county but Cape May; and the people and households of Cameron, East Feliciana and St. Helena Parishes, Louisiana, in every month, which are too few for the benefit dollars printed beside them. The statewide row carries it too in Hawaii, New Jersey and Tennessee. In Maryland and Minnesota the figures only move between rows, and Louisiana's total is close to FNA's, so those states' totals do not."),
     "series_break": ("event", "The first month of a new series. What the count covers changed this month, or the count stepped in a way the source does not explain; the state's note says which."),
     "component_mismatch": ("event", "A total the source prints differs from the sum of its parts; the total is kept as printed."),
     "state_funds_in_benefits": ("event", "The state's report says this month's benefit dollars include state money: $2,685,524 statewide in Maryland's November 2025, issued during the federal funding lapse. The report does not say how much of it is in each county."),
@@ -138,7 +139,7 @@ FLAGS: dict[str, tuple[str, str]] = {
 
 # Who each source counts as an adult or a child, one group per answer (decided 2026-12-03).
 # A group is (its words in the measure's dictionary entry, source_id -> the clause the page
-# prints beside the measure control when that measure is chosen). The entry in MEASURES is
+# prints under the chart when that measure is chosen). The entry in MEASURES is
 # assembled from the groups' words, so the dictionary and the clauses cannot disagree
 # silently: tests/test_site_pages.py checks that each group's words name exactly its states
 # and that the assembled entries are the wording ruled on in October 2026. A clause is 15
@@ -181,7 +182,7 @@ def _defined(frame: str, measure: str) -> str:
 
 
 def measure_clause(measure: str, source_id: str) -> str | None:
-    """The clause the page prints beside the measure control for a measure whose definition
+    """The clause the page prints under the chart for a measure whose definition
     the source leaves open or sets itself; None for a measure with no DEFINITIONS entry."""
     if measure not in DEFINITIONS:
         return None

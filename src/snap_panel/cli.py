@@ -116,6 +116,8 @@ def cmd_double_read(args: argparse.Namespace) -> int:
 
 
 def add_validate(sub: argparse._SubParsersAction) -> None:
+    from snap_panel.commands import fns, fns_county
+
     validate = sub.add_parser("validate", help="checks on the parsed data beyond FNA reconciliation").add_subparsers(dest="check", required=True)
     dr = validate.add_parser("double-read", help="an independent model read of the county-table pages of the PDFs the parsers used").add_subparsers(dest="verb", required=True)
     plan = dr.add_parser("plan", help="list every page, mark the candidates, write the manifest, print the estimate (free)")
@@ -134,6 +136,14 @@ def add_validate(sub: argparse._SubParsersAction) -> None:
     adj.add_parser("collect", help="fetch the adjudications; write adjudications.parquet and hand_check.md")
     for p in (*dr.choices.values(), *adj.choices.values()):
         p.set_defaults(func=cmd_double_read)
+    fc = validate.add_parser("fns-county", help="FNA's county file: its sums by state against FNA's state file, and rows that print one another's figures")
+    fc.add_argument("--vintage", help="fetch date YYYY-MM-DD; default latest")
+    fc.add_argument("--dollars", action="store_true", help="list the state-months whose benefit dollars differ, too")
+    fc.set_defaults(func=fns_county.check)
+    fv = validate.add_parser("fns-vintages", help="what FNA changed between two archived copies of its state file")
+    fv.add_argument("before", help="fetch date of the earlier file, YYYY-MM-DD")
+    fv.add_argument("after", help="fetch date of the later file, YYYY-MM-DD")
+    fv.set_defaults(func=fns.vintages)
     # Checks a separate package adds (the study's implementation review) register here.
     _plugins("snap_panel.validate", validate)
 

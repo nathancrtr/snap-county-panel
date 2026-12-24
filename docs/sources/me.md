@@ -2,17 +2,88 @@
 
 Checked 2026-10-15 UTC (evening of 2026-10-14 US).
 
-**Result: Maine publishes monthly SNAP counts by county, and by town within
-county.** The source is the Office for Family Independence (OFI, the SNAP
-agency within DHHS) monthly PDF "Geographic Distribution Of Programs and
-Benefits" (Report ID RE-PM001). It gives SNAP cases, individuals and issuance
-for 16 counties plus "County Unknown", a state row, and about 560 towns.
-January 2023 to September 2026 are online with no gaps, including July 2025.
-Status `confirmed`.
+**Result: Maine publishes monthly SNAP counts by county**, from December 2026 in
+one workbook, "OFI Monthly Enrollment Summary", with every month from June 2024
+(section 8). Before that the Office for Family Independence (OFI, the SNAP
+agency within DHHS) published a monthly PDF, "Geographic Distribution Of
+Programs and Benefits" (Report ID RE-PM001), by county and town, with SNAP cases,
+individuals and issuance for 16 counties plus "County Unknown", a state row, and
+about 560 towns. It ran without a gap to September 2026, its last month; sections
+1 to 7 describe it as checked in October 2026. Status `confirmed`.
 
-**Archived by hand import, 2026-12-08.** The reports are archived ahead of a
-parser, because OFI has replaced files before (§6) and the Wayback Machine
-holds 33 of the 45. maine.gov refuses the project's agent (§6), so a person
+## In brief
+
+In the panel since 2026-12-22: 45 months, January 2023 to September 2026, 16
+counties and one row that names no county, with persons, households and benefit
+dollars. January 2023 to May 2024 are read from the reports and June 2024 on from
+the workbook (decided 2026-12-23), so July 2025 and every later month are one
+count.
+
+- **The workbook restates the reports.** Both hold June 2024 to September 2026.
+  Statewide, the workbook's persons are 1.005 to 1.025 of the reports',
+  households 0.999 to 1.019 and dollars 0.9998 to 1.0016. By county, persons run
+  0.987 to 1.058. The gap in persons widens from 0.6 percent in June 2024 to about
+  2 percent through 2026. The workbook says past figures change with
+  "retroactive eligibility determinations, address corrections, overpayments,
+  underpayments, and other administrative adjustments".
+- **Households break in June 2024, and persons do not** (decided 2026-12-23). In the
+  same month the workbook has 389 fewer households than the report in Cumberland,
+  281 fewer in Androscoggin and 111 fewer in York, and 689 more in the row that names
+  no county, while the state's total differs by 45. `scripts/check_series_continuity.py`
+  puts Cumberland's fall far from its own history. Persons differ by 0.6 percent
+  statewide and at most 1.8 in a county (Sagadahoc), no county is far from its
+  history, and the ratio to FNA stays level (median 1.070 over the five months
+  before, 1.071 over the twelve from June 2024). Dollars agree.
+- **The row that names no county changes too.** The reports' County Unknown has 34 to
+  100 persons to May 2024. The workbook's Other has 677 to 1,310. Its data dictionary
+  puts "Unknown, out-of-state, non-Maine-resident, and uncoded records" outside the 16
+  counties. Both are `me:unknown`, whose persons rise from 100 to 1,262 between May and
+  June 2024. The report's own June figure was 117, so the source accounts for nearly all of it.
+- **Persons and households run above FNA in every month**: persons 1.036
+  (February 2023) to 1.084 (August 2026), median 1.070; households 1.025 to
+  1.063, median 1.049. Every month carries `fns_gap`. July 2025 is 174,572
+  against FNA's 163,108 (1.070).
+- **The workbook counts state-funded benefits, which FNA does not.** Its data
+  dictionary: "Includes all OFI members/households open on Federal, State, or
+  Transitional Snap benefits." So its rows carry `includes_state_funded`. How many
+  people are on state-funded benefits is not published, so how much of the gap this
+  explains is unknown. The reports never said what they count. Their dollars equal
+  the workbook's, which suggests that they covered the same benefits, and their
+  rows carry no such flag.
+- **The two move together.** July 2025 to September 2026, persons fall 13.0
+  percent here and 13.7 percent in FNA's figures. February 2025's fall of
+  about 4 percent is in both.
+- **Dollars run about 4 percent above FNA** (median 1.041), with spikes: July
+  2023 at 1.611 and June 2024 at 1.670 carry `fns_benefits_diverge`. January
+  2024's include replacement benefits, unevenly by county (§6).
+- **Cents are rounded** half up to the dollar, with `cents_rounded`: every
+  row in August 2023, most in September and October 2023, and a few others.
+- **FNA's county file is no check here.** Its January and July file gives
+  Maine as one statewide project, with no counties.
+
+In the reports the 17 rows sum to the printed total on all three measures, to the
+cent, in every month, and each county's cases and individuals were found in the
+"County Totals" its town pages print (765 county-months, read with another PDF
+library). In the workbook the 17 rows sum to the statewide households exactly and
+dollars to the cent or two, and to 0 to 86 more persons than the statewide figure.
+
+**What to save.** The page keeps one workbook at one address and replaces it, so
+each month's edition has to be saved while it is up. Save the Data & Reports page as
+HTML only and the workbook under its own name into `data/import/me/`, and run
+`snap-panel import me`. The page's other files are not taken: the "Summary Counts"
+workbooks count children (§4).
+
+`parse me` reads the newest workbook, refuses it if it lacks a month that an earlier
+copy holds, counts the cells that changed since the copy before, and prints how it
+differs from the reports where both hold a month. For the reports, it reads the file
+the newest archived index page that lists them links, because OFI replaced a report
+under a new name.
+
+The passage below describes the reports' import, which still works for a report that
+an archived copy of the page links.
+
+**Archived by hand import, 2026-12-08.** OFI has replaced files before (§6)
+and the Wayback Machine holds 33 of the 45. maine.gov refuses the project's agent (§6), so a person
 saves the files in a browser into `data/import/me/` and runs `snap-panel
 import me`. The files to save are the Data & Reports page, as HTML only
 under any name ending `.html`, and each month's distribution report (the
@@ -29,7 +100,7 @@ January 2023 with no archived report, and the months whose file on the
 newest archived page is not yet archived. The first import archived the
 page and its 45 reports, January 2023 to September 2026, under
 `data/raw/me/2026-12-09/`; the page listed none for October or November
-2026. Nothing parses the reports yet (`fetch/me.py` has the rules).
+2026. `fetch/me.py` has the import's rules.
 
 ## 1. Index and file discovery
 
@@ -101,9 +172,10 @@ There are two layout eras, plus variants:
   - From July 2026 issuance prints with no "$" and no thousands separator
     ("3184332").
 - **Month label:**
-  - A month line ("July 2026") is under the title in era A, February to April
-    2024, and June 2026 onward.
-  - It is **absent** from May 2024 to May 2026. July 2025, for example, has
+  - A month line ("July 2026") is under the title in era A, in February and
+    March 2024, and from June 2026 onward.
+  - It is **absent** from April 2024 to May 2026, December 2024 apart
+    (corrected 2026-12-22; this note had April 2024 printing one). July 2025, for example, has
     only "Report run on: Aug 04, 2025".
 - The "Overflow A" companion (RE-PM001A) covers other programs: Cub Care,
   State Supp, EA, AA, Medical & Buy_In, TT, TCC. It has no SNAP figures and is
@@ -128,7 +200,8 @@ There are two layout eras, plus variants:
   files checked by script), the 17 county rows sum exactly to "Final Totals"
   and to the `Maine` row on SNAP cases, individuals and issuance. For example,
   July 2025 was 101,229 / 173,157 / $29,693,798.00 and September 2026 was
-  88,650 / 148,810 / 27546882. Earlier files were not sum-checked.
+  88,650 / 148,810 / 27546882. The parser checks
+  every file, and all 45 hold (2026-12-22).
 
 ## 4. Measures
 
@@ -173,7 +246,8 @@ There are two layout eras, plus variants:
 - **Run dates:** usually the 1st to 5th of the following month. The exception
   is February 2024, whose run date is "Mar 29, 2024".
 - **Upload timing:** the files' Last-Modified dates fall between the 2nd and
-  the 13th of the following month.
+  the 13th of the following month, except those of February and March 2024,
+  which are dated 13 May 2024 and appear to be replacements (§6).
 - **Wayback** was not needed for coverage. The CDX query
   `http://web.archive.org/cdx/search/cdx?url=maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/&matchType=prefix&collapse=urlkey&output=json&filter=original:.*[Gg][Ee][Oo].*`
   returned 118 distinct URLs. Their captures date from 2020 to 2025 and
@@ -191,9 +265,11 @@ There are two layout eras, plus variants:
   agent and a browser agent were not tried that day. On 2026-12-08 maine.gov
   answered the project's agent with 403 on the Data & Reports page and on a
   report (`fetch/archive.py` `download`); the archiver's fallback request
-  with a browser agent was answered 200. No Maine file is in `data/raw/`. The Wayback Machine holds 33 of the 45 reports (January 2023 to
+  with a browser agent was answered 200. The 45 reports in
+  `data/raw/me/` were saved by hand (top of this note). The Wayback Machine holds 33 of the 45 reports (January 2023 to
   September 2025) and none of October 2025 to September 2026.
-- **The month is not printed in May 2024 to May 2026 files.** Take it from
+- **The month is not printed in the April 2024 to May 2026 files, December
+  2024 apart.** Take it from
   the index (Year cell plus month link text), and cross-check that the run
   date is in the following month.
 - **Revisions and re-uploads:**
@@ -301,7 +377,42 @@ There are two layout eras, plus variants:
 - All 45 monthly PDFs (23 MB) were downloaded to /tmp to check titles, run
   dates and totals. Nothing was written under `data/`.
 
+## 8. The enrollment workbook
+
+Checked 2026-12-23, from the page and the workbook saved by hand that day
+(`data/raw/me/2026-12-23/`).
+
+- **The page** (the same address, now headed "Data Reporting") no longer has the
+  "Geographic Distribution" table. It says: "The Office for Family Independence now
+  publishes an Enrollment Summary Dashboard with numbers of individuals, cases, and
+  other information for the MaineCare, SNAP, and TANF programs. In order to keep
+  participation numbers accurate, there is a three-month delay on data sharing (i.e.
+  January data will be available in April). For reports prior to September 2026, visit
+  the Data & Reports Archive page". The archive page was not opened.
+- **The file:** `OFI Monthly Enrollment Summary.xlsx`, 2,358,752 bytes, beside the words
+  "September 2026 posted on 12/10/2026". Its name carries no month. The file's own
+  properties say it was made on 2026-09-27 and last saved on 2026-12-17.
+- **Layout:** three dashboard sheets over three source sheets, three hidden map sheets, and a data
+  dictionary.
+  "SNAP Source" holds ten Excel tables side by side. `parse/me_workbook.py` finds the four
+  it reads by their headers, because the tables' names do not say what they hold: the one
+  named `COUNTY_AGE` has households. The county tables end in blank rows.
+- **Months:** June 2024 to September 2026. The dictionary: "Data are organized as monthly
+  snapshots beginning in June 2024."
+- **Not read:** SNAP by county and age band (0-4, 5-13, 14-17, 18-54, 55-64, 65+), employed
+  members and households by county, and statewide counts of ABAWDs, veterans and others.
+  The age bands do not always sum to a county's count: from 28 below it (Kennebec, April 2026)
+  to 8 above.
+- **Three household figures.** "TOTAL_HOUSEHOLDS" is read. "HOUSEHOLD_COUNT", in the table the
+  statewide dollars are read from, is 1 to 7 higher in 10 of the 28 months, and that table's
+  "TOTAL_MEMBERS" is 2 to 11 higher than the persons read from June to September 2026. A third
+  table's "CASE_COUNT" runs about 600 higher. None of the three is given for a county.
+- **Suppression:** none seen.
+
 ## Parser brief
+
+For the reports. Built 2026-12-22 as `parse/me.py`, whose docstring has the layouts. Town rows
+(step 6) are not read.
 
 1. **Discover.** Scrape `data-reports` and walk the "Geographic Distribution
    of Programs and Benefits" table. Take the Year cell and the month link

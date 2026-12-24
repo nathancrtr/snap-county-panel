@@ -246,6 +246,8 @@ def test_archived_names_and_the_newest_copy():
     assert month_of_archived("20230509071219_January_2023_Report.xls") == "2023-01"
     with pytest.raises(ValueError):
         month_of_archived("wayback-cdx-va.json")
+    with pytest.raises(ValueError):
+        month_of_archived("wayback-cdx-va-110412Z.json")
     old = _rec("data/raw/va/2025-09-01/20250901235257_July_2025_Participation_Report.xls", "2025-09-01", "a")
     new = _rec("data/raw/va/2026-10-29/2025-07_July_2025_Participation_Report.xls", "2026-10-29", "a")
     other = _rec("data/raw/va/2024-02-18/20240218055406_July_2023_Participation_Report.xls", "2024-02-18", "b")

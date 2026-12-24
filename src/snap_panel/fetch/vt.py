@@ -58,7 +58,7 @@ from urllib.parse import quote, unquote, urlparse
 import httpx
 
 from snap_panel.fetch.archive import USER_AGENT, FetchRecord, archive_bytes, archive_with_retries, download, read_log
-from snap_panel.fetch.wayback import PDF, Capture, RefusedBytes, cdx_url, parse_cdx
+from snap_panel.fetch.wayback import PDF, Capture, RefusedBytes, cdx_url, listing_name, parse_cdx
 from snap_panel.paths import RAW_DIR
 
 SOURCE_ID = "vt"
@@ -258,7 +258,7 @@ def fetch_wayback(client: httpx.Client, *, raw_dir: Path, fetch_date: dt.date, p
     # Wayback's CDX server answers 503 now and then (2026-12-04); the listing is retried as
     # wayback.py retries captures. DCF's own requests are not.
     listing = archive_with_retries(SOURCE_ID, cdx_url(WAYBACK_PREFIX), tries=3, wait=pause * 15, raw_dir=raw_dir, fetch_date=fetch_date,
-                                   filename=f"wayback-cdx-{SOURCE_ID}.json", client=client, headers={"User-Agent": USER_AGENT})
+                                   filename=listing_name(SOURCE_ID), client=client, headers={"User-Agent": USER_AGENT})
     captures = [c for c in parse_cdx((raw_dir.parents[1] / listing.path).read_text(encoding="utf-8")) if keep_capture(c)]
     done = {r.url for r in read_log(raw_dir / "fetch_log.jsonl") if r.source_id == SOURCE_ID and r.path}
     todo = [c for c in captures if c.url not in done]

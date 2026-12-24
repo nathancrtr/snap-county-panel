@@ -69,6 +69,14 @@ decided 2026-12-04). The island rows (Maui, Molokai,
 Lanai) are checked to sum to the Maui Branch and are not units. The STATE row is `hi:state`
 (`state_total`); the four branches sum to it in every month and measure.
 
+The Hawaii Branch's households for September 2021 (decided 2026-12-22). The SFY 2022 summary
+prints 362 TANF households for the branch, between 662 in August and 630 in October, beside
+1,972 TANF persons, between 2,062 and 1,912. Reading 632 for 362 would add 270 households and
+make the state's 108,417 equal FNA's 108,687. That is the one month households are 0.2 percent
+apart and persons are not. The branch's total (26,422) and the state's carry `doubtful_value`
+and are kept as printed, because no file prints the other figure (`parse/hi.py`
+`DOUBTFUL_TOTALS`, which stops the parse if the summary prints another).
+
 Households before April 2023 (decided 2026-12-04). From May 2020 to March 2023 the
 summaries count households on another basis, and no file says why. The GA and SSI
 categories, about 4,300 and 13,200 households in April 2020, fall to 1,275 and 528 in May

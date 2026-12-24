@@ -15,11 +15,13 @@ from datetime import date
 import polars as pl
 import pytest
 
+from test_fna_county import SCHEMA as FNA_COUNTY_SCHEMA
+
 from snap_panel.crosswalk.states import STATE_FIPS
 from snap_panel.panel import SCHEMA as PANEL_SCHEMA
-from snap_panel.paths import PANEL_DIR
-from snap_panel.site import commands, data
-from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_search, build_site, build_state, dumps, no_page
+from snap_panel.paths import PANEL_DIR, REPO_ROOT
+from snap_panel.site import commands, data, fna_county
+from snap_panel.site.data import NO_PAGE, Inputs, SiteDataError, build_dictionary, build_national, build_site, build_state, dumps, no_page
 from snap_panel.site.data import github_repository, linked_archive_paths, links_block
 from snap_panel.site.dictionary import FLAGS
 from snap_panel.validate.reconcile import reconcile
@@ -88,7 +90,7 @@ XD = {
                        "2025-10": (None, ("not_reported",))}),
 }
 XD_MEMBERS = {"xd:pair": ("05003", "05005")}
-NOTES = {s: {"checked": date(2026, 10, 23), "source": f"{s} source sentence", "ratio": f"{s} ratio sentence", "ratio_leads": True, "series": None} for s in ("xa", "xb", "xc", "xd")}
+NOTES = {s: {"checked": date(2026, 10, 23), "source": f"3 counties, from the {s} report", "ratio": f"{s} ratio sentence", "ratio_leads": True, "series": None} for s in ("xa", "xb", "xc", "xd")}
 # What the restructured pages need of the notes (site/pages.py; tests/test_site_pages.py): words
 # for xa's row that is no place, and the sentence for xc's break.
 NOTES["xa"]["not_places"] = {"xa:900": "not a county; cases with no county"}
@@ -284,7 +286,7 @@ def test_unit_files_carry_the_page_measures_only():
 
 def test_a_unit_with_no_page_measure_has_no_page():
     # A unit the source lists under applications alone (Florida's code 99) is in the Parquet and
-    # nowhere on the page: no record in the state file, no unit file, no search entry, and it is
+    # nowhere on the page: no record in the state file, no unit file, and it is
     # not listed with the units off the map, so the geo sidecar must not list it either.
     apps = pl.DataFrame([{"state_fips": "01", "county_fips": None, "source_unit_id": "xa:99", "month": "2025-07", "measure": "applications",
                           "value": 3, "source_id": "xa", "vintage": "2026-10-01", "raw_sha256": "sha-xa-2025-07", "flags": []}], schema=PANEL_SCHEMA)
@@ -294,8 +296,6 @@ def test_a_unit_with_no_page_measure_has_no_page():
     doc, units = build_state(inp, "xa", national)
     assert {u["source_unit_id"] for u in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
     assert "99" not in units and {u["source_unit_id"] for u in doc["off_map"]} == {"xa:900"}
-    search = build_search(national, [doc], inp.built_from)
-    assert not [e for e in search["entries"] if e.get("source_unit_id") == "xa:99"]
 
 
 def test_a_series_with_no_july_2025_has_its_own_base_and_no_headline_change():
@@ -379,7 +379,7 @@ def test_notes_describe_the_series_not_the_headline():
     for st, n in notes.items():
         texts += [(st, key, n.get(key)) for key in ("source", "ratio", "series")]
         texts += [(st, f"panels.{pid}", t) for pid, ts in (n.get("panels") or {}).items() for t in ts]
-        # The restructured pages' fields (docs/site/design.md, *Decisions (2026-12-03)*) keep the rule.
+        # The restructured pages' fields (docs/site/design.md, *What the pages say*) keep the rule.
         texts += [(st, key, n.get(key)) for key in ("source_words", "ratio_words", "series_words", "break")]
         texts += [(st, f"short.{m}", e["text"]) for m, e in (n.get("short") or {}).items()]
         texts += [(st, f"panel_short.{pid}", e["text"]) for pid, e in (n.get("panel_short") or {}).items()]
@@ -466,7 +466,7 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert georgia["fna_difference"] == wyoming["fna_difference"] == {
         "pct": None, "month": None, "difference": None, "text": "FNA's count", "phrase": None, "reason": "FNA's count", "first_release": False,
         "month_label": None}
-    assert georgia["value"] == georgia["fna"]["value"] and georgia["month_label"].endswith("(FNA)")
+    assert georgia["value"] == georgia["fna"]["value"] and georgia["month"] == georgia["fna"]["month"]
     assert wyoming["county_data"] == "state total only"
     # The report form lists Georgia's counties, which the download holds, and its months, and says
     # why there is no page; Wyoming's row has none of that, and the form says FNA's count is all.
@@ -477,25 +477,56 @@ def test_the_home_row_of_a_state_with_no_page_is_fnas_count_and_says_what_the_do
     assert sum(1 for r in rows.values() if r["whose"] == "state") == 4
 
 
-def test_the_coverage_line_counts_the_states_in_the_download_and_says_how_many_have_a_page():
+def test_the_home_table_has_a_state_in_the_download_with_its_own_count_and_no_link():
     # The download holds five states' counties and the page four. FNA's July 2025 persons: xa (01)
     # 1,500, xb (02) 2,000, xc (04) 1,000, xd (05) 1,000 and Georgia (13) 1,000, of 52,500 in all
     # (01, 02, 04 and 48 states at 1,000). The five hold 6,500, 12.4 percent; the four with a page
-    # 5,500, 10.5 percent. Places: 2 + 1 + 1 + 2 on the page and Georgia's 2 counties, 8.
+    # 5,500, 10.5 percent. Places with a page: 2 + 1 + 1 + 2.
     inp = _inputs()
     ga = pl.concat([_households_only("ga", "13", "13001"), _households_only("ga", "13", "13003")])
     inp = Inputs(**{**inp.__dict__, "panel": pl.concat([inp.panel, ga]), "no_page": {"ga": NO_PAGE["ga"]}})
     home = build_site(inp, sorted(inp.state_fips))["national.json"]["home"]
-    assert home["facts"][0] == {"value": "5", "text": "states with county data, 4 of them with a page here"}
-    assert home["facts"][1] == {"value": "8", "text": "counties and local offices"}
-    assert home["facts"][-1]["value"] == "12 percent"
-    assert home["coverage_line"].startswith("5 states with county data, 4 of them with a page here. 8 counties and local offices. ")
-    assert home["coverage_line"].endswith(" 12 percent of the country's SNAP participants live in those states (FNA, July 2025).")
-    assert "in every state and, for 4 of the 5 states with county data, in each county or local office." in home["opening"]
-    # Without Georgia the line is the page's four, with no clause about pages.
+    assert "in July 2025, 12 percent were in the 5 states in this table" in home["national"]["text"]
+    assert "6 counties, regions, and local offices in 4 states" in home["opening"]
+    georgia = next(r for r in home["table"]["rows"] if r["name"] == "Georgia")
+    last = ga.filter(pl.col("month") == "2025-08")["value"].sum()
+    assert (georgia["source_id"], georgia["county_data"], georgia["noun"], georgia["month"], georgia["value"]) == (
+        None, "2 counties, households only", "households", "2025-08", last)
+    assert georgia["coverage"] == [{"from": "2025-07", "to": "2025-08", "whole": True}]
+    assert "Georgia" not in {r["name"] for r in home["rest"]["rows"]}
+    assert [k["kind"] for k in home["map"]["key"]] == ["counts", "download", "none"]
+    # Without Georgia the table is the page's four.
     plain = build_site(_inputs(), sorted(_inputs().state_fips))["national.json"]["home"]
-    assert plain["facts"][0] == {"value": "4", "text": "states with county data"} and plain["facts"][-1]["value"] == "10 percent"
-    assert "for 4 states, in each county" in plain["opening"]
+    assert "10 percent were in the 4 states in this table" in plain["national"]["text"] and len(plain["table"]["rows"]) == 4
+
+
+def test_the_picture_of_a_report_stops_the_build_when_the_panel_no_longer_says_what_it_shows():
+    inp = _inputs()
+    row = inp.panel.filter((pl.col("source_id") == "xa") & (pl.col("measure") == "persons") & pl.col("value").is_not_null()
+                           & ~pl.col("flags").list.contains("state_total"))
+    month, sha = row["month"].max(), row.filter(pl.col("month") == row["month"].max())["raw_sha256"][0]
+    here = row.filter((pl.col("month") == month) & (pl.col("raw_sha256") == sha))
+    ex = {"source_id": "xa", "state": "Alabama", "report": "one-page report", "place": "One County", "source_unit_id": here["source_unit_id"][0],
+          "month": month, "value": here["value"][0], "state_total": here["value"].sum(), "path": "data/raw/xa/2026-10-02/a.pdf", "sha256": sha,
+          "image": "/a.png", "width": 10, "height": 5, "marks": []}
+    home = lambda **over: build_site(Inputs(**{**inp.__dict__, "source_example": {**ex, **over}}), ["xa"])["national.json"]["home"]  # noqa: E731
+    shown = home()["source_example"]
+    assert "saved on October 2, 2026" in shown["steps"][0]["text"] and shown["path"] == ex["path"]
+    assert build_site(inp, ["xa"])["national.json"]["home"]["source_example"] is None
+    for over in ({"value": ex["value"] + 1}, {"state_total": ex["state_total"] + 1}, {"sha256": "0" * 64}):
+        with pytest.raises(SiteDataError, match="source-example.json"):
+            home(**over)
+
+
+@pytest.mark.skipif(not (REPO_ROOT / "data" / "raw" / "sc").exists(), reason="needs the archive")
+def test_the_picture_is_the_archived_reports_own_page():
+    # Read by eye from the report: Charleston 22,726 persons, State Total 464,890, October 2026.
+    ex = json.loads((REPO_ROOT / "docs" / "site" / "source-example.json").read_text())
+    assert (ex["place"], ex["value"], ex["state_total"], ex["month"]) == ("Charleston County", 22726, 464890, "2026-10")
+    assert hashlib.sha256((REPO_ROOT / ex["path"]).read_bytes()).hexdigest() == ex["sha256"]
+    png = (REPO_ROOT / "site" / ex["image"].lstrip("/")).read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (ex["width"], ex["height"])
+    assert [m["kind"] for m in ex["marks"]] == ["place", "place", "total"]
 
 
 @pytest.mark.skipif(not (PANEL_DIR / "reconciliation_ga.parquet").exists(), reason="the panel on file has no Georgia")
@@ -747,6 +778,27 @@ def test_a_combined_feature_is_one_figure_from_the_sums_of_its_units():
     assert {r["source_unit_id"] for r in doc["units"]} == {"xa:001", "xa:003", "xa:900"}
 
 
+def test_where_another_units_event_takes_the_states_change_a_unit_and_a_combined_feature_keep_their_own():
+    # July 2025 is a one-month event on xa:900 alone, so the state has no change from it. xa:001 and
+    # xa:003 keep theirs (800 / 1000 and 200 / 400), and so does the feature that joins them, with no
+    # distance from the state's. A unit with a reason of its own, a base of zero, says that reason.
+    xa = {**XA, "xa:900": (XA["xa:900"][0], {**XA["xa:900"][1], "2025-07": (100, ("unexplained_spike",))})}
+    inp = _inputs(xa=xa, combined={"xa": [_feature(["xa:001", "xa:003"], "One and Three", ["01001", "01003"])]})
+    doc, _ = build_state(inp, "xa", build_national(inp))
+    event = "July 2025 has a one-month jump or dip the source does not explain"
+    assert (doc["headline"]["state_change_pct"], doc["headline"]["state_change_reason"]) == (None, event)
+    u = {r["source_unit_id"]: (r["change_pct"], r["change_reason"], r["deviation_pts"]) for r in doc["units"]}
+    assert u == {"xa:001": (pytest.approx(-20.0), None, None), "xa:003": (pytest.approx(-50.0), None, None), "xa:900": (None, event, None)}
+    (c,) = doc["combined"]
+    assert (c["change_pct"], c["change_reason"], c["deviation_pts"]) == (pytest.approx(-28.571429, abs=1e-6), None, None)
+    xa["xa:003"] = ("01003", {**XA["xa:003"][1], "2025-07": 0})
+    inp = _inputs(xa=xa)
+    doc, units = build_state(inp, "xa", build_national(inp))
+    (three,) = [r for r in doc["units"] if r["source_unit_id"] == "xa:003"]
+    latest = {r["month"]: r for r in units["003"]["paths"]["persons"]}[doc["headline"]["latest_month"]]
+    assert three["change_pct"] is None and three["change_reason"] == latest["change_reason"] and "zero" in three["change_reason"]
+
+
 def test_a_combined_feature_under_500_is_small_and_one_with_no_base_is_null():
     xa = {**XA, "xa:003": ("01003", {**XA["xa:003"][1], "2025-07": (None, ("not_reported",)), "2025-06": 50})}
     inp = _inputs(xa=xa, combined={"xa": [_feature(["xa:001", "xa:003"], "One and Three", ["01001", "01003"])]})
@@ -787,23 +839,6 @@ def test_the_dictionary_glosses_the_new_fields():
     assert all(g.endswith(".") and g for g in d.values())
 
 
-def test_the_search_index_names_every_jurisdiction_and_unit():
-    inp = _inputs()
-    files = build_site(inp, ["xa", "xb", "xc", "xd"])
-    entries = files["search.json"]["entries"]
-    states = [e for e in entries if e["kind"] == "state"]
-    assert len(states) == 51
-    by_name = {e["name"]: e for e in states}
-    assert by_name["Alabama"]["source_id"] == "xa" and by_name["Texas"]["source_id"] is None
-    units = {e["source_unit_id"]: e for e in entries if e["kind"] == "unit"}
-    assert set(units) == {"xa:001", "xa:003", "xa:900", "xb:013", "xc:001", "xd:001", "xd:pair"}  # no xa:state
-    assert units["xa:001"] == {"kind": "unit", "name": "One County", "source_unit_id": "xa:001", "state": "Alabama", "counties": ["Alpha County"]}
-    assert units["xd:pair"]["counties"] == ["Zeta County", "Eta County"]  # a unit of member counties, by their names
-    assert units["xa:900"]["counties"] == []  # not a place
-    # A partial build writes no index, so a stale one is never half a list.
-    assert "search.json" not in build_site(inp, ["xa"])
-
-
 GENERAL = [{"id": "fna-revisions", "title": "FNA revises", "text": "Its newest months carry `fns_preliminary`."}]
 
 
@@ -814,7 +849,7 @@ def test_a_sentence_the_notes_replace_with_new_words_is_in_no_file():
     notes = {**NOTES, "xa": {**NOTES["xa"], "series": "xa series sentence", "source_words": "xa source in new words.",
                              "ratio_words": "xa ratio in new words", "series_words": "xa series in new words"}}
     files = json.dumps(build_site(_inputs(notes=notes), ["xa", "xb", "xc", "xd"]))
-    for old in ("xa source sentence", "xa ratio sentence", "xa series sentence"):
+    for old in ("3 counties, from the xa report", "xa ratio sentence", "xa series sentence"):
         assert old not in files, old
     for new in ("xa source in new words.", "xa ratio in new words", "xa series in new words"):
         assert new in files, new
@@ -1086,7 +1121,7 @@ def test_a_full_build_writes_the_front_page_and_a_template_without_its_markers_w
     assert units > 2000 and units == len(list((html / "unit").rglob("index.html")))
     assert len(pages) == 2 + len(paged) + len(notes["states"]) + units + sum(1 for s in paged if s.get("flows"))
     unit = next((html / "unit").rglob("index.html")).read_text(encoding="utf-8")
-    assert "<h2>Month by month</h2>" in unit and re.search(r'<link rel="canonical" href="https://[^"/]+/unit/[a-z]{2}/[a-z0-9_-]+/">', unit)
+    assert "<h2>Every month, with its source</h2>" in unit and re.search(r'<link rel="canonical" href="https://[^"/]+/unit/[a-z]{2}/[a-z0-9_-]+/">', unit)
     assert all("<!-- static:" not in p.read_text(encoding="utf-8") for p in pages)
     assert "<!-- static:" not in (html / "404.html").read_text(encoding="utf-8")
     assert (html / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == len(pages)
@@ -1108,9 +1143,9 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(real_build, tmp_
     monkeypatch.setattr(commands, "SITE_DIR", one)
     assert commands.cmd_data(argparse.Namespace(state=["sc"])) == 0
     a, b = _files(full), _files(one)
-    assert "search.json" in a and "search.json" not in b
+    assert "finder/index.json" in a and "finder/index.json" not in b
     assert "known-issues.json" in a and "known-issues.json" not in b
-    assert {"search.json", "known-issues.json"} <= set(json.loads(a["manifest.json"])["files"])
+    assert {"finder/index.json", "known-issues.json"} <= set(json.loads(a["manifest.json"])["files"])
     sc = {k for k in b if k.startswith(("states/sc.json", "units/sc/"))}
     assert len(sc) == 47  # the state file and its 46 counties
     for k in sc | {"national.json", "dictionary.json"}:
@@ -1122,6 +1157,9 @@ def test_one_state_rebuilt_matches_the_full_build_byte_for_byte(real_build, tmp_
     assert hashlib.sha256(panel_bytes).hexdigest() == manifest_doc["built_from"]["panel_sha256"]
     assert manifest_doc["downloads"]["panel.parquet"] == {"bytes": len(panel_bytes), "sha256": manifest_doc["built_from"]["panel_sha256"]}
     assert (full / "fetch_log.jsonl").read_bytes() == (commands.RAW_DIR / "fetch_log.jsonl").read_bytes()
+    zipped = (full / "panel-csv.zip").read_bytes()
+    assert manifest_doc["downloads"]["panel-csv.zip"] == {"bytes": len(zipped), "sha256": hashlib.sha256(zipped).hexdigest()}
+    assert not (one / "panel-csv.zip").exists()
     assert not (one / "panel.parquet").exists() and not (one / "fetch_log.jsonl").exists()
     # The links name the archive at the commit checked out under data/raw, which holds every
     # file the JSON links, and this repository at its HEAD, where the checkout is that commit
@@ -1218,7 +1256,7 @@ def test_known_issues_on_the_real_panel(real_site):
     assert october["persons"] is None and october["flags"] == ["source_defect"] and not october["usable"]
     assert next(p for p in site["national.json"]["path"] if p["month"] == "2025-10")["persons"] is None
     by = {s["source_id"]: s for s in ki["states"]}
-    assert len(by) == 33 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
+    assert len(by) == 34 and [s["name"] for s in ki["states"]] == sorted(s["name"] for s in ki["states"])
     assert "issuance_month" in by["oh"]["series_flags"] and "includes_state_funded" in by["mn"]["series_flags"]
     assert by["il"]["segment"]["breaks"] == [{"month": "2025-07", "segment": "series"}]
     for st in ("tx", "la"):
@@ -1258,7 +1296,7 @@ def test_a_source_line_counts_what_the_state_file_holds(real_site):
         unnamed = [u["name"] for u in doc["off_map"] if u["name"].lower() not in n["source"].lower()]
         assert not unnamed, (st, n["source"], unnamed)
         checked += 1
-    assert checked == 33  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-04), Connecticut the 30th (2026-12-04), Kansas the 31st with a page (2026-12-04), Hawaii the 32nd with a page (2026-12-04), Vermont the 33rd with a page (2026-12-04)
+    assert checked == 34  # the panel states, Montana the 23rd (2026-10-24), Virginia the 24th (2026-10-29), Maryland the 25th and Alabama the 26th (2026-12-02), Iowa the 27th (2026-12-04), Massachusetts the 28th (2026-12-04), Utah the 29th (2026-12-04), Connecticut the 30th (2026-12-04), Kansas the 31st with a page (2026-12-04), Hawaii the 32nd with a page (2026-12-04), Vermont the 33rd with a page (2026-12-04), Maine the 34th with a page (2026-12-22)
 
 
 def test_the_reconciliation_fns_value_must_be_the_panels():
@@ -1361,7 +1399,9 @@ def _link_build(tmp_path, monkeypatch, not_held=(), **facts):
     (raw / "fetch_log.jsonl").write_bytes(b"log")
     inp = _inputs()
     inp = Inputs(**{**inp.__dict__, "built_from": {"panel_sha256": "test", "fns_data_as_of": "2026-11-13"},
-                    "archive_paths": {**inp.archive_paths, "sha-xa-2025-08": ["data/raw/xa/2026-09-15/report.pdf"]}})
+                    "archive_paths": {**inp.archive_paths, "sha-xa-2025-08": ["data/raw/xa/2026-09-15/report.pdf"]},
+                    "fna_county": inp.fna_county if inp.fna_county is not None else pl.DataFrame(schema=FNA_COUNTY_SCHEMA)})
+    monkeypatch.setattr(fna_county, "UNIT_ROWS", {})
     linked = linked_archive_paths(build_site(inp, sorted(inp.state_fips)))
     assert len(linked) > 1 and set(not_held) < linked
     clean = {"archive_commit": ARCHIVE_SHA, "archive_repository": "https://github.com/nathancrtr/snap-county-panel-sources.git",

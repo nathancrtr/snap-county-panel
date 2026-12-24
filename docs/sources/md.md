@@ -40,6 +40,18 @@ cent, except participants in September 2023, where the SFY 2024 report prints 68
 rows that sum to 681,830. That total is kept as printed with `component_mismatch`, and the
 parser stops if the cell ever prints anything else.
 
+**August and September 2023** (decided 2026-12-22). Baltimore City's participants go from
+147,824 in July 2023 to 144,718 and 137,265, and back to 152,293 in October, while its cases
+hold at 89,698, 90,775, 90,464 and 92,363 and its participants under 18 and over 60 hold
+steady. Against the mean of July and October, the city is 3.6 and 8.5 percent low in the two
+months. Most of the counties are high, among them Talbot by 6.3 and 7.3 percent, Frederick
+by 3.2 and 5.5 and Saint Mary's by 2.2 and 3.4. The report seems to count some of the city's participants in other
+jurisdictions, and nothing in it says how many or where. Persons carry `doubtful_value` in all
+24 jurisdictions in both months and are kept as printed. State Totals does not carry it: moving
+people between jurisdictions leaves the total as it is. August 2023 is also one of the three
+`fns_gap` months above, and no link between the two is shown. The parser names Baltimore City's
+two figures and stops if an edition prints others.
+
 The series starts in January 2023. July to December 2022 are in the SFY 2023 report and are
 read and checked but not emitted; the folder also holds older year-named files, which are
 not read.
