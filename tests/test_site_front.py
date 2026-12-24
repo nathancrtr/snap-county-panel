@@ -383,6 +383,14 @@ def _head(page):
     return page.split("</head>", 1)[0]
 
 
+def test_a_states_notes_quote_its_disclaimer_under_the_sentence_that_introduces_it():
+    n = {**OH_NOTES, "parts": [*OH_NOTES["parts"], {"key": "disclaimer", "heading": "The state's disclaimer"}],
+         "disclaimer": {"says": "The state asks for this.", "text": "NO WARRANTY & no other."}}
+    page = front.notes_state_main(NOTES, n)
+    assert "<h2>The state&#x27;s disclaimer</h2><p>The state asks for this.</p><blockquote>NO WARRANTY &amp; no other.</blockquote>" in page
+    assert "<blockquote>" not in front.notes_state_main(NOTES, OH_NOTES)
+
+
 def test_a_states_page_prints_its_count_every_place_every_month_and_how_it_was_checked():
     page = front.state_page(TEMPLATE, STATE, MANIFEST_ARCHIVE, CFF)
     assert not any(m in page for m in front.MARKERS)

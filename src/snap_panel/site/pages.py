@@ -3112,6 +3112,11 @@ def build_notes_state(doc: dict, notes: dict, fetches: list[dict], checked: str,
         "checked": f"The hand-written notes on this page were last checked on {date_name(checked)}.",
         "links": {"state": f"{name}'s page", "flows": doc["flows"]["title"] if doc.get("flows") else None},
     }
+    disclaimer = notes.get("disclaimer")
+    if disclaimer is not None:
+        if not isinstance(disclaimer, dict) or set(disclaimer) != {"says", "text"} or not all(isinstance(v, str) and v.strip() for v in disclaimer.values()):
+            raise PageError(f"[{st}] state-notes.yaml disclaimer needs says, the sentence that introduces it, and text, the state's words")
+        section["disclaimer"] = dict(disclaimer)
     section["parts"] = section_parts(section)
     return section
 
@@ -3156,6 +3161,7 @@ SECTION_PARTS = (
     ("latest", "The latest months"),
     ("fetched", "When the files were fetched"),
     ("months", "Month by month"),
+    ("disclaimer", "The state's disclaimer"),
 )
 
 
@@ -3171,6 +3177,7 @@ def section_parts(section: dict) -> list[dict]:
         "latest": bool(section["latest"]),
         "fetched": True,
         "months": bool(section["comparison"]),
+        "disclaimer": bool(section.get("disclaimer")),
     }
     return [{"key": k, "heading": heading if k != "flows" else section["links"]["flows"]} for k, heading in SECTION_PARTS if has[k]]
 

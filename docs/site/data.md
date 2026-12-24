@@ -51,7 +51,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   file it was read from and that file's hash; `paths`, its change beside the state's and the country's; and
   its own `page` block. The code is the id after the colon, so `il:053` is `units/il/053.json`.
 - **`notes.json`** (*full build*): the notes pages. The general notes, the glossary, the index, and a section
-  for each state whose `parts` give the order they are printed in.
+  for each state whose `parts` give the order they are printed in. A section's `disclaimer`, where the state
+  asks for one (Missouri only), is the sentence that introduces it (`says`) and the state's words (`text`).
 - **`finder/`** (*full build*): `index.json` has every name the finder knows and what the
   home page's map says over each state, with the page a click opens (`map`), and `<state FIPS>.json` the
   answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in

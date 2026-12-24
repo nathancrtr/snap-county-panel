@@ -1,16 +1,49 @@
 # Missouri (mo) — source verification
 
-Checked 2026-10-13.
+Checked 2026-10-13; the dashboard, 2026-12-23 and 24.
 
 ## In brief
 
-Missouri (41 monthly reports, 2023-01 to 2026-05; dss.mo.gov to February 2026, the DSS
-Records Request Center since) matches FNA persons and households exactly in 39 months; May
-and June 2024 are transposed on the FNA side (ratios 0.991 and 1.009), inside the tolerance,
-so no month carries `fns_gap`. July 2025: 662,806 persons and 326,153 households, equal to
-FNA. Benefits run 0.988 to 1.015 of FNA except four FNA-side dips (May 2024 1.188). The 116
-units, `mo:not_available` among them, sum exactly to STATEWIDE (`mo:state`) on counts in
-every month.
+Missouri has 47 months, 2023-01 to 2026-11, from two sources. The monthly PDF report carries
+January 2023 to May 2026 (dss.mo.gov to February 2026, the DSS Records Request Center after),
+and DSS's Tableau dashboard, which has the same tables, carries June 2026 on. Of the 45 months
+FNA has, persons equal FNA's in 43 and households in 40. May and June 2024 are transposed on
+the FNA side (ratios 0.991 and 1.009), inside the tolerance, so no month carries `fns_gap`, and
+in June, July, and August 2026 the dashboard prints one household fewer than FNA. July 2025:
+662,806 persons and 326,153 households, equal to FNA. Benefits run 0.987 to 1.015 of FNA except
+four FNA-side dips (May 2024 1.188). The 116 units, `mo:not_available` among them, sum exactly
+to STATEWIDE (`mo:state`) on counts in every month.
+
+**Where the two sources overlap, the report is the panel's.** Over the 17 months both hold for
+participation (January 2025 to May 2026), 13,917 of 13,923 figures are equal. The six are three
+corrections of one, each in a county and in the state's total: Phelps's persons in April 2025
+(4,755 on the dashboard, 4,754 in the report) and Jackson's households in April and May 2026.
+FNA's totals equal the report's in all three. Applications received and expedited are equal in
+every county compared. Applications approved, rejected and processed equal the report's
+statewide from November 2024 on, and differ by a few in about a third of the county figures
+(section 8). `parse mo` compares every shared month and stops at any other difference.
+
+**Applications expedited break in November 2024.** The state prints 14,405 in October 2024 and
+9,114 in November, and the count stays down. As a share of the applications received in the same
+month, statewide, it is 22.3 to 29.4 percent from January 2023 to October 2024 and 15.3 to 26.8
+percent from November 2024 to November 2026 (the 26.8 is July 2026; the next highest is 23.6). Two
+comparisons show how widely it falls:
+
+- *The count, October against November 2024.* It is lower in 106 of the 115 counties (St. Louis city
+  among them), equal in one and higher in eight. The row for no county is lower too, so 107 of 116 units.
+- *The share of applications received, November 2023 to October 2024 against November 2024 to October
+  2025, each unit's twelve months added together.* It is lower in 114 of the 115 counties and in the
+  row for no county, 115 of 116 units; Worth County is the exception. The median unit's share in the
+  second year is 0.70 of its share in the first. Applications received fall 5 percent statewide.
+
+No report remarks on it, the tables' headings, notes and
+glossary are the same on both sides, and later reports repeat both figures. The dashboard's
+expedited column is blank in every county from January to October 2024 and starts in November
+2024, the month of the fall. A sudden and statewide step at the month DSS's own
+later series begins fits a change in how the applications are counted, or in which system counts them, better
+than a change in need. DSS has published nothing that says so and has not been asked. The
+measure's November 2024 rows carry `series_break` and its earlier rows `before_series_break`
+(`panel.MEASURE_BREAKS`); no other measure does (decided 2026-12-24).
 
 **Jefferson County, June 2025 on.** The county prints 16,472 persons in May 2025, then 17,805,
 22,832, 34,766 and 42,863 in September, 32,788 in October and 25,697 in November, and 24,600 in
@@ -25,11 +58,26 @@ report's throughout, so the comparison with FNA cannot show it. The rows are kep
 with no flag, and a change measured across these months in Jefferson is not a change in the
 county's participation alone (checked 2026-12-22).
 
+The dashboard's months continue the decline without returning to the old level: 23,955 persons
+in June 2026, 24,085 in July, 24,039 in August, 24,169 in September, 23,518 in October and
+22,310 in November, 35 percent above May 2025. The county held 2.5 percent of the state's
+recipients before the rise, 6.4 percent in September 2025, and 3.8 to 3.9 percent in every month
+since June 2026.
+
+Its applications moved first. Table 8 prints 1,037 applications received in Jefferson in May
+2025 and 4,939 in June, 7,949 in July, 5,654 in August, 5,232 in September, 1,405 in October,
+4,736 in November and 1,555 in December, against 1,037 to 1,594 in every month from January 2023
+to May 2025. The other 115 units together received 45,843 in May, 42,571 in June, and 28,139 in
+November, a month in which they had received 47,218 a year earlier. The dashboard also places
+fewer processed applications in Jefferson than the reports did, by 29 to 80 in each month from
+June to September 2025, and more in other counties. Both fit applications from elsewhere being
+recorded under Jefferson; neither proves it (checked 2026-12-24).
+
 ## 1. Index and file discovery
 
 - The report is the "Family Support Division / MO HealthNet Division Monthly Management Report" (PDF title " Monthly Management Report"), published by DSS. It now lives in two places, neither of them the old Research and Evaluation index.
 - https://dss.mo.gov/re/ redirects to https://dss.mo.gov/reports ("DSS Reports"), which carries the notice: "Monthly Management Reports for the Children's Division and Family Support/MO HealthNet Division have moved. You can now find these records on the DSS Records Request Center under the "Trending Topics" section." The old index https://dss.mo.gov/re/fsd_mhdmr answers 403 with a body that still lists four reports (November 2025 to February 2026). The inventory URL https://dss.mo.gov/re/pdf/fsd_mhdmr/0226-family-support-mohealthnet-report.pdf, and with it the whole `/re/pdf/fsd_mhdmr/` pattern, is 404.
-- **DSS Records Request Center (current home, new months land here).** https://dssmo.govqa.us/WEBAPP/_rs/BusinessDirectory.aspx (GovQA; redirects to a session URL `_rs/(S(<id>))/...`). "Trending Topics", category "Public Records (37)". Each record is `BusinessDisplay.aspx?did=<n>` with one link `DownloadFile.aspx?sSessionID=&aid=<a>&fid=<f>`, which 302s to an Azure Government blob with a signed URL (`1dssmo.blob.core.usgovcloudapi.net/dssmo/<uuid>.pdf?...&se=<expiry>&...`, expiry three days out). Family Support records found by walking did=1 to 50 (51, 55, 60, 70, 100 empty):
+- **DSS Records Request Center (March to May 2026).** https://dssmo.govqa.us/WEBAPP/_rs/BusinessDirectory.aspx (GovQA; redirects to a session URL `_rs/(S(<id>))/...`). "Trending Topics", category "Public Records (37)". Each record is `BusinessDisplay.aspx?did=<n>` with one link `DownloadFile.aspx?sSessionID=&aid=<a>&fid=<f>`, which 302s to an Azure Government blob with a signed URL (`1dssmo.blob.core.usgovcloudapi.net/dssmo/<uuid>.pdf?...&se=<expiry>&...`, expiry three days out). Family Support records found by walking did=1 to 50 (51, 55, 60, 70, 100 empty):
 
   | did | title | file name (Content-Disposition) | bytes | Last-Modified |
   | --- | --- | --- | --- | --- |
@@ -48,7 +96,7 @@ county's participation alone (checked 2026-12-22).
   (aid/fid: 2021 23338/201615, 2022 23339/201616, 2023 23340/229459, 2024 23341/201618, 2025 23343/201623, Jan 2026 23344/201624, Feb 2026 23345/201625, Mar 2026 23346/201797, Apr 2026 25207/220222, May 2026 25208/220225.) The Children's Division series on the same directory runs to "CD MMR August 2026" (did 41); the FSD series stops at May 2026.
 - **dss.mo.gov media pages (January 2023 to February 2026, one file per month).** The Drupal sitemap (https://dss.mo.gov/sitemap.xml, four pages, 7,203 URLs) lists `https://dss.mo.gov/family-support-division-mo-healthnet-management-report-<month>-<yyyy>` back to 2010; the same page also answers at `/media/pdf/<slug>`. Each page embeds a PDF viewer whose `file=` parameter is the real file, `https://dss.mo.gov/sites/mydss/files/media/pdf/<upload yyyy>/<upload mm>/<name>.pdf`. The file name has two forms, `fsd-mohealthnet-report-MMYY.pdf` (February to December 2023) and `MMYY-family-support-mohealthnet-report.pdf` (January 2023, 2024 onward), and the directory is the upload month, not the report month (2023 and most 2024 files under `2026/02/`, January and February 2024 and 2025 under `2025/09/`, March to December 2025 under `2026/01/`, January 2026 under `2026/02/`, February 2026 under `2026/03/`). Examples: July 2025 https://dss.mo.gov/sites/mydss/files/media/pdf/2026/01/0725-family-support-mohealthnet-report.pdf ; February 2026 https://dss.mo.gov/sites/mydss/files/media/pdf/2026/03/0226-family-support-mohealthnet-report.pdf .
 - Two irregular months: September 2023 has no page in the sitemap and its slug 404s, but the file https://dss.mo.gov/sites/mydss/files/media/pdf/2026/02/fsd-mohealthnet-report-0923.pdf answers 200 (3,841,614 bytes). March 2024 has no `march-2024` page; its file `2026/02/0324-family-support-mohealthnet-report.pdf` is served from the page slugged `...-january-2024-0`.
-- **Tableau.** https://dss.mo.gov/press/fsd-monthlypublishedreports ("FSD/MHD Monthly Published Reports", linked from https://dss.mo.gov/press/public-data) embeds https://dataviz.mo.gov/t/missouri/views/MonthlyPublishedReporting-FSDMHD/CoverPage (Tableau Cloud, server 2026.2.6). The view shell answers 200 with an empty config; `CoverPage.csv` and `CoverPage.png` redirect to a Tableau Cloud sign-in page. Its content (months, geography) was not seen: headless Chromium does not run in this session. Treat as unverified.
+- **Tableau.** https://dss.mo.gov/press/fsd-monthlypublishedreports ("FSD/MHD Monthly Published Reports", linked from https://dss.mo.gov/press/public-data) embeds https://dataviz.mo.gov/t/missouri/views/MonthlyPublishedReporting-FSDMHD/CoverPage (Tableau Cloud, server 2026.2.6). New months land here since June 2026. Section 8 has what it holds and how it is read. `CoverPage.csv` and `CoverPage.png` redirect to a sign-in page.
 - Not found: no "Food Stamp Program county data" page, Excel or CSV series on dss.mo.gov. data.mo.gov (Socrata catalog API, queries "SNAP", "food stamp", "food assistance", "family support") has no SNAP participation dataset; the only DSS hit is "Family Support Division Resource Centers" (dsx5-5mwh), office locations. https://dss.mo.gov/re/fsdar holds the FSD Annual Report FY 2021 to FY 2025 (annual, not used).
 
 ## 2. Format
@@ -77,12 +125,13 @@ Units: households, persons, USD, application counts. Statewide July 2025 (Table 
 - Records Center: March, April and May 2026 as single reports, January and February 2026 again, and 2021 to 2025 as yearly files.
 - Latest: May 2026 (Records Center, uploaded 2026-07-09). Nothing for June 2026 or later in either place; the Children's Division series on the same directory has reached August 2026, so the FSD series is running about two months behind it.
 - Checked again 2026-12-01: both routes still end at May 2026 (38 dss.mo.gov files and five Records Center files, every one unchanged), so the series is now more than six months behind the calendar.
+- The dashboard has June to November 2026 (seen 2026-12-23), and the panel reads every month after May 2026 from it. It lists participation from January 2025 and applications from January 2024; the months the reports also carry are read from the reports, and compared.
 - July 2025: present (dss.mo.gov file above, 5,149,019 bytes, Last-Modified 2026-01-20).
 - The county tables carry the report month only, so each month needs its own report. Table 7's extra columns are statewide.
 
 ## 6. Hazards
 
-- Fetch: no blocking. dss.mo.gov (Imperva CDN, sets `incap` cookies) answered 200 to both the project agent and a Chrome agent for pages and PDFs; the Records Center answered 200 to both, and `DownloadFile.aspx` works without a session or cookie through the sessionless `_rs/` path. Tableau exports need a sign-in.
+- Fetch: no blocking. dss.mo.gov (Imperva CDN, sets `incap` cookies) answered 200 to both the project agent and a Chrome agent for pages and PDFs; the Records Center answered 200 to both, and `DownloadFile.aspx` works without a session or cookie through the sessionless `_rs/` path. Tableau's CSV and image exports need a sign-in; the dashboard itself does not (section 8).
 - The Records Center download is a redirect to a signed blob URL that expires in three days. Log the `DownloadFile.aspx?aid=&fid=` URL as the source and the blob URL only as a header; never store the blob URL as the address.
 - A record can be replaced in place: FSD MMR 2023 carries fid 229459 and Last-Modified 2026-08-10, three months after the others (fids 2016xx, 2026-05-06). There is also a second "FSD MMR March 2026" record (did 35) with no file. Archive each fetch as a vintage.
 - February 2026 exists as two different files: dss.mo.gov 4,666,555 bytes (Last-Modified 2026-03-19) and the Records Center 3,358,300 bytes. January 2026 is the same size in both (3,323,009). The two February files were not compared; they may differ only in rendering, or in figures.
@@ -91,8 +140,8 @@ Units: households, persons, USD, application counts. Statewide July 2025 (Table 
 - dss.mo.gov file names and upload directories are irregular (two naming forms, upload-month directories, a missing sitemap page for September 2023, March 2024 under a January slug). Read the viewer `file=` from each month's page, and keep the two irregular months as explicit cases; do not generate URLs.
 - The FSD series has moved once already (Research and Evaluation index, then dss.mo.gov media pages, then the Records Center) within the window, and the old URLs are dead. Expect another move.
 - October and November 2025 (the federal shutdown, which cut Ohio's October issuance to a tenth) were not opened here. File sizes vary widely (2.7 MB for February 2025 to 10.0 MB for August 2025, against 77 pages in both files read), so size says little about content.
-- **Suppression:** none. No report mentions withheld counts, and the application rows print zeros and every small count (Worth County prints 1 rejected application in November 2024). The counties sum to the state total in all 41 months. The smallest county caseload is Worth's, with 67 households and 116 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
-- **Which copy is read.** `parse mo` reads each month's report as the latest fetch found it. A month on both sites (January and February 2026) is read from dss.mo.gov, and two files for one month from the same site stop the parse.
+- **Suppression:** none. No report mentions withheld counts, and the application rows print zeros and every small count (Worth County prints 1 rejected application in November 2024). So does the dashboard. The units' households and persons sum to the state total in all 47 months, January 2023 to November 2026. The smallest county caseload is Worth's, with 67 households and 116 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse mo` reads each month through May 2026 from its report, as the latest fetch found it, and each later month from the newest archived copy of the dashboard's tables (section 8). It prints each figure a later copy of the dashboard changed. A month on both sites (January and February 2026) is read from dss.mo.gov, and two files for one month from the same site stop the parse.
 
 ## 7. Download check
 
@@ -115,6 +164,84 @@ ATCHISON 178 375 $64,708 $363.53 $172.55
 
 Second file, the latest: `FSD_MMR_May_2026.pdf` from the Records Center (3,498,812 bytes, sha256 `2e1ee7b003e37537bb35b8b26a0d6d318761bddaabc55813fded1eebddf5e8d4`), 77 pages, the same page map: Table 9 on pages 24 and 25 with `MAY 2026`, `STATEWIDE 300,721 614,331 $120,900,852 $402.04 $196.80`, `ADAIR 1,092 2,145 $391,739 $358.74 $182.63`, 116 rows below `STATEWIDE`, last `NOT AVAILABLE 184 464 $97,069 $527.55 $209.20`. Table 7 header `May-2026 Apr-2026 Mar-2026 May-2025 ...`. Both files were deleted after reading; nothing was archived.
 
+## 8. The dashboard
+
+Read 2026-12-23 and 24, in a browser and through its own requests.
+
+**Access.** The page's script asks https://webservices.mo.gov/oa/tableau-jwt for a guest token,
+which the address gives any visitor and any origin (`access-control-allow-origin: *`; good for
+about ten minutes, scope `tableau:views:embed`), and posts it to dataviz.mo.gov to open the
+view. A fresh browser profile with no account makes the same two calls. `fetch/mo_dashboard.py`
+makes them with the project's agent, and holds no credential of its own. Without the token the server sends
+the visitor to a sign-in page, and the fetch stops there. dataviz.mo.gov has no robots.txt (404);
+those of dss.mo.gov and mo.gov exclude only administrative, search and account paths. Neither
+the Privacy Policy nor the Data Policy of mo.gov has a rule on automated access. The Data Policy
+(https://mo.gov/data-policy, read 2026-12-24) says that "applications using data supplied by this site must include" its
+disclaimer. Missouri's notes page prints it, word for word (`disclaimer` in
+`docs/site/state-notes.yaml`; decided 2026-12-24).
+
+**Contents.** The workbook keeps the report's table numbers, 1 to 21. The three county tables have
+the report's 117 rows; Table 8 calls the row for no county `STATE COUNTY`, where Tables 9 and 10
+call it `NOT AVAILABLE`, and DeKalb is `DEKALB`, or `DE KALB` as in the report in
+all but one month of Table 10. Each table has one DATE list.
+
+| table | months listed | columns |
+| --- | --- | --- |
+| 8, applications | 2024-01 to 2026-11 | received, approved, rejected, processed, expedited (blank before 2024-11) |
+| 9, participation | 2025-01 to 2026-11 | households, persons, benefits issued, two averages |
+| 10, persons | 2025-01 to 2026-11 | children, disabled, adults 18-59, adults 60+, total |
+
+November 2026: 288,381 households, 589,824 persons, $120,976,268; Adair 1,023, 1,962 and
+$379,644. The workbook was last published 2026-12-22, 22 days after November ended, and says that
+expedited data are "not available until mid-month".
+
+**Comparison with the reports**, by unit name, in each month both hold.
+
+| table | months | figures | equal | different |
+| --- | --- | --- | --- | --- |
+| 9: households, persons, benefits | 17 | 5,967 | 5,961 | 6, each by one |
+| 10: children, disabled, 18-59, 60+ | 17 | 7,956 | 7,956 | 0 |
+| 8: received | 22 | 2,574 | 2,574 | 0 |
+| 8: expedited | 15 | 1,755 | 1,755 | 0 |
+| 8: approved | 22 | 2,574 | 1,573 | 1,001 |
+| 8: rejected | 22 | 2,574 | 2,025 | 549 |
+| 8: processed | 22 | 2,574 | 1,428 | 1,146 |
+
+The decided applications (approved, rejected, processed) are placed in other counties by a few,
+and the state's totals are equal in the 15 months compared from December 2024. The largest
+differences there are Jefferson's 80 of 5,093 in August 2025, and 10 in 2026. In January to May and October 2024
+the state's totals differ too: by 1 to 423 processed, except in January 2024, where the dashboard has 30,483 processed
+against the report's 58,593, so its first month is incomplete. The panel takes no 2024 or 2025 application count from the dashboard.
+
+**Blank cells.** Table 8 leaves a cell blank where the report prints 0, and leaves Processed blank
+where approved or rejected is. Every blank expedited cell in the 15 months compared is 0 in the
+report. The parser reads a blank as 0 only where the printed cells already sum to TOTAL, and
+computes a blank Processed as approved plus rejected, flagged `derived` (Worth County, September
+2026, the one so far); in the reports processed equals the two in all 4,797 rows.
+
+**Months of Table 8 that are not archived.** In seven months (June, July, September and November
+2024, and October to December 2025) Table 8 has a row headed by an eight-digit number where a
+county's name belongs, with one application in it. The number may identify a case. The fetch
+therefore asks Table 8 for nothing before January 2026 (`FIRST_READ`), and the archive holds none
+of those rows; the reports carry the months.
+
+A later month may have such a row. Before a response is stored, the names of its rows must be
+exactly the 115 counties' and the two others above. The count of rows would not do, since in a month
+when one county has no row the count is still 117. The refusal says how many names are not known and which known ones are
+missing, and prints none of the unknown ones, because the hosted fetch's output is public.
+The rows are not the only place such a number could be, since the three tables come from one workbook. So a
+response is refused in the same way, and the number is not printed, when a string anywhere in its data
+dictionary or its DATE list is five or more digits with nothing else but spaces. The dashboard's figures are strings too, but a figure of
+that size has commas, and no string in those places in the 57 archived responses is a bare number.
+Two things are not checked: the ids Tableau gives its own objects elsewhere in every response, which
+are bare numbers of that length, and a number sent as an integer, which looks like any benefit total.
+In Table 9 or 10 it stops the fetch before anything is stored. In Table 8 it leaves that table, every
+month of it, out of the pull: Tables 9 and 10 are stored, their addresses in the log say `without=8`, and the command
+exits 1, so that a person looks. `parse mo` then keeps the copy of Table 8 it already has for each
+month, and for a month it has none of it prints a line and writes every application count as null,
+`not_reported` and citing no file. Every later fetch that reads the month leaves the whole table out
+again, the newer months with it, until DSS corrects the row or `FIRST_READ` is moved past the month, which then stays null.
+
 ## Parser brief
 
 1. Fetch: for January 2023 to February 2026, read each month's dss.mo.gov page (sitemap slugs `family-support-division-mo-healthnet-management-report-<month>-<yyyy>`), take the viewer `file=` URL and fetch it; September 2023 (`2026/02/fsd-mohealthnet-report-0923.pdf`, no page) and March 2024 (page `...-january-2024-0`) are explicit cases. From March 2026, walk the Records Center directory for titles `FSD MMR <Month> <YYYY>` and fetch `DownloadFile.aspx?sSessionID=&aid=&fid=` through the sessionless `_rs/` path, logging that URL rather than the expiring blob URL. Archive everything as vintages; prefer the dss.mo.gov copy where both exist, and record that February 2026 has two different files.
@@ -124,6 +251,40 @@ Second file, the latest: `FSD_MMR_May_2026.pdf` from the Records Center (3,498,8
 5. Emit `households`, `persons`, `benefits_usd` per county; `STATEWIDE` as `mo:state` with `state_total`. Averages are ratios: mechanism table or drop.
 6. Assert county households and persons (including `NOT AVAILABLE`) sum exactly to `STATEWIDE`; allow benefits to differ by a few dollars of rounding, and check `STATEWIDE` against Table 7's report-month column.
 7. Optional in the same pass: Table 10 (persons by children, disabled, 18-59, 60+; assert they sum to TOTAL PERSONS) and Table 8 (applications received, approved, rejected, processed, expedited) to the mechanism table, both located the same way.
+
+## Pipeline notes: the dashboard (2026-12-24)
+
+Built in `fetch/mo_dashboard.py` and `parse/mo_dashboard.py`, with `parse/mo.py` making the rows
+from both sources; tests in `tests/test_mo_dashboard.py`, on the archived session from November
+back to May 2026, cut to the parts the parser reads.
+
+- `fetch mo` reads the dashboard and then the reports, and a failure of one does not stop the
+  other; `--only dashboard` or `--only reports` takes one. A run opens each of the three tables, reads the
+  latest month, and steps back five more (18 responses, about 90 seconds). `--all-months` reads the
+  whole list.
+- A pull is stored whole, but for a Table 8 left out (section 8), and only when a figure in it is new or changed. A response is 1.2 MB,
+  0.3 MB gzipped, so a routine pull that finds something is about 5.5 MB. The token, the sign-in and the reply that opens a session, which
+  names the guest account and the workbook's owner, are never stored.
+- The first two responses of each session carry a Mapbox key of Tableau's own, sent to every visitor
+  for drawing maps. It is replaced with filler of the same length before the response is stored, and the
+  log line's `note` says so. A response that still holds a Mapbox key or a JSON web token stops the fetch
+  before anything is stored.
+- The first pull is 57 responses, 17 MB. Its session went on past January 2026 in Table 8, for the
+  comparison above, and those later responses were not archived. The log's `fetched_at` is the time they were archived,
+  within four minutes of when they were served.
+- A fetch stopped while it is storing leaves an incomplete pull in the archive. The next fetch counts it for nothing
+  and stores a whole one, even where no figure is new. `parse mo` refuses while the newest pull is
+  incomplete, and once a later one is whole it passes over the incomplete one and prints a line saying so.
+- A reply that is not what the page sends (a maintenance page, a changed layout) fails the dashboard with an
+  error that does not repeat the reply, and the reports are still fetched.
+- `parse mo` reads every report, compares the months both hold, and adds each later month from the
+  newest archived copy of its three tables. It refuses a month missing from the run or short of a table (Table 8 left out apart), and a
+  difference from a report other than the six corrections named in `REVISED` and county counts of
+  decided applications within 15.
+- If DSS posts a report for June 2026 or later, the panel's figures for that month will come from
+  the report, but `parse mo` will probably stop first. In June, July, and August 2026 the dashboard is one household below
+  FNA, whose figures have equaled the report's where the dashboard was one lower before, and `REVISED` does not name
+  those months. Compare the two, add the corrections to `REVISED`, and parse again.
 
 ## Pipeline notes (2026-10-13)
 

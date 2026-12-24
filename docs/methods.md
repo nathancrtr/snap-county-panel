@@ -123,14 +123,15 @@ much of a state's series one date covers depends on how the state publishes.
   Wisconsin add new months to a file for the year in progress. A closed year
   keeps the date of its last changed copy, so a state's rows can carry two or three dates.
 - **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
-  Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
+  Massachusetts, Michigan, Mississippi, New Jersey, Ohio, South Carolina,
   Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
   archived. Where a state replaces a report, the panel reads the newer copy, except for
   Indiana's applications, whose order its note gives.
 - **Two kinds together.** California's persons, households, and benefits come from one
   workbook that is reissued whole. Its application and renewal counts come from fiscal-year
   files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
-  the earlier ones from monthly reports. South Dakota's counts come from one pull of its
+  the earlier ones from monthly reports. Missouri's come from monthly reports through May 2026
+  and from pulls of its dashboard since, the newest copy of each month. South Dakota's counts come from one pull of its
   dashboard, and its adults and children from monthly reports.
 
 A copy recovered from the Internet Archive has the date the Internet Archive captured it,
@@ -227,7 +228,7 @@ The check is not independent everywhere. FNA's monthly figure is the
 state's own report to it (the FNS-388), and in some states the published
 county table is the same extract: the county sum equals FNA's figure to
 the person. New York and Alabama match in every month since January 2023, Missouri
-in 39 of 41, Colorado in 28 of 33, Maryland in 23 of 45 (36 within four
+in 43 of 45, Colorado in 28 of 33, Maryland in 23 of 45 (36 within four
 persons), South Carolina in 18 of 21 (all 21
 within 0.1 percent), Mississippi within 0.1 percent in every month,
 and Indiana within 0.1 percent in 32 of 45. Illinois
@@ -271,7 +272,9 @@ ineligible and overdue recertifications) step with the state's new
 reporting form in July 2025 and stay at the new level, so they break that
 month (decided 2026-12-08). Its caseload movement, its other
 application counts and its other recertification counts run through the new
-form. A change of agency or of
+form.
+Missouri's count of expedited applications breaks in November 2024, when it falls by more than a third with no reason published; its other counts do not (decided 2026-12-24).
+A change of agency or of
 file format that leaves the count alone is not a break: Louisiana's program
 changed departments in October 2025 and Texas's series moves from workbooks to a dashboard in September
 2025, and in neither does any county's count jump or the ratio to FNA change
@@ -281,7 +284,8 @@ show).
 The panel also marks which side of a break each month is on, measured from
 July 2025. `before_series_break` marks the months before a break that falls
 at or before July 2025 (Illinois before July 2025, four of California's
-measures before that month, and Maine's households before June 2024). `after_series_break`
+measures before that month, and Maine's households before June 2024).
+It also marks Missouri's expedited applications before November 2024. `after_series_break`
 marks the months from a break that falls after it (Alabama from May 2026).
 These two flags serve a comparison with July 2025, the month the One Big
 Beautiful Bill Act (Public Law 119-21) was signed. It tightened SNAP's work
@@ -319,7 +323,7 @@ quirk the parser handles.
 | Michigan | 84 units | 2023-01 to 2026-11 | 0.919 | 45 of 45 |
 | Minnesota | 88 units | 2023-01 to 2026-03 | 0.968 | 36 of 39 |
 | Mississippi | 82 counties | 2024-12 to 2026-08 | 1.000 | 0 of 21 |
-| Missouri | 116 units | 2023-01 to 2026-05 | 1.000 | 0 of 41 |
+| Missouri | 116 units | 2023-01 to 2026-11 | 1.000 | 0 of 45 |
 | Montana | 56 counties | 2017-07 to 2026-10 | 0.998 | 3 of 84 |
 | New Jersey | 21 counties | 2023-01 to 2026-09 | 0.971 | 11 of 45 |
 | New York | 58 districts | 2002-01 to 2026-09 | 1.000 | 0 of 84 |
@@ -730,12 +734,19 @@ Counties while the area's total holds steady; the counties that move carry
 
 **Mississippi** matches FNA to within 0.1 percent in every month.
 
-**Missouri** matches FNA exactly in 39 of 41 months. In the other two, May
-and June 2024, FNA has the state's two figures in each other's places. The
+**Missouri** matches FNA's persons exactly in 43 of 45 months. In the other
+two, May and June 2024, FNA has the state's two figures in each other's
+places. Its households are also one below FNA's in June, July, and August 2026.
+The figures come from the state's monthly report through May 2026 and from the
+dashboard that replaced it since; the two agree in the months both hold, but
+for corrections of one and a few applications decided that the dashboard
+counts in other counties. The state's count of expedited applications falls by
+more than a third in November 2024 with no reason published, and breaks there. The
 116 units are 114 counties, the city of St. Louis and a row of cases with no
 county. Jefferson County's count rises from 16,472 persons in May 2025 to
-42,863 in September and is 25,697 in November, and no other county falls to
-match. The report gives no reason, and the rows carry no flag.
+42,863 in September, is 25,697 in November and 22,310 a year later, and no
+other county falls to match. The state gives no reason, and the rows carry no
+flag.
 
 **Montana** publishes an interactive dashboard and no files, so each fetch
 archives the whole exchange of data between the dashboard and a browser. Its statewide row equals FNA's figure in
