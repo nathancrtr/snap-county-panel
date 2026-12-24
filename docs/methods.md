@@ -172,8 +172,8 @@ fall in June 2022, Iowa's in April 2022 and Montana's in August 2021.
 Arizona's, Florida's, Missouri's and Tennessee's series, and Indiana's
 statewide row, start in January 2023, after FNA's figure for each had
 already fallen, so they hold no allotments. Two states leave them out.
-Texas's total excludes supplemental issuance, so its January and February
-2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
+Texas's total excludes supplemental issuance, by a footnote its workbooks
+print from May 2025, so its January and February 2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
 at 0.946, carries the flag for Texas's ordinary shortfall, as several months
 of 2024 do. South Dakota's dashboard counts regular benefits only, so its
 July 2021 runs at 0.70 of FNA's. The notes on Alabama, Iowa, Maryland,

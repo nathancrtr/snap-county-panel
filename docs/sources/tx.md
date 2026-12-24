@@ -15,7 +15,7 @@ September 2025, the first dashboard month (1.023 in August, 1.028 in September),
 county shifts there, so nothing shows the count changing with the source and the month is not a
 `series_break` (decided 2026-12-01, issue #15; it was one until then; *The September 2025
 change of source*, below). Benefits run below FNA and far below in January and February 2023, because HHSC
-excludes supplemental issuance and FNA's figure holds the emergency allotments that ended
+excludes supplemental issuance, by a footnote its workbooks print from May 2025, and FNA's figure holds the emergency allotments that ended
 that February. July 2023 persons and July 2024 benefits are FNA-side outliers; the first is
 35 county rows cut short in FNA's own file (*Reconciliation against FNA*, below). `tx:call-
 centers` is a unit with no county. The
