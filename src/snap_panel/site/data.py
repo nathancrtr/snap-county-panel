@@ -225,12 +225,16 @@ def dumps(obj: Any) -> str:
 
 
 def built_from_block(panel: pl.DataFrame, panel_sha256: str, fns_data_as_of: str | None, notes: dict[str, dict]) -> dict:
-    """`sources` is source_id -> the vintages its panel rows carry (one for most;
-    Indiana, South Dakota and Texas carry several)."""
+    """`sources` is source_id -> the vintage its panel rows carry: the date itself where they
+    all carry one, and otherwise how many dates there are, with the first and the last
+    (docs/methods.md, "One vintage", says which sources have several and why)."""
+    def dates(v: list[str]) -> str | dict[str, Any]:
+        return v[0] if len(v) == 1 else {"dates": len(v), "first": v[0], "last": v[-1]}
+
     vintages = panel.group_by("source_id").agg(pl.col("vintage").drop_nulls().unique().sort())
     return {
         "panel_sha256": panel_sha256,
-        "sources": {sid: v for sid, v in vintages.sort("source_id").iter_rows()},
+        "sources": {sid: dates(v) for sid, v in vintages.sort("source_id").iter_rows()},
         "fns_data_as_of": fns_data_as_of,
         "notes_checked": {st: str(n["checked"]) for st, n in sorted(notes.items())},
     }

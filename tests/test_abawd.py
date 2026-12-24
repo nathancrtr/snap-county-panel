@@ -179,6 +179,19 @@ def test_refuses_status_lists_that_do_not_partition(tmp_path):
         _build(tmp_path, text)
 
 
+def test_refuses_a_status_list_left_out(tmp_path):
+    text = facts_text(waivers=BASIC_WAIVERS, statewide="[NV]", partial="[OH]")
+    bad = text.replace("none: [", "None: [", 1)  # a list misnamed in one quarter
+    with pytest.raises(FactsError, match="status_pdf 2026Q1: need statewide, partial and none lists"):
+        _build(tmp_path, bad)
+
+
+def test_refuses_two_waivers_of_one_id(tmp_path):
+    bad = BASIC_WAIVERS.replace("- id: oh-p", "- id: nv-sw")
+    with pytest.raises(FactsError, match="waiver nv-sw: duplicate id"):
+        _build(tmp_path, facts_text(waivers=bad))
+
+
 EVENTS = """
 events:
   - {date: 2025-10-03, what: memo, source_file: memo.pdf}

@@ -55,7 +55,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   file it was read from and that file's hash; `paths`, its change beside the state's and the country's; and
   its own `page` block. The code is the id after the colon, so `il:053` is `units/il/053.json`.
 - **`notes.json`** (*full build*): the notes pages. The general notes, the glossary, the index, and a section
-  for each state whose `parts` give the order they are printed in.
+  for each state whose `parts` give the order they are printed in. A section's `disclaimer`, where the state
+  asks for one (Missouri only), is the sentence that introduces it (`says`) and the state's words (`text`).
 - **`finder/`** (*full build*): `index.json` has every name the finder knows and what the
   home page's map says over each state, with the page a click opens (`map`), and `<state FIPS>.json` the
   answers for that state, so a reader loads one state's. An answer has its sentence, the figures to set in
@@ -65,7 +66,8 @@ table, the Census population, the fetch log, and the hand-written files beside t
   with none.
 - **`manifest.json`** (*full build*): the name of every JSON file the build wrote; the downloads, each with
   its size and hash; what the build read (the panel's hash,
-  each source's fetch dates, FNA's as-of date); the citation and license; the states left out and
+  the date of each source's archived copy, or how many dates and the first and last where its rows
+  carry several, FNA's as-of date); the citation and license; the states left out and
   why; and `links`, below.
 - **`known-issues.json`** (*full build*): read by no page since 2026-12-03.
 - **`html/`** (*full build*): every page but the report form as HTML, with `robots.txt` and `sitemap.xml`. The

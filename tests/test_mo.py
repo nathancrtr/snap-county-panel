@@ -215,6 +215,13 @@ def test_malformed_value_rejected(jul_pages):
         _parse(_edit(jul_pages, 9, "ADAIR 1,251 2,438 $444,515", "ADAIR 1,251 2,438 444,515"))
 
 
+def test_a_row_printed_twice_and_a_short_table_7_are_refused(jul_pages):
+    with pytest.raises(ParseError, match="Table 9 row 'ADAIR' appears twice"):
+        _parse(_edit(jul_pages, 9, "ANDREW", "ADAIR"))
+    with pytest.raises(ParseError, match=r"Table 7 rows missing: \['persons'\]"):
+        _parse(_edit(jul_pages, 7, "PERSONS RECEIVING", None))
+
+
 def test_table10_row_must_add_up(jul_pages):
     # ADAIR 914 384 801 339 2,438: a total that is not the sum of its categories is a misread.
     with pytest.raises(ParseError, match="'ADAIR' Table 10 categories do not sum to its TOTAL PERSONS 2439"):
@@ -316,6 +323,12 @@ def test_file_names_and_slugs():
     with pytest.raises(RuntimeError, match="names 0 report files"):
         file_from_page("<html></html>", "s")
     assert archive_filename("2025-07", "0725-family-support-mohealthnet-report.pdf") == "2025-07_0725-family-support-mohealthnet-report.pdf"
+
+
+def test_a_file_name_with_no_such_month_is_refused():
+    for name in ("1325-family-support-mohealthnet-report.pdf", "fsd-mohealthnet-report-0023.pdf"):
+        with pytest.raises(RuntimeError, match="has no month"):
+            month_from_file_name(f"https://dss.mo.gov/sites/mydss/files/media/pdf/2026/02/{name}")
 
 
 def test_records_center_pages():

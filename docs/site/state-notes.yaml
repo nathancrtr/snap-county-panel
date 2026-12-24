@@ -114,6 +114,8 @@
 # where it differs from the Census name.
 # `statewide_reason`: why the sum of the state's rows differs from its own
 # statewide figure, where the state's note establishes it.
+# `disclaimer`: a text the state's terms ask a site using its data to print, on its notes page and nowhere
+# else: `says`, the sentence that introduces it, and `text`, the state's words exactly as it gives them.
 # `fna_county`: what a person found on setting the state's rows beside FNA's own county file
 # (site/fna_county.py, which refuses a row the state does not have). `none`: why no row is
 # compared, always or, with `about`, until FNA has a later figure for it than that month's. `together`: two rows
@@ -367,25 +369,22 @@ il:
       check: [{upto: 0.2, from: "2025-07"}, {upto: 4.2, to: "2025-06"}, {is: 4.1, side: above, months: ["2024-09"]}]
     households: *il_short
 in:
-  checked: 2026-10-23
+  checked: 2026-12-24
   fna_county:
     about: "2025-07"
     notes:
       "in:18101": &in_moved "Indiana and FNA count the same number of households statewide but place some of them in different counties."
       "in:18125": *in_moved
   ratio_leads: true
-  source: "92 counties, from the Family and Social Services Administration's monthly management report for each county."
-  ratio: "Indiana matches FNA in the months where every county report is on file; months with counties missing are marked partial and are summed, not compared."
-  series: "Indiana's county reports are overwritten in place, so many months are read from a later report's prior-month or year-ago column."
-  ratio_words: "Indiana's count is within 0.5 percent of FNA's in the months where every county's report is on file. A month with a county's report missing has no state total and is not compared."
+  source: "92 counties, from STATS Indiana, using data from the Indiana Family and Social Services Administration."
+  ratio: "Indiana's count is within 0.5 percent of FNA's in every month."
+  series: "STATS Indiana, a service of Indiana University, republishes the agency's monthly counts for every county. They equal every count in the agency's own county and statewide reports that the archive holds."
   ratio_check:
     persons: [{upto: 0.5}]
     households: [{upto: 0.5}]
-  series_words: "Indiana's county reports are overwritten in place, so some counties' counts for some months are read from a later report's prior-month or year-ago column."
-  partial: {some: "{n} of {total} county reports for this month {are} on file", none: "No county report for this month is on file", count: own}
   short:
     persons: &in_short
-      text: "Indiana's count is within 0.5 percent of FNA's in the months where every county's report is on file."
+      text: "Indiana's count is within 0.5 percent of FNA's in every month."
       check: [{upto: 0.5}]
     households: *in_short
 ks:
@@ -585,25 +584,31 @@ mn:
       text: "Minnesota's count includes state-funded food yet sits 1.2 to 3.0 percent below FNA's; the cause is unconfirmed."
       check: [{between: [1.2, "3.0"], side: below}]
 mo:
-  checked: 2026-12-22
+  checked: 2026-12-24
   ratio_leads: true
-  source: "114 counties and the City of St. Louis, plus a Not Available row for cases with no county, from the Family Support Division's monthly management report."
-  subtitle: "114 counties and the City of St. Louis, plus cases with no county, from the Family Support Division's monthly management report."
-  ratio: "Missouri's monthly report matches FNA persons and households exactly in almost every month."
-  series: "Missouri prints a disabled column with no age beside its children column; the Quality Control microdata suggest the children column excludes disabled children, and the state has not been asked. Jefferson County's count more than doubles from May to September 2025 and falls most of the way back by November, and no other county's falls to match. The report gives no reason."
+  source: "114 counties and the City of St. Louis, plus a Not Available row for cases with no county, from the Family Support Division's monthly management report through May 2026 and its dashboard since."
+  subtitle: "114 counties and the City of St. Louis, plus cases with no county, from the Family Support Division's monthly report through May 2026 and its dashboard since."
+  ratio: "Missouri's count matches FNA persons and households exactly in almost every month."
+  series: "Missouri prints a disabled column with no age beside its children column; the Quality Control microdata suggest the children column excludes disabled children, and the state has not been asked. Jefferson County's count more than doubles from May to September 2025 and falls most of the way back by November, and no other county's falls to match. In November 2026 it was still 35 percent above May 2025. The state gives no reason."
   not_places:
     "mo:not_available": "not a county; cases with no county"
   city_words: {"mo:29510": "the City of St. Louis"}
   notes_omit: [persons-children]
-  ratio_words: "Missouri's monthly report matches FNA's count of people and of households exactly in every month but May and June 2024."
+  # https://mo.gov/data-policy, "Source Data", read 2026-12-24.
+  disclaimer:
+    says: "The State of Missouri asks sites that use its data to print this disclaimer."
+    text: "The data made available here has been modified for use from its original source, which is the State of Missouri. THE STATE OF MISSOURI MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE STATE OF MISSOURI EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. The data is subject to change as modifications and updates are complete. It is understood that the information contained in the Web feed is being used at one’s own risk."
+  ratio_words: "Missouri's count of people matches FNA's exactly in every month but May and June 2024. Its count of households differs in those months too, and is one household lower in June 2026, July 2026, and August 2026."
   ratio_check:
     persons: [{upto: 0, except: ["2024-05", "2024-06"]}]
-    households: [{upto: 0, except: ["2024-05", "2024-06"]}]
+    households: [{upto: 0, except: ["2024-05", "2024-06", "2026-06", "2026-07", "2026-08"]}]
   short:
-    persons: &mo_short
-      text: "Missouri's report matches FNA's count in every month but May and June 2024, each within 1 percent."
+    persons:
+      text: "Missouri's count matches FNA's in every month but May and June 2024, each within 1 percent."
       check: [{same: true, except: ["2024-05", "2024-06"]}, {upto: 1, months: ["2024-05", "2024-06"]}]
-    households: *mo_short
+    households:
+      text: "Missouri's count is within one household of FNA's in every month but May and June 2024, each within 1 percent."
+      check: [{upto: 0.0004, except: ["2024-05", "2024-06"]}, {upto: 1, months: ["2024-05", "2024-06"]}]
 ms:
   checked: 2026-10-23
   source: "82 counties, from the Department of Human Services' monthly SNAP caseload report."

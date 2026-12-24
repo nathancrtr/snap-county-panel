@@ -63,30 +63,23 @@ def test_two_modules_claiming_one_name_fail_loudly():
         fetch.add_parser("sc")
 
 
-@pytest.mark.parametrize("what", FETCH)
-def test_fetch_subcommands_parse(what):
-    with pytest.raises(SystemExit) as e:
-        cli.main(["fetch", what, "--help"])
-    assert e.value.code == 0
-
-
-@pytest.mark.parametrize("what", PARSE)
-def test_parse_subcommands_parse(what):
-    with pytest.raises(SystemExit) as e:
-        cli.main(["parse", what, "--help"])
-    assert e.value.code == 0
-
-
-@pytest.mark.parametrize("what", IMPORT)
-def test_import_subcommands_parse(what):
-    with pytest.raises(SystemExit) as e:
-        cli.main(["import", what, "--help"])
-    assert e.value.code == 0
+def test_every_subcommands_help_can_be_printed(capsys):
+    # Before Python 3.14, argparse finds a stray "%" in a help text only when the text is printed: a
+    # command's own line by its group's --help, and its options' by the command's.
+    _, *groups = _groups()
+    for sub in [sub for group in groups for sub in group.values()]:
+        assert sub.format_help().startswith(f"usage: {sub.prog} ")
+    for name, group in zip(("fetch", "parse", "import"), groups):
+        with pytest.raises(SystemExit) as done:
+            cli.main([name, "--help"])
+        out = capsys.readouterr().out
+        assert done.value.code == 0 and [c for c in group if f"\n    {c} " not in out] == []
 
 
 def test_state_sources_come_from_the_registry():
     s = cli.state_sources()
-    assert s["ny"] == "36" and s["la"] == "22"
+    read = {"ca": "06", "co": "08", "fl": "12", "la": "22", "nc": "37", "ny": "36", "tn": "47", "wi": "55"}
+    assert {k: s[k] for k in read} == read
     assert "fns_state_monthly" not in s
 
 

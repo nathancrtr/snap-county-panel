@@ -347,6 +347,7 @@ html:is([data-view="home"], [data-view="state"], [data-view="unit"]) .sec h2 { f
 .notes-page h3 { margin: 1.5em 0 0.3em; font-size: 1.05rem; }
 .notes-page h4 { margin: 1.2em 0 0.2em; font-size: 0.95rem; font-weight: 600; }
 .notes-page p, .notes-page ul, .notes-page dl { max-width: 46em; }
+.notes-page blockquote { max-width: 44em; margin: 0.6em 0 0.6em 2em; }
 .notes-page ul { padding-left: 1.1em; margin: 0.4em 0; }
 .notes-page li { margin: 3px 0; }
 .notes-page .ratio-block { margin: 1.2em 0; }

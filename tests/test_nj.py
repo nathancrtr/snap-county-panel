@@ -238,3 +238,23 @@ def test_a_flagged_month_printed_with_another_total_stops_the_parse(monkeypatch,
     monkeypatch.setitem(nj.FLAGGED_TOTALS, month, nj.FLAGGED_TOTALS[month] + 1)
     with pytest.raises(ParseError, match="the month was reissued"):
         _parse_fixture(JUL25 if month == "2025-07" else MAY26, month)
+
+
+def _with_rows(monkeypatch, edit):
+    """parse_pdf reading the page's lines after `edit` has changed them."""
+    read = nj._lines
+    monkeypatch.setattr(nj, "_lines", lambda page: edit(read(page)))
+
+
+def _is(line, county: str) -> bool:
+    return line[0]["text"] == county
+
+
+def test_a_county_row_left_out_or_repeated_rejected(monkeypatch):
+    with monkeypatch.context() as m:
+        _with_rows(m, lambda lines: [line for line in lines if not _is(line, "BERGEN")])
+        with pytest.raises(ParseError, match=r"counties missing: \['BERGEN'\]"):
+            _parse(JUL25.read_bytes())
+    _with_rows(monkeypatch, lambda lines: [copy for line in lines for copy in [line] * (1 + _is(line, "BERGEN"))])
+    with pytest.raises(ParseError, match="row 'BERGEN': appears twice"):
+        _parse(JUL25.read_bytes())

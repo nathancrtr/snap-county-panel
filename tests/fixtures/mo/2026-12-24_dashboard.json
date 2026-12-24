@@ -1,0 +1,174 @@
+{
+  "cut": "each response keeps its DATE filter, its worksheet's vizDataColumns and paneColumnsList, and its dataDictionary segments, as served; the rest (drawing data) is dropped, and the parts are written back in the response's own structure",
+  "why_these_files": "each county table's session from its bootstrap, November 2026, back to May 2026, the last month a PDF report carries (2026-05_FSD_MMR_May_2026.pdf); September 2026 has a unit whose Processed is blank",
+  "responses": [
+    {
+      "table": 8,
+      "month": "2026-11",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_000_2026-11.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/bootstrapSession#pull=065538&table=8&step=000&of=11&month=2026-11",
+      "raw_sha256": "55245cb368863927372fb425479c724b8b40cd1a06e1f6cde384ccfbeeca1cf1",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-10",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_001_2026-10.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=001&of=11&month=2026-10",
+      "raw_sha256": "7f5638e664c22d6e16d2a04a9cce13a92b13e1093c11600aa0c910fe952faf4b",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-09",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_002_2026-09.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=002&of=11&month=2026-09",
+      "raw_sha256": "4ff0ffa7a00213e709a031ba213e8ef560758388d4b75c3cbc9ebbe8c27a48a0",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-08",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_003_2026-08.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=003&of=11&month=2026-08",
+      "raw_sha256": "cbf0394c247223176d09dcd338393c4eb2f1d1fd00977a205ed7fb5a7cafb6fb",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-07",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_004_2026-07.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=004&of=11&month=2026-07",
+      "raw_sha256": "315be6ca156ebfb71798ba2fbe6c6d94d445a8400a9089199329fce419def5ec",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-06",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_005_2026-06.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=005&of=11&month=2026-06",
+      "raw_sha256": "c60e31fb2cefcd5224b3950e5a210b976379209384f50f807c1c891c32f17d3a",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 8,
+      "month": "2026-05",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table08_006_2026-05.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAPT8/commands/tabdoc/categorical-filter#pull=065538&table=8&step=006&of=11&month=2026-05",
+      "raw_sha256": "b740ab194c0ad556afd889c7554b450f3cd617a91191b19f62c82b32dad41b55",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-11",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_000_2026-11.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/bootstrapSession#pull=065538&table=9&step=000&of=23&month=2026-11",
+      "raw_sha256": "353bc3480cdcd6eeb29ba65720c895fdfdcf110ab7e6317d5bd60c8901adccce",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-10",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_001_2026-10.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=001&of=23&month=2026-10",
+      "raw_sha256": "65eedcd3a398023bbeb11d0b45a482944c25334722d7b56b02de22d79f9b0699",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-09",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_002_2026-09.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=002&of=23&month=2026-09",
+      "raw_sha256": "9f700e12d0dc8f085d401a634156cdf21a20b3a60053811e658edb070c67e3dd",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-08",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_003_2026-08.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=003&of=23&month=2026-08",
+      "raw_sha256": "06b21ac5e10b08c6a6aa11f658e36efc4539de92ecb4d393250ff816c8a74dd5",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-07",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_004_2026-07.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=004&of=23&month=2026-07",
+      "raw_sha256": "9030d51930222a85576aea53d5c20db45b5da0fc2cc971fdabf30f8a7ce88c25",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-06",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_005_2026-06.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=005&of=23&month=2026-06",
+      "raw_sha256": "2c85f043003b2e202757972d4e03894cf4685294b408fcd0c97b5c17e3c38c49",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 9,
+      "month": "2026-05",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table09_006_2026-05.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP9Participations/commands/tabdoc/categorical-filter#pull=065538&table=9&step=006&of=23&month=2026-05",
+      "raw_sha256": "5ffed0022b89cd5d030c9fe2b6b778ef230ea4406915df95a349406de96e3880",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-11",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_000_2026-11.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/bootstrapSession#pull=065538&table=10&step=000&of=23&month=2026-11",
+      "raw_sha256": "74b6e15ba142c34351e75fd33f2e73005b2b9408dea5a5e77ed39a4b64c83f8d",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-10",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_001_2026-10.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=001&of=23&month=2026-10",
+      "raw_sha256": "ba05a37036d0ce807325e97364a24f14c00502034f2ca492407310e78b895151",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-09",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_002_2026-09.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=002&of=23&month=2026-09",
+      "raw_sha256": "db8eadbfdf61a6ebfdd017603518256ead3cba28246c0d6319bf85978a715cfd",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-08",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_003_2026-08.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=003&of=23&month=2026-08",
+      "raw_sha256": "2ba2fe25716d3cc3bddeb6726650fe6a494a4d59c1560c65f4944223323f7a51",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-07",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_004_2026-07.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=004&of=23&month=2026-07",
+      "raw_sha256": "c2c5232b9f6bb47b214f574e6578c892e1e886d8cc0978f305e5d82a35e49cf2",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-06",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_005_2026-06.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=005&of=23&month=2026-06",
+      "raw_sha256": "f9d270d90a0c644f8b3467fee8919b51ecccdd64ca3ec5dd266667c8e10c47d0",
+      "fetch_date": "2026-12-24"
+    },
+    {
+      "table": 10,
+      "month": "2026-05",
+      "from_archive": "data/raw/mo/2026-12-24/065538_table10_006_2026-05.json.gz",
+      "url": "https://dataviz.mo.gov/vizql/t/missouri/w/MonthlyPublishedReporting-FSDMHD/v/SNAP10Persons/commands/tabdoc/categorical-filter#pull=065538&table=10&step=006&of=23&month=2026-05",
+      "raw_sha256": "10c4d29a39df9a9162b5ba73911f344b2245387b9d284319a98e648a5953bc74",
+      "fetch_date": "2026-12-24"
+    }
+  ]
+}

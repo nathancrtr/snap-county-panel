@@ -322,8 +322,9 @@ def test_the_real_coverage_and_agreement(real_site):
     # California's April, June and November 2025 each have a county row nulled as a copy (docs/sources/ca.md).
     runs = next(r["coverage"] for r in home["states"] if r["name"] == "California")
     assert [r["from"] for r in runs if not r["whole"]] == ["2025-04", "2025-06", "2025-11"] and runs[0]["from"] == "2024-05"
-    # Indiana's statewide figure starts in January 2023 and its counties' counts in November 2023.
-    assert next(r["coverage"] for r in home["states"] if r["name"] == "Indiana")[0]["from"] == "2023-11"
+    # Indiana's counties have persons in every month, whatever months their applications have.
+    indiana = next(r["coverage"] for r in home["states"] if r["name"] == "Indiana")
+    assert [(r["from"], r["whole"]) for r in indiana] == [("2023-01", True)]
     # Every month compared is flagged fns_gap or within tolerance.
     panel = pl.read_parquet(PANEL_DIR / "panel.parquet", columns=["source_id", "month", "measure", "flags"])
     states = [r["source_id"] for r in home["states"] if r["source_id"]]

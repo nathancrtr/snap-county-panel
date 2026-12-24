@@ -110,6 +110,13 @@ Assistance Clients`, `Food Assistance Issuance`, `RFAs Received`.
   sorts at 13 under its old name "Dade".
 - Fetch: 200 for both user agents; no block. The host also serves `www.` and bare
   `myflfamilies.com`.
+- **Suppression:** none found. No text in the workbook or the page mentions withheld
+  counts, the parser stops on a blank cell in a published month, and the county rows sum
+  to the printed state row for persons, households and applications in every month. The
+  applications table prints 1 and 3 (code 99, no county), but the smallest county
+  figures are 280 households and 28 applications (Lafayette), so a floor below those
+  would not show in the county rows. Checked 2026-12-24 by searching the text of every
+  archived file for wording about withheld counts, and by the smallest figures printed.
 
 ## 7. Retrieval and structure check
 

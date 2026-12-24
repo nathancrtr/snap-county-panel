@@ -9,9 +9,8 @@ overdue when the check's date is past that due date.
 The newest month is the latest month with a non-null persons or households
 value on a unit row of `data/panel/panel.parquet`: the two measures that are
 the reconciliation gate, and not a state's statewide row (`state_total`). A
-statewide row or a side series can run ahead of the county counts (Indiana's
-statewide reports reached October 2026 while its county reports stopped at
-August; Louisiana's closures report runs a month ahead of its caseload), and
+statewide row or a side series can run ahead of the county counts (Louisiana's
+closures report runs a month ahead of its caseload), and
 counting it would hide the counts the panel exists for. FNA's rows are state
 totals by nature and carry no `state_total` flag, so they count. Because the
 check reads the panel, a fetch that was never run and a parse that refused look

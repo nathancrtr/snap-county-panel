@@ -300,3 +300,34 @@ def test_unemployment_column_in_one_table_only_is_refused():
 
     with pytest.raises(ParseError, match=r"unemp is in \['cty', 'metrics'\] and not in \['sw'\]"):
         parse_dashboard(_edit_unemp(no_sw), vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+
+def test_negative_count_refused():
+    def flip(d):
+        d["cty"]["ind"][0] *= -1
+
+    with pytest.raises(ParseError, match="is negative"):
+        _parse(_edit(flip))
+
+
+def test_counties_list_short_or_misnamed_refused():
+    # The list the page prints beside the series: Baker is its first county.
+    def short(d):
+        assert d["counties"].pop(0)["name"] == "Baker"
+
+    with pytest.raises(ParseError, match="counties lists 35 entries .35 distinct., expected 36"):
+        _parse(_edit(short))
+
+    def misnamed(d):
+        d["counties"][0]["name"] = "Bakker"
+
+    with pytest.raises(ParseError, match=r"OR county names differ from Census for their codes: \{'41001': \('Bakker', 'Baker'\)\}"):
+        _parse(_edit(misnamed))
+
+
+def test_series_row_under_another_name_refused():
+    def rename(d):
+        d["cty"]["CountyName"][0] = "Benton"
+
+    with pytest.raises(ParseError, match="cty entry 0 is '41001' 'Benton', not in the counties list"):
+        _parse(_edit(rename))

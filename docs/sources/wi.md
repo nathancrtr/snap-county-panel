@@ -54,6 +54,8 @@ Three files per year: `RECIPIENTS` (persons), `ASSISTANCE GROUPS` (cases/househo
 - `.xls` (2011–2024) needs `xlrd`, which is not in the venv; `openpyxl` reads only 2025+.
 - Header month cells are `datetime` values, not strings. The ASSISTANCE sheet has 14 columns, RECIPIENTS 16, BENEFITS 15 — do not assume width.
 - Tribal units are listed by tribe name with no code; names may change (e.g. "Sokaogon Tribe" vs "Sokaogon").
+- **Suppression:** none found. No workbook mentions withheld counts and no cell in a published month is blank. The smallest figures are 9 assistance groups and 28 recipients in the Potawatomi unit (April 2024), so a floor under 9 would not show; the smallest county prints 279 assistance groups (Pepin, November 2025). Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse wi` reads each year's three workbooks as the latest fetch found them, so a month restated in the file for the year in progress carries the restated figures.
 
 ## 7. Download check
 

@@ -27,7 +27,8 @@ uv run snap-panel build       # reconcile vs FNA, write data/panel/panel.parquet
 uv run snap-panel freshness [--markdown]   # each panel source's newest month beside when its next is due (inventory `lag_days`, docs/publication-lags.md); exits 3 when one is overdue; reads the built panel
 uv run snap-panel fetch abawd # FNA ABAWD waiver status PDFs, letters, OBBBA memo, the 2025-10-03 termination letter and 2026-02-26 status update (Wayback captures)
 uv run snap-panel parse abawd # docs/abawd/waiver_facts.yaml -> data/interim/abawd_waivers.parquet
-uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa mo co nc
+uv run snap-panel fetch <st> && uv run snap-panel parse <st>   # fl il tn nj wi ms or pa co nc
+uv run snap-panel fetch mo [--only dashboard|reports] [--all-months] && uv run snap-panel parse mo   # Missouri: the DSS dashboard (three Tableau sessions, the latest six months, stored whole and only when a figure changed) and the monthly report PDFs it replaced; parse reads the reports through May 2026 and the dashboard after, and refuses when a month both hold disagrees
 uv run snap-panel fetch la [--wayback] && uv run snap-panel parse la   # Louisiana: LDH's program statistics PDFs (--wayback adds the Wayback Machine's one capture of the SFY 2026 closures report from before its July 2026 file); parse reads the newest LDH fetch, takes no row from the capture and prints the months the two date differently
 uv run snap-panel fetch ia && uv run snap-panel parse ia   # Iowa: the data hub's metadata and its zip of one CSV, the zip stored only when the table inside has changed; parse reads October 2019 on
 uv run snap-panel fetch al && uv run snap-panel parse al   # Alabama: the DHR Facts and Figures page, then each month's statistical report (Table 19)
@@ -37,8 +38,8 @@ uv run snap-panel fetch ct && uv run snap-panel parse ct   # Connecticut: the DS
 uv run snap-panel fetch ks && uv run snap-panel parse ks   # Kansas: the DCF Reports & Policies page, stored only when its report links changed, then each state fiscal year's Caseload Detail Report from SFY2020 (overwritten in place as months are added); parse reads every archived edition, the newest copy of each month
 uv run snap-panel fetch ga && uv run snap-panel parse ga   # Georgia: the DHS Power BI report's whole county table (households and dollars, no persons), stored only when it changed; no page (`site data` skips it by name)
 uv run snap-panel import hi && uv run snap-panel parse hi   # Hawaii: the SNAP page, both BESSD media listings and the SNAP participation summaries they list from SFY 2020 (PDF, xls, xlsx), saved by hand into data/import/hi/; names the listed summaries not yet archived; parse reads every archived edition, the newest copy of each month
-uv run snap-panel parse in    # Indiana: whole archive; `fetch in` runs weekly
-uv run snap-panel fetch in [--wayback]  # Indiana county MMR PDFs (+ Wayback captures)
+uv run snap-panel parse in    # Indiana: STATS Indiana's months, checked against every archived PDF, and applications from the PDFs; `fetch in` runs weekly
+uv run snap-panel fetch in [--all-months] [--stats-only] [--wayback]  # Indiana: STATS Indiana's last 19 months and any not on file (--all-months from January 2023), each stored only when its table changed, then the county and statewide MMR PDFs (+ Wayback captures)
 uv run snap-panel fetch mt && uv run snap-panel parse mt   # Montana: one whole Tableau session of the DPHHS dashboard (178 responses), replayed in order
 uv run snap-panel fetch ky [--force]   # Kentucky: one Tableau session per CHFS dashboard view, gzipped, stored only when the dashboard changed (archive only, no parser)
 uv run snap-panel fetch id   # Idaho: DHW's SNAP by County PDF, overwritten in place (archive only, no parser)
@@ -228,7 +229,7 @@ and closures.
   2026-11-03, most of them Virginia's workbooks at their old and new
   addresses; decided 2026-11-03). A file whose bytes change on every
   request compares its content instead and is not stored when that is
-  unchanged: Kentucky's captures, Utah's workbook, Iowa's and Georgia's
+  unchanged: Kentucky's captures, Utah's workbook, Iowa's, Georgia's and STATS Indiana's
   tables, and Kansas's and Massachusetts's pages, which are stored only when
   the reports they link change. Idaho's page, which changes between most weekly
   runs, is stored only when its link to the county PDF changes. From 2026-12-22 the
@@ -236,8 +237,9 @@ and closures.
   Colorado, Florida, Indiana, Louisiana, Maryland, Mississippi, New Jersey, Ohio,
   Virginia and Wisconsin (the links the fetcher follows, every other document
   linked and the dates printed), of Oregon (its words too) and of FNA (its "Page
-  updated" date too), and South Dakota's dashboard pull is stored, whole, only when a
-  figure in it changed. Connecticut, New York and Pennsylvania store their
+  updated" date too), and South Dakota's and Missouri's dashboard pulls are stored, whole, only when a
+  figure in them changed (Missouri's without the Mapbox key Tableau sends, `fetch/mo_dashboard.py` `redact`,
+  and without Table 8 when it has a row whose name is not known or a bare number that may identify a case; `docs/sources/mo.md`, section 8). Connecticut, New York and Pennsylvania store their
   datasets' metadata only beside a new copy of the data. A new fetcher that reads
   a page for its links stores it with `archive_page`.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which
@@ -249,7 +251,9 @@ and closures.
 - One parser module per source under `parse/`. Each has a fixture test built
   from one archived raw file (`tests/fixtures/<source>/`, with a `.json`
   sidecar naming the archive path and hashes) that asserts values read by
-  eye, not values the parser produced.
+  eye, not values the parser produced. `tests/test_parse_commands.py` also runs
+  every `parse <source>` on its fixtures; a source whose fixtures do not parse
+  together as one archive says in its `PREPARE` which to use.
 - A full build of the real site takes 15 seconds or more, so the tests share one
   (`tests/conftest.py`): a test of what the real build says takes `real_site` (the JSON) or
   `real_build` (the files written and what was printed) and changes neither. A test of how
@@ -275,12 +279,16 @@ and closures.
   enrollment workbook from June 2024, and refuses one that lacks a month an
   earlier copy holds; before that it reads each month's report, the file the
   newest archived page that lists the reports links.
-  Indiana's is read from the whole archive too, but each county-month
+  Indiana's persons, households and dollars come from STATS Indiana, the
+  newest copy of each month from January 2023, and its parse refuses a
+  missing month and any figure in the state's own PDFs that differs (decided
+  2026-12-24; `docs/sources/in.md`, *In brief*). Its applications are read from
+  every archived PDF, and each county-month
   comes from the most direct report that prints it, the month's own report
   first, then a later report's prior-month column, then its year-ago
   column, and among equals the earliest fetch of those bytes, since
   identical files are read once (`parse/in_.py` `select_rows`). `parse in`
-  prints each cell that two reports print differently. A source of one
+  prints each application count that two reports print differently. A source of one
   file or one pull (Connecticut, Florida, Georgia, Iowa, Montana, New
   York, Oregon, Pennsylvania) reads its newest copy. None of these
   twenty calls `files_in_vintage`, so none runs the short-fetch check.
@@ -289,7 +297,9 @@ and closures.
   newest logged table response without the check; that is accepted because
   a capture stores its table last, so a table on file means its capture is
   whole (decided 2026-12-08).
-  South Dakota reads its newest dashboard pull and every archived PDF. Utah
+  South Dakota reads its newest dashboard pull and every archived PDF. Missouri's
+  report PDFs are under the short-fetch check, and its dashboard's months are
+  read from every archived pull, the newest copy of each. Utah
   reads its newest workbook and refuses, unless `--allow-fewer`, one that
   lacks a month the workbook before it holds. Louisiana's latest fetch is
   its latest from LDH; the capture's log line is passed over. The
@@ -344,9 +354,8 @@ and closures.
   Tennessee, and about 9 percent in Maine; Ohio's guard reads its printed statewide figure, which a
   missing county does not move. A doubled unit trips it only above about 54 to 64 percent.
   Florida's July 2023, an FNA-side spike (ratio 1.88), trips it, and that is
-  the flag telling the truth. Indiana's April 2023, where FNA prints less
-  than half the state's figure, is not compared, because Indiana's county
-  series starts in November 2023. Ohio's October and November 2025 (0.088
+  the flag telling the truth. So does Indiana's April 2023 (2.153), where FNA
+  prints less than half the state's figure. Ohio's October and November 2025 (0.088
   and 1.857), when the funding lapse moved a month's issuance into the next,
   trip it from Ohio's statewide row.
 - A month some of whose units the source does not cover is `partial_month` on
@@ -354,8 +363,8 @@ and closures.
   Reconciliation sums what is there and flags the month `fns_partial` instead
   of comparing it, as it does a month in which every unit is null; `fns_gap`
   always means a disagreement. Absent units get a
-  null `not_reported` row so the county-month grid is complete. Indiana is
-  the first source to use it. In California's participation report (CF 256,
+  null `not_reported` row so the county-month grid is complete. Indiana was
+  the first source to use it, and does now for applications alone. In California's participation report (CF 256,
   `parse/ca.py`), a county row nulled as a copied row carries `partial_month`
   on that row and the Statewide row only, so the state's month is not summed,
   compared or drawn and the other counties keep their month (decided
@@ -366,7 +375,7 @@ and closures.
 - `series_break` is an event: a parser puts it on the first month of a new
   series, where the count stops being comparable with the months before (a
   change of definition or form, or a shift the source does not explain).
-  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures, Maine's households, and Tennessee's persons and households): `before_series_break` or `after_series_break` on
+  The panel adds the period (`panel.SERIES_BREAKS`, Alabama and Illinois; `panel.MEASURE_BREAKS`, four of California's measures, Maine's households, Tennessee's persons and households, and Missouri's expedited applications): `before_series_break` or `after_series_break` on
   every row on the far side of the break from the July 2025 baseline, which
   is what a consumer selects on. Illinois breaks in July 2025 (its earlier
   months are kept, flagged, and excluded from the headline comparison).
@@ -397,6 +406,7 @@ and closures.
   percent, with a fall in each of the 95 counties (3.2 to 11.6 percent on persons, 4.5 to 9.5 on
   households), while benefit dollars do not move, and the report gives no reason. Its dollars
   do not break (decided 2026-12-24; `docs/sources/tn.md`, *In brief*).
+  Missouri's `applications_expedited` breaks in November 2024 (`panel.MEASURE_BREAKS`), when it falls from 14,405 to 9,114 with no reason published; its other measures do not (decided 2026-12-24; `docs/sources/mo.md`, *In brief*).
   Run `scripts/check_series_continuity.py` before
   flagging a new break. It finds a shift that differs from unit to unit; a
   shift the same in every unit shows only in the ratio to FNA.
@@ -455,7 +465,7 @@ and closures.
   counties in the panel; that is an analysis choice.
 - The double read (`docs/validation/double-read.md`) has a language model
   read the candidate pages of the PDFs the parsers use (fifteen of the sixteen states with county counts in PDFs, all but Maine,
-  2026-12-22; issue #42 holds the pages it could not compare), without seeing
+  2026-12-22, when Indiana's counts were still read from them; issue #42 holds the pages it could not compare), without seeing
   their output, and counts county-month agreement with the parsers. It is a measurement of
   the parsers, not a second source: the parser's value is the panel's, a
   disagreement is never a parser defect until a person has opened the page,

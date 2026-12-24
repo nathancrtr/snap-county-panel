@@ -5,7 +5,6 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from snap_panel import cli
 from snap_panel.fetch.tn import archive_filename, discover_reports, report_month
 from snap_panel.parse import tn
 from snap_panel.parse.common import ParseError, check_unique
@@ -227,14 +226,6 @@ def test_discover_refuses_unreadable_recent_name_but_skips_old_ones():
         discover_reports(f'<a href="{base}2025%20SNAP%20Participation%20Report%20Q1.pdf">x</a>')
 
 
-@pytest.mark.parametrize("cmd", ["fetch", "parse"])
-def test_cli_has_tn(cmd):
-    with pytest.raises(SystemExit) as e:
-        cli.main([cmd, "tn", "--help"])
-    assert e.value.code == 0
-    assert cli.state_sources()["tn"] == "47"
-
-
 def test_sumners_february_2023_households_are_in_doubt():
     # 2023-04.xlsx, row 86: Sumner 13,166 individuals and 5,374 caseloads in February 2023, 13,125 and 6,320 in March.
     rows, _ = _rows("2023-04")
@@ -266,3 +257,14 @@ def test_a_corrected_figure_in_doubt_stops_the_parse(monkeypatch):
     monkeypatch.setitem(tn.DOUBTFUL_CELLS, ("tn:47165", "2023-02", "households"), 6374)
     with pytest.raises(ParseError, match="prints 5374, and DOUBTFUL_CELLS names 6374"):
         _rows("2023-04")
+
+
+def test_refuses_a_county_row_left_out():
+    wb = openpyxl.load_workbook(TN / "2025-07.xlsx", data_only=True)
+    ws = wb.worksheets[0]
+    assert ws["A5"].value == "Bedford"
+    ws.delete_rows(5)
+    buf = io.BytesIO()
+    wb.save(buf)
+    with pytest.raises(ParseError, match="94 counties, expected the 95 on the Census list"):
+        _parse(buf.getvalue())

@@ -7,12 +7,14 @@ from pathlib import Path
 
 import httpx
 import pytest
+import xlrd
 
 from snap_panel.commands.va import month_of_archived, newest_per_month
 from snap_panel.crosswalk.va import CrosswalkError, build_va_crosswalk
 from snap_panel.fetch.archive import FetchRecord, read_log
 from snap_panel.fetch.va import INDEX_URL, REPORTS_PATH, UnreadLinks, archive_filename, discover_reports, fetch_va, keep_capture, month_of
 from snap_panel.fetch.wayback import Capture, RefusedBytes
+from snap_panel.parse import va
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.va import ISSUANCE_DEFECT, STATE_UNIT_ID, check_issuance_defect, check_issuance_run, check_month, check_sums, parse_files, parse_workbook, read_workbook
 
@@ -311,3 +313,15 @@ def test_parse_files_runs_the_check_across_months(monkeypatch):
     with pytest.raises(ParseError, match="add it to ISSUANCE_DEFECT"):
         parse_files(files, COUNTIES)
     assert ISSUANCE_DEFECT == {"2026-08": 35_628_943_400}
+
+
+def test_a_negative_count_is_refused(monkeypatch):
+    # An .xls cannot be written back here, so the cell is changed in the workbook as xlrd opened it.
+    book = xlrd.open_workbook(file_contents=JULY.read_bytes())
+    sheet = book.sheet_by_index(0)
+    (r,) = [r for r in range(sheet.nrows) if sheet.cell_value(r, 1) == "Accomack County"]
+    monkeypatch.setattr(va.xlrd, "open_workbook", lambda file_contents: book)
+    printed = {row.name: row.values["hh_pa"] for row in read_workbook(b"").localities}["Accomack County"]
+    sheet.put_cell(r, 3, xlrd.XL_CELL_NUMBER, -float(printed), None)
+    with pytest.raises(ParseError, match=f"Accomack County HOUSEHOLDS .PA.: not a non-negative whole count: -{printed}"):
+        read_workbook(b"")
