@@ -702,7 +702,13 @@ workbook's own Metadata sheet describes. Persons run 0.989 to 1.015 of FNA's
 figure and households 0.987 to 1.012, apart from May 2025, when FNA's
 households are about 3 percent above its own April and June and the month
 carries `fns_gap`. The cause is unconfirmed. The report has no benefit
-dollars.
+dollars. In every month the workbook lists Foxborough and Wrentham, two
+Norfolk County towns, under Bristol County. The panel counts them in Norfolk
+(decided 2026-12-24), so Norfolk's persons are 3.4 to 3.7 percent above the
+workbook's own SNAP count for the county and Bristol's 1.9 to 2.2 percent below it, by
+2,415 persons in July 2025. Both counties' rows carry `derived`, and the
+state's sum is the same either way. No other town is listed under the wrong
+county.
 
 The panel takes the report's active and closed cases together, as the
 report's own total does. The withheld counts are not split by status, so
@@ -926,18 +932,21 @@ Menominee, whose reservation is a county of its own, have no county.
 The closest earlier work found so far is Kelsey Pukelis's county-month file
 (`pukelis2025` in `docs/literature.md`), which covers 31 states, mostly to
 mid-2024. Its overlap with this panel is an independent reading of many of
-the same state publications. The two share 23 states; 22 of them share
+the same state publications. The two share 24 states; 23 of them share
 counts of persons or households, and in 17 every one of those counts is
 identical, so her figures there are the states' published figures. All 24 of
 Maryland's jurisdictions differ in June 2024, her file's last month for the
 state; 37 of Iowa's 99 counties differ by less than 2 percent in January
 2020, and its benefit dollars in four later months as well; and California's
 application counts other than denials differ in 17 of the 44 months
-compared. None of these is explained yet. In four states the data shows the
+compared. None of these is explained yet. In five states the data shows the
 cause: the panel reads South Dakota's dashboard, whose counts differ slightly
 from the state's PDFs, and her file the PDFs; her California denials
 include withdrawn applications. In Illinois and Minnesota the cause
-is a difference in how a few offices or a tribal agency map to counties
+is a difference in how a few offices or a tribal agency map to counties.
+In Massachusetts her file follows the workbook's county column, which lists
+two Norfolk County towns under Bristol County, and the panel counts them in
+Norfolk; the two counties taken together are equal in every month
 (`docs/validation/pukelis-comparison.md`). This panel differs from hers in
 three ways: it checks every state against FNA, it ties every value to an
 archived file, and it covers the months since July 2025.

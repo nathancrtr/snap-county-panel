@@ -116,6 +116,8 @@ day (`buildUnit`; its sentences are `page.screen`, `docs/site/data.md`).*
 - **What the count leaves out** is said in its second sentence where another row holds people of the county
   (`left_out` in `state-notes.yaml`), and so is **a figure in doubt** (`latest_doubt`). A county that
   evidence places under another row has no share of residents.
+- **A standing fact of one county alone** that no flag's words say (`row_notes`) is said below the table, under
+  *About these counts*, after what is true of every month. It is not on the first screen.
 
 ### Applications and closures
 

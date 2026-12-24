@@ -139,6 +139,11 @@
 # and `text`, because evidence places the row's people in it; its page says the
 # count is of its row and it has no share of residents. A county goes there on the
 # evidence of a source or a comparison, named beside it, never of a map alone.
+# `row_notes`: per row, one sentence its own page prints after what it says is true of
+# every month, 30 words at most, for a standing fact of that row alone that no flag's
+# words say (Massachusetts's Bristol and Norfolk Counties, between which the parser moves
+# two towns). It prints no figure, since nothing checks one against the panel; the notes
+# page gives the figures. The build refuses a row the state does not have.
 # `latest_doubt`: what a county's page says after its count while its latest month
 # carries `doubtful_value`, 25 words at most; {first} is the first month of the run of
 # doubted months that ends there. A state without one says the flag's own words.
@@ -447,16 +452,19 @@ la:
       text: "Applications include LaCAP, the combined application for people who receive SSI."
       about: 1
 ma:
-  checked: 2026-12-04
+  checked: 2026-12-24
   apart: {rows: {"ma:suppressed": "the ZIP-code counts the report withholds, added up"}}
   ratio_leads: true
   source: "14 counties, each summed from its ZIP-code rows, and one row, Suppressed Counts, the statewide total of the rows' withheld counts, from the Department of Transitional Assistance's monthly caseload report."
   subtitle: "14 counties, each summed from its ZIP codes, plus the ZIP-code counts the report withholds, from the Department of Transitional Assistance's monthly caseload report."
   ratio: "Massachusetts's persons are within 1.5 percent of FNA's count in every month, and its households within 1.3 percent in every month but May 2025, which is 3.2 percent below FNA and flagged. FNA's household figure for that month stands above the months on either side of it, and the cause is unconfirmed."
-  series: "The state counts every case and client active at any point in the month. It blanks a ZIP-code row's count when the count is under 11 (under 12 until June 2023) and prints the blanked counts only as a statewide total, so each county's figure leaves them out and the state's includes them, in the Suppressed Counts row. In July 2025 they held 1,406 households, about 0.2 percent of the state's."
+  series: "The state counts every case and client active at any point in the month. It blanks a ZIP-code row's count when the count is under 11 (under 12 until June 2023) and prints the blanked counts only as a statewide total, so each county's figure leaves them out and the state's includes them, in the Suppressed Counts row. In July 2025 they held 1,406 households, about 0.2 percent of the state's. The state's report lists Foxborough and Wrentham, which are in Norfolk County, under Bristol County. The counts here put the two towns in Norfolk County, so Norfolk's count is above the report's own SNAP count for the county and Bristol's below it by the two towns' counts, 1,479 households and 2,415 persons in July 2025."
   ratio_words: "Massachusetts's households are within 1.3 percent of FNA's in every month but May 2025, when FNA's household figure stands above the months on either side of it; the cause is unconfirmed."
-  series_words: "The state counts every case and client active at any point in the month. The ZIP-code counts it withheld, 1,406 households statewide in July 2025, are in its Suppressed Counts row, and no county's count includes them."
+  series_words: "The state counts every case and client active at any point in the month. The ZIP-code counts it withheld, 1,406 households statewide in July 2025, are in its Suppressed Counts row, and no county's count includes them. The state's report lists Foxborough and Wrentham, which are in Norfolk County, under Bristol County. The counts here put the two towns in Norfolk County, so Norfolk's count is above the report's own SNAP count for the county and Bristol's below it by the two towns' counts, 1,479 households and 2,415 people in July 2025."
   withheld_row: "ma:suppressed"
+  row_notes:
+    "ma:25005": "The counts here leave out Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, so they are below the report's SNAP count for the county."
+    "ma:25021": "The counts here include Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, so they are above the report's SNAP count for the county."
   not_places:
     "ma:suppressed": "not a county; the report's statewide total of the ZIP-code counts it withholds, which it does not give by county. It adds up withheld cells, not people. A ZIP code's count of households can be withheld while its count of people is printed, so the row can hold more households than people, and it rises and falls with how many cells are withheld."
   ratio_check:

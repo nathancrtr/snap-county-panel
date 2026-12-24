@@ -451,7 +451,10 @@ and closures.
 - A measure the source does not print, built by the parser from ones it
   does (Missouri's and Oregon's `persons_adults`, Oregon's
   `persons_children`), carries `derived`; the parser's docstring gives the
-  formula. So does a combined unit the parser keeps whole after the source
+  formula. So do Massachusetts's Bristol and Norfolk Counties, because the parser counts
+  Foxborough and Wrentham in Norfolk where every workbook lists them under Bristol
+  (`parse/ma.py` `MOVED_TOWNS`, which stops the parse if the workbook lists them otherwise;
+  decided 2026-12-24; `docs/sources/ma.md`, *In brief*). So does a combined unit the parser keeps whole after the source
   splits it: Ohio prints Defiance and Paulding as two rows from September
   2026, after the two counties' agencies separated on July 1, 2026, and the
   panel adds them back into `oh:def_paulding`, without emitting the two
