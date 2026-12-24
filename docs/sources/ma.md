@@ -87,7 +87,7 @@ workbook's own `County Summary` in a month when that sheet is filtered to SNAP; 
 twelve counties do.
 
 The rows moved are the towns' SNAP rows, printed and blank alike. A blank row of theirs
-(02070 in every month it appears, and 02093's CLOSED row in eight months) is now one of the
+(02070 in every month it appears, and 02093's CLOSED row, blank in cases in eight months and in clients in three of them) is now one of the
 rows Norfolk's sum leaves out, and no longer one of Bristol's. Both counties had other blank
 rows in every month, so `omits_withheld` is on the same rows as before. The parse stops if
 a workbook prints a county other than BRISTOL on a row of either town, in any program, or if
