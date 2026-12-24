@@ -142,20 +142,27 @@ the size of the dip. FNA's dollars for the state do not dip. Benefits
 run *below* FNA: 0.92 to 1.00 in ordinary months, and 0.63 in January and
 February 2023, when FNA's figure is about $967 million against HHSC's $614
 million and falls to $602 million in March 2023. HHSC's footnote says Total
-SNAP Payments excludes supplemental and retroactive issuance; the February
+SNAP Payments excludes supplemental and retroactive issuance. Among the archived
+workbooks it is printed from May 2025 on; the earlier ones do not define the
+total, so reading 2023 and 2024 by it is an inference. The February
 to March 2023 step in FNA's series is the size and timing of the end of
 emergency allotments (see `docs/notes/ny-benefits-gap.md`). July 2024 is
 0.69 (FNA $834 million against $573 million, persons ordinary): an FNA-side
 jump, unexplained. Hurricane Beryl made landfall on July 8, 2024, and FNA approved
 mass replacement of benefits lost to the power outages for 18 counties on
 July 12, Harris among them, and for Fort Bend and Washington Counties on
-July 23 (https://www.fna.usda.gov/disaster/texas, read 2026-12-24). HHSC's
-total excludes supplemental and retroactive issuance, so replacements could be
-in FNA's figure and not in the state's. No amount was found, so the cause is
-unconfirmed.
+July 23 (https://www.fna.usda.gov/disaster/texas, read 2026-12-24). If HHSC's
+total left out supplemental issuance then, as its later footnote says, replacements
+could be in FNA's figure and not in the state's. FNA's county file for the month
+fits this in part: in those 20 counties its dollars are 1.64 times HHSC's, against
+1.09 in the other 234, and 1.02 to 1.06 in the same 20 in the files for January
+2024, January 2025 and July 2025. That is $101 million of the $261 million between
+the two state totals. Another $125 million is in FNA's state total and in none of
+its county rows, which nothing here explains. The cause is unconfirmed.
 
-**Open questions.** What FNA's July 2024 benefits hold. (The eleven dashboard months, and whether the dashboard's count is
-the workbooks', are answered in the next section.)
+**Open questions.** What FNA's July 2024 benefits hold, above all the
+$125 million in no county row. (The eleven dashboard months, and whether the
+dashboard's count is the workbooks', are answered in the next section.)
 
 ## Dashboard export, 2026-10-23
 

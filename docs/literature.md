@@ -78,14 +78,15 @@ SNAP cuts." Brookings Metro, December 18, with a downloadable workbook,
 "County-level SNAP data" (`SNAP-appendix.xlsx`).
 https://www.brookings.edu/articles/snap-cuts-county-level-impacts/
 
-- *Gives:* The nearest published file to this panel for the months since July
-  2025: persons by county and month, July 2025 to September 2026, for 36
-  states and the District of Columbia, with a sheet naming each state's
-  source. The article analyzes 35 of the states and the District of Columbia
+- *Gives:* The nearest published file to this panel found so far for the months
+  since July 2025: persons by county and month, July 2025 to September 2026, for
+  36 states and the District of Columbia, with a sheet naming each state's
+  source. Alabama, Hawaii, Mississippi, New Jersey, North Dakota, Oregon and the
+  District lack one to three of the months. The article analyzes 35 of the states and the District of Columbia
   through July 2026. Most of the counts come from the states' public reports,
   many of them extracted with a language model, and a few from records
-  requests. The workbook holds Idaho, Kentucky, North Dakota and Wyoming,
-  which this panel does not, and has no Georgia, Illinois or Vermont. It has
+  requests. The workbook holds Idaho, Kentucky, North Dakota, Wyoming and
+  the District, which this panel does not, and has no Georgia, Illinois or Vermont. It has
   persons only, with no households or dollars. Read December 24, 2026.
 - *Used:* `docs/methods.md`, `README.md`.
 

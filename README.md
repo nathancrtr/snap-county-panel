@@ -108,7 +108,7 @@ inventory CSV has the evidence for each row.
   For the months since July 2025, Alan Berube of Brookings published persons by
   county for 36 states and the District of Columbia in December 2026
   (`berube2026` in `docs/literature.md`); `docs/methods.md` says how the two
-  files' coverage differs.
+  files' coverage differs. His file is not one of the checks described here.
 - **The latest months will change.** FNA revises its recent months and
   labels them initial or preliminary until it does; the panel carries those
   labels as the flags `fns_initial` and `fns_preliminary`.
