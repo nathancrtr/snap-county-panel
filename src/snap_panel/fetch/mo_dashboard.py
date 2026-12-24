@@ -33,6 +33,12 @@ sends every visitor for drawing maps. `redact` puts filler in its place before
 a response is stored, and the log line's `note` says so. A response that still
 holds a Mapbox key or a JSON web token after that stops the run before
 anything is stored.
+
+A table whose rows are not the 117 known names stops the run, except Table 8,
+whose earlier months had rows headed by a number that may identify a case. It is
+left out of the pull, Tables 9 and 10 are stored with `without=8` in their
+addresses, and the run ends in `TableLeftOut`, so that a person looks. Nothing
+printed or stored gives the name.
 """
 
 from __future__ import annotations
@@ -73,8 +79,8 @@ RECENT = 6  # months re-read on every run, for a revision or the expedited colum
 # escaped, where a response carries JSON inside a string.
 _MAP_KEY = re.compile(rb'(mapboxAccessToken\\*"\s*:\s*\\*")([^"\\]+)')
 _FILLER = b"x"
-# A Mapbox key (public or secret) or a JSON web token, wherever it is.
-_SECRET = re.compile(rb"(?<![A-Za-z0-9])[ps]k\.[\w-]{20,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}")
+# A Mapbox key (public, secret, or temporary) or a JSON web token, wherever it is.
+_SECRET = re.compile(rb"(?<![A-Za-z0-9])[pst]k\.[\w-]{20,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}")
 REDACTED_NOTE = "Tableau's Mapbox key (mapboxAccessToken) replaced with filler of its length before archiving"
 
 
@@ -115,7 +121,7 @@ def step_url(view: str, command: str, **fragment: str) -> str:
 
 
 def step_of(url: str) -> dict[str, str]:
-    """pull, table, step, of and month from a logged URL's fragment."""
+    """pull, table, step, of, month, and `without` where a table was left out, from a logged URL's fragment."""
     return {k: v[0] for k, v in parse_qs(urlparse(url).fragment).items()}
 
 
@@ -132,11 +138,34 @@ class Response:
     published: str  # when the workbook was last published, from the session's start
 
 
+class TableLeftOut(RuntimeError):
+    """The pull was stored without Table 8. `records` are the ones stored."""
+
+    def __init__(self, message: str, records: list[FetchRecord]) -> None:
+        super().__init__(message)
+        self.records = records
+
+
+def named(resp: httpx.Response, what: str, *keys: str) -> list[str]:
+    """The named strings of a JSON reply. A reply without them (a maintenance page, an error) is refused, and
+    its text is not printed, since it may hold the token."""
+    from snap_panel.parse.common import ParseError
+
+    try:
+        got = [resp.json()[k] for k in keys]
+    except (ValueError, KeyError, TypeError):
+        got = []
+    if not got or not all(isinstance(v, str) and v for v in got):
+        raise ParseError(f"mo: {what} answered {resp.status_code} without {' and '.join(keys)}")
+    return got
+
+
 def sign_in(client: httpx.Client) -> None:
     """The guest token the public page gives every visitor, traded for the session cookie."""
     resp = client.get(TOKEN_URL)
     resp.raise_for_status()
-    client.post(SIGNIN_URL, json={"siteName": SITE, "jwt": resp.json()["jwt"]}).raise_for_status()
+    (token,) = named(resp, "the guest token's address", "jwt")
+    client.post(SIGNIN_URL, json={"siteName": SITE, "jwt": token}).raise_for_status()
 
 
 def read_table(client: httpx.Client, table, archived: set[str], *, all_months: bool, pause: float, log: Callable[[str], None]) -> tuple[list[Response], list]:
@@ -150,8 +179,7 @@ def read_table(client: httpx.Client, table, archived: set[str], *, all_months: b
         raise ParseError(f"mo: {table.view} answered {start.status_code} and points to {urlparse(start.headers.get('location', '')).netloc or 'no page'}; the guest token no longer opens it")
     start.raise_for_status()
     client.headers[ROUTE] = start.headers.get(ROUTE, "")
-    opened = start.json()
-    root, sid, published = opened["vizql_root"], opened["sessionid"], opened["workbookLastPublishedAt"]
+    root, sid, published = named(start, f"{table.view}'s session", "vizql_root", "sessionid", "workbookLastPublishedAt")
     session = TableSession(table)
     responses, pages = [], []
 
@@ -194,19 +222,32 @@ def fetch_mo_dashboard(
     wait: float = 60.0,
     log: Callable[[str], None] = lambda msg: None,
 ) -> list[FetchRecord]:
-    """One pull of the three county tables, archived when a figure in it is new or changed."""
+    """One pull of the three county tables, archived when a figure in it is new or changed.
+
+    Raises TableLeftOut, once the other two are archived, when Table 8 has a row whose name is not known."""
     from snap_panel.parse.common import ParseError
-    from snap_panel.parse.mo_dashboard import TABLES, differences, newest_pages, pulls_in
+    from snap_panel.parse.mo_dashboard import MAY_BE_LEFT_OUT, TABLES, UnknownRows, differences, newest_pages, sort_pulls
 
     now = dt.datetime.now(dt.timezone.utc)
     fetch_date = fetch_date or now.date()
-    archived, _ = newest_pages(pulls_in(read_log(raw_dir / "fetch_log.jsonl")), raw_dir.parents[1])
+    whole, incomplete = sort_pulls(read_log(raw_dir / "fetch_log.jsonl"))
+    archived, _ = newest_pages(whole, raw_dir.parents[1])
+    # A pull that a stopped fetch left incomplete counts for nothing here, and `parse mo` passes over it once a later one is whole.
+    owed = [i for i in incomplete if not whole or i[:2] > (whole[-1].fetch_date, whole[-1].pull)]
     for attempt in range(tries):
         # A new client per try: the cookies belong to one sign-in.
         c = client or httpx.Client(timeout=120.0, headers={"User-Agent": USER_AGENT})
         try:
             sign_in(c)
-            read = [read_table(c, t, {m for n, m in archived if n == t.number}, all_months=all_months, pause=pause, log=log) for t in TABLES]
+            read, left_out = [], None
+            for t in TABLES:
+                try:
+                    read.append(read_table(c, t, {m for n, m in archived if n == t.number}, all_months=all_months, pause=pause, log=log))
+                except UnknownRows as e:
+                    if t.number != MAY_BE_LEFT_OUT:
+                        raise
+                    left_out = f"Table {t.number} is left out of this pull, for a person to look at: {e}"
+                    log(f"{SOURCE_ID}: {left_out}")
             break
         except (httpx.TransportError, httpx.HTTPStatusError) as e:
             if attempt == tries - 1:
@@ -221,19 +262,25 @@ def fetch_mo_dashboard(
         raise ParseError(f"mo: the dashboard's tables open on different months, {sorted(latest)}")
     changed = [p for _, pages in read for p in pages
                if (p.table, p.month) not in archived or differences(archived[(p.table, p.month)].values, p.values)]
-    if not changed:
+    if not changed and not owed:
         log(f"{SOURCE_ID}: dashboard unchanged since the last pull; nothing stored")
+        if left_out:
+            raise TableLeftOut(left_out, [])
         return []
-    log(f"{SOURCE_ID}: {len(changed)} table-months are new or changed")
+    log(f"{SOURCE_ID}: {len(changed)} table-months are new or changed" + (f"; the pull of {owed[-1][0]} was left incomplete, so this one is stored whole" if owed else ""))
     pull = now.strftime("%H%M%S")
     # Every response is redacted, or refused, before the first is stored.
     clean = {(r.table, r.month): redact(r.data, f"mo: Table {r.table} {r.month}") for responses, _ in read for r in responses}
-    return [
+    without = {"without": str(MAY_BE_LEFT_OUT)} if left_out else {}
+    records = [
         archive_bytes(
-            SOURCE_ID, step_url(r.view, r.command, pull=pull, table=str(r.table), step=f"{i:03d}", of=str(len(responses)), month=r.month),
+            SOURCE_ID, step_url(r.view, r.command, pull=pull, table=str(r.table), step=f"{i:03d}", of=str(len(responses)), month=r.month, **without),
             gzip_bytes(clean[(r.table, r.month)][0]), raw_dir=raw_dir, fetch_date=fetch_date, filename=f"{pull}_table{r.table:02d}_{i:03d}_{r.month}.json.gz",
             status=r.status, content_type=r.content_type, user_agent=USER_AGENT,
             note=f"workbook last published {r.published}" + (f"; {REDACTED_NOTE}" if clean[(r.table, r.month)][1] else ""),
         )
         for responses, _ in read for i, r in enumerate(responses)
     ]
+    if left_out:
+        raise TableLeftOut(left_out, records)
+    return records

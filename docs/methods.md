@@ -695,7 +695,7 @@ Counties while the area's total holds steady; the counties that move carry
 
 **Missouri** matches FNA's persons exactly in 43 of 45 months. In the other
 two, May and June 2024, FNA has the state's two figures in each other's
-places. Its households are also one below FNA's in June, July and August 2026.
+places. Its households are also one below FNA's in June, July, and August 2026.
 The figures come from the state's monthly report through May 2026 and from the
 dashboard that replaced it since; the two agree in the months both hold, but
 for corrections of one and a few applications decided that the dashboard

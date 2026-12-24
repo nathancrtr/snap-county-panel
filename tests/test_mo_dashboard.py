@@ -5,6 +5,7 @@ import copy
 import datetime as dt
 import gzip
 import json
+import traceback
 from dataclasses import replace
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from snap_panel.fetch.mo_dashboard import fetch_mo_dashboard, step_of, step_url,
 from snap_panel.parse import mo_dashboard as parser
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.mo import NOT_AVAILABLE_UNIT_ID, STATE_ROW_NAME, STATE_UNIT_ID, assemble, parse_pdf
-from snap_panel.parse.mo_dashboard import BY_NUMBER, TABLES, TableSession, check_shared, dashboard_rows, newest_pages, pulls_in
+from snap_panel.parse.mo_dashboard import BY_NUMBER, TABLES, TableSession, UnknownRows, check_shared, dashboard_rows, newest_pages, pulls_in
 
 FIX = Path(__file__).parent / "fixtures"
 COUNTIES = FIX / "census" / "national_county2020_mo.txt"
@@ -38,7 +39,7 @@ def _wire(docs: list[dict]) -> bytes:
 def _replay(docs=None, upto: int = len(MONTHS)):
     out = {}
     for n, steps in (docs or DOCS).items():
-        session = TableSession(BY_NUMBER[n])
+        session = TableSession(BY_NUMBER[n], COUNTIES)
         for i, step in enumerate(steps[:upto]):
             page, _ = session.read(_wire(step), label=f"Table {n} step {i}", raw_sha256=f"t{n}s{i}", vintage="2026-12-24")
             out[(n, page.month)] = page
@@ -186,10 +187,14 @@ def _strings(doc: dict) -> list:
     return texts
 
 
-def _boot(table: int, edit) -> None:
+def _edited(table: int, edit) -> list[dict]:
     docs = copy.deepcopy(DOCS[table][0])
     edit(docs)
-    TableSession(BY_NUMBER[table]).read(_wire(docs), label="edited")
+    return docs
+
+
+def _boot(table: int, edit) -> None:
+    TableSession(BY_NUMBER[table], COUNTIES).read(_wire(_edited(table, edit)), label="edited")
 
 
 def _swap(old, new):
@@ -206,11 +211,11 @@ def _pane(docs):
 
 def test_a_changed_table_is_refused():
     _boot(9, lambda docs: None)
-    with pytest.raises(ParseError, match="not a count value: '1,02x'"):
+    with pytest.raises(ParseError, match="row 'ADAIR' HOUSEHOLDS: not a count value$"):
         _boot(9, _swap("1,023", "1,02x"))  # ADAIR's households
-    with pytest.raises(ParseError, match="not a count value: ''"):
+    with pytest.raises(ParseError, match="row 'ADAIR' HOUSEHOLDS: blank$"):
         _boot(9, _swap("1,023", ""))  # a blank is settled in Table 8 only
-    with pytest.raises(ParseError, match="117 rows, expected 117 with"):
+    with pytest.raises(ParseError, match="1 of 117 rows have a name that is not known, and \\['%all%'\\] of the 117 expected are missing"):
         _boot(9, _swap("%all%", "%some%"))
 
     def caption(docs):
@@ -247,18 +252,97 @@ def test_a_repeated_or_missing_cell_is_refused():
         _boot(9, drop)
 
 
+NUMBER = "99999999"  # made up, in the form of the row headings some months of Table 8 have had
+
+
+def _numbered(docs, table, county="WORTH", steps=None):
+    """The fixture with a county's name replaced by NUMBER in one table's responses, so that the table still has 117 rows."""
+    assert all(f'"{county}"' in json.dumps(docs[table][i]) for i in steps or ())
+    docs = copy.deepcopy(docs)
+    for i in range(len(docs[table])) if steps is None else steps:
+        docs[table][i] = json.loads(json.dumps(docs[table][i]).replace(f'"{county}"', f'"{NUMBER}"'))
+    return docs
+
+
+def _printed(e) -> str:
+    """Everything a traceback of the exception would print, its causes included."""
+    return "".join(traceback.format_exception(e.value))
+
+
+def test_the_rows_expected_are_the_counties_and_two_more():
+    for n in BY_NUMBER:
+        names = parser.row_names(BY_NUMBER[n], COUNTIES)
+        assert len(names) == 117 and {"%all%", "ST LOUIS COUNTY", "ST LOUIS CITY", "DEKALB", "STE GENEVIEVE"} <= names and "ST LOUIS" not in names
+        assert ("STATE COUNTY" in names, NOT_AVAILABLE in names) == ((True, False) if n == 8 else (False, True))
+
+
+def test_dekalb_is_read_in_either_spelling(pages):
+    # Table 10 has it as DE KALB in all but one of the months archived, and Tables 8 and 9 as DEKALB.
+    assert "DE KALB" in _strings(DOCS[10][0][1]) and "DEKALB" in _strings(DOCS[9][0][1])
+    page, _ = TableSession(BY_NUMBER[10], COUNTIES).read(_wire(_edited(10, _swap("DE KALB", "DEKALB"))), label="t")
+    assert page.values == pages[(10, "2026-11")].values and "DE KALB" in page.values
+
+    def both(docs):
+        texts = _strings(docs[1])
+        texts[texts.index("WORTH")] = "DEKALB"
+    with pytest.raises(UnknownRows, match="0 of 116 rows have a name that is not known, and \\['WORTH'\\]"):
+        _boot(10, both)
+
+
 def test_a_row_that_is_no_county_is_refused_without_printing_it():
     # Some months of Table 8 before 2026 hold a row headed by a number where a county's name belongs.
-    # Here the last cell is given to a 118th row; the message must not repeat what the row is called.
-    def edit(docs):
+    def extra(docs):
+        """The last cell given to a 118th row."""
         names = _pane(docs)["paneColumnsList"][0]["vizPaneColumns"][next(
             c["columnIndices"][0] for c in _pane(docs)["vizDataColumns"] if c.get("fieldCaption") == "County")]["valueIndices"]
         texts = _strings(docs[1])
-        texts.append("99999999")
+        texts.append(NUMBER)
         names[-1] = len(texts) - 1
-    with pytest.raises(ParseError, match="118 rows, expected 117") as e:
-        _boot(8, edit)
-    assert "99999999" not in str(e.value)
+    with pytest.raises(UnknownRows, match="1 of 118 rows have a name that is not known, and none of the 117 expected are missing") as e:
+        _boot(8, extra)
+    assert NUMBER not in _printed(e)
+    # In a month when a county has no row, the count is still 117.
+    for table in BY_NUMBER:
+        with pytest.raises(UnknownRows, match="1 of 117 rows have a name that is not known, and \\['WORTH'\\] of the 117 expected are missing") as e:
+            _boot(table, _swap("WORTH", NUMBER))
+        assert NUMBER not in _printed(e)
+
+
+def test_no_other_refusal_prints_what_the_dictionary_holds():
+    # Each of these is a different fault in a response whose dictionary holds NUMBER; the names are looked at first,
+    # and a string that is no name, field, or figure is not repeated wherever it turns up.
+    def bad_cell(docs):
+        _swap("WORTH", NUMBER)(docs)
+        _swap("1,023", "1,02x")(docs)
+
+    def as_field(docs):
+        texts = _strings(docs[1])
+        texts[next(i for i, s in enumerate(texts) if s.endswith("[sum:PERSONS:qk]"))] = NUMBER
+
+    def twice(docs):
+        _swap("WORTH", NUMBER)(docs)
+        for column in _pane(docs)["paneColumnsList"][0]["vizPaneColumns"]:
+            for cells in column.values():
+                if cells:
+                    cells.append(cells[-1])
+
+    def as_month(docs):
+        for z in docs[0]["worldUpdate"]["applicationPresModel"]["workbookPresModel"]["dashboardPresModel"]["zones"].values():
+            z["presModelHolder"]["quickFilterDisplay"]["quickFilter"]["selectionSummary"] = NUMBER
+
+    def as_segment(docs):
+        """An error whose own text would be NUMBER's: the key of a dictionary segment is read as a number."""
+        holder = docs[1]["secondaryInfo"]["presModelMap"]["dataDictionary"]["presModelHolder"]["genDataDictionaryPresModel"]
+        holder["dataSegments"][NUMBER + "x"] = holder["dataSegments"]["0"]
+
+    for edit, says in {
+        bad_cell: "name that is not known", as_field: "unexpected measure \\(not a field name\\)", twice: "name that is not known",
+        _swap("1,023", NUMBER): "row 'ADAIR' HOUSEHOLDS: not a count value", _swap("PERSONS", NUMBER): "no longer headed 'PERSONS'",
+        as_month: "DATE filter does not show one month", as_segment: "not laid out as expected \\(ValueError\\)",
+    }.items():
+        with pytest.raises(ParseError, match=says) as e:
+            _boot(9, edit)
+        assert NUMBER not in _printed(e)
 
 
 def test_the_month_is_the_one_the_filter_shows():
@@ -308,6 +392,9 @@ def test_every_month_after_the_reports_needs_all_three_tables(pages):
         dashboard_rows({k: p for k, p in pages.items() if k[1] != "2026-08"}, "2026-05", COUNTIES)
     with pytest.raises(ParseError, match="no Table \\[10\\] for 2026-08"):
         dashboard_rows({k: p for k, p in pages.items() if k != (10, "2026-08")}, "2026-05", COUNTIES)
+    # Table 8 too, unless the month's pull says it was left out.
+    with pytest.raises(ParseError, match="no Table \\[8\\] for 2026-08"):
+        dashboard_rows({k: p for k, p in pages.items() if k != (8, "2026-08")}, "2026-05", COUNTIES)
     assert dashboard_rows(pages, "2026-11", COUNTIES) == []
     key = (10, "2026-11")
     renamed = {("WRITE" if n == "WRIGHT" else n): v for n, v in pages[key].values.items()}
@@ -361,6 +448,8 @@ def archive(tmp_path, monkeypatch):
     raw.mkdir(parents=True)
     # The fixture's session ends at May 2026, so an empty archive's walk is stopped there.
     monkeypatch.setattr(fetcher, "FIRST_READ", dict.fromkeys(BY_NUMBER, "2026-05"))
+    # The county names come from the archive's Census file, which CI does not have.
+    monkeypatch.setattr(parser, "county_lookup", lambda path: county_lookup(COUNTIES))
     return raw
 
 
@@ -399,8 +488,11 @@ def test_a_pull_is_stored_again_only_when_a_figure_changed(archive):
     docs = _changed(9, 0, "1,962", "1,963")  # ADAIR's persons in November 2026
     recs = _fetch(archive, Server(docs), day=26)
     assert len(recs) == 18
-    _, revised = newest_pages(pulls_in(read_log(archive / "fetch_log.jsonl")), archive.parents[1])
+    got, revised = newest_pages(pulls_in(read_log(archive / "fetch_log.jsonl")), archive.parents[1])
     assert revised == ["Table 9 2026-11 ADAIR persons: 1962 and 1963 from 2026-12-24 to 2026-12-26"]
+    # The newest copy is the one read, and May 2026, which the later pull did not ask for, keeps its first.
+    assert got[(9, "2026-11")].values["ADAIR"]["persons"] == 1963
+    assert (got[(9, "2026-11")].vintage, got[(9, "2026-05")].vintage) == ("2026-12-26", "2026-12-24")
 
 
 def test_a_pull_that_goes_wrong_stores_nothing(archive, monkeypatch):
@@ -462,7 +554,7 @@ def test_redaction_goes_by_the_field_and_always_gives_the_same_bytes():
     assert fetcher.redact(b'{"mapboxAccessToken": ""}', "t") == (b'{"mapboxAccessToken": ""}', False)
 
 
-@pytest.mark.parametrize("secret", [MAP_KEY, "sk." + MAP_KEY[3:], "sk." + "a1" * 15, BODY + "." + BODY + "." + "c2lnbmF0dXJl"], ids=["public", "secret", "opaque", "jwt"])
+@pytest.mark.parametrize("secret", [MAP_KEY, "sk." + MAP_KEY[3:], "tk." + MAP_KEY[3:], "sk." + "a1" * 15, BODY + "." + BODY + "." + "c2lnbmF0dXJl"], ids=["public", "secret", "temporary", "opaque", "jwt"])
 def test_a_key_or_token_under_another_name_stops_the_store(archive, secret):
     # In the last response only, so that a check made file by file would have stored the others.
     with pytest.raises(RuntimeError, match="still holds a Mapbox key or a JSON web token") as e:
@@ -476,14 +568,113 @@ def test_table_8_is_not_read_before_2026():
     assert fetcher.FIRST_READ == {8: "2026-01"}
 
 
-def test_an_incomplete_pull_is_refused(archive):
+def _killed(archive, monkeypatch, after, **kw):
+    """A fetch stopped once it has stored `after` files."""
+    stored = []
+
+    def store(*args, **kwargs):
+        if len(stored) == after:
+            raise KeyboardInterrupt
+        stored.append(archive_bytes(*args, **kwargs))
+        return stored[-1]
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+        m.setattr(fetcher, "archive_bytes", store)
+        _fetch(archive, Server(), **kw)
+
+
+def _pulls(archive, **kw):
+    return pulls_in(read_log(archive / "fetch_log.jsonl"), **kw)
+
+
+@pytest.mark.parametrize("after,holds", [(9, "holds 2 of Table 9's 7 responses and nothing of Tables \\[10\\]"), (7, "holds nothing of Tables \\[9, 10\\]"), (20, "holds 6 of Table 10's 7 responses")])
+def test_a_pull_stopped_while_storing_is_passed_over_once_a_later_one_is_whole(archive, monkeypatch, pages, after, holds):
+    _killed(archive, monkeypatch, after)
+    with pytest.raises(ParseError, match=holds + ", and no later pull is whole"):
+        _pulls(archive)
+    recs = _fetch(archive, Server(), day=25)  # the fetch the next day, which counts the incomplete pull for nothing
+    assert len(recs) == 21
+    said = []
+    pulls = _pulls(archive, say=said.append)
+    got, revised = newest_pages(pulls, archive.parents[1])
+    assert [p.fetch_date for p in pulls] == ["2026-12-25"]
+    assert {k: p.values for k, p in got.items()} == {k: p.values for k, p in pages.items()} and revised == []
+    assert len(said) == 1 and "of 2026-12-24 holds" in said[0] and "passed over" in said[0]
+
+
+def test_an_incomplete_pull_after_a_whole_one_is_refused_until_the_next_fetch(archive, monkeypatch):
     _fetch(archive, Server())
-    log = read_log(archive / "fetch_log.jsonl")
-    with pytest.raises(ParseError, match="holds 6 of Table 9's 7 responses"):
-        pulls_in([r for r in log if "table=9&step=003" not in r.url])
-    with pytest.raises(ParseError, match="holds Tables \\[8, 9\\]"):
-        pulls_in([r for r in log if "table=10" not in r.url])
-    assert pulls_in(log, through="2026-12-23") == []
+    # A later pull that found a change and was stopped; then the site prints what it did before, so no figure is new.
+    with monkeypatch.context() as m:
+        m.setattr(parser, "differences", lambda old, new: ["a change"])
+        _killed(archive, m, 3, day=25)
+    with pytest.raises(ParseError, match="of 2026-12-25 holds 3 of Table 8's 6 responses"):
+        _pulls(archive)
+    assert len(_pulls(archive, through="2026-12-24")) == 1 and _pulls(archive, through="2026-12-23") == []
+    assert len(_fetch(archive, Server(), day=26)) == 18  # stored all the same, or `parse mo` would go on refusing
+    assert [p.fetch_date for p in _pulls(archive, say=lambda m: None)] == ["2026-12-24", "2026-12-26"]
+    assert _fetch(archive, Server(), day=27) == []
+
+
+def test_an_unknown_row_in_table_8_leaves_it_out_and_stores_the_rest(archive, pages):
+    said = []
+    with pytest.raises(fetcher.TableLeftOut) as e:
+        _fetch(archive, Server(_numbered(DOCS, 8)), log=said.append)
+    recs = e.value.records
+    assert [step_of(r.url)["table"] for r in recs] == ["9"] * 7 + ["10"] * 7 and {step_of(r.url)["without"] for r in recs} == {"8"}
+    assert any("Table 8 is left out of this pull" in s and "['WORTH'] of the 117 expected are missing" in s for s in said)
+    assert NUMBER not in _printed(e) + "".join(said) + (archive / "fetch_log.jsonl").read_text()
+    assert not any(f'"{NUMBER}"'.encode() in b for b in _stored(archive, recs))  # in quotes: the drawing data has 0.99999999s
+    # The two tables are read back as a whole pull; the months' application counts are null, and a line says so.
+    got, _ = newest_pages(_pulls(archive), archive.parents[1])
+    assert {k: p.values for k, p in got.items()} == {k: p.values for k, p in pages.items() if k[0] != 8}
+    told = []
+    rows = dashboard_rows(got, "2026-05", COUNTIES, say=told.append)
+    assert len(rows) == 6 * 117 * 13 and len(told) == 6
+    assert told[-1].startswith("mo: 2026-11 has no application counts: the fetch left Table 8 out")
+    apps = [r for r in rows if r.measure.startswith("applications_")]
+    assert len(apps) == 6 * 117 * 5 and {(r.value, r.raw_sha256) for r in apps} == {(None, None)}
+    assert {r.flags for r in apps} == {("not_reported",), ("state_total", "not_reported")}
+    assert _one(rows, "2026-11", "mo:29001", "persons").value == 1962
+    # The table's own trouble gone, the next fetch stores it from the first month it lacks.
+    recs = _fetch(archive, Server(), day=25)
+    assert [step_of(r.url)["table"] for r in recs] == ["8"] * 7 + ["9"] * 6 + ["10"] * 6
+    got, _ = newest_pages(_pulls(archive), archive.parents[1])
+    assert dashboard_rows(got, "2026-05", COUNTIES, say=pytest.fail)[0].value is not None
+
+
+def test_months_table_8_is_no_longer_asked_for_stay_null(archive, monkeypatch):
+    # What a person does about a month whose row stays: moves FIRST_READ past it. The later pulls are then whole, without the month.
+    with pytest.raises(fetcher.TableLeftOut):
+        _fetch(archive, Server(_numbered(DOCS, 8)))
+    monkeypatch.setitem(fetcher.FIRST_READ, 8, "2026-11")
+    assert [step_of(r.url)["month"] for r in _fetch(archive, Server(), day=25) if step_of(r.url)["table"] == "8"] == ["2026-11"]
+    told = []
+    rows = dashboard_rows(newest_pages(_pulls(archive), archive.parents[1])[0], "2026-05", COUNTIES, say=told.append)
+    assert [t[4:11] for t in told] == ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]
+    assert [_one(rows, m, "mo:29001", "applications_received").value for m in ("2026-10", "2026-11")] == [None, 156]
+
+
+def test_a_table_8_already_archived_is_kept_when_a_later_pull_leaves_it_out(archive):
+    _fetch(archive, Server())
+    docs = _changed(9, 0, "1,962", "1,963")
+    with pytest.raises(fetcher.TableLeftOut) as e:
+        _fetch(archive, Server(_numbered(docs, 8, steps=[1])), day=25)  # a month re-read, not the newest
+    assert len(e.value.records) == 12
+    rows = dashboard_rows(newest_pages(_pulls(archive), archive.parents[1])[0], "2026-05", COUNTIES, say=pytest.fail)
+    received, persons = (_one(rows, "2026-11", "mo:29001", m) for m in ("applications_received", "persons"))
+    assert (received.value, received.vintage) == (156, "2026-12-24") and (persons.value, persons.vintage) == (1963, "2026-12-25")
+    # With nothing new in the other two, nothing is stored, and the run still ends in the error.
+    with pytest.raises(fetcher.TableLeftOut) as e:
+        _fetch(archive, Server(_numbered(docs, 8, steps=[1])), day=26)
+    assert e.value.records == []
+
+
+@pytest.mark.parametrize("table", [9, 10])
+def test_an_unknown_row_in_tables_9_and_10_stores_nothing(archive, table):
+    with pytest.raises(UnknownRows) as e:
+        _fetch(archive, Server(_numbered(DOCS, table)))
+    assert NUMBER not in _printed(e)
+    assert not (archive / "fetch_log.jsonl").exists() and not (archive / "mo").exists()
 
 
 # --- the command --------------------------------------------------------------------------------
@@ -522,3 +713,47 @@ def test_one_route_failing_leaves_the_other(monkeypatch, capsys):
     assert command.fetch(argparse.Namespace(only=None, all_months=False)) == 1
     assert ran == ["reports"] and "dashboard failed: ConnectError" in capsys.readouterr().err
     assert command.fetch(argparse.Namespace(only="reports", all_months=False)) == 0
+
+
+def _run(archive, monkeypatch, handler):
+    """`fetch mo` against a mocked server -> (exit code, whether the reports were fetched)."""
+    ran, real = [], fetcher.fetch_mo_dashboard
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    monkeypatch.setattr("snap_panel.fetch.mo_dashboard.fetch_mo_dashboard", lambda **kw: real(raw_dir=archive, client=client, pause=0, tries=1, **kw))
+    monkeypatch.setattr("snap_panel.fetch.mo.fetch_mo", lambda **kw: ran.append("reports") or [])
+    return command.fetch(argparse.Namespace(only=None, all_months=False)), ran == ["reports"]
+
+
+def _replying(url, body):
+    """The server, but for one address that answers 200 with something else."""
+    server = Server()
+    return lambda request: httpx.Response(200, content=body) if url in str(request.url) else server(request)
+
+
+@pytest.mark.parametrize("url,body,says", [
+    (fetcher.TOKEN_URL, b"<html>maintenance 99999999</html>", "the guest token's address answered 200 without jwt"),
+    (fetcher.TOKEN_URL, b'{"error": "99999999"}', "answered 200 without jwt"),
+    (fetcher.TOKEN_URL, b'{"jwt": null}', "answered 200 without jwt"),
+    ("/startSession/", b"<html>99999999</html>", "SNAPT8's session answered 200 without vizql_root and sessionid and workbookLastPublishedAt"),
+    ("/startSession/", b'["99999999"]', "SNAPT8's session answered 200 without"),
+    ("bootstrapSession", b"<html>99999999</html>", "no frame length at character 0"),
+    ("bootstrapSession", b'{"vqlCmdResponse": {"layoutStatus": ["99999999"]}}', "not laid out as expected (AttributeError)"),
+])
+def test_a_malformed_reply_fails_the_dashboard_and_leaves_the_reports(archive, monkeypatch, capsys, url, body, says):
+    assert _run(archive, monkeypatch, _replying(url, body)) == (1, True)
+    err = capsys.readouterr().err
+    assert "mo: dashboard failed: ParseError" in err and says in err and NUMBER not in err
+
+
+def test_a_response_of_another_shape_fails_the_dashboard_and_leaves_the_reports(archive, monkeypatch, capsys):
+    docs = copy.deepcopy(DOCS)
+    docs[8][0] = json.loads(json.dumps(docs[8][0]).replace('"paneColumnsList"', '"panes"'))
+    assert _run(archive, monkeypatch, Server(docs)) == (1, True)
+    assert "not laid out as expected (KeyError)" in capsys.readouterr().err
+
+
+def test_the_command_fails_when_table_8_is_left_out_and_prints_what_was_stored(archive, monkeypatch, capsys):
+    assert _run(archive, monkeypatch, Server(_numbered(DOCS, 8))) == (1, True)
+    out, err = capsys.readouterr()
+    assert out.count(" stored\n") == 14 and "dashboard stored 14 files, without Table 8" in err
+    assert NUMBER not in out + err

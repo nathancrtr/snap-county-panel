@@ -9,7 +9,7 @@ January 2023 to May 2026 (dss.mo.gov to February 2026, the DSS Records Request C
 and DSS's Tableau dashboard, which has the same tables, carries June 2026 on. Of the 45 months
 FNA has, persons equal FNA's in 43 and households in 40. May and June 2024 are transposed on
 the FNA side (ratios 0.991 and 1.009), inside the tolerance, so no month carries `fns_gap`, and
-in June, July and August 2026 the dashboard prints one household fewer than FNA. July 2025:
+in June, July, and August 2026 the dashboard prints one household fewer than FNA. July 2025:
 662,806 persons and 326,153 households, equal to FNA. Benefits run 0.987 to 1.015 of FNA except
 four FNA-side dips (May 2024 1.188). The 116 units, `mo:not_available` among them, sum exactly
 to STATEWIDE (`mo:state`) on counts in every month.
@@ -180,7 +180,8 @@ disclaimer. Missouri's notes page prints it, word for word (`disclaimer` in
 
 **Contents.** The workbook keeps the report's table numbers, 1 to 21. The three county tables have
 the report's 117 rows; Table 8 calls the row for no county `STATE COUNTY`, where Tables 9 and 10
-call it `NOT AVAILABLE`, and DeKalb is `DEKALB`. Each table has one DATE list.
+call it `NOT AVAILABLE`, and DeKalb is `DEKALB`, or `DE KALB` as in the report in
+all but one month of Table 10. Each table has one DATE list.
 
 | table | months listed | columns |
 | --- | --- | --- |
@@ -220,8 +221,18 @@ computes a blank Processed as approved plus rejected, flagged `derived` (Worth C
 2024, and October to December 2025) Table 8 has a row headed by an eight-digit number where a
 county's name belongs, with one application in it. The number may identify a case. The fetch
 therefore asks Table 8 for nothing before January 2026 (`FIRST_READ`), and the archive holds none
-of those rows; the reports carry the months. If a later month has such a row, the count of rows
-is wrong, and the fetch stops before it stores anything.
+of those rows; the reports carry the months.
+
+A later month may have such a row. Before a response is stored, the names of its rows must be
+exactly the 115 counties' and the two others above. The count of rows would not do, since in a month
+when one county has no row the count is still 117. The refusal says how many names are not known and which known ones are
+missing, and prints none of the unknown ones, because the hosted fetch's output is public.
+In Table 9 or 10 it stops the fetch before anything is stored. In Table 8 it leaves that table, every
+month of it, out of the pull: Tables 9 and 10 are stored, their addresses in the log say `without=8`, and the command
+exits 1, so that a person looks. `parse mo` then keeps the copy of Table 8 it already has for each
+month, and for a month it has none of it prints a line and writes every application count as null,
+`not_reported` and citing no file. Every later fetch that reads the month leaves the whole table out
+again, the newer months with it, until DSS corrects the row or `FIRST_READ` is moved past the month, which then stays null.
 
 ## Parser brief
 
@@ -243,7 +254,7 @@ back to May 2026, cut to the parts the parser reads.
   other; `--only dashboard` or `--only reports` takes one. A run opens each of the three tables, reads the
   latest month, and steps back five more (18 responses, about 90 seconds). `--all-months` reads the
   whole list.
-- A pull is stored whole, and only when a figure in it is new or changed. A response is 1.2 MB,
+- A pull is stored whole, but for a Table 8 left out (section 8), and only when a figure in it is new or changed. A response is 1.2 MB,
   0.3 MB gzipped, so a routine pull that finds something is about 5.5 MB. The token, the sign-in and the reply that opens a session, which
   names the guest account and the workbook's owner, are never stored.
 - The first two responses of each session carry a Mapbox key of Tableau's own, sent to every visitor
@@ -253,12 +264,19 @@ back to May 2026, cut to the parts the parser reads.
 - The first pull is 57 responses, 17 MB. Its session went on past January 2026 in Table 8, for the
   comparison above, and those later responses were not archived. The log's `fetched_at` is the time they were archived,
   within four minutes of when they were served.
+- A fetch stopped while it is storing leaves an incomplete pull in the archive. The next fetch counts it for nothing
+  and stores a whole one, even where no figure is new. `parse mo` refuses while the newest pull is
+  incomplete, and once a later one is whole it passes over the incomplete one and prints a line saying so.
+- A reply that is not what the page sends (a maintenance page, a changed layout) fails the dashboard with an
+  error that does not repeat the reply, and the reports are still fetched.
 - `parse mo` reads every report, compares the months both hold, and adds each later month from the
-  newest archived copy of its three tables. It refuses a month missing from the run or short of a table, and a
+  newest archived copy of its three tables. It refuses a month missing from the run or short of a table (Table 8 left out apart), and a
   difference from a report other than the six corrections named in `REVISED` and county counts of
   decided applications within 15.
 - If DSS posts a report for June 2026 or later, the panel's figures for that month will come from
-  the report.
+  the report, but `parse mo` will probably stop first. In June, July, and August 2026 the dashboard is one household below
+  FNA, whose figures have equaled the report's where the dashboard was one lower before, and `REVISED` does not name
+  those months. Compare the two, add the corrections to `REVISED`, and parse again.
 
 ## Pipeline notes (2026-10-13)
 

@@ -31,20 +31,29 @@ sum (the unit is listed in `Page.derived`), and the column must then sum to its
 TOTAL. Where TOTAL itself is blank or 0 in Applications Expedited, the column
 is not yet published ("Expedited data not available until mid-month") and every
 value is None. A blank in Tables 9 and 10 is refused, as is a changed column, a
-name or a measure that is not expected, a repeated cell, and a response whose
-filter names no month.
+measure that is not expected, a repeated cell, and a response whose filter
+names no month.
+
+Some months of Table 8 have had a row headed by a number that may identify a
+case. So the row names must be exactly the crosswalk's 115 and the table's two
+others, which is checked before anything else about a row. A run's output can be
+public (docs/hosted-fetch.md), so that refusal counts the names it does not
+know and prints none of them, and no message here repeats a string read from the
+session's dictionary, where the names are, unless it is a known row's name or has
+the form of a Tableau field.
 """
 
 from __future__ import annotations
 
 import gzip
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Callable
 
-from snap_panel.crosswalk.mo import NOT_AVAILABLE
+from snap_panel.crosswalk.mo import AMBIGUOUS, NOT_AVAILABLE, county_lookup
 from snap_panel.parse.common import ParseError, StateRow
-from snap_panel.parse.mo import CENTS, COUNT, NOT_EMITTED, STATE_ROW_NAME, _value, assemble, report_month
+from snap_panel.parse.mo import CENTS, COUNT, NOT_EMITTED, STATE_ROW_NAME, TABLE_OF, _value, assemble, report_month
 from snap_panel.parse.mt import Session as VizqlSession
 from snap_panel.parse.mt import _sheets_and_segments, frames
 
@@ -53,6 +62,7 @@ NO_COUNTY = {8: "STATE COUNTY", 9: NOT_AVAILABLE, 10: NOT_AVAILABLE}  # each tab
 APPROVED, REJECTED, PROCESSED, EXPEDITED = "applications_approved", "applications_rejected", "applications_processed", "applications_expedited"
 DECIDED = (APPROVED, REJECTED, PROCESSED)
 DECIDED_SLACK = 15  # the largest seen in the months archived is 10, in Jefferson County's April 2026
+DE_KALB = ("DEKALB", "DE KALB")  # the dashboard's two spellings, both found in Table 10; the report's is the second
 # Figures the dashboard has revised since the report: (month, unit, measure) -> (report, dashboard).
 # Each moves the state's total with it. Any other difference stops the parse.
 REVISED = {
@@ -63,8 +73,11 @@ REVISED = {
     ("2026-05", "JACKSON", "households"): (41549, 41548),
     ("2026-05", STATE_ROW_NAME, "households"): (300721, 300720),
 }
-UNITS = 117  # TOTAL, 114 counties, St. Louis city, and the row for no county
+# The one table a pull may be archived without, when it has a row whose name is not known: its earlier
+# months had such rows, and participation (Tables 9 and 10) must not wait on them.
+MAY_BE_LEFT_OUT = 8
 
+_FIELD = re.compile(r"\[[^\]]+\]")  # a field as `_bare` leaves it, "[sum:PERSONS:qk]"
 _DATASOURCE = re.compile(r"^\[federated\.[0-9a-z]+\]\.")  # the id changes when the workbook is republished
 
 
@@ -105,6 +118,16 @@ TABLES = (
 BY_NUMBER = {t.number: t for t in TABLES}
 
 
+class UnknownRows(ParseError):
+    """A table's rows are not the ones expected. The message prints no name that is not known."""
+
+
+def row_names(table: Table, county_codes_path: Path | None = None) -> frozenset[str]:
+    """The names a table's 117 rows must have, DeKalb's as DE_KALB[0]: 114 counties, St. Louis city, TOTAL, and the row for no county."""
+    counties = {f"{name} COUNTY" if name in AMBIGUOUS else name for name in county_lookup(county_codes_path)}
+    return frozenset(counties | {TOTAL_NAME, NO_COUNTY[table.number]})
+
+
 @dataclass(frozen=True)
 class Page:
     """One table for one month: printed unit name (STATEWIDE and NOT AVAILABLE as the PDF has them) -> measure -> value."""
@@ -115,6 +138,7 @@ class Page:
     raw_sha256: str = ""
     vintage: str = ""
     derived: frozenset[str] = frozenset()  # units whose Processed is blank and read as approved plus rejected
+    without: frozenset[int] = frozenset()  # the tables its pull, or an earlier one of the same month, was archived without
 
 
 @dataclass(frozen=True)
@@ -136,21 +160,36 @@ def date_filter(docs: list[dict], table: Table, label: str) -> DateFilter:
         found = [z["presModelHolder"]["quickFilterDisplay"]["quickFilter"] for z in zones
                  if z.get("worksheet") == table.worksheet and "quickFilterDisplay" in (z.get("presModelHolder") or {})]
         if len(found) != 1 or _bare(found[0]["fn"]) != table.date_field:
-            raise ParseError(f"{label}: {table.worksheet} has filters {[f['fn'] for f in found]}, expected one on {table.date_field}")
+            raise ParseError(f"{label}: {table.worksheet} has {len(found)} filters, expected one on {table.date_field}")
         shown, first = found[0]["selectionSummary"], found[0]["categoricalFilter"]["domainTables"][0]["label"]
     except (KeyError, IndexError) as e:
         raise ParseError(f"{label}: no DATE filter in the response ({e!r})") from e
-    return DateFilter(found[0]["fn"], report_month(shown.upper(), f"{label} DATE filter"), report_month(first.upper(), f"{label} DATE list"))
+    try:
+        return DateFilter(found[0]["fn"], report_month(shown.upper(), label), report_month(first.upper(), label))
+    except ParseError:
+        raise ParseError(f"{label}: the DATE filter does not show one month, or its list does not start with one") from None
 
 
 class TableSession(VizqlSession):
     """One table's session, replayed response by response from its bootstrap."""
 
-    def __init__(self, table: Table) -> None:
+    def __init__(self, table: Table, county_codes_path: Path | None = None) -> None:
         super().__init__()
         self.table = table
+        self.names = row_names(table, county_codes_path)
 
-    def read(self, data: bytes, *, label: str, raw_sha256: str = "", vintage: str = "") -> tuple[Page, DateFilter]:
+    def read(self, data: bytes, *, label: str, raw_sha256: str = "", vintage: str = "", without: frozenset[int] = frozenset()) -> tuple[Page, DateFilter]:
+        """The page a response shows. A response of another shape is refused as any other change is, with
+        the kind of error alone, since the error's own text may hold what the response said."""
+        try:
+            page, shown = self._read(data, label)
+        except ParseError:
+            raise
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError) as e:
+            raise ParseError(f"{label}: the response is not laid out as expected ({type(e).__name__})") from None
+        return replace(page, raw_sha256=raw_sha256, vintage=vintage, without=without), shown
+
+    def _read(self, data: bytes, label: str) -> tuple[Page, DateFilter]:
         docs = frames(data, label)
         try:
             sheets, segments = _sheets_and_segments(docs, label)
@@ -164,12 +203,12 @@ class TableSession(VizqlSession):
         if self.table.worksheet not in sheets:
             raise ParseError(f"{label}: no worksheet {self.table.worksheet!r}; the response has {sorted(sheets)}")
         shown = date_filter(docs, self.table, label)
-        values = _values(self.table, sheets[self.table.worksheet], self._columns(label), label)
+        values = _values(self.table, self.names, sheets[self.table.worksheet], self._columns(label), label)
         derived = _settle_blanks(values, f"{label} Table 8") if self.table.number == 8 else frozenset()
-        return Page(self.table.number, shown.month, values, label, raw_sha256, vintage, derived), shown
+        return Page(self.table.number, shown.month, values, label, derived=derived), shown
 
 
-def _values(table: Table, pcd: dict, cols: dict[str, list], label: str) -> dict[str, dict[str, int | None]]:
+def _values(table: Table, expected: frozenset[str], pcd: dict, cols: dict[str, list], label: str) -> dict[str, dict[str, int | None]]:
     at = f"{label} Table {table.number}"
     columns = [c for c in pcd["vizDataColumns"] if c.get("fieldCaption") is not None]
     got = [(_bare(c["fn"]), c["fieldCaption"]) for c in columns]
@@ -192,34 +231,39 @@ def _values(table: Table, pcd: dict, cols: dict[str, list], label: str) -> dict[
     names, fields, printed = lists[0]["valueIndices"], lists[1]["valueIndices"], lists[2]["aliasIndices"]
     if not len(names) == len(fields) == len(printed):
         raise ParseError(f"{at}: columns of {len(names)}, {len(fields)} and {len(printed)} cells")
+    if any(not 0 <= i < len(strings) for i in (*names, *fields)):
+        raise ParseError(f"{at}: points outside the session's dictionary")
+    # Before any message that names a row, and without printing what is not known (see the module's docstring).
+    rows = [DE_KALB[0] if strings[n] == DE_KALB[1] else strings[n] for n in names]
+    found = set(rows)
+    if found != expected:
+        raise UnknownRows(f"{at}: {len(found - expected)} of {len(found)} rows have a name that is not known, and {sorted(expected - found) or 'none'} of the {len(expected)} expected are missing")
     raw: dict[str, dict[str | None, str]] = {}
-    for n, f, p, heading in zip(names, fields, printed, lists[1]["aliasIndices"]):
-        try:
-            if n < 0 or f < 0:
-                raise IndexError(min(n, f))
-            name, field = strings[n], _bare(strings[f])
-        except IndexError:
-            raise ParseError(f"{at}: points outside the session's dictionary") from None
-        if field not in table.measures or text(heading, strings) != table.measures[field][0]:
-            raise ParseError(f"{at}: unexpected measure {field} headed {text(heading, strings)!r}")
+    for name, f, p, heading in zip(rows, fields, printed, lists[1]["aliasIndices"]):
+        field = _bare(strings[f])
+        if field not in table.measures:
+            raise ParseError(f"{at}: unexpected measure {field if _FIELD.fullmatch(field) else '(not a field name)'}")
+        if text(heading, strings) != table.measures[field][0]:
+            raise ParseError(f"{at}: {field} is no longer headed {table.measures[field][0]!r}")
         if field in raw.setdefault(name, {}):
             raise ParseError(f"{at}: {name!r} {table.measures[field][0]} twice")
         raw[name][field] = text(p)
 
-    if len(raw) != UNITS or not {TOTAL_NAME, NO_COUNTY[table.number]} <= set(raw):
-        raise ParseError(f"{at}: {len(raw)} rows, expected {UNITS} with {TOTAL_NAME!r} and {NO_COUNTY[table.number]!r}")
     out: dict[str, dict[str, int | None]] = {}
     for name, cells in raw.items():
         if set(cells) != set(table.measures):
             raise ParseError(f"{at}: {name!r} lacks {sorted(set(table.measures) - set(cells))}")
-        unit = {TOTAL_NAME: STATE_ROW_NAME, NO_COUNTY[table.number]: NOT_AVAILABLE, "DEKALB": "DE KALB"}.get(name, name)
+        unit = {TOTAL_NAME: STATE_ROW_NAME, NO_COUNTY[table.number]: NOT_AVAILABLE, DE_KALB[0]: DE_KALB[1]}.get(name, name)
         row = out.setdefault(unit, {})
         for field, cell in cells.items():
             heading, measure, form = table.measures[field]
             if cell == "" and table.number == 8:
                 row[measure] = None
                 continue
-            value = _value(cell, form, f"{at} row {name!r} {heading}")
+            try:
+                value = _value(cell, form, at)
+            except ParseError:
+                raise ParseError(f"{at} row {name!r} {heading}: {'blank' if cell == '' else 'not a ' + form + ' value'}") from None
             if measure is not None:
                 row[measure] = value
     return out
@@ -255,30 +299,44 @@ class Pull:
     fetch_date: str
     pull: str
     steps: dict[int, list]
+    without: frozenset[int] = frozenset()  # the table left out for a row whose name is not known, as the log's addresses say
 
 
-def pulls_in(log, *, through: str | None = None) -> list[Pull]:
-    """Every pull in the log, oldest first, whole or refused; `through` leaves out later fetch dates."""
+def sort_pulls(log, *, through: str | None = None) -> tuple[list[Pull], list[tuple[str, str, str]]]:
+    """The pulls in the log, oldest first: the whole ones, and (fetch date, pull, what it holds) for each a stopped fetch
+    left incomplete. `through` leaves out later fetch dates."""
     from snap_panel.fetch.mo_dashboard import SOURCE_ID, VIZQL, step_of
 
     found: dict[tuple[str, str], dict[int, list]] = {}
+    left_out: dict[tuple[str, str], frozenset[int]] = {}
     for r in log:
         if r.source_id != SOURCE_ID or not r.path or not r.url.startswith(VIZQL) or (through is not None and r.fetch_date > through):
             continue
         s = step_of(r.url)
         found.setdefault((r.fetch_date, s["pull"]), {}).setdefault(int(s["table"]), []).append((int(s["step"]), int(s["of"]), r))
-    out = []
+        left_out[(r.fetch_date, s["pull"])] = frozenset({int(s["without"])} if "without" in s else ())
+    whole, incomplete = [], []
     for (date, pull), tables in sorted(found.items()):
-        steps = {}
-        for table, recs in tables.items():
+        for recs in tables.values():
             recs.sort(key=lambda x: x[0])
-            if [n for n, _, _ in recs] != list(range(recs[0][1])):
-                raise ParseError(f"mo: the dashboard pull {pull} of {date} holds {len(recs)} of Table {table}'s {recs[0][1]} responses")
-            steps[table] = [r for _, _, r in recs]
-        if set(steps) != set(BY_NUMBER):
-            raise ParseError(f"mo: the dashboard pull {pull} of {date} holds Tables {sorted(steps)}, expected {sorted(BY_NUMBER)}")
-        out.append(Pull(date, pull, steps))
-    return out
+        short = [f"{len(recs)} of Table {n}'s {recs[0][1]} responses" for n, recs in sorted(tables.items()) if [i for i, _, _ in recs] != list(range(recs[0][1]))]
+        absent = sorted(set(BY_NUMBER) - left_out[(date, pull)] - set(tables))
+        if short or absent:
+            incomplete.append((date, pull, "holds " + " and ".join(short + ([f"nothing of Tables {absent}"] if absent else []))))
+        else:
+            whole.append(Pull(date, pull, {n: [r for _, _, r in recs] for n, recs in tables.items()}, left_out[(date, pull)]))
+    return whole, incomplete
+
+
+def pulls_in(log, *, through: str | None = None, say: Callable[[str], None] = print) -> list[Pull]:
+    """The whole pulls in the log, oldest first. An incomplete one is passed over, and named to `say`, once a later pull
+    is whole; the newest is refused, since the archive may lack what it was storing."""
+    whole, incomplete = sort_pulls(log, through=through)
+    for date, pull, what in incomplete:
+        if not whole or (date, pull) > (whole[-1].fetch_date, whole[-1].pull):
+            raise ParseError(f"mo: the dashboard pull {pull} of {date} {what}, and no later pull is whole; run `snap-panel fetch mo --only dashboard` again")
+        say(f"mo: the dashboard pull {pull} of {date} {what}; passed over, since a later pull is whole")
+    return whole
 
 
 def read_pull(pull: Pull, root: Path) -> dict[tuple[int, str], Page]:
@@ -289,7 +347,7 @@ def read_pull(pull: Pull, root: Path) -> dict[tuple[int, str], Page]:
     for table, recs in pull.steps.items():
         session = TableSession(BY_NUMBER[table])
         for r in recs:
-            page, _ = session.read(gzip.decompress((root / r.path).read_bytes()), label=r.path, raw_sha256=r.sha256, vintage=stored_date(r))
+            page, _ = session.read(gzip.decompress((root / r.path).read_bytes()), label=r.path, raw_sha256=r.sha256, vintage=stored_date(r), without=pull.without)
             if (table, page.month) in out:
                 raise ParseError(f"{r.path}: Table {table} for {page.month} twice in one pull")
             out[(table, page.month)] = page
@@ -304,6 +362,7 @@ def newest_pages(pulls: list[Pull], root: Path) -> tuple[dict[tuple[int, str], P
         for key, page in read_pull(pull, root).items():
             if key in newest:
                 revised += [f"Table {key[0]} {key[1]} {d} from {newest[key].vintage} to {page.vintage}" for d in differences(newest[key].values, page.values)]
+                page = replace(page, without=page.without | newest[key].without)
             newest[key] = page
     return newest, revised
 
@@ -354,8 +413,13 @@ def check_shared(reports: list[StateRow], pages: dict[tuple[int, str], Page]) ->
             f"{revised} revised by one since the report (REVISED), and {moved:,} county counts of applications decided that differ by {DECIDED_SLACK} or less")
 
 
-def dashboard_rows(pages: dict[tuple[int, str], Page], after: str, county_codes_path: Path | None = None) -> list[StateRow]:
-    """The panel rows of every month later than `after`, each from its three tables; a month short of a table, or missing, is refused."""
+def dashboard_rows(
+    pages: dict[tuple[int, str], Page], after: str, county_codes_path: Path | None = None, *, say: Callable[[str], None] = print,
+) -> list[StateRow]:
+    """The panel rows of every month later than `after`, each from its three tables; a month short of a table, or missing, is refused.
+
+    A month whose Table 8 the fetch left out has its other measures, and every application count null, `not_reported`
+    and citing no file, which is how the panel writes a month no archived file holds; `say` is told of each."""
     months = sorted({m for _, m in pages if m > after})
     rows: list[StateRow] = []
     expected = after
@@ -366,7 +430,12 @@ def dashboard_rows(pages: dict[tuple[int, str], Page], after: str, county_codes_
             raise ParseError(f"mo: the dashboard archive has {month} and not {expected}; run `snap-panel fetch mo --only dashboard --all-months`")
         tables = {n: pages.get((n, month)) for n in BY_NUMBER}
         absent = [n for n, p in tables.items() if p is None]
-        if absent:
+        left_out = absent == [MAY_BE_LEFT_OUT] and MAY_BE_LEFT_OUT in tables[9].without
+        if left_out:
+            say(f"mo: {month} has no application counts: the fetch left Table 8 out, for a row whose name is not known, and no other pull has it. They are null and `not_reported`")
+            unread = [m for m, n in TABLE_OF.items() if n == MAY_BE_LEFT_OUT]
+            tables[8] = replace(tables[9], table=8, values={name: dict.fromkeys(unread) for name in tables[9].values}, raw_sha256=None, derived=frozenset())
+        elif absent:
             raise ParseError(f"mo: the dashboard archive has no Table {absent} for {month}")
         if len({frozenset(p.values) for p in tables.values()}) != 1:
             raise ParseError(f"mo: the dashboard's tables name different units in {month}")

@@ -238,7 +238,8 @@ and closures.
   Virginia and Wisconsin (the links the fetcher follows, every other document
   linked and the dates printed), of Oregon (its words too) and of FNA (its "Page
   updated" date too), and South Dakota's and Missouri's dashboard pulls are stored, whole, only when a
-  figure in them changed (Missouri's without the Mapbox key Tableau sends, `fetch/mo_dashboard.py` `redact`). Connecticut, New York and Pennsylvania store their
+  figure in them changed (Missouri's without the Mapbox key Tableau sends, `fetch/mo_dashboard.py` `redact`,
+  and without Table 8 when it has a row whose name is not known; `docs/sources/mo.md`, section 8). Connecticut, New York and Pennsylvania store their
   datasets' metadata only beside a new copy of the data. A new fetcher that reads
   a page for its links stores it with `archive_page`.
 - A source's CLI commands live in `snap_panel/commands/<source>.py`, which

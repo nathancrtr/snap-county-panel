@@ -17,7 +17,7 @@ def fetch(args: argparse.Namespace) -> int:
     import httpx
 
     from snap_panel.fetch.mo import fetch_mo
-    from snap_panel.fetch.mo_dashboard import fetch_mo_dashboard
+    from snap_panel.fetch.mo_dashboard import TableLeftOut, fetch_mo_dashboard
     from snap_panel.parse.common import ParseError
 
     def log(message: str) -> None:
@@ -30,6 +30,10 @@ def fetch(args: argparse.Namespace) -> int:
             continue
         try:
             print_records(route())
+        except TableLeftOut as e:  # already in the log above; the other tables are archived
+            failed.append(name)
+            print_records(e.records)
+            log(f"mo: {name} stored {len(e.records)} files, without Table 8")
         except (httpx.HTTPError, ParseError, RuntimeError) as e:
             failed.append(name)
             log(f"mo: {name} failed: {type(e).__name__}: {e}")
@@ -64,6 +68,9 @@ def parse(args: argparse.Namespace) -> int:
     from snap_panel.parse.mo import SOURCE_ID, parse_pdf
     from snap_panel.parse.mo_dashboard import check_shared, dashboard_rows, newest_pages, pulls_in
 
+    def say(message: str) -> None:
+        print(message, file=sys.stderr)
+
     log = read_log(RAW_DIR / "fetch_log.jsonl")
     # A vintage reads each source as it stood on that date: the two are fetched apart.
     dates = [r.fetch_date for r in log if r.source_id == SOURCE_ID and r.path and r.path.endswith(".pdf") and (args.vintage is None or r.fetch_date <= args.vintage)]
@@ -73,12 +80,12 @@ def parse(args: argparse.Namespace) -> int:
     rows = []
     for month, rec in choose_files(files_in_vintage(SOURCE_ID, max(dates), ".pdf", allow_fewer=args.allow_fewer).values()).items():
         rows += parse_pdf((REPO_ROOT / rec.path).read_bytes(), vintage=stored_date(rec), raw_sha256=rec.sha256, expected_month=month, where=rec.path)
-    pages, revised = newest_pages(pulls_in(log, through=args.vintage), REPO_ROOT)
+    pages, revised = newest_pages(pulls_in(log, through=args.vintage, say=say), REPO_ROOT)
     if pages:
         for line in revised:
             print(f"revised on the dashboard: {line}", file=sys.stderr)
         print(check_shared(rows, pages), file=sys.stderr)
-        rows += dashboard_rows(pages, max(r.month for r in rows))
+        rows += dashboard_rows(pages, max(r.month for r in rows), say=say)
     return report(SOURCE_ID, rows)
 
 
