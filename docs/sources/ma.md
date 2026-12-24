@@ -58,8 +58,7 @@ no cell in any sheet equals that sum plus the box's figure (read in all 45 on 20
 So the state's sum here matches the total the Metadata sheet describes, not a figure the
 workbook prints.
 
-**Foxborough and Wrentham** (recorded 2026-12-24, from the meaning read of 2026-12-22,
-`docs/validation/meaning-read.md`; checked in all 47 workbooks; what to do about it is not
+**Foxborough and Wrentham** (recorded 2026-12-24; checked in all 47 workbooks; what to do about it is not
 decided). The workbooks print `COUNTY` BRISTOL on every row of Foxborough (ZIP code 02035)
 and Wrentham (02093, and 02070 from December 2023), in every month and for every program.
 Both towns are in Norfolk County: the Census town file in the archive
