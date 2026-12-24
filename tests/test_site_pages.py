@@ -3483,16 +3483,16 @@ def test_massachusetts_counties_say_once_that_they_leave_out_what_the_source_wit
     assert suffolk["months_once"] == ["Leaves out counts the source withheld"]
     assert not any("withheld" in n for ns in suffolk["month_notes"].values() for n in ns)
     # Bristol and Norfolk, whose sums the parser builds after moving two towns, say which towns and which way
-    # their counts differ from the report's own county totals; no other row of the state names the towns.
+    # their counts differ from the report's own SNAP counts by county; no other row of the state names the towns.
     said = {uid: real_site[f"units/ma/{uid}.json"]["page"]["months_note"] for uid in ("25005", "25021")}
     assert said["25005"] == (
         "Each of Bristol County's counts here leaves out counts the source withheld. Each count here is computed from figures the source prints. "
         "The counts here leave out Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, "
-        "so they are below the report's total for the county.")
+        "so they are below the report's SNAP count for the county.")
     assert said["25021"] == (
         "Each of Norfolk County's counts here leaves out counts the source withheld. Each count here is computed from figures the source prints. "
         "The counts here include Foxborough and Wrentham, two Norfolk County towns the state's report lists under Bristol County, "
-        "so they are above the report's total for the county.")
+        "so they are above the report's SNAP count for the county.")
     assert all(real_site[f"units/ma/{uid}.json"]["page"]["screen"]["includes"] == text for uid, text in said.items())
     named = {k.split("/")[-1][:-5] for k, v in real_site.items() if k.startswith("units/ma/") and "Foxborough" in json.dumps(v)}
     assert named == {"25005", "25021"}

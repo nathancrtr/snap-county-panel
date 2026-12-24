@@ -661,7 +661,7 @@ carries `fns_gap`. The cause is unconfirmed. The report has no benefit
 dollars. In every month the workbook lists Foxborough and Wrentham, two
 Norfolk County towns, under Bristol County. The panel counts them in Norfolk
 (decided 2026-12-24), so Norfolk's persons are 3.4 to 3.7 percent above the
-workbook's own county total and Bristol's 1.9 to 2.2 percent below it, by
+workbook's own SNAP count for the county and Bristol's 1.9 to 2.2 percent below it, by
 2,415 persons in July 2025. Both counties' rows carry `derived`, and the
 state's sum is the same either way. No other town is listed under the wrong
 county.
