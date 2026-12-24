@@ -1,7 +1,8 @@
 # The meaning read
 
-DRAFT protocol, with a pilot on California, Kansas, and Texas (2026-12-22). Not yet a
-standing check of the panel.
+A protocol run once, on 2026-12-22: a pilot on California, Kansas, and Texas, then the other
+31 states. It is not yet a standing check of the panel. *What became of each finding*, at the
+end, was written on 2026-12-24.
 
 A blind second reading of what each source's columns and dates mean. A language model
 gets a state's published file and the panel's published definitions, and works out for
@@ -88,9 +89,10 @@ nulled as defects, and ten that repeat the month before. Both readers reported e
 Both also reported that part of California's counties date their CF 18 rows a month late
 (issue #97).
 
-**They found faults the panel publishes with no flag.** Each was reported by both models,
+**They found faults the panel published with no flag.** Each was reported by both models,
 then checked in the workbook. On 2026-12-22 `docs/sources/ca.md` described the last row of the
-table, the missing expedited approvals, and none of the others.
+table, the missing expedited approvals, and none of the others. Pull request #149 made the wrong cells of the first seven null with
+`source_defect`.
 
 | Report | County and month | What it prints | Beside it |
 |---|---|---|---|
@@ -108,8 +110,9 @@ The Statewide row sums the counties, so it carries each of these.
 **Definitions.** Both readers marked Texas's households and persons as only partly
 meeting our definition. The state's workbook says that its counts "include cases with $0
 authorized benefits" and people eligible "regardless of receipt of benefit", and our
-definition says "receiving SNAP". The note says month-end and eligible, and does not
-mention the $0 cases.
+definition says "receiving SNAP". The note said month-end and eligible, and did not
+mention the $0 cases. It does now, and so does the dictionary's entry for the flag every
+Texas row carries (*What became of each finding*).
 
 ### What the pilot does not show
 
@@ -147,9 +150,12 @@ them into 442 and classed each one.
 | New fault | 21 |
 
 **The 21 new faults.** Both models raised 18 of them; Hawaii's, Crowley's, and East
-Feliciana's came from one. The figures were checked a second time, in the state's file for
-Hawaii, Louisiana, Massachusetts (Foxborough only), Ohio, and Tennessee, and in the built
-panel for the others, except Alabama's, which rests on one check.
+Feliciana's came from one. On 2026-12-22 the figures were checked a second time, in the
+state's file for Hawaii, Louisiana, Massachusetts (Foxborough only), Ohio, and Tennessee, and
+in the built panel for the others, except Alabama's, which rested on one check. The table
+gives each fault as it was reported that day. Every one has since been read again in the
+state's archived file, by the pull request that acted on it or on 2026-12-24, and the next
+section gives the corrected figures where the first report was loose.
 
 | State | Where | What is wrong |
 |---|---|---|
@@ -175,7 +181,7 @@ panel for the others, except Alabama's, which rests on one check.
 | Oregon | Age bands | Children under 5 rise 18 percent while persons fall 15; the ages look fixed at a late date |
 | Alabama | Our definition of `persons_pa` | We say cash assistance; the report's own cash program is about an eighth of the count |
 
-Two items recorded in part need a decision about a break. Tennessee's persons fall 7.4
+Two items recorded in part needed a decision about a break. Tennessee's persons fall 7.4
 percent in March 2025 while dollars do not move. Missouri's expedited applications fall
 from 14,405 to 9,114 in November 2024 and stay down.
 
@@ -185,4 +191,68 @@ in every month after the state's own median is taken out. It found Louisiana's t
 parishes. It also shows Martin and Pike in Indiana, Baltimore City and Baltimore County,
 Kent and Queen Anne's, and Brule in South Dakota. Baltimore's two, Kent and Queen Anne's,
 and Brule with Buffalo sum to FNA's figure within 2 percent, so FNA appears to assign those
-cases differently. Nothing in the repository runs this comparison yet.
+cases differently. On 2026-12-22 nothing in the repository ran this comparison. It is now
+`scripts/compare_fns_county.py` (pull request #148), FNA's county file has checks of its own
+(`snap-panel validate fns-county`, pull request #165), and the county pages print FNA's county
+count beside the state's (pull request #159).
+
+## What became of each finding
+
+Written 2026-12-24. A finding is settled when the parser, a flag, the dictionary, or the
+state's note says what the file shows. Pull request numbers are from the repository's
+history. "This pull request" is the one that added this section's state notes and, once the
+maintainer had decided the open findings on 2026-12-24, the Tennessee break and the three
+`unexplained_spike` flags (`meaning-findings`, PR NUMBER TO FILL IN). "The Massachusetts pull
+request" is the one that moved the two towns (`ma-towns`, PR NUMBER TO FILL IN).
+
+### The pilot
+
+| Finding | What was done | Where |
+|---|---|---|
+| CF 256: Marin, October 2024, and Tulare, July 2024, state-funded dollars with a zero too many | The state-funded dollars and `benefits_usd` of the two rows, and the Statewide row's, are null with `source_defect` and `partial_month`; the rows' other measures are kept | #149, `parse/ca.py` `CF256_DEFECT_DOLLARS` |
+| CF 296: federal persons of Siskiyou (December 2022), Santa Barbara (August 2025), and Yolo (February 2026) | Null with `source_defect`, each named with the figure it prints, so a corrected file stops the parse | #149, `parse/ca_cf296.py` `DEFECT_CELLS` |
+| CF 296: San Diego's May 2026 recertifications and Imperial's July 2026 denials | Null with `source_defect`, named the same way | #149, `DEFECT_CELLS` |
+| CF 18: no expedited approvals in 36 to 40 counties, September 2025 to June 2026 | Already in `docs/sources/ca.md` on the day of the read; nothing changed | |
+| Once those cells were null, a chart of lines dropped the whole month | A chart of lines draws a month's sound lines when one line's figure is wrong at the source, so California's July 2026 applications and approvals are drawn | #150 |
+| Texas's counts include cases with $0 in authorized benefits | Read again in all 32 workbooks the panel reads, January 2023 to August 2025. `docs/sources/tx.md` records it, and the dictionary's entry for `month_end_count`, which the notes page prints for Texas, says it | This pull request |
+
+### The other 31 states
+
+| State | Finding | What was done | Where |
+|---|---|---|---|
+| Louisiana | February 2026 benefit dollars, and January 2026 SNAP applications, printed one row down | Every slipped cell is null with `source_defect`, and the slipped dollars rows carry `partial_month`. The state totals are right and are kept | #148, `parse/la.py` `SLIPPED_ROWS` |
+| Louisiana | Applications rows of zeros: eight parishes in November 2024, East Feliciana in June 2025 | Null with `source_defect`; November 2024's state total, which leaves them out, is null too | #148, `ZERO_ROWS` |
+| Louisiana | Cameron, East Feliciana, and St. Helena: too few people for their dollars, in every month | Persons and households kept as printed with `doubtful_value`; the parser tests the three each month against the report's own dollars | #157, `SHORT_PARISHES` |
+| New Jersey | July 2025, eight counties 4 to 6 percent low | `unexplained_spike` on the eight counties' rows; the page prints no change from July 2025 for them or for the state | #151 |
+| New Jersey | May 2026, adults fall a month before households | `doubtful_value` on the adults and persons of 20 counties and NJ TOTAL | #151 |
+| New Jersey | Four counties dip together in April 2025, April 2026, and September 2026 | Recorded in `docs/sources/nj.md` with February 2024, a fourth such month; no flag, by decision | #151 |
+| Ohio | February 2026, No Caseworker Assigned holds Ottawa's figures a second time | The row is null with `source_defect`; the note no longer says the state's row is short | #148, `parse/oh.py` `DOUBLED_ROWS` |
+| Maryland | August and September 2023, persons by jurisdiction | `doubtful_value` on the persons of the 24 jurisdictions; the state's total, which is right, is kept | #151 |
+| Minnesota | Cases move in blocks between six southwest counties while their sum stays level | `doubtful_value` on the persons the parser names, stretch by stretch (`parse/mn.py` `SHIFTED`), and a county's page says when its latest count is in doubt | #151, #154 |
+| Tennessee | Sumner, February 2023 households | `doubtful_value` on Sumner's households and the state's | #151 |
+| Hawaii | Hawaii Branch, September 2021 TANF households | `doubtful_value` on the branch's households and the state's | #151 |
+| Massachusetts | Foxborough and Wrentham, in Norfolk County, are printed under Bristol | Confirmed in all 47 workbooks and against the Census town file and ZIP code areas; no other town is under the wrong county. The two towns hold 1,245 to 1,558 households and 1,928 to 2,684 persons a month. Decided 2026-12-24: the parser counts the towns in Norfolk in every month and stops if a workbook lists them otherwise. 188 published values were restated, the persons and households of Bristol and Norfolk in 47 months (Norfolk's persons in July 2025 from 69,190 to 71,605, Bristol's from 118,786 to 116,371), and the two counties' rows carry `derived`. The state's sum and its comparison with FNA did not change | The Massachusetts pull request, `parse/ma.py` `MOVED_TOWNS` |
+| Arizona | Gila, August 2024 and May 2026, adults against children | Confirmed in the bulletins (7,108 adults and 3,193 children in August 2024, 4,120 and 1,550 in May 2026). Decided 2026-12-24: kept as printed with `unexplained_spike` on the county's adults and children in the two months, each named with the figure it prints, so a corrected bulletin stops the parse. The state's page gives no change for adults or children in those two months | This pull request, `parse/az.py` `SPIKE_CELLS` |
+| Arizona | Gila, August and September 2025 | Confirmed (persons 10,311, 9,445, 10,985, 8,717). Recorded in the note. Decided 2026-12-24: no flag | This pull request |
+| Florida | St. Lucie, February 2026, 7,564 applications | Confirmed in both archived workbooks, between 3,021 and 2,669; the largest one-month departure of any county's applications. Decided 2026-12-24: kept as printed with `unexplained_spike`, named with the figure it prints. The page draws no applications for Florida, so the flag shows in the download only | This pull request, `parse/fl.py` `SPIKE_CELLS` |
+| Colorado | Jefferson, May 2024, and Crowley, October 2024, benefit dollars | Confirmed in the 2024 workbook. Recorded in `docs/sources/co.md`. Nothing published says whether either is a misprint or money issued. Decided 2026-12-24: kept as printed, no flag | This pull request |
+| Oregon | Children under 5 rise while every other age band falls | Confirmed in all four archived builds, which do not differ on any month they share: under 5 rises 18.3 percent from August 2025 to November 2026 and persons fall 15.1. That the ages are fixed at a late date is an inference and stays one. Recorded in `docs/sources/or.md` and in Oregon's notes on the page. Decided 2026-12-24: no flag | This pull request |
+| Alabama | The dictionary called `persons_pa` cash assistance | Confirmed: 101,160 public-assistance recipients in May 2024 beside 13,164 recipients of the state's cash program. The state's figures equal the public-assistance counts in FNA's county file, so the column is the split reported to FNA, which FNA's form defines as households in which every member receives TANF, SSI, or means-tested general assistance. The dictionary's four public-assistance entries now say that | This pull request |
+
+### The two possible breaks
+
+| Finding | What was found | Status |
+|---|---|---|
+| Tennessee, March 2025 | Persons and households fall 7.4 percent in all 95 counties while dollars rise 0.1 percent, so dollars per person step from $191 to $207 and stay. The state's persons ran 6.3 to 8.0 percent above FNA's from November 2024 to February 2025, and from March 2025 they equal FNA's almost to the person (688,670 against 688,650 in March 2025, 696,791 against 696,762 in July 2025). `scripts/check_series_continuity.py` shows a step of 0.072 in the ratio to FNA and no county apart from the rest | Decided 2026-12-24: a `series_break` on persons and households in March 2025, and none on dollars (`parse/tn.py` `BREAK_MONTH`, `panel.MEASURE_BREAKS`). January 2023 to February 2025 carry `before_series_break`, and the page compares none of them with a later month. This pull request |
+| Missouri, November 2024, expedited applications | Not examined here | Left to separate work on Missouri's note, 2026-12-24 (PR NUMBER TO FILL IN) |
+
+### What was not acted on
+
+The 51 items classed "new fact, no value wrong" and the 30 "recorded in part" were not gone
+through one by one after the read. Those that bore on a finding above went into the same
+note. The rest are in `data/validate/meaning_read/2026-12-22-all/triage/`, each with the
+note it would go in, and no issue tracks them.
+
+Some of the triage files explain a figure by an event recalled from memory (a storm, a
+flood), and say so where they do. None of those explanations was checked against a source,
+and none is in a state's note.
