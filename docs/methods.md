@@ -109,6 +109,43 @@ itself). Four come from the comparison with FNA, below, and two from FNA's
 own labels. The dictionary (`dictionary.json`, attached to each release)
 defines every column, measure and flag in a sentence each.
 
+### One vintage
+
+A vintage is the date a file was archived, not the date the state published it. A later
+fetch that finds the same bytes stores nothing, and the row keeps the earlier date. How
+much of a state's series one date covers depends on how the state publishes.
+
+- **One file or one pull holds every month.** Connecticut, Florida, Georgia, Iowa, Montana,
+  New York, North Carolina, Oregon, Pennsylvania, and Utah publish the whole series at
+  once, and FNA's state totals come the same way. Every row has the newest copy's date, and
+  a month the state has revised has its revised figure.
+- **Each year is a file.** Colorado, Hawaii, Kansas, Louisiana, Maryland, Minnesota, and
+  Wisconsin add new months to a file for the year in progress. A closed year
+  keeps the date of its last changed copy, so a state's rows can carry two or three dates.
+- **Each month, or few months, is a report.** Alabama, Arizona, Illinois, Indiana,
+  Massachusetts, Michigan, Mississippi, Missouri, New Jersey, Ohio, South Carolina,
+  Tennessee, Texas, Vermont, and Virginia do this, and a month has the date its report was
+  archived. Where a state replaces a report, the panel reads the newer copy, except in
+  Indiana, whose note gives the order.
+- **Two kinds together.** California's persons, households, and benefits come from one
+  workbook that is reissued whole. Its application and renewal counts come from fiscal-year
+  files and, for applications since July 2025, one running file. Maine's months from June 2024 come from its newest workbook and
+  the earlier ones from monthly reports. South Dakota's counts come from one pull of its
+  dashboard, and its adults and children from monthly reports.
+
+A copy recovered from the Internet Archive has the date the Internet Archive captured it,
+which is why some of Indiana's, South Dakota's, Texas's, Vermont's, and Virginia's dates
+are earlier than this project.
+
+Except in Indiana, a state's row is therefore the newest figure on file for that month,
+and not always the figure first published. Each state's note, under *Hazards* or its pipeline section, says
+which copy a reissued month is read from. `built_from` in the site's `manifest.json`
+gives each source's date, or the number of its dates with the first and the last.
+
+A dated release keeps its build. The panel, the log of every fetch, and the page's data
+are attached to the release and stay there when the page moves on. Its tag names the
+commit of the archive the build read, so each file a row cites can be opened as it was.
+
 ## Checking each state against FNA
 
 Each state's monthly sum of persons and of households is compared with
@@ -172,8 +209,8 @@ fall in June 2022, Iowa's in April 2022 and Montana's in August 2021.
 Arizona's, Florida's, Indiana's, Missouri's and Tennessee's series
 start in January 2023, after FNA's figure for each had
 already fallen, so they hold no allotments. Two states leave them out.
-Texas's total excludes supplemental issuance, so its January and February
-2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
+Texas's total excludes supplemental issuance, by a footnote its workbooks
+print from May 2025, so its January and February 2023 run at 0.63 of FNA's and carry `fns_benefits_diverge`; its March 2023,
 at 0.946, carries the flag for Texas's ordinary shortfall, as several months
 of 2024 do. South Dakota's dashboard counts regular benefits only, so its
 July 2021 runs at 0.70 of FNA's. The notes on Alabama, Iowa, Maryland,
@@ -791,8 +828,9 @@ against FNA's, and carry `doubtful_value`, as the state's do.
 **Texas** counts cases (the panel's households) and people eligible at the
 end of the month, flagged
 `month_end_count`, and runs 0.5 to 4.8 percent above FNA on persons and
-households in every month but July 2023, when FNA's figure dips for a month
-and the state is 12 percent above, and 2 to 4 percent above in most months.
+households in every month but July 2023, and 2 to 4 percent above in most months.
+In July 2023 it is 12 percent above, because 35 of FNA's county figures are cut
+short and its state total with them.
 Its dollars run 1 to 4 percent below FNA's in most months, and ten months of
 2023 and 2024 are flagged `fns_benefits_diverge`; the cause is unconfirmed. The months to August 2025 come
 from the state's workbooks, in the Wayback Machine, and the months from
@@ -876,6 +914,15 @@ is a difference in how a few offices or a tribal agency map to counties
 (`docs/validation/pukelis-comparison.md`). This panel differs from hers in
 three ways: it checks every state against FNA, it ties every value to an
 archived file, and it covers the months since July 2025.
+
+For those months the nearest published file found so far is Alan Berube's at
+Brookings (`berube2026` in `docs/literature.md`), which has persons by county for
+36 states and the District of Columbia from July 2025 to September 2026, less a
+month to three in six of the states and in the District. Four of its states and
+the District are not in this panel: Idaho, Kentucky, North Dakota and Wyoming.
+Three of this panel's are not in it: Georgia, Illinois and Vermont. This panel
+also carries households and benefit dollars where a state publishes them, and
+the months before July 2025.
 
 ## Limits
 

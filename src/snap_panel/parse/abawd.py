@@ -534,7 +534,8 @@ def build_waivers(facts_path: Path = FACTS_PATH, counties: list[County] | None =
     return df
 
 
-def write_waivers(df: pl.DataFrame, interim_dir: Path = INTERIM_DIR) -> Path:
+def write_waivers(df: pl.DataFrame, interim_dir: Path | None = None) -> Path:
+    interim_dir = interim_dir or INTERIM_DIR
     interim_dir.mkdir(parents=True, exist_ok=True)
     out = interim_dir / "abawd_waivers.parquet"
     df.write_parquet(out)

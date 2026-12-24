@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from snap_panel.crosswalk.il import CONSOLIDATED, LOCATOR_DISAGREES, OFFICES, check_against_locator, check_crosswalk, locator_offices
+from snap_panel.crosswalk.il import CONSOLIDATED, LOCATOR_DISAGREES, OFFICES, CrosswalkError, check_against_locator, check_crosswalk, locator_offices
 from snap_panel.fetch.il import discover_months, discover_years, month_filename
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.il import COOK_UNIT_ID, SPECIALTY_UNIT_ID, STATE_UNIT_ID, name_matches, parse_month_pages
@@ -150,6 +150,25 @@ def test_missing_office_row_rejected():
         _parse(_page(JUL_2025, data))
 
 
+def test_row_printed_twice_rejected():
+    # An office with no cases twice, so that DOWNSTATE is still the sum of the office rows; and the Cook County row twice.
+    adams = '<tr>\n<th scope="row">010</th>\n<td>Adams County FCRC</td>\n<td>7,896</td>\n<td>14,745</td>\n</tr>'
+    empty = adams.replace("7,896", "0").replace("14,745", "0")
+    with pytest.raises(ParseError, match="row '010': office appears twice"):
+        _parse(_page(JUL_2025, _mangle(JUL_2025, adams, empty + adams)))
+    text = JUL_2025.read_text(encoding="utf-8")
+    cook = text[text.rindex("<tr>", 0, text.index("COOK COUNTY</th>")) :]
+    cook = cook[: cook.index("</tr>") + len("</tr>")]
+    with pytest.raises(ParseError, match="row 'COOK COUNTY': appears twice"):
+        _parse(_page(JUL_2025, _mangle(JUL_2025, cook, cook + cook)))
+
+
+def test_consolidation_table_short_of_an_office_rejected():
+    data = _mangle(JUL_2025, '<tr>\n<th scope="row">011</th>\n<td>Alexander</td>\n<td>Pulaski</td>\n</tr>', "")
+    with pytest.raises(ParseError, match=r"consolidated-offices table lacks \['011'\]"):
+        _parse(_page(JUL_2025, data))
+
+
 def test_unknown_office_rejected():
     data = _mangle(JUL_2025, '<th scope="row">010</th>', '<th scope="row">012</th>')
     with pytest.raises(ParseError, match="012.*not in crosswalk"):
@@ -166,6 +185,13 @@ def test_consolidation_change_rejected():
     # Alexander moved from Pulaski to Union in the consolidated-offices table.
     data = _mangle(JUL_2025, "<td>Alexander</td>\n<td>Pulaski</td>", "<td>Alexander</td>\n<td>Union</td>")
     with pytest.raises(ParseError, match="Alexander consolidated with 'Union'"):
+        _parse(_page(JUL_2025, data))
+
+
+def test_consolidation_row_of_another_shape_rejected():
+    # Alexander's row without the office it was consolidated with, as a cell IDHS merged or left out would leave it.
+    data = _mangle(JUL_2025, "<td>Alexander</td>\n<td>Pulaski</td>", "<td>Alexander</td>")
+    with pytest.raises(ParseError, match=r"consolidated-offices row \['011', 'Alexander'\] is not"):
         _parse(_page(JUL_2025, data))
 
 
@@ -204,6 +230,22 @@ def test_crosswalk_covers_every_county():
     assert len(set(members)) == 101 and len(members) == 103
     assert sum(o.county_fips is not None for o in OFFICES.values()) == 21
     assert len(CONSOLIDATED) == 31
+
+
+def test_a_census_list_one_county_short_is_refused(tmp_path):
+    short = tmp_path / "il.txt"
+    short.write_text("".join(l for l in COUNTIES.read_text().splitlines(True) if "|Pope County|" not in l))
+    with pytest.raises(CrosswalkError, match="Census lists 101 Illinois counties, expected 102"):
+        check_crosswalk(short)
+
+
+def test_a_county_no_office_serves_is_refused(monkeypatch):
+    # Adams and Pike Counties are served by office 010 alone.
+    from snap_panel.crosswalk import il
+
+    monkeypatch.setattr(il, "OFFICES", {k: v for k, v in OFFICES.items() if k != "010"})
+    with pytest.raises(CrosswalkError, match=r"counties served by no office: \['Adams'"):
+        check_crosswalk(COUNTIES)
 
 
 def test_locator_pages_agree_with_crosswalk():

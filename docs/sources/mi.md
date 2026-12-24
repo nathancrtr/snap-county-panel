@@ -62,6 +62,7 @@ The FAP county figures also appear in Table 1 (recipients) and Table 2 (cases, r
 - Revisions: none seen. The Trend Report (a September 2026 vintage) reprints July 2025 identically to the Green Book posted in August 2025 statewide and on the four county pages compared (pages 2, 3, 84 and 85, whose July '25 rows equal the Green Book's Alcona, Alger, Wexford and Unassigned rows). The Green Book PDFs carry a `rev` hash, so a re-upload would change bytes at the same path; archive by hash.
 - January 2023 payments run $499.21 per case against $341.59 in July 2025 at about the same caseload; the benefits ratio to FNA is a diagnostic only, as for every state.
 - Text layer: clean. The only lines with digits on the table pages besides the rows are the month label ("July 2025") and "Page n of 3". Table 24 sat on pages 77 to 79 in all three files, but find it by the page's first line, not by page number.
+- **Suppression:** none found, and none would show. The Green Books say nothing about withheld counts, no cell of Table 24 is blank, and the units sum to the printed total for households and persons in every month. The smallest figures are Keweenaw County's 87 households, 142 persons and 38 children. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
 
 ## 7. Download check
 

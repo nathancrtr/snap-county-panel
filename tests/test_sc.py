@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from snap_panel.fetch.sc import archive_filename, discover_reports
+from snap_panel.parse import sc
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.sc import STATE_UNIT_ID, parse_pdf
 
@@ -145,3 +146,18 @@ def test_discover_reports_from_archived_index():
     # Titled 12/2026 on the page; the link text 12/2025 is what counts.
     assert reports["2025-12"] == "https://dss.sc.gov/media/r3md5lzq/december-2025-snap-tab13.pdf"
     assert archive_filename("2025-02", reports["2025-02"]) == "2025-02_febtab13.pdf"
+
+
+def test_a_county_row_left_out_or_repeated_rejected(monkeypatch):
+    read = sc._lines
+
+    def aiken(line) -> bool:
+        return line[0]["text"] == "Aiken"
+
+    with monkeypatch.context() as m:
+        m.setattr(sc, "_lines", lambda page: [line for line in read(page) if not aiken(line)])
+        with pytest.raises(ParseError, match=r"2025-11: counties missing: \['Aiken'\]"):
+            _parse(SC_PDF.read_bytes())
+    monkeypatch.setattr(sc, "_lines", lambda page: [copy for line in read(page) for copy in [line] * (1 + aiken(line))])
+    with pytest.raises(ParseError, match="row 'Aiken': appears twice"):
+        _parse(SC_PDF.read_bytes())

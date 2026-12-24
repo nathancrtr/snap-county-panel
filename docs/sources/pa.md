@@ -63,6 +63,8 @@ Statewide July 2025: 1,956,135 individuals, $352,858,799. August 2026: 1,720,387
   Rechecked 2026-12-04: the listserv archive answers and its attachments download with a plain GET. The three opened carry SNAP individuals and dollars by county and no households, so continuing households past December 2024 does not depend on them. No source for county households after December 2024 is known ([#10](https://github.com/nathancrtr/snap-county-panel/issues/10), Pennsylvania has no households series).
 - Persons run 0.3 to 2.2% above FNA. The column description says "applying for SNAP benefits and have been deemed eligible"; the dataset's own description, in the same metadata file, says "Persons enrolled in Supplemental Nutrition Assistance Program (SNAP) for a given month". DHS heads the same counts "Eligible" for every program in its listserv workbook, so the word may be the department's for enrolled. The cause of the excess is unknown.
 - The CSV export's rows are unordered (first rows 12/2019, 08/2004, 07/2009 …); sort on read. `Date` is `MM/YYYY` text in the CSV and a floating timestamp (`2025-07-01T00:00:00.000`) in the API.
+- **Suppression:** none found, and none would show. The dataset's archived metadata says nothing about withheld counts, no cell is blank, and the counties sum to the `Statewide` row in every month. The smallest county count is 516 persons (Sullivan, April 2026). Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse pa` reads the newest archived copy of the export for every month, so a month DHS restates carries the restated figures.
 
 ## 7. Download check
 

@@ -73,6 +73,13 @@ January 2025 to September 2026 in the build of 2026-11-14.
 - An empty cell is null and flagged `suppressed`; a cell that is not a plain
   whole number (with `$` for dollars) stops the parser. No cell so far is
   empty.
+- **Suppression:** none found, and none would show. No report mentions withheld counts,
+  and the counties sum to the state row in every month. The smallest county prints 459
+  households and 813 persons (McCormick, October 2026). Checked 2026-12-24 by searching
+  the text of every archived file for wording about withheld counts, and by the smallest
+  figures printed.
+- **Which copy is read.** `parse sc` reads each month's report as the latest fetch found
+  it, so a replaced report replaces the earlier copy, as June 2026's did (section 4).
 
 ## Against FNA
 

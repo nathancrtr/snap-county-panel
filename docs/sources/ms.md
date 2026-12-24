@@ -38,6 +38,8 @@ Columns (header verbatim, two lines): `TOTAL FS` / `COUNTY CASES INDIVIDUALS ISS
 - Nothing before December 2024 is online.
 - The run date in the header ("Run Date: 08/02/2026" for July 2026) is the 2nd of the following month; the month is in the title line ("JULY 2026"). Use the title, not the slug, for the benefit month.
 - A document could be re-uploaded under the same slug (the API's `acf.revisions` is a list); archive by content hash.
+- **Suppression:** none found, and none would show. No report mentions withheld counts, no cell is blank, and the 82 counties sum to the state row in every month. The smallest county is Issaquena, with 101 households and 174 persons. Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
+- **Which copy is read.** `parse ms` reads each month's report as the latest fetch found it, so a report MDHS replaced at its address would replace the earlier copy. None has changed between fetches so far (October 7 to December 23, 2026).
 
 ## 7. Download check
 

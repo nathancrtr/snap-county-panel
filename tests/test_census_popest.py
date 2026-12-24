@@ -18,7 +18,12 @@ from snap_panel.parse.census_popest import (
 from snap_panel.parse.common import ParseError
 
 FIX = Path(__file__).parent / "fixtures" / "census_popest"
+CODES = FIX.parent / "census" / "national_county2020_popest.txt"  # Connecticut, Delaware, and New Mexico, the states of the fixtures
 NAMES = ("co-est2025-alldata.csv", "cc-est2025-agesex-all.csv", "cc-est2020int-agesex-all.csv")
+
+
+def _parse(**replace: bytes):
+    return parse_files(_files(**replace), county_codes_path=CODES)
 
 
 def _files(**replace: bytes):
@@ -31,7 +36,7 @@ def _files(**replace: bytes):
 
 @pytest.fixture(scope="module")
 def rows():
-    return parse_files(_files())
+    return _parse()
 
 
 def _one(rows, county_fips, year, measure):
@@ -117,7 +122,7 @@ def test_unknown_year_code_raises():
 def test_age_file_total_must_match_totals_file():
     data = (FIX / "cc-est2025-agesex-all.csv").read_bytes().replace(b",Sussex County,7,277140,", b",Sussex County,7,277141,", 1)
     with pytest.raises(ParseError, match="differs from totals"):
-        parse_files(_files(**{"cc-est2025-agesex-all.csv": data}))
+        _parse(**{"cc-est2025-agesex-all.csv": data})
 
 
 def test_non_integer_raises():
@@ -132,11 +137,57 @@ def test_unknown_summary_level_raises():
         parse_totals(data, estimate_vintage=2025, vintage="x", raw_sha256="x")
 
 
+def _without(name: str, line: bytes) -> dict[str, bytes]:
+    """The file with its one line that starts so left out."""
+    lines = (FIX / name).read_bytes().splitlines(True)
+    kept = [x for x in lines if not x.startswith(line)]
+    assert len(kept) == len(lines) - 1, line
+    return {name: b"".join(kept)}
+
+
+@pytest.mark.parametrize("name, line, match", [
+    # Kent County, Delaware, left out of the totals; then of one year of each age file (YEAR 7 is July 2025, YEAR 11 July 2019).
+    ("co-est2025-alldata.csv", b"050,3,5,10,001,", "co-est2025-alldata.csv 2020: no row for 1 of 45 counties: 10001 Kent County"),
+    ("cc-est2025-agesex-all.csv", b"050,10,001,Delaware,Kent County,7,", "cc-est2025-agesex-all.csv 2025: no row for 1 of 45 counties: 10001 Kent County"),
+    ("cc-est2020int-agesex-all.csv", b"50,10,1,Delaware,Kent County,11,", "cc-est2020int-agesex-all.csv 2019: no row for 1 of 44 counties: 10001 Kent County"),
+    # A Connecticut planning region has no name on the 2020 codes file, and is said by its code.
+    ("co-est2025-alldata.csv", b"050,1,1,09,110,", "2020: no row for 1 of 45 counties: 09110"),
+])
+def test_a_file_short_of_a_county_is_refused_by_name(name, line, match):
+    with pytest.raises(ParseError, match=match):
+        _parse(**_without(name, line))
+
+
+def test_a_file_cut_short_is_refused():
+    # All but the first state of each file, as a download that stopped would leave it.
+    name = "co-est2025-alldata.csv"
+    lines = (FIX / name).read_bytes().splitlines(True)
+    cut = b"".join(x for x in lines if b",New Mexico," not in x)
+    assert len(cut) < len(b"".join(lines))
+    with pytest.raises(ParseError, match=r"2020: no row for 33 of 45 counties: 35001 Bernalillo County, .* \.\.\.$"):
+        _parse(**{name: cut})
+
+
+def test_a_county_the_census_codes_do_not_list_is_refused(tmp_path):
+    codes = tmp_path / "codes.txt"
+    codes.write_text("".join(x for x in CODES.read_text(encoding="utf-8").splitlines(True) if "|10|001|" not in x), encoding="utf-8")
+    with pytest.raises(ParseError, match=r"co-est2025-alldata.csv 2020: counties not on the Census codes file: \['10001'\]"):
+        parse_files(_files(), county_codes_path=codes)
+
+
+def test_a_county_printed_twice_is_refused():
+    name = "co-est2025-alldata.csv"
+    lines = (FIX / name).read_bytes().splitlines(True)
+    (kent,) = [x for x in lines if x.startswith(b"050,3,5,10,001,")]
+    with pytest.raises(ParseError, match=r"duplicate row \('10001', 2020, 'population', 2025\)"):
+        _parse(**{name: b"".join([*lines, kent])})
+
+
 def test_missing_file_raises():
     files = _files()
     del files["cc-est2020int-agesex-all.csv"]
     with pytest.raises(ParseError, match="missing archived files"):
-        parse_files(files)
+        parse_files(files, county_codes_path=CODES)
 
 
 def test_dataframe(rows):

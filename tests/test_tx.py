@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from snap_panel import cli
 from snap_panel.crosswalk.tx import build_tx_crosswalk, name_key
 from snap_panel.fetch.tx import filename_for_import, url_for_import
+from snap_panel.parse import tx
 from snap_panel.parse.common import ParseError, check_unique
 from snap_panel.parse.tx import MEASURES, STATE_UNIT_ID, csv_month, decode_dashboard_text, is_crosstab, parse_crosstab_csv, parse_dashboard_csv, parse_workbook, read_rows, workbook_file_month
 
@@ -294,8 +294,31 @@ def test_import_rules():
         filename_for_import(Path("x.csv"), b"County,Measure Names,x,y\nA,Number of Cases,September 2026,1\nA,Number of Cases,August 2026,1\n")
 
 
-def test_cli_has_tx():
-    for argv in (["fetch", "tx", "--help"], ["parse", "tx", "--help"], ["import", "tx", "--help"]):
-        with pytest.raises(SystemExit) as e:
-            cli.main(argv)
-        assert e.value.code == 0
+def test_a_workbook_row_left_out_or_repeated_is_refused(monkeypatch):
+    # The July 2025 workbook's cached values do not survive a rewrite, so its rows are edited as read.
+    rows = tx.read_rows(JUL25.read_bytes(), "july")
+    (i,) = [i for i, r in enumerate(rows) if r[0] == "Andrews"]
+
+    def parse(edited):
+        monkeypatch.setattr(tx, "read_rows", lambda data, label: edited)
+        return parse_workbook(b"", vintage="x", raw_sha256="x", county_codes_path=COUNTIES)
+
+    assert _one(parse(rows), "tx:48003", "2025-07", "persons").value == 1571
+    with pytest.raises(ParseError, match=r"counties missing: \['Andrews'\]"):
+        parse(rows[:i] + rows[i + 1 :])
+    with pytest.raises(ParseError, match="Andrews: appears twice"):
+        parse(rows[:i] + [rows[i]] + rows[i:])
+
+
+def test_a_dashboard_line_repeated_or_left_out_is_refused():
+    kw = {"vintage": "x", "raw_sha256": "x", "county_codes_path": COUNTIES}
+    csv_lines = SEP26.read_text(encoding="utf-8-sig").splitlines(True)
+    assert csv_lines[2].startswith("ANDERSON,Number of Eligible Individuals,")
+    with pytest.raises(ParseError, match="line 4: ANDERSON Number of Eligible Individuals appears twice"):
+        parse_dashboard_csv("".join(csv_lines[:3] + csv_lines[2:]), **kw)
+    with pytest.raises(ParseError, match=r"ANDERSON lacks \['persons'\]"):
+        parse_dashboard_csv("".join(csv_lines[:2] + csv_lines[3:]), **kw)
+    crosstab = decode_dashboard_text(SEP25.read_bytes()).splitlines(True)
+    (i,) = [i for i, line in enumerate(crosstab) if "\tANDERSON\t" in line]
+    with pytest.raises(ParseError, match="ANDERSON appears twice"):
+        parse_crosstab_csv("".join(crosstab[: i + 1] + crosstab[i:]), **kw)

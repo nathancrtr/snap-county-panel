@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from snap_panel import cli
 from snap_panel.crosswalk.az import build_az_crosswalk
 from snap_panel.fetch.az import month_from_name, url_for_import
 from snap_panel.parse.az import STATE_UNIT_ID, detail_page_texts, parse_detail_text, parse_pdf
@@ -192,13 +191,6 @@ def test_import_names_and_urls():
             url_for_import(Path(bad))
 
 
-def test_cli_has_az():
-    for argv in (["parse", "az", "--help"], ["import", "az", "--help"]):
-        with pytest.raises(SystemExit) as e:
-            cli.main(argv)
-        assert e.value.code == 0
-
-
 def test_parse_reads_every_import_not_the_latest_folder(tmp_path, monkeypatch):
     # Two imports on different days: the series is both, and a month imported twice takes the
     # later copy; --vintage reads the archive as of that date (fixed 2026-10-24).
@@ -222,3 +214,12 @@ def test_parse_reads_every_import_not_the_latest_folder(tmp_path, monkeypatch):
     got = {m: r.sha256 for m, r in cmd.bulletins_by_month("az").items()}
     assert got == {"2026-07": "a", "2026-08": "d", "2026-09": "c"}
     assert {m: r.sha256 for m, r in cmd.bulletins_by_month("az", "2026-10-13").items()} == {"2026-07": "a", "2026-08": "b"}
+
+
+def test_a_county_row_printed_twice_is_refused():
+    # Apache prints again in its own region, and the region's Total and the Grand Total count it twice.
+    apache = next(r for r in COUNTY_ROWS if r[1] == "Apache")
+    i = COUNTY_ROWS.index(apache)
+    twice = [*COUNTY_ROWS[: i + 1], ("", *apache[1:]), *COUNTY_ROWS[i + 1 :]]
+    with pytest.raises(ParseError, match="Apache appears twice"):
+        parse_detail_text(_page(twice)[0], where="t", county_codes_path=COUNTIES)

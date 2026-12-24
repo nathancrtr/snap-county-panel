@@ -89,6 +89,10 @@ September: persons 1.0016). The PDF's adults and children are carried for its mo
 - PDF text layer: pdfplumber splits the dollar column with stray spaces ("$ 1 4,864,904", "$ 4 18,407" in July 2025; "$ 9 ,283", "$ 3 ,196,359" in March 2026; none in January 2023 "$13,882,437"). Strip spaces after `$` before parsing. The count columns were not split in the three files checked.
 - Definitions: the PDF header says "Households Participating", and dollars exclude Emergency Allotments and P-EBT. The dashboard counts eligible (`ELIG STATUS = 'E'`) recipients who received a benefit (`RECEIVED BENEFIT = 'Y'`) by benefit month. Neither states whether a count is month-end or ever-in-month. No reconciliation against FNA was done here.
 - No small-cell suppression seen: Sully, July 2025, prints 6 households, 16 persons.
+- **Which copy is read.** `parse sd` reads the newest dashboard pull for every month
+  from July 2021, so a month the dashboard recomputes carries the recomputed figures.
+  Each month's adults and children come from the one PDF archived for it, and two
+  different PDFs for a month would stop the parse.
 
 ## 7. Download check
 

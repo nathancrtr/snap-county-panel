@@ -66,6 +66,7 @@ Each file holds three months (the report month and the two before it), three col
 - Month labels sit in merged header cells (`'June 2026', None, None`), so month assignment is by column position relative to the label.
 - Two total rows; use the first (`Total`) and check the second matches.
 - The 2020 line holds twelve links like every other year. The 106 was about the number of times the string `2020` occurs in the page source (108 in the copy of 2026-10-07), mostly `%2020` in encoded file names. Filtering on "Participation Report" keeps every report from 2020 on and seven of 2019's, and drops the older names, which the pipeline does not fetch.
+- **Suppression:** none found, and none would show. No report mentions withheld counts, no cell is blank, and the counties sum to the state row in every month. The smallest county is Moore, with 173 households and 325 persons (April 2026). Checked 2026-12-24 by searching the text of every archived file for wording about withheld counts, and by the smallest figures printed.
 
 ## 7. Download check
 

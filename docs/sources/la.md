@@ -145,6 +145,16 @@ no parish.
   "East Baton Rouge"; "LaSalle" prints "Lasalle"). Match on a fixed 64-name list.
 - `Other` and `Virtual` rows have no parish; include in state total checks only.
 - Filename case varies by year; use index hrefs.
+- **Suppression:** none. No report mentions withheld counts, and small counts are
+  printed: Cameron Parish prints 4 applications (November 2025) and 2 rejected (December
+  2025), and the LaCAP columns print every number from 0 to 10. The zero applications of
+  November 2024 and June 2025 are misprints (section 12). Checked 2026-12-24 by
+  searching the text of every archived file for wording about withheld counts, and by
+  the smallest figures printed.
+- **Which copy is read.** `parse la` reads the files of the newest LDH fetch, so a month
+  LDH restates in the file for the year in progress carries the restated figures. Closed
+  years are read from the one copy archived of each, and the Wayback Machine's copy of
+  the closures report gives no row (section 11).
 
 ## 7. Retrieval and structure check
 

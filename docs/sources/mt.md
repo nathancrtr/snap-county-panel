@@ -109,10 +109,11 @@ to 1.05 of FNA with FNA-side outliers (August 2021 1.28, August 2020 0.71,
   - The filter field's federated datasource name (`federated.13zj09n1j1g2um1cqzhhq1dfjyf2`) will change if the workbook is republished.
   - The crosstab download was not made to work.
 - **Overwritten in place.** One live view, refreshed monthly. Earlier months can be revised silently (the Mar 2026 difference from FNA may be one), and there is no history except what we archive. Archive the extracted series on every pull and diff vintages.
-- **Suppression.** The footnote text, verbatim from the data: "*Due to privacy concerns all monthly counts for the individual \r\ncounties will have a minimum of 5 recipients reported." The measure is named `AdjustedTotals`. This suggests county counts below 5 are shown as 5, not blanked. No SNAP county value of 5 or below was seen in Jul 2017 to Aug 2026. The smallest values were 7 recipients (Petroleum, Jan–Mar 2022), 6 households (Carter, several months 2023–2024) and $844 (Petroleum, Sep 2021). The floor has not bound so far but could for Petroleum, Carter or Treasure.
+- **Suppression.** The footnote text, verbatim from the data: "*Due to privacy concerns all monthly counts for the individual \r\ncounties will have a minimum of 5 recipients reported." The measure is named `AdjustedTotals`. This suggests county counts below 5 are shown as 5, not blanked. No SNAP county value of 5 or below was seen in Jul 2017 to Aug 2026. The smallest values were 7 recipients (Petroleum, Jan–Mar 2022), 6 households (Carter, several months 2023–2024) and $844 (Petroleum, Sep 2021). The floor has not bound so far but could for Petroleum, Carter or Treasure. Rechecked 2026-12-24 through October 2026: nothing is at 5, and the smallest values are still 7 recipients, 6 households and $844.
 - **County sum is short of State Totals** by up to 0.22% (§3).
 - **Benefits differ from FNA** by −3% to +26% in some months (§4). This may be issuance timing or a definitional difference. Unconfirmed.
 - **Text.** Counts are formatted strings with thousands separators. Months are strings like "Aug 2026"; the `datetime` dictionary holds `YYYY-MM-01`.
+- **Which copy is read.** `parse mt` reads the newest archived session for every month, so a month DPHHS restates carries the restated figures. The earlier session stays in the archive and is not compared.
 
 ## 7. Download check
 

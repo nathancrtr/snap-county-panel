@@ -249,7 +249,9 @@ and closures.
 - One parser module per source under `parse/`. Each has a fixture test built
   from one archived raw file (`tests/fixtures/<source>/`, with a `.json`
   sidecar naming the archive path and hashes) that asserts values read by
-  eye, not values the parser produced.
+  eye, not values the parser produced. `tests/test_parse_commands.py` also runs
+  every `parse <source>` on its fixtures; a source whose fixtures do not parse
+  together as one archive says in its `PREPARE` which to use.
 - A full build of the real site takes 15 seconds or more, so the tests share one
   (`tests/conftest.py`): a test of what the real build says takes `real_site` (the JSON) or
   `real_build` (the files written and what was printed) and changes neither. A test of how

@@ -362,6 +362,17 @@ def test_rows_must_sum_to_us_summary(counties):
         _parse(JUL2025, counties, _edited(drop_digit))
 
 
+def test_a_project_area_printed_twice_rejected(counties):
+    def repeat(ws):
+        i = _row_of(ws, "0100101 ")
+        ws.insert_rows(i)
+        for col in range(1, ws.max_column + 1):
+            ws.cell(i, col).value = ws.cell(i + 1, col).value
+
+    with pytest.raises(ParseError, match="duplicate project area 0100101"):
+        _parse(JUL2025, counties, _edited(repeat))
+
+
 def test_header_drift_rejected(counties):
     def rename(ws):
         ws["D4"] = "SNAP All Persons Non-PA Participation"

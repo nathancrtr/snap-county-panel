@@ -198,6 +198,19 @@ def test_summary_persons_must_match_table(may_words):
         _parse_words(pages)
 
 
+def test_summary_page_must_be_there_once(may_words):
+    for wrong in (may_words[:2] + may_words[3:], may_words[:3] + may_words[2:]):  # page 3 left out, then printed twice
+        with pytest.raises(ParseError, match=f"expected one 'Summary Data' page, found {0 if len(wrong) < len(may_words) else 2}"):
+            _parse_words(wrong)
+
+
+def test_a_figure_missing_from_the_summary_page_rejected(may_words):
+    pages = copy.deepcopy(may_words)
+    pages[2].remove(_find(pages, 3, "242,158,159"))  # SNAP's total monthly issuance
+    with pytest.raises(ParseError, match="page 3: expected two figures per summary column"):
+        _parse_words(pages)
+
+
 def test_every_row_flagged_issuance_month(may):
     # Counts are by month of issuance ("Issuance County"), not benefit month.
     assert may and all("issuance_month" in r.flags for r in may)
@@ -332,6 +345,13 @@ def test_september_2026_defiance_and_paulding_are_added_back_into_their_unit():
     state = _one(rows, "oh:state", "persons")
     assert state.value == sum(r.value for r in rows if r.measure == "persons" and r.source_unit_id != "oh:state")
     assert "component_mismatch" not in state.flags
+
+
+def test_a_county_row_printed_twice_is_refused(may_words):
+    pages = copy.deepcopy(may_words)
+    _find(pages, 6, "Allen")["text"] = "Adams"  # the row under Adams
+    with pytest.raises(ParseError, match=r"2026-05: unit listed twice: \['Adams'\]"):
+        _parse_words(pages)
 
 
 def test_a_split_before_its_named_month_is_refused(monkeypatch):

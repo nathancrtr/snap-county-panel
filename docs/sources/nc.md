@@ -164,6 +164,15 @@ Assigned` and `StateTotal`; the timeliness reports end with `All Counties`.
   commit in this repository holds the original.
 - Fetch: `www.ncdhhs.gov` answered 200 to the project user agent for pages, workbooks
   and PDFs, and HEAD returns the Content-Disposition filename.
+- **Suppression:** none. No workbook or report mentions withheld counts. The ABAWD
+  workbook prints zeros and every number from 1 to 10, and its counties sum to `Grand
+  Total` in every month. The caseload workbook's smallest county is Tyrrell, with 292
+  cases and 470 participants, so a floor there would not show. Checked 2026-12-24 by
+  searching the text of every archived file for wording about withheld counts, and by
+  the smallest figures printed.
+- **Which copy is read.** `parse nc` reads the newest archived caseload workbook for
+  every month, with the ABAWD workbook and the weekly reports logged by the same fetch,
+  so a restated month carries the restated figures.
 
 ## 7. Retrieval and structure check
 

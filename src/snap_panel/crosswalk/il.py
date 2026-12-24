@@ -15,7 +15,7 @@ assembled from three sources and agree in all of them:
   names the FCRC serving each county. `fetch il --offices` archives its page
   for every county, and `check_against_locator` compares them with OFFICES.
   Nineteen counties are in neither of the first two (Calhoun, Clark,
-  Cumberland, ...); the locator is the only source for them.
+  Cumberland, ...) and are taken from the locator alone.
 
 An office serving exactly one county gets that county's FIPS. An office
 serving several gets county_fips None, its members listed. Two counties have
@@ -29,6 +29,7 @@ The locator is the map as of the fetch (October 2026) and the panel starts in
 January 2023. The month pages show the same 53 offices and the same
 consolidation table in every month from January 2023, so no office closed in
 the window; a county moved between surviving offices would not show on them.
+docs/sources/il.md records the check for one, which found none.
 """
 
 from __future__ import annotations
