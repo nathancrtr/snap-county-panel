@@ -215,7 +215,7 @@ Found while building, beyond sections 1-7:
   approved cases would look the same. The state's ratio to FNA's dollars does not decide
   the matter. It is 1.017 in May 2024, against 1.015 in January, 1.012 in February, 1.011
   in March and June, and 1.112 in April, when FNA's own figure ($100.2 million) stands
-  $9 to $10 million below its March and May.
+  $9.1 million below its March and $10.5 million below its May.
 
 ## Reconciliation against FNA (vintage 2026-10-04, FNA data as of 2026-09-11)
 
