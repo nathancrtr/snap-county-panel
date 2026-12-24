@@ -105,6 +105,10 @@ inventory CSV has the evidence for each row.
   explained: Maryland's June 2024; Iowa's January 2020, and its benefit
   dollars in four later months; and California's other application counts
   in 17 of the 44 months compared (`docs/validation/pukelis-comparison.md`).
+  For the months since July 2025, Alan Berube of Brookings published persons by
+  county for 36 states and the District of Columbia in December 2026
+  (`berube2026` in `docs/literature.md`); `docs/methods.md` says how the two
+  files' coverage differs. His file is not one of the checks described here.
 - **The latest months will change.** FNA revises its recent months and
   labels them initial or preliminary until it does; the panel carries those
   labels as the flags `fns_initial` and `fns_preliminary`.
